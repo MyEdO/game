@@ -846,7 +846,7 @@ const casierSchema = z.strictObject({
 /** Les enfants d'un héros (`Combatant.enfants`) à la frontière de la save. LDB 43 l.50 */
 const enfantsSchema = z.array(z.strictObject({
   concuLe: z.number(), terme: z.number(), avec: z.strictObject({ id: z.string().min(1), nom: z.string() }), mere: z.string().min(1),
-  neLe: z.number().optional(), sexe: z.enum(['M', 'F']).optional(),
+  neLe: z.number().optional(), sexe: z.enum(['M', 'F']).optional(), longevite: z.number().positive().optional(),
 }).refine((e) => (e.neLe === undefined) === (e.sexe === undefined)));
 
 /** Les Contacts d'un héros (`Combatant.contacts`) à la frontière de la save. MyEdO/game#7420 */

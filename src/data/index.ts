@@ -477,6 +477,8 @@ const STAKE_ENTRY_POOLS = {
   voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
   // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`, source `planDeCarriere`). MyEdO/game#5215
   plansDeCarriere: (id) => plansDeCarriere.some((p) => p.id === id),
+  // Un secret de prétiré (`secrets`, source `pretire`) : sa fiche porte la règle. EDOC 145 l.508
+  pregens: (id) => pregens.some((p) => p.id === id),
   // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 101 l.13
   arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888

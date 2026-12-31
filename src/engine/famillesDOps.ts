@@ -255,10 +255,11 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `donnerUnOrdre` : `onOrdre` (`crochetsDInvocation`), sur l'invocateur ou la cible qu'il désigne ;
  *  - `concevoir` : `onConception` (`crochetDeLaConception`), sur chaque parent ;
  *  - `deplacerLaZone` : `onZoneDeplacee` (`crochetDeZoneDeplacee`), sur les zones du Sort qui l'offre ;
+ *  - `detournerLeSort` : `onSortDetourne` (`crochetDuSortDetourne`), sur l'incantation de la cible ;
  *  - `retirerDuJeu` : `onRetraitDuJeu` (`crochetDuRetraitDuJeu`), sur celui qu'elle retire de la rencontre ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. ADE II 21 l.162 ;
  *  - `avancerLaCoque`, `conduire` : jouées par `runCombatFlow` (`noyau/conduiteDeCoque.ts`). #5698 #7465 #7491 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'bruit', 'feuDuDecor', 'agrandirLeDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu', 'avancerLaCoque', 'conduire', 'subirUnProbleme'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'bruit', 'feuDuDecor', 'agrandirLeDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu', 'detournerLeSort', 'avancerLaCoque', 'conduire', 'subirUnProbleme'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */

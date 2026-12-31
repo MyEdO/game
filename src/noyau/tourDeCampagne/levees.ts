@@ -23,7 +23,8 @@ import {
   compagniesAuComplet,
   leveeAuPlafond,
 } from '../compagnies';
-import { designeLeLieu, lieuxParDistance, regionDe } from '../worldMap';
+import { lieuxParDistance } from '../mesureDesRoutes';
+import { designeLeLieu, regionDe } from '../worldMap';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
 import { dieStep, idDansLaSequence, sourceDeLaGraine } from '../rollSeam';
 import { garanti } from '../../lib/garanti';

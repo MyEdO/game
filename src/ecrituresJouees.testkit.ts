@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { it, expect } from 'vitest';
 import { campagneDeTest, fichesDuCommun } from './scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './noyau/index';
+import { planDuCadre } from './noyau/carteEnVue';
 import {
   editer,
   idDeLaSceneEditee,
@@ -921,6 +922,7 @@ export function ecrituresDeLaCarte(out: EcritureJouee[] = []): EcritureJouee[] {
   for (const id of boutonsDe(s, 'route/sens/').filter((id) => id !== 'route/sens/deux')) s = consigner(s, id, ['from'], out);
   s = presser(presser(s, 'outil/select'), `logique/lieu/${depart.id}`);
   s = jouerLInspecteur(cree(s, presser(s, premierBouton(s, 'logique/route/ajouter/')), 'route', out), out);
+  s = passageDeRoute(s, out);
   const retiree = presser(presser(presser(presser(s, 'outil/select'), 'document/scene'), 'document/carte'), 'carte/retirer');
   const rouverte = presser(retiree, 'document/carte');
   out.push({ avant: documentDu(retiree, 'carte'), apres: documentDu(rouverte, 'carte'), chemin: [], valeur: documentDu(rouverte, 'carte'), saisie: 'bouton' });
@@ -934,6 +936,18 @@ const glisserDe = (s: SessionDEdition, x: number, y: number, x2: number, y2: num
 /** La session `s` où l'outil actif clique chacun des `points` du plan, dans l'ordre. */
 const cliquerChaque = (s: SessionDEdition, points: readonly (readonly [number, number])[]): SessionDEdition =>
   points.reduce((suite, [x, y]) => cliquer(suite, x, y), s);
+
+/** Les écritures des points d'une route de la carte de la session `s` : posé à l'outil chemin au quart d'une route tracée d'un trait,
+ *  glissé à la sélection, puis retiré à l'inspecteur. MyEdO/game#5629 */
+function passageDeRoute(s: SessionDEdition, out: EcritureJouee[]): SessionDEdition {
+  const { worldMap } = projetEdite(s);
+  const { route, trace } = planDuCadre(worldMap!, s.cadreMontre, worldMap!, () => undefined, s.catalogue).routes.find((r) => r.trace.length === 2)!;
+  const [x, y] = [(3 * trace[0].x + trace[1].x) / 4, (3 * trace[0].y + trace[1].y) / 4];
+  const choisie = jouer(s, { geste: 'selectionner', porteur: { sorte: 'route', id: route } });
+  const posee = glisse(choisie, glisserDe(presser(choisie, 'outil/chemin'), x, y, x + 1, y + 6), ['points'], out);
+  const glissee = glisse(posee, glisserDe(presser(posee, 'outil/select'), x + 1, y + 6, x, y + 9), ['points'], out);
+  return consigner(glissee, 'route/points/retirer', ['points'], out);
+}
 
 /** Le glissé, joué de la session `s` en `suite`, du porteur sélectionné de `s` : l'écriture du champ `champ` de sa donnée. */
 function glisse(s: SessionDEdition, suite: SessionDEdition, champ: Segment[], out: EcritureJouee[]): SessionDEdition {

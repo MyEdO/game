@@ -346,6 +346,20 @@ describe('`concevoir` (LDB 43 l.50 ; CRB 067 l.258)', () => {
     expect(ficheDuPorteur(relu.getState(), 'm')?.enfants).toEqual([enfant]);
   });
 
+  it('né près de qui porte la Malédiction du vieillissement, l’enfant vit un quart de moins, sa fiche le garde et le dit (VDM 55 l.20)', () => {
+    const ne = (aura?: object) => {
+      const banc = unir(M('p'), F('m'));
+      if (aura) applyOps(membre(banc, 'p'), [aura as never], { idNeuf: idsDeTest, auteurId: null, catalogue: banc.getState().catalogue, now: 0 });
+      banc.setState({});
+      auTerme(banc, 1);
+      const relu = groupe();
+      chargerSurLeBanc(relu, sauverLeBanc(banc));
+      return ficheDuPorteur(relu.getState(), 'm')!.enfants!.map((e) => e.longevite);
+    };
+    const { ops } = groupe().getState().catalogue['tables.json'].flatMap((t) => ('entries' in t ? t.entries : [])).find((r) => 'id' in r && r.id === 'marque-mort-malediction-du-vieillissement') as { ops: object[] };
+    expect([ne(), ne(ops[0]), ne({ op: 'aura', rangeM: 5, affects: 'tous', passive: [{ op: 'facteurDeTemps', de: 'vie', facteur: 0.5 }] })]).toEqual([[undefined], [0.75], [0.5]]);
+  });
+
   it('la mort de la mère avant terme éteint la naissance', () => {
     const banc = unir(M('p'), F('m'));
     banc.setState((s) => ({ party: s.party.map((h) => (h.id === 'm' ? { ...h, dead: true } : h)) }));

@@ -1139,14 +1139,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "difficile"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "difficile"
+    },
     "reussite": [
      {
       "op": "money",
@@ -1185,14 +1183,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "money",
@@ -1342,14 +1338,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "money",
@@ -1506,14 +1500,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "athletisme"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "athletisme"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "money",
@@ -1559,14 +1551,12 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "tests": [
-     {
-      "skill": {
-       "id": "perception"
-      },
-      "difficulty": "intermediaire"
-     }
-    ],
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "intermediaire"
+    },
     "reussite": [
      {
       "op": "giveTrapping",

@@ -58,7 +58,7 @@ export type DetenteurDuCiblage =
   | { genre: 'designation' }
   | { genre: 'zone'; zone: ZoneEnPose };
 
-type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade' | 'suspendedCascades'>;
+type EtatDuCiblage = Partial<Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade' | 'suspendedCascades'>>;
 
 export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null {
   if (s.pendingCleave && coupFerme(s)) return { genre: 'pendingCleave' };

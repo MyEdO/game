@@ -210,8 +210,8 @@ export interface CadreDuTest { activite?: ActiviteDuTest; action?: string }
  *  il résiste, et les Groupes de l'interlocuteur qu'il vise. LDB 09 l.126 ; CRB 028 l.220 ; HEPG 16 l.42 ; CRB 021 l.105 ;
  *  DPG 34 l.249 ; `competenceAdverse`, la Compétence du Test auquel il s'oppose. DSLF 024 l.27 ; `malus`, les modificateurs négatifs que nomme sa
  *  ligne, quand elle est connue. CRB 021 l.652 ; `cadre`, ce qui le jette ; `composeSonDR`, un jet dont la cible porte déjà
- *  les DR nommés de son porteur. LDB 46 l.176 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly autrePartie?: string; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly chaosMagic?: true; readonly menace?: MenaceId; readonly vsGroups?: readonly string[]; readonly vsStatus?: Status; readonly competenceAdverse?: string; readonly etat?: string; readonly malus?: MalusDuJet; readonly cadre?: CadreDuTest; readonly composeSonDR?: true;
+ *  les DR nommés de son porteur. LDB 46 l.176 ; `sort`, le Sort qu'il lance. VDM 77 l.26 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly autrePartie?: string; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly chaosMagic?: true; readonly menace?: MenaceId; readonly vsGroups?: readonly string[]; readonly vsStatus?: Status; readonly competenceAdverse?: string; readonly etat?: string; readonly malus?: MalusDuJet; readonly cadre?: CadreDuTest; readonly composeSonDR?: true; readonly sort?: string;
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé (`ReverseQuery.elanEngage`). CRB 115 l.58 */
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
@@ -219,6 +219,8 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** Le sens que le Test sollicite, et les Groupes de la source du Trait Psychologique auquel il résiste. LDB 10 l.1045, l.1073 */
   readonly sense?: PairedSense;
   readonly psychGroups?: readonly string[];
+  /** Il exige de toucher quelqu'un, quel que soit son `contexte`. VDM 55 l.19 */
+  readonly auToucher?: true;
   /** L'attaque que ce Test porte : sa portée et celui qu'elle vise. VDM 45 l.204 */
   readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string; readonly visee?: HitLocation };
   /** L'arme que le Test emploie, à l'attaque ou à la Parade. LDB 10 l.477 ; AA 86 l.23 ; LRCC 21 l.39 */
@@ -239,22 +241,23 @@ export interface RelanceOfferte { readonly apres?: 'echec' | 'reussite'; readonl
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
 /** Le contexte d'un jet de Test : ce que la situation dit de lui. */
-export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'etat' | 'enDefense' | 'relanceOfferte' | 'sense' | 'psychGroups' | 'arme' | 'attaque' | 'etendu'>;
+export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'etat' | 'enDefense' | 'relanceOfferte' | 'sense' | 'psychGroups' | 'arme' | 'attaque' | 'etendu' | 'auToucher'>;
 
 /** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace, les Groupes et le Statut visés, la Compétence adverse, l'État à retirer, la défense, l'arme et l'attaque que porte
  *  `p` (étape, rangée, Test de donnée, pending), pour son jet. */
 export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
   return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.autrePartie ? { autrePartie: p.autrePartie } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.chaosMagic ? { chaosMagic: p.chaosMagic } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}), ...(p.vsStatus ? { vsStatus: p.vsStatus } : {}), ...(p.competenceAdverse ? { competenceAdverse: p.competenceAdverse } : {}), ...(p.etat ? { etat: p.etat } : {}), ...(p.relanceOfferte ? { relanceOfferte: p.relanceOfferte } : {}), ...(p.enDefense ? { enDefense: true } : {}),
-    ...(p.sense ? { sense: p.sense } : {}), ...(p.psychGroups?.length ? { psychGroups: p.psychGroups } : {}), ...(p.arme ? { arme: p.arme } : {}), ...(p.attaque ? { attaque: p.attaque } : {}), ...(p.etendu ? { etendu: true } : {}) };
+    ...(p.sense ? { sense: p.sense } : {}), ...(p.psychGroups?.length ? { psychGroups: p.psychGroups } : {}), ...(p.arme ? { arme: p.arme } : {}), ...(p.attaque ? { attaque: p.attaque } : {}), ...(p.etendu ? { etendu: true } : {}), ...(p.auToucher ? { auToucher: true } : {}) };
 }
 
 /** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.175). */
-const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
+const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { aLOuie: ['oppose'], amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test d'un autre contexte vise
- *  aussi la Psychologie quand il résiste à un Trait Psychologique (LDB 21 l.9), et l'État quand l'échec en pose un
+ *  aussi le toucher quand il l'exige (`auToucher`, VDM 55 l.19), la Psychologie quand il résiste à un Trait Psychologique (LDB 21 l.9), et l'État quand l'échec en pose un
  *  (`failCondition`) ; une attaque est destinée à blesser. LDB 16 l.86 ; LDB 21 l.54 ; LDB 19 l.163 */
-export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'> & { readonly attaque?: unknown }, cat: Catalogue): boolean {
+export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych' | 'auToucher'> & { readonly attaque?: unknown }, cat: Catalogue): boolean {
+  if (vise === 'auToucher' && q.auToucher) return true;
   if (vise === 'blesser' && q.attaque !== undefined) return true;
   if (vise === q.contexte || (q.contexte !== undefined && CONTEXTES_INCLUANTS[q.contexte]?.includes(vise))) return true;
   if (vise === 'psych' && q.contexte !== undefined && q.psych !== undefined) return true;
@@ -606,11 +609,12 @@ const sousLePlafond = (success: boolean, sl: number, plafondDR: number | undefin
 
 /** L'issue `success`, `sl` telle que les sources de `cible` la changent (`issueDuTest`), au dé inchangé : sous un plancher,
  *  un échec réussit à ce DR et une réussite ne descend pas dessous ; un palier se gagne, jamais ne se perd.
- *  LDB 43 l.162 ; VDM 57 l.125 ; DSLF 019 l.53 */
+ *  Un échec d'office (`rate`) rate toujours. LDB 43 l.162 ; VDM 57 l.125 ; DSLF 019 l.53 ; VDM 78 l.35 */
 function sousLesIssues(success: boolean, sl: number, cible: Cible, paliers: SeuilsDesPaliers): { success: boolean; sl: number } {
   const seuils: Record<SLTier, number> = { minime: 0, ...paliers };
   return cible.sources.reduce((r, { issue }) => {
     if (!issue) return r;
+    if (issue.rate && issue.echec) return { success: false, sl: Math.min(r.sl, -seuils[issue.echec]) };
     if (!r.success) return issue.plancher !== undefined ? { success: true, sl: issue.plancher } : issue.echec ? { ...r, sl: Math.min(r.sl, -seuils[issue.echec]) } : r;
     return { ...r, sl: Math.max(r.sl, issue.plancher ?? r.sl, issue.reussite ? seuils[issue.reussite] : r.sl) };
   }, { success, sl });

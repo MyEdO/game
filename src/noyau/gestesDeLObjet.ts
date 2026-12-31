@@ -1,7 +1,7 @@
 /**
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
- * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), lier un objet de sorcier à un Domaine ou un composant à un Sort (`designerLObjet`), le nourrir chaque matin (`nourrirLObjet`), libérer son occupant (`libererLOccupant`), le donner à un porteur à ses côtés
+ * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), choisir où l'arme se range hors des mains (`poserLeRangement`), y verser une dose de poison (`verserLaDose`), lier un objet de sorcier à un Domaine ou un composant à un Sort (`designerLObjet`), le nourrir chaque matin (`nourrirLObjet`), libérer son occupant (`libererLOccupant`), le donner à un porteur à ses côtés
  * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), lancer le Sort qu'on y lit (`incanterLeSort`), y écrire un Sort (`ecrireLeParchemin`, puis `incanterLeSort` sur l'écrit à achever), l'évaluer ou le détecter (`evaluerLObjet`), le réparer
  * soi-même ou l'ajuster à son porteur (`reparerParLeMetier`), en réparer ou en forcer le mécanisme bloqué (`reparerLeMecanisme`,
  * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`), en réveiller une rune capricieuse (`reveillerLaRune`). Chaque refus est le verdict
@@ -18,11 +18,18 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { Combatant, ItemInstance, Main } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
-import { ecritureSur, parcheminDe, refusDEcrire, sortsLiables } from '../engine/lecture';
+import {
+  ecritureSur,
+  parcheminDe,
+  refusDEcrire,
+  sortsLiables,
+  retientLeSort,
+} from '../engine/lecture';
 import { nomDe } from '../engine/nom';
-import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { armuresSansLeurDoublure, seMetEnUsage } from '../engine/items/port';
+import { emplacementsDeLArme, rangementDeLObjet } from './apparence/composition';
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
 import { modeleSu, resteAApprendre, telQueSu } from '../engine/items/connaissance';
@@ -90,6 +97,8 @@ export interface GestesDeLObjet {
   mains: { set: string; main: MainDuSet; secondaire: MainDuSet } | null;
   /** Un objet en vrac qui tient dans un contenant du porteur (`canStow`) : chacun de ces contenants. */
   ranger: GesteAChoix<ItemInstance> | null;
+  /** Une arme d'un héros : chaque autre emplacement du corps où la ranger hors des mains (`emplacementsDeLArme`). MyEdO/game#3441 */
+  placer: (GesteAChoix<string> & { ou: SansMarqueNonAffichable }) | null;
   /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 47 l.113 */
   verser: GesteAChoix<ItemInstance> | null;
   /** Un objet de sorcier d'un héros qui pratique un autre Domaine que celui auquel il est lié : chacun d'eux ; un composant à
@@ -135,7 +144,7 @@ export interface GestesDeLObjet {
 
 /** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.244 */
 const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
-  porter: null, mains: null, ranger: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
+  porter: null, mains: null, ranger: null, placer: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
   ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, reveiller: null, emporte: [],
 };
 
@@ -198,11 +207,15 @@ export function gestesDeLObjet(
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
   const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
+  const aRetenir = hero && it.etat?.esprit ? sortsLiables(hero, cat).filter((x) => retientLeSort(it, x, cat)) : [];
+  const range = rangementDeLObjet(it, cat);
+  const ailleurs = emplacementsDeLArme(it, cat).filter((id) => id !== range);
   const lot = lotDeLObjet((porteur.nature === 'heros' ? porteur.hero : porteur.possession).items ?? [], uid);
   return {
     porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], (hero && refusDEquiperLHomme(s, hero, [it])) ?? (it.equipped ? retenu : porteur.nature === 'heros' ? refusDePorter(porteur.hero, uid, cat) : refusDePorterDeLaPossession(porteur.possession, it, cat))), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
+    placer: hero && ailleurs.length ? { refus: null, ou: libelleDe('gardeRobe', range!, cat), choix: ailleurs.map((id) => ({ cible: id, libelle: libelleDe('gardeRobe', id, cat), geste: { verbe: 'poserLeRangement', args: [uid, id] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
     lier: liens && aLier.length ? { refus: verrou, choix: aLier.map((id) => ({ cible: id, libelle: refLabel(liens.collection, { id }, undefined, cat), geste: { verbe: 'designerLObjet', args: [uid, id] } })) } : null,
     nourrir: hero && entretienDeLObjet(su, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
@@ -217,7 +230,8 @@ export function gestesDeLObjet(
       choix: lectures.filter((l) => !l.refus).map(({ cible, libelle, geste }) => ({ cible, libelle, geste })),
     } : null,
     ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeParchemin', args: [uid, x.id] } })) }
-      : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] } : null,
+      : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] }
+      : aRetenir.length ? { refus: verrou, choix: aRetenir.map((x) => ({ cible: x, libelle: dataLabel(x.label), ...gesteDIncantation(s, hero!.id, x.id, hero!.id, uid)! })) } : null,
     evaluer: hero && it.identified === false ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: hero && resteAApprendre(it) ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
     reparer: reparationParUnHeros(it, cat) ? { geste: { verbe: 'reparerParLeMetier', args: [uid] }, refus: refusDeReparerParLeMetier(s, uid) } : null,

@@ -9,6 +9,7 @@
  */
 import { avecSigne } from '../../lib/avecSigne';
 import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';
+import { ARG_TEMPLATE } from '../../engine/indiceDeLInstance';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Formula, PerSL } from '../../engine/ops/formules';
 import type { OpAppliquee } from '../../engine/faits';
@@ -190,7 +191,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'symptoms', id: o.symptom.id, label, show: label };
     }
     case 'summon': {
-      if (o.creature.id === SERVITEUR_DIVIN) return textRow(o, cat); // le dieu du lanceur la désigne : pas d'ancre
+      if (o.creature.id === SERVITEUR_DIVIN || o.creature.id === ARG_TEMPLATE) return textRow(o, cat); // le dieu du lanceur, ou son choix, la désigne : pas d'ancre
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.countParDR ? ` · ${humanizePerSL(o.countParDR, cat)}` : ''}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
     }

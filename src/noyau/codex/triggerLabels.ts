@@ -1,6 +1,6 @@
 import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique/declencheurs';
+import { effectOnSchema, effectTriggerSchema, natureDEntreeSchema } from '../../data/schemas/grammaire/mecanique/declencheurs';
 import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs/durees';
 import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
@@ -42,4 +42,4 @@ export const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (e
 
 /** L'en-tête d'un effet déclenché : son moment et ce qui le filtre (type d'attaque, État psychologique, Caractéristique ou Compétences du Test, Sorts), puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>
-  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psychType ? ` (${refLabel('psychologies', { id: e.psychType }, undefined, cat)})` : ''}${e.characteristic ? ` (${refLabel('characteristics', { id: e.characteristic }, undefined, cat)})` : ''}${e.skills ? ` (${e.skills.map(({ id }) => refLabel('skills', { id }, undefined, cat)).join(', ')})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.spells ? ` (${e.spells.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ')})` : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;
+  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.enDefense ? t('codex.declencheur.enDefense') : ''}${e.entree ? ` (${libelleDeValeur(natureDEntreeSchema, e.entree)})` : ''}${e.psychType ? ` (${refLabel('psychologies', { id: e.psychType }, undefined, cat)})` : ''}${e.characteristic ? ` (${refLabel('characteristics', { id: e.characteristic }, undefined, cat)})` : ''}${e.skills ? ` (${e.skills.map((s) => refLabel('skills', s, undefined, cat)).join(', ')})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.spells ? ` (${e.spells.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ')})` : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;

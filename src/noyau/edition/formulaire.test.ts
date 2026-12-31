@@ -302,7 +302,7 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     const interne = varianteCourante(unionDuNoeud(noeud)!, has)!.noeud;
     const u = unionDuNoeud(interne)!;
     expect(u.discriminant).toBe('what');
-    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'arme', 'skill', 'possession', 'objet', 'sort', 'sequelle', 'effet']);
+    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'arme', 'skill', 'possession', 'objet', 'sort', 'sequelle', 'maladie', 'effet']);
     expect(u.variantes.every((v) => v.libelle.length > 0)).toBe(true);
     const forme = formeAuPoint(noeud, has)!;
     expect(forme.tenus).toEqual(['kind', 'what']);
@@ -1131,9 +1131,9 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect(avecLaValeurDuPorteur('lieu', lieuACale, ['label'], 'Y', cadre)).toEqual({ ok: true, valeur: { ...lieuACale, label: 'Y' } });
   });
 
-  it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages, son lieu de départ et l’enceinte qu’on y bâtit', () => {
+  it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages, son échelle, son lieu de départ et l’enceinte qu’on y bâtit', () => {
     expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'rencontres', 'perils', 'ambush', 'inns', 'region', 'voie', 'navPenalty', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'rencontresALEcluse', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
-    expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart', 'enceinteBatie']);
+    expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'echelle', 'depart', 'enceinteBatie']);
 
     const route = CARTE.routes[0];
     const region = ['region'];

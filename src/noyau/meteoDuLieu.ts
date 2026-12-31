@@ -5,7 +5,7 @@
  * scène ; en mer, la scène que la traversée a ouverte, puis le jour de mer. Un intérieur n'en a aucun. #2533 c.6071899887 ;
  * EDOC 052 l.35 ; MDG 63 l.3-87 ; ADE II 29 l.208
  */
-import { cielPose, cielPoseEnMer, degresDeLAxe, tempeteDuCiel, type Ciel, type CielDeMer } from '../engine/ciel';
+import { cielPose, cielPoseEnMer, degreDuCiel, degresDeLAxe, tempeteDuCiel, type Ciel, type CielDeMer } from '../engine/ciel';
 import type { BattleState, Jeu, EtatObserve } from './etat';
 import type { TravelRecapDay } from './travelFlow';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
@@ -136,6 +136,13 @@ export function cielAlentour<A extends 'visibilite' | 'vent'>(etat: Partial<Pick
   const plusFort = crans.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
   const echelle = ECHELLES[axe](cat);
   return echelle[Math.min(echelle.length - 1, Math.max(0, echelle.findIndex((degre) => degre === id) + plusFort))];
+}
+
+/** Le temps ou la visibilité du lieu de `compagnie` baignent-ils `c` de brume ou de vapeurs ? VDM 49 l.22 */
+export function dansLaBrumeDuTemps(etat: EtatDeLaMeteo & Partial<Pick<Jeu, 'battle'>>, c: Combatant, compagnie: IdDeCompagnie | undefined): boolean {
+  const cat = catalogueDu(etat), { temps, visibilite } = meteoDuLieu(etat, compagnie);
+  const degre = cielAlentour(etat, c, 'visibilite', visibilite);
+  return !!entreeDe('weatherConditions', temps, cat)?.brume || (degre !== undefined && !!degreDuCiel('visibilite', degre, cat).drPenalty);
 }
 
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de

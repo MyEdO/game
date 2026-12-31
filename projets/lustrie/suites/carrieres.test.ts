@@ -13,6 +13,7 @@ import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { refusHorsDEtatDAgir } from '../../../src/noyau/refusDuTour';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
+import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
 import { activityById, travelActivitySpec } from '../../../src/engine/activities';
 import { aggregateActivityOutcomes } from '../../../src/engine/postesDEtape';
 import { bourseOf } from '../../../src/engine/bourse';
@@ -238,7 +239,7 @@ const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute, 43));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute, 45));
 const auSite = detenteur(laPremiere(suivreAuSite, 9));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
@@ -348,7 +349,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const g = x.partie.etat().compagnieDuGroupe;
     const s = x.partie.etat();
     expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
-    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu && r.modes.some((m) => m === 'pied')).sort((a, b) => b.km - a.km);
+    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu && r.modes.some((m) => m === 'pied')).sort((a, b) => kmDeLaRoute(s.worldMap, b) - kmDeLaRoute(s.worldMap, a));
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: 'pied' };
     jouer(x, 'ordonner', g, ordre);
     expect(x.partie.etat().tourDeCampagne!.ordres[g]).toEqual(ordre);

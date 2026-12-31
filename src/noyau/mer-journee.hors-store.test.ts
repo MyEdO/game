@@ -104,7 +104,7 @@ describe('buildSeaPlan — appareillage sur le navire de campagne', () => {
   });
 
   it('jette sans défaut silencieux si la route mer n\'a pas de seaHeading (#416, pit #408)', () => {
-    expect(() => planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550 })).toThrow(/seaHeading/);
+    expect(() => planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { id: 'mer', km: 550 })).toThrow(/seaHeading/);
   });
 
   it('la traversée en vue compte en milles, la distance de la route telle quelle (MDG 78 l.56-78)', () => {

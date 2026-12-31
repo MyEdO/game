@@ -74,6 +74,10 @@ export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party' | 'gameT
   return solsDesZones(avecLesZonesPosees(scene, zones), zones);
 }
 
+/** L'état magique de la scène `id`, jouée ou non, tel que la partie `s` l'a changé (`SceneMutation.magie`), sans entrer la scène. VDM 87 l.20-26 */
+export const magieDeLaScene = (s: Pick<Jeu, 'scene' | 'sceneInstances'>, id: string): Scene['magie'] =>
+  (s.scene?.id === id ? s.scene.magie : s.sceneInstances[id]?.magie ?? sceneAuteurDuRegistre(id)?.magie);
+
 /** La scène du lieu `lieu` (`MapPlace.scene`) : la scène jouée `jouee` si c'est elle, sinon sa scène AUTEUR ; hors de tout
  *  lieu, la scène jouée. MyEdO/game#7442, MyEdO/game#7464 */
 export const sceneDuLieu = (jouee: Scene | null, lieu: Pick<MapPlace, 'scene'> | undefined): Scene | null | undefined =>

@@ -23,7 +23,7 @@ import { decorSchema } from '../grammaire/decor';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../grammaire/effectif';
 import { gouvernementSchema } from '../grammaire/gouvernement';
 import { siteDuLieuSchema } from '../grammaire/sites';
-import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
+import { ligneeDeRegion, regionSchema, villeDe, villesDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { tirageDEtablissementSchema } from '../grammaire/generateur';
@@ -383,8 +383,11 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   a: ref(LIEUX_DE_LA_CARTE),
   b: ref(LIEUX_DE_LA_CARTE),
   from: ref(LIEUX_DE_LA_CARTE).optional(),
-  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une voie de procédure `mer`. */
-  km: z.number(),
+  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une voie de procédure `mer` ; absente, celle du tracé à
+   *  l'`echelle` de la carte (`kmDeLaRoute`). MyEdO/game#5629 */
+  km: z.number().optional(),
+  /** Les points par où passe son tracé, de `a` à `b`, ses bouts exclus, au cadre où ses deux lieux se séparent (`cadreDe`). MyEdO/game#5629 */
+  points: z.array(pointDuPlanSchema).min(1).optional(),
   /** Nombre d'Étapes de base du trajet (`EDOC 050 l.5`, `l.22`), valeur de scénario, 0 pour une route qui se
    *  marche sans Étape ; absent, la règle `voyage-etapes-km-par-etape`. */
   etapes: z.number().int().min(0).optional(),
@@ -440,8 +443,9 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   couvre: couvreSchema.optional(),
   provenances: provenancesDeRouteSchema.optional(),
 }), (lire) => {
-  const cat = lire.catalogueLu('vehicle');
+  const cat = lire.catalogueLu('vehicle', 'voieDeDeplacement');
   return (route, ctx) => {
+    if (route.km === undefined && entreeDe('voiesDeDeplacement', route.voie?.id, cat())?.procedure === 'mer') ctx.addIssue({ code: 'custom', path: ['km'], message: 'une route de mer dit sa distance, en milles : aucun tracé ne la mesure.' });
     const posees = { perilDie: route.perilDie !== undefined, speed: Object.keys(route.speed ?? {}).length > 0, etapes: route.etapes !== undefined };
     for (const cle of Object.keys(PROVENANCE_EXIGEE) as (keyof typeof PROVENANCE_EXIGEE)[]) {
       if (posees[cle] && !route.provenances?.[cle]) {
@@ -453,7 +457,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, rencontres: { label: "table des rencontres du jour", hint: "Vide : celles du profil de voyage ou du Cœur" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, navPenalty: { label: "malus de Navigation", hint: "Aux Tests de Navigation du bateau sur ce fleuve" }, seaHeading: { label: "cap en mer"  }, detroit: { label: "Détroit" }, courantDuDetroit: { label: "courant du Détroit", hint: "Où il va" }, peage: { label: "péage", texte: { regime: "technique" } }, ecluses: { label: "écluses" }, rencontresALEcluse: { label: "table des rencontres à l’écluse" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres", hint: "Vide, la longueur du tracé à l’échelle de la carte" }, points: { label: "points du tracé" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, rencontres: { label: "table des rencontres du jour", hint: "Vide : celles du profil de voyage ou du Cœur" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, navPenalty: { label: "malus de Navigation", hint: "Aux Tests de Navigation du bateau sur ce fleuve" }, seaHeading: { label: "cap en mer"  }, detroit: { label: "Détroit" }, courantDuDetroit: { label: "courant du Détroit", hint: "Où il va" }, peage: { label: "péage", texte: { regime: "technique" } }, ecluses: { label: "écluses" }, rencontresALEcluse: { label: "table des rencontres à l’écluse" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({
@@ -524,6 +528,8 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
     /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
     depart: ref(LIEUX_DE_LA_CARTE).optional(),
     decor: decorSchema.optional(),
+    /** Les kilomètres que vaut un centième de la largeur de la carte. MyEdO/game#5629 */
+    echelle: z.number().positive().optional(),
     /** L'enceinte d'un lieu ouvert où l'on en a bâti une (`enceinteDuLieu`, `noyau/constructionsDuLieu.ts`) ; absente : la carte n'en laisse pas bâtir. MyEdO/game#6075 */
     enceinteBatie: ref(SCENES_DU_PROJET).optional(),
   })
@@ -563,6 +569,13 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
       if (ville && points.some((p) => p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100))
         ctx.addIssue({ code: 'custom', path, message: `${quoi} sort du cadre du plan de la ville « ${ville.id} » (0 à 100 sur chaque axe).` });
     };
+    carte.routes.forEach((route, i) => {
+      const [deA, deB] = [route.a, route.b].map(({ id }) => villesDe(regions, regionParId(carte.places.find((p) => p.id === id)?.region)));
+      const ville = deA.find((v) => deB.includes(v));
+      if (route.points) auCadreDe(ville, `le tracé de la route « ${route.id} »`, ['routes', i, 'points'], route.points);
+      if (route.km === undefined && (ville || carte.echelle === undefined))
+        ctx.addIssue({ code: 'custom', path: ['routes', i, 'km'], message: `la route « ${route.id} » ne dit pas sa distance, et ${ville ? `le plan de la ville « ${ville.id} »` : 'la carte'} n'a pas d'échelle où la mesurer.` });
+    });
     const idsDeLieux = new Set<string>(carte.places.map((lieu) => lieu.id));
     /** Chaque nœud d'un cadre (`null` : le monde) à sa position : le symbole d'une ville (`ville`), ou un lieu. */
     const noeuds: { cadre: string | null; pos: { x: number; y: number }; id: string; ville: boolean; path: PropertyKey[] }[] = [];
@@ -604,4 +617,4 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
       if (ville)
         ctx.addIssue({ code: 'custom', path: n.path, message: `${n.ville ? 'la ville' : 'le lieu'} « ${n.id} » se pose au point même du symbole de la ville « ${ville.id} », sur le même cadre : aucune direction ne les sépare.` });
     });
-  }),[LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" }, enceinteBatie: { label: "enceinte bâtie", texte: { regime: "technique" }, hint: "La scène où se défend un lieu ouvert où l’on a bâti une enceinte ; vide, on n’en bâtit pas" } });
+  }),[LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" }, echelle: { label: "échelle", hint: "Les kilomètres que vaut un centième de la largeur de la carte ; elle donne leur distance aux routes qui n’en disent pas" }, enceinteBatie: { label: "enceinte bâtie", texte: { regime: "technique" }, hint: "La scène où se défend un lieu ouvert où l’on a bâti une enceinte ; vide, on n’en bâtit pas" } });

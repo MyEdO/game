@@ -6,7 +6,7 @@
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
-import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
+import { type Difficulty } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
@@ -27,6 +27,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { type Applique } from '../engine/faits';
 import { lieuDuGroupe } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 const ACTIVITY_ID = 'recueillir-informations';
 const INN_GOSSIP_KIND = 'rumeurDAuberge';
@@ -43,13 +44,13 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | 
 function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, meta: CascadeStepMeta): void {
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);
-  const test = def?.tests?.[0];
+  const test = def?.test;
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
     ...(typeof meta.compagnie === 'string' ? { membres: membresDebout(get(), meta.compagnie) } : {}),
     actionLabel: dataLabel(def.label),
-    difficulty: difficulty ?? test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
+    difficulty: difficulty ?? test.difficulty,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
   }, INN_GOSSIP_KIND, meta);
 }
@@ -93,7 +94,7 @@ export const GENRES_D_ETAPE = [INN_GOSSIP_KIND] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    [INN_GOSSIP_KIND]: (get, set, step, hero) => {
+    [INN_GOSSIP_KIND]: entrepris((get, set, step, hero) => {
       const cat = get().catalogue;
       const porteur = typeof step.meta?.compagnie === 'string' ? step.meta.compagnie : get().compagnieDuGroupe;
       if (step.result?.success && hero) {
@@ -110,6 +111,6 @@ export const TABLES = {
         set(touchActors(get(), [hero.id]));
       }
       return { applique };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

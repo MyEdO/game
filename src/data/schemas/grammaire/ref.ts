@@ -34,7 +34,7 @@ import { norm } from '../../../lib/normalize';
 import { marquerProduit, produitDe } from './interne/produits';
 import { declarationDeFeuilleDId as declarationLue, declarerFeuilleDId, estFeuilleDId as feuilleLue, typeDeFeuilleDId as typeLu } from './interne/feuilles';
 import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSpec } from './interne/feuillesDeSpec';
-import { enfantsDe } from './descente';
+import { defDe, enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
 import {
@@ -211,6 +211,7 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 75 l.40 ; MSRC 07 l.17-38 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  mois: { espace: 'calendarMonths.json', catalogue: 'mois' },
   jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // MDG 55 l.26-28 ; MDG 60 l.7-9 ; #7491
@@ -983,7 +984,7 @@ export function recordDIds<T extends TypeEntite, V extends z.ZodType, S extends 
         ctx.addIssue({ code: 'invalid_key', origin: 'record', path: [cle], input: cle, issues: [repere], continue: true });
       }
     });
-  for (const controle of record._zod.def.checks!) CONTROLES_DE_MESURE.add(controle);
+  for (const controle of defDe(record)!.checks!) CONTROLES_DE_MESURE.add(controle as object);
   return record;
 }
 

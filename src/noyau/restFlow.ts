@@ -137,7 +137,7 @@ import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures } from './effets/suites';
 import { jouerDesOps } from './effets/ops';
-import { MAIN_RENDUE } from './effets/marche';
+import { jouerFlowEntier, MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
@@ -263,6 +263,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { tableTotale } from '../lib/tableTotale';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
@@ -325,8 +326,8 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
       const pas = pasDeNuit(get());
       const court = reposSansReserve(get, pas.fin - pas.debut);
       if (court !== undefined) {
-        get().avancerLeTemps(court);
-        break;
+        jouerLesClotures(get, set, [{ verbe: 'avancerHorloge', minutes: court }, { verbe: 'reprendreLeRepos', reprise: { ...reprise, rang: n } }]);
+        return;
       }
       phase = { genre: 'horloge', pas };
       if (jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
@@ -338,10 +339,9 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
       const { pas } = phase;
       const minutes = pas.fin - pas.debut;
       const contagion = calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)]);
-      const avant = comptePorteursDeSuite(get());
-      get().avancerLHorloge(minutes);
+      const signal = get().avancerLHorloge(minutes);
       phase = { genre: 'entretien', contagion, pas };
-      if (comptePorteursDeSuite(get()) > avant) {
+      if (signal === MAIN_RENDUE) {
         confierLeRepos(rang, phase);
         return;
       }
@@ -746,7 +746,8 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   const from = get().gameTime;
   protegerAuCoucher(get, p);
   const pas = { debut: from, fin: aubeApresNuits(from, 1, get().catalogue), minuit: false };
-  const contagion = avancerLaNuitReglee(get, set, p, pas);
+  const { contagion, signal } = avancerLaNuitReglee(get, set, p, pas);
+  jouerFlowEntier(signal);
   const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, contagion, opts.extraContagion ?? [], { fedDaily: opts.fedDaily });
   reveillerLeGroupe(get, set);
   const steps = construireLesEtapesDeLaNuitReglee(get, set, p, pas, entretien);
@@ -771,13 +772,12 @@ function protegerAuCoucher(get: Get, p: PendingRest): void {
   }
 }
 
-function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit): ContagionSpec[] {
+function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit): { contagion: ContagionSpec[]; signal: SignalDeSuite } {
   const minutes = pas.fin - pas.debut;
   const contagion = calculerLesTestsDExposition(
     get, set, minutes, groupesDeLaNuit(get, set, p), p.travelHalt ? incubationPendantLeVoyage(get) : undefined,
   );
-  get().avancerLHorloge(minutes);
-  return contagion;
+  return { contagion, signal: get().avancerLHorloge(minutes, campeursDeLaNuit(get, p, pas.fin).map((h) => h.id)) };
 }
 
 /** LDB 18 l.200, l.340 ; LDB 20 l.106, l.129, l.157 ; LDB 66 l.14 */
@@ -1356,7 +1356,7 @@ export function openRestNight(
   if (court !== undefined) {
     const { travelPlan } = get();
     if (travelPlan) set({ travelPlan: { ...travelPlan, interrupted: true } });
-    return get().avancerLeTemps(court);
+    return jouerFlowEntier(get().avancerLeTemps(court));
   }
   if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
     confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion }]);
@@ -1404,10 +1404,9 @@ function preparerLaNuitReglee(
   const confierLaNuit = (suite: RepriseDeLaNuitReglee): void =>
     confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion, reprise: suite }]);
   if (!reprise) {
-    const avant = comptePorteursDeSuite(get());
-    const contagion = avancerLaNuitReglee(get, set, p, pas);
+    const { contagion, signal } = avancerLaNuitReglee(get, set, p, pas);
     reprise = { phase: 'entretien', contagion, pas };
-    if (comptePorteursDeSuite(get()) > avant) {
+    if (signal === MAIN_RENDUE) {
       confierLaNuit(reprise);
       return;
     }
@@ -1533,7 +1532,7 @@ export const TABLES = {
       return { ...sortie, insert: suitesPuisVague(get, band, []) };
     },
     // LDB 09 l.552 ; CRB 030 l.25 ; MyEdO/game#6112
-    campement: (get, set, step, hero) => {
+    campement: entrepris((get, set, step, hero) => {
       if (!step.result || !hero || attendSonDestin(get(), hero)) return;
       const { catalogue } = get();
       const chaine = step.meta as unknown as ChaineDuCamp;
@@ -1558,7 +1557,7 @@ export const TABLES = {
       else if (chaine.expose) insert.push(...expositionDuCamp(get, chaine.campeurs, pourvus));
       set(touchActors(get(), chaine.campeurs));
       return { applique, insert: nightBands(insert, get) };
-    },
+    }),
     'campement-resistance': extenueSurEchec,
     // AA 66 l.9 ; EDOC 043 l.11
     'animal-neglige': bandeDeNuit((get, _set, band, row, bete) => {
@@ -1584,7 +1583,7 @@ export const TABLES = {
       return { applique: jouerLaRangee(get, set, ev, [porteur], 'chaqueHeros', step.meta?.beteLiee) };
     },
     // AA 66 l.7, l.9
-    'soin-des-animaux': bandeDeNuit((get, _set, band, row) => {
+    'soin-des-animaux': entrepris(bandeDeNuit((get, _set, band, row) => {
       if (row.result!.success) return {};
       const { catalogue } = get();
       const test = testDeLaBeteNegligee();
@@ -1600,7 +1599,7 @@ export const TABLES = {
             ligne: { test: test.test }, ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}) }, catalogue) ?? [];
         }),
       };
-    }),
+    })),
     'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
     faim: appliquerLaPrivationDeLaNuit('faim'),
     soif: appliquerLaPrivationDeLaNuit('soif'),

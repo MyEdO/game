@@ -1,3 +1,4 @@
+import { daterLesIngredients } from '../../engine/brassage';
 import { herosDeLInterlude, herosPlaces, membresDeLaCompagnieDuGroupe, placeDuHeros } from '../compagnies';
 import type { EtatDesParticipants } from '../compagnies';
 import { touchActors } from '../combatOrParty';
@@ -172,6 +173,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const ne = objetDeLArticle(o.articleId, get().forgerUnId, contexteDeNaissanceDObjet(hero, cat), undefined, cat);
     if (ne) {
       const it = ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat);
+      daterLesIngredients(it, get().gameTime, cat);
       recevoirLObjet(hero, it, cat);
       lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it, cat), unitesDeLObjet(it)), source));
     }

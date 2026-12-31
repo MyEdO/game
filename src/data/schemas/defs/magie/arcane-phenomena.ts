@@ -92,14 +92,14 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   niveaux: z.number().optional(),
 
-  /** Les phénomènes qui, présents dans la région, retiennent cet effet. VDM 86 l.52, l.58, l.64 ; VDM 87 l.9, l.63 */
+  /** Les phénomènes qui, présents au lieu ou dans sa région, retiennent cet effet. VDM 86 l.37, l.52, l.58, l.64, l.82 ; VDM 87 l.9, l.63 */
   saufAvec: refs('phenomeneArcanique', { min: 1 }).optional(),
   source: sourceRefSchema,
 }), {
   levelsPerYear: { label: 'niveaux par an' },
   levelsPerMonth: { label: 'niveaux par mois' },
   niveaux: { label: 'niveaux' },
-  saufAvec: { label: 'sauf avec', hint: 'Les phénomènes qui, présents dans la région, retiennent cet effet' },
+  saufAvec: { label: 'sauf avec', hint: 'Les phénomènes qui, présents au lieu ou dans sa région, retiennent cet effet' },
   source: { label: 'source' },
 });
 
@@ -238,8 +238,9 @@ const doc = document(
 
       refractedWindsOnly: attestedNote.optional(),
 
-      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), source: sourceRefSchema }), {
+      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), maison: maisonSchema.optional(), source: sourceRefSchema }), {
         max: { label: 'maximum' },
+        maison: { label: 'valeur maison' },
         source: { label: 'source' },
       }).optional(),
 

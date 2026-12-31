@@ -46,7 +46,7 @@ beforeEach(() => {
     ],
     'activities.json': [{
       id: CROQUER, type: 'activities', label: 'Croquer la route', icon: 'navigation/activite', contexts: ['voyage'], profils: [ORIENTATION_A_LA_CARTE], source,
-      tests: [{ skill: { id: 'perception' }, difficulty: 'intermediaire' }],
+      test: { skill: { id: 'perception' }, difficulty: 'intermediaire' },
       when: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: PLUME } }, { kind: 'hasItem', objet: { id: ENCRE } }] },
       refus: { texte: 'Il faut de quoi écrire.' },
     } as never],
