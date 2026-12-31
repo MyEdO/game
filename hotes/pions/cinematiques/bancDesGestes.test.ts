@@ -97,10 +97,10 @@ describe('le chasseur de trois quarts', () => {
     expect(regards.findIndex(({ tete }) => tete < 0)).toBeLessThan(regards.findIndex((r) => r.corps < 0));
   });
 
-  it('frappe de l’épaule, qui passe devant son visage, celle du fond cachée par son dos', () => {
+  it('frappe de l’épaule, qui passe devant lui sans monter à ses yeux, celle du fond cachée par son dos', () => {
     const { allure } = jouer(corps, 0, [...ASSAUTS.epaule.porte], { echelle: 1, objet: 'arme' }), [fond, pres] = brasPoses(corps, allure)!.map(({ epaule }) => epaule), debout = brasPoses(corps, jouer(corps, 0, [[0, 0, 'garde']], { echelle: 1, objet: 'arme' }).allure)!;
     expect(pres[0]).toBeGreaterThan(debout[1].epaule[0] + 8);
-    expect(pres[1]).toBeLessThan(debout[1].epaule[1]);
+    expect(pres[1]).toBeGreaterThanOrEqual(debout[1].epaule[1]);
     expect(debout[0].epaule[0] - fond[0]).toBeLessThan(6);
   });
 

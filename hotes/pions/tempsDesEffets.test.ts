@@ -1,6 +1,6 @@
 // MyEdO/game#7981
 import { describe, expect, it } from 'vitest';
-import { ELAN_DE_CHARGE_MS } from './figurants';
+import { AVANT_LE_CHOC_MS, ELAN_DE_CHARGE_MS, TOUCHE_LE_SOL_MS } from './figurants';
 import {
   avantDeFrapper,
   dUnEclatALAutre,
@@ -13,19 +13,24 @@ import {
   finDuChemin,
   impactsDe,
   type Joues,
+  peurDuCri,
   prisEnsemble,
   quandIlsCedent,
   sansElan,
+  sursauteAuCri,
   viseDeLaMarche,
   zoneDuCoup,
 } from './tempsDesEffets';
 
 const LOIN: Record<string, number> = { b: 1.2, c: 0.8 }, loin: Joues['loin'] = (id) => LOIN[id] ?? 1;
-const jouesParLeStudio: Joues = { joue: () => true, sElance: () => false, avantLeTir: () => 500, loin }, figes: Joues = { joue: () => false, sElance: () => false, avantLeTir: () => 0, loin };
+const jouesParLeStudio: Joues = { joue: () => true, rampe: () => false, sElance: () => false, avantLeTir: () => 500, loin }, figes: Joues = { joue: () => false, rampe: () => false, sElance: () => false, avantLeTir: () => 0, loin };
 const cases = [0, 8].map((metres, x) => ({ x, y: 0, metres }));
 const marche = (allure: DuDeplacement['allure'], qui = 'a'): DuDeplacement => ({ quoi: 'deplacement', qui, cases, allure, trainee: null, emportePar: null });
 const geste = (de: string, kind = 'action') => ({ quoi: 'geste', de, entite: { kind, id: 'x' }, couleur: '#fff', rendu: null }) as unknown as Effet;
 const coup = { quoi: 'coup', de: 'a', vers: 'b', issue: 'touche', trajet: null, depart: null, arrivee: null, couleur: '#fff', flottants: [] } as unknown as Effet;
+
+const suivi = (sur: string, genre: string) => ({ quoi: 'flottant', sur, case: null, flottant: { texte: 'x', genre } }) as unknown as Effet;
+const action = (id: string, visuel: string | null = null, vers: string | null = 'b') => ({ ...geste('a'), entite: { kind: 'action', id }, rendu: visuel && { visuel, son: null }, cause: null, vers }) as unknown as Effet;
 
 /** Ce que prend une charge, l'élan de qui se ramasse avant de partir compris. */
 const CHARGE_MS = ELAN_DE_CHARGE_MS + dureeDeLaMarche(marche('charge'), jouesParLeStudio);
@@ -113,9 +118,37 @@ describe('la file des effets d’un pas', () => {
   });
 
   it('laisse voir l’appel de qui encourage avant de dire qu’il a manqué son Test, et une perte sans attendre', () => {
-    const flottant = (genre: string) => ({ quoi: 'flottant', sur: 'a', case: null, flottant: { texte: 'x', genre } }) as unknown as Effet, debutDe = (genre: string) => fileDesEffets([geste('a'), flottant(genre)], false, jouesParLeStudio).debuts[1];
+    const appel = action('encourager', 'harangue', null), debutDe = (genre: string) => fileDesEffets([appel, suivi('a', genre)], false, jouesParLeStudio).debuts[1];
     expect(debutDe('rate')).toBeGreaterThan(debutDe('degats') + 500);
-    expect(fileDesEffets([geste('a'), flottant('rate')], false, jouesParLeStudio).duree).toBeGreaterThan(debutDe('rate') + 500);
+    expect(fileDesEffets([appel, suivi('a', 'rate')], false, jouesParLeStudio).duree).toBeGreaterThan(debutDe('rate') + 400);
+  });
+
+  it('dit ce que fait un soin quand la plaie est pressée, sur le blessé comme sur qui le soigne, et retient jusque-là la vie du blessé', () => {
+    const effets = [action('soins'), suivi('b', 'blessures'), suivi('a', 'rate'), geste('c')], { debuts } = fileDesEffets(effets, false, jouesParLeStudio);
+    expect(debuts[1]).toBe(debuts[2]);
+    expect(debuts[1]).toBeGreaterThan(400);
+    expect(debuts[3]).toBeGreaterThan(debuts[1] + 400);
+    expect(impactsDe(effets, false, jouesParLeStudio).get('b')).toBe(debuts[1]);
+  });
+
+  it('un cri dit son échec une fois poussé ; réussi, il fait sursauter qui il vise, ou donne sa peur en passant', () => {
+    const cri = action('intimider', 'fureur'), rate = [cri, suivi('a', 'rate')], peur = (de: string) => ({ ...geste(de, 'psychologie'), cause: 'a', vers: null }) as unknown as Effet, gagnee = [cri, peur('b'), peur('c')];
+    expect([sursauteAuCri([cri], 0), sursauteAuCri(rate, 0), sursauteAuCri(gagnee, 0)]).toEqual(['b', null, null]);
+    expect(fileDesEffets(rate, false, jouesParLeStudio).debuts[1]).toBeGreaterThan(1150);
+    expect([peurDuCri(gagnee, 0), peurDuCri([cri], 0)]).toEqual([1, -1]);
+    expect(Math.min(...fileDesEffets(gagnee, false, jouesParLeStudio).debuts.slice(1))).toBeLessThan(740);
+  });
+
+  it('dit l’État que laisse un coup quand sa victime touche le sol, et laisse le lire', () => {
+    const effets = [{ ...coup, issue: 'critique' } as unknown as Effet, suivi('b', 'etat'), suivi('b', 'etat')], { debuts, duree } = fileDesEffets(effets, false, jouesParLeStudio);
+    expect(debuts[1]).toBeGreaterThan(AVANT_LE_CHOC_MS + TOUCHE_LE_SOL_MS);
+    expect(debuts[2]).toBeGreaterThan(debuts[1]);
+    expect(duree).toBeGreaterThanOrEqual(debuts[2] + 300);
+  });
+
+  it('presse le pas sur un long chemin', () => {
+    const long = (metres: number) => dureeDeLaMarche({ ...marche(null), cases: [cases[0], { x: 1, y: 0, metres }] }, jouesParLeStudio);
+    expect(long(10) - long(8)).toBeLessThan(long(6) - long(4));
   });
 
   it('sort une arme sans attendre avant de s’en servir', () => {

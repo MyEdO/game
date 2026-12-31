@@ -314,7 +314,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
     const visuel = Object.keys(MARQUES)[0] as NomDeMarque;
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel, famille: null, son: null, couche: false };
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'attaque' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null }, cause: null };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'attaque' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null }, cause: null, vers: null };
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...pasAvec([geste]), marques: { ...base.marques, [b.id]: [marque] } }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
@@ -466,7 +466,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const toile = toileEnregistree();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
     const fureur = vi.spyOn(VISUELS, 'fureur');
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'charge' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null }, cause: null };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'charge' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null }, cause: null, vers: null };
     ouvrir([geste]);
     vi.advanceTimersByTime(LE_CHAMP_SE_POSE_MS + 400);
     const plateau = poserLePas(document.createElement('div'), base);
@@ -627,7 +627,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   it.each<[string, () => Effet, string[]]>([
     ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
-    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart'), cause: null }), ['depart']],
+    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart'), cause: null, vers: null }), ['depart']],
     ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
   ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
     ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);

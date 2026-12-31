@@ -13,6 +13,8 @@
  *
  * Module-level : NON scanné par le garde-fou (qui n'inspecte que les actions du store).
  */
+import { t } from '../i18n';
+import { bus, EVT } from './bus';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
@@ -43,6 +45,11 @@ import { distanceDeCombat } from './monde/lineOfSight';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+
+/** L'action d'un combattant `id` qui manque son Test se voit comme son coup manqué. */
+export function montrerLEchec(etat: Jeu, id: string): void {
+  if (inBattleId(etat.battle, id)) bus.emit(EVT.ANIM_FLOAT, { to: id, text: t('fx.rate'), kind: 'rate' });
+}
 
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le

@@ -119,8 +119,9 @@ export type Effet =
    * (`actions.json › rendu`, `maneuvers.json`, `psychology.json`, `traits.json`, `talents.json`), `null` quand elle n'en
    * nomme aucun. Un même combattant ne montre qu'une vignette par entité et par appel ; un auteur hors de vue n'en montre
    * aucune. `cause` est le combattant en vue dont vient la Psychologie qui prend `de` (`PsychAffliction.sourceId`), `null` sans lui.
+   * `vers` est le combattant en vue, autre que `de`, que l'action vise (`CombatEvent.targetId`), `null` sans lui.
    */
-  | { quoi: 'geste'; de: string; entite: EffectSource; couleur: string; rendu: PhaseRendue | null; cause: string | null };
+  | { quoi: 'geste'; de: string; entite: EffectSource; couleur: string; rendu: PhaseRendue | null; cause: string | null; vers: string | null };
 
 /**
  * La traînée qu'un déplacement laisse le long de son chemin, à l'allure de son action.
@@ -311,15 +312,15 @@ export const TEINTE_DU_GESTE = '#e8dcc0';
 /** Le geste de l'entité `entite` joué par `de` : sa vignette, teinte de son rendu et son impact, ou de `TEINTE_DU_GESTE`
  *  sans rendu ; aucun pour une entité hors des natures à geste (`NATURES_A_GESTE`) ou absente du catalogue. Le rendu d'une
  *  manœuvre est celui de son coup ou de sa zone, joué sur sa cible : sa vignette n'en garde que la teinte, sans impact. */
-function geste(de: string, entite: EffectSource, cat: Catalogue, cause: string | null): EffetEmis[] {
+function geste(de: string, entite: EffectSource, cat: Catalogue, cause: string | null, vers: string | null): EffetEmis[] {
   const entree = aUnGeste(entite.kind) ? entreeDe(CATEGORY_BY_SOURCE_KIND[entite.kind], entite.id, cat) : undefined;
-  return entree ? [vignette(de, entite, entree.rendu, cat, cause)] : [];
+  return entree ? [vignette(de, entite, entree.rendu, cat, cause, vers)] : [];
 }
 
 /** La vignette de l'entité `entite` au-dessus de `de`, et ce que montre sur lui le rendu `rendu` que nomme sa donnée. */
-function vignette(de: string, entite: EffectSource, rendu: { id: string } | null | undefined, cat: Catalogue, cause: string | null = null): EffetEmis {
+function vignette(de: string, entite: EffectSource, rendu: { id: string } | null | undefined, cat: Catalogue, cause: string | null = null, vers: string | null = null): EffetEmis {
   const r = rendu ? renduParId(rendu.id, cat) : null;
-  return { quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null, cause };
+  return { quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null, cause, vers };
 }
 
 /** Un État qui prend son porteur `sur` : la vignette et le rendu que nomme sa donnée, à défaut son nom qui flotte. */
@@ -496,22 +497,22 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
  *  un combattant n'est pas posé n'en rend aucun ; une incantation ratée ne dépend que de son lanceur. Un déplacement
  *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong,
- *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son rendu ou son flottant sur son porteur (`etatGagne`, toute autre marque gagnée,
- *  aucun : elle se voit) ; le geste d'une ligne du journal, sa vignette, une par combattant et par entité, sauf celui d'une psychologie déjà là (`dejaLa`). */
+ *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son rendu ou son flottant sur son porteur (`etatGagne`) ; le geste d'une ligne du journal et la
+ *  psychologie gagnée, leur vignette, une par combattant et par entité, sauf celle d'une psychologie déjà là (`dejaLa`) ; toute autre marque gagnée, aucun : elle se voit. */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
-  const gestesVus = new Set<string>();
+  const gestesVus = new Set<string>(), cleDuGeste = (de: string, { kind, id }: EffectSource) => `${de}|${kind}|${id}`;
   /** La psychologie de cette entité que porte `de`. */
   const affliction = (de: string, { kind, id }: EffectSource) => (kind === 'psychologie' ? porteurParId(etat, de)?.psychState?.find((p) => p.type === id) : undefined);
   /** Une psychologie qu'un combattant porte déjà, qu'un jet confirme sans qu'elle le prenne de nouveau. */
   const dejaLa = (de: string, entite: EffectSource) => !!affliction(de, entite) && !evenements.some((e) => e.type === 'marqueGagnee' && e.porteur === de && e.marque.kind === entite.kind && e.marque.id === entite.id);
   return evenements.flatMap((e): EffetEmis[] => {
-    if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [etatGagne(e.porteur, e.marque, cat)] : [];
-    if (e.type === 'geste') {
-      const cle = `${e.de}|${e.entite.kind}|${e.entite.id}`;
-      if (gestesVus.has(cle) || dejaLa(e.de, e.entite)) return [];
+    if (e.type === 'marqueGagnee' && e.marque.kind !== 'psychologie') return e.marque.kind === 'etat' && !e.perte ? [etatGagne(e.porteur, e.marque, cat)] : [];
+    if (e.type === 'marqueGagnee' || e.type === 'geste') {
+      const [de, entite] = e.type === 'geste' ? [e.de, e.entite] : [e.porteur, e.marque], cle = cleDuGeste(de, entite);
+      if (gestesVus.has(cle) || dejaLa(de, entite)) return [];
       gestesVus.add(cle);
-      return geste(e.de, e.entite, cat, affliction(e.de, e.entite)?.sourceId ?? null);
+      return geste(de, entite, cat, affliction(de, entite)?.sourceId ?? null, evenements.reduce<string | null>((vers, g) => vers ?? (g.type === 'geste' && cleDuGeste(g.de, g.entite) === cle ? g.vers ?? null : null), null));
     }
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
@@ -574,7 +575,7 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
       return fin.length < 2 ? [] : [{ ...e, cases: fin.map((c, i) => (i === 0 ? { ...c, metres: 0 } : c)) }];
     }
     case 'geste':
-      return enVue(e.de) ? [e.cause === null || enVue(e.cause) ? e : { ...e, cause: null }] : [];
+      return enVue(e.de) ? [{ ...e, cause: e.cause !== null && enVue(e.cause) ? e.cause : null, vers: e.vers !== null && enVue(e.vers) ? e.vers : null }] : [];
     case 'son':
       return [e];
     default: {

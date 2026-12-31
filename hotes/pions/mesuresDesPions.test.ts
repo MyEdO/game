@@ -36,7 +36,8 @@ describe('un coup dans la mêlée', () => {
   const plateau = (...pions: HTMLElement[]) => { const el = document.createElement('div'); pions.forEach((q) => { q.classList.add('pion'); el.append(q); }); return el; };
   it('efface qui se tient devant l’attaquant ou sa cible', () => {
     const de = pion([0, 0], { classe: 'camp-ennemis' }), vers = pion([60, 0]), devantLui = pion([5, 30]), loin = pion([300, 30]);
-    expect(quiCachent(plateau(de, vers, devantLui, loin), de, vers)).toEqual([devantLui]);
+    expect(quiCachent(plateau(de, vers, devantLui, loin), de, vers, [60, -50])).toEqual([devantLui]);
+    expect(quiCachent(plateau(de, vers, loin), de, vers, [290, -30])).toEqual([loin]);
   });
 
   it('l’attaquant passe devant un voisin de sa taille, ni un géant devant le petit qu’il couvrirait', () => {

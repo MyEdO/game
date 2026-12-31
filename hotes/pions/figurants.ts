@@ -16,11 +16,17 @@ import {
   GARDE_DE,
   HARANGUE,
   RAGE,
+  RAGE_A_TERRE,
   RAMASSE,
   RECEPTIONS,
   RELEVE,
+  ROMPT,
   RUGIT_MS,
+  S_ASSOIT_MS,
+  seTraine,
+  SOIGNE,
   SOUBRESAUT,
+  TRESSAILLE,
   type NomDAssaut,
 } from '../kit/animation/assauts';
 import type { Corps } from '../kit/animation/corps';
@@ -441,10 +447,21 @@ export function leLongDeLArme(el: HTMLElement): Point[] {
   const { place, allure } = enScene(f, instant(f) ?? 0), long = f.corps.arme?.auDessus ?? 0;
   return allure.mains ? [0, 0.25, 0.5, 0.75, 1].map((part) => surLArme(f.corps, { ...place, x: place.x - PIED[0], y: 0 }, allure, long * part)) : [];
 }
+/** Où est la main libre du pion `el`, de son pied, aux unités de la figurine. */
+export function mainLibre(el: HTMLElement): Point | null {
+  const f = figurants.get(el);
+  if (!f) return null;
+  const { place, allure } = enScene(f, vuCetteImage(f)), [x, y] = mainEnScene(f.corps, place, allure, 0);
+  return [x - PIED[0], y - PIED[1]];
+}
 /** Le milieu d'un corps à terre, en arrière de son pied et au-dessus du sol, aux unités de la figurine. */
 export const DU_GISANT = [14, 9] as const;
 /** Ce qu'il reste au sol sous les yeux de tous, avant que le plateau dise qu'il y est. */
 const RESTE_A_TERRE_MS = 4000;
+/** Sa chute finie à `ms`, `f` gît : ce qu'il fait ensuite part de là. */
+function finirDeTomber(f: Figurant, ms: number): void {
+  if (f.tombe !== null && f.tombe + FIN_DE_LA_CHUTE_MS <= ms) Object.assign(f, { jeu: [...tous(f)], tombe: null });
+}
 /** Le pion `el` reçoit à `choc` millisecondes un coup de qui se tient du côté `dx` : il le prend, le pare ou l'évite, et tombe
  *  s'il gît après lui ; `aTerre`, il ne se relève pas de celui qui l'a renversé. */
 export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: number, choc: number, vitesse: number, aTerre: boolean): void {
@@ -452,6 +469,7 @@ export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: nu
   if (!f || mouvementReduit()) return;
   const joue: readonly Temps[] = RECEPTIONS[issue], reste = aTerre && issue === 'critique', abattu = aTerre && issue === 'touche', pas = reste ? joue.slice(0, joue.findIndex(([, , posture]) => posture === 'assis')) : issue === 'critique' ? [...joue, [joue[joue.length - 1][0] + 260, 0, 'garde'] as Temps] : abattu ? joue.map(([t, x, posture, rythme, q]): Temps => [t, x, posture, rythme, posture === 'plie' ? { ...q, ...ACHEVE } : q]) : joue;
   const sens: Sens = dx < 0 ? -1 : dx > 0 ? 1 : f.sens, fin = choc + pas[pas.length - 1][0] + (reste || abattu ? RESTE_A_TERRE_MS : 60), t0 = depart(f, fin, vitesse);
+  finirDeTomber(f, t0 + choc);
   if (f.couche && f.tombe === null) {
     const gite = -DANS_SA_CASE * tourneVers(f);
     if (issue === 'touche' || issue === 'critique') f.jeu = [...f.jeu.filter(([t]) => t < t0 + choc), ...SOUBRESAUT.map(([t, , ...reste]): Temps => [t0 + choc + t, gite, ...reste])];
@@ -464,21 +482,43 @@ export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: nu
   const pose = (posture: Temps[2]) => (posture === 'pare' ? { ...(f.corps.arme?.corde ? ARC_EN_TRAVERS : {}), ...(f.emoi === 'deroute' ? A_GENOUX : {}) } : {});
   ajouter(f, surPlace(pas, sens).map(([t, x, posture, rythme, retouches]): Temps => [Math.max(0, choc + t), x, posture, rythme, { ...retouches, ...pose(posture) }]), fin, vitesse);
 }
+/** Où le pion `el` tient à `ms` millisecondes l'arme qu'il lève pour parer, de son pied, aux unités de la figurine ; `null` sans elle. */
+export function ouIlPare(el: HTMLElement, ms: number): Point | null {
+  const f = figurants.get(el);
+  if (!f?.arme || f.couche) return null;
+  const { place, allure } = enScene(f, (instant(f) ?? 0) + ms);
+  if (!allure.mains) return null;
+  const [x, y] = surLArme(f.corps, place, allure, 0.45 * (f.corps.arme?.auDessus ?? 0));
+  return [x - PIED[0], y - PIED[1]];
+}
 /** Le pion `el` rugit, `t0` millisecondes plus tard, tourné vers `sens` ; il se ramasse pour s'élancer `elan` millisecondes après, au lieu de se remettre en garde. */
 export const rugir = (el: HTMLElement, t0: number, vitesse: number, sens?: Sens, elan?: number): void => clamer(el, elan === undefined ? RAGE : [...RAGE.filter(([t]) => t < RUGIT_MS[1]), [elan, 0, ...RAMASSE]], t0, vitesse, sens);
 /** Le pion `el` encourage les siens, `t0` millisecondes plus tard. */
 export const haranguer = (el: HTMLElement, t0: number, vitesse: number): void => clamer(el, HARANGUE, t0, vitesse);
-/** Le pion `el` manque ce qu'il tentait : il en baisse la tête. */
-export function depiter(el: HTMLElement | null, vitesse: number): void {
+/** Le pion `el`, debout, joue `jeu` à la suite de ce qu'il fait, `t0` millisecondes plus tard, tourné du côté `dx`. */
+function enchainer(el: HTMLElement | null, jeu: readonly Temps[], t0: number, vitesse: number, dx = 0): void {
   const f = el && figurants.get(el);
-  if (f && !f.couche && !mouvementReduit()) ajouter(f, DEPIT, DEPIT[DEPIT.length - 1][0], vitesse);
-}
-/** Le pion `el` joue `jeu`, la bouche ouverte pendant `RUGIT_MS`. */
-function clamer(el: HTMLElement, jeu: readonly Temps[], t0: number, vitesse: number, sens?: Sens): void {
-  const f = figurants.get(el);
   if (!f || f.couche || mouvementReduit()) return;
-  const duree = jeu[jeu.length - 1][0], de = depart(f, t0 + duree, vitesse) + t0;
-  if (sens) tourner(f, sens, de + VOLTE_MS);
+  const fin = t0 + jeu[jeu.length - 1][0], sens: Sens = dx ? dx < 0 ? -1 : 1 : tourneVers(f);
+  tourner(f, sens, depart(f, fin, vitesse) + t0 + VOLTE_MS);
+  ajouter(f, plusTard(surPlace(jeu, sens), t0), fin, vitesse);
+}
+/** Le pion `el` manque ce qu'il tentait : il en baisse la tête. */
+export const depiter = (el: HTMLElement | null, vitesse: number): void => enchainer(el, DEPIT, 0, vitesse);
+/** Le pion `el` panse qui se tient du côté `dx`, ou se panse (`null`). */
+export const soigner = (el: HTMLElement, dx: number | null, t0: number, vitesse: number): void => enchainer(el, dx === null ? SOIGNE.soi : SOIGNE.autre, t0, vitesse, dx ?? 0);
+/** Le pion `el` sursaute au cri qui vient du côté `dx`. */
+export const tressaillir = (el: HTMLElement, dx: number, t0: number, vitesse: number): void => enchainer(el, TRESSAILLE, t0, vitesse, dx);
+/** Le pion `el` rompt le combat avec qui se tient du côté `dx`. */
+export const rompre = (el: HTMLElement, dx: number, t0: number, vitesse: number): void => enchainer(el, ROMPT, t0, vitesse, dx);
+/** Le pion `el` joue `debout`, ou crie d'où il gît, la bouche ouverte pendant `RUGIT_MS`. */
+function clamer(el: HTMLElement, debout: readonly Temps[], t0: number, vitesse: number, sens?: Sens): void {
+  const f = figurants.get(el);
+  if (!f || mouvementReduit()) return;
+  const jeu = f.couche ? RAGE_A_TERRE : debout, duree = jeu[jeu.length - 1][0], de = depart(f, t0 + duree, vitesse) + t0;
+  finirDeTomber(f, de);
+  /** À terre, il crie du côté où il est tombé. */
+  if (sens && !f.couche) tourner(f, sens, de + VOLTE_MS);
   f.rage = de;
   f.jeu = [...f.jeu.filter(([t]) => t < de), ...plusTard(surPlace(jeu, tourneVers(f)), de)];
 }
@@ -515,11 +555,20 @@ export function seRetourne(el: HTMLElement, xs: readonly number[]): number {
   const f = figurants.get(el), dx = xs.slice(1).map((x, i) => x - xs[i]).find((d) => Math.abs(d) > 1);
   return f && dx !== undefined && Math.sign(dx) !== tourneVers(f) ? SE_RETOURNE_MS : 0;
 }
-/** Le pion `el` court le long de `pas`, la durée de chacun, ses mètres et de combien il va à droite de l'écran, à partir de `t0` ; qui charge se ramasse d'abord (`ELAN_DE_CHARGE_MS`). */
+/** Le pion `el` court le long de `pas`, ou s'y traîne s'il gît, la durée de chacun, ses mètres et de combien il va à droite de l'écran, à partir de `t0` ; qui charge se ramasse d'abord (`ELAN_DE_CHARGE_MS`). */
 export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, metres: number, dx: number])[], t0: number, vitesse: number, charge = false): void {
   const f = figurants.get(el);
   if (!f || !pas.length || mouvementReduit()) return;
   const duree = pas.reduce((d, [ms]) => d + ms, 0), de = depart(f, t0 + duree + 300 + (charge ? ATTEND_SON_COUP_MS : 0), vitesse) + t0, etapes: [number, number][] = [[de, 0]];
+  if (f.couche) {
+    const traine = Math.max(0, de - S_ASSOIT_MS), dx = pas.reduce((x, [, , d]) => x + d, 0);
+    finirDeTomber(f, traine);
+    if (Math.abs(dx) > 1) tourner(f, dx < 0 ? 1 : -1, traine + S_ASSOIT_MS);
+    const jeu = plusTard(surPlace(seTraine(duree), tourneVers(f)), traine);
+    f.horloge!.effect!.updateTiming({ duration: Math.max(f.horloge!.effect!.getTiming().duration as number, jeu[jeu.length - 1][0]) });
+    f.jeu = [...f.jeu.filter(([t]) => t < traine), ...jeu];
+    return;
+  }
   let droit = true;
   for (const [ms, metres, dx] of pas) {
     const [t, chemin] = etapes[etapes.length - 1];

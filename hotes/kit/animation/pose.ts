@@ -144,10 +144,10 @@ export function angleSurLEpaule(corps: Corps, [x, y]: Point, torse = 0, dessus =
 export const epauleLevee = (corps: Corps, direction: number): number => (corps.epaules ? 0.075 * -corps.epaules[1][1] * Math.max(0, Math.cos(direction)) : 0);
 /** Au-delà, l'épaule du fond est déjà cachée par le dos. */
 const EFFACEE = 1.4;
-/** L'épaule du bras `i` d'un corps vu de profil, le buste tourné de `torse` ; très en avant, elle monte à son menton, qu'elle couvre. */
+/** L'épaule du bras `i` d'un corps vu de profil, le buste tourné de `torse`. */
 export function epauleDeProfil(corps: Corps, i: 0 | 1, torse = 0): Point {
   const dessinees = corps.epaules ?? corps.deCote?.epaules;
-  if (dessinees) return [dessinees[i][0] + (i ? torse : -Math.min(torse, EFFACEE)) * 0.05 * -dessinees[i][1], dessinees[i][1] * (1 + (i ? 0.1 * adoucie(borne((torse - 2.8) / 1.2)) : 0))];
+  if (dessinees) return [dessinees[i][0] + (i ? torse : -Math.min(torse, EFFACEE)) * 0.05 * -dessinees[i][1], dessinees[i][1]];
   const { epaule } = corps.bras![i];
   return [(epaule[0] * (i ? 4.5 : 2)) / 9 + (i ? 1 : -1) * torse * 0.34 * corps.bras![1].epaule[0], epaule[1]];
 }

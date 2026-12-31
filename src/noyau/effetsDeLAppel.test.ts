@@ -157,7 +157,7 @@ describe('effetsDeLAppel — chaque attaque naturelle se peint de son propre cou
 
   it('le geste d’une manœuvre : sa vignette à la teinte de son rendu, dont l’impact reste à son coup sur la cible (#5876)', () => {
     const geste: Evenement = { type: 'geste', de: 'a', entite: { kind: 'manoeuvre', id: 'morsure' } };
-    expect(effetsDeLAppel({ ...ETAT, catalogue: NATURELLES }, [geste])).toEqual([{ quoi: 'geste', de: 'a', entite: { kind: 'manoeuvre', id: 'morsure' }, couleur: '#a8281e', rendu: null, cause: null }]);
+    expect(effetsDeLAppel({ ...ETAT, catalogue: NATURELLES }, [geste])).toEqual([{ quoi: 'geste', de: 'a', entite: { kind: 'manoeuvre', id: 'morsure' }, couleur: '#a8281e', rendu: null, cause: null, vers: null }]);
   });
 });
 
@@ -257,13 +257,19 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
 
   it('un geste : la vignette de son entité sur son auteur, teinte et impact du rendu que la donnée nomme, la vignette seule sans rendu ; une par entité et par auteur ; aucune pour une entité sans rendu de geste ou absente (#5876)', () => {
     const geste = (de: string, kind: 'psychologie' | 'trait' | 'action' | 'etat', id: string): Evenement => ({ type: 'geste', de, entite: { kind, id } });
-    expect(effetsDeLAppel(ETAT, [geste('a', 'psychologie', 'frenesie')])).toEqual([{ quoi: 'geste', de: 'a', entite: { kind: 'psychologie', id: 'frenesie' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: expect.objectContaining({ id: 'impact' }) }, cause: null }]);
+    expect(effetsDeLAppel(ETAT, [geste('a', 'psychologie', 'frenesie')])).toEqual([{ quoi: 'geste', de: 'a', entite: { kind: 'psychologie', id: 'frenesie' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: expect.objectContaining({ id: 'impact' }) }, cause: null, vers: null }]);
     expect(effetsDeLAppel(ETAT, [geste('a', 'trait', 'stupide'), geste('a', 'trait', 'stupide'), geste('b', 'trait', 'stupide'), geste('a', 'action', 'mouvement')])).toEqual([
-      { quoi: 'geste', de: 'a', entite: { kind: 'trait', id: 'stupide' }, couleur: TEINTE_DU_GESTE, rendu: null, cause: null },
-      { quoi: 'geste', de: 'b', entite: { kind: 'trait', id: 'stupide' }, couleur: TEINTE_DU_GESTE, rendu: null, cause: null },
-      { quoi: 'geste', de: 'a', entite: { kind: 'action', id: 'mouvement' }, couleur: TEINTE_DU_GESTE, rendu: null, cause: null },
+      { quoi: 'geste', de: 'a', entite: { kind: 'trait', id: 'stupide' }, couleur: TEINTE_DU_GESTE, rendu: null, cause: null, vers: null },
+      { quoi: 'geste', de: 'b', entite: { kind: 'trait', id: 'stupide' }, couleur: TEINTE_DU_GESTE, rendu: null, cause: null, vers: null },
+      { quoi: 'geste', de: 'a', entite: { kind: 'action', id: 'mouvement' }, couleur: TEINTE_DU_GESTE, rendu: null, cause: null, vers: null },
     ]);
     expect(effetsDeLAppel(ETAT, [geste('a', 'etat', 'en-flammes'), geste('a', 'trait', 'inconnu')])).toEqual([]);
+  });
+
+  it('un geste nomme qui il vise, dès que l’une de ses lignes le dit', () => {
+    const agit = (vers?: string): Evenement => ({ type: 'geste', de: 'a', entite: { kind: 'action', id: 'mouvement' }, ...(vers ? { vers } : {}) });
+    expect(effetsDeLAppel(ETAT, [agit(), agit('b')])).toMatchObject([{ quoi: 'geste', de: 'a', vers: 'b' }]);
+    expect(effetsDeLAppel(ETAT, [agit()])).toMatchObject([{ quoi: 'geste', de: 'a', vers: null }]);
   });
 
   it('une psychologie se voit quand elle prend, et se tait quand un jet la confirme', () => {
@@ -277,7 +283,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     const [effraye, autre] = ETAT.battle!.combatants, avec = (sourceId?: string) => ({ ...ETAT, battle: { ...ETAT.battle!, combatants: ETAT.battle!.combatants.map((c) => (c === effraye ? { ...c, psychState: [{ type: 'peur', ...(sourceId ? { sourceId } : {}) }] } : c)) } }) as typeof ETAT;
     const evenements: Evenement[] = [{ type: 'geste', de: effraye.id, entite: { kind: 'psychologie', id: 'peur' } }, { type: 'marqueGagnee', porteur: effraye.id, marque: { kind: 'psychologie', id: 'peur' }, perte: null }];
     expect(effetsDeLAppel(avec(autre.id), evenements)).toMatchObject([{ quoi: 'geste', de: effraye.id, cause: autre.id }]);
-    expect(effetsDeLAppel(avec(), evenements)).toMatchObject([{ quoi: 'geste', de: effraye.id, cause: null }]);
+    expect(effetsDeLAppel(avec(), evenements)).toMatchObject([{ quoi: 'geste', de: effraye.id, cause: null, vers: null }]);
   });
 
   it('les flottants d’un coup à son arrivée : ses Blessures, critiques à leur teinte, encaissé, hors de combat ; paré ou esquivé, raté', () => {
@@ -315,15 +321,16 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(unSeul({ type: 'emis', evt: 'dice_roll', payload: undefined })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.des } });
   });
 
-  it('un État gagné flotte sur son porteur, à son nom ; toute autre marque gagnée ne rend rien : elle se voit (#5876)', () => {
+  it('un État gagné flotte sur son porteur, à son nom ; une psychologie gagnée montre son geste ; toute autre marque gagnée ne rend rien : elle se voit (#5876)', () => {
     expect(unSeul({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
-    expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'psychologie', id: 'frenesie' }, perte: null }])).toEqual([]);
+    expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'psychologie', id: 'frenesie' }, perte: null }])).toMatchObject([{ quoi: 'geste', de: 'b', entite: { id: 'frenesie' } }]);
+    expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'maladie', id: 'galopante' }, perte: null }])).toEqual([]);
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: 'tour' }])).toEqual([]);
   });
 
   it('un État gagné dont la donnée nomme un rendu le montre sous sa vignette, au lieu de son nom', () => {
     const brise = (perte: 'tour' | null): Evenement => ({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'brise' }, perte });
-    expect(effetsDeLAppel(ETAT, [brise(null)])).toEqual([{ quoi: 'geste', de: 'b', entite: { kind: 'etat', id: 'brise' }, couleur: '#c060c0', rendu: { visuel: 'deroute', son: null }, cause: null }]);
+    expect(effetsDeLAppel(ETAT, [brise(null)])).toEqual([{ quoi: 'geste', de: 'b', entite: { kind: 'etat', id: 'brise' }, couleur: '#c060c0', rendu: { visuel: 'deroute', son: null }, cause: null, vers: null }]);
     expect(effetsDeLAppel(ETAT, [brise('tour')])).toEqual([]);
   });
 

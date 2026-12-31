@@ -1686,10 +1686,10 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // TRACE des jets qu'aucune SURFACE n'a montrés — AVANT la conséquence : le dé se lit d'abord, l'effet
   // ensuite, comme dans la fenêtre qui ne s'est pas ouverte.
   const traces = unwitnessedTraceLines(get, step, unwitnessed, rowSurface);
-  // L'auteur des lignes de l'étape, et l'entité de son geste (`meta.source`) : son jet comme sa conséquence la nomment ;
+  // L'auteur des lignes de l'étape, l'entité de son geste (`meta.source`) et qui s'y oppose : son jet comme sa conséquence les nomment ;
   // une étape de trajet sans acteur a pour auteur la compagnie qui marche. #5876
   const voyageurs = voyageursDuMeta(step.meta);
-  const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source } : voyageurs === 'groupe' ? {} : { actorId: voyageurs.compagnie };
+  const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source, targetId: step.meta?.opposed?.attackerId } : voyageurs === 'groupe' ? {} : { actorId: voyageurs.compagnie };
   for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
   if (rowSurface === 'pv') noterAuProcesVerbal(get, set, step, traces.map(({ entree }) => entree));
   // FENÊTRE D'INSERTION (#1508) ouverte le temps que l'applier — et la continuation qui le suit —

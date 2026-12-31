@@ -135,11 +135,11 @@ export function adversairesDe(de: HTMLElement, pions: Iterable<HTMLElement>): Po
   return [...pions].filter((q) => q.matches('.camp-ennemis') !== de.matches('.camp-ennemis') && !q.matches('.couche, .sorti')).map(piedDe).sort((a, b) => loin(a) - loin(b)).slice(0, FACE_A_LUI);
 }
 const FACE_A_LUI = 6;
-/** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne ; un geste, sur tous ceux qu'il prend `ensemble`, et sur qui le cause. */
+/** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne ; un geste, sur qui il vise, tous ceux qu'il prend `ensemble`, et qui le cause. */
 export function impactDe(e: Effet, figureDe: (id: string) => HTMLElement | null, centre: Plateau['centre'], tous: readonly string[] = []): Point[] | null {
   if (e.quoi !== 'coup' && e.quoi !== 'incantation' && e.quoi !== 'zone' && e.quoi !== 'geste') return null;
   const pied = (id: string | null): Point[] => { const figure = id === null ? null : figureDe(id); return figure ? [piedDe(figure)] : []; };
-  const sur = e.quoi === 'zone' ? [centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0), ...tous.flatMap(pied)] : e.quoi === 'geste' ? [e.de, ...tous.slice(1), e.cause].flatMap(pied) : [e.vers, ...tous.slice(1)].flatMap(pied);
+  const sur = e.quoi === 'zone' ? [centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0), ...tous.flatMap(pied)] : e.quoi === 'geste' ? [e.de, e.vers, ...tous.slice(1), e.cause].flatMap(pied) : [e.vers, ...tous.slice(1)].flatMap(pied);
   return sur.length ? e.quoi === 'geste' ? sur : [...sur, ...pied(e.de)] : null;
 }
 /** Ce qu'occupe un mot au-dessus d'un pion ou sous son socle, aux unités de la figurine : sa demi-largeur, sa hauteur, celle où il se peint, et de combien il descend pour passer sous le socle. */
@@ -182,7 +182,7 @@ export function annonceDuCoupSurUnAllie(c: Coup): { flash: string | null; ruban:
 /** Ce qui emporte `de` contre `vers`, l'un des siens, au moment du `pas` : le geste d'une Psychologie qu'il porte. */
 export function emporteContreLesSiens(de: string, vers: string, { plateau, marques }: Pick<Pas, 'plateau' | 'marques'>): DuGeste | null {
   const camp = (id: string) => plateau.find((c) => c.id === id)?.camp, mal = (marques[de] ?? []).find(({ id }) => id.kind === 'psychologie');
-  return mal && de !== vers && camp(de) === camp(vers) ? { quoi: 'geste', de, entite: mal.id, couleur: mal.couleur, rendu: null, cause: null } : null;
+  return mal && de !== vers && camp(de) === camp(vers) ? { quoi: 'geste', de, entite: mal.id, couleur: mal.couleur, rendu: null, cause: null, vers: null } : null;
 }
 /** De combien un mot passe au-dessus de la jauge de qui harangue : son arme levée se voit. */
 export const L_ARME_LEVEE = 34;

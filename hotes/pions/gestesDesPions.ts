@@ -48,8 +48,16 @@ export function devant(pions: HTMLElement, el: HTMLElement, de: HTMLElement | nu
   return [...pions.querySelectorAll<HTMLElement>(':scope > .pion')].filter((q) => q !== el && q !== de && Number(q.dataset.py) > y && (couvre(q) || barre(q)));
 }
 
-/** Ceux qui cachent le coup de `de` à `vers`. */
-export const quiCachent = (pions: HTMLElement, de: HTMLElement | null, vers: HTMLElement): HTMLElement[] => [...devant(pions, vers, de), ...(de ? devant(pions, de, vers) : [])];
+/** Ceux qui se tiennent autour de `el`, derrière lui, et couvrent ce qui s'élève de son corps à terre ; pas ceux de `sauf`. */
+export const auDessusDuCorps = (pions: HTMLElement, el: HTMLElement, sauf: HTMLElement | null): HTMLElement[] => {
+  const s = Number(el.style.getPropertyValue('--s')) || 1, [x, y] = [Number(el.dataset.px), Number(el.dataset.py)];
+  return [...pions.querySelectorAll<HTMLElement>(':scope > .pion')].filter((q) => q !== el && q !== sauf && Number(q.dataset.py) <= y && y - Number(q.dataset.py) < 2 * ETENDU * s && Math.abs(Number(q.dataset.px) - x) < 1.6 * ETENDU * s);
+};
+/** Ceux qui cachent le coup de `de` à `vers`, ou ce qu'il ouvre `la` où il touche. */
+export function quiCachent(pions: HTMLElement, de: HTMLElement | null, vers: HTMLElement, [x, y]: Point): HTMLElement[] {
+  const surLui = [...pions.querySelectorAll<HTMLElement>(':scope > .pion')].filter((q) => { const s = Number(q.style.getPropertyValue('--s')) || 1, pied = Number(q.dataset.py); return q !== de && q !== vers && pied > Number(vers.dataset.py) && Math.abs(Number(q.dataset.px) - x) < DEBOUT * s && y < pied && y > pied - (parseFloat(q.style.getPropertyValue('--haut')) || 106) * s; });
+  return [...devant(pions, vers, de), ...(de ? devant(pions, de, vers) : []), ...surLui];
+}
 
 /** Fait passer `de` par-dessus `vers`, devant lui, le temps que son arme s'y abatte (`ms`). */
 export function surplomber(de: HTMLElement, vers: HTMLElement, ms: number): void {

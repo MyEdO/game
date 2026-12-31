@@ -159,6 +159,8 @@
 .combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause),
 .combat-ecran.recit-pose .marques-d-etat { visibility: hidden; }
 .pion > :is(.marques-d-etat, .calque-d-effets), .pion.en-jeu > .figurant { transition: opacity .2s; }
+/* entre deux actions, les noms d'États ne clignotent pas : ils reviennent quand le plateau se tait */
+.pions:not(.dit) .marques-d-etat { transition-delay: .7s; }
 .pions.dit .marques-d-etat, .pion.dit:not([data-emoi]) > .calque-d-effets { opacity: 0; }
 .pion.gisant:not(:hover) > .marques-d-etat { visibility: hidden; }
 .pion.en-retrait:not(.actif, .cible) > :is(.figurant, .figurine) { opacity: .4; }

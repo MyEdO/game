@@ -53,7 +53,7 @@ import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../../data/
 import { actorIn, entreesDesFaits, inBattleId, porteurParId, coqueParId } from '../monde/combatants';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
-import { touchActors } from '../combatOrParty';
+import { montrerLEchec, touchActors } from '../combatOrParty';
 import { crochetDuSol, lacherAuSol } from '../objetsAuSol';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { isOutOfAction, retirerLEtat, COND, sansReactionAuxEtats, sortirDeLaRencontre, finDEffet } from '../../engine/conditions';
@@ -393,7 +393,10 @@ export const TABLES = {
       const gain = statuQuo ? null : gagnerALOppose(get, gagnant, mover, 'testOpposeGagne');
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       set(touchActors(get()));
-      return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
+      const applique = [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)];
+      journaliser(get, set, applique, 'information', { actorId: mover.id, targetId: opposant.id, entite: step.meta?.source });
+      if (!success) montrerLEchec(get(), mover.id);
+      return applique.length ? { applique, dejaDites: true } : {};
     },
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 86 l.17
     battement: (get, set, step) => {

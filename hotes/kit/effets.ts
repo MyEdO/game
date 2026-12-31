@@ -922,12 +922,12 @@ export const VISUELS = {
     const r = hasard(graine);
     /** Une aura d'un seul tenant : des pointes autour de son corps, tirées vers le haut. */
     const pointes = Array.from({ length: 36 }, (_, i) => ({ a: ((i + (r() - 0.5) * 0.7) / 36) * Math.PI * 2, l: i % 2 ? 0.05 * r() : 0.25 + r() ** 1.4, o: r() * 6 }));
-    const gouttes = gerbe(r, 12, { v: [50, 120], t: [1, 2], ouverture: 2.4, axe: -Math.PI / 2, d: [60, 620] });
+    const gouttes = gerbe(r, 12, { v: [50, 120], t: [1, 2], ouverture: 2.4, axe: -Math.PI / 2, d: [60, 440] });
     return {
-      dureeMs: 1250,
+      dureeMs: 960,
       derriere(ctx, ms) {
         const cri = Math.max(cloche(fenetre(ms, 60, 420)), cloche(fenetre(ms, 430, 860)));
-        const sort = sortie(fenetre(ms, 0, 130)) * (1 - fenetre(ms, 900, 1200) ** 2);
+        const sort = sortie(fenetre(ms, 0, 130)) * (1 - fenetre(ms, 810, 930) ** 2);
         for (const [plus, large, teinte] of [[2, 1, ENCRE], [0, 1, sang], [0, 0.4, melange(couleur, '#ff5a30', 0.6)]] as const) if (sort > 0.02) {
           polygone(ctx, pointes.map(({ a, l, o }): Point => {
             const haut = Math.max(0, -Math.sin(a)), jet = l * (7 + 17 * haut) * (0.35 + 0.65 * cri + 0.12 * Math.sin(ms / 28 + o)) * large, tour = 0.5 + 0.5 * sort;

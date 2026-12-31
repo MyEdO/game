@@ -15,9 +15,14 @@ import {
   estJoue,
   frapper,
   immobiliser,
+  ouIlPare,
   recevoir,
+  rompre,
+  rugir,
+  soigner,
   tenir,
   tirer,
+  tressaillir,
 } from './figurants';
 import { laisserLaPlace, placesDe } from './mesuresDesPions';
 
@@ -90,6 +95,39 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(horloges.length).toBe(avant + 1);
     eprouver(saisi, null, false, 1);
     expect(saisi.dataset.emoi).toBeUndefined();
+  });
+
+  it('à terre, se traîne et crie sans se relever', () => {
+    const el = poser(ORC, 1);
+    tenir(el, true, 1); a(el, 4000); horloges[horloges.length - 1].currentTime = null;
+    const vu = (ms: number) => { const n = appels.length; a(el, ms); return appels.slice(n).join(); };
+    courir(el, [[900, 3, 60]], 300, 1);
+    const [assis, pousse] = [vu(400), vu(700)];
+    expect(pousse).not.toBe(assis);
+    expect(estJoue(el)).toBe(true);
+    horloges[horloges.length - 1].currentTime = null;
+    rugir(el, 0, 1, -1);
+    expect(vu(700)).not.toBe(vu(0));
+  });
+
+  it('se penche sur qui il soigne, rompt et sursaute sur sa case, et reprend sa garde', () => {
+    for (const joue of [(el: HTMLElement) => soigner(el, 20, 100, 1), (el: HTMLElement) => soigner(el, null, 0, 1), (el: HTMLElement) => rompre(el, -20, 0, 1), (el: HTMLElement) => tressaillir(el, -20, 300, 1)]) {
+      const el = poser(ORC, -1), avant = horloges.length;
+      joue(el);
+      expect(horloges.length).toBe(avant + 1);
+      const vu = (part: number): [string, number] => { const n = appels.length, [x] = a(el, horloges[avant].duree * part); return [appels.slice(n).join(), x]; };
+      const [repos, ...bouge] = [0, 0.4, 0.55, 0.7].map(vu);
+      expect(bouge.every(([dessin, x]) => Math.abs(x) <= DEMI_CASE && dessin !== repos[0])).toBe(true);
+    }
+  });
+
+  it('pare de l’arme qu’il lève devant lui, et ne pare rien à terre', () => {
+    const el = poser(ORC, 1);
+    recevoir(el, 'pare', 20, 400, 1, false);
+    const [x, y] = ouIlPare(el, 400)!;
+    expect([x > 5, y < -20]).toEqual([true, true]);
+    tenir(el, true, 1);
+    expect(ouIlPare(el, 400)).toBeNull();
   });
 
   it('au repos, le peint une fois, sans horloge', () => {

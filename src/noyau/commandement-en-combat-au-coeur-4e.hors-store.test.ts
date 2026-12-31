@@ -123,6 +123,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       vif(H).characteristics.force = 10;
       imposerLesD100(50, 1);
       const { opposant, cibles, difficulty, net } = intimider(E[1].id);
+      expect(banc.getState().battle!.log.some((e) => e.actorId === H.id && e.targetId === opposant && e.entite?.id === 'intimider')).toBe(true);
       expect([opposant, cibles[0], difficulty], 'le meilleur Calme, l’adversaire choisi d’abord').toEqual([E[2].id, E[1].id, 'intermediaire']);
       const touchees = Math.max(0, bonusDeForce(vif(H), DUEL_4E) + net);
       expect([touchees > 0, touchees < 3], 'prémisse : la Peur touche certains adversaires, pas tous').toEqual([true, true]);

@@ -50,7 +50,7 @@ import {
 } from '../engine/trauma';
 import { t } from '../i18n';
 import { payFromGroup } from './bourseFlow';
-import { touchActors } from './combatOrParty';
+import { montrerLEchec, touchActors } from './combatOrParty';
 import {
   passerLeTestSansObjet,
   passerLEtapeCourante,
@@ -451,7 +451,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
       const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
       const r = avecLesDus(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
       log.push(...(r.log.length ? r.log : [{ sorte: 'plaie' as const, issue: 'nonSoignee' as const, nom: nomDe(target) }]));
-      if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
+      if (r.healed > 0 && !st.battle) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
       break;
     }
     case 'bandage':
@@ -493,7 +493,8 @@ function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJourna
 
 /** La sortie d'un soin, en combat comme hors de lui : l'Action du soigneur, et son tour dans le Round de l'infirmerie. */
 function finirLeSoin(get: Get, set: Set, ph: SoinJoue, log: EntreeDuJournal[]): void {
-  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin');
+  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins', vers: ph.targetId }, log, 'soin');
+  if (!ph.success) montrerLEchec(get(), ph.healerId);
   const { medic } = get();
   if (medic?.soigneursDuRound) set({ medic: { ...medic, soigneurId: undefined, soigneursDuRound: [...medic.soigneursDuRound, ph.healerId] } });
 }

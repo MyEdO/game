@@ -3,7 +3,19 @@
  */
 import { figurineDe } from '../../../src/hote/galerieDesPions';
 import { mainAuPoint, mainEnScene, peindreActeur, peindreLaMain, type Place, surLArme } from '../../kit/animation/acteur';
-import { ASSAUTS, CHUTE, EMOIS, RAGE, RECEPTIONS, RELEVE, REVIENT, RUGIT_MS, type NomDAssaut } from '../../kit/animation/assauts';
+import {
+  ASSAUTS,
+  CHUTE,
+  EMOIS,
+  RAGE,
+  RAGE_A_TERRE,
+  RECEPTIONS,
+  RELEVE,
+  REVIENT,
+  RUGIT_MS,
+  seTraine,
+  type NomDAssaut,
+} from '../../kit/animation/assauts';
 import type { Corps } from '../../kit/animation/corps';
 import { RIEN } from '../../kit/animation/enScene';
 import { enMarche, porter } from '../../kit/animation/gestes';
@@ -250,7 +262,7 @@ const sAgenouille: GesteDuBanc = (ctx, ms, l, h) => {
 export const GESTES_DU_BANC: Readonly<Record<string, Readonly<Record<string, GesteDuBanc>>>> = {
   Bouger: {
     Marcher: va(PAS), Courir: va(COURSE),
-    "S'agenouiller": sAgenouille,
+    "S'agenouiller": sAgenouille, 'Se traîner à terre': joue([[0, -26, 'surLeDos'], ...depuis(seTraine(1400), 400), [2900, -26, 'surLeDos']]),
   },
   Frapper: {
     "Coup d'épée": joue([[0, 0, 'garde'], [700, 0, 'garde'], [1050, 0, 'elan', 'doux'], [1230, 0, 'fente', 'sec'], [1400, 0, 'suite', 'jete'], [1650, 0, 'suite'], [2150, 0, 'garde'], [2700, 0, 'garde']], 'epee', 156, 2),
@@ -261,7 +273,7 @@ export const GESTES_DU_BANC: Readonly<Record<string, Readonly<Record<string, Ges
     Parer: pare, Esquiver: joue(recoit(RECEPTIONS.manque)), Rouler: roule, Encaisser: joue(recoit(RECEPTIONS.touche)), 'Être projeté': joue(recoit([...RECEPTIONS.critique, ...depuis(REVIENT, 3640)], PROJETE_MS), 'epee', 240, 62, enleve, poudroie(PROJETE_MS, [1005, 2, 0.5], [1415, -84, 0.85], [1565, -110, 0.85])),
     'Tomber, se relever': joue([[0, 0, 'garde'], [230, 0, 'garde'], [500, 0, 'garde', 'doux', { bassin: [0.2, 0.13], penche: 18, hoche: -7, pres: [-0.5, 0, 14], arme: [98, 0.84, 62], libre: [138, 0.8] }], ...depuis(CHUTE.slice(1), 500), [1700, -26, 'surLeDos'], ...depuis(RELEVE, 1760), [4740, 0, 'garde']], 'epee', 138, 16, undefined, poudroie(4740, [545, 21, 0.45], [915, -10, 0.85], [1060, -36, 0.85])),
   },
-  Montrer: { Crier: crie, 'Prendre peur': eprouve('effroi'), 'Perdre courage': eprouve('deroute'), "Lever son arme": joue(LEVE, 'epee', 185, 0), 'Se retourner': seRetourne },
+  Montrer: { Crier: crie, 'Crier à terre': joue([[0, -26, 'surLeDos'], ...depuis(RAGE_A_TERRE, 500), [2900, -26, 'surLeDos']]), 'Prendre peur': eprouve('effroi'), 'Perdre courage': eprouve('deroute'), "Lever son arme": joue(LEVE, 'epee', 185, 0), 'Se retourner': seRetourne },
   Tirer: { Arc: tire('arc', 'arc'), Pistolet: tire('poing', 'pistolet'), Arbalète: tire('arbalete', 'arbalete'), 'Lancer un sort': tire('sort', 'epee') },
   Porter: { 'Donner, reprendre': donne, Ramasser: ramasse, Lanterne: va(PAS, (ms) => [['eclaire', lanterne(ms)], null]), Torche: va(PAS, (ms) => [null, ['torche', torche(ms, 1, 0.22)]]), "Épée à l'épaule": va(PAS, () => [null, ['epaule', 'arme']], 'epee') },
 };
