@@ -36,6 +36,8 @@ import { recordDIds, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { voieDeGroupeSchema } from '../../grammaire/dressage';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema, soinDeLAchevementSchema } from '../../grammaire/ouvrage';
+import { listeCle } from '../../grammaire/collection-cle';
+import { siteDActiviteSchema } from '../../grammaire/etatMagique';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
@@ -228,6 +230,8 @@ const doc = document(
     enGeole: activiteEnGeoleSchema.optional(),
     /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
     pasApresLaBanque: z.literal(true).optional(),
+    /** Où le lanceur accomplit son Rituel. VDM 13 l.11 */
+    sites: listeCle(siteDActiviteSchema, 'id').optional(),
     evasion: evasionSchema.optional(),
     /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 21 l.289 */
     armeAuChoix: z.literal(true).optional(),
@@ -349,6 +353,7 @@ const doc = document(
     },
     pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
+    sites: { label: 'Sites', hint: 'Où accomplir le Rituel : s’offre celui qui remplit sa condition ou change son NI' },
     evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },

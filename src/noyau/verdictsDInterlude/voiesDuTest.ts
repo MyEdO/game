@@ -42,6 +42,8 @@ import { activiteDeLEdition } from './accueil';
 import { chantierVise, optionsDuChantier, voieALAtelier } from './ouvrages';
 import type { Chantier } from './ouvrages';
 import { metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metier';
+import { voiesDuBrassage } from './brassage';
+import { brasse } from '../../engine/brassage';
 import { savoirDeLaMagie } from './specialisations';
 import { contexteDuTravail } from './ouverture';
 import { herosDe } from './etat';
@@ -82,11 +84,11 @@ const voiesSousLIdentite = (h: Combatant, niveau: Pick<NiveauDeCarriere, 'carrie
   [{ skill: { id: 'divertissement', spec: 'interpretation' } }, ...voiesDeGain({ ...h, career: niveau.carriere.id }, cat)].map((test) => ({ test, difficulty: 'intermediaire' }));
 
 /** Les Talents auxquels `h` peut recourir pour l'Activité `def` aux cibles qu'il compose : ses Revenus par une autre Compétence
- *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 */
+ *  (`voiesDeGainParTalent`), ou l'ouvrage à engager sans atelier (`concoctionsDe`). CRB 021 l.149, l.236, l.576 ; VDM 75 l.312 */
 export function talentsAuRecours(s: EtatDInterlude, h: Combatant, def: ActivityDef, { cibles }: Pick<CompositionDActivite, 'cibles'>): string[] {
   const cat = catalogueDu(s);
   if (def.id === activiteDeLEdition(h, 'income', cat).id) return voiesDeGainParTalent(h, cat).map((v) => v.talent);
-  return fabriqueDuCatalogue(def) && !chantierVise(s, h, def, cibles) ? concoctionsDe(h, cat).map((x) => x.talent) : [];
+  return (fabriqueDuCatalogue(def) || brasse(def)) && !chantierVise(s, h, def, cibles) ? concoctionsDe(h, cat).map((x) => x.talent) : [];
 }
 
 /** La Carrière dont `h` tire ses Revenus : celle de l'identité d'emprunt `identite`, sinon la sienne. CRB 021 l.576 */
@@ -190,6 +192,10 @@ function voiesDuTest(
   s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies,
 ): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[]; contexte?: ContexteDeTest } | undefined {
   const cat = catalogueDu(s);
+  if (brasse(def)) {
+    const c = s.interlude?.perHero[h.id]?.composition;
+    return voiesDuBrassage(s, h, def, chantierVise(s, h, def, cibles), c?.activite === def.id ? c : { cibles: {} });
+  }
   if (def.ouvrage) return voiesDeLOuvrage(s, h, def, chantierVise(s, h, def, cibles));
   switch (def.resolver) {
     case 'dressageAnimal': {

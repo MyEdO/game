@@ -20,6 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { valeurDeLObjet } from '../engine/items/inventaire';
 import { poserLesDes } from '../engine/desDesTests.testkit';
+import { applyOps } from '../engine/ops';
 import { navigationMaritime } from '../engine/seaNavigation';
 import { skillCharacteristicById } from '../engine/character';
 import { t } from '../i18n';
@@ -61,6 +62,8 @@ import type { WorldMap } from './worldMap';
 
 const [X, Y, Z] = ['x', 'y', 'z'].map((id) => lieuDeTest(`embuscade-${id}`));
 const XY = 'embuscade-xy';
+/** Les Vapeurs. VDM 75 l.211 */
+const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const DETROUSSEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { detrousser: 1 }, portee: 10 } };
 const jeuDesBandes = (reglage: Partial<ReglageDuTour> = {}): JeuOuvert => {
   const j = jeu({ ...REGLAGE, duree: 200, rencontres: 'resumees', ...reglage });
@@ -177,6 +180,14 @@ describe('le repérage et le barrage', () => {
       const [bande, proie] = b.ids;
       const jets = jouerLeTour(b, { [bande]: guet, [proie]: versX() }, { perception: 1, discretion: 99, intimidation: 1, calme: 99 });
       expect([[...jets], embuscades(b), sous(b, 'p1')]).toEqual([['perception', 'discretion'], [[bande, proie, 'evitee']], 100]);
+    });
+  });
+
+  it.each([[1, 'detroussement'], [99, 'evitee']] as const)('sous les Vapeurs, la bande passe un Calme au dé %i, la proie aucun : %s (VDM 75 l.211)', (calme, issue) => {
+    const sous = (h: Combatant): Combatant => { applyOps(h, [VAPEURS], { idNeuf: idsDeTest, auteurId: null }); return h; };
+    sur(ouvrir([BANDE, PROIE], { b1: sous, p1: sous }), (b) => {
+      const jets = jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: versX() }, { perception: 21, discretion: 1, calme: [calme, 1, 99], intimidation: 1 });
+      expect([jets, embuscades(b).map((f) => f[2])]).toEqual([['perception', 'discretion', 'calme', ...(calme === 1 ? ['intimidation', 'calme', 'calme'] : [])], [issue]]);
     });
   });
 

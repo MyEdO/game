@@ -20,6 +20,7 @@ import {
   type Weapon,
   type WeaponEnchant,
   effectRef,
+  type Cuvee,
 } from '../types';
 import { type Applique, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
 import type { EntreeDuJournal, SourceDuFait } from '../journal';
@@ -41,6 +42,7 @@ import type { CibleEnVue, PsychAffliction } from '../psychology';
 import { type ActorView, type Flow, type FlowTestNode, type TriggeredEffect, reecrireFlow, reecrireLesOps } from '../flowCore';
 import type { OuvreurDeTemps } from '../disease';
 import type { Formula } from './formules';
+import type { ChangementDuLieu } from '../magicEnvironment';
 import { MINUTES_PER_DAY, minutesJusquALAube, minutesParSemaine } from '../clock';
 import { catalogueDu } from '../catalogueDu';
 import { caracDuCombattant, quantiteParDR, referentDuLancer, resolveFormula, slBonus } from '../formule';
@@ -203,6 +205,8 @@ export interface OpsCtx {
    *  et `taillerLObjet` ; dans une même liste d'ops, ceux que des `giveTrapping` qui se suivent viennent de donner, d'une
    *  rangée tirée comprise (`onDon`). ADE II 21 l.23-36, l.150-181, l.306-335, l.432-436 */
   objet?: string | readonly string[];
+  /** La cuvée que donne `giveTrapping` sous `cuvee`. VDM 75 l.280, l.318 */
+  cuvee?: Cuvee;
   /** Le graveur de la rune que pose `poserDesQualites`, et sa phrase. DPG 34 l.271 */
   gravure?: GravureDeRune;
   /** Reçoit le lot que donne une liste d'ops imbriquée. ADE II 21 l.23-36 */
@@ -247,6 +251,8 @@ export interface OpsCtx {
   franchissement?: { mobile: string; trajet: { x: number; y: number; z?: number }[]; arret: number; eprouvees: string[] } | { entrant: string; zone: string };
   /** Horloge de jeu (minutes) — base des `castPenalty` à durée en minutes/jours. */
   now?: number;
+  /** Le porteur passe ce moment au feu d'un camp, hors de toute scène, que lit la Condition `regarde`. VDM 61 l.22 */
+  auFeuDuCamp?: true;
   /** L'issue du Test courant : son DR alimente les échelles « par +N DR » (`PerSL`) des ops, sa Maladresse la Condition
    *  `maladresse`. LDB 12 l.127 */
   issue?: IssueDeTest;
@@ -382,8 +388,8 @@ export interface OpsCtx {
    *  et la fin de ce qu'elle ôte. Sans crochet (moteur pur), l'op reste inerte. RM 48 l.49-51 */
   onDissiper?: (cible: Combatant, op: Extract<GameOp, { op: 'dissiper' }>, sortie: Applique, auteur: Combatant | undefined) => void;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
-   *  `source` impose à `cible`. CRB 037 l.45 */
-  onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
+   *  `source` impose à `cible`, nommé `label`. CRB 037 l.45 ; VDM 25 l.29 */
+  onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource, label?: string) => void;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE le dé de la pièce d'armure de
    *  `cible` que le fait `menacee` d'une op dit. Sans crochet (moteur pur), la pièce reste intacte. ADE3 27 l.21 */
   onPieceMenacee?: (cible: Combatant, fait: FaitDObjet) => void;
@@ -459,6 +465,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/etatsPosesDesLieux.crochetDeLEtatDuLieu`) : pose au lieu de la compagnie de `cible` la terre de `op`, pour `n` saisons ou
    *  années, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. #6255 */
   onEtatDuLieu?: (op: Extract<GameOp, { op: 'poserLEtatDuLieu' }>, n: number, cible: Combatant) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/magieDuLieu.crochetDuPhenomene`) : change à demeure la magie du lieu du groupe, dans `minutes` minutes, et rend
+   *  le refus d'un groupe sans lieu, vide sinon. Sans crochet (moteur pur), l'op reste inerte. VDM 12 l.56-68 */
+  onPhenomeneADemeure?: (op: ChangementDuLieu, minutes: number, porteur: Combatant) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/enfants.crochetDeLaConception`) : l'enfant que conçoit `parent`, qui vient de consentir, avec
    *  qui a consenti au même lancer. Sans crochet (moteur pur), le consentement tient sans effet. LDB 43 l.50 */
   onConception?: (parent: Combatant) => EntreeDuJournal[];
@@ -480,6 +489,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/retraitDuJeu.crochetDuRetraitDuJeu`) : sort `cible` de la rencontre, que l'effet déjà posé
    *  y ramène. Sans crochet (moteur pur), seul l'effet se pose. VDM 57 l.146 */
   onRetraitDuJeu?: (cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/combat/sortDetourne.crochetDuSortDetourne`) : détourne le Sort que `cible` vient de réussir vers `caster`.
+   *  Sans crochet (moteur pur), l'op reste inerte. VDM 96 l.101-112 */
+  onSortDetourne?: (op: Extract<GameOp, { op: 'detournerLeSort' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/crochets.crochetDuCavalier`) : joue le Flow d'`aLAutreEnSelle` sur le cavalier ou la monture de `cible`, ou
    *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 69 l.25 */
   onCavalier?: (op: Extract<GameOp, { op: 'aLAutreEnSelle' | 'desarconner' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -755,8 +767,8 @@ export function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'sortDissipe', 'lancement', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'gravure', 'sansMunitions', 'nonIdentifie', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
-  'defaultDurationRounds', 'defaultUntilTime', 'defaultDuree', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'overcastDamageSteps', 'chosenTableRolls',
+  'sourceSpell', 'sourceSpellId', 'sortDissipe', 'lancement', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'cuvee', 'gravure', 'sansMunitions', 'nonIdentifie', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'defaultDurationRounds', 'defaultUntilTime', 'defaultDuree', 'now', 'auFeuDuCamp', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'overcastDamageSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'miracleCompte', 'defenses', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'emplacement', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'typesDesDegats', 'critiqueId', 'regenerable', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'affliction', 'cibleEnVue',
   'aBougeOuAgi', 'horsDuTour', 'elanEnJeu', 'incantationCritique', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'casesDeZone', 'ciblesDesignables', 'ciblesDuSort', 'tourDeLAuteur', 'tourQuiSOuvre', 'armeVisee', 'objetUtilise', 'trajet', 'pertesDeFinDeRound', 'franchissement',
@@ -767,7 +779,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument, et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['onMeteo', 'martyrDe', 'onTourPerdu', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiper', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onEtatDuLieu', 'onConception', 'onBruit', 'onFeuDuDecor', 'onDecorAgrandi', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onPerteDAppui', 'onCoqueEnFlammes', 'onRemontee', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onOrdre', 'onImparfaite', 'onOups', 'onFrayeur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['onMeteo', 'martyrDe', 'onTourPerdu', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiper', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onSortDetourne', 'onEtatDuLieu', 'onPhenomeneADemeure', 'onConception', 'onBruit', 'onFeuDuDecor', 'onDecorAgrandi', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onPerteDAppui', 'onCoqueEnFlammes', 'onRemontee', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onOrdre', 'onImparfaite', 'onOups', 'onFrayeur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]

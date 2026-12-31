@@ -41,7 +41,8 @@ import {
   type Preparatif,
   type SorteDePreparatif,
 } from './preparatifs';
-import { previsionsDeTrajet, sePrepare, vaSurLEau, type PrevisionsDeTrajet, type TronconPaye } from './previsionsDeTrajet';
+import { vaSurLEau } from '../engine/coque';
+import { previsionsDeTrajet, sePrepare, type PrevisionsDeTrajet, type TronconPaye } from './previsionsDeTrajet';
 import {
   afficheDe,
   afficheEnVue,

@@ -35,7 +35,7 @@ import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
-import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
+import { type Combatant, type Difficulty } from '../engine/types';
 import { roll, d100, plageNaturelle, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { deDivise, findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
@@ -46,7 +46,6 @@ import type {
   RowSurface,
   CascadeRoll,
   BatchParticipant,
-  CascadeAggregate,
   CascadeSecondRead,
   CascadeDeDecl,
   CascadeDeTirage,
@@ -103,7 +102,6 @@ import {
   cibleBrute,
   cibleDe,
   lireLeSeuil,
-  issueAgregee,
   evaluateTest,
   combinerLesTests,
   bestForcedRoll,
@@ -148,6 +146,7 @@ import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal, traverseeCommandee } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
 import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
+import { aggregateBatchStep } from './agregatDeBande';
 
 /**
  * Conséquence d'une étape, appliquée à la VALIDATION. Mute le héros (via get/set), renvoie ce qu'il a
@@ -213,9 +212,9 @@ export type CascadeApplier = (
 export type AnnonceDEtape = (s: Jeu, step: CascadeStep, cat: Catalogue) => Applique;
 
 /** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet ou la
- *  table est tiré ; aucun pour une autre étape. */
+ *  table est tiré ; aucun pour une autre étape, ni pour la garde d'un Test. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): FaitApplique[] {
-  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result;
+  const lisible = !step.meta?.retenu && (stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result);
   return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step, cat) ?? []) : [];
 }
 
@@ -628,7 +627,7 @@ export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFree
  *  `undefined` pour une étape non opposée. LDB 12 l.160 */
 export function oppositionDeLEtape(step: CascadeStep, jet: CascadeRoll) {
   const fige = stepOpposedFreeze(step);
-  return fige && resoudreOppositionDeCascade(hydrateTR({ ...jet, base: step.base }), fige, step.base);
+  return fige && resoudreOppositionDeCascade(jetDeLOpposition(step, jet, catalogueDuProcessus()), fige, step.base);
 }
 
 export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, target: number, defBase?: number): CascadeRoll {
@@ -712,8 +711,8 @@ export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult
 /** Le jet d'une étape ou d'une rangée `p` à l'issue décidée d'office, sans ré-opposition : la réussite prend le DR de
  *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
 export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCascade>[0] & CibleMesuree & { second?: CascadeSecondRead }, decidee: IssueDecidee): CascadeRoll {
-  const t = deciderLeTest(jet, cibleDe(p), decidee);
-  if (p.second) deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee);
+  const premier = deciderLeTest(jet, cibleDe(p), decidee);
+  const t = p.second ? combinerLesTests(premier, deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee)) : premier;
   return t.success ? drDuJetDeCascade(p, t) : { ...jetPose(t), target: p.target };
 }
 
@@ -777,64 +776,6 @@ export function drDuJetDeCascade(
 export function forceBatchParticipant(p: BatchParticipant, plancher: number): CascadeRoll {
   const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target));
   return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, die, { plancher }));
-}
-
-/** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
- *  concept de domaine) : `best` = le meilleur DR l'emporte ; `tous` = réussi si chaque participant réussit, au
- *  pire DR ; `compter` = réussi si chaque participant réussit, au nombre de réussites ; `unSuffit` = réussi si l'un d'eux réussit, au meilleur DR ; `summed-dr` (défaut) = Σ des DR (les
- *  participants `essential` comptent DOUBLE, MDG 72 l.15) + `flatDR` (modificateur plat versé par le
- *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras MDG 72 l.50) ;
- *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
- *  le flux propriétaire (naval : `crewTestSuccess`) ; absent = ≥ 1. PUR, aucun concept de domaine.
- */
-export function aggregateBatchRolls(
-  parts: BatchParticipant[],
-  aggregate: CascadeAggregate = 'summed-dr',
-  opts: { flatDR?: number; capTo?: number; opposeSl?: number; successOf?: (sl: number) => boolean } = {},
-): { sl: number; success: boolean } {
-  if (aggregate === 'best') {
-    const sl = parts.reduce((m, p) => (p.result && p.result.sl > m ? p.result.sl : m), -Infinity);
-    const best = Number.isFinite(sl) ? sl : 0;
-    return { sl: best, success: best > 0 };
-  }
-  if (aggregate === 'tous') {
-    const sl = parts.reduce((m, p) => Math.min(m, p.result?.sl ?? 0), Infinity);
-    return { sl, success: parts.every((p) => p.result?.success === true) };
-  }
-  if (aggregate === 'compter') {
-    const reussites = parts.filter((p) => p.result?.success === true).length;
-    return { sl: reussites, success: reussites === parts.length };
-  }
-  if (aggregate === 'unSuffit') {
-    const sl = parts.reduce((m, p) => Math.max(m, p.result?.sl ?? 0), -Infinity);
-    return { sl, success: parts.some((p) => p.result?.success === true) };
-  }
-  let total = opts.flatDR ?? 0;
-  for (const p of parts) if (p.result) total += p.essential ? p.result.sl * 2 : p.result.sl;
-  if (opts.capTo != null && total > opts.capTo) total = opts.capTo;
-  if (aggregate === 'opposed') { const sl = total - (opts.opposeSl ?? 0); return { sl, success: sl > 0 }; }
-  return { sl: total, success: (opts.successOf ?? ((n: number) => n >= 1))(total) };
-}
-
-/** Agrège une étape « batch » PRÊTE (`stepReady`) en un `CascadeRoll` scalaire — même vocabulaire
- *  `result` qu'une étape mono, pour que l'applier `applierDe(kind)` reste kind-agnostique du
- *  nombre de contributeurs (seam de jet #275 Décision 4 cran 1). Les paramètres de formule vivent en
- *  `meta` NEUTRE (`aggregateFlatDR`/`aggregateDRMods`/`aggregateCapTo`/`aggregateOpposeSl`/`aggregateSuccessRule`), versés
- *  à la construction. L'étape porte l'ID du prédicat (`TablesDuJeu.reglesDeSucces`), jamais la
- *  fonction : un pending est snapshoté en JSON (sauvegarde, coop). Un id de règle de succès INCONNU
- *  jette (fail-closed) : retomber en silence sur le seuil générique appliquerait à un domaine un seuil
- *  qui n'est pas le sien. */
-export function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
-  const meta = step.meta;
-  const flatDR = (typeof meta?.aggregateFlatDR === 'number' ? meta.aggregateFlatDR : 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
-  const capTo = typeof meta?.aggregateCapTo === 'number' ? meta.aggregateCapTo : undefined;
-  const opposeSl = typeof meta?.aggregateOpposeSl === 'number' ? meta.aggregateOpposeSl : 0;
-  const ruleId = typeof meta?.aggregateSuccessRule === 'string' ? meta.aggregateSuccessRule : undefined;
-  const regleDeSucces = ruleId ? tablesPosees().reglesDeSucces[ruleId] : undefined;
-  if (ruleId && !regleDeSucces) throw new Error(`aggregateBatchStep : règle de succès « ${ruleId} » absente des tables (\`reglesDeSucces\`).`);
-  const successOf = regleDeSucces ? (sl: number) => regleDeSucces(sl, cat) : undefined;
-  const { sl, success } = aggregateBatchRolls(step.participants!, step.aggregate ?? 'summed-dr', { flatDR, capTo, opposeSl, successOf });
-  return { roll: 0, target: 0, ...issueAgregee(sl, success) };
 }
 
 /**
@@ -925,7 +866,7 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
 
 /** L'entrée du dé nu `result` de l'étape `step`, porté par `nom`. */
-function entreeDuDeNu(step: CascadeStep, { roll, total }: NonNullable<CascadeDeDecl['result']>, { unite, seuil, auMJ }: CascadeDeDecl, nom: PlayerText | null): EntreeDuJournal {
+function entreeDuDeNu(step: CascadeStep, { roll, total }: NonNullable<CascadeDeDecl['result']>, { unite, seuil, auMJ }: Pick<CascadeDeDecl, 'unite' | 'seuil' | 'auMJ'>, nom: PlayerText | null): EntreeDuJournal {
   return { sorte: 'de', nom, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}), ...(auMJ ? { auMJ } : {}) };
 }
 
@@ -976,6 +917,11 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.
   if (unwitnessed && !step.participants && step.de?.result) {
     out.push({ entree: entreeDuDeNu(step, step.de.result, step.de, nomDuPas) });
+  }
+  // DÉ DE TABLE : même règle, le dé naturel puis le total que ses modificateurs en font. #6925
+  if (unwitnessed && !step.participants && step.table?.result) {
+    const { roll, die: total } = step.table.result;
+    out.push({ entree: entreeDuDeNu(step, { roll, total }, step.table, nomDuPas) });
   }
   return out;
 }
@@ -1959,14 +1905,14 @@ export function reprendreLaPileALArrivee(get: Get, set: Set): void {
 }
 
 /** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
- *  ni un lancement qui le vise (`ciblesDesLancements`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`),
+ *  ni un lancement qui le vise (`ciblesDesLancements`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`) ni celui que vise l'une d'elles (`choiceTargetId`),
  *  Colère des dieux et Test qui la suit compris —, et sa fiche se garde telle quelle sous SA scène
  *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre ; un membre du bord revient à l'équipage (`rendreALEquipage`). #5166 #2333 #5350 */
 export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
   const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
   etapes.push(...s.deferredUpkeepQueue);
-  const portes = new Set([...ciblesDesLancements(s), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
+  const portes = new Set([...ciblesDesLancements(s), ...etapes.flatMap((st) => [...porteursDeLEtape(st), ...(st.meta?.choiceTargetId ? [st.meta.choiceTargetId] : [])])]);
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;
   set({ pnjsHeberges: s.pnjsHeberges.filter((h) => !libres.includes(h)) });
@@ -2409,6 +2355,12 @@ function avancerDepuis(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | 
   }
 }
 
+/** Le dé nu ou de table de l'étape `st`, parmi `steps`, est-il tombé sans qu'aucune fenêtre le montre ? Le jet gardé de deux est déjà dit par
+ *  l'étape qui l'a fait garder. MSRC 61 l.181 ; #6925 */
+const deTombeSansTemoin = (get: Get, steps: readonly CascadeStep[], st: CascadeStep): boolean =>
+  !!(st.de?.result ?? st.table?.result) && (deNuDOffice(get(), st) || !surfaceDeLEtapeA(get, st, porteurDe(st)))
+  && !steps.some((x) => x.deuxJets?.etape.id === st.id);
+
 /** Sentinelle « le socle a franchi l'étape lui-même, il reste du chemin » — distincte de `null` (on
  *  rend la main à la fenêtre) et d'une cascade finalisée. */
 const ENCORE = Symbol('cascade.encore');
@@ -2435,7 +2387,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && (deNuDOffice(get(), cur) || !surfaceDeLEtapeA(get, cur, porteurDe(cur)));
+  const dOffice = !!cur && (deTombeSansTemoin(get, steps, cur) || (stepInteraction(cur) === 'jet' && !surfaceDeLEtapeA(get, cur, porteurDe(cur))));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLaCloture }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2748,8 +2700,8 @@ function piloteImmediat(
     }
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
     // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
-    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande.
-    let unwitnessed = !!st.participants;
+    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande, et un dé posé d'office n'en a eu aucune.
+    let unwitnessed = !!st.participants || deTombeSansTemoin(get, cur, st);
     if (st.target != null && !st.result) {
       const result = etapeJetee(st);
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
@@ -2761,6 +2713,7 @@ function piloteImmediat(
       const table = liveTableDecl(get(), cur[i]); // même composition de déclaration que la modale
       const rolled = tirageDeTable(table, get);
       cur = cur.map((x, k) => (k === i ? tableStepResolved(x, table, rolled, get) : x));
+      unwitnessed = true;
     }
     // DÉ NU posé PAR CE PILOTE (#1508) : aucune fenêtre ne s'ouvrira dessus — comme pour un jet, le
     // goulot (`commitStep`) en dérive sa ligne de dé.

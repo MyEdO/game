@@ -1,4 +1,5 @@
-import type { Difficulty, EffectSource, LigneDeDR } from '../../engine/types';
+import type { Difficulty, EffectSource, LigneDeDR, TestDAgir } from '../../engine/types';
+import type { CascadeStep } from './cascade';
 import type { IdDeCompagnie } from '../designations';
 import type { EscaladeEnAttente } from '../monde/climbMove';
 import type { ModeDeMarche } from '../merchantFlow';
@@ -68,6 +69,10 @@ export interface TestDeScene {
   combatAdvantage?: { combatantId: string; cap: number };
   escalade?: EscaladeEnAttente;
 }
+/** Le Test réussi que des gardes (`testDAgir.avantUnTest`) retiennent : son étape, et les gardes qui restent à passer. VDM 75 l.211 */
+export interface TestRetenu { etape: CascadeStep; gardes: GardeDeTest[] }
+/** Une garde qu'un effet met devant le Test de `porteur`, l'effet qui l'exige. VDM 75 l.86, l.211, l.391 */
+export type GardeDeTest = Pick<TestDAgir, 'tests'> & { porteur: string; label: string; source?: EffectSource };
 /** La réaction de Porte-bouclier, `AA 86 l.79`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
 

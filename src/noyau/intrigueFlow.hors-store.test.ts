@@ -197,6 +197,16 @@ describe('en cours de jeu', () => {
     expect(etatDe()).toBe('rempli');
   });
 
+  it.each([[1, 'tout'], [99, undefined]] as const)('sous les Vapeurs, l’intrigant passe un Calme au dé %i, sa cible aucun : il lit « %s » (VDM 75 l.211)', (calme, devinee) => {
+    observer(4);
+    persuader(1);
+    const vapeurs = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as never;
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: INTRIGANT, ops: [vapeurs] }], undefined, undefined, { heroId: INTRIGANT });
+    const jets = poserLesDes({ intuition: [1, 1, 35], calme });
+    jouer('sonder');
+    expect([[...new Set(jets)], jets.filter((j) => j === 'intuition').length, intrigue()?.reponse?.devinee], 'l’intrigant lance puis pose son dé, la cible lance le sien').toEqual([['intuition', 'calme'], 3, devinee]);
+  });
+
   it('la fiche de la cible naît à la porte des dés au premier acte opposé, et garde ses faces', () => {
     ouvrir(CAT, undefined, 'bourgmestre');
     observer(4);

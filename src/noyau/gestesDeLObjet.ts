@@ -18,7 +18,13 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { Combatant, ItemInstance, Main } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
-import { ecritureSur, parcheminDe, refusDEcrire, sortsLiables } from '../engine/lecture';
+import {
+  ecritureSur,
+  parcheminDe,
+  refusDEcrire,
+  sortsLiables,
+  retientLeSort,
+} from '../engine/lecture';
 import { nomDe } from '../engine/nom';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -198,6 +204,7 @@ export function gestesDeLObjet(
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
   const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
+  const aRetenir = hero && it.etat?.esprit ? sortsLiables(hero, cat).filter((x) => retientLeSort(it, x, cat)) : [];
   const lot = lotDeLObjet((porteur.nature === 'heros' ? porteur.hero : porteur.possession).items ?? [], uid);
   return {
     porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], (hero && refusDEquiperLHomme(s, hero, [it])) ?? (it.equipped ? retenu : porteur.nature === 'heros' ? refusDePorter(porteur.hero, uid, cat) : refusDePorterDeLaPossession(porteur.possession, it, cat))), porte: it.equipped } : null,
@@ -217,7 +224,8 @@ export function gestesDeLObjet(
       choix: lectures.filter((l) => !l.refus).map(({ cible, libelle, geste }) => ({ cible, libelle, geste })),
     } : null,
     ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeParchemin', args: [uid, x.id] } })) }
-      : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] } : null,
+      : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] }
+      : aRetenir.length ? { refus: verrou, choix: aRetenir.map((x) => ({ cible: x, libelle: dataLabel(x.label), ...gesteDIncantation(s, hero!.id, x.id, hero!.id, uid)! })) } : null,
     evaluer: hero && it.identified === false ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: hero && resteAApprendre(it) ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
     reparer: reparationParUnHeros(it, cat) ? { geste: { verbe: 'reparerParLeMetier', args: [uid] }, refus: refusDeReparerParLeMetier(s, uid) } : null,

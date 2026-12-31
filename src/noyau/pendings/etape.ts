@@ -143,6 +143,8 @@ export interface CascadeStepMeta {
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
+    | import('../../engine/types').Cuvee
+    | import('./dialogue').ObjetEnJeu
     | LigneDeDR[]
     | ManeuverDefenseFreeze
     | ToucheDuJet
@@ -179,6 +181,7 @@ export interface CascadeStepMeta {
     | [import('../../data/schemas/grammaire/reference').TrappingRef]
     | readonly (readonly string[])[]
     | import('./test').TestDeScene
+    | import('./test').TestRetenu
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
     | import('./testEtendu').TestDeChacun
@@ -410,6 +413,12 @@ export interface CascadeStepMeta {
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
   /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
   testDeScene?: import('./test').TestDeScene;
+  /** Le Test réussi que l'étape, une garde, retient (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  retenu?: import('./test').TestRetenu;
+  /** Le Test de l'étape répond à celui d'un autre, ou se défend du danger (`FlowTest.subi`) : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  subi?: true;
+  /** Les gardes du Test se sont jetées : elles ne se rejettent pas ; `manquees`, plus personne n'y reste. VDM 75 l.211 */
+  gardes?: 'passees' | 'manquees';
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
@@ -498,6 +507,9 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
+  /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 75 l.280-282 */
+  mondeObjet?: import('./dialogue').ObjetEnJeu;
+  mondeCuvee?: import('../../engine/types').Cuvee;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),

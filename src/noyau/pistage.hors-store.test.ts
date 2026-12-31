@@ -22,7 +22,7 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { ecrireActeur } from './monde/combatants';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
-import { jugerLaPiste } from './pistage';
+import { jugerLaPiste, ouvrirLaPiste } from './pistage';
 import { A, B, C, CONQUERANTS, D, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import { horsDeSaVue } from './vueDesBandes';
 import { gesteDePister } from './tourDeCampagne/gestes';
@@ -165,6 +165,24 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     expect(juge(), 'avertie : le 01 de sa Discrétion l’emporte').toBe(false);
     jeuBranche()!.set((s) => ({ compagnies: s.compagnies.map((c) => (c.id === g ? { ...c, cachee: true as const } : c)) }));
     expect(juge(), 'la bande cachée ne se voit pas').toBe(true);
+  });
+
+  it('à l’odorat, une bande tout inodore se piste au moins à Difficile ; à la vue, ou suivie sur l’odeur d’un autre membre, non (VDM 43 l.28)', () => {
+    const difficulte = (inodores: readonly string[], spec: string | undefined, op: object = { op: 'incomingTestMod', skills: [{ id: 'pistage' }], sense: 'odorat', auMoins: 'difficile' }) => {
+      groupe();
+      const x = proieEnB();
+      const { get, set } = jeuBranche()!;
+      set((s) => ecrireActeur(s, inodores, (h) => ({ ...h, activeEffects: [{ label: 'Inodore', bonus: 0, duration: { scale: 'permanent' }, passive: [op] } as never] })));
+      set((s) => ecrireActeur(s, ['meneur'], (h) => ({ ...h, skills: [...h.skills, ...(spec ? [{ id: 'perception', spec, characteristic: 'initiative', advances: 5 } as never] : [])] })));
+      ouvrirLaPiste(get, set, etat().compagnieDuGroupe, x);
+      const vue = etat().pendingCascade!.participants[0].difficulty;
+      ouverte!.partie.fermer();
+      ouverte = undefined;
+      return vue;
+    };
+    expect([difficulte(['p1', 'p2'], 'odorat'), difficulte(['p1', 'p2'], 'vue'), difficulte(['p1'], 'odorat'), difficulte([], 'odorat')]).toEqual(['difficile', 'accessible', 'accessible', 'accessible']);
+    // Une rangée fictive, d'autres valeurs : aucun code.
+    expect([difficulte(['p1', 'p2'], undefined, { op: 'incomingTestMod', auMoins: 'impossible' }), difficulte(['p1', 'p2'], 'odorat', { op: 'incomingTestMod', auMoins: 'facile' })]).toEqual(['impossible', 'accessible']);
   });
 
   it('la proie n’en apprend rien : ni ordre ni piste dans son récit', () => {

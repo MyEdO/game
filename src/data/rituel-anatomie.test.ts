@@ -15,7 +15,6 @@ import { spells, domains } from './index';
 import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
 import { arcaneDomainsOf, eligibleTalent, learnableSpells, rituelJouable, spellCost } from '../engine/grimoire';
-import rawManifest from './raw.manifest.json';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -62,11 +61,8 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
 });
 
 describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
-  it('« Créer un familier », « Imprégner un bâton » et « Lien spirituel » ; les autres sont nommés au manifeste', () => {
-    expect(RITUELS.filter(rituelJouable).map((r) => r.id)).toEqual(['creer-un-familier', 'impregner-un-baton', 'lien-spirituel']);
-    const dette = rawManifest.find((e) => e.id === '4e/magie#rituels-liste-vdm')?.bloque ?? '';
-    const plat = (texte: string) => texte.replace(/’/g, "'");
-    expect(RITUELS.filter((r) => !rituelJouable(r) && !plat(dette).includes(plat(r.label))).map((r) => r.id)).toEqual([]);
+  it('chaque Rituel se joue', () => {
+    expect(RITUELS.filter((r) => !rituelJouable(r)).map((r) => r.id)).toEqual([]);
   });
 });
 

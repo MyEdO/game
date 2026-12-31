@@ -160,7 +160,7 @@ describe.each([['4e', catalogueDuBanc, 3], ['5e', catalogueDuJeu5e, 0]] as [stri
     avanceEtapeCascade(banc.getState, (x) => (x.kind === 'empoignade' ? de : undefined));
     const espion = vi.spyOn(moteur, 'applyOps');
     draineCascade(banc.getState, 5, undefined, () => 'degats');
-    expect(issueDesOps(espion, 'wounds')).toEqual({ reussi: true, sl: maladresse ? netDuDouble : 3, maladresse });
+    expect(issueDesOps(espion, 'wounds')).toEqual({ reussi: true, sl: maladresse ? netDuDouble : 3, maladresse, ...(maladresse && { double: true }) });
   });
 });
 
@@ -189,7 +189,7 @@ describe.each(COEURS)('le Sort opposé, cœur %s', (_nom, catalogue) => {
     banc.getState().jetImposerLeResultat('cascadeEnBande', de, 'h');
     const { sl, success } = garanti(rangeeOpposee(banc.getState(), 'h').result as CascadeRoll, 'h', 'jet');
     expect(success, 'prémisse : la cible perd').toBe(false);
-    expect(issueDuSort(banc)).toEqual({ reussi: false, sl: 3 - sl, maladresse });
+    expect(issueDuSort(banc)).toEqual({ reussi: false, sl: 3 - sl, maladresse, ...(maladresse && { double: true }) });
   });
 });
 

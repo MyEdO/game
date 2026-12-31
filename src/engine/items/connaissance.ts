@@ -97,6 +97,10 @@ export function estEvidente(id: string, c: Combatant, cat: Catalogue): boolean {
   return !!q?.aspect || (!!q?.capabilities?.vuParLeTalent && niveauDuTalent(c, q.capabilities.vuParLeTalent.id, cat) > 0);
 }
 
+/** `c` reconnaît-il `it` à la vue, par le Talent qui identifie une de ses Qualités (`identifieeParLeTalent`) ? VDM 77 l.24 */
+export const reconnueParLeTalent = (it: Pick<ItemInstance, 'qualities'>, c: Combatant, cat: Catalogue): boolean =>
+  it.qualities.some((q) => { const talent = ficheDe(q, cat)?.capabilities?.identifieeParLeTalent; return !!talent && niveauDuTalent(c, talent.id, cat) > 0; });
+
 /** La Qualité `q` de `it` est-elle une de ses Particularités, la Fabrication d'un objet magique comprise ? ADE II 21 l.170, l.254 */
 const estUneDesSiennes = (it: Connu, q: QualityInstance, cat: Catalogue): boolean => {
   const fiche = ficheDe(q, cat);

@@ -1,3 +1,4 @@
+import type { SuiteDeDeterioration } from '../../engine/deterioration';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeMembre, IdDActivite, IdDEntrainement, IdDeTalentAApprendre, IdDeHeros } from '../designations';
 import type { Difficulty, HitLocation, Weapon, EffectSource, ItemInstance } from '../../engine/types';
@@ -175,8 +176,8 @@ export type Cloture =
    *  (`combat/finDeCombat.completeFlee`). CRB 035 l.57 */
   | { verbe: 'completerLaFuite'; moverId: string; foeId: string; brises: number }
   /** Le Rituel `rituel` à l'étape qui suit : un tour de sa boucle, son Test de Focalisation, ou ses
-   *  conséquences (`rituelFlow.poursuivreLeRituel`), qui lisent l'`issue` du Test d'Incantation. VDM 10 l.129-141, VDM 12 l.33 */
-  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec'; issue?: IssueDeTest }
+   *  conséquences (`rituelFlow.poursuivreLeRituel`), qui lisent l'`issue` du Test d'Incantation ; `choix` : ceux d'avant son paiement ; `prealable` : son prochain Test préalable ; `preparation` : ses heures d'avant le premier tour ; `fin` : il quitte son site. VDM 10 l.129-141, VDM 12 l.33, l.183 */
+  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'choix' | 'prealable' | 'preparation' | 'tour' | 'focalisation' | 'echec' | 'fin'; issue?: IssueDeTest }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
   /** L'op `summon` hostile que `casterId` a subie hors de la rencontre, une fois son geste résolu (`summonFlow.ts`). LDB 40 l.73, l.84 */
@@ -257,9 +258,9 @@ export type Cloture =
   /** L'objet `objet` dont `heroId` vient d'user, affronté pour ses Groupes (`encounterPsychFlow.affronterLObjetUtilise`).
    *  ADE II 08 l.168 */
   | { verbe: 'affronterLObjetUtilise'; heroId: string; objet: string }
-  /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`).
-   *  LDB 71 l.20-35 ; LDB 72 l.22-30 */
-  | { verbe: 'jouerLUsage'; heroId: string; flow: import('../../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest }
+  /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`), puis ses
+   *  `suites`. LDB 71 l.20-35 ; LDB 72 l.22-30 ; VDM 75 l.60 */
+  | { verbe: 'jouerLUsage'; heroId: string; flow: import('../../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest; suites?: SuiteDeDeterioration[] }
   /** La peine que garde le membre rééduqué de `heroId`, posée une fois sa durée `duree`, en minutes, liée (`medicFlow.ts`).
    *  LDB 18 l.120, l.179 */
   | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; regenerable?: string; duree: FormuleLiee; label: string }

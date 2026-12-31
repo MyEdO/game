@@ -1,4 +1,6 @@
 import { lancerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -906,14 +908,48 @@ describe('Percée (ADE II 29 l.64) — vraie Scène de COMBAT + enchaînement su
   });
 });
 
+describe('les gardes d’un Test de bataille (VDM 75 l.211)', () => {
+  const genres = {
+    'bataille-preparation': () => { start(); prep('inspire'); },
+    'bataille-scene': () => { start({ situations: [['compte-a-rebours']] }); auRound(); engager('compte-a-rebours'); },
+    'bataille-rassemblement': () => {
+      start({ situations: [['motivation']] });
+      banc.setState({ party: banc.getState().party.map((h) => ({ ...h, wounds: { ...h.wounds, current: 1 } })), massBattle: { ...mbState(), phase: 'round', awaitingNext: true }, screen: 'massBattle' });
+      banc.getState().fenetreChoisir('batailleDeMasse', 'rallier', true);
+    },
+  };
+  /** Ce que laisse le Test du genre `genre` : le bonus du premier Round, les Scènes imposées, les Blessures du groupe. */
+  const issue = (genre: keyof typeof genres, dr: number, calme?: number) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDeBataille });
+    genres[genre]();
+    const e = etape()!;
+    expect(e.kind).toBe(genre);
+    if (calme !== undefined) for (const h of banc.getState().party) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    jeterAuDR(dr);
+    if (calme !== undefined) {
+      expect(etape()?.teste).toEqual({ skill: { id: 'calme' } });
+      jeter(calme);
+    }
+    const { firstRoundBonus, imposed } = mbState();
+    return { firstRoundBonus, imposed, blessures: banc.getState().party.map((h) => h.wounds.current) };
+  };
+
+  /** MUTATION : `entrepris` ôté de `[BATTLE_PREP_KIND]`, de `[BATTLE_SCENE_KIND]` ou de `[BATTLE_RALLY_KIND]` (`massBattleFlow.ts`) : rouge. */
+  it.each(Object.keys(genres) as (keyof typeof genres)[])('%s : le Calme réussi laisse le Test, le Calme manqué le fait manquer', (genre) => {
+    expect(issue(genre, 2, 1)).toEqual(issue(genre, 2));
+    expect(issue(genre, 2, 98)).toEqual(issue(genre, -2));
+    expect(issue(genre, 2)).not.toEqual(issue(genre, -2));
+  });
+});
+
 describe('Tenez votre position (ADE II 29 l.52) — Point de rupture + bonus cumulatif', () => {
-  /** Ouvre la tenue après `heldRounds` Rounds déjà tenus, au Point de rupture `breakpoint`, tenue par le premier PJ,
-   *  aguerri au Corps à corps. L'armée ennemie porte le solde de ces Rounds (ADE II 29 l.54). */
-  function openHold(heldRounds = 0, breakpoint = 0) {
+  /** Ouvre la tenue après `heldRounds` Rounds déjà tenus, au Point de rupture `breakpoint`, tenue par les `postes` premiers PJ,
+   *  aguerris au Corps à corps. L'armée ennemie porte le solde de ces Rounds (ADE II 29 l.54). */
+  function openHold(heldRounds = 0, breakpoint = 0, postes = 1) {
     start({ situations: [['tenez-votre-position']], puissanceEnnemie: 55 - 2 * heldRounds }, groupeDeBataille().map((h) => aguerri(h, 'corps-a-corps', 40, 'base')));
     auRound();
     banc.setState({ massBattle: { ...mbState(), sceneState: { 'tenez-votre-position': { breakpoint, held: heldRounds, broken: false } } } });
-    engager('tenez-votre-position');
+    engager('tenez-votre-position', ...banc.getState().party.slice(0, postes).map((h) => h.id));
   }
   /** Le PJ jette à DR 1, puis l'armée à `net` DR de plus. */
   const opposer = (net: number) => { jeterAuDR(1); jeterAuDR(1 + net); };
@@ -928,6 +964,21 @@ describe('Tenez votre position (ADE II 29 l.52) — Point de rupture + bonus cum
     expect(ennemi).toMatchObject({ kind: 'bataille-tenue-ennemi', worldOwner: true, teste: { puissance: true }, base: 51, target: 51 + 20 });
     expect(ennemi.meta?.opposed).toMatchObject({ attackerId: pj.actorId, test: pj.teste, aT: { sl: 1, base: pj.base, target: pj.target }, defenderMustWin: true });
     expect(mbState().resolvedScenes, 'rien ne se conclut avant le jet de l’armée').toEqual([]);
+  });
+
+  /** MUTATION : `entrepris` ôté de `[BATTLE_HOLD_KIND]`, ou `sansLesGardes` de `[BATTLE_ENEMY_HOLD_KIND]` (`massBattleFlow.ts`) : rouge. */
+  it.each([[1, true, 1], [-1, false, 0]] as const)('aux Vapeurs, le PJ passe un Calme à %i DR avant de tenir : réussi %s, à %i DR (VDM 75 l.211)', (calme, success, sl) => {
+    openHold(0, 0, 2);
+    const [a, b] = banc.getState().party.map((h) => h.id);
+    retenir(a, b);
+    for (const h of banc.getState().party) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    jeterAuDR(1);
+    expect(etape()?.teste).toEqual({ skill: { id: 'calme' } });
+    jeterAuDR(calme);
+    expect(etape()).toMatchObject({ kind: 'bataille-tenue-ennemi', meta: { opposed: { aT: { success, sl } } } });
+    jeterAuDR(0);
+    expect(mbState().sceneState['tenez-votre-position']).toMatchObject({ held: 1 });
+    expect([...mbState().actedHeroes].sort()).toEqual([a, b].sort());
   });
 
   it('tenir un Round : le PJ l’emporte → Puissance ennemie −2, Scène réimposée', () => {

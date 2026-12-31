@@ -17,6 +17,7 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import { franchirLEntree, refusDEntrer } from './entree';
 import { pasDeLaReserve, reserveEpuisee } from './clockHooks';
 import { checkPartyWiped } from './partyWipe';
 import { cielSubiPar } from './meteoDuLieu';
@@ -45,7 +46,7 @@ import { etapesDuBilan, preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
 import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
-import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
+import { premiereVoie, procedureDeLaVoie, vaSurLeFleuve } from '../engine/coque';
 
 /** Id du protocole de reprise de la route et du fleuve (effets DIFFÉRÉS dans `travelPlan.interrupt`). */
 export const PERIL_DIFFERE = 'voyage-differe';
@@ -207,6 +208,7 @@ import {
 import { dataLabel } from '../data/schemas/dataLabel';
 import { etapeDuCampDuSoir, etapesDuJour } from './etapesDuJour';
 import { arriverAuTerme, soignerALArrivee } from './arriveeDuVoyage';
+import { entrepris } from './gardesDuTest';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -687,6 +689,10 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
   return { from, route, to };
 }
 
+/** Le trajet se fait-il par les eaux, sur un bateau : en mer, ou en `mode` qui va sur un fleuve ? VDM 61 l.21 */
+export const parLesEaux = (route: MapRoute, mode: TravelMode, cat: Catalogue): boolean =>
+  routeEnMer(route, cat) || vaSurLeFleuve(mode, cat);
+
 /** Refus de partir sur `routeId` en `mode` (`null` : `partirEnVoyage` part, ou diffère à l'aube). Lu en tête
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
@@ -705,7 +711,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (ferme !== null) return ferme;
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
-  const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
+  const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts) ?? (parLesEaux(route, mode, catalogueDu(s)) ? refusDEntrer(s, 'eaux') : null);
   if (refus !== null || !routeEnMer(route, catalogueDu(s))) return refus;
   // Lustria 87 l.75
   if (s.blocus[from.id]) return { motif: 'portBloque' };
@@ -749,6 +755,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     differerALAube(get, set, { mode, cause: 'budget' });
     return;
   }
+  if (parLesEaux(route, mode, catalogue) && !franchirLEntree(get, set, 'eaux', { verbe: 'partirEnVoyage', args: [routeId, mode, { ...opts }] })) return;
   laisserLesSedentaires(get, set, 'groupe');
   if (devis.peages) payerLesPeages(get, set, devis.peages);
   prendreLePassage(get, set, 'groupe', mode, devis.passage);
@@ -1560,7 +1567,7 @@ export const TABLES = {
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
      *  budget du jour reste) ; échec → les bêtes repassent au pas et testent leur Résistance (`rythmeForceATerreBete`), puis, sur un Échec
      *  Stupéfiant, le tirage des Problèmes de véhicule (`rythmeForceATerreVehicule`). EDOC 044 l.48, l.72 */
-    rythmeForceATerre: (get, set, step, hero) => {
+    rythmeForceATerre: entrepris((get, set, step, hero) => {
       if (!step.result) return;
       const m = step.meta!;
       const kmLeft = Number(m.kmLeft), galloped = Number(m.galloped);
@@ -1595,7 +1602,7 @@ export const TABLES = {
       if (probleme) return { applique: j, insert: [...betes, probleme] };
       const fin = finirLaChaine(get, set, { km: finalKm, hours: finalHours }, j);
       return { ...fin, insert: [...betes, ...(fin.insert ?? [])] };
-    },
+    }),
     /** EDOC 044 l.48, l.72 */
     rythmeForceATerreBete: (get, set, step) => {
       if (!step.result) return;

@@ -14,7 +14,8 @@ import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combat/surincantation';
-import { isDispellableCast, supportDuSort } from './combat/incantation';
+import { isDispellableCast } from './combat/contreSort';
+import { supportDuSort } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -26,6 +27,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { makeRNG } from '../engine/dice';
+import { draineEtapes } from './cascade.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
@@ -215,6 +217,21 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
     etat().jetValider('cascade');
     const apres = etat().battle!.combatants.find((c) => c.id === e.id)!;
     expect(apres.wounds.current).toBeLessThan(e.wounds.max);
+  });
+
+  it('son Projectile se siphonne comme un Sort incanté (VDM 96 l.101)', () => {
+    const a = objet(RUBIS);
+    const h = porteur(a);
+    const e = auCombat(h);
+    e.traits = [...(e.traits ?? []), { id: 'siphonnage-de-sort' }];
+    e.characteristics = { ...e.characteristics, 'force-mentale': 95 };
+    viseLEnnemi(a, e);
+    jeterLIncantation(etat());
+    etat().jetValider('cascade');
+    draineEtapes(etat, 20, (st) => (st.kind === 'operationsDe' ? 3 : st.target != null ? 100 : undefined), (st) => st.options?.find((o) => o.label === 'Oui')?.key);
+    const de = (id: string) => etat().battle!.combatants.find((c) => c.id === id)!;
+    expect(de(e.id).wounds.current).toBe(e.wounds.max);
+    expect(de(h.id).wounds.current).toBeLessThan(h.wounds.max);
   });
 
   it('sert trois fois par vingt-quatre heures (ADE II 21 l.465)', () => {

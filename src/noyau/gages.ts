@@ -49,6 +49,7 @@ import { laisserPartirLeSalarie, transfererLeReserviste } from './partyFlow';
 import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 const PAIE_DOUBLE = 'paieDouble';
 const ORDRE_A_L_ENGAGE = 'ordreALEngage';
@@ -231,10 +232,10 @@ export const TABLES = {
       return {};
     },
     /** Le Test raté laisse l'engagé visé bâcler son travail. AA 74 l.203 */
-    [ORDRE_A_L_ENGAGE]: (get, set, step) => {
+    [ORDRE_A_L_ENGAGE]: entrepris((get, set, step) => {
       if (step.result && !step.result.success) bacler(get, set, garanti(step.meta?.choiceTargetId, step.id, 'engagé visé'));
       return {};
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [testDuDanger, travailEnRencontre],
 } satisfies FragmentDeTables;

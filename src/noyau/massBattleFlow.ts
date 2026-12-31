@@ -33,6 +33,7 @@ import type { IssueDuCamp } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Flow } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
+import { entrepris, sansLesGardes } from './gardesDuTest';
 import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { ecrireActeur } from './monde/combatants';
@@ -1221,10 +1222,11 @@ export const TABLES = {
       const premiere = garanti(step.de?.result, step.id, 'dé des Scènes du Round jeté').total - 1;
       poserLaSituation(get, set, Array.from({ length: situationSize }, (_, i) => pool[(premiere + i) % pool.length]));
     },
-    [BATTLE_PREP_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaPreparation(get, set, { ...step, result: step.result }) } : {}),
-    [BATTLE_SCENE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaScene(get, set, { ...step, result: step.result }) } : {}),
-    [BATTLE_HOLD_KIND]: (get, _set, step) => (estJete(step.result) ? { insert: [opposerLArmee(get, { ...step, result: step.result })] } : {}),
-    [BATTLE_ENEMY_HOLD_KIND]: (get, set, step, _hero, { steps, index }) => {
+    [BATTLE_PREP_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaPreparation(get, set, { ...step, result: step.result }) } : {})),
+    [BATTLE_SCENE_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLaScene(get, set, { ...step, result: step.result }) } : {})),
+    [BATTLE_HOLD_KIND]: entrepris((get, _set, step) => (estJete(step.result) ? { insert: [opposerLArmee(get, { ...step, result: step.result })] } : {})),
+    [BATTLE_ENEMY_HOLD_KIND]: (get, set, step, _hero, ctx) => {
+      const { steps, index } = sansLesGardes(ctx, get().catalogue);
       const tenue = steps[index - 1];
       if (tenue?.kind !== BATTLE_HOLD_KIND || !estJete(tenue.result) || !estJete(step.result)) return {};
       return { applique: appliquerLaTenue(get, set, { ...step, result: step.result }, { ...tenue, result: tenue.result }) };
@@ -1248,7 +1250,7 @@ export const TABLES = {
     [BATTLE_HAZARD_KIND]: (get, set, step) => {
       poserLAlea(get, set, battleHazard(garanti(step.table?.result, step.id, 'facteur environnemental tiré').die, get().catalogue));
     },
-    [BATTLE_RALLY_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLeRassemblement(get, set, { ...step, result: step.result }) } : {}),
+    [BATTLE_RALLY_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: appliquerLeRassemblement(get, set, { ...step, result: step.result }) } : {})),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDeBataille],
 } satisfies FragmentDeTables;

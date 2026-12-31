@@ -247,6 +247,7 @@ export function openSkillTest(
     meta: {
       differeLaSuite: true,
       ...(opts?.issueTue ? { issueTue: true } : {}), ...(opts?.flowLabel === undefined ? {} : { flowLabel: opts.flowLabel }),
+      ...(spec.subi ? { subi: true } : {}),
       testDeScene: structuredClone({ onSuccess, onFailure, ...(porteur ? { porteur } : {}), ...(subi ? { subi } : {}), ...(combatAdvantage ? { combatAdvantage } : {}), ...(escalade ? { escalade } : {}) }), // #2097
     },
   }, jeu, cat);

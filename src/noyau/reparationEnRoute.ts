@@ -87,6 +87,7 @@ import { etapeDeRecuperation, type CollectifDuBord } from './combat/recover';
 import { avariesDeLaCoque, etatsDesCritiques, pionsSansLigne, poserLesEtatsDesCritiques } from '../engine/shipCritical';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['choixDeReparation', 'reparationDeCoque', 'blessuresRafistolees', 'rechercheDeCritique', 'reparationDeCritique'] as const;
@@ -688,7 +689,7 @@ export const TABLES = {
       if (duJour) noteSeaLine(get, set, applique);
       return { applique, ...reprendre(get, set, duJour) };
     },
-    rechercheDeCritique: (get, set, step) => {
+    rechercheDeCritique: entrepris((get, set, step) => {
       if (!estJete(step.result)) return;
       const cle = garanti(step.meta?.reparation?.critique, step.id, 'Critique à repérer');
       const coque = coqueDeLOuvrage(get, step);
@@ -698,9 +699,9 @@ export const TABLES = {
       const applique = step.result.success ? reparerALHeure(get, set, cle) : [];
       if (step.meta.duJour) noteSeaLine(get, set, applique);
       return { applique, ...reprendre(get, set, step.meta.duJour) };
-    },
+    }),
     // MDG 70 l.41 ; LDB 12 l.170-174 ; CRB 076 l.113
-    reparationDeCritique: (get, set, step) => {
+    reparationDeCritique: entrepris((get, set, step) => {
       const { result } = step;
       if (!result) return;
       const cle = garanti(step.meta?.reparation?.critique, step.id, 'Critique à réparer');
@@ -717,8 +718,8 @@ export const TABLES = {
       const applique = done ? [...avance, ...reparerLeCritique(get, set, coque, cle, { id: chef.id, nom: nomDe(chef) })] : avance;
       if (get().battle) return { applique: [...applique, ...payerLesActions(get, set, auteurs, step.meta?.source)] };
       return { applique, ...suiteDeLOuvrage(get, step) };
-    },
-    reparationDeCoque: (get, set, step) => {
+    }),
+    reparationDeCoque: entrepris((get, set, step) => {
       const geste = garanti(step.meta?.reparation, step.id, 'réparation en cours');
       if (!estJete(step.result)) return;
       const uid = vehiculeDeLEtape(step);
@@ -733,7 +734,7 @@ export const TABLES = {
       const applique = [entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes }), ...(step.result.success ? reussir(get, set, step, geste) : [])];
       if (!step.result.success || geste.critique !== undefined) reprendre(get, set, false, uid);
       return { applique };
-    },
+    }),
     blessuresRafistolees: (get, set, step) => {
       const uid = vehiculeDeLEtape(step);
       const applique = rafistolerLaCoque(get, set, uid, garanti(step.de?.result, step.id, 'dé des Blessures rendues').total);

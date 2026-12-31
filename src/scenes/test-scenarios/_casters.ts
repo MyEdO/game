@@ -7,8 +7,9 @@
  * tous les Sorts des Domaines arcaniques) → l'IA refondue joue tout l'arsenal, pas un sous-ensemble.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { herosDeScenario } from './_heros';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { HEROS_DE_SCENARIO, herosDeScenario } from './_heros';
+import { heroDeFiche } from '../../engine/heroDeFiche';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refusDeSpec } from '../../data/schemas/catalogue/ids';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { refCouvre, memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -112,4 +113,20 @@ export function makeFlagellant(idNeuf: FabriqueDId, id: string, name: string, cu
   }
   f.pos = { ...pos };
   return f;
+}
+
+/** Une sorcière du Domaine `domaine` qui connaît `sorts` et accomplit un Rituel en deux ou trois Focalisations. */
+export function lanceuse(idNeuf: FabriqueDId, id: string, label: string, domaine: string, sorts: string[], cat: Catalogue): Combatant {
+  const { skills, ...sorciere } = HEROS_DE_SCENARIO.sorcier;
+  const h = heroDeFiche({ ...sorciere, id, label, skills: skills.map((s) => (s.id === 'focalisation' ? { ...s, spec: domaine } : s)) }, idNeuf, cat);
+  Object.assign(h, { spells: [...(h.spells ?? []), ...sorts], fate: 4, resilience: 3, ...(coeurDeLaPartie(cat) === '5e' && { progression: '5e' }) });
+  h.xp = 2000;
+  setChars(h, { intelligence: 80, 'force-mentale': 80, initiative: 50, endurance: 45 });
+  h.wounds = blessuresPosees(h, undefined, undefined, cat);
+  boostSkill(h, { id: 'focalisation', spec: domaine }, 'force-mentale', 80, cat);
+  boostSkill(h, { id: 'langue', spec: 'magick' }, 'intelligence', 40, cat);
+  addTalents(h, [{ id: 'magie-des-arcanes', spec: domaine }], cat);
+  // Cinq fois Harmonisation aethyrique, son maximum : deux ou trois Focalisations suffisent à un Rituel.
+  for (let n = 0; n < 5; n++) acquerirTalent(h, { id: 'harmonisation-aethyrique' }, cat);
+  return h;
 }

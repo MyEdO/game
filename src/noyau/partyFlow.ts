@@ -47,6 +47,7 @@ import { estUnGanteletVerrouille } from '../engine/items/retenue';
 import { isWearable, armuresSansLeurDoublure, manqueDeDoublure } from '../engine/items/port';
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
+import { detruireLObjetVise } from '../engine/items/usure';
 import { isOffHandEligible, setADeuxMains, mainsDuPorteur } from '../engine/items/maniement';
 import { objetEtContenu } from '../engine/items/lacher';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
@@ -75,6 +76,7 @@ import {
   ecrireLesPorteurs,
   patchDuTransfert,
 } from './monde/carrier';
+import { libererLesEspritsDesObjetsBrises } from './espritsDesObjets';
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -1306,7 +1308,7 @@ export function nourrirLObjet(get: Get, set: Set, uid: string, nourrir: boolean)
   });
 }
 
-/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`) : la Qualité qui le retient quitte l'objet, et sa
+/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`), en brisant celui qu'un esprit habite (`libererLesEspritsDesObjetsBrises`) : la Qualité qui le retient quitte l'objet, et sa
  *  table se tire pour lui. ADE II 21 l.177 */
 export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
@@ -1318,6 +1320,12 @@ export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, () => refusHorsDEtatDAgir(hero, cat))) return;
   const occupant = occupantDeLObjet(objet, cat);
   if (!occupant) return void refuseSi(get, set, () => ({ motif: 'objetSansOccupant', objet: dataLabel(objet.label) }));
+  if ('esprit' in occupant) {
+    get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
+    mutLoadout(set, heroId, (c) => { detruireLObjetVise(c, uid, cat); });
+    libererLesEspritsDesObjetsBrises(get, set);
+    return;
+  }
   mutLoadout(set, heroId, (c) => {
     const it = c.items!.find((i) => i.uid === uid)!;
     it.qualities = it.qualities.filter((q) => q.id !== occupant.qualite);

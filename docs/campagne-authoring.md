@@ -492,6 +492,14 @@ inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle �
 l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
 soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
 
+Sous cette règle, le palier déclaré vaut au début de la campagne, puis `palierDuLieu` le fait avancer avec le temps, selon la
+`saturation` des phénomènes du lieu : déclarez-les ensemble (une ligne de force naturelle le monte, une
+artificielle le baisse ; un phénomène retient celle d'un autre par `saufAvec`, une pierre gardienne tait une faille du Warp). Le
+temps ne mène jamais un lieu sous le palier Normale (valeur maison, VDM 85 l.9, VDM 87 l.9), sauf s'il est déclaré Basse et n'a
+pas monté, ni au palier Corrompue. Une région déclare aussi sa `magie` (`magieDeLaRegion`) : le même calcul la fait
+monter d'un niveau par an de plus (VDM 85 l.9), selon ses phénomènes et ceux des scènes de ses lieux ; elle vaut pour la scène qui ne
+déclare pas l'axe.
+
 ## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 
 Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Jeu.objectives`), chacun à sa clé (porteur,
