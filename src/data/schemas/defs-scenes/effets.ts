@@ -175,7 +175,7 @@ export const scheduleShape = {
 
 // ── Les variantes ───────────────────────────────────────────────────────────────────────────────
 
-export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
+export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string().min(1, 'drapeau vide.'), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
 
 /** Ce que décrit une carte trouvée : une région ou une route de la carte du projet. EDOC 053 l.37 ; MyEdO/game#6581 */
 const sujetDeCarteSchema = z.union([
@@ -1076,7 +1076,7 @@ export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutCh
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 ; MyEdO/game#7115 ; MyEdO/game#7216 */
 export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
-  id: z.string(),
+  id: z.string().min(1, 'id vide.'),
   /** Le nom de l'affaire, court, qu'affiche le rail du carnet ; le récit est `desc`. MyEdO/game#7024 */
   titre: z.string().min(1, 'titre vide.'),
   ...scheduleShape,

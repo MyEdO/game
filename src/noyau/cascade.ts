@@ -1542,7 +1542,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
-  if (step.target == null || step.evaluation === 'seuil' || !step.actorId) return [];
+  if (step.target == null || step.evaluation === 'seuil' || !step.actorId || step.meta?.opposeEnAttente) return [];
   const { result, meta } = step;
   const { attackerId, test, aT } = (estJete(result) && meta?.opposed?.issueDuFige && meta.opposed) || {};
   return [
@@ -1639,7 +1639,6 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // une étape de trajet sans acteur a pour auteur la compagnie qui marche. #5876
   const voyageurs = voyageursDuMeta(step.meta);
   const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source } : voyageurs === 'groupe' ? {} : { actorId: voyageurs.compagnie };
-  for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
   if (rowSurface === 'pv') noterAuProcesVerbal(get, set, step, traces.map(({ entree }) => entree));
   // FENÊTRE D'INSERTION (#1508) ouverte le temps que l'applier — et la continuation qui le suit —
   // tournent : une étape poussée pendant ce temps est la SUITE IMMÉDIATE de celle-ci, pas la fin de la
@@ -1661,6 +1660,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   let bornes: BornesDuFragment | null;
   let quittee: boolean;
   try {
+    for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
     const differesAvant = comptePorteursDeSuite(get());
     const issues = step.committed ? [] : issuesDeLEtape(get, step);
     out = applierDe(step.kind)?.(get, set, step, hero, { steps, index: i });

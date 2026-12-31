@@ -167,6 +167,7 @@ import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
 import { apaiserUnTourbillon } from './tourbillon';
 import { terrainEntree } from '../monde/terrain';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
+import { lignesDUnDeTire } from '../fixedDieMark';
 import { alliesDuHeros } from '../compagnies';
 import { hebergerLesCibles, poursuivreLeFranchissement, reposerLeSuspendu } from '../combatPlacement';
 import type { PriseDeZone } from '../monde/zones';
@@ -274,7 +275,7 @@ import { applyBladeTrap } from './piege';
 import { autourDe } from './imparfaite';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { coupEnCours } from './defense';
-import { poursuivreLesFrappes } from './gratuites';
+import { flowOffreUneAttaqueGratuite, poursuivreLesFrappes } from './gratuites';
 import { taireLesDons } from './deplacement';
 import { isVehicle } from '../../engine/coque';
 import { ouvrirLesCritiques, tetesDeLOp } from '../critiqueDeNavire';
@@ -1357,6 +1358,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const cibleDuJet = cibleDuTest(base, difficulty, penalty + apports.value + duTesteur.mods.reduce((n, l) => n + l.value, 0), getTestPolicy(cat), apports.dr + sommeDesModificateursDR([...duTesteur.modsDR, ...contreLePorteur.surLeDR]));
   const t = deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat);
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
+  const enfiler = (entrees: EntreeDuJournal[]): void => enfilerAuJournal(ctx.get, ctx.set, lignesDUnDeTire(ctx.get(), entrees), c.id);
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`
@@ -1374,7 +1376,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     // attaquant nommé par la MÊME source que la fenêtre (`opposedAttackerFreeze`).
     const gel = { aT, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), ...accordes };
     const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t);
-    enfilerAuJournal(ctx.get, ctx.set, [entreeDOppositionFigee(gel, defenseur, o.winner, cat)], c.id);
+    enfiler([entreeDOppositionFigee(gel, defenseur, o.winner, cat)]);
     const main = releverLaMain(ctx.get);
     const issue = issueDeTest(o.defender, { gagne: branchSuccess, net: round?.clos?.net ?? o.defender.sl - o.attacker.sl }, cat);
     const lines = round && !round.clos ? [] : applyTriggeredTestBranch(cible, issue, { onSuccess: node.reussite, onFail: node.echec }, garde ? { ...exec, opsCtx: { ...oc, ...jetAuDRNet(o, garde) } } : exec);
@@ -1382,12 +1384,12 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto).
     lines.push(...jouerLIssueDuTest(ctx.get, c, { issue: issueDeTest(t, { gagne: o.winner === 'defenseur', net: t.sl }, cat), de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : { oppose: o.winner === 'defenseur' ? 'gagne' as const : 'perdu' as const }) }));
     ctx.set(touchActors(ctx.get(), touches));
-    enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
+    enfiler(lines);
     if (round && !round.clos) roundSuivant(ctx, cible.id, attacker.id, node, after, round.cumuls);
     else playAfter(ctx.get, ctx.set, cible, after, ctx.label, { ...oc, issue }, ctx.freeAttack, rendue);
     return;
   }
-  enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)], c.id);
+  enfiler([entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)]);
   const issue = issueDeTest(t, { requis: ft.drRequis ?? 0 }, cat);
   const main = releverLaMain(ctx.get);
   const lines = applyTriggeredTestBranch(cible, issue, { onSuccess: node.reussite, onFail: node.echec },
@@ -1396,7 +1398,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // L'issue du Test SIMPLE du porteur (combat, jet inline ennemi/auto).
   lines.push(...jouerLIssueDuTest(ctx.get, c, { issue: issueDeTest(t, { gagne: t.success, net: t.sl }, cat), de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue }));
   ctx.set(touchActors(ctx.get(), touches)); // les combattants ont muté (États retirés)
-  enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
+  enfiler(lines);
   playAfter(ctx.get, ctx.set, cible, after, ctx.label, { ...oc, issue }, ctx.freeAttack, rendue); // continuation APRÈS la branche (ordre du journal)
 }
 
@@ -1456,6 +1458,10 @@ function payerLeCout(get: Get, set: SetFn, decideur: Combatant, cout: CoutChiffr
 const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boolean =>
   !!caster && !!target && areGrappling(caster, target) && spellEffectOps(oui).some((o) => o.op === 'condition' && !!o.grapple);
 
+/** `flow` accorde-t-il une attaque gratuite que l'auteur ne peut pas prendre (`flowOffreUneAttaqueGratuite`) ? LDB 10 l.78 */
+const gratuiteFermee = ({ get, caster, freeAttack }: ExecCtx, flow: Flow): boolean =>
+  !!caster && !!freeAttack && 'targetId' in freeAttack && flowHasFreeAttack(flow) && !flowOffreUneAttaqueGratuite(get, caster, flow, freeAttack);
+
 /**
  * POINT DE DÉCISION d'un nœud `choix` — FRÈRE de `resolveFlowTest`, en combat comme hors combat. Le DÉCIDEUR est
  * `ctx.caster` (le porteur de l'effet : Frappe réactive = le héros Chargé ; un sort = son lanceur). `after` =
@@ -1493,6 +1499,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
     (!o.when || evalCondition(o.when, cc, cat))
     && !(o.cout && ((horsCombat && !deSaReserve(o.cout)) || !coutChiffre(o.cout)))
     && !(o.flow && entameUneEmpoignadeTenue(ctx, o.flow))
+    && !(o.flow && gratuiteFermee(ctx, o.flow))
     && !(o.flow?.kind === 'test' && ctx.target && !resoudreFlowTest(o.flow.test, { cc, sujet: jeteurDuTest(o.flow.test, ctx.target, ctx.caster), catalogue: cat }).joue)));
   if (ouvertes.length < 2) return jouer(derniere.flow);
   const { battle, scene } = ctx.get();

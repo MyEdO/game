@@ -34,7 +34,7 @@ import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { modeleDe, type ChampsDesReserves } from './modeleDeProgression';
-import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } from './careerSlots';
+import { wildcardSpecs, inCareerStatus, refKey, parseRefKey, type CareerSlot, type InCareerStatus } from './careerSlots';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
@@ -162,9 +162,11 @@ export const POINTS_ACCORDES: Partial<Record<ReserveVariee, 'grantedFortune' | '
 /** Les réserves dont des points s'accordent pour un temps, et leur champ (`POINTS_ACCORDES`). */
 export const reservesAccordees = () => Object.entries(POINTS_ACCORDES) as [ReserveVariee, NonNullable<(typeof POINTS_ACCORDES)[ReserveVariee]>][];
 
-/** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent. */
-function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): void {
+/** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent ; rend ceux qu'un effet
+ *  accordait corrupteurs (`ActiveEffect.fortuneCorruptrice`). LDB 46 l.75 */
+function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): number {
   let reste = n;
+  let corrupteurs = 0;
   hero.activeEffects = hero.activeEffects?.map((e) => {
     let suivant = e;
     for (const [reserve, cle] of reservesAccordees()) {
@@ -172,9 +174,11 @@ function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: num
       if (pris <= 0) continue;
       suivant = { ...suivant, [cle]: (suivant[cle] ?? 0) - pris };
       reste -= pris;
+      if (e.fortuneCorruptrice) corrupteurs += pris;
     }
     return suivant;
   });
+  return corrupteurs;
 }
 
 /** Le champ `champ` de `hero` est-il une réserve qui ne se regagne pas (`reserveFermee`) ? RM 48 l.313 */
@@ -186,7 +190,7 @@ export const reserveEstFermee = (hero: Combatant, champ: ChampDeReserve, cat: Ca
 function regainPermis(hero: Combatant, reserve: ReserveVariee, cat: Catalogue): number {
   if (reserve === 'determination') return Math.max(0, resolveMax(hero, cat) - valeurDeLaReserve(hero, reserve));
   if (champVarie(hero, reserve) !== 'fortune') return Infinity;
-  return Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : [])));
+  return Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? e.regainDeFortune.plafond ?? [] : [])));
 }
 
 /** Variation `delta` de la réserve `reserve` de `hero` (`ecrireLaReserve`), un regain au plus à `regainPermis` ; une perte
@@ -198,8 +202,8 @@ export function varierLaReserve(hero: Combatant, reserve: ReserveCourante, delta
 /** `ecrireLaReserve`, une perte entamant d'abord les points accordés. HEPG 49 l.45 */
 function ecrireEtEntamer(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue): FaitDeReserve | null {
   const fait = ecrireLaReserve(hero, reserve, delta, cat);
-  if (fait && fait.valeur < 0) entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur);
-  return fait;
+  const corrupteurs = fait && fait.valeur < 0 ? entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur) : 0;
+  return fait && corrupteurs ? { ...fait, corrupteurs } : fait;
 }
 
 /** Les Points de la réserve `champ` de `hero` que ses effets lui accordent encore (`POINTS_ACCORDES`). */
@@ -262,21 +266,32 @@ export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record
 }
 
 /** Une Compétence ajoutée aux listes de carrière, et les PX qu'elle ôte à l'Augmentation que la Carrière donnait déjà. */
-interface AjoutDeCompetence { ref: RefASpecialisation; remise: number }
+interface AjoutDeCompetence { ref: RefASpecialisation; remise: number;
+  /** La spécialisation générique que nomme l'ajout, dont le porteur choisit un cas par Carrière (`cleDeLAjout`). LDB 11 l.204 */
+  generique?: string }
+
+/** Les cas de la spécialisation générique `spec` de la Compétence `id` : « (Région) » en nomme une au choix. LDB 11 l.204 */
+const casDe = (id: string, spec: string | undefined, cat: Catalogue): string[] =>
+  (spec === undefined ? [] : (entreeDe('skills', id, cat)?.specs ?? []).flatMap((s) => (s.generique === spec ? [s.id] : [])));
+
+/** La clé sous laquelle une Carrière retient (`careerSlotChoices`) le cas choisi de la générique `generique`. LDB 11 l.204 */
+const cleDeLAjout = (id: string, generique: string): string => `generique:${refKey(id, generique)}`;
 
 /** Les Compétences qu'ajoute l'op `op` : l'emplacement `choix` désigné par la spécialisation `spec` du Talent qui la porte,
- *  ouvert sans elle, ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.741, l.887 ;
+ *  ouvert sans elle, celui des cas d'une spécialisation générique (`casDe`), ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.741, l.887 ;
  *  CRB 021 l.566 */
-function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: string | undefined, ici: readonly string[]): AjoutDeCompetence[] {
+function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: string | undefined, ici: readonly string[], cat: Catalogue): AjoutDeCompetence[] {
   const { skill: { id, choix, ...reste }, remise = 0 } = op;
   if (op.duLieu) return ici.map((savoir) => ({ ref: { id, spec: savoir }, remise }));
+  const cas = casDe(id, reste.spec, cat);
+  if (cas.length) return [{ ref: { id, choix: cas }, remise, generique: reste.spec }];
   if (choix == null) return [{ ref: { id, spec: reste.spec }, remise }];
   return [{ ref: spec ? { id, spec } : { id, choix }, remise }];
 }
 
 /** Les ajouts de Compétences du Talent `t`, les Savoirs du lieu parmi `ici`. LDB 10 l.70, l.741, l.887 ; CRB 021 l.566 */
 const ajoutsDuTalent = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] =>
-  (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici) : []));
+  (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici, cat) : []));
 
 /** Compétences que le Talent `t` ajoute aux listes de carrière, où que se tienne son porteur. LDB 10 l.70, l.741, l.887 */
 export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] =>
@@ -286,7 +301,7 @@ export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spe
  *  porte (`ActiveEffect.passive`), les Savoirs du lieu parmi `ici`. Salzenmund 65 l.90 */
 const ajoutsDeCompetence = (hero: Combatant, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] => [
   ...hero.talents.flatMap((t) => ajoutsDuTalent(t, cat, ici)),
-  ...passifsPosesSur(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici) : [])),
+  ...passifsPosesSur(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici, cat) : [])),
 ];
 
 /** Compétences ajoutées aux listes de carrière de `hero` (`ajoutsDeCompetence`), les Savoirs du lieu parmi `ici`. */
@@ -360,7 +375,9 @@ export function competencesAjouteesALaCarriere(hero: Combatant, cat: Catalogue =
 
 /** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.741) : un emplacement cumulé la couvre
  *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`), Savoirs du lieu `ici` compris → `'ajout'`.
- *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà. LDB 10 l.741 ; CRB 021 l.566 */
+ *  Un ajout générique ne couvre qu'un cas par Carrière, celui qu'elle retient (`retenirLAjout`), autre que ceux qu'elle donne.
+ *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà, ou un autre cas de la même générique.
+ *  LDB 10 l.741 ; LDB 11 l.204 ; CRB 021 l.566 */
 export function competenceEnCarriere(
   hero: Combatant,
   slots: CareerSlot[],
@@ -371,8 +388,25 @@ export function competenceEnCarriere(
   ici: readonly string[] = [],
 ): { statut: InCareerStatus | 'ajout'; remise: number } {
   const statut = inCareerStatus(slots, designations, skillId, spec, undefined, cat);
-  const ajouts = ajoutsDeCompetence(hero, cat, ici).filter(({ ref }) => ajoutCouvre(deplierAjouts([ref], 'skill', cat), skillId, spec));
-  return { statut: statut ?? (ajouts.length ? 'ajout' : null), remise: statut == null ? 0 : Math.max(0, ...ajouts.map((a) => a.remise)) };
+  const donnee = (id: string, s: string | undefined): boolean => inCareerStatus(slots, designations, id, s, undefined, cat) != null;
+  const remises = ajoutsDeCompetence(hero, cat, ici).flatMap(({ ref, remise, generique }): number[] => {
+    const cas = deplierAjouts([ref], 'skill', cat);
+    if (generique === undefined) return ajoutCouvre(cas, skillId, spec) ? [statut == null ? 0 : remise] : [];
+    if (!ajoutCouvre(statut == null ? cas : [...cas, { id: ref.id, spec: generique }], skillId, spec)) return [];
+    const retenu = designations[cleDeLAjout(ref.id, generique)];
+    const libre = retenu === undefined || donnee(ref.id, parseRefKey(retenu).spec);
+    if (statut == null && !libre && retenu !== refKey(skillId, spec)) return [];
+    return [[generique, ...cas.map((c) => c.spec)].some((s) => donnee(ref.id, s)) ? remise : 0];
+  });
+  return { statut: statut ?? (remises.length ? 'ajout' : null), remise: Math.max(0, ...remises) };
+}
+
+/** La Carrière `career` de `hero` retient (`id`, `spec`) pour le cas de chaque ajout générique qui le couvre. LDB 11 l.204 */
+export function retenirLAjout(hero: Combatant, career: string, { id, spec }: RefDesignee, cat: Catalogue = catalogueDuProcessus()): void {
+  for (const { ref, generique } of ajoutsDeCompetence(hero, cat, [])) {
+    if (generique === undefined || !ajoutCouvre(deplierAjouts([ref], 'skill', cat), id, spec)) continue;
+    hero.careerSlotChoices = { ...hero.careerSlotChoices, [career]: { ...hero.careerSlotChoices?.[career], [cleDeLAjout(id, generique)]: refKey(id, spec) } };
+  }
 }
 
 /** Talents AJOUTÉS à la carrière, dépliés (`deplierAjouts`). Source UNIQUE des rangées d'avancement et de

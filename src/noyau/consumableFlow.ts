@@ -46,7 +46,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import { consignerLInspection, type GesteOffertPorte } from '../engine/gesteOffert';
 import { ficheDObjetPorte } from '../engine/items/naissance';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { retirerLesUnites } from '../engine/items/inventaire';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -182,7 +182,7 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const perdu: Applique = [];
   const doses = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage;
   if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && prendreDesDoses(item, resoudre, doses)) {
-    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
+    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? 1;
     retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s), sort);

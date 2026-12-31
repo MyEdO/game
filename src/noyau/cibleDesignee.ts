@@ -118,10 +118,10 @@ const CLES_DE_PARTIE = ['adversaire', 'cible', 'esquiveContreId', 'lanceurDuSort
 function partiesDeLEtape({ pendingCascade: p }: Pick<EtatDeJeu, 'pendingCascade'>): (string | undefined)[] {
   const step = p?.participants[p.cursor];
   if (!step) return [];
-  const { casterId, cibleDuSort, opposed, incantation, coup, defense, defenseDeManoeuvre, intimidation, psychologieDeCombat, psychologieDeRencontre, soin } = { ...step.meta, ...step };
+  const { casterId, cibleDuSort, opposed, incantation, coup, defense, defenseDeManoeuvre, opposeEnAttente, psychologieDeCombat, psychologieDeRencontre, soin } = { ...step.meta, ...step };
   return [
     step.actorId, ...(step.participants ?? []).map((r) => r.id), ...CLES_DE_PARTIE.map((k) => step.meta?.[k]).filter((id) => typeof id === 'string'), casterId, cibleDuSort,
-    opposed?.attackerId, incantation?.casterId, incantation?.targetId, coup?.attackerId, coup?.targetId, defense?.attackerId, defenseDeManoeuvre?.attackerId, intimidation?.mover, ...(intimidation?.cibles ?? []), psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId, soin?.targetId,
+    opposed?.attackerId, incantation?.casterId, incantation?.targetId, coup?.attackerId, coup?.targetId, defense?.attackerId, defenseDeManoeuvre?.attackerId, opposeEnAttente?.etape.actorId, psychologieDeCombat?.sourceId, psychologieDeRencontre?.sourceId, soin?.targetId,
   ];
 }
 

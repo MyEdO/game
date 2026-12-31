@@ -76,7 +76,7 @@ import { casesDeLArete } from './monde/scene';
 import { decorVise, fermetureDe } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes, piecesDuBord } from './monde/shipBattery';
-import { bordQuiSepare, motifDeSeparation, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, isPassengerInBattle, motifDeSeparation, shipOfCrew, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { testDeLAuteur } from '../engine/flowCore';
 import { tempsSuspendu } from '../engine/suspension';
@@ -145,6 +145,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
+import { seLargue } from '../engine/weaponGroup';
 import type { AttaqueDue } from './pendings/attaque';
 import { etapeDIncantationCourante, incantationEnCours } from './etapeDIncantation';
 
@@ -162,7 +163,7 @@ export type HoverTargeting =
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
    *  (`AttackPreview.blocked` à `'temps'`) ; `cibleInattaquable` = le temps de la cible est suspendu (ADE3 47 l.57) ; `sans-soin-de-combat` = mode Soin armé, allié soignable à portée, mais aucun
    *  soin de combat ne s'offre (`ouvertureDuSoin`). */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'cibleInattaquable' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'cible-imposee' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' }
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'cibleInattaquable' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'cible-imposee' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' | 'structureInentamable' }
   | {
       kind: 'ok';
       /** Style de la ligne de visée : pointillée (tir/sort) ou pleine (mêlée, déplacement compris). */
@@ -277,11 +278,19 @@ function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], tar
  * chargée du bord à sa portée (`porteeDeLaPiece`), dans les bandes de `portee-d-une-arme`. LDB 62 l.196-204 ; MDG 73 l.73
  */
 export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side: FireArc = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, catalogueDu(get())))):
-  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } {
+  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps' | 'cibleInattaquable'; refus: RaisonDuRefus } {
   const s = get();
   const cat = catalogueDu(s);
+  const combattants = s.battle?.combatants ?? [];
+  if (isPassengerInBattle(target, combattants, isMerScene(s.scene), cat))
+    return { reason: 'cibleInattaquable', refus: { motif: 'bordeeSurPassager', qui: nomDe(target), navire: nomDe(garanti(shipOfCrew(combattants, target.id), target.id, 'navire du passager')) } };
   const chargees = bearingPostes(ship, side); // MDG 57 l.37
-  if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  if (!chargees.length) {
+    const montees = (ship.postes ?? []).filter((p) => p.side === side && !seLargue(p.item, cat));
+    const coincee = montees.find((p) => p.loaded !== false && p.minuterie); // DPG 30 l.165-167
+    if (coincee?.minuterie) return { reason: 'arc', refus: { motif: 'pieceCoincee', arme: dataLabel(coincee.item.label), rounds: coincee.minuterie.rounds } };
+    return { reason: 'arc', refus: { motif: montees.length ? 'bordeeDechargee' : 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  }
   const quiTirent = piecesQuiTirent(get, ship, side);
   if (!quiTirent.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
   const eaux = quiTirent.flatMap((p) => { const motif = motifDeSeparation(s.battle?.combatants ?? [], ship, target, cat, p.item.uid); return motif === 'enPlongee' || motif === 'cibleHorsDeLEau' ? [motif] : []; });
@@ -432,7 +441,7 @@ export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' 
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
  * le lit en tête. `plan` = celui de l'approche-puis-frappe (`attackPlan`), `null` pour une option qui ne
  * frappe pas (zone, Au contact, Empoignade). `approche` = la Charge armée par l'intention du clic (`chargeArmee`).
- * LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.71 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
+ * ADE II 29 l.187-191 ; LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.71 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
  */
 export function refusDAttaque(get: Get, active: Combatant, target: Combatant, option: AttackOption, plan: AttackPlan | null, { approche }: { approche: boolean }): RefusDAttaque | null {
   const s = get();
@@ -447,6 +456,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
   if (tempsSuspendu(target)) return { reason: 'cibleInattaquable', raison: { motif: 'cibleInattaquable', qui: nomDe(target) } };
+  // ADE II 29 l.187, l.191
+  if (isStructure(target) && active.weapons.every((w) => structureImmune(w, target, cat))) return { reason: 'structureInentamable', raison: { motif: 'structureInentamable', qui: nomDe(active), cible: nomDe(target) } };
   const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
   if (detourne) return { reason: detourne.motif, raison: detourne };
   const prudence = refusDuPrudent(get, active, { cible: target });
@@ -517,13 +528,6 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
   if (!cibleDAttaque(battle, active, target, cat)) return tempsSuspendu(target) && campOf(target) !== campOf(active) ? { kind: 'invalid', reason: 'cibleInattaquable' } : { kind: 'none' };
-  // Structure (mur/porte) : le réticule tombe (none) quand AUCUNE arme du porteur ne peut l'abîmer
-  // (`structureImmune` — Impénétrable / Résistant, `ADE II 29 l.187-191` ; même filtre que l'IA, `ai.ts`) :
-  // le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un « hors de portée » absurde.
-  // Une pièce de siège SERVIE la rend ciblable. Chemin JOUEUR : indépendant du drapeau `siege` de la
-  // rencontre, qui ne gouverne que le vivier de l'IA. Une arme qui l'abîme reste ciblable : son Bonus
-  // d'Endurance se compte une fois de plus par catégorie de Taille au-dessus du porteur (`AA 77 l.7`).
-  if (isStructure(target) && active.weapons.every((w) => structureImmune(w, target, cat))) return { kind: 'none' };
   // LE SURVOL N'AFFICHE QUE LE FAISABLE (contrat de ce fichier, arbitrage 2026-08-24) : le verdict du clic,
   // l'intention de Charge lue au client.
   const plan = planDuGeste(get, active, target, option);

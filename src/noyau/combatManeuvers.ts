@@ -34,11 +34,10 @@ import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
-import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { etapeOpposee } from './combat/testOppose';
 import { gacherLaVisee } from './visee';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, enfilerAuJournal } from './effets/journal';
-import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
   type DefenseMode,
@@ -128,8 +127,7 @@ import { combatStakeRef, derivedStake, stakeRef, type DerivedStake } from '../da
 import type { StakeRef } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { jetDeLOpposition, oppositionDeLEtape } from './cascade';
-import { tenuParUnHumain } from './sieges';
+import { oppositionDeLEtape } from './cascade';
 import { groupeDUnSeul, idDansLaSequence, jouerLaSequence, monoStep, openChoice, openSequence, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { maxBy } from '../engine/pick';
@@ -1422,18 +1420,17 @@ export function startBattement(get: Get, set: SetFn, attacker: Combatant, candid
 }
 
 /** L'étape du Test opposé de Distraire de `mover` contre `foe` : ses Tests du Talent en voies (`testsDuDistraire`), contre
- *  le Test `contre` de `foe`, figé à la construction. LDB 10 l.360, l.362 ; CRB 021 l.199 ; LDB 12 l.160 */
+ *  le Test `contre` de `foe` (`etapeOpposee`). LDB 10 l.360, l.362 ; CRB 021 l.199 ; LDB 12 l.160 */
 function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
-  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', conditionsTenues(get()), cat);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
     groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), cadreDuTest: { action: 'distraire' }, difficulty: 'intermediaire',
     stake: stakeRef('flux', 'distraire-test', undefined, cat),
-    meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
+    meta: { source: entiteDAction('distraire') },
     annulable: {},
-  }, cat);
+  }, { adversaire: foe, sujet, difficulty: 'intermediaire', issueDuFige: true });
 }
 
 /** Ouvre le Distraire de `mover` parmi les adversaires `candidats` (`distraireFoes`) : l'étape de son Test contre le seul,
@@ -1451,20 +1448,19 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
 }
 
 /** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
- *  figé à la construction, que `mover` doit remporter. LDB 10 l.304 ; LDB 12 l.160 */
+ *  (`etapeOpposee`), que `mover` doit remporter. LDB 10 l.304 ; LDB 12 l.160 */
 function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const { teste, ligne } = testDeCombatBrut(mover, 'melee', armeDeMainPrincipale(mover, cat), cat);
   const tenue = armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = testDeCombatBrut(foe, 'melee', tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat), cat);
-  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, adverse.ligne);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
     ligne, teste, cadreDuTest: { action: 'desarmer' }, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
-    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true } },
+    meta: { source: entiteDAction('desarmer') },
     annulable: {},
-  }, cat);
+  }, { adversaire: foe, sujet: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, ligne: adverse.ligne, issueDuFige: true });
 }
 
 /** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
@@ -1506,10 +1502,8 @@ function opposantDuGroupe(get: Get, camp: Camp, cibles: readonly Combatant[]): {
   return { opposant: garanti(membreAuTest(cibles, CALME, 'plusFaible', cat), camp, 'groupe d’Intimider'), test: CALME };
 }
 
-/** L'intimidation que l'opposant tenu par un siège doit encore opposer (genre `defenseDIntimidation`), portée par son étape : son
- *  meneur, son action, ses cibles, son Test et la Difficulté de celui-ci. */
-export interface IntimidationEngagee {
-  mover: string;
+/** L'intimidation qu'engage un meneur : son action, ses cibles, son Test, la Difficulté de celui-ci et son enjeu. */
+interface IntimidationEngagee {
   action: IdDIntimidation;
   cibles: string[];
   test: TestDesigne;
@@ -1517,42 +1511,26 @@ export interface IntimidationEngagee {
   stake: StakeRef;
 }
 
-/** L'étape qui ouvre l'intimidation `engagee` de `mover`, opposée par `opposition` : le Test de l'opposant dans sa fenêtre
- *  quand un siège le tient, sinon celui de l'intimidateur contre le jet figé de l'opposant. LDB 09 l.204, l.217, l.273 ;
+/** L'étape qui ouvre l'intimidation de `mover`, opposée par `opposition` (`etapeOpposee`). LDB 09 l.204, l.217, l.273 ;
  *  CRB 037 l.33-37 ; HEPG 17 l.21, l.38 */
-function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationEngagee, 'mover'>, opposition: { opposant: Combatant; test: TestDesigne }): BuiltCascadeStep | undefined {
+function etapeDIntimider(get: Get, mover: Combatant, { action, cibles, test, difficulty, stake }: IntimidationEngagee, { opposant, test: testDeLOpposant }: { opposant: Combatant; test: TestDesigne }): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const { opposant } = opposition;
-  const regle = garanti(entreeDe('actions', engagee.action, cat)?.rule, engagee.action, 'règle de l’action');
-  const oppose = {
-    ...opposition.test,
+  const regle = garanti(entreeDe('actions', action, cat)?.rule, action, 'règle de l’action');
+  const sujet = {
+    ...testDeLOpposant,
     ...(entreeDe('regles', regle.id, cat)?.peurInfligee ? { contexte: 'psych' as const, psych: PSY.peur } : {}),
-    ...contexteDeQuiSOppose(engagee.test, cat, mover, opposant), adversaire: mover, vsGroups: groupesDe(mover, cat),
+    ...contexteDeQuiSOppose(test, cat, mover, opposant), adversaire: mover, vsGroups: groupesDe(mover, cat),
   };
-  // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
-  const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
-  if (!tenuParUnHumain(get(), opposant.id)) return etapeDeLIntimidateur(get, mover, engagee, opposition, rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, ligne));
-  return monoStep({
-    id: idDansLaSequence(get, 'defenseDIntimidation'), kind: 'defenseDIntimidation', label: titreDeLIntimidation(engagee.action, cat), actor: opposant,
-    ligne: { ...ligne, test: oppose, whenHolds: conditionsTenues(get()) }, difficulty: DIFFICULTE_PAR_DEFAUT, contexte: oppose.contexte,
-    stake: engagee.stake,
-    meta: { source: entiteDAction(engagee.action), intimidation: { ...engagee, mover: mover.id } },
-  }, cat);
-}
-
-/** L'étape du Test de l'intimidateur `mover` contre le jet posé `aT` de l'opposant. */
-function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test, difficulty, stake }: Omit<IntimidationEngagee, 'mover'>, { opposant, test: oppose }: { opposant: Combatant; test: TestDesigne }, aT: TestResult): BuiltCascadeStep | undefined {
-  const cat = get().catalogue;
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: titreDeLIntimidation(action, cat), actor: mover,
-    ligne: { test: { ...test, adversaire: opposant } }, difficulty,
-    stake,
-    meta: {
-      source: entiteDAction(action), cibles,
-      opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true },
-    },
-    ...(tenuParUnHumain(get(), opposant.id) ? {} : { annulable: {} }),
-  }, cat);
+    ligne: { test: { ...test, adversaire: opposant } }, difficulty, stake,
+    meta: { source: entiteDAction(action), cibles },
+    annulable: {},
+  }, {
+    adversaire: opposant, sujet, difficulty: DIFFICULTE_PAR_DEFAUT, issueDuFige: true,
+    // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
+    ligne: valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: sujet, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat),
+  });
 }
 
 /** Ce que déclare chaque action d'intimidation : les clés de ses cibles offertes, et l'étape de la clé choisie. */
@@ -1716,7 +1694,7 @@ export function startIntimider(get: Get, set: SetFn, mover: Combatant, action: I
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer', 'cibleDIntimidation', 'defenseDIntimidation'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer', 'cibleDIntimidation'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -1737,14 +1715,6 @@ export const TABLES = {
     cibleDIntimidation: (get, _set, step, mover) => {
       const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’intimidation').id, get().catalogue), step.id, 'action d’intimidation').id;
       const test = mover && step.chosen !== undefined && garanti(INTIMIDATIONS[action], action, 'action d’intimidation').etape(get, mover, String(step.chosen));
-      if (test) return { insert: [test] };
-    },
-    // LDB 09 l.204, l.217, l.273 ; CRB 037 l.33-37 ; HEPG 17 l.38
-    defenseDIntimidation: (get, _set, step, opposant) => {
-      const engagee = garanti(step.meta?.intimidation, step.id, 'intimidation engagée');
-      const mover = inBattleId(get().battle, engagee.mover);
-      if (!opposant || !mover || !estJete(step.result) || !('teste' in step) || !step.teste || 'puissance' in step.teste) return;
-      const test = etapeDeLIntimidateur(get, mover, engagee, { opposant, test: step.teste }, jetDeLOpposition(step, step.result, get().catalogue));
       if (test) return { insert: [test] };
     },
     // LDB 10 l.103 ; AA 86 l.17

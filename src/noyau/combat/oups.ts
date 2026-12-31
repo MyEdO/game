@@ -205,7 +205,7 @@ export function publierLaTransition(set: SetFn, suite:
  * OUVRE LE TOUR de rang `turn`, point UNIQUE des deux ouvertures (`ouvrirLeRound`, `advanceTurn`) : les postures du tour
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.763-769), ses effets de
  * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
- * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
+ * replie dans le budget du tour posé, dû encore si l'actif est hors de combat (`depenserLaDetermination` le prend à son réveil) ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
  * (`ouvrirLesReperages`, VDM 75 l.447) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
  */
 export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
@@ -228,7 +228,7 @@ export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     fireTurnStartTriggers(get, set, actif);
     const courant = get().battle;
     if (!courant || courant.over) return false;
-    ({ movementUsed = 0, acted = false, reserveTenue } = prendreLesPertes(get(), courant, actif));
+    if (!isOutOfAction(actif, get().catalogue)) ({ movementUsed = 0, acted = false, reserveTenue } = prendreLesPertes(get(), courant, actif));
     if (actionDeLaMonturePrise(actif)) acted = true; // AA 67 l.13
   }
   publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour });

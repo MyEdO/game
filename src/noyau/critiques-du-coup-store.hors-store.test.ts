@@ -605,7 +605,6 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
    *  la touche, le lanceur et le jet. La graine 2 tire une ligne du tableau au-delà des triviales (AA 46 l.13). */
   function lancerSurLaCibleDebout(chanceux: boolean, choix: CritChoice) {
     const { mage, cible } = carreauEnCombat();
-    cible.important = true;
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     cible.wounds = blessuresDeBase(20, 20, cible);
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }] as never;
@@ -629,7 +628,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
 
   it('cible sans Chanceux : la Mort subite refuse la Blessure critique, au Projectile comme au double de mêlée', () => {
     expect(lancerSurLaCibleDebout(false, 'critique').apres.criticalWounds ?? 0).toBe(0);
-    const { auJet, cible } = coup({ current: 20 });
+    const { auJet, cible } = coup({ current: 20, important: false });
     expect(auJet.critical, 'le double fait le Coup Critique au jet').toBe(true);
     expect(cible.criticalWounds ?? 0).toBe(0);
   });

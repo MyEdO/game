@@ -13,10 +13,13 @@ import { computeMoveReach, resolveMovement } from './combat/deplacement';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
 import { planFranchissement } from './fallMove';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { gesteDArete } from './gesteDArete';
+import { gestesDuMobileDuTour } from './gestesDExploration';
 import type { GesteDeplacant } from './aretes';
 import { t } from '../i18n';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { chebyshev } from '../engine/grid';
 import type { Pt } from './monde/path';
 import type { BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
@@ -220,8 +223,33 @@ describe('#3611 — toute destination hostile se refuse, dite, sans lever ni dé
   });
 });
 
-describe('couple monté (LDB 14 l.177 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui désigne « Descendre »', () => {
-  for (const c of CAS) {
+describe('couple monté (LDB 14 l.177 ; CRB 032 l.53 ; #2205) : la chute à dessein se joue en selle, tout autre geste se refuse en désignant « Descendre »', () => {
+  /** H en selle au sommet, sa monture `foe` sous lui. */
+  const enSelle = (tour: Parameters<typeof combat>[2] = {}) => {
+    const { H, foe } = combat(falaise(), top, tour);
+    foe.dead = false;
+    placeCombatant(foe, g().scene!, top);
+    mountUp(H, foe, []);
+    for (const c of [H, foe]) c.wounds = blessuresDeBase(60, 60, c);
+    return { H, foe };
+  };
+
+  it.each([['tenter', 'chevaucher'], ['sauter', null]] as const)('chute en selle, « %s » : le Test est Chevaucher, le couple tombe ensemble', (voie, skill) => {
+    const { H, foe } = enSelle();
+    expect(gestesDuMobileDuTour(g()).flatMap(({ gestes }) => gestes), 'offerte au tour').toContainEqual({ verbe: 'franchirLArete', args: [{ ...foot, z: 0 }, 'chute'] });
+    g().franchirLArete(foot, 'chute');
+    const declaration = g().pendingCascade!.participants[g().pendingCascade!.cursor];
+    expect(declaration.options!.map((o) => o.key), 'nul ne se suspend en selle').toEqual(['tenter', 'sauter']);
+    const bande = draineEtapes(g, 200, undefined, () => voie).find((e) => e.kind === 'chute-volontaire');
+    expect(bande?.participants!.map((r) => r.teste.skill?.id) ?? null, 'un seul Test, celui du cavalier').toEqual(skill && [skill]);
+    for (const c of [H, foe]) {
+      const x = g().battle!.combatants.find((k) => k.id === c.id)!;
+      expect([x.pos!.h ?? 0, chebyshev(x.pos!, foot)], `${c.id}, en bas, le cavalier désarçonné à côté`).toEqual([0, c === foe ? 0 : 1]);
+      if (voie === 'sauter') expect(x.wounds.current, c.id).toBeLessThan(60);
+    }
+  });
+
+  for (const c of CAS.filter(({ geste }) => geste !== 'chute')) {
     it(`${c.geste} : cavalier actif → piedATerreRequis`, () => {
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
@@ -233,6 +261,9 @@ describe('couple monté (LDB 14 l.177 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
       expect(humanizeRefus(dernierMot()!)).toContain('« Descendre »');
     });
 
+  }
+
+  for (const c of CAS) {
     it(`${c.geste} : monture active qui porte son cavalier (ennemi mené par le siège MJ) → piedATerreRequis`, () => {
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;

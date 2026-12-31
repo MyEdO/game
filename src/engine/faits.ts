@@ -205,6 +205,8 @@ export interface FaitDeReserve extends FaitSurUneCible {
   total: number;
   /** Durée d'un octroi temporaire (`gainResource.temporary`). */
   duree?: DureeDuFait;
+  /** Points dépensés de ceux que `fortuneCorruptrice.points` accordait. LDB 46 l.75 */
+  corrupteurs?: number;
 }
 
 /** Points de Péché gagnés ou retirés. LDB 40 l.25, l.46, l.50 */

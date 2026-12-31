@@ -35,7 +35,7 @@ const documents = {
     source: { book, page: 170 },
   })),
 } satisfies LivreDeTest;
-const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subite': 'off', 'exposition-dissipation-heures': 24 } });
+const catalogue = composer(documents, { coeur: '5e', regles: { 'exposition-dissipation-heures': 24 } });
 const resistance = cibleDuTest(30, undefined, 0, getTestPolicy(catalogue));
 const solde = (h: Combatant, characteristic: CharKey) => avantageDuTest(h, { characteristic }, 19, resistance, catalogue)?.solde ?? 0;
 const heros = () => blesseDeTest(4, { id: 'h', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 30, intelligence: 40 } });

@@ -127,7 +127,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'conditionDOptionNonTenue': return { condition: humanizeCondition(r.condition, [], false, cat) };
     case 'binomeAuBouclier': return { bouclier: r.bouclier };
     case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
-    case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
+    case 'bordeeNoArc': case 'bordeeDechargee': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
     case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
     case 'gesteOffertFerme': return { quand: formatImperial(r.rouvre, cat) };
     case 'bourseInsuffisante': return { cout: argentEnMots(r.cout) };

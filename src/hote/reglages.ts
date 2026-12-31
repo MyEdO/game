@@ -12,7 +12,6 @@ import {
   OPTIONAL_RULES,
   PREFERENCES,
   preferenceDef,
-  regimeDesBlessures,
   regleDuPanneau,
   regleOffertePour,
   reglesMaisonMutables,
@@ -186,16 +185,15 @@ function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: R
   };
 }
 
-/** Décision commune au registre et aux gestes de réglage et de rétablissement. AA 41 l.5 ; CRB 038 l.96-98 ; #6164 */
+/** Décision commune au registre et aux gestes de réglage et de rétablissement. AA 41 l.5 ; #6164 */
 function refusDuReglage(r: OptionalRule, cat: Catalogue): string | null {
   const coeur = coeurDeLaPartie(cat);
   if (!regleOffertePour(r, coeur)) return t('houseRules.refus.horsCoeur', { id: r.id, coeur });
   if (r.offreBlessures === 'supplement' && !blessuresAuxArmesOffertes(cat)) return t('houseRules.refus.sansAuxArmes');
-  if (r.offreBlessures === 'crb' && regimeDesBlessures(cat).regime !== 'crb') return t('houseRules.refus.sansBlessuresCrb');
   return null;
 }
 
-/** AA 41 l.5 ; AA 45 l.43-45 ; CRB 038 l.45+92-98 ; CRB 116 l.7 ; #6164 */
+/** AA 41 l.5 ; CRB 038 l.45 ; CRB 116 l.7 ; #6164 */
 const reglesOffertes = (cat: Catalogue): OptionalRule[] =>
   OPTIONAL_RULES.filter((r) => refusDuReglage(r, cat) === null).map((r) => regleDuPanneau(r, cat));
 

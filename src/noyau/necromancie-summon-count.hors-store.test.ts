@@ -26,14 +26,17 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Jet d'Incantation FIGÉ (aucun dé) : seul le DR pilote le compte. */
 const frozen = (sl: number): TestResult => ({ roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false });
 
-/** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, Middenheim 60 l.87) + N adversaires DANS la zone posée. */
+/** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, Middenheim 60 l.87) + N adversaires DANS la zone posée, et 25 corps autour de son centre. */
 function setup(foes: number): Combatant {
   const necro = spawnEnemy({ ref: 'babrakkos' }, 'necro', { x: 5, y: 5 }, sourceDeLaGraine);
   necro.camp = 'ennemis';
   const others = Array.from({ length: foes }, (_, i) =>
     Object.assign(spawnEnemy({ ref: 'humain' }, `foe${i}`, { x: 8 + i, y: 5 }, sourceDeLaGraine), { camp: 'groupe' as const }),
   );
-  const combatants = [necro, ...others];
+  const corps = Array.from({ length: 25 }, (_, i) =>
+    Object.assign(spawnEnemy({ ref: 'humain' }, `corps${i}`, { x: 7 + (i % 3), y: 4 + (Math.floor(i / 3) % 3) }, sourceDeLaGraine), { camp: 'groupe' as const, dead: true }),
+  );
+  const combatants = [necro, ...others, ...corps];
   const ids = combatants.map((c) => c.id);
   const battle = {
     combatants, order: ids, baseOrder: [...ids], turn: 0, round: 1, action: null, selectedSpellId: null,

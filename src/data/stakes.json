@@ -5063,6 +5063,23 @@
     }
   },
   {
+    "id": "embuscade-rester-inapercu",
+    "type": "stakes",
+    "label": "Rester inaperçu — Test opposé",
+    "cascade": "combat",
+    "template": "Au DR le plus élevé, l’adversaire ne vous repère pas et ne perce pas vos ténèbres. Sinon, il y parvient.",
+    "form": "descripteur",
+    "rule": {
+      "id": "embuscade-surprise",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 64,
+      "note": "VDM 27 l.183 ; VDM 75 l.447 ; LDB 12 l.160"
+    }
+  },
+  {
     "id": "initiative-test-dr",
     "type": "stakes",
     "label": "Initiative — Test d’Initiative",

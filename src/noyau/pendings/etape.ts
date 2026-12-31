@@ -101,7 +101,7 @@ export interface CascadeStepMeta {
     | CibleARenommer
     | Ciel
     | CiblesAcquises
-    | import('../../engine/types').TransmetteurDeMaladie | import('../verdictsDInterlude/confirmation').CibleDeDressage
+    | import('../../engine/expositionDeMaladie').TransmetteurDeMaladie | import('../verdictsDInterlude/confirmation').CibleDeDressage
     | Cloture[]
     | ColonnesDeMutation
     | CorruptionDue
@@ -142,7 +142,6 @@ export interface CascadeStepMeta {
     | GesteRetenu
     | import('../reparationEnRoute').GesteDeReparation
     | IdentitesDuChoix
-    | import('../combatManeuvers').IntimidationEngagee
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
@@ -185,6 +184,7 @@ export interface CascadeStepMeta {
     | readonly (readonly string[])[]
     | import('./test').TestDeScene
     | import('./test').TestRetenu
+    | import('./test').TestOpposeEnAttente
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
     | import('./testEtendu').TestDeChacun
@@ -335,6 +335,8 @@ export interface CascadeStepMeta {
   sortRetenu?: { spellId: string; supportUid?: string; libre?: true; enZone?: true };
   /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
   echec?: EchecDuTestDAgir;
+  /** Réussi, le Test de l'étape `testDAgir` n'ouvre que l'Action ou le Mouvement. LDB 71 l.35 */
+  unSeulDesDeux?: true;
   /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
   optionDuSort?: string;
   /** L'incantation qui se jouera derrière l'étape `ventsDuLancement`, ses Vents tirés. ADE II 21 l.179 */
@@ -467,7 +469,7 @@ export interface CascadeStepMeta {
   /** La compagnie qui piste et sa proie (`noyau/pistage.ts`). MyEdO/game#7875 */
   pistage?: { compagnie: IdDeCompagnie; proie: IdDeCompagnie };
   /** La créature qui transmet la maladie que juge l'étape. MSRC 10 l.127 */
-  transmetteur?: import('../../engine/types').TransmetteurDeMaladie;
+  transmetteur?: import('../../engine/expositionDeMaladie').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
   journee?: import('../../engine/rest').JourneeVecue;
   repriseDuRepos?: import('./repos').RepriseDuRepos;
@@ -654,8 +656,9 @@ export interface CascadeStepMeta {
   chanceDeSurmenage?: number;
   /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
   jetDuSurmenage?: number;
-  /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
-  intimidation?: import('../combatManeuvers').IntimidationEngagee;
+  /** Le Test opposé que l'étape de l'adversaire fait attendre (`combat/testOppose.etapeOpposee`) ; l'issue du sien se joue à la
+   *  clôture de celui-là. LDB 12 l.160 */
+  opposeEnAttente?: import('./test').TestOpposeEnAttente;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;

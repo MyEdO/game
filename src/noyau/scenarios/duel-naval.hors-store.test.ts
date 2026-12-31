@@ -26,6 +26,9 @@ import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { bordeeDeLIA } from '../equipageEnCombat.testkit';
+import { batteryBlock } from '../targetingModes';
+import { hoverTargeting } from '../targeting';
+import { capEnCombat } from '../planDeNavire';
 
 const CAT = catalogueDuBanc();
 
@@ -103,6 +106,29 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 59-7
     const heroesAboard = banc.getState().party.filter((h) => grimm.crewIds!.includes(h.id));
     expect(heroesAboard.length).toBeGreaterThan(0);
     for (const h of heroesAboard) expect(b.order).not.toContain(h.id);
+  });
+
+  it('la bordée vise le navire : un marin embarqué se refuse, au survol comme à l’ouverture (MDG 73 l.73)', () => {
+    const [grimm, cogue, marin] = ['grimm-duel', 'cogue-duel', 'cogue-gun'].map(ship);
+    const raison = { motif: 'bordeeSurPassager', qui: nomDe(marin), navire: nomDe(cogue) };
+    expect(batteryBlock(banc.getState, grimm, marin)).toMatchObject({ refus: raison });
+    banc.setState({ battle: { ...banc.getState().battle!, action: 'bordee' } });
+    expect(hoverTargeting(banc.getState, grimm, marin)).toEqual({ kind: 'invalid', reason: 'cibleInattaquable' });
+    banc.getState().ouvrirLaBordee(grimm.id, marin.id);
+    expect(banc.getState().refus?.raison).toEqual(raison);
+    expect(batteryBlock(banc.getState, grimm, cogue)).not.toMatchObject({ refus: { motif: 'bordeeSurPassager' } });
+  });
+
+  it('un bord dont nulle pièce n’est chargée le dit ; sans pièce, nulle ne porte (MDG 73 l.73)', () => {
+    const [grimm, cogue] = ['grimm-duel', 'cogue-duel'].map(ship);
+    const cote = targetArc(capEnCombat(banc.getState(), grimm.id)!, directionDesCorps(banc.getState().scene, corpsDe(grimm)!, corpsDe(cogue)!, CAT));
+    const [piece] = grimm.postes!;
+    const refus = (postes: ShipPoste[]) => { grimm.postes = postes; return batteryBlock(banc.getState, grimm, cogue); };
+    expect([refus([{ ...piece, side: cote, loaded: false }]), refus([])]).toMatchObject([
+      { refus: { motif: 'bordeeDechargee', navire: nomDe(grimm), cote } }, { refus: { motif: 'bordeeNoArc', navire: nomDe(grimm), cote } },
+    ]);
+    expect(refus([{ ...piece, side: cote, loaded: true, minuterie: { rounds: 2 } }]), 'DPG 30 l.165-167').toMatchObject({ refus: { motif: 'pieceCoincee', rounds: 2 } });
+    expect(refus([{ ...piece, side: cote, loaded: true }]), 'témoin : chargée, le refus est autre').not.toMatchObject({ refus: { motif: 'bordeeDechargee' } });
   });
 
   it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 57 l.37) — plusieurs Rounds avant contact', () => {

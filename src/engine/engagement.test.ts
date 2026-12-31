@@ -56,7 +56,7 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
   it('la sortie du combat se lit sous le catalogue reçu : un figurant à 0 Blessure sous la Mort Subite d’Aux Armes (AA 45 l.43)', () => {
     const mortSubite = catalogueDeTest({
       ...AUX_ARMES_DE_TEST,
-      'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' },
+      'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa' },
     });
     const a = mk('a');
     const b = mk('b');

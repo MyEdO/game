@@ -96,10 +96,12 @@ function setBattle(activeId: string) {
 /** L'étape de récupération ouverte par `seRemettre`, et le jet figé de son entrave (`meta.opposed`). */
 const etape = () => banc.getState().pendingCascade!.participants.find((st) => st.kind === 'liberation')!;
 const entrave = () => etape().meta!.opposed as OpposedFreeze;
-/** Ouvre la récupération d'Empêtré du combattant `e`, tenu par un joueur. */
+/** Ouvre la récupération d'Empêtré du combattant `e`, tenu par un joueur, contre `h`, que nul ne tient. */
 function ouvrirEnJoueur(): void {
   setBattle('e');
-  banc.getState().battle!.combatants.find((c) => c.id === 'e')!.camp = 'groupe';
+  const de = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+  de('e').camp = 'groupe';
+  de('h').camp = 'ennemis';
   banc.getState().seRemettre('e', 'empetre');
 }
 
@@ -121,6 +123,10 @@ describe('LDB 12 l.160 — la récupération opposée de l’IA départage sur l
     setBattle('e');
     const avant = REPLIS_DEUX_CIBLES.count;
     runEnemyAI(banc.getState, banc.setState, 'e');
+    const [adverse] = banc.getState().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result]).toEqual(['adverseDuTestOppose', 'h', null]);
+    banc.getState().jetLancer('cascade', adverse.id);
+    banc.getState().jetValider('cascade');
     banc.reprendreTout();
     expect(banc.getState().battle!.log.some((l) => l.actorId === 'e' && entiteDeLaLigne(l)?.id === 'liberation'), 'le tour IA n’a pas joué la libération').toBe(true);
     expect(REPLIS_DEUX_CIBLES.count, 'un départage de la voie IA est retombé sur les cibles').toBe(avant);

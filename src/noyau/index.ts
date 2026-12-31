@@ -764,7 +764,7 @@ export {
   type SessionDuCompendium,
 } from './codex/session';
 export { CODEX_GROUPS, categoryByKey, codexGroupLabel, codexLookupById } from './codex/registry';
-export { type CodexItem, type CodexRow } from './codex/fiche';
+export { type CodexItem, type CodexRow, type CodexSource } from './codex/fiche';
 export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
@@ -844,7 +844,7 @@ export {
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
 export { entreesDeLaVue, regardsDuGroupe } from './visionState';
-export { effetsDeLAppel, zonesQuiDurentEnVue, type Effet } from './effetsDeLAppel';
+export { effetsDeLAppel, nappesEnVue, type Effet } from './effetsDeLAppel';
 export {
   combattantEnVue,
   formeInapercue,

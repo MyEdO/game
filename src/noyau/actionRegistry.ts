@@ -56,7 +56,7 @@ import { refusDEquiperLHomme } from './lieutenants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { designeGaranti } from './ligneDeJet';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
-import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouDe, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
+import { COND, armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouDe, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
 import { engagesDe } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
 import { armeDeMainPrincipale, tirInterdit } from '../engine/combat';
@@ -120,12 +120,12 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
-import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
+import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe, refusDeLElanDeCompetence } from './visee';
 import type { DispellableSpell } from '../engine/dispel';
 import { sortsAussiSansTest, sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsSus } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
-import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
+import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
 import { armeDuCoupDeGrace } from './combat/resolution';
 import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantation';
@@ -162,6 +162,7 @@ import {
   refusDeCourse,
   refusDeMarcher,
   refusDeTransmettreLElan,
+  refusHorsDAction,
   refusHorsDEtatDAgir,
   refusHorsDeLaCibleImposee,
   refusDuMouvementImpose,
@@ -473,17 +474,14 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   },
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.485 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
-  /** Cumuler l'Avantage (LDB 09 l.303-306) : chaque méthode a SON plafond (`skillAdvantageCap`), et
+  /** Cumuler l'Avantage (LDB 09 l.303-306) : `refusDeLElanDeCompetence`, chaque méthode a SON plafond, et
    *  au plafond le Test ne peut plus rien rendre. Le refus est DIT (« Avantage au plafond (N) ») et la
    *  case reste dessinée : la faire disparaître privait le joueur de la raison. La méthode visée vient
    *  des ARGS de la case — les mêmes que le verbe `gagnerLAvantage` reçoit. */
   'avantage-sous-plafond': (ctx) =>
     et(ACTION_GATES['action-libre-hors-frenesie'], (contexte) => {
-      const { active, args } = contexte;
-      const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
-      return methode && elanAuPlafond(active, methode.cap, catalogueDu(contexte))
-        ? no({ motif: 'plafondDElan', n: methode.cap })
-        : ok;
+      const { active, args, battle, scene } = contexte;
+      return args?.skillId === undefined ? ok : verdict(refusDeLElanDeCompetence(battle, scene, () => voileDuContexte(contexte), active, args.skillId, catalogueDu(contexte)));
     })(ctx),
   /** Postures de tir (spec §1a G5) — PRÉDICATS UNIQUES de `combat/`, partagés avec le store
    *  (`basculerLaPosture`), le versement dans le pending et la fenêtre de jet. Le refus est celui
@@ -783,10 +781,16 @@ export function remedes(cat: Catalogue = catalogueDuProcessus()): ActionDef[] {
 /** Verdict d'offre d'une action, par son id — porte de lecture UNIQUE pour les surfaces.
  *  Le champ `gate` de l'entrée peut nommer PLUSIEURS prédicats : ils se composent par l'ET séquentiel
  *  déjà écrit (`et`) — toutes passent, sinon la PREMIÈRE raison refusée est rendue (aucune raison
- *  fabriquée). Une condition de plus sur une action = une ligne de JSON, jamais un gate composé à la main. */
+ *  fabriquée). Une condition de plus sur une action = une ligne de JSON, jamais un gate composé à la main.
+ *  Hors de combat, l'actif n'a de geste de la barre que la dépense qui retire son Inconscient et la fin de son tour.
+ *  LDB 16 l.113, l.117 ; CRB 042 l.131, l.137 */
 export function actionGate(actionId: string, ctx: ActionCtx): ActionGate {
   const def = entreeDe('actions', actionId, catalogueDu(ctx));
   if (!def) return no({ motif: 'actionInconnue', id: actionId });
+  if (def.run && ENTREES_PAR_RUN[def.run].barre && def.run !== 'terminerLeTour' && !(def.run === 'retirerUnEtat' && ctx.args?.conditionId === COND.inconscient)) {
+    const refus = refusHorsDAction(ctx.active, catalogueDu(ctx));
+    if (refus) return no(refus);
+  }
   const noms = Array.isArray(def.gate) ? def.gate : [def.gate];
   return et(...noms.map((g) => ACTION_GATES[g]))({ ...ctx, def });
 }

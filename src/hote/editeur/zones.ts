@@ -321,7 +321,7 @@ export interface ZonesDeLEditeur {
    * porte ou si sa fiche ouvre une liste de sorts sans imprimer les siens, ses sorts choisis (`combat.spells`) ; son
    * profil personnalisé (`statblock`), champ par champ ; puis sa contrepartie d'amateur des arts (`amateur`), son
    * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
-   * importance (`important`, `nemesis`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
+   * importance (`important`, `nemesis`), l'issue de sa Mort subite (`meurtSubitement`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
    * emplacement de palette, son animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations
    * (`upgrades`), ses postes (`postes`) et, d'un aéronef ou d'un véhicule qui plonge, son altitude (`altitude`), et, d'un membre d'équipage, sa station (`station`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative

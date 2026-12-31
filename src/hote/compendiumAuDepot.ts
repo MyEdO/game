@@ -27,8 +27,8 @@ export interface Depot {
 const catalogue = () => composerLeJeu({ regles: {} });
 
 /** Le Compendium ouvert, son atelier sur `depot` (`null` : la consultation seule) : `montrer` reçoit ses zones à
- *  l'ouverture, puis après chaque geste joué. Rend le joueur de ses gestes. */
-export function compendiumAuDepot(depot: Depot | null, montrer: (zones: ZonesDuCompendium) => void): (jeu: Jeu) => void {
+ *  l'ouverture, puis après chaque geste joué. Rend le joueur de ses gestes, et si un atelier ouvert tient une saisie. */
+export function compendiumAuDepot(depot: Depot | null, montrer: (zones: ZonesDuCompendium) => void): { jouer: (jeu: Jeu) => void; saisieOuverte: () => boolean } {
   const zones = (s: SessionDuCompendium) => (depot ? zonesDuCompendium(s) : zonesDeConsultation(s));
   let session = compendiumOuvert(depot?.manifeste ?? null, depot?.paquets ?? [], undefined, catalogue(), null);
   // L'écriture en cours : les gestes attendent son issue.
@@ -56,7 +56,7 @@ export function compendiumAuDepot(depot: Depot | null, montrer: (zones: ZonesDuC
     suivre({ geste: 'enregistrement', reussi: refus === null, ...(refus === null ? {} : { refus }) });
   };
   montrer(zones(session));
-  return (jeu) => {
+  return { saisieOuverte: () => session.atelier !== null, jouer: (jeu) => {
     if (ecriture || !('type' in jeu || 'compendium' in jeu)) return;
     try {
       suivre(gesteDesZones(zones(session), session, jeu));
@@ -64,5 +64,5 @@ export function compendiumAuDepot(depot: Depot | null, montrer: (zones: ZonesDuC
       if (!(e instanceof ErreurDeGeste)) throw e;
       montrer({ ...zones(session), 'compendium.etat': [ligne('refus', e.message, 'alerte')] });
     }
-  };
+  } };
 }

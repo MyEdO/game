@@ -35,6 +35,8 @@ export interface EffectEnv {
   /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
    *  LDB 22 l.5 */
   porteurId?: string;
+  /** L'interlocuteur de la conversation que ce lot a trouvée ouverte, qu'un `endDialogue` du lot l'ait close ou non. */
+  interlocuteurId?: string;
   /** L'objet en jeu de ce lot (`PorteurDuFlow.objet`). */
   objet?: ObjetEnJeu;
   /** L'ouvrage que ce lot avance (`PorteurDuFlow.ouvrage`). DPG 33 l.49 */
@@ -73,6 +75,7 @@ export function makeEffectEnv(get: Get, set: SetFn, issue?: IssueDeTest, label?:
     set,
     issue,
     label,
+    interlocuteurId: get().dialogue?.speakerId,
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
     ...(porteur?.activite !== undefined ? { activite: porteur.activite } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),

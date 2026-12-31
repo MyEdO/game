@@ -448,7 +448,10 @@ export const DECLARATIONS_D_OPS = {
     coutEnAvantage: z.number().optional(),
     /** DPG 21 l.99 */
     coutEnChance: z.number().int().min(1).optional(),
-    avantageOuMouvement: z.boolean().optional(),
+    /** Au prix du Mouvement du tour, encore entier. LDB 10 l.78 */
+    coutEnMouvement: z.literal(true).optional(),
+    /** Une seule par Round, quel que soit le niveau de ce qui l'accorde. LDB 10 l.78 */
+    uneFoisParRound: z.literal(true).optional(),
     perChargerOncePerRound: z.boolean().optional(),
     /** La cible est le plus proche membre du Groupe, ami compris, que le frappeur rejoint. TOS 21 l.25 */
     versLePlusProche: ref('groupe').optional(),
@@ -470,7 +473,8 @@ export const DECLARATIONS_D_OPS = {
     when: { label: "moment" },
     coutEnAvantage: { label: "coût en Avantage" },
     coutEnChance: { label: "coût en Points de Chance" },
-    avantageOuMouvement: { label: "Avantage ou Mouvement" },
+    coutEnMouvement: { label: "au prix du Mouvement" },
+    uneFoisParRound: { label: "une fois par Round" },
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     versLePlusProche: { label: "vers le plus proche" },
     frappeurs: { label: "frappeurs" },
@@ -2289,14 +2293,19 @@ export const DECLARATIONS_D_OPS = {
   /** Les effets que l'objet `origine` a posés au porteur finissent tous ensemble, `heures` après l'échéance du premier posé.
    *  ZI 47 l.203 */
   prolongerLEffet: nommerChamps(z.strictObject({ op: z.literal('prolongerLEffet'), origine: ref(idDe('trapping', undefined, { nue: true })), heures: formulaSchema }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, heures: { label: "heures ajoutées", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
-  /** Le champ Chance du porteur ne remonte pas au-dessus de `plafond`, jusqu'à l'événement `jusqua`. CRB 070 l.206 ; CRB 065 l.67 */
+  /** Le porteur ne regagne pas plus de `plafond` points de Chance à la fois, jusqu'à l'événement `jusqua` ; à `rendTout`, sa trahison
+   *  les lui rend tous. CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79 */
   regainDeFortune: nommerChamps(z.strictObject({
     op: z.literal('regainDeFortune'),
-    plafond: z.number().int().min(0),
+    plafond: z.number().int().min(0).optional(),
     jusqua: enumNomme({ intermedeOuTrahison: 'au prochain intermède, ou à l’attaque d’un allié', prochainRegain: 'au prochain regain' }),
-  }), { op: { label: "opération" }, plafond: { label: "points regagnés au plus" }, jusqua: { label: "jusqu’à" } }),
-  /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance. CRB 070 l.203 */
-  fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice') }), { op: { label: "opération" } }),
+    rendTout: z.literal(true).optional(),
+  }).refine((o) => (o.plafond === undefined) === (o.rendTout === true), { path: ['plafond'], message: 'Un regain se plafonne (« plafond ») ou se rend entier à la trahison (« rendTout »), l’un des deux.' })
+    .refine((o) => !o.rendTout || o.jusqua === 'intermedeOuTrahison', { path: ['rendTout'], message: 'Seule la trahison rend toute la Chance (« jusqua » à « intermedeOuTrahison »).' }),
+  { op: { label: "opération" }, plafond: { label: "points regagnés au plus" }, jusqua: { label: "jusqu’à" }, rendTout: { label: "la trahison rend tous les points" } }),
+  /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance ; à `points`, il gagne
+   *  ces points au-delà de son maximum, eux seuls corrompent, et ceux qui restent alors sont perdus. CRB 070 l.203 ; LDB 46 l.75 */
+  fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice'), points: formulaSchema.optional() }), { op: { label: "opération" }, points: { label: "Points de Chance accordés", hint: "Eux seuls corrompent ; vide : tout Point de Chance dépensé", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Le porteur oublie un Sort qu'il connaît : celui qu'il lançait (`OpsCtx.sortDuContrecoup`), `sort`, ou l'un des siens tiré
    *  au sort (`auHasard`), à jamais ou pendant `durationDays`. CRB 070 l.208 ; EDOC 104 l.116 ; TT 11 l.80 */
   oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), spell: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional(), durationDays: formulaSchema.optional() })
@@ -2670,6 +2679,9 @@ export const DECLARATIONS_D_OPS = {
     ciblesDistinctes: z.literal(true).optional(),
     /** Ses Traits sans effet le temps du Sort, qu'elle lui survit. EDOC 103 l.60 */
     traitsSuspendus: refs('trait', { min: 1 }).optional(),
+    /** Chaque créature est un corps de l'aire du Sort, relevé une seule fois : un combattant mort, ou l'un de ces décors (`corpsALever`,
+     *  `noyau/summonFlow.ts`). LDB 50 l.94 */
+    corps: refs('prop', { min: 1 }).optional(),
     /** Sa vie s'écoule à demi tant qu'elle se tient en un lieu qui remplit la Condition. VDM 12 l.297, l.394 */
     dureeDouble: z.lazy(() => conditionSchema).optional(),
     /** Elle ne repart pas avec le Sort. HEPG 46 l.173 */
@@ -2685,7 +2697,7 @@ export const DECLARATIONS_D_OPS = {
       if (envers && !ciblage.varianteAdmise(envers.id, 'individu')) ctx.addIssue({ code: 'custom', path: ['envers'], message: `« ${envers.id} » ne vise pas un individu : voir ses « targets » (psychology.json).` });
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
-  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, dureeDouble: { label: 'durée de vie doublée si', hint: 'Jugée sur le lieu où elle se tient' }, acquis: { label: 'Caractéristiques, Blessures, Compétences, Talents et Sorts du lanceur' }, demeure: { label: 'reste après le Sort' }, dansLaZone: { label: 'naît dans la zone du Sort' }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, facultatifs: { label: "Traits facultatifs", hint: "Une Taille remplace celle de sa fiche" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
+  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, dureeDouble: { label: 'durée de vie doublée si', hint: 'Jugée sur le lieu où elle se tient' }, acquis: { label: 'Caractéristiques, Blessures, Compétences, Talents et Sorts du lanceur' }, demeure: { label: 'reste après le Sort' }, dansLaZone: { label: 'naît dans la zone du Sort' }, corps: { label: 'relève les corps présents', hint: 'Les morts de l’aire du Sort, et ces décors ; chacun ne se relève qu’une fois' }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, facultatifs: { label: "Traits facultatifs", hint: "Une Taille remplace celle de sa fiche" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
   /** Le véhicule de l'auteur, ou la coque elle-même, avance de son allure, le long de son cap, ou joue le tracé que paie sa réserve
    *  (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers` le vire et le mène jusqu'à la cible, `reste` finit cette avance : une
    *  manœuvre sur la route du véhicule les porte (`defs/creatures/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au

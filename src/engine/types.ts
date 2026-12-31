@@ -31,6 +31,7 @@ import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './postesDEtape';
 import type { ChoixDeDotation } from './trappingChoices';
 import type { RegimeDeBord } from './disease';
+import type { DiseaseExposure } from './expositionDeMaladie';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { MenaceId } from './menace';
@@ -1187,11 +1188,12 @@ export interface ActiveEffect {
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
   /** Au plus `plafond` points de Chance regagnés à la fois (op `regainDeFortune`), lu par `varierLaReserve` et
-   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup) ou consommé au regain, selon `jusqua`.
-   *  CRB 070 l.206 ; CRB 065 l.67 */
-  regainDeFortune?: { plafond: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain' };
-  /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), lu par
-   *  `corrompreParLaChance` (noyau/corruptionFlow), levé en fin de séance. CRB 070 l.203 */
+   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup), qui les rend tous à `rendTout`, ou
+   *  consommé au regain, selon `jusqua`. CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79 */
+  regainDeFortune?: { plafond?: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain'; rendTout?: true };
+  /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), ceux de
+   *  `grantedFortune` seuls quand l'effet en accorde ; lu par `corrompreParLaChance` (noyau/corruptionFlow), levé en fin de
+   *  séance. CRB 070 l.203 ; LDB 46 l.75 */
   fortuneCorruptrice?: true;
   /** L'aire hors de laquelle l'effet prend fin (op marquée `dansLAire`). CRB 070 l.173 */
   aire?: AireDEffet;
@@ -1834,24 +1836,6 @@ export interface DispositionConsole {
   rangs: Partial<Record<RangRapide, EntreeBarre | null>>;
   connues: string[];
 }
-
-/** UNE exposition à une maladie (op `exposeDisease`) — consommée par le bilan de fin de combat
- *  (Test de Contraction, LDB 20 l.25/51). Les modulateurs viennent de la SOURCE de l'exposition :
- *  Contagieux (Type), EDO 82 l.59-61 → `difficultyShift: -2` (« 2 niveaux plus difficile »,
- *  sens `easeDifficulty` : négatif = plus difficile) + `instant` (« incubation “Instantanée” »). */
-export interface DiseaseExposure {
-  /** id de la maladie (`maladies.json`). */
-  disease: string;
-  /** Crans de difficulté du Test de Contraction (sens `easeDifficulty` : négatif = plus difficile). */
-  difficultyShift?: number;
-  /** Si contractée, l'incubation devient « Instantanée » (symptômes immédiats). */
-  instant?: boolean;
-  /** La créature qui expose. MSRC 10 l.127 */
-  transmetteur?: TransmetteurDeMaladie;
-}
-
-/** Ce qu'une maladie garde de la créature qui l'a transmise : ses Groupes et ses Traits (ids). MSRC 10 l.127 */
-export interface TransmetteurDeMaladie { groupes: string[]; traits: string[] }
 
 /** Une Terreur subie (ADE II 31 l.5) : les États Brisé qu'elle a infligés, et les Groupes perçus de sa cause
  *  (`groupesPercus`), vides pour une cause sans Groupe. */
@@ -2537,6 +2521,8 @@ export interface Combatant {
   /** PNJ important, hors de la Mort Subite des figurants (`usesSuddenDeath`) ; `false` : un héros né de la création, figurant, que cette
    *  règle atteint. LDB 18 l.46 ; MyEdO/game#5979 */
   important?: boolean;
+  /** La Mort subite le tue au lieu de le laisser Inconscient (`appliquerMortSubite`). LDB 18 l.46 ; AA 45 l.43 ; CRB 038 l.96 */
+  meurtSubitement?: true;
   /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.205 */
   nemesis?: true;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */
@@ -2670,6 +2656,9 @@ export interface Combatant {
    *  résolution, purgée avec `meleeThisRound` (`decayEngagement`). Lue par `agressifEnvers` : hors mêlée
    *  aucun texte ne rend la victime agressive en retour, d'où l'absence de réciprocité. */
   attackedThisRound?: string[];
+  /** Il renforce son élan par une Compétence (`combatAdvantage`) : `suivie` au gain, `interrompue` par l'attaque qu'il reçoit ensuite
+   *  (`markAttacked`), jusqu'à la fin de son tour suivant. LDB 09 l.306 */
+  observation?: 'suivie' | 'interrompue';
   /** « Au contact » (LDB 62 l.174, Option « Longueur d'arme ») : adversaires dans la longueur d'arme
    *  desquels ce combattant est entré. Relationnel et symétrique (comme `engagedWith`) ; SOUS-ENSEMBLE
    *  de l'Engagement (purgé par paire dès que l'Engagement A↔B tombe). Toute arme plus longue que Courte
@@ -2769,11 +2758,13 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `pisteDeBlesse` MDG 53 l.34 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.786, CRB 021 l.113 ;
  *  `aLOuie` VDM 31 l.21, VDM 61 l.23 ; `auToucher` VDM 55 l.19 ; `objetEnMetal` VDM 31 l.27 ; `foule` LDB 10 l.518, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.769 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 104 l.90 ;
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;
- *  `artefactMagique` LDB 10 l.332 ; `frappeReactive` LDB 10 l.498 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 61 l.3-9, l.135 ; `embuscade` LDB 13 ; `enFlammes` Lustria 69 l.7. */
+ *  `artefactMagique` LDB 10 l.332 ; `frappeReactive` LDB 10 l.498 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 61 l.3-9, l.135 ; `embuscade` LDB 13 ; `enFlammes` Lustria 69 l.7 ; `piege` LDB 11 l.124 ; `piegeDExpedition` LDB 11 l.124, Lustria 88 l.60 ;
+ *  `poudreNoire` LDB 10 l.595 ; `voyageurs` LDB 11 l.23 ; `questionFluviale` LDB 10 l.536 ; `particularitesLocales` LDB 11 l.204 ; `plaidoirie` LDB 10 l.409, l.457, CRB 021 l.414 ; `plaidoirieEnPublic` LDB 10 l.457, LDB 09 l.91 ; `deguisement` LDB 10 l.747. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'enFlammes' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'incantationBlessante' | 'blesser' | 'dissipation' | 'malediction' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
-  | 'aLOuie' | 'auToucher' | 'objetEnMetal' | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | 'embuscade' | Amateur;
+  | 'aLOuie' | 'auToucher' | 'objetEnMetal' | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | 'embuscade'
+  | 'piege' | 'piegeDExpedition' | 'poudreNoire' | 'voyageurs' | 'questionFluviale' | 'particularitesLocales' | 'plaidoirie' | 'plaidoirieEnPublic' | 'deguisement' | Amateur;
 
 /** Ce qu'une ligne « Tests » de Talent lit d'un Test hors de son contexte (`circonstanceTenue`). LDB 10 l.28, l.76, l.164, l.220, l.477, l.901, l.964 ; LDB 11 l.93 */
 export type CirconstanceDuTest = 'defense' | 'charge' | 'auContact' | 'attaqueSupplementaire' | 'tirRapide' | 'viseLaTete' | 'armeDEquipe' | 'enSelle' | 'testEtendu' | 'pareAuBouclier' | 'porteeLointaine';

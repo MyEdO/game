@@ -11690,8 +11690,9 @@
       "test": {
         "skill": {
           "id": "divertissement",
-          "spec": "comedie"
+          "spec": "interpretation"
         },
+        "contexte": "deguisement",
         "difficulty": "complexe"
       },
       "reussite": {

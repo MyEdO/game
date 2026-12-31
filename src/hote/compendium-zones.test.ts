@@ -25,7 +25,7 @@ const competence = (id: string, label: string, book: string, coeur?: '4e' | '5e'
   ({ id, type: 'skills', label, source: { book, page: 1 }, acces: 'base', characteristic: 'force', desc: 'Compétence de test.', ...(coeur ? { coeur } : {}) }) as const;
 const CAT = catalogueDeTest({
   'books.json': [livre('livre-de-test', 'LDT'), livre('autre-livre', 'AL')],
-  'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 } }],
+  'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 }, alsoIn: [{ book: 'autre-livre', page: 12, quote: 'La force' }] }],
   'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' }, donne: 'drParNiveau' }] } }],
   [fichierDesCompetences]: [
     competence('calibrage', 'Calibrage', 'livre-de-test'), competence('arrimage', 'Arrimage', 'livre-de-test'),
@@ -58,10 +58,11 @@ describe('les zones du Compendium', () => {
     expect(() => compendiumOuvert(null, [], { categorie: 'skills', id: 'inconnue' }, CAT, '4e')).toThrow('L’entrée « inconnue » n’est pas dans la catégorie « skills ».');
   });
 
-  it('la fiche : son genre ; ses renvois à part de ses sections, le livre d’un renvoi d’un autre livre en détail', () => {
+  it('la fiche : son genre, son autre emplacement et sa citation (#2179) ; ses renvois à part de ses sections, le livre d’un renvoi d’un autre livre en détail', () => {
     const fiche = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'characteristics', id: 'force' }))['compendium.fiche'];
     const tete = fiche.find((e) => e.id === 'tete')!;
     expect(tete.elements.find((x) => x.id === 'genre')).toMatchObject({ type: 'ligne', texte: 'Caractéristique' });
+    expect(tete.elements.find((x) => x.id === 'aussiDans/0')).toMatchObject({ type: 'ligne', texte: 'Aussi publié dans AL p. 12', detail: 'La force' });
     expect(fiche.filter((e) => e.id.startsWith('section/')).flatMap(boutons)).toEqual([]);
     expect(boutons(fiche.find((e) => e.id === 'renvoi/skills')).map((b) => [b.libelle, b.detail])).toEqual([['Arrimage', null], ['Calibrage', null], ['Marchandage', 'AL']]);
   });

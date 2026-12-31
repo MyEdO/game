@@ -193,8 +193,7 @@ function valeurDesCoequipiers(p: TavernPayload): number {
 
 /** NADJ 54 l.9-11 */
 export function tavernGameValue(hero: Combatant, game: TavernGame, cat: Catalogue = catalogueDuProcessus()): number {
-  if (game.skill || game.characteristic) return testValue(hero, game, undefined, cat);
-  return testValue(hero, { skill: { id: 'pari' } }, undefined, cat);
+  return testValue(hero, tavernTestSpec(game), undefined, cat);
 }
 
 /** L'ACTEUR d'un id de partie, quel que soit son banc : héros (combat ou groupe) ou PNJ de la scène.
@@ -242,8 +241,8 @@ function testDeSequence(test: Pick<FlowTest, 'skill' | 'characteristic'>): TestD
   return designeGaranti(test, 'séquence de taverne');
 }
 
-/** Déclaration du Test (Compétence ou Caractéristique) d'un jeu — MÊME repli que `tavernGameValue` (Pari si rien
- *  d'indiqué), réutilisée par les mints (`req.test`, qui calculent eux-mêmes la valeur par acteur). */
+/** Le Test d'un jeu, sa Compétence, sinon sa Caractéristique, sinon Pari (NADJ 54 l.9-11) : celui que ses étapes jettent
+ *  et dont `tavernGameValue` donne la valeur. */
 function tavernTestSpec(game: TavernGame): TestDesigne {
   if (game.skill) return { skill: structuredClone(game.skill) }; // #2097
   if (game.characteristic) return { characteristic: game.characteristic };

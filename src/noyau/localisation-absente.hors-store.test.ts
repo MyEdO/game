@@ -57,12 +57,13 @@ const lignes = (): string => entrees().map((e) => texteRedige(e)).join('\n');
 
 /** Une victime au contact du héros, telle que le jeu la fait naître, à 60 Blessures. */
 function ouvrirSur(coeur: Coeur, quoi: string, { traits = [], sansTraits = [], regles = {}, ...extras }: { traits?: { id: string }[]; sansTraits?: readonly string[]; regles?: Record<string, string | boolean>; mutations?: readonly string[] } & SpawnExtras = {}) {
-  const cat = composerLeJeu({ coeur, regles: { ...SANS_DEROUTE, 'combat-mort-subite': 'off', 'combat-deviation-critique': false, ...regles } });
+  const cat = composerLeJeu({ coeur, regles: { ...SANS_DEROUTE, 'combat-deviation-critique': false, ...regles } });
   banc = ouvrirLeBanc({ catalogue: cat });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi }, E.id, { ...E.pos! }, sourceDeLaGraine, extras, cat);
   v.traits = [...(v.traits ?? []).filter((x) => !sansTraits.includes(x.id)), ...traits] as never;
   v.wounds = blessuresDeBase(60, 60, v);
+  v.important = true;
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
   const objet = (id: string, forme?: string) => {

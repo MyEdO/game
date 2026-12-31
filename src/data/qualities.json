@@ -131,7 +131,8 @@
                   "skill": {
                     "id": "calme"
                   },
-                  "difficulty": "accessible"
+                  "difficulty": "accessible",
+                  "contexte": "poudreNoire"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -201,7 +202,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "accessible"
+              "difficulty": "accessible",
+              "contexte": "poudreNoire"
             },
             "reussite": {
               "kind": "sequence",

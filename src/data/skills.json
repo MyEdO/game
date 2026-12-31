@@ -1366,7 +1366,9 @@
     "characteristic": "initiative",
     "acces": "base",
     "combatAdvantage": {
-      "cap": "intelligence"
+      "cap": "intelligence",
+      "sansInterruption": true,
+      "enVue": true
     },
     "specs": [],
     "descRef": {
@@ -2993,7 +2995,8 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "combatAdvantage": {
-      "cap": "intelligence"
+      "cap": "intelligence",
+      "sansInterruption": true
     },
     "specs": [
       {
@@ -3107,6 +3110,7 @@
       {
         "id": "empire",
         "label": "Empire",
+        "generique": "region",
         "source": {
           "book": "livre-de-base",
           "page": 82,
@@ -3242,6 +3246,7 @@
       {
         "id": "le-moot",
         "label": "Le Moot",
+        "generique": "region",
         "source": {
           "book": "archives-de-l-empire-1",
           "page": 89,
@@ -3305,6 +3310,7 @@
       {
         "id": "middenheim",
         "label": "Middenheim",
+        "generique": "region",
         "source": {
           "book": "middenheim",
           "page": 151,
@@ -3314,6 +3320,7 @@
       {
         "id": "middenland",
         "label": "Middenland",
+        "generique": "region",
         "source": {
           "book": "vents-de-la-magie",
           "page": 145,
@@ -3359,6 +3366,7 @@
       {
         "id": "nordland",
         "label": "Nordland",
+        "generique": "region",
         "source": {
           "book": "middenheim",
           "page": 153,
@@ -3422,6 +3430,7 @@
       {
         "id": "reikland",
         "label": "Reikland",
+        "generique": "region",
         "source": {
           "book": "livre-de-base",
           "page": 36,
@@ -3567,6 +3576,7 @@
       {
         "id": "nehekhara",
         "label": "Néhékhara",
+        "generique": "region",
         "source": {
           "book": "vents-de-la-magie",
           "page": 56,
@@ -3586,6 +3596,7 @@
       {
         "id": "montagnes-du-bord-du-monde",
         "label": "Montagnes du Bord du Monde",
+        "generique": "region",
         "source": {
           "book": "zoo-imperial",
           "page": 35,
@@ -3626,6 +3637,7 @@
       {
         "id": "norsca",
         "label": "Norsca",
+        "generique": "region",
         "source": {
           "book": "mer-des-griffes",
           "page": 56,
@@ -3724,6 +3736,7 @@
       {
         "id": "ostermark",
         "label": "Ostermark",
+        "generique": "region",
         "source": {
           "book": "zoo-imperial",
           "page": 130,
@@ -3762,6 +3775,7 @@
       {
         "id": "drakwald",
         "label": "Drakwald",
+        "generique": "region",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 83,
@@ -3782,6 +3796,7 @@
       {
         "id": "principautes-frontalieres",
         "label": "Principautés Frontalières",
+        "generique": "region",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 111,
@@ -3792,6 +3807,7 @@
       {
         "id": "tilee",
         "label": "Tilée",
+        "generique": "region",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 111,
@@ -3812,6 +3828,7 @@
       {
         "id": "lustrie",
         "label": "Lustrie",
+        "generique": "region",
         "source": {
           "book": "lustria",
           "page": 42,
@@ -3822,6 +3839,7 @@
       {
         "id": "skeggi",
         "label": "Skeggi",
+        "generique": "region",
         "source": {
           "book": "lustria",
           "page": 42,
@@ -3832,6 +3850,7 @@
       {
         "id": "cote-des-vampires",
         "label": "Côte des Vampires",
+        "generique": "region",
         "source": {
           "book": "lustria",
           "page": 73,
@@ -3852,6 +3871,7 @@
       {
         "id": "ostland",
         "label": "Ostland",
+        "generique": "region",
         "source": {
           "book": "empire-en-ruine-compagnon",
           "page": 42,
@@ -3862,6 +3882,7 @@
       {
         "id": "wasteland",
         "label": "Wasteland",
+        "generique": "region",
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 64,
@@ -3884,6 +3905,7 @@
       {
         "id": "sylvanie",
         "label": "Sylvanie",
+        "generique": "region",
         "source": {
           "book": "sylvania",
           "page": 15,
@@ -3893,6 +3915,7 @@
       {
         "id": "bylorak",
         "label": "Bylorak",
+        "generique": "region",
         "source": {
           "book": "sylvania",
           "page": 88,
@@ -3903,6 +3926,7 @@
       {
         "id": "drakenhof",
         "label": "Drakenhof",
+        "generique": "region",
         "source": {
           "book": "sylvania",
           "page": 84,
@@ -3923,6 +3947,7 @@
       {
         "id": "stirland",
         "label": "Stirland",
+        "generique": "region",
         "source": {
           "book": "sylvania",
           "page": 13,
@@ -3996,6 +4021,36 @@
           "note": "LRC 055 l.35"
         },
         "pool": false
+      },
+      {
+        "id": "altdorf",
+        "label": "Altdorf",
+        "generique": "region",
+        "source": {
+          "book": "livre-de-base",
+          "page": 147,
+          "note": "LDB 11 l.204"
+        }
+      },
+      {
+        "id": "vorbergland",
+        "label": "Vorbergland",
+        "generique": "region",
+        "source": {
+          "book": "livre-de-base",
+          "page": 147,
+          "note": "LDB 11 l.204"
+        }
+      },
+      {
+        "id": "ubersreik",
+        "label": "Ubersreik",
+        "generique": "region",
+        "source": {
+          "book": "livre-de-base",
+          "page": 147,
+          "note": "LDB 11 l.204"
+        }
       }
     ],
     "descRef": {
@@ -4384,7 +4439,9 @@
     "characteristic": "intelligence",
     "acces": "base",
     "combatAdvantage": {
-      "cap": "intelligence"
+      "cap": "intelligence",
+      "sansInterruption": true,
+      "enVue": true
     },
     "specs": [],
     "descRef": {

@@ -14,7 +14,8 @@ import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
-import { nomDeSource, sourceDuLot } from '../../engine/faits';
+import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
+import { fortuneMax, varierLaReserve } from '../../engine/talentEffects';
 import type { Applique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
@@ -187,12 +188,15 @@ export function opDeLaSource(get: Get, battle: BattleState | null, cibles: reado
   return cibles.flatMap((c) => applyOps(c, [op], { ...reste, source, idNeuf: get().forgerUnId, auteurId: auteur.id, tourDeLAuteur: !!battle && tientLeTour(battle, auteur.id), catalogue: cat }));
 }
 
-/** Attaquer un allié lève de `auteur` ce qui tenait jusqu'à sa trahison (`ActiveEffect.regainDeFortune`). CRB 070 l.206 */
+/** Attaquer un allié lève de `auteur` ce qui tenait jusqu'à sa trahison (`ActiveEffect.regainDeFortune`), et lui rend toute sa
+ *  Chance à `rendTout`. CRB 070 l.206 ; LDB 46 l.79 */
 export function leverParLaTrahison(get: Get, set: SetFn, auteur: Combatant, cible: Combatant): void {
   if (auteur.id === cible.id || cible.dead || campOf(auteur) !== campOf(cible)) return;
   const sortie: Applique = [];
   const leves = removeActiveEffects(auteur, (e) => e.regainDeFortune?.jusqua === 'intermedeOuTrahison', sortie, get().catalogue);
-  if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie], auteur.id);
+  const manque = leves.some((e) => e.regainDeFortune?.rendTout) ? fortuneMax(auteur, get().catalogue) - (auteur.fortune ?? 0) : 0;
+  const regain = manque > 0 ? varierLaReserve(auteur, 'fortune', manque, get().catalogue) : null;
+  if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie, ...(regain ? [entreeDeFait(auteur, regain)] : [])], auteur.id);
 }
 
 /** L'issue du Test de défense de `target`, que ses effets lisent ; celle d'un coup que son Destin peut éviter attend son choix.

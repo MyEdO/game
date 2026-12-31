@@ -66,7 +66,11 @@ const doc = document(
       from: { label: 'Caractéristique d’origine' },
       chars: { label: 'Caractéristiques' },
     }).optional(),
-    combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema }), { cap: { label: 'Plafond' } }).nullable().optional(),
+    /** `sansInterruption` : une attaque reçue depuis son dernier tour arrête qui le renforçait ; `enVue` : il ne le renforce qu'un
+     *  adversaire en vue. LDB 09 l.306, l.491, l.554 */
+    combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema, sansInterruption: z.literal(true).optional(), enVue: z.literal(true).optional() }), {
+      cap: { label: 'Plafond' }, sansInterruption: { label: 'Arrêté par une attaque reçue' }, enVue: { label: 'Renforcé face à un adversaire en vue' },
+    }).nullable().optional(),
     /** `gate` : l'adversaire a Peur du porteur, celle que l'action `peurDeLAction` du porteur a causée quand elle est
      *  nommée, ou il est sensible à ses paroles (`sensibleAuCharme`) ; `enMarche` : le porteur tient `station` d'un véhicule qui
      *  se déplace ; `joueLAction` : la défense dans la Compétence joue cette action sur l'attaquant, du verdict du Test ;

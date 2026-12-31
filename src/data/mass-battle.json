@@ -738,7 +738,8 @@
                           "skill": {
                             "id": "perception"
                           },
-                          "difficulty": "intermediaire"
+                          "difficulty": "intermediaire",
+                          "contexte": "piege"
                         },
                         "reussite": {
                           "kind": "sequence",
@@ -831,7 +832,8 @@
                                 "skill": {
                                   "id": "perception"
                                 },
-                                "difficulty": "difficile"
+                                "difficulty": "difficile",
+                                "contexte": "piege"
                               },
                               "reussite": {
                                 "kind": "effet",

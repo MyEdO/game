@@ -156,6 +156,7 @@ export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
   const premiere = a.id !== b.id && !a.attackedThisRound.includes(b.id);
   if (premiere) a.attackedThisRound.push(b.id);
+  if (a.id !== b.id && b.observation) b.observation = 'interrompue'; // LDB 09 l.306
   for (const { detournement } of a.activeEffects ?? [])
     if (premiere && detournement?.de === b.id && detournement.permises) detournement.permises -= 1; // ADE3 34 l.37
   for (const { detournement, passive } of a.activeEffects ?? [])

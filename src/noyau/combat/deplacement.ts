@@ -36,9 +36,7 @@ import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { reverseRoll } from '../../engine/tests';
-import type { TestResult } from '../../engine/tests';
 import { effectiveChar } from '../../engine/characteristics';
-import type { TestDesigne } from '../../engine/skills';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { apercoit } from '../../engine/perception';
@@ -97,7 +95,8 @@ import type { SautDuTour } from '../saut';
 import { moveEnv, combatantsWithinRadius } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { controlsCombatant } from '../netOwnership';
-import { runCombatFlow, rollFrozenOpposedAttacker } from './triggeredTest';
+import { runCombatFlow } from './triggeredTest';
+import { etapeOpposee } from './testOppose';
 import { refusDuPrixDeLEmpoignade, testDeCombatBrut } from '../combatManeuvers';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { refuserGeste } from '../refusVisible';
@@ -105,7 +104,6 @@ import { monoStep, idDansLaSequence, choiceStep, ouvrirLEtape } from '../rollSea
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { effetAgissant, suspendSource } from '../../engine/suspension';
-import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant, refusDuDetourne } from './arme';
 import type { JeuAvecCatalogue } from './arme';
 import { payerLesActions, APPROCHE_KIND } from './etapes';
@@ -437,24 +435,24 @@ export function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue):
   return broken > 0 ? poserLEtat(fuyard, COND.brise, broken, cat) : [];
 }
 
-/** Le Corps à corps « brut » (`testDeCombatBrut`) de `foe`, figé pour le Test opposé d'un Désengagement ou d'Au contact.
+/** Le Corps à corps « brut » (`testDeCombatBrut`) que `foe` oppose à un Désengagement ou à un Au contact.
  *  LDB 15 l.49 ; LDB 62 l.174 */
-export function corpsACorpsFige(s: Parameters<typeof conditionsTenues>[0] & CatalogueDeLaPartie, foe: Combatant): { test: TestDesigne; aT: TestResult } {
-  const { teste, ligne } = testDeCombatBrut(foe, 'melee', foe.weapons[0], s.catalogue);
-  return { test: teste, aT: rollFrozenOpposedAttacker(foe, teste, 'intermediaire', conditionsTenues(s), s.catalogue, ligne) };
+export function corpsACorpsOppose(foe: Combatant, cat: Catalogue): Parameters<typeof etapeOpposee>[2] {
+  const { teste, ligne } = testDeCombatBrut(foe, 'melee', foe.weapons[0], cat);
+  return { adversaire: foe, sujet: teste, difficulty: 'intermediaire', ligne, issueDuFige: true };
 }
 
-/** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` : le jet de `foe` figé à la construction
- *  (`corpsACorpsFige`), que `mover` doit remporter. LDB 62 l.174 ; LDB 12 l.160 ; LDB 14 l.213 */
+/** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` (`etapeOpposee`), que `mover` doit remporter.
+ *  LDB 62 l.174 ; LDB 12 l.160 ; LDB 14 l.213 */
 function etapeDAuContact(get: Get, passe: LaissezPasser, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'auContact'), kind: 'auContact', label: tr('fenetre.auContact'), actor: mover,
     ...testDeCombatBrut(mover, 'melee', mover.weapons[0], cat), difficulty: 'intermediaire',
     stake: stakeRef('flux', 'au-contact-test', undefined, cat),
-    meta: { passe, source: { kind: 'regle', id: 'au-contact' }, opposed: { ...corpsACorpsFige(get(), foe), attackerId: foe.id, attackerName: nomDe(foe), difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
+    meta: { passe, source: { kind: 'regle', id: 'au-contact' } },
     annulable: {},
-  }, cat);
+  }, corpsACorpsOppose(foe, cat));
 }
 
 /** Ouvre l'étape d'Au contact de `mover` contre `foe` (`etapeDAuContact`). LDB 62 l.174 */
@@ -470,20 +468,21 @@ export const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
 const ligneDeForceBrute = (c: Combatant, etat: EtatTestCtx, cat: Catalogue) =>
   ({ valeur: effectiveChar(c, 'force', cat), valeurEtrangere: true as const, surLaCible: baseTestModLines(c, 'force', etat, cat) });
 
-/** L'étape du Test opposé de Force d'Empoignade de `actor` contre `foe` : le jet de `foe` figé à la construction
- *  (`rollFrozenOpposedAttacker`), que `actor` doit remporter ; `membre`, la gratuite de Tentacule qui le paie. LDB 14 l.159 ;
- *  LDB 12 l.160 ; LDB 16 l.64 ; LDB 85 l.405 */
+/** L'étape du Test opposé de Force d'Empoignade de `actor` contre `foe` (`etapeOpposee`), que `actor` doit remporter ;
+ *  `membre`, la gratuite de Tentacule qui le paie. LDB 14 l.159 ; LDB 12 l.160 ; LDB 16 l.64 ; LDB 85 l.405 */
 export function etapeDEmpoignade(get: Get, passe: LaissezPasser, actor: Combatant, foe: Combatant, membre: string | undefined): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const aT = rollFrozenOpposedAttacker(foe, { characteristic: 'force' }, 'intermediaire', conditionsTenues(get()), cat, ligneDeForceBrute(foe, GRAPPLE_TEST_CTX, cat));
   const selonLaTaille = issuesSelonLaTaille(corpsQuiForce(get().battle, foe), corpsQuiForce(get().battle, actor), cat);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'empoignade'), kind: 'empoignade', label: tr('fenetre.empoignade'), actor,
     ligne: { test: { characteristic: 'force', contexte: 'etat' }, ...ligneDeForceBrute(actor, { ...GRAPPLE_TEST_CTX, contexte: 'etat' }, cat) },
     difficulty: 'intermediaire', stake: derivedStake(GRAPPLE_SOURCE, cat),
-    meta: { passe, source: GRAPPLE_SOURCE, opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: { characteristic: 'force' }, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true, ...(selonLaTaille ? { selonLaTaille } : {}) }, ...(membre ? { membre } : {}) },
+    meta: { passe, source: GRAPPLE_SOURCE, ...(membre ? { membre } : {}) },
     annulable: {},
-  }, cat);
+  }, {
+    adversaire: foe, sujet: { characteristic: 'force' }, difficulty: 'intermediaire', ligne: ligneDeForceBrute(foe, GRAPPLE_TEST_CTX, cat),
+    issueDuFige: true, ...(selonLaTaille ? { selonLaTaille } : {}),
+  });
 }
 
 /** Le choix d'ouverture de `actor` qui peut briser l'Empoignade avec `foe` (`voie`) : le Test, refusé faute de son prix

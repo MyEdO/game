@@ -427,6 +427,19 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
     }
   });
 
+  it('étend au sol d’une scène à cases ses zones qui durent, à leur teinte, et la visée d’un adversaire', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
+    try {
+      const depart = partie.etat(), ici = depart.partyPos!, loin = { ...ici, x: ici.x + 1 };
+      const zone = { label: 'Fumée', tiles: [ici], duration: { scale: 'permanent' as const }, rendu: { id: 'souffle-de-fumee' } };
+      const { nappes } = terrainEnVue({ ...depart, scene: { ...depart.scene!, zonesPosees: [zone] }, actorAoe: { casterId: 'x', cases: [loin] } } as never);
+      expect(nappes).toEqual([{ cases: [[ici.x, ici.y, 1]], couleur: expect.stringMatching(/^#/) }, { cases: [[loin.x, loin.y, 1]], couleur: null }]);
+      expect(terrainEnVue(depart).nappes).toEqual([]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('porte les buts au sol de l’objectif, au camp qui en a l’avantage, et change quand il change (MyEdO/game#5215)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'salle-et-reduit', { graine: 7, cadence: 'auto' }), () => {});
     try {

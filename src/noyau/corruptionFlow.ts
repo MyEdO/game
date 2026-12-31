@@ -366,10 +366,12 @@ export function payerLePacte(get: Get, set: Set, hero: Combatant, faveur: Faveur
 }
 
 /** La Chance que `depense` retire à `hero` sous l'effet `fortuneCorruptrice` lui donne autant de Points de Corruption, au
- *  journal. Appelée après chaque dépense. CRB 070 l.203 */
+ *  journal, ou un par point pris sur ceux que l'effet accordait (`FaitDeReserve.corrupteurs`). Appelée après chaque dépense.
+ *  CRB 070 l.203 ; LDB 46 l.75 */
 export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depense: FaitDeReserve | null): void {
-  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0 || !effetsAgissants(hero).some((e) => e.fortuneCorruptrice)) return;
-  journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
+  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0) return;
+  const points = effetsAgissants(hero).some((e) => e.fortuneCorruptrice && e.grantedFortune === undefined) ? -depense.valeur : depense.corrupteurs;
+  if (points) journaliser(get, set, gainCorruption(get, set, hero, points), 'information', { actorId: hero.id });
 }
 
 /** `points` de Chance de `actor` dépensés par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; leur

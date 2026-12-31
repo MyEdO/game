@@ -1,6 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { critiquesDuCoup, relanceLaLocalisation, estUnCoupCritique, porteurDeCritique, type CauseCoupCritique, type JeuDeCritique } from './critical';
-import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tableDeLaCoque } from './shipBuild';
@@ -26,8 +25,6 @@ const compte = (
   const ne = { coupCritique: coup.cc ?? null, prise: coup.prise ?? true, current: coup.current };
   return critiquesDuCoup(c, { ...ne, touche: coup.touche ?? true, relance: relanceLaLocalisation(c, ne, jeu), blessures: coup.lost }, jeu);
 };
-
-afterEach(() => { resetRule('combat-mort-subite'); });
 
 describe('porteurDeCritique — classifieur TOTAL', () => {
   it.each([
@@ -185,9 +182,8 @@ describe('critiquesDuCoup — Mort subite (LDB 18 l.44, l.46 ; AA 45 l.43, l.45 
   it('aa : aucun Critique, et la sortie reste celle de horsDeCombatParMortSubite', () => {
     expect(compte(figurant, 'aa', { cc: 'double', current: 3, lost: 5 })).toEqual({ critiques: [], mortSubite: false, relance: false, blessures: 5 });
   });
-  it('règle off : le figurant reçoit ses Critiques', () => {
-    setRule('combat-mort-subite', 'off');
-    expect(compte(figurant, 'ldb', { cc: 'double', current: 3, lost: 5 }).critiques).toHaveLength(2);
+  it('le PNJ important reçoit ses Critiques', () => {
+    expect(compte(personnage, 'ldb', { cc: 'double', current: 3, lost: 5 }).critiques).toHaveLength(2);
   });
 });
 

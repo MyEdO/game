@@ -271,10 +271,10 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   ]);
 });
 
-// AA 45 l.43 ; LDB 46 l.96
+// LDB 18 l.46 ; AA 45 l.43 ; LDB 46 l.96
 it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
-  const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' }, AUX_ARMES_DE_TEST);
-  const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' }, AUX_ARMES_DE_TEST);
+  const sousLeLivreDeBase = catalogueDeRound({ 'combat-aa-blessures': 'ldb' }, AUX_ARMES_DE_TEST);
+  const sousAuxArmes = catalogueDeRound({ 'combat-aa-blessures': 'aa' }, AUX_ARMES_DE_TEST);
   const purge = TABLES.crochetsDeCombat.find(({ id }) => id === 'purge-expired-summons')!;
   const jouer = (catalogue: Catalogue) => {
     const lanceur = combatant({ id: 'lanceur', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
@@ -301,7 +301,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
     retraits: [retrait('echue')], attribution: null,
   };
-  expect([jouer(sansMortSubite), jouer(avecMortSubite), jouer(sansMortSubite)]).toEqual([
+  expect([jouer(sousLeLivreDeBase), jouer(sousAuxArmes), jouer(sousLeLivreDeBase)]).toEqual([
     maintenue, {
       combattants: ['lanceur'], ordre: ['lanceur'], ordreDeBase: ['lanceur'],
       retraits: [retrait('liee'), retrait('echue')], attribution: 'blessant',

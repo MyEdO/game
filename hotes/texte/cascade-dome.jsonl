@@ -35,7 +35,7 @@
 {"type":"terminerLeTour","args":[]}
 {"type":"terminerLeTour","args":[]}
 {"type":"terminerLeTour","args":[]}
-{"type":"jetLancer","args":["cascade","defenseDIntimidation-0"]}
+{"type":"jetLancer","args":["cascade","intimider-0-adverse"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetLancer","args":["cascade","defense-jet-1"]}
 {"type":"jetValider","args":["cascade"]}
@@ -107,7 +107,7 @@
 {"type":"terminerLeTour","args":[]}
 {"type":"terminerLeTour","args":[]}
 {"type":"terminerLeTour","args":[]}
-{"type":"jetLancer","args":["cascade","defenseDIntimidation-0"]}
+{"type":"jetLancer","args":["cascade","intimider-0-adverse"]}
 {"type":"jetValider","args":["cascade"]}
 {"type":"fenetreValider","args":["debutDuRound"]}
 {"type":"terminerLeTour","args":[]}

@@ -77,7 +77,7 @@ function testesPar(noeud: unknown): string[] {
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  when: conditionDe({ 'condition.enEspaceClos': 'admis', 'condition.allieAuContact': 'admis' }).optional(),
+  when: conditionDe({ 'condition.enEspaceClos': 'admis', 'condition.allieAuContact': 'admis', 'condition.ecartAvecLInterlocuteur': 'admis' }).optional(),
   /** Le contexte du Test est narratif, ou aucun Test du jeu ne le joue. */
   manual: z.boolean().optional(),
   circonstance: circonstanceDuTestSchema.optional(),

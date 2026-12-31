@@ -1481,13 +1481,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'openTavernGames' }),
     refusDOuverture: (_e, s: Jeu & Partial<CatalogueDeLaPartie>) => refusDOuvrirLaTaverne(catalogueDu(s)),
     // Option facultative : sans effet si éteinte (comme interlude). Le PROPOSEUR est celui qui PARLE
-    // (`state.dialogue.speakerId`, posé par l'interaction ou `startDialogue`) quand son entité offre
+    // (`dialogue.speakerId`, posé par l'interaction ou `startDialogue`, sinon `EffectEnv.interlocuteurId`) quand son entité offre
     // une partie (`SceneEntity.tavernGame`) : la table s'ouvre alors sur SON offre. Aucun PNJ n'est
     // nommé ici — tout proposeur en hérite, et une ouverture hors dialogue reste générique.
     apply: (e, env) => {
       const { catalogue: cat, dialogue, scene, campaignNarratif } = env.get();
       if (refusDOuvrirLaTaverne(cat)) return;
-      const parle = dialogue?.speakerId;
+      const parle = dialogue?.speakerId ?? env.interlocuteurId;
       const propose = parle && tavernNpcOffers(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif, cat), cat).some((o) => o.id === parle);
       ouvrirLesJeux(env.get, env.set, propose ? parle : undefined, e.jeu);
     },

@@ -11,7 +11,7 @@
  */
 import type { ChapitreManifeste, Manifeste } from '../../data/schemas/source/chapitres';
 import {
-  MAX_FRAGMENTS, MIN_FRAGMENT, estErreur, estGraphieDeChapitre, fragmentBlocs, fragmentCellule, memeTexte, parseChapitre, resoudreAdresse, scelle, stripSpans, tablesDeLaLigne, tablesOf,
+  MAX_FRAGMENTS, MIN_FRAGMENT, colonnesDe, estErreur, estGraphieDeChapitre, fragmentBlocs, fragmentCellule, memeTexte, parseChapitre, resoudreAdresse, scelle, stripSpans, tablesDeLaLigne, tablesOf,
   type ChapitreParse, type CodeErreur, type DescRef, type ErreurResolution, type Fragment, type Section, type TableDeSection,
 } from '../../data/schemas/source/decoupe';
 import { estAdresseDeProse } from '../../data/schemas/grammaire/valeurs/prose';
@@ -37,7 +37,6 @@ export const PHRASE_REFUS = {
   'empreinte-divergente': 'Le texte du livre a changé sous cette adresse — relisez le passage, puis rescellez-la.',
   'ligne-introuvable': 'Aucune ligne de la table ne porte cette clé — choisissez-en une dans la liste.',
   'ligne-ambigue': 'Plusieurs lignes de la section portent cette clé — prenez une clé qui ne désigne qu’une ligne.',
-  'table-sans-en-tetes': 'La table de cette section n’a pas d’en-têtes : une cellule ne s’y adresse pas — passez en « blocs ».',
   'colonne-inconnue': 'Cette colonne n’existe pas dans la table — choisissez un en-tête de la liste.',
   'fragment-trop-court': `Ce fragment est trop court pour un montage : il en faut au moins ${MIN_FRAGMENT} caractères — étendez les bornes de blocs.`,
   'fragment-ambigu': 'Ce texte apparaît plusieurs fois dans le chapitre : l’adresse désignerait un autre passage — étendez le fragment.',
@@ -46,6 +45,9 @@ export const PHRASE_REFUS = {
   'fin-avant-depart': 'La fin de ce fragment précède son départ dans le chapitre — choisissez une section et un bloc de fin situés après le départ.',
   'montage-hors-plafond': `Une adresse monte ${MAX_FRAGMENTS} fragments au plus — retirez-en un.`,
 } satisfies Record<CodeErreur, string>;
+
+/** Le refus d'une cellule dans une section qui ne porte aucune table. */
+const SECTION_SANS_TABLE = 'Cette section ne porte aucune table : une cellule ne s’y adresse pas — passez en « blocs ».';
 
 /** Adresse d'une section : c'est `slug#occ` que le fragment STOCKE, le titre n'est qu'un guide. */
 export const cleSection = (slug: string, occ: number) => `${slug}#${occ}`;
@@ -297,7 +299,8 @@ const blocsNeufs = (chapitre: ChapitreParse, s: Section): Fragment => fragmentBl
  *  de sa première table, à sa première colonne de contenu (la première est la colonne-clé), scellé. */
 function celluleNeuve(chapitre: ChapitreParse, s: Section): Fragment | undefined {
   const table = tablesOf(s)[0]?.table;
-  const col = table?.headers[1] ?? table?.headers[0];
+  const noms = table && colonnesDe(table);
+  const col = noms?.[1] ?? noms?.[0];
   return table && col !== undefined ? fragmentCellule(chapitre, { sec: s.slug, secOcc: s.occ, row: table.rows[0]?.[0] ?? '', col }) : undefined;
 }
 
@@ -315,7 +318,7 @@ function choixDuFragment(chapitre: ChapitreParse, f: Fragment | undefined): Choi
   const cellule = section && celluleNeuve(chapitre, section);
   return [
     choix(f.kind === 'blocs' ? f : section ? blocsNeufs(chapitre, section) : fragmentBlocs(chapitre, { sec: f.sec, secOcc: f.secOcc, b0: 0, b1: 0 }), 'blocs'),
-    choix(f.kind === 'cellule' ? f : cellule ?? f, 'cellule', f.kind === 'cellule' || cellule ? null : PHRASE_REFUS['table-sans-en-tetes']),
+    choix(f.kind === 'cellule' ? f : cellule ?? f, 'cellule', f.kind === 'cellule' || cellule ? null : SECTION_SANS_TABLE),
   ];
 }
 
@@ -332,14 +335,14 @@ const choixDesBlocs = (chapitre: ChapitreParse, slug: string, occ: number): Choi
   chapitre.sections.find((s) => s.slug === slug && s.occ === occ)?.blocks.map((b, i) => choix(i, libelleDuBloc(b.md, i))) ?? [];
 
 /** Les choix de la clé `cle` du fragment de cellule `f`, dans sa section `section` : sa ligne parmi les clés des
- *  rangées de ses tables ; sa colonne parmi les en-têtes des tables qui portent sa ligne (dans sa table, si elle est
+ *  rangées de ses tables ; sa colonne parmi celles (`colonnesDe`) des tables qui portent sa ligne (dans sa table, si elle est
  *  posée), ou de toutes ; sa table parmi les tables titrées qui portent sa ligne, ou toutes les titrées. */
 function choixDeLaCellule(section: Section, f: Extract<Fragment, { kind: 'cellule' }>, cle: Segment): ChoixDuContexte[] | undefined {
   const tables = tablesOf(section);
   if (cle === 'row') return [...new Set(tables.flatMap((t) => t.table.rows.map((r) => r[0])))].map((r) => choix(r, r));
   if (cle === 'col') {
     const deLaLigne = tablesDeLaLigne(section, f.row, f.table);
-    return [...new Set((deLaLigne.length ? deLaLigne : tables).flatMap((t) => t.table.headers))].map((c) => choix(c, c));
+    return [...new Set((deLaLigne.length ? deLaLigne : tables).flatMap((t) => colonnesDe(t.table)))].map((c) => choix(c, c));
   }
   if (cle !== 'table') return undefined;
   const portent = tablesDeLaLigne(section, f.row).filter((t) => t.cle != null);

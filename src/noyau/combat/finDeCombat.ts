@@ -13,7 +13,7 @@ import type { SouffleAuPoint } from '../pendings/cloture';
 import type { SouffleDeSort } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
 import type { LootGear } from '../pendings/butin';
-import type { Combatant, Difficulty, DiseaseExposure } from '../../engine/types';
+import type { Combatant, Difficulty } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { entiteDAction, ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
 import type { AuteurDuGeste, CombatEventKind } from '../combatLog';
@@ -98,7 +98,7 @@ import {
 import { carryOverState, sortieDeRencontre } from '../../engine/persistence';
 import { auteurDeLaCause, constaterDeces, sortDeLaCause, survivreParLeDestin } from '../../engine/fortune';
 import { diseaseDefs, epreuveDeContraction, sujetDeContraction, tireSonEpreuve } from '../../engine/disease';
-import { expositionDue, trierLesExpositions } from '../../engine/expositionDeMaladie';
+import { expositionDue, trierLesExpositions, type DiseaseExposure } from '../../engine/expositionDeMaladie';
 import type { EpreuveDeMaladie, PorteurDeMaladies } from '../../engine/disease';
 import { prendreAmputationsDifferees } from '../../engine/critical';
 import { rangeeADistance, rangeeDeDispersion } from '../../engine/scatter';
@@ -149,7 +149,7 @@ import { lacherPrise } from './paroi';
 import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
 import { testDeCombatBrut, resolveManeuver } from '../combatManeuvers';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
-import { runCascadeImmediate, bornerLaSequenceOuverte, dropBattleSequences, libererLesPnjsHeberges } from '../cascade';
+import { runCascadeImmediate, bornerLaSequenceOuverte, dropBattleSequences, etapeEnAttente, libererLesPnjsHeberges } from '../cascade';
 import { nightBands, splitBandRows } from '../nightBands';
 import { combatEndBands } from '../combatEndBands';
 import { surfaceOf, monoStep, pousseSi, openSequence, openBand, pushMono, stepPrecision } from '../rollSeam';
@@ -1111,7 +1111,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     return false;
   }
   if (sortie) {
-    if (battle.combatants.some((c) => c.camp === 'groupe' && avantLeCoupEnSuspens(get(), c.id))) return true; // LDB 17 l.32 : la reprise du Critique re-juge
+    // LDB 17 l.32 : la reprise du Critique re-juge ; la clôture de la cascade aussi, une fois joués les Tests déclenchés et
+    // les étapes du coup qu'un membre du groupe tombé en vie attend, qui portent sur le combattant d'avant le report (`finalizeBattle`). #4911
+    const attendSonTest = (c: Combatant): boolean => !c.dead && isOutOfAction(c, get().catalogue) && !!etapeEnAttente(get(), (e) =>
+      (e.actorId === c.id || e.meta?.choiceTargetId === c.id) && (e.kind === 'testDeclenche' || get().critiquesSuspendus.some((x) => x.etapeId === e.id)));
+    if (battle.combatants.some((c) => c.camp === 'groupe' && (avantLeCoupEnSuspens(get(), c.id) || attendSonTest(c)))) return true;
     const issues = issuesDe({ issue: sortie });
     deciderLIssue(get, set, issues);
     finishCombatEnd(get, set, issues);

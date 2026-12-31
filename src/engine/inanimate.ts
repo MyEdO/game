@@ -44,7 +44,7 @@ export interface InanimateSpec {
 }
 
 /** Construit le `Combatant` transitoire d'un objet inanimé : `camp: 'neutre'`, caractéristiques nulles sauf
- *  l'Endurance de coque, Blessures = pool de coque (0 si inerte), inerte (`psychImmune`, `movement:0`, pas
+ *  l'Endurance de coque, Blessures = pool de coque (0 si inerte), inerte (`movement:0`, pas
  *  d'arme). C'est la SOURCE UNIQUE du squelette — `structureCombatant`/`vehicleCombatant` le paramètrent. */
 export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -60,7 +60,6 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     skills: [],
     talents: [],
     bodyShape: s.bodyShape,
-    psychImmune: true, // un objet inerte ignore la Psychologie
     movement: 0,
     ...(s.size ? { size: s.size } : {}),
   };

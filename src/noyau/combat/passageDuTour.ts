@@ -10,7 +10,16 @@ import { beatHold } from '../combatDirector';
 import { COND, causeDeLaMortLente, inDeathCondition, isOutOfAction, sourceDeLEtat } from '../../engine/conditions';
 import { drainerLesGratuites } from './attaque';
 import { inBattleId } from '../monde/combatants';
-import { donneUneActionImmediate, ecoulerLeTour, effacerLesTelegraphes, etatDeTourNeuf, ordreDuRound, sauterLeTour, suspendreLaLimiteDuRound } from './tour';
+import {
+  donneUneActionImmediate,
+  ecoulerLeTour,
+  effacerLesTelegraphes,
+  etatDeTourNeuf,
+  ordreDuRound,
+  sauterLeTour,
+  sonTourSOuvre,
+  suspendreLaLimiteDuRound,
+} from './tour';
 import { sealApproachMoves, tourEnJeu } from './tourPilote';
 import { mouvementDonne, prendreLActionDeLaMonture } from '../mount';
 import { remettreLesAttaquesAchetees, roundEndAdvantageTransfer } from './advantagePool';
@@ -118,6 +127,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
   if (prevActive) delete prevActive.elanDeCharge;
+  if (prevActive?.observation === 'interrompue') delete prevActive.observation; // LDB 09 l.306
   if (prevActive?.approcheEprouvee) prevActive.approcheEprouvee = undefined;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
@@ -217,7 +227,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       return;
     }
     const next = inBattleId(battle, battle.order[turn]);
-    if (next && !isOutOfAction(next, catalogue)) break;
+    if (next && sonTourSOuvre(get(), next)) break;
     sauterLeTour(get, set, battle.order[turn]);
     oublierLeTour(get, set, battle.order[turn]);
     battle = get().battle;

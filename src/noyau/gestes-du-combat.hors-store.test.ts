@@ -129,6 +129,10 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     const foe = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme, conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] as never });
     poser(banc, [foe, src], 'e');
     runEnemyAI(g, banc.setState, 'e');
+    const [adverse] = g().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result]).toEqual(['adverseDuTestOppose', 'h', null]);
+    g().jetLancer('cascade', adverse.id);
+    g().jetValider('cascade');
     banc.abandonner();
     expect(gestes(), 'le jet et la libération').toEqual([['e', action(LIBERATION)], ['e', action(LIBERATION)]]);
   });
@@ -192,6 +196,10 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     poser(banc, [e, h], 'e');
     deDeCombat(5);
     runEnemyAI(g, banc.setState, 'e');
+    const [adverse] = g().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result]).toEqual(['adverseDuTestOppose', 'h', null]);
+    g().jetLancer('cascade', adverse.id);
+    g().jetValider('cascade');
     banc.jusquA((st) => st.battle!.log.length > 0);
     banc.abandonner();
     expect(gestes(), 'le jet du Distraire, à égalité : aucune conséquence à nommer').toEqual([['e', action('distraire')]]);

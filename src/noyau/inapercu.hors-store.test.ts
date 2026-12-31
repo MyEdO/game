@@ -37,6 +37,8 @@ import { nomEnVue } from './visionDuGroupe';
 import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { draineCascade } from './cascade.testkit';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
@@ -213,6 +215,10 @@ describe('le coup de l’invisible, et son repérage', () => {
     lu('h1').characteristics = { ...lu('h1').characteristics, 'force-mentale': 10 };
     deDeCombat(40);
     ouvrirLeTourSuivant(banc, 'h1', e1);
+    const sienne = s().pendingCascade!.participants[s().pendingCascade!.cursor];
+    expect([sienne.kind, sienne.actorId, sienne.stake, apercoit(lu(e1), lu('h1'), s().catalogue)])
+      .toEqual(['adverseDuTestOppose', 'h1', combatStakeRef('embuscade-rester-inapercu', undefined, s().catalogue), false]);
+    draineCascade(banc.getState, 20);
     expect(apercoit(lu(e1), lu('h1'), s().catalogue)).toBe(true);
   });
   /** `h2` porte une aura qui prête `ops` à ses alliés, `h1` compris. */

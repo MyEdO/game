@@ -5,7 +5,7 @@
  * Couverture = ANCRES NOMINATIVES (les kinds ci-dessous, à id résoluble dans une catégorie du Codex) +
  * REPLI EXHAUSTIF `humanizeOp` (compile-time, table totale de humanize.ts) pour tout le reste — un
  * kind SANS id stable (invocation d'arme nommée, marqueur d'atelier…) ou pointant une catégorie hors
- * Codex tombe en `{t:'text'}`. JAMAIS `opSummary` (résumeur d'ATELIER, `editor/interne/resumeDOp.ts`).
+ * Codex tombe en `{t:'text'}`.
  */
 import { avecSigne } from '../../lib/avecSigne';
 import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';

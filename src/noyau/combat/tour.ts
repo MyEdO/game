@@ -9,6 +9,11 @@ import { garanti } from '../../lib/garanti';
 import { isOutOfAction, retirerLEtat, stacks, COND, ecoulerLeTourDe } from '../../engine/conditions';
 import { defaireLeDeces } from '../../engine/fortune';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { catalogueDu } from '../../engine/catalogueDu';
+import { aiDriven } from '../netOwnership';
+import { agitEnHeros } from '../sieges';
+import { refusDeDepenserLaDetermination } from '../determinationDuJet';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isMerScene } from '../monde/scene';
@@ -75,6 +80,15 @@ export function ecoulerLeTour(get: Get, set: SetFn, parId: string, moment: 'debu
     const b = get().battle;
     if (b) b.log = prolonger(get(), b.log, evLines([...journal, ...fins], 'etat', c.id));
   }
+}
+
+/** Le tour de `c` s'ouvre-t-il à son rang : `c` est en action, ou c'est un héros qu'un joueur mène, que le seul Inconscient met
+ *  hors de combat et dont la dépense de Détermination contre cet État est ouverte. LDB 16 l.113, l.117 ; CRB 042 l.131, l.137 */
+export function sonTourSOuvre(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): boolean {
+  const cat = catalogueDu(s);
+  return !isOutOfAction(c, cat) || (agitEnHeros(s, c) && !aiDriven(s, c)
+    && !isOutOfAction({ ...c, conditions: c.conditions.filter(({ id }) => id !== COND.inconscient) }, cat)
+    && !refusDeDepenserLaDetermination(s, c, 'retirerUnEtat', COND.inconscient));
 }
 
 /** Un Turn de `parId` sauté : son début, puis sa fin (`ecoulerLeTour`). CRB 021 l.63 */

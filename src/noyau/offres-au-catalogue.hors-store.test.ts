@@ -54,7 +54,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     ],
     'reglesOptionnelles.json': REGLES_DES_FLUX,
     ...AUX_ARMES_DE_TEST,
-    regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': a ? 'off' : 'tous' },
+    regles: { 'combat-aa-blessures': a ? 'ldb' : 'aa' },
   });
 }
 

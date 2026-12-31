@@ -78,7 +78,6 @@ import {
   depenseOfferteDe,
   entreeDe,
   entreeOfferteDe,
-  regle,
   type Catalogue,
   type EntreeDuDataset,
   coeurDeLaPartie,
@@ -372,11 +371,12 @@ export function viderLesBlessures(c: Combatant, auteur: string | null, log: Entr
   if (perdues > 0) log.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues }));
 }
 
-/** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (CRB 038 l.96-98). */
+/** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (AA 45 l.43 ; CRB 038 l.96-98) : la mort de qui porte
+ *  `Combatant.meurtSubitement`, l'Inconscient des autres. */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus(), source?: EffectSource): void {
   if (target.dead || target.outOfRencontre) return;
   viderLesBlessures(target, auteur, log, cat, source);
-  if (regimeDesBlessures(cat).regime === 'crb' && regle('combat-mort-subite-deces', cat) && !hasActiveFlag(target, 'mortSuspendue')) {
+  if (target.meurtSubitement && !hasActiveFlag(target, 'mortSuspendue')) {
     constaterDeces(target, auteur === null ? { genre: 'effet', ...(source && { source }) } : { genre: 'coup', assaillantId: auteur, ...(source && { source }) }, auteur, log, cat);
     return;
   }
@@ -2332,14 +2332,8 @@ export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Ca
 /** LDB 18 l.42-46 ; AA 45 l.43-45 ; CRB 038 l.96-98 ; MDG 70 l.5 ; MSRC 29 l.31 ; EDOC 047 l.25. */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isInanimate(c)) return false;
-  if (estUnHeros(c) ? c.important !== false : campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 45 l.45 ; MyEdO/game#5979
-  const mode = regle('combat-mort-subite', cat);
-  if (mode === 'off') return false;
-  const { regime } = regimeDesBlessures(cat);
-  // AA 45 l.45 écarte le porteur des figurants. CRB 038 l.98 l'exclut même en mode « tous ».
-  const protegeParTalent = regime === 'crb' || (regime === 'aa' && mode === 'figurants');
-  if (protegeParTalent && featureLevel(c, 'exclutMortSubite', cat) > 0) return false;
-  return mode === 'tous' || regime === 'aa' || !c.important; // LDB 18 l.46
+  if (estUnHeros(c) ? c.important !== false : c.important || campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 45 l.45 ; MyEdO/game#5979
+  return regimeDesBlessures(cat).regime === 'ldb' || featureLevel(c, 'exclutMortSubite', cat) === 0; // AA 45 l.45 ; CRB 038 l.98
 }
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 45 l.43). En
@@ -2474,6 +2468,7 @@ export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique
     return;
   }
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
+  if (regime === 'aa' && c.meurtSubitement && usesSuddenDeath(c, cat)) return appliquerMortSubite(c, auteur, a, cat, source); // AA 45 l.43
   // CRB 038 l.9 et l.96-98 ; CRB 042 l.53-55.
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     if (regime === 'crb') {
