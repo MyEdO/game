@@ -33,6 +33,8 @@ import { refusDeLaCompagnie } from '../besoinsDeCompagnie';
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
 import { contratDe, francTireur, mutationsDuPlan } from '../../engine/gages';
 import { hashSeed } from '../../engine/dice';
+import { rangerSonVrac } from '../../engine/items/reception';
+import { panoplierChaqueArme } from '../../engine/items/armesDuPorteur';
 import { attacherLaMutation } from '../../engine/items/usure';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { nomDe } from '../../engine/nom';
@@ -320,6 +322,9 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
   const { id } = hero;
   const aPorter = { ...hero, id: h.brouillon.desDuPlan?.porteur ?? id };
   hero = { ...(h.budget ? porterParLeBudget(aPorter, h.budget, idNeuf, des, cat) : porterAuNiveau(aPorter, h.niveau ?? 1, idNeuf, des, cat)), id };
+  hero = structuredClone(hero);
+  rangerSonVrac(hero, cat);
+  panoplierChaqueArme(hero, cat);
   if (h.brouillon.pnj) hero = pnjDeLEngagement(hero, h.brouillon.pnj);
   if (h.tirages) hero = { ...hero, tirages: h.tirages };
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;

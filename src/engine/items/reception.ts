@@ -23,6 +23,14 @@ export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue =
   if (uid) it.inside = uid;
 }
 
+/** Ce qu'on garde au côté, prêt à servir. */
+const AU_COTE: ReadonlySet<ItemInstance['kind']> = new Set(['melee', 'distance', 'ammo']);
+/** `c` range dans ses contenants (`autoStowNewItem`) ce qu'il a en vrac : ni ce qu'il porte, ni ses armes et ses munitions, ni son
+ *  argent, ni un contenant. Mute `c`. LDB 64 ; MyEdO/game#7875 */
+export function rangerSonVrac(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+  for (const it of c.items ?? []) if (!it.inside && !it.horsDuMonde && !it.container && !it.money && !AU_COTE.has(it.kind)) autoStowNewItem(c, it, cat);
+}
+
 /** Retire de `it` les enchantements passagers qu'aucun effet de `c`, qui le reçoit, ne tient. LRCC 23 l.449 */
 function quitterSesEnchantementsPassagers(c: Combatant, it: ItemInstance): void {
   const restent = it.enchants?.filter((x) => !x.passager || c.activeEffects?.some((e) => e.enchantRef?.enchantId === x.id));
@@ -44,6 +52,7 @@ export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = 
   autoStowNewItem(c, it, cat);
   c.items = armuresSousLesRegles(c.items, cat);
   recomputeLoadout(c, cat);
+  if (it.container) rangerSonVrac(c, cat);
   cocherLesDotationsRecues(c, [it], cat);
   const recu = c.items.find((i) => i.uid === it.uid) ?? c.items.find((i) => i.trappingId === armureQuiAFondu(c, it.trappingId, cat)?.id);
   return garanti(recu, it.uid, 'objet reçu');

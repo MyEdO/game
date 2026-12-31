@@ -129,13 +129,13 @@ describe('les règles propres de ses unités', () => {
     return heros.find((h) => idDuMetier(h, s.catalogue) === metier)!;
   };
 
-  it.each(['capitaine-repurgateur', 'repurgateur-5e'])('« %s » hait les lanceurs de sorts', (metier) => {
+  it.each(['capitaine-repurgateur', 'repurgateur-des-ruines'])('« %s » hait les lanceurs de sorts', (metier) => {
     const h = unite('repurgateurs', metier);
     expect(effectivePsychTraits(h, CATALOGUE).filter((x) => x.type === 'haine').map((x) => x.cible)).toContain('lanceurs-de-sorts');
   });
 
   it('le flagellant n’a peur de rien', () => {
-    expect(isPsychImmune(unite('repurgateurs', 'flagellant-5e'), undefined, CATALOGUE)).toBe(true);
+    expect(isPsychImmune(unite('repurgateurs', 'flagellant-des-ruines'), undefined, CATALOGUE)).toBe(true);
   });
 
   it.each(AVEC_FORGE.concat('bande-de-mordheim'))('« %s » : son meneur, et lui seul, tient les siens devant la Peur', (id) => {

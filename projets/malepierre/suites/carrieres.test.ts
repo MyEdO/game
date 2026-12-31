@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { ventesDesObjets } from '../../../src/noyau/achatsEnVue';
-import { LIVRE } from '../livre';
+import { PROFILS } from '../contenu';
+import { IDS_DES_BANDES as BANDES, LIVRE } from '../livre';
 import { ouvrirLaCampagne } from './bandes.testkit';
 
 type Ref = { id: string; spec?: string; choix?: string[] };
@@ -13,8 +14,9 @@ interface Rang { carriere: { id: string }; niveau: number; skills: Ref[]; talent
 interface Plan { id: string; carriere: { id: string }; talents: Record<string, Ref[]>; skills: Record<string, Ref[]>; characteristics: Record<string, string[]>; equipement: Record<string, Ref[]> }
 
 const lu = <T>(x: unknown): T => x as T;
-/** Les carrières que la campagne écrit pour les bandes humaines de Mordheim et de Marienburg. */
-const CARRIERES = lu<{ id: string; factions?: string[]; maison?: string }[]>(LIVRE['careers.json']).filter((c) => c.factions?.includes('bande-de-mordheim')).map((c) => c.id);
+/** Les carrières que la campagne écrit pour les bandes qui se disputent Mordheim. */
+const DES_BANDES = lu<{ id: string; factions?: string[] }[]>(LIVRE['careers.json']).filter((c) => c.factions?.some((f) => (BANDES as readonly string[]).includes(f)));
+const CARRIERES = DES_BANDES.map((c) => c.id);
 const RANGS = lu<Rang[]>(LIVRE['careerLevels.json']).filter((r) => CARRIERES.includes(r.carriere.id));
 const PLANS = lu<Plan[]>(LIVRE['plans-de-carriere.json']).filter((p) => CARRIERES.includes(p.carriere.id));
 const SEUILS = [10, 12, 14];
@@ -35,8 +37,11 @@ const objets = (d: Dotation): string[] => (d.of ? d.of.flatMap(objets) : d.lot ?
 const ouvertes: PartieDeLHote[] = [];
 afterEach(() => { for (const o of ouvertes.splice(0)) o.partie.fermer(); });
 
-it('la bande de Mordheim a ses sept carrières, de quatre rangs chacune', () => {
-  expect([CARRIERES.length, RANGS.length]).toEqual([7, 28]);
+it.each(BANDES)('« %s » n’a que des carrières de la campagne, de quatre rangs chacune', (bande) => {
+  const siennes = DES_BANDES.filter((c) => c.factions!.includes(bande)).map((c) => c.id);
+  const recrues = PROFILS[`recrues-${bande}`]!.recrues.flatMap((r) => ('carriere' in r && r.carriere ? [r.carriere as string] : []));
+  expect(recrues.filter((c) => !siennes.includes(c))).toEqual([]);
+  expect(siennes.map((id) => RANGS.filter((r) => r.carriere.id === id).length)).toEqual(siennes.map(() => 4));
 });
 
 describe.each(CARRIERES)('la carrière « %s »', (id) => {
@@ -55,15 +60,16 @@ it.each(PLANS.map((p) => [p.id, p] as const))('le plan « %s » reste dans sa ca
     expect(p.characteristics[n].filter((c) => !offerts.some((r) => r.characteristics.includes(c))), `Caractéristiques du rang ${n}`).toEqual([]);
     expect(p.skills[n].filter((s) => !offerts.some((r) => r.skills.some((x) => x.id === s.id && (x.choix ? x.choix.includes(s.spec!) : x.spec === s.spec)))), `Compétences du rang ${n}`).toEqual([]);
     if (n === 4) continue;
-    const voulus = new Set(p.equipement[n + 1].map((x) => x.id));
+    const voulus = new Set(Object.entries(p.equipement).flatMap(([rang, objets]) => (Number(rang) <= n + 1 ? objets.map((x) => x.id) : [])));
     const possessions = rangs.find((r) => r.niveau === n + 1)!.trappings.filter((d) => objets(d).some((o) => voulus.has(o))).length;
     expect(p.talents[n].length + p.skills[n].length + p.characteristics[n].length + possessions, `cases du rang ${n}`).toBeGreaterThanOrEqual(SEUILS[n - 1]);
   }
 });
 
-it('la cité vend chaque objet de leurs rangs, une semaine ou l’autre', () => {
-  const manquent = new Set(RANGS.flatMap((r) => r.trappings.flatMap(objets)));
-  const o = ouvrirLaCampagne(1, ['bande-de-mordheim']);
+it.each(BANDES)('la cité vend à « %s » chaque objet des rangs de ses carrières, une semaine ou l’autre', (bande) => {
+  const siennes = DES_BANDES.filter((c) => c.factions!.includes(bande)).map((c) => c.id);
+  const manquent = new Set(RANGS.filter((r) => siennes.includes(r.carriere.id)).flatMap((r) => r.trappings.flatMap(objets)));
+  const o = ouvrirLaCampagne(1, [bande]);
   ouvertes.push(o);
   const s = o.partie.etat();
   for (let semaine = 0; semaine < 12 && manquent.size; semaine++) {

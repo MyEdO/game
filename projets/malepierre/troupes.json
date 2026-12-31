@@ -473,8 +473,8 @@
    ],
    "recrues": [
     {
-     "carriere": "capitaine-de-rue",
-     "plan": "capitaine-mercenaire",
+     "carriere": "capitaine-de-compagnie",
+     "plan": "capitaine-de-compagnie",
      "chef": true,
      "niveau": 2,
      "px": 600,
@@ -502,8 +502,8 @@
      "niveau": 2
     },
     {
-     "carriere": "duelliste",
-     "plan": "duelliste",
+     "carriere": "duelliste-des-canaux",
+     "plan": "duelliste-des-canaux",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -538,8 +538,8 @@
      }
     },
     {
-     "carriere": "arquebusier-de-rue",
-     "plan": "arquebusier-de-rue",
+     "carriere": "tireur-a-gages",
+     "plan": "arquebusier-a-gages",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -562,8 +562,8 @@
      }
     },
     {
-     "carriere": "recrue-de-rue",
-     "plan": "recrue-mercenaire",
+     "carriere": "commis-aux-prises",
+     "plan": "commis-aux-prises",
      "apparence": {
       "tenue": "habit-de-recrue",
       "apparencesObjets": {
@@ -574,8 +574,8 @@
      }
     },
     {
-     "carriere": "duelliste",
-     "plan": "duelliste",
+     "carriere": "duelliste-des-canaux",
+     "plan": "duelliste-des-canaux",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -611,8 +611,8 @@
     },
     {
      "count": 2,
-     "carriere": "arquebusier-de-rue",
-     "plan": "arquebusier-de-rue",
+     "carriere": "tireur-a-gages",
+     "plan": "arquebusier-a-gages",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -632,16 +632,15 @@
     },
     {
      "de": [
-      "recrue-mercenaire"
+      "commis-aux-prises"
      ],
      "max": 2
     },
     {
      "de": [
-      "arquebusier-de-rue",
-      "archer-de-rue",
-      "arbaletrier-de-rue",
-      "recrue-archer"
+      "arquebusier-a-gages",
+      "archer-a-gages",
+      "arbaletrier-a-gages"
      ],
      "max": 7
     },
@@ -653,7 +652,7 @@
     },
     {
      "de": [
-      "duelliste"
+      "duelliste-des-canaux"
      ],
      "max": 2
     }
@@ -748,7 +747,7 @@
      }
     },
     {
-     "carriere": "soeur-de-sigmar",
+     "carriere": "augure-de-sigmar",
      "plan": "augure-des-soeurs-de-sigmar",
      "px": 200,
      "apparence": {
@@ -871,7 +870,7 @@
    ],
    "recrues": [
     {
-     "carriere": "repurgateur",
+     "carriere": "repurgateur-des-ruines",
      "plan": "capitaine-repurgateur",
      "chef": true,
      "niveau": 2,
@@ -886,8 +885,8 @@
      }
     },
     {
-     "carriere": "repurgateur",
-     "plan": "repurgateur",
+     "carriere": "repurgateur-des-ruines",
+     "plan": "repurgateur-des-ruines",
      "niveau": 2,
      "apparence": {
       "apparencesObjets": {
@@ -898,7 +897,7 @@
      }
     },
     {
-     "carriere": "pretre-guerrier",
+     "carriere": "pretre-des-ruines",
      "plan": "pretre-guerrier-de-sigmar",
      "niveau": 2,
      "apparence": {
@@ -910,7 +909,7 @@
      }
     },
     {
-     "carriere": "flagellant",
+     "carriere": "flagellant-des-ruines",
      "plan": "flagellant",
      "px": 200,
      "apparence": {
@@ -931,8 +930,8 @@
      "creature": "chien-de-chasse"
     },
     {
-     "carriere": "repurgateur",
-     "plan": "repurgateur",
+     "carriere": "repurgateur-des-ruines",
+     "plan": "repurgateur-des-ruines",
      "niveau": 2,
      "apparence": {
       "apparencesObjets": {
@@ -943,7 +942,7 @@
      }
     },
     {
-     "carriere": "flagellant",
+     "carriere": "flagellant-des-ruines",
      "plan": "flagellant",
      "px": 200,
      "apparence": {
@@ -955,7 +954,7 @@
      }
     },
     {
-     "carriere": "flagellant",
+     "carriere": "flagellant-des-ruines",
      "plan": "flagellant",
      "px": 200,
      "apparence": {
@@ -967,8 +966,8 @@
      }
     },
     {
-     "carriere": "fanatique-religieux",
-     "plan": "fanatique-religieux",
+     "carriere": "maitre-chien",
+     "plan": "maitre-chien",
      "px": 200
     }
    ],
@@ -981,7 +980,7 @@
     },
     {
      "de": [
-      "repurgateur"
+      "repurgateur-des-ruines"
      ],
      "max": 3
     },
@@ -996,6 +995,12 @@
       "chien-de-chasse"
      ],
      "max": 5
+    },
+    {
+     "max": 1,
+     "de": [
+      "maitre-chien"
+     ]
     }
    ],
    "enPlus": 1
@@ -1161,14 +1166,14 @@
      "px": 200
     },
     {
-     "carriere": "skaven",
-     "plan": "skaven",
+     "carriere": "jeune-skaven",
+     "plan": "jeune-skaven",
      "espece": "skavens",
      "px": 200
     },
     {
-     "carriere": "jeune-skaven",
-     "plan": "jeune-skaven",
+     "carriere": "skaven",
+     "plan": "skaven",
      "espece": "skavens",
      "px": 200
     },
@@ -1953,8 +1958,8 @@
      "niveau": 2
     },
     {
-     "carriere": "arquebusier-de-rue",
-     "plan": "arquebusier-de-rue",
+     "carriere": "tireur-a-gages",
+     "plan": "arquebusier-a-gages",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -1995,7 +2000,7 @@
      "niveau": 2
     },
     {
-     "carriere": "flagellant",
+     "carriere": "flagellant-des-ruines",
      "plan": "flagellant",
      "apparence": {
       "apparencesObjets": {

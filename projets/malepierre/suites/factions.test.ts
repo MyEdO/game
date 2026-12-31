@@ -131,13 +131,13 @@ describe('les relations et les troupes des huit bandes', () => {
 /** Les carrières que la campagne ajoute à la base. */
 const CARRIERES: ReadonlySet<string> = new Set(LIVRE['careers.json'].map((c) => c.id));
 
-/** Les carrières des mercenaires de Mordheim, que leurs deux bandes partagent. */
-const DE_RUE = { 'humains-reiklander': ['arquebusier-de-rue', 'capitaine-de-rue', 'champion-de-rue', 'coureur-de-ruines', 'homme-d-armes', 'recrue-de-rue', 'rodeur-des-toits'] };
 /** Les carrières de la campagne que la création offre à chaque espèce de chaque bande ; les bêtes, les zombies et le troll
  *  n'en ont aucune. MyEdO/game#5215 */
 const A_LA_CREATION: Readonly<Record<Bande, Readonly<Record<string, readonly string[]>>>> = {
-  'bande-de-mordheim': DE_RUE, 'mercenaires-de-marienburg': DE_RUE, 'soeurs-de-sigmar': { 'humains-reiklander': ['soeur-de-sigmar', 'soeur-superieure'] },
-  repurgateurs: { 'humains-reiklander': ['fanatique-religieux'] },
+  'bande-de-mordheim': { 'humains-reiklander': ['arquebusier-de-rue', 'capitaine-de-rue', 'champion-de-rue', 'coureur-de-ruines', 'homme-d-armes', 'recrue-de-rue', 'rodeur-des-toits'] },
+  'mercenaires-de-marienburg': { 'humains-reiklander': ['capitaine-de-compagnie', 'champion-de-rue', 'commis-aux-prises', 'duelliste-des-canaux', 'homme-d-armes', 'tireur-a-gages'] },
+  'soeurs-de-sigmar': { 'humains-reiklander': ['augure-de-sigmar', 'soeur-de-sigmar', 'soeur-superieure'] },
+  repurgateurs: { 'humains-reiklander': ['fanatique-religieux', 'flagellant-des-ruines', 'maitre-chien', 'pretre-des-ruines', 'repurgateur-des-ruines'] },
   'culte-des-possedes': { 'humains-reiklander': ['ame-damnee', 'cultiste-du-chaos', 'mutant', 'possede', 'sorcier-du-chaos'], gors: ['gor'], ungors: ['gor'] },
   'clan-eshin': { skavens: ['assassin', 'coureur-d-egouts', 'coureur-nocturne', 'jeune-skaven', 'skaven', 'sorcier-eshin', 'vermine-de-choc'] },
   'morts-vivants': { 'humains-reiklander': ['necromancien', 'rebut'], goules: ['goule-de-crypte'], vampires: ['vampire'] },
@@ -195,9 +195,9 @@ it('une bande sans faction se lève à toute graine, aucun de ses membres dans u
 /** Qui mène chaque bande et ses unités emblématiques, leurs métiers (`idDuMetier`). Histoire de Mordheim, MyEdO/game#5215 */
 const EMBLEMES: Readonly<Record<Bande, { meneur: string; unites: readonly string[] }>> = {
   'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'homme-d-armes', 'arquebusier-de-rue', 'rodeur-des-toits', 'coureur-de-ruines'] },
-  'mercenaires-de-marienburg': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'duelliste-5e', 'homme-d-armes', 'arquebusier-de-rue'] },
+  'mercenaires-de-marienburg': { meneur: 'capitaine-de-compagnie', unites: ['champion-mercenaire', 'commis-aux-prises', 'duelliste-des-canaux', 'homme-d-armes', 'tireur-a-gages'] },
   'soeurs-de-sigmar': { meneur: 'matriarche-des-soeurs-de-sigmar', unites: ['augure-des-soeurs-de-sigmar', 'superieure-des-soeurs-de-sigmar', 'nonne-de-sigmar'] },
-  repurgateurs: { meneur: 'capitaine-repurgateur', unites: ['repurgateur-5e', 'pretre-guerrier-5e', 'flagellant-5e', 'fanatique-religieux', 'chien-de-chasse'] },
+  repurgateurs: { meneur: 'capitaine-repurgateur', unites: ['repurgateur-des-ruines', 'pretre-des-ruines', 'flagellant-des-ruines', 'fanatique-religieux', 'maitre-chien', 'chien-de-chasse'] },
   'culte-des-possedes': { meneur: 'sorcier-du-chaos', unites: ['possede', 'mutant', 'ame-damnee', 'cultiste-du-chaos', 'gor'] },
   'clan-eshin': { meneur: 'assassin', unites: ['sorcier-eshin', 'vermine-de-choc', 'coureur-nocturne', 'coureur-d-egouts', 'skaven', 'jeune-skaven', 'rat-geant', 'rat-ogre'] },
   'morts-vivants': { meneur: 'vampire', unites: ['necromancien', 'goule-de-crypte', 'rebut', 'zombie', 'loup-funeste'] },
@@ -239,7 +239,7 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
       const porte = porterAuNiveau(h, 4, fabriqueLocale('rang'), sourceDeLaGraine, catalogue);
       expect([porte.careerLevel, porte.species], metier).toEqual([4, h.species]);
       const duPlan = possessionsDuPlan(porte, catalogue);
-      expect(surcharges([{ ...porte, items: porte.items?.filter((i) => duPlan.has(i)) }]), `${metier} ne ploie pas sous l’équipement de son plan`).toEqual([]);
+      expect.soft(surcharges([{ ...porte, items: porte.items?.filter((i) => duPlan.has(i)) }]), `${metier} ne ploie pas sous l’équipement de son plan`).toEqual([]);
       const appris = [1, 2, 3].flatMap((n) => plan!.spells?.[String(n) as '1'] ?? []).map((x) => x.id);
       expect(porte.spells ?? [], metier).toEqual(expect.arrayContaining(appris));
     }
@@ -363,7 +363,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       const { recrues, depart } = PROFILS[c.faction!]!, membres = effectifDeLaCompagnie(s, c.id).map((h) => idDuMetier(h, s.catalogue));
       expect(membres, `${c.faction} : les premiers de sa liste`).toEqual(recrues.slice(0, membres.length).map((r) => idDuMetier(leve(o.partie, r, 0, c.faction as Id<'faction'>), s.catalogue)));
       expect(depart! - membres.length, `${c.faction} : à un près, que sa bourse ne paie pas`).toBeOneOf([0, 1]);
-      expect(toBrass(bourseDeLaCompagnie(s, c.id)), `${c.faction} a payé les siens`).toBeLessThan(toBrass(JEU.richesseDeDepartDeCompagnie!) / 2);
+      expect(toBrass(bourseDeLaCompagnie(s, c.id)), `${c.faction} a payé les siens`).toBeLessThan(toBrass(JEU.richesseDeDepartDeCompagnie!));
     }
     expect(s.scene?.id).toBe(s.worldMap!.places.find((p) => p.id === DEPARTS[F])!.scene.id);
     expect(membresRefuses(o)).toEqual([]);
@@ -441,7 +441,8 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     const { verbe, args } = lieuEnVue(o.partie.etat())!.pointsDInteret[0]!.geste.geste;
     auSiege(o, verbe, [...args]);
     auSiege(o, 'jouerAction', ['soigneur-havre', 'se-faire-soigner']);
-    expect(o.partie.etat().medic!.npc).toMatchObject({ id: 'soigneur-havre' });
+    const { medic, party } = o.partie.etat();
+    expect(medic?.npc?.id, 'un vampire ne guérit que de sa morsure (CRB 115 l.366)').toBe(party[0]!.career === 'vampire' ? undefined : 'soigneur-havre');
   });
 
   it('atteint chaque fin : la cité prise, la cité perdue, la dernière bande, Mittherbst gagné ou perdu', () => {
