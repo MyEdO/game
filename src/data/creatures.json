@@ -7827,7 +7827,9 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true,
+        "maison": "Étreinte spectrale, sans arme (CRB 108 l.201)."
       },
       {
         "id": "ethere"
@@ -7890,7 +7892,8 @@
     },
     "grantGroups": [
       "mort-vivant",
-      "morts-vivants-etheres"
+      "morts-vivants-etheres",
+      "esprit-mineur"
     ],
     "milieux": [
       "cimetiere",
@@ -8163,9 +8166,8 @@
       {
         "id": "arme",
         "value": 6,
-        "shape": {
-          "id": "improvisee"
-        }
+        "natural": true,
+        "maison": "Griffes (CRB 108 l.19)."
       },
       {
         "id": "infecte"
@@ -11607,9 +11609,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true
       },
       {
         "id": "champion"
@@ -12290,9 +12290,8 @@
       {
         "id": "arme",
         "value": 16,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Le livre ne nomme aucune arme : les griffes en pinces des démons de Slaanesh (LDB 84 l.39). Valeur maison révisable, #5419."
       },
       {
         "id": "armure",
@@ -12941,9 +12940,8 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Griffes (CRB 112 l.113)."
       },
       {
         "id": "armure",
@@ -13574,7 +13572,7 @@
       "availability": "limitee"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-de-guerre"
     },
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -17741,6 +17739,10 @@
     },
     "appearance": {
       "species": "rat-ogre"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -23664,9 +23666,7 @@
       {
         "id": "arme",
         "value": 11,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true
       },
       {
         "id": "armure",
@@ -23729,12 +23729,6 @@
       "book": "middenheim",
       "page": 115
     },
-    "alsoIn": [
-      {
-        "book": "vents-de-la-magie",
-        "page": 176
-      }
-    ],
     "appearance": {
       "species": "predateur-sanglant"
     },
@@ -37422,6 +37416,12 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "descendre-en-cendres"
+      },
+      {
+        "id": "don-du-feu"
       }
     ],
     "optionals": [],
@@ -37435,7 +37435,8 @@
     "talents": [],
     "trappings": [],
     "spells": [
-      "armure-aethyrique"
+      "armure-aethyrique",
+      "blizzard-ardent-d-ygethmor"
     ],
     "descRef": {
       "book": "vents-de-la-magie",
@@ -37540,6 +37541,18 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "devoreur-de-vie"
+      },
+      {
+        "id": "brouillard-d-amethyste"
+      },
+      {
+        "id": "sablier-de-shyish"
+      },
+      {
+        "id": "silencieux"
       }
     ],
     "optionals": [],
@@ -37584,6 +37597,109 @@
       }
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
+  },
+  {
+    "id": "elementaire-incarne-de-la-bete",
+    "type": "creatures",
+    "label": "Élémentaire incarné de la Bête",
+    "titre": "Élémentaire incarné",
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 56,
+      "capacite-de-tir": null,
+      "force": 75,
+      "endurance": 62,
+      "initiative": 45,
+      "agilite": 49,
+      "dexterite": 15,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 104
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "cornes",
+        "value": 10
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "immunite",
+        "arg": "ghur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "terreur",
+        "value": 3
+      },
+      {
+        "id": "hurlement-de-la-bete-indomptable"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-bete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "57de985911734322"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 176
+    },
+    "appearance": {
+      "species": "predateur-sanglant"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 173,
+        "note": "VDM 80 l.5"
+      }
+    },
+    "sansRecolte": "Corps d’essence de Ghur, qui se défait avec l’élémentaire."
   },
   {
     "id": "fabrique-par-magie",
@@ -37724,6 +37840,116 @@
       "maison": "Créature fabriquée par un rituel de son lanceur de sorts : jamais rencontrée au hasard."
     },
     "sansRecolte": "Objet animé par la magie, sans chair ni organe."
+  },
+  {
+    "id": "elementaire-mineur",
+    "type": "creatures",
+    "label": "Élémentaire mineur",
+    "titre": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": null,
+      "force": 25,
+      "endurance": 25,
+      "initiative": 10,
+      "agilite": 30,
+      "dexterite": 10,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 6
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "brutal"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "coriace"
+      },
+      {
+        "id": "cornes",
+        "value": {
+          "sum": [
+            {
+              "bonusOf": "force"
+            },
+            3
+          ]
+        }
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "grand"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "se-cabrer"
+      },
+      {
+        "id": "vol",
+        "value": 20
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 28,
+      "note": "VDM 12 l.86-103"
+    },
+    "appearance": {
+      "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un rituel : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Un esprit de magie : il ne laisse rien.",
+    "grantGroups": [
+      "esprit-mineur"
+    ],
+    "maison": "Profil du Fabriqué ramené à la Taille Petite (LDB 85 l.340) ; cette Taille imposée ne change pas le NI. Valeurs maison révisables. #6925"
   },
   {
     "id": "familier-de-combat",
@@ -47815,7 +48041,8 @@
       "flambeau-de-vertu",
       "n-ecoutez-point-la-sorciere",
       "marteau-ardent-de-sigmar",
-      "vaincre-les-impies"
+      "vaincre-les-impies",
+      "sanctuaire"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -52343,7 +52570,7 @@
       },
       {
         "id": "invocation",
-        "spec": "ranald"
+        "spec": "ranald-le-rodeur-nocturne"
       },
       {
         "id": "perspicace"
@@ -52364,7 +52591,10 @@
       "yeux-de-chat",
       "grace-de-ranald",
       "invitation",
-      "piste-froide"
+      "piste-froide",
+      "ecouler-le-butin",
+      "visage-du-pauvre",
+      "s-en-sortir-a-la-parole"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -55201,7 +55431,10 @@
       "source",
       "enchevetrement",
       "bonne-volonte",
-      "panacee"
+      "panacee",
+      "rebouteux",
+      "fertilite",
+      "trankraft"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -56644,7 +56877,9 @@
       "recolte-de-rhya",
       "abri-de-rhya",
       "caresse-de-rhya",
-      "union-de-rhya"
+      "union-de-rhya",
+      "abondance-de-rhya",
+      "apprivoisement-de-rhya"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -57451,7 +57686,10 @@
       "benediction-de-sauvagerie",
       "instincts-animaux",
       "bondissant-comme-un-cerf",
-      "seigneur-de-la-chasse"
+      "seigneur-de-la-chasse",
+      "festin-de-la-nature",
+      "paix-de-taal",
+      "voie-des-terres-sauvages"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -61035,7 +61273,7 @@
       "page": 190
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-de-guerre"
     },
     "grantGroups": [
       "bete",
@@ -70534,7 +70772,8 @@
       "langue-aceree",
       "regard-lubrique",
       "caresse-maudite",
-      "langue-bestiale-de-tzeentch"
+      "langue-bestiale-de-tzeentch",
+      "torpeur-soporifique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -70710,7 +70949,8 @@
       "regard-lubrique",
       "caresse-maudite",
       "engeance-du-chaos",
-      "langue-bestiale-de-tzeentch"
+      "langue-bestiale-de-tzeentch",
+      "torpeur-soporifique"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -70886,7 +71126,9 @@
       "regard-lubrique",
       "caresse-maudite",
       "engeance-du-chaos",
-      "langue-bestiale-de-tzeentch"
+      "langue-bestiale-de-tzeentch",
+      "torpeur-soporifique",
+      "aura-de-consentement"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -77777,7 +78019,8 @@
       "bond-sournois",
       "passage-flottant",
       "servitude-du-rat",
-      "etoiles-impregnees-de-malepierre"
+      "etoiles-impregnees-de-malepierre",
+      "trepas-invisible"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -83033,7 +83276,9 @@
       "flechette",
       "choc",
       "secousse",
-      "crepitements-vengeurs"
+      "crepitements-vengeurs",
+      "mots-agiles",
+      "demangeaisons"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -83267,7 +83512,9 @@
       "choc",
       "secousse",
       "enchevetrement",
-      "crepitements-vengeurs"
+      "crepitements-vengeurs",
+      "mots-agiles",
+      "demangeaisons"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -83520,7 +83767,10 @@
       "secousse",
       "enchevetrement",
       "crepitements-vengeurs",
-      "lune-de-malheur"
+      "lune-de-malheur",
+      "mots-agiles",
+      "demangeaisons",
+      "grande-rancune-verte"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -85242,7 +85492,8 @@
       "explosion",
       "prise-de-tete",
       "z-oeils-de-mork",
-      "coup-d-boule"
+      "coup-d-boule",
+      "cognez-les-les-gars"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -85467,7 +85718,8 @@
       "explosion",
       "prise-de-tete",
       "z-oeils-de-mork",
-      "coup-d-boule"
+      "coup-d-boule",
+      "cognez-les-les-gars"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -85721,7 +85973,8 @@
       "z-oeils-de-mork",
       "coup-d-boule",
       "soleil-noir",
-      "waaagh"
+      "waaagh",
+      "cognez-les-les-gars"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -87005,7 +87258,8 @@
       "carreau",
       "enchevetrement",
       "poussee",
-      "mauvais-oeil"
+      "mauvais-oeil",
+      "brise-os"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -87291,7 +87545,9 @@
       "mauvais-oeil",
       "algues-cruelles",
       "vague-scelerate",
-      "brume-mystique-magie-du-marais"
+      "brume-mystique-magie-du-marais",
+      "brise-os",
+      "crue-mortelle"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -88617,7 +88873,8 @@
       "l-appel-de-vanhel",
       "agressivite-de-la-maresang",
       "forme-spectrale",
-      "invocation-d-un-colosse-necrofex"
+      "invocation-d-un-colosse-necrofex",
+      "invitation-de-vanhel-a-la-danse-macabre"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -93228,7 +93485,8 @@
       "l-appel-de-vanhel",
       "forme-spectrale",
       "perturber-la-magie",
-      "mouchard"
+      "mouchard",
+      "invitation-de-vanhel-a-la-danse-macabre"
     ],
     "source": {
       "book": "guide-frenchy",
@@ -96984,6 +97242,10 @@
     "appearance": {
       "species": "horreur-de-la-couvee"
     },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+    },
     "grantGroups": [
       "skaven",
       "monstres"
@@ -97090,6 +97352,10 @@
     },
     "appearance": {
       "species": "abomination-de-malefosse"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -97447,6 +97713,10 @@
     },
     "appearance": {
       "species": "demon-de-choc"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -98610,7 +98880,10 @@
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
-    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe.",
+    "grantGroups": [
+      "esprit-mineur"
+    ]
   },
   {
     "id": "scarabees-geants",
@@ -98820,9 +99093,8 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Griffes (TOS 15 l.283)."
       }
     ],
     "optionals": [
@@ -100992,9 +101264,8 @@
       {
         "id": "arme",
         "value": 5,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Le livre ne nomme aucune arme : ses griffes. Valeur maison révisable, #5419."
       }
     ],
     "optionals": [
@@ -101815,7 +102086,8 @@
       "species": "demon"
     },
     "grantGroups": [
-      "demon"
+      "demon",
+      "esprit-mineur"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
@@ -103940,9 +104212,8 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "griffe_tigre"
-        }
+        "natural": true,
+        "maison": "Le livre ne nomme aucune arme : ses griffes de pierre. Valeur maison révisable, #5419."
       }
     ],
     "optionals": [
@@ -118715,7 +118986,9 @@
       },
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -118796,7 +119069,9 @@
       },
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -118948,7 +119223,9 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -119019,7 +119296,9 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -119093,7 +119372,9 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "natural": true,
+        "maison": "Attaque naturelle d’une bête sans main (LDB 85 l.31)."
       }
     ],
     "optionals": [],
@@ -127554,6 +127835,10 @@
     "appearance": {
       "species": "engloutisseur"
     },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre difforme et redouté, comme la Vouivre (ZI 46 l.120)."
+    },
     "grantGroups": [
       "ogre",
       "monstres"
@@ -127817,6 +128102,11 @@
         "note": "LSS 55 l.5"
       }
     },
+    "proies": [
+      "nain",
+      "humain",
+      "skaven"
+    ],
     "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   },

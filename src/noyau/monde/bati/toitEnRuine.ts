@@ -51,27 +51,44 @@ export function soucheEcroulee(atelier: AtelierDeBati, { x, z, w, d, bas, haut }
   const cime = 2 * PI * de(), rangs = max(2, round((haut - bas) / brique.h)), pas = (haut - bas) / rangs;
   const cotes = [[[-w / 2, d / 2], [w / 2, d / 2]], [[w / 2, d / 2], [w / 2, -d / 2]], [[w / 2, -d / 2], [-w / 2, -d / 2]], [[-w / 2, -d / 2], [-w / 2, d / 2]]] as const;
   sculpture(() => {
-    for (let k = 0; k < rangs; k++) for (const [[a, b], [A, B]] of cotes) {
+    const dessus: { g: number; f: number }[][] = cotes.map(() => []);
+    // De haut en bas : une brique montre son dessus où rien ne pèse sur elle, son bout où sa voisine manque.
+    for (let k = rangs - 1; k >= 0; k--) for (const [cote, [[a, b], [A, B]]] of cotes.entries()) {
       const long = hypot(A - a, B - b), u = [(A - a) / long, (B - b) / long], n = [-u[1], u[0]], decale = k % 2 ? brique.l / 2 : 0;
+      const coin = (t: number, e: number, h: number): PointDeBati => [x + a + u[0] * t + n[0] * e, bas + k * pas + h, z + b + u[1] * t + n[1] * e];
+      const rang: { g: number; f: number }[] = [];
       for (let s = -decale; s < long - 0.02; s += brique.l) {
         const g = max(0, s) + 0.006, f = min(long, s + brique.l) - 0.006, m = (g + f) / 2, au = [a + u[0] * m, b + u[1] * m];
         // Ce qui reste debout, plus bas du côté écroulé.
         const reste = 0.62 + 0.38 * cos(Math.atan2(au[1], au[0]) - cime) + 0.16 * (de() - 0.5);
         if (f - g < 0.03 || (k + 0.5) / rangs > reste) continue;
-        const sort = 0.014 * (de() - 0.35), y = bas + k * pas, coin = (t: number, e: number, h: number): PointDeBati => [x + a + u[0] * t + n[0] * e, y + h, z + b + u[1] * t + n[1] * e];
-        const c = patine(teinte, 0.66 + 0.5 * de()), H = pas - 0.012, dehors = [coin(g, sort, 0), coin(f, sort, 0), coin(f, sort, H), coin(g, sort, H)], dedans = [coin(g, -EP, 0), coin(f, -EP, 0), coin(f, -EP, H), coin(g, -EP, H)];
-        // Le mortier remplit les joints, en retrait de la brique.
-        const joint = patine(MORTIER, 0.6 + 0.25 * de()), J = (t: number, h: number, e: number) => coin(t, e, h), [G, F] = [g - 0.012, f + 0.012];
-        face('mortar', joint, [J(G, -0.006, -0.014), J(F, -0.006, -0.014), J(F, pas - 0.006, -0.014), J(G, pas - 0.006, -0.014)], (f - g) / 1.65, H / 1.65);
-        face('mortar', patine(joint, 0.5), [J(F, -0.006, 0.014 - EP), J(G, -0.006, 0.014 - EP), J(G, pas - 0.006, 0.014 - EP), J(F, pas - 0.006, 0.014 - EP)], (f - g) / 1.65, H / 1.65);
-        face(mat, c, dehors, (f - g) / 1.65, H / 1.65);
-        face(mat, patine(c, 0.45), [...dedans].reverse(), (f - g) / 1.65, H / 1.65);
-        face(mat, c, [dehors[3], dehors[2], dedans[2], dedans[3]], (f - g) / 1.65, EP / 1.65);
-        face(mat, patine(c, 0.8), [dehors[1], dedans[1], dedans[2], dehors[2]], EP / 1.65, H / 1.65);
-        face(mat, patine(c, 0.8), [dedans[0], dehors[0], dehors[3], dedans[3]], EP / 1.65, H / 1.65);
+        rang.push({ g, f });
       }
+      const H = pas - 0.012, joint = patine(MORTIER, 0.6 + 0.25 * de()), pese = (m: number) => dessus[cote].some(({ g, f }) => m > g - 0.02 && m < f + 0.02);
+      for (const [i, { g, f }] of rang.entries()) {
+        const sort = 0.014 * (de() - 0.35), c = patine(teinte, 0.66 + 0.5 * de()), l = (f - g) / 1.65;
+        face(mat, c, [coin(g, sort, 0), coin(f, sort, 0), coin(f, sort, H), coin(g, sort, H)], l, H / 1.65);
+        if (!pese(g) || !pese(f)) face(mat, c, [coin(g, sort, H), coin(f, sort, H), coin(f, -EP, H), coin(g, -EP, H)], l, EP / 1.65);
+        const seule = (voisine: { g: number; f: number } | undefined, bout: number, sens: number) => {
+          if (voisine && Math.abs((sens > 0 ? voisine.g : voisine.f) - bout) < 0.02) return;
+          const pts = [coin(bout, sort, 0), coin(bout, -EP, 0), coin(bout, -EP, H), coin(bout, sort, H)];
+          face(mat, patine(c, 0.8), sens > 0 ? pts : pts.reverse(), EP / 1.65, H / 1.65);
+        };
+        seule(rang[i - 1], g, -1);
+        seule(rang[i + 1], f, 1);
+      }
+      // Le mortier remplit les joints, en retrait de la brique, d'un trait par suite de briques ; son revers ferme le conduit.
+      for (let i = 0; i < rang.length;) {
+        let fin = i;
+        while (rang[fin + 1] && rang[fin + 1].g - rang[fin].f < 0.02) fin++;
+        const [G, F] = [rang[i].g - 0.012, rang[fin].f + 0.012];
+        face('mortar', joint, [coin(G, -0.014, -0.006), coin(F, -0.014, -0.006), coin(F, -0.014, pas - 0.006), coin(G, -0.014, pas - 0.006)], (F - G) / 1.65, H / 1.65);
+        face(mat, patine(teinte, 0.4), [coin(F, -EP, 0), coin(G, -EP, 0), coin(G, -EP, H), coin(F, -EP, H)], (F - G) / 1.65, H / 1.65);
+        i = fin + 1;
+      }
+      dessus[cote] = rang;
     }
-    face('flat', 0x060504, [[x - w / 2 + EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z - d / 2 + EP], [x - w / 2 + EP, bas, z - d / 2 + EP]]);
+    face('stone', 0x060504, [[x - w / 2 + EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z - d / 2 + EP], [x - w / 2 + EP, bas, z - d / 2 + EP]]);
     for (const [[a, b], [A, B]] of cotes) face(mat, MORTIER, [[x + a, bas, z + b], [x + A, bas, z + B], [x + A * (1 - 2 * EP / w), bas, z + B * (1 - 2 * EP / d)], [x + a * (1 - 2 * EP / w), bas, z + b * (1 - 2 * EP / d)]], 0.4, 0.1);
   });
   // Un cercle de fer retient ce qui penche, et une planche étaie l'angle.

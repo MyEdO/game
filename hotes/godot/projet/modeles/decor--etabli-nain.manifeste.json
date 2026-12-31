@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etabli-nain"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "acier",
+      "palette": "metal",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--granit-taille"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    }
+  ],
+  "glb": {
+    "sha256": "2e77b611aa020493143350579092f6766d2d267aad8ce0aee342d3e8164237e1",
+    "octets": 99256
+  }
+}

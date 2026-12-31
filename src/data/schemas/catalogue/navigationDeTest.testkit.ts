@@ -26,7 +26,7 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
       vivresDeCale: [{ id: 'ration-biscuits-de-mer' }], tonneauDeCale: { id: 'tonneau-d-eau-douce' }, maison: 'Témoin du catalogue',
     },
     poursuite: {
-      distanceUnitM: 1, source, escapeDistances: [], drDeltas: [{ min: null, max: null, delta: 0, source }],
+      distanceUnitM: 1, source, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2, rounds: 1 }, drDeltas: [{ min: null, max: null, delta: 0, source }],
       lowMPenalty: [], voileSansProfil: 1, maison: 'Témoin du catalogue',
     },
     reparation: {

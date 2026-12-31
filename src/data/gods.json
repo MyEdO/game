@@ -1062,9 +1062,13 @@
     "id": "mathlann",
     "type": "gods",
     "label": "Mathlann",
+    "couleur": "#2f6fa8",
     "titre": "Le Seigneur des Profondeurs",
     "blessings": [],
-    "miracles": [],
+    "miracles": [
+      "manteau-de-mathlann",
+      "poumons-d-eau"
+    ],
     "descRef": {
       "book": "livre-de-base",
       "ch": "37",
@@ -1817,6 +1821,7 @@
       "grace-de-ranald",
       "invitation",
       "longue-allonge",
+      "piste-froide",
       "que-la-chance-persiste",
       "regne-du-silence",
       "s-en-sortir-a-la-parole",
@@ -2347,6 +2352,7 @@
       "flambeau-de-vertu",
       "marteau-ardent-de-sigmar",
       "n-ecoutez-point-la-sorciere",
+      "sanctuaire",
       "vaincre-les-impies"
     ],
     "descRef": {
@@ -2989,6 +2995,15 @@
       "jugement-du-roi-de-la-neige",
       "morsure-de-l-hiver",
       "peau-de-loup-d-hiver"
+    ],
+    "miraclesFacultatifs": [
+      "aneantissement-des-faibles",
+      "courage-du-loup",
+      "engelure",
+      "force-du-givre",
+      "hurlement-de-la-bataille",
+      "morsure-du-loup",
+      "tempete-de-glace"
     ],
     "descRef": {
       "book": "livre-de-base",

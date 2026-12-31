@@ -66,9 +66,11 @@ import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees'
 import { quitterLeTrajet } from './finDuTrajet';
 import { maladiesAuDepart } from './voyageursDuTrajet';
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
-import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
-import { kmDeLaRoute, type MapRoute } from './worldMap';
+import { DEFAULT_VOYAGE_ORDERS, type VoyageCadence } from './voyageCadence';
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { type MapRoute } from './worldMap';
 import { contenanceDuNavire } from '../engine/navalTraits';
+import { entrepris } from './gardesDuTest';
 
 /** Ce que le pilote fait d'un vent Très fort de côté ou contraire. EER 014 l.29 */
 export type TempeteEnVol = 'tenir' | 'fuir';
@@ -419,7 +421,7 @@ export function runAirDays(get: Get, set: Set): void {
   if (!trajetDuPlan(get)) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { applique, insert } = ouvrirLeJour(get, set);
   if (applique.length) get().ecrireAuJournal([...applique]);
-  if (insert.length) return void jouerLaJournee(get, set, insert, { title: t('air.titreDeLaJournee'), purpose: 'travelDay' }, traverseeCommandee(get()));
+  if (insert.length) return void jouerLaJournee(get, set, insert, { title: t('air.titreDeLaJournee'), purpose: 'travelDay' }, true);
   if (!checkPartyWiped(get, set)) continueAirDayAfterCascade(get, set);
 }
 
@@ -951,7 +953,7 @@ export function continueAirDayAfterCascade(get: Get, set: Set, done?: PendingCas
   };
   patchVol(get, set, { jour: undefined, pendingFinish: recap, jusqua: jour.heure });
   const sante = avancerLeTrajet(get, minutesDuJour(jour, gameTime, estArrive(plan) || estEcrase(get()), catalogue), 'air');
-  if (sante.length) return void jouerLaJournee(get, set, sante, { title: t('air.titreDeLaJournee'), purpose: 'airHealth' }, traverseeCommandee(get()));
+  if (sante.length) return void jouerLaJournee(get, set, sante, { title: t('air.titreDeLaJournee'), purpose: 'airHealth' }, true);
   continueAirDayAfterHealth(get, set);
 }
 
@@ -970,7 +972,7 @@ export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCasc
   const choix = done?.participants.some((e) => e.kind === 'choixDeReparation') ? undefined : etapeDuChoixDeReparation(get);
   if (choix) {
     patchVol(get, set, { pendingFinish: jour });
-    return void jouerLaJournee(get, set, [choix], { title: t('step.reparation'), purpose: 'airHealth' }, traverseeCommandee(get()));
+    return void jouerLaJournee(get, set, [choix], { title: t('step.reparation'), purpose: 'airHealth' }, true);
   }
   if (plan.air.altitude > 0) return openSeaHalt(get, set, jour);
   ouvrirLeRepos(get, set, { places: { ...placesOfKind('camp'), bord: true }, lieu: routeLieu(plan), travelHalt: true, travelDay: jour });
@@ -1007,11 +1009,11 @@ export const TABLES = {
         return direPuis(direLeVent(get), ouvrirLaTranche(get, set));
       },
       /** EER 014 l.13 */
-      volGuet: (get, set, step) => {
+      volGuet: entrepris((get, set, step) => {
         if (!step.result) return;
         patchJour(get, set, { guet: step.result.success });
         return suspendre(etapeDeRevue(get, 'volRevueDuVent'));
-      },
+      }),
       volRevueDuVent: (get, set, step) => {
         const tiree = step.table?.result;
         if (!tiree) return;
@@ -1021,8 +1023,8 @@ export const TABLES = {
       },
       volSensDuVent: (get, set, step) => (step.table?.result ? apresLaRevue(get, set, findTableEntry(rangeesDeRevue(get().catalogue).sens, step.table.result.die).forcit) : undefined),
       volTempeteAvant: (get, set, step) => (step.chosen === 'sePoser' ? sePoser(get, set, 'enRoute') : tenirLaTranche(get, set)),
-      volDecollage: (get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined),
-      volAtterrissage: (get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined),
+      volDecollage: entrepris((get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined)),
+      volAtterrissage: entrepris((get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined)),
       /** DPG 29 l.21 */
       volDegats: (get, set, step) => {
         const degats = step.de?.result?.total;
@@ -1039,13 +1041,13 @@ export const TABLES = {
       },
       volPropulsion: (get, set, step) => (step.chosen ? louvoyer(get, set, step.chosen as Id<'propulsion'>) : undefined),
       /** EER 014 l.28 */
-      volVirementDeBord: (get, set, step) => {
+      volVirementDeBord: entrepris((get, set, step) => {
         if (!step.result) return;
         const { reussi } = issueDuPilote(get, step);
         const pourcentage = reussi ? effetDuVent(get).pourcentage ?? 0 : 0;
         patchJour(get, set, { allure: { pourcentage } });
         return voler(get, set);
-      },
+      }),
       volTempete: (get, set, step) => (step.chosen === 'fuir' ? fuir(get, set) : step.chosen === 'tenir' ? tenirLAir(get, set) : sePoser(get, set, 'dansLaTempete')),
       volTenirLAir: (get, set, step) => (step.result ? apresAvoirTenu(get, set, step) : undefined),
     }),

@@ -36,7 +36,12 @@ import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { ECHEC_SANS_JET } from '../../engine/tests';
+import { ECHEC_SANS_JET, isDoubleRoll } from '../../engine/tests';
+import { blessuresDeLaRangee, jeuDeCritique } from '../../engine/critical';
+import { critiqueDie } from '../../data/schemas/catalogue/criticals';
+import { caracteristiquesDeDefense } from '../../engine/skillCombatApps';
+import { poserLEtat } from '../../engine/conditions';
+import { deSansFenetre } from '../testSansFenetre';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { tientLeTour, porteurParId, corpsDuCouple } from '../monde/combatants';
@@ -194,7 +199,18 @@ export function issueDeLaDefense(get: Get, set: SetFn, target: Combatant, res: A
   const { defenderDetail: parade } = res;
   const cat = get().catalogue;
   const jet = hasActiveFlag(target, 'maladresseIgnoree') ? ECHEC_SANS_JET : parade;
-  return jet && parade?.mode ? jouerLIssueDuTest(get, target, { issue: issueDeTest(jet, { gagne: parade.success, net: parade.sl }, cat), de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), target.id) }, ...(!res.hit ? { oppose: 'gagne' as const } : destinEnAttente(get(), target.id)?.source === 'hit' ? {} : { oppose: 'perdu' as const }), set }) : [];
+  return jet && parade?.mode ? jouerLIssueDuTest(get, target, { issue: issueDeTest(jet, { gagne: parade.success, net: parade.sl }, cat), de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), target.id), enDefense: true }, ...(!res.hit ? { oppose: 'gagne' as const } : destinEnAttente(get(), target.id)?.source === 'hit' ? {} : { oppose: 'perdu' as const }), set }) : [];
+}
+
+/** La défense Critique de `defenseur` par une Caractéristique donne à `attaquant` autant d'États que la Blessure tirée à la tête fait perdre de
+ *  Blessures (op `defenseParCaracteristique`). VDM 67 l.19 */
+export function effroiDeLaDefense(get: Get, attaquant: Combatant, defenseur: Combatant, { defenderDetail: jet }: AttackResult): Applique {
+  const cat = get().catalogue, carac = jet?.competenceSubstituee?.id === undefined ? jet?.competenceSubstituee?.characteristic : undefined;
+  if (!jet || !carac || !jet.success || !isDoubleRoll(jet.roll) || attaquant.dead) return [];
+  const op = caracteristiquesDeDefense(defenseur, attaquant, cat).find((o) => o.characteristic === carac && o.etat);
+  if (!op?.etat) return [];
+  const jeu = jeuDeCritique(false, cat);
+  return poserLEtat(attaquant, op.etat.id, blessuresDeLaRangee(jeu, 'tete', deSansFenetre(critiqueDie(jeu, 'tete', cat)), cat), cat, { auteur: defenseur.id });
 }
 
 /** L'échange contre la cible visée d'un tir qui a dévié dans la mêlée ; absent pour tout autre coup. LDB 14 l.114 */

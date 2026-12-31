@@ -1,6 +1,6 @@
 """La boulangerie (#7142, #7260) : un GLB par décor de `DECORS`, bâti dans l'enveloppe convexe des primitives de sa
 recette (`gabarit.py`), dont il lit les cotes (`geometrie.pave`, `geometrie.rond`) et où `Gabarit.rentrer` ramène le
-sommet qui en sortirait. Chaque pièce est une coque close : un pain et un sac, leurs anneaux aplatis dessous ; un plat,
+sommet qui en sortirait. Chaque pièce est une coque close : un pain, ses anneaux aplatis dessous ; un plat,
 un profil tourné ; les massifs, l'arc, les planches et les charbons, ceux de `geometrie`. Chaque matériau est un nœud à
 son nom, les braises celui qui luit (`gabarit.NOEUD_EMISSIF`). L'aléa est semé des codes de caractères de l'id du
 décor : deux constructions rendent les mêmes octets."""
@@ -13,7 +13,7 @@ from geometrie import (BRAISES, COTES, FRONT, HAUT, MAT, X, Y, appareil, assise,
                        claveau, coque, cylindre, pave, planche, profilee, rond, tore, tour)
 from gabarit import NOEUD_EMISSIF
 
-DECORS = ("four-a-pain", "comptoir-de-boutique", "etageres-de-pains", "sacs-de-grain")
+DECORS = ("four-a-pain", "comptoir-de-boutique", "etageres-de-pains")
 
 
 def four(D, G, pieces, a):
@@ -204,38 +204,7 @@ def etageres(D, G, pieces, a):
         pain(pieces["croute"], G.primitives[rang], D["PAIN"], a)
 
 
-def sacs(D, G, pieces, a):
-    """Des sacs couchés d'après `SACS`, chacun sur ses trois cylindres d'axe x : le corps, le lien et le col."""
-    S, n = D["SACS"], D["SACS"]["cotes"]
-    plis, creux = S["plis"]
-    tours, grosseur, grand, petit = S["lien"]
-    for rangs in S["sacs"]:
-        (c, rayon, long), (cl, rl, ll), (cc, rc, lc) = (rond(G.primitives[rang]) for rang in rangs)
-        axe = c.z - rayon * (1 - S["assise"])
-        phase = a.uniform(0, 2 * math.pi)
-        ondes = [a.uniform(0, 2 * math.pi) for _ in range(3)]
-
-        def section(x, r, hauteur, pli, phase=phase, ondes=ondes, c=c, rayon=rayon, axe=axe):
-            """L'anneau du sac à l'abscisse `x`, de rayon `r`, ses plis creusés de `pli`, aplati sur son appui."""
-            points = []
-            for j in range(n):
-                t = 2 * math.pi * j / n
-                bosse = 1 + S["bosse"] * math.sin(2 * t + ondes[0] + 7 * x) * math.sin(3 * t + ondes[1] + 11 * x + ondes[2])
-                q = r * bosse * (1 - pli * (1 - math.cos(plis * t + phase)) / 2)
-                points.append(Vector((x, c.y - q * math.cos(t), axe + max(q * math.sin(t) * hauteur, -rayon * S["assise"]))))
-            return points
-        fond, bout = c.x - long / 2, cl.x - ll / 2
-        coque(pieces["toile"], [section(fond + (bout - fond) * t, rayon * part, hauteur, creux * max(0.0, (t - 0.45) / 0.55))
-                                for t, part, hauteur in S["profil"]]
-              + [section(bout + ll, rl * 0.76, 1.0, creux)], "toile")
-        for k in range(tours):
-            tore(pieces["corde"], "x", (bout + ll * (k + 0.5) / tours, cl.y, axe), rl * 0.86, rl * grosseur,
-                 grand, petit, "corde")
-        profil, creux_du_col = S["col"]
-        coque(pieces["toile"], [section(cc.x - lc / 2 + lc * t, rc * part, 1.0, creux_du_col * t) for t, part in profil], "toile")
-
-
-BATIR = {"four-a-pain": four, "comptoir-de-boutique": comptoir, "etageres-de-pains": etageres, "sacs-de-grain": sacs}
+BATIR = {"four-a-pain": four, "comptoir-de-boutique": comptoir, "etageres-de-pains": etageres}
 
 
 def construire(D, id_):

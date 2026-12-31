@@ -94,6 +94,26 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(page.querySelector('.gs-membre'), 'le groupe y est en scène').not.toBeNull();
   }), 120000);
 
+  it('une embuscade ordonnée de la carte prend sa semaine, puis son bilan se lit et rend la scène (MyEdO/game#8024)', () => aLaTour(({ $, clic }) => {
+    const quartier = (id: string) => $(`.gs-quartier[data-quartier="${id}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    clic('[data-ouvrir="carte"]');
+    quartier('playa');
+    clic('.gs-cite [data-partir="playa"]');
+    const lieu = $('.gs-lieu h1')!.textContent;
+    clic('[data-ouvrir="carte"]');
+    quartier('cast-away');
+    clic('.gs-cite [data-jeu*="embusquer"]');
+    for (let i = 0; i < 80 && !$('[data-bilan-lu]'); i++) {
+      const geste = ['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer', 'jetRegler'].map((v) => `.joueur-de-campagne [data-jeu*="${v}"]:not([aria-disabled], :disabled)`).find((sel) => $(sel));
+      expect(geste ?? $('[data-moment-lu]'), 'chaque fenêtre du guet offre son geste').toBeTruthy();
+      clic(geste ?? '[data-moment-lu]');
+    }
+    const bilan = $('.joueur-de-campagne')!.textContent;
+    expect([bilan!.includes(t('ecran.bilan.auDepart')), bilan!.includes(t('ecran.bilan.ailleurs'))]).toEqual([true, true]);
+    clic('[data-bilan-lu]');
+    expect($('.gs-lieu h1')!.textContent, 'le groupe, resté sur place, revient à sa scène').toBe(lieu);
+  }), 120000);
+
   /** Le groupe à la tour, un objectif d'essai par titre de `titres`, chacun à suivre s'il le choisit, puis le dialogue d'Elsabeth ouvert. */
   function devantElsabeth(titres: readonly string[]) {
     const x = leGroupeEnSceneALaTour();

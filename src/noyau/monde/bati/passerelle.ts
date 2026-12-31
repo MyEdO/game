@@ -1,5 +1,5 @@
 /** Une passerelle de vieux bois jetée d'une maison à celle d'en face, ou le palier d'une porte, sur ses poteaux, au repère d'un côté, la rue en +z. MyEdO/game#7949 */
-import { escalierDePasserelle, PORTE_DE_PASSERELLE } from '../../../data/schemas/grammaire/encombrementDesAjouts';
+import { escalierDePasserelle, porteDePasserelle } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { hash32, seedStream } from '../../../lib/hash';
 import { CONTREMARCHE_M } from '../relief';
 import type { Emprise } from '../scene';
@@ -8,7 +8,7 @@ import type { Delabrement } from './fenetresEnRuine';
 import { LINGES, poseDesLoques } from './loques';
 import { poserLesBardeaux } from './tuilesBranlantes';
 
-type Passerelle = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'passerelle' }>;
+export type Passerelle = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'passerelle' }>;
 const { abs, ceil, floor, max, min, PI, round, sin } = Math;
 const POUTRE = 0x5d4a38, PLANCHE = 0x857361, CORDE = 0xa08a66;
 const GARDE_M = 1, PAS_DES_POTEAUX_M = 1.25;
@@ -116,7 +116,7 @@ export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: numb
     rod([pied.x + (tete.x - pied.x) * 0.55, 0, loin - 0.08], [tete.x + s * 0.1, sol * 0.8, loin - 0.08], 0.11, 0.09, patine(POUTRE, 0.8), 'oak');
   }
   // Une porte de planches à chaque bout, ouverte contre son mur sur un gond qui lâche.
-  const { largeurM, hauteurM } = PORTE_DE_PASSERELLE;
+  const { largeurM, hauteurM } = porteDePasserelle(p);
   for (const [mur, vers, s] of ([[0, 1, escalier?.s === 1 ? 1 : -1], [portee, -1, 1]] as const).slice(0, palier ? 1 : 2)) {
     const z = mur + vers * 0.13, gond = x + s * (largeurM / 2 + 0.12), chute = 0.05 + 0.04 * de();
     for (let i = 0; i < 4; i++) {
@@ -131,7 +131,7 @@ export function poserPasserelle(atelier: AtelierDeBati, p: Passerelle, sol: numb
 
   /** L'auvent de bardeaux de la porte, sur ses deux corbeaux de travers. */
   function petitToit() {
-    const { avance, pente, jour } = TOIT_DE_PALIER_M, bas = sol + PORTE_DE_PASSERELLE.hauteurM + jour, l = Math.hypot(avance, pente), large = PORTE_DE_PASSERELLE.largeurM / 2 + 0.42, penche = 0.09 * (de() - 0.5);
+    const { avance, pente, jour } = TOIT_DE_PALIER_M, bas = sol + porteDePasserelle(p).hauteurM + jour, l = Math.hypot(avance, pente), large = porteDePasserelle(p).largeurM / 2 + 0.42, penche = 0.09 * (de() - 0.5);
     const au = (s: number, t: number, n: number): PointDeBati => [x + s, bas + (pente * t + avance * n) / l + penche * s, avance + (pente * n - avance * t) / l];
     for (const s of [-1, 1]) {
       const u = s * (large - 0.12);

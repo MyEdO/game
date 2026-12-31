@@ -6,8 +6,8 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
+import { kmDeLaRoute } from '../mesureDesRoutes';
 import {
-  kmDeLaRoute,
   arcsDesRoutes,
   distancesDepuis,
   enVille,
@@ -35,11 +35,12 @@ import type { Approche } from '../approches';
 import { accueille, campDe, lieuxAPortee, seParcourt } from '../camps';
 import { peutAssaillir } from '../placeAssiegee';
 import { refusSansPisteur, seSuit } from '../pistage';
+import { bateauDuGuet } from '../bateauDuVoyage';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OrdreDeCampagne, TrajetDuTour } from './etat';
 import type { OrdreDuCamp } from './marche';
 import { cheminVers } from './conduite';
-import { devisDeMarche, refusDeLaMarche, routesOuvertes, modesDeLaCompagnie } from './marche';
+import { devisDeMarche, marcheSurLeChamp, refusDeLaMarche, routesOuvertes, faconsDeLaCompagnie } from './marche';
 import { TENIR, TRAVAILLER, REJOINDRE, ASSAILLIR } from './reglage';
 import { aUnMembreVivant } from './presence';
 
@@ -55,22 +56,29 @@ export function marcheOrdonnee(s: Jeu, id: IdDeCompagnie, ordre: OrdreDeCampagne
   if (quitteLeCamp(ordre)) {
     const [premier, ...suite] = cheminVers(s, id, depuis.lieu, ordre.lieu, undefined);
     return premier && {
-      route: premier.route, depuis, vers: { lieu: premier.vers }, mode: premier.mode, heuresParJour: undefined, devis: devisDeMarche(s, id, premier.route, depuis.lieu, premier.mode),
+      route: premier.route, depuis, vers: { lieu: premier.vers }, mode: premier.mode, heuresParJour: undefined, devis: devisDeMarche(s, id, premier.route, depuis.lieu, premier.mode, undefined, undefined, premier.bateau),
       piste: suite.length ? { routes: suite.map((t) => t.route.id), apres: s.tourDeCampagne!.debut } : undefined,
     };
   }
-  const { vers, mode, heuresParJour } = ordre;
+  const { vers, mode, heuresParJour, bateau } = ordre;
   const route = s.worldMap?.routes.find((r) => r.id === ordre.route);
-  return route && { route, depuis, vers, mode, heuresParJour, devis: devisDeMarche(s, id, route, depuis.lieu, mode, heuresParJour), piste: undefined };
+  return route && { route, depuis, vers, mode, heuresParJour, devis: devisDeMarche(s, id, route, depuis.lieu, mode, heuresParJour, undefined, bateau), piste: undefined };
 }
 export type MarcheOrdonnee = NonNullable<ReturnType<typeof marcheOrdonnee>>;
+
+/** L'ordre `ordre` prend-il son tour à la compagnie `id` : ni tenir, ni marcher dans sa ville (`marcheSurLeChamp`). PUR. MyEdO/game#8024 */
+export function prendLeTour(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, ordre: OrdreDeCampagne): boolean {
+  if (ordre.verbe !== 'deplacer') return ordre.verbe !== 'tenir';
+  const marche = marcheOrdonnee(s, id, ordre);
+  return !marche || !marcheSurLeChamp(s, id, marche.route, ordre.vers.lieu);
+}
 
 /** La compagnie `id` peut-elle encore faire la marche de l'ordre `ordre` (`refusDeLaMarche`), l'horloge avancée depuis par les
  *  gestes des autres ; vrai d'un ordre qui ne la fait pas marcher. PUR. */
 export function marcheTenable(s: Jeu, id: IdDeCompagnie, ordre: OrdreDeCampagne): boolean {
   if (!faitMarcher(ordre)) return true;
   const marche = marcheOrdonnee(s, id, ordre);
-  return marche !== undefined && refusDeLaMarche(s, id, marche.route, marche.depuis.lieu, marche.mode, marche.heuresParJour) === null;
+  return marche !== undefined && refusDeLaMarche(s, id, marche.route, marche.depuis.lieu, marche.mode, marche.heuresParJour, undefined, marche.devis.bateau?.uid) === null;
 }
 
 /** L'ordre de guetter. */
@@ -81,10 +89,10 @@ export type MarcheDuTour = Omit<TrajetDuTour, keyof EtatDEtape | 'faitDuDepart'>
 
 /** Le trajet qu'ouvre la marche ordonnée `marche` de la compagnie `id` (`marcheOrdonnee`) : au début du tour, à
  *  l'heure qu'il est pour le groupe, qui a pu vivre une part du tour où il se tenait. PUR. MyEdO/game#7827 */
-export function marcheDuTour(s: Jeu, id: IdDeCompagnie, { route, depuis, vers, mode, piste, devis: { plan, hours: H, contourne } }: MarcheOrdonnee): MarcheDuTour {
+export function marcheDuTour(s: Jeu, id: IdDeCompagnie, { route, depuis, vers, mode, piste, devis: { plan, hours: H, contourne, bateau } }: MarcheOrdonnee): MarcheDuTour {
   const depart = id === s.compagnieDuGroupe ? s.gameTime : s.tourDeCampagne!.debut;
   const heures = garanti(plan, route.id, 'plan du trajet ordonné').travelMinutes / 60;
-  return { route: route.id, mode, depuis, vers, depart, heures, H, arrivee: depart + minuteDeMarche(heures, H), aConfronterDepuis: depart, tranchesJugees: 0, ...(contourne ? { contourne } : {}), ...(piste ? { piste } : {}) };
+  return { route: route.id, mode, depuis, vers, depart, heures, H, arrivee: depart + minuteDeMarche(heures, H), aConfronterDepuis: depart, tranchesJugees: 0, ...(contourne ? { contourne } : {}), ...(piste ? { piste } : {}), ...(bateau ? { bateau: bateau.uid } : {}) };
 }
 
 /** Les marches du tour de `s` : chaque trajet en cours, et, le tour non révélé, celle de chaque ordre donné (`marcheDuTour`). PUR. */
@@ -98,10 +106,10 @@ export function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | u
   return { ...Object.fromEntries(annoncees), ...trajets };
 }
 
-/** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`). Valeur maison du tour. PUR.
- *  DSLF 099 l.7 */
-export const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
-  !routeEnMer(route, catalogueDu(s)) && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
+/** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`), ou une route de mer, par la compagnie `c` qui a son bateau pour
+ *  la guetter (`bateauDuGuet`). Valeur maison du tour. PUR. DSLF 099 l.7 ; MyEdO/game#8024 */
+export const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Compagnie, 'id'> | undefined, route: MapRoute): boolean =>
+  (routeEnMer(route, catalogueDu(s)) ? !!c && bateauDuGuet(s, c.id, route) !== undefined : !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s)));
 
 type OrdreDApproche = Extract<OrdreDeCampagne, { verbe: Approche }>;
 export const estUneApproche = (ordre: OrdreDeCampagne): ordre is OrdreDApproche => (APPROCHES as readonly string[]).includes(ordre.verbe);
@@ -125,7 +133,7 @@ export function ordresDuCamp(s: Jeu, c: Compagnie): OrdreDeCampagne[] {
 
 /** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler (`travailOffert`), rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
  *  se guette (`seGuette`), approcher une place (`ordresDApprocher`), pister chaque compagnie qu'elle peut suivre (`seSuit`), et voyager par chaque route ouverte de son
- *  lieu (`routesOuvertes`) à chacun de ses modes (`modesDeLaCompagnie`), l'allure absente ; d'un camp (`ReglageDuTour.depuisLeCamp`), à la place des ordres de la route, ceux de sa portée (`ordresDuCamp`), et tenir seul hors de lui. */
+ *  lieu (`routesOuvertes`) de chaque façon (`faconsDeLaCompagnie`), l'allure absente ; d'un camp (`ReglageDuTour.depuisLeCamp`), à la place des ordres de la route, ceux de sa portée (`ordresDuCamp`), et tenir seul hors de lui. */
 export function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const c = compagnieParId(s, compagnie);
   const lieu = c?.position?.lieu;
@@ -135,15 +143,15 @@ export function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampag
   const camp = campDe(s, c!);
   if (camp !== undefined) return camp === lieu ? [...surPlace, ...ordresDuCamp(s, c!)] : [TENIR];
   const routes = routesOuvertes(s, compagnie)(lieu);
-  return [...surPlace, ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, c!, lieu, routes), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
-    .map((mode): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode })))];
+  return [...surPlace, ...routes.filter((r) => seGuette(s, c, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...ordresDApprocher(s, c!, lieu, routes), ...routes.flatMap((r) => faconsDeLaCompagnie(s, compagnie, r, lieu)
+    .map((facon): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, ...facon })))];
 }
 
-/** Les ordres `a` et `b` sont-ils le même : même verbe, pour un guet même route ou même lieu, pour une approche, une sortie ou un camp même lieu, pour une piste même proie, et pour une marche, même route vers le même lieu au même mode ;
+/** Les ordres `a` et `b` sont-ils le même : même verbe, pour un guet même route ou même lieu, pour une approche, une sortie ou un camp même lieu, pour une piste même proie, et pour une marche, même route vers le même lieu au même mode, sur le même bateau ;
  *  l'allure n'y entre pas (plan § 3.17, § 3.18). */
 export const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
   'lieu' in a ? b.verbe === a.verbe && 'lieu' in b && a.lieu === b.lieu : a.verbe === 'embusquer' ? b.verbe === 'embusquer' && !('lieu' in b) && a.route === b.route : a.verbe === 'pister' ? b.verbe === 'pister' && a.proie === b.proie : a.verbe !== 'deplacer' ? b.verbe === a.verbe
-    : b.verbe === 'deplacer' && a.route === b.route && a.mode === b.mode && a.vers.lieu === b.vers.lieu && a.vers.etablissement === b.vers.etablissement;
+    : b.verbe === 'deplacer' && a.route === b.route && a.mode === b.mode && a.bateau === b.bateau && a.vers.lieu === b.vers.lieu && a.vers.etablissement === b.vers.etablissement;
 
 /** Le tour déclaré : un réglage et un tour ; sinon le refus. */
 export const refusSansTour = (s: Jeu): RaisonDuRefus | null => (s.reglageDuTour && s.tourDeCampagne ? null : { motif: 'aucunTour' });
@@ -193,7 +201,7 @@ function jugerLOrdre(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompa
   const route = ordre.verbe === 'deplacer' && s.worldMap ? routesCliquables(s.worldMap, lieu, ctx).find((r) => r.route.id === ordre.route)?.route : undefined;
   const ferme = route && refusDAcces(route, ctx);
   if (ferme) return ferme;
-  const refus = route && ordre.verbe === 'deplacer' ? refusDeLaMarche(s, compagnie, route, lieu, ordre.mode, ordre.heuresParJour) : null;
+  const refus = route && ordre.verbe === 'deplacer' ? refusDeLaMarche(s, compagnie, route, lieu, ordre.mode, ordre.heuresParJour, undefined, ordre.bateau) : null;
   if (refus) return refus;
   if (!ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre))) return { motif: (campDe(s, c) ?? lieu) === lieu ? 'ordreNonOffert' : 'horsDuCamp' };
   return quitteLeCamp(ordre) ? refusDeSortir(s, compagnie, lieu, ordre.lieu) : null;

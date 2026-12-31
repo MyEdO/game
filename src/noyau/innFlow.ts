@@ -15,6 +15,7 @@ import { touchActors } from './combatOrParty';
 import { compagnieParId, enLice, membresDebout } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
+import { butsDe } from './profilsDeCompagnie';
 import type { Get, Set } from './flowTypes';
 import { hebergementsDuLieu, refusDuService, refusDuServiceFerme } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -26,6 +27,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { type Applique } from '../engine/faits';
 import { lieuDuGroupe } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 const ACTIVITY_ID = 'recueillir-informations';
 const INN_GOSSIP_KIND = 'rumeurDAuberge';
@@ -63,12 +65,12 @@ export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string, 
   ouvrirLeRagot(get, set, difficulty, {});
 }
 
-/** La compagnie `c` de l'IA va-t-elle aux nouvelles : en lice, son profil explore (`ordres.buts.explorer`), elle est arrivée
+/** La compagnie `c` de l'IA va-t-elle aux nouvelles : en lice, elle explore (`butsDe`), elle est arrivée
  *  à ce tour en un lieu qui l'héberge (`hebergementsDuLieu`, ouvert par `refusDuService`), et a de quoi apprendre
  *  (`aQuoiApprendre`). Valeur maison du tour. PUR. MyEdO/game#7128 */
 function vaAuxNouvelles(s: Jeu & CatalogueDeLaPartie, c: Compagnie): boolean {
   const lieu = c.position?.lieu;
-  if (!c.pilotage || lieu === undefined || !(s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts.explorer) || !enLice(s, c)) return false;
+  if (!c.pilotage || lieu === undefined || !butsDe(s, c)?.explorer || !enLice(s, c)) return false;
   const numero = s.tourDeCampagne?.numero;
   return s.faitsDuTour.some(({ fait }) => fait.genre === 'arrivee' && fait.numero === numero && fait.compagnie.id === c.id && fait.lieu.id === lieu)
     && hebergementsDuLieu(s, c.id).some((svc) => refusDuService(s, svc, c.id) === null)
@@ -92,7 +94,7 @@ export const GENRES_D_ETAPE = [INN_GOSSIP_KIND] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    [INN_GOSSIP_KIND]: (get, set, step, hero) => {
+    [INN_GOSSIP_KIND]: entrepris((get, set, step, hero) => {
       const cat = get().catalogue;
       const porteur = typeof step.meta?.compagnie === 'string' ? step.meta.compagnie : get().compagnieDuGroupe;
       if (step.result?.success && hero) {
@@ -109,6 +111,6 @@ export const TABLES = {
         set(touchActors(get(), [hero.id]));
       }
       return { applique };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

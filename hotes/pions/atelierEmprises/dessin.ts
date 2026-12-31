@@ -20,7 +20,7 @@ import {
   tracesDe,
 } from './atelier';
 import { centreDeVis, construction, dernierAngle } from './construction';
-import { type Point, estDuTerrain, estEnseigne } from './contrat';
+import { type Point, estDuTerrain, estEnseigne, seTraceParSonAxe } from './contrat';
 import { chemin, demiOuverture, distance, milieu, niveauDe, planTourelle } from './geometrie';
 import { esc } from '../../kit/kit';
 import { tourelles } from './ville';
@@ -40,9 +40,10 @@ export function dessiner(atelier: Atelier) {
     const { x, y } = ecran(atelier, p);
     formes.push(`<circle class="${classe}" cx="${x}" cy="${y}" r="${r}"/>`);
   }
-  /** Les côtés de `contour`, ses sommets et, hors d'un glisser, les milieux qui le divisent. */
-  function poignees(contour: Point[], tire: boolean) {
+  /** Les côtés de `contour`, ou de l'axe `ouvert`, ses sommets et, hors d'un glisser, les milieux qui le divisent. */
+  function poignees(contour: readonly Point[], tire: boolean, ouvert = false) {
     contour.forEach((p, i) => {
+      if (ouvert && i === contour.length - 1) return poignee(p, atelier.rang === i ? 'ae-focus' : 'ae-point');
       const suivant = contour[(i + 1) % contour.length];
       ligne(p, suivant, 'ae-trait', true);
       if (!tire && distance(p, suivant) * taille(atelier) > 38) poignee(milieu(p, suivant), 'ae-inserer', 3.5);
@@ -59,13 +60,13 @@ export function dessiner(atelier: Atelier) {
     }
     if (atelier.mode === 'meuble' && point) formes.push(`<polygon points="${chemin(atelier.interieur.meubleVise(point).map((p) => ecran(atelier, p)))}" class="ae-meuble ae-ouverte"/>`);
   } else if (estDuTerrain(atelier.mode)) {
-    const choisi = traceChoisi(atelier, atelier.mode)?.trace;
-    for (const { trace: c, libelle } of tracesDe(atelier, atelier.etat, atelier.mode)) {
-      const contour = c === choisi && atelier.prise?.type === 'terrain' ? atelier.prise.contour.map((p, i, { length }) => (point && i === atelier.rang % length ? point : p)) : c.contour;
-      formes.push(`<polygon points="${chemin(contour.map((p) => ecran(atelier, p)))}" class="${c === choisi ? 'ae-choisi' : 'ae-courbe'}"/>`);
+    const choisi = traceChoisi(atelier, atelier.mode)?.trace, forme = seTraceParSonAxe(atelier.mode) ? 'polyline' : 'polygon';
+    for (const { trace: c, points, libelle } of tracesDe(atelier, atelier.etat, atelier.mode)) {
+      const contour = c === choisi && atelier.prise?.type === 'terrain' ? atelier.prise.contour.map((p, i, { length }) => (point && i === atelier.rang % length ? point : p)) : points;
+      formes.push(`<${forme} points="${chemin(contour.map((p) => ecran(atelier, p)))}" class="${c === choisi ? 'ae-choisi' : 'ae-courbe'}"/>`);
       const { x, y } = ecran(atelier, contour[0]);
       formes.push(`<text x="${x}" y="${y - 9}">${esc(libelle)}</text>`);
-      if (c === choisi) poignees(contour, atelier.prise?.type === 'terrain');
+      if (c === choisi) poignees(contour, atelier.prise?.type === 'terrain', forme === 'polyline');
     }
   } else if (e && atelier.mode !== 'murs' && atelier.mode !== 'caler') {
     const contour = atelier.prise?.type === 'sommet' ? [...atelier.prise.contour] : contourActif(atelier, e);

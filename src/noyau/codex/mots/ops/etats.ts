@@ -24,7 +24,7 @@ export const MOTS_DES_ETATS = {
     return t('codex.op.condition', {
       fois: o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ` : '',
       etat: stateItal(o.id.id, cat), parDR, duree, parRound: o.perRound ? t('codex.op.condition.parRound') : '', determination,
-    }) + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
+    }) + (o.malgreLImmunite ? t('codex.op.condition.malgreLImmunite') : '') + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
   },
   removeCondition: (o, cat) => o.grapple ? t('codex.op.lachePrise') : o.desSymptomes ? t('codex.op.perd.desSymptomes', { symptomes: o.desSymptomes.map((id) => refLabel('symptoms', { id }, undefined, cat)).join(', ') }) : t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix') + (o.sauf ? t('codex.op.etatAuChoix.sauf', { etats: o.sauf.map((e) => stateItal(e, cat)).join(', ') }) : '')}${o.valueParDR ? ` (${humanizePerSL(o.valueParDR)})` : ''}` }) + (o.devient ? t('codex.op.perd.devient', { etat: stateItal(o.devient.id, cat) }) : '') + (o.verrouCompris ? t('codex.op.perd.verrouCompris') : '') + auDebutDeLAventure(o),
   gainAdvantage: (o, cat) => libelleDElan('gain', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') }, cat) + (o.tantQuAuPoste ? t('codex.op.gainAuPoste') : ''),
@@ -35,7 +35,7 @@ export const MOTS_DES_ETATS = {
   ignoreStatePenalties: (o, cat) => {
     if (o.pensees) return t('codex.op.ignorerLesMalusDEtat.pensees');
     if (o.jauges) return t('codex.op.ignorerLesMalusDEtat.jauges', { noms: o.jauges.map((id) => refLabel('jauges', { id }, undefined, cat)).join(', ') });
-    if (o.etats && (o.skills || o.contexte)) return t('codex.op.ignorerLesMalusDEtat.tests', { noms: o.etats.map((id) => refLabel('etats', { id }, undefined, cat)).join(', '), tests: o.contexte ? libelleDeValeur(contexteDeTestSchema, o.contexte) : t('codex.op.ignorerLesMalusDEtat.competences', { noms: (o.skills ?? []).map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }) });
+    if (o.etats && (o.skills || o.contexte)) return t('codex.op.ignorerLesMalusDEtat.tests', { noms: o.etats.map((id) => refLabel('etats', { id }, undefined, cat)).join(', '), tests: o.contexte ? libelleDeValeur(contexteDeTestSchema, o.contexte) : t('codex.op.ignorerLesMalusDEtat.competences', { noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', ') }) });
     if (o.etats) return t(o.enCombat ? 'codex.op.ignorerLesMalusDEtat.etat.enCombat' : o.saufMagiques ? 'codex.op.ignorerLesMalusDEtat.etat.saufMagiques' : 'codex.op.ignorerLesMalusDEtat.etat', { noms: o.etats.map((id) => refLabel('etats', { id }, undefined, cat)).join(', ') });
     if (o.toutEffet) return t('codex.op.ignorerLesMalusDEtat.toutEffet');
     return o.count ? (o.count === 1 ? t('codex.op.ignorerLesMalusDEtat.pire') : t('codex.op.ignorerLesMalusDEtat.pires', { n: o.count })) : t('codex.op.ignorerLesMalusDEtat');
@@ -57,6 +57,13 @@ export const MOTS_DES_ETATS = {
   loseTurn: (o) => t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) }) + (o.count === undefined ? '' : t('codex.op.perd.tours', { n: o.count, s: pluriel(o.count) })),
   testDAgir: (o, cat) => {
     const tests = voiesDuTestAuChoix(o.test).map(({ test, difficulty }) => `${garanti(testSkillLabel(test, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
+    if (o.avantUnTest) {
+      const { sauf, difficulty, contexte } = o.avantUnTest;
+      return t('codex.op.testDAgir.avantUnTest', { tests })
+        + (sauf ? t('codex.op.testDAgir.sauf', { noms: sauf.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }) : '')
+        + (difficulty ? t('codex.op.testDAgir.difficulte', { difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)) }) : '')
+        + (contexte ? ` ${libelleDeValeur(contexteDeTestSchema, contexte)}` : '');
+    }
     return t(o.contre === 'auteur' ? 'codex.op.testDAgir.auteur' : o.contre ? 'codex.op.testDAgir.chacun' : 'codex.op.testDAgir', { tests })
       + (o.echec ? t('codex.op.testDAgir.echec', { ops: o.echec.map((op) => humanizeOp(op, cat)).join(', ') }) : o.contre ? '' : t('codex.op.testDAgir.choix'));
   },

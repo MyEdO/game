@@ -12,12 +12,12 @@ import { hasCondition, poserLEtat, sourceDeLEtat } from '../../engine/conditions
 import { findSeaHazard, findWhirlpool, penaliteDEmpetrement } from '../../engine/seaPerils';
 import type { SeaHazardDef } from '../../engine/seaPerils';
 import { cargoOverload, modificateursApresUnEvenement, evitementDuPeril } from '../../engine/seaVoyage';
-import type { SeaEventDef } from '../../engine/seaVoyage';
+import { TABLES_DE_VOYAGE, type RangeeDeVoyage } from '../../engine/travelTables';
+import { ouvrirLaConsequence } from '../rangeesDeTable';
 import { navalMoveMod, contenanceDuNavire } from '../../engine/navalTraits';
 import { mApresAvarie } from '../../engine/shipCritical';
 import type { PropulsionEnVigueur } from '../../engine/shipCritical';
 import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
-import { runFlow } from '../effets/effets';
 import { lierLaSuite } from '../effets/ops';
 import { cloturer } from '../effets/suites';
 import type { Combatant } from '../../engine/types';
@@ -36,7 +36,7 @@ import { entreeDeCompte, entreeDeJalon } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
 import { meteoDuJour, noteSeaLine, patchSea } from './journal';
-import { SEA_BOARD_EVENT_TABLE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE } from './tirages';
+import { CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE } from './tirages';
 import { blessuresDeCoqueARestaurer } from './croisiere';
 import { careneDuNavire, damageVesselHull, persistHullWounds } from './coque';
 import { detroitTraverse } from './detroit';
@@ -71,18 +71,14 @@ export function effectiveSeaM(get: Get): { m: number | null; propulsion: Propuls
 // ── Événements de bord (MDG 79 l.53-157) — application MÉCANIQUE par `consequence` ──
 
 /** Applique l'événement de bord `event` : le pose au jour (`noteEvent`), puis joue sa conséquence. MDG 79 l.54 */
-export function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: CascadeTableResult | null | undefined): void {
+export function resolveBoardEvent(get: Get, set: Set, event: RangeeDeVoyage, tiree: CascadeTableResult | null | undefined): void {
   // MDG 79 l.11, l.91
   const vessel = get().vessel;
   if (vessel?.modificateurs?.some((m) => m.jusqua === 'evenementDeBord')) set({ vessel: { ...vessel, modificateurs: modificateursApresUnEvenement(vessel.modificateurs) } });
-  noteEvent(get, set, { source: { table: SEA_BOARD_EVENT_TABLE, id: event.id }, title: event.label, text: event.desc, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
-  if (!event.consequence) return;
-  if (!event.infligeUsure || !vessel) {
-    jouerFlowEntier(runFlow(get, set, event.consequence, event.label));
-    return;
-  }
+  noteEvent(get, set, { source: { table: TABLES_DE_VOYAGE.bord, id: event.id }, title: event.label, text: event.desc, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
+  if (!event.infligeUsure || !vessel) return jouerFlowEntier(ouvrirLaConsequence(get, set, event));
   const avant = blessuresDeCoqueARestaurer(vessel, get().catalogue).current;
-  cloturer(get, set, runFlow(get, set, event.consequence, event.label), [{ verbe: 'compterLUsure', avant }]);
+  cloturer(get, set, ouvrirLaConsequence(get, set, event), [{ verbe: 'compterLUsure', avant }]);
 }
 
 /** Les Blessures que la coque du navire de campagne a perdues depuis `avant` comptent comme Usure. MDG 79 l.79 */

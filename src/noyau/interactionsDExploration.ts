@@ -55,7 +55,8 @@ import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
 import { OCCUPER_LE_TOUR } from './tourDeCampagne/reglage';
 import { valeurSansTirage } from '../engine/formule';
-import { refuserGeste } from './refusVisible';
+import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { champTenu } from './targetingHolder';
 import { refusDuService, servicesDuLieu } from './lieuFlow';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -179,9 +180,9 @@ function offresDuHeros(s: JeuDExploration, h: Combatant): OffreDeHeros[] {
   const cat = catalogueDu(s);
   const porteurs = [
     ...[...new Set(effectiveTalents(h, cat).map((x) => x.talentId))].map((id) => ({ cle: `talents:${id}`, porteur: { kind: 'talent' as const, id }, offres: entreeDe('talents', id, cat)?.offres })),
-    ...(magieDuLieu(s, h).phenomena ?? []).map(({ id }) => {
+    ...(magieDuLieu(s, h).phenomena ?? []).map(({ id, pose }) => {
       const p = findArcanePhenomenonById(id, cat);
-      return { cle: `phenomena:${id}`, porteur: { kind: 'phenomene' as const, id }, offres: p && ouvertParSaRegle(p, cat) ? p.offres : undefined };
+      return { cle: `phenomena:${id}`, porteur: { kind: 'phenomene' as const, id }, offres: p && (pose || ouvertParSaRegle(p, cat)) ? p.offres : undefined };
     }),
   ];
   return porteurs.flatMap(({ cle, porteur, offres }) => (offres ?? []).map((offre) => ({ id: `${cle}:${offre.id}`, h, offre: { ...offre, flow: avecLePorteurDeLOffre(offre.flow, porteur, cat) } })));
@@ -551,7 +552,10 @@ export function fouilleOuverte(s: JeuDExploration): { scene: Scene; piece: RoomF
 export function creerActionsDInteraction(get: Get, set: Set) {
   return {
     cliquerLaCase: (pt, entite, opts) => {
-      if (get().battle) return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
+      if (get().battle) {
+        if (champTenu(get())) return void refuserGesteDuSiege(get, set, { motif: 'mainTenue' });
+        return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
+      }
       const refus = refusDeDecisionDeGroupe(get()) ?? (surfaceTientLaMain(get()) ? { motif: 'mainTenue' } : null);
       if (refus) return void refuserGeste(get, set, refus);
       const intention = intentionDuClicDExploration(get(), pt, entite ?? null);

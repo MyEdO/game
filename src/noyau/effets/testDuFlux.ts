@@ -206,6 +206,8 @@ export function openSkillTest(
     cancellable?: boolean;
     /** Les seuls héros qui peuvent jeter le Test (`FlowTest.gate`) ; le meilleur d'entre eux est proposé. */
     parmi?: readonly string[];
+    /** Le nom du Flow dont le Test est une étape, sous lequel sa branche se joue ; absent : celui du Test. */
+    flowLabel?: string;
     /** Les dés sociaux du Test, tombés à la porte avant lui (`ouvrirLeTestDuFlow`). */
     des?: DesDuTestSocial;
   },
@@ -232,7 +234,8 @@ export function openSkillTest(
     ...(opts?.cancellable ? { annulable: {} } : {}),
     meta: {
       differeLaSuite: true,
-      ...(opts?.issueTue ? { issueTue: true } : {}),
+      ...(opts?.issueTue ? { issueTue: true } : {}), ...(opts?.flowLabel === undefined ? {} : { flowLabel: opts.flowLabel }),
+      ...(spec.subi ? { subi: true } : {}),
       testDeScene: structuredClone({ onSuccess, onFailure, ...(porteur ? { porteur } : {}), ...(subi ? { subi } : {}), ...(combatAdvantage ? { combatAdvantage } : {}), ...(escalade ? { escalade } : {}) }), // #2097
     },
   }, jeu, cat);

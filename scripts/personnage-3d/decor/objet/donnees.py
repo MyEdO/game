@@ -24,7 +24,7 @@ dans la recette, des primitives qu'elle lit.
 - `cloche-tombee` : une cloche de bronze couchée sur sa lèvre, creuse, l'ombre au fond, ses filets en relief ; son
   battant tombé sur la lèvre ; les anses de son cerveau prises dans un joug de bois rompu, cerclé de deux étriers.
 
-Matières : celles des recettes, sauf celles-ci. Le sac du mannequin, que sa recette ne porte pas, prend `toile-ecrue`,
+Matières : celles des recettes, sauf celles-ci. Le sac du mannequin, que sa recette ne porte pas, prend `toile-de-jute`,
 sa botte `paille` et ses liens `corde` ; la terre de la plante, que sa recette ne porte pas, prend `terre-battue`. Le
 coffret du trésor, dont la recette est de `bois-chene` et de `fer-noirci`, prend pour sa serrure le `laiton-dore` du
 tas. Le catalogue n'a pas d'or : les pièces, le tas et le calice du trésor sont du `laiton-dore` de leur recette.
@@ -42,7 +42,7 @@ LAITON = {"laiton": ("metal2", "laiton-dore")}
 CORDE = {"corde": ("accent", "corde")}
 MATERIAUX = {
     "miroir": {**BOIS, "glace": ("corps", "verre-opaque")},
-    "mannequin": {**BOIS, "toile": ("vet1", "toile-ecrue"), "paille": ("vegetal", "paille"), **CORDE, **LAITON, **FER},
+    "mannequin": {**BOIS, "toile": ("vet1", "toile-de-jute"), "paille": ("vegetal", "paille"), **CORDE, "acier": ("metal2", "acier-battu"), **FER},
     "mannequin-couturier": {**BOIS, "toile": ("vet1", "toile-rouge"), **LAITON},
     "plante-pot": {**BOIS, "pot": ("corps", "terre-cuite"), "terre": ("corps", "terre-battue"),
                    "feuillage": ("vegetal", "feuillage")},
@@ -57,7 +57,7 @@ BUDGET_TRIANGLES = {"miroir": 1700, "mannequin": 2300, "mannequin-couturier": 17
                     "bourse": 1400, "cle": 600, "lettre": 600, "tas-or": 6200,
                     "cloche-tombee": 1900}
 
-ANGLE_LISSE = {"bois": 40, "fer": 40, "laiton": 40, "glace": 30, "toile": 60, "paille": 30, "corde": 40, "terre": 40,
+ANGLE_LISSE = {"bois": 40, "fer": 40, "laiton": 40, "acier": 40, "glace": 30, "toile": 60, "paille": 30, "corde": 40, "terre": 40,
                "feuillage": 30, "cuir": 60, "papier": 30, "cire": 40, "pot": 40, "bronze": 45, "ombre": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein, un brin de
 paille et le limbe d'une feuille gardent leurs arêtes, une pièce tournée et une étoffe sont rondes."""

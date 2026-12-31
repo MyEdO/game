@@ -370,8 +370,11 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
                             le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
-                            `releves-du-bati.mjs`, #7374), publié sur GitHub Pages
-                            par `pages.yml` à chaque push sur `main`
+                            `releves-du-bati.mjs` ; les communs des pages rangés une fois sous `communs/`, `communs.mjs`, #8044,
+                            leurs textures compressées pour la carte graphique, `textures-compressees.mjs`, #7374), publié sur GitHub Pages
+                            par `pages.yml` à chaque push sur `main` ;
+                            une visite de ville en un seul Artifact, données en sacs (`ensacher-une-visite.mjs`,
+                            `sac.js`, `lzma.js`, `visite-ensachee.html`, skill `deployer`)
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),
@@ -503,6 +506,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   combatLog.ts                CombatEvent/CombatEventKind + CombatTone/toneOf/isImportantEvent/
                               lastEventTone (#161 : cadence des beats, `gameIso/combatNarration` les
                               réutilise pour l'icône/la coloration par camp, hors du périmètre `state`)
+  mesureDesRoutes.ts        la longueur du tracé d'une route à l'échelle de sa carte, et la distance que son trajet en tire (`kmDeLaRoute`)
   worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet + format projet
                             (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
                             numéro de version, toute autre forme REFUSÉE — #2404 ; `activeAxes?: string[]` #409 — axes de forces/faiblesses ACTIFS de

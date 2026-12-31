@@ -1,13 +1,13 @@
 /** LDB 63 l.19-21 ; ADE II 21 l.341-369 ; DPG 33 l.19, 34 l.119 */
 import type { Combatant, HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { groupeDeLArme } from '../data/schemas/catalogue/objets';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { refKey } from './careerSlots';
+import { lecteurDeQualites } from './lecteursDeQualites';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { sauveDe, type CoupASauver, type SourceDeSauvegarde } from './traits/dispatch';
+import { D10_AU_MOINS, sauveDe, type CoupASauver, type SeuilDeSauvegarde, type SourceDeSauvegarde } from './traits/dispatch';
 import { armureOtee } from './suspension';
 import { resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
 import {
@@ -90,26 +90,6 @@ export function qualitesEnVigueur(c: Porteur, it: ItemInstance, cat: Catalogue =
 /** Ce que porte un porteur : ses objets, ses sets, et les armes du set actif, qui disent lesquels il tient (`isHeld`). */
 export type PorteurDObjets = Porteur & { loadouts?: readonly WeaponLoadout[] };
 
-type QualiteDuCatalogue = EntreeDuDataset<'qualities'>;
-
-/** Lit si un objet a, en propre ou de famille, une Qualité que `retient` garde, ou qui en confère une (`confere`).
- *  ADE II 21 l.171, l.210, l.214 */
-export function lecteurDeQualites(retient: (q: QualiteDuCatalogue) => boolean): (it: QualityCarrier, cat: Catalogue) => boolean {
-  const retenues = memoParIdentite((cat: Catalogue): { ids: ReadonlySet<string>; groupes: ReadonlySet<string> } => {
-    const qualites = collectionDuCatalogue('qualities', cat);
-    const directes = new Set(qualites.filter(retient).map((q) => q.id));
-    const conferees = (q: QualiteDuCatalogue) => [...(q.confere ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.confere ?? [])];
-    const ids = new Set([...directes, ...qualites.filter((q) => conferees(q).some((x) => directes.has(x.id))).map((q) => q.id)]);
-    return { ids, groupes: new Set(collectionDuCatalogue('weaponGroups', cat).filter((g) => g.qualities?.some((q) => ids.has(q.id))).map((g) => g.id)) };
-  });
-  return (it, cat) => {
-    const { ids, groupes } = retenues(cat);
-    if (it.qualities?.some((q) => ids.has(q.id))) return true;
-    const groupe = groupes.size ? groupeDeLArme(it, cat) : undefined;
-    return !!groupe && groupes.has(groupe);
-  };
-}
-
 /** L'objet agit-il au fourreau ou au sac par une Qualité à portée (`agit`) ? ADE II 21 l.171, l.210 */
 const agitHorsDuPort = lecteurDeQualites((q) => q.agit !== undefined);
 
@@ -135,6 +115,13 @@ export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = cata
     .flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => (q.caps?.drContreLesProjectilesMagiques
       ? [{ objet, qualite: q, dr: q.caps.drContreLesProjectilesMagiques }] : [])))
     .sort((a, b) => b.dr - a.dr)[0];
+
+/** Le dé qui rattrape contre `c` le coup qui l'a manqué (`coupManqueRattrape`), le plus bas de ses objets ; `undefined` sans.
+ *  VDM 78 l.89 */
+export const rattrapageDuCoupManque = (c: PorteurDObjets & Pick<Combatant, 'items'>, cat: Catalogue): SeuilDeSauvegarde | undefined =>
+  (c.items ?? []).flatMap((it) => qualitesQuiServent(c, it, cat).flatMap(({ id, caps, instance }) => (caps?.coupManqueRattrape
+    ? [{ ...D10_AU_MOINS, indice: caps.coupManqueRattrape, source: { kind: 'qualite' as const, id, ...(instance.tue ? { tue: true as const } : {}) }, dome: false }] : [])))
+    .sort((a, b) => a.indice - b.indice)[0];
 
 /** Les sauvegardes qu'offrent à `c` les objets qu'il porte contre un coup à `loc` : une pièce d'armure là où elle est
  *  portée, un autre objet partout ; chacune une fois par Qualité. ADE II 21 l.351, l.366, l.368, l.393 */

@@ -38,10 +38,10 @@ export function girouette(atelier: AtelierDeBati, lignes: ReturnType<Comble['lig
   const p = (s: number, h: number, d: number): PointDeBati =>
     [x + k * (u * s - v * d), y + k * h, z + k * (v * s + u * d)];
   const face = (couleur: number, points: PointDeBati[], sens = 1) =>
-    atelier.face('flat', couleur, sens === 1 ? points : points.reverse());
-  atelier.cyl(x, y - 0.1, z, 0.11 * k, 0.1 + 0.17 * k, 'flat', fer, 0.046 * k);
-  atelier.cyl(x, y + 0.15 * k, z, 0.032 * k, 0.66 * k, 'flat', fer);
-  for (const h of [0.16, 0.51, 0.58]) atelier.cyl(x, y + h * k, z, 0.055 * k, 0.04 * k, 'flat', metal);
+    atelier.face('iron', couleur, sens === 1 ? points : points.reverse());
+  atelier.cyl(x, y - 0.1, z, 0.11 * k, 0.1 + 0.17 * k, 'iron', fer, 0.046 * k);
+  atelier.cyl(x, y + 0.15 * k, z, 0.032 * k, 0.66 * k, 'iron', fer);
+  for (const h of [0.16, 0.51, 0.58]) atelier.cyl(x, y + h * k, z, 0.055 * k, 0.04 * k, 'iron', metal);
 
   if (modele === 'marteauDore') {
     /** Un tronc de pyramide couché ou dressé, de la section `a` à la section `b` : abscisse, bas, haut, demi-épaisseur. */

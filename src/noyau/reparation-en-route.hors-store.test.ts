@@ -13,7 +13,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import { etatsEnPuces } from '../hote/fiche';
+import { etatsEnPuces } from '../hote/etatsEnPuces';
 import { garanti } from '../lib/garanti';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type PoseDe } from './cascade.testkit';

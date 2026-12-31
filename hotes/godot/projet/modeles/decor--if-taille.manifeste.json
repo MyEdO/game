@@ -14,13 +14,13 @@
       "matiere": "prop--terre-battue"
     },
     {
-      "nom": "feuillage",
+      "nom": "aiguilles",
       "palette": "vegetal",
-      "matiere": "prop--feuillage"
+      "matiere": "prop--ramure-d-if"
     }
   ],
   "glb": {
-    "sha256": "3bf04df4d8d89adfd40f59b7a5f4c0b03c476f2ca2bb1d22566ce14c0dd443c7",
+    "sha256": "6bcd43c557ac09e5c2e63f75817dc2773ba439f27b54909c501497e31fd50b61",
     "octets": 39072
   }
 }

@@ -35,7 +35,8 @@ import {
   selDuPorteur,
 } from '../sceneEditLecture';
 import { provenanceDesNavires } from '../planDeNavire';
-import { RAYON_DU_LIEU, auCadre, cadreDe, pointsPosesDeLaRoute, type WorldMap } from '../worldMap';
+import { pointsPosesDeLaRoute } from '../mesureDesRoutes';
+import { RAYON_DU_LIEU, auCadre, cadreDe, type WorldMap } from '../worldMap';
 import { lieuDuNoeud, planDuCadre } from '../carteEnVue';
 import type { IdDeRegion } from '../../lib/idDeLieu';
 import {

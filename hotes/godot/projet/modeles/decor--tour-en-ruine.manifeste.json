@@ -12,15 +12,10 @@
       "nom": "pierre",
       "palette": "corps",
       "matiere": "prop--pierre-atre"
-    },
-    {
-      "nom": "ombre",
-      "palette": "accent",
-      "matiere": "prop--ombre"
     }
   ],
   "glb": {
-    "sha256": "2d93d11534d3d76a0a26e58340be9768916fa8a728a64a63b71c98f7b1fe1820",
-    "octets": 449432
+    "sha256": "87fb029b5ceff025a1b366d5fe6c86f9e3602d2f4014426d90095301bf7f19c4",
+    "octets": 434616
   }
 }

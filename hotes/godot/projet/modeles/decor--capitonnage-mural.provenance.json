@@ -1,0 +1,13 @@
+{
+  "model": "decor--capitonnage-mural.glb",
+  "model_sha256": "f47a70337ecbc8352f59366adc10b575295294fe735358ecddf71e8dc4722ef1",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

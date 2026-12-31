@@ -35,7 +35,7 @@ import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
 import { nomDe } from './nom';
 import { hashSeed, type DiceSpec } from './dice';
 import { competencesDeBase } from './skills';
-import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee, type Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -219,6 +219,12 @@ function prieresAuChoixDe(t: Pick<CasterTalent, 'kind' | 'spec'>, cat: Catalogue
   return (t.kind === 'beni' || t.kind === 'invocation') && t.spec ? entreeDe('gods', t.spec, cat)?.prieresAuChoix : undefined;
 }
 
+/** Les Miracles que le culte de `dieu` ouvre à ses fidèles, les facultatifs sous leur règle (`miracles-facultatifs`). PDTC 35 l.5 */
+export function miraclesDuDieu(dieu: string | undefined, cat: Catalogue): readonly Id<'spell'>[] {
+  const { miracles = [], miraclesFacultatifs } = entreeDe('gods', dieu, cat) ?? {};
+  return miraclesFacultatifs && regle('miracles-facultatifs', cat) ? [...miracles, ...miraclesFacultatifs] : miracles;
+}
+
 /** LDB 10 ; LDB 46 l.12-14 ; EDOC 102 l.5 ; VDM 12 l.23, l.139 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 ; ADE3 53 l.13-15 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine' | 'apprentissage' | 'sortsAdmis'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (t.sortsAdmis && !t.sortsAdmis.includes(spell.id)) return false;
@@ -236,7 +242,7 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine
     return allowed == null ? !t.seulDomaine : t.spec == null || allowed.includes(t.spec);
   }
   // Culte ou Dieu par `gods.id` (miracles/blessings), JAMAIS le `subType` (libellé d'affichage).
-  if (fam === 'invocation') return t.spec == null || entreeDe('gods', t.spec, cat)?.miracles?.includes(spell.id) === true;
+  if (fam === 'invocation') return t.spec == null || miraclesDuDieu(t.spec, cat).includes(spell.id);
   if (fam === 'beni') return t.spec == null || entreeDe('gods', t.spec, cat)?.blessings?.includes(spell.id) === true;
   return true;
 }
@@ -417,7 +423,7 @@ export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalo
 }
 
 /** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`echec`, séquence vide quand le
- *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 12 l.33-35 */
+ *  livre n'en imprime aucune). VDM 12 l.33-35 */
 export function rituelJouable(spell: SpellData): boolean {
   return spell.ritual !== undefined && spell.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }
@@ -509,9 +515,22 @@ export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly stri
   if (!bareme) return 0;
   const tenus = sortsDuTalent(avecLesConnus, talent, cat).length;
   if (tenus < (offertsDuTalent(c, talent, cat) ?? 0)) return 0;
-  const comptes = bareme.domains || talent.seulDomaine || talent.kind === 'chaos' || prieresAuChoixDe(talent, cat) ? tenus : knownCount(connus, talent.kind, cat);
+  return prixAuBareme(c, bareme, bareme.domains || talent.seulDomaine || talent.kind === 'chaos' || prieresAuChoixDe(talent, cat) ? tenus : knownCount(connus, talent.kind, cat), cat);
+}
+
+/** Le prix d'un sort de plus au barème `bareme` pour `c`, qui en tient `comptes`. LDB 10 l.679-685, l.701-705 ; CRB 021 l.31-35 */
+function prixAuBareme(c: Combatant, bareme: Apprentissage, comptes: number, cat: Catalogue): number {
   const tranche = Math.min(bareme.plafond ?? Infinity, Math.ceil(comptes / Math.max(1, nombreDuBareme(c, bareme.tranche, cat))));
   return bareme.cout + bareme.pas * (Math.max(1, tranche) - 1);
+}
+
+/** [maison] Le prix en PX de `spell` pour un combattant qu'aucun Talent n'y ouvre, un Démon ou un lanceur par Trait : celui d'un Rituel,
+ *  sinon le barème du Talent de sa famille, sans sort offert ; rien d'une famille sans barème. LDB 85 l.205 ; MyEdO/game#6675 */
+export function prixSansTalent(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue): number {
+  if (spell.ritual) return spell.ritual.xp;
+  const kind = familyOf(spell);
+  const bareme = collectionDuCatalogue('talents', cat).find(({ combat }) => combat?.castingKind === kind && !combat.domain)?.combat?.apprentissage;
+  return bareme ? prixAuBareme(c, bareme, knownCount(connus, kind, cat), cat) : 0;
 }
 
 /** Un sort apprenable, le Domaine sous lequel le retenir (absent : il ne se retient sous aucun), et son coût. */

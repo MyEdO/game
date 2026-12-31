@@ -12,30 +12,22 @@ import {
 } from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
-  type FicheDeSpec,
   type CodexRow,
   type CodexSection,
   ETATS_DU_CODEX,
   cargoRow,
   chips,
   depuisEnveloppe,
-  epreuveDite,
   fact,
   facts,
   idRefRow,
   sections,
-  sectionsDuCoup,
   src,
-  valeurDeCharge,
 } from '../fiche';
 import { t as tr, type MsgKey } from '../../../i18n';
 import { avecSigne } from '../../../lib/avecSigne';
-import { allureLabel } from '../../../engine/mountTravel';
-import { libelleDuChamp } from '../editFields';
-import { sequelleDeMonteSchema } from '../../../data/schemas/grammaire/tablesDeVoyage';
-import type { IncidentDeMonte, MountIncidentEffects, ProblemeDeVehicule } from '../../../engine/travelTables';
-import { type DeDeTable, bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
-import { passiveSection, spellFlowSection } from '../describe';
+import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
+import { spellFlowSection } from '../describe';
 import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierMeteo } from '../../../data/schemas/defs/voyage/weather';
 import { file as fichierExposition, waterTableSchema } from '../../../data/schemas/defs/voyage/water-exposure';
@@ -52,9 +44,6 @@ import { libelleOuAbsence, refLabel as refLabelAuCatalogue } from '../../../data
 import { type Weather } from '../../../engine/travelStages';
 import { timePhrase } from '../mots/conditions';
 import { file as fichierBataille } from '../../../data/schemas/defs/combat/mass-battle';
-import * as incidentsDeMonte from '../../../data/schemas/defs/voyage/incidents-monture';
-import * as problemesDeVehicule from '../../../data/schemas/defs/voyage/problemes-vehicule';
-import { file as fichierEvenementsMaritimes } from '../../../data/schemas/defs/mer/sea-events';
 import { progressionModeSchema } from '../../../data/schemas/defs/mer/naval-progression';
 import { file as fichierNavigationMaritime } from '../../../data/schemas/defs/mer/sea-navigation';
 import { directionDeLaRoseSchema } from '../../../data/schemas/grammaire/ventDeNavigation';
@@ -97,47 +86,6 @@ const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea
     { t: 'kv', k: tr('codex.fiche.limiteAbsolue'), v: `${pctPlafond} %` },
   ],
 });
-
-/** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 043 l.15-39,
- *  EDOC 044 l.78-83 */
-function travelEntryItem(e: IncidentDeMonte | ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): FicheDeSpec {
-  return depuisEnveloppe(e, { sub: e.min === undefined || e.max === undefined ? undefined : bandeAuDe(de, e.min, e.max) }, cat);
-}
-
-/** Item Codex d'un Incident de monte : la rangée de voyage et la séquelle de la bête. EDOC 043 l.22-39 */
-function incidentDeMonteItem(e: IncidentDeMonte, de: DeDeTable, cat: Catalogue): FicheDeSpec {
-  const { riderTest, ridingPenalty, forcedAllure, siForcee, ...suites } = e.mount ?? {};
-  const nom = (cle: keyof MountIncidentEffects) => libelleDuChamp(cle, { noeud: sequelleDeMonteSchema, niveau: 'profondeur' }, cat);
-  const { devient, price } = siForcee ?? {};
-  return {
-    ...travelEntryItem(e, de, cat),
-    meta: facts(
-      fact(nom('riderTest'), riderTest && tr('codex.fiche.testSinonChute', { test: epreuveDite(riderTest.test, riderTest.test.difficulty, cat), m: riderTest.fallM })),
-      fact(nom('ridingPenalty'), ridingPenalty && avecSigne(ridingPenalty)),
-      fact(nom('forcedAllure'), forcedAllure && allureLabel(forcedAllure)),
-      ...(Object.keys(suites) as (keyof typeof suites)[]).map((cle) => fact(nom(cle), valeurDeCharge(suites[cle]))),
-    ),
-    sections: () => sections(
-      spellFlowSection(price, ETATS_DU_CODEX, nom('siForcee'), cat),
-      devient && { title: nom('siForcee'), layout: 'chips', rows: [idRefRow('incidentsMonture', devient.id, undefined, undefined, cat)] },
-    ),
-  };
-}
-
-/** Item Codex d'un Problème de véhicule : la rangée de voyage, son effet sur le véhicule et sur ses gens. */
-function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): FicheDeSpec {
-  return {
-    ...travelEntryItem(e, de, cat),
-    sections: () => sections(passiveSection(e.vehicleOps, tr('codex.fiche.effetSurLeVehicule'), cat), ...(e.victimes ?? []).flatMap((v) => sectionsDuCoup(tr('codex.fiche.effetSurLesOccupants'), v, cat))),
-  };
-}
-
-function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | undefined, cat: Catalogue): FicheDeSpec {
-  return depuisEnveloppe(e, {
-    sub: fourchette(e.min, e.max, faces),
-    sections: () => sections(spellFlowSection(e.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
-  }, cat);
-}
 
 /** Section « Modificateurs » d'Exposition hydrique — groupée par table (Source d'eau / Blessures et
  *  États), chaque ligne portant son contexte d'application (Ingestion/Immersion). */
@@ -313,7 +261,7 @@ export const CATEGORIES_VOYAGE = {
           ...faitsDesMods(c.mods, cat),
           fact(tr('codex.fiche.mouvement'), c.movementWalkOnly ? tr('codex.fiche.marcheSeulement') : null),
           fact(tr('codex.fiche.poudreExposee'), c.powderUseless ? tr('codex.fiche.inutilisable') : null),
-          fact(tr('codex.fiche.creneauDuTemps'), c.creneau ? timePhrase(c.creneau) : null),
+          fact(tr('codex.fiche.creneauDuTemps'), c.creneau ? timePhrase(c.creneau, cat) : null),
           fact(tr('codex.fiche.testsDeContraction'), c.contraction ? (c.contraction.dr !== undefined ? tr('codex.fiche.drSigne', { dr: avecSigne(c.contraction.dr) }) : avecSigne(c.contraction.target!)) : null),
           fact(tr('codex.fiche.temperature'), c.temperature ? refLabelAuCatalogue('weatherTemperatures', c.temperature, undefined, cat) : null),
           fact(tr('codex.fiche.activitesSeules'), c.activitesSeules?.map((id) => refLabelAuCatalogue('activities', { id }, undefined, cat)).join(', ')),
@@ -393,46 +341,6 @@ export const CATEGORIES_VOYAGE = {
       return collectionDuCatalogue('massBattleHazards', cat).map((h) => depuisEnveloppe(h, {
         sub: bandeAuDe(de, h.min, h.max), sections: () => sections(...sectionsDesFlows(fichierBataille, h, ['occupants', 'finDeRound', 'troupe'], cat, ['hazards', 'entries'])),
       }, cat));
-    },
-  },
-  incidentsMonture: {
-    ordre: 'livre', label: 'codex.fiche.incidentsDeMonte', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[incidentsDeMonte.file];
-      if (!tableau) return [];
-      const de = deDeTirageDe<typeof incidentsDeMonte>(tableau);
-      return collectionDuCatalogue('incidentsMonture', cat).map((e) => incidentDeMonteItem(e, de, cat));
-    },
-  },
-  problemesVehicule: {
-    ordre: 'livre', label: 'codex.fiche.problemesDeVehicule', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[problemesDeVehicule.file];
-      if (!tableau) return [];
-      const de = deDeTirageDe<typeof problemesDeVehicule>(tableau);
-      return collectionDuCatalogue('problemesVehicule', cat).map((e) => problemeDeVehiculeItem(e, de, cat));
-    },
-  },
-  seaBoardEvents: {
-    ordre: 'livre', label: 'codex.fiche.evenementsDeBordMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 79',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[fichierEvenementsMaritimes];
-      if (!tableau) return [];
-      const faces = facesDuDe(deDeLaTableTiree(tableau.boardEvents));
-      return collectionDuCatalogue('seaBoardEvents', cat).map((e) => seaEventItem(e, faces, cat));
-    },
-  },
-  seaPortEvents: {
-    ordre: 'livre', label: 'codex.fiche.evenementsDePortMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 79',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('seaPortEvents', cat).map((e) => seaEventItem(e, undefined, cat)),
-  },
-  seaFastVoyage: {
-    ordre: 'livre', label: 'codex.fiche.voyageRapideMer', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 78',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[fichierEvenementsMaritimes];
-      if (!tableau) return [];
-      const faces = facesDuDe(deDeLaTableTiree(tableau.fastVoyage));
-      return collectionDuCatalogue('seaFastVoyage', cat).map((e) => seaEventItem(e, faces, cat));
     },
   },
   waterExposure: {

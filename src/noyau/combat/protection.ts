@@ -23,12 +23,14 @@ import { touchActors } from '../combatOrParty';
 import { decelableEnEmbuscade } from '../../engine/perception';
 import { bandeDe, type CampDeLaRencontre } from '../../engine/relations';
 import { isOutOfAction, COND } from '../../engine/conditions';
+import { atteinteDuSens } from '../../engine/sequellesDuTest';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, enjeuDAgirMalgre, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './triggeredTest';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { groupeDUnSeul, surfaceDuJet, monoStep, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
@@ -57,7 +59,7 @@ export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combata
 const testDeLaGarde = ({ skill, difficulty }: NonNullable<ReturnType<typeof gardeParFM>>): TestAuChoix => ({ ...(skill ? { skill } : { characteristic: 'force-mentale' as const }), difficulty });
 
 /** Le Test que `auteur` passe avant son geste, `test`, d'enjeu `stake` ; `meta`, ce que l'applier `protection` rejoue. */
-const etapeDeGarde = (get: Get, auteur: Combatant, { label, test, stake }: { label: PlayerText; test: TestAuChoix; stake: ReturnType<typeof stakeRef> }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
+export const etapeDeGarde = (get: Get, auteur: Combatant, { label, test, stake }: { label: PlayerText; test: TestAuChoix; stake: ReturnType<typeof stakeRef> }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
   monoStep({
     id: idDansLaSequence(get, 'protection'), kind: 'protection', label, stake, meta,
     groupe: groupeDUnSeul(auteur), test: voiesDuTestAuChoix(test), difficulty: test.difficulty,
@@ -154,7 +156,9 @@ export function applySurprise(get: Get, set: SetFn, surpris: CampDeLaRencontre, 
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
   const whenHolds = conditionsTenues(get());
-  const aT = rollFrozenOpposedAttacker(sneak, sujetDeLOpposition(opposition), difficulty, whenHolds, cat);
+  // VDM 31 l.21
+  const aLOuie = surprised.every((c) => c.conditions.some((x) => entreeDe('etats', x.id, cat)?.passive?.some((op) => op.op === 'testMod' && op.sense === 'vue')) || atteinteDuSens(c, undefined, 'vue', cat).length > 0);
+  const aT = rollFrozenOpposedAttacker(sneak, { ...sujetDeLOpposition(opposition), ...(aLOuie ? { contexte: 'aLOuie' as const } : {}) }, difficulty, whenHolds, cat);
   const veille = sentinelleQuiAlerte(get, surprised.filter(flaire), sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
   enfilerAuJournal(get, set, veille.entrees, sneak.id);
   const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));

@@ -4,6 +4,7 @@ import { effectTableDie, findEffectTableById, issueDeTable } from '../../data/sc
 import { findTableEntry } from '../../engine/tables';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
+import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Suite } from '../pendings/cloture';
@@ -35,7 +36,6 @@ import type { TableStepDef } from '../cascade';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
 import { coqueReprise, referentDeScene } from '../navireOps';
-import { garanti } from '../../lib/garanti';
 import { optionPrise } from '../noeudDeChoix';
 import type { OptionPortee } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -70,6 +70,7 @@ import { ouvrirLeTestDuFlow, brancheDeLEtape, jouerLeTestOppose } from './branch
 import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
+import { entrepris } from '../gardesDuTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE, BETE_CEDEE] as const;
@@ -89,6 +90,8 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
       rows: issue.entries,
       lines: (roll, ctx) => {
         const rangee = findTableEntry(issue.entries, roll);
+        // Le journal écrit la prose d'une rangée de voyage à son heure : le tirage la nomme.
+        if (entree.kind === 'voyage' && rangee.label !== undefined) return [rangee.label];
         return [(ctx && rangee.id !== undefined ? recitDeLaRangee(ctx.get(), rangee.id) : undefined) ?? rangee.desc ?? rangee.label ?? rangee.id];
       },
       entryCategory: 'effectTableRows',
@@ -146,7 +149,7 @@ export const TABLES = {
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const des = desDeLaGrappe(step, sctx);
       const reste = demandesDeDes(ops, cible, { ...ctx, des }).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirDesDOps(get, set, cible, ops, ctx, reste[0], groupeDe(step)); return; }
+      if (reste.length) { ouvrirDesDOps(get, set, cible, ops, ctx, reste[0], groupeDe(step)); return { applique: [] }; }
       // La suite confiée à cette étape est rejouée par le GOULOT (`cascade.commitStep`), une fois cette
       // conséquence journalisée (`jouerLesClotures`).
       const repris: OpsCtx = { ...ctx, des };
@@ -174,6 +177,8 @@ export const TABLES = {
         ...(source !== undefined ? { source } : {}),
         ...(step.meta?.issue !== undefined ? { issue: step.meta.issue } : {}),
         ...(cotisation ? { cotisation } : {}),
+        ...(step.meta?.mondeObjet ? { objet: step.meta.mondeObjet } : {}),
+        ...(step.meta?.mondeCuvee ? { cuvee: step.meta.mondeCuvee } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirLeDeDuMonde(get, set, o, ctx, reste[0], groupeDe(step)); return; }
@@ -217,7 +222,7 @@ export const TABLES = {
       const { testSocial, onSuccess, onFail, flowLabel, flowPorteur } = step.meta ?? {};
       if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;
       const { test, cle, des, ...qui } = testSocial;
-      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail }, ccDuPorteurDuFlow(get, flowPorteur), qui, garanti(flowLabel ?? step.label, step.id, 'libellé du Test social'), flowPorteur, { ...des, [cle]: step.de.result.total });
+      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
       return { applique: [] };
     },
     choixDOp: (get, set, step, decideur) => {
@@ -247,7 +252,7 @@ export const TABLES = {
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : sa branche ; chacun pour soi, celle de
      *  chaque héros, portée par lui sous l'issue de son jet, l'une après l'autre ; ou l'échec du premier qui échoue (`echecAuPremier`), porté par lui. La continuation est la
      *  suite confiée à l'étape. EDOC 054 l.48 ; Lustria 83 l.114-127 */
-    testDeChacun: (get, set, step) => {
+    testDeChacun: entrepris((get, set, step) => {
       const { meta } = step;
       if (step.aggregate === 'none') {
         jouerLesClotures(get, set, (step.participants ?? []).flatMap((rangee): Suite => {
@@ -263,15 +268,15 @@ export const TABLES = {
       if (premier) jouerLaBranche(get, set, { ...meta, flowPorteur: { ...(meta?.flowPorteur?.source !== undefined ? { source: meta.flowPorteur.source } : {}), heroId: premier.id } }, issueDeLEtape(step, garanti(premier.result, step.id, 'jet du premier qui échoue'), get().catalogue, premier));
       else jouerLaBranche(get, set, meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
-    },
+    }),
     /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition, cuite sur ses
      *  participants (`avecLesParticipants`). LDB 12 l.160 */
-    testOppose: (get, set, step) => {
+    testOppose: entrepris((get, set, step) => {
       if (!step.result) return;
       const cuite = (flow?: Flow) => (flow ? avecLesParticipants(flow, participantsDuJet(step)) : undefined);
       jouerLaBranche(get, set, { ...step.meta, onSuccess: cuite(step.meta?.onSuccess), onFail: cuite(step.meta?.onFail) }, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
-    },
+    }),
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
      *  de la première option sur chaque héros qui l'a prise, ou, au vote unanime (`flowUnanime`), l'option que tous ont
      *  prise, sinon la dernière ; à chacun (`flowDeChacun`), celle qu'il a prise, qu'il porte ; la continuation est la suite

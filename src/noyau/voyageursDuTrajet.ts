@@ -27,11 +27,21 @@ import {
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
+import { vaSurLeFleuve } from '../engine/coque';
+import { bateauDeLaCompagnie, passifsDuBateau, passifsDuModele } from './bateauDuVoyage';
+import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { dureeEnEtapes, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
-import { kmDeLaRoute, etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute, type WorldMap } from './worldMap';
+import { kmDeLaRoute } from './mesureDesRoutes';
+import {
+  etapeResumee,
+  profilDeVoyageDeLaRoute,
+  profilDeVoyageIci,
+  routeEnMer,
+  type MapRoute,
+  type WorldMap,
+} from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
@@ -123,8 +133,8 @@ export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, he
 
 /** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
  *  l'arrivée, ou du lieu à explorer où il se tient (`profilDeVoyageIci`), ceux du temps de l'Étape ouverte jusqu'à la
- *  suivante, et ceux du terrain hors des routes (`terrainDuSite`, `ouEnChemin`), le groupe et chaque compagnie au tour ; une
- *  copie à chaque lecture. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66 */
+ *  suivante, ceux du terrain hors des routes (`terrainDuSite`, `ouEnChemin`), et ceux du bateau qu'il mène (`passifsDuBateau`) ou qui le passe
+ *  (`passifsDuModele`), le groupe et chaque compagnie au tour ; une copie à chaque lecture. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66, l.140-142 */
 export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): Pick<ReadonlyMap<string, PassiveMod[]>, 'get'> {
   const cat = catalogueDu(s);
   const parHeros = new Map<string, PassiveMod[]>();
@@ -133,11 +143,13 @@ export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): 
     const trajet = trajetDEtape(s, voyageurs);
     const profil = profilDeVoyageIci(s, cat, voyageurs === 'groupe' ? undefined : voyageurs.compagnie);
     const temps = trajet?.etapes && trajet.stage ? degreDuCiel('temps', trajet.stage.weather, cat) : undefined;
+    const bateau = trajet && voyageurs !== 'groupe' ? bateauDeLaCompagnie(s, voyageurs.compagnie) : undefined;
     const terrain = terrainDuMilieu(terrainDuSite(s.worldMap, ouEnChemin(s, voyageurs === 'groupe' ? undefined : voyageurs.compagnie), cat), cat);
     const passifs: PassiveMod[] = [
       ...(profil?.passive ?? []).map((op) => ({ op, src: { category: 'profilsDeVoyage', id: profil!.id } as const, label: profil!.label })),
       ...(terrain?.passive ?? []).map((op) => ({ op, src: { category: 'milieux', id: terrain!.id } as const, label: terrain!.label })),
       ...(temps ? (temps.passive ?? []).map((op) => ({ op, src: refDuDegre('temps', temps.id as Weather), label: temps.label })) : []),
+      ...(bateau ? passifsDuBateau(bateau, cat) : trajet && vaSurLeFleuve(trajet.mode, cat) && voyageurs !== 'groupe' ? passifsDuModele(trajet.mode, cat) : []),
     ];
     if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, passifs);
   }
@@ -193,6 +205,14 @@ export function minuteDeMarche(heures: number, H: number): number {
   return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
 }
 
+/** Le trajet `tr` rebroussé à la minute `m` : ses deux bouts échangés, sans sa piste (`piste`), il garde `depart`, `heures`, `H` et
+ *  `tranchesJugees`, arrive à la minute où ses heures marchées (`heuresMarchees`) atteignent le double de celles marchées jusqu'à `m`
+ *  (`minuteDeMarche`), et reste à confronter depuis `m` (`aConfronterDepuis`). Valeur maison du tour, plan § 3.13. PUR. */
+export function rebrousse({ piste: _perdue, ...tr }: TrajetDuTour, m: number): TrajetDuTour {
+  const w = heuresMarchees(m - tr.depart, tr.H);
+  return { ...tr, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m };
+}
+
 /** Le trajet des `voyageurs` dure-t-il ce que durent ses Étapes, leur nombre changé en route : au tour de campagne, là où une
  *  Étape est une marche (`etapesDeMarche`), ou sous un profil de voyage qui donne sa durée à l'Étape (`joursParEtape`).
  *  LSS 34 l.7 ; DSLF 108 l.5 */
@@ -201,8 +221,9 @@ export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageur
 
 /** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Quand le trajet dure ce que durent ses Étapes
  *  (`dureParSesEtapes`), son rang d'Étape est gardé : au tour de campagne, ses heures de marche suivent dans le même
- *  rapport, et son arrivée avec elles ; hors tour, ses km parcourus.
- *  EDOC 050 l.9 ; Lustria 83 l.17, l.122, l.127 ; LSS 37 l.18, l.22, l.25, l.27 ; DSLF 118 l.48-49 */
+ *  rapport, et son arrivée du même écart, sur le retour comme à l'aller ; hors tour, ses km parcourus. Une descente gagne ou perd la
+ *  longueur de ses Étapes. EDOC 050 l.9 ; Lustria 83 l.17, l.122, l.127, l.139 ; LSS 37 l.18, l.22, l.25, l.27 ;
+ *  DSLF 118 l.48-49 */
 export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: number): void {
   set((s: Jeu) => {
     const { etapes: avant, etapesDeMarche } = garanti(trajetDEtape(s, voyageurs), 'etapes', 'trajet en cours');
@@ -212,13 +233,25 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
     const compte = avecLEtatDEtape(s, voyageurs, (e) => ({ ...e, etapes: apres }));
     if (voyageurs === 'groupe') {
       const plan = garanti(compte.travelPlan ?? undefined, 'travelPlan', 'trajet en cours');
+      if (plan.river) return { travelPlan: { ...plan, km: plan.km * rapport } };
       return dureParSesEtapes(s, voyageurs) ? { travelPlan: { ...plan, kmDone: Math.min(plan.km, plan.kmDone / rapport) } } : compte;
     }
     const tour = garanti(compte.tourDeCampagne ?? undefined, voyageurs.compagnie, 'tour de campagne');
     const tr = garanti(tour.trajets[voyageurs.compagnie], voyageurs.compagnie, 'trajet de la compagnie');
     const heures = tr.heures * rapport;
-    return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.depart + minuteDeMarche(heures, tr.H) } } } };
+    return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.arrivee + minuteDeMarche(heures, tr.H) - minuteDeMarche(tr.heures, tr.H) } } } };
   });
+}
+
+/** Le trajet `trajet` sur la route `route`, le bateau qui le portait perdu : en mer, à bord du premier navire qui passe ; sur l'eau d'un fleuve, à pied,
+ *  le long de la rive. PUR. Lustria 83 l.133 */
+export const trajetSansBateau = ({ bateau: _perdu, ...trajet }: TrajetDuTour, route: MapRoute, cat: Catalogue): TrajetDuTour =>
+  ({ ...trajet, mode: routeEnMer(route, cat) ? route.modes[0] : 'pied' });
+
+/** Le bateau `uid` n'est-il plus à la compagnie `id`. PUR. */
+export function bateauPerdu(s: Pick<EtatObserve, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, id: IdDeCompagnie, uid: string): boolean {
+  const bateau = s.possessions.find((p) => p.uid === uid && !p.destroyed);
+  return !bateau || compagnieDeLaPossession(s, bateau) !== id;
 }
 
 /** Le trajet de la compagnie `compagnie` au tour prend un jour de retard : une journée d'heures de marche de plus, son arrivée

@@ -50,6 +50,7 @@ import { choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, sourceAu
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { secondeLecture } from './testCombine';
+import { entrepris, sansLesGardes } from './gardesDuTest';
 import { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 
 type Intriguer = Extract<Effect, { type: 'intriguer' }>;
@@ -519,13 +520,14 @@ export const TABLES = {
       return [...(lue ? dire(get, t('intrigue.rival.manque', { cible: nomDe(cibleDe(s, lue)) })) : []), ...jouerLesRivaux(get, set, jeu)];
     }),
     /** Opposé, il se juge avec la cible (`cibleDIntrigue`). */
-    [ACTE]: poursuivre((get, set, jeu, step) => {
+    [ACTE]: entrepris(poursuivre((get, set, jeu, step) => {
       const lue = garanti(intrigueDe(get(), jeu.objectif), jeu.objectif.id, 'intrigue ouverte');
       if (acteDe(lue.methode, jeu.acte).opposition) return [];
       const r = issueEntiere(step);
       return r ? lireLeJet(get, set, jeu, garanti(step.actorId, step.id, 'intrigant'), step.teste as TestDesigne | undefined, { sl: estJete(r) ? r.sl : 0, reussi: r.success }) : [];
-    }),
-    [CIBLE]: poursuivre((get, set, jeu, step, { steps, index }) => {
+    })),
+    [CIBLE]: poursuivre((get, set, jeu, step, ctx) => {
+      const { steps, index } = sansLesGardes(ctx, get().catalogue);
       const menee = garanti(steps[index - 1], step.id, 'Test de l’intrigant');
       const { winner, netSL } = issueOpposee(menee, step, get().catalogue);
       const reussi = winner === 'attaquant';

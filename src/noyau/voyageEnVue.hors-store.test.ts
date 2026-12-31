@@ -1,4 +1,4 @@
-import { kmDeLaRoute } from './worldMap';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';

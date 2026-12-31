@@ -302,7 +302,7 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     const interne = varianteCourante(unionDuNoeud(noeud)!, has)!.noeud;
     const u = unionDuNoeud(interne)!;
     expect(u.discriminant).toBe('what');
-    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'arme', 'skill', 'possession', 'objet', 'sort', 'sequelle', 'effet']);
+    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'arme', 'skill', 'possession', 'objet', 'sort', 'sequelle', 'maladie', 'effet']);
     expect(u.variantes.every((v) => v.libelle.length > 0)).toBe(true);
     const forme = formeAuPoint(noeud, has)!;
     expect(forme.tenus).toEqual(['kind', 'what']);
@@ -1209,7 +1209,7 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
     expect(cles(formulaireDe('affaires', NARRATIF.affaires[0], cadre))).toEqual(['titre', 'desc']);
     expect(cles(formulaireDe('documents', NARRATIF.documents[0], cadre))).toEqual(['titre', 'prose', 'source']);
     expect(cles(formulaireDe('indices', lettre, cadre))).toEqual(['affaireId', 'kind', 'titre', 'refs', 'ambitionId', 'couvre', 'stades']);
-    expect(cles(formulaireDe('etats', NARRATIF.etats[0], cadre))).toEqual(['label', 'source', 'maison', 'forme']);
+    expect(cles(formulaireDe('etats', NARRATIF.etats[0], cadre))).toEqual(['label', 'source', 'maison', 'politiqueDe', 'forme']);
     expect(cles(formulaireDe('ecart', NARRATIF.ecartes![0], cadre))).toEqual(['motif']);
     expect(cles(formulaireDe('clotures', { id: 'fin', when: { kind: 'always' }, titre: 'Fin' }, cadre))).toEqual(['when', 'pendantJours', 'perdue', 'titre', 'sousTitre']);
     expect(cles(formulaireDe('narratif', NARRATIF, cadre))).toEqual(['ouverture', 'recits']);

@@ -5,8 +5,8 @@
  * silence ni migré (#2404).
  */
 import { describe, it, expect } from 'vitest';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import {
-  kmDeLaRoute,
   parseProject,
   parseSceneDeProjet,
   documentDeProjet,

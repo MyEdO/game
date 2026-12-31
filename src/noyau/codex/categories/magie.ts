@@ -24,7 +24,7 @@ import type * as miscastDef from '../../../data/schemas/defs/magie/miscast';
 import { type DiceSpec, formatDice } from '../../../engine/dice';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { LIBELLE_DE_GRAVITE, type OpAuPeche, contrecoupALier } from '../../../engine/miscast';
-import { lierLesTirages } from '../../../engine/flowCore';
+import { lierLesTirages } from '../../../engine/tiragesDeFlow';
 import { effetDeContrecoup, humanizeCastBonus, humanizeNiMod, humanizeScopeDeMagie } from '../mots/flux';
 import { humanizeCondition } from '../mots/conditions';
 import { humanizeFormula, humanizePerSL } from '../mots/nombres';
@@ -35,6 +35,7 @@ import type { Formula } from '../../../engine/ops/formules';
 import { libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/arcanePhenomena';
+import { findArcanePhenomenonById } from '../../../data/schemas/catalogue/arcanePhenomena';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../../data/schemas/defs/magie/arcane-phenomena';
 import { avecSigne } from '../../../lib/avecSigne';
@@ -84,7 +85,7 @@ const withReduced = (value: unknown, reduced: number | undefined): unknown =>
 
 /** Ce qu'il faut savoir du Sort `s` pour le lancer : les faits de sa fiche, dans son ordre. MyEdO/game#7945 */
 export const faitsDeLancement = (s: EntreeDuDataset<'spells'>, cat: Catalogue): Record<'ni' | 'portee' | 'cible' | 'duree', CodexFact | null> => ({
-  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
+  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? (s.ritual?.cnFrom === undefined ? null : tr('codex.fiche.niDeLaCreature', { formule: humanizeFormula(s.ritual.cnFrom, cat) })), s.ritual?.reduced?.cn)),
   portee: fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
   cible: fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
   duree: fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
@@ -227,16 +228,13 @@ const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catal
   (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: mods.map((m) => niModRow(m, cat)) } : null);
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
-function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact | null {
+function phenomenonSaturationFact(s: ArcanePhenomenon['saturation'], cat: Catalogue): CodexFact | null {
   if (!s) return null;
   const value = [
     s.levelsPerYear ? tr('codex.fiche.niveauAn', { levelsPerYear: avecSigne(s.levelsPerYear) }) : undefined,
     s.levelsPerMonth ? tr('codex.fiche.niveauMois', { levelsPerMonth: avecSigne(s.levelsPerMonth) }) : undefined,
     s.niveaux ? tr('codex.fiche.niveauX', { levels: avecSigne(s.niveaux) }) : undefined,
-    s.viaGrandVortex ? tr('codex.fiche.viaLeGrandVortex') : undefined,
-    s.blocksPropagation ? tr('codex.fiche.bloqueLaPropagation') : undefined,
-    s.preventsJonctionSaturee ? tr('codex.fiche.empecheLaJonctionSaturee') : undefined,
-    s.whenOffLine ? tr('codex.fiche.siHorsLigneDeForce') : undefined,
+    s.saufAvec ? tr('codex.fiche.saufAvec', { noms: s.saufAvec.map((id) => findArcanePhenomenonById(id, cat)?.label ?? id).join(', ') }) : undefined,
   ].filter(Boolean).join(' · ');
   return fact(tr('codex.fiche.saturationEnvironnementale'), value || null);
 }
@@ -311,7 +309,7 @@ export const CATEGORIES_MAGIE = {
         ...d.phenomena.map((p) => depuisEnveloppe(p, {
           group: tr('codex.fiche.phenomenesArcaniques'), sub: libelleDeValeur(phenomenonKindSchema, p.kind),
           meta: facts(
-            phenomenonSaturationFact(p.saturation),
+            phenomenonSaturationFact(p.saturation, cat),
             fact(tr('codex.fiche.influenceMalfaisante'), p.influenceMalveillante ? 'oui (WFJDR 236)' : null),
             fact(tr('codex.fiche.incantationCritique'), p.critOnTens ? tr('codex.fiche.deuxFoisPlusProbableDoubleOu') : null),
             fact(tr('codex.fiche.demonsInvoques'), p.daemonsDoubled ? tr('codex.fiche.nombreDouble') : null),
@@ -442,6 +440,7 @@ export const CATEGORIES_MAGIE = {
         chips(tr('codex.fiche.benedictions'), c.blessings.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.benedictionsAuChoix'), c.prieresAuChoix ? [{ t: 'text', text: tr('codex.fiche.parTalentDePriere', c.prieresAuChoix) }] : []),
         chips(tr('codex.fiche.miracles'), c.miracles.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
+        chips(tr('codex.fiche.miraclesFacultatifs'), (c.miraclesFacultatifs ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.sortsDuChaos'), (c.chaosSpells ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
         chips(tr('codex.fiche.competencesAssociees'), c.associatedSkills.map((id) => idRefRow('skills', id, undefined, undefined, cat))),
       ),

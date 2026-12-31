@@ -6,7 +6,6 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import { cleDeLaCible } from '../engine/cibleDesignee';
-import { pnjsEnVue } from './visionDuGroupe';
 import { ciblesDesignables } from './cibleDesignee';
 import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
 import { objectifsDeLaPartie, type Jeu } from './etat';
@@ -37,22 +36,17 @@ import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/combat/actions';
-import {
-  cleDEntrainement,
-  entrainementOptions,
-  cleDuTalentAApprendre,
-  specsAApprendre,
-} from '../engine/activities';
+import { cleDEntrainement, cleDuTalentAApprendre, entrainementOptions, specsAApprendre } from '../engine/activities';
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
-import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe, runesGravables } from '../engine/ouvrages';
-import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { nomDeLOption, nomDeLOuvrage, runesGravables } from '../engine/ouvrages';
+import { travailAOptions } from '../engine/brassage';
+import { type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
-import { libelleDuTeste, stepPrecision } from './rollSeam';
+import { libelleDuTeste } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
@@ -64,9 +58,8 @@ import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
 import { creaturesADepecer, entityPickables } from './effets/butin';
 import { activeCombatant } from './combat/arme';
 import { garnituresDe } from './emplacementsRapides';
-import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
+import { fenetreDAttaque, lieuxDeLattaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { NOUVEAU_CHANTIER, cleDeLOption } from './verdictsDInterlude/ouvrages';
@@ -79,7 +72,6 @@ import {
   betesHorsRencontre,
   betesActrices,
   porteurParId,
-  inBattleId,
   maitreDuPorteur,
 } from './monde/combatants';
 import {
@@ -99,21 +91,21 @@ import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf } from '../engine/articles';
 import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
-import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
+import { candidatsDuDepart, idsAAcheter, modesDuDepart, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
-import { nomEnVue } from './visionDuGroupe';
+import { nomEnVue, pnjsEnVue } from './visionDuGroupe';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
-import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
+import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import { lesDeliberations, lesIssues, lesCaptifs, lesChefsEnJeu, lesSieges, lesVoix } from './designationsDesVilles';
+import { lesIssues, lesCaptifs, lesChefsEnJeu, lesSieges, lesVoix } from './designationsDesVilles';
+import { lesDeliberations } from './villes';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 import { runesDormantesDe } from './defautsDeRune';
 import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
-import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
@@ -268,6 +260,8 @@ export type IdDeFaveur = string;
 /** Un préparatif du départ que le groupe prépare (`Jeu.preparation`) dont une unité au moins s'achète à son lieu, par son id
  *  (`idDuPreparatif`), ou tous (`TOUT`). MyEdO/game#5602 */
 export type IdDePreparatif = string;
+/** Une façon de prendre la route du départ que le groupe prépare (`modesDuDepart`) : son mode, et l'allure ou le bateau à lui qui la fait. MyEdO/game#6516 */
+export type IdDeModeDuDepart = string;
 /** Quelqu'un prêt à partir au lieu du groupe pour le poste qu'il cherche (`candidatsAuPoste`). MyEdO/game#5602 */
 export type IdDeCandidat = string;
 /** Une affiche de recrutement que lit le groupe (`affichesLues`), par sa compagnie et son poste. MyEdO/game#5602 */
@@ -466,17 +460,6 @@ const defensesSubstituees = (s: Jeu) => (fenetreDeDefense(s)?.substituees ?? [])
 const lesCibles = (s: JeuDesDesignations) => herosDeLInterlude(s).flatMap((h) => ciblesDesignables(s, h.id, natureDeCibleSchema.options))
   .map((c) => ({ id: cleDeLaCible(c.designee), label: c.nom }));
 const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()];
-/** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 047 l.5 */
-const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
-  const cat = catalogueDu(s);
-  const cible = inBattleId(s.battle, attaqueEnCours(s)?.targetId);
-  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
-  return lieux.map((l) => {
-    if (l.location !== undefined) return { id: l.location, label: locationLabel(l.location, cible?.bodyShape) };
-    const lieu = refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat);
-    return l.piece ? { id: l.piece.uid, label: stepPrecision(lieu, dataLabel(l.piece.label)) } : { id: l.emplacement, label: lieu };
-  });
-};
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 12 l.151 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
 /** Le nom de ce que teste une clé (`testeDeLaCle`), `null` quand le catalogue ignore sa Compétence. */
@@ -515,11 +498,11 @@ const lesEntrainements = (s: JeuDesDesignations) => {
 };
 /** Les ouvrages en cours des membres et des détenus du groupe. LDB 23 l.100 */
 const lesChantiers = (s: JeuDesDesignations): OuvrageEnCours[] => membresEtDetenusDuGroupe(s).flatMap((h) => h.ouvrages ?? []);
-/** Les options des ouvrages à DR fixe du catalogue, nommées. LSS 42 l.17-41, l.50-73 */
+/** Les options des ouvrages du catalogue (`travailAOptions`), nommées. LSS 42 l.17-41, l.50-73 ; VDM 75 l.238-255 */
 const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }[] => {
   const cat = catalogueDu(s);
   return collectionDuCatalogue('activities', cat).flatMap((def) => {
-    const o = ouvrageFixeDe(def);
+    const o = travailAOptions(def, cat);
     return o ? (o.options ?? []).flatMap((g) => g.valeurs.map((v) => ({ cle: cleDeLOption(g, v), nom: nomDeLOption(o, v, cat) }))) : [];
   });
 };
@@ -752,6 +735,10 @@ export const DESIGNATIONS = {
   IdDePreparatif: {
     mot: 'id de préparatif', lire: (s) => idsAAcheter({ ...s, catalogue: catalogueDu(s) }),
     nom: (s) => indexe(preparatifsAAcheter({ ...s, catalogue: catalogueDu(s) }), (p) => p.id, (p) => p.objets[0] ?? null),
+  },
+  IdDeModeDuDepart: {
+    mot: 'id de mode du départ', lire: (s) => ids(modesDuDepart({ ...s, catalogue: catalogueDu(s) })),
+    nom: (s) => indexe(modesDuDepart({ ...s, catalogue: catalogueDu(s) }), (m) => m.id, (m) => m.mode.nom),
   },
   IdDAffiche: {
     mot: 'id d’affiche', lire: (s) => ids(affichesLues(s)),

@@ -15,7 +15,8 @@ import { humanizeFlow } from '../../../src/noyau/codex/mots/flux';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { paquetDuJeu } from '../../../src/noyau';
-import { kmDeLaRoute, type ProjectDoc } from '../../../src/noyau/worldMap';
+import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
+import { type ProjectDoc } from '../../../src/noyau/worldMap';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../../src/engine/types';
 
 export interface Chapitre { id: string; partie: 'joueur' | 'solution'; titre: string; corps: string }

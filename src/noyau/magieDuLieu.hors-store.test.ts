@@ -1,4 +1,4 @@
-/** La magie du lieu : celle de la scène où se tient le groupe, aucune ailleurs. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
+/** La magie du lieu : celle de la scène où se tient le groupe, sur celle de sa région. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -9,8 +9,14 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
-import type { MapRouteTrace, WorldMap } from './worldMap';
-import { magieDuLieu } from './magieDuLieu';
+import { carteEcrite, ouSeTient, type MapRouteTrace, type Region, type WorldMap } from './worldMap';
+import { magieDuLieu, phenomenesALaRonde } from './magieDuLieu';
+import { applyEffects } from './effets/effets';
+import {
+  campaignStart,
+  MINUTES_PER_DAY,
+  daysPerYear,
+} from '../engine/clock';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { incantationEnCours } from './etapeDIncantation';
 
@@ -89,6 +95,39 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
     expect(magieDuLieu(get(), LANCEUR)).toEqual(etatMagique(1));
   });
 
+  describe('la magie de la région (VDM 85 l.3-14, l.101)', () => {
+    const ouvrirEnRegion = (magie: Region['magie'], scenes: Scene[] = [scene('depart'), scene('arrivee')]) => {
+      const c = carte({ km: 60 });
+      banc.recomposer(catalogueDeTest({ ...livreDe(get().catalogue), coeur: '4e', regles: { ...get().catalogue.composition.regles, 'magie-vdm-environnementale': true } }));
+      banc.setState({ party: [herosDeScenario(idsDeTest, 'sorcier')] });
+      get().chargerLeProjet({ scenes, entryId: 'depart', projet: null, worldMap: carteEcrite({
+        ...c, places: c.places.map((p) => ({ ...p, region: { id: 'fief' } })), routes: c.routes.map((r) => ({ ...r, region: { id: 'fief' } })),
+        regions: [{ id: 'comte', label: 'Le comté', magie, provenanceDeLaMagie: { maison: 'fixture' } }, { id: 'fief', label: 'Le fief', parent: { id: 'comte' } }],
+      }) });
+    };
+
+    it('vaut en route comme au lieu, et monte avec les années', () => {
+      ouvrirEnRegion({ saturationLevelId: 'normale', dominantWinds: ['feu'] });
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'normale', dominantWinds: ['feu'] });
+      get().partirEnVoyage('r1', 'pied');
+      draineCascade(get);
+      expect(ouSeTient(get()), 'en route').toEqual({ route: 'r1' });
+      banc.setState({ gameTime: campaignStart(get().catalogue) + daysPerYear(get().catalogue) * MINUTES_PER_DAY });
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee', dominantWinds: ['feu'] });
+    });
+
+    it('la scène où l’on se tient l’emporte sur l’axe qu’elle pose', () => {
+      ouvrirEnRegion({ saturationLevelId: 'elevee', dominantWinds: ['feu'] }, [scene('depart', { dominantWinds: ['vie'] }), scene('arrivee')]);
+      banc.setState({ gameTime: 0 });
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee', dominantWinds: ['vie'] });
+    });
+
+    it('une Tempête de Magie sur un autre lieu de la région élève la Saturation de toute la région', () => {
+      ouvrirEnRegion({ saturationLevelId: 'normale' }, [scene('depart'), scene('arrivee', { phenomena: [{ id: 'tempete-de-magie' }] })]);
+      expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee' });
+    });
+  });
+
   describe('un phénomène à rayon (TT 11 l.444)', () => {
     const PHENOMENE = { id: 'borne-de-test', label: 'Borne', kind: 'site', source: { book: 'livre-de-base', page: 1 }, radiusM: 6, testMods: [] };
     const borne: MagicEnvironment = { phenomena: [{ id: PHENOMENE.id, case: { x: 2, y: 2 } }] };
@@ -114,6 +153,40 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
       expect(ids()).toEqual([]);
       get().entrerDansLaScene(scene('nue', { phenomena: [{ id: PHENOMENE.id }] }));
       expect(ids()).toEqual([]);
+    });
+  });
+
+  describe('à demeure, l’op `phenomene` change le lieu (VDM 12 l.56-68)', () => {
+    const DHAR = 'reserve-de-dhar';
+    const poser = (plus: object = {}) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, pose: { id: DHAR }, ...plus }] }] as never);
+    const ici = () => (magieDuLieu(get(), LANCEUR).phenomena ?? []).map((o) => o.id);
+    const lointains = () => phenomenesALaRonde(get(), 100);
+
+    it('lu de loin comme sur place, né à son jour, gardé au retour et par la sauvegarde', () => {
+      ouvrir();
+      poser({ dansJours: 2 });
+      get().quitterLaScene('arrivee');
+      expect(lointains()).not.toContain(DHAR);
+      banc.setState((s) => ({ gameTime: s.gameTime + 2 * MINUTES_PER_DAY }));
+      expect(lointains()).toContain(DHAR);
+      expect(ici()).not.toContain(DHAR);
+      const lue = lireSave(exporterLaSauvegarde(snapshotSave(get(), '2026-12-22T00:00:00Z')), null, get().catalogue);
+      if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+      expect(chargerLaSave(lue, get().catalogue).etat.sceneInstances.depart.magie?.phenomena?.map((o) => o.id)).toContain(DHAR);
+      get().quitterLaScene('depart');
+      expect(ici()).toContain(DHAR);
+    });
+
+    it('en intermède, écrit la scène du lieu où le groupe séjourne ; en route, il n’en est aucune', () => {
+      ouvrir({ km: 60 });
+      get().ouvrirLInterlude(1);
+      poser();
+      expect(get().scene?.magie?.phenomena?.map((o) => o.id)).toContain(DHAR);
+      banc.setState({ interlude: null });
+      get().partirEnVoyage('r1', 'pied');
+      draineCascade(get);
+      poser({ pose: { id: 'faille-du-warp' } });
+      expect(get().scene?.magie?.phenomena?.map((o) => o.id)).not.toContain('faille-du-warp');
     });
   });
 

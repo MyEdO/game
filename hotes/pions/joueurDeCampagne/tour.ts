@@ -9,6 +9,7 @@ import {
   dire,
   entamee,
   etat,
+  fermer,
   quitter,
   retenirLaBande,
   seJoueEnScene,
@@ -17,11 +18,11 @@ import {
 import { type CoupJoue, jouerLeJeu, lignesSuivantes, refusDesResultats } from '../../../src/hote/jouerLeJeu';
 import { vueDeGestion } from '../partieDeGestion';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
-import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
+import { type RencontreOuverte, groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { campEnScene } from '../../../src/hote/citeEnScene';
 import { bandeEnScene, enScene, marcheEnScene } from '../../../src/hote/enScene';
-import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { AUTO_SLOT, HALTE_SLOT, aDesDesNeufs, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
 import { estUnVoyage } from '../../../src/hote/bilanDeLaRoute';
 import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
@@ -47,6 +48,7 @@ const recevoir = (seance: Seance, resultats: CoupJoue['resultats']) => {
 export const repartir = (seance: Seance) => {
   const close = seance.visite!;
   seance.visite = null;
+  seance.avant = null;
   seance.enVisite.length = 0;
   if (seance.tableEnLigne?.rendue) {
     seance.ailleurs = true;
@@ -140,12 +142,12 @@ const suivreLeTour = (seance: Seance) => {
     else commencerLaSemaine(seance);
   } else seance.bilanDu ||= tourDeCampagne!.numero !== seance.tourVecu;
 };
-/** Le groupe s'arrête à un lieu : celui d'où il est parti, ou de sa ville, clôt sa route ; un autre, le bilan de ses jours attend d'être lu. MyEdO/game#7967 */
+/** Le groupe s'arrête à un lieu : le bilan des jours qu'il a passés dehors (`estUnVoyage`) attend d'être lu, sans route au lieu d'où il est parti. MyEdO/game#7967 ; MyEdO/game#8024 */
 const cloreLaRoute = (seance: Seance) => {
   const { routeDepuis } = seance, lieu = seance.joueur.lieu();
   if (!routeDepuis || !lieu || etat(seance).travelPlan) return;
-  if (lieu !== routeDepuis.lieu && estUnVoyage(etat(seance), routeDepuis)) seance.bilanDu = true;
-  else if (!etat(seance).preparation) seance.routeDepuis = null;
+  if (estUnVoyage(etat(seance), routeDepuis)) seance.bilanDu = true;
+  if (lieu === routeDepuis.lieu && !etat(seance).preparation) seance.routeDepuis = null;
 };
 /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
  *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
@@ -155,6 +157,7 @@ const jouerLAffaire = function* (seance: Seance): Generator<TravailCede, void> {
   if ('sansJoueur' in r) return poserLeCoup(seance, yield* r.sansJoueur);
   if (r.visite !== null) {
     seance.visite = r;
+    seance.avant = null;
     return recevoir(seance, r.recus);
   }
   const { derivee, recus, joueurs, rendre: clore } = r;
@@ -162,6 +165,20 @@ const jouerLAffaire = function* (seance: Seance): Generator<TravailCede, void> {
     seance.ailleurs = true;
     return seance.tableEnLigne.partagee({ derivee, recus, rendre: (issue) => clore(issue, seance.panneau) });
   }
+  seBattre(seance, r);
+};
+/** Un combat fini de `seance` se rejoue-t-il : le jeu le permet, et personne d'autre n'en attend l'issue. MyEdO/game#8041 */
+const seRejoue = (seance: Seance) => !!seance.campagne.contenu.rejeu && !seance.tableEnLigne && !seance.semaineZero;
+/** Ce qui rejoue le combat en scène qui s'ouvre : la visite ou la partie rouverte telle qu'avant lui (`avant`), à d'autres dés ; `undefined` : il ne se rejoue pas. */
+const rejeuEnScene = (seance: Seance): (() => void) | undefined => {
+  if (!seRejoue(seance) || !seance.avant) return undefined;
+  const avant = aDesDesNeufs(seance.avant);
+  if (!seance.visite) return () => { fermer(seance); seance.retour(avant); };
+  return () => seance.voile.couvrir(() => tenter(seance, () => { seance.visite = seance.visite!.reprendre(avant); }));
+};
+/** Joue dans l'écran de combat la rencontre `r` du tour. */
+const seBattre = (seance: Seance, r: RencontreOuverte) => {
+  const { derivee, recus, rendre: clore } = r;
   // Le combat a la page : le calcul qui le suit la repeint.
   seance.section.removeAttribute('aria-busy');
   seance.grandeScene.cacher();
@@ -171,7 +188,7 @@ const jouerLAffaire = function* (seance: Seance): Generator<TravailCede, void> {
     if (!seance.tableEnLigne?.rendue) return poserLeCoup(seance, clore(issue, seance.panneau));
     seance.ailleurs = true;
     seance.tableEnLigne.rendue(derivee, issue);
-  })) });
+  })), ...(seRejoue(seance) ? { rejouer: () => seance.voile.couvrir(() => seBattre(seance, r.rejouer())) } : {}) });
 };
 /** L'affaire ou la fenêtre du monde se joue chez le joueur du siège `siege`. */
 const laisserA = (seance: Seance, siege: number, sorte: 'affaire' | 'jet') => {
@@ -204,7 +221,7 @@ const jouer = (seance: Seance, agir: () => void) => {
       seance.grandeScene.cacher();
       seance.voile.lever();
       musique.jouer(musiqueDeLaTable(table(seance)));
-      ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.projet.composition.regles, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))) });
+      ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.projet.composition.regles, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))), rejouer: rejeuEnScene(seance) });
     }
     if (combatOuvert()) return;
     if (seJoueEnScene(seance) && !seance.panneau && suivreLaSemaine(seance)) return;
@@ -221,9 +238,10 @@ const jouer = (seance: Seance, agir: () => void) => {
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
     if (!seance.tableEnLigne && (seance.engagee || seance.joueur.faction()) && !seance.visite && seance.joueur.sauvegardable()) {
       const save = seance.campagne.sauver(seance.o, new Date().toISOString());
+      seance.avant = save;
       if (seance.engagee) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
       if (etat(seance).tourDeCampagne) seance.fond?.devancer(save);
-    }
+    } else if (seance.visite && seRejoue(seance)) seance.avant = seance.campagne.sauver(table(seance), new Date().toISOString());
   } catch (e) {
     seance.refus = e instanceof Error ? e.message : String(e);
   }

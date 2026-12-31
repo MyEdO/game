@@ -80,8 +80,8 @@ type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | n
 const POSITIONS_OUVERTES = [
   'advancementCosts.json::[]', 'crew-morale.json::.encadrement.paliers[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
-  'naval-progression.json::.entries[]', 'options-de-creation.json::[].rangees[].age', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
-  'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
+  'naval-progression.json::.entries[]', 'options-de-creation.json::[].rangees[].age', 'sea-cargo.json::.vente.prixDOffre[]',
+  'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
   'sea-navigation.json::.zones[].reperes[]',
@@ -214,7 +214,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
 
   it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’une quantité comptée par DR ou d’une Caractéristique relevée, et rien d’autre', () => {
     const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]'];
-    const PLAFOND_D_UNE_OP = /^spells\.json\[\]\..*\bops\[\]$/;
+    const PLAFOND_D_UNE_OP = /^(?:spells|tables)\.json\[\]\..*\bops\[\]$/;
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
     // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
     // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître, ou de la Caractéristique qu'elle relève. VDM 33 l.74
@@ -333,7 +333,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
   it('B — les bornes d’un RÉGLAGE et celles d’un TIRAGE sont DISJOINTES', () => {
     // Discriminant STRUCTUREL, celui que le lexique déclare (`bornes.coPresence`) : une borne de
     // réglage vit avec sa valeur par défaut ou son pas. Mesuré 2026-08-31 : `kind` seul ne
-    // discrimine pas (`oups.json` et `sea-events.json` le portent aussi).
+    // discrimine pas (`oups.json` et `tables.json` le portent aussi).
     const estBorne = (s: Site) => s.cles.includes('default') || s.cles.includes('step');
     const bornes = M.deuxBornes.filter(estBorne);
     const tirages = M.deuxBornes.filter((s) => !estBorne(s));

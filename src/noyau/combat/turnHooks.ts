@@ -245,7 +245,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
   const effets = effetsAgissants(c);
   const auChoix = effets.some((e) => e.mouvementOuAction);
   const gates = new Map(effets.flatMap(({ label, source: src, testDAgir }) =>
-    (testDAgir && !testDAgir.contre && !(auChoix && !testDAgir.echec) ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
+    (testDAgir && !testDAgir.contre && !testDAgir.avantUnTest && !(auChoix && !testDAgir.echec) ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
   const steps = [
     ...(auChoix ? [choiceStep(choixDAgir(c.id))] : []),
     ...[...gates.values()].map(({ label, src, test, echec }, rang) => monoStep({

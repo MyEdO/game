@@ -169,7 +169,7 @@ export const PAR_ADVERSAIRE_ENGAGE = 'parAdversaireEngage';
 export const QUANTITES = 'quantites';
 /** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 13 l.55 */
 export const CHOIX_DE_LA_CIBLE = 'choixDeLaCible';
-/** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort. #6231 */
+/** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort, et de la rangée d'une table de rencontre. #6231 ; MyEdO/game#6516 */
 export const REPETITIONS = 'repetitions';
 type RegimeDuFlow = typeof PAR_ADVERSAIRE_ENGAGE | typeof QUANTITES | typeof REPETITIONS | typeof CHOIX_DE_LA_CIBLE;
 
@@ -202,7 +202,7 @@ export const porteUneOpSansMaladie = (noeud: unknown): boolean =>
 
 const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours', 'jusquALAube'] as const;
 /** Les champs par lesquels une op différée donne sa durée à ce que ses ops portent. */
-const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
+const CHAMPS_DE_DUREE_DIFFEREE = ['forRounds', 'forMinutes', 'forHours', 'forDays'] as const;
 
 /** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou offre un
  *  geste sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.
@@ -294,7 +294,7 @@ export function kindsHors(cond: unknown, admis: ReadonlySet<Condition['kind']>, 
 
 /** Les Conditions du lieu où se tient un corps, et de qui il est, que la projection des passifs juge à chaque transition
  *  (`passifsProjetesSuivis`, `src/noyau/transitionDuJeu.ts`). */
-export const KINDS_DU_TANT_QUE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['eclairage', 'terrain', 'pleinAir', 'seul', 'milieu', 'astreVisible', 'effetDurable', 'has', 'compare', 'all', 'any', 'not']);
+export const KINDS_DU_TANT_QUE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['eclairage', 'terrain', 'pleinAir', 'dansLaBrume', 'agglomeration', 'seul', 'milieu', 'astreVisible', 'effetDurable', 'has', 'compare', 'all', 'any', 'not']);
 
 /** Familles de `Condition` que la VUE d'un acteur GARANTIT — elles ne lisent que `buildActorView`. Tout le reste
  *  (drapeaux de scène, horloge, bourse, inventaire de groupe, contexte de résolution d'une touche) en est absent. */

@@ -13,9 +13,8 @@ import { longueurHorsDe, pointsDuTrace } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Combatant } from '../engine/types';
+import { kmDeLaRoute, longueurTracee } from './mesureDesRoutes';
 import {
-  kmDeLaRoute,
-  longueurTracee,
   auCadre,
   cadreDe,
   milieuxDe,

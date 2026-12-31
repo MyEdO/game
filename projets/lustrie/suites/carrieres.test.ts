@@ -13,7 +13,7 @@ import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { refusHorsDEtatDAgir } from '../../../src/noyau/refusDuTour';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
-import { kmDeLaRoute } from '../../../src/noyau/worldMap';
+import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
 import { activityById, travelActivitySpec } from '../../../src/engine/activities';
 import { aggregateActivityOutcomes } from '../../../src/engine/postesDEtape';
 import { bourseOf } from '../../../src/engine/bourse';
@@ -127,7 +127,7 @@ function bourses(x: Partie, heros: readonly string[], cie: string): number[] {
 
 /** Un tour de `x` qui paie aux héros `heros` leurs gages de la semaine (`gagesHebdo`), débités de la compagnie `cie` ; chaque
  *  bourse ne bouge que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par son logé, et
- *  des faits d'argent, chacun à sa source : les gages, l'étal, la caution d'un contrat. LDB 75 l.5 ; LDB 66 l.12-16 */
+ *  des faits d'argent, chacun à sa source : les gages, l'étal, le prix d'un contrat. LDB 75 l.5 ; LDB 66 l.12-16 */
 function unTourAuxGages(x: Partie, heros: readonly string[], cie: string): void {
   const s = x.partie.etat();
   const gages = heros.map((h) => toBrass(gagesHebdo(actorStatus(placeDuHeros(s, h)!.heros, s.catalogue), s.catalogue)));
@@ -173,6 +173,15 @@ function embaucher<K extends string>(graine: number, suivants: Readonly<Record<K
 /** Le héros `h` peut agir. */
 const enEtatDAgir = (s: ReturnType<Partie['partie']['etat']>, h: string): boolean => !refusHorsDEtatDAgir(placeDuHeros(s, h)!.heros, s.catalogue);
 
+/** Joue le tour, 16 fois au plus, jusqu'à `fini` ; lève dès qu'un des `ids` quitte la compagnie `cie`. */
+function suivreLEmployeur(x: Partie, ids: readonly string[], cie: string, fini: () => boolean): void {
+  for (let n = 0; n < 16 && !fini(); n++) {
+    jouerUnTour(x);
+    const gens = new Set(effectifDeLaCompagnie(x.partie.etat(), cie).map((h) => h.id));
+    if (!ids.every((h) => gens.has(h))) throw new Error('un héros quitte son employeur');
+  }
+}
+
 /** L'expédition de l'employeur suivie par `SUR_LA_ROUTE` jusqu'à la `ETAPES`-ième Étape d'un trajet ; `etapes` : l'état à la
  *  fin de chacune de ses Étapes (`Partie.abonner`). */
 function suivreLaRoute(graine: number) {
@@ -186,7 +195,7 @@ function suivreLaRoute(graine: number) {
   });
   unTourAuxGages(x, ids, cie);
   const assez = () => [...etapes.values()].some((s) => trajetDe(s)!.stage!.index === ETAPES - 1);
-  for (let n = 0; n < 16 && !assez(); n++) jouerUnTour(x);
+  suivreLEmployeur(x, ids, cie, assez);
   if (!assez()) throw new Error('trop peu d’Étapes sur chaque route de l’employeur');
   const suivies = [...etapes.values()];
   const postes = { [heros.eclaireur]: SUR_LA_ROUTE.eclaireur.role, [heros.medecin]: SUR_LA_ROUTE.medecin.role };
@@ -211,7 +220,7 @@ function fouillesDuSite(x: Partie, heros: string) {
 function suivreAuSite(graine: number) {
   const { x, heros, ids, cie } = embaucher(graine, AU_SITE);
   unTourAuxGages(x, ids, cie);
-  for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) jouerUnTour(x);
+  suivreLEmployeur(x, ids, cie, () => x.partie.etat().tourDeCampagne!.rencontres.length > 0);
   const [visite] = x.partie.etat().tourDeCampagne!.rencontres;
   if (!visite || !('visite' in visite)) throw new Error(`aucune visite en attente : ${JSON.stringify(visite)}`);
   expect(visite.visite, 'la visite du site par l’expédition').toBe(cie);
@@ -222,19 +231,17 @@ function suivreAuSite(graine: number) {
   return { x, heros, cie, fouilles };
 }
 
-/** La graine de la première expédition essayée. */
-const GRAINE_D_EXPEDITION = 2;
-/** La première expédition `suivre`, de `GRAINE_D_EXPEDITION` en montant, qui va au bout sans que la jungle l'anéantisse, chacun en état
+/** La première expédition `suivre`, de `premiere` en montant, qui va au bout sans que la jungle l'anéantisse, chacun en état
  *  d'agir. MyEdO/game#7188 */
-const laPremiere = <T>(suivre: (graine: number) => T) => (): T => {
+const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T => {
   let cause: unknown;
-  for (let graine = GRAINE_D_EXPEDITION; graine < GRAINE_D_EXPEDITION + GRAINES; graine++) {
+  for (let graine = premiere; graine < premiere + GRAINES; graine++) {
     try { return suivre(graine); } catch (e) { cause = e; }
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute));
-const auSite = detenteur(laPremiere(suivreAuSite));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute, 45));
+const auSite = detenteur(laPremiere(suivreAuSite, 9));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
  *  dont la conscience tire « escroc » part avec sa première paie. */

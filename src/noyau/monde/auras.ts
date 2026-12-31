@@ -15,6 +15,7 @@ import { groupesDe, groupMatch } from '../../engine/groups';
 import type { OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from '../../engine/ops/passifs';
 import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
+import { lecteurDePassifsDeQualite } from '../../engine/lecteursDeQualites';
 import { donsRetenus, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
@@ -73,7 +74,11 @@ export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
       const aura = entreeDe('talents', talentId, cat)?.aura;
       return aura ? [de({ ...aura, passive: aura.passive.map((op) => auNiveau(op, times ?? 1)) }, { category: 'talents', id: talentId })] : [];
     }),
-    ...effetsAgissants(c).flatMap((e) => (e.aura ? [de(e.aura, effectRef(e))] : [])),
+    ...effetsAgissants(c).flatMap((e) => {
+      const src = effectRef(e);
+      const desPassifs = src?.category === 'qualities' ? (e.passive ?? []).flatMap((op) => (op.op === 'aura' ? [de(op, src)] : [])) : []; // VDM 78 l.95
+      return [...(e.aura ? [de(e.aura, src)] : []), ...desPassifs];
+    }),
     ...passiveMods(c, cat).flatMap(({ op, src }) => (op.op === 'aura' && src?.category !== 'qualities' ? [de(op, src, 'intrinseque')] : [])),
   ];
   return subitUnEtat(c, cat) ? auras.filter(({ aura }) => !aura.horsDesEtats) : auras;
@@ -96,6 +101,9 @@ const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], p
     aura: op, src: effectRef({ source: sourceDeLaQualite(q) }), kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
     rangeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op, cat) : 0,
   }])));
+
+/** L'objet a-t-il une Qualité qui émet une aura ? */
+const emetUneAura = lecteurDePassifsDeQualite((op) => op.op === 'aura');
 
 /** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeM`). DPG 26 l.43 */
 const aurasDeLaFiche = (it: ItemInstance): (AuraEmise & { cle: unknown })[] =>
@@ -126,7 +134,7 @@ export function sourcesDesAuras(combatants: readonly Combatant[], poses: readonl
       return [
         {
           de: c, porteur: c, auras: auras.filter(({ aura }) => aura.objet === undefined),
-          objets: [...(c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
+          objets: [...(c.items ?? []).filter((it) => !it.destroyed && emetUneAura(it, cat)).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
         },
         ...auras.flatMap((a) => {
           const pos = a.aura.objet === undefined ? undefined : caseDeLObjet(a.aura.objet, combatants, poses);

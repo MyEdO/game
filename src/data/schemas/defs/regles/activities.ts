@@ -24,7 +24,7 @@ import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { prixDActiviteSchema, quantiteDuTestSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testAuChoixSchema, voieAuChoixSchema, type TestAuChoix } from '../../grammaire/mecanique/tests';
-import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
+import { abimeDuBateauSchema, conditionAuxKinds } from '../../grammaire/mecanique/conditions';
 import { activiteEnGeoleSchema, evasionSchema } from '../../grammaire/geole';
 import { refuserLAccesMuet } from '../../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../../grammaire/offre';
@@ -36,6 +36,8 @@ import { recordDIds, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { voieDeGroupeSchema } from '../../grammaire/dressage';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema, soinDeLAchevementSchema } from '../../grammaire/ouvrage';
+import { listeCle } from '../../grammaire/collection-cle';
+import { siteDActiviteSchema } from '../../grammaire/etatMagique';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
 
 /** Les champs propres à l'entrée d'offre. */
@@ -121,6 +123,8 @@ const doc = document(
     resolver: activityResolverSchema.optional(),
     /** LDB 09 l.560-562 */
     fourrage: methodeDeFourrageSchema.optional(),
+    /** Ce que ses effets réparent, joués sur le bateau de la compagnie. Lustria 83 l.96 */
+    repare: abimeDuBateauSchema.optional(),
     /** Les personnes que nourrit l'Activité, à la place de sa méthode à la règle (`rendementDuFourrage`). DSLF 118 l.7, l.15 */
     rendement: quantiteDuTestSchema.optional(),
     /** L'Activité à la place de laquelle elle se joue : ce qui vise l'une, une Condition, vaut pour elle (`evalCondition`). DSLF 116 l.5 */
@@ -219,6 +223,8 @@ const doc = document(
     enGeole: activiteEnGeoleSchema.optional(),
     /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
     pasApresLaBanque: z.literal(true).optional(),
+    /** Où le lanceur accomplit son Rituel. VDM 13 l.11 */
+    sites: listeCle(siteDActiviteSchema, 'id').optional(),
     evasion: evasionSchema.optional(),
     /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 21 l.289 */
     armeAuChoix: z.literal(true).optional(),
@@ -258,6 +264,7 @@ const doc = document(
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
+    repare: { label: 'Répare le bateau', hint: 'Ses effets vont au bateau de la compagnie ; l’Activité ne s’offre que si le voyage l’a abîmé ainsi' },
     rendement: { label: 'Rendement propre', hint: 'Les personnes que nourrit le Test réussi ; absent, le rendement de la méthode à la règle' },
     tientLieuDe: { label: 'Tient lieu de', hint: 'L’Activité à la place de laquelle elle se joue : ce qui aide ou gêne l’une vaut pour elle' },
     facteurAuCritique: { label: 'Rendement à la réussite critique', hint: 'Combien de fois le rendement ; absent, une fois' },
@@ -339,6 +346,7 @@ const doc = document(
     },
     pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
+    sites: { label: 'Sites', hint: 'Où accomplir le Rituel : s’offre celui qui remplit sa condition ou change son NI' },
     evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
@@ -366,6 +374,9 @@ const doc = document(
         }
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
+        }
+        if ((v as { repare?: string }).repare && (a.contexts.length !== 1 || !a.contexts.includes('voyage'))) {
+          ctx.addIssue({ code: 'custom', path: ['repare'], message: `${a.id} : la réparation du bateau est une Activité de voyage.` });
         }
         if (a.facteurAuCritique !== undefined && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['facteurAuCritique'], message: `${a.id} : la réussite critique multiplie un fourrage.` });
         if (a.rendement && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['rendement'], message: `${a.id} : un rendement propre est celui d’une méthode de fourrage.` });

@@ -79,7 +79,7 @@ const doc = document(
     /** Le dé de l'Étape qui décide de sa rencontre, à la place du dé du jour (`rencontresDuJour`). LSS 37 l.5-7 */
     cadence: cadenceDeRencontreSchema.optional(),
     // EDOC 054 l.3-7 ; Lustria 83 l.108, l.131 ; LSS 37
-    tablesDEtape: refs('table', { min: 1 }).optional(),
+    tablesDEtape: refs('table', { min: 1, sousListe: 'rencontre' }).optional(),
     /** Les tables que tire chaque jour, au lieu du dé de péril du modèle : la première dont le lieu est celui du jour.
      *  SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 */
     tablesDuJour: z.array(tableDuJourSchema).min(1).optional(),

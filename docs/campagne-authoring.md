@@ -78,8 +78,9 @@ persistance — chaque combat spawn une coque fraîche.
   `sceneId` de son point d'intérêt et celle d'un effet `transition`, désigne une scène du projet par
   `{ id }` (`ref(portee)`, portée ouverte par la racine du projet). En MER, `at` (fraction 0-1, défaut 0.5)
   ANCRE l'embuscade de façon DÉTERMINISTE : elle se déclenche quand la distance franchit `at × km`, une
-  fois par traversée, hors RNG (#212). Sur une route de TERRE, une rencontre à
-  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
+  fois par traversée, hors RNG (#212). Une rencontre à
+  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande : au tour de campagne, celle qui guette la route, sur terre comme en mer (#7467, #8024) ;
+  hors du tour, rien ne s'ouvre en mer (`embuscadeDuLarge`), et sur terre la bande est tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
   de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/voyageEnMer/`, cap `seaHeading`) ;
   `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
@@ -496,6 +497,14 @@ inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle �
 `magieDuLieu` (`src/noyau/magieDuLieu.ts`) rend cet état tant que le groupe se tient dans la scène : ni la route, ni
 l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
 soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
+
+Sous cette règle, le palier déclaré vaut au début de la campagne, puis `palierDuLieu` le fait avancer avec le temps, selon la
+`saturation` des phénomènes du lieu : déclarez-les ensemble (une ligne de force naturelle le monte, une
+artificielle le baisse ; un phénomène retient celle d'un autre par `saufAvec`, une pierre gardienne tait une faille du Warp). Le
+temps ne mène jamais un lieu sous le palier Normale (valeur maison, VDM 85 l.9, VDM 87 l.9), sauf s'il est déclaré Basse et n'a
+pas monté, ni au palier Corrompue. Une région déclare aussi sa `magie` (`magieDeLaRegion`) : le même calcul la fait
+monter d'un niveau par an de plus (VDM 85 l.9), selon ses phénomènes et ceux des scènes de ses lieux ; elle vaut pour la scène qui ne
+déclare pas l'axe.
 
 ## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 

@@ -152,6 +152,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
   { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radiusM: 4, mod: -20, parDR: { every: 2, formule: 1 } }], attendus: () => unique({ op: 'castWard', radiusM: 6, mod: -20 }) },
+  { nom: 'inattaquable', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'inattaquable', groupes: ['mort-vivant'] }], attendus: () => unique({ op: 'inattaquable', groupes: ['mort-vivant'] }, { rounds: 3 }) },
   { nom: 'attackWardFM', ops: [{ op: 'attackWardFM', difficulty: 'accessible' }], attendus: () => unique({ op: 'attackWardFM', difficulty: 'accessible' }) },
   {
     nom: 'transform', ops: [{ op: 'transform', tag: 'forme-de-test', ops: [{ op: 'moveMod', mod: 1 }] }],
@@ -216,6 +217,8 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'regardDepuis', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'regardDepuis', corps: 'lanceur' }], attendus: () => unique({ op: 'regardDepuis', corps: 'lanceur' }, { rounds: 3 }) },
   { nom: 'percer', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'percer', quoi: ['fumee'] }], attendus: () => unique({ op: 'percer', quoi: ['fumee'] }, { rounds: 3 }) },
   { nom: 'porteeDeVoix', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'porteeDeVoix', facteur: 3 }], attendus: () => unique({ op: 'porteeDeVoix', facteur: 3 }, { rounds: 3 }) },
+  { nom: 'amplifieLesLumieres', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'amplifieLesLumieres', radiusM: 20, plusM: 2 }], attendus: () => unique({ op: 'amplifieLesLumieres', radiusM: 20, plusM: 2 }, { rounds: 3 }) },
+  { nom: 'defenseParCaracteristique', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'defenseParCaracteristique', characteristic: 'force-mentale', contre: [{ id: 'loup' }] }], attendus: () => unique({ op: 'defenseParCaracteristique', characteristic: 'force-mentale', contre: [{ id: 'loup' }] }, { rounds: 3 }) },
   { nom: 'porteeDuLien', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'porteeDuLien', metres: 100 }], attendus: () => unique({ op: 'porteeDuLien', metres: 100 }, { rounds: 3 }) },
   { nom: 'sensDeLaMagie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'sensDeLaMagie', champs: ['magie'], test: { skill: { id: 'intuition' }, difficulty: 'intermediaire' } }], attendus: () => unique({ op: 'sensDeLaMagie', champs: ['magie'], test: { skill: { id: 'intuition' }, difficulty: 'intermediaire' } }, { rounds: 3 }) },
   { nom: 'vent', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'vent', cran: 1 }], attendus: () => unique({ op: 'vent', cran: 1 }, { rounds: 3 }) },

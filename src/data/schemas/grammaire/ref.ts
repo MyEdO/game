@@ -34,7 +34,7 @@ import { norm } from '../../../lib/normalize';
 import { marquerProduit, produitDe } from './interne/produits';
 import { declarationDeFeuilleDId as declarationLue, declarerFeuilleDId, estFeuilleDId as feuilleLue, typeDeFeuilleDId as typeLu } from './interne/feuilles';
 import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSpec } from './interne/feuillesDeSpec';
-import { enfantsDe } from './descente';
+import { defDe, enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
 import {
@@ -149,9 +149,9 @@ export const TYPES = {
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
   // EDOC 043 l.22-39 : la séquelle d'une monte (`Possession.mountInjuries`) et l'op `sequelleDeMonte` résolvent AU PARSE.
-  incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
+  incidentDeMonte: { espace: 'tables.json#[incidents-monte].entries', catalogue: 'incidents de monte' },
   // EDOC 044 l.78-83 ; SWC 05 l.91-95, l.169-174 : le problème qu'une op `subirUnProbleme` ou un Critique de coque nomme.
-  problemeDeVehicule: { espace: 'problemes-vehicule.json#entries', catalogue: 'problèmes de véhicule' },
+  problemeDeVehicule: { espace: 'tables.json#[problemes-vehicule].entries', catalogue: 'problèmes de véhicule' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
   // MDG 63 l.11, l.28-83 : les axes d'un ciel écrit (`cielEcritSchema`) résolvent AU PARSE.
@@ -211,6 +211,7 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 75 l.40 ; MSRC 07 l.17-38 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  mois: { espace: 'calendarMonths.json', catalogue: 'mois' },
   jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // MDG 55 l.26-28 ; MDG 60 l.7-9 ; #7491
@@ -959,6 +960,12 @@ export function refs(cible: TypeEntite | PorteeLocale, opts?: { min?: number; so
   return opts?.min === undefined ? liste : liste.min(opts.min);
 }
 
+/** Les contrôles de `recordDIds`, qui ne jugent rien : ils posent les repères du parse de mesure (`mesureDuParse`). */
+const CONTROLES_DE_MESURE = new WeakSet<object>();
+
+/** Le contrôle `controle` d'un nœud ne fait-il que poser les repères du parse de mesure (`recordDIds`) ? */
+export const estControleDeMesure = (controle: unknown): boolean => CONTROLES_DE_MESURE.has(controle as object);
+
 /** Record PARTIEL keyé par les ids de `type` (aucune donnée n'y couvre tout l'espace) : une clé refusée porte le message de sa feuille `idDe`, qui nomme le
  *  catalogue, jamais la « clé invalide » générique de zod. `sousListe` restreint chaque clé comme `idDe`.
  *  Au parse de mesure, la clé n'émet pas son repère (zod ne parserait plus la valeur) : le record le pose
@@ -967,7 +974,7 @@ export function refs(cible: TypeEntite | PorteeLocale, opts?: { min?: number; so
 export function recordDIds<T extends TypeEntite, V extends z.ZodType, S extends SousListe | undefined = undefined>(type: T, valeur: V, sousListe?: S, options?: { readonly portee?: PorteeLocale }) {
   const portee = options?.portee;
   const site = siteDeFeuille(type, sousListe, portee);
-  return z
+  const record = z
     .partialRecord(feuilleDId(type, sousListe, portee, false), valeur, { error: (iss) => (iss as { issues?: readonly { message: string }[] }).issues?.[0]?.message })
     .superRefine((v, ctx) => {
       if (!parseDeMesure) return;
@@ -977,6 +984,8 @@ export function recordDIds<T extends TypeEntite, V extends z.ZodType, S extends 
         ctx.addIssue({ code: 'invalid_key', origin: 'record', path: [cle], input: cle, issues: [repere], continue: true });
       }
     });
+  for (const controle of defDe(record)!.checks!) CONTROLES_DE_MESURE.add(controle as object);
+  return record;
 }
 
 /** Méta du champ `id` de toute référence construite ici. */

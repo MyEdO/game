@@ -7,9 +7,10 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { decorsPosesSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import type { PropData } from '../../data/schemas/props.types';
-import { calageDuDecalage, decalageDuCalage, dessusSous } from '../../data/schemas/props.types';
+import { calageDuDecalage, decalageDuCalage, dessusSous, empriseLocaleM } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
 import { lineOfSightCover } from './lineOfSight';
+import { cat as catalogue, enCases, maison, rectangle, rep, sceneDe } from '../../bati.testkit';
 import { appuiSous, emporterLesObjets, fauteDAppui, normaliserLesAppuis, piedDuDecor, poseDeLAncre } from './poseDuDecor';
 import { emptyScene, type Scene, type SceneEntity } from './scene';
 import { volumeDuMonde, type VolumeDuMonde } from './volume/volume';
@@ -226,5 +227,23 @@ describe('ce que le monde lit d’un décor posé', () => {
     const coupee = (...decors: SceneEntity[]) => lineOfSightCover(scene(decors), { x: 0, y: 1 }, { x: 3, y: 1 }, [], undefined, cat).blocked;
     expect(coupee(decor('t', 'tonneau', 1, 1), decor('p', 'paravent', 1, 1))).toBe(true);
     expect(coupee(decor('t', 'tonneau', 1, 1))).toBe(false);
+  });
+});
+
+describe('un décor qui pend', () => {
+  const lustre = (plus: Partial<SceneEntity> = {}) => decor('lustre-1', 'lustre-de-laiton', 4, 4, plus);
+  const chaine = Math.max(...catalogue['props.json'].find((p) => p.id === 'lustre-de-laiton')!.volume.primitives.map((p) => empriseLocaleM(p).haut));
+  const halle = (story: number) => { const e = maison('halle', rectangle(2, 2, 20, 20)); return { ...e, batisseur: { ...e.batisseur!, story, h: 2 * story + 0.32 } } as typeof e; };
+  const haut = (story: number, plus?: Partial<SceneEntity>, batiments?: Parameters<typeof sceneDe>[3]) =>
+    piedDuDecor(sceneDe(60, [halle(story)], [], batiments), lustre(plus), catalogue) + chaine;
+  it('tient au plafond de sa pièce, basse ou haute, à chaque étage', () => {
+    expect([haut(2.8), haut(4.4), haut(4.4, { z: 1 })].map((h) => Math.round(h * 100) / 100)).toEqual([2.65, 4.25, 8.97]);
+  });
+  it('monte au plafond du dessus par le vide d’un plancher', () => {
+    const contour = enCases(rectangle(2, 2, 20, 20)).map(({ x, y }) => ({ x: x * rep.metresPerTile, z: y * rep.metresPerTile })), vide = contour.map(({ x, z }) => ({ x: 3 + (x - 2) / 2, z: 3 + (z - 2) / 2 }));
+    expect(haut(3.2, undefined, [{ id: 'halle', emprises: ['halle'], pieces: [{ id: 'haut', label: 'Haut', niveau: 1, contour, vides: [vide] }] }])).toBeCloseTo(6.57);
+  });
+  it('garde la hauteur de sa chaîne hors d’une maison', () => {
+    expect(piedDuDecor(sceneDe(60, []), lustre(), catalogue)).toBe(0);
   });
 });

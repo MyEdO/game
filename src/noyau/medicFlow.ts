@@ -120,6 +120,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
+import { entrepris } from './gardesDuTest';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
@@ -493,7 +494,7 @@ function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJourna
 
 /** La sortie d'un soin, en combat comme hors de lui : l'Action du soigneur, et son tour dans le Round de l'infirmerie. */
 function finirLeSoin(get: Get, set: Set, ph: SoinJoue, log: EntreeDuJournal[]): void {
-  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin');
+  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin', false, [ph.healerId, ph.targetId]);
   const { medic } = get();
   if (medic?.soigneursDuRound) set({ medic: { ...medic, soigneurId: undefined, soigneursDuRound: [...medic.soigneursDuRound, ph.healerId] } });
 }
@@ -635,7 +636,7 @@ const reprendreLeSoin: CascadeApplier = (get, set, step) => {
 export const GENRES_D_ETAPE = [SOIN_KIND, 'maladresseDeSoin', 'blessuresDeChirurgie', 'soinDuRound'] as const;
 export const TABLES = {
   appliers: {
-    [SOIN_KIND]: appliquerLEtapeDuSoin,
+    [SOIN_KIND]: entrepris(appliquerLEtapeDuSoin),
     maladresseDeSoin: reprendreLeSoin,
     blessuresDeChirurgie: reprendreLeSoin,
     soinDuRound: () => undefined,

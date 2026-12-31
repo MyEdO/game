@@ -9,6 +9,7 @@ import type { FicheEnScene } from '../../src/hote/ficheEnScene';
 import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Portrait, Puce, Saisie } from '../../src/hote/elements';
 import { COMMANDES } from './commandes';
 import { designe, elementDe, gesteDeLaPuce, joue, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
+import { issuesDeLaCourse, type Course } from './epreuve';
 import { esc } from './kit';
 import { prose, type LecteurDeTable } from './pages';
 import {
@@ -62,6 +63,10 @@ const ligneDuBouton = (b: Bouton, marques?: string): string => ligneDeScene({ no
 const mesure = (nom: string, courant: number, max: number, texte = `${courant} ${MOTS.sur} ${max}`, attrs?: string): string =>
   mesureDeScene({ nom, valeur: texte, attrs, passee: attrs === undefined && courant > max, barre: attrs === undefined ? jaugeDeScene(courant, max) : vieDeScene([courant, max]) });
 
+/** L'écart d'une poursuite : qui l'on chasse ou fuit, sa mesure, et ce qui la finit à chaque bout. */
+const distanceDeLaCourse = (c: Course): string =>
+  mesureDeScene({ nom: `${c.course.role} : ${c.course.nom}`, valeur: `${c.courant} ${MOTS.sur} ${c.max}`, barre: jaugeDeScene(c.courant, c.max), cout: issuesDeLaCourse(c).join(' · ') });
+
 /** Une saisie à écrire, à sa place ; les autres sont celles du kit. */
 export function saisieDeScene(s: Saisie): string {
   if (s.type === 'saisieObjet') return saisieALaPlace(s, s.champs.map(saisieDeScene).join(''));
@@ -82,7 +87,7 @@ export function aLaSuite(els: readonly Element[], table?: LecteurDeTable): strin
     if (e.type === 'puce') { file.push(e); continue; }
     vider();
     if (e.type === 'ligne') rendus.push(e.id.startsWith('groupe/') ? h3(e.texte) : prose([e.texte], e.id, { table }));
-    else if (e.type === 'jauge') rendus.push(mesure(e.libelle, e.courant, e.max, e.texte));
+    else if (e.type === 'jauge') rendus.push(e.course ? distanceDeLaCourse({ ...e, course: e.course }) : mesure(e.libelle, e.courant, e.max, e.texte));
     else if (e.type === 'bouton') rendus.push(ligneDuBouton(e));
     else if (e.type === 'choix') rendus.push(h3(e.libelle) + modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse }))));
     else if (e.type === 'liste') rendus.push(familleDeScene({ groupe: 'choix', nom: e.libelle, combien: e.valeurs.filter((v) => v.refus === null).length, precision: e.refus, lignes: e.valeurs.map((v) => ligneDuBouton(v)).join(''), ouverte: false }));
@@ -131,7 +136,7 @@ function enCombat({ zones, scene, objet, porteur, section, page, ouvrir }: Lue):
   const dits = [...scene.dits.armes, ...(enArmure(page('possessions')) ? scene.dits.armure : [])];
   const qualites = [...acquisEtOfferts(section('talents'))[0], ...acquisEtOfferts(section('traits'))[0].filter((p) => !dits.includes(p.id)), ...puces(section('mutations'))];
   const seules = qualites.filter((p, i) => qualites.findIndex((q) => q.libelle === p.libelle) === i);
-  const moment = puces(porteur.elements).filter((p) => /^(etat|sequelle|maladie|garde|aventure|jauge|effet)\//.test(p.id));
+  const moment = puces(porteur.elements).filter((p) => /^(etat|sequelle|maladie|garde|aventure|marque|jauge|effet)\//.test(p.id));
   const partie = (titre: string, dedans: string) => (dedans ? `<section>${h3(titre)}${dedans}</section>` : '');
   return {
     tete: tuiles(armes),
@@ -154,7 +159,13 @@ function poseDuButin(butin: Choix, ouverte: boolean): string {
     + (ouverte ? `<div class="gs-a-confirmer">${butin.valeurs.map((v) => ligneDuBouton(v)).join('')}${ligneDeScene({ nom: MOTS.garder, attrs: presse(butin, true) })}</div>` : '');
 }
 
-function auSac({ scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page {
+/** La dette du porteur, ce qu'il doit, à qui, et le prochain intérêt ; rien sans elle. MyEdO/game#8004 */
+function detteDuPorteur(porteur: Entite): string {
+  const pret = elementDe(porteur.elements, 'puce', 'pret');
+  return pret ? `${h3(pret.libelle)}<p>${esc([pret.valeur, ...(pret.apercu?.lignes ?? []).map((l) => `${l.nom} : ${l.valeur}`)].join(' · '))}</p>` : '';
+}
+
+function auSac({ porteur, scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page {
   const butin = elementDe(page('possessions'), 'liste', 'poser-le-butin'), parts = entites(page('possessions'));
   const groupe = (e: Entite): string => {
     if (e.id === 'armure') {
@@ -172,7 +183,7 @@ function auSac({ scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page 
   const biens = entites(section('possessions')), mentions = puces(section('possessions'));
   return {
     tete: scene.charge && scene.bourse ? `<div class="gs-avoirs">${bourseDeScene({ argent: scene.bourse }, d)}${chargeDeScene(scene.charge)}</div>` : '',
-    corps: [...parts].sort((a, b) => rang(a) - rang(b)).map(groupe).join('') + (biens.length ? h3(MOTS.biens) + biens.map(rangee).join('') : '')
+    corps: detteDuPorteur(porteur) + [...parts].sort((a, b) => rang(a) - rang(b)).map(groupe).join('') + (biens.length ? h3(MOTS.biens) + biens.map(rangee).join('') : '')
       + mentions.map((m) => `${h3(m.libelle)}<p>${esc(m.valeur ?? '')}</p>`).join(''),
   };
 }

@@ -10,9 +10,10 @@
 import { refusDeReparerEnRoute, seRepareEnRoute } from './reparationEnRoute';
 import { visiteursEnVue, type VisiteurEnVue } from './accueil';
 import type { Compagnie, Jeu } from './etat';
+import { butsDe } from './profilsDeCompagnie';
 import type { GesteDuNoyau } from './actionsDuNoyau';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import {
-  kmDeLaRoute,
   cadreDe,
   designeLeLieu,
   lieuDuGroupe,
@@ -206,11 +207,11 @@ function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: Resolv
   ];
 }
 
-/** Le but au plus fort poids du profil de la compagnie `c` (`ProfilDeCompagnie.ordres`), à égalité le premier de
+/** Le but au plus fort poids de la compagnie `c` (`butsDe`), à égalité le premier de
  *  `BUTS_DE_CAMPAGNE` ; d'une compagnie franche, ses contrats ; `null` : elle n'en suit aucun. */
 function premierBut(s: Jeu, c: Compagnie): Exclude<ButDeCampagne, 'replier'> | null {
   if (c.franche) return 'servir';
-  const buts = (c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts) ?? {};
+  const buts = butsDe(s, c) ?? {};
   return BUTS_DE_CAMPAGNE.reduce<Exclude<ButDeCampagne, 'replier'> | null>((m, b) => (b !== 'replier' && (buts[b] ?? 0) > (m ? buts[m] ?? 0 : 0) ? b : m), null);
 }
 

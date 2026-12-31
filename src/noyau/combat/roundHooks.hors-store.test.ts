@@ -11,15 +11,14 @@ import {
 } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
-import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
+import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
-import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
+import { hasCondition, COND } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
-import type { ActiveEffect, Combatant } from '../../engine/types';
+import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { faitsDe } from '../../engine/faits';
-import { PROL } from '../../engine/journal.testkit';
 import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
@@ -47,11 +46,6 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
     { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
   ],
-  'spells.json': [{
-    id: 'arme-aethyrique', type: 'spells', label: 'Arme aethyrique', famille: 'arcane', ecole: 'Magie des Arcanes',
-    commun: true, subType: null, cn: null, range: null, target: null, source, desc: 'Sort du témoin.',
-    duration: { kind: 'rounds', value: 1, plus: true },
-  }],
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_MAGIE, {
     id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
@@ -65,7 +59,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     ] }],
   }],
   'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, test: null, source }],
-  'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes', 'combat-fatigue', 'combat-sort-prolonge'].map((id) => ({
+  'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes', 'combat-fatigue'].map((id) => ({
     id, type: 'stakes', label: 'Vents du témoin', cascade: 'combat', template: 'Les Vents du témoin.', form: 'descripteur', entryFromSource: true, source,
   })),
   'vents-tourbillonnants.json': {
@@ -156,43 +150,6 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
     expect(dits, 'le jet de Résistance, et rien d’autre').toEqual([
       { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, { roll: 20, target: 40, success: true, sl: 2 }), reussi: true },
     ]);
-  });
-});
-
-describe('roundHooks — Durée « + » PNJ (LDB 47 l.309, #543) : arbitrage — l’IA prolonge SYSTÉMATIQUEMENT, résolu INLINE', () => {
-  const plusEffect = (): ActiveEffect => ({ label: 'Arme aethyrique', bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: 'arme-aethyrique' });
-
-  it('Test de Force Mentale réussi (FM haute) → +1 Round, aucune offre laissée en attente', () => {
-    const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 95 } });
-    const dits = ditsDeLaFinDuRound(c, catalogueDeBase, 5); // graine donnant un jet bas
-    expect(dits.map((e) => (e.sorte === 'jet' ? [e.sorte, e.camp.sujet, e.reussi] : [e.sorte])), 'le jet de Force Mentale, puis la prolongation').toEqual([
-      ['jet', { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' }, true], ['fait'],
-    ]);
-    expect(dits[1]).toEqual(PROL(c, 'Arme aethyrique'));
-    expect(pendingPlusExtensions(c)).toHaveLength(0); // résolu, plus d'offre en attente
-    expect(c.activeEffects).toHaveLength(1);
-    expect(c.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 1 });
-  });
-
-  it('Test de Force Mentale raté (FM basse) → expiration NORMALE (retrait effectif)', () => {
-    seedBattleRng(1); // graine donnant un jet élevé
-    const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 5 } });
-    runCombatHooks('onRoundEnd', ctx([c]));
-    expect(c.activeEffects ?? []).toHaveLength(0);
-  });
-
-  it('un sort à DEUX effets gelés : UN seul Test de Force Mentale, qui vaut pour les deux', () => {
-    const tirageApres = (effets: ActiveEffect[]) => {
-      seedBattleRng(5);
-      const c = combatant({ activeEffects: effets, characteristics: { endurance: 1, 'force-mentale': 95 } });
-      runCombatHooks('onRoundEnd', ctx([c]));
-      return { c, suivant: battleRng().int(1, 100) };
-    };
-    const seul = tirageApres([plusEffect()]);
-    const deux = tirageApres([plusEffect(), plusEffect()]);
-    expect(deux.suivant, 'deux effets du même sort consomment le tirage d’UN Test').toBe(seul.suivant);
-    expect(pendingPlusExtensions(deux.c)).toEqual([]);
-    expect(deux.c.activeEffects!.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 1 }, { scale: 'rounds', left: 1 }]);
   });
 });
 

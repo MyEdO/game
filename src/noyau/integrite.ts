@@ -55,6 +55,7 @@ import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
+import { entrepris } from './gardesDuTest';
 import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { actorIn, surLeTerrain } from './monde/combatants';
 
@@ -304,13 +305,13 @@ export const TABLES = {
       return degager(get, set, garanti(step.meta?.regleDuLieu, step.id, 'règle du lieu'), ensevelis) ? {} : { applique: etouffer(get, set, ensevelis) };
     },
     /** LSS 38 l.104-106 */
-    [DEGAGEMENT]: (get, set, step) => {
+    [DEGAGEMENT]: entrepris((get, set, step) => {
       const cible = garanti(step.extendedDrTarget, step.id, 'DR du dégagement');
       const dr = garanti(step.result, step.id, 'jet du dégagement').sl;
       const bilan = entreeDeDonnee({ category: 'regles', id: garanti(step.meta?.regleDuLieu, step.id, 'règle du lieu') }, { nature: 'degagement', dr, cible, reussi: dr >= cible });
       const applique = [bilan, ...(dr >= cible ? [] : etouffer(get, set, step.meta?.ensevelis ?? []))];
       return { applique };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesRisques],
   crochetsDeCombat: [attaqueRisquee, sortRisque, renversementRisque],

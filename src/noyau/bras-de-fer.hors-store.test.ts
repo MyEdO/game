@@ -8,6 +8,9 @@
  * (`factionsDeTest.testkit.ts`) ; l'issue des Tests posée par le modulateur des jets, qui fixe le d100 de chaque Test
  * d'Intimidation et de Calme.
  */
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
@@ -25,6 +28,7 @@ import { heros } from './herosDeRencontre.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
 import type { OrdreDeCampagne } from './tourDeCampagne/etat';
+import { forcesHostiles } from './tourDeCampagne/forces';
 import {
   A,
   B,
@@ -88,11 +92,12 @@ const vaincue = (o: PartieAuGroupe, id: string) => o.partie.etat().compagnies.fi
 const morts = (o: PartieAuGroupe, ids: readonly string[]) => ids.flatMap((id) => effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => h.dead).map((h) => h.id));
 
 /** Le camp qui tient D (la faction `tenante`) et celui de la faction `arrivante` qui y marche de C, d'un membre chacun,
- *  engagé sous le catalogue de la partie ; le tour résolu. */
-function arriveeAD(o: PartieAuGroupe, tenante: string, arrivante: string) {
+ *  engagé sous le catalogue de la partie, `ops` jouées sur chacun ; le tour résolu. */
+function arriveeAD(o: PartieAuGroupe, tenante: string, arrivante: string, ops: GameOp[] = []) {
   const sous = o.partie.etat().catalogue;
   const tient = poserSous(o, 'Tenante', ['t1'], D, tenante, undefined, sous);
   const arrive = poserSous(o, 'Arrivante', ['a1'], C, arrivante, undefined, sous);
+  for (const id of [tient, arrive]) for (const h of effectifDeLaCompagnie(o.partie.etat(), id)) applyOps(h, ops, { idNeuf: idsDeTest, auteurId: null });
   ordonner(o, tient, { verbe: 'tenir' });
   ordonner(o, arrive, vers(C, D));
   resoudreAuSiege(o);
@@ -119,6 +124,17 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       expect([genre(o, 'prise'), tenantDe(etat, { lieu: D })], 'aucune prise : D reste à la guilde').toEqual([[], { faction: { id: GUILDE } }]);
       const entree = etat.journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'bras-de-fer')!;
       expect(redigerLEntree(entree), 'le journal dit le bras de fer').toMatch(/^À Lieu 3, Arrivante toise Tenante \(DR -?\d+ contre DR -?\d+\) : Tenante cède la place\.$/);
+    } finally {
+      fermer();
+    }
+  });
+
+  /** MUTATION : `entrepris` ôté de `brasDeFer` (`tourDeCampagne/actions.ts`), ou `subi` de l'étape du second camp (`deroule.ts`) : rouge. */
+  it('aux Vapeurs, l’arrivante passe un Calme avant son Intimidation, la tenante aucun avant sa réponse (VDM 75 l.211)', () => {
+    const { o, jets, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 5 });
+    try {
+      arriveeAD(o, GUILDE, LIGUE, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: {} } as unknown as GameOp]);
+      expect(jets.map((j) => [j.competence, j.porteur])).toEqual([['intimidation', 'a1'], ['calme', 'a1'], ['calme', 't1']]);
     } finally {
       fermer();
     }
@@ -350,9 +366,9 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
 });
 
 describe('l’union d’une ville attaquée (Lustria 17 l.35 ; Lustria 18 l.25 ; MyEdO/game#7194)', () => {
-  /** La carte du tour en une ville à plan, B à la ligue, les autres à la guilde sauf E. */
-  const villeDeDeux = (): WorldMap => {
-    const c = enVilleSur(carte());
+  /** La carte du tour en une ville à plan, ses lieux `ids` (tous sans), B à la ligue, les autres à la guilde sauf E. */
+  const villeDeDeux = (ids?: readonly string[]): WorldMap => {
+    const c = enVilleSur(carte(), ids);
     return { ...c, regions: c.regions!.map((r) => ({ ...r, plan: { pos: { x: 0, y: 50 } } })), places: c.places.map((p) => (p.id === B ? { ...p, tenant: { faction: { id: LIGUE } } } : p)) } as WorldMap;
   };
   /** Une compagnie de la guilde, une de la ligue et une de la faction `venue` se tiennent en D, la ligue y arrivant de C. */
@@ -375,6 +391,24 @@ describe('l’union d’une ville attaquée (Lustria 17 l.35 ; Lustria 18 l.25 ;
 
   it('contre qui l’attaque du dehors, deux hostiles de la ville se battent du même côté, sans bras de fer', () => {
     expect(auMemeLieu(BELLIGERANTE)).toEqual({ rencontres: [[['guilde', 'ligue'], ['venue']]], brasDeFer: 0 });
+  });
+
+  it('du dehors, qui l’attaquerait compte d’avance toute la ville contre elle ; en paix avec elle, personne (MyEdO/game#8005)', () => {
+    const dehors = LIEUX[LIEUX.length - 1];
+    const { o, fermer } = partie(villeDeDeux(LIEUX.slice(0, -1)), { intimidation: 5, calme: 95 });
+    try {
+      const { catalogue } = o.partie.etat();
+      poserSous(o, 'Guilde', ['g1'], D, GUILDE, undefined, catalogue);
+      poserSous(o, 'Ligue', ['l1', 'l2'], D, LIGUE, undefined, catalogue);
+      const forces = ([['Belligérante', 'b1', BELLIGERANTE], ['Jalouse', 'j1', JALOUSE]] as const).map(([nom, membre, faction]) => {
+        const id = poserSous(o, nom, [membre], dehors, faction, undefined, catalogue);
+        const s = o.partie.etat();
+        return forcesHostiles(s, s.compagnies.find((c) => c.id === id)!).compagnies.get(D);
+      });
+      expect(forces).toEqual([3, undefined]);
+    } finally {
+      fermer();
+    }
   });
 
   it('sans guerre, chacun pour soi', () => {

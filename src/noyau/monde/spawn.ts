@@ -96,7 +96,7 @@ import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
-import { sortsDuPnj } from '../../engine/sortsDuPnj';
+import { sortsSousSesGabarits } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
@@ -137,7 +137,13 @@ import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { garanti } from '../../lib/garanti';
 import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
-import { completerLaPose, memePose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
+import {
+  completerLaPose,
+  memePose,
+  deplierLeProfil,
+  deplierLesDotations,
+  faimDesGabarits,
+} from '../../engine/gabaritsDeCreature';
 
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
@@ -575,6 +581,12 @@ function aLaValeurFixee(
 const augmentationsGardees = (augmentations: Partial<Record<CharKey, number>>): Pick<Combatant, 'charAdvances'> =>
   (Object.values(augmentations).some((n) => n) ? { charAdvances: { ...augmentations } } : {});
 
+/** Les Traits de l'individu, sans ceux que ses variantes retirent ni la Taille imprimée (les `imprimes` premiers) qu'une Taille facultative remplace. LDB 85 l.340 */
+function traitsGardes<T extends TraitsDesignes[number]>(individu: readonly T[], imprimes: number, { retires, optPoses }: ReturnType<typeof profilDAuteur>): T[] {
+  const tailleChangee = sizeFromTraits(optPoses) !== null;
+  return individu.filter((t, i) => !retires.has(t.id) && !(tailleChangee && i < imprimes && sizeFromTraits([t]) !== null));
+}
+
 export function creatureToCombatant(creature: CreatureData, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.83, MyEdO/game#5883.
   const base = charsFrom(creature.char, 0);
@@ -605,7 +617,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
   const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) };
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
-  const traits = individu.filter((t) => !auteur.retires.has(t.id));
+  const traits = traitsGardes(individu, sousLesGabarits.gardes.length, auteur);
   const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
@@ -718,7 +730,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const charsEff = existantes(withTraitChars(ajoute(chars, apportsImprimes), designes, cat));
   const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }; // Middenheim 39 l.18
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
-  const traits = individu.filter((t) => !auteur.retires.has(t.id));
+  const traits = traitsGardes(individu, sousLesGabarits.gardes.length, auteur);
   const swarm = isSwarm(traits, cat);
   chars = existantes(swarm ? applySwarmBuild(chars) : chars);
   const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
@@ -918,9 +930,10 @@ export function spawnEnemy(
     : ficheDuCorps(porteur, cat, id, des, pos, extras);
   c.porteurDeFiche = porteur;
   if (opts?.mutations?.length) porterLesMutationsChoisies(c, opts.mutations, des, cat);
-  const desGabarits = sortsConnusDesGabarits(gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
-  const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], des, cat, quotasDesGabarits(gabarits, cat));
+  const sorts = sortsSousSesGabarits(c, opts?.spells ?? [], des, cat, gabarits);
   if (sorts.length) c.spells = sorts;
+  const faim = faimDesGabarits(gabarits, cat);
+  if (faim) c.hunger = faim;
   const vehicule = porteur.vehicule === undefined ? undefined : fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
   const pieces = postesDeLaCoque(opts?.postes, vehicule);
   if (pieces) c.postes = hydraterLesPostes(pieces, id, cat); // #222 — réf catalogue → base HYDRATÉE (couture unique)

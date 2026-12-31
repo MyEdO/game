@@ -98,6 +98,8 @@ const doc = document(
       visibiliteM: z.number().positive().optional(),
       /** Une tempête, que le Sort qui les révèle nomme. HEPG 46 l.111 */
       tempete: z.literal(true).optional(),
+      /** Brume ou vapeurs, que lit la Condition `dansLaBrume`. Lustria 83 l.48 */
+      brume: z.literal(true).optional(),
       /** Armes à distance INUTILES (blizzard). */
       rangedUseless: z.boolean().optional(),
       /** Poudre à canon exposée inutilisable (pluie diluvienne). */
@@ -124,7 +126,7 @@ const doc = document(
       stake: z.string().optional(),
       /** Ce qu'il déclenche à l'Étape, joué une fois pour les voyageurs après leurs Activités, avant la Rencontre. Lustria 83 l.56, l.60 */
       consequence: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
-      /** Les passifs des voyageurs tant que l'Étape est ouverte sous ce temps (`passifsDuTemps`). LSS 35 l.55 */
+      /** Les passifs des voyageurs tant que l'Étape est ouverte sous ce temps (`passifsDuVoyage`). LSS 35 l.55 ; Lustria 83 l.52, l.56 */
       passive: passifsDe().optional(),
       /** Les tirages de la rencontre d'Étape sous ce temps, dont les voyageurs retiennent un. LSS 35 l.35 */
       rencontresTirees: z.number().int().min(2).optional(),
@@ -150,6 +152,7 @@ const doc = document(
       movementWalkOnly: { label: 'Marche uniquement' },
       lightningNervous: { label: 'Nervosité face à la foudre' },
       tempete: META_DE_LA_TEMPETE,
+      brume: { label: 'Brume ou vapeurs', hint: 'Ce que voilent les airs de ce temps' },
       temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
       creneau: { label: 'Créneau des pénalités', hint: 'Les heures où ce temps pénalise les Tests et les attaques, hors d’une Étape ; absent, tout le jour' },

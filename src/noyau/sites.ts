@@ -20,8 +20,8 @@ import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
-import { effectiveChar } from '../engine/characteristics';
 import { isOutOfAction } from '../engine/conditions';
+import { avisDesForces, forceAuCombat, forceDuGroupe, type AvisDeCombat } from './prevision';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -78,9 +78,10 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
-import { choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
+import { candidatsDuTest, choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep, type GroupeDuTest } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 /** Ce qu'un site garde de toute visite, celle du groupe comme celle d'une compagnie : sa rangée d'une table de sites, la piste
  *  d'une autre expédition déclarée à l'entrée (Lustria 84 l.44) et les fouilles non répétables déjà soldées. MyEdO/game#7203 */
@@ -492,6 +493,11 @@ function jouerALaVisite(get: Get, set: Set, etape: BuiltCascadeStep, title: Play
   else openSequence(get, set, { title, icon: etape.icon ?? 'interface/rechercher', purpose: 'test', steps: [etape] });
 }
 
+/** Qui jette le Test de l'Activité `def` d'un site pour `hero` : à une fouille, lui, soutenu par les membres debout de sa
+ *  compagnie ; à une défense ou une poursuite, lui seul. LDB 12 l.187-195 ; CRB 024 l.144-146 ; MyEdO/game#8005 */
+const equipeDeLaFouille = (s: EtatDeFouille, hero: Combatant, def: ActivityDef): GroupeDuTest => (def.defense || def.poursuite ? groupeDUnSeul(hero)
+  : { membres: membresDebout(s, compagnieDeLaPlace(s, garanti(placeDuHeros(s, hero.id), hero.id, 'place du fouilleur'))), impose: hero });
+
 /** La fouille `def` tentée par le héros : un Test par la porte des Tests, sinon (Activité sans Test, ou Test que le héros
  *  ne peut pas tenter) l'issue directe (`resoudreLaFouille`) ; la visite `visite` d'une compagnie de l'IA portée par
  *  l'étape (`CascadeStepMeta.visite`). Lustria 84 l.44-51 ; #5274 A12 ; MyEdO/game#7129 */
@@ -506,7 +512,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
   }
   const etape = monoStep({
     id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, label: composeRollLabel(hero, def.label, {}, cat),
-    groupe: groupeDUnSeul(hero), test: voiesDeLActivite(jouables), difficulty: DIFFICULTE_PAR_DEFAUT,
+    groupe: equipeDeLaFouille(get(), hero, def), test: voiesDeLActivite(jouables), difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', def.id, undefined, cat),
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: visiteDe(visite) } : {}) },
   }, cat);
@@ -838,12 +844,9 @@ export interface FouilleEnVue {
   close: boolean;
   /** `test` : la Compétence du Test et les chances de ce héros, en pour cent ; `null` sans jet. */
   gestes: (GesteFermable & { heros: string; test: { libelle: string; chances: number } | null })[];
-  /** `rapport` : la force des adversaires sur celle des engagés (`forceAuCombat`). */
-  combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[]; rapport: number }) | null;
+  /** `avis` : ce que vaut le combat, à la force des adversaires et du groupe (`avisDesForces`). */
+  combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[]; avis: AvisDeCombat }) | null;
 }
-
-/** La force d'un combattant en première lecture : ses Blessures restantes par sa Capacité de Combat. Valeur maison. */
-const forceAuCombat = (blessures: number | null | undefined, capacite: number | null | undefined): number => (blessures ?? 0) * (capacite ?? 0);
 
 /** Le site où se tient le groupe : sa rangée, les règles que ses fouilles désignent (défenses et butin, #5274 A2), la
  *  piste déclarée et les fouilles de la rangée. */
@@ -859,9 +862,9 @@ export interface SiteEnVue {
 
 function testDuFouilleur(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, def: ActivityDef): { libelle: string; chances: number } | null {
   const cat = catalogueDu(s);
-  const spec = travelActivitySpec(h, def, {}, cat);
-  return spec && spec.target !== null && !spec.refus
-    ? { libelle: libelleDuTeste(spec.test, cat), chances: Math.round(chancesDuJet(s, { porteur: h.id, teste: spec.test }, cibleDe(spec)) * 100) } : null;
+  const jouables = specsAuTest(travelActivitySpecs(h, def, {}, cat));
+  const propose = jouables.length ? candidatsDuTest(equipeDeLaFouille(s, h, def), voiesDeLActivite(jouables), { difficulty: DIFFICULTE_PAR_DEFAUT }, cat)?.propose : undefined;
+  return propose?.teste ? { libelle: libelleDuTeste(propose.teste, cat), chances: Math.round(chancesDuJet(s, { porteur: h.id, teste: propose.teste }, cibleDe(propose)) * 100) } : null;
 }
 
 function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, rangee?: RangeeDeSite): FouilleEnVue {
@@ -873,8 +876,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
     combat: def.adversaires && placeDeLaGarde(plateauDeLaGarde(s)) ? {
       engages: engages.length,
       adversaires: def.adversaires.map(({ id, count: nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, cat), nombre })),
-      rapport: def.adversaires.reduce((n, { id, count }) => { const c = entreeDe('creatures', id, cat)?.char; return n + count * forceAuCombat(c?.B, c?.['capacite-de-combat']); }, 0)
-        / Math.max(1, engages.reduce((n, h) => n + forceAuCombat(h.wounds.current, effectiveChar(h, 'capacite-de-combat', cat)), 0)),
+      avis: avisDesForces(forceDuGroupe(s), def.adversaires.reduce((n, { id, count }) => { const c = entreeDe('creatures', id, cat)?.char; return n + count * forceAuCombat(c?.B, c?.['capacite-de-combat']); }, 0)),
       geste: { verbe: 'affronterLaGarde', args: [def.id] }, refus: refusDAffronterLaGarde(s, def.id),
     } : null,
   };
@@ -920,13 +922,13 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Lustria 84 l.44-51 */
-    [ETAPE_DE_FOUILLE]: (get, set, step, hero) => {
+    [ETAPE_DE_FOUILLE]: entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
       if (!def || !spec) return;
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
-    },
+    }),
     /** Qui joue l'Activité que la question désigne, ou la fouille close sans elle, et le jour suivant de la visite. MyEdO/game#7875 */
     [ETAPE_DU_RAMASSAGE]: (get, set, step) => {
       const compagnie = garanti(step.meta?.compagnies, step.id, 'compagnie de la question')[0];

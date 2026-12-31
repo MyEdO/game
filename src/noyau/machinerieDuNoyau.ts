@@ -68,8 +68,9 @@ export interface MachinerieDuNoyau {
   // ── Horloge ──
   /** Écrivain UNIQUE de l'avance de `gameTime` : pose l'horloge, tire les effets programmés échus
    *  (`fireScheduledEffects`, #668), joue les échéances `onHorloge` puis dissipe les effets à durée d'horloge échus (`purgeSurAvanceDHorloge`, #1599).
+   *  `campeurs` : les ids de ceux qui passent ce temps au feu d'un camp. VDM 61 l.22
    *  Rend `MAIN_RENDUE` quand ce qu'il tire tient la main. #4987 */
-  avancerLHorloge: (minutes: number) => SignalDeSuite;
+  avancerLHorloge: (minutes: number, campeurs?: readonly string[]) => SignalDeSuite;
   /** Avance l'horloge in-game de `minutes` (no-op si ≤ 0) par `avancerLHorloge`, puis ce qui la suit hors combat (#T3 cascade) ; même signal. */
   avancerLeTemps: (minutes: number) => SignalDeSuite;
   // ── Lancement de scène ──

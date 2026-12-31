@@ -21,6 +21,7 @@ import {
   delierLeHorsDeCombat,
   disperserLeSouffle,
   echangeDevie,
+  effroiDeLaDefense,
   issueDeLaDefense,
   jouerLInfluence,
   journaliserLeCoup,
@@ -70,6 +71,7 @@ import { frappeEnRetourDue } from './oups';
 import { applyCoupCritiqueSec, encaisserLeCoup, solderLeCoup } from './critiquesDuCoup';
 import { symptomeALaCapacite } from '../../engine/disease';
 import type { DepenseDuTir, SauvegardeSuite, SuiteDeCoup } from '../pendings/coup';
+import { rattrapageDuCoupManque } from '../../engine/pieceDArmure';
 import { ouvrirLaFenetreDuDestin, pousserAbsorption, pousserSauvegarde, runHitModifiers } from './hitModifiers';
 import { isInanimate } from '../../engine/structures';
 import { engage, markAttacked } from '../../engine/engagement';
@@ -247,13 +249,12 @@ function laisserLArmeLancee(get: Get, set: SetFn, attacker: Combatant, target: C
   const { battle, catalogue: cat } = get();
   const lignes: CombatEvent[] = [];
   const chute: Applique = [];
-  const lancee = laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
+  const sort = attacker.activeEffects?.find((e) => e.conjuredSet && e.conjuredSet.itemUid === weapon.uid)?.spell; // LRCC 23 l.69
+  const lancee = sort ? undefined : laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
   lignes.push(...evLines(chute, 'etat', attacker.id));
-  // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
-  const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
   for (const entree of sort ? leverLeSort(get, set, battle ? battle.combatants : [attacker], sort, false) : [])
     lignes.push(...evLines([entree], 'sort', (entree.sorte === 'fait' && entree.fait.cible) || attacker.id));
-  const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
+  const objet = lancee && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
   if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (!incident) {
     ouvrirLaDispersion(set, {
       depuis: attacker.pos, vers: target.pos, distance: DISTANCE_DE_DISPERSION, unite: 'm',
@@ -338,6 +339,7 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
   const { attackerDetail: attaque, defenderDetail: defense, hit } = echangeDevie(res) ?? res;
   if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { issue: issueDeTest(hasActiveFlag(attacker, 'maladresseIgnoree') ? ECHEC_SANS_JET : attaque, { gagne: attaque.success, net: attaque.sl, maladroit }, cat), de: attaque.roll, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, ...(defense?.mode ? { oppose: hit ? 'gagne' as const : 'perdu' as const } : {}), set }), 'etat', attacker.id));
   log.push(...evLines(issueDeLaDefense(get, set, opposant, res), 'etat', opposant.id));
+  log.push(...evLines(effroiDeLaDefense(get, attacker, opposant, res), 'etat', attacker.id));
 }
 
 
@@ -359,6 +361,11 @@ function appliquerLaTouche(
   const vulnerable = auteursDeSaVulnerabilite(target, get().catalogue);
   leverParLaTrahison(get, set, attacker, target);
   clearActorAim(get, set, attacker.id); // #1143
+  const rattrapage = res.hit || res.rattrape || res.sansPrise || !res.attackerDetail ? undefined : rattrapageDuCoupManque(target, get().catalogue);
+  if (rattrapage) {
+    pousserSauvegarde(set, target.id, [rattrapage], { mode: 'melee', attackerId: attacker.id, targetId: target.id, weapon, res, suite }, true);
+    return null;
+  }
   // La touche se tranche à sa Localisation finale, avant tout modificateur : EERC 030 l.39 ; LDB 18 l.53, l.55.
   if (toucheATrancher(res, target, get().catalogue)) {
     pousserLaNouvelleLocalisation(get, set, target, 'localisationDuCoup', { coupALocaliser: { mode: 'melee', weapon, res, suite, attackerId: attacker.id, targetId: target.id } });

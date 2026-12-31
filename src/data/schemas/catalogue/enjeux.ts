@@ -10,7 +10,6 @@ import type * as criticalsDef from '../defs/combat/criticals';
 import type * as structureCriticalsDef from '../defs/combat/structure-criticals';
 import type * as artilleryMisfireDef from '../defs/combat/artillery-misfire';
 import type * as crewTestTypesDef from '../defs/mer/crew-test-types';
-import type * as problemesVehiculeDef from '../defs/voyage/problemes-vehicule';
 
 /** CASCADE d'un enjeu de `stakes.json` : la famille de jets qu'il sert — ses valeurs sont celles de
  *  `StakeKey.dataset` (`schemas/defs/regles/stakes.ts`). */
@@ -47,7 +46,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables', 'arcanePhenomena',
   'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'gods', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation', 'voiesDeDeplacement', 'plansDeCarriere',
-  'profilsDeVoyage', 'incidentsMonture', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue', 'navalTraits',
+  'profilsDeVoyage', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue', 'navalTraits',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -59,12 +58,10 @@ const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
   'structure-criticals.json' satisfies typeof structureCriticalsDef.file,
   'artillery-misfire.json' satisfies typeof artilleryMisfireDef.file,
   'crew-test-types.json' satisfies typeof crewTestTypesDef.file,
-  'problemes-vehicule.json' satisfies typeof problemesVehiculeDef.file,
 ];
 
-/** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`),
- *  liées par le type aux clés Codex (#3923). */
-const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['seaBoardEvents', 'seaPortEvents', 'massBattleHazards'];
+/** Catégories à pool d'un fichier dont les autres catégories n'en sont pas, liées par le type aux clés Codex (#3923). */
+const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['massBattleHazards'];
 
 /** Catégories à pool des TABLES TIRÉES : leurs entrées sont les lignes de la table. */
 export const CATEGORIES_A_POOL_DES_TABLES_TIREES: ReadonlySet<string> = new Set(CLES_CODEX.filter((c) =>

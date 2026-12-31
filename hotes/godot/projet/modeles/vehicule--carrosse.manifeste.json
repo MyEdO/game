@@ -1,0 +1,65 @@
+{
+  "schema": 3,
+  "categorie": "vehicule",
+  "cle": {
+    "definition": "carrosse"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "clips": {
+    "repos": "repos",
+    "marche": "marche"
+  },
+  "surfaces": [
+    {
+      "nom": "caisse",
+      "palette": "vet1",
+      "matiere": "prop--cire-a-cacheter"
+    },
+    {
+      "nom": "laque",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "velours",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre"
+    }
+  ],
+  "glb": {
+    "sha256": "ef3094587089ccfeb34364857bb8e35ebd8f7e283a1622fbaa8f198c77ddb1f8",
+    "octets": 432604
+  }
+}

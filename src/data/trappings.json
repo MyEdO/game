@@ -11574,20 +11574,94 @@
       "note": "LDB 67 l.30"
     },
     "matiere": "metal",
-    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 53 l.19) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
+    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 53 l.19) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46). Raser des cheveux poussés dans la bouche est « une entreprise risquée » (VDM 75 l.353) sans plus de règle : ici un Test de Dextérité Intermédiaire (+0), et 1d10 Dégâts s’il est raté, contre lesquels l’Armure ne vaut pas.",
     "consumable": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "ops": [
-          {
-            "op": "cureDisease",
-            "disease": {
-              "id": "poux"
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "cureDisease",
+                "disease": {
+                  "id": "poux"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "effet",
+            "effet": "chevelure-abondante"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "chevelure-abondante"
+                }
+              ]
             }
           }
-        ]
-      }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "effet",
+            "effet": "cheveux-dans-la-bouche"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "dexterite",
+              "difficulty": "intermediaire",
+              "label": "Se raser la bouche"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "cheveux-dans-la-bouche"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "reutilisable": true
   },
@@ -21214,7 +21288,8 @@
         "tone": {
           "id": "lanterne"
         },
-        "dirigee": true
+        "dirigee": true,
+        "abritee": true
       }
     ],
     "descRef": {
@@ -21256,7 +21331,8 @@
             "radiusM": 10,
             "tone": {
               "id": "lanterne"
-            }
+            },
+            "dirigee": true
           }
         ]
       }
@@ -21284,7 +21360,8 @@
         "radiusM": 20,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "abritee": true
       }
     ],
     "descRef": {
@@ -34387,25 +34464,48 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur réussit automatiquement n’importe quel Test de Résistance à l’alcool."
+            "op": "delayed",
+            "afterMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "reussiteDOffice",
+                "skills": [
+                  "resistance-a-l-alcool"
+                ]
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "prairie-temperee"
     ],
     "difficulteDesIngredients": 0,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 5,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": 0,
+        "jours": 8
+      }
+    }
   },
   {
     "id": "concentre-de-pouvoir",
@@ -34448,8 +34548,34 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels."
+            "op": "delayed",
+            "afterRounds": 1,
+            "forRounds": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "pouvoir-concentre",
+                "passive": [
+                  {
+                    "op": "castingNumberMod",
+                    "modificateur": {
+                      "divide": 2,
+                      "round": "superieur",
+                      "source": {
+                        "book": "vents-de-la-magie",
+                        "page": 162,
+                        "note": "VDM 75 l.339"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -34458,7 +34584,19 @@
       "foret-temperee"
     ],
     "difficulteDesIngredients": 0,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -3,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "lotion-capillaire",
@@ -34501,18 +34639,91 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "sociabilite",
-            "bonus": -2
+            "op": "delayed",
+            "afterMinutes": 15,
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "alopecie"
+              },
+              {
+                "op": "leverLEffetDurable",
+                "effet": "zones-degarnies"
+              },
+              {
+                "op": "effetDurable",
+                "effet": "chevelure-abondante",
+                "sansEcheance": true
+              }
+            ]
           }
         ]
       }
     },
+    "preparation": "onguent",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": 15,
+                "forDays": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "cheveux-dans-la-bouche"
+                  },
+                  {
+                    "op": "tantQue",
+                    "when": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "effet",
+                      "effet": "cheveux-dans-la-bouche"
+                    },
+                    "passive": [
+                      {
+                        "op": "charDRBonus",
+                        "characteristic": "sociabilite",
+                        "bonus": -2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Avalée, la lotion fait pousser des cheveux dans la bouche jusqu’à ce qu’ils tombent : le livre ne dit pas quand, ici 1d10 jours. Un couteau les rase plus tôt, au risque de se couper.",
     "milieux": [
       "regions-cotieres"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": 0,
+        "jours": 8
+      }
+    }
   },
   {
     "id": "musc-de-sanglier",
@@ -34555,37 +34766,53 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "sociabilite",
-            "bonus": -2
-          },
-          {
-            "op": "charDRBonus",
-            "characteristic": "dexterite",
-            "bonus": -2
-          },
-          {
-            "op": "grantTrait",
-            "trait": {
-              "id": "perturbant"
-            }
+            "op": "delayed",
+            "afterHours": 2,
+            "forHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "sociabilite",
+                "bonus": -2
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "dexterite",
+                "bonus": -2
+              },
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "perturbant"
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "marais-tempere"
     ],
     "difficulteDesIngredients": 10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "mineure",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": 0,
+        "jours": 2
+      }
+    }
   },
   {
     "id": "nectar-de-beaute",
@@ -34628,26 +34855,56 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "sociabilite",
-            "bonus": 1
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": {
+              "dice": {
+                "n": 3,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "sociabilite",
+                "bonus": 1
+              },
+              {
+                "op": "suspendreLObjet",
+                "effetsDurables": [
+                  "verrues"
+                ]
+              },
+              {
+                "op": "suspendreLObjet",
+                "sequels": [
+                  "cicatrice-spectaculaire",
+                  "cicatrice-nez-casse"
+                ]
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 3,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "foret-temperee"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 16
+      }
+    },
+    "maison": "VDM 75 l.379 réserve le bonus aux Personnages « qui seraient d’ordinaire attirés par sa race et son genre » : aucun Personnage du jeu ne porte ses attirances. Valeur maison, révisable : le bonus vaut envers tous. Les verrues et les cicatrices se taisent toutes, avec leurs modificateurs, le temps de l’effet, et reviennent ensuite."
   },
   {
     "id": "nectar-de-veracite",
@@ -34690,25 +34947,49 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur ressent un besoin irrépressible de dire la vérité. S’il veut mentir, il doit d’abord réussir un Test de **Calme Difficile (−20)**."
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": {
+              "dice": {
+                "n": 3,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "testDAgir",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "difficile"
+                },
+                "avantUnTest": {
+                  "contexte": "mensonge"
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 3,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "prairie-temperee"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 16
+      }
+    }
   },
   {
     "id": "nectar-de-vitalite",
@@ -34751,27 +35032,43 @@
         "type": "ops",
         "ops": [
           {
-            "op": "grantTrait",
-            "trait": {
-              "id": "regeneration"
-            }
+            "op": "delayed",
+            "afterRounds": 1,
+            "forMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "regeneration"
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "minutes": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "marais-tempere"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "panacea-universalis",
@@ -34809,78 +35106,1959 @@
       "page": 162
     },
     "consumable": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "heal",
-                "amount": {
-                  "times": {
-                    "of": {
-                      "bonusOf": "endurance"
-                    },
-                    "facteur": 3
-                  }
-                }
-              },
-              {
-                "op": "removeCondition",
-                "id": {
-                  "id": "hemorragique"
-                },
-                "all": true
-              },
-              {
-                "op": "removeCondition",
-                "id": {
-                  "id": "extenue"
-                },
-                "all": true
-              },
-              {
-                "op": "narrative",
-                "texte": "Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous :"
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "atExpiry",
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
               }
-            ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
             },
-            "difficulty": "accessible",
-            "label": "Panacea Universalis"
-          },
-          "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "cureDisease",
-                  "count": 1
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "heal",
+                        "amount": {
+                          "times": {
+                            "of": {
+                              "bonusOf": "endurance"
+                            },
+                            "facteur": 3
+                          }
+                        }
+                      },
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "hemorragique"
+                        },
+                        "all": true
+                      },
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "all": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-tete-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-tete-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-torse-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-torse-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-bras-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-bras-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-jambe-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-jambe-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-tete-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-tete-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-torse-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-torse-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-bras-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-bras-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-jambe-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-jambe-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-jambe-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "facile",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-jambe-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-autre-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "facile",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-autre-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-jambe-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-jambe-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-autre-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-autre-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "infection-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Infection Mineure"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "infection-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "blessure-purulente"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Blessure Purulente"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "blessure-purulente"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "infection-du-sang"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Infection du Sang"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "infection-du-sang"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "courante-galopante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Courante Galopante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "courante-galopante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-du-rongeur"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre du Rongeur"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-du-rongeur"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "flux-sanglant"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Flux Sanglant"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "flux-sanglant"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "peste-noire"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Peste Noire"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "peste-noire"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-du-tanneur"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole du Tanneur"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-du-tanneur"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-urticante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole Urticante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-urticante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "toux-du-charancon"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Toux du charançon"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "toux-du-charancon"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "mal-de-mer"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Mal de mer"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "mal-de-mer"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "mal-de-mer-temporaire"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Mal de mer (temporaire)"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "mal-de-mer-temporaire"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "scorbut"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Scorbut"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "scorbut"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "colique"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Colique"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "colique"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "vers-de-carie"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vers de carie"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "vers-de-carie"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "vers-du-reik"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vers du Reik"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "vers-du-reik"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-cerebrale-pourpre"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre Cérébrale Pourpre"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-cerebrale-pourpre"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-cerebrale-a-taches-vertes"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole cérébrale à taches vertes"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-cerebrale-a-taches-vertes"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "pneumonie"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Pneumonie"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "pneumonie"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "rhume-commun"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Rhume commun"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "rhume-commun"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "decomposoeil-sanglante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Décomposœil sanglante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "decomposoeil-sanglante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-des-eaux-noires"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre des eaux noires"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-des-eaux-noires"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-cataleptique"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre cataleptique"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-cataleptique"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "pourriture-necrotique-du-pied"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Pourriture nécrotique du pied"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "pourriture-necrotique-du-pied"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-des-marais"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre des marais"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-des-marais"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "poux"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Poux"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "poux"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-bilieuse"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre bilieuse"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-bilieuse"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "toux-etouffante"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Toux étouffante"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "toux-etouffante"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-du-crane-jaune"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre du crâne jaune"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-du-crane-jaune"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "brouillard-des-pensees"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Brouillard des pensées"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "brouillard-des-pensees"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-du-ventre-noir"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre du ventre noir"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-du-ventre-noir"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "poumon-ecumant"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Poumon écumant"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "poumon-ecumant"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "fievre-des-yeux-suintants"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Fièvre des yeux suintants"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "fievre-des-yeux-suintants"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "peste-bilieuse"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Peste bilieuse"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "peste-bilieuse"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "mal-des-montagnes"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Mal des montagnes"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "mal-des-montagnes"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
                 }
               ]
             }
-          },
-          "echec": {
-            "kind": "sequence",
-            "etapes": []
           }
-        }
-      ]
+        ]
+      }
     },
     "milieux": [
       "foret-temperee"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 6,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 33
+      }
+    },
+    "maison": "La Pourriture de Nurgle, que rien ne guérit (LRCC 65 l.84), ne cède pas à la Panacea."
   },
   {
     "id": "potion-d-invisibilite",
@@ -34923,25 +37101,60 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires."
+            "op": "delayed",
+            "afterRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "inapercu",
+                "forme": "invisible",
+                "reperage": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "difficile",
+                  "talent": {
+                    "id": "seconde-vue"
+                  }
+                }
+              }
+            ]
           }
         ]
       }
     },
-    "consumableDuration": {
-      "minutes": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
-      }
-    },
+    "maison": "Le livre donne −2 DR au Test de Perception qui cherche à voir le buveur : ici un Test Difficile (−20), qui revient au même.",
     "shape": {
       "id": "fiole"
     },
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "saturations": [
+      "elevee",
+      "extreme"
+    ],
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "potion-de-divination",
@@ -34984,8 +37197,495 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s’il ne possède pas cette Compétence."
+            "op": "atExpiry",
+            "durationRounds": 1,
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "augure"
+                },
+                "difficulty": "facile",
+                "ou": [
+                  {
+                    "characteristic": "intelligence"
+                  }
+                ]
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 6
+                    },
+                    "alors": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "narrative",
+                                "texte": "Choisissez deux symboles sur le Tableau des Symboles."
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "choix",
+                          "invite": "Quel symbole choisis-tu ?",
+                          "options": [
+                            {
+                              "id": "symbole",
+                              "label": "Symbole",
+                              "parmi": {
+                                "de": "rangees",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                }
+                              },
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "table": {
+                                        "id": "vdm-symboles-augure"
+                                      },
+                                      "rangee": "$arg"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "choix",
+                          "invite": "Quel symbole choisis-tu ?",
+                          "options": [
+                            {
+                              "id": "symbole",
+                              "label": "Symbole",
+                              "parmi": {
+                                "de": "rangees",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                }
+                              },
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "table": {
+                                        "id": "vdm-symboles-augure"
+                                      },
+                                      "rangee": "$arg"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 4
+                      },
+                      "alors": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "narrative",
+                                  "texte": "Effectuez deux lancers sur le Tableau des Symboles."
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "vdm-symboles-augure"
+                                  }
+                                },
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "vdm-symboles-augure"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "sinon": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": ">=",
+                          "value": 2
+                        },
+                        "alors": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "narrative",
+                                    "texte": "Choisissez un symbole sur le Tableau des Symboles."
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "choix",
+                              "invite": "Quel symbole choisis-tu ?",
+                              "options": [
+                                {
+                                  "id": "symbole",
+                                  "label": "Symbole",
+                                  "parmi": {
+                                    "de": "rangees",
+                                    "table": {
+                                      "id": "vdm-symboles-augure"
+                                    }
+                                  },
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "rollTable",
+                                          "table": {
+                                            "id": "vdm-symboles-augure"
+                                          },
+                                          "rangee": "$arg"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "sinon": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "narrative",
+                                    "texte": "Effectuez un lancer sur le Tableau des Symboles."
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "rollTable",
+                                    "table": {
+                                      "id": "vdm-symboles-augure"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4
+                    },
+                    "alors": {
+                      "kind": "choix",
+                      "invite": "Que vaut ton présage au premier Test ?",
+                      "auJoueur": true,
+                      "options": [
+                        {
+                          "id": "contraire",
+                          "label": "−1 DR",
+                          "parmi": {
+                            "de": "rangees",
+                            "table": {
+                              "id": "vdm-symboles-augure"
+                            },
+                            "portees": true
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "vdm-symboles-augure"
+                                  },
+                                  "rangee": "$arg",
+                                  "inverse": true
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "garder",
+                          "label": "+1 DR"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "narrative",
+                            "texte": "Effectuez trois lancers sur le Tableau des Symboles. Les symboles sont inversés."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "rollTable",
+                            "table": {
+                              "id": "vdm-symboles-augure-inverses"
+                            }
+                          },
+                          {
+                            "op": "rollTable",
+                            "table": {
+                              "id": "vdm-symboles-augure-inverses"
+                            }
+                          },
+                          {
+                            "op": "rollTable",
+                            "table": {
+                              "id": "vdm-symboles-augure-inverses"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -4
+                  },
+                  "alors": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "narrative",
+                              "texte": "Effectuez deux lancers sur le Tableau des Symboles. Les symboles sont inversés."
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "table": {
+                                "id": "vdm-symboles-augure-inverses"
+                              }
+                            },
+                            {
+                              "op": "rollTable",
+                              "table": {
+                                "id": "vdm-symboles-augure-inverses"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -2
+                    },
+                    "alors": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "narrative",
+                                "texte": "Effectuez un lancer sur le Tableau des Symboles. Le symbole est inversé."
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure-inverses"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "narrative",
+                            "texte": "Aucune information n'est reçue."
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         ]
       }
@@ -34997,7 +37697,19 @@
       "montagne"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "potion-de-focalisation",
@@ -35061,7 +37773,23 @@
       "id": "fiole"
     },
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "saturations": [
+      "elevee",
+      "extreme"
+    ],
+    "fabrication": {
+      "brassage": {
+        "instabilite": "majeure",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "potion-de-puissance",
@@ -35104,28 +37832,43 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "force",
-            "bonus": 2
-          },
-          {
-            "op": "charDRBonus",
-            "characteristic": "endurance",
-            "bonus": 2
-          },
-          {
-            "op": "narrative",
-            "texte": "Ses Bonus de Force et d’Endurance augmentent de 2"
+            "op": "delayed",
+            "afterRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "force",
+                "bonus": 2
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "endurance",
+                "bonus": 2
+              },
+              {
+                "op": "sbBonus",
+                "amount": 2
+              },
+              {
+                "op": "mitigateIncoming",
+                "mode": "degats",
+                "amount": 2,
+                "surLeBonusDEndurance": true
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "shape": {
@@ -35135,7 +37878,19 @@
       "foret-temperee"
     ],
     "difficulteDesIngredients": 0,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "mineure",
+        "ingredients": {
+          "gold": 7,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 33
+      }
+    }
   },
   {
     "id": "potion-de-vol",
@@ -35178,21 +37933,30 @@
         "type": "ops",
         "ops": [
           {
-            "op": "grantTrait",
-            "trait": {
-              "id": "vol",
-              "value": 20
-            }
+            "op": "delayed",
+            "afterRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "vol",
+                  "value": 20
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "minutes": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "shape": {
@@ -35202,7 +37966,19 @@
       "montagne"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "tonifiant-de-lucidite",
@@ -35245,55 +38021,71 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "intelligence",
-            "bonus": 1
-          },
-          {
-            "op": "charDRBonus",
-            "characteristic": "force-mentale",
-            "bonus": 1
-          },
-          {
-            "op": "conditionWard",
-            "etats": [
-              "extenue"
-            ]
-          },
-          {
-            "op": "atExpiry",
-            "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "extenue"
-                    },
-                    "value": 3
-                  }
-                ]
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": {
+              "dice": {
+                "n": 3,
+                "sides": 10
               }
-            }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "intelligence",
+                "bonus": 1
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "force-mentale",
+                "bonus": 1
+              },
+              {
+                "op": "conditionWard",
+                "etats": [
+                  "extenue"
+                ]
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 3,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "prairie-temperee"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "majeure",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 33
+      }
+    }
   },
   {
     "id": "ingredients-de-potion",
@@ -35313,6 +38105,31 @@
       "page": 160,
       "note": "VDM 75 l.255"
     },
+    "specsSource": "potions"
+  },
+  {
+    "id": "recette-de-potion",
+    "type": "trappings",
+    "label": "Recette de potion",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 160,
+      "note": "VDM 75 l.249"
+    },
+    "maison": "Le livre laisse le prix d’une recette à la négociation (VDM 75 l.249) : 5 CO, Disponibilité Rare. Valeurs maison révisables (#6925).",
     "specsSource": "potions"
   },
   {
@@ -35480,7 +38297,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "cieux"
       }
     ],
     "descRef": {
@@ -35521,7 +38339,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "mort"
       }
     ],
     "descRef": {
@@ -35559,7 +38378,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "bete"
       }
     ],
     "descRef": {
@@ -35597,7 +38417,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "lumiere"
       }
     ],
     "descRef": {
@@ -35635,7 +38456,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "feu"
       }
     ],
     "descRef": {
@@ -35676,7 +38498,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "metal"
       }
     ],
     "descRef": {
@@ -35717,7 +38540,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "ombres"
       }
     ],
     "descRef": {
@@ -35755,7 +38579,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "vie"
       }
     ],
     "descRef": {
@@ -35803,45 +38628,13 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
+      },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "projectiles",
-          "spec": "arc"
-        },
-        "mod": 20
-      }
-    ],
-    "onHitEffects": [
+        "id": "adresse-maudite",
+        "value": 20
+      },
       {
-        "trigger": "onHit",
-        "on": "soi",
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 2
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "hemorragique"
-                  },
-                  "value": 1
-                }
-              ]
-            }
-          }
-        }
+        "id": "empathie-sanglante"
       }
     ],
     "descRef": {
@@ -35885,15 +38678,12 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
+      },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "discretion"
-        },
-        "mod": -100
+        "id": "pas-sans-trace"
+      },
+      {
+        "id": "remords-soudain"
       }
     ],
     "descRef": {
@@ -35929,11 +38719,17 @@
     "availability": null,
     "reach": null,
     "localisation": "Bras, Corps",
-    "pa": 3,
+    "pa": 2,
     "damage": null,
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "mailles-usurpees"
+      },
+      {
+        "id": "bravoure-usurpee"
       }
     ],
     "descRef": {
@@ -35980,16 +38776,13 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
+      },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "corps-a-corps",
-          "spec": "base"
-        },
-        "mod": 20
+        "id": "adresse-maudite",
+        "value": 20
+      },
+      {
+        "id": "chance-volee"
       }
     ],
     "descRef": {
@@ -36018,33 +38811,6 @@
       "id": "ceinture_d"
     },
     "bladed": true,
-    "onHitEffects": [
-      {
-        "trigger": "onHit",
-        "on": "soi",
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 2
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "gainResource",
-                  "resource": "fortune",
-                  "amount": -1
-                }
-              ]
-            }
-          }
-        }
-      }
-    ],
     "matiere": "metal"
   },
   {
@@ -36068,94 +38834,13 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
-      {
-        "op": "skillMod",
-        "skill": {
-          "id": "corps-a-corps",
-          "spec": "base"
-        },
-        "mod": 30
-      }
-    ],
-    "onHitEffects": [
-      {
-        "trigger": "onHit",
-        "on": {
-          "near": "soi",
-          "radiusM": 6,
-          "centreCompris": true
-        },
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 3
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 1,
-                  "ignoreTB": true,
-                  "ignoreAP": true,
-                  "enDegats": true
-                }
-              ]
-            }
-          }
-        }
       },
       {
-        "trigger": "onHit",
-        "on": {
-          "near": "soi",
-          "radiusM": 6,
-          "centreCompris": true
-        },
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 3
-          },
-          "alors": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "complexe",
-              "label": "Déchireur de sociabilité"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "assourdi"
-                    },
-                    "value": 1
-                  }
-                ]
-              }
-            }
-          }
-        }
+        "id": "adresse-maudite",
+        "value": 30
+      },
+      {
+        "id": "vacarme-maudit"
       }
     ],
     "descRef": {
@@ -36206,6 +38891,16 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "adresse-maudite",
+        "value": 20
+      },
+      {
+        "id": "tranchant-maudit"
+      },
+      {
+        "id": "lame-coincee"
       }
     ],
     "descRef": {
@@ -36250,6 +38945,9 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "protection-inversee"
       }
     ],
     "descRef": {
@@ -36293,6 +38991,13 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "adresse-maudite",
+        "value": 10
+      },
+      {
+        "id": "ennemis-ligues"
       },
       {
         "id": "perturbante"
@@ -36352,6 +39057,12 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "fureur-offerte"
+      },
+      {
+        "id": "fureur-incessante"
       }
     ],
     "descRef": {
@@ -36409,6 +39120,13 @@
         "id": "maudit"
       },
       {
+        "id": "adresse-maudite",
+        "value": 20
+      },
+      {
+        "id": "puanteur-maudite"
+      },
+      {
         "id": "devastatrice"
       },
       {
@@ -36420,44 +39138,6 @@
       {
         "id": "recharge",
         "value": 1
-      }
-    ],
-    "passive": [
-      {
-        "op": "skillMod",
-        "skill": {
-          "id": "projectiles",
-          "spec": "poudre-noire"
-        },
-        "mod": 20
-      }
-    ],
-    "onHitEffects": [
-      {
-        "trigger": "onHit",
-        "on": "soi",
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 2
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "charMod",
-                  "characteristic": "sociabilite",
-                  "mod": -30,
-                  "durationHours": 24
-                }
-              ]
-            }
-          }
-        }
       }
     ],
     "descRef": {
@@ -36510,28 +39190,10 @@
         "id": "maudit"
       },
       {
-        "id": "empaleuse"
-      }
-    ],
-    "onHitEffects": [
+        "id": "pointe-maudite"
+      },
       {
-        "trigger": "onCrit",
-        "on": "soi",
-        "coupCritique": true,
-        "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "rollTable",
-                "table": {
-                  "id": "vdm-maladie-coups-de-poing-maudits"
-                }
-              }
-            ]
-          }
-        }
+        "id": "ignominie"
       }
     ],
     "descRef": {
@@ -37613,6 +40275,34 @@
     "metauxEtGemmes": [
       "obsinite"
     ]
+  },
+  {
+    "id": "bloc-de-granite",
+    "type": "trappings",
+    "label": "Bloc de granite veiné de quartz",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 20,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 31,
+      "note": "VDM 12 l.232"
+    },
+    "maison": "Le livre ne donne ni prix, ni Encombrement, ni disponibilité : 5 CO, Encombrement 20 comme l’Enclume du Destin, Rare. Valeurs maison (#6925)."
   },
   {
     "id": "crane-de-stegadon",
@@ -51471,7 +54161,29 @@
         "feu": true
       }
     ],
-    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation. Ses bougies soufflées, son porteur les rallume en une minute."
+    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation. Ses bougies soufflées, son porteur les rallume en une minute.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.48"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            },
+            "feu": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "plate-forme-de-pavois",
@@ -52865,7 +55577,29 @@
         "feu": true
       }
     ],
-    "maison": "Lumière de la bougie ordinaire ; la flamme bleue n’est qu’un dire."
+    "maison": "Lumière de la bougie ordinaire ; la flamme bleue n’est qu’un dire.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.48"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            },
+            "feu": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "flute-de-pan-sylvanienne",
@@ -57586,5 +60320,173 @@
       ]
     },
     "maison": "Le prix est cent fois celui du matériau brut (VDM 21 l.119, l.150). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Le prisme sert le Vent de son porteur, contre celui que le lieu favorise le plus. Le livre ne dit pas combien de temps il agit : tant que le groupe reste au lieu, le porteur le reprenant en partant. Un morceau de malepierre (VDM 21 l.158) ne vaut pas source de Dhar : le livre n’y donne de DR qu’à celui qui s’en tient assez près pour qu’il le corrompe, ce que la malepierre fait déjà sans prisme."
+  },
+  {
+    "id": "sablier-de-poudre-d-os",
+    "type": "trappings",
+    "label": "Sablier de poudre d’os d’un monarque",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : prix, disponibilité Exotique et Encombrement 0 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 31,
+      "note": "VDM 12 l.284"
+    }
+  },
+  {
+    "id": "bois-de-bucher",
+    "type": "trappings",
+    "label": "Bois de bûcher",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 5,
+    "availability": "commune",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : le bois d’un énorme bûcher ; prix, disponibilité Commune et Encombrement 5 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 32,
+      "note": "VDM 12 l.305"
+    }
+  },
+  {
+    "id": "corps-de-fabrique",
+    "type": "trappings",
+    "label": "Corps à animer",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 10,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : un automate, une marionnette ou une armure vide ; prix, disponibilité Limitée et Encombrement 10 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 28,
+      "note": "VDM 12 l.76, l.82"
+    }
+  },
+  {
+    "id": "coeur-de-pierre",
+    "type": "trappings",
+    "label": "Cœur-de-pierre de bête des marais",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 20,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : une pierre gravée de symboles magiques ; prix, disponibilité Exotique et Encombrement 1 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 179,
+      "note": "VDM 81 l.63"
+    }
+  },
+  {
+    "id": "matiere-organique",
+    "type": "trappings",
+    "label": "Matière organique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 5,
+    "availability": "commune",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : boue, mousse et branchages ; prix, disponibilité Commune et Encombrement 5 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 33,
+      "note": "VDM 12 l.386"
+    }
+  },
+  {
+    "id": "totem-sanglant",
+    "type": "trappings",
+    "label": "Totem d’os et de peaux",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 8,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 6,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : prix et Encombrement de huit peaux de loup (DSLF 124 l.19), disponibilité Rare. Valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 32,
+      "note": "VDM 12 l.321"
+    }
   }
 ]

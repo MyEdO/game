@@ -47,7 +47,7 @@ export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JE
 export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue, regions: readonly string[] = []): string[] {
   if (regions.length && sourceDeLieux(t.specsSource)) return regions.map((region) => refKey(t.id, region));
   const lie = estLieAUnDomaine({ trappingId: t.id }, cat);
-  const specs = poolDeSpecs(t, cat).filter((spec) => lie || sujetDeLObjet(t, spec, cat));
+  const specs = poolDeSpecs(t, cat).filter((spec) => lie || t.specsSource === 'potions' || sujetDeLObjet(t, spec, cat));
   return specs.length ? specs.map((spec) => refKey(t.id, spec)) : [t.id];
 }
 

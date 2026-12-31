@@ -43,7 +43,12 @@ import type { Preparatif, SorteDePreparatif } from './preparatifs';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
 import { orDeLaPartie } from './bourseFlow';
 import { coursDuProchain } from './coursDesBiens';
-import { acheteurDesPrises, devisDeVente, refusDeLaBoutique } from './merchantFlow';
+import {
+  acheteurDesPrises,
+  debouchesDesPrises,
+  devisDeVente,
+  refusDeLaBoutique,
+} from './merchantFlow';
 import { snapshotSave } from './persistance/save';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './effets/effets';
@@ -423,7 +428,7 @@ describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
     const { B, C } = ouvrir();
     tenir({ compagnie: { id: C } });
     deplacer(B, Y);
-    expect(acheteurDesPrises(g(), B, X)).toEqual({ etal: expect.objectContaining({ id: ECHOPPE }), lots: [{ uid: 'butin', heroId: 'b1' }] });
+    expect(acheteurDesPrises(g(), B, X)).toEqual({ etal: expect.objectContaining({ id: ECHOPPE }), aContrepartie: true, lots: [{ uid: 'butin', heroId: 'b1' }] });
     for (const id of ['c1', 'c2']) argent(id, 0);
     expect(acheteurDesPrises(g(), B, X)).toBeUndefined();
   });
@@ -435,7 +440,7 @@ describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
     argent('c1', 3);
     argent('c2', 0);
     const vente = acheteurDesPrises(g(), B, X);
-    expect(vente, 'la chère, en tête du devis, sautée ; les deux suivantes prises').toEqual({ etal: expect.objectContaining({ id: ECHOPPE }), lots: [{ uid: 'butin', heroId: 'b1' }, { uid: 'butin-2', heroId: 'b1' }] });
+    expect(vente, 'la chère, en tête du devis, sautée ; les deux suivantes prises').toEqual({ etal: expect.objectContaining({ id: ECHOPPE }), aContrepartie: true, lots: [{ uid: 'butin', heroId: 'b1' }, { uid: 'butin-2', heroId: 'b1' }] });
     const avant = releve('b1', 'c1', 'c2');
     vendre(B, ...garanti(vente, 'vente', 'prises achetées').lots.map((l) => l.uid));
     expect(['chere', 'butin', 'butin-2'].map((uid) => porteurDeLObjet(g(), uid))).toEqual(['b1', 'c1', 'c1']);
@@ -634,6 +639,21 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       resoudreLeTour(o);
       expect(prisesDe(o, vendeurs), 'vendue au tour suivant').toEqual([]);
     } finally { o.partie.fermer(); }
+  }, 60_000);
+
+  it('devant un marchand de scène, elle garde sa prise pour l’acheteuse et y marche ; que personne ne paie à l’étal de l’acheteuse, elle vend où elle est (MyEdO/game#8005)', () => {
+    const auHameau = { ...echoppe(false), id: etablissementDeTest('etal-du-hameau') };
+    const deuxEtals = { ...carteDuTour, places: carteDuTour.places.map((p) => (p.id === Y ? { ...p, taille: 3, services: [auHameau] } : p)) } as WorldMap;
+    for (const [solvable, lieu, prises] of [[true, X, 1], [false, Y, 0]] as const) {
+      const o = lancer(deuxEtals);
+      try {
+        const vendeurs = poser(o, Y);
+        if (!solvable) o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'm1', ops: [{ op: 'money', montant: { brass: -1_000_000 } } as GameOp] } } });
+        expect(debouchesDesPrises(o.partie.etat(), vendeurs, [X, Y])).toEqual([lieu]);
+        resoudreLeTour(o);
+        expect([compagnieParId(o.partie.etat(), vendeurs)?.position?.lieu, prisesDe(o, vendeurs).length], `solvable : ${solvable}`).toEqual([lieu, prises]);
+      } finally { o.partie.fermer(); }
+    }
   }, 60_000);
 
   it('à l’étal de son lieu, une Ambition la fait partir défendre le Hameau : elle vend avant de partir, par la route comme à travers sa ville, son motif celui de l’étape ; au profil qui ne pèse pas `commercer`, elle part sans vendre (MyEdO/game#7346, MyEdO/game#7402)', () => {

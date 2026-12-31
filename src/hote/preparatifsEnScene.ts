@@ -15,7 +15,8 @@ import {
   type Money,
   type PreparatifEnVue,
 } from '../noyau/index';
-import { enPhrase, listeEt, t } from '../i18n';
+import { enPhrase, listeEt, pluriel, t } from '../i18n';
+import { nomDuMode } from './ecran/carte';
 import { nomDuPreparatif } from './ecran/depart';
 import { boutonDeGeste, type Bouton } from './elements';
 import type { PartieDeLHote } from './jouerLeJeu';
@@ -91,6 +92,31 @@ function besoinsDe(d: DepartEnVue, cat: Catalogue): BesoinDeLaRoute[] {
   ];
 }
 
+type FaconDePartir = DepartEnVue['voyage']['modes'][number];
+
+/** Le nom de la façon `m` de partir : le bateau du groupe, la place qu'il paie à bord, sinon son mode. */
+const nomDeLaFacon = (m: FaconDePartir): string =>
+  (m.prix && !m.aSoi ? t('ecran.depart.voyage.passage', { mode: m.mode.nom.toLowerCase() }) : nomDuMode(m));
+
+/** La façon `m` de partir, ses jours de route et ce qu'elle coûte. */
+const ditDeLaFacon = (m: FaconDePartir): string => [
+  nomDeLaFacon(m), ...(m.jours === null ? [] : [t('ecran.carte.jours', { n: m.jours, s: pluriel(m.jours) })]), ...(m.prix ? [argentEnMots(m.prix)] : m.aSoi ? [t('ecran.depart.voyage.gratuit')] : []),
+].join(' · ');
+
+/** Comment le groupe prend la route au départ `d` : sa façon, puis chaque autre, un geste, ou la raison qui la ferme ; rien quand il n'y en a qu'une. MyEdO/game#6516 */
+function besoinDuVoyage({ voyage: { modes, choisi, jusqua } }: DepartEnVue, cat: Catalogue): BesoinDeLaRoute[] {
+  if (!choisi || modes.length < 2) return [];
+  const autres = modes.filter((m) => m !== choisi).map((m) => ({ m, refus: humanizeRefus(m.refus, cat) }));
+  return [{
+    id: 'voyage', nom: t('ecran.preparatifs.voyage'), icone: choisi.mode.icone, couvert: true, manque: '',
+    dit: [
+      ...(jusqua ? [t('ecran.depart.voyage.jusqua', { lieu: jusqua })] : []), `${ditDeLaFacon(choisi)}.`,
+      ...autres.flatMap(({ m, refus }) => (refus && (m.aSoi || !choisi.aSoi) ? [t('ecran.depart.voyage.ferme', { mode: nomDeLaFacon(m), raison: refus })] : [])),
+    ].join(' '),
+    gestes: autres.flatMap(({ m, refus }) => (refus ? [] : [boutonDeGeste(`mode/${m.id}`, ditDeLaFacon(m), m.geste, null)])),
+  }];
+}
+
 /** Les gages que le départ `d` laisse à payer, que la bourse suffise ou non une fois ses frais payés ; rien sans personne à payer. MyEdO/game#7976 */
 function besoinDesGages(s: Partie, { argent, jours }: DepartEnVue): BesoinDeLaRoute[] {
   const { noms, semaine, total } = gagesAVenir(s, jours);
@@ -110,7 +136,7 @@ export function preparatifsEnScene(s: Partie): PreparatifsEnScene | null {
   const cat = catalogueDu(s);
   const d = departEnVue({ ...s, catalogue: cat });
   if (!d) return null;
-  const besoins = [...besoinsDe(d, cat), ...besoinDesGages(s, d)];
+  const besoins = [...besoinDuVoyage(d, cat), ...besoinsDe(d, cat), ...besoinDesGages(s, d)];
   const manque = besoins.filter((b) => !b.couvert).map((b) => b.manque);
   return {
     titre: t('ecran.depart.titre', { lieu: d.vers }),

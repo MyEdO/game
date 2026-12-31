@@ -11,8 +11,12 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { talentQuiDispense } from '../../engine/talentsPossedes';
 import { condCtx, ccDuTesteur, conditionCtxDe } from '../bourseFlow';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { FlowTest, ConditionCtx } from '../../engine/flowCore';
 import { optionDOffice } from '../../engine/flowCore';
+import { passagesDuFlow, tiragesDuFlow } from '../../engine/tiragesDeFlow';
+import { resolveFormula } from '../../engine/formule';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { choiceStep, idDansLaSequence, openSequence, stepPrecision } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { offreDesOptions } from '../noeudDeChoix';
@@ -25,6 +29,13 @@ import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
 
+/** Les passages du nœud `noeud`, son nombre lu sur `referent`, et s'ils tirent des valeurs liées (`tires`) : ils rentrent
+ *  alors par la porte des dés. PUR. Lustria 83 l.145 */
+export function passagesDuNoeud(noeud: Extract<Flow, { kind: 'repeter' }>, referent: Combatant, catalogue: Catalogue): { passages: Flow; tires: boolean } {
+  const passages: Flow = { kind: 'sequence', etapes: passagesDuFlow(noeud, resolveFormula(noeud.fois, referent, undefined, undefined, undefined, undefined, undefined, {}, catalogue)) };
+  return { passages, tires: tiragesDuFlow(passages).definitions.size > 0 };
+}
+
 /** Le contexte des Conditions et des Tests d'un Flow : son porteur jugé seul (`ccDuTesteur`), sa bourse, ses objets, ses
  *  compétences, sous le contexte et les drapeaux de la compagnie de sa place (`conditionCtxDe`) ; porté pour sa compagnie
  *  (`pourSaCompagnie`), jugé sur elle. MyEdO/game#7012 ; MyEdO/game#7105 */
@@ -33,7 +44,8 @@ export function ccDuPorteurDuFlow(get: Get, porteur: PorteurDuFlow | undefined):
   const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
   const cc = !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
   const rune = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.rune;
-  return rune ? { ...cc, ouvrage: rune } : cc;
+  const cuvee = porteur?.cuvee;
+  return { ...cc, ...(rune ? { ouvrage: rune } : {}), ...(cuvee ? { cuvee } : {}) };
 }
 
 /** Ce que le journal dit du premier de `heros` qu'un Talent dispense du Test `test` (`talentQuiDispense`) ; `undefined` : il se jette. CRB 021 l.93 */

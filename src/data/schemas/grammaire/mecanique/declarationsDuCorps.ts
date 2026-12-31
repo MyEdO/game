@@ -16,7 +16,7 @@ export const DECLARATIONS_DU_CORPS = {
   /** `retire` : le dernier échec posé se retranche. LDB 18 l.328, l.332 ; SWC 06 l.109 ; TOS 21 l.7 */
   echecDExposition: nommerChamps(z.strictObject({ op: z.literal('echecDExposition'), volet: genreDExpositionSchema, remove: z.literal(true).optional() }), { op: { label: "opération"  }, volet: { label: "volet" }, remove: { label: "retranché", hint: "Le dernier Test d’Exposition raté ne compte plus" } }),
   /** DPG 34 l.201 */
-  weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard'), volet: genreDExpositionSchema.optional() }), { op: { label: "opération" }, volet: { label: 'exposition', hint: 'Absente : au froid comme à la chaleur' } }),
+  weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard'), volet: genreDExpositionSchema.optional(), tenue: z.literal(true).optional() }), { tenue: { label: 'le seul malus de qui est mal vêtu', hint: 'Absent : le Test entier est épargné' }, op: { label: "opération" }, volet: { label: 'exposition', hint: 'Absente : au froid comme à la chaleur' } }),
   noBreath: nommerChamps(z.strictObject({ op: z.literal('noBreath') }), { op: { label: "opération"  } }),
   noHunger: nommerChamps(z.strictObject({ op: z.literal('noHunger') }), { op: { label: "opération"  } }),
   /** LDB 10 l.137 */

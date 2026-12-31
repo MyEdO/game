@@ -3,21 +3,32 @@
  * `(get, set)` que combat/ : ouverture/réassort, panier, achat/vente/réparation, Marchandage
  * (Test opposé), Évaluation.
  */
+import { catalogueDu } from '../engine/catalogueDu';
 import { passifsPosesSur } from '../engine/suspension';
 import { objetsAuMonde } from '../engine/capabilities';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, ItemInstance, type Difficulty, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
+import { partDeReparation } from '../engine/items/etat';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
 import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf, unitesDuLot } from '../engine/items/gabarit';
-import { detecterLObjet, exclureLaMagie, jaugerLObjet, modeleSu, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
+import {
+  detecterLObjet,
+  exclureLaMagie,
+  jaugerLObjet,
+  modeleSu, porteUneAura,
+  reconnueParLeTalent,
+  resteAApprendre,
+  telQueSu,
+  toutApprendre,
+} from '../engine/items/connaissance';
 import { avecObjet } from '../engine/items/reception';
 import {
   lotsDeLObjet,
   objetsPris,
   prisesDesObjets,
-  prixListeDeLObjet,
+  enMetal, prixListeDeLObjet,
   partRestante,
   retirerLesUnites,
   unitesDeLObjet,
@@ -27,9 +38,9 @@ import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { refusDOter } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
 import { groupesDe } from '../engine/groups';
-import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
+import { effetActif, finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
-import { cleDuTravail, degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
+import { cleDuTravail, defautARabais, degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat, reparerARabais } from '../engine/repair';
 import { facteurDePrixALaNaissance, facteurDePrixDeLObjet, tailleALaNaissance, versionDeLObjet, versionnable, type SizeCategory } from '../engine/size';
 import { isHeld } from '../engine/weaponLoad';
 import {
@@ -49,15 +60,13 @@ import {
   type Applique,
   type ConnaissanceDObjet,
   type ObjetPossede,
-  type ObjetTenu,
 } from '../engine/faits';
 import { matieresEmployees, prixDeLaFiche, saitForger, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { sourceCombattant } from '../engine/psychology';
-import { accueilDuGroupe, refusDInteragir, sansLesHais } from './accueil';
+import { accueilDuGroupe, refusDesEvites, refusDInteragir, sansLesHais } from './accueil';
 import { ficheDuPnjDeScene, vendeurAuPreset } from './monde/sceneNpc';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
@@ -118,7 +127,7 @@ import { piloteIAAgit } from './netOwnership';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { idDObjet, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
@@ -182,7 +191,6 @@ import {
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDeLOffreDuService, refusDuService, type Echoppe, type EchoppeAchetable } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
-import { traitsDeDressage } from '../engine/possession';
 import { cederLesUnites, livrerLUnite, refusDeLUniteAuLieu, unitesAVendre, type UniteAVendre } from './commerceDesUnites';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
@@ -237,6 +245,8 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
 } from '../engine/journal';
+import { acquitterLeJugement, jugerLeDressage } from './dressageAuMarche';
+import { entrepris } from './gardesDuTest';
 
 /** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
 type LigneDeStock = { id: IdDArticle; qty: number };
@@ -556,13 +566,16 @@ const facteurDeLaTaille = (id: string, taille: SizeCategory | undefined, cat: Ca
   return (t && versionDeLObjet(taille, versionnable(t), cat)?.prix) ?? 1;
 }
 
+/** Celui dont l'achat du `contexte` lit le Statut (`acheteurDe`) ; `undefined` hors de « Tenir les comptes ». LDB 59 l.9-11 */
+const acheteurAuStatut = (contexte: ContexteDAchat, cat: Catalogue): Combatant | undefined => (marketRule(contexte.ent, 'tenirComptes', cat) ? acheteurDe(contexte, cat) : undefined);
+
 /** Le prix ordinaire de l'article et, si elle s'applique, la réduction d'une seule unité. CRB 047 l.41 */
 function tarifsDeLigne(m: MerchantState, id: string, contexte: ContexteDAchat, offrirLeRabais: boolean, cat: Catalogue, destinataire?: Combatant) {
   const { ent, party, facteurRegional, rabaisDIntermede } = contexte;
   const facteur = facteurRegional?.(id) ?? 1;
   // La version de Taille du destinataire, à défaut celui de la répartition. #4091
   const facteurDeTaille = facteurDeLaTaille(id, tailleDeLArticle(id, destinataire ?? party[0], cat), cat);
-  const acheteur = acheteurDe(contexte, cat);
+  const acheteur = acheteurAuStatut(contexte, cat);
   const unitaire = prixDeLigne(m, id, ent, acheteur, facteur, facteurDeTaille, cat);
   if (!offrirLeRabais || rabaisDIntermede?.articleId !== id || !unitaire || !toBrass(unitaire)) {
     return { unitaire };
@@ -625,7 +638,7 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
     ? contexte.refusAliments : null;
   const auDessusDuStatut = marketRule(contexte.ent, 'tenirComptes', cat)
     ? panier.flatMap((c, i) => (c.commande ? [] : tarifsDuPanier[i])).filter(({ unitaire }) => unitaire && toBrass(unitaire) > 0).length : 0;
-  const refusDesComptes = refusAuDessusDuStatut(acheteurDe(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
+  const refusDesComptes = refusAuDessusDuStatut(acheteurAuStatut(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
   const refus: RaisonDuRefus | null = !lignes.length ? { motif: 'panierVide' } : refusDuPrix ?? refusDesComptes ?? refusDeLaBourse ?? refusDeLaContrepartie(contexte.contrepartie, total);
   const rabaisApplique = !refus && lignes.some((l) => l.uniteEnRabais) ? rabaisDIntermede : undefined;
   return { lignes, total, refus, ...(rabaisApplique ? { rabaisApplique } : {}), ...(auDessusDuStatut ? { auDessusDuStatut } : {}) };
@@ -1016,11 +1029,11 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
 }
 
 /** Refus de `ouvrirLaBoutique` : la compagnie `compagnie` à aucun lieu, l'échoppe `echoppeId` absente de son lieu
- *  (`echoppesDuLieu`) ou fermée (`refusDuService`) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
-export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
+ *  (`echoppesDuLieu`) ou fermée (`refusDuService`), ou ses membres que tous évitent (`refusDesEvites`, VDM 78 l.117) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
+export function refusDeLaBoutique(s: Jeu & Partial<CatalogueDeLaPartie>, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
   if (!lieuDuGroupe(s, compagnie)) return { motif: 'horsDesLieux' };
   const svc = echoppesDuLieu(s, compagnie).find((x) => x.id === echoppeId);
-  return svc ? refusDuService(s, svc, compagnie) : { motif: 'etablissementInconnu', id: echoppeId };
+  return svc ? refusDuService(s, svc, compagnie) ?? refusDesEvites(effectifDeLaCompagnie(s, compagnie), dataLabel(svc.label), catalogueDu(s)) : { motif: 'etablissementInconnu', id: echoppeId };
 }
 
 /** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`)
@@ -1077,13 +1090,13 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, co
  *  laisse sans refus le devis des précédentes et d'elle, les autres sautées. La première à contrepartie, sinon la première ; valeur d'adaptation du but `commercer` : une compagnie
  *  acheteuse passe avant un marchand de scène. `undefined` : aucune prise, ou aucun étal n'en prend. Lu par le but
  *  `commercer` et par sa vente, qui vend exactement ces prises. PUR. Lustria 85 l.7 ; MyEdO/game#7016 ; MyEdO/game#7129 */
-export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; lots: { uid: string; heroId: string }[] } | undefined {
+export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; aContrepartie: boolean; lots: { uid: string; heroId: string }[] } | undefined {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, s.catalogue);
   const lots = effectifDeLaCompagnie(s, compagnie).flatMap((h) => objetsAuMonde(h).filter((it) => ficheDObjetPorte(it, resolveTrapping)?.valeurDeRevente).map((it) => ({ uid: it.uid, heroId: h.id })));
   const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
   const ici = lieuDuGroupe(la, compagnie);
   if (!lots.length || !ici) return undefined;
-  type Preneur = { etal: Echoppe; aContrepartie: boolean; lots: typeof lots };
+  type Preneur = NonNullable<ReturnType<typeof acheteurDesPrises>>;
   const preneurs = echoppesDuLieu(la, compagnie).filter((svc) => refusDuService(la, svc, compagnie) === null).flatMap((svc): Preneur[] => {
     const visite = visiteDUneEchoppeDuLieu(la, ici, svc, compagnie);
     if (!visite) return [];
@@ -1098,8 +1111,18 @@ export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu
     }
     return prises.length ? [{ etal: svc, aContrepartie: true, lots: prises }] : [];
   });
-  const preneur = preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
-  return preneur && { etal: preneur.etal, lots: preneur.lots };
+  return preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
+}
+
+/** Ceux des lieux `lieux` où la compagnie `compagnie` vendrait ses prises (`acheteurDesPrises`) : ceux d'une compagnie acheteuse, qui paie de sa bourse et garde l'objet à
+ *  son étal, sinon ceux d'un marchand de scène. Valeur d'adaptation. PUR. MyEdO/game#7129 ; MyEdO/game#8005 */
+export function debouchesDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieux: readonly IdDeLieu[]): IdDeLieu[] {
+  const preneurs = lieux.flatMap((lieu) => {
+    const vente = acheteurDesPrises(s, compagnie, lieu);
+    return vente ? [{ lieu, aContrepartie: vente.aContrepartie }] : [];
+  });
+  const aContrepartie = preneurs.filter((p) => p.aContrepartie);
+  return (aContrepartie.length ? aContrepartie : preneurs).map((p) => p.lieu);
 }
 
 /** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie : tout achat qui n'est pas un objet, et chaque
@@ -1120,7 +1143,7 @@ export function selectionDuLieu(s: EtatDeLEtal, heroId: string): SelectionDuJeu 
 const MERCHANT_RAGOT_KIND = 'marchand-ragot';
 export const MERCHANT_BARGAIN_KIND = 'marchand-marchandage';
 const MERCHANT_APPRAISE_KIND = 'marchand-evaluation';
-const MERCHANT_DRESSAGE_KIND = 'marchand-dressage';
+export const MERCHANT_DRESSAGE_KIND = 'marchand-dressage';
 const MERCHANT_INSPECTION_KIND = 'marchand-inspection';
 
 /** Continuation PARTAGÉE (jet réussi/raté OU absence de candidat au Ragot) : la journée passée (LDB 59 l.50), dont l'horloge
@@ -1288,7 +1311,7 @@ function payerLesAchats(get: Get, set: Set): void {
     ...encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, total), { libelle: t('mf.achat') }), ...rabais, ...duJour,
     ...commandes.map(({ id, hero }): EntreeDuJournal => ({ sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(hero, { trapping: parseRefKey(id).id, nom: dataLabel(garanti(catalogEntryOf(id, cat), id, 'article commandé').label) }, 1), nom: nomDe(hero) })),
   ]);
-  if (cart.every((c) => c.pour?.length === c.qty) && distribution.length === staged.length) remettreTout(get, set, distribution);
+  if ((contexte.receveurs.length === 1 || cart.every((c) => c.pour?.length === c.qty)) && distribution.length === staged.length) remettreTout(get, set, distribution);
   else remettreAQuiPeut(get, set);
 }
 
@@ -1350,7 +1373,7 @@ function ligneReaffectee(get: Get, set: Set, d: LigneDeRepartition, heroId: stri
   if (taille === d.prix.taille) return { ...d, heroId };
   const contexte = contexteDAchat(s, m, cat);
   const prix = (version: SizeCategory | undefined) =>
-    toBrass(prixDeLigne(m, id, contexte.ent, acheteurDe(contexte, cat), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
+    toBrass(prixDeLigne(m, id, contexte.ent, acheteurAuStatut(contexte, cat), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
   if (!reglerLEcartDeTaille(get, set, m, contexte, heroId, prix(taille) - prix(d.prix.taille), d.item.label)) return null;
   return { ...d, heroId, prix: { facteur: d.prix.facteur, ...(taille ? { taille } : {}) } };
 }
@@ -1904,12 +1927,12 @@ function vendreLeLot(get: Get, set: Set): void {
 }
 
 /** Coût de réparation d'un objet endommagé (LDB 63 l.62 ; LDB 62 l.133), ou de l'ajustement d'une armure au héros `pour`
- *  (ADE3 22 l.27), au prix des matériaux du lieu (LSS 41 l.101) — SOURCE UNIQUE lue par `reparerLObjet` et l'écran du
+ *  (ADE3 22 l.27), à moitié prix sous `aRabais` (VDM 75 l.284), au prix des matériaux du lieu (LSS 41 l.101) — SOURCE UNIQUE lue par `reparerLObjet` et l'écran du
  *  marchand. */
-export function coutDeReparation(s: EtatDuMarche, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): Money {
+export function coutDeReparation(s: EtatDuMarche, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant, aRabais = false): Money {
   const fiche = ficheDObjetPorte(item, resolveTrapping) ?? catalogEntryOf(item.trappingId ?? '', cat);
   const su = telQueSu(item);
-  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, fiche && item.nomTu === undefined ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(su, cat) : 0, cat, pour)));
+  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, fiche && item.nomTu === undefined ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(su, cat) : 0, cat, pour, aRabais)));
 }
 
 /** Qui paie le travail d'un artisan pour l'objet de `hero` à l'étal de la visite `m` : lui, ou la cotisation de sa compagnie s'il tient sa
@@ -1919,20 +1942,21 @@ const cotisationDuTravail = (s: Jeu, m: Pick<MerchantState, 'compagnie'>, hero: 
 
 /** Refus de réparer `item`, ou de l'ajuster au héros `pour`, aux frais de qui paie (`cotisationDuTravail`) : la raison affichée, ou `null`. Tombe dans
  *  `reparerLObjet`, lu par l'écran. */
-export function refusDeReparation(s: Jeu, m: Pick<MerchantState, 'compagnie'>, hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): RaisonDuRefus | null {
-  return refusDuMontant(s, coutDeReparation(s, item, resolveTrapping, cat, pour), cotisationDuTravail(s, m, hero)) && { motif: pour ? 'bourseInsuffisantePourLAjustement' : 'bourseInsuffisantePourLaReparation', objet: dataLabel(item.label) };
+export function refusDeReparation(s: Jeu, m: Pick<MerchantState, 'compagnie'>, hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant, aRabais = false): RaisonDuRefus | null {
+  return refusDuMontant(s, coutDeReparation(s, item, resolveTrapping, cat, pour, aRabais), cotisationDuTravail(s, m, hero)) && { motif: pour ? 'bourseInsuffisantePourLAjustement' : 'bourseInsuffisantePourLaReparation', objet: dataLabel(item.label) };
 }
 
 /** Chaque travail d'un artisan pour un membre de la compagnie de la visite `m` (MyEdO/game#5251 ; MyEdO/game#5214), sous sa
- *  clé `cle` (`cleDuTravail`) : un objet abîmé à réparer, ses engins de siège compris (`exemplairesDuHeros`), une armure qui va mal à son porteur à lui ajuster (`pour`, `essaiPour`) ; avec ce
+ *  clé `cle` (`cleDuTravail`) : un objet abîmé ou hors d'usage à réparer, celui-ci au prix plein ou à moitié prix (`aRabais`), ses engins de siège compris (`exemplairesDuHeros`), une armure qui va mal à son porteur à lui ajuster (`pour`, `essaiPour`) ; avec ce
  *  qui le refuse : une arme réduite à l'état improvisé (`isRepairable`), le bien d'un homme de main (`refusDePrendreALHomme`), puis la bourse de son porteur
- *  (`refusDeReparation`). ADE3 22 l.27 */
-export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): { cle: string; hero: Combatant; item: ItemInstance; pour?: Combatant; refus: RaisonDuRefus | null }[] {
+ *  (`refusDeReparation`). ADE3 22 l.27 ; VDM 75 l.284 */
+export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): { cle: string; hero: Combatant; item: ItemInstance; pour?: Combatant; aRabais?: true; refus: RaisonDuRefus | null }[] {
   const contrepartie = contrepartieDeLEtal(s, m);
-  const refusDuPrix = (hero: Combatant, item: ItemInstance, pour?: Combatant) =>
-    refusDePrendreALHomme(s, hero, [item]) ?? refusDeReparation(s, m, hero, item, resolveTrapping, cat, pour) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(s, item, resolveTrapping, cat, pour));
+  const refusDuPrix = (hero: Combatant, item: ItemInstance, pour?: Combatant, aRabais = false) =>
+    refusDePrendreALHomme(s, hero, [item]) ?? refusDeReparation(s, m, hero, item, resolveTrapping, cat, pour, aRabais) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(s, item, resolveTrapping, cat, pour, aRabais));
   return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => exemplairesDuHeros(s, hero).flatMap((item) => [
-    ...(degatsSubis(item) > 0 ? [{ cle: cleDuTravail(item.uid, false), hero, item, refus: isRepairable(item) ? refusDuPrix(hero, item) : { motif: 'irreparable' as const, objet: dataLabel(item.label) } }] : []),
+    ...(degatsSubis(item) > 0 || partDeReparation(item, cat) !== undefined ? [{ cle: cleDuTravail(item.uid, false), hero, item, refus: isRepairable(item) ? refusDuPrix(hero, item) : { motif: 'irreparable' as const, objet: dataLabel(item.label) } }] : []),
+    ...(defautARabais(item, cat) ? [{ cle: cleDuTravail(item.uid, false, true), hero, item, aRabais: true as const, refus: refusDuPrix(hero, item, undefined, true) }] : []),
     ...(essaiPour(item, hero, cat) === 'mal' ? [{ cle: cleDuTravail(item.uid, true), hero, item, pour: hero, refus: refusDuPrix(hero, item, hero) }] : []),
   ]));
 }
@@ -1944,11 +1968,11 @@ function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
   const cat = s.catalogue;
   const etal = garanti(s.merchant, 'marchand', 'échoppe ouverte');
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const { hero, item, pour } = garanti(objetsAReparer(s, etal, resolveTrapping, cat).find((o) => o.cle === cle), cle, 'travail de l’artisan');
-  const cout = coutDeReparation(s, item, resolveTrapping, cat, pour);
+  const { hero, item, pour, aRabais } = garanti(objetsAReparer(s, etal, resolveTrapping, cat).find((o) => o.cle === cle), cle, 'travail de l’artisan');
+  const cout = coutDeReparation(s, item, resolveTrapping, cat, pour, aRabais);
   const debits = garanti(payFromGroup(get, set, cout, { motif: 'reparation' }, cotisationDuTravail(s, etal, hero)), cle, 'réparation payée (`objetsAReparer`)');
   const contrepartie = contrepartieDeLEtal(s, etal);
-  set((s) => ecrireLExemplaire(s, hero.id, item.uid, (it) => remettreEnEtat(it, cat, undefined, pour), cat));
+  set((s) => ecrireLExemplaire(s, hero.id, item.uid, (it) => (aRabais ? reparerARabais(it, cat) : remettreEnEtat(it, cat, undefined, pour)), cat));
   const source = { libelle: t(pour ? 'mf.ajustement' : 'mf.reparation') };
   get().ecrireAuJournal([
     ...encaisserALEtal(get, set, contrepartie, debits, cout, source),
@@ -2111,14 +2135,15 @@ export function refusDeDetection(
 /** Ouvre l'Évaluation ou la Détection d'artefact de `aEvaluer` (`cibleAEvaluer`), objet d'inventaire ou ligne de butin
  *  encore en fenêtre : une étape de groupe, que le groupe tente à l'Évaluation, et les porteurs du Talent qui ne l'ont
  *  pas tentée à la Détection. LDB 59 l.41 ; LDB 10 l.334 ; LDB 12 l.187-200 */
-function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation, cible: CibleDEvaluation): void {
+function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation, { cible, objet }: Pick<NonNullable<ReturnType<typeof cibleAEvaluer>>, 'cible' | 'objet'>): void {
   const { party, catalogue: cat } = get();
   const step = monoStep({
     id: idDansLaSequence(get, MERCHANT_APPRAISE_KIND, 'test'),
     kind: MERCHANT_APPRAISE_KIND,
     label: composeRollLabel(undefined, cible.label, APPRAISE_SKILL[mode], cat),
     groupe: { membres: mode === 'detection' ? sansDetection(party, cible, cat) : party },
-    test: APPRAISE_SKILL[mode], ...(mode === 'detection' ? { contexte: 'artefactMagique' as const } : {}),
+    test: APPRAISE_SKILL[mode],
+    ...(mode === 'detection' ? { contexte: 'artefactMagique' as const } : enMetal(objet, cat) ? { contexte: 'objetEnMetal' as const } : {}), // LDB 10 l.334 ; VDM 31 l.27
     difficulty: 'intermediaire',
     stake: stakeRef('flux', mode === 'detection' ? 'evaluation-detecter' : 'evaluation-evaluer', undefined, cat),
     meta: { aEvaluer, mode },
@@ -2134,23 +2159,28 @@ function cibleAEvaluer(s: Jeu & CatalogueDeLaPartie, uid: string, cat: Catalogue
   if (item) return { target: { itemUid: uid }, cible: { ...item, label: itemLabel(item, cat) }, objet: item };
   for (const scope of ['butin', 'victoire'] as const) {
     const ligne = ligneDuButin(s, scope, uid);
-    if (ligne) return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), objet: objetsDeLaLigne(s, ligne)[0] };
+    if (!ligne) continue;
+    return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(s, ligne), objet: objetsDeLaLigne(s, ligne)[0] };
   }
   return null;
 }
 
 /** Ce que lit le refus d'une Évaluation : le nom de la cible, la Détection déjà tentée et le jour de l'Évaluation
  *  manquée. */
-type CibleDEvaluation = CibleDeDetection & { label: string; appraiseTriedDay?: number };
+type CibleDEvaluation = CibleDeDetection & { label: string; appraiseTriedDay?: number; qualities?: ItemInstance['qualities'] };
 
 /** La cible d'Évaluation d'une ligne de butin : l'objet que son lot transfère, sinon son Effet d'origine, sous le nom de
- *  la ligne. */
-export const cibleDeLaLigne = (g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label });
+ *  la ligne, avec les Qualités qu'il a. VDM 77 l.24 */
+export const cibleDeLaLigne = (s: Parameters<typeof objetsDeLaLigne>[0], g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label, qualities: objetsDeLaLigne(s, g)[0]?.qualities });
 
 /** Les jours qui restent, au jour `jour`, avant de retenter l'Évaluation manquée de `cible` (règle maison
  *  `marche-evaluation-delai-jours`) ; 0 : elle se retente. */
-const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>, jour: number, cat: Catalogue): number =>
+export const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>, jour: number, cat: Catalogue): number =>
   (cible.appraiseTriedDay === undefined ? 0 : Math.max(0, cible.appraiseTriedDay + Number(regle('marche-evaluation-delai-jours', cat)) - jour));
+
+/** Le membre valide de `party` à qui son Talent dit à la vue ce qu'est `cible` (`reconnueParLeTalent`). VDM 77 l.24 */
+const quiReconnait = (party: readonly Combatant[], { qualities }: Pick<CibleDEvaluation, 'qualities'>, cat: Catalogue): Combatant | undefined =>
+  qualities && party.find((h) => !isOutOfAction(h) && reconnueParLeTalent({ qualities }, h, cat));
 
 /** Refus de l'Évaluation (`evaluation`) ou de la Détection d'artefact (`detection`) de `cible` au jour `jour` : manquée trop
  *  récemment (règle maison `marche-evaluation-delai-jours`), personne ne peut la tenter (LDB 09 l.30), ou chaque
@@ -2158,6 +2188,7 @@ const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>,
 export function refusDEvaluation(
   party: Combatant[], cible: CibleDEvaluation, mode: ModeDEvaluation, jour: number, cat: Catalogue = catalogueDuProcessus(),
 ): RaisonDuRefus | null {
+  if (quiReconnait(party, cible, cat)) return null;
   if (mode === 'detection') return refusDeDetection(party, cible, cat);
   const jours = joursAvantDeRetenter(cible, jour, cat);
   return jours > 0 ? { motif: 'evaluationARetenter', objet: dataLabel(cible.label), jours } : appraiseRefus(party, cat);
@@ -2171,7 +2202,14 @@ export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigne
   const cible = cibleAEvaluer(get(), aEvaluer, cat);
   if (!cible) return void refuserGeste(get, set, { motif: 'objetSansPorteur' });
   if (refuseSi(get, set, (s) => refusDEvaluation(s.party, cible.cible, mode, dayIndex(s.gameTime), cat))) return;
-  openAppraise(get, set, aEvaluer, mode, cible.cible);
+  const temoin = quiReconnait(get().party, cible.cible, cat);
+  if (temoin) {
+    const su = structuredClone(cible.objet);
+    patchAppraiseTarget(get, set, cible.target, { apprendre: (it) => void toutApprendre(it, cat) });
+    get().ecrireAuJournal(entreeDeFait(temoin, faitDeConnaissance(temoin, objetTenu(su), toutApprendre(su, cat))));
+    return;
+  }
+  openAppraise(get, set, aEvaluer, mode, cible);
 }
 
 /** La ligne `uid` du butin `scope` encore en fenêtre. */
@@ -2249,72 +2287,6 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
   const truePriceBrass = fiche ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(objet, cat) : 0;
   if (truePriceBrass <= 0) return apprend({ issue: 'evaluee', valeur: 1 });
   return apprend({ issue: 'evaluee', valeur: 1, estimation: appraiseEstimate((fiche?.availability ?? null) as Parameters<typeof appraiseEstimate>[0], truePriceBrass) });
-}
-
-/** Les bêtes au rayon de l'échoppe `m`. AA 68 l.5 */
-export const betesDuRayon = (m: MerchantState, cat: Catalogue): IdDArticle[] =>
-  m.stock.filter((l) => l.qty > 0 && catalogEntryOf(l.id, cat)?.unit?.kind === 'bete').map((l) => l.id);
-
-/** La créature de l'article `id`, une bête du rayon. */
-const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
-  const bete = garanti(catalogEntryOf(id, cat)?.unit, id, 'bête du rayon');
-  return garanti(entreeDe('creatures', bete.id, cat), id, 'fiche de la bête');
-};
-
-/** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 68 l.5 */
-function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
-  const { traits, purchase } = beteDeLArticle(id, cat);
-  return traitsDeDressage([...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])], cat).map((id) => ({ id }));
-}
-
-/** Les Traits Dressé que le groupe a reconnus à la bête `id` de l'échoppe `m` ; `null` : personne ne les a jugés. AA 68 l.5 */
-export const dressagesReconnus = (s: Pick<Jeu, 'merchantStocks'>, m: MerchantState, id: IdDArticle, cat: Catalogue): { id: string }[] | null =>
-  (s.merchantStocks[m.entityId]?.dressages?.[id] === 'reconnu' ? dressagesDe(id, cat) : null);
-
-/** Le Test de `juger-le-dressage`, à la Spécialisation de la bête `id`. AA 68 l.5 ; LDB 09 l.200-204 */
-function testDuDressage(id: IdDArticle, cat: Catalogue) {
-  const spec = beteDeLArticle(id, cat).specialisationDeDressage;
-  const test = testDeRegle('juger-le-dressage', 'juger', cat);
-  return { ...test, skill: { ...garanti(test.skill, 'juger-le-dressage', 'Compétence du jugement'), ...(spec ? { spec } : {}) } };
-}
-
-/** Refus de juger le dressage de la bête `id` au rayon de `m` : reconnu, manqué trop récemment (règle maison
- *  `marche-evaluation-delai-jours`), ou personne ne peut le tenter ; `null` sinon. AA 68 l.5 ; LDB 09 l.30 */
-export function refusDeJugerLeDressage(s: Jeu, m: MerchantState, id: IdDArticle, cat: Catalogue): RaisonDuRefus | null {
-  const objet = dataLabel(garanti(catalogEntryOf(id, cat), id, 'bête du rayon').label);
-  const deja = s.merchantStocks[m.entityId]?.dressages?.[id];
-  if (deja === 'reconnu') return { motif: 'dressageJuge', objet };
-  const jours = joursAvantDeRetenter({ appraiseTriedDay: deja }, dayIndex(s.gameTime), cat);
-  if (jours > 0) return { motif: 'evaluationARetenter', objet, jours };
-  const { skill } = testDuDressage(id, cat);
-  return porteursDeLaVisite(s, m).some((h) => peutTenter(h, { skill }, cat)) ? null : refusPersonneNePeutTenter({ skill });
-}
-
-/** Ouvre le Test de Dressage que la compagnie de la visite tente sur la bête `id` du rayon. AA 68 l.5 ; LDB 12 l.187-200 */
-function jugerLeDressage(get: Get, set: Set, id: IdDArticle): void {
-  const s = get(), cat = s.catalogue;
-  const m = garanti(s.merchant, 'marchand', 'échoppe ouverte');
-  const { label, difficulty, skill } = testDuDressage(id, cat);
-  const titre = stepDetail(dataLabel(label), dataLabel(garanti(catalogEntryOf(id, cat), id, 'bête du rayon').label));
-  const step = monoStep({
-    id: idDansLaSequence(get, MERCHANT_DRESSAGE_KIND, 'test'), kind: MERCHANT_DRESSAGE_KIND, label: titre,
-    groupe: { membres: porteursDeLaVisite(s, m) }, test: { skill }, difficulty,
-    stake: derivedStake({ kind: 'regle', id: 'juger-le-dressage' }, cat), meta: { bete: id, entityId: m.entityId },
-  }, cat);
-  ouvrirLEtape(get, set, garanti(step, id, 'étape du dressage jugé (`refusDeJugerLeDressage`)'), titre);
-}
-
-/** L'application du dressage jugé `step` : reconnu, ou manqué ce jour. AA 68 l.5 ; LDB 12 l.94 */
-function acquitterLeJugement(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
-  const cat = get().catalogue;
-  const id = String(step.meta?.bete), echoppe = String(step.meta?.entityId);
-  const { success, sl } = step.result;
-  if (!success && sl >= 0) return [];
-  set((s) => ({ merchantStocks: { ...s.merchantStocks, [echoppe]: { ...s.merchantStocks[echoppe], dressages: { ...s.merchantStocks[echoppe]?.dressages, [id]: success ? 'reconnu' as const : dayIndex(s.gameTime) } } } }));
-  if (!success) return [];
-  const qui = garanti(step.actorId ? membreParId(get(), step.actorId) : undefined, step.actorId, 'jeteur du dressage jugé');
-  const bete: ObjetTenu = { id, nom: dataLabel(garanti(catalogEntryOf(id, cat), id, 'bête jugée').label) };
-  return [entreeDeFait(qui, faitDeConnaissance(qui, bete, { issue: 'dressageJuge', valeur: 1, dressages: dressagesDe(id, cat) }))];
 }
 
 export function creerActionsDuMarchand(get: Get, set: Set) {
@@ -2419,7 +2391,7 @@ export const TABLES = {
       }, cat);
       return ragot ? { insert: [ragot] } : {};
     },
-    [MERCHANT_GUILD_GOSSIP]: (get, _set, step) => {
+    [MERCHANT_GUILD_GOSSIP]: entrepris((get, _set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta, get().catalogue);
       if (!recours || !step.result) return {};
       if (!step.result.success) return {};
@@ -2432,7 +2404,7 @@ export const TABLES = {
         meta: recours.meta,
       });
       return { insert: [relance] };
-    },
+    }),
     [MERCHANT_GUILD_AVAILABILITY]: (get, set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta, get().catalogue);
       if (!recours || !step.result?.success) return {};
@@ -2453,7 +2425,7 @@ export const TABLES = {
       const base = step.de?.result?.total;
       return recours && base !== undefined ? stockApresRecours(set, recours, base) : {};
     },
-    [MERCHANT_RAGOT_KIND]: (get, set, step, actor) => {
+    [MERCHANT_RAGOT_KIND]: entrepris((get, set, step, actor) => {
       if (!step.result) return {};
       const meta = step.meta ?? {};
       const entityId = String(meta.entityId ?? '');
@@ -2464,13 +2436,13 @@ export const TABLES = {
       if (!gossipDay) return {};
       const qui = garanti(actor, step.id, 'jeteur du Ragot réussi');
       return { applique: [entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: qui.id, nom: nomDe(qui) }, pct: availabilitySearchBonus({ gossipDay }) })] };
-    },
-    [MERCHANT_BARGAIN_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {}),
-    [MERCHANT_APPRAISE_KIND]: (get, set, step) => {
+    }),
+    [MERCHANT_BARGAIN_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {})),
+    [MERCHANT_APPRAISE_KIND]: entrepris((get, set, step) => {
       const evaluee = cibleAEvaluer(get(), String(step.meta?.aEvaluer), get().catalogue);
       return estJete(step.result) && evaluee ? { applique: acquitterLEvaluation(get, set, { ...step, result: step.result }, evaluee) } : {};
-    },
-    [MERCHANT_INSPECTION_KIND]: (get, set, step) => {
+    }),
+    [MERCHANT_INSPECTION_KIND]: entrepris((get, set, step) => {
       const { merchant } = get();
       const porte = objetDUnMembre(get(), String(step.meta?.aEvaluer));
       if (!merchant || !porte || !estJete(step.result)) return {};
@@ -2482,8 +2454,8 @@ export const TABLES = {
       if (suivante) return { insert: [suivante] };
       (step.meta?.mode === 'troc' ? troquerLesObjets : vendreLeLot)(get, set);
       return {};
-    },
-    [MERCHANT_DRESSAGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {}),
+    }),
+    [MERCHANT_DRESSAGE_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {})),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [MERCHANT_BARGAIN_KIND]: (s, step, cat: Catalogue) => prixDuMarchandage(s, step, cat).applique,

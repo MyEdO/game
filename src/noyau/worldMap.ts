@@ -51,7 +51,6 @@ import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
 import { normalizeScene, reposDeLaScene } from './monde/scene';
-import { memoByRef } from './monde/sceneMemo';
 import type { PortProfile } from '../engine/seaVoyage';
 import { findCargoEntryById, isEchangeable } from '../engine/cargo';
 import { type LandMarketProfile } from '../engine/landCargo';
@@ -571,6 +570,12 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
 export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
   villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
+/** Les lieux de la même ville que le lieu `lieu` (`villeDuLieu`), lui compris ; lui seul hors de toute ville. PUR. */
+export function lieuxDeLaVille(carte: WorldMap | null | undefined, lieu: IdDeLieu): MapPlace[] {
+  const ville = villeDuLieu(carte, lieu);
+  return (carte?.places ?? []).filter((p) => p.id === lieu || (ville !== undefined && villeDuLieu(carte, p.id) === ville));
+}
+
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
   return ligneeDeRegion(carte?.regions ?? [], region);
@@ -1066,12 +1071,6 @@ export function distancesDepuis<N extends string, A>(
 export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
   routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
 
-/** Les lieux de la carte `map` que ses routes relient à `depuis`, lui compris, du plus proche au plus lointain en
- *  kilomètres (`distancesDepuis`), à égalité par id. PUR. */
-export const lieuxParDistance = (map: WorldMap, depuis: IdDeLieu): IdDeLieu[] =>
-  [...distancesDepuis(depuis, (l) => arcsDesRoutes(routesFrom(map, l), l, (r) => kmDeLaRoute(map, r))).distance]
-    .sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
-
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */
 export const CADRE = { w: 100, h: 64 } as const;
@@ -1085,38 +1084,6 @@ export const auCadre = (p: { x: number; y: number }): { x: number; y: number } =
 
 /** Le point `q` du cadre de la carte (`CADRE`), en unités de la position d'un lieu : l'inverse d'`auCadre`. */
 export const enPosition = (q: { x: number; y: number }): { x: number; y: number } => ({ x: (q.x * UNITES_DU_PLAN_DE_CARTE) / CADRE.w, y: (q.y * UNITES_DU_PLAN_DE_CARTE) / CADRE.h });
-
-/** Les points où passe la route `route` au cadre `cadre` de la carte `carte` (`MapRoute.points`) ; aucun hors du sien (`cadreDe`). PUR. MyEdO/game#5629 */
-export const pointsPosesDeLaRoute = (carte: WorldMap, route: MapRoute, cadre: IdDeRegion | null): NonNullable<MapRoute['points']> =>
-  (route.points && cadreDe(carte, { route: route.id }) === cadre ? route.points : []);
-
-/** La longueur, en unités du cadre (`CADRE`), de la route `route` au cadre `cadre` de la carte `carte`, entre ses `noeuds` et par
- *  ses points (`pointsPosesDeLaRoute`) ; 0 sans ses deux bouts. PUR. MyEdO/game#5629 */
-export function longueurTracee(carte: WorldMap, route: MapRoute, cadre: IdDeRegion | null, noeuds: ReturnType<typeof noeudsDuCadre>): number {
-  const [a, b] = [noeuds.get(route.a.id), noeuds.get(route.b.id)];
-  if (!a || !b) return 0;
-  const trace = [a.pos, ...pointsPosesDeLaRoute(carte, route, cadre), b.pos].map(auCadre);
-  return trace.slice(1).reduce((n, q, i) => n + Math.hypot(q.x - trace[i].x, q.y - trace[i].y), 0);
-}
-
-/** Les kilomètres, au moins un, de chaque route du monde (`cadreDe`) qui n'en pose pas (`MapRoute.km`) : la longueur de son
- *  tracé (`longueurTracee`) à l'échelle de la carte (`WorldMap.echelle`) ; aucun sans échelle. MyEdO/game#5629 */
-const kmMesures = memoByRef((carte: WorldMap): ReadonlyMap<string, number> => {
-  const { echelle } = carte;
-  if (echelle === undefined) return new Map();
-  const noeuds = noeudsDuCadre(carte, null);
-  return new Map(carte.routes.filter((r) => r.km === undefined && cadreDe(carte, { route: r.id }) === null)
-    .map((r) => [r.id, Math.max(1, Math.round(longueurTracee(carte, r, null, noeuds) * echelle))]));
-});
-
-/** Les kilomètres que mesure le tracé de la route `route` de la carte `carte` (`kmMesures`) ; `undefined` quand elle pose les
- *  siens, ou qu'une carte en cours d'édition n'en mesure aucun. PUR. MyEdO/game#5629 */
-export const kmDuTrace = (carte: WorldMap, route: Pick<MapRoute, 'id'>): number | undefined => kmMesures(carte).get(route.id);
-
-/** La distance de la route `route` de la carte `carte`, en kilomètres, en milles par la mer (`routeEnMer`) : la sienne
- *  (`MapRoute.km`), sinon celle de son tracé (`kmDuTrace`). PUR. LDB 51 l.178 ; MyEdO/game#5629 */
-export const kmDeLaRoute = (carte: WorldMap | null, route: Pick<MapRoute, 'id' | 'km'>): number =>
-  route.km ?? garanti(kmDuTrace(garanti(carte, route.id, 'carte de la route'), route), route.id, 'distance de la route');
 
 /** La largeur du symbole d'un lieu (`PlanDeLaCarte.symbole`), en fraction de la largeur du plan. */
 export const LARGEUR_DU_SYMBOLE = 0.042;

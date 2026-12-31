@@ -19,6 +19,7 @@ import { cerne } from '../data/schemas/motifs/formes';
 import { croisement, dansLeContour, enveloppeConvexe } from '../geometry/contour';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
+import { pointsPosesDeLaRoute } from './mesureDesRoutes';
 import {
   CADRE,
   RAYON_DU_LIEU,
@@ -27,7 +28,6 @@ import {
   distancesDepuis,
   enPosition,
   lignee,
-  pointsPosesDeLaRoute,
   routeEnMer,
   type MapPlace,
   type MapRoute,

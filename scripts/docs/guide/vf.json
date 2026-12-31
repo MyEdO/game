@@ -25,7 +25,9 @@
     "surchauffe": "L'eau bouillante jaillit de la chaudière. Tous ceux qui sont à bord subissent **1d10 Dégâts**, réduits par leur Bonus d'Endurance et leur armure. La pression maximale du tank baisse de **1** par surchauffe. En voyage, il perd 1,6 km par heure, par surchauffe.\n\n**La réparer :** une heure de travail et un **Test de Métier (Ingénieur) Intermédiaire (+0)**.",
     "epave": "Le tank est à 0 Blessure. Il ne gagne plus de Points de Vapeur, n'en dépense plus et ne sert plus à rien tant qu'un atelier ne l'a pas réparé.",
     "acces-detruit": "La trappe ou la porte du tank a sauté. Les ennemis peuvent maintenant attaquer directement ceux qui sont dedans.",
-    "betes-perdues": "La bête qui portait ou tirait le navire est morte. Il ne bouge plus."
+    "betes-perdues": "La bête qui portait ou tirait le navire est morte. Il ne bouge plus.",
+    "greement-arrache": "Un coup de vent a arraché les cordages de la voile. Le bateau n'avance plus tant qu'on ne l'a pas réparé.",
+    "rame-brisee": "Une bête a croqué une des rames. **−1 DR** aux Tests pour manœuvrer le bateau, jusqu'à la réparation."
   },
   "psychologies": {
     "frenesie": "**Entrer en Frénésie :** à ton Tour, **Test de Force Mentale** réussi.\n\n**Tant qu'elle dure :** immunisé à toute autre Psychologie, une attaque de corps à corps gratuite par Round, **+1 Dégât** au corps à corps. Tu dois aller vers l'ennemi le plus proche et l'attaquer : ton Mouvement et ton Action ne servent qu'à ça.\n\n**Fin :** quand les ennemis proches sont vaincus, ou si tu deviens *Sonné* ou *Inconscient*. Tu gagnes 1 État *Exténué*.",
@@ -3904,22 +3906,6 @@
     "jarre-a-douleur": "La cible réussit un **Test de Calme Difficile (−20)** ou croit subir une blessure terrible. Tire une Localisation et une Blessure critique comme si elle venait de l'avoir : elle ne perd ni Blessure ni sang, mais subit tous les autres effets pendant la durée, membre perdu compris. À la fin tout cesse. Si le MJ le juge, il lui reste 1 État *Sonné*.",
     "invocation-sans-nom": "Tu prépares un cercle large de ton Bonus de Force Mentale en mètres, au plus. Fais un **Test de Calme Intermédiaire (+0)**, puis lance **1d10** et ajoute les DR de ce Test :\n\n| Total | Ce qui vient | Son attitude | Ce qu'elle veut |\n|---|---|---|---|\n| −5 ou moins | Le membre d'un démon majeur, qui te saisit et t'emporte chez lui | hostile | Ta chair, ton sang et ton âme |\n| −4 à 0 | Un démon mineur, ou un esprit puissant (*Spectre de cairn*, *Banshee*) | hostile | Le sacrifice immédiat de 1d10 êtres doués de raison |\n| 1 à 4 | Un démon mineur ou un esprit puissant | neutre | Le sacrifice d'un seul |\n| 5 à 9 | Un démon mineur ou un esprit puissant | favorable | La promesse d'un sacrifice ou d'un grand service |\n| 10 ou plus | Un démon majeur, qui préfère parler que te tuer | neutre si on lui donne ce qu'il veut, sinon hostile | Un grand service, comme fonder un culte à son nom, et ton essence à l'heure de ta mort |\n\nTu ne choisis ni ce qui vient, ni ce que cela fait ; en échange de son aide, cela demande presque toujours quelque chose.\n\nLe sort dure tant que l'entité reste dans le cercle. Si elle en sort, il lui reste autant de Rounds que son Bonus de Force Mentale, 1 au moins.",
     "eveiller-l-idole": [
-      "",
-      "**Il te faut** une statue de Gork (ou Mork) assez grande et assez lourde.\n\n**À chaque Round de Focalisation** : **Test de Résistance Accessible (+20)**, ou tu perds pour toujours 1 point de Force ou d'Endurance.\n\nRéussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
-      null,
-      {
-        "Rituel": null
-      }
-    ],
-    "eveiller-l-idole-enorme": [
-      "",
-      "**Il te faut** une statue de Gork (ou Mork) assez grande et assez lourde.\n\n**À chaque Round de Focalisation** : **Test de Résistance Accessible (+20)**, ou tu perds pour toujours 1 point de Force ou d'Endurance.\n\nRéussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
-      null,
-      {
-        "Rituel": null
-      }
-    ],
-    "eveiller-l-idole-monstrueuse": [
       "",
       "**Il te faut** une statue de Gork (ou Mork) assez grande et assez lourde.\n\n**À chaque Round de Focalisation** : **Test de Résistance Accessible (+20)**, ou tu perds pour toujours 1 point de Force ou d'Endurance.\n\nRéussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
       null,

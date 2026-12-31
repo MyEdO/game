@@ -733,8 +733,11 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 
 /** Les Compétences (≥ 1 avance) du héros `c` que couvre une voie du Test de l'Activité `def`, dans l'ordre de sa fiche.
  *  LDB 23 l.74 ; CRB 048 l.100 */
-export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'test'>): SkillInstance[] {
-  return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+export const metiersAppris = (c: Combatant, def: Pick<ActivityDef, 'test'>): SkillInstance[] => competencesApprises(c, testsDeLActivite(def));
+
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre l'une des `voies`, dans l'ordre de sa fiche. LDB 23 l.74 ; VDM 75 l.238-247 */
+export function competencesApprises(c: Combatant, voies: readonly { skill?: Parameters<typeof refCouvre>[0] }[]): SkillInstance[] {
+  return c.skills.filter((s) => (s.advances ?? 0) > 0 && voies.some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
 type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType' | 'weaponGroup'>;
@@ -1063,7 +1066,7 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation' | 'horsCommerce' | 'qualities'> | undefined {
   const objet = findTrappingEnVente(parseRefKey(cle).id, cat);
   const entree = catalogEntryOf(cle, cat);
-  if (objet && entree) return clesDeLObjet(objet, cat).includes(cle) ? { ...objet, label: entree.label } : undefined;
+  if (objet && entree) return clesDeLObjet(objet, cat).includes(cle) ? { ...objet, label: entree.label, price: objet.price ?? (entree.price && priceToMoney(entree.price)) } : undefined;
   return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability, qualities: [] };
 }
 

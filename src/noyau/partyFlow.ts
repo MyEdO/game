@@ -48,6 +48,7 @@ import { estUnGanteletVerrouille } from '../engine/items/retenue';
 import { isWearable, armuresSansLeurDoublure, manqueDeDoublure } from '../engine/items/port';
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
+import { detruireLObjetVise } from '../engine/items/usure';
 import { isOffHandEligible, setADeuxMains, mainsDuPorteur } from '../engine/items/maniement';
 import { objetEtContenu } from '../engine/items/lacher';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
@@ -76,6 +77,7 @@ import {
   ecrireLesPorteurs,
   patchDuTransfert,
 } from './monde/carrier';
+import { libererLesEspritsDesObjetsBrises } from './espritsDesObjets';
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -201,7 +203,6 @@ import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
 import {
   creditBourse,
-  debitBourse,
   faitsDesGagesPayes,
   patchDuCredit,
   payWithAllocation,
@@ -280,12 +281,14 @@ import { touchActors } from './combatOrParty';
 import { applyEffects, runFlow } from './effets/effets';
 import { runCombatFlow } from './combat/triggeredTest';
 import { visePersonneChoisie } from './personneChoisie';
+import { offrirUnSecret, SECRET_DU_PRETIRE, volerUnCompagnon } from './secretsDuPretire';
 import { cloturer } from './effets/suites';
 import { jouerFlowEntier, nePeutPasDifferer } from './effets/marche';
 import { desDeLaGrappe } from './effets/ops';
 import { jaugesALaBascule } from './jaugesDeCampagne';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { IdDeCompagnie, IdDePretire, IdDeProfil } from './designations';
+import type { IdDeCompagnie, IdDeProfil } from './designations';
+import { gardienDuBateau } from './bateauDuVoyage';
 import {
   avecLaCompagnie,
   avecLaReserve,
@@ -1324,7 +1327,7 @@ export function nourrirLObjet(get: Get, set: Set, uid: string, nourrir: boolean)
   });
 }
 
-/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`) : la Qualité qui le retient quitte l'objet, et sa
+/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`), en brisant celui qu'un esprit habite (`libererLesEspritsDesObjetsBrises`) : la Qualité qui le retient quitte l'objet, et sa
  *  table se tire pour lui. ADE II 21 l.177 */
 export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
@@ -1336,6 +1339,12 @@ export function libererLOccupant(get: Get, set: Set, uid: string): void {
   if (refuseSi(get, set, () => refusHorsDEtatDAgir(hero, cat))) return;
   const occupant = occupantDeLObjet(objet, cat);
   if (!occupant) return void refuseSi(get, set, () => ({ motif: 'objetSansOccupant', objet: dataLabel(objet.label) }));
+  if ('esprit' in occupant) {
+    get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
+    mutLoadout(set, heroId, (c) => { detruireLObjetVise(c, uid, cat); });
+    libererLesEspritsDesObjetsBrises(get, set);
+    return;
+  }
   mutLoadout(set, heroId, (c) => {
     const it = c.items!.find((i) => i.uid === uid)!;
     it.qualities = it.qualities.filter((q) => q.id !== occupant.qualite);
@@ -1868,10 +1877,6 @@ const DOTATION_DE_L_ENGAGE = 'dotationDeLEngage';
 /** Le genre du choix de l'allié qui disparaît (`perdreUnAllie`). Lustria 83 l.116 */
 const ALLIE_PERDU = 'allieADesigner';
 
-/** Le genre du choix d'un secret du prétiré engagé (`offrirUnSecret`), et la clé de qui n'en prend plus. EDOC 145 l.510 */
-const SECRET_DU_PRETIRE = 'secretDuHeros';
-const AUCUN_SECRET = 'aucun';
-
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [ESSAYAGE, DOTATION_DE_L_ENGAGE, ALLIE_PERDU, SECRET_DU_PRETIRE] as const;
 
@@ -1920,25 +1925,6 @@ function ouvrirLesDesDeLEngage(get: Get, set: Set, heros: Combatant, dotations: 
   openSequence(get, set, { title: nomDe(heros), purpose: 'test', steps });
 }
 
-/** Le plus riche compagnon de `heros` dans le groupe perd `montant`, ou ce qu'il en a. EDOC 145 l.1296 (maison) */
-function volerUnCompagnon(get: Get, set: Set, heros: Combatant, montant: Money): EntreeDuJournal[] {
-  const compagnon = get().party.filter((h) => h.id !== heros.id && !h.dead).reduce<Combatant | undefined>((a, h) => (a && toBrass(bourseOf(a)) >= toBrass(bourseOf(h)) ? a : h), undefined);
-  const perdu = Math.min(toBrass(montant), compagnon ? toBrass(bourseOf(compagnon)) : 0);
-  if (!compagnon || !perdu || !debitBourse(get, set, compagnon.id, fromBrass(perdu), { motif: 'perte' })) return [];
-  return [entreeDeFait(compagnon, faitDArgent(compagnon, -perdu), { libelle: t('pf.pochesFaites') })];
-}
-
-/** Offre au joueur de `heros` un secret au choix de son prétiré `pretire` (`EntreeDuDataset<'pregens'>.secrets`), hors des `pris`, tant qu'il en
- *  reste. EDOC 145 l.508-518 ; MSRC 72 l.383-393 ; PDTP 01 l.167-177 ; ZI 52 l.148-160 */
-function offrirUnSecret(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'label'>, pretire: IdDePretire, pris: readonly string[] = []): void {
-  const restants = entreeDe('pregens', pretire, get().catalogue)?.secrets?.auChoix.filter((x) => !pris.includes(x.id)) ?? [];
-  if (restants.length) pushStep(set, (i) => choiceStep({
-    id: `${SECRET_DU_PRETIRE}-${heros.id}-${i}`, kind: SECRET_DU_PRETIRE, actorId: heros.id, label: t('step.secretDuPretire'),
-    options: [...restants.map((x) => ({ key: x.id, label: dataLabel(x.label), ...(x.desc && { detail: x.desc }) })), { key: AUCUN_SECRET, label: t('step.aucunSecret') }],
-    defaultChoice: AUCUN_SECRET, meta: { secretDuPretire: pretire, secretsPris: [...pris] },
-  }), 'test');
-}
-
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -1977,8 +1963,8 @@ export const TABLES = {
       ouvrirLesDesDeLEngage(get, set, heros, [secrets.somme], secrets.volee === secret.id);
       offrirUnSecret(get, set, heros, pretire, [...(step.meta?.secretsPris ?? []), secret.id]);
       const [envers, siennes] = [true, false].map((v) => (secret.ops ?? []).filter((o) => visePersonneChoisie(o) === v));
-      if (siennes.length) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: siennes, label: secret.label } }, secret.label, { heroId: heros.id });
       if (envers.length) runCombatFlow({ get, set, target: heros, caster: heros, label: dataLabel(secret.label), opsCtx: { label: dataLabel(secret.label) } }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: envers } });
+      if (siennes.length) jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: siennes, label: secret.label } }, secret.label, { heroId: heros.id }));
       return { applique: [{ sorte: 'secret', nom: nomDe(heros), secret: dataLabel(secret.label) }] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
@@ -2221,13 +2207,16 @@ function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu
   };
 }
 
-/** Le héros `heroId` quitte la partie sans succession ni refus de siège, avec sa bourse et ses possessions. LDB 75 l.5 ;
+/** Le héros `heroId` quitte la partie sans succession ni refus de siège, avec sa bourse et ses possessions, hors le bateau qui porte
+ *  les siens (`gardienDuBateau`). LDB 75 l.5 ;
  *  LDB 06 l.482 ; MyEdO/game#5222 */
 export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   remettreLesBiens(get, set, [heroId]);
   const s = get();
   const place = placeDuHeros(s, heroId);
-  if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
+  const garde = gardienDuBateau(s, heroId);
+  const possessions = s.possessions.flatMap((p) => (p.ownerId !== heroId ? [p] : p.uid === garde?.uid ? [{ ...p, ownerId: garde.ownerId }] : []));
+  if (place) set({ ...patchDuRetrait(s, [place], s), possessions });
 }
 
 /** Un allié du héros `heroId` (`alliesDuHeros`) quitte la partie avec sa bourse et ses biens (`laisserPartirLeHeros`) : son seul, ou

@@ -102,6 +102,9 @@ export const bandeDeDR = { drMin: z.number().int().optional(), drMax: z.number()
 /** Une chance ou une part sur cent, entière. */
 export const chanceSurCentSchema = z.number().int().min(1).max(100);
 
+/** La rangée n'a aucune borne : aucun dé ne la tire, une référence la nomme. SWC 05 l.95, l.171-174 */
+export const seulementNommee = ({ min, max }: { min: number | null; max: number | null }): boolean => min === null && max === null;
+
 /**
  * PALIER d'une table à SEUILS — forme CANONIQUE du concept `palier`
  * (`scripts/docs/lib/structures-lexique.mts`) : un seul nombre, le `seuil` à partir duquel la rangée

@@ -15,27 +15,32 @@
     },
     {
       "nom": "corde",
-      "palette": "accent",
+      "palette": "cuir",
       "matiere": "prop--corde"
     },
     {
-      "nom": "toile",
-      "palette": "vet1",
+      "nom": "ecru",
+      "palette": "vet2",
       "matiere": "prop--toile-ecrue"
     },
     {
-      "nom": "drap",
-      "palette": "vet2",
-      "matiere": "prop--drap-terne"
+      "nom": "laine",
+      "palette": "corps",
+      "matiere": "prop--laine"
     },
     {
-      "nom": "osier",
-      "palette": "corps",
-      "matiere": "prop--osier"
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleue"
     }
   ],
   "glb": {
-    "sha256": "333f059a5a65a1c050a81e9782f20c6510b2e98465958f6f7a4803cb155efbe3",
-    "octets": 30152
+    "sha256": "cb5ee94a4fe43bc7e35b5b45f3a4dc0abbc2ef7f8509d7299c749c6a48688aaf",
+    "octets": 119320
   }
 }

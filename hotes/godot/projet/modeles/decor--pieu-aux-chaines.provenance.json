@@ -1,0 +1,13 @@
+{
+  "model": "decor--pieu-aux-chaines.glb",
+  "model_sha256": "700f48fc9727e47ccfbdf63e08d8bc0d0142e76176296938ea4658854971d163",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -29,6 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const abs = (rel) => path.join(ROOT, 'src/data', rel);
@@ -48,7 +49,7 @@ const fautes = [];
 const docs = new Map();
 function lire(rel) {
   if (!docs.has(rel)) {
-    const texte = fs.readFileSync(abs(rel), 'utf8');
+    const texte = documentOuVide(abs(rel));
     const doc = JSON.parse(texte);
     if (serializeDataset(doc) !== texte) fautes.push(`${rel} : formatage hors serializeDataset`);
     docs.set(rel, { doc, avant: texte });

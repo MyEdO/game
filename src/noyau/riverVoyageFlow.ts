@@ -32,7 +32,8 @@ import { formatDice } from '../engine/dice';
 import { effectTargets } from './effets/cibles';
 import { etapesDExpositionHydrique } from './effets/exposition';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
-import { kmDeLaRoute, designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
 import {
@@ -106,13 +107,15 @@ import {
   worldStep,
   type GroupeDuTest,
 } from './rollSeam';
-import { etapeDeRencontre, rencontresDuJour, tablesNommees } from './rencontresDeVoyage';
+import { etapeDeRencontre, rencontresDeDescente, tablesNommees } from './rencontresDeVoyage';
+import { etapesDuTrajet } from './etapesDuTrajet';
+import { marcheursDe } from './voyageursDuTrajet';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageCadence, type VoyageOrders } from './voyageCadence';
+import { DEFAULT_VOYAGE_ORDERS, type VoyageCadence, type VoyageOrders } from './voyageCadence';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { Get, Set } from './flowTypes';
@@ -150,6 +153,7 @@ import {
 } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 import { fromBrass, toBrass } from '../engine/money';
+import { entrepris } from './gardesDuTest';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (MSRC 30 l.3-13) — ids STABLES de
  *  `skills.json`, JAMAIS des libellés : `testValue` compare `s.spec === spec` à l'ID que porte
@@ -277,8 +281,13 @@ export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu,
   const coque = coqueDeDescente(etat, route, mode, etat.catalogue);
   if (!coque) return null;
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
+  const km = kmDeLaRoute(etat.worldMap, route);
+  // Lustria 83 l.15-16, l.131
+  const etapes = regle('voyage-etapes', etat.catalogue)
+    ? etapesDuTrajet(etat, { routeId, km, mode }, marcheursDe(etat, 'groupe'), undefined, riverPropulsion(coque, etat.catalogue).m) : undefined;
   return {
-    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km: kmDeLaRoute(etat.worldMap, route), kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
+    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
+    ...(etapes === undefined ? {} : { etapes }),
     orders,
     vehicle: coque,
     river: { daysAfloat: 0 },
@@ -355,8 +364,8 @@ function resolveRiverDay(get: Get, set: Set, route: MapRoute): void {
     if (!checkPartyWiped(get, set)) continueRiverDayAfterCascade(get, set);
     return;
   }
-  // Traversée sous ordres (`voyageCadence.traverseeCommandee`, #91, #2545) : aucun arrêt.
-  jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'travelDay' }, traverseeCommandee(get()));
+  // Sous les ordres du trajet (`voyageCadence.traverseeCommandee`, #91, #2545), aucun arrêt.
+  jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'travelDay' }, true);
 }
 
 const VENT_DU_FLEUVE = 'fleuve-vent';
@@ -553,7 +562,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   // MSRC 29 l.55 ; MDG 67 l.9
   if (hasCondition(coque, ECHOUE, catalogue)) {
     pousseSi(steps, etapeDeRenflouage(get, `fleuve-jour-${river.daysAfloat}`));
-    steps.push(...rencontresDuFleuve(get, route));
+    steps.push(...rencontresDuFleuve(get, set, route, plan.kmDone));
     return { steps, log: logs };
   }
 
@@ -611,14 +620,14 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     steps.push(approcheDeLEcluse(get, `fleuve-ecluse-${rang}`, { rang }));
   }
 
-  steps.push(...rencontresDuFleuve(get, route));
+  steps.push(...rencontresDuFleuve(get, set, route, plan.kmDone + kmDuJour(get, get().travelPlan!.river!.day)));
 
   return { steps, log: logs };
 }
 
-/** Les péripéties d'auteur de la route, puis les rencontres du jour, comme à terre. LDB 51 l.208 ; CRB 076 l.183 */
-const rencontresDuFleuve = (get: Get, route: MapRoute): BuiltCascadeStep[] =>
-  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDuJour(get, 'groupe', route, 'fleuve-rencontre')];
+/** Les péripéties d'auteur de `route`, puis les rencontres du jour de descente, `kmFin` km parcourus au soir (`rencontresDeDescente`). */
+const rencontresDuFleuve = (get: Get, set: Set, route: MapRoute, kmFin: number): BuiltCascadeStep[] =>
+  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDeDescente(get, set, route, kmFin, 'fleuve-rencontre')];
 
 /** Les rangs des écluses de `route` que le trajet `plan` atteint `km` plus loin sans les avoir franchies : elles
  *  jalonnent la route à intervalles égaux. Valeur maison, le livre laisse leur place libre. MSRC 23 l.9 */
@@ -742,7 +751,7 @@ function ouvrirLExpositionDuJour(get: Get, set: Set, route: MapRoute, sunk: bool
     cible: Math.max(0, Math.min(100, ex.chance)),
     verdict: { reussite: t('seuil.expose'), echec: t('seuil.nonExpose') },
     meta: { exposureMode: ex.mode, exposureSource: ex.source },
-  })], { title: actionLabel, purpose: 'riverExposure' }, traverseeCommandee(get()));
+  })], { title: actionLabel, purpose: 'riverExposure' }, true);
   return true;
 }
 
@@ -1045,7 +1054,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   if (aCoule(get())) {
     const steps = avancerLeTrajet(get, MINUTES_PER_DAY, 'naufrage');
     set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
-    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
+    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, true);
     return;
   }
 
@@ -1066,7 +1075,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   });
 
   if (steps.length) {
-    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
+    jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, true);
   } else {
     continueRiverDayAfterExposure(get, set);
   }
@@ -1240,21 +1249,21 @@ const APPLIERS = {
     return { insert: etapesDExpositionHydrique(get, effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition') };
   },
   /** Le Test réussi rend les commandes, les rames à la godille (`apresLaReparation`). MSRC 29 l.35-43, MSRC 30 l.11 */
-  fleuveReparationDeCommande: (get, set, step) => {
+  fleuveReparationDeCommande: entrepris((get, set, step) => {
     if (!step.result?.success) return;
     const source = { libelle: t('step.riverRepair') };
     const rendus = aReparerEnRoute(get);
     oublierLesCritiques(get, set, critiquesQuiPosent(get, rendus));
     return { applique: etatDuBateau(get, set, (c, cat) => rendus.flatMap((id) => retirerLEtat(c, id, 'tous', cat, source))) };
-  },
+  }),
   /** MSRC 27 l.9 */
-  fleuveNavigation: (get, set, step) => {
+  fleuveNavigation: entrepris((get, set, step) => {
     patchDay(get, set, { timonier: step.actorId, ...(step.result && !step.result.success ? { forceDrift: true } : {}) });
-  },
+  }),
   /** MSRC 28 l.23 */
-  fleuveVirementDeBord: (get, set, step) => {
+  fleuveVirementDeBord: entrepris((get, set, step) => {
     if (step.result && !step.result.success) patchDay(get, set, { pourcentageDuVent: 0 });
-  },
+  }),
   /** Chavirage (note 4, MSRC 28 l.24) : voile retirée à temps → dérive ; sinon le redressement s'ouvre Round par
    *  Round (une étape INFLUENÇABLE par Round, jusqu'à BE Rounds) ou le bateau coule. Le bateau ne fait au
    *  mieux que DÉRIVER ce jour → `forceDrift`. */
@@ -1268,7 +1277,7 @@ const APPLIERS = {
   },
   /** Redressement d'un bateau renversé, UN Round = UNE étape (note 4, MSRC 28 l.24) : réussi → le bateau est
    *  redressé ; échoué → le Round suivant s'insère tant qu'il en reste (BE), sinon le bateau coule. */
-  fleuveRedressement: (get, set, step) => {
+  fleuveRedressement: entrepris((get, set, step) => {
     if (!step.result) return;
     const round = Number(step.meta?.rightRound ?? 0);
     const be = Number(step.meta?.rightRounds ?? 1);
@@ -1276,7 +1285,7 @@ const APPLIERS = {
       return { applique: etatDuBateau(get, set, (coque, cat) => retirerLEtat(coque, CHAVIRE, 'tous', cat, { libelle: t('step.fleuveRedressement') })) };
     }
     return redresserOuCouler(get, set, { ...step, id: step.id.replace(/-right-\d+$/, '') }, round + 1, be, []);
-  },
+  }),
   /** Gréement en péril : sans barreur, l'étape n'a aucun Test. MSRC 28 l.25 ; LDB 09 l.30 */
   fleuveGreement: (get, set, step) => {
     if (step.result?.success) return;
@@ -1362,7 +1371,7 @@ const APPLIERS = {
   },
   /** La réussite fait entrer le bateau ; l'échec le heurte (`heurterLEcluse`), d'un choc au sort quand son palier en a
    *  plusieurs. MSRC 24 l.23-36 */
-  fleuveManoeuvreDEcluse: (get, set, step) => {
+  fleuveManoeuvreDEcluse: entrepris((get, set, step) => {
     if (!step.result) return;
     if (step.result.success) return { insert: entreeDansLEcluse(get, set, step.id) };
     const { sl } = step.result;
@@ -1371,7 +1380,7 @@ const APPLIERS = {
     return { insert: [garanti(dieStep({
       id: `${step.id}-choc`, kind: CHOC_A_L_ECLUSE, worldOwner: true, icon: 'nautique/coque', label: t('fleuve.chocALEcluse'), spec: { n: 1, sides: chocs.length }, meta: { dr: sl },
     }), step.id, 'dé du choc à l’écluse')] };
-  },
+  }),
   /** MSRC 24 l.36 */
   [CHOC_A_L_ECLUSE]: (get, set, step) => (step.de?.result ? heurterLEcluse(get, set, step.id, Number(step.meta?.dr), step.de.result.total - 1) : undefined),
   /** MSRC 24 l.25 */
@@ -1429,7 +1438,7 @@ const APPLIERS = {
     return resolveRiverPerilConsequence(get, set, peril, step);
   },
   /** Le calfatage d'une coque percée : colmatée, puis ses Blessures rendues au dé. MSRC 29 l.59, MSRC 30 l.9-13 */
-  fleuveReparationDeBreche: (get, set, step) => {
+  fleuveReparationDeBreche: entrepris((get, set, step) => {
     if (!step.result) return;
     if (!step.result.success) return { applique: sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') }) };
     const { wounds } = get().travelPlan!.vehicle!;
@@ -1444,7 +1453,7 @@ const APPLIERS = {
       id: `${step.id}-blessures`, kind: BLESSURES_DU_CALFATAGE, worldOwner: true, icon: 'voyage/reparer', label: t('step.fleuveReparationDeBreche'),
       spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: 'Blessure(s)',
     }), step.id, 'dé du calfatage')] };
-  },
+  }),
   [BLESSURES_DU_CALFATAGE]: (get, set, step) => {
     if (!step.de?.result) return;
     const coque = get().travelPlan!.vehicle!;
@@ -1471,11 +1480,11 @@ const APPLIERS = {
     return { applique: j, insert: insert.length ? insert : undefined };
   },
   /** Renflouage (Force) : la réussite remet le bateau à flot. MSRC 29 l.55 */
-  fleuveEchouageForce: (get, set, step) => {
+  fleuveEchouageForce: entrepris((get, set, step) => {
     if (!step.result?.success) return;
     return { applique: etatDuBateau(get, set, (coque, cat) => retirerLEtat(coque, ECHOUE, 'tous', cat, { libelle: t('step.riverEchouage') })) };
-  },
-  'fleuve-reparation-temporaire': (get, _set, step) => appliquerLaReparationTemporaire(step, navigationFluviale(get().catalogue).temporaryRepair.failDamage),
+  }),
+  'fleuve-reparation-temporaire': entrepris((get, _set, step) => appliquerLaReparationTemporaire(step, navigationFluviale(get().catalogue).temporaryRepair.failDamage)),
 } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

@@ -24,20 +24,15 @@ export function poseDesBardeaux({ box, face, rod }: AtelierDeBati) {
   };
 }
 
-/** Un bout de chandelle haut de `h`, son pied en (`x`, `y`, `z`), et sa flamme. */
-const poserLaChandelle = ({ cyl }: AtelierDeBati, x: number, y: number, z: number, h: number) => {
-  cyl(x, y, z, 0.026, h, 'flat', 0xb9a06c, 0.022, 7);
-  cyl(x, y + h + 0.005, z, 0.016, 0.035, 'glow', 0xffb04a, 0.02, 7);
-  cyl(x, y + h + 0.04, z, 0.02, 0.06, 'glow', 0xffe2a0, 0.002, 7);
-};
-
+/** Un bout de chandelle haut de `h`, son pied en (`x`, `y`, `z`). */
+export const poserLaCire = ({ cyl }: Pick<AtelierDeBati, 'cyl'>, x: number, y: number, z: number, h: number) => cyl(x, y, z, 0.026, h, 'platre', 0xb9a06c, 0.022, 7);
 /** Une chandelle qui brûle dans sa coupelle, du côté du dedans, sur l'appui d'une fenêtre dont le verre commence en `y`. */
 export function poseDesChandelles(atelier: AtelierDeBati) {
   return (x: number, y: number, z: number) => atelier.horsDuMur(() => {
     const axe = z - 0.08;
     atelier.cyl(x, y + 0.004, axe, 0.05, 0.018, 'iron', FER, 0.07, 9);
-    poserLaChandelle(atelier, x, y + 0.02, axe, 0.13);
-    atelier.feu(x, y + 0.2, axe, 'chandelle');
+    poserLaCire(atelier, x, y + 0.02, axe, 0.13);
+    atelier.feu(x, y + 0.19, axe, 'chandelle');
   });
 }
 
@@ -56,8 +51,14 @@ export function poseDesAuvents(atelier: AtelierDeBati) {
   };
 }
 
+/** La mèche d'une lanterne, en (`x`, `y`, `z`) : sa chandelle depuis le fond `pied` de son verre, et ce qu'elle éclaire. */
+export const poseDesMeches = (atelier: Pick<AtelierDeBati, 'cyl' | 'feu'>) => (x: number, y: number, z: number, pied: number) => {
+  poserLaCire(atelier, x, pied, z, y - 0.045 - pied);
+  atelier.feu(x, y, z, 'lanterne');
+};
+
 export function poseDesLanternes(atelier: AtelierDeBati) {
-  const { box, cyl, face, feu, hoop, rod } = atelier;
+  const { box, cyl, face, hoop, rod } = atelier, eclairer = poseDesMeches(atelier);
   const MODELES: Readonly<Record<ModeleDeLanterne, (x: number, y: number, z: number) => void>> = {
     ronde(x, y, z) {
       rod([x, y + 0.56, z], [x, y + 0.56, z + 0.72], 0.055, 0.066, FER, 'iron');
@@ -68,8 +69,8 @@ export function poseDesLanternes(atelier: AtelierDeBati) {
       cyl(x, y + 0.196, axe, 0.031, 0.04, 'iron', noir, 0.02);
       cyl(x, y + 0.12, axe, 0.15, 0.08, 'iron', noir, 0.045, 8);
       cyl(x, y + 0.101, axe, 0.133, 0.023, 'iron', laiton, 0.14, 8);
-      cyl(x, y - 0.176, axe, 0.103, 0.285, 'glow', 0xffb358, 0.103, 8);
-      feu(x, y - 0.05, axe, 'lanterne');
+      cyl(x, y - 0.176, axe, 0.103, 0.285, 'verreDeLanterne', 0xffffff, 0.103, 8);
+      eclairer(x, y - 0.05, axe, y - 0.176);
       for (let i = 0; i < 8; i++) {
         const angle = i * PI / 4;
         cyl(x + 0.105 * cos(angle), y - 0.18, axe + 0.105 * sin(angle), 0.009, 0.288, 'iron', noir, 0.009, 6);
@@ -89,11 +90,11 @@ export function poseDesLanternes(atelier: AtelierDeBati) {
       const coin = (i: number, k: number, h: number): PointDeBati => [x + (i % 4 === 0 || i % 4 === 3 ? -k : k), h, axe + (i % 4 < 2 ? k : -k)];
       for (let i = 0; i < 4; i++) {
         face('iron', noir, [coin(i, r + 0.07, tete), coin(i + 1, r + 0.07, tete), coin(i + 1, 0.03, tete + 0.2), coin(i, 0.03, tete + 0.2)], 0.3, 0.2);
-        face('glow', 0xffb358, [coin(i, r * 0.8, pied), coin(i + 1, r * 0.8, pied), coin(i + 1, r, tete), coin(i, r, tete)], 0.3, 0.4);
+        face('verreDeLanterne', 0xffffff, [coin(i, r * 0.8, pied), coin(i + 1, r * 0.8, pied), coin(i + 1, r, tete), coin(i, r, tete)], 0.3, 0.4);
         rod(coin(i, r * 0.8 + 0.008, pied), coin(i, r + 0.008, tete), 0.03, 0.03, noir, 'iron');
         rod(coin(i, r * 0.9 + 0.012, y - 0.03), coin(i + 1, r * 0.9 + 0.012, y - 0.03), 0.02, 0.02, noir, 'iron');
       }
-      feu(x, y - 0.05, axe, 'lanterne');
+      eclairer(x, y - 0.05, axe, pied);
       box(x, tete, axe, 2 * r + 0.15, 0.03, 2 * r + 0.15, 'iron', noir);
       box(x, pied, axe, 2 * r, 0.045, 2 * r, 'iron', noir);
       cyl(x, pied - 0.1, axe, 0.02, 0.1, 'iron', 0xa57a42, 0.045, 8);
@@ -105,8 +106,8 @@ export function poseDesLanternes(atelier: AtelierDeBati) {
       const contre = Array.from({ length: 7 }, (_, i): PointDeBati => [x, pied + 0.34 - 0.36 * sin((i * PI) / 12), z + 0.03 + 0.42 * (1 - cos((i * PI) / 12))]);
       for (let i = 1; i < contre.length; i++) rod(contre[i - 1], contre[i], 0.03, 0.035, noir, 'iron');
       cyl(x, pied - 0.07, axe, 0.05, 0.07, 'iron', noir, r * 0.8, 6);
-      cyl(x, pied, axe, r * 0.78, tete - pied, 'glow', 0xffc274, r * 0.95, 6);
-      feu(x, y - 0.05, axe, 'lanterne');
+      cyl(x, pied, axe, r * 0.78, tete - pied, 'verreDeLanterne', 0xffffff, r * 0.95, 6);
+      eclairer(x, y - 0.05, axe, pied);
       cyl(x, tete, axe, r + 0.05, 0.03, 'iron', noir, r + 0.05, 6);
       cyl(x, tete + 0.03, axe, r + 0.03, 0.22, 'iron', noir, 0.05, 6);
       cyl(x, tete + 0.25, axe, 0.055, 0.06, 'iron', laiton, 0.055, 8);
@@ -135,8 +136,7 @@ export function poseDesLanternes(atelier: AtelierDeBati) {
         rod(montant(i, pied), montant(i, tete), 0.01, 0.01, tole, 'iron');
         for (const h of [pied + 0.09, pied + 0.19]) rod(montant(i, h, r + 0.014), montant(i + 1, h, r + 0.014), 0.008, 0.01, tole, 'iron');
       }
-      poserLaChandelle(atelier, x, pied, axe, 0.07);
-      feu(x, y - 0.05, axe, 'lanterne');
+      eclairer(x, y - 0.05, axe, pied);
     },
   };
   return (x: number, y: number, z: number, modele: ModeleDeLanterne = 'ronde') => MODELES[modele](x, y, z);

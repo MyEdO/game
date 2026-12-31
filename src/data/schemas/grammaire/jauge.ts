@@ -4,7 +4,6 @@ import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
 import { raffinementDeCatalogue, ref } from './ref';
 import { enumNomme } from './valeurs/enums';
-import { sourceRefSchema } from './valeurs/source';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
  *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 19 l.11 ; MyEdO/game#7711 */
@@ -107,13 +106,12 @@ export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
   facteur: facteurDeLaJaugeSchema,
 }).check(controleDuFacteurDeJauge), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
-/** MDG 78 l.28, MDG 79 l.11, l.50 */
-export const humeurLueSchema = nommerChamps(z.strictObject({
+/** Ce que la `jauge` d'un navire ajoute au dé d'une table de mer : son score, son signe, ou la dizaine de son score.
+ *  MDG 78 l.28, MDG 79 l.11, l.50 */
+export const modDeJaugeSchema = nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'navire'),
-  modDePort: z.number(),
-  source: sourceRefSchema,
+  lecture: enumNomme({ score: 'Son score', signe: 'Un point, du signe de son score', dizaine: 'La dizaine de son score' }),
 }), {
   jauge: { label: 'Jauge lue' },
-  modDePort: { label: 'Modificateur d’événement au port' },
-  source: { label: 'Source' },
+  lecture: { label: 'Ce qu’elle ajoute' },
 });

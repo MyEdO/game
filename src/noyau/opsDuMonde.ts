@@ -101,7 +101,7 @@ import { choixDesDestructions, dechoir, detruireDesStructures, detruireLesEtabli
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
   avecLEntreprise, competencesDeLAtelier, coutDeReference, dernierCout, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
-  entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseSansSuites,
+  entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseRemboursee, entrepriseSansSuites,
   entrepriseSuspendue, sorteDeLEntreprise, sourcesDeLEntreprise, sourcesDuNiveauSuivant, type BorneDeLaPeriode, type Entreprise,
 } from './entreprises';
 import { rabaisserLaFaveur } from './favorFlow';
@@ -122,6 +122,7 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
+import { miraclesDuDieu } from '../engine/grimoire';
 import { jouerLaJaugeDeCampagne } from './jaugesDeCampagne';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import {
@@ -130,6 +131,7 @@ import {
   ouvrirLePassage,
   perdreUnAllie,
 } from './partyFlow';
+import { estOpDuPret, jouerSurLePret } from './creances';
 import type { IdDeCompagnie } from './designations';
 import { compagnieDeLaPlace, compagnieParId, leveeAuPlafond, membreParId, placeDuHeros, porteurDuFlow, referentAuGroupe } from './compagnies';
 import { entendreUneRumeur } from './rumeursFlow';
@@ -175,6 +177,7 @@ export interface ContexteDuMonde {
   /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.256 */
   surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
+  cuvee?: PorteurDuFlow['cuvee'];
   des?: ReadonlyMap<string, number>;
   groupe?: string;
   issue?: IssueDeTest;
@@ -289,15 +292,16 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
   }
 }
 
-/** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
+/** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (remboursée, intérêt majoré ou multiplié, Faveur due à
  *  son créancier, saisie, réduction, vente à un autre créancier), son niveau perdu ou suspendu, son rachat, l'Événement de sa
  *  sorte, le Statut de ses Sources, une Source inventée, le modificateur de ses Tests de gain, les suites de ses
  *  Événements, une Faveur rabaissée ; ses gens, ses biens (`biensDEntreprise.ts`) ; un geste envers son concurrent (`rivaux.ts`) ; un établissement mis au
  *  travail ; son adhésion à un établissement (`adhesions.ts`) ; une autre op à `sorte` nommée vise son Entreprise quand elle en est, sinon l'établissement qu'il en tient (`bienDuHeros`,
- *  `jouerLOpDuBien`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
+ *  `jouerLOpDuBien`) ; `pret`, son prêt (`jouerSurLePret`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
  *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 ; DSLF 059 l.25 */
 function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
   if (o.op === 'adherer') return adherer(get, set, heroId, o.sorte.id, refDeLieuDe(garanti(o.etablissement, o.op, 'établissement posé par la composition (`flowDeLActivite`)')));
+  if (estOpDuPret(o)) return jouerSurLePret(get, set, o, heroId);
   if (o.op === 'quotaAcquitte') return acquitterLeQuota(get, set, heroId, o.sorte.id);
   if (o.op === 'mettreAuTravail') {
     ecrireLEtablissement(get, set, refDeLieuDe(o.etablissement), (service) => ({ ...service, ordre: true }));
@@ -317,6 +321,11 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
   const entree = (detail: Parameters<typeof entreeDeDonnee>[1]) => [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, detail)];
   const ecrire = (f: (x: Entreprise) => Entreprise) => ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, f));
   switch (o.op) {
+    case 'rembourser': {
+      const montant = garanti(o.montant, o.op, 'montant posé par la composition (`flowDeLActivite`)');
+      ecrire((x) => entrepriseRemboursee(x, heroId, montant));
+      return entree({ nature: 'detteRemboursee', nom: nomOuAbsence(membreParId(get(), heroId), 'heros', heroId), montant, reste: entrepriseDe(get(), ref)?.dette?.montant ?? 0 });
+    }
     case 'interetMajore':
       if (!dette) return [];
       ecrire((x) => entrepriseMajoree(x, o.facteur));
@@ -460,7 +469,7 @@ function recevoirLaGrace(get: Get, set: Set, ref: RefDeLieu, o: Extract<OpDeLEnt
     ]);
   }
   if (!siens.some((x) => x.spec === dieu.id)) return [];
-  const options = (entreeDe('gods', dieu.id, cat)?.miracles ?? []).map((id) => ({ key: id, label: dataLabel(refLabel('spells', { id }, undefined, cat)) }));
+  const options = miraclesDuDieu(dieu.id, cat).map((id) => ({ key: id, label: dataLabel(refLabel('spells', { id }, undefined, cat)) }));
   return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirUnMiracle'), options, { miracle: true });
 }
 
@@ -487,7 +496,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   if (!ref) return [];
   if (step.meta?.miracle) {
     const dieu = garanti(etablissementDe(get().worldMap, ref)?.dieu, ref.lieu, 'dieu du temple');
-    const id = garanti(entreeDe('gods', dieu.id, catalogueDu(get()))?.miracles.find((x) => x === chosen), chosen, 'Miracle du dieu');
+    const id = garanti(miraclesDuDieu(dieu.id, catalogueDu(get())).find((x) => x === chosen), chosen, 'Miracle du dieu');
     return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [{ op: 'sortOuvert', spell: { id }, dieu, pourLaProchaineAventure: 'pendant' }]);
   }
   const effet = effetDurableSchema.options.find((x) => x === step.meta?.effet);
@@ -633,14 +642,14 @@ function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof fi
 /** Le tirage de `heroId` sur la table `tableId` : son dé (clé `cleDeDe(0, 'tirage')`) et la rangée de son total au trait du
  *  lieu (`auTraitDuLieu`), ou le dé qui manque, dit `libelle` ; celui qu'un effet lui laisse refaire (`relanceDeTable`), il le
  *  garde ou le relance, le second tient. Une table qui déclare son enjeu (`stake`), sans trait du lieu, se tire à sa fenêtre (`tableStep`), qui dit sa rangée. DSLF 022 l.11 */
-function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDuMonde['des'], libelle: (table: PlayerText) => PlayerText): { jet: number; rangee: ReturnType<typeof findEffectTableById>['entries'][number] } | DemandeDe {
+function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDuMonde['des'], libelle: (table: PlayerText) => PlayerText, mod = 0): { jet: number; rangee: ReturnType<typeof findEffectTableById>['entries'][number] } | DemandeDe {
   const cat = catalogueDu(get());
   const table = findEffectTableById(tableId, cat);
   const cle = cleDeDe(0, 'tirage');
   const jet = des?.get(cle);
   const enjeu = table.modDuLieu || !tableStepDef(tableId, cat) ? undefined : table.stake;
-  const demande = (champ: string): DemandeDe => ({ cle: champ, spec: effectTableDie(tableId, cat), libelle: libelle(dataLabel(table.label)), ...(enjeu && { table: { tableId, mod: 0, enjeu: structuredClone(enjeu) } }) }); // #2097
-  const tire = (face: number) => ({ jet: face, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, face)) });
+  const demande = (champ: string): DemandeDe => ({ cle: champ, spec: effectTableDie(tableId, cat), libelle: libelle(dataLabel(table.label)), ...(enjeu && { table: { tableId, mod, enjeu: structuredClone(enjeu) } }) }); // #2097
+  const tire = (face: number) => ({ jet: face, rangee: findTableEntry(table.entries, auTraitDuLieu(get(), table, heroId, face + mod)) });
   if (jet === undefined) return demande(cle);
   const heros = membreParId(get(), heroId);
   const relance = heros && relanceDeTable(heros, tableId);
@@ -684,7 +693,10 @@ function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertT
  *  (`jouerLaRangee`) sous la cible `heros`, sans table sur celle de ses Événements (`tableDuHeros`), pour un autre participant vivant de l'interlude sous `autreHeros`, tiré au dé
  *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul ; sous `chance`, un d100 (clé `cleDeDe(0, 'chance')`) en décide d'abord. Lustria 87 l.51 ; ADE3 18 l.31 ;
  *  DSLF 060 l.27 ; MyEdO/game#7127 */
-function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+function jouerLeTirageCommun(get: Get, set: Set, lue: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const { drAjoute, ...sansDR } = lue;
+  const mod = (lue.mod ?? 0) + (drAjoute ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
+  const o: typeof lue = mod ? { ...sansDR, mod } : sansDR; // VDM 75 l.280 : l'issue ne suit pas le dé
   if (o.chance !== undefined) {
     const cle = cleDeDe(0, 'chance');
     const de = ctx.des?.get(cle);
@@ -701,10 +713,11 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   }
   const heroId = o.target === 'autreHeros' ? garanti(autres[garanti(rang, o.op, 'rang tiré') - 1], o.op, 'autre héros tiré').id : vise;
   const tableId = o.table?.id ?? tableDuHeros(garanti(membreParId(get(), heroId), heroId, 'héros visé'), get());
-  const tirage = tirageAuLieu(get, tableId, heroId, ctx.des, (table) => t('op.tirageCommun.de', { table }));
+  const tirage = tirageAuLieu(get, tableId, heroId, ctx.des, (table) => t('op.tirageCommun.de', { table }), mod);
   if ('cle' in tirage) return lignesOuDe(get, set, o, ctx, tirage);
   const { jet, rangee } = tirage;
-  if (o.target) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros')) get().ecrireAuJournal(e);
+  const enJeu = { ...(ctx.objet ? { objet: ctx.objet } : {}), ...(ctx.cuvee ? { cuvee: ctx.cuvee } : {}) };
+  if (o.target) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros', undefined, enJeu)) get().ecrireAuJournal(e);
   else {
     const consequence = consequenceDeLaRangee(rangee, get().catalogue);
     cloturer(get, set, applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }),

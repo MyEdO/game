@@ -6,7 +6,6 @@ primitives de sa recette (`gabarit.py`), dans son repère (x à l'est, le front 
 - `mur-de-masques` : un panneau à moulure, neuf masques peints ;
 - `presentoir-d-expedition` : un râtelier de piolets et de cordes lovées, sur une tablette à lanternes et sacs roulés ;
 - `poteau-de-halle` : un dé de pierre, un poteau, deux chapeaux croisés et leurs quatre aisseliers ;
-- `pile-de-sacs` : des sacs couchés en lits croisés ;
 - `chevalet-de-menu` : deux panneaux adossés, une volaille et ses légumes peints en relief sur chaque face, d'après
   l'illustration de Morgenseite ;
 - `eventaire-de-livres`, `eventaire-d-herbes`, `eventaire-de-curiosites` : la table d'une petite échoppe du Chemin du
@@ -30,7 +29,6 @@ MATERIAUX = {
     "poteau-de-halle": {**BOIS, "pierre": ("corps", "pierre-atre")},
     "chevalet-de-menu": {**BOIS, "nuit": ("corne", "encre-noire"), "ecru": ("vet2", "toile-ecrue"), "croute": ("cuir", "croute"),
                          "vert": ("vegetal", "feuillage"), "rouge": ("accent", "chapeau-rouge")},
-    "pile-de-sacs": {**CORDE, "toile": ("vet1", "toile-de-jute")},
     "eventaire-de-livres": {**BOIS, "drap": ("vet1", "toile-rouge"), "brun": ("cuir", "cuir-tanne"), "vert": ("vegetal", "drap-terne"),
                             "bleu": ("vet2", "toile-bleu-vert"), "papier": ("corps", "papier"), "gres": ("accent", "terre-cuite"), "plume": ("corne", "plume")},
     "eventaire-d-herbes": {**BOIS, **CORDE, "drap": ("vet1", "toile-ecrue"), "vert": ("vegetal", "feuillage"), "sec": ("vet2", "paille"),
@@ -39,7 +37,7 @@ MATERIAUX = {
                                 "vert": ("vet2", "verre-bouteille-vert"), "ambre": ("accent", "verre-bouteille-ambre"), "cire": ("corne", "cire")},
 }
 
-BUDGET_TRIANGLES = {"alambic": 5200, "etagere-a-fioles": 7800, "etagere-a-tissus": 4800, "mur-de-masques": 4200, "presentoir-d-expedition": 9000, "poteau-de-halle": 700, "chevalet-de-menu": 3200, "pile-de-sacs": 6400,
+BUDGET_TRIANGLES = {"alambic": 5200, "etagere-a-fioles": 7800, "etagere-a-tissus": 4800, "mur-de-masques": 4200, "presentoir-d-expedition": 9000, "poteau-de-halle": 700, "chevalet-de-menu": 3200,
                     "eventaire-de-livres": 4200, "eventaire-d-herbes": 5600, "eventaire-de-curiosites": 5200}
 
 ANGLE_LISSE = {"bois": 30, "brique": 30, "pierre": 30, "cuivre": 50, "vert": 50, "ambre": 50, "gres": 50, "emaille": 50, "liege": 50, "rouge": 55, "bleu": 55,
@@ -93,11 +91,6 @@ EXPEDITION = {"montants": (0, 1), "barres": (2, 3), "tablettes": (4, 5), "piolet
 
 # Poteau : rangs ; aisselier : pied et tête (m depuis l'axe, sous le chapeau), demi-côtés ; arête (m).
 POTEAU = {"de": 0, "fut": 1, "chapeaux": (2, 3), "aisselier": ((0.11, 0.78), (0.6, 0.0), (0.05, 0.06)), "arete": 0.012}
-
-# Sacs : lits (nombre, axe, z) ; profil d'un sac couché du fond au col (part de la longueur, part du rayon).
-SACS = {"profil": ((0.0, 0.42), (0.04, 0.78), (0.18, 0.98), (0.5, 1.04), (0.76, 0.96), (0.87, 0.6), (0.905, 0.3), (0.925, 0.3), (0.96, 0.52), (1.0, 0.46)),
-        "aplati": 0.78, "lien": (0.915, 0.33), "cotes": 14}
-
 # Chevalet : `pied`, `tete` d'un panneau (écart du milieu, hauteur) ; sur sa face, en mètres et en part de sa hauteur, les
 # lignes de craie (x, part, demi-longueur), le plat et ce qu'il porte (x, part, rayon).
 CHEVALET = {"pied": (0.3, 0.0), "tete": (0.03, 1.1), "demi": 0.31, "montant": (0.028, 0.016), "traverses": (0.12, 0.97), "fond": 0.006,

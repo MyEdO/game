@@ -23,18 +23,16 @@ import {
   libelleDeLaCondition,
   COUCHES_D_ARMURE,
   codexLookupById,
-  conditionLabel,
   damageString,
   DESIGNATIONS,
   dossierDuBien,
   emplacementDArmure,
   emplacementDeCape,
   enTeteDuPorteur,
-  entreeDuCritiqueDeNavire,
   estEquipee,
-  estRafistole,
   favorRequiredActivities,
   ficheDuPorteur,
+  paDeLaFiche,
   formatMoney,
   fromBrass,
   gestesDeLObjet,
@@ -133,7 +131,7 @@ import { ameliorationsDuBien } from './ameliorationsDuBien';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
-import { profilDuVehicule } from './profilDuVehicule';
+import { ecrireLaTraction, profilDuVehicule } from './profilDuVehicule';
 import { avariesDuBien, gestesDeReparation } from './reparationsDuBien';
 import {
   avecCout,
@@ -146,6 +144,7 @@ import {
   ligne,
   puce,
   puceDeBourse,
+  puceDuPret,
   type Bouton,
   type Choix,
   type Element,
@@ -156,6 +155,7 @@ import {
   type Puce,
   type Ligne,
 } from './elements';
+import { etatsEnPuces } from './etatsEnPuces';
 
 /** Le Test que la machine d'un véhicule demande en route. EW 16 l.35-39 */
 export const epreuveDeRoute = ({ competence, difficulty, heures }: NonNullable<TrajetEnVue['modes'][number]['epreuve']>, cat: Catalogue): string =>
@@ -366,33 +366,6 @@ const augmentationsEcrites = (n: number, pas: number): string | null => (n === 0
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
 export const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
 
-/** Où se tient un corps hors du sol, à `altitude` pieds : en vol, ou sous la surface. DPG 30 l.115 */
-export const libelleDAltitude = (altitude: number) => (altitude > 0 ? t('ecran.enVol', { altitude }) : t('ecran.enPlongee', { profondeur: -altitude }));
-
-/** Chaque État de `c` en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
- *  (`terme`) ; d'une coque (`isVehicle`), sa hauteur en vol, puis chacun de ses Critiques à son emplacement, une puce par
- *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 70 l.5-51 */
-export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'altitude' | 'critEntriesSuffered'>, cat: Catalogue): Puce[] {
-  const etats = c.conditions.map((e) => {
-    const libelle = conditionLabel(e.id);
-    const icone = entreeDe('etats', e.id, cat)?.icon;
-    return terme({ ...puce(`etat/${e.id}`, libelle, String(e.value), null, 'alerte'), ...(icone ? { icone } : {}) }, renvoyable('etats', e.id, libelle, cat), cat);
-  });
-  if (!isVehicle(c)) return etats;
-  const critiques = (c.critEntriesSuffered ?? []).map((cle) => ({ ...entreeDuCritiqueDeNavire(cle, cat), rafistole: estRafistole(cle) }));
-  const memeCritique = (a: (typeof critiques)[number], b: (typeof critiques)[number]) => a.entree.id === b.entree.id && a.rafistole === b.rafistole;
-  return [
-    ...etats,
-    ...(c.altitude ? [{ ...puce('etat/altitude', libelleDAltitude(c.altitude), null), icone: c.altitude > 0 ? 'nautique/vent' : 'voyage/vague' }] : []),
-    ...critiques.filter((c, i) => critiques.findIndex((x) => memeCritique(x, c)) === i).map((c) => {
-      const { entree, localisation, rafistole } = c;
-      const critique = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: localisation }, undefined, cat), label: entree.label });
-      const libelle = rafistole ? t('shipCrit.rafistole', { critique }) : critique;
-      return terme({ ...puce(`etat/critique/${entree.id}${rafistole ? '/rafistole' : ''}`, libelle, String(critiques.filter((x) => memeCritique(x, c)).length), null, rafistole ? 'neutre' : 'alerte'), icone: 'journal/critique' }, renvoyable('rangeesDeCritiqueDeCoque', entree.id, libelle, cat), cat);
-    }),
-  ];
-}
-
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
  *  Destin en tête ; `commune`, la Chance dont il dispose, réserve commune comprise (`chanceDisponible`), dite quand elle
@@ -523,7 +496,7 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
  *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque séquelle et chaque maladie déclarée d'un héros du groupe, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
- *  (`FicheDuPorteur.aventure`), puis chacune de ses jauges, en puce qui s'ouvre au volet ; d'une coque, ses Critiques et ses pièces ;
+ *  (`FicheDuPorteur.aventure`), ses Marques arcaniques dont aucun geste offert n'ouvre déjà le volet, puis chacune de ses jauges, en puce qui s'ouvre au volet ; d'une coque, ses Critiques et ses pièces ;
  *  puis chacun des gestes que ses effets lui offrent (`offresDesGestesOfferts`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
  *  son propriétaire lui donne (`donDePx`). */
@@ -531,6 +504,8 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
   const cat = catalogueDu(etat);
   const { carriere } = f;
   const porteur = porteurParId(etat, f.id), du = etat.party.find((h) => h.id === f.id);
+  const offres = offresDesGestesOfferts(etat, f.id);
+  const marques = f.marques.filter((m) => !offres.some((o) => o.ref.category === m.renvoi?.categorie && o.ref.id === m.renvoi.id));
   const naissance = f.espece?.renvoi && entreeDe('creatures', entreeDe('species', f.espece.renvoi.id, cat)?.refChar.id, cat)?.label;
   const espece = naissance && [f.nom, carriere?.libelle].some((x) => x === naissance) ? null : f.espece;
   return {
@@ -543,6 +518,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche', porteur ? chanceDisponible(porteur, acteursEnJeu(etat)) : undefined),
       ...(du ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
+      ...(du && f.pret ? [puceDuPret(f.pret)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
       ...(du ? mauxDe(du, cat).map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),
@@ -557,11 +533,16 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
         return ouvrir(terme(puce(`aventure/${i}`, x.libelle, valeur, duree), x, cat),
           () => voletDuTerme(`aventure/${i}`, x, ICONE_DE_REGLE, cat, { sous: duree, faits: x.cible === null ? [] : [[t('ecran.fiche.contre'), x.cible]] }));
       }),
+      ...marques.map((m, i) => {
+        const nature = t('ecran.fiche.marque');
+        return ouvrir(terme(puce(`marque/${i}`, m.libelle, null, nature), m, cat),
+          () => voletDuTerme(`marque/${i}`, m, ICONE_DE_REGLE, cat, { sous: nature, ...(m.texte === null ? {} : { texte: m.texte }) }));
+      }),
       ...f.jauges.map((j) => {
         const r = renvoyable('jauges', j.id, j.libelle, cat);
         return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));
       }),
-      ...offresDesGestesOfferts(etat, f.id).map((r) => {
+      ...offres.map((r) => {
         const objet = renvoyable(r.ref.category, r.ref.id, r.libelle, cat);
         const id = ['effet', ...r.geste.args.slice(1)].join('/');
         return ouvrir(terme(puce(id, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(id, objet, ICONE_DE_REGLE, cat, {
@@ -778,7 +759,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         ...boutonDuRenvoi(a),
       ],
     })),
-    armure: f.armure.map((a, i) => puce(`armure/${i}`, a.localisation.nom, String(a.pa))),
+    armure: f.armure.map((a, i) => puce(`armure/${i}`, a.localisation.nom, paDeLaFiche(a))),
     traits: [
       ...f.traits.map((x, i) => trait(`trait/${i}`, x, achats?.vue.traits.find((o) => o.owned && o.trait === x.renvoi?.id))),
       ...aApprendre((achats?.vue.traits ?? []).filter((o) => !o.owned).map((o) => trait(`trait/offert/${o.trait}`, renvoyable('traits', o.trait, o.label, cat), o))),
@@ -808,7 +789,10 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       })),
     ],
     parcours: elementsDuParcours(etat, f, achats, cat),
-    enfants: (f.enfants ?? []).map((e) => ligne(`enfant/${e.concuLe}/${e.avec.id}`, t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) }))),
+    enfants: (f.enfants ?? []).map((e) => {
+      const ne = t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) });
+      return ligne(`enfant/${e.concuLe}/${e.avec.id}`, e.longevite === undefined ? ne : t('ecran.enfant.longevite', { ne, part: Math.round(e.longevite * 100) }));
+    }),
     desc: f.desc === null ? [] : [ligne('desc', f.desc)],
     caractere: [
       ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
@@ -1256,8 +1240,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   const voilure = v?.propulsions?.flatMap((p) => ('crew' in p && entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles' ? [p] : []))[0];
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
-  // EDOC 044 l.50-62
-  const traction = v?.traction && { ...v.traction, n: v.traction.min === v.traction.max ? String(v.traction.min) : `${v.traction.min}-${v.traction.max}`, s: pluriel(v.traction.max) };
+  const traction = v?.traction && ecrireLaTraction(v.traction);
   const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : profilDuVehicule(b, traction);
   const compteurs: Puce[] = [
     ...(n ? [puce('equipage', t('ecran.bien.equipage'), String(n.crew))] : []),

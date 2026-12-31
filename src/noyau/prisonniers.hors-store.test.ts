@@ -4,12 +4,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
+import { puce } from '../hote/elements';
+import { garderEnScene } from '../hote/prisonniers';
 import { auSiege } from '../hote/geste.testkit';
-import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { t } from '../i18n';
+import { CONFRERIE, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { nombreDHommes } from '../engine/effectifs';
 import { fromBrass, toBrass } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nourri } from '../engine/privation.testkit';
 import type { Combatant } from '../engine/types';
 import {
   SEMAINE,
@@ -32,10 +36,12 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { captifsEnJeu, gardiensDe, prixDuCaptif } from './captifs';
-import { compagnieParId } from './compagnies';
+import { captifsEnVue } from './captifsEnVue';
+import { compagnieParId, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { posteDuHeros } from './chefsDePoste';
 import { chefDuPoste } from './garde';
 import type { Detenu, Jeu, LotDePrisonniers } from './etat';
+import { fixtureText } from '../i18n/fixtureText';
 import { heros } from './herosDeRencontre.testkit';
 import { epargneAuxPertes } from './prisonniers';
 import { refusDEchanger, refusDeDecider, refusDeRacheter, refusDeSEvader } from './sortDesCaptifs';
@@ -45,7 +51,7 @@ import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { testEtendu } from './testEtendu.testkit';
 
 const [LA_GUILDE, LA_LIGUE] = LIVRE_DES_FACTIONS['factions.json'];
-sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: 'rancon' }, { ...LA_LIGUE, captifs: 'enrolement' }]);
+sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: 'rancon' }, { ...LA_LIGUE, captifs: 'enrolement' }, { type: 'factions', id: CONFRERIE, label: 'La confrérie', source: { book: 'livre-de-base', page: 1 }, captifs: 'vente' }]);
 
 const KURT = { garnison: { id: SOLDAT, nom: 'Kurt' } };
 const JOUR = deJours(1);
@@ -194,6 +200,50 @@ describe('ce que l’IA fait des captifs', () => {
     })));
   });
 
+  describe('une faction qui les vend (Lustria 39 l.49, MyEdO/game#8019)', () => {
+    /** Aux mains de la confrérie au lieu D depuis `semaines` semaines : `pris`, du joueur ; `g`, de la guilde, et sa mule ; `prete`, du joueur, détaché à la guilde ; six hommes de la guilde. */
+    const chezLaConfrerie = (semaines: number) => {
+      const o = partie({ [D]: garnison(20) }, { tenants: { [D]: CONFRERIE }, party: [heros('meneur', 40, []), heros('pris', 40, []), { ...heros('prete', 40, []), gages: { payeeJusqua: 99, detacheDe: ID_DE_LA_COMPAGNIE_DU_GROUPE } }] });
+      const gardien = poserSous(o, 'Confrérie', ['c'], D, CONFRERIE, 'conquerants');
+      const guilde = poserSous(o, 'Guilde', ['g', 'h'], A, GUILDE, 'conquerants');
+      return rouverteAuLieu(o, (s) => {
+        const captif = { gardien, depuis: s.gameTime - semaines * 8 * 24 * 60 };
+        const retenus = ([[groupeDe(o), 'pris'], [guilde, 'g'], [guilde, 'prete']] as const).reduce((x, [compagnie, id]) => ({ ...x, ...pris(x, compagnie, id, D, captif) }), s as Jeu);
+        return {
+          ...retenus, postesDesLieux: gardesA(s, D, lot(s, 6, GUILDE, { semaines })),
+          possessions: [...s.possessions, { uid: 'mule-de-g', ownerId: 'g', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as never],
+          worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === D ? { ...p, services: [{ id: 'maitre', kind: { id: 'maison-de-maitre' }, label: fixtureText('Le maître') }] as never } : p)) },
+        };
+      });
+    };
+    const note = (o: PartieAuGroupe) => garderEnScene(etat(o), { service: 'siens' });
+
+    it('n’en demande pas rançon, et le dit à qui attend le sien', () => {
+      const o = chezLaConfrerie(1);
+      fermer(o, () => {
+        expect(captifsEnVue(etat(o))!.siens!.recours.sansRancon).toEqual({ vente: true, jours: 3 * 8 });
+        expect(JSON.stringify(note(o))).toContain(JSON.stringify(puce('renvoi', t('ecran.prisonniers.venduDans'), '24 jours')));
+        tour(o);
+        expect([sorts(o), captifs(o).map((c) => c.rancon)]).toEqual([[], captifs(o).map(() => undefined)]);
+        expect(captifs(o)).toHaveLength(4);
+      });
+    });
+
+    it('au bout de quatre semaines, la troupe et le membre d’une compagnie de l’IA quittent la partie avec leurs biens ; les héros du joueur, même détachés, servent un maître pour leur prix', () => {
+      const o = chezLaConfrerie(4);
+      fermer(o, () => {
+        const prix = (id: string) => prixDuCaptif(etat(o), captifs(o).find((c) => c.id === id)!);
+        const attendus = ['pris', 'prete'].map((id) => [id, 'maitre', prix(id)]);
+        tour(o);
+        expect(sorts(o).map(([sort]) => sort)).toEqual(['vendus', 'vendus', 'vendus', 'vendus']);
+        expect(captifs(o)).toEqual([]);
+        expect(etat(o).detenus.map((d) => [d.heros.id, 'geole' in d && d.geole, 'amende' in d && d.amende])).toEqual(attendus);
+        const enReserve = etat(o).compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id));
+        expect([enReserve.includes('h'), enReserve.includes('g'), etat(o).possessions.some((p) => p.uid === 'mule-de-g')]).toEqual([true, false, false]);
+      });
+    });
+  });
+
   it('deux factions qui se tiennent chacune des hommes les échangent', () => {
     const o = chezLaGuilde(0);
     const p = rouverteAuLieu(o, (s) => ({ postesDesLieux: gardesA({ ...s, postesDesLieux: gardesA(s, A, lot(s, 6, LIGUE)) }, D, lot(s, 2, GUILDE, { id: 'autre' })) }));
@@ -289,6 +339,27 @@ describe('ce qu’un joueur décide d’un captif', () => {
       dire(p, 'justice', 'l');
       draineCascade(() => etat(p));
       expect([orDe(etat(p).party[0]) - avant, sorts(p)[0], captifs(p)]).toEqual([1000, ['livres', 'Héros l'], []]);
+    });
+  });
+
+  it.each([['mineur', 'd’une correction qui le tue', 10, 100, 0], ['odieux', 'au bûcher, sa peine purgée', 3, 97, 8]] as const)('livré pour un délit %s, il finit %s : mort, nul ne le dit relâché (DSLF 085)', (gravite, _, d10, d100, tours) => {
+    const o = seigneurDeA(GUILDE, { veilleurs: 2, party: [nourri(heros('meneur', 40, []))] });
+    const ligue = poserSous(o, 'Ligue', ['l', 'm'], D, LIGUE, 'conquerants');
+    const p = rouverteAuLieu(o, (s) => {
+      const avec = pris(s, ligue, 'l', A, { gardien: groupeDe(o) });
+      return { ...avec, detenus: avec.detenus.map((d) => ({ ...d, heros: { ...d.heros, fate: 0, casier: { mandats: [{ lieu: A, gravite, vivant: 1000, mort: 500 }] } as never } })) };
+    });
+    fermer(p, () => {
+      const vivant = () => [...etat(p).detenus.filter((d) => 'heros' in d).map((d) => d.heros), ...etat(p).compagnies.flatMap((c) => c.reserve.map((m) => m.heros))].some((h) => h.id === 'l' && !h.dead);
+      lesDesA(d10, d100, () => {
+        dire(p, 'justice', 'l');
+        draineCascade(() => etat(p), 200, (e) => (e.target != null ? d100 : d10));
+        tour(p, groupeDe(p));
+      });
+      expect(vivant(), 'le condamné attend son exécution').toBe(gravite === 'odieux');
+      for (let i = 0; i < tours; i++) tour(p, groupeDe(p));
+      expect(etat(p).partyWiped, 'prémisse : le groupe tient jusque-là').toBeFalsy();
+      expect([vivant(), captifs(p), etat(p).detenus.some((d) => d.heros.id === 'l'), sorts(p)]).toEqual([false, [], false, [['livres', 'Héros l']]]);
     });
   });
 

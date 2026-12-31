@@ -17,6 +17,7 @@ import { attitudeDuScore, ententeComptee, ententeNotee, ententePosee, estNote, p
 import { attitudeDeclaree, cranEntre, noeudsDuLieu, relationsDe, tenantDe, type Partie } from '../engine/factions';
 import { jaugeDuCatalogue, palierDeLaJauge, type EtatDeJauge } from '../engine/jauges';
 import { garanti } from '../lib/garanti';
+import { memoParValeur } from '../lib/memoParIdentite';
 import { compagnieParId, designeLaCompagnie, estDUnJoueur } from './compagnies';
 import { deSansFenetre } from './testSansFenetre';
 import { villeDuLieu } from './worldMap';
@@ -129,24 +130,35 @@ function citadinesDe(s: Pick<EnJeu, 'worldMap' | 'tenants'>, ville: IdDeRegion):
 /** Ce qu'une partie est dans une ville attaquée : du dehors et en guerre avec elle, ou l'une des siennes. */
 export type RangDansLaVille = 'assaillante' | 'citadine';
 
-/** L'union de la ville du lieu `lieu` contre qui l'attaque : une compagnie qu'admet `enLice`, qui s'y tient sans y avoir de place (`placesEnVille`) et en guerre (`cranEntre`) avec l'une de celles qui
- *  y en ont. Rend le rang de chaque partie, `undefined` : une partie que l'attaque ne regarde pas ; `null` : la ville n'est pas attaquée. PUR. Lustria 17 l.35 ; Lustria 18 l.25 ; MyEdO/game#7194 */
-export function unionDesVilles(s: EnJeu, enLice: (c: Compagnie) => boolean): (lieu: IdDeLieu) => ((p: Partie) => RangDansLaVille | undefined) | null {
+/** L'union d'une ville contre qui l'attaque : `rang`, celui de chaque partie, qu'elle y soit ou non, `undefined` quand l'attaque ne la regarde pas ;
+ *  `attaquee`, une assaillante s'y tient. */
+export interface UnionDUneVille { readonly rang: (p: Partie) => RangDansLaVille | undefined; readonly attaquee: boolean }
+
+/** L'union de la ville du lieu `lieu` : l'assaillante est une compagnie qu'admet `enLice`, sans place dans la ville (`placesEnVille`) et en guerre (`cranEntre`) avec l'une de celles qui
+ *  y en ont. `null` hors d'une ville. PUR. Lustria 17 l.35 ; Lustria 18 l.25 ; MyEdO/game#7194 ; MyEdO/game#8005 */
+export function unionDesVilles(s: EnJeu, enLice: (c: Compagnie) => boolean): (lieu: IdDeLieu) => UnionDUneVille | null {
   if (!regle('diplomatie', catalogueDu(s))) return () => null;
   const relations = relationsDe(s);
-  const unions = new Map<IdDeRegion, ((p: Partie) => RangDansLaVille | undefined) | null>();
-  const unionDe = (ville: IdDeRegion) => {
+  const unionDe = memoParValeur((ville: IdDeRegion): UnionDUneVille => {
     const citadines = citadinesDe(s, ville);
-    const assaillantes = new Set(s.compagnies.filter((c) => c.position && villeDuLieu(s.worldMap, c.position.lieu) === ville && enLice(c)
-      && !placesEnVille(s, c).has(ville) && citadines.some((p) => cranEntre(relations, c, p) === 'guerre')).map((c) => c.id));
-    return assaillantes.size === 0 ? null
-      : (p: Partie): RangDansLaVille | undefined => (p.id !== undefined && assaillantes.has(p.id) ? 'assaillante' : placesEnVille(s, p).has(ville) ? 'citadine' : undefined);
-  };
+    const assaillante = (c: Compagnie) => enLice(c) && !placesEnVille(s, c).has(ville) && citadines.some((p) => cranEntre(relations, c, p) === 'guerre');
+    const rangs = new Map<string, RangDansLaVille | undefined>();
+    const rangDe = (p: Partie): RangDansLaVille | undefined => {
+      const c = p.id === undefined ? undefined : compagnieParId(s, p.id);
+      return c && assaillante(c) ? 'assaillante' : placesEnVille(s, p).has(ville) ? 'citadine' : undefined;
+    };
+    return {
+      rang: (p) => {
+        const cle = JSON.stringify([p.id, p.faction, p.sert]);
+        if (!rangs.has(cle)) rangs.set(cle, rangDe(p));
+        return rangs.get(cle);
+      },
+      attaquee: s.compagnies.some((c) => c.position && villeDuLieu(s.worldMap, c.position.lieu) === ville && assaillante(c)),
+    };
+  });
   return (lieu) => {
     const ville = villeDuLieu(s.worldMap, lieu);
-    if (ville === undefined) return null;
-    if (!unions.has(ville)) unions.set(ville, unionDe(ville));
-    return unions.get(ville)!;
+    return ville === undefined ? null : unionDe(ville);
   };
 }
 

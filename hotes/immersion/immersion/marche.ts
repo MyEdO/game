@@ -30,7 +30,7 @@ export function marcheDansLesBatiments(im: Immersion, oeilM: number) {
     const y = hauteur - oeilM, pas = ici.avancer(de, a, y);
     if (!pas) return null;
     const place = { x: pas.p.x * im.mpc, y: pas.y + oeilM, z: pas.p.y * im.mpc };
-    if (!battantsLibres(im, pas.p)) return null;
+    if (!battantsLibres(im, pas.p) || !(im.mobilier?.passageLibre(im.enReleve(de), im.enReleve(pas.p), pas.y, RAYON_DE_L_OEIL_M) ?? true)) return null;
     const auRez = Math.abs(y) < ENJAMBEE_M && Math.abs(pas.y) < ENJAMBEE_M;
     return auRez && !(im.habitants?.passageLibre(im.enReleve(de), im.enReleve(pas.p), y) ?? true) ? null : place;
   };

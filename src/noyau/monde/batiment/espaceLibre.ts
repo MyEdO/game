@@ -2,7 +2,7 @@
  * L'ESPACE LIBRE DES BÂTIMENTS (MyEdO/game#7260) : où un corps tient debout et par où il passe, en mètres du relevé, sans
  * case. Il lit le plan (`plan.ts`) que la 3D bâtit : rien n'arrête la marche qui ne se voie.
  */
-import { abscisseSurLeSegment, dansLeContour } from '../../../geometry/contour';
+import { abscisseSurLeSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Conduit } from '../bati/cheminees';
 import type { Comble } from '../bati/combleHabitable';
@@ -51,6 +51,9 @@ export interface MilieuDesBatiments {
 
 const pente = ({ a, b, bas, haut }: Troncon, p: Point) => bas + (haut - bas) * abscisseSurLeSegment(p, a, b);
 
+/** La cote où commence le plein d'une montée. */
+const piedDe = ({ bas, massif }: Troncon) => massif ?? bas;
+
 /** Un corps prêt à prendre la montée par le bout qui est à sa cote. */
 const auPied = ({ a, b, bas, haut, contour: [g, , , d] }: Troncon, p: Point, y: number, rayonM: number) => {
   const l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, demi = Math.hypot(g.x - d.x, g.y - d.y) / 2;
@@ -85,6 +88,9 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
         uneParoi: indexDeBoites(parois.map((p) => [boiteDe([p.a, p.b], rayonM + p.epaisseur / 2), p] as const), MAILLE_M),
       })),
       unTroncon: indexDeBoites(troncons.map((t) => [boiteDe(t.contour, rayonM), t] as const), MAILLE_M),
+      /** Les bords où le sol d'un plancher commence ou s'arrête. */
+      unBord: indexDeBoites(plan.planchers.flatMap((plancher) => [plancher.contour, ...plancher.trous, ...(plancher.tourelles ?? [])]
+        .flatMap((c) => c.map((a, i) => { const b = c[(i + 1) % c.length]; return [boiteDe([a, b]), { a, b, plancher }] as const; }))), MAILLE_M),
     });
     let index: ReturnType<typeof indexer> | undefined;
     return [boiteDe([...plan.planchers.flatMap(contourDe), ...troncons.flatMap((t) => t.contour)], 2 * rayonM), { ...plan, troncons, pres: () => index ??= indexer() }] as const;
@@ -105,30 +111,32 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     return pres;
   };
 
-  const auRezDUnPlan = (p: Point) => autour(p).some((lieu) => lieu.pres().unPlancher(p, p, (c) => c.niveau === 0 && surLePlancher(p, c)));
-
+  const comptePour = (h: number, y: number) => h >= y - ENJAMBEE_M && h < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M;
   /** Le sol où un pied quitté à la cote `y` se pose en `p` ; `null` s'il n'y tient pas debout. */
   function sol(p: Point, y: number): number | null {
-    let ici: number | null = null;
-    const surfaces: number[] = [];
-    const comptePour = (h: number) => h >= y - ENJAMBEE_M && h < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M;
-    for (const lieu of autour(p)) {
+    let ici: number | null = null, auRezDUnPlan = false;
+    const surfaces: number[] = [], massifs: number[] = [];
+    unLieu(p, p, (lieu) => {
       const { unPlancher, unTroncon } = lieu.pres();
       unPlancher(p, p, (c) => {
-        if (!comptePour(c.sol) || !surLePlancher(p, c) || dansUn(p, c.trous)) return false;
+        const compte = comptePour(c.sol, y);
+        if ((!compte && (auRezDUnPlan || c.niveau !== 0)) || !surLePlancher(p, c)) return false;
+        auRezDUnPlan ||= c.niveau === 0;
+        if (!compte || dansUn(p, c.trous)) return false;
         const toit = c.comble && Math.abs(c.sol - y) <= ENJAMBEE_M && comble?.(c);
         if (!toit || toit.hauteurLibre(p.x, p.y) >= HAUTEUR_DE_TETE_M) surfaces.push(c.sol);
         return false;
       });
-      unTroncon(p, p, (t) => { if (t.haut >= y - ENJAMBEE_M && t.bas < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M && dansLeContour(p, t.contour)) surfaces.push(pente(t, p)); return false; });
-    }
+      unTroncon(p, p, (t) => { if (t.haut >= y - ENJAMBEE_M && piedDe(t) < y + ENJAMBEE_M + HAUTEUR_DE_TETE_M && dansLeContour(p, t.contour)) (t.massif === undefined ? surfaces : massifs).push(pente(t, p)); return false; });
+      return false;
+    });
     const [auDessus, enPlein] = [tablier?.(p, y) ?? null, dehors?.(p, y) ?? null];
-    const h = auDessus !== enPlein && auRezDUnPlan(p) ? auDessus : enPlein;
+    const h = auDessus !== enPlein && auRezDUnPlan ? auDessus : enPlein;
     if (h !== null) surfaces.push(h);
-    for (const h of surfaces) if (Math.abs(h - y) <= ENJAMBEE_M && (ici === null || h > ici)) ici = h;
+    for (const h of [...surfaces, ...massifs]) if (Math.abs(h - y) <= ENJAMBEE_M && (ici === null || h > ici)) ici = h;
     if (ici === null) return null;
     const pied = ici;
-    return surfaces.some((h) => h > pied + ENJAMBEE_M && h < pied + HAUTEUR_DE_TETE_M - 0.05) ? null : ici;
+    return massifs.some((h) => h > pied + ENJAMBEE_M) || surfaces.some((h) => h > pied + ENJAMBEE_M && h < pied + HAUTEUR_DE_TETE_M - 0.05) ? null : ici;
   }
 
   /** Le corps au pied `y` va-t-il de `de` à `vers` sans toucher un mur, un garde-corps ni une volée ? */
@@ -145,9 +153,9 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
         && pleinsDe(paroi, y).some((plein) => toucheLeBati(plein, r2, de, vers))))
       || unTroncon(de, vers, (t) => {
         const basse = y + ENJAMBEE_M;
-        if (t.haut <= basse || t.bas >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return false;
+        if (t.haut <= basse || piedDe(t) >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return false;
         const denivele = t.haut - t.bas, part = (h: number) => denivele ? Math.min(1, Math.max(0, (h - t.bas) / denivele)) : +(h > t.bas);
-        const [debut, fin] = [denivele ? part(basse) : 0, denivele ? part(tete) : 1];
+        const [debut, fin] = [denivele ? part(basse) : 0, denivele && t.massif === undefined ? part(tete) : 1];
         const largeur = Math.hypot(t.contour[0].x - t.contour[3].x, t.contour[0].y - t.contour[3].y);
         return fin - debut >= 1e-6 && toucheLeBati(bande(entrePoints(t.a, t.b, debut), entrePoints(t.a, t.b, fin), largeur / 2), r2, de, vers);
       }));
@@ -156,10 +164,21 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
   /** Le rez, les combles et les abords d'une volée se jugent pas à pas ; entre des murs seuls, un trajet de plain-pied se juge d'un bloc. */
   const parPas = (de: Point, vers: Point) => !!passeAuRez || !!comble || autour(de, vers).some((l) => l.pres().unTroncon(de, vers, () => true));
 
+  /** Le sol est-il le même, à la cote `y`, sur tout le trajet que ne gêne nulle volée ? */
+  const dUnSeulSol = (de: Point, vers: Point, y: number, n: number) => {
+    if (tablier || sol(vers, y) !== y) return false;
+    if (dehors) {
+      const h = dehors(vers, y);
+      for (let i = 1; i < n; i++) if (dehors(entrePoints(de, vers, i / n), y) !== h) return false;
+    }
+    return !unLieu(de, vers, (l) => l.pres().unBord(de, vers, ({ a, b, plancher: c }) => (c.niveau === 0 || comptePour(c.sol, y)) && seCoupent(de, vers, a, b)));
+  };
+
   /** La cote du pied au bout du trajet de `de`, quitté à la cote `y`, à `vers` ; `null` si quelque chose l'arrête. */
   function aller(de: Point, vers: Point, y: number): number | null {
     const n = Math.max(1, Math.ceil(Math.hypot(vers.x - de.x, vers.y - de.y) / PAS_M));
     const pasAPas = n > 1 && parPas(de, vers);
+    if (n > 1 && !pasAPas && dUnSeulSol(de, vers, y, n)) return passe(de, vers, y) ? y : null;
     let depart = de, ici = de, cote = y;
     for (let i = 1; i <= n; i++) {
       const suivant = entrePoints(de, vers, i / n), h = sol(suivant, cote);

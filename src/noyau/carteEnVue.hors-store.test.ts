@@ -15,7 +15,8 @@ import {
 } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet, type Detenu, type Jeu } from './etat';
-import { kmDeLaRoute, placeById, type MapPlace, type WorldMap } from './worldMap';
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';

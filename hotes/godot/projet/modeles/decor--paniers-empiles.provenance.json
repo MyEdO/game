@@ -1,0 +1,13 @@
+{
+  "model": "decor--paniers-empiles.glb",
+  "model_sha256": "61824ca6d5660f1e2e7da6eac221aad9806e97f4b45374546b1cbe8914e48745",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

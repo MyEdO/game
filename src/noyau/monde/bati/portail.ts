@@ -7,10 +7,10 @@ import type { ModeleDePortail } from '../../../data/schemas/grammaire/bati';
 type Portail = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'portail' }>;
 const fer = 0x433c33, chene = 0x795335, sombre = 0x4a3728;
 
-/** Le dormant de pierre d'un portail : des pilastres sous une corniche pour une porte cochère, des piédroits en fruit sous un
+/** Le dormant d'un portail, de la pierre `teinte` de sa maison : des pilastres sous une corniche pour une porte cochère, des piédroits en fruit sous un
  *  linteau à pans coupés pour un portail ferré. */
-function dormantDePierre(a: AtelierDeBati, x: number, largeur: number, hauteur: number, modele: 'panneaux' | 'ferree') {
-  const { box } = a, { bloc } = menuiserieDeVantail(a), pierre = 0xb0a48f, clair = 0xc9bfac, r = largeur / 2;
+function dormantDePierre(a: AtelierDeBati, x: number, largeur: number, hauteur: number, modele: 'panneaux' | 'ferree', teinte: number) {
+  const { box } = a, { bloc } = menuiserieDeVantail(a), pierre = patine(teinte, 1.08), clair = patine(teinte, 1.22), r = largeur / 2;
   if (modele === 'panneaux') {
     for (const s of [-1, 1]) {
       const u = x + s * (r + 0.15);
@@ -32,11 +32,11 @@ function dormantDePierre(a: AtelierDeBati, x: number, largeur: number, hauteur: 
 }
 
 /** warehouses.js — huisserie et potence, au repère du côté. */
-export function poserPortail(a: AtelierDeBati, portail: Portail, egout: number) {
+export function poserPortail(a: AtelierDeBati, portail: Portail, egout: number, pierre: number) {
   const { x, largeurM: largeur, hauteurM: hauteur, treuil, teinte, modele } = portail;
   const { box, rod, hoop, cyl } = a;
   const debut = a.pieces.length;
-  if (modele === 'panneaux' || modele === 'ferree') dormantDePierre(a, x, largeur, hauteur, modele);
+  if (modele === 'panneaux' || modele === 'ferree') dormantDePierre(a, x, largeur, hauteur, modele, pierre);
   else {
     for (const s of [-1, 1]) {
       const bord = x + s * largeur / 2;
@@ -143,7 +143,7 @@ const VANTAUX: Readonly<Record<ModeleDePortail, (a: AtelierDeBati, largeur: numb
       table(s * (w / 2 + 0.045), (b + h) / 2, 0.027, w - 0.02, h - b, patine(teinte, 1.1));
     }
     box(0, bas + 0.1, 0.042, largeur - 0.05, 0.18, 0.014, 'iron', 0xa97a3c);
-    for (const s of [-1, 1]) hoop(largeur / 2 - 0.17, Math.min(1.2, hauteur * 0.45), s * 0.062, 0.1, 0xc28b46, 0.02);
+    for (const s of [-1, 1]) hoop(largeur / 2 - 0.17, Math.min(1.2, hauteur * 0.45), s * 0.062, 0.09, 0x6e5a45, 0.012);
   },
   ferree(a, largeur, hauteur, teinte) {
     const { box, cyl, hoop } = a, { planches } = menuiserieDeVantail(a), bas = ameDuVantail(a, largeur, hauteur), noir = 0x3f3934;
@@ -154,7 +154,7 @@ const VANTAUX: Readonly<Record<ModeleDePortail, (a: AtelierDeBati, largeur: numb
       for (const s of [-1, 1]) box(s * (largeur / 2 - 0.05), (bas + hauteur) / 2, f * 0.047, 0.08, hauteur - bas - 0.03, 0.022, 'iron', noir);
     }
     for (const y of bandes) {
-      for (let i = 0; i < 5; i++) box((i - 2) * largeur * 0.19, y, 0.075, 0.05, 0.05, 0.026, 'iron', 0x8a7a68);
+      for (let i = 0; i < 5; i++) box((i - 2) * largeur * 0.19, y, 0.075, 0.045, 0.045, 0.03, 'iron', 0x4f463e);
       cyl(-largeur / 2, y - 0.09, 0.06, 0.036, 0.18, 'iron', fer);
     }
     for (const s of [-1, 1]) hoop(largeur / 2 - 0.2, (bandes[1] + bandes[2]) / 2, s * 0.085, 0.11, 0x937853, 0.021);
@@ -179,7 +179,7 @@ function vantailDePlanches(a: AtelierDeBati, largeur: number, hauteur: number, t
     box(-largeur * 0.038, y, 0.065, largeur * 0.874, 0.086, 0.06, 'iron', fer);
     cyl(-demi, y - 0.094, 0.088, 0.032, 0.21, 'iron', fer);
     for (const m of [0.91, 0.63, 0.24])
-      box(demi - largeur * m, y, 0.104, 0.034, 0.034, 0.024, 'iron', 0xa38965);
+      box(demi - largeur * m, y, 0.104, 0.034, 0.034, 0.024, 'iron', 0x665743);
     const u = largeur * 0.34;
     face('iron', fer, [[u - 0.095, y, 0.098], [u, y - 0.096, 0.098], [u + 0.095, y, 0.098], [u, y + 0.096, 0.098]]);
     box(0, y, -0.07, largeur - 2 * jeu, 0.135, 0.07, 'oak', chene);

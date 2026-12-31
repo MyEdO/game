@@ -58,10 +58,20 @@ export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu:
 /** EDOC 052 l.5-14 */
 export type Weather = Id<'weatherCondition'>;
 
-/** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 050 l.7 */
+/** Le bateau de voyageurs, en route ou à quai où ils sont : le leur (`possede`) ou celui d'un passeur, sa voile, et ce que le voyage
+ *  lui a coûté, des Blessures de coque (`coque`) ou des avaries (`avaries`). Lustria 83 l.15-16, l.96, l.131-146 */
+export interface BateauDesVoyageurs {
+  possede: boolean;
+  voile: boolean;
+  coque: boolean;
+  avaries: boolean;
+}
+
+/** Le Mouvement le plus faible du groupe en route, s'il voyage tout entier en selle, et le bateau qui le porte. EDOC 050 l.7 ; Lustria 83 l.15-16 */
 export interface GroupeEnRoute {
   mouvementMin: number;
   enSelle: boolean;
+  bateau?: BateauDesVoyageurs;
 }
 
 /** Un profil du voyage par Étapes (`profils-de-voyage.json`). MyEdO/game#6498 */
@@ -78,7 +88,7 @@ export function stageCount(
 ): number {
   const base = trajet.etapes ?? Math.min(profil.etapesMax ?? Infinity, Math.max(1, Math.ceil(trajet.km / valeurSansActeur(profil.kmParEtape, cat))));
   const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
-  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) };
+  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe }, bateau: groupe.bateau } : {}) };
   const modifie = profil.modificateurs.reduce((n, { when: quand, effet }) => {
     if (!evalCondition(quand, ctx, cat)) return n;
     return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
@@ -120,7 +130,7 @@ export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogu
 /** Le temps `w` pénalise-t-il à la minute `gameTime` (`creneau`) ? Lustria 83 l.48 */
 export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boolean {
   const { creneau } = degreDuCiel('temps', w, cat);
-  return !creneau || dansLeCreneau(gameTime, creneau);
+  return !creneau || dansLeCreneau(gameTime, creneau, cat);
 }
 
 /** EDOC 052 l.35 */
