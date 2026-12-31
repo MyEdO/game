@@ -552,6 +552,7 @@ const NOMMES = [
   'humanoide|quadrupede|oiseau|serpent|araignee|centaure|tentacules|bipede|apode',
   // `jets` d'une table d'Incident de Tir (`grammaire/incidentDeTir.ts`) : les jets qui la tirent. DPG 27 l.11
   'pairs|doubles',
+  'palissade|rempart',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 93 l.60-62).
   'amateurDArt|amateurDeTheatre',
   // `phenomene.voisin.sens` (#6925) : la pierre gardienne d'amont ou d'aval. VDM 12 l.68
