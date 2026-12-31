@@ -26379,6 +26379,525 @@
     }
    },
    {
+    "id": "pdtc-sascha-rothbert",
+    "base": {
+     "id": "humain"
+    },
+    "source": {
+     "book": "pouvoir-derriere-le-trone-compagnon",
+     "page": 53
+    },
+    "profil": {
+     "label": "Sascha Rothbert",
+     "titre": "Souteneur (Argent 1)",
+     "named": true,
+     "char": {
+      "M": 4,
+      "capacite-de-combat": 33,
+      "capacite-de-tir": 34,
+      "force": 33,
+      "endurance": 32,
+      "initiative": 55,
+      "agilite": 51,
+      "dexterite": 50,
+      "intelligence": 35,
+      "force-mentale": 48,
+      "sociabilite": 48,
+      "B": 13
+     },
+     "traits": [
+      {
+       "id": "arme",
+       "value": 5,
+       "arg": "dague"
+      }
+     ],
+     "skills": [
+      {
+       "id": "calme",
+       "value": 58
+      },
+      {
+       "id": "charme",
+       "value": 63
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "value": 46
+      },
+      {
+       "id": "divertissement",
+       "spec": "narration",
+       "value": 63
+      },
+      {
+       "id": "esquive",
+       "value": 61
+      },
+      {
+       "id": "evaluation",
+       "value": 38
+      },
+      {
+       "id": "intimidation",
+       "value": 48
+      },
+      {
+       "id": "intuition",
+       "value": 65
+      },
+      {
+       "id": "marchandage",
+       "value": 63
+      },
+      {
+       "id": "pari",
+       "value": 50
+      },
+      {
+       "id": "perception",
+       "value": 65
+      },
+      {
+       "id": "ragot",
+       "value": 58
+      },
+      {
+       "id": "resistance-a-l-alcool",
+       "value": 47
+      },
+      {
+       "id": "savoir",
+       "spec": "middenheim",
+       "value": 48
+      },
+      {
+       "id": "subornation",
+       "value": 63
+      }
+     ],
+     "talents": [
+      {
+       "id": "affable"
+      },
+      {
+       "id": "chanceux"
+      },
+      {
+       "id": "criminel"
+      },
+      {
+       "id": "destinee",
+       "prediction": "Écoute ce son sifflant, mais ne t'attarde pas"
+      },
+      {
+       "id": "escroquer"
+      },
+      {
+       "id": "negociateur"
+      },
+      {
+       "id": "noctambule"
+      },
+      {
+       "id": "resistance",
+       "spec": "maladie"
+      },
+      {
+       "id": "savoir-vivre",
+       "spec": "criminels"
+      },
+      {
+       "id": "savoir-vivre",
+       "spec": "guildes"
+      },
+      {
+       "id": "sociable"
+      },
+      {
+       "id": "vivacite"
+      }
+     ],
+     "trappings": [
+      {
+       "id": "dague"
+      }
+     ],
+     "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "38",
+      "parts": [
+       {
+        "kind": "blocs",
+        "sec": "sascha-rothbert-le-facilitateur",
+        "secOcc": 1,
+        "b0": 2,
+        "b1": 2,
+        "sum": "6d4c8341aa155b04"
+       }
+      ]
+     },
+     "optionals": []
+    },
+    "appearance": {
+     "sex": "M",
+     "species": "humains-middenheim",
+     "tenue": "bourgeois",
+     "couleurs": {
+      "cheveux": {
+       "id": "cheveux-chatains"
+      }
+     }
+    }
+   },
+   {
+    "id": "pdtc-alfric-demi-nez",
+    "base": {
+     "id": "nain"
+    },
+    "source": {
+     "book": "pouvoir-derriere-le-trone-compagnon",
+     "page": 63
+    },
+    "profil": {
+     "label": "Alfric Demi-nez",
+     "titre": "Receleur (Argent 2)",
+     "named": true,
+     "char": {
+      "M": 3,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": 32,
+      "force": 42,
+      "endurance": 44,
+      "initiative": 38,
+      "agilite": 30,
+      "dexterite": 46,
+      "intelligence": 49,
+      "force-mentale": 51,
+      "sociabilite": 38,
+      "B": 16
+     },
+     "traits": [
+      {
+       "id": "arme",
+       "value": 6,
+       "arg": "dague"
+      },
+      {
+       "id": "haine",
+       "arg": "peau-verte"
+      },
+      {
+       "id": "prejuge",
+       "arg": "etranger"
+      }
+     ],
+     "skills": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "value": 50
+      },
+      {
+       "id": "evaluation",
+       "value": 64
+      },
+      {
+       "id": "intuition",
+       "value": 44
+      },
+      {
+       "id": "langue",
+       "spec": "khazalid",
+       "value": 58
+      },
+      {
+       "id": "marchandage",
+       "value": 45
+      },
+      {
+       "id": "metier",
+       "spec": "macon",
+       "value": 38
+      },
+      {
+       "id": "perception",
+       "value": 55
+      },
+      {
+       "id": "ragot",
+       "value": 68
+      },
+      {
+       "id": "resistance-a-l-alcool",
+       "value": 51
+      },
+      {
+       "id": "signes-secrets",
+       "spec": "voleur",
+       "value": 52
+      }
+     ],
+     "talents": [
+      {
+       "id": "costaud"
+      },
+      {
+       "id": "criminel"
+      },
+      {
+       "id": "lire-ecrire"
+      },
+      {
+       "id": "negociateur"
+      },
+      {
+       "id": "resistance-a-la-magie"
+      },
+      {
+       "id": "savoir-vivre",
+       "spec": "criminels"
+      },
+      {
+       "id": "sociable"
+      },
+      {
+       "id": "vision-nocturne"
+      }
+     ],
+     "trappings": [
+      {
+       "id": "dague"
+      },
+      {
+       "id": "necessaire-d-ecriture"
+      }
+     ],
+     "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "41",
+      "parts": [
+       {
+        "kind": "blocs",
+        "sec": "alfric-demi-nez-le-maitre-chanteur",
+        "secOcc": 1,
+        "b0": 5,
+        "b1": 5,
+        "sum": "c92557ca1b410f7d"
+       }
+      ]
+     },
+     "optionals": []
+    },
+    "appearance": {
+     "sex": "M",
+     "species": "nains",
+     "tenue": "marchand",
+     "couleurs": {
+      "cheveux": {
+       "id": "cheveux-gris"
+      }
+     }
+    }
+   },
+   {
+    "id": "pdtc-edel-mueller",
+    "base": {
+     "id": "humain"
+    },
+    "source": {
+     "book": "pouvoir-derriere-le-trone-compagnon",
+     "page": 68
+    },
+    "profil": {
+     "label": "Edel Mueller",
+     "titre": "Grande prêtresse de Véréna (Or 1)",
+     "named": true,
+     "char": {
+      "M": 4,
+      "capacite-de-combat": 28,
+      "capacite-de-tir": 31,
+      "force": 33,
+      "endurance": 48,
+      "initiative": 43,
+      "agilite": 52,
+      "dexterite": 35,
+      "intelligence": 59,
+      "force-mentale": 55,
+      "sociabilite": 48,
+      "B": 16
+     },
+     "traits": [],
+     "skills": [
+      {
+       "id": "athletisme",
+       "value": 65
+      },
+      {
+       "id": "calme",
+       "value": 78
+      },
+      {
+       "id": "charme",
+       "value": 70
+      },
+      {
+       "id": "commandement",
+       "value": 60
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "value": 44
+      },
+      {
+       "id": "divertissement",
+       "spec": "discours",
+       "value": 60
+      },
+      {
+       "id": "divertissement",
+       "spec": "narration",
+       "value": 65
+      },
+      {
+       "id": "guerison",
+       "value": 73
+      },
+      {
+       "id": "intimidation",
+       "value": 42
+      },
+      {
+       "id": "intuition",
+       "value": 65
+      },
+      {
+       "id": "perception",
+       "value": 65
+      },
+      {
+       "id": "priere",
+       "value": 70
+      },
+      {
+       "id": "ragot",
+       "value": 63
+      },
+      {
+       "id": "recherche",
+       "value": 83
+      },
+      {
+       "id": "resistance",
+       "value": 72
+      },
+      {
+       "id": "savoir",
+       "spec": "heraldique",
+       "value": 78
+      },
+      {
+       "id": "savoir",
+       "spec": "histoire",
+       "value": 73
+      },
+      {
+       "id": "savoir",
+       "spec": "loi",
+       "value": 78
+      },
+      {
+       "id": "savoir",
+       "spec": "middenheim",
+       "value": 78
+      },
+      {
+       "id": "savoir",
+       "spec": "politique",
+       "value": 83
+      },
+      {
+       "id": "savoir",
+       "spec": "theologie",
+       "value": 83
+      }
+     ],
+     "talents": [
+      {
+       "id": "baratiner"
+      },
+      {
+       "id": "beni",
+       "spec": "verena"
+      },
+      {
+       "id": "destinee",
+       "prediction": "Quand le tonnerre fera trembler la nue, tu sauras que ton heure est venue"
+      },
+      {
+       "id": "invocation",
+       "spec": "verena"
+      },
+      {
+       "id": "lire-ecrire"
+      },
+      {
+       "id": "obstine"
+      },
+      {
+       "id": "perspicace"
+      },
+      {
+       "id": "savoir-vivre",
+       "spec": "erudits"
+      },
+      {
+       "id": "studieux"
+      },
+      {
+       "id": "visions-sacrees"
+      }
+     ],
+     "trappings": [],
+     "spells": [
+      "justice-aveugle",
+      "la-verite-eclatera",
+      "sagesse-de-la-chouette",
+      "verena-est-mon-temoin"
+     ],
+     "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "43",
+      "parts": [
+       {
+        "kind": "blocs",
+        "sec": "edel-mueller-grande-pretresse",
+        "secOcc": 1,
+        "b0": 1,
+        "b1": 1,
+        "sum": "ab17e554c018495b"
+       }
+      ]
+     },
+     "optionals": []
+    },
+    "appearance": {
+     "sex": "F",
+     "species": "humains-middenheim",
+     "tenue": "pretre",
+     "couleurs": {
+      "cheveux": {
+       "id": "cheveux-noirs"
+      },
+      "yeux": {
+       "id": "yeux-marron"
+      }
+     }
+    }
+   },
+   {
     "id": "pdtc-golthog",
     "base": {
      "id": "ogre"
@@ -32027,6 +32546,150 @@
    {
     "entree": "PDT-07#dur2",
     "motif": "La diligence rapide, d’un tome à l’autre : le voyage se joue au premier chapitre."
+   },
+   {
+    "entree": "PDTC-03#b1",
+    "motif": "Le chapitre décrit le culte au meneur ; la cave de la Chute et le vin de Festag le montrent à l’œuvre."
+   },
+   {
+    "entree": "PDTC-03#mj1",
+    "motif": "Le chapitre décrit le culte au meneur ; la cave de la Chute et le vin de Festag le montrent à l’œuvre."
+   },
+   {
+    "entree": "PDTC-03#mj2",
+    "motif": "Le chapitre décrit le culte au meneur ; la cave de la Chute et le vin de Festag le montrent à l’œuvre."
+   },
+   {
+    "entree": "PDTC-03#mj3",
+    "motif": "Le chapitre décrit le culte au meneur ; la cave de la Chute et le vin de Festag le montrent à l’œuvre."
+   },
+   {
+    "entree": "PDTC-03#sec1",
+    "motif": "Le chapitre décrit le culte au meneur ; la cave de la Chute et le vin de Festag le montrent à l’œuvre."
+   },
+   {
+    "entree": "PDTC-03#mj4",
+    "motif": "Des règles pour bâtir des cultistes, des talents et des sorts : elles vivent au catalogue du jeu."
+   },
+   {
+    "entree": "PDTC-03#mj5",
+    "motif": "Des règles pour bâtir des cultistes, des talents et des sorts : elles vivent au catalogue du jeu."
+   },
+   {
+    "entree": "PDTC-04#mj1",
+    "motif": "Le reste de l’histoire et des ordres du culte : le livre le donne au meneur pour décor, et le tome n’y mène pas."
+   },
+   {
+    "entree": "PDTC-04#mj2",
+    "motif": "Le reste de l’histoire et des ordres du culte : le livre le donne au meneur pour décor, et le tome n’y mène pas."
+   },
+   {
+    "entree": "PDTC-04#lieu4",
+    "motif": "Le reste de l’histoire et des ordres du culte : le livre le donne au meneur pour décor, et le tome n’y mène pas."
+   },
+   {
+    "entree": "PDTC-04#lieu5",
+    "motif": "Le reste de l’histoire et des ordres du culte : le livre le donne au meneur pour décor, et le tome n’y mène pas."
+   },
+   {
+    "entree": "PDTC-04#lieu6",
+    "motif": "Le reste de l’histoire et des ordres du culte : le livre le donne au meneur pour décor, et le tome n’y mène pas."
+   },
+   {
+    "entree": "PDTC-04#mj3",
+    "motif": "L’hérésie sigmarite : l’orateur du Neumarkt la porte déjà, d’après le livre principal."
+   },
+   {
+    "entree": "PDTC-04#mj4",
+    "motif": "Des miracles et des cours du commerce : ils vivent au catalogue du jeu."
+   },
+   {
+    "entree": "PDTC-04#mj5",
+    "motif": "Des miracles et des cours du commerce : ils vivent au catalogue du jeu."
+   },
+   {
+    "entree": "PDTC-04#lieu1",
+    "motif": "Le plan type d’un temple d’Ulric : le Grand Temple est dessiné d’après le livre principal."
+   },
+   {
+    "entree": "PDTC-05#pnj2",
+    "motif": "Breugal, Nastassia, Thognar, la Grande Matriarche et Klaglich sont déjà en ville : le livre les détaille pour qui veut leur donner plus de place, l’aventure garde la leur."
+   },
+   {
+    "entree": "PDTC-05#pnj3",
+    "motif": "Breugal, Nastassia, Thognar, la Grande Matriarche et Klaglich sont déjà en ville : le livre les détaille pour qui veut leur donner plus de place, l’aventure garde la leur."
+   },
+   {
+    "entree": "PDTC-05#pnj5",
+    "motif": "Breugal, Nastassia, Thognar, la Grande Matriarche et Klaglich sont déjà en ville : le livre les détaille pour qui veut leur donner plus de place, l’aventure garde la leur."
+   },
+   {
+    "entree": "PDTC-05#pnj7",
+    "motif": "Breugal, Nastassia, Thognar, la Grande Matriarche et Klaglich sont déjà en ville : le livre les détaille pour qui veut leur donner plus de place, l’aventure garde la leur."
+   },
+   {
+    "entree": "PDTC-05#pnj8",
+    "motif": "Breugal, Nastassia, Thognar, la Grande Matriarche et Klaglich sont déjà en ville : le livre les détaille pour qui veut leur donner plus de place, l’aventure garde la leur."
+   },
+   {
+    "entree": "PDTC-05#b4",
+    "motif": "Breugal, Nastassia, Thognar, la Grande Matriarche et Klaglich sont déjà en ville : le livre les détaille pour qui veut leur donner plus de place, l’aventure garde la leur."
+   },
+   {
+    "entree": "PDTC-05#mj1",
+    "motif": "Le livre laisse ces personnages au choix du meneur, et prévient de n’en pas trop faire."
+   },
+   {
+    "entree": "PDTC-06#b7",
+    "motif": "Le livre ne fait revenir la Couronne rouge que si ses chefs ont survécu au tome précédent, et il ne lui donne aucun rôle dans celui-ci."
+   },
+   {
+    "entree": "PDTC-06#pnj7",
+    "motif": "Le livre ne fait revenir la Couronne rouge que si ses chefs ont survécu au tome précédent, et il ne lui donne aucun rôle dans celui-ci."
+   },
+   {
+    "entree": "PDTC-06#pnj8",
+    "motif": "Le livre ne fait revenir la Couronne rouge que si ses chefs ont survécu au tome précédent, et il ne lui donne aucun rôle dans celui-ci."
+   },
+   {
+    "entree": "PDTC-06#sec1",
+    "motif": "Le doktor Schmidt reste un nom : le livre garde son secret pour le dernier tome."
+   },
+   {
+    "entree": "PDTC-06#b8",
+    "motif": "Les amants en fuite viennent d’un autre livre, que la campagne ne joue pas."
+   },
+   {
+    "entree": "PDTC-06#mj1",
+    "motif": "Dame Isolde en détresse sur la route, la partie de Hildegarde : le livre propose plusieurs retrouvailles par personne, l’aventure en joue une."
+   },
+   {
+    "entree": "PDTC-06#mj2",
+    "motif": "Dame Isolde en détresse sur la route, la partie de Hildegarde : le livre propose plusieurs retrouvailles par personne, l’aventure en joue une."
+   },
+   {
+    "entree": "PDTC-06#mj3",
+    "motif": "Hieronymus dans la maison Dralst à la place du fils : la maison Dralst joue l’appel tel que le livre l’écrit."
+   },
+   {
+    "entree": "PDTC-07#b1",
+    "motif": "Le changelin remplace le doppelgänger pour des joueurs qui attendent le second : l’aventure garde celui du livre principal."
+   },
+   {
+    "entree": "PDTC-07#mj1",
+    "motif": "Le changelin remplace le doppelgänger pour des joueurs qui attendent le second : l’aventure garde celui du livre principal."
+   },
+   {
+    "entree": "PDTC-07#pnj1",
+    "motif": "Le changelin remplace le doppelgänger pour des joueurs qui attendent le second : l’aventure garde celui du livre principal."
+   },
+   {
+    "entree": "PDTC-07#renc1",
+    "motif": "Le changelin remplace le doppelgänger pour des joueurs qui attendent le second : l’aventure garde celui du livre principal."
+   },
+   {
+    "entree": "PDTC-07#sec1",
+    "motif": "Le changelin remplace le doppelgänger pour des joueurs qui attendent le second : l’aventure garde celui du livre principal."
    },
    {
     "entree": "PDTC-02#mj7",
@@ -662204,6 +662867,84 @@
      "couvre": [
       "PDTC-02#pnj6"
      ]
+    },
+    {
+     "id": "dame-isolde-au-templier",
+     "kind": "personnage",
+     "pos": {
+      "x": 22,
+      "y": 20
+     },
+     "facing": "S",
+     "presetId": "edo-isolde-von-strudeldorf",
+     "individu": "dame-isolde",
+     "important": true,
+     "combat": {
+      "hiddenUntilCombat": true
+     },
+     "couvre": [
+      "PDTC-06#pnj1"
+     ]
+    },
+    {
+     "id": "phillipe-au-templier",
+     "kind": "personnage",
+     "pos": {
+      "x": 30,
+      "y": 21
+     },
+     "facing": "O",
+     "presetId": "edo-phillipe-descartes",
+     "individu": "phillipe",
+     "important": true,
+     "combat": {
+      "hiddenUntilCombat": true
+     },
+     "couvre": [
+      "PDTC-06#pnj2"
+     ]
+    },
+    {
+     "id": "gunnar-au-templier",
+     "kind": "personnage",
+     "pos": {
+      "x": 25,
+      "y": 20
+     },
+     "facing": "S",
+     "presetId": "edo-gunnar-et-hultz",
+     "individu": "gunnar",
+     "important": true,
+     "label": "Gunnar",
+     "combat": {
+      "hiddenUntilCombat": true
+     },
+     "couvre": [
+      "PDTC-06#pnj3"
+     ]
+    },
+    {
+     "id": "hultz-au-templier",
+     "kind": "personnage",
+     "pos": {
+      "x": 26,
+      "y": 20
+     },
+     "facing": "S",
+     "presetId": "edo-gunnar-et-hultz",
+     "individu": "hultz",
+     "important": true,
+     "label": "Hultz",
+     "appearance": {
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-noirs"
+       }
+      }
+     },
+     "combat": {
+      "hiddenUntilCombat": true
+     }
     }
    ],
    "dialogues": [
@@ -668330,6 +669071,797 @@
        ]
       }
      ]
+    },
+    {
+     "id": "pdtc-connu-une-dame",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Une voix, puis un parfum, puis onze malles. Dame Isolde von Strudeldorf est venue pour le Carnaval. Il y a une chambre, dans cette auberge, qui lui plaît. C’est la vôtre. Elle a déjà un pied dedans.*\n\n« Ces gens peuvent dormir dans la salle », *dit-elle à Uli.* « Ils ont l’habitude. Je les reconnais. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 78,
+        "note": "PDTC 47 l.7"
+       },
+       "speakerId": {
+        "id": "dame-isolde-au-templier"
+       },
+       "choix": [
+        {
+         "id": "ceder",
+         "label": "Lui laisser la chambre pour la nuit.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "dame-isolde-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 24
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "pdtc-connu-deux-pistoles"
+             },
+             "speakerId": {
+              "id": "dame-isolde-au-templier"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "tenir",
+         "label": "« Elle est prise, madame. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "dame-isolde-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "charme"
+             },
+             "ou": [
+              {
+               "skill": {
+                "id": "intimidation"
+               }
+              },
+              {
+               "skill": {
+                "id": "marchandage"
+               }
+              }
+             ],
+             "chacun": "unSuffit",
+             "difficulty": "complexe",
+             "stake": {
+              "authored": "Dire non à quelqu’un qui ne connaît pas le mot."
+             }
+            },
+            "reussite": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "pdtc-connu-chez-les-voisins"
+              },
+              "speakerId": {
+               "id": "dame-isolde-au-templier"
+              }
+             }
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "pdtc-connu-sur-les-malles"
+              },
+              "speakerId": {
+               "id": "dame-isolde-au-templier"
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "odeur",
+         "label": "« Vous ne craignez pas les puces ? »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "dame-isolde-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 5
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "pdtc-connu-chez-les-voisins"
+             },
+             "speakerId": {
+              "id": "dame-isolde-au-templier"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-06#b1",
+      "PDTC-06#b4"
+     ]
+    },
+    {
+     "id": "pdtc-connu-deux-pistoles",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Elle vous fait remettre deux pistoles par Marie, son garde du corps. Marie vous serre la main. Marie dort dans la salle, elle aussi.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 78,
+        "note": "PDTC 47 l.9-11"
+       },
+       "speakerId": {
+        "id": "dame-isolde-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Jouer aux dés avec Marie.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setTime",
+           "dans": 60
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-connu-chez-les-voisins",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Elle regarde le lit comme s’il allait lui parler.* « Janna ! Les malles ! » *Onze malles redescendent. L’auberge d’en face s’appelle, depuis ce soir,* « l’endroit où est la dame ».",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 78,
+        "note": "PDTC 47 l.7"
+       },
+       "speakerId": {
+        "id": "dame-isolde-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Saluer Janna, qui en porte six."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-connu-sur-les-malles",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Vous avez dit non. Elle a entendu autre chose. Le lendemain matin, vous avez dormi sur les malles, et vous ne savez pas à quel moment vous avez accepté.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 78,
+        "note": "PDTC 47 l.7-11"
+       },
+       "speakerId": {
+        "id": "dame-isolde-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Descendre déjeuner, de travers."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-connu-un-visage",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Un Bretonnien bien mis s’avance, vous voit, et se retourne sans changer de pas, comme une porte à tambour.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 79,
+        "note": "PDTC 48 l.5"
+       },
+       "speakerId": {
+        "id": "phillipe-au-templier"
+       },
+       "choix": [
+        {
+         "id": "retenir",
+         "label": "Chercher où l’on a vu cette moustache.",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "characteristic": "intelligence",
+           "chacun": "unSuffit",
+           "difficulty": "accessible",
+           "stake": {
+            "authored": "Une auberge, une pluie, un jeu de cartes."
+           }
+          },
+          "reussite": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "pdtc-connu-phillipe"
+            },
+            "speakerId": {
+             "id": "phillipe-au-templier"
+            }
+           }
+          },
+          "echec": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "pdtc-connu-un-visage-familier"
+            },
+            "speakerId": {
+             "id": "phillipe-au-templier"
+            }
+           }
+          }
+         }
+        },
+        {
+         "id": "fin",
+         "label": "Le laisser tourner.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "phillipe-au-templier"
+           },
+           "cache": true
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-06#test1"
+     ]
+    },
+    {
+     "id": "pdtc-connu-un-visage-familier",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Vous le connaissez. Ou alors, c’est la moustache. Le temps d’être sûrs, il est dans la rue.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 79,
+        "note": "PDTC 48 l.7"
+       },
+       "speakerId": {
+        "id": "phillipe-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Vérifier sa bourse.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "phillipe-au-templier"
+           },
+           "cache": true
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-connu-phillipe",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Phillipe Descartes », *soupire-t-il.* « Je ne triche plus. » *Il voit vos têtes.* « Je ne triche plus aux petites tables. Demain, il y en a une grande. On y perd des maisons. On m’y laisserait entrer, si quelqu’un de bien répondait de moi. Moitié pour vous. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 79,
+        "note": "PDTC 48 l.11-15"
+       },
+       "speakerId": {
+        "id": "phillipe-au-templier"
+       },
+       "choix": [
+        {
+         "id": "repondre",
+         "label": "« Nous répondons de lui. »",
+         "note": "Votre nom, sa donne.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "phillipe-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "dans": 180
+            }
+           },
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "pari"
+             },
+             "ou": [
+              {
+               "skill": {
+                "id": "charme"
+               }
+              },
+              {
+               "skill": {
+                "id": "escamotage"
+               }
+              }
+             ],
+             "chacun": "unSuffit",
+             "difficulty": "complexe",
+             "stake": {
+              "authored": "Trois heures derrière sa chaise, à avoir l’air de ne rien voir."
+             }
+            },
+            "reussite": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "money",
+                  "montant": {
+                   "brass": 6000
+                  },
+                  "groupe": true
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "px",
+                  "amount": 10
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "startDialogue",
+                "dialogue": {
+                 "id": "pdtc-connu-la-grande-table"
+                },
+                "speakerId": {
+                 "id": "phillipe-au-templier"
+                }
+               }
+              }
+             ]
+            },
+            "echec": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "money",
+                  "montant": {
+                   "brass": -1200
+                  },
+                  "groupe": true
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "startDialogue",
+                "dialogue": {
+                 "id": "pdtc-connu-une-carte-de-trop"
+                },
+                "speakerId": {
+                 "id": "phillipe-au-templier"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Moitié de rien, c’est rien. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "phillipe-au-templier"
+           },
+           "cache": true
+          }
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-06#b2"
+     ]
+    },
+    {
+     "id": "pdtc-connu-la-grande-table",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Un petit homme que personne ne nomme a perdu une rue. Une dame en gris, très droite, a gagné la saison entière de quelqu’un. Phillipe s’est couché deux fois de suite, exprès. Il compte vos vingt-cinq couronnes devant vous, et il n’en manque aucune. Cela lui coûte.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 79,
+        "note": "PDTC 48 l.15"
+       },
+       "speakerId": {
+        "id": "phillipe-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Les recompter, par politesse."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-connu-une-carte-de-trop",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il y avait cinq dames dans le jeu. On vous a raccompagnés. On vous a gardé cinq couronnes, pour la cinquième.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 79,
+        "note": "PDTC 48 l.15"
+       },
+       "speakerId": {
+        "id": "phillipe-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Ne plus jamais répondre de personne."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-connu-les-cochers",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« C’est EUX ! » *hurle Gunnar.* « Ceux de La Diligence ! » *Toute la salle se retourne. Hultz vous embrasse. Hultz s’est trompé, il embrasse un pilier. Ils voudraient savoir si vous allez bien, et si vous auriez de quoi payer un dernier verre.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 80,
+        "note": "PDTC 49 l.7"
+       },
+       "speakerId": {
+        "id": "gunnar-au-templier"
+       },
+       "choix": [
+        {
+         "id": "payer",
+         "label": "Payer le dernier verre.",
+         "price": {
+          "montant": {
+           "brass": 12
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "gunnar-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "hultz-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "dans": 60
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "pdtc-connu-un-dernier"
+             },
+             "speakerId": {
+              "id": "gunnar-au-templier"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "taire",
+         "label": "Mettre un doigt sur la bouche.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "gunnar-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "hultz-au-templier"
+             },
+             "cache": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "pdtc-connu-chut"
+             },
+             "speakerId": {
+              "id": "gunnar-au-templier"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-06#b3"
+     ]
+    },
+    {
+     "id": "pdtc-connu-un-dernier",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*C’était le premier d’une longue série de derniers. Au onzième, Hultz vous raconte la route, borne par borne. À la borne quarante, il pleure.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 80,
+        "note": "PDTC 49 l.5-9"
+       },
+       "speakerId": {
+        "id": "gunnar-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Le border sous une table.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "px",
+             "amount": 5
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-connu-chut",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« CHUT ! » *hurle Gunnar à toute la salle.* « ILS NE VEULENT PAS QU’ON SACHE ! »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 80,
+        "note": "PDTC 49 l.7"
+       },
+       "speakerId": {
+        "id": "gunnar-au-templier"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Changer de table."
+        }
+       ]
+      }
+     ]
     }
    ],
    "triggers": [
@@ -668692,6 +670224,184 @@
      "couvre": [
       "PDTC-02#test10"
      ]
+    },
+    {
+     "id": "pdtc-connu-la-chambre",
+     "rect": {
+      "x": 1,
+      "y": 1,
+      "w": 46,
+      "h": 34
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "moveEntity",
+         "id": {
+          "id": "dame-isolde-au-templier"
+         },
+         "to": {
+          "x": 22,
+          "y": 20
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "pdtc-connu-une-dame"
+         },
+         "speakerId": {
+          "id": "dame-isolde-au-templier"
+         }
+        }
+       }
+      ]
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "flag",
+        "expr": "pdt-jour-2,!pdt-jour-5"
+       },
+       {
+        "kind": "time",
+        "window": {
+         "afterHour": 18
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "pdtc-connu-les-cartes",
+     "rect": {
+      "x": 1,
+      "y": 1,
+      "w": 46,
+      "h": 34
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "moveEntity",
+         "id": {
+          "id": "phillipe-au-templier"
+         },
+         "to": {
+          "x": 30,
+          "y": 21
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "pdtc-connu-un-visage"
+         },
+         "speakerId": {
+          "id": "phillipe-au-templier"
+         }
+        }
+       }
+      ]
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "flag",
+        "expr": "pdt-jour-4,!pdt-jour-7"
+       },
+       {
+        "kind": "time",
+        "window": {
+         "afterHour": 18
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "pdtc-connu-les-cochers",
+     "rect": {
+      "x": 1,
+      "y": 1,
+      "w": 46,
+      "h": 34
+     },
+     "once": true,
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "moveEntity",
+         "id": {
+          "id": "gunnar-au-templier"
+         },
+         "to": {
+          "x": 25,
+          "y": 20
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "moveEntity",
+         "id": {
+          "id": "hultz-au-templier"
+         },
+         "to": {
+          "x": 26,
+          "y": 20
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "pdtc-connu-les-cochers"
+         },
+         "speakerId": {
+          "id": "gunnar-au-templier"
+         }
+        }
+       }
+      ]
+     },
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "flag",
+        "expr": "pdt-jour-1,!pdt-jour-4,!edo-ch2-hultz-mort"
+       },
+       {
+        "kind": "time",
+        "window": {
+         "afterHour": 20
+        }
+       }
+      ]
+     }
     }
    ],
    "encounters": [
@@ -683389,6 +685099,24 @@
      "combat": {
       "hiddenUntilCombat": true
      }
+    },
+    {
+     "id": "edel-mueller",
+     "kind": "personnage",
+     "pos": {
+      "x": 19,
+      "y": 12
+     },
+     "facing": "S",
+     "presetId": "pdtc-edel-mueller",
+     "individu": "pdtc-edel-mueller",
+     "important": true,
+     "dialogueId": {
+      "id": "pdtc-verena-edel"
+     },
+     "couvre": [
+      "PDTC-05#pnj4"
+     ]
     }
    ],
    "dialogues": [
@@ -697763,6 +699491,286 @@
        ]
       }
      ]
+    },
+    {
+     "id": "pdtc-verena-edel",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Une grande femme mince, deux nattes noires, une chouette au cou. Elle lit un arrêté en marchant, et elle corrige les fautes.* « Si c’est un compliment », *dit-elle sans lever la tête,* « gardez-le. Si c’est un livre, montrez. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 68,
+        "note": "PDTC 43 l.25-27"
+       },
+       "speakerId": {
+        "id": "edel-mueller"
+       },
+       "choix": [
+        {
+         "id": "impots",
+         "label": "« Que pense Véréna de ces impôts ? »",
+         "next": {
+          "id": "impots"
+         }
+        },
+        {
+         "id": "qui",
+         "label": "« À qui faut-il parler, pour les défaire ? »",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "characteristic": "intelligence",
+           "modificateurs": [
+            {
+             "when": {
+              "kind": "any",
+              "of": [
+               {
+                "kind": "career",
+                "id": "erudit",
+                "who": "any"
+               },
+               {
+                "kind": "career",
+                "id": "juriste",
+                "who": "any"
+               },
+               {
+                "kind": "skill",
+                "id": "savoir",
+                "spec": "droit",
+                "who": "any",
+                "advances": 1
+               }
+              ]
+             },
+             "mod": 10,
+             "label": "On sait lire un arrêté"
+            }
+           ],
+           "chacun": "unSuffit",
+           "difficulty": "accessible",
+           "stake": {
+            "authored": "Lui poser la question comme elle se la poserait."
+           }
+          },
+          "reussite": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "pdtc-verena-des-pouvoirs"
+            },
+            "speakerId": {
+             "id": "edel-mueller"
+            }
+           }
+          },
+          "echec": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "pdtc-verena-mal-posee"
+            },
+            "speakerId": {
+             "id": "edel-mueller"
+            }
+           }
+          }
+         }
+        },
+        {
+         "id": "livre",
+         "label": "« Vous cherchez un livre ? »",
+         "next": {
+          "id": "livre"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "impots",
+       "desc": "« Qu’ils sont injustes. Je l’ai écrit. On m’a répondu que l’on avait bien reçu ma lettre. » *Elle tourne une page.* « On peut avoir raison toute sa vie, dans cette ville. Cela ne dérange personne. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 68,
+        "note": "PDTC 43 l.21"
+       },
+       "speakerId": {
+        "id": "edel-mueller"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "« Vous n’avez rien fait d’autre ? »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pdt-sait-les-taxes"
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!pdt-source-mueller"
+            },
+            "alors": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "pdt-source-mueller"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "px",
+                  "amount": 10
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "livre",
+       "desc": "*Pour la première fois, elle vous regarde.* « Toujours », *dit-elle. Puis, un peu vite :* « Achetés. Tous achetés. » *Vous n’aviez pas demandé.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 69,
+        "note": "PDTC 43 l.35"
+       },
+       "speakerId": {
+        "id": "edel-mueller"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Ne pas demander non plus.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-05#b3"
+     ]
+    },
+    {
+     "id": "pdtc-verena-des-pouvoirs",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Elle s’arrête de lire.* « Les juges », *dit-elle.* « Le Chancelier. Les trois Middenmarshalls. Les sorciers. Ceux-là ont un pouvoir, donc on les écoute. Le Champion, le ménestrel, la favorite ? » *Elle hausse les épaules.* « Pourquoi écouterait-on des gens agréables ? » *Elle se trompe de moitié. C’est une bonne moyenne.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 69,
+        "note": "PDTC 43 l.47-51"
+       },
+       "speakerId": {
+        "id": "edel-mueller"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "La remercier. Brièvement.",
+         "flow": {
+          "kind": "si",
+          "condition": {
+           "kind": "flag",
+           "expr": "!pdt-source-mueller-qui"
+          },
+          "alors": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pdt-source-mueller-qui"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 10
+               }
+              ]
+             }
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-verena-mal-posee",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« C’est une question mal posée », *dit-elle. Elle vous rend la vôtre, corrigée, et elle s’en va avec l’arrêté.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 69,
+        "note": "PDTC 43 l.45"
+       },
+       "speakerId": {
+        "id": "edel-mueller"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Relire sa question."
+        }
+       ]
+      }
+     ]
     }
    ],
    "triggers": [
@@ -707807,6 +709815,54 @@
      "combat": {
       "hiddenUntilCombat": true
      }
+    },
+    {
+     "id": "hieronymus-blitzen",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 17
+     },
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "label": "Hieronymus Blitzen",
+     "appearance": {
+      "sex": "M",
+      "species": "humains-reiklander",
+      "tenue": "erudit"
+     },
+     "dialogueId": {
+      "id": "pdtc-blitzen-hieronymus"
+     },
+     "couvre": [
+      "PDTC-06#pnj5"
+     ]
+    },
+    {
+     "id": "hans-peter-schiller",
+     "kind": "personnage",
+     "pos": {
+      "x": 16,
+      "y": 17
+     },
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "label": "Hans Peter Schiller",
+     "appearance": {
+      "sex": "M",
+      "species": "humains-reiklander",
+      "tenue": "erudit"
+     },
+     "dialogueId": {
+      "id": "pdtc-blitzen-hans-peter"
+     },
+     "couvre": [
+      "PDTC-06#pnj6"
+     ]
     }
    ],
    "dialogues": [
@@ -709374,6 +711430,464 @@
      ],
      "couvre": [
       "PDTC-02#d2"
+     ]
+    },
+    {
+     "id": "pdtc-blitzen-hieronymus",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Un vieux monsieur, une fausse barbe par-dessus la vraie. Il fait semblant de lire une enseigne.* « Je suis mort », *vous dit-il très bas.* « À Altdorf. D’une fièvre. Je vous prie de n’en rien dire. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 84,
+        "note": "PDTC 56 l.13-15"
+       },
+       "speakerId": {
+        "id": "hieronymus-blitzen"
+       },
+       "choix": [
+        {
+         "id": "mort",
+         "label": "« Et vous voilà mieux ? »",
+         "next": {
+          "id": "mort"
+         }
+        },
+        {
+         "id": "rats",
+         "label": "« Des rats, vous dites ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "pdtc-blitzen-raconte"
+         },
+         "next": {
+          "id": "rats"
+         }
+        },
+        {
+         "id": "main",
+         "label": "« Un professeur, à Altdorf, qui signe Q. F. ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "pdt-sait-la-main"
+         },
+         "next": {
+          "id": "fassbinder"
+         }
+        },
+        {
+         "id": "lecon",
+         "label": "« Vous donnez encore des leçons ? »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "any",
+            "of": [
+             {
+              "kind": "talent",
+              "id": "magie-des-arcanes",
+              "who": "any"
+             },
+             {
+              "kind": "talent",
+              "id": "magie-mineure",
+              "who": "any"
+             }
+            ]
+           },
+           {
+            "kind": "flag",
+            "expr": "!pdtc-blitzen-lecon"
+           }
+          ]
+         },
+         "next": {
+          "id": "lecon"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "mort",
+       "desc": "« On ouvrait mon courrier. J’écrivais à un confrère, sur les rats. Les grands. Une nuit, on est venu retourner la maison : des gens masqués, très mal élevés. J’ai jugé prudent de décéder. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 84,
+        "note": "PDTC 56 l.13"
+       },
+       "speakerId": {
+        "id": "hieronymus-blitzen"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "« Sur les grands rats ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "pdtc-blitzen-raconte"
+          }
+         },
+         "next": {
+          "id": "rats"
+         }
+        }
+       ]
+      },
+      {
+       "id": "rats",
+       "desc": "« Ils sont ici », *dit-il.* « Dessous. On me l’a écrit. Si vous en rencontrez un, regardez ses mains : ils ont des outils. Des bêtes n’ont pas d’outils. » *Il est ravi. Puis il se rappelle qu’il a peur.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 84,
+        "note": "PDTC 56 l.15"
+       },
+       "speakerId": {
+        "id": "hieronymus-blitzen"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "« Nous ouvrirons l’œil. »",
+         "flow": {
+          "kind": "si",
+          "condition": {
+           "kind": "flag",
+           "expr": "!pdt-source-blitzen"
+          },
+          "alors": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pdt-source-blitzen"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 10
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "fassbinder",
+       "desc": "« Fassbinder ! Un homme sérieux. Il paie des gens pour suivre une Main Pourpre. Il m’a dit un soir que ces gens-là ne prennent pas les villes : ils prennent les bureaux. » *Il cherche.* « J’ai trouvé cela très exagéré. C’était avant de vivre dans une ville. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 83,
+        "note": "PDTC 56 l.5-7"
+       },
+       "speakerId": {
+        "id": "hieronymus-blitzen"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Penser à des bureaux.",
+         "flow": {
+          "kind": "si",
+          "condition": {
+           "kind": "flag",
+           "expr": "!pdt-source-fassbinder"
+          },
+          "alors": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pdt-source-fassbinder"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 15
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "lecon",
+       "desc": "*Il ôte la barbe du dessus pour réfléchir. Il vous fait répéter trois mots, une heure durant, au fond d’une cour. Au bout d’une heure, le chat de la cour parle presque.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 83,
+        "note": "PDTC 55 l.5"
+       },
+       "speakerId": {
+        "id": "hieronymus-blitzen"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Remettre la barbe droite.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pdtc-blitzen-lecon"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "dans": 60
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 15
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-06#b6"
+     ]
+    },
+    {
+     "id": "pdtc-blitzen-hans-peter",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Un grand garçon, deux valises, un rhume.* « Il n’y a pas de rats », *dit-il.* « Il y a des bandits, et il y a un vieil homme. J’avais une bourse, à Altdorf. J’avais une chambre avec une fenêtre. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 84,
+        "note": "PDTC 56 l.17"
+       },
+       "speakerId": {
+        "id": "hans-peter-schiller"
+       },
+       "choix": [
+        {
+         "id": "guilde",
+         "label": "Lui montrer la porte de la Guilde des Sorciers.",
+         "when": {
+          "kind": "flag",
+          "expr": "!pdtc-blitzen-place"
+         },
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "ou": [
+            {
+             "skill": {
+              "id": "langue",
+              "spec": "magick"
+             }
+            }
+           ],
+           "chacun": "unSuffit",
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Placer un apprenti qui a le nez rouge."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pdtc-blitzen-place"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 10
+               }
+              ]
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "pdtc-blitzen-sa-place"
+              },
+              "speakerId": {
+               "id": "hans-peter-schiller"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "effet",
+           "effet": {
+            "type": "startDialogue",
+            "dialogue": {
+             "id": "pdtc-blitzen-qu-il-reste"
+            },
+            "speakerId": {
+             "id": "hans-peter-schiller"
+            }
+           }
+          }
+         }
+        },
+        {
+         "id": "rester",
+         "label": "« Il s’est attaché à vous, vous savez. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "pdtc-blitzen-qu-il-reste"
+           },
+           "speakerId": {
+            "id": "hans-peter-schiller"
+           }
+          }
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-blitzen-sa-place",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*La Guilde le prend. Il a une fenêtre. Le vieux monsieur lui porte ses valises jusqu’à la porte, il lui recommande de se couvrir, et il reste un moment devant, après, à lire l’enseigne.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 84,
+        "note": "PDTC 56 l.17-19"
+       },
+       "speakerId": {
+        "id": "hans-peter-schiller"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Lui offrir une bière. Il est mort, il a le droit.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "moveEntity",
+           "id": {
+            "id": "hans-peter-schiller"
+           },
+           "remove": true
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-blitzen-qu-il-reste",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il se mouche. Il regarde le vieux monsieur, qui salue un réverbère.* « Quelqu’un doit bien lui tenir sa barbe », *dit-il.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 84,
+        "note": "PDTC 56 l.17-19"
+       },
+       "speakerId": {
+        "id": "hans-peter-schiller"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Lui donner un mouchoir."
+        }
+       ]
+      }
      ]
     },
     {
@@ -736120,6 +738634,27 @@
       "id": "pdt-ulric-suppleants"
      },
      "individu": "pdt-gilda-heinzer"
+    },
+    {
+     "id": "novice-au-balai",
+     "kind": "personnage",
+     "pos": {
+      "x": 24,
+      "y": 26
+     },
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "label": "Le novice au balai",
+     "appearance": {
+      "sex": "M",
+      "species": "humains-middenheim",
+      "tenue": "pretre"
+     },
+     "dialogueId": {
+      "id": "pdtc-loup-novice"
+     }
     }
    ],
    "dialogues": [
@@ -737110,6 +739645,211 @@
      "couvre": [
       "PDT-05#b1",
       "PDT-05#txt2"
+     ]
+    },
+    {
+     "id": "pdtc-loup-novice",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il balaie les marches du Grand Temple. Il a douze ans et des engelures, et il a l’air de croire que c’est pour cela qu’on l’a choisi.* « Vous voulez une histoire ? Je n’ai pas le droit de m’arrêter. Je peux balayer lentement. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 44,
+        "note": "PDTC 29 l.37"
+       },
+       "speakerId": {
+        "id": "novice-au-balai"
+       },
+       "choix": [
+        {
+         "id": "skoll",
+         "label": "« Celle du loup. »",
+         "next": {
+          "id": "skoll"
+         }
+        },
+        {
+         "id": "horros",
+         "label": "« Celle qui fait peur. »",
+         "next": {
+          "id": "horros"
+         }
+        },
+        {
+         "id": "pierre",
+         "label": "« Il y a d’autres temples que celui-ci ? »",
+         "next": {
+          "id": "pierre"
+         }
+        },
+        {
+         "id": "signe",
+         "label": "« Ulric répond, quelquefois ? »",
+         "next": {
+          "id": "signe"
+         }
+        },
+        {
+         "id": "voeu",
+         "label": "« Tu te marieras, un jour ? »",
+         "next": {
+          "id": "voeu"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "skoll",
+       "desc": "« Ulric avait un loup. Blanc, grand comme un cheval. Il s’appelait Skoll. Quand Ulric se battait, le loup se battait. Quand Ulric se reposait… » *Il cherche.* « Je crois que le loup se battait encore. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 42,
+        "note": "PDTC 28 l.23"
+       },
+       "speakerId": {
+        "id": "novice-au-balai"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "« C’est un bon loup. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "horros",
+       "desc": "« Horros mangeait les villages. Un chevalier l’a tué. On se rappelle très bien Horros. » *Il balaie une marche.* « Le chevalier, il faut demander aux archives. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 43,
+        "note": "PDTC 28 l.37"
+       },
+       "speakerId": {
+        "id": "novice-au-balai"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Avoir une pensée pour le chevalier.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "pierre",
+       "desc": "« Il y en a un sur la route d’Altdorf, à un rocher blanc. Un dieu s’y est défendu avec une pierre. Ici, on dit que c’était Ulric. En bas, ils disent que c’était l’autre. » *Il regarde derrière lui.* « Et sous la montagne, il y a l’endroit où des loups ont nourri une dame. On n’y descend pas. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 44,
+        "note": "PDTC 29 l.13-21"
+       },
+       "speakerId": {
+        "id": "novice-au-balai"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "« Et la pierre, qu’en dit-elle ? »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "signe",
+       "desc": "« Par un loup. On le voit de loin, entre les arbres. On le suit, on ne l’attrape jamais, et quand on s’arrête, on est là où il fallait être. » *Il s’appuie sur le balai.* « Moi, j’en ai vu un. C’était un chien. Il m’a mené à la cuisine. Il fallait que j’y sois. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 49,
+        "note": "PDTC 34 l.9"
+       },
+       "speakerId": {
+        "id": "novice-au-balai"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Regarder s’il n’y a pas un chien.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "voeu",
+       "desc": "*Il rougit jusqu’au balai.* « On jure que non. Les grands disent que c’est un graf qui l’a demandé, il y a mille ans, pour que les prêtres n’aient pas d’héritiers. » *Très bas :* « Il y en a que cela fâche encore. Même tout en haut des marches. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 45,
+        "note": "PDTC 31 l.9-11"
+       },
+       "speakerId": {
+        "id": "novice-au-balai"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Regarder tout en haut des marches.",
+         "flow": {
+          "kind": "si",
+          "condition": {
+           "kind": "flag",
+           "expr": "!pdt-source-novice"
+          },
+          "alors": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pdt-source-novice"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 5
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-04#b1",
+      "PDTC-04#b2",
+      "PDTC-04#sec1",
+      "PDTC-04#lieu2",
+      "PDTC-04#lieu3"
      ]
     }
    ],
@@ -804844,6 +807584,42 @@
      "combat": {
       "hiddenUntilCombat": true
      }
+    },
+    {
+     "id": "sascha-rothbert",
+     "kind": "personnage",
+     "pos": {
+      "x": 24,
+      "y": 14
+     },
+     "facing": "S",
+     "presetId": "pdtc-sascha-rothbert",
+     "individu": "pdtc-sascha-rothbert",
+     "important": true,
+     "dialogueId": {
+      "id": "pdtc-alt-sascha"
+     },
+     "couvre": [
+      "PDTC-05#pnj1"
+     ]
+    },
+    {
+     "id": "alfric-demi-nez",
+     "kind": "personnage",
+     "pos": {
+      "x": 40,
+      "y": 24
+     },
+     "facing": "O",
+     "presetId": "pdtc-alfric-demi-nez",
+     "individu": "pdtc-alfric-demi-nez",
+     "important": true,
+     "dialogueId": {
+      "id": "pdtc-alt-alfric"
+     },
+     "couvre": [
+      "PDTC-05#pnj6"
+     ]
     }
    ],
    "dialogues": [
@@ -810605,6 +813381,594 @@
         }
        ]
       }
+     ]
+    },
+    {
+     "id": "pdtc-alt-sascha",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Il a trente ans, il est bien mis sans que cela se remarque, et il est assis de façon à voir les deux portes. Il vous regarde les mains. Il cherche quelque chose sur vos manches.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 53,
+        "note": "PDTC 38 l.3-9"
+       },
+       "speakerId": {
+        "id": "sascha-rothbert"
+       },
+       "choix": [
+        {
+         "id": "manches",
+         "label": "Relever ses manches, et les lui montrer.",
+         "when": {
+          "kind": "flag",
+          "expr": "!pdtc-alt-sur"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pdtc-alt-sur"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 5
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "sur"
+         }
+        },
+        {
+         "id": "homme",
+         "label": "« On nous a dit que vous arrangiez les choses. »",
+         "next": {
+          "id": "homme"
+         }
+        },
+        {
+         "id": "cour",
+         "label": "« Qui écoute-t-on, au Palais ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "pdtc-alt-sur"
+         },
+         "next": {
+          "id": "cour"
+         }
+        },
+        {
+         "id": "robes",
+         "label": "« De quoi avez-vous peur ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "pdtc-alt-sur"
+         },
+         "next": {
+          "id": "robes"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "sur",
+       "desc": "*Rien de pourpre. Il respire.* « Excusez-moi », *dit-il.* « C’est une drôle de saison. Rothbert. J’arrange. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 54,
+        "note": "PDTC 38 l.37"
+       },
+       "speakerId": {
+        "id": "sascha-rothbert"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "« Vous arrangez quoi ? »",
+         "next": {
+          "id": "homme"
+         }
+        }
+       ]
+      },
+      {
+       "id": "homme",
+       "desc": "« Les choses. Pour un monsieur que l’on appelle l’Homme. Il n’aime pas ces impôts. C’est mauvais pour le commerce, et cela fait le mauvais genre d’émeutes. » *Il baisse la voix.* « Il voudrait que quelqu’un aille leur parler, là-haut. Quelqu’un de propre. Vous êtes ce que l’on a de plus propre ici. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 53,
+        "note": "PDTC 38 l.9"
+       },
+       "speakerId": {
+        "id": "sascha-rothbert"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Prendre cela pour un compliment.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "pdt-pegre"
+          }
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "cour",
+       "desc": "*Il prend des chopes, et il fait la cour avec. Le Chancelier est une grande. Le Champion, une cruche. Il place les juges au bout, il réfléchit, il les avance.* « Et les Dames », *dit-il en en posant trois devant.* « Un joli minois, et il signe. » *C’est ce que l’on croit, à l’Altquartier.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 54,
+        "note": "PDTC 38 l.41-45"
+       },
+       "speakerId": {
+        "id": "sascha-rothbert"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Boire le Champion.",
+         "flow": {
+          "kind": "si",
+          "condition": {
+           "kind": "flag",
+           "expr": "!pdt-source-rothbert"
+          },
+          "alors": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pdt-source-rothbert"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 10
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "robes",
+       "desc": "« J’étais sur un toit. C’est mon métier, quelquefois. Il y avait une lucarne. Ils étaient en rond, en pourpre, et ils disaient des mots… » *Il s’arrête.* « Un mot ne doit pas faire mal aux dents. L’un d’eux a levé la tête. Depuis, je regarde les manches. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 53,
+        "note": "PDTC 38 l.7"
+       },
+       "speakerId": {
+        "id": "sascha-rothbert"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "« Il ne vous a peut-être pas reconnu. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pdt-sait-la-main"
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!pdt-source-rothbert-robes"
+            },
+            "alors": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "pdt-source-rothbert-robes"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "px",
+                  "amount": 15
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-05#b1"
+     ]
+    },
+    {
+     "id": "pdtc-alt-alfric",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Un nain large, une barbe grise, et la moitié d’un nez. Il finit de compter ce qu’on lui a donné avant de vous regarder. Il vous compte aussi.* « Asseyez-vous », *dit-il.* « S’asseoir, c’est gratuit. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 63,
+        "note": "PDTC 41 l.7-9"
+       },
+       "speakerId": {
+        "id": "alfric-demi-nez"
+       },
+       "choix": [
+        {
+         "id": "question",
+         "label": "« On peut vous poser une question ? »",
+         "next": {
+          "id": "question"
+         }
+        },
+        {
+         "id": "nez",
+         "label": "Regarder l’autre moitié.",
+         "next": {
+          "id": "nez"
+         }
+        },
+        {
+         "id": "marchander",
+         "label": "« Combien, pour deux questions ? »",
+         "next": {
+          "id": "marchander"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "question",
+       "desc": "« Vous venez de le faire. Trois sous. » *Il tend la main. Il répond à tout, même quand il ne sait pas ; et quand il ne sait pas, il le dit, et c’est trois sous aussi.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 64,
+        "note": "PDTC 41 l.37"
+       },
+       "speakerId": {
+        "id": "alfric-demi-nez"
+       },
+       "choix": [
+        {
+         "id": "impots",
+         "label": "« Qui a voulu l’impôt sur les nains ? »",
+         "price": {
+          "montant": {
+           "brass": 60
+          },
+          "payeur": "groupe"
+         },
+         "next": {
+          "id": "impots"
+         }
+        },
+        {
+         "id": "portes",
+         "label": "« À quelles portes frappe-t-on, dans ce quartier ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "!pdt-pegre"
+         },
+         "price": {
+          "montant": {
+           "brass": 60
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "pdt-pegre"
+          }
+         },
+         "next": {
+          "id": "portes"
+         }
+        },
+        {
+         "id": "robes",
+         "label": "« Des gens en pourpre. »",
+         "when": {
+          "kind": "flag",
+          "expr": "pdt-sait-la-main"
+         },
+         "price": {
+          "montant": {
+           "brass": 240
+          },
+          "payeur": "groupe"
+         },
+         "next": {
+          "id": "robes"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "Retourner sa question dans sa poche.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "impots",
+       "desc": "« Les elfes », *dit-il. Il n’a pas réfléchi, et cela, au moins, il ne le facture pas.* « Il y en a deux à la cour. Demandez à n’importe quel nain. » *C’est bien ce qu’il a fait.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 64,
+        "note": "PDTC 41 l.51"
+       },
+       "speakerId": {
+        "id": "alfric-demi-nez"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Se dire que l’on a payé pour cela.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "pdt-sait-les-taxes"
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!pdt-source-alfric"
+            },
+            "alors": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "pdt-source-alfric"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "px",
+                  "amount": 5
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "portes",
+       "desc": "*Il vous donne une porte, une façon d’y frapper, et le nom d’un chien.* « Le chien, c’est le plus important », *dit-il.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 64,
+        "note": "PDTC 41 l.33"
+       },
+       "speakerId": {
+        "id": "alfric-demi-nez"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Répéter le nom du chien.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "robes",
+       "desc": "*Il repousse la couronne. C’est la première fois que cela lui arrive, et il a l’air d’en souffrir.* « Celle-là, je ne l’ai pas entendue », *dit-il.* « Je vends ce que je sais. Je ne vends pas ce qui me sait. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 64,
+        "note": "PDTC 41 l.33"
+       },
+       "speakerId": {
+        "id": "alfric-demi-nez"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Reprendre sa couronne.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 240
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!pdt-source-alfric-robes"
+            },
+            "alors": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "pdt-source-alfric-robes"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "px",
+                  "amount": 5
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "nez",
+       "desc": "« C’est dix couronnes, pour savoir », *dit-il.* « Personne n’a jamais payé. Je commence à croire que ce n’est pas intéressant. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 63,
+        "note": "PDTC 41 l.21"
+       },
+       "speakerId": {
+        "id": "alfric-demi-nez"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Regarder ailleurs.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "marchander",
+       "desc": "*Il se ferme comme une boutique.* « Je suis un nain sans honneur », *dit-il.* « Je ne suis pas un nain que l’on marchande. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 64,
+        "note": "PDTC 41 l.45"
+       },
+       "speakerId": {
+        "id": "alfric-demi-nez"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "S’excuser, et reposer sa question.",
+         "next": {
+          "id": "question"
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-05#b2"
      ]
     }
    ],
@@ -882548,6 +885912,25 @@
      "couvre": [
       "PDTC-02#pnj5"
      ]
+    },
+    {
+     "id": "malthusius-au-parc",
+     "kind": "personnage",
+     "pos": {
+      "x": 44,
+      "y": 22
+     },
+     "facing": "O",
+     "presetId": "edo-malthusius",
+     "individu": "hans-pfliefer",
+     "important": true,
+     "dialogueId": {
+      "id": "pdtc-zoo-malthusius"
+     },
+     "label": "Le docteur Malthusius",
+     "couvre": [
+      "PDTC-06#pnj4"
+     ]
     }
    ],
    "dialogues": [
@@ -925333,6 +928716,342 @@
      ],
      "couvre": [
       "PDTC-02#mj6"
+     ]
+    },
+    {
+     "id": "pdtc-zoo-malthusius",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Une charrette bâchée, une affiche :* « LA ZOOCOPÉE DU DOKTOR MALTHUSIUS. TOUT CE QUI NE DEVRAIT PAS ÊTRE ». *Il vous reconnaît. Il met la main sur le cadenas de la cage.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 82,
+        "note": "PDTC 54 l.5"
+       },
+       "speakerId": {
+        "id": "malthusius-au-parc"
+       },
+       "choix": [
+        {
+         "id": "quoi",
+         "label": "« Qu’y a-t-il, là-dedans ? »",
+         "next": {
+          "id": "quoi"
+         }
+        },
+        {
+         "id": "permis",
+         "label": "« On ne vous laisse pas ouvrir ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "!pdtc-zoo-permis"
+         },
+         "next": {
+          "id": "permis"
+         }
+        },
+        {
+         "id": "rats",
+         "label": "« Vous cherchez quelque chose de plus grand ? »",
+         "next": {
+          "id": "rats"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "quoi",
+       "desc": "« Un veau. » *Il réfléchit.* « Il a l’air de deux veaux. » *Une seule bête, on ne l’y reprendra plus. Il en faut dix. Il en a une, et elle dort.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 82,
+        "note": "PDTC 54 l.13"
+       },
+       "speakerId": {
+        "id": "malthusius-au-parc"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Regarder dormir les veaux.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "permis",
+       "desc": "« Il me manque un tampon », *dit-il.* « Le tampon est au Neumarkt. L’homme au tampon est au Festival. Le Festival est ici. Personne ne sait où est l’homme. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 82,
+        "note": "PDTC 54 l.7"
+       },
+       "speakerId": {
+        "id": "malthusius-au-parc"
+       },
+       "choix": [
+        {
+         "id": "aider",
+         "label": "Écrire la lettre qu’il faut, avec les mots qu’il faut.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setTime",
+             "dans": 60
+            }
+           },
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "savoir",
+              "spec": "droit"
+             },
+             "ou": [
+              {
+               "skill": {
+                "id": "charme"
+               }
+              },
+              {
+               "skill": {
+                "id": "ragot"
+               }
+              }
+             ],
+             "chacun": "unSuffit",
+             "difficulty": "intermediaire",
+             "stake": {
+              "authored": "Un tampon, un jour de fête."
+             }
+            },
+            "reussite": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "setFlag",
+                "flag": "pdtc-zoo-permis"
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "money",
+                  "montant": {
+                   "brass": 480
+                  },
+                  "groupe": true
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "px",
+                  "amount": 10
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "startDialogue",
+                "dialogue": {
+                 "id": "pdtc-zoo-le-tampon"
+                },
+                "speakerId": {
+                 "id": "malthusius-au-parc"
+                }
+               }
+              }
+             ]
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "pdtc-zoo-pas-de-tampon"
+              },
+              "speakerId": {
+               "id": "malthusius-au-parc"
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "fin",
+         "label": "Lui souhaiter de le trouver.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "rats",
+       "desc": "*Il regarde à droite, à gauche, puis sous la charrette.* « On dit qu’il y a des hommes, là-dessous, avec des têtes de rat. J’en ai parlé à un nain. Il m’a jeté dehors. » *Il tend cinq doigts.* « Cinq couronnes. Vivant. »",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 82,
+        "note": "PDTC 54 l.15-17"
+       },
+       "speakerId": {
+        "id": "malthusius-au-parc"
+       },
+       "choix": [
+        {
+         "id": "vivant",
+         "label": "« Et vous le nourririez avec quoi ? »",
+         "flow": {
+          "kind": "si",
+          "condition": {
+           "kind": "flag",
+           "expr": "!pdt-source-malthusius"
+          },
+          "alors": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "pdt-source-malthusius"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 5
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "nourrir"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "« Ils n’existent pas. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "nourrir",
+       "desc": "*Il n’y avait pas pensé. Il regarde le veau. Il regarde la taille de la cage. Il retire un doigt, puis un autre, puis il remet la main dans sa poche.* « On ferait peut-être mieux de le peindre », *dit-il.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 82,
+        "note": "PDTC 54 l.17"
+       },
+       "speakerId": {
+        "id": "malthusius-au-parc"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Lui conseiller le gris.",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      }
+     ],
+     "couvre": [
+      "PDTC-06#b5"
+     ]
+    },
+    {
+     "id": "pdtc-zoo-le-tampon",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Une heure plus tard, il a son tampon. Il en a deux : on lui en a mis un sur la main. Il ouvre. On paie. On sort. On demande où était le second veau.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 82,
+        "note": "PDTC 54 l.7"
+       },
+       "speakerId": {
+        "id": "malthusius-au-parc"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Accepter deux couronnes, et un poil de veau."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pdtc-zoo-pas-de-tampon",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*On vous a renvoyés d’un guichet à l’autre. Le dernier était le premier. Il dormait.*",
+       "adapteDe": {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 82,
+        "note": "PDTC 54 l.7"
+       },
+       "speakerId": {
+        "id": "malthusius-au-parc"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Rendre la lettre."
+        }
+       ]
+      }
      ]
     }
    ],

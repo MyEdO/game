@@ -1,0 +1,164 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Sascha Rothbert cherche des étrangers propres",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si vous décidez effectivement d’intégrer ces PNJ à votre aventure ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 38 l.7",
+        "PDTC 38 l.9"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Alfric vend ce qu’il sait",
+      "statut": "optionnel",
+      "preuveDuStatut": "Même encart.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 41 l.33",
+        "PDTC 41 l.37"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Edel Mueller et les impôts",
+      "statut": "optionnel",
+      "preuveDuStatut": "Même encart.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 43 l.9",
+        "PDTC 43 l.21"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Le chambellan, l’espionne, le commis, la matriarche et Klaglich",
+      "statut": "optionnel",
+      "preuveDuStatut": "Même encart.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 37 l.22"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les personnages à garder, et combien.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 37 l.5",
+        "PDTC 37 l.7"
+      ]
+    }
+  ],
+  "indices": [],
+  "secrets": [],
+  "declencheurs": [],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Sascha Rothbert",
+      "role": "Facilitateur au service de l’Homme.",
+      "motivation": "Ne plus avoir peur, et plaire à son patron.",
+      "ref": [
+        "PDTC 38 l.3",
+        "PDTC 38 l.7",
+        "PDTC 38 l.25",
+        "PDTC 38 l.47"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Hausmeister Breugal",
+      "role": "Chambellan du Graf.",
+      "motivation": "Tenir la porte.",
+      "ref": [
+        "PDTC 39 l.29",
+        "PDTC 39 l.51"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Nastassia",
+      "role": "Espionne du baron Heinrich.",
+      "motivation": "Battre Klaglich.",
+      "ref": [
+        "PDTC 40 l.5",
+        "PDTC 40 l.65"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Edel Mueller",
+      "role": "Grande prêtresse de Véréna.",
+      "motivation": "Défaire les impôts, trouver des livres.",
+      "ref": [
+        "PDTC 43 l.7",
+        "PDTC 43 l.53"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Thognar",
+      "role": "Commis de la Kommission.",
+      "motivation": "Sa pétition.",
+      "ref": [
+        "PDTC 42 l.5"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Alfric Demi-nez",
+      "role": "Receleur et informateur.",
+      "motivation": "Garder son commerce.",
+      "ref": [
+        "PDTC 41 l.33",
+        "PDTC 41 l.55"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Isolde Begegnen",
+      "role": "Grande matriarche de Shallya.",
+      "motivation": "Ses malades et ses orphelins.",
+      "ref": [
+        "PDTC 44 l.5",
+        "PDTC 44 l.7"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Brunhilde Klaglich",
+      "role": "Bras droit de Wasmeier.",
+      "motivation": "Protéger le complot.",
+      "ref": [
+        "PDTC 45 l.5"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [],
+  "tests": [],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}
