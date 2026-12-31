@@ -138037,7 +138037,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 87
+        "page": 87,
+        "note": "EDOC 108 l.41"
       }
     },
     "harvest": {
@@ -138095,8 +138096,7 @@
         "value": 5
       },
       {
-        "id": "endurant",
-        "value": 3
+        "id": "endurant"
       },
       {
         "id": "morsure",
@@ -138128,7 +138128,7 @@
     },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 100
+      "page": 99
     },
     "appearance": {
       "species": "carnosaure"
@@ -138144,7 +138144,8 @@
     "provenanceDesMilieux": {
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 99
+        "page": 99,
+        "note": "EDOC 123 l.79"
       }
     },
     "harvest": {

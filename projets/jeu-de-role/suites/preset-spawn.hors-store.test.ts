@@ -9,6 +9,8 @@ import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
 import { parseProject } from '../../../src/noyau/worldMap';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { caracDeProfil } from '../../../src/engine/characteristics';
+import { apportsDesTalents } from '../../../src/engine/talentsPossedes';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { CHAR_KEYS, type Combatant } from '../../../src/engine/types';
 import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
@@ -20,7 +22,7 @@ const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignN
 
 /** Lecture au Combatant d'une clé de `profil.char`, ses Talents compris comme à l'imprimé. EDO 79 l.11 */
 function auCombatant(c: Combatant, cle: string): unknown {
-  if (cle === 'M') return c.movement;
+  if (cle === 'M') return c.movement + apportsDesTalents(c.talents ?? [], catalogueDuProcessus()).mouvement;
   if (cle === 'B') return c.wounds.max;
   const carac = CHAR_KEYS.find((k) => k === cle);
   return carac && caracDeProfil(c, carac);

@@ -7669,7 +7669,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 87
+      "page": 87,
+      "note": "EDOC 108 l.37"
     },
     "stake": "Sur soi : le profil devient celui du grand félin, sauf l’Intelligence, la Force Mentale et la Sociabilité, au prix de l’Action du tour.",
     "stakeForm": "descripteur",
@@ -7709,7 +7710,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 87
+      "page": 87,
+      "note": "EDOC 108 l.37"
     },
     "stake": "Sur soi : la forme du grand félin prend fin, au prix de l’Action du tour.",
     "stakeForm": "descripteur",

@@ -1713,7 +1713,8 @@
         "label": "Terres du Sud",
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 61
+          "page": 60,
+          "note": "EDOC 076 l.27"
         },
         "pool": false
       }
@@ -2465,7 +2466,8 @@
         "label": "Orgue",
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 96
+          "page": 95,
+          "note": "EDOC 116 l.45"
         },
         "pool": false
       }
