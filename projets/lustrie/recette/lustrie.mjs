@@ -7,7 +7,7 @@ import { CAPTURES, choisirSurLaCarte, entrer, joueAuPilote, page, polices, recet
  *  cents. */
 const GESTES_AU_PLUS = 400;
 
-const graines = await joueAuPilote('graines');
+const graines = await joueAuPilote("export { parties } from '/projets/lustrie/recette/graines.ts';");
 await recette('lustrie', async (navigateur) => {
   const p = await page(navigateur, [1280, 800], {}, '[data-graine]');
   p.setDefaultTimeout(30000);

@@ -8,7 +8,9 @@
 // ACQUISITIONS CALCULÉES (#3058 B2) : chaque acquisition calculée d'un membre se lit en forme fermée
 // (`valeursDAcquisition`, `racinesBalayees.mjs`) ; ses fichiers et les modules des dossiers qu'elle descend entrent
 // dans la clôture, jusqu'au point fixe ; une valeur hors de la liste, vide ou introuvable, et un chargeur que la lecture
-// ne suit pas (`chargeur` de `sitesDeModule`), sont rouges. Mesuré sur l'arbre de travail, rouge sur des transits forgés.
+// ne suit pas (`chargeur` de `sitesDeModule`), sont rouges. Les modules que le runner de Vite charge se nomment en
+// toutes lettres depuis la racine (`modulesDuRunner`) : une ligne d'`entreeDHote` ou un chemin `/…`.
+// Mesuré sur l'arbre de travail, rouge sur des transits forgés.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -148,6 +150,29 @@ function entreesDesEnfants(rel, sourceFile, sites, depot, racine, image) {
   return lancements
 }
 
+const LIGNE_D_ENTREE = /^\s*(?:import|export\b.*?\bfrom)\s+['"](\/[^'"]*)['"];?\s*$/s
+const LIGNE_INTERPOLEE = /^\s*(?:import|export)\b/
+const ENTREE_D_HOTE = /\/(?:entree-d-hote|charger)\.mjs$/
+const CHEMIN_DE_MODULE = /^\/(?!@)[^\s'"]+\.[cm]?[jt]sx?$/
+
+/** Les modules que `sourceFile` nomme au runner de Vite : ceux des lignes d'une entrée d'hôte (`entreeDHote`), et ses
+ *  textes qui sont le chemin `/…` d'un module du dépôt (`existe`). Une ligne interpolée, dans la liste d'un module qui atteint
+ *  l'entrée d'hôte (`atteintLEntree`), ne se lit pas : `spec` nul. MyEdO/game#5195 */
+function modulesDuRunner(sourceFile, sites, existe) {
+  const ts = typescript(), modules = [], atteintLEntree = sites.some(({ spec }) => spec !== null && ENTREE_D_HOTE.test(spec))
+  const relever = (n, spec) => modules.push({ spec, site: `${sourceFile.getLineAndCharacterOfPosition(n.getStart(sourceFile)).line + 1} « ${n.getText(sourceFile).replace(/\s+/g, ' ')} »` })
+  const visiter = (n) => {
+    const spec = ts.isStringLiteralLikeNode(n) ? LIGNE_D_ENTREE.exec(n.text)?.[1] ?? (CHEMIN_DE_MODULE.test(n.text) && existe(n.text) ? n.text : undefined)
+      : undefined
+    if (spec !== undefined) relever(n, spec)
+    if (atteintLEntree && ts.isArrayLiteralExpression(n))
+      for (const e of n.elements) if (ts.isTemplateExpression(e) && LIGNE_INTERPOLEE.test(e.head.text)) relever(e, null)
+    n.forEachChild(visiter)
+  }
+  visiter(sourceFile)
+  return modules
+}
+
 /**
  * Les TRANSITS des zones qui survivent dans `fichiers` (chemins relatifs à `racine`, l'ensemble que la marche lit) : par
  * zone qui survit, la clôture de ses modules, acquisitions calculées suivies jusqu'au point fixe, chaque membre dont la
@@ -189,6 +214,8 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
   const lancements = new Map()
   /** Par module, ses acquisitions calculées : site, et valeurs (`valeursDAcquisition`) ou chargeur non suivi. */
   const calcules = new Map()
+  /** Par module, ceux qu'il nomme au runner de Vite (`modulesDuRunner`). */
+  const runner = new Map()
   const surSites = (a, sites, sourceFile) => {
     const rel = relDe(a)
     for (const { acquisition, spec } of sites)
@@ -200,6 +227,8 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
     if (juges.length) calcules.set(rel, juges)
     const enfants = entreesDesEnfants(rel, sourceFile, sites, depot, racine, image)
     if (enfants.length) lancements.set(rel, enfants)
+    const charges = modulesDuRunner(sourceFile, sites, (chemin) => image.has(chemin.slice(1)))
+    if (charges.length) runner.set(rel, charges.map(({ spec, site }) => ({ spec, site: `${rel}:${site}` })))
   }
   /** Une marche inclut les acquisitions calculées jusqu'au point fixe, quel que soit son point d'entrée. */
   const marche = (racines) => {
@@ -236,22 +265,46 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
       racinesDuTour = [...racinesDuTour, ...neufs]
     }
   }
+  /** La marche de `racines`, puis celle des modules que ses membres chargent par le runner, jusqu'au point fixe. Le runner les
+   *  exécute dans Node, à part de la page : comme pour un enfant, seuls lui sont fermés `PAQUETS_FERMES_AUX_ENFANTS`. */
+  const marches = (racines) => {
+    const directe = marche(racines)
+    const sites = new Map(), rouges = new Set()
+    let chargee = { membres: new Set(), calculesVers: new Map(), paquetsCalcules: [], rouges: [] }
+    for (let connus = -1; connus !== sites.size;) {
+      connus = sites.size
+      for (const rel of new Set([...directe.membres, ...chargee.membres]))
+        for (const { spec, site } of runner.get(rel) ?? []) {
+          const cible = spec === null ? null : cibleDe(rel, spec)
+          if (cible === null || !image.has(cible)) rouges.add(`module du runner ${spec === null ? 'interpolé' : 'introuvable'} — ${site}`)
+          else sites.set(cible, new Set([...(sites.get(cible) ?? []), `${site} (runner)`]))
+        }
+      if (sites.size !== connus) chargee = marche([...sites.keys()])
+    }
+    const propres = new Set([...chargee.membres].filter((m) => !directe.membres.has(m)))
+    for (const [cible, par] of sites) chargee.calculesVers.set(cible, [...(chargee.calculesVers.get(cible) ?? []), ...par])
+    const vus = new Set(directe.rouges)
+    return [directe, { ...chargee, membres: propres, paquetsCalcules: chargee.paquetsCalcules.filter(({ rel }) => propres.has(rel)), rouges: [...chargee.rouges.filter((r) => !vus.has(r)), ...rouges] }]
+  }
   let suivis = 0
   for (const racines of parGroupe.values()) {
     const de = zoneDe(racines[0])
-    const { membres, calculesVers, paquetsCalcules, rouges } = marche(racines)
-    for (const { paquet, site, rel } of paquetsCalcules)
-      if (paquetFerme(de, paquet, racines[0], rel)) transits.push(`${de} : paquet ${paquet} ← ${site} (acquisition calculée)`)
-    suivis += calculesVers.size
-    for (const rel of membres) cloture.add(rel)
-    const inverse = grapheInverse(cache)
-    for (const rel of [...membres].filter((m) => fermeParLaSurvie(de, zoneDe(m)) || fermeParLeProjet(de, zoneDe(m))).sort()) {
-      const importeurs = (inverse.get(abs(rel)) ?? []).map((a) => relDe(a.importeur)).filter((i) => membres.has(i))
-      transits.push(`${de} : ${rel} ← ${[...new Set([...importeurs, ...(calculesVers.get(rel) ?? [])])].sort().join(', ')}`)
+    const [directe, chargee] = marches(racines)
+    const fermeAuRunner = (paquet) => PAQUETS_FERMES_AUX_ENFANTS.has(paquet)
+    for (const [{ membres, calculesVers, paquetsCalcules, rouges }, ferme] of [[directe, (paquet, rel) => paquetFerme(de, paquet, racines[0], rel)], [chargee, fermeAuRunner]]) {
+      for (const { paquet, site, rel } of paquetsCalcules)
+        if (ferme(paquet, rel)) transits.push(`${de} : paquet ${paquet} ← ${site} (acquisition calculée)`)
+      suivis += calculesVers.size
+      for (const rel of membres) cloture.add(rel)
+      const inverse = grapheInverse(cache)
+      for (const rel of [...membres].filter((m) => fermeParLaSurvie(de, zoneDe(m)) || fermeParLeProjet(de, zoneDe(m))).sort()) {
+        const importeurs = (inverse.get(abs(rel)) ?? []).map((a) => relDe(a.importeur)).filter((i) => membres.has(i))
+        transits.push(`${de} : ${rel} ← ${[...new Set([...importeurs, ...(calculesVers.get(rel) ?? [])])].sort().join(', ')}`)
+      }
+      for (const rel of [...membres].sort())
+        for (const paquet of new Set(paquets.get(rel))) if (ferme(paquet, rel)) transits.push(`${de} : paquet ${paquet} ← ${rel}`)
+      transits.push(...rouges.map((r) => `${de} : ${r}`))
     }
-    for (const rel of [...membres].sort())
-      for (const paquet of new Set(paquets.get(rel))) if (paquetFerme(de, paquet, racines[0], rel)) transits.push(`${de} : paquet ${paquet} ← ${rel}`)
-    transits.push(...rouges.map((r) => `${de} : ${r}`))
   }
   // L'enfant est un exécutable indépendant. Son graphe ne donne aucun droit d'import au lanceur.
   const enfants = new Set()
@@ -264,19 +317,20 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
       for (const entree of cibles) {
         if (enfants.has(entree)) continue
         enfants.add(entree)
-        const { membres, paquetsCalcules, rouges } = marche([entree])
-        for (const rouge of rouges) transits.push(`processus enfant : ${rouge} ← ${entree} ← ${site}`)
-        for (const { paquet, site: acquisition } of paquetsCalcules)
-          if (PAQUETS_FERMES_AUX_ENFANTS.has(paquet))
-            transits.push(`processus enfant : paquet ${paquet} ← ${acquisition} (acquisition calculée) ← ${entree} ← ${site}`)
-        for (const membre of membres) {
-          departs.add(membre)
-          const zone = zoneDe(membre)
-          if (estZone(zone) && !COUCHES[zone].survit)
-            transits.push(`processus enfant : ${membre} ← ${entree} ← ${site}`)
-          for (const paquet of new Set(paquets.get(membre)))
+        for (const { membres, paquetsCalcules, rouges } of marches([entree])) {
+          for (const rouge of rouges) transits.push(`processus enfant : ${rouge} ← ${entree} ← ${site}`)
+          for (const { paquet, site: acquisition } of paquetsCalcules)
             if (PAQUETS_FERMES_AUX_ENFANTS.has(paquet))
-              transits.push(`processus enfant : paquet ${paquet} ← ${membre} ← ${entree} ← ${site}`)
+              transits.push(`processus enfant : paquet ${paquet} ← ${acquisition} (acquisition calculée) ← ${entree} ← ${site}`)
+          for (const membre of membres) {
+            departs.add(membre)
+            const zone = zoneDe(membre)
+            if (estZone(zone) && !COUCHES[zone].survit)
+              transits.push(`processus enfant : ${membre} ← ${entree} ← ${site}`)
+            for (const paquet of new Set(paquets.get(membre)))
+              if (PAQUETS_FERMES_AUX_ENFANTS.has(paquet))
+                transits.push(`processus enfant : paquet ${paquet} ← ${membre} ← ${entree} ← ${site}`)
+          }
         }
       }
     }
@@ -502,6 +556,26 @@ test('CLÔTURE : les acquisitions calculées résolues étendent la clôture jus
     const [pont, autres = {}] = formes[nom]
     return forger({ ...SOCLE_CALCULE, ...autres, 'scripts/pont.mjs': pont })
   }), tableTotale(noms, () => ['noyau : paquet three ← scripts/transit/dep.ts']))
+})
+
+test('CLÔTURE : un module que le runner de Vite charge par une ligne d’entrée ou par son chemin `/…` entre dans la clôture ; une ligne interpolée ou un module absent est rouge (MyEdO/game#5195)', () => {
+  const lire = (ligne, autres = {}) => forger({
+    'hotes/pions/x.mjs': "import '../../scripts/pont.mjs';\n",
+    'scripts/entree-d-hote.mjs': 'export const entreeDHote = (nom, lignes) => lignes;\n',
+    'scripts/pont.mjs': `import { entreeDHote } from './entree-d-hote.mjs';\nexport const x = (m) => entreeDHote('banc', [${ligne}]);\n`,
+    'scripts/relais.mjs': "export const CHEMIN = '/scripts/dep.ts';\n",
+    'scripts/dep.ts': "import 'react';\n",
+    ...autres,
+  })
+  const rouge = ['pions : paquet react ← scripts/dep.ts']
+  const formes = [`"export { x } from '/scripts/dep.ts';"`, `"export * from '/scripts/dep.ts'"`, `"import '/scripts/dep.ts';"`, `'/scripts/dep.ts'`]
+  assert.deepEqual(formes.map((f) => lire(f)), formes.map(() => rouge))
+  assert.deepEqual(lire(`"export { CHEMIN } from '/scripts/relais.mjs';"`), rouge, 'second ordre')
+  assert.deepEqual(lire(formes[0], { 'scripts/dep.ts': "import 'three';\n" }), [], 'le runner exécute dans Node')
+  assert.deepEqual(lire(`"export { x } from '/projets/roguelite/x.ts';"`, { 'projets/roguelite/x.ts': 'export const x = 1;\n' }),
+    [`pions : projets/roguelite/x.ts ← scripts/pont.mjs:2 « "export { x } from '/projets/roguelite/x.ts';" » (runner)`])
+  assert.deepEqual(lire(`"export { x } from '/scripts/absent.ts';"`), [`pions : module du runner introuvable — scripts/pont.mjs:2 « "export { x } from '/scripts/absent.ts';" »`])
+  assert.deepEqual(lire("`export { x } from '${m}';`"), ["pions : module du runner interpolé — scripts/pont.mjs:2 « `export { x } from '${m}';` »"])
 })
 
 test('CLÔTURE : une acquisition calculée partagée par deux groupes, ou atteinte d’un module de production, est rouge dans chacun', () => {

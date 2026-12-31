@@ -12,8 +12,8 @@ const CAPTURES = process.argv[2] ?? '.';
 /** Les erreurs de page de toutes les pages du script. */
 const erreurs = [];
 
-/** Ce que rend `parties` du module `nom` du dossier, joué au pilote dans Node. */
-const joueAuPilote = async (nom) => (await chargerEnNode(`/projets/lustrie/recette/${nom}.ts`, 'parties')).parties();
+/** Ce que rend `parties`, que la `ligne` d'entrée exporte, joué au pilote dans Node. */
+const joueAuPilote = async (ligne) => (await chargerEnNode([ligne])).parties();
 
 /** Joue la recette `nom`, `jouer(navigateur)`, ses barres de défilement visibles comme chez le joueur ;
  *  un échec la rend rouge (`jouerLaRecette`). */
