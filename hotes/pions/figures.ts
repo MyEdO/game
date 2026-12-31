@@ -460,7 +460,8 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
   },
   os: {
     visage: [0, -62], hanche: -32, epaule: [9, -54], flancs: { torse: { min: -9.5, max: 9.5 }, jambes: { min: -6.9, max: 7 } },
-    jambes: (g) => cerne(`M-4,-32L-5,-16L-4.4,-2M4,-32L5,-16L5.4,-2M-6.6,-1h5.4M3.2,-1h5.4`, g.peau, 2.2),
+    jambes: (g) => cerne('M-4,-32L-5,-16L-4.4,-3M4,-32L5,-16L5.4,-3', g.peau, 2.2) + cerne('M-5,-16.8V-15.4M5,-16.8V-15.4', g.peau, 3.2)
+      + cerne('M-4.2,-3L-9.2,-1.2M-4.2,-3L-8,.2M-4.2,-3L-6,.9M-4.2,-3L-3.9,.9M5.2,-3L10.2,-1.2M5.2,-3L9,.2M5.2,-3L7,.9M5.2,-3L4.9,.9', g.peau, 0.9),
     tronc: (g) => cerne('M0,-55V-35', g.peau, 2.2) + cerne('M-7,-51Q0,-53.8 7,-51M-7.6,-47Q0,-49.8 7.6,-47M-7,-43Q0,-45.8 7,-43M-5.6,-39Q0,-41.6 5.6,-39', g.peau, 1.5)
       + (g.pieces.some(({ couvreLeTorse }) => couvreLeTorse) ? '' : cerne('M-9,-54.4H9', g.peau, 2.2)),
   },

@@ -57,7 +57,8 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `sort` : `runCastFlow` sur `spellFlowFor(…, 'target' | 'caster')` (`combat/lancer.ts`), sa feuille du navire par `appliquerAuNavire` ; et le sacrifice et l'échec d'un
  *    Rituel (`jouerPuis`, `rituelFlow.ts`) ;
  *  - `declenche` : `runPureFlowLines(cible, porteur, …)` (`triggeredEffects.ts`), les témoins cuits par `figerLEvenement` ; un Flow à `test` passe
- *    par la porte `routeTriggeredTest` (voie routée) ou par `resolveInlineFlowTest` (entretien hors combat) ; et le Flow
+ *    par la porte `routeTriggeredTest` (voie routée) ou par `resolveInlineFlowTest` (entretien hors combat), dont la suite d'un sort détourné (op
+ *    `detournerLeSort`) et le Test qu'impose la rangée d'une Marque (`rollTable.memoriser`, `onTestImpose`) ; et le Flow
  *    d'expiration d'un effet (`jouerLesFinsDEffet`, `runCombatFlow` sur son porteur), dont le réveil et la gueule de bois
  *    du Tableau d'Ivresse (`drunkenness.json`) ; et le Test qu'impose la chute (`regles.json`, `onTestImpose`) ; et le prix d'une bête
  *    forcée (`tables.json`, `payerLePrixDuJour`, `journeeEnSelle.ts`) ; et le souffle d'un raté de tir
@@ -67,7 +68,8 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `maladie` : `spellOps(node.fail, 'target')` (`engine/disease.ts`, `opsDeLEchec`), et `flattenFlow` de la branche
  *    d'échec d'un Test à la fin d'un symptôme (`aLaFin`, applier `maladie-fin-de-symptome`, `noyau/restFlow.ts`)
  *    et de la `persistance` d'un symptôme (`applyDiseasePersist`, `engine/disease.ts`) ;
- *  - `consommable` : `bakeConsumableFlow` réécrit toute feuille sur le buveur (`engine/consumables.ts`) ;
+ *  - `consommable` : `bakeConsumableFlow` réécrit toute feuille sur le buveur (`engine/consumables.ts`), les rangées d'une table `nature: deterioration`
+ *    comprises ;
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
  *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `tables.json` et les
  *    Événements d'une sorte d'Entreprise de `lieux-services.json` (`ouvrirLaConsequence`, `rangeesDeTable.ts`), et le Test au

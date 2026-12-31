@@ -8,11 +8,15 @@ import { basculer, choisir, menu } from './menu';
 import { annuler, completerLesMurs, enregistrerTour, enregistrerVis, reculer, remplacerLeTrace, retablir, retirerSommet, terminer } from './trace';
 import {
   appliquer,
+  degagerLeSecteur,
   desencombrer,
   habillerLeSecteur,
   jouerLeFormulaire,
   planterLeSolChoisi,
   montrerLeCatalogue,
+  garnirLeSecteur,
+  maconnerLeSecteur,
+  mettreLeSecteurDeNiveau,
   refaireLeDevant,
   remplacer,
   versLeSecteurOuvert,
@@ -218,6 +222,10 @@ export function brancherLeTerrain(atelier: Atelier) {
   clic(atelier, 'desencombrer', () => desencombrer(atelier));
   clic(atelier, 'planter', () => planterLeSolChoisi(atelier));
   clic(atelier, 'habiller', () => habillerLeSecteur(atelier));
+  clic(atelier, 'maconner', () => maconnerLeSecteur(atelier));
+  clic(atelier, 'degager', () => degagerLeSecteur(atelier));
+  clic(atelier, 'niveler', () => mettreLeSecteurDeNiveau(atelier));
+  clic(atelier, 'garnir', () => garnirLeSecteur(atelier));
   clic(atelier, 'devant', () => refaireLeDevant(atelier));
   atelier.secteurOuvert.onchange = () => {
     atelier.etat = { ...atelier.etat, secteurOuvert: atelier.secteurOuvert.value.trim() || undefined };

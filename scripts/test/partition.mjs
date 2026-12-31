@@ -491,7 +491,7 @@ const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
 /** Tête de la suite : chemin → durée en ms des fichiers mesurés à 3 s ou plus, lignes de module du reporter Vitest des
- *  jobs `suite` de la PR #8097, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
+ *  jobs `suite` de la PR #8114, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
  *  Paramètre de BANC (#5037).
  *  Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */
@@ -529,10 +529,17 @@ export function trancher(chemins, { i, k }, tete = TETE_DE_LA_SUITE) {
   return { fichiers, empreinte: empreinteDe(fichiers), empreinteListe: empreinteDe([...chemins].sort(parUniteDeCode)) }
 }
 
-/** Travail admis pour la suite entière, en ms d'une machine de référence (celle de `TETE_DE_LA_SUITE`) : une partie en
- *  admet le K-ième. Mesuré à 219 min le 2026-12-29. Ne se relève que sur l'accord de l'utilisateur : une suite qui
- *  l'atteint s'allège (#5041). */
-export const TRAVAIL_MAX_DE_LA_SUITE_MS = 225 * 60_000
+/** Travail admis de chaque projet (`projets/<nom>`) et du commun, en minutes d'une machine de référence (celle de
+ *  `TETE_DE_LA_SUITE`). Un budget ne grossit que de ce qu'un autre rend : leur somme ne dépasse pas
+ *  `TRAVAIL_MAX_DE_LA_SUITE` (`partition.test.mjs`). #8108 */
+export const BUDGETS_DE_LA_SUITE = Object.freeze(JSON.parse(readFileSync(new URL('./budgets-de-la-suite.json', import.meta.url), 'utf8')))
+
+/** Travail admis pour la suite entière, en minutes de la même machine. Ne se relève que sur l'accord de l'utilisateur : une
+ *  suite qui l'atteint s'allège (#5041). */
+export const TRAVAIL_MAX_DE_LA_SUITE = 225
+
+/** Le budget (`BUDGETS_DE_LA_SUITE`) dont relève le fichier de test `chemin`. PURE. */
+const budgetDuFichier = (chemin) => /^projets\/[^/]+/.exec(chemin)?.[0] ?? 'commun'
 
 /** Durée toujours admise d'un fichier, en ms de la même machine. Paramètre maison (#5041). */
 const FICHIER_MAX_MS = 90_000
@@ -546,20 +553,34 @@ const LENTEUR_MAX = 1.75
 
 const enMinutes = (ms) => `${(ms / 60_000).toFixed(1).replace('.', ',')} min`
 
-/** Travail d'une partie de `k` : `durees` (chemin → ms) ramenées à la machine de référence par la médiane de leurs
- *  rapports à la tête. `refus` nomme ce qui dépasse et ce qui s'allège. PURE. */
-export function jugerLeTravail(durees, k, tete = TETE_DE_LA_SUITE) {
+/** Travail de la suite entière par budget (`budgetDuFichier`), projeté d'une seule partie de `k` : ses fichiers à leur durée
+ *  `normales`, ceux de `suite` joués ailleurs à leur durée de `tete`, et les autres, trop courts pour elle, comptés `k` fois. PURE. */
+function travailParBudget(normales, k, suite, tete) {
+  const mesures = new Map(normales)
+  const travail = {}
+  const ajouter = (chemin, ms) => { const b = budgetDuFichier(chemin); travail[b] = (travail[b] ?? 0) + ms }
+  for (const [chemin, ms] of mesures) ajouter(chemin, tete[chemin] ? ms : ms * k)
+  for (const chemin of suite) if (tete[chemin] && !mesures.has(chemin)) ajouter(chemin, tete[chemin])
+  return travail
+}
+
+/** Travail d'une partie de `k` de la `suite` : `durees` (chemin → ms) ramenées à la machine de référence par la médiane de
+ *  leurs rapports à la tête. `refus` nomme ce qui dépasse et ce qui s'allège. PURE. */
+export function jugerLeTravail(durees, k, suite, tete = TETE_DE_LA_SUITE, budgets = BUDGETS_DE_LA_SUITE) {
   const rapports = Object.entries(durees).filter(([c]) => tete[c]).map(([c, ms]) => ms / tete[c]).sort((a, b) => a - b)
   const lenteur = Math.min(rapports[rapports.length >> 1] ?? LENTEUR_MAX, LENTEUR_MAX)
   const normales = Object.entries(durees).map(([c, ms]) => [c, ms / lenteur]).sort(([a, x], [b, y]) => y - x || parUniteDeCode(a, b))
   const travail = normales.reduce((total, [, ms]) => total + ms, 0)
-  const admis = TRAVAIL_MAX_DE_LA_SUITE_MS / k
   const refus = normales
     .map(([c, ms]) => [c, ms, Math.max((tete[c] ?? 0) * DERIVE_MAX, FICHIER_MAX_MS)])
     .filter(([, ms, max]) => ms > max)
     .map(([c, ms, max]) => `${c} : ${enMinutes(ms)}, ${enMinutes(max)} admises. L’alléger ou le découper`)
-  if (travail > admis)
-    refus.push(`la partie : ${enMinutes(travail)} de travail, ${enMinutes(admis)} admises. Alléger ses fichiers les plus longs : ` +
-      normales.slice(0, 5).map(([c, ms]) => `${c} (${enMinutes(ms)})`).join(', '))
-  return { bilan: `${enMinutes(travail)} de travail sur ${enMinutes(admis)} admises, lenteur ${lenteur.toFixed(2)}`, refus }
+  for (const [budget, ms] of Object.entries(travailParBudget(normales, k, suite, tete))) {
+    const max = (budgets[budget] ?? 0) * 60_000
+    const siens = normales.filter(([c]) => budgetDuFichier(c) === budget)
+    if (ms > max && siens.length)
+      refus.push(`${budget} : ${enMinutes(ms)} de travail dans la suite entière, ${enMinutes(max)} à son budget (scripts/test/budgets-de-la-suite.json). ` +
+        `Alléger ses fichiers les plus longs : ${siens.slice(0, 5).map(([c, ms]) => `${c} (${enMinutes(ms)})`).join(', ')}`)
+  }
+  return { bilan: `${enMinutes(travail)} de travail, lenteur ${lenteur.toFixed(2)}`, refus }
 }

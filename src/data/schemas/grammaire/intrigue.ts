@@ -18,6 +18,7 @@ import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme, idDIconeSchema, issueDuTestSchema } from './valeurs/enums';
 import { maisonSchema } from './valeurs/source';
 import { bandeDeDR, plageSchema } from './valeurs/plages';
+import { sujetAuChoixSchema } from './mecanique/tests';
 
 /** Les complexités d'une méthode, dans l'ordre. HEPG 51 l.65-79 */
 export const COMPLEXITES_D_INTRIGUE = { collection: 'complexites', catalogue: 'complexités de la méthode' } as const satisfies PorteeLocale;
@@ -100,14 +101,14 @@ export const complexitesDIntrigueSchema = listeCle(nommerChamps(adressee(nomDeRa
 /** Une adhésion. HEPG 51 l.57-63 */
 export const adhesionsDIntrigueSchema = listeCle(nommerChamps(adressee(nomDeRangee), { ...META_DE_RANGEE, ...META_PROSE, maison: MAISON }), 'id', { min: { taille: 1, message: 'une méthode a au moins une adhésion.' } });
 
-/** Une tactique : ses Tests au choix, et son DR tant qu'aucun levier n'est connu. HEPG 51 l.81-99 */
+/** Une tactique : son Test au choix, et son DR tant qu'aucun levier n'est connu. HEPG 51 l.81-99 */
 export const tactiquesDIntrigueSchema = listeCle(nommerChamps(adressee({
   ...nomDeRangee,
-  tests: z.array(sujetDuJetSchema).min(1),
+  test: sujetAuChoixSchema,
   sansLevier: drSigneSchema.optional(),
 }), {
   ...META_DE_RANGEE, ...META_PROSE, maison: MAISON,
-  tests: { label: 'Tests au choix' },
+  test: { label: 'Test' },
   sansLevier: { label: 'DR sans levier', hint: 'Tant qu’aucun levier n’est connu' },
 }), 'id', { min: { taille: 1, message: 'une méthode a au moins une tactique.' } });
 

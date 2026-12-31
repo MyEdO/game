@@ -64,6 +64,9 @@ import {
 import { jugerLaDefense } from './defense';
 import { poserLesCompagniesDeDepart, CACHETTE, leverDesCompagnies, cachettes } from './levees';
 import { refusDOrdonner, marcheOrdonnee, prendLeTour } from './ordres';
+import { franchirLEntree } from '../entree';
+import { parLesEaux } from '../travelFlow';
+import { marcheursDe } from '../voyageursDuTrajet';
 import { avecLeTour, journaliserLesMorts, journaliser, direLeRapport } from './journal';
 import { refusDeResoudreLeTour } from './sieges';
 import { absorber } from './compagnies';
@@ -71,6 +74,7 @@ import { campsDeLaRencontre, campsDeLEmbuscade } from './croisements';
 import { OCCUPER_LE_TOUR } from './reglage';
 import { suivreLaPiste, finirLeTrajet } from './pistes';
 import { forcesHostiles } from './forces';
+import { entrepris } from '../gardesDuTest';
 
 /** Le tour part : les candidats renvoyés, les bandes de l'IA rangées (`rangerLesBandes`), le camp de chacune établi où elle se tient si elle n'en a pas (`Compagnie.camp`), celles qui sont passées chez elles rentrées à lui, les ordres de l'IA donnés, chacun en route, jusqu'à sa première attente. */
 function lancerLeTour(get: Get, set: Set): void {
@@ -89,6 +93,8 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       const refus = refusDOrdonner(get(), compagnie, ordre);
       if (refus) return void refuserGeste(get, set, refus);
       const marche = marcheOrdonnee(get(), compagnie, ordre);
+      if (ordre.verbe === 'deplacer' && marche && parLesEaux(marche.route, ordre.mode, get().catalogue)
+        && !franchirLEntree(get, set, 'eaux', { verbe: 'ordonner', args: [compagnie, { ...ordre }] }, marcheursDe(get(), { compagnie }))) return;
       if (ordre.verbe === 'deplacer' && marche && !prendLeTour(get(), compagnie, ordre)) return traverserLaVille(get, set, compagnie, ordre, marche);
       avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, [compagnie]: ordre } }));
     },
@@ -155,7 +161,7 @@ export const TABLES = {
     /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du dernier camp de son lieu, les Tests opposés (`issueOpposee`) de tous,
      *  l'initiateur à l'attaque ; chaque camp que le meilleur bat cède la place à ceux qui restent (`cederLaPlace`), et le fait `bras-de-fer` va au journal. Quand un joueur
      *  (`tenuParUnHumain`) est des camps au plus haut DR à égalité, aucun de ceux-là ne cède : une rixe entre eux (`campsDeLaRencontre`). LDB 12 l.160 ; CRB 024 l.83 ; MyEdO/game#7191 ; MyEdO/game#5210 */
-    brasDeFer: (get, set, step, _hero, ctx) => {
+    brasDeFer: entrepris((get, set, step, _hero, ctx) => {
       const lieu = garanti(step.meta?.lieu, step.id, 'lieu du bras de fer');
       const duLieu = (e: typeof step) => e.kind === 'brasDeFer' && e.meta?.lieu === lieu;
       if (ctx.steps.slice(ctx.index + 1).some(duLieu)) return undefined;
@@ -187,7 +193,7 @@ export const TABLES = {
         poserLesRencontres(get, set, [{ lieu: { lieu }, rixe: true, camps: enLigne }]);
       }
       return undefined;
-    },
+    }),
     /** Le choix d'une bande à un croisement (`ouvrirLesCroisements`) : à la dernière étape de son lieu, tous connus, il se dénoue
      *  (`denouerLeCroisement`), une fois lue la réponse à chaque alliance proposée (`reponsesALAlliance`). MyEdO/game#7875 */
     croisement: (get, set, step, _hero, ctx) => {
@@ -206,22 +212,22 @@ export const TABLES = {
     /** Le choix d'une bande dont on envahit un lieu (`defendreLesLieux`). MyEdO/game#5215 */
     defenseDuLieu: (get, set, step) => jugerLaDefense(get, set, step),
     /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 27 l.42 ; MyEdO/game#7672 */
-    solde: (get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step)),
+    solde: entrepris((get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step))),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
-    traque: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
+    traque: entrepris((get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id))),
     /** Un acte d'une embuscade du tour (`tomberDansLEmbuscade`), son combat une rencontre sur sa route (`campsDeLEmbuscade`), où chaque bande embusquée joue son tour
      *  (`OCCUPER_LE_TOUR`). MyEdO/game#7467 ; MyEdO/game#5210 */
-    embuscade: (get, set, step, _hero, ctx) => jugerLEmbuscade(get, set, step, ctx, ({ bande, proie, route }) => {
+    embuscade: entrepris((get, set, step, _hero, ctx) => jugerLEmbuscade(get, set, step, ctx, ({ bande, proie, route }) => {
       const camps = campsDeLEmbuscade(get(), bande, proie);
       const engagees = camps.flat();
       avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, ...Object.fromEntries(engagees.flatMap((id) => (tour.ordres[id]?.verbe === 'embusquer' ? [[id, OCCUPER_LE_TOUR]] : []))) } }));
       poserLesRencontres(get, set, [{ route, minute: get().gameTime, camps }]);
-    }),
+    })),
     /** Le Test d'une compagnie qui en piste une autre (`prendreLaPiste`). MyEdO/game#7875 */
-    pistage: (get, set, step) => {
+    pistage: entrepris((get, set, step) => {
       const { compagnie, proie } = garanti(step.meta?.pistage, step.id, 'piste jugée');
       if (jugerLaPiste(get, compagnie, proie, estJete(step.result) ? jetDeLOpposition(step, step.result, catalogueDu(get())) : undefined)) suivreLaPiste(get, set, compagnie, proie);
-    },
+    }),
     /** Les ops d'un héros au tour (`jouerLesOpsDuTour`). MyEdO/game#7420 */
     opsDuTour: (get, set, step) => applyOpsDuTour(get, set, step),
     /** La levée de l'étape reprend à la cachette de rang tombé (`tirerLaCachette`). MyEdO/game#7467 ; #7589 */
@@ -229,8 +235,8 @@ export const TABLES = {
       const [levee] = garanti(step.meta?.leveeCachee, step.id, 'levée à cacher');
       leverDesCompagnies(get, set, { ...levee, lieu: cachettes(get(), levee.entour)[garanti(step.de?.result, step.id, 'dé tombé').total - 1] });
     },
-    [PRENDRE]: (get, set, step) => jugerLeCommandement(get, set, step, absorber(get, set)),
-    [DEFIER]: (get, set, step, _hero, ctx) => jugerLeDefi(get, set, step, ctx.steps[ctx.index - 1], absorber(get, set)),
+    [PRENDRE]: entrepris((get, set, step) => jugerLeCommandement(get, set, step, absorber(get, set))),
+    [DEFIER]: entrepris((get, set, step, _hero, ctx) => jugerLeDefi(get, set, step, ctx.steps[ctx.index - 1], absorber(get, set))),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** L'attaque d'une compagnie en marche, sa bande tirée (`lancerLaBandeDeLaRoute`). MyEdO/game#7134 */

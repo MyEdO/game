@@ -302,7 +302,7 @@ export const ville = {
   'sact.entretienUsure': 'Réparer les Blessures dues à l’Usure',
   'sact.entretienBlessures': 'Restaurer les Blessures de la coque',
   'sact.entretienBareme': '{enc} points d’Encombrement de pièces détachées par tranche de {n} Blessures',
-  'sact.entretienCritique': 'Réparer la Blessure Critique « {note} »',
+  'sact.entretienCritique': 'Réparer la Blessure Critique « {critique} »',
   'sact.entretienTerminer': 'Terminer l’entretien',
   'sact.entretienVentilation': 'Choisir les pièces détachées. Le bois complète jusqu’à {enc} points d’Encombrement.',
   'sact.entretienUniteBlessures': 'Blessures',

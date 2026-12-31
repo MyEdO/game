@@ -269,16 +269,16 @@ export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu
  * GRAPPE : un seul dé ouvert à la fois (`seuils[0]`), le suivant n'étant poussé par l'applier que si
  * celui-ci a RATÉ (LDB 85 l.98 / l.278 : chaque Trait offre SA sauvegarde, aucune n'est mintée d'avance).
  */
-export function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvegarde[], suite: SauvegardeSuite): void {
+export function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvegarde[], suite: SauvegardeSuite, rattrape?: true): void {
   pushDie(set, {
     id: `sauvegarde-${porteurId}`,
     kind: 'sauvegarde',
-    label: t('step.sauvegarde'),
+    label: t(rattrape ? 'step.coupRattrape' : 'step.sauvegarde'),
     icon: 'journal/critique',
     spec: { n: 1, sides: seuils[0].faces },
     actorId: porteurId,
     seuil: seuils[0],
-    wardSave: { seuils, suite },
+    wardSave: { seuils, suite, ...(rattrape ? { rattrape } : {}) },
     ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
 }
@@ -683,10 +683,10 @@ export const TABLES = {
       id: 'premier-coup-amorti',
       order: 35,
       toucher: (l) => {
-        const { etat, target, res } = l;
+        const { etat, attacker, target, weapon, spell, res } = l;
         if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes) return { res };
         const cat = catalogueDu(etat);
-        const amorti = amortiDuPremierCoup(target, cat);
+        const amorti = amortiDuPremierCoup(target, spell ? sourceDesDegatsDuSort(attacker, spell, cat) : sourceDuCoup(weapon, attacker, cat), cat);
         if (amorti === undefined || martyrGuardOf(etat, target, cat) || modeDeLaTouche(l)?.()) return { res };
         return { res: { ...res, amorti: ignoreLeBE(l, target, cat) ? 0 : amorti }, ecrire: () => consommerLAmorti(target) };
       },

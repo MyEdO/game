@@ -3,7 +3,7 @@
 import math
 
 import geometrie
-from gestes import Gestes, P
+from gestes import Gestes, P, tenture
 
 TOUR = 2 * math.pi
 
@@ -93,6 +93,45 @@ def abri_de_fortune(g):
     paille(g, -.3, .4, .228, 1.4, .58, 46); tas(g, "rouille", -.62, .42, .27, .74, .5, .16); sac(g, "jute", .3, .4, .25, .16, .22, False)
     g.t("terre", .78, .3, 0, [(0, .07), (.06, .115), (.16, .12), (.24, .06), (.3, .055), (.33, .075)], 12); g.t("terre", .82, .6, 0, [(0, .05), (.05, .09), (.06, .085)], 11)
     lanterne(g, .82, .8, 1.16, 1.6)
+
+
+def stand_aux_tentures(g):
+    """Le stand d'une chirurgienne de ruelle : de lourdes tentures rapiécées sur quatre perches, un pan relevé, son enseigne de linges et ses bouteilles."""
+    L, F, H = 1.42, 1.16, 2.26; coins = [(-L, -F), (L, -F), (L, F), (-L, F)]; haut = [(x + .03 * s, f - .02 * s, H + (.2 if f < 0 else 0) + .03 * s) for (x, f), s in zip(coins, (1, -1, .6, -.4))]
+    for (x, f), (u, v, z) in zip(coins, haut): poutre(g, "grise", (x, f, 0), (u, v, z), .075, .07)
+    for i in range(4):
+        (x, f, z), (u, v, y) = haut[i], haut[(i + 1) % 4]; poutre(g, "grise", (x, f, z - .07), (u, v, y - .07), .05, .055)
+        for k in range(4): g.tore("corde", "z", x, f, z - .13 + .03 * k, .062, .012, (11, 5))
+    for f in (-.55, .55): poutre(g, "grise", (-L - .1, f, H + .02 - .08 * f), (L + .1, f, H + .04 - .08 * f), .045, .045)
+    tenture(g, "canard", (L - .04, -F - .02), (-L + .04, -F - .02), H + .1, .05, .055, 11); tenture(g, "canard", (-L - .03, -F + .04), (-L - .03, F - .06), H - .01, .04, .05, 9); tenture(g, "canard", (L + .03, F - .06), (L + .03, -F + .04), H - .01, .06, .05, 9)
+    tenture(g, "canard", (-L + .05, F + .03), (-.2, F + .03), H - .06, .05, .05, 5); tenture(g, "canard", (.78, F + .03), (L - .04, F + .03), H - .06, .1, .055, 4, serre=1.)
+    g.tore("corde", "z", L - .14, F + .03, 1.02, .11, .016, (14, 5))
+    w = houle(g); c0, c1 = -F - .16, F + .28
+    def toit(x, f):
+        t, bord = (f - c0) / (c1 - c0), max(0, (abs(x) - L - .02) / .16); devant, dos = max(0, t - .9) / .1, max(0, .05 - t) / .05
+        return H + .37 - .3 * t - .04 * abs(math.sin(3 * math.pi * t)) - .03 * math.sin(math.pi * (x + L) / L) ** 2 + .012 * w(x * 1.1, f * 1.3) - .2 * max(devant * (1 + .3 * math.sin(15 * x)), dos, bord * (1 + .25 * math.sin(13 * f)))
+    g.nappe("jute", [[(x, f, toit(x, f)) for x in [(-L - .18) + (2 * L + .36) * j / 44 for j in range(45)]] for f in [c0 + (c1 - c0) * i / 40 for i in range(41)]], (0, 0, .02))
+    # les pièces cousues, d'un autre drap, et leurs points de corde
+    for x, z, l, h, mat, a in ((-.9, .62, .4, .5, "rouille", .1), (-.42, 1.2, .3, .3, "jute", -.12), (-1.0, 1.55, .26, .24, "jute", .2)):
+        c, s = math.cos(a), math.sin(a); q = lambda u, v: (x + c * u - s * v, F + .105, z + s * u + c * v); g.nappe(mat, [[(lambda p: (p[0], p[1] + .008 * math.sin(9 * u + 7 * v), p[2]))(q(u * l / 2, v * h / 2)) for u in (-1, -.5, 0, .5, 1)] for v in (1, 0, -1)], (0, .008, 0))
+        for k in range(-3, 4):
+            for v in (-1, 1): g.fil("corde", q(k * l / 7, v * h / 2 - .02), q(k * l / 7 + .012, v * h / 2 + .022), .004, 4)
+    for x, f, l, a in ((-.7, .1, .5, .15), (.55, -.45, .42, -.3), (.1, .62, .34, .5)):
+        c, s = math.cos(a) * l / 2, math.sin(a) * l / 2; g.nappe("rouille" if x < 0 else "canard", [[(u, v, toit(u, v) + .022) for u, v in ((x + c * p - s * q, f + s * p + c * q) for p in (-1, -.6, -.2, .2, .6, 1))] for q in (1, .6, .2, -.2, -.6, -1)], (0, 0, .008))
+    # l'enseigne : une planche pendue, une scie à os peinte de sang, et trois linges tachés
+    for s in (-1, 1): g.fil("corde", (-.7 + .3 * s, F + .16, H - .02), (-.7 + .3 * s, F + .19, H - .22), .006, 4)
+    planche(g, "grise", -1.06, F + .17, H - .5, .72, .035, .27); g.plaque("sang", [(-.98, F + .212, H - .4), (-.5, F + .212, H - .4), (-.46, F + .212, H - .3), (-.98, F + .212, H - .33)], (0, 1, 0), .006)
+    for k in range(9): x = -.96 + .052 * k; g.fus("sang", [(x, F + .215, H - .4), (x + .012, F + .215, H - .43)], [(.012, .004), (.002, .002)], 4)
+    for x, l, mat in ((.2, .5, "ecru"), (.36, .36, "ecru"), (.5, .56, "ecru")):
+        g.nappe(mat, [[(x + .055 * u + .008 * math.sin(6 * t + x * 9), F + .13 + .012 * math.sin(5 * t + 4 * u + x * 5), H - .1 - l * t) for u in (-1, -.3, .4, 1)] for t in [i / 7 for i in range(8)]], (0, .007, 0))
+        g.nappe("sang", [[(x + (.03 + .012 * math.sin(3 * t * 7)) * u + .008 * math.sin(6 * t + x * 9), F + .139 + .012 * math.sin(5 * t + 4 * u + x * 5), H - .1 - l * t) for u in (-1, 0, 1)] for t in (.55, .7, .85, .97)], (0, .003, 0))
+    # l'alcool, sur sa planche : un tonnelet, des bouteilles, des gobelets
+    for x in (.0, 1.22): g.b("grise", x * .98 - .02, -F + .34, 0, .05, .3, .84, .005)
+    planche(g, "grise", -.1, -F + .18, .84, 1.4, .34, .04); g.t("bois", .92, -F + .36, 1.02, [(-.2, .1), (-.1, .128), (.1, .128), (.2, .1)], 14, "x"); [g.tore("fer", "x", .92 + d, -F + .36, 1.02, .124, .007, (16, 4)) for d in (-.12, .12)]
+    for s in (-1, 1): g.b("grise", .92 + .12 * s, -F + .36, .88, .035, .2, .05, .004)
+    for k in range(5): x = .02 + .12 * k + .02 * math.sin(4 * k); g.t("vert", x, -F + .3 + .05 * (k % 2), .88, [(0, .036), (.01, .042), (.13, .042), (.17, .018), (.24, .015), (.25, .02)], 10); g.t("cire", x, -F + .3 + .05 * (k % 2), 1.125, [(0, .013), (.03, .012)], 7)
+    for x in (.12, .3, .45): g.t("terre", x, -F + .46, .88, [(0, .026), (.07, .034), (.075, .03), (.012, .02)], 9)
+    lanterne(g, -.7, .3, 1.72, H - .06)
 
 
 def lanterne(g, x, f, z, haut):

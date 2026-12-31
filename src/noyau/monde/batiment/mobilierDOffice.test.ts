@@ -45,6 +45,12 @@ describe('mobilierDOffice', () => {
     expect(forge.filter((m) => m.niveau === 0).map(({ prop }) => prop)).toContain(METIERS.forgeron.dedans![1]);
     expect(masure.some(({ prop }) => /paillasse|grabat|couchette|chiffons/.test(prop))).toBe(true);
   });
+  it.each([
+    ['dispensaire', 'lit-de-dispensaire'], ['tribunal', 'bureau-aux-registres'], ['bains', 'baignoire-au-drap'], ['chenil', 'chien'], ['musee', 'heaumes-empanaches|vitrine-d-histoire-naturelle'], ['grenier', 'bac-a-grain'],
+  ] as const)('tient au rez-de-chaussée ce qu’on attend du métier « %s »', (metier, attendu) => {
+    const [m] = meubler([logis('a', 0, { metier }, [16, 11])]).maisons;
+    expect(m.meubles().filter(({ niveau }) => niveau === 0).map(({ prop }) => prop).filter((prop) => attendu.split('|').includes(prop))).not.toEqual([]);
+  });
   it('n’y pose aucun décor à conduit, que sa cheminée ne sert pas, et n’y dresse la table qu’une fois par pièce, le milieu d’une grande garni aussi', () => {
     const { bati, maisons: [forge, grande] } = meubler([logis('forge', 0, { metier: 'forgeron' }), logis('grande', 12, { genre: 'marchand' }, [22, 14])]);
     expect([...forge.meubles(), ...grande.meubles()].filter(({ prop }) => entreeDe('props', prop, cat)?.conduit)).toEqual([]);

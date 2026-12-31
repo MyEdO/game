@@ -129,9 +129,11 @@ const confier = (o: PartieDeLHote, siege: number) => {
   o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: secretDe(siege), value: true }]) });
 };
 
-/** Le monde des trois bandes de `TROIS_FACTIONS` fondées, chacune chez son joueur, et son secret (`secretDe`). */
-export function troisBandesFondees(quand: string): SaveGame {
+/** Le monde des trois bandes de `TROIS_FACTIONS` fondées, chacune chez son joueur, et son secret (`secretDe`), réduit par `reduire` à elles et à
+ *  `IA_EN_LIGNE`. */
+export function troisBandesFondees(quand: string, reduire: (partie: PartieDeLHote['partie'], gardees: { factions: readonly string[] } & typeof IA_EN_LIGNE) => void): SaveGame {
   const o = ouvrirLaCampagne(3, TROIS_FACTIONS);
+  reduire(o.partie, { factions: TROIS_FACTIONS, ...IA_EN_LIGNE });
   attabler(o);
   for (const siege of [ANNA, CARL]) o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [compagnieDe(etat(o), siege), siege] });
   fonder(o);

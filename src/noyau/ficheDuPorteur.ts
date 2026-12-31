@@ -9,6 +9,7 @@
  */
 import { avecSesLocalisations, localisationsDeLaMutation } from '../engine/corruption';
 import { accueilDuGroupe } from './accueil';
+import type { Enfant } from '../engine/enfant';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
 import { enfantsEnVue } from './enfants';
@@ -59,7 +60,6 @@ import {
   type CharKey,
   type Combatant,
   type Destinee,
-  type Enfant,
   type HitLocation,
   type ItemInstance,
   type Weapon,
@@ -269,6 +269,8 @@ export interface FicheDuPorteur {
   /** Ce qu'il porte jusqu'à la fin de l'aventure (`effetsDeLAventure`) : ce qui le lui a donné, la cible contre qui vaut son jeton, et combien de
    *  fois. LDB 23 l.207, l.216, l.242 ; AA 85 l.9, l.28, l.32 */
   aventure: (Renvoyable & { cible: PlayerText | null; fois: number })[];
+  /** Les Marques arcaniques qu'il garde (`marquesArcaniques`), chacune et son texte. VDM 10 l.239 */
+  marques: (Renvoyable & { texte: string | null })[];
   /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes ou qu'il est une coque, une fois posées sinon ;
    *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
   jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
@@ -547,6 +549,17 @@ function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventu
   return [...parOrigine.values()];
 }
 
+/** Les Marques arcaniques de `c`, une par rangée gardée (`rollTable.memoriser`) : son texte au livre, sinon celui que dit son op `narrative`. VDM 10 l.239 */
+function marquesArcaniques(c: Combatant, cat: Catalogue): FicheDuPorteur['marques'] {
+  const ids = new Set((c.activeEffects ?? []).flatMap((e) => (e.source?.kind === 'rangee' ? [e.source.id] : [])));
+  return [...ids].flatMap((id) => {
+    const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
+    if (!rangee) return [];
+    const dite = rangee.ops.find((o) => o.op === 'narrative');
+    return [{ ...renvoyable('effectTableRows', id, rangee.label ?? id, cat), texte: rangee.desc ?? dite?.texte ?? null }];
+  });
+}
+
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom`. PUR. */
 export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur {
   const items = c.items ?? [], objets = trappingDuCatalogue(cat);
@@ -589,6 +602,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       return { ...renvoyable(ref?.category ?? 'spells', ref?.id, effet.label, cat), dieu: nom, detail: enTete(gardeDite(flow, nom, cat)) };
     }),
     aventure: effetsDeLAventure(c, cat),
+    marques: marquesArcaniques(c, cat),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
     jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || isVehicle(c) || c.jauges?.[j.id]).map((j) => {
       const { score } = etatDeLaJauge(c.jauges, j);

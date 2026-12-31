@@ -25,6 +25,8 @@ interface Zone { html: string; cle: string | undefined }
 interface Pose {
   /** Le premier élément posé : la racine vidée par ailleurs, la pose est à refaire. */
   premier: Element | null;
+  /** L'écran posé, tel que rendu : le même ne se relit pas. */
+  ecran: string;
   squelette: string;
   zones: Map<string, Zone>;
 }
@@ -276,8 +278,8 @@ export function decorPose(racine: ParentNode): string | undefined {
   return el?.outerHTML;
 }
 
-/** L'écran `ecran` en son squelette et ses zones. */
-function lire(ecran: string): { squelette: string; zones: Map<string, Zone> } {
+/** L'écran `ecran` en son squelette et ses zones, et ce qu'il nomme (`identite`). */
+function lire(ecran: string): { squelette: string; zones: Map<string, Zone>; nomme: string } {
   const modele = document.createElement('template');
   modele.innerHTML = ecran;
   const zones = new Map<string, Zone>();
@@ -286,7 +288,7 @@ function lire(ecran: string): { squelette: string; zones: Map<string, Zone> } {
     el.replaceChildren();
     el.removeAttribute('data-cle');
   }
-  return { squelette: modele.innerHTML, zones };
+  return { squelette: modele.innerHTML, zones, nomme: identite(modele.content) };
 }
 
 const zoneDe = (racine: ParentNode, nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="${nom}"]`)!;
@@ -310,10 +312,14 @@ function poserEntier(racine: HTMLElement, ecran: string, { forcer = [], repartir
 }
 
 function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly string[] | true, { repartir, apres }: Pick<OptionsDePose, 'repartir' | 'apres'>): void {
-  const { squelette, zones } = lire(ecran);
   const avant = poses.get(racine);
   racine.dataset.ecranPose = '';
   const posee = avant && avant.premier === racine.firstElementChild ? avant : undefined;
+  if (posee?.ecran === ecran && forcees !== true && !forcees.length) {
+    if (posee.zones.size) direLEcranPose();
+    return;
+  }
+  const { squelette, zones, nomme } = lire(ecran);
   if (posee?.squelette === squelette && zones.size) {
     direLEcranPose();
     for (const [nom, { html, cle }] of zones) {
@@ -326,13 +332,12 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
     }
   } else if (posee?.squelette !== squelette || forcees === true) {
     const identiteAvant = identite(racine);
-    const neuve = fragment(ecran);
-    remplacer(racine, ecran, !repartir && !!posee && identiteAvant === identite(neuve), (r) => {
+    remplacer(racine, ecran, !repartir && !!posee && identiteAvant === nomme, (r) => {
       direLEcranPose();
       apres?.(r);
     });
   }
-  poses.set(racine, { premier: racine.firstElementChild, squelette, zones });
+  poses.set(racine, { ecran, premier: racine.firstElementChild, squelette, zones });
 }
 
 // ───────── les couches d'une page

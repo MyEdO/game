@@ -2,6 +2,7 @@
  * LECTURES de l'ENJEU d'une clé de dataset sous un catalogue (#5070) : ses catégories d'entrée à pool, le texte que
  * `resolveStake` (`src/data/index.ts`) rendrait et ses trous.
  */
+import { sansRenvoiDePage } from '../../../lib/sansRenvoiDePage';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, type CleCodex } from '../_cles-de-dataset.generated';
 import type { z } from 'zod';
@@ -45,7 +46,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
  *  (`src/data/index.ts`). */
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables', 'arcanePhenomena',
-  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'gods', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation', 'voiesDeDeplacement', 'plansDeCarriere',
+  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'gods', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation', 'voiesDeDeplacement', 'plansDeCarriere', 'pregens',
   'profilsDeVoyage', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue', 'navalTraits',
 ] as const satisfies readonly CleCodex[];
 
@@ -136,7 +137,7 @@ const TROU_D_ENJEU = /\{(\w+)\}/g;
 export function interpolerLEnjeu(
   ref: { key: StakeKey; values?: Record<string, string | number> }, texte: string | undefined,
 ): string | undefined {
-  return texte?.replace(TROU_D_ENJEU, (_m, nom: string) => {
+  return texte && sansRenvoiDePage(texte).replace(TROU_D_ENJEU, (_m, nom: string) => {
     const valeur = ref.values?.[nom];
     if (valeur == null) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${nom} »`);
     return String(valeur);

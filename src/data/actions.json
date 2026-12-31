@@ -534,6 +534,51 @@
     "rendu": null
   },
   {
+    "id": "achever",
+    "type": "actions",
+    "label": "Coup de grâce",
+    "icon": "journal/mort",
+    "surface": "situation",
+    "gate": "action-libre-hors-frenesie",
+    "run": "achever",
+    "candidates": "inconscients-a-achever",
+    "coutAction": "action",
+    "rule": {
+      "id": "inconscient",
+      "type": "etat"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 173,
+      "note": "LDB 18 l.36"
+    },
+    "maison": "LDB 18 l.36 ne dit pas ce que coûte la mise à mort d’un Inconscient : une Action, comme avec Aux Armes (AA 46 l.9). Seul un adversaire se tue ainsi : le livre ne parle pas d’un allié.",
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "blessures": "aa"
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 82,
+          "note": "AA 46 l.9"
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e",
+          "blessures": "coeur"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.185"
+        }
+      }
+    ]
+  },
+  {
     "id": "usage-objet",
     "type": "actions",
     "label": "Utiliser un objet",
@@ -558,6 +603,8 @@
     "surface": "action",
     "gate": "action-libre-hors-frenesie-fantassin",
     "run": "prendreLaDefensive",
+    "candidates": "competences-de-garde",
+    "maison": "Une Compétence groupée se choisit pour toutes ses Spécialisations.",
     "coutAction": "action",
     "rangeDAvance": {
       "ordre": 6
@@ -1509,7 +1556,7 @@
     "gate": [
       "monte",
       "monture-a-diriger",
-      "action-libre"
+      "action-libre-hors-frenesie"
     ],
     "run": "dirigerLaMonture",
     "candidates": "cibles-de-la-monture",
@@ -1561,7 +1608,7 @@
     "gate": [
       "monte",
       "monture-dans-l-etat",
-      "action-libre"
+      "action-libre-hors-frenesie"
     ],
     "run": "calmerLaMonture",
     "coutAction": "action",
@@ -1709,7 +1756,7 @@
     "surface": "situation",
     "gate": [
       "equipe-a-aider",
-      "action-libre"
+      "action-libre-hors-frenesie"
     ],
     "run": "aiderLEquipe",
     "coutAction": "action",
@@ -1729,7 +1776,7 @@
     "icon": "action/commander",
     "surface": "gestes",
     "gate": [
-      "action-libre",
+      "action-libre-hors-frenesie",
       "momentum-transmissible"
     ],
     "run": "transmettreLeMomentum",
@@ -1776,7 +1823,7 @@
     "icon": "action/commander",
     "surface": "gestes",
     "gate": [
-      "action-libre",
+      "action-libre-hors-frenesie",
       "sans-l-etat"
     ],
     "run": "encourager",
@@ -2059,7 +2106,7 @@
     "gate": [
       "coque-qui-plonge",
       "plongee-ouverte",
-      "action-libre"
+      "action-libre-hors-frenesie"
     ],
     "run": "plonger",
     "coutAction": "action",
@@ -2084,7 +2131,7 @@
     "gate": [
       "coque-qui-plonge",
       "coque-en-plongee",
-      "action-libre"
+      "action-libre-hors-frenesie"
     ],
     "run": "remonter",
     "coutAction": "action",
@@ -2160,7 +2207,7 @@
     "surface": "situation",
     "gate": [
       "bord-en-flammes",
-      "action-libre"
+      "action-libre-hors-frenesie"
     ],
     "run": "eteindreLaCoque",
     "coutAction": "action",
@@ -2210,7 +2257,7 @@
     "surface": "geste-d-etat",
     "gate": [
       "a-la-barre",
-      "action-libre"
+      "action-libre-hors-frenesie"
     ],
     "run": "manoeuvrerLeNavire",
     "coutAction": "action",

@@ -46,7 +46,7 @@ import { combatConditionCtx } from './flowEval';
 import type { OpposedFreeze } from '../pendings/gels';
 import type { BatchParticipant } from '../pendings/cascade';
 import { battleRng } from '../battleRng';
-import { voiesDuTestDeFlux } from '../effets/testDuFlux';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { candidatsDuTest, rollStep, bandStep, monoStep, groupeDUnSeul, type BandLigne } from '../rollSeam';
 import { designeGaranti, malusDeLaLigne, rollLine, type RollLineParts, type RollLineSpec } from '../ligneDeJet';
 import { faitsDuLieu } from '../faitsDuLieu';
@@ -160,7 +160,7 @@ export type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
 function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: WhenHolds, battle: BattleState | null, cat: Catalogue, autres: readonly Combatant[] = []) {
   return {
     groupe: autres.length ? { membres: [c, ...autres], sansSoutien: true as const } : groupeDUnSeul(c),
-    test: voiesDuTestDeFlux(ft, []).map((voie) => {
+    test: voiesDuTestDeFlux(ft).map((voie) => {
       const test = { ...ft, ...voie };
       return { test, difficulty: () => resoudreFlowTest(test, { cc, sujet: c, catalogue: cat }).difficulty, surLaCible: elanDuTestDeCombat(c, test, cat) };
     }),

@@ -33,7 +33,7 @@ import {
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { ouvrirLaMutationDEntreeDeNiveau } from '../../../src/noyau/corruptionFlow';
 import { prendreUneMonture } from '../../../src/noyau/delegationDuPlan';
-import { betesDuRayon } from '../../../src/noyau/merchantFlow';
+import { betesDuRayon } from '../../../src/noyau/dressageAuMarche';
 import { refusDeLActivite } from '../../../src/noyau/verdictsDInterlude/apprentissage';
 import { COMPOSITION, type Bande } from '../livre';
 import { leverLaBande } from '../partie';

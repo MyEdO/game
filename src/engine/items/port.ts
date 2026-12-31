@@ -64,9 +64,9 @@ export function isWearable(it: GabaritDObjet, cat: Catalogue = catalogueDuProces
 }
 
 /** L'objet se met en usage sur la fiche : il se porte (`isWearable`), ou il sert à son porteur tant qu'il l'emploie, par ses
- *  passifs ou ses effets déclenchés. ADE II 21 l.492-503 */
+ *  passifs, ses effets déclenchés, ou le bonus d'une Qualité laissé à son choix. ADE II 21 l.492-503 ; VDM 77 l.26 */
 export function seMetEnUsage(it: GabaritDObjet, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.some((e) => !e.memeRange)));
+  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || it.qualities.some((q) => entreeDe('qualities', q.id, cat)?.passive?.some((o) => o.op === 'testMod' && o.usage === 'auChoix')) || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.some((e) => !e.memeRange)));
 }
 
 /** L'objet `it` de `c` lui sert-il : ce qui se porte ne vaut que porté, le reste vaut possédé. DSLF 125 l.16 ; MDG 76 l.41 */

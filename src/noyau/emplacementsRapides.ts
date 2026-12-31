@@ -9,9 +9,23 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
-import { ACTION_PORTEURS, offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
+import { offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
+import { ACTION_PORTEURS } from './porteursDAction';
 import {
-  cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_GESTE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, entreesPossedees, materialiserLaBarre, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
+  cleEntree,
+  CLE_D_ATTAQUE,
+  CLE_DE_COMPETENCE,
+  CLE_DE_GESTE,
+  CLE_DE_MANOEUVRE,
+  CLE_DE_PARCHEMIN,
+  CLE_DE_SORT,
+  CLE_D_OBJET,
+  entreesPossedees,
+  materialiserLaBarre,
+  modeleDeParchemin,
+  parcheminDuModele,
+  RANGS_RAPIDES,
+  CLE_DE_LA_GARDE,
 } from './dispositionConsole';
 import { coutDeLAction } from './refusDuTour';
 import type { IconId } from '../data/schemas/icons';
@@ -47,7 +61,8 @@ export interface EmplacementRapide {
 
 /** Le MODÈLE qu'une case désigne, par le genre de candidat que son action déclare (`ActionDef.candidates`) : le préfixe
  *  de sa clé, le nom du modèle, le sort qu'il lance, et le modèle que désigne une offre de cette action ; `possede` : le
- *  porteur le possède, l'offre qui en disparaît se dit perdue ; `icon` : son dessin, quand ce n'est pas celui de l'action. */
+ *  porteur le possède, l'offre qui en disparaît se dit perdue ; `icon` : son dessin, quand ce n'est pas celui de l'action ; `seul` : ses candidats se rangent en une case, celle de
+ *  l'action, qui joue le premier. */
 interface Modele {
   prefixe: string;
   libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue, heros: Combatant) => string | undefined;
@@ -55,6 +70,7 @@ interface Modele {
   deLOffre: (o: Offre, heros: Combatant) => string | undefined;
   possede: boolean;
   icon?: (id: string, cat: Catalogue) => IconId | undefined;
+  seul?: true;
 }
 
 /** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue, si le groupe l'y reconnaît (`modeleSu`). */
@@ -93,6 +109,7 @@ const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
     possede: true,
   },
   'competences-avantage': { prefixe: CLE_DE_COMPETENCE, libelle: (id, _resolveTrapping, cat) => entreeDe('skills', id, cat)?.label, deLOffre: (o) => o.args.skillId, possede: false },
+  'competences-de-garde': { prefixe: CLE_DE_LA_GARDE, libelle: (_id, _resolveTrapping, cat) => entreeDe('actions', CLE_DE_LA_GARDE, cat)?.label, deLOffre: () => '', possede: false, seul: true },
   'attaques-de-trait': { prefixe: CLE_D_ATTAQUE, libelle: () => undefined, deLOffre: (o) => o.args.attackId, possede: false },
   'manoeuvres-sur-soi': MANOEUVRE,
   'manoeuvres-sur-soi-gratuites': MANOEUVRE,
@@ -143,7 +160,7 @@ export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; la
 export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Garniture[] {
   if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), icon: iconeDeLEntree(offre.def, entree, catalogueDu(etat)), sort: sortDeLEntree(offre.def, entree), refus: refusDeLOffre(offre) }));
   const cat = catalogueDu(etat);
-  const communes = collectionDuCatalogue('actions', cat).filter((a) => a.surface === 'action' && !a.candidates).map((a): EntreeBarre => ({ actionId: a.id, cle: a.id }));
+  const communes = collectionDuCatalogue('actions', cat).filter((a) => a.surface === 'action' && (!a.candidates || modeleDeLAction(a)?.seul)).map((a): EntreeBarre => ({ actionId: a.id, cle: a.id }));
   return [...entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, cat)), ...communes].map((entree) => {
     const def = garanti(offreDeId(entree.actionId, cat), entree.actionId, 'action qui se range');
     return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), icon: iconeDeLEntree(def, entree, cat), sort: sortDeLEntree(def, entree), refus: null };

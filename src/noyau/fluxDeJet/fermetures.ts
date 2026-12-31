@@ -1,6 +1,7 @@
 /** Les fenêtres d'influence d'un jet, prédicats purs : ce qui ferme chaque verbe, `null` quand il est ouvert. */
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { FermetureDuJet } from '../../engine/journal';
+import type { ChampDeReserve } from '../../engine/faits';
 import type { RollVerb } from '../flowVerbs';
 import { type Catalogue, type DepenseDeReserve, depenseOfferteDe, entreeDe, entreeOfferteDe } from '../../data/schemas/catalogue/catalogue';
 import type { CeQueTeste, JetDeTest, RelanceOfferte } from '../../engine/tests';
@@ -12,7 +13,7 @@ import { compagnieDeLaPlace, effectifDeLaCompagnie, placeDuHeros } from '../comp
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { estUnHeros } from '../../engine/relations';
 import { recoitLaCorruption } from '../../engine/corruption';
-import { valeurDeLaReserve } from '../../engine/talentEffects';
+import { champVarie, valeurDeLaReserve } from '../../engine/talentEffects';
 import { chanceInterdite } from '../../engine/skills';
 
 
@@ -36,6 +37,10 @@ export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDu
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */
 export type FermeturesDuJet = Record<RollVerb, FermetureDuJet | null>;
 
+/** Ce que dit le forçage d'une réserve vide, par le champ qu'il débite. LDB 17 l.68 ; CRB 025 l.30 ; CRB 116 l.35 */
+const SANS_LA_RESERVE = { resilience: 'sansResilience', fate: 'sansDestin', fortuneDeBase: 'sansBaseDeChance' } as const satisfies Partial<Record<ChampDeReserve, FermetureDuJet>>;
+type ReserveDuForcage = keyof typeof SANS_LA_RESERVE;
+
 /** Ressources d'influence du jeteur — dérivées du `Combatant`, ou fournies en primitives par une
  *  vue pure (rangée sans objet `Combatant`). Construite par `actorInfluenceView`, jamais à la main. */
 export interface RollActorView {
@@ -44,6 +49,8 @@ export interface RollActorView {
   /** Ce que porte la réserve que débite le forçage (`forcerLaReussite.reserve`). LDB 17 l.68 ; CRB 025 l.30 ; CRB 116 l.35 ;
    *  #6017 */
   resilience: number;
+  /** Le champ de cette réserve chez l'acteur. */
+  reserveDuForcage?: ReserveDuForcage;
   /** Les dépenses de Chance et de Résilience que jouent les verbes de même nom, telles que l'édition de la partie les
    *  offre (`characteristics.options`), absentes sinon. LDB 17 l.23-24, l.68 ; CRB 025 l.9-10, l.32 */
   relancer?: DepenseDeReserve;
@@ -126,6 +133,7 @@ export function actorInfluenceView(
     peutPactiser: !!entreeOfferteDe('regles', 'sombre-pacte', cat) && !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor && reserve ? valeurDeLaReserve(actor, reserve) : 0),
+    ...(actor && reserve ? { reserveDuForcage: champVarie(actor, reserve) as ReserveDuForcage } : {}),
     relancer: depenseOfferteDe('chance', 'relancer', cat),
     ajouterUnDR: depenseOfferteDe('chance', 'ajouterUnDR', cat),
     gagnerUnAvantage: depenseOfferteDe('chance', 'gagnerUnAvantage', cat),
@@ -177,7 +185,7 @@ export function fermetureDuPacte(a: RollActorView, v: RollInfluenceView): Fermet
 export function fermetureDeLaResilience(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!a.forcerLaReussite || (v.rolled && !a.forcerLaReussite.apresLeJet)) return 'nonOffert';
   if (v.rolled && !v.failed && !v.lost) return 'jetReussi';
-  return a.resilience > 0 ? null : 'sansResilience';
+  return a.resilience > 0 ? null : SANS_LA_RESERVE[a.reserveDuForcage ?? 'resilience'];
 }
 
 /** Lancer : le slot n'est pas encore lancé. Fenêtre de `opRoll`. */

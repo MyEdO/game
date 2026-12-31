@@ -161,7 +161,7 @@ test('corpus : fautes d’analyse et de fermeture conservent leurs identités, s
   observerParcours(t, () => { throw analyse })
   const fermetures = espionner(API.prototype, 'close', function (natif) { natif(); throw fermeture })
   try {
-    assert.throws(() => versionsNonDerivees([f('src/a.ts', 'export const a = { version: 1 };')]), erreur => {
+    assert.throws(() => versionsNonDerivees([f('src/a.ts', 'export const a = { version: 1 };'), f('src/b.ts', 'export const b = 1;')]), erreur => {
       assert.ok(erreur instanceof AggregateError)
       assert.equal(erreur.errors.length, 2)
       assert.equal(erreur.errors[0], analyse)

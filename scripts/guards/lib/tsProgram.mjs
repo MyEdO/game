@@ -106,9 +106,14 @@ function compilateurDe(api) {
   return enfant;
 }
 
-function ouvrir(root, configurer, choisirProjet = (snapshot, plan) => snapshot.getConfiguredProject(plan.openProjects[0])) {
+/** L'`API` libre que l'analyse d'un seul texte (`syntaxProgram`) rend à la suivante, au lieu de lancer un `tsc --api` par
+ *  texte (#8108). */
+let libre;
+
+function ouvrir(root, configurer, choisirProjet = (snapshot, plan) => snapshot.getConfiguredProject(plan.openProjects[0]), { gardee = false } = {}) {
   const { API } = require('typescript/sync');
-  let api = new API({ cwd: root });
+  let api = (gardee && libre) || new API({ cwd: root });
+  if (api === libre) libre = undefined;
   let enfant;
   let snapshot;
   let memo;
@@ -122,12 +127,18 @@ function ouvrir(root, configurer, choisirProjet = (snapshot, plan) => snapshot.g
     snapshot = undefined;
     memo?.vider();
     memo = undefined;
+    const erreurs = [];
+    for (const vider of [() => capture?.dispose(), () => courant.clearSourceFileCache()]) {
+      try { vider(); } catch (erreur) { erreurs.push(erreur); }
+    }
+    if (gardee && capture && !erreurs.length && !libre) {
+      libre = courant;
+      return;
+    }
     libererSessions([
-      { dispose: () => capture?.dispose() },
-      { dispose: () => courant.clearSourceFileCache() },
       { dispose: () => { COMPILATEURS_OUVERTS.delete(compilateur); compilateur?.kill('SIGKILL'); } },
       { dispose: () => courant.close() },
-    ]);
+    ], erreurs);
   };
   try {
     enfant = compilateurDe(api);
@@ -210,5 +221,5 @@ export function syntaxProgram(files) {
     const hors = corpus.filter(nom => !tenus.has(nom));
     if (hors.length) throw new Error(`Corpus hors de la configuration d’analyse syntaxique : ${hors.join(', ')}`);
     return configure;
-  });
+  }, { gardee: corpus.length === 1 });
 }

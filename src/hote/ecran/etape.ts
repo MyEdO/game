@@ -33,7 +33,7 @@ import {
   texteDesQualites,
   tonDeLEntree,
 } from '../journal';
-import { sansRenvoiDePage } from '../texteDuLivre';
+import { sansRenvoiDePage } from '../../lib/sansRenvoiDePage';
 import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';

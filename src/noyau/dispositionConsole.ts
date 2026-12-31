@@ -52,6 +52,8 @@ export const CLE_DE_COMPETENCE = 'avantage-';
 export const CLE_D_ATTAQUE = 'attaque-';
 export const CLE_DE_MANOEUVRE = 'soi-';
 export const CLE_DE_GESTE = 'geste-';
+/** La case de « Sur la défensive » : l'id de son action (`actions.json`), quelle que soit la Compétence. */
+export const CLE_DE_LA_GARDE = 'defensive';
 
 /** Le modèle d'un parchemin : son objet du catalogue et le Sort qu'il porte, en une clé (`modeleDeParchemin`) et de la
  *  clé (`parcheminDuModele`). */

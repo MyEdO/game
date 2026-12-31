@@ -12,6 +12,7 @@
  * qui nomme une règle, un État, la Cible d'un Trait psychologique ou une entrée de dataset hors du catalogue de la
  * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import type { RuleValue } from '../../engine/policy';
 import { jaugeDuCatalogue } from '../../engine/jauges';
 import { CONDITIONS_DE_REDDITION } from '../../engine/siegeDUnePlace';
@@ -843,7 +844,7 @@ const casierSchema = z.strictObject({
 /** Les enfants d'un héros (`Combatant.enfants`) à la frontière de la save. LDB 43 l.50 */
 const enfantsSchema = z.array(z.strictObject({
   concuLe: z.number(), terme: z.number(), avec: z.strictObject({ id: z.string().min(1), nom: z.string() }), mere: z.string().min(1),
-  neLe: z.number().optional(), sexe: z.enum(['M', 'F']).optional(),
+  neLe: z.number().optional(), sexe: z.enum(['M', 'F']).optional(), longevite: z.number().positive().optional(),
 }).refine((e) => (e.neLe === undefined) === (e.sexe === undefined)));
 
 /** Les Contacts d'un héros (`Combatant.contacts`) à la frontière de la save. MyEdO/game#7420 */
@@ -950,6 +951,9 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
     || !places.every((h) => casierSchema.optional().safeParse(h.casier).success && enfantsSchema.optional().safeParse(h.enfants).success && z.array(idDeLieuSchema).optional().safeParse(h.revenusInterditsAux).success)
     || !(data.scheduledEffects ?? []).every((e) => e.detenu === undefined || lus.data.some((d) => 'geole' in d && d.heros.id === e.detenu && d.terme !== undefined));
 }
+
+/** Le texte de la dernière scène que la porte des scènes a admise sous chaque catalogue, par son rang dans la save. MyEdO/game#8108 */
+const scenesAdmises = memoParIdentite((_cat: Catalogue) => new Map<number, string>());
 
 /** Une scène de `data` (la courante, avec les entités du paquet que la partie en a retirées, que ses dialogues nomment encore ; celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
@@ -1086,8 +1090,14 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   }
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
   if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;
+  const admises = scenesAdmises(cat);
   try {
-    for (const s of scenes) parseSceneDeProjet(s, cat);
+    scenes.forEach((s, rang) => {
+      const texte = JSON.stringify(s);
+      if (admises.get(rang) === texte) return;
+      parseSceneDeProjet(s, cat);
+      admises.set(rang, texte);
+    });
     return false;
   } catch (e) {
     exigerUnRefus(e);

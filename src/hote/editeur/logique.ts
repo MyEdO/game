@@ -20,6 +20,7 @@ import {
   couchagesDeLEtablissement,
   placeServices,
   typesDEtablissement,
+  kmDuTrace,
 } from '../../noyau/index';
 import type {
   GesteDEdition,
@@ -135,7 +136,7 @@ function membresDeLaRencontre(s: SessionDEdition, enc: DonneeDuPorteur['rencontr
   ];
 }
 
-/** Les éléments propres de la route `route` de la session `s` : son sens, dans les deux sens ou depuis l'une de ses
+/** Le sens de la route `route` de la session `s`, dans les deux sens ou depuis l'une de ses
  *  extrémités, le courant pressé, chacun refusé quand une autre route de la paire l'offre déjà (`orienterRoute`), qui
  *  joue `{ geste: 'sens', depuis }`. #3606 */
 function sensDeLaRoute(s: SessionDEdition, route: DonneeDuPorteur['route']): Choix[] {
@@ -147,6 +148,19 @@ function sensDeLaRoute(s: SessionDEdition, route: DonneeDuPorteur['route']): Cho
     return boutonDEdition(`route/sens/${depuis ?? 'deux'}`, depuis === null ? t('ecran.editeur.route.sens.deux') : t('ecran.editeur.route.sens.depuis', { lieu: nom(depuis) }), { geste: 'sens', depuis }, courant, refus);
   });
   return [choix('route/sens', t('ecran.editeur.route.sens'), sens)];
+}
+
+/** Les éléments propres de la route `route` de la session `s` : son sens (`sensDeLaRoute`) ; ses points, posés à l'outil chemin et glissés à la
+ *  sélection, qu'elle retire (son retrait déclaré, `retraitsDuPorteur`), ou dite droite ; et la distance que mesure son tracé (`kmDuTrace`). MyEdO/game#5629 */
+function propresDeLaRoute(s: SessionDEdition, route: DonneeDuPorteur['route']): (Choix | Ligne | Bouton)[] {
+  const km = kmDuTrace(projetEdite(s).worldMap!, route);
+  return [
+    ...sensDeLaRoute(s, route),
+    route.points
+      ? boutonDEdition('route/points/retirer', t('ecran.editeur.route.points.retirer'), { geste: 'valeur', porteur: { sorte: 'route', id: route.id }, chemin: ['points'] })
+      : ligne('route/points', t('ecran.editeur.route.droite')),
+    ...(km === undefined ? [] : [ligne('route/mesure', t('ecran.editeur.route.mesure', { km }))]),
+  ];
 }
 
 /** Les boutons des couchages d'auberge `couchages` d'un hébergement sous l'id `prefixe` (`couchagesAuChoix`) : `<prefixe>/couchage/<couchage>/retirer`
@@ -252,8 +266,8 @@ function propresDeLaRegion(s: SessionDEdition, region: DonneeDuPorteur['region']
 }
 
 /** Les éléments propres de l'inspecteur d'un porteur qui se liste à la zone Logique (`FORMULAIRES`, `logique`), par
- *  sorte : les nœuds d'un dialogue (`noeudsDuDialogue`), les membres d'une rencontre (`membresDeLaRencontre`), le sens
- *  d'une route (`sensDeLaRoute`), le plan et les établissements d'un lieu (`propresDuLieu`), les sous-entrées d'une entrée du narratif
+ *  sorte : les nœuds d'un dialogue (`noeudsDuDialogue`), les membres d'une rencontre (`membresDeLaRencontre`), le sens,
+ *  les points et la mesure d'une route (`propresDeLaRoute`), le plan et les établissements d'un lieu (`propresDuLieu`), les sous-entrées d'une entrée du narratif
  *  qui en déclare (`sousEntreesDuRegistre`), la forme d'un état et ses sous-entrées (`propresDeLEtat`), la graine d'une
  *  zone semée du décor, en lecture, le plan et le contour d'une région (`propresDeLaRegion`) ; sans entrée, aucun. Un déclencheur, une zone de la carte, s'inspecte comme
  *  elle (`inspecteurDeZone`). */
@@ -262,7 +276,7 @@ const PROPRES_DE_LA_LOGIQUE: { readonly [S in SorteDePorteur]?: (s: SessionDEdit
   region: propresDeLaRegion,
   dialogue: noeudsDuDialogue,
   rencontre: membresDeLaRencontre,
-  route: sensDeLaRoute,
+  route: propresDeLaRoute,
   lieu: propresDuLieu,
   ...tableTotale(Object.keys(SOUS_ENTREES) as (keyof typeof SOUS_ENTREES)[], (registre) => sousEntreesDuRegistre(registre)),
   etats: propresDeLEtat,

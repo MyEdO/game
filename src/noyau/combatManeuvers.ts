@@ -53,6 +53,7 @@ import {
   lignesDuRound,
   weaponSkillId,
   attackTestOf,
+  colonnesDeLaGarde,
   freeAttackWeapon,
   defenseTestOf,
   combatValue,
@@ -110,6 +111,8 @@ import {
   entreeDIncantation,
   type IncantationDuProjectile,
   sousLaResistance,
+  peutDissiper,
+  voieDuContreSort,
 } from '../engine/magic';
 import { combatStakeRef, derivedStake, stakeRef, type DerivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
@@ -163,8 +166,9 @@ import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
-import { combatSubstitute, fearsBy } from '../engine/skillCombatApps';
+import { caracteristiquesDeDefense, combatSubstitute, fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre, withinVoice } from './monde/commandTeam';
+import { ceuxQuiEntendent } from './combat/voixDansLeBruit';
 import { influenceOuverte, sensibleAuCharme } from '../engine/influence';
 import { auditoireGagne } from '../engine/persuasion';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
@@ -351,13 +355,13 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
   if (touche.sauvegarde?.sauve) {
     return [{ sorte: 'coup', issue: { genre: 'touche', attaquant: nomDe(attacker), cible: nomDe(tgt), ...(touche.sort ? { sort: { id: touche.sort.id } } : {}), forme: tgt.bodyShape, mitigation: 'sans' }, chiffres: { relance: false, critique: false, degats: 0, blessures: 0 }, sansPrise: 'sauvegarde' }];
   }
+  const sort = touche.sort && garanti(entreeDe('spells', touche.sort.id, cat), touche.sort.id, 'Sort de la manœuvre');
+  const source: SourceDeDegats = sort ? sourceDesDegatsDuSort(attacker, sort, cat) : {
+    types: typesDesFlux(effetsDeLaTouche(def, cat).map((e) => e.flow), cat), provenance: 'autre', attaquant: attacker,
+    magique: !!def.magic || vientDeMagie(tgt, { caster: attacker }, cat),
+  };
   if (!touche.sauvegarde) {
-    const sort = touche.sort && garanti(entreeDe('spells', touche.sort.id, cat), touche.sort.id, 'Sort de la manœuvre');
     const attaque = sort && isMagicMissile(sort) ? 'magique' : def.ciblage === 'melee' ? 'melee' : 'distance';
-    const source: SourceDeDegats = sort ? sourceDesDegatsDuSort(attacker, sort, cat) : {
-      types: typesDesFlux(effetsDeLaTouche(def, cat).map((e) => e.flow), cat), provenance: 'autre', attaquant: attacker,
-      magique: !!def.magic || vientDeMagie(tgt, { caster: attacker }, cat),
-    };
     const seuils = [
       ...(sort ? seuilsContreLeSort(tgt, sort, cat) : []),
       ...(def.stat || def.magic
@@ -383,7 +387,7 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
     pousserAbsorption(set, tgt.id, absorption, { mode: 'manoeuvre', touche });
     return [];
   }
-  return applyManeuverEffects(get, set, attacker, touche, tgt, { absorption: touche.absorption, amorti: amortiDuPremierCoup(tgt, cat) });
+  return applyManeuverEffects(get, set, attacker, touche, tgt, { absorption: touche.absorption, amorti: amortiDuPremierCoup(tgt, source, cat) });
 }
 
 /** Adversaire ADJACENT, encore actif, plus petit que `c` d'au moins `ecart` catégories de Taille.
@@ -1172,7 +1176,7 @@ function etapesDeDefense(
     const reaction = isOutOfAction(actor, cat) ? null : reactionDe(actor, defense, cat, combatants);
     return reaction ? monoStep({
       id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: reaction.libelle,
-      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true }, cat),
+      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true, ...colonnesDeLaGarde(actor, reaction.teste, cat) }, cat),
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel: label },
@@ -1231,12 +1235,17 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<DefenseDue,
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
- *  (`reactionsDeMelee`) et celle de sa station parmi `combatants`. CRB 021 l.262 ; CRB 021 l.63 ; EDOC 047 l.5 */
-export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<DefenseDue, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> => {
+ *  (`reactionsDeMelee`), celle de sa station parmi `combatants`, et la Caractéristique qu'il oppose à `attaquant`
+ *  (`caracteristiquesDeDefense`). CRB 021 l.262 ; CRB 021 l.63 ; EDOC 047 l.5 ; VDM 67 l.19 */
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[], attaquant?: Combatant): Pick<DefenseDue, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> => {
   if (feinte) return { mode: 'substituee', competenceSubstituee: { ...feinte }, feinte: true };
   const mode = bestDefenseMode(defender, cat, combatants);
   const station = mode === 'substituee' ? substitutDeLaStation(defender, combatants, cat) : undefined;
-  return { mode, ...(station ? { competenceSubstituee: { id: station.skillId } } : {}), ...reactionsDeMelee(defender, cat) };
+  const armee = { mode, ...(station ? { competenceSubstituee: { id: station.skillId } } : {}) };
+  const opposee = attaquant && maxBy(caracteristiquesDeDefense(defender, attaquant, cat), ({ characteristic }) => testValue(defender, { characteristic }, undefined, cat));
+  const parLaCaracteristique = opposee && opposee.value > defenseValue(defender, mode, undefined, substitutionDe(defender, armee, cat), cat)
+    ? { mode: 'substituee' as const, competenceSubstituee: { characteristic: opposee.item.characteristic } } : undefined;
+  return { ...(parLaCaracteristique ?? armee), ...reactionsDeMelee(defender, cat) };
 };
 
 /** Le mode d'une défense, et la Compétence qu'elle substitue. */
@@ -1250,6 +1259,26 @@ export const substitutionDe = (defender: Combatant, { competenceSubstituee }: De
 export function valeurDeSaDefense(defender: Combatant, cat: Catalogue, combatants: readonly Combatant[]): number {
   const choisie = defenseDeMelee(defender, undefined, cat, combatants);
   return defenseValue(defender, choisie.mode, undefined, substitutionDe(defender, choisie, cat), cat);
+}
+
+/** La Compétence dont `defender` se garde d'office : celle de sa meilleure défense en mêlée (`defenseDeMelee`). LDB 13 l.110 */
+export const gardeParDefaut = (defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): string | undefined => {
+  const { mode, competenceSubstituee } = defenseDeMelee(defender, undefined, cat, combatants);
+  return defenseTestOf(defender, mode, undefined, competenceSubstituee, cat).skill?.id;
+};
+
+/** Les Compétences dont `defender` peut se garder parmi `combatants` : celles de sa Parade et de son Esquive (`reactionsDeMelee`), celles
+ *  qu'il y substitue contre l'un de ses engagés (`combatSubstitute`), et celle de son Contre-sort (`voieDuContreSort`).
+ *  celle dont il se garde d'office en tête. LDB 13 l.110 ; CRB 034 l.43 */
+export function competencesDeGarde(defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): string[] {
+  const { modes = ['parade', 'esquive'] } = reactionsDeMelee(defender, cat);
+  const bord = vehiculeDeBord(combatants, defender, cat);
+  return [...new Set([
+    ...[gardeParDefaut(defender, combatants, cat) ?? []].flat(),
+    ...modes.flatMap((mode) => defenseTestOf(defender, mode, undefined, undefined, cat).skill?.id ?? []),
+    ...[null, ...combatants.filter((c) => isEngagedWith(defender, c))].flatMap((foe) => combatSubstitute(defender, foe, 'defense', cat, bord).map((s) => s.skillId)),
+    ...(peutDissiper(defender, cat) ? [voieDuContreSort(defender, cat).skill?.id ?? []].flat() : []),
+  ])];
 }
 
 // ---------------------------------------------------------------------------
@@ -1632,7 +1661,7 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
       const cibles = sensiblesACharmer(get().battle, get().scene, voileDuLieu(get(), mover), mover, cat);
       if (!cibles.some((c) => c.id === cle)) return undefined;
       return etapeDIntimider(get, mover, {
-        action: 'charmer', cibles: cibles.map((c) => c.id), test: { skill: { id: 'charme' } }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat),
+        action: 'charmer', cibles: ceuxQuiEntendent(get, mover, cibles).map((c) => c.id), test: { skill: { id: 'charme' } }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat),
       }, { opposant: garanti(membreAuTest(cibles, CALME, 'moyen', cat), mover.id, 'cibles du Charme'), test: CALME });
     },
     plafond: auditoireGagne,

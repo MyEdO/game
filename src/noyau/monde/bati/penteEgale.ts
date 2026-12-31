@@ -111,19 +111,23 @@ export function versantsAPenteEgale(contour: PointTrace[], pignons: boolean): So
   return pignons ? dresser(versants) : versants;
 }
 
-/** Un versant en triangle entre deux versants opposés devient un pignon : son sommet recule à l'aplomb du mur, au bout du faîte. */
+/** Ce que le faîte prolongé jusqu'à un pignon peut gagner au plus sur le sommet de la croupe. */
+const MONTEE_DU_FAITE = 1.25;
+
+/** Un versant en triangle entre deux versants opposés devient un pignon : son sommet recule à l'aplomb du mur, au bout du faîte prolongé selon sa pente. */
 function dresser(versants: SommetDeToit[][]): SommetDeToit[][] {
   const n = versants.length, garde = [...versants];
   versants.forEach((v, i) => {
     if (v.length !== 3) return;
     const [a, b, q] = v, avant = (i + n - 1) % n, apres = (i + 1) % n;
     const faite = garde[avant].flatMap((p, k, l) => (egal(p, q) ? [l[(k + 1) % l.length], l[(k + l.length - 1) % l.length]] : []))
-      .find((p) => Math.abs(p.t - q.t) < EPS && garde[apres].some((r) => egal(r, p)));
+      .find((p) => p.t > EPS && garde[apres].some((r) => egal(r, p)));
     if (!faite || garde[i].length !== 3) return;
     const [ux, uy] = [q.x - faite.x, q.y - faite.y], [vx, vy] = [b.x - a.x, b.y - a.y], k = vx * uy - vy * ux;
     if (Math.abs(k) < EPS) return;
-    const s = ((q.x - a.x) * uy - (q.y - a.y) * ux) / k, haut = { x: a.x + vx * s, y: a.y + vy * s, t: q.t };
-    if (s <= 0.05 || s >= 0.95) return;
+    const s = ((q.x - a.x) * uy - (q.y - a.y) * ux) / k, [x, y] = [a.x + vx * s, a.y + vy * s];
+    const haut = { x, y, t: q.t + ((q.t - faite.t) * Math.hypot(x - q.x, y - q.y)) / Math.hypot(ux, uy) };
+    if (s <= 0.05 || s >= 0.95 || haut.t < EPS || haut.t > MONTEE_DU_FAITE * q.t) return;
     for (const j of [avant, apres]) garde[j] = garde[j].map((p) => (egal(p, q) ? haut : p));
     garde[i] = [];
   });

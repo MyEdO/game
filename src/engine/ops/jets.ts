@@ -157,7 +157,7 @@ export const OPS_DES_TESTS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      ...(o.volet ? { passive: [o] } : { weatherImmune: true }),
+      ...(o.volet || o.tenue ? { passive: [o] } : { weatherImmune: true }),
     });
     appliquer(o, duree);
   },

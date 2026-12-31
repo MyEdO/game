@@ -220,4 +220,11 @@ export function analyserLivresRecopies(relPath, contenu, identites = IDENTITES, 
   return { fautes, perimees, ambigues };
 }
 
+/** `contenu` écrit-il les noms d'au moins `SEUIL` livres : sans quoi il n'en liste aucun, et ne s'analyse pas. */
+export const nommeDesLivres = (contenu, identites = IDENTITES) => {
+  const livres = new Set();
+  for (const [nom, livre] of identites) if (!livres.has(livre) && contenu.includes(nom)) livres.add(livre);
+  return livres.size >= SEUIL;
+};
+
 export const scanLivresRecopies = (...args) => analyserLivresRecopies(...args).fautes;

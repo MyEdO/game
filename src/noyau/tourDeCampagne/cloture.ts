@@ -76,7 +76,7 @@ function verserAuCoffre(get: Get, set: Set, id: IdDeCompagnie): void {
   for (const objet of get().reglageDuTour?.coffre?.objets ?? []) {
     const siens = effectifDeLaCompagnie(get(), id), n = unitesDuTrapping(siens, objet);
     if (!n) continue;
-    prendreLesObjets(get, set, siens, objet, n, undefined);
+    prendreLesObjets(get, set, siens, { objet, nombre: n }, undefined);
     changerLeCoffre(set, id, objet, n);
     direLeCoffre(get, id, objet, n);
   }

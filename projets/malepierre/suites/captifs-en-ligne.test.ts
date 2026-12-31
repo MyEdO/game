@@ -45,7 +45,7 @@ const membres = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).map((h) => 
 /** L'or de la compagnie `id` : son pot et les bourses de ses hommes. */
 const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce((n, h) => n + toBrass(bourseOf(h)), 0);
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, () => undefined); }, 240_000);
 
 const DUREE_DU_TOUR = joursParSemaine(composerLeJeu(COMPOSITION)) * MINUTES_PER_DAY;
 /** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer` ;
@@ -238,7 +238,7 @@ describe('les captifs d’une table', () => {
   it('Anna échange chez elle un combattant de l’ordinateur contre le sien : chacun rentre chez les siens au départ du tour', () => {
     const s = fondees.data as unknown as Jeu;
     const [, anna, carl] = bandes(s);
-    const ia = s.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!.id;
+    const ia = s.compagnies.find((c) => c.pilotage && c.position && c.reserve.length > 2)!.id;
     const { o, captifs: [rendu, recu] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }, { compagnie: anna, gardien: ia }], (h) => ({ ...h, career: 'mendiant', careerLevel: 1 }) as Combatant);
     semaine(o, anna, (chez) => {
       auSiege(chez, 'echangerDesCaptifs', [anna, rendu, recu]);

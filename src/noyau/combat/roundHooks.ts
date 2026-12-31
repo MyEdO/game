@@ -498,9 +498,9 @@ export const TABLES = {
       id: 'clear-psych-of-dead', // LDB 21 l.25, l.75 ; #3045
       phase: 'onRoundEnd',
       order: 79.3,
-      run: ({ get, battle }) => {
+      run: ({ get, battle, sink }) => {
         const { catalogue } = get();
-        for (const c of battle.combatants) if (isOutOfAction(c, catalogue)) clearPsychOf(battle.combatants, c.id, catalogue);
+        for (const mort of battle.combatants) if (isOutOfAction(mort, catalogue)) for (const c of battle.combatants) clearPsychOf([c], mort.id, catalogue).forEach((e) => sink(e, c));
         refreshAllDefendedPsych(battle.combatants, catalogue);
       },
     },

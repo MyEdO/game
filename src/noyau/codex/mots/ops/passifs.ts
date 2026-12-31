@@ -53,6 +53,7 @@ export const MOTS_DES_PASSIFS = {
     outils: ouLesLibelles('trappings', o.outils, cat),
   }),
   difficulteEnversLesFideles: (o, cat) => t('codex.op.difficulteEnversLesFideles', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) }),
+  facteurDeTemps: (o) => t(`codex.op.facteurDeTemps.${o.de}`, { n: o.facteur }),
   sonEtouffe: (o) => t(`codex.op.sonEtouffe.${o.sens}`),
   sentinelle: (o, cat) => {
     if (o.metalOuGemme) return t('codex.op.sentinelle.metalOuGemme', { matiere: o.metalOuGemme === ARG_TEMPLATE ? t('codex.op.sentinelle.matiereVisee') : libelleDeValeur(metalOuGemmeSchema, o.metalOuGemme) });
@@ -108,8 +109,8 @@ export const MOTS_DES_PASSIFS = {
   weaponRollMod: (o, cat) => {
     if (o.inversion) return t(`codex.op.inversion.${o.phase === 'critique' || o.phase === 'attaque' ? o.phase : 'parade'}`, { envers: enversLisible(o.envers, cat) });
     if (o.reussiteANul) return t('codex.op.modificateurDeJetDArme.reussiteANul');
-    if (o.phase === 'rechargement' && o.flatMod) return t('codex.op.modificateurDeJetDArme.rechargement', { mod: avecSigne(o.flatMod) });
-    if (o.phase === 'paradeAdverse' && o.flatMod) return t('codex.op.modificateurDeJetDArme.paradeAdverse', { mod: avecSigne(o.flatMod) });
+    if (o.phase === 'rechargement' && typeof o.flatMod === 'number' && o.flatMod) return t('codex.op.modificateurDeJetDArme.rechargement', { mod: avecSigne(o.flatMod) });
+    if (o.phase === 'paradeAdverse' && typeof o.flatMod === 'number' && o.flatMod) return t('codex.op.modificateurDeJetDArme.paradeAdverse', { mod: avecSigne(o.flatMod) });
     if (o.phase !== 'toutTest') return `${t('codex.op.modificateurDeJetDArme')}${enversLisible(o.envers, cat)}`;
     return t('codex.op.modificateurDeJetDArme.toutTest', { mod: montantAffiche({ dr: o.drMod ?? 0 }), presence: o.presence ? t(o.presence.seul ? 'codex.op.modificateurDeJetDArme.sansPresence' : 'codex.op.modificateurDeJetDArme.presence', { hors: o.presence.hors.map((id) => refLabel('groups', { id }, undefined, cat)).join(', ') }) : '' });
   },

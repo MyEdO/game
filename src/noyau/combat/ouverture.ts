@@ -59,7 +59,7 @@ import { accorderLaStation, logerLEquipageEnVol } from '../stationABord';
 import { entrerParLaPoursuite, mettreAuContactDeLaProie } from '../poursuiteDuCombat';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { groupAdvantage, mirrorPools } from '../../engine/advantagePool';
-import { releaseSeatsOfCombatants } from './finDeCombat';
+import { releaseSeatsOfCombatants } from '../monde/seating';
 import { resetFields } from '../stateFields';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../../engine/persistence';
 import { applyOps } from '../../engine/ops';

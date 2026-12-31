@@ -1,5 +1,5 @@
 import {
-  AnimationClip, AnimationMixer, BufferAttribute, BufferGeometry, Color, ColorManagement, Euler, Group, Mesh, Quaternion, QuaternionKeyframeTrack, SkinnedMesh,
+  AnimationClip, AnimationMixer, BufferAttribute, BufferGeometry, Color, ColorManagement, Euler, type Frustum, Group, Mesh, Quaternion, QuaternionKeyframeTrack, type Skeleton, SkinnedMesh, Sphere,
   Texture, Vector3, type Object3D, type PerspectiveCamera,
 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -71,6 +71,8 @@ interface Options {
   sol: (x: number, z: number, depuis?: number) => number;
   /** L'altitude (m) où ce sol se dessine. */
   altitude: (x: number, z: number) => number;
+  /** Les murs cachent à `regard` ce qui se tient autour de `point`. */
+  cachent: (point: Vector3, regard: Frustum) => boolean;
   suspendre: (pause: boolean) => void;
   service?: ServiceDeVisite;
   auPoste?: PresenceAuPoste;
@@ -374,13 +376,33 @@ function debout(repos: AnimationClip, { id, posture = POSTURE_PAR_DEFAUT }: Habi
   }));
 }
 
-function incarner(modele: Modele, glb: GLTF, fiche: Habitant, portees: readonly Portee[], cat: Catalogue) {
+/** Réduit `corps` à ce qu'il porte, d'un seul squelette par peau, caché d'un bloc quand il est hors du regard ou derrière les murs. */
+function alleger(corps: Object3D, hauteurM: number, cachent: Options['cachent']) {
+  const enTrop: Object3D[] = [], squelettes = new Map<Skeleton['boneInverses'], Skeleton>(), sphere = new Sphere(undefined, hauteurM);
+  corps.traverse((objet) => {
+    if (!(objet instanceof Mesh)) return;
+    if (!objet.visible) { enTrop.push(objet); return; }
+    if (objet instanceof SkinnedMesh) {
+      const { skeleton } = objet, commun = squelettes.get(skeleton.boneInverses);
+      if (commun) objet.skeleton = commun;
+      else squelettes.set(skeleton.boneInverses, skeleton);
+    }
+    objet.intersectsFrustum = (regard: Frustum) => {
+      sphere.center.copy(corps.position).y += hauteurM / 2;
+      return regard.intersectsSphere(sphere) && !cachent(sphere.center, regard);
+    };
+  });
+  for (const objet of enTrop) objet.removeFromParent();
+}
+
+function incarner(modele: Modele, glb: GLTF, fiche: Habitant, portees: readonly Portee[], { cat, cachent }: Pick<Options, 'cat' | 'cachent'>) {
   const { hauteur = modele.hauteur, largeurRelative = 1, teteRelative = 1, palette, formesDeTete } = fiche;
   const clipMarche = AnimationClip.findByName(glb.animations, 'marche');
   const clipRepos = AnimationClip.findByName(glb.animations, 'repos');
   if (!clipMarche || !clipRepos) throw new Error('Animations absentes pour ' + modele.id);
   const corps = clone(glb.scene);
   habiller(corps, modele.id + ' pour ' + fiche.id, portees, cat);
+  alleger(corps, hauteur, cachent);
   const tete = corps.getObjectByName('head');
   if (!tete) throw new Error('Tête absente du GLB de ' + modele.id);
   tete.updateWorldMatrix(true, false);
@@ -594,7 +616,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     v.charge = true;
     void charge.promesse.then((glb) => {
       if (vie.signal.aborted) return;
-      v.acteur = incarner(modele, glb, v.fiche, v.portees, cat);
+      v.acteur = incarner(modele, glb, v.fiche, v.portees, options);
       v.acteur.corps.visible = false;
       v.acteur.corps.rotation.y = v.orientation;
       scene.add(v.acteur.corps);

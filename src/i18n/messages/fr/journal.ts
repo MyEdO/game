@@ -193,7 +193,7 @@ export const journal = {
   'journal.zone.deplacee': '{zone} : la zone se déplace de {metres} m, {cap}.',
   'journal.zone.surPlace': '{zone} : la zone ne bouge pas.',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
-  'journal.maladresse': '{name} — Maladresse ! {jet} : {effet}',
+  'journal.maladresse': '{name} — Maladresse ! {jet} : « {effet} »',
   'journal.maladie.contractee': '{name} contracte : {disease}.',
   'journal.maladie.declaree': '{name} : les symptômes de « {disease} » se déclarent.',
   'journal.maladie.perteLocalisee': '{name} : « {disease} » progresse à la Localisation {localisation} ({echecs} échec(s)).',
@@ -436,6 +436,7 @@ export const journal = {
   'journal.jalon.detroit.courant': '{detroit} : le courant entraîne le navire de {n} mille{s}.',
   'journal.jalon.tourbillon.ouverture': '{tourbillon} : Évasion = Test étendu de Manœuvre pour {cible} DR.',
   // Le mouvement d'un compteur de séquence (`texteDuCompte`, `src/hote/journal.ts`), par flux et sujet.
+  'journal.secret': 'Secret de {name} : {secret}.',
   'journal.alliePerdu': '{allie} disparaît : {name} perd un allié.',
   'journal.repasDuTalent': '{name} trouve de quoi manger, sans entamer les rations.',
   'journal.repasDuTalent.siens': '{name} trouve de quoi manger, et nourrit {noms}, sans entamer les rations.',

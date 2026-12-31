@@ -34,6 +34,10 @@ describe('la fenêtre d’un seul choix', () => {
       ['1', 'Attaquer', 'La bataille commence aussitôt.', 'false'], ['2', 'Laisser passer', undefined, 'true'],
     ]);
   });
+  it('le détail tiré d’une liste à une entrée se dit sans sa puce', () => {
+    poser({ zones: zones({ 'fenetre.reglages': [choix({ ...attaquer, detail: '- Il a perdu son père.' }, { ...passer, detail: '- Un\n- Deux' })] }) });
+    expect(lignes().map((l) => l.querySelector('small')?.textContent)).toEqual(['Il a perdu son père.', '- Un\n- Deux']);
+  });
   it('un clic la choisit et valide ; rien d’autre ne reste à presser', () => {
     poser();
     lignes()[0].click();

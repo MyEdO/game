@@ -739,6 +739,7 @@
      "plan": "nonne-de-sigmar",
      "px": 200,
      "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
       "apparencesObjets": {
        "arme-simple": {
         "id": "masse"
@@ -774,6 +775,7 @@
      "carriere": "soeur-de-sigmar",
      "plan": "novice-de-sigmar",
      "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
       "apparencesObjets": {
        "arme-simple": {
         "id": "marteau_guerre"
@@ -796,6 +798,7 @@
      "carriere": "soeur-de-sigmar",
      "plan": "novice-de-sigmar",
      "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
       "apparencesObjets": {
        "arme-simple": {
         "id": "marteau_guerre"
@@ -818,6 +821,7 @@
      "carriere": "soeur-de-sigmar",
      "plan": "novice-de-sigmar",
      "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
       "apparencesObjets": {
        "arme-simple": {
         "id": "marteau_guerre"

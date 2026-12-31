@@ -259,10 +259,11 @@ export function rollMerchantSkill(cosmopolite: boolean, lancer: (de: DiceSpec, r
   return { value: dice.reduce((a, b) => a + b, 0) + spec.plus, negotiator: cosmopolite ? tens >= 1 : tens >= 2 };
 }
 
-/** DR de camp du Marchandage d'ACHAT (MDG 81 l.29-35). PUR — écart de camp ouvert en #3002. */
-export function buySellerDR(partial: boolean, surplus: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+/** Les DR qu'un Marchandage d'ACHAT ajoute à chaque camp. PUR. MDG 81 l.33-35 */
+export interface DRDesCampsALAchat { drDuVendeur: number; drDeLAcheteur: number }
+export function drDesCampsALAchat(partiel: boolean, surplus: boolean, cat: Catalogue = catalogueDuProcessus()): DRDesCampsALAchat {
   const { achat } = cargaisonsMaritimes(cat);
-  return (partial ? achat.drVendeurAchatPartiel : 0) + (surplus ? achat.drVendeurSurplus : 0);
+  return { drDuVendeur: partiel ? achat.drVendeurAchatPartiel : 0, drDeLAcheteur: surplus ? achat.drAcheteurSurplus : 0 };
 }
 
 /** Relation d'un port à une cargaison à la VENTE (MDG 81 l.54-66). PUR. */

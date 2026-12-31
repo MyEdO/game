@@ -2,7 +2,7 @@
 (x, front, haut), le front positif vers le regard, en mètres."""
 import math
 
-from mathutils import Vector
+from mathutils import Vector, noise
 
 import geometrie
 from gabarit import NOEUD_EMISSIF
@@ -23,6 +23,23 @@ def etoffe(m, mat, g, d):
     bord = [(a, 0) for a in range(n)] + [(n - 1, b) for b in range(1, k)] + [(a, k - 1) for a in range(n - 2, -1, -1)] + [(0, b) for b in range(k - 2, 0, -1)]
     faces += [[i(*q, 0), i(*p, 0), i(*p, 1), i(*q, 1)] for p, q in zip(bord, bord[1:] + bord[:1])]
     m.ajouter([tuple(p) for p in s], faces, mat)
+
+
+def tenture(g, mat, a, b, haut, bas, creux, plis, e=.014, serre=None):
+    """Un rideau de `a` à `b` (x, front), suspendu tous les deux plis et mou entre ses attaches, ses plis inégaux qui se creusent, se déplacent et
+    se rejoignent en tombant, son ourlet flottant ; serré à mi-hauteur par une embrasse vers la part `serre` de sa largeur."""
+    n, m = plis * 9, 14; dx, df = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, df); u, w = dx / L, df / L; rangs, ici = [], a[0] * 3.1 + a[1] * 7.7 + haut
+    flou = lambda x, y, k: noise.noise(Vector((x, y, ici + k)))
+    for i in range(m + 1):
+        t = i / m; z = haut + (bas - haut) * t; r = 1. if serre is None else 1 - .62 * math.exp(-((t - .56) / .2) ** 2) - .25 * max(0, t - .7); rang = []
+        for j in range(n + 1):
+            s = j / n; q = s if serre is None else serre + (s - serre) * r; bord = min(1, 8 * s, 8 * (1 - s))
+            p = math.tau * plis * s + 2.2 * flou(s * plis * .45, .6 * t, 0) + 1.5 * t * flou(s * plis * .3, 1.4 * t, 9); large = .55 + .9 * abs(flou(s * plis * .5, .8 * t, 4))
+            o = creux * ((.35 + .75 * t) * large * math.cos(p + .45 * math.sin(p)) + 1.1 * t * flou(s * 2.3, t * 1.3, 17))
+            mou = .11 * L / plis * (1 - abs(math.cos(math.pi * s * plis / 2))) ** .7 * (1 - t) ** 3; ourlet = t ** 6 * (.035 * flou(s * plis * .7, 0, 23) + .02 * flou(s * plis * 2.1, 0, 29))
+            rang.append((a[0] + dx * q - w * o + u * bord * .05 * creux * flou(s * 5, t * 3, 31), a[1] + df * q + u * o, max(z, bas) - mou + max(ourlet, -.03)))
+        rangs.append(rang)
+    g.nappe(mat, rangs, (-w * e, u * e, 0))
 
 
 def adossee(m, mat, faces, au, dos):

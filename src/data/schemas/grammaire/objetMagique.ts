@@ -11,7 +11,8 @@ import { RACINE_D_APPARENCE } from './sousListes';
 import { charKeySchema } from './valeurs/profil';
 import { critTableSchema } from './valeurs/plages';
 import { diceSpecSchema } from './valeurs/des';
-import { enumNomme, genreDArmeSchema } from './valeurs/enums';
+import { campDeLInvocationSchema, enumNomme } from './valeurs/enums';
+import { trappingCategorieSchema } from './valeurs/recolte';
 import { weaponRangeSpecSchema } from './valeurs/armes';
 
 /** ADE II 21 l.391-392 */
@@ -119,22 +120,29 @@ export const LIBELLES_DES_DONS = {
  *  qui en a au moins `exemplaires` et au plus `exemplairesMax` : la clause joue une fois par objet, non par exemplaire. ADE II 21 l.222, l.226, l.231, l.341,
  *  ADE II 21 l.363 ; DPG 33 l.19 ; DPG 34 l.225 */
 export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => marquerProduit(nommerChamps(z.strictObject({
-  type: genreDArmeSchema.optional(),
+  /** Celui de l'instance (`ItemInstance.kind`) ; `trapping` : VDM 78 l.29-35 */
+  type: trappingCategorieSchema.optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   /** DPG 23 l.105 */
   formes: refs('apparence', { min: 1, sousListe: RACINE_D_APPARENCE }).optional(),
   exemplaires: z.number().int().positive().optional(),
   exemplairesMax: z.number().int().positive().optional(),
+  /** VDM 77 l.27-28 */
+  etat: ref('etatDObjet').optional(),
+  /** Celui de l'argument de l'instance. VDM 77 l.27 */
+  domain: ref('domain').optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
   remove: refs('quality', { min: 1 }).optional(),
-}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.formes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type, les Groupes ou les formes de son objet, ou les exemplaires qu’elle demande.' })
+}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.formes !== undefined || c.exemplaires !== undefined || c.etat !== undefined, { message: 'Une clause nomme le type, les Groupes, les formes ou l’état de son objet, ou les exemplaires qu’elle demande.' })
   .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
-  type: { label: 'Type d’arme' },
+  type: { label: 'Type d’objet' },
   groupes: { label: 'Groupes de l’objet' },
   formes: { label: 'Formes de l’objet' },
   exemplaires: { label: 'Exemplaires au moins', hint: 'La clause joue une seule fois, dès que l’objet a ce nombre d’exemplaires de la Qualité' },
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
+  etat: { label: 'État de l’objet' },
+  domain: { label: 'Domaine de la Qualité' },
   capabilities: { label: 'Capacités mécaniques' },
   ...LIBELLES_DES_DONS,
   remove: { label: 'Qualités retirées' },
@@ -162,4 +170,15 @@ export const griefDeQualiteSchema = nommerChamps(z.strictObject({
   peuple: { label: 'Peuple lésé' },
   visite: { label: 'Visite', hint: 'La table dont la première rangée se joue à l’ouverture de chaque interlude' },
   sauf: { label: 'Sauf avec', hint: 'Un objet qui a l’une de ces Qualités n’est pas réclamé' },
+});
+
+/** Ce que fait l'esprit libéré loin de qui l'a lié : le camp qu'il prend, ou son retour dans l'Aethyr. VDM 12 l.96 ; VDM 77 l.29 */
+const issueDeLEspritSchema = enumNomme({ lanceur: 'il obéit', adverse: 'il attaque', disparait: 'il disparaît' });
+
+/** Ce que fait l'esprit d'un objet brisé. VDM 77 l.29 */
+export const espritLibereSchema = nommerChamps(z.strictObject({
+  auLieur: campDeLInvocationSchema,
+  sinon: listeSansCle(z.array(issueDeLEspritSchema).min(1)),
+}), {
+  auLieur: { label: 'Son camp, près de qui l’a lié' }, sinon: { label: 'Sinon, une issue au hasard' },
 });

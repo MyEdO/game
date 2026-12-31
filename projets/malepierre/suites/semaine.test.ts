@@ -19,9 +19,9 @@ import { RESUMEE } from './resumee.testkit';
 
 const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
-/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
-function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire()) {
-  const p = pageDeLaFaction(RESUMEE, stockage);
+/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`, à la graine `graine`. */
+function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire(), graine = 1) {
+  const p = pageDeLaFaction(RESUMEE, stockage, () => graine);
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(hommes, metier);
@@ -105,7 +105,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan', () => {
-    const p = enBande('clan-eshin', 'tout');
+    const p = enBande('clan-eshin', 'tout', undefined, undefined, 3);
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');

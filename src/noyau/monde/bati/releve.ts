@@ -19,7 +19,8 @@ export interface ReleveServi { empreinte: number; morceaux: readonly ReleveEcrit
 
 /** L'infini s'écrit en un nombre que `JSON.parse` relit tel. */
 const infini = (v: number): unknown => (JSON as unknown as { rawJSON(texte: string): unknown }).rawJSON(v > 0 ? '1e999' : '-1e999');
-const enJson = (releve: BatiDUnMorceau): string => JSON.stringify(releve, (cle, v: unknown) => {
+/** Le relevé `releve` en JSON, que relit `lireLeReleve`. */
+export const ecrireLeReleve = ({ plans, ...releve }: BatiDUnMorceau): string => JSON.stringify({ ...releve, plans: plans.filter((p) => !releve.batiments.some((b) => b.plan === p)) }, (cle, v: unknown) => {
   if (v instanceof Map) return [...v];
   if (typeof v !== 'number') return v;
   if (Number.isNaN(v)) throw new Error(`Le relevé d'un morceau porte un nombre invalide : ${cle}.`);
@@ -28,8 +29,7 @@ const enJson = (releve: BatiDUnMorceau): string => JSON.stringify(releve, (cle, 
 /** Ce qui se sert de `morceau` : son relevé en JSON, les octets de son dessin de loin et ceux de son dessin de près. */
 export function ecrireLeMorceau(morceau: MorceauDeBati) {
   const { releve, ebauche, detail } = preparerLeMorceau(morceau);
-  const portes = new Set(releve.batiments.map((b) => b.plan));
-  return { releve: enJson({ ...releve, plans: releve.plans.filter((p) => !portes.has(p)) }), ebauche: ecrireLeDessin(ebauche), detail: ecrireLeDessin(detail) };
+  return { releve: ecrireLeReleve(releve), ebauche: ecrireLeDessin(ebauche), detail: ecrireLeDessin(detail) };
 }
 
 /** Les parts d'un mètre que compte une empreinte : deux moteurs JavaScript ne rendent pas le même dernier bit d'un cosinus. */

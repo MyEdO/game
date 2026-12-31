@@ -8,7 +8,7 @@ import { consommerLaRelance, relanceGratuite } from '../engine/activeFlags';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { lierLesTirages } from '../engine/flowCore';
+import { lierLesTirages } from '../engine/tiragesDeFlow';
 import { domaineDuLancement } from '../engine/grimoire';
 import { chanceDeSurmenage } from '../engine/surmenage';
 import { relanceTenueDe } from '../engine/relanceTenue';

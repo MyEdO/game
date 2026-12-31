@@ -153,7 +153,7 @@ export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocati
 export const TEMPS_DU_DIFFERE = [
   { champ: 'afterRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' },
   { champ: 'afterMinutes', minutes: 1, unite: 'minutes' }, { champ: 'afterHours', minutes: 60, unite: 'heures' }, { champ: 'afterDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
-  { champ: 'forMinutes', minutes: 1, unite: 'minutes' }, { champ: 'forHours', minutes: 60, unite: 'heures' }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
+  { champ: 'forRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' }, { champ: 'forMinutes', minutes: 1, unite: 'minutes' }, { champ: 'forHours', minutes: 60, unite: 'heures' }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
 ] as const;
 
 /** Le temps `champ` d'une op `delayed` est-il son délai (sinon la durée de ce qu'elle pose) ? */
@@ -203,7 +203,7 @@ export type ContexteDuTirage = Pick<OpsCtx, 'issue' | 'overcastDurationSteps' | 
 function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
   const alloues = Math.max(0, ctx.overcastDurationSteps ?? 0);
   const choisis = Math.min(ctx.chosenTableRolls ?? alloues, alloues);
-  return 1 + (o.extraRollsPerStep ? choisis * o.extraRollsPerStep : 0);
+  return ('differentes' in o ? o.differentes ?? 1 : 1) + (o.extraRollsPerStep ? choisis * o.extraRollsPerStep : 0);
 }
 
 /** Modificateur fixe du tirage, augmenté du DR, ou de l’ampleur d’un DR négatif, si l’op le demande. */
@@ -222,7 +222,7 @@ export const DECISION_DE_RELANCE = { garder: 1, relancer: 2 } as const;
 const DE_DE_DECISION: DiceSpec = { n: 1, sides: 1 };
 
 /** Une rangée d'une op `rollTable` : la plage de faces qui la donne, et les ops qu'elle joue. */
-export type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[] };
+export type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[] } & Pick<ReturnType<typeof findEffectTableById>['entries'][number], 'consequence' | 'effetVoulu'>;
 
 /** Les rangées d'une op `rollTable` : en ligne (`entries`) ou de la table de `tables.json` (`table`). */
 const rangeesDeLaTable = (o: OpDeTirage, cat: Catalogue): RangeeDeTirage[] => (o.table ? findEffectTableById(o.table.id, cat).entries : o.entries);
@@ -264,13 +264,15 @@ export function* desDuTirage(o: OpDeTirage, ctx: ContexteDuTirage, lire: (champ:
   const diviseur = diviseurDeTirage(o);
   const refusee = (r: RangeeDeTirage): boolean => rangeeRefusee(r.ops, objets, cat);
   const relancable = rangees.some((r) => !refusee(r));
+  const tirees = new Set<RangeeDeTirage>();
+  const dejaTiree = (r: RangeeDeTirage): boolean => 'differentes' in o && o.differentes !== undefined && tirees.size < rangees.length && tirees.has(r);
   function* jusquALaRetenue(nom: string, mod: number): Generator<DeDuTirage, Extract<DeDuTirage, { rolled: number }> | undefined> {
     for (let n = 0; ; n++) {
       const champ = n ? `${nom}r${n}` : nom;
       const rolled = lire(champ);
       if (rolled !== undefined) {
         const rangee = findTableEntry(rangees, deDivise(rolled, diviseur) + mod);
-        if (!relancable || !refusee(rangee)) return { champ, mod, rolled, rangee };
+        if (!dejaTiree(rangee) && (!relancable || !refusee(rangee))) { tirees.add(rangee); return { champ, mod, rolled, rangee }; }
       }
       yield { champ, mod };
       if (rolled === undefined) return undefined;
@@ -294,11 +296,12 @@ export function* desDuTirage(o: OpDeTirage, ctx: ContexteDuTirage, lire: (champ:
   }
 }
 
-/** Les ops `ops`, chaque op `rollTable` remplacée par celles des rangées que donnent les dés tombés `des`, récursivement ; ou
- *  `manque`, le premier dé à ouvrir. #1508 */
-export function tablesDepliees(ops: readonly GameOp[], ctx: ContexteDuTirage, des: ReadonlyMap<string, number>, prefixe = ''): { ops: GameOp[]; manque?: undefined } | { manque: DemandeDe } {
+/** Les ops `ops`, chaque op `rollTable` remplacée par celles des rangées que donnent les dés tombés `des`, récursivement,
+ *  et ces rangées ; ou `manque`, le premier dé à ouvrir. #1508 */
+export function tablesDepliees(ops: readonly GameOp[], ctx: ContexteDuTirage, des: ReadonlyMap<string, number>, prefixe = ''): { ops: GameOp[]; rangees: RangeeDeTirage[]; manque?: undefined } | { manque: DemandeDe } {
   const cat = catalogueDu(ctx);
   const sortie: GameOp[] = [];
+  const rangees: RangeeDeTirage[] = [];
   for (const [rang, o] of ops.entries()) {
     if (o.op !== 'rollTable') { sortie.push(o); continue; }
     const cleDe = (champ: string): string => prefixe + cleDeDe(rang, champ);
@@ -310,9 +313,20 @@ export function tablesDepliees(ops: readonly GameOp[], ctx: ContexteDuTirage, de
       const dessous = tablesDepliees(rangee.ops, ctx, des, cleDe(champ));
       if (dessous.manque) return dessous;
       sortie.push(...dessous.ops);
+      rangees.push(rangee, ...dessous.rangees);
     }
   }
-  return { ops: sortie };
+  return { ops: sortie, rangees };
+}
+
+/** `tablesDepliees` des ops `ops`, chaque dé jeté par `lancer`. VDM 75 l.60 */
+export function tablesDeplieesAuDe(ops: readonly GameOp[], ctx: ContexteDuTirage, lancer: LancerUnDe): { ops: GameOp[]; rangees: RangeeDeTirage[] } {
+  const des = new Map<string, number>();
+  for (;;) {
+    const depliees = tablesDepliees(ops, ctx, des);
+    if (!depliees.manque) return depliees;
+    des.set(depliees.manque.cle, lancer(depliees.manque.spec));
+  }
 }
 
 /** La formule `f` est-elle un lancer de dés ? */
@@ -567,7 +581,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
 };
 
 /** L'unité que compte le dé d'un champ de temps d'op. */
-const UNITES_DE_TEMPS: Readonly<Record<string, string>> = {
+export const UNITES_DE_TEMPS: Readonly<Record<string, string>> = {
   durationRounds: 'Rounds', rounds: 'Rounds', durationMinutes: 'minutes', minutes: 'minutes', durationHours: 'heures', heures: 'heures',
   durationDays: 'jours', jours: 'jours', durationWeeks: 'semaines', semaines: 'semaines',
 };

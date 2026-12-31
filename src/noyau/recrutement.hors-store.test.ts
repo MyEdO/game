@@ -5,7 +5,11 @@
  * Carte, compagnies et profils DÉCLARÉS par la suite ; le poste et ses métiers se lisent au catalogue.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { travelActivitySpec, type ActivityDef } from '../engine/activities';
+import {
+  travelActivitySpec,
+  type ActivityDef,
+  testsDeLActivite,
+} from '../engine/activities';
 import { activitesDeVoyage } from '../engine/postesDEtape';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -157,7 +161,7 @@ describe('le groupe lit l’affiche d’une compagnie qui recrute', () => {
     poserLAffiche(banc.setState, { compagnie: voyageurs, lieu: A, poste, vers: C, gages });
     banc.setState({ lieuOuvert: true });
     const affiche = () => affichesLues(s())[0];
-    return { banc, s, voyageurs, gages, affiche, tenir: () => banc.setState((x: Jeu) => ({ party: x.party.map((h) => ({ ...h, skills: [...h.skills, ...(def.tests ?? []).flatMap((o) => ('skill' in o && o.skill ? [{ ...o.skill, characteristic: 'intelligence' as const, advances: 10 }] : []))] })) }) as never) };
+    return { banc, s, voyageurs, gages, affiche, tenir: () => banc.setState((x: Jeu) => ({ party: x.party.map((h) => ({ ...h, skills: [...h.skills, ...testsDeLActivite(def).flatMap(({ skill }) => (skill ? [{ ...skill, characteristic: 'intelligence' as const, advances: 10 }] : []))] })) }) as never) };
   }
 
   it('au mur de l’auberge, avec sa raison quand personne ne tient le poste ou que la compagnie est ailleurs', () => {

@@ -5,7 +5,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { bordEnVue } from './bordEnVue';
 import { runSeaDay } from './voyageEnMer/journee';
-import { noteDuCritiqueDeNavire } from '../engine/shipCritical';
+import { entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
 import { reparerDeFortune } from '../engine/critiquesAuRegistre';
 import { jouerLaFile, poseDuCritiqueDeNavire, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { setDesFixes } from '../engine/fixedDie';
@@ -406,6 +406,6 @@ describe('Critiques maritimes de Bateau endommagé (MDG 79 l.63)', () => {
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
     expect(stacks(etat.travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
-    expect(etat.vessel!.criticals!.map((c) => noteDuCritiqueDeNavire(c))).toEqual([expect.stringContaining("Voie d'eau 1")]);
+    expect(etat.vessel!.criticals!.map((c) => entreeDuCritiqueDeNavire(c, get().catalogue).entree.note)).toEqual([expect.stringContaining("Voie d'eau 1")]);
   });
 });

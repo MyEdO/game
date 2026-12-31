@@ -281,6 +281,16 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
   });
 });
 
+describe('MUE vers une maladie dont le porteur est immunisé (LDB 20 l.123)', () => {
+  it('le rhume part sans se dire changé en pneumonie', () => {
+    const immunisant = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, 'maladies.json': cat['maladies.json'].map((m) => (m.id === 'pneumonie' ? { ...m, apresGuerison: 'immunite' as const } : m)) });
+    const c = hero({ maladiesSurvecues: ['pneumonie'], diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, immunisant)!] });
+    const log = tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([]), immunisant), ignore, undefined, immunisant);
+    expect(c.diseases).toEqual([]);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'rhume-commun', issue: 'guerie', valeur: -1 }]);
+  });
+});
+
 describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposition`, EDOC 052 l.75)', () => {
   it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré, dite par sa Durée allongée', () => {
     const dz = contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(5) }, cat)!;

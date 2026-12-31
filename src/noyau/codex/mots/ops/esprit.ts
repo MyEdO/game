@@ -53,5 +53,5 @@ export const MOTS_DE_L_ESPRIT = {
     return o.table ? t('codex.op.jetDeMutation', { table: o.table.id, tenue }) : t('codex.op.jetDeMutation.espece', { tenue });
   },
   partagerLesTraitsPsy: () => t('codex.op.traits.commun'),
-  allegeance: (o) => o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`),
+  allegeance: (o, cat) => o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.contre ? t('codex.op.allegeance.contre') : o.service ? t('codex.op.allegeance.service', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`) + pendant(o, cat),
 } satisfies Partial<MotsDesOps>;

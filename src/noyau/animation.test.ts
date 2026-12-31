@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { maniementDeLaForme } from './animation';
+import { maniementDeLaForme } from '../engine/items/maniement';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';

@@ -150,7 +150,7 @@ export type ReserveCourante = Exclude<ReserveVariee, IndiceVarie>;
 const estUnIndice = (reserve: ReserveVariee): reserve is IndiceVarie => (INDICES as readonly ReserveVariee[]).includes(reserve);
 
 /** Le champ qu'écrit la réserve `reserve` de `hero`. CRB 116 l.35 */
-const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
+export const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
   (reserve === 'fate' || reserve === 'fortune' ? reserve : modeleDe(hero).reserves[reserve]);
 
 /** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */

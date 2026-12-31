@@ -140,6 +140,20 @@ describe('relancer son attaque', () => {
     expect(result!.defenderDetail).toEqual(pose.defenderDetail);
   });
 
+  it.each([['à Portée Longue', 5, 2], ['à bout portant', 2, 0]] as const)('un tir réussi %s garde les DR du Tireur embusqué quand on le relance (LDB 11, « Tireur embusqué »)', (_nom, cases, parTalent) => {
+    const dr = (times: number): number => {
+      const banc = attaqueOuverte({ ...ARC, range: 6 }, cases, {}, { tireur: { talents: [{ talentId: 'tireur-embusque', times }] } });
+      imposerLesD100(97, 97);
+      lancerLAttaque(banc.getState());
+      imposerLesD100(1, 97);
+      banc.getState().jetRelancer('cascade', idDeLAttaque(banc.getState()));
+      const { result, rerolled } = attaqueEnCours(banc.getState())!;
+      expect([rerolled, result!.attackerDetail!.success], 'prémisse : relancé et réussi').toEqual([true, true]);
+      return result!.attackerDetail!.sl;
+    };
+    expect(dr(3) - dr(1)).toBe(parTalent);
+  });
+
   it('un tir défendu que la seule ligne du tir dans la mêlée fait manquer dévie sur l’engagé de la cible', () => {
     const { banc, pose, relancer } = attaqueJetee(ARC, 2, 20);
     expect(pose.defenderDetail?.success, 'prémisse : la cible s’est défendue').toBe(true);
@@ -452,7 +466,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     const camp = machine ? 'groupe' : 'ennemis';
     banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 0, ennemis: 0, [camp]: 3 } } }));
     banc.getState().jetRegler('cascade', 'porteBouclier', 'repousser', idDeLaDefense(banc.getState()));
-    expect(jetee(banc, 29), 'prémisse').toMatchObject({ hit: false, parryWeapon: { uid: 'bouclier' } });
+    expect(jetee(banc, 39), 'prémisse').toMatchObject({ hit: false, parryWeapon: { uid: 'bouclier' } });
     lu('A').pos = { x: 2, y: 0 };
     const { B, C } = clore();
     expect([B, C > 0]).toEqual([0, true]);
