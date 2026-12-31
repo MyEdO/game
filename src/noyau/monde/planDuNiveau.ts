@@ -552,8 +552,8 @@ function* etapesDuPas(simuler: () => PasSimule | null): Generator<EtapeDeProgres
  *  vue, une étape au-delà : de la carrière, un Talent et ses sorts inclus ou un pas (`PAS`) d'une Compétence d'emplacement ou d'une
  *  Caractéristique, que `selection` retient, le nommé au plan d'abord, puis le moins cher, puis le premier au plan, le
  *  suivant si le noyau le refuse. Chaque étape se simule quand elle est demandée, et le
- *  pas d'un Talent de nouveau sur demande (`etapesDuPas`). LDB 07 l.118-160 ; CRB 045 l.25, l.58 ; CRB 048 l.45 */
-function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus()): Generator<EtapeDeProgression, void, true | undefined> {
+ *  pas d'un Talent de nouveau sur demande (`etapesDuPas`). `rangDAbord` : le niveau suivant dès que le courant est achevé, ce qui reste du plan après lui. LDB 07 l.118-160 ; CRB 045 l.25, l.58 ; CRB 048 l.45 */
+function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus(), rangDAbord = false): Generator<EtapeDeProgression, void, true | undefined> {
   const plan = planDe(c, cat);
   const HORS_DU_PLAN = Number.MAX_SAFE_INTEGER;
   const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? HORS_DU_PLAN;
@@ -565,11 +565,15 @@ function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJ
     return prochain?.refus === null ? [{ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste }] : [];
   };
   if (vue.careerLevel < (premierNiveau(vue.career, cat)?.niveau ?? 1)) return yield* passage();
+  let offert = false;
+  const desQuIlPeut = (): EtapeDeProgression[] => { const prochain = rangDAbord && !offert ? passage() : []; offert ||= prochain.length > 0; return prochain; };
+  yield* desQuIlPeut();
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
     const r = yield* etapesDuPas(() => simulerLePasDuPlan(heros, vue, pas, des, selection, cat));
     if (!r) continue;
     heros = r.heros;
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
+    yield* desQuIlPeut();
   }
   const exigence = exigenceDuNiveau(c, cat);
   const complet = () => !exigence || vue.completed;
@@ -621,7 +625,7 @@ function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJ
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
 
-  if (exigence) yield* passage();
+  if (exigence && !offert) yield* passage();
   if (heros !== depart || niveauSuivant(vue)) return;
 
   const talentsAuDela = talents.filter(({ t, palier }) => palier && !t.auMaxi && !dUnAutreCulte(heros, t.ref, cat));
@@ -802,10 +806,10 @@ export type LanceurDuPlan<R> = (jet: JetDeSource, reprise: RepriseDuPlan<R>) => 
  *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
  *  PX débités, le refus de PX qui l'a arrêté (au dernier tour, sans étape, le refus du niveau suivant) et celui de
  *  l'objet refusé. Un Talent dont l'achat est admis (`offreDAchat`) à la face de la graine tire d'abord ses dés et ceux de
- *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. MyEdO/game#5600 ; MyEdO/game#5601 ;
+ *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. `rangDAbord` : le niveau suivant dès le courant achevé ; refusé, ses PX se gardent et le surplus suit le plan. MyEdO/game#5600 ; MyEdO/game#5601 ;
  *  #7589 */
 export function suivreLePlan<R>(
-  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null },
+  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null }, rangDAbord = false,
 ): { achats: EtapeDuPlan[]; cout: number; refus: R | RaisonDuRefus | null; refusDObjet: R | null; enAttente: boolean } {
   const membre = (): Combatant => {
     const c = membreParId(canal.etat(), heroId);
@@ -829,7 +833,8 @@ export function suivreLePlan<R>(
       achats.push({ genre: 'objet', ref, label: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
     }
     let achete = false;
-    const plan = etapesDuNiveau(membre(), des, selection, cat);
+    let passage: { cout: number; refus: R } | undefined;
+    const plan = etapesDuNiveau(membre(), des, selection, cat, rangDAbord);
     for (let pas = plan.next(); !pas.done;) {
       const etape = pas.value;
       const achat = achatDeLEtape(etape, depart.careerLevel ?? 1);
@@ -848,7 +853,8 @@ export function suivreLePlan<R>(
       const points = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(avant, etape) : 0;
       let fois = 0;
       let refus: R | null = null;
-      while (fois < etape.fois && !(refus = canal.acheter(achat))) fois++;
+      const payable = () => !passage || (membre().xp ?? 0) - etape.cout / etape.fois >= passage.cout;
+      while (fois < etape.fois && payable() && !(refus = canal.acheter(achat))) fois++;
       const apres = membre();
       if (fois) {
         achats.push({
@@ -857,9 +863,13 @@ export function suivreLePlan<R>(
         });
         achete = true;
       }
-      if (refus) return fin(refus);
+      if (refus && !(rangDAbord && etape.genre === 'niveau')) return fin(refus);
+      if (refus) passage = { cout: etape.cout, refus };
+      else if (fois < etape.fois) return fin(passage!.refus);
+      else if (etape.genre === 'niveau') break;
       pas = plan.next();
     }
+    if (passage) return fin(passage.refus);
     if (!achete) return fin(niveauSuivant(buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, membre()))?.refus ?? null);
   }
 }

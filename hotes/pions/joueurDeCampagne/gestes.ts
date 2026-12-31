@@ -239,6 +239,14 @@ const cliquerLeRecit = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
+  const aAcheter = cible.closest<HTMLElement>('[data-a-acheter]')?.dataset.aAcheter;
+  if (aAcheter && seance.panneau && 'fiche' in seance.panneau) {
+    seance.onglet = 'achats';
+    seance.deroule = '';
+    seance.panneau = { fiche: { porteur: seance.panneau.fiche.porteur, objet: aAcheter } };
+    rendre(seance);
+    return true;
+  }
   const versLOnglet = cible.closest<HTMLElement>('[data-onglet-de-fiche]')?.dataset.ongletDeFiche;
   if (versLOnglet && seance.panneau && 'fiche' in seance.panneau) {
     seance.onglet = versLOnglet as OngletDeFiche;

@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { modeleDe } from './modeleDeProgression';
 import { statusBudgetBrass, type Status } from './money';
 import { decalerLeStatut, statutTenu, type PorteurDeStatut } from './social';
-import { semainesCompletes } from './clock';
+import { joursParSemaine, semainesCompletes } from './clock';
 import { effetActif } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -68,6 +68,9 @@ export function coutDUnJour(h: PorteurDeStatut, cat: Catalogue = catalogueDuProc
   const { tier, standing } = statutTenu(h, cat);
   return Math.ceil(statusBudgetBrass(tier, standing) / 2);
 }
+
+/** Ce que lui coûte une semaine (`coutDUnJour`), en sous de cuivre. LDB 57 l.36 */
+export const coutDUneSemaine = (h: PorteurDeStatut, cat: Catalogue): number => coutDUnJour(h, cat) * joursParSemaine(cat);
 
 /** Le compte ouvert de `h`, ou un compte neuf sur la semaine du premier jour qu'il comptera, le lendemain du dernier
  *  jour d'entretien `dernierJour`. */

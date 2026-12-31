@@ -5,6 +5,7 @@
  * avant lui, un par étape de monde, la face de la graine d'avance (`leverLeDeDuPlan`, #7589). Module feuille sous `fabriquesDuNoyau` : il compose le plan
  * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `achatsALEtal`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
  */
+import { objetsACocher } from '../engine/casesDeCarriere';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -14,6 +15,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
 import {
+  equipementManquant,
   niveauxAEquiper,
   objetsManquants,
   offreDAchat,
@@ -44,13 +46,12 @@ import { siegeDe } from './sieges';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { bourseBrass, bourseOf } from '../engine/bourse';
-import { joursParSemaine } from '../engine/clock';
 import { toBrass } from '../engine/money';
 import { catalogEntryOf } from '../engine/articles';
 import { heroCombatMount } from '../engine/mountTravel';
-import { coutDUnJour } from '../engine/trainDeVie';
+import { coutDUneSemaine } from '../engine/trainDeVie';
 import { nomDe } from '../engine/nom';
-import { refKey } from '../engine/careerSlots';
+import { parseRefKey, refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { memoByDeps } from '../lib/memoParIdentite';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -102,8 +103,8 @@ function sansLotEntame(c: Combatant, cat: Catalogue): Combatant {
 }
 
 /** Le membre `heroId`, qui tient sa bourse (`tientSaBourse`), porte et prend en main ce qu'il possède (`porterSiPossible`, `tenirSiMieux`), fait
- *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), ceux de son niveau puis des suivants (`niveauxAEquiper`), porté ou tenu, tant que sa bourse
- *  garde une semaine de vie (`coutDUnJour`) ; un objet absent ou trop cher attend, comme ce que paie la réserve de la bande (`LigneDAchat.coffre`), où seul le pilote puise. LDB 57 l.36 ; MyEdO/game#7875 */
+ *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), ceux de son niveau puis des suivants (`niveauxAEquiper`), porté ou tenu, puis, équipé pour son niveau, chaque dotation du suivant qui lui cocherait une case (`objetsACocher`), la moins chère d'abord, tant que sa bourse
+ *  garde une semaine de vie (`coutDUneSemaine`) ; un objet absent ou trop cher attend, comme ce que paie la réserve de la bande (`LigneDAchat.coffre`), où seul le pilote puise. LDB 57 l.36 ; CRB 018 l.25 ; MyEdO/game#7875 */
 export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: string): void {
   const membre = () => garanti(membreParId(get(), heroId), heroId, 'membre à gages');
   const { catalogue } = get();
@@ -111,22 +112,31 @@ export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: st
     if (kind === 'armor') porterSiPossible(actions, get, heroId, uid);
     else tenirSiMieux(actions, get, heroId, uid);
   }
-  const reserve = coutDUnJour(membre(), catalogue) * joursParSemaine(catalogue);
+  const reserve = coutDUneSemaine(membre(), catalogue);
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
   faireReparer(actions, get, compagnie, reserve, heroId);
   const canal = canalDuNoyau(actions, get, heroId);
   const puise = !!compagnieParId(get(), compagnie)?.pilotage;
   let lignes: LigneDAchat[] | undefined;
+  /** Les articles `voulu` du lieu qu'il peut payer, du moins cher au plus cher. */
+  const enVente = (voulu: (id: string) => boolean) => (lignes ??= lignesDuLieu(get(), heroId)).flatMap((l) => (voulu(l.id) && l.refus === null && (puise || !l.coffre) && l.prix ? [{ id: l.id, sous: toBrass(l.prix) }] : []))
+    .filter(({ sous }) => sous + reserve <= bourseBrass(membre())).sort((a, b) => a.sous - b.sous);
   const plan = planDe(membre(), catalogue);
   for (const careerLevel of plan ? niveauxAEquiper(plan, membre().careerLevel ?? 1) : []) {
     for (const ref of objetsManquants(() => ({ ...sansLotEntame(membre(), catalogue), careerLevel }), catalogue)) {
-      const prix = (lignes ??= lignesDuLieu(get(), heroId)).find((l) => l.id === refKey(ref.id, ref.spec) && l.refus === null && (puise || !l.coffre))?.prix;
-      if (!prix || toBrass(prix) + reserve > bourseBrass(membre())) continue;
+      if (!enVente((id) => id === refKey(ref.id, ref.spec)).length) continue;
       const avant = new Set(membre().items?.map((i) => i.uid));
       if (canal.acheter({ genre: 'objet', ref })) return;
       for (const { uid } of membre().items?.filter((i) => !avant.has(i.uid)) ?? []) tenirSiMieux(actions, get, heroId, uid);
       lignes = undefined;
     }
+  }
+  if (!plan || equipementManquant(membre(), catalogue).length) return;
+  for (let reste = objetsACocher(membre(), catalogue).length; reste > 0; reste--) {
+    const [article] = enVente((id) => objetsACocher(membre(), catalogue).some((ids) => ids.includes(parseRefKey(id).id)));
+    if (!article || acheterLArticle(actions, get, heroId, article.id)) return;
+    fermerLEtal(actions, get);
+    lignes = undefined;
   }
 }
 
@@ -135,7 +145,7 @@ export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: st
 export function prendreUneMonture(actions: ActionsDuNoyau, get: Get, heroId: string): void {
   const s = get(), { catalogue: cat } = s, h = garanti(membreParId(s, heroId), heroId, 'cavalier');
   if (heroCombatMount(h, s.possessions, cat)) return;
-  const reserve = coutDUnJour(h, cat) * joursParSemaine(cat);
+  const reserve = coutDUneSemaine(h, cat);
   const portera = (article: string) => {
     const bete = catalogEntryOf(article, cat)?.unit;
     if (bete?.kind !== 'bete') return false;
@@ -175,6 +185,9 @@ function leverLeDeDuPlan(get: Get, set: Set, heroId: string, { cle, spec: { n, s
   return jouees ? garanti(jouees[0].de?.result, cle, 'dé tombé').roll : null;
 }
 
+/** Le plan prend-il le niveau suivant dès que le courant est achevé : là où ce passage est une semaine au camp (`ReglageDuTour.depuisLeCamp`). PUR. CRB 048 l.45 ; MyEdO/game#7875 */
+export const rangDAbord = (s: Jeu): boolean => !!s.reglageDuTour?.depuisLeCamp;
+
 /** Le héros `heros` suit son plan (`suivreLePlan`) depuis `reprise` par le canal du noyau, sous la sélection du lieu relue à
  *  chaque état (`selectionDuLieu`), sans les objets s'il ne dépense que ses PX (`pxSeuls`), ses dés à la porte (`leverLeDeDuPlan`). Le refus de l'objet (`refusDObjet`) se dit
  *  (`refuserGeste`) ; rien d'acheté, celui qui arrête le plan aussi. MyEdO/game#5601 ; MyEdO/game#5214 ; #7589 */
@@ -182,7 +195,7 @@ function suivre(get: Get, set: Set, { heros, reprise, pxSeuls }: Pick<SuiteDuPla
   const lancer = (jet: JetDeSource, enCours: RepriseDuPlan<RaisonDuRefus>) =>
     leverLeDeDuPlan(get, set, heros, jet, { verbe: 'suivreLePlan', heros, reprise: enCours, ...(pxSeuls && { pxSeuls }), ...(piloteIAAgit() ? { ia: true as const } : {}) });
   const selection = memoByDeps<SelectionDuJeu>();
-  const r = suivreLePlan(canalDuNoyau(get(), get, heros), heros, lancer, (a) => !(pxSeuls && a.genre === 'objet') && selection([get()], () => selectionDuLieu(get(), heros))(a), reprise);
+  const r = suivreLePlan(canalDuNoyau(get(), get, heros), heros, lancer, (a) => !(pxSeuls && a.genre === 'objet') && selection([get()], () => selectionDuLieu(get(), heros))(a), reprise, rangDAbord(get()));
   if (r.enAttente) return;
   const refus = r.achats.length ? r.refusDObjet : r.refus ?? r.refusDObjet;
   if (refus) refuserGeste(get, set, refus);

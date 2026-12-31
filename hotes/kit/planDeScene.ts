@@ -2,7 +2,7 @@
  * LE PLAN D'UN HOMME À SA FICHE (MyEdO/game#5215) : à l'onglet Progression, son rang, les étapes que ses PX lui ouvrent jusqu'au suivant ;
  * à l'onglet Achats, ce que l'argent lui achètera, rang par rang, et où. Chaînes HTML que dessine `grandeScene.css`.
  */
-import type { AchatsEnScene, ProgressionEnScene, VenteEnScene } from '../../src/hote/planEnScene';
+import type { AchatEnScene, AchatsEnScene, EtapeEnScene, ProgressionEnScene, VenteEnScene } from '../../src/hote/planEnScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc, picto } from './kit';
 import {
@@ -12,7 +12,7 @@ import {
 /** Le geste à dérouler de la page Progression qui montre toute la liste au lieu des étapes conseillées. */
 export const TOUT = 'tout';
 
-const MOTS = { conseille: 'Conseillé', tout: 'Tout', ou: 'Où le trouver', pourvu: 'Rien à acheter pour le moment.' };
+const MOTS = { conseille: 'Conseillé', tout: 'Tout', ou: 'Où le trouver', parLArgent: 'Équipement', pourvu: 'Rien à acheter pour le moment.' };
 
 const rang = (niveau: number, nom: string, a?: 'venir'): string => `<span class="gs-du-rang${a ? ` a-${a}` : ''}">${chevronsDuRangDeScene(niveau, a)}<b>${esc(nom)}</b></span>`;
 /** Les semaines `n` au camp que prend une chose ; rien à zéro. */
@@ -28,11 +28,13 @@ export function pxEtModes(p: ProgressionEnScene, toute: boolean): string {
   return `<div class="gs-px-et-modes">${pxEnScene(p.xp)}${modesDeScene([mode(MOTS.conseille, !toute), mode(MOTS.tout, toute)])}</div>`;
 }
 
-/** Les étapes de `p` dans l'ordre conseillé, sur deux colonnes lues de haut en bas, le rang suivant au bout ; `objet` : celle qui est ouverte. */
-export function etapesDuPlan({ etapes, passage }: ProgressionEnScene, objet: string | undefined, ouvrir: (cle: string) => string, d: DessinsDeLHote): string {
-  const ouverte = etapes.findIndex((e) => e.cle === objet);
-  const toutes = etapes.map((e, k) => etapeDeScene({ tete: String(k + 1), nom: e.nom, fin: pxEnScene(e.px), attrs: ouvrir(e.cle), tenue: k === ouverte, pale: e.loin }));
+/** Les étapes de `p` dans l'ordre conseillé, sur deux colonnes lues de haut en bas, le rang suivant à sa place ; `objet` : celle qui est ouverte. */
+export function etapesDuPlan({ etapes, passage, ensuite }: ProgressionEnScene, objet: string | undefined, ouvrir: (cle: string) => string, d: DessinsDeLHote): string {
+  const ouverte = [...etapes, ...ensuite].findIndex((e) => e.cle === objet);
+  const etape = (e: EtapeEnScene, k: number): string => etapeDeScene({ tete: String(k + 1), nom: e.nom, fin: pxEnScene(e.px), attrs: ouvrir(e.cle), tenue: k === ouverte, pale: e.loin });
+  const toutes = etapes.map(etape);
   if (passage) toutes.push(etapeDeScene({ tete: chevronsDuRangDeScene(passage.niveau), nom: passage.nom, fin: pxEnScene(passage.px) + semainesDeScene(passage.semaines, d), attrs: ouvrir(passage.cle), tenue: passage.cle === objet, pale: passage.loin }));
+  toutes.push(...ensuite.map((e, k) => etape(e, etapes.length + k)));
   return `<div class="gs-plan" style="--rangs:${Math.ceil(toutes.length / 2)}">${toutes.join('')}</div>`;
 }
 
@@ -45,11 +47,16 @@ export const ventesDeScene = (ventes: readonly VenteEnScene[], d: DessinsDeLHote
 
 /** Sa bourse, ou celle de la bande. */
 export const bourseDuPlan = (a: AchatsEnScene, d: DessinsDeLHote): string => `<div class="gs-avancement">${bourseDeScene({ argent: a.bourse }, d)}</div>`;
+/** L'achat `x`, sous `attrs`. */
+const achatDuPlan = (x: AchatEnScene, attrs: string, tenue: boolean, d: DessinsDeLHote): string => etapeDeScene({
+  tete: peinture(x.icone, d), nom: x.nom, lieu: x.ou ? lieuDeLaVente(x.ou, d) : '<span></span>', fin: x.ou ? prixDe(x.ou, d) : '', attrs, tenue, pale: x.plusTard, cher: x.cher, coche: x.coche,
+});
+/** Ce que l'argent achète de son avancement (`ProgressionEnScene.objets`), qui s'ouvre à ses achats. */
+export const objetsDuPlan = ({ objets }: ProgressionEnScene, d: DessinsDeLHote): string =>
+  (objets.length ? `<section class="gs-achats"><h3>${MOTS.parLArgent}</h3>${objets.map((x) => achatDuPlan(x, `data-a-acheter="${esc(x.cle)}"`, false, d)).join('')}</section>` : '');
 /** Ce que l'argent lui achètera, rang par rang ; `objet` : l'achat ouvert. */
 export const achatsDuPlan = ({ rangs }: AchatsEnScene, objet: string | undefined, ouvrir: (cle: string) => string, d: DessinsDeLHote): string => rangs.map((r) =>
-  `<section class="gs-achats">${rang(r.niveau, r.nom)}${r.achats.map((x) => etapeDeScene({
-    tete: peinture(x.icone, d), nom: x.nom, lieu: x.ou ? lieuDeLaVente(x.ou, d) : '<span></span>', fin: x.ou ? prixDe(x.ou, d) : '', attrs: ouvrir(x.cle), tenue: x.cle === objet, pale: x.plusTard, cher: x.cher,
-  })).join('')}</section>`).join('') || `<p>${MOTS.pourvu}</p>`;
+  `<section class="gs-achats">${rang(r.niveau, r.nom)}${r.achats.map((x) => achatDuPlan(x, ouvrir(x.cle), x.cle === objet, d)).join('')}</section>`).join('') || `<p>${MOTS.pourvu}</p>`;
 
 /** L'achat ouvert à droite : ce qu'il lui apporte, où il se trouve, et le geste qui l'achète ou qui s'en charge. */
 export function panneauDeLAchat(x: NonNullable<AchatsEnScene['choisi']>, d: DessinsDeLHote): string {

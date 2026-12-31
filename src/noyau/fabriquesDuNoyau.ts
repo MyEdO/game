@@ -60,6 +60,7 @@ import { creerActionsDInteraction } from './interactionsDExploration';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
 import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDesLieutenants } from './lieutenantsFlow';
+import { creerActionsDeLaPrime } from './prime';
 import { creerActionsDuDeploiement } from './deploiement';
 import { creerActionsDeLaCharge } from './repartitionDeLaCharge';
 import { creerActionsDeLaProgression } from './progressionDOffice';
@@ -210,6 +211,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
     ...creerActionsDesLieutenants(get, set),
+    ...creerActionsDeLaPrime(get, set),
     ...creerActionsDuDeploiement(get, set),
     ...creerActionsDeLaCharge(get, set),
     ...creerActionsDeLaProgression(get, set),

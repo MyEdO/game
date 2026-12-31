@@ -110,7 +110,8 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   // (`operationsDe`), avec les valeurs tombées. Aucune demande ⇒ chemin inchangé.
   if (ouvrirLesDes(get, set, c, rest, ctx)) {
     if (lignes.length) journaliser(get, set, lignes, 'etat', { actorId: c.id });
-    return MAIN_RENDUE;
+    // Des dés joués d'office (`ouvrirAuSlotLibre`) ne tiennent pas la main : la feuille est déjà appliquée.
+    return comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : [];
   }
   programmerLesDifferees(get, set, c, rest, ctx);
   const immediates = rest.filter((o) => o.op !== 'delayed');

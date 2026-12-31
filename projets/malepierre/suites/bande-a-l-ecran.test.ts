@@ -94,6 +94,36 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect(p.$('.gs-fiche')).toBeNull();
   }, 120_000);
 
+  it('la fiche sépare l’expérience de l’argent : Progression mène étape par étape au rang suivant, Achats dit le quartier et le prix de chaque objet', () => {
+    const p = retouchee(enVille('bande-de-mordheim', 'soldat'), ({ data }) => { data.party[1].xp = 150; });
+    p.clic(`${EN_SCENE} [data-membre-en-scene="${p.gardee()!.party[1].id}"], ${EN_SCENE} .gs-membre:nth-of-type(2)`);
+    p.clic('.gs-fiche [data-onglet-de-fiche="progression"]');
+    const etapes = () => p.tous('.gs-fiche .gs-plan .gs-etape');
+    const n = etapes().length;
+    expect([n > 2, etapes().some((e) => e.classList.contains('pale')), p.$('.gs-fiche .gs-corps')!.querySelector('.piece')]).toEqual([true, true, null]);
+    p.clic('.gs-fiche .gs-a-droite .gs-appel');
+    expect([etapes().length, p.gardee()!.party[1].xp! < 150], 'l’étape prise s’en va, ses PX dépensés').toEqual([n - 1, true]);
+    p.clic('.gs-px-et-modes [data-id="tout"]');
+    expect([etapes().length, p.tous('.gs-fiche .gs-corps button').length > n], 'toute la liste à la place').toEqual([0, true]);
+    p.clic('.gs-fiche [data-onglet-de-fiche="achats"]');
+    const achats = p.tous('.gs-fiche .gs-achats .gs-etape');
+    expect(achats.length).toBeGreaterThan(0);
+    expect(p.$('.gs-fiche .gs-corps')!.textContent, 'pas un PX à cet onglet').not.toMatch(/\bPX\b/);
+  }, 120_000);
+
+  it('« Leurs besoins » : chaque chose sous le lieu qui la vend, avec qui la veut', () => {
+    const p = enVille('bande-de-mordheim', 'soldat');
+    p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
+    p.clic('.gs-compagnie [data-besoins="tous"]');
+    const choses = () => p.tous('.gs-besoins .gs-voulu[data-besoins]');
+    expect([choses().length > 0, p.tous('.gs-besoins .voulus h3').length > 0, choses().every((x) => x.querySelector('.gs-visages'))]).toEqual([true, true, true]);
+    const derniere = choses()[choses().length - 1].dataset.besoins!;
+    p.clic(`.gs-besoins .gs-voulu[data-besoins="${derniere}"]`);
+    expect(p.$('.gs-besoins .gs-voulu[aria-pressed="true"]')?.dataset.besoins).toBe(derniere);
+    p.clic('.gs-besoins [data-besoins=""]');
+    expect([p.$('.gs-besoins'), !!p.$('.gs-compagnie')], 'de retour à la bande').toEqual([null, true]);
+  }, 120_000);
+
   it('la page de la bande : ce que vaut et porte celui que l’on choisit, où il se tient au départ d’une bataille ; il se renvoie en deux temps, et sa fiche y ramène', () => {
     const p = enVille();
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);

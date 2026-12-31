@@ -1,12 +1,13 @@
 /**
  * CE QU'UN HOMME A ENCORE À ACHETER, ET OÙ (MyEdO/game#5215) — l'équipement que son plan attend à son niveau de carrière et au suivant
- * (`equipementManquant`), et chaque quartier qui le vend à sa compagnie, à son prix, le sien d'abord ; puis, pour toute la compagnie, qui
+ * (`equipementManquant`), les dotations du niveau suivant qui lui cocheraient une case (`objetsACocher`), et chaque quartier qui les vend à sa compagnie, à son prix, le sien d'abord ; puis, pour toute la compagnie, qui
  * veut quoi. Lecteurs PURS.
  */
+import { objetsACocher } from '../engine/casesDeCarriere';
 import { catalogueDu } from '../engine/catalogueDu';
+import { catalogEntryOf } from '../engine/articles';
 import { toBrass, type Money } from '../engine/money';
 import type { Combatant } from '../engine/types';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { garanti } from '../lib/garanti';
@@ -24,12 +25,12 @@ import { equipementManquant, niveauxAEquiper, planDe } from './monde/planDuNivea
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Un quartier qui vend l'objet : son camp (`camp`), ou un autre, la faction qui le tient contre elle (`tenuPar`), si l'échoppe lui est ouverte, son
+/** Un quartier qui vend l'objet, sous l'article `article` : son camp (`camp`), ou un autre, la faction qui le tient contre elle (`tenuPar`), si l'échoppe lui est ouverte, son
  *  prix, et s'il s'y fabrique au lieu de s'y prendre (`surCommande`). */
-export interface VenteEnVue { lieu: IdDeLieu; nom: string; echoppe: string; camp: boolean; tenuPar: Id<'faction'> | null; ouverte: boolean; prix: Money; coffre?: PrixAuCoffre; surCommande: boolean }
-/** Un objet que veut un plan, et où il se vend, le plus à portée d'abord ; aucune vente : nul quartier ne l'a cette semaine. */
-export interface ObjetVoulu { id: string; nom: string; ventes: VenteEnVue[] }
-/** Les objets que son plan attend au niveau `niveau`, celui qu'il a ou le suivant. */
+export interface VenteEnVue { article: string; lieu: IdDeLieu; nom: string; echoppe: string; camp: boolean; tenuPar: Id<'faction'> | null; ouverte: boolean; prix: Money; coffre?: PrixAuCoffre; surCommande: boolean }
+/** Un objet que veut un membre, et où il se vend, le plus à portée d'abord ; aucune vente : nul quartier ne l'a cette semaine. `coche` : l'acquérir lui coche une case de carrière. CRB 018 l.25 */
+export interface ObjetVoulu { id: string; nom: string; ventes: VenteEnVue[]; coche: boolean }
+/** Les objets qu'il lui faut pour le niveau `niveau`, celui qu'il a ou un suivant. */
 export interface AchatsDuRang { niveau: number; objets: ObjetVoulu[] }
 
 /** Les objets que le plan de `c` attend et qu'il n'a pas, à son niveau, puis au premier des suivants qui en attend d'autres. */
@@ -46,6 +47,8 @@ function voulusParRang(c: Combatant, cat: Parameters<typeof planDe>[1]): { nivea
 /** Le prix de la ligne `l`, celui que rend le tri. */
 const enSous = (v: VenteEnVue): number => toBrass(v.prix);
 const proche = (v: VenteEnVue): number => (v.ouverte ? (v.camp ? 0 : 1) : 2);
+/** La vente la plus à portée d'abord : chez elle, puis où elle entre, puis ailleurs ; en rayon avant la commande, la moins chère. */
+const aPortee = (a: VenteEnVue, b: VenteEnVue): number => proche(a) - proche(b) || Number(a.surCommande) - Number(b.surCommande) || enSous(a) - enSous(b);
 
 /** Où la compagnie `compagnie` trouverait chacun des objets `ids` cette semaine : aux lieux de la carte d'un tour de campagne, hors les camps des
  *  autres, sinon au seul lieu où elle se tient ; chez elle d'abord, puis où elle entre, puis chez les autres, du moins cher au plus cher. PUR. */
@@ -61,37 +64,50 @@ export function ventesDesObjets(s: Etat, compagnie: IdDeCompagnie, ids: Readonly
     for (const { echoppe, ouverte, lignes } of etalsDAilleurs(etat, compagnie, p.id, ids)) for (const l of lignes) {
       if (!l.prix) continue;
       rendu.get(parseRefKey(l.id).id)!.push({
-        lieu: p.id, nom: p.label, echoppe: echoppe.id, camp: p.id === chezElle, tenuPar: faction === undefined || faction === elle.faction ? null : faction, ouverte,
+        article: l.id, lieu: p.id, nom: p.label, echoppe: echoppe.id, camp: p.id === chezElle, tenuPar: faction === undefined || faction === elle.faction ? null : faction, ouverte,
         prix: l.prix, ...(l.coffre ? { coffre: l.coffre } : {}), surCommande: l.surCommande !== undefined,
       });
     }
   }
-  for (const ventes of rendu.values()) ventes.sort((a, b) => proche(a) - proche(b) || Number(a.surCommande) - Number(b.surCommande) || enSous(a) - enSous(b));
+  for (const ventes of rendu.values()) ventes.sort(aPortee);
   return rendu;
 }
 
-/** Ce que le membre `heroId` a encore à acheter pour son plan, rang par rang, et où (`ventesDesObjets`) ; vide sans plan. PUR. */
+/** Ce que chacun des `membres` de la compagnie `compagnie` a encore à acheter, rang par rang, et où (`ventesDesObjets`) : les objets de son plan
+ *  (`voulusParRang`), puis, au rang suivant, pour chaque case qu'ils laissent à cocher (`objetsACocher`), l'objet en vente le plus à portée. PUR. CRB 018 l.25 */
+function achatsDe(s: Etat, compagnie: IdDeCompagnie, membres: readonly Combatant[]): AchatsDuRang[][] {
+  const cat = catalogueDu(s), voulus = membres.map((c) => ({ c, rangs: voulusParRang(c, cat), cases: planDe(c, cat) ? objetsACocher(c, cat) : [] }));
+  const ventes = ventesDesObjets(s, compagnie, new Set(voulus.flatMap((v) => [...v.rangs.flatMap((r) => r.ids), ...v.cases.flat()])));
+  const objet = (id: string, coche: boolean): ObjetVoulu => ({ id, nom: garanti(catalogEntryOf(id, cat), id, 'objet voulu').label, ventes: ventes.get(id)!, coche });
+  return voulus.map(({ c, rangs, cases }) => {
+    const duPlan = new Set(rangs.flatMap((r) => r.ids)), suivant = (c.careerLevel ?? 1) + 1;
+    const enPlus = new Set(cases.filter((ids) => !ids.some((id) => duPlan.has(id)))
+      .flatMap((ids) => ids.filter((id) => ventes.get(id)!.length).sort((a, b) => aPortee(ventes.get(a)![0], ventes.get(b)![0])).slice(0, 1)));
+    const aCocher = new Set(cases.flat());
+    return [...new Set([...rangs.map((r) => r.niveau), ...(enPlus.size ? [suivant] : [])])].sort((a, b) => a - b).map((niveau) => ({
+      niveau, objets: [...(rangs.find((r) => r.niveau === niveau)?.ids ?? []).map((id) => objet(id, aCocher.has(id))), ...(niveau === suivant ? [...enPlus].map((id) => objet(id, true)) : [])],
+    }));
+  });
+}
+
+/** Ce que le membre `heroId` a encore à acheter, rang par rang, et où (`achatsDe`) ; vide sans plan. PUR. */
 export function achatsEnVue(s: Etat, heroId: string): AchatsDuRang[] {
   const place = placeDuHeros(s, heroId), c = place && membreParId(s, heroId);
-  if (!c) return [];
-  const cat = catalogueDu(s), rangs = voulusParRang(c, cat);
-  const ventes = ventesDesObjets(s, compagnieDeLaPlace(s, place), new Set(rangs.flatMap((r) => r.ids)));
-  return rangs.map(({ niveau, ids }) => ({ niveau, objets: ids.map((id) => ({ id, nom: garanti(entreeDe('trappings', id, cat), id, 'objet du plan').label, ventes: ventes.get(id)! })) }));
+  return c ? achatsDe(s, compagnieDeLaPlace(s, place), [c])[0] : [];
 }
 
-/** Un objet que veulent des membres de la compagnie (`quiVeutQuoi`). */
+/** Un objet que veulent des membres de la compagnie, et ceux qui le veulent (`qui`). */
 export interface BesoinDeLaBande extends ObjetVoulu { qui: string[] }
 
-/** Les vivants de la compagnie `compagnie` qui veulent chaque objet : ce que leur plan attend au premier rang où il leur en manque (`voulusParRang`). PUR. */
-export function quiVeutQuoi(s: Etat, compagnie: IdDeCompagnie): ReadonlyMap<string, string[]> {
-  const cat = catalogueDu(s), qui = new Map<string, string[]>();
-  for (const h of vivantsDe(s, compagnie)) for (const id of voulusParRang(h, cat)[0]?.ids ?? []) qui.set(id, [...qui.get(id) ?? [], h.id]);
-  return qui;
-}
-
-/** Ce que veulent les vivants de la compagnie `compagnie` (`quiVeutQuoi`), chaque objet une fois avec ceux qui le veulent, et où il se vend. PUR. */
+/** Ce que veulent les vivants de la compagnie `compagnie` au premier rang où il leur en manque (`achatsDe`), chaque objet une fois avec ceux qui le veulent,
+ *  et où il se vend ; `coche` : à l'un d'eux au moins. PUR. */
 export function besoinsDeLaBande(s: Etat, compagnie: IdDeCompagnie): BesoinDeLaBande[] {
-  const cat = catalogueDu(s), qui = quiVeutQuoi(s, compagnie);
-  const ventes = ventesDesObjets(s, compagnie, new Set(qui.keys()));
-  return [...qui].map(([id, eux]) => ({ id, nom: garanti(entreeDe('trappings', id, cat), id, 'objet du plan').label, ventes: ventes.get(id)!, qui: eux }));
+  const membres = vivantsDe(s, compagnie), besoins = new Map<string, BesoinDeLaBande>();
+  achatsDe(s, compagnie, membres).forEach(([premier], i) => {
+    for (const o of premier?.objets ?? []) {
+      const deja = besoins.get(o.id);
+      besoins.set(o.id, { ...o, coche: o.coche || !!deja?.coche, qui: [...deja?.qui ?? [], membres[i].id] });
+    }
+  });
+  return [...besoins.values()];
 }

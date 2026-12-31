@@ -6321,8 +6321,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -6401,8 +6401,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -6486,8 +6486,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -6570,8 +6570,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -6632,8 +6632,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -6753,8 +6753,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -6858,8 +6858,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -6968,8 +6968,8 @@
      "interlude"
     ],
     "source": {
-     "book": "livre-de-base",
-     "page": 308
+     "book": "archives-de-l-empire-2",
+     "page": 92
     },
     "maison": "Le soigneur du camp ; chances et suites, valeurs d’adaptation MyEdO/game#5215.",
     "stake": [
@@ -13172,115 +13172,6 @@
      "gants",
      "ceinture",
      "fraise"
-    ]
-   },
-   {
-    "id": "habit-de-recrue",
-    "type": "garde-robe",
-    "label": "Habit de recrue",
-    "kind": "tenue",
-    "couleurs": {
-     "vet1": {
-      "id": "tissu-rouille"
-     },
-     "vet2": {
-      "id": "tissu-sable"
-     }
-    },
-    "variantesPieces": {
-     "chemise": {
-      "id": "chemise-retroussee"
-     },
-     "gilet": {
-      "id": "gilet-de-cuir"
-     },
-     "haut-de-chausses": {
-      "id": "culotte"
-     },
-     "ceinture": {
-      "id": "cordeliere"
-     },
-     "bottes": {
-      "id": "bottines"
-     },
-     "bonnet": {
-      "id": "coiffe-a-oreillettes"
-     }
-    }
-   },
-   {
-    "id": "tenue-habit-de-recrue",
-    "type": "garde-robe",
-    "label": "Habit de recrue",
-    "kind": "ensemble",
-    "habille": {
-     "id": "habit-de-recrue",
-     "type": "tenue"
-    },
-    "pieces": [
-     "chemise",
-     "gilet",
-     "foulard",
-     "haut-de-chausses",
-     "ceinture",
-     "bottes",
-     "couverture-roulee",
-     "bonnet"
-    ]
-   },
-   {
-    "id": "habit-de-champion",
-    "type": "garde-robe",
-    "label": "Habit de champion",
-    "kind": "tenue",
-    "couleurs": {
-     "vet1": {
-      "id": "tissu-cramoisi"
-     },
-     "vet2": {
-      "id": "tissu-ocre"
-     },
-     "fourrure": {
-      "id": "fourrure-grise"
-     }
-    },
-    "variantesPieces": {
-     "pourpoint": {
-      "id": "justaucorps-lace"
-     },
-     "haut-de-chausses": {
-      "id": "bouffants-au-genou"
-     },
-     "ceinture": {
-      "id": "ceinture-large"
-     },
-     "bottes": {
-      "id": "bottes-a-col-de-fourrure"
-     },
-     "cape": {
-      "id": "peau-de-loup"
-     }
-    }
-   },
-   {
-    "id": "tenue-habit-de-champion",
-    "type": "garde-robe",
-    "label": "Habit de champion",
-    "kind": "ensemble",
-    "habille": {
-     "id": "habit-de-champion",
-     "type": "tenue"
-    },
-    "pieces": [
-     "chemise",
-     "pourpoint",
-     "haut-de-chausses",
-     "ceinture",
-     "bottes",
-     "gants",
-     "cape",
-     "collier-d-or",
-     "balafre"
     ]
    },
    {

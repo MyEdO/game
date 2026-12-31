@@ -185,6 +185,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-cases { display: flex; gap: calc(5 * var(--u)); min-width: 0; }
 .gs-cases > i { flex: 1; min-width: 2px; height: max(8px, calc(16 * var(--u))); background: rgba(var(--gs-relief), .15); }
 .gs-cases > .faite { background: var(--gs-or); }
+.gs-une-case { display: inline-block; width: max(16px, calc(26 * var(--u))); height: max(8px, calc(14 * var(--u))); margin-left: calc(12 * var(--u)); background: var(--gs-or); }
 .gs-lieu-signe { display: flex; align-items: center; gap: calc(12 * var(--u)); min-width: 0; font: 600 max(15px, calc(22 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-os); }
 .gs-lieu-signe > :is(svg, .objet-peint, .ecu) { flex: none; width: max(20px, calc(30 * var(--u))); height: max(22px, calc(34 * var(--u))); color: var(--gs-or); }
 .gs-chrome .gs-etape { box-sizing: border-box; display: flex; align-items: center; gap: calc(14 * var(--u)); width: 100%; min-width: 0; min-height: calc(62 * var(--u)); padding: calc(6 * var(--u)) calc(18 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .92); text-align: left; color: var(--gs-os); }

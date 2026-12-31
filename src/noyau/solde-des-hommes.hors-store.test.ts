@@ -43,6 +43,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { crochetDuSol, deposerAuSol } from './objetsAuSol';
 import { refusDeSupprimerSet } from './partyFlow';
 import { planEnVue } from './planEnVue';
+import { primeEnVue } from './prime';
 import { acheverLeRachat } from './prisonniers';
 import { noteDAubergeCouverte, ouvrirLeRepos, restCost } from './restFlow';
 import { choixDePaieOuverts } from './shipCrew';
@@ -688,5 +689,35 @@ describe('l’équipement de la bande ne va pas aux hommes de main', () => {
       devisDeTroc(g().merchant!, g(), { giveHeroId, giveArticle: 'ration', getStockId }, objetDuNarratif(g().campaignNarratif, g().catalogue), g().catalogue).refus?.motif;
     expect(verdict('a3', 'dague')).toBe('hommeDeMainSEquipe');
     for (const [id, article] of [['a1', 'dague'], ['a3', ARTICLE]]) expect(verdict(id, article)).not.toBe('hommeDeMainSEquipe');
+  });
+});
+
+describe('la prime d’un membre à gages', () => {
+  const vue = (lu: BancDuPlan, id: string) => primeEnVue(lu.banc.getState(), id, ARTICLE);
+  const enBourse = (lu: BancDuPlan, id: string, sous: number) => lu.banc.setState((s) => ecrireActeur(s, [id], (h) => withBourseMoney(h, fromBrass(sous), idsDeTest)));
+
+  it('ce qui lui manque, une semaine de vie gardée, sort du pot ; il achète et porte l’objet, et garde sa semaine', () => {
+    const lu = bande();
+    enBourse(lu, 'a3', 5);
+    const prime = vue(lu, 'a3')!, montant = toBrass(prime.montant), prix = toBrass(prime.vente.prix);
+    expect([montant, prime.refus]).toEqual([prix + semaine(lu, 'a3') - 5, null]);
+    lu.banc.getState().verserUnePrime('a3', ARTICLE);
+    expect([bourses(lu), lu.unites('a3'), lu.banc.getState().merchant]).toEqual([[1000 - montant, 1000, semaine(lu, 'a3'), 1000], 1, null]);
+  });
+
+  it('nulle pour qui paie seul, pour le chef, et pour ce que l’étal ne vend pas : le verbe la refuse, rien ne bouge', () => {
+    const lu = bande();
+    enBourse(lu, 'a3', 0);
+    expect([vue(lu, 'a4'), vue(lu, 'a1'), primeEnVue(lu.banc.getState(), 'a3', 'plastron-de-cuir')]).toEqual([null, null, null]);
+    lu.banc.getState().verserUnePrime('a4', ARTICLE);
+    expect([refus(lu), bourses(lu), TOUS.map(lu.unites)]).toMatchObject([{ motif: 'achatNonOffert' }, [1000, 1000, 0, 1000], [0, 0, 0, 0]]);
+  });
+
+  it('refusée quand le pot ne la couvre pas', () => {
+    const lu = bande();
+    for (const id of ['a1', 'a3']) enBourse(lu, id, 0);
+    expect(vue(lu, 'a3')!.refus).toMatchObject({ motif: 'bourseInsuffisante' });
+    lu.banc.getState().verserUnePrime('a3', ARTICLE);
+    expect([bourses(lu), lu.unites('a3')]).toEqual([[0, 1000, 0, 1000], 0]);
   });
 });

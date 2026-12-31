@@ -368,6 +368,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
   designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
   retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Verse du pot de la bande au membre qui tient sa bourse ce qui lui manque pour un objet, qu'il prend aussitôt (`noyau/prime.ts`). MyEdO/game#7875 */
+  verserUnePrime: (herosPlaceId: IdDeHerosPlace, objet: IdDObjetDuCatalogue) => void;
   /** Place un combattant à son bord pendant la pause du premier Round d'une bataille à scénario ; refusé et dit par `refusDePlacer`
    *  (`noyau/deploiement.ts`). MyEdO/game#7875 */
   poserLeCombattant: (aPlacerId: IdDeCombattantAPlacer, vers: Pt) => void;

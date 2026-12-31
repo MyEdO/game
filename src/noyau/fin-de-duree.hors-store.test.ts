@@ -249,6 +249,23 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     expect((lu(id).diseases ?? []).map((d) => d.id)).toEqual(['infection-mineure']);
   });
 
+  it('un homme qu’aucun siège ne tient perd ses PB d’office, puis la suite se joue : rien n’attend', () => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'IA', seed: 1 });
+    banc.setState({
+      gameTime: 8 * 60,
+      compagnies: [...banc.getState().compagnies, { id: 'c-ia', label: 'Rivale', reserve: [{ heros: h, lieu: { lieu: 'campement' } }], position: null, pilotage: { profil: 'explorateurs', dernierTour: 0 } }],
+    } as never);
+    const pose: Flow = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, ignoreTB: true, ignoreAP: true }] } }, EXTENUE] };
+    poserLaFin(h, pose, { defaultUntilTime: 8 * 60 + 10 });
+    const pb = h.wounds.current;
+    banc.setState({ gameTime: 8 * 60 + 21 });
+    purgeClockEffects(banc.getState, banc.setState);
+    const apres = banc.getState().compagnies.find((c) => c.id === 'c-ia')!.reserve[0].heros;
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(apres.wounds.current).toBeLessThan(pb);
+    expect(stacks(apres, COND.extenue)).toBe(1);
+  });
+
   it('un peau-verte perd ses PB sans tester', () => {
     const id = macher({ groups: ['peau-verte'] });
     const entrees = capterLesEntrees(banc);

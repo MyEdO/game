@@ -67,6 +67,7 @@ export const objets = {
   'mf.achatDuJour': 'Achat du jour au-dessus du Statut',
   'mf.inspection': 'Le marchand inspecte l’objet',
   'bourse.partage': 'Partage du gain',
+  'bourse.prime': 'Prime',
   'bourse.source.present': 'Un présent',
   'bourse.source.debauchage': 'Un chef débauché',
   'bourse.source.accord': 'Un accord conclu',

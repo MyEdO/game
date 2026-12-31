@@ -100,14 +100,14 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       return { o, geste };
     };
 
-    it('sa scène n’est le plateau d’aucun lieu ni d’aucune route, et le soigneur pratique chaque acte de son tarif', () => {
+    it('sa scène n’est le plateau d’aucun lieu ni d’aucune route, et le soigneur pratique chacun de ses actes', () => {
       const { scenes, worldMap } = paquetDuJeu(malepierre);
       const scene = scenes.find((s) => s.id === `hospice-${lieu}`)!;
       expect([...worldMap!.places.map((p) => p.scene.id), ...worldMap!.routes.map((r) => r.ambush?.scene.id)]).not.toContain(scene.id);
       expect(validateScene(scenes, worldMap, undefined, composerLeJeu(JEU.composition)).filter((x) => x.sceneId === scene.id)).toEqual([]);
     });
 
-    it('soigne un blessé au tarif de l’acte, puis le groupe rend la main au tour de campagne', () => {
+    it('soigne un blessé sans rien lui prendre, puis le groupe rend la main au tour de campagne', () => {
       // Le premier nombre de dés jetés avant l'acte dont le Test du soigneur réussit.
       const soigner = (tirages: number): PartieDeLHote => {
         const { o, geste } = aLHospice(true);
@@ -130,7 +130,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       const [avant, blesse] = [bourse(o), pv()];
       expect(reussi(o)).toBe(true);
       auSiege(o, 'jetValider', ['cascade']);
-      expect(avant - bourse(o), 'quatre pistoles').toBe(48);
+      expect(avant - bourse(o)).toBe(0);
       expect(pv(), 'les Blessures soignées').toBeGreaterThan(blesse);
       auSiege(o, 'fenetreFermer', ['infirmerie']);
       auSiege(o, 'ouvrirLeLieu');
@@ -246,7 +246,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       relever(noeud.effet);
     }));
     relever(paquetDuJeu(malepierre));
-    expect(profils, 'une offre par lieu qui recrute, une chez elle et une d’aguerris par bande, une par personnage célèbre, Ulli et Marquand ensemble').toHaveLength(RECRUTEURS.length + 2 * IDS_DES_BANDES.length + 8);
+    expect(profils, 'une offre par lieu qui recrute, une chez elle et une d’aguerris par bande, une par personnage célèbre, Ulli et Marquand ensemble, Luthor à ses quatre portes, un tireur au jezaïl').toHaveLength(RECRUTEURS.length + 2 * IDS_DES_BANDES.length + 12);
     expect(IDS_DES_BANDES.filter((id) => !profils.includes(`recrues-${id}`))).toEqual([]);
     expect(profils.filter((id) => !(id in PROFILS))).toEqual([]);
   });

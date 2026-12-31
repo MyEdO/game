@@ -127,13 +127,16 @@ export const pxEnScene = (px: number): string => `<span class="gs-en-px">${px} <
 export const casesDeScene = (faites: number, toutes: number): string => `<span class="gs-cases" role="img" aria-label="${faites} sur ${toutes}">${Array.from({ length: toutes }, (_, k) => `<i${k < faites ? ' class="faite"' : ''}></i>`).join('')}</span>`;
 /** Un lieu à son signe (HTML), ce qui s'en dit au survol ; `ferme` : on n'y entre pas encore. */
 export const lieuDeScene = ({ signe, nom, dit, ferme }: { signe: string; nom: string; dit?: string | null; ferme?: boolean }): string => `<span class="gs-lieu-signe${ferme ? ' ferme' : ''}"${auSurvol(dit)}>${signe}<span>${esc(nom)}</span></span>`;
-/** Une étape qui se choisit : sa `tete` (HTML), son nom, son `lieu` (HTML) et ce qu'elle coûte au bout (`fin`, HTML) ; `pale` : à venir, `cher` : l'argent manque. */
-export const etapeDeScene = ({ tete, nom, lieu = '', fin, attrs, tenue, pale, cher }: { tete: string; nom: string; lieu?: string; fin: string; attrs: string; tenue: boolean; pale?: boolean; cher?: boolean }): string =>
-  `<button type="button" class="gs-etape${pale ? ' pale' : ''}${cher ? ' cher' : ''}" aria-pressed="${tenue}" ${attrs}><i>${tete}</i><b>${esc(nom)}</b>${lieu}<em>${fin}</em></button>`;
+/** Ce qui coche une case de carrière, à la case de la barre d'avancement (`casesDeScene`). */
+export const uneCaseDeScene = (coche: boolean | undefined): string => (coche ? `<span class="gs-une-case"${auSurvol(MOTS_DE_LA_CASE)}></span>` : '');
+const MOTS_DE_LA_CASE = 'Coche une case vers son rang suivant';
+/** Une étape qui se choisit : sa `tete` (HTML), son nom, son `lieu` (HTML) et ce qu'elle coûte au bout (`fin`, HTML) ; `pale` : à venir, `cher` : l'argent manque ; `coche` : elle coche une case. */
+export const etapeDeScene = ({ tete, nom, lieu = '', fin, attrs, tenue, pale, cher, coche }: { tete: string; nom: string; lieu?: string; fin: string; attrs: string; tenue: boolean; pale?: boolean; cher?: boolean; coche?: boolean }): string =>
+  `<button type="button" class="gs-etape${pale ? ' pale' : ''}${cher ? ' cher' : ''}" aria-pressed="${tenue}" ${attrs}><i>${tete}</i><b>${esc(nom)}${uneCaseDeScene(coche)}</b>${lieu}<em>${fin}</em></button>`;
 
 /** Une chose que plusieurs veulent, ou l'un d'eux qui attend : sa `tete` (HTML), son nom, dessous ses `visages` (`visagesDeScene`) ou ce qui s'en dit, et sa `fin` (HTML). */
-export const vouluDeScene = ({ tete, nom, sous, fin, attrs, tenue, cher }: { tete: string; nom: string; sous: string; fin: string; attrs: string; tenue: boolean; cher?: boolean }): string =>
-  `<button type="button" class="gs-voulu${cher ? ' cher' : ''}" aria-pressed="${tenue}" ${attrs}><i>${tete}</i><span><b>${esc(nom)}</b>${sous}</span><em>${fin}</em></button>`;
+export const vouluDeScene = ({ tete, nom, sous, fin, attrs, tenue, cher, coche }: { tete: string; nom: string; sous: string; fin: string; attrs: string; tenue: boolean; cher?: boolean; coche?: boolean }): string =>
+  `<button type="button" class="gs-voulu${cher ? ' cher' : ''}" aria-pressed="${tenue}" ${attrs}><i>${tete}</i><span><b>${esc(nom)}${uneCaseDeScene(coche)}</b>${sous}</span><em>${fin}</em></button>`;
 /** Une case cochée ou non. */
 export const cocheDeScene = (oui: boolean): string => `<span class="gs-coche${oui ? ' oui' : ''}">${oui ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : ''}</span>`;
 

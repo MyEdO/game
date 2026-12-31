@@ -171,12 +171,13 @@ describe('les raretés des marchands de quartier', () => {
   const AVEC_RARETES = collectionDuCatalogue('merchants', CATALOGUE).filter((m) => m.raretes);
   const { places } = paquetDuJeu(malepierre).worldMap!;
 
-  it('ne se vendent dans aucun campement, et nul autre marchand ne les tient', () => {
+  it('ne se vendent dans aucun campement, et nul autre marchand ne les tient, la relique du cloître des Sœurs exceptée', () => {
     const etals = places.flatMap((p) => (p.services ?? []).map((x) => ({ camp: !!p.heberge, archetype: entreeDe('lieuxServices', x.kind.id, CATALOGUE)?.merchantArchetype?.id })));
     for (const m of AVEC_RARETES) {
       expect(etals.filter((e) => e.archetype === m.id), m.id).toEqual([{ camp: false, archetype: m.id }]);
       const rares = new Set<string>(m.raretes!.flatMap((r) => r.parmi));
-      expect(collectionDuCatalogue('merchants', CATALOGUE).flatMap((autre) => (autre.rayon ?? []).filter((id) => rares.has(id))), m.id).toEqual([]);
+      expect(collectionDuCatalogue('merchants', CATALOGUE).flatMap((autre) => (autre.rayon ?? []).filter((id) => rares.has(id)).map((id) => [autre.id, id])), m.id)
+        .toEqual(rares.has('relique') ? [['forge-du-cloitre', 'relique']] : []);
     }
   });
 
@@ -204,7 +205,7 @@ describe('les raretés des marchands de quartier', () => {
 
   it('le trésor de chaque menace s’échange chez le marchand de curiosités contre n’importe laquelle de ses pièces rares, un pour une', () => {
     const tresors = Object.values(PROFILS).flatMap((p) => p.recrues.flatMap((r) => ('fiche' in r ? r.fiche.porte ?? [] : [])));
-    expect(tresors).toHaveLength(6);
+    expect(tresors).toHaveLength(12);
     const { o, exposees } = chez('marchand-de-curiosites', ...tresors.map((objet) => ({ op: 'giveTrapping', objet })));
     const portes = (id: string) => o.partie.etat().party.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId === id));
     const s = o.partie.etat();

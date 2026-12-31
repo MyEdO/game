@@ -12,7 +12,7 @@ import { designe, elementDe, gesteDeLaPuce, joue, presse, type DessinsDeLHote } 
 import { aLaSuite, gesteDe, ligneDuBouton, mesure, puceDe } from './elementsDeScene';
 import { esc } from './kit';
 import { prose } from './pages';
-import { achatsDuPlan, bourseDuPlan, enTeteDuRang, etapesDuPlan, panneauDeLAchat, pxEtModes, TOUT } from './planDeScene';
+import { achatsDuPlan, bourseDuPlan, enTeteDuRang, etapesDuPlan, objetsDuPlan, panneauDeLAchat, pxEtModes, TOUT } from './planDeScene';
 import {
   appelDeScene, bourseDeScene, chargeDeScene, faitsDeScene, insigneDeScene, ligneDeScene, mesureDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
   rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type ScoreDeScene,
@@ -164,7 +164,7 @@ function enProgression(lue: Lue, d: DessinsDeLHote): Page {
   const { scene, objet, deroule, ouvrir } = lue, duPlan = scene.plan?.progression;
   if (!duPlan) return touteLaProgression(lue, d);
   const toute = deroule === TOUT;
-  return { tete: enTeteDuRang(duPlan), corps: pxEtModes(duPlan, toute) + (toute ? touteLaProgression(lue, d).corps : etapesDuPlan(duPlan, objet, ouvrir, d)) };
+  return { tete: enTeteDuRang(duPlan), corps: pxEtModes(duPlan, toute) + (toute ? touteLaProgression(lue, d).corps : etapesDuPlan(duPlan, objet, ouvrir, d) + objetsDuPlan(duPlan, d)) };
 }
 
 function touteLaProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d: DessinsDeLHote): Page {
@@ -227,7 +227,7 @@ export function choseDuPlan({ plan }: Pick<FicheEnScene, 'plan'>, onglet: Onglet
   if (!plan || objet?.startsWith(DU_PROFIL)) return undefined;
   if (onglet === 'achats') return plan.achats?.choisi?.cle;
   if (onglet !== 'progression' || !plan.progression || deroule === TOUT) return undefined;
-  const cles = [...plan.progression.etapes, ...(plan.progression.passage ? [plan.progression.passage] : [])].map((e) => e.cle);
+  const cles = [...plan.progression.etapes, ...(plan.progression.passage ? [plan.progression.passage] : []), ...plan.progression.ensuite].map((e) => e.cle);
   return cles.find((cle) => cle === objet) ?? cles[0];
 }
 
@@ -273,7 +273,7 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
   const desFaits = puces(page).filter((p) => p.id.startsWith('fait/'));
   const gestes = v.elements.filter((e): e is Bouton | Choix => e.type === 'bouton' || e.type === 'liste');
   const offert = PRINCIPAUX.flatMap((id) => gestes.find((g): g is Bouton => g.type === 'bouton' && g.id === id && g.refus === null && !g.presse && !(id === 'porter' && v.ton === 'reussite')) ?? [])[0];
-  const etape = onglet === 'progression' && deroule !== TOUT ? [...scene.plan?.progression?.etapes ?? [], scene.plan?.progression?.passage].find((e) => e?.cle === objet) : undefined;
+  const etape = onglet === 'progression' && deroule !== TOUT ? [...scene.plan?.progression?.etapes ?? [], scene.plan?.progression?.passage, ...scene.plan?.progression?.ensuite ?? []].find((e) => e?.cle === objet) : undefined;
   const visee = etape && gestes.find((g): g is Bouton => g.type === 'bouton' && PRINCIPAUX.includes(g.id));
   const principal = visee ? { ...visee, libelle: etape.appel } : onglet === 'progression' && plan ? plan : offert ?? (plan?.refus === null ? plan : undefined);
   const combien = elementDe(v.elements, 'choix', 'combien');

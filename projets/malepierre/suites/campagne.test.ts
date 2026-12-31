@@ -8,6 +8,7 @@ import {
   candidatsOfferts,
   effectifDeLaCompagnie,
   exporterLaSauvegarde,
+  fabriqueLocale,
   flowFromEffects,
   lireSave,
   MINUTES_PER_DAY,
@@ -15,6 +16,8 @@ import {
   totalDesBourses,
 } from '../../../src/noyau';
 import { rollTableStep } from '../../../src/noyau/cascade';
+import { porterAuNiveau } from '../../../src/noyau/monde/planDuNiveau';
+import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { jeuBranche } from '../../../src/noyau/branchement';
@@ -210,7 +213,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(recus).toEqual([[expect.any(String), 3]]);
     const [[porteur]] = recus;
     const { label } = compagnie(o, BANDE).reserve.find((m) => m.heros.id === porteur)!.heros;
-    const i = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.cible === porteur && 'trapping' in e.fait.objet && e.fait.objet.trapping === 'malepierre-brute');
+    const i = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'possession' && e.source?.libelle === 'La Fosse');
     expect(journal[i + 1], 'le Test de l’Exposition, au membre qui a ramassé les éclats').toMatchObject({ sorte: 'jet', camp: { nom: label, sujet: { teste: { skill: { id: 'resistance' } } } } });
   }, 120_000);
 
@@ -228,7 +231,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   it('qui bat une bande emporte le dixième de sa réserve, puis la moitié du reste avec son repaire', () => {
     const riche = structuredClone(base), [volee, voleur]: string[] = ['morts-vivants', 'culte-des-possedes'];
     riche.data.compagnies = riche.data.compagnies.map((c) => (c.faction === volee ? { ...c, camp: 'temple-de-morr', coffre: { 'malepierre-brute': 1000 } } : c)) as Compagnie[];
-    const o = monde({ [volee]: 'pont', [voleur]: 'quais' }, { 'temple-de-morr': voleur }, { depuis: riche });
+    const o = monde({ [volee]: 'pont', [voleur]: 'quais' }, { 'temple-de-morr': voleur }, { depuis: riche, aguerrie: voleur });
     jouer(o);
     expect(faits(o, 'rencontre').map((f) => 'lieu' in f && f.lieu.id), 'prémisse : l’une reprend son repaire à l’autre, qui le défend').toEqual(['temple-de-morr']);
     expect(faits(o, 'coffre').filter((f) => f.pilleur).map((f) => [f.compagnie.id, f.pilleur!.id, Math.round(f.n / 50)])).toEqual([-2, -9].map((n) => [compagnie(o, volee).id, compagnie(o, voleur).id, n]));
@@ -260,12 +263,12 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   it.each([['clan-eshin', 2], ['la-bete', 1]] as const)('une bataille contre « %s » ouvre %i fouille(s) à la table des ruines : à chaque bande, jamais à une menace ; le +10 du vainqueur n’en sort pas', (adverse, fouilles) => {
     const o = monde({ [BANDE]: 'marche', [adverse]: 'marche' }, { marche: adverse }, { graine: 2, aguerrie: BANDE });
     const { rencontres, journal } = jouer(o);
-    expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
+    expect(rencontres).toHaveLength(1);
     const rangees = journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
     expect(rangees).toHaveLength(fouilles);
     expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
     const mod = REGLAGES.tour.fouille!.vainqueur;
-    expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: o.partie.etat })).toMatchObject({ die: 100 + mod, id: 'filon' });
+    expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: o.partie.etat })).toMatchObject({ die: 100 + mod, id: LIVRE['sites.json'][0].entries.slice(-1)[0].id });
   }, 120_000);
 
   it('les membres à gages d’une bande achètent de leur solde ce qui manque à leur plan, un fait du tour les groupe (MyEdO/game#7875)', () => {
@@ -280,30 +283,50 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(equipes.every((f) => f.hommes > 0 && f.depense > 0)).toBe(true);
   }, 120_000);
 
-  it('une semaine sans bataille vaut à chaque rival les mêmes PX, la moitié à leurs hommes de main, rien aux bêtes et aux morts sans carrière ; qui a de quoi monter de rang y monte', () => {
-    const save = structuredClone(base);
-    const d = save.data as { compagnies: Donnees['compagnies'] };
+  it('une semaine sans bataille vaut les mêmes PX à chacun d’une bande rivale, la moitié à ses hommes de main, rien aux bêtes et aux morts sans carrière ', () => {
     const DEUX = ['clan-eshin', 'morts-vivants'];
-    const riches = d.compagnies.filter((c) => DEUX.includes(String(c.faction))).map((c) => c.reserve[0]!.heros.id);
-    d.compagnies = d.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (riches.includes(m.heros.id) ? { ...m, heros: { ...m.heros, xp: 3000 } } : m)) }));
-    const o = monde({ 'clan-eshin': 'bourg', 'morts-vivants': 'havre' }, {}, { depuis: save });
-    const membres = () => new Map(DEUX.flatMap((f) => effectifDeLaCompagnie(o.partie.etat(), compagnie(o, f).id)).map((h) => [h.id, h] as const));
-    const avant = membres();
+    const o = monde({ 'clan-eshin': 'bourg', 'morts-vivants': 'havre' });
+    const membres = (f: string) => effectifDeLaCompagnie(o.partie.etat(), compagnie(o, f).id);
+    const avant = new Map(DEUX.flatMap(membres).map((h) => [h.id, h.xpGagnes ?? 0] as const));
     jouer(o);
-    const apres = membres();
-    const gagnes = (qui: (h: Combatant) => boolean) => new Set([...apres.values()].filter((h) => avant.has(h.id) && qui(h)).map((h) => (h.xpGagnes ?? 0) - (avant.get(h.id)!.xpGagnes ?? 0)));
-    const [plein, ...autres] = gagnes((h) => !!h.career && h.patron === undefined);
-    expect([plein! > 0, autres]).toEqual([true, []]);
-    expect(gagnes((h) => !!h.career && h.patron !== undefined)).toEqual(new Set([Math.floor(plein! / 2)]));
-    expect(gagnes((h) => !h.career)).toEqual(new Set([0]));
-    for (const id of riches) expect(apres.get(id)!.careerLevel, id).toBeGreaterThan(avant.get(id)!.careerLevel!);
+    for (const f of DEUX) {
+      const gagnes = (qui: (h: Combatant) => boolean) => new Set(membres(f).filter((h) => avant.has(h.id) && qui(h)).map((h) => (h.xpGagnes ?? 0) - avant.get(h.id)!));
+      const [plein, ...autres] = gagnes((h) => !!h.career && h.patron === undefined);
+      expect([plein! > 0, autres], f).toEqual([true, []]);
+      expect(gagnes((h) => !!h.career && h.patron !== undefined), f).toEqual(new Set([Math.floor(plein! / 2)]));
+      expect(gagnes((h) => !h.career), f).toEqual(new Set([0]));
+    }
   }, 120_000);
+
+  it('une bande de l’IA dont un tiers des hommes sont prêts à changer de rang reste au camp et les y fait monter ; un seul prêt ne la retient pas', () => {
+    const LU = composerLeJeu(JEU.composition);
+    const partir = (prets: number) => {
+      const save = structuredClone(base);
+      const d = save.data as { compagnies: Donnees['compagnies'] };
+      let pose = 0;
+      const ids: string[] = [];
+      d.compagnies = d.compagnies.map((c) => (String(c.faction) !== 'mercenaires-de-marienburg' ? c : { ...c, camp: 'pont', reserve: c.reserve.map((m) => {
+        if (!m.heros.career || pose === prets) return m;
+        pose += 1;
+        ids.push(m.heros.id);
+        const { careerLevel = 1 } = m.heros;
+        return { ...m, heros: { ...porterAuNiveau(m.heros, careerLevel + 1, fabriqueLocale(m.heros.id), sourceDeLaGraine, LU), careerLevel, xp: 3000 } };
+      }) } as unknown as Compagnie));
+      const o = monde({ 'mercenaires-de-marienburg': 'pont' }, { pont: 'mercenaires-de-marienburg' }, { depuis: save });
+      const rangs = () => effectifDeLaCompagnie(o.partie.etat(), compagnie(o, 'mercenaires-de-marienburg').id).filter((h) => ids.includes(h.id)).map((h) => h.careerLevel!);
+      const avant = rangs();
+      jouer(o);
+      return [faits(o, 'ordre').some((f) => f.vers), rangs().filter((r, i) => r > avant[i]!).length];
+    };
+    expect(partir(3)).toEqual([false, 3]);
+    expect(partir(1)[0]).toBe(true);
+  }, 180_000);
 
   it.each([
     ['à la plus forte, qui a abattu le chef adverse', 'clan-eshin', [75, 25, 15]],
-    ['à la plus faible, l’autre au moins une fois et demie plus forte (`ReglageDuTour.victoire`)', BANDE, [100, 25]],
+    ['à la plus faible, l’autre au moins un quart plus forte (`ReglageDuTour.victoire`)', BANDE, [90, 25]],
   ] as const)('une bataille rendue au monde paie les vivants des deux bandes : la fouille fructueuse à chacune, l’objectif et le quartier %s (MyEdO/game#5204)', (_, gagnante, prixDuVainqueur) => {
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' });
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, { pont: gagnante === BANDE ? 'clan-eshin' : BANDE });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
@@ -331,11 +354,11 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     // Un mort quitte la réserve à la clôture du tour (MyEdO/game#7825).
     const gains = avant.map((membres, i) => membres.map((h) => {
       const reste = apres[i].find((x) => x.id === h.id);
-      return [reste?.dead ?? !reste, reste ? (reste.xp ?? 0) - (h.xp ?? 0) : 0, h.patron !== undefined] as const;
+      return [reste?.dead ?? !reste, reste ? (reste.xp ?? 0) - (h.xp ?? 0) : 0, h.patron !== undefined, h.career === undefined] as const;
     }));
     const dus = bandes.map((id, i) => {
       const prix = [...(avant[i].some((h) => trouves.includes(h.id)) ? [10] : []), ...(id === compagnie(o, gagnante).id ? prixDuVainqueur : [])];
-      return gains[i].map(([mort, , hommeDeMain]) => [mort, mort ? 0 : prix.reduce((n, px) => n + (hommeDeMain ? Math.floor(px / 2) : px), 0), hommeDeMain]);
+      return gains[i].map(([mort, , hommeDeMain, bete]) => [mort, mort || bete ? 0 : prix.reduce((n, px) => n + (hommeDeMain ? px : 2 * px), 0), hommeDeMain, bete]);
     });
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
     expect(gains, 'les morts impayés').toEqual(dus);

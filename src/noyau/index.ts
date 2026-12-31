@@ -1055,7 +1055,8 @@ export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { casesDuDeploiement, combattantsAPlacer } from './deploiement';
 export { planEnVue, type EtapeEnVue } from './planEnVue';
 export { pretAPasserDeNiveau } from './verdictsDInterlude/carriere';
-export { achatsEnVue, besoinsDeLaBande, quiVeutQuoi, type AchatsDuRang, type BesoinDeLaBande, type VenteEnVue } from './achatsEnVue';
+export { manqueASaBourse, primeEnVue } from './prime';
+export { achatsEnVue, besoinsDeLaBande, type AchatsDuRang, type BesoinDeLaBande, type VenteEnVue } from './achatsEnVue';
 export { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
 export { objetQuiExpose } from './clockHooks';
 export {

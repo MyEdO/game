@@ -405,7 +405,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 .gs-semaines { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); margin-left: calc(10 * var(--u)); }
 .gs-semaines > svg { width: 1.1em; height: 1.1em; color: var(--gs-or); }
 .gs-page > .gs-achats { display: grid; gap: calc(7 * var(--u)); margin-top: calc(8 * var(--u)); }
-.gs-achats > .gs-du-rang { margin-bottom: calc(3 * var(--u)); }
+.gs-achats > :is(.gs-du-rang, h3) { margin-bottom: calc(3 * var(--u)); }
 .gs-achats > .gs-etape { min-height: calc(78 * var(--u)); }
 .gs-corps > .gs-de-lachat { list-style: none; padding: 0; }
 .gs-de-lachat > li { display: flex; justify-content: space-between; gap: calc(12 * var(--u)); padding: calc(7 * var(--u)) 0; border-bottom: 1px solid rgba(var(--gs-relief), .1); font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }

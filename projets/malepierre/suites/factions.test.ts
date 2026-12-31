@@ -63,6 +63,8 @@ const DEPARTS: Readonly<Record<Bande, string>> = {
   'bande-de-mordheim': 'bourg', 'mercenaires-de-marienburg': 'manoir-des-sorciers', 'soeurs-de-sigmar': 'roc', repurgateurs: 'executions',
   'culte-des-possedes': 'quais', 'clan-eshin': 'quartier-pauvre', 'morts-vivants': 'temple-de-morr', 'peaux-vertes': 'porte-ouest',
 };
+/** Les hommes que l'IA mène de plus qu'ailleurs. */
+const EN_PLUS: Partial<Record<Bande, number>> = { repurgateurs: 1, 'clan-eshin': 4, 'peaux-vertes': 2 };
 const CATALOGUE = composerLeJeu(COMPOSITION);
 const faction = (id: string) => entreeDe('factions', id, CATALOGUE)!;
 
@@ -72,15 +74,16 @@ describe('les relations et les troupes des huit bandes', () => {
     expect(BANDES.map((de) => BANDES.map((envers) => (de === envers ? '-' : faction(de).relations?.find((r) => r.faction.id === envers)?.attitude === 'hostile' ? 'H' : 'n')).join(''))).toEqual(MATRICE);
   });
 
-  it.each(BANDES)('« %s » : une liste d’un rang de moins que son effectif au plus, dont l’IA engage les sept premiers au départ, puis ses francs-tireurs, puis la suite jusqu’à onze', (id) => {
+  it.each(BANDES)('« %s » : une liste qui tient dans son effectif, dont l’IA engage les sept premiers au départ, puis ses francs-tireurs, puis la suite jusqu’à onze, et ses hommes en plus', (id) => {
     const { recrues } = PROFILS[`recrues-${id}`]!;
-    expect(recrues.length).toBeLessThanOrEqual(faction(id).effectifMax! - 1);
+    expect(recrues.length).toBeLessThanOrEqual(faction(id).effectifMax!);
     const { recrues: engagees, depart, effectif } = PROFILS[id]!;
     const estFranc = (r: (typeof engagees)[number]) => 'fiche' in r && francTireur({ creatureId: r.fiche.ref }, CATALOGUE) !== undefined;
     const francs = engagees.filter(estFranc);
     expect(francs.length).toBeGreaterThan(0);
-    expect([depart, effectif]).toEqual([7, 11]);
-    expect(engagees).toEqual([...recrues.slice(0, 7), ...francs, ...recrues.slice(7, 11)]);
+    const plus = EN_PLUS[id] ?? 0;
+    expect([depart, effectif]).toEqual([7 + plus, 11 + plus]);
+    expect(engagees).toEqual([...recrues.slice(0, 7 + plus), ...francs, ...recrues.slice(7 + plus, 11 + plus)]);
   });
 
   it.each(BANDES)('« %s » : chaque membre et chaque recrue porte un nom propre, à lui seul dans sa bande', (id) => {
@@ -355,7 +358,9 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(bandes).toHaveLength(BANDES.length);
     expect(bandes.filter((c) => !c.pilotage).map((c) => [c.faction, c.id])).toEqual([[F, s.compagnieDuGroupe]]);
     for (const c of bandes.filter((x) => x.pilotage)) {
-      expect(effectifDeLaCompagnie(s, c.id), `${c.faction} au départ`).toHaveLength(7);
+      const { recrues, depart } = PROFILS[c.faction!]!, membres = effectifDeLaCompagnie(s, c.id).map((h) => idDuMetier(h, s.catalogue));
+      expect(membres, `${c.faction} : les premiers de sa liste`).toEqual(recrues.slice(0, membres.length).map((r) => idDuMetier(leve(o.partie, r, 0, c.faction as Id<'faction'>), s.catalogue)));
+      expect(depart! - membres.length, `${c.faction} : à un près, que sa bourse ne paie pas`).toBeOneOf([0, 1]);
       expect(toBrass(bourseDeLaCompagnie(s, c.id)), `${c.faction} a payé les siens`).toBeLessThan(toBrass(JEU.richesseDeDepartDeCompagnie!) / 2);
     }
     expect(s.scene?.id).toBe(s.worldMap!.places.find((p) => p.id === DEPARTS[F])!.scene.id);
@@ -426,8 +431,8 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       if (lieu === 'bourg' || lieu === 'coupe-gorges') {
         const [lesGens, ...questions] = refusDesOffres(o, 'recruteur');
         expect(lesGens, lieu).toBe(REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null);
-        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit, ni les fidèles de Sigmar ni les morts n’y cherchent la comtesse`)
-          .toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin', !['soeurs-de-sigmar', 'repurgateurs', 'morts-vivants'].includes(F)] : []);
+        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit et le tireur de Skryre, ni les fidèles de Sigmar ni les morts n’y cherchent la comtesse`)
+          .toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin', F === 'clan-eshin', !['soeurs-de-sigmar', 'repurgateurs', 'morts-vivants'].includes(F)] : []);
       }
       if (lieu !== 'havre') auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     }

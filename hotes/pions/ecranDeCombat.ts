@@ -1587,6 +1587,7 @@ function dessinsDuPas(p: Pas): DessinsDeLHote {
       return q ? portrait(buste(q, q.camp), q.camp, { taille, choisi, sien: q.sien }) : '';
     },
     chevrons: (id) => pions.get(id)?.chevrons,
+    pret: () => false,
   };
 }
 

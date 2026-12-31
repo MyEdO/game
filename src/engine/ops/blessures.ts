@@ -210,7 +210,7 @@ export const OPS_DE_BLESSURES = {
     if (o.sequelle) { absorber(guerirLaSequelle(target, o.sequelle.id)); return; }
     const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countParDR));
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
-    if (!o.regeneration) absorber(regagnerLesCaracteristiques(target, (regain, rang) => (regain.soinDeCritique ? de(`regain.${rang}`) : 0)));
+    if (n > 0 && !o.regeneration) absorber(regagnerLesCaracteristiques(target, (regain, rang) => (regain.soinDeCritique ? de(`regain.${rang}`) : 0)));
     const operees = o.chirurgie ? surgeryTraumas(target).slice(0, n) : [];
     for (const plaie of operees) absorber([...removeSurgicalTrauma(target, plaie.uid, cat), ...releaseConditionLocks(target, 'surgery', cat, plaie.critiqueId ?? null)]);
     absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n - operees.length, cat));

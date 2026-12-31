@@ -36,7 +36,7 @@ const geste = ({ nom, touche, refus, precision, ...g }: GesteAuComptoir): GesteD
 
 function tuile(x: TuileAuComptoir, d: DessinsDeLHote): string {
   const attrs = `${x.jeu ? joue(x.jeu) : regarde({ choisi: x.id })} data-id="chose/${esc(x.id)}"${apercuDe(x.apercu)}`, prix = prixDeScene(x, d);
-  return x.voulue ? vouluDeScene({ tete: peinture(x.voulue.icone, d), nom: x.nom, sous: visagesDeScene(x.voulue.qui, d), fin: prix, attrs, tenue: x.tenue })
+  return x.voulue ? vouluDeScene({ tete: peinture(x.voulue.icone, d), nom: x.nom, sous: visagesDeScene(x.voulue.qui, d), fin: prix, attrs, tenue: x.tenue, coche: x.voulue.coche })
     : tuileDeScene({ nom: x.nom, precision: x.precision, prix, mention: x.mention, tenue: x.tenue, pale: x.pale, attrs });
 }
 

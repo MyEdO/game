@@ -59162,6 +59162,62 @@
       "x": 7,
       "y": 19
      }
+    },
+    {
+     "id": "gernot",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 13
+     },
+     "label": "Gernot Creuse-Profond",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "pilleur-de-tombes": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "fosses"
+     }
+    },
+    {
+     "id": "wolfram",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 11
+     },
+     "label": "Wolfram Kutscher",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "cocher": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "montures"
+     }
     }
    ],
    "dialogues": [],
@@ -64040,6 +64096,34 @@
      },
      "etablissement": {
       "id": "comptoir"
+     }
+    },
+    {
+     "id": "dietmar",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 15
+     },
+     "label": "Dietmar Trois-Doigts",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "soldat": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "aguerris"
      }
     },
     {
@@ -98917,6 +99001,34 @@
       "x": 7,
       "y": 6
      }
+    },
+    {
+     "id": "ruprecht",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 9
+     },
+     "label": "Ruprecht Halm",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-gris"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -124672,6 +124784,46 @@
      },
      "etablissement": {
       "id": "recruteur"
+     }
+    },
+    {
+     "id": "gratte-haie",
+     "kind": "personnage",
+     "pos": {
+      "x": 20,
+      "y": 12
+     },
+     "label": "Gratte-Haie",
+     "facing": "S",
+     "creature": {
+      "id": "goule"
+     },
+     "appearance": {
+      "species": "goule",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "aguerris"
+     }
+    },
+    {
+     "id": "bogg",
+     "kind": "personnage",
+     "pos": {
+      "x": 24,
+      "y": 16
+     },
+     "label": "Bogg Groin-Cassé",
+     "facing": "S",
+     "creature": {
+      "id": "guerrier-orc"
+     },
+     "appearance": {
+      "species": "orcs",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "montures"
      }
     }
    ],
@@ -187938,6 +188090,34 @@
      }
     },
     {
+     "id": "hanno",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 17
+     },
+     "label": "Hanno, le gardien des cages",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "montures"
+     }
+    },
+    {
      "id": "pourtour-tente-1",
      "kind": "prop",
      "decor": {
@@ -239209,6 +239389,34 @@
      "etablissement": {
       "id": "recruteur"
      }
+    },
+    {
+     "id": "jost",
+     "kind": "personnage",
+     "pos": {
+      "x": 20,
+      "y": 8
+     },
+     "label": "Jost Haferkamp",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "messager": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "montures"
+     }
     }
    ],
    "dialogues": [],
@@ -287132,6 +287340,15 @@
             "kind": "factionDuGroupe",
             "faction": {
              "id": "morts-vivants"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "peaux-vertes"
             }
            }
           }

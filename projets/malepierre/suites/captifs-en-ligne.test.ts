@@ -211,7 +211,7 @@ describe('les captifs d’une table', () => {
       expect(Object.fromEntries(dits)).toEqual(Object.fromEntries(['mise-a-mort', 'relaches', 'sacrifice-a-l-ombre', 'reveil-en-zombie', VENTE].map((sort, k) => [noms[k], sort])));
     }, 240_000);
 
-    it('ce qu’elle y gagne : 50 PX à son chef, un zombie sans gages, le prix de l’esclave', () => {
+    it('ce qu’elle y gagne : 100 PX à son chef, un zombie sans gages, le prix de l’esclave', () => {
       const { ids: [, , culte, mortsVivants, eshin], captifs: [, , sacrifie, releve, vendu] } = mondeDesGardiennes(0);
       const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
       const finir = (gardien: string, id: string) => {
@@ -223,7 +223,7 @@ describe('les captifs d’une table', () => {
       const pxDuChef = () => chefDeBande(get(), culte)!.xp ?? 0;
       const avantLeSacrifice = pxDuChef();
       finir(culte, sacrifie);
-      expect(pxDuChef() - avantLeSacrifice).toBe(50);
+      expect(pxDuChef() - avantLeSacrifice).toBe(100);
       const avant = membres(get(), mortsVivants);
       finir(mortsVivants, releve);
       const neufs = effectifDeLaCompagnie(get(), mortsVivants).filter((h) => !avant.includes(h.id));

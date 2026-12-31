@@ -35,7 +35,7 @@ export function besoinsDeScene({ nom, besoins: { prets, lieux, choisi }, outils,
     tete: chevronsDuRangDeScene(p.niveau, 'prendre'), nom: p.nom, sous: semainesDeScene(p.semaines, d), fin: visagesDeScene([p.id], d), attrs: `data-a-progresser="${esc(p.id)}"`, tenue: false,
   })));
   const veulent = lieux.map((l) => rayon(l.nom, l.besoins.map((b) => vouluDeScene({
-    tete: peinture(b.icone, d), nom: b.nom, sous: visagesDeScene(b.qui, d), fin: b.ou ? prixDeScene(b.ou, d) : '', attrs: ouvre(b.cle), tenue: b.cle === choisi?.cle,
+    tete: peinture(b.icone, d), nom: b.nom, sous: visagesDeScene(b.qui, d), fin: b.ou ? prixDeScene(b.ou, d) : '', attrs: ouvre(b.cle), tenue: b.cle === choisi?.cle, coche: b.coche,
   }))));
   const aller = choisi?.aller;
   return pageDeScene({
@@ -49,7 +49,7 @@ export function besoinsDeScene({ nom, besoins: { prets, lieux, choisi }, outils,
       }, d)).join('')}${ventesDeScene(choisi.ventes, d)}`,
       pied: choisi.dit ? `<p class="gs-dit-du-plan">${esc(choisi.dit)}</p>` : '',
     }, d) : ''}${aller ? `<div class="gs-conclure">${appelDeScene({
-      nom: aller.nom, touche: 'Entrée', fermee: aller.refus, attrs: aller.jeu ? `data-voulu="${esc(choisi!.cle)}" ${joue(aller.jeu)}` : `data-ouvrir="carte" data-quartier="${esc(aller.quartier!)}"`,
+      nom: aller.nom, touche: 'Entrée', fermee: aller.refus, dessine: aller.prix ? prixDeScene({ prix: aller.prix }, d) : undefined, attrs: aller.prix ? joue(aller.jeu!) : aller.jeu ? `data-voulu="${esc(choisi!.cle)}" ${joue(aller.jeu)}` : `data-ouvrir="carte" data-quartier="${esc(aller.quartier!)}"`,
     })}</div>` : ''}</div>`,
   });
 }

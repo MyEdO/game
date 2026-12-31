@@ -58,7 +58,8 @@ import {
   type PrixAuCoffre,
   type SensDuPrix,
   qualitesSues,
-  quiVeutQuoi,
+  besoinsDeLaBande,
+  type BesoinDeLaBande,
 } from '../noyau/index';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -86,7 +87,7 @@ export interface VueAuComptoir { nom: string; tenue: boolean; icone?: string; co
 /** Ce que la réserve de la bande donne : son image, son nom et combien. */
 export interface PrisALaReserve { icone: ReturnType<typeof iconeDeLObjet>; nom: string; n: number }
 /** Une chose au rayon ; `reserve` : ce qu'elle coûte à la réserve de la bande ; `apercu` : ce qu'en dit le livre ; `mention` : ce qui la distingue de ce qui se prend en rayon ; `pale` : elle n'est pas à prendre ; `voulue` : son image et les membres qui la veulent. */
-export interface TuileAuComptoir { id: string; nom: string; voulue?: { icone: string; qui: string[] }; precision: string | null; prix: Money | null; reserve?: PrisALaReserve[]; mention: string | null; tenue: boolean; pale: boolean; apercu?: Apercu; jeu?: JeuDeLHote }
+export interface TuileAuComptoir { id: string; nom: string; voulue?: { icone: string; qui: string[]; /** Elle coche une case de carrière à l'un d'eux. */ coche: boolean }; precision: string | null; prix: Money | null; reserve?: PrisALaReserve[]; mention: string | null; tenue: boolean; pale: boolean; apercu?: Apercu; jeu?: JeuDeLHote }
 export interface RayonAuComptoir { nom: string | null; tuiles: TuileAuComptoir[] }
 /** Un chiffre d'un membre, l'objet en main ; `ecart` : ce qu'il y gagne ou y perd sur ce qu'il a, « 0 » quand rien ne change, `null` sans rien à comparer. */
 export interface ChiffreDuMembre { valeur: string; nom: string; ecart: string | null; ton: 'mieux' | 'mal' | null }
@@ -275,7 +276,7 @@ function aDonner(s: Partie, m: Marchand, cat: Catalogue): Pick<Page, 'lignes' | 
   };
 }
 
-/** L'onglet de ce que la bande veut (`quiVeutQuoi`). MyEdO/game#5215 */
+/** L'onglet de ce que la bande veut (`besoinsDeLaBande`). MyEdO/game#5215 */
 export const RECOMMANDE = 'recommande';
 /** Au-delà, les trouvailles d'une recherche se comptent. */
 const TROUVAILLES_DITES = 3;
@@ -285,9 +286,9 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   type Article = (typeof parFamille)[number]['articles'][number];
   const montre = (a: Article) => regard.tout || a.chose?.manie !== false;
   const inconnu = (a: Article) => a.chose?.objet.identified === false;
-  const voulus = s.reglageDuTour?.lieutenants ? quiVeutQuoi(s, m.compagnie ?? s.compagnieDuGroupe) : new Map<string, string[]>();
+  const voulus = s.reglageDuTour?.lieutenants ? new Map(besoinsDeLaBande(s, m.compagnie ?? s.compagnieDuGroupe).map((b) => [b.id, b])) : new Map<string, BesoinDeLaBande>();
   const veut = (a: Article): string[] => {
-    const eux = a.recoursDeGuilde ? undefined : voulus.get(parseRefKey(a.id).id);
+    const eux = a.recoursDeGuilde ? undefined : voulus.get(parseRefKey(a.id).id)?.qui;
     return eux ? destinatairesDesAchats(s, m, cat, a.id).flatMap((h) => (eux.includes(h.id) ? [h.id] : [])) : [];
   };
   const demandes = new Map(parFamille.flatMap((f) => f.articles).map((a) => [a, veut(a)]));
@@ -308,7 +309,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const recherche = refusDe(s, 'chercher', true, cat);
   const arrivages = recherche ? s.merchantStocks[m.entityId]?.arrivages : undefined;
   const rayons = enRayons(articles, rayonDe, (a) => ({
-      id: a.id, nom: a.nom, ...(recommande ? { voulue: { icone: iconeDeLObjet({ trappingId: parseRefKey(a.id).id }, cat), qui: quiVeut(a) } } : {}), precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, ...aLaReserve(a.coffre ? [a.coffre] : [], cat), tenue: a.id === choisi?.id, pale: false,
+      id: a.id, nom: a.nom, ...(recommande ? { voulue: { icone: iconeDeLObjet({ trappingId: parseRefKey(a.id).id }, cat), qui: quiVeut(a), coche: voulus.get(parseRefKey(a.id).id)!.coche } } : {}), precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, ...aLaReserve(a.coffre ? [a.coffre] : [], cat), tenue: a.id === choisi?.id, pale: false,
       mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde')
         : inconnu(a) ? t('ecran.comptoir.magiqueInconnue') : estUneRarete(m, a.id, cat) ? t('ecran.comptoir.rarete') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
   }), parZone ? ZONES.map(duRayon) : []);
