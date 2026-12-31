@@ -11,11 +11,11 @@ const appel = async (methode, corps) => {
 const pris = { c: [], a: [] }
 // départ commun
 await new Promise((r) => setTimeout(r, Math.max(0, Number(process.env.DEPART) - Date.now())))
-for (let n = 0; n < 40; n++) {
-  const c = await appel('CacheService/CreateCacheEntry', { key: `essai-${run}-${essai}-${n}`, version: 'partage' })
+for (let n = 0; n < 60; n++) {
+  const c = await appel('CacheService/CreateCacheEntry', { key: `essai-${run}-${essai}-${n}`, version: 'a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5' })
   const d = await appel('ArtifactService/CreateArtifact', { workflow_run_backend_id: a, workflow_job_run_backend_id: b, name: `essai-${n}`, version: 4 })
   if (c[0] === 200 && /"ok":true/.test(c[1])) pris.c.push(n)
   if (d[0] === 200 && /"ok":true/.test(d[1])) pris.a.push(n)
-  if (n < 4 || c[0] >= 500 || d[0] >= 500 || c[0] === 429 || d[0] === 429) console.log(n, 'CACHE', ...c, '| ARTEFACT', ...d)
+  if (n < 6 || c[0] >= 500 || d[0] >= 500 || c[0] === 429 || d[0] === 429) console.log(n, 'CACHE', ...c, '| ARTEFACT', ...d)
 }
 console.log('PRIS cache', pris.c.join(' ')); console.log('PRIS artefact', pris.a.join(' '))
