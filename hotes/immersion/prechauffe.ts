@@ -1,4 +1,17 @@
-import { HalfFloatType, Light, type Material, Mesh, type Object3D, OrthographicCamera, type Scene, WebGLRenderTarget, type WebGLRenderer } from 'three';
+import {
+  DirectionalLight,
+  HalfFloatType,
+  Light,
+  type LightShadow,
+  type Material,
+  Mesh,
+  type Object3D,
+  OrthographicCamera,
+  PointLight,
+  type Scene,
+  WebGLRenderTarget,
+  type WebGLRenderer,
+} from 'three';
 import { LOIN_DE_L_OEIL } from './lumiere';
 
 /** La couche three des seuls maillages de l'envoi en cours. */
@@ -19,7 +32,13 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
   });
   const envois = [...parMatiere.values()].flatMap((maillages) =>
     Array.from({ length: Math.ceil(maillages.length / MAILLAGES_PAR_ENVOI) }, (_, i) => maillages.slice(i * MAILLAGES_PAR_ENVOI, (i + 1) * MAILLAGES_PAR_ENVOI)));
-  scene.traverse((o) => { if (o instanceof Light) o.layers.enable(COUCHE_DE_L_ENVOI); });
+  const ombres: LightShadow[] = [];
+  scene.traverse((o) => {
+    if (!(o instanceof Light)) return;
+    o.layers.enable(COUCHE_DE_L_ENVOI);
+    if (o instanceof DirectionalLight || o instanceof PointLight) ombres.push(o.shadow);
+  });
+  const ombrer = () => { rendu.shadowMap.needsUpdate = true; for (const ombre of ombres) ombre.needsUpdate = true; };
   const portee = LOIN_DE_L_OEIL;
   const oeil = new OrthographicCamera(-portee, portee, portee, -portee, -portee, portee);
   const cible = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
@@ -32,7 +51,7 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
     for (const [i, envoi] of envois.entries()) {
       for (const o of envoi) o.layers.enable(COUCHE_DE_L_ENVOI);
       rendu.setRenderTarget(cible);
-      rendu.shadowMap.needsUpdate = true;
+      ombrer();
       rendu.render(scene, oeil);
       rendu.setRenderTarget(null);
       for (const o of envoi) o.layers.disable(COUCHE_DE_L_ENVOI);
@@ -40,7 +59,7 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
       await respirer();
     }
   } finally {
-    rendu.shadowMap.needsUpdate = true;
+    ombrer();
     cible.dispose();
   }
 }

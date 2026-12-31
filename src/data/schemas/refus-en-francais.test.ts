@@ -13,7 +13,7 @@
  * appauvrir.
  */
 import { describe, it, expect } from 'vitest';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 import { clotureDImports, sourceALExecution, type Arc } from '../../../scripts/guards/lib/importGraph.mjs';
 import { readCorpus } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { validateDataset } from './validate';
@@ -22,6 +22,9 @@ import { catalogueDuProcessus } from '../catalogueDuProcessus';
 
 /** Les mots que zod prononce en ANGLAIS, toutes familles d'issue confondues (sa locale `en`). */
 const ANGLAIS = /\bInvalid\b|\bToo small\b|\bToo big\b|\bUnrecognized keys?\b|\bexpected\b|\breceived\b/;
+
+/** Le chemin absolu de `rel`, tel que la marche nomme ses modules (`clotureDImports`). */
+const posix = (rel: string): string => resolve(rel).split(sep).join('/');
 
 const copie = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -61,10 +64,14 @@ describe('les refus de schéma parlent français (#1588)', () => {
     expect(porteurs, 'périmètre sans ses témoins = faux vert : la garde ne mesurerait rien')
       .toEqual(expect.arrayContaining(['src/data/schemas/defs/scene/props.ts', 'src/noyau/persistance/bibliotheque.ts']));
 
-    // Cache PARTAGÉ : toutes les marches sont du MÊME régime (`typesEffaces`), et se recouvrent presque
-    // toutes — sans partage, chaque module de la grammaire est relu et re-résolu à chaque porteur.
+    // UNE marche depuis tous les porteurs, puis ses arcs remontés depuis la locale.
     const cache = new Map<string, Arc[] | null>();
-    const orphelins = porteurs.filter((f) => !clotureDImports([resolve(f)], { typesEffaces: true, cache }).has(LOCALE));
+    clotureDImports(porteurs.map(posix), { typesEffaces: true, cache });
+    const importeurs = new Map<string, string[]>();
+    for (const [abs, arcs] of cache) for (const { cible } of arcs ?? []) importeurs.set(cible, [...(importeurs.get(cible) ?? []), abs]);
+    const atteignent = new Set([posix(LOCALE)]);
+    for (const abs of atteignent) for (const importeur of importeurs.get(abs) ?? []) atteignent.add(importeur);
+    const orphelins = porteurs.filter((f) => !atteignent.has(posix(f)));
     expect(orphelins).toEqual([]);
   });
 });

@@ -21,7 +21,7 @@
 //   8. un ENSEMBLE de fichiers (`arbre`) remplace le disque : résolution, lecture, motifs d'`import.meta.glob` ;
 //      les spécificateurs non résolus se mémoïsent (`specificateurs`), et le graphe INVERSE se lit sur le cache.
 import { test } from 'node:test'
-import { API } from 'typescript/sync'
+import { API, Snapshot } from 'typescript/sync'
 import assert from 'node:assert/strict'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -92,7 +92,7 @@ test('les diagnostics explicites refusent un AST malformé sans ouvrir de sessio
 
 test('directImportsOf : AST et diagnostics préparés gardent les arcs sans session supplémentaire', () => {
   const racine = mkdtempSync(join(tmpdir(), 'imports-prepares-'))
-  const spy = espionner(API.prototype, 'close')
+  const spy = espionner(Snapshot.prototype, 'dispose')
   try {
     const rel = 'src/noyau/A.tsx'
     const text = "import {\n  X,\n} from '@/noyau/Cible';\nimport './Cible';\nconst faux = './Faux';\n"
@@ -134,7 +134,7 @@ test('effacement bundler : TSX/mts/cts, config héritée et erreurs refusées', 
 
 test('frontières : une session par niveau manquant, cycles et cache partagé sans reparse', () => {
   const racine = mkdtempSync(join(tmpdir(), 'imports-batch-'))
-  const spy = espionner(API.prototype, 'close')
+  const spy = espionner(Snapshot.prototype, 'dispose')
   try {
     for (const [nom, texte] of Object.entries({
       'a.ts': "import './b'; import './c';",

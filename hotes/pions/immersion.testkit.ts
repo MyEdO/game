@@ -2,19 +2,8 @@
  *  code du jeu. */
 import { afterEach, beforeEach, vi } from 'vitest';
 import * as immersion from '../immersion/immersion';
+import { gl } from '../kit/webgl.testkit';
 
-/** Un contexte WebGL 2 qui accepte tout et ne dessine rien : chaque constante y vaut son nom. */
-const gl: object = new Proxy({
-  getParameter: (nom: string) => nom === 'VERSION' ? 'WebGL 2.0' : /BOX|VIEWPORT/.test(nom) ? [0, 0, 1, 1] : 4096,
-  getContextAttributes: () => ({}),
-  getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
-  getProgramParameter: (_: object, nom: string) => nom === 'LINK_STATUS' || 0,
-  getProgramInfoLog: () => '',
-  getShaderInfoLog: () => '',
-  checkFramebufferStatus: () => 'FRAMEBUFFER_COMPLETE',
-} as Record<string | symbol, unknown>, {
-  get: (connus, nom) => connus[nom] ?? (/^[A-Z0-9_]+$/.test(String(nom)) ? nom : /^create|^getUniformLocation/.test(String(nom)) ? () => ({}) : () => null),
-});
 const toile: object = new Proxy({}, {
   get: (_, geste) => (...a: number[]) => /^(get|create)ImageData$/.test(String(geste)) ? { data: new Uint8ClampedArray(a[a.length - 2] * a[a.length - 1] * 4) } : toile,
   set: () => true,
