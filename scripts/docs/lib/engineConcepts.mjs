@@ -248,6 +248,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/premierEvite.ts', 'Premier État ou première Blessure Critique évité de la rencontre ou du jour'],
   ['src/engine/pick.ts', 'Sélection aléatoire pondérée'],
   ['src/engine/pieceDArmure.ts', 'Pièces d’armure portées : PA, Qualités en vigueur, sauvegardes'],
+  ['src/engine/lecteursDeQualites.ts', 'Qualités tenues par un objet, en propre ou de famille, et leurs passifs'],
   ['src/engine/polariteDesOps.ts', "Polarité des ops d'un sort (offensif, bénéfique, contrôle hostile)"],
   ['src/engine/policy.ts', 'Politique, règles optionnelles'],
   ['src/engine/polymorph.ts', 'Métamorphose, forme alternative'],

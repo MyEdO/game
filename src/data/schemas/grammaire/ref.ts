@@ -21,7 +21,7 @@ import { type CategorieCodexDuFichier } from '../_cles-de-dataset.generated';
 import { marquerProduit, produitDe } from './interne/produits';
 import { declarationDeFeuilleDId as declarationLue, declarerFeuilleDId, estFeuilleDId as feuilleLue, typeDeFeuilleDId as typeLu } from './interne/feuilles';
 import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSpec } from './interne/feuillesDeSpec';
-import { enfantsDe } from './descente';
+import { defDe, enfantsDe } from './descente';
 import { type FiltreDEspace } from './cle-d-espace';
 import { affinerAvecCatalogues, raffinementDeCatalogue } from './raffinement';
 import { cleDuMarqueur, DESIGNATIONS, lecteurCourant, lectureCourante, refusDe, type SousListe } from './lectures-d-ids';
@@ -580,7 +580,7 @@ export function recordDIds<T extends TypeEntite, V extends z.ZodType, S extends 
         ctx.addIssue({ code: 'invalid_key', origin: 'record', path: [cle], input: cle, issues: [repere], continue: true });
       }
     });
-  for (const controle of record._zod.def.checks!) CONTROLES_DE_MESURE.add(controle);
+  for (const controle of defDe(record)!.checks!) CONTROLES_DE_MESURE.add(controle as object);
   return record;
 }
 
