@@ -74,6 +74,7 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes) => {
+      const aLEntree = comptePorteursDeSuite(get());
       daterLesPosesSansHeure(get, set);
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
@@ -88,7 +89,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
       fireScheduledEffects(get, set);
       if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes, retenues: [] }]);
       else jouerLesEcheances(get, set, echeances, minutes, []);
-      return comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
+      return comptePorteursDeSuite(get()) > aLEntree ? MAIN_RENDUE : undefined;
     },
   } satisfies FabriqueDuNoyau;
 }
