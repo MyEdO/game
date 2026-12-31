@@ -16,6 +16,17 @@
  *
  * Périmètre : `SCAN_DIRS` (`src/data`, `scripts`, le commun des hôtes, les hôtes TypeScript et chaque projet,
  * `ZONES_HOTES_ET_PROJETS`, #6056). Aucun site n'y est admis.
+ *
+ * La forme BRUTE « <champ d'identité> === '<littéral>' », sans condition de liaison (`scanRawIdEqualities`) : elle ferme
+ * l'ÉVASION, `if (id === 'x')` réécrit en `xs.some((t) => t.id === 'x')`, qui éteint le garde principal sans rien
+ * assainir. Un porteur se lit par sa primitive (`hasTalent`, `hasTraitKey`, `hasQuality`, `hasCondition`, `estLEffet`,
+ * `hasSkillAdvance`, `augmentationsDe`, `refCouvre`), une entrée par son id (`entreeDe`), un comportement par un champ
+ * déclaré de sa donnée.
+ *
+ * COUVERTURE : le NOM du champ (`id`/`xxxId`/`ref`/`xxxRef`/`book`) sur un nœud d'ÉGALITÉ, et les CONSTANTES DE MODULE
+ * résolues (`const X = 'lit'` → `=== X`). Un alias RENOMMÉ (`const cle = t.id; cle === 'x'`) échappe aux DEUX gardes :
+ * angle mort mesuré et ASSERTÉ en test ci-dessous, avec les autres (destructuration renommée, `switch`/`includes`,
+ * `Object.is`, gabarit à substitution, champ hors convention).
  */
 import { afterAll, describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -31,19 +42,6 @@ import {
 import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
-
-/**
- * La forme BRUTE « <champ d'identité> === '<littéral>' », sans condition de liaison (`scanRawIdEqualities`) : elle ferme
- * l'ÉVASION, `if (id === 'x')` réécrit en `xs.some((t) => t.id === 'x')`, qui éteint le garde principal sans rien
- * assainir. Un porteur se lit par sa primitive (`hasTalent`, `hasTraitKey`, `hasQuality`, `hasCondition`, `estLEffet`,
- * `hasSkillAdvance`, `augmentationsDe`, `refCouvre`), une entrée par son id (`entreeDe`), un comportement par un champ
- * déclaré de sa donnée.
- *
- * COUVERTURE : le NOM du champ (`id`/`xxxId`/`ref`/`xxxRef`/`book`) sur un nœud d'ÉGALITÉ, et les CONSTANTES DE MODULE
- * résolues (`const X = 'lit'` → `=== X`). Un alias RENOMMÉ (`const cle = t.id; cle === 'x'`) échappe aux DEUX gardes :
- * angle mort mesuré et ASSERTÉ en test ci-dessous, avec les autres (destructuration renommée, `switch`/`includes`,
- * `Object.is`, gabarit à substitution, champ hors convention).
- */
 
 /** Les DEUX détecteurs passent sur le MÊME corpus, fichier par fichier et l'un après l'autre : un
  *  seul parcours de dossiers (`readCorpus`, primitive unique de marche de corpus source — les tests

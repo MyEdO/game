@@ -80,6 +80,17 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     banc.setState({ party: [hero('h', 'H')], scene: maquignonScene() });
     verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
+    banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'mule');
+    banc.getState().fenetreChoisir('marchand', 'payer', true);
+    const st = banc.getState();
+    expect(st.merchant!.pendingDistribution).toBeNull();
+    expect(st.possessions.map((p) => [p.nature, p.ownerId])).toEqual([['bete', 'h']]);
+  });
+
+  it('acheter un trapping ordinaire (harnachement) chez le maquignon passe par la même répartition', () => {
+    banc.setState({ party: [hero('h', 'H'), hero('h2', 'H2')], scene: maquignonScene() });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    banc.getState().ouvrirLeMarchand('pnj');
     const line = banc.getState().merchant!.stock.find((l) => l.id === 'selle-et-harnais');
     expect(line).toBeDefined();
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'selle-et-harnais');
