@@ -1256,6 +1256,7 @@
           "pierre-gardienne-attenuation",
           "pierre-gardienne-isolation",
           "pierre-gardienne-amplification",
+          "cercle-d-oghams",
           "ligne-de-force-artificielle"
         ],
         "source": {
@@ -1320,6 +1321,7 @@
           "pierre-gardienne-attenuation",
           "pierre-gardienne-isolation",
           "pierre-gardienne-amplification",
+          "cercle-d-oghams",
           "ligne-de-force-artificielle"
         ],
         "source": {

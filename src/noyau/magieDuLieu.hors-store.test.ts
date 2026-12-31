@@ -13,6 +13,7 @@ import { carteEcrite, ouSeTient, type MapRouteTrace, type Region, type WorldMap 
 import { magieDuLieu, phenomenesALaRonde } from './magieDuLieu';
 import { applyEffects } from './effets/effets';
 import {
+  campaignStart,
   MINUTES_PER_DAY,
   daysPerYear,
 } from '../engine/clock';
@@ -111,7 +112,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
       get().partirEnVoyage('r1', 'pied');
       draineCascade(get);
       expect(ouSeTient(get()), 'en route').toEqual({ route: 'r1' });
-      banc.setState({ gameTime: daysPerYear(get().catalogue) * MINUTES_PER_DAY });
+      banc.setState({ gameTime: campaignStart(get().catalogue) + daysPerYear(get().catalogue) * MINUTES_PER_DAY });
       expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee', dominantWinds: ['feu'] });
     });
 
@@ -123,7 +124,6 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
 
     it('une Tempête de Magie sur un autre lieu de la région élève la Saturation de toute la région', () => {
       ouvrirEnRegion({ saturationLevelId: 'normale' }, [scene('depart'), scene('arrivee', { phenomena: [{ id: 'tempete-de-magie' }] })]);
-      banc.setState({ gameTime: 0 });
       expect(magieDuLieu(get(), LANCEUR)).toEqual({ saturationLevelId: 'elevee' });
     });
   });

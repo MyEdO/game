@@ -239,8 +239,8 @@ function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: S
   const bien = bienDuPoste(get, caster, summon);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
   const parDR = summon.countParDR && { ...summon.countParDR, amount: valeurAuDR(summon.countParDR.amount, caster, opts, get().catalogue) };
-  const doubles = opts.spellId !== undefined && 'creature' in summon && phenomenesOuverts(magieDuLieu(get(), caster), get().catalogue).some(({ phenomene }) => phenomene.daemonsDoubled)
-    && fichesDuGroupe('demon', get().catalogue).some(({ id }) => id === summon.creature.id);
+  const doubles = opts.spellId !== undefined && 'creature' in summon && fichesDuGroupe('demon', get().catalogue).some(({ id }) => id === summon.creature.id)
+    && phenomenesOuverts(magieDuLieu(get(), caster), get().catalogue).some(({ phenomene }) => phenomene.daemonsDoubled);
   return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR) - manque) * (doubles ? 2 : 1);
 }
 

@@ -80,7 +80,7 @@ export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<Ar
  *  corrompu demeure. PUR. VDM 85 l.3-12, l.37, l.101 ; VDM 86 l.22, l.37, l.64, l.82 ; VDM 87 l.9, l.55-69 */
 export function palierDuLieu(env: Pick<MagicEnvironment, 'saturationLevelId' | 'phenomena'>, minute: number, cat: Catalogue, hausse = 0): string | undefined {
   const paliers = [...(cat['arcane-phenomena.json']?.saturationLevels ?? [])].sort((a, b) => a.ordre - b.ordre);
-  const sansEffet = paliers.find((p) => !p.testMods) ?? paliers[0], depart = findSaturationLevelById(env.saturationLevelId, cat) ?? sansEffet;
+  const sansEffet = paliers.find((p) => !p.testMods?.length) ?? paliers[0], depart = findSaturationLevelById(env.saturationLevelId, cat) ?? sansEffet;
   if (!depart || depart.corrupts) return env.saturationLevelId;
   const debut = campaignStart(cat), an = daysPerYear(cat) * MINUTES_PER_DAY, mois = collectionDuCatalogue('calendarMonths', cat).length;
   const lieu = (env.phenomena ?? []).flatMap(({ id, des, jusquA = Infinity }) => {
