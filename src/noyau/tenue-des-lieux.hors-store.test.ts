@@ -18,6 +18,8 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { WorldMap } from './worldMap';
 import { tenantDe } from '../engine/factions';
+import { evalCondition } from '../engine/flowCore';
+import { conditionCtxDe } from './bourseFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { avecLaPosition } from './compagnies';
 import { idDuTest } from './testDeScene.testkit';
@@ -78,6 +80,31 @@ describe('#5473 — `changerDeTenant`', () => {
     expect(tenantDuBourg()).toBeNull();
     expect(g().tenants).toEqual({ [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { faction: { id: LIGUE } }, [cleDuNoeud({ lieu: BOURG })]: null });
     expect(bourg()).toMatchObject({ tenant: { faction: { id: GUILDE } }, presences: [GUILDE] });
+  });
+
+  it('le lieu emmène les établissements que son tenant tenait en son nom, et laisse les autres à qui ils sont (MyEdO/game#7026)', () => {
+    const FORGE = etablissementDeTest('forge');
+    const services = [AUBERGE, FORGE].map((id) => ({ id, kind: { id: 'auberge' }, label: 'Fixture' })) as WorldMap['places'][number]['services'];
+    banc.setState({ worldMap: { ...carte(), places: [{ ...carte().places[0], services }] } });
+    const deLaForge = () => tenantDe(g(), { lieu: BOURG, etablissement: FORGE });
+    const tenue = { kind: 'etablissements', lieu: { lieu: { id: BOURG } }, sortes: ['auberge'], min: 1, duGroupe: true } as unknown as Condition;
+    const auGroupe = () => evalCondition(tenue, conditionCtxDe(g()));
+    jouer({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { compagnie: 'groupe' } } as GameOp);
+    expect(auGroupe(), 'sans tenant à lui, il suit son lieu').toBe(true);
+    jouer({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG }, etablissement: { id: AUBERGE } }, tenant: { compagnie: 'groupe' } } as GameOp,
+      { op: 'changerDeTenant', lieu: { lieu: { id: BOURG }, etablissement: { id: FORGE } }, tenant: { faction: { id: GUILDE } } } as GameOp);
+    jouer({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: LIGUE } } } as GameOp);
+    expect([tenantDeLAuberge(), deLaForge(), auGroupe()]).toEqual([null, { faction: { id: GUILDE } }, false]);
+  });
+
+  it('pose le tenant de ses établissements d’une sorte, et se refuse là où il n’y en a pas (MyEdO/game#7026)', () => {
+    banc.setState({ worldMap: { ...carte(), places: [{ ...carte().places[0], services: [{ id: AUBERGE, kind: { id: 'port-de-colonie' }, label: 'Fixture', niveau: 1 }] as never }] } });
+    const op = (sorte: string, tenant: object | null) => ({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, sorte: { id: sorte }, tenant }) as unknown as GameOp;
+    jouer(op('port-de-colonie', { faction: { id: LIGUE } }));
+    expect([tenantDeLAuberge(), tenantDuBourg()]).toEqual([{ faction: { id: LIGUE } }, { faction: { id: GUILDE } }]);
+    jouer(op('port-de-colonie', null));
+    expect(tenantDeLAuberge()).toBeNull();
+    expect(refusDe(op('monument', null))).toEqual({ motif: 'etablissementInconnu', id: 'monument' });
   });
 
   it('pose le héros d’un état de campagne, un PNJ, la compagnie du groupe', () => {

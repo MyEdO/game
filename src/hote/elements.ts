@@ -287,9 +287,10 @@ export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' |
  *  laquelle la rouvrir (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
  *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
- *  table d'une partie en ligne et le siège qu'il vise, le combat
+ *  table d'une partie en ligne et le siège qu'il vise, qui prend la suite du groupe anéanti (`heritier`, vrai : en reprenant ce que sa
+ *  compagnie tenait), le combat
  *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`), le combat fini à rejouer (`offreDeRejouer`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true } | { rejouerLeCombat: true };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { heritier: boolean } | { finDuCombat: true } | { rejouerLeCombat: true };
 
 /**
  * Un geste d'un clic.

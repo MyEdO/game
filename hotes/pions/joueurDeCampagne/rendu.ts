@@ -98,6 +98,8 @@ const rendreLeNiveau = (seance: Seance, s: ReturnType<typeof etat>, choisi: stri
     ] : [{ nom: seance.motDuRetour, touche: 'Échap', attrs: 'data-geste="niveau"' }],
   } }, seance.joueur.sceneDuDepart());
 };
+/** Le groupe anéanti a-t-il une halte où reprendre ? */
+const aUneHalte = (seance: Seance, s: ReturnType<typeof etat>): boolean => s.partyWiped && !!lireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT);
 export const rendre = (seance: Seance) => {
   seance.section.setAttribute('aria-busy', String(seance.calculDu));
   const s = etat(seance);
@@ -117,8 +119,8 @@ export const rendre = (seance: Seance) => {
   }
   // En route, avec l'employeur du groupe, ou tant qu'une séquence se joue, la carte du monde, la
   // fenêtre qui tient la main posée dessus ; pendant l'interlude, c'est lui qu'elle garde derrière elle.
-  const dit = recitDeLaFenetre(s), aRepris = !!dit && s.partyWiped && !!lireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT);
-  const recit = dit && aRepris
+  const dit = recitDeLaFenetre(s);
+  const recit = dit && aUneHalte(seance, s)
     ? { ...dit, 'recit.titre': dit['recit.titre'].map((e) => ({ ...e, elements: [...e.elements, ligne('suite/halte', t('ecran.enScene.halte'))] })) } : dit;
   const sequence = seance.calculDu || !!(s.pendingCascade || recit);
   const enMarche = employeur ? !disposition || disposition === 'ecranDuLieu' : !ici && !disposition;
@@ -166,7 +168,7 @@ export const rendre = (seance: Seance) => {
     montrerLaCarte(seance, suivie, seJoueEnScene(seance) && !employeur);
     seance.recusDits ||= !sequence;
     const enImages = seJoueEnScene(seance) ? recitEnScene(s) : null;
-    if (enImages) return seance.afficher({ type: 'recitDeScene', refus: seance.refus, recit: aRepris ? { ...enImages, suite: [...enImages.suite, t('ecran.enScene.halte')] } : enImages });
+    if (enImages) return seance.afficher({ type: 'recitDeScene', refus: seance.refus, recit: enImages });
     return seance.afficher(recit ? { type: 'recit', refus: seance.refus, zones: recit, surLaCarte: true } : sequence && !seance.calculDu ? { ...fenetre, surLaCarte: true } : { type: 'repos', refus: null });
   }
   const enCampagne = commencee(seance), faction = enCampagne ? undefined : seance.joueur.faction();
@@ -224,7 +226,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
     const choisie = toutes.find((x) => x.id === seance.origine) ?? toutes[0];
     posee({ type: 'repos', refus: null });
     if (!seance.origineDite) {
-      seance.grandeScene.montrerLeDepart(s, { origines: { origines: toutes, choisie: choisie.id, refus: seance.refus } }, choisie.scene);
+      seance.grandeScene.montrerLeDepart(s, { origines: { origines: toutes, choisie: choisie.id, retour: seance.heritage && { nom: t('ecran.suite.renoncer'), attrs: 'data-geste="renoncer"' }, refus: seance.refus } }, choisie.scene);
       return true;
     }
     const compose = s.party[0];
@@ -288,7 +290,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const fin = seance.calculDu || seance.panneau || seance.ouvert === 'carnet' || ((auJourLeJour(seance) || seance.tableEnLigne) && !disposition) ? null : finDeCampagneEnScene(s);
   if (fin) {
     seance.grandeScene.enFond(null);
-    posee({ type: 'recitDeScene', refus: seance.refus, recit: fin });
+    posee({ type: 'recitDeScene', refus: seance.refus, recit: aUneHalte(seance, s) ? { ...fin, suite: [...fin.suite, t('ecran.enScene.halte')] } : fin });
     return true;
   }
   if (seance.semaine && !seance.semaine.page.lancee() && !seance.calculDu && !seance.panneau) {

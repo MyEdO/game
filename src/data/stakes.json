@@ -4852,6 +4852,23 @@
     }
   },
   {
+    "id": "interlude-colere-des-cites",
+    "type": "stakes",
+    "label": "Colère des cités",
+    "cascade": "combat",
+    "template": "Vous gardez un objet que les Hommes-Lézards réclament. De 1 à 10, ils condamnent votre colonie.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 213,
+      "note": "Lustria 87 l.15"
+    }
+  },
+  {
     "id": "rangee-test",
     "type": "stakes",
     "label": "Test d'un événement tiré",

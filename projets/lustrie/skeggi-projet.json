@@ -614,6 +614,20 @@
       }
      ]
     }
+   },
+   {
+    "id": "porteur-de-la-playa",
+    "label": "Snorri, le porteur de la Playa",
+    "maison": "Valeur d’adaptation MyEdO/game#7026",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "engage",
+       "label": "Engagé"
+      }
+     ]
+    }
    }
   ],
   "ambitions": [
@@ -961,6 +975,17 @@
      "texte": "Un navire vous dépose à Skeggi"
     },
     "desc": "Après trois mois de mer, vous arrivez enfin à Skeggi, en Lustrie. La plage est pleine de monde. Des marchands vous crient dessus, on vous tire par la manche, on vous pousse.\n\nVous faites dix pas, et vous vous rendez compte que vous n’avez plus votre sac.",
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "etat",
+      "etat": "porteur-de-la-playa",
+      "value": "engage"
+     }
+    },
+    "refus": {
+     "texte": "Snorri ne porte plus de sacs sur la plage."
+    },
     "lieu": {
      "id": "playa"
     },
@@ -3772,15 +3797,28 @@
             ]
            },
            {
-            "kind": "effet",
-            "effet": {
-             "type": "engagerAGages",
-             "personne": {
-              "entite": {
-               "id": "snorri"
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "poserEtat",
+               "etat": "porteur-de-la-playa",
+               "value": "engage"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "engagerAGages",
+               "personne": {
+                "entite": {
+                 "id": "snorri"
+                }
+               }
               }
              }
-            }
+            ]
            }
           ]
          },
@@ -4168,15 +4206,28 @@
             ]
            },
            {
-            "kind": "effet",
-            "effet": {
-             "type": "engagerAGages",
-             "personne": {
-              "entite": {
-               "id": "snorri"
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "poserEtat",
+               "etat": "porteur-de-la-playa",
+               "value": "engage"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "engagerAGages",
+               "personne": {
+                "entite": {
+                 "id": "snorri"
+                }
+               }
               }
              }
-            }
+            ]
            }
           ]
          },
@@ -4335,15 +4386,28 @@
          "label": "« J’ai besoin d’un porteur. Tu viens ? »",
          "note": "Snorri rejoint votre groupe et se paie à la semaine",
          "flow": {
-          "kind": "effet",
-          "effet": {
-           "type": "engagerAGages",
-           "personne": {
-            "entite": {
-             "id": "snorri"
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "poserEtat",
+             "etat": "porteur-de-la-playa",
+             "value": "engage"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "engagerAGages",
+             "personne": {
+              "entite": {
+               "id": "snorri"
+              }
+             }
             }
            }
-          }
+          ]
          },
          "next": {
           "id": "engage2"
@@ -8217,6 +8281,46 @@
          "note": "Dix lances à porter par la mer. Vous les payez huit couronnes ici, Sabine vous en donne quatorze à Port Reaver"
         },
         {
+         "id": "port",
+         "label": "« Il y a un port, dans ma colonie. Il vous intéresse ? »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "!brask_trahie"
+           },
+           {
+            "kind": "tenant",
+            "lieu": {
+             "lieu": {
+              "id": "la-concession"
+             }
+            },
+            "tenant": {
+             "compagnie": "groupe"
+            }
+           },
+           {
+            "kind": "etablissements",
+            "lieu": {
+             "lieu": {
+              "id": "la-concession"
+             }
+            },
+            "sortes": [
+             "port-de-colonie"
+            ],
+            "min": 1,
+            "duGroupe": true
+           }
+          ]
+         },
+         "next": {
+          "id": "port"
+         }
+        },
+        {
          "id": "r3",
          "label": "« Comment devient-on riche, ici ? »",
          "next": {
@@ -9861,6 +9965,259 @@
         {
          "id": "r1",
          "label": "Prendre l’argent."
+        }
+       ]
+      },
+      {
+       "id": "port",
+       "desc": "« Oui. Ici, je paie une taxe à chaque caisse. Chez vous, je chargerais tranquille. »\n\n*Elle ouvre son livre de comptes.*\n\n« Vous me laissez votre port pendant deux mois, et je vous paie d’avance : huit couronnes. »",
+       "choix": [
+        {
+         "id": "oui",
+         "label": "« D’accord. Le port est à vous pour deux mois. »",
+         "note": "Huit couronnes tout de suite. Pendant huit semaines, vous n’exportez plus rien depuis votre colonie",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1920
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "changerDeTenant",
+               "lieu": {
+                "lieu": {
+                 "id": "la-concession"
+                }
+               },
+               "sorte": {
+                "id": "port-de-colonie"
+               },
+               "tenant": {
+                "faction": {
+                 "id": "maisonnee-du-negociant"
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "delayedEffect",
+             "afterDays": 64,
+             "flow": {
+              "kind": "sequence",
+              "etapes": [
+               {
+                "kind": "effet",
+                "effet": {
+                 "type": "ops",
+                 "on": "groupe",
+                 "ops": [
+                  {
+                   "op": "changerDeTenant",
+                   "lieu": {
+                    "lieu": {
+                     "id": "la-concession"
+                    }
+                   },
+                   "sorte": {
+                    "id": "port-de-colonie"
+                   },
+                   "tenant": null
+                  }
+                 ]
+                }
+               },
+               {
+                "kind": "si",
+                "condition": {
+                 "kind": "tenant",
+                 "lieu": {
+                  "lieu": {
+                   "id": "la-concession"
+                  }
+                 },
+                 "tenant": {
+                  "compagnie": "groupe"
+                 }
+                },
+                "alors": {
+                 "kind": "effet",
+                 "effet": {
+                  "type": "journal",
+                  "desc": "Les gens d’Aldegonde ont quitté le port de la Concession. Il est de nouveau à vous."
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "port-loue"
+         }
+        },
+        {
+         "id": "moi",
+         "label": "« Et si j’ai du bois à vendre, moi ? »",
+         "next": {
+          "id": "port-bois"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Non. Je garde mon port. »"
+        }
+       ]
+      },
+      {
+       "id": "port-bois",
+       "desc": "« Vous le garderez deux mois. Mes bateaux prendront toute la place, c’est pour ça que je paie. Si vous avez déjà un navire et des acheteurs, gardez votre port : vous y gagnerez plus que huit couronnes. »",
+       "choix": [
+        {
+         "id": "oui",
+         "label": "« D’accord. Le port est à vous pour deux mois. »",
+         "note": "Huit couronnes tout de suite. Pendant huit semaines, vous n’exportez plus rien depuis votre colonie",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1920
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "changerDeTenant",
+               "lieu": {
+                "lieu": {
+                 "id": "la-concession"
+                }
+               },
+               "sorte": {
+                "id": "port-de-colonie"
+               },
+               "tenant": {
+                "faction": {
+                 "id": "maisonnee-du-negociant"
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "delayedEffect",
+             "afterDays": 64,
+             "flow": {
+              "kind": "sequence",
+              "etapes": [
+               {
+                "kind": "effet",
+                "effet": {
+                 "type": "ops",
+                 "on": "groupe",
+                 "ops": [
+                  {
+                   "op": "changerDeTenant",
+                   "lieu": {
+                    "lieu": {
+                     "id": "la-concession"
+                    }
+                   },
+                   "sorte": {
+                    "id": "port-de-colonie"
+                   },
+                   "tenant": null
+                  }
+                 ]
+                }
+               },
+               {
+                "kind": "si",
+                "condition": {
+                 "kind": "tenant",
+                 "lieu": {
+                  "lieu": {
+                   "id": "la-concession"
+                  }
+                 },
+                 "tenant": {
+                  "compagnie": "groupe"
+                 }
+                },
+                "alors": {
+                 "kind": "effet",
+                 "effet": {
+                  "type": "journal",
+                  "desc": "Les gens d’Aldegonde ont quitté le port de la Concession. Il est de nouveau à vous."
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "port-loue"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Non. Je garde mon port. »"
+        }
+       ]
+      },
+      {
+       "id": "port-loue",
+       "desc": "*Elle compte les huit couronnes devant vous.*\n\n« Mes gens partent demain. Dans deux mois, ils s’en vont et vous reprenez le port. S’il vous arrive des ennuis là-bas, ce n’est pas à eux de se battre. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Entendu. »"
         }
        ]
       }
@@ -133852,6 +134209,17 @@
        "faction": {
         "id": "pirates-de-port-reaver"
        }
+      },
+      {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "la-concession"
+        }
+       },
+       "tenant": {
+        "compagnie": "groupe"
+       }
       }
      ]
     },
@@ -133919,6 +134287,17 @@
        "kind": "factionDuGroupe",
        "faction": {
         "id": "pirates-de-port-reaver"
+       }
+      },
+      {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "la-concession"
+        }
+       },
+       "tenant": {
+        "compagnie": "groupe"
        }
       }
      ]
@@ -134710,6 +135089,17 @@
        "faction": {
         "id": "pirates-de-port-reaver"
        }
+      },
+      {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "la-concession"
+        }
+       },
+       "tenant": {
+        "compagnie": "groupe"
+       }
       }
      ]
     },
@@ -134769,6 +135159,17 @@
        "kind": "factionDuGroupe",
        "faction": {
         "id": "pirates-de-port-reaver"
+       }
+      },
+      {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "la-concession"
+        }
+       },
+       "tenant": {
+        "compagnie": "groupe"
        }
       }
      ]

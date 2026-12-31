@@ -7,7 +7,7 @@
 import { texteDeLObjectif } from './chapitre';
 import {
   catalogueDu, cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, iconeDeLObjet, itemsEncumbrance, libelleDeSequelle, lignesPareilles,
-  issueEnVue, maxEncumbrance, nomEnVue, objetsDeLaLigne, pertesEnVue, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu, type PertesDuMembre,
+  issueEnVue, maxEncumbrance, nomEnVue, objetsDeLaLigne, pertesEnVue, refusDePrendreLaSuite, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu, type PertesDuMembre,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -263,10 +263,17 @@ export function recitEnScene(etat: Jeu & { catalogue?: Catalogue }): RecitEnScen
   };
 }
 
+/** Le groupe anéanti en scène, et qui peut en prendre la suite (`refusDePrendreLaSuite`), sous ce qu'il y perd. PUR. MyEdO/game#7026 */
+function aneantiEnScene(etat: Jeu, recit: RecitEnScene): RecitEnScene {
+  const suites = ([[true, 'ecran.suite.reprendre'], [false, 'ecran.suite.deRien']] as const)
+    .flatMap(([reprendre, nom]) => (refusDePrendreLaSuite(etat, reprendre) ? [] : [bouton(`suite/${reprendre}`, t(nom), { heritier: reprendre })]));
+  return suites.length ? { ...recit, suite: [...recit.suite, t('ecran.suite.perte')], geste: [...recit.geste, ...suites] } : recit;
+}
+
 /** La fin de la campagne en scène : ce que sa fenêtre en dit, ses morts au visage ; puis, close, la page qui rend le menu ; `null` hors
  *  d'elle. PUR. MyEdO/game#5325 ; MyEdO/game#7875 */
 export function finDeCampagneEnScene(etat: Jeu): RecitEnScene | null {
-  if (fenetreDuJeu(etat)?.cle === 'aneantissement') return recitEnScene(etat);
+  if (fenetreDuJeu(etat)?.cle === 'aneantissement') return aneantiEnScene(etat, recitEnScene(etat)!);
   const fin = termeDUneBande(etat)?.fin;
   const page = { victoire: !!fin && !fin.perdue, gains: [], pertes: [], vaincus: null, butin: [], sansButin: false };
   const r = fenetreDuJeu(etat)?.cle === 'finDeChapitre' ? etat.pendingChapterRecap : null;

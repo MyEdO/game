@@ -5,6 +5,7 @@
  * `groupe-evanoui-se-reveille` dit encore quand le groupe est perdu (`checkPartyWiped`).
  */
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { attendSonDestin } from './combat/hitModifiers';
 import { effectifDeLaCompagnie, membresDebout } from './compagnies';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { verserLesBourses } from './effets/butin';
@@ -15,11 +16,11 @@ import type { Get, Set } from './flowTypes';
 import { partagerLesSacs } from './partageDesSacs';
 import { lieuDuGroupe } from './worldMap';
 
-/** Ce que les gens du lieu font pour le groupe de `s` ; `null` : l'un des siens tient debout, ou nul ne peut venir. PUR. */
+/** Ce que les gens du lieu font pour le groupe de `s` ; `null` : l'un des siens tient debout ou choisit son Destin, ou nul ne peut venir. PUR. */
 export function secoursDu(s: Jeu): Flow | null {
   const secours = s.reglageDuTour?.secours, ici = lieuDuGroupe(s);
   if (!secours || !ici || s.battle || s.travelPlan || s.pendingCascade || s.dialogue || s.interlude || s.partyWiped) return null;
-  if (membresDebout(s, s.compagnieDuGroupe).length || s.party.every((h) => h.dead)) return null;
+  if (membresDebout(s, s.compagnieDuGroupe).length || s.party.every((h) => h.dead) || s.party.some((h) => attendSonDestin(s, h))) return null;
   return secours.lieux.find((x) => x.lieu === ici.id)?.flow ?? secours.ailleurs;
 }
 

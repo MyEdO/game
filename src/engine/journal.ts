@@ -711,6 +711,7 @@ export type RaisonDuRefus =
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'gesteOffertFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
+  | { motif: 'sansSuite' | 'rienAReprendre' }
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' | 'equipageABord' | 'aucunPosteAArmer' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }

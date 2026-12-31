@@ -15,6 +15,7 @@ import {
 import type { Jeu } from '../../../src/hote/elements';
 import { composer, consulter, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
 import { rendre } from './rendu';
+import { composerLaSuite, entrerALaSuite, renoncerALaSuite } from './heritier';
 import { changerDeNiveau, choisirLaFaction, jouerAuNiveau, revenirAuxFactions, vivreLaSemaineZero } from './semaineZero';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { calculer, commencerLaSemaine, ordonner, ouvrirLaSemaine, poserLeCoup, prendre, repartir, resoudre, tenter } from './tour';
@@ -60,6 +61,7 @@ function preparerAuDomaine(seance: Seance, jeu: Jeu): boolean {
 }
 /** Joue le geste `jeu` d'un élément de la page. */
 const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, jeu) ? undefined : 'quitter' in jeu ? laisser(seance)
+  : 'heritier' in jeu ? tenter(seance, () => composerLaSuite(seance, jeu.heritier))
   : 'roster' in jeu && 'importer' in jeu.roster ? importer(seance) : 'roster' in jeu && 'exporter' in jeu.roster ? exporter(seance, jeu.roster.exporter) : seance.semaine && !seance.panneau && !seance.semaine.page.lancee() && seance.semaine.page.prendre(jeu, seance.semaine.choisis) ? rendre(seance) : 'type' in jeu && jeu.type === NOM_DE_VERBE.cliquerLaCase ? marcher(seance, ...(jeu.args as [Parameters<typeof marcher>[1], string?]))
   : seJoueEnScene(seance) && !seance.visite && 'type' in jeu && jeu.type === NOM_DE_VERBE.fenetreValider && etat(seance).preparation ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau)))
   : seJoueEnScene(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.ordonner && (!auJourLeJour(seance) || seance.joueur.prendLeTour(jeu.args as Parameters<typeof seance.joueur.prendLeTour>[0])) ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau))) : tenter(seance, () => {
@@ -77,7 +79,9 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, je
   if (choixAborde(etat(seance), seance.aborde)) seance.aborde = null;
   const la = seance.joueur.lieu();
   if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') seance.joueur.ouvrirLaCreation(seance.panneau).forEach((c) => poserLeCoup(seance, c));
+  const brouillon = 'creation' in jeu && jeu.creation?.geste === 'engager' ? etat(seance).creation?.brouillon : undefined;
   poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau));
+  if (seance.heritage && brouillon && !etat(seance).creation) seance.heritage.brouillon = brouillon;
   if (!seance.visite) seance.refus = seance.joueur.suivre(jeu, seance.panneau, (c) => poserLeCoup(seance, c));
   if (seance.ouvert === 'pistes' || (seJoueEnScene(seance) && seance.joueur.lieu() !== la)) seance.ouvert = null;
   if (seance.semaine && 'type' in jeu && jeu.type === NOM_DE_VERBE.designerLeLieutenant) seance.semaine = { ...seance.semaine, choisis: [String(jeu.args[0])], volet: 'ordre' };
@@ -130,6 +134,7 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-geste="semaine-zero"]')) { tenter(seance, () => vivreLaSemaineZero(seance)); return true; }
   if (cible.closest('[data-geste="titre"]')) { quitter(seance); return true; }
   if (cible.closest('[data-geste="laisser"]')) { laisser(seance); return true; }
+  if (cible.closest('[data-geste="renoncer"]')) { tenter(seance, () => renoncerALaSuite(seance)); return true; }
   if (cible.closest('[data-geste="factions"]')) { tenter(seance, () => (seance.semaineZero ? revenirAuxFactions(seance) : rouvrir(seance, { graine: etat(seance).suiteDesBrouillons.graine }, seance.joueur.coeur(), undefined))); return true; }
   if (cible.closest('[data-geste="recrues-vues"]')) {
     seance.sujet = null;
@@ -152,7 +157,8 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (commence) { tenter(seance, () => {
     const non = seance.joueur.refusDuDepart();
     if (non) throw new Error(non);
-    seance.joueur.commencer((c) => poserLeCoup(seance, c), commence);
+    if (seance.heritage) entrerALaSuite(seance, commence);
+    else seance.joueur.commencer((c) => poserLeCoup(seance, c), commence);
   }); return true; }
   if (cible.closest('[data-geste="scene"]')) {
     seance.ouvert = null;

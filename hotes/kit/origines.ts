@@ -29,6 +29,8 @@ export interface VueDesOrigines {
   origines: readonly OrigineAChoisir[];
   /** L'origine montrée. */
   choisie: string;
+  /** Le geste qui rend la page d'où ce départ s'est ouvert, `null` sans elle. */
+  retour: { nom: string; attrs: string } | null;
   refus: string | null;
 }
 
@@ -87,13 +89,13 @@ const depart = (d: DessinsDeLHote, v: { titre: string; liste: string; heros: Her
 
 const rubrique = (nom: string, texte: string): string => `<h3>${nom}</h3><p>${esc(texte)}</p>`;
 
-export function origines({ origines: toutes, choisie, refus }: VueDesOrigines, d: DessinsDeLHote): string {
+export function origines({ origines: toutes, choisie, retour, refus }: VueDesOrigines, d: DessinsDeLHote): string {
   const vue = toutes.find((o) => o.id === choisie);
   return depart(d, {
     titre: MOTS.ou, heros: null, refus,
     liste: toutes.map((o) => ligneDeScene({ nom: o.titre, precision: o.sousTitre, attrs: `data-origine="${esc(o.id)}"`, tenue: o === vue })).join(''),
     recit: vue ? { titre: vue.titre, corps: `${alineas(vue.desc)}${rubrique(MOTS.vivre, vue.reserve ?? MOTS.chacun)}${vue.reserve && vue.prets.length ? rubrique(MOTS.prets, vue.prets.join(', ')) : ''}` } : null,
-    appel: { nom: MOTS.suite, attrs: `data-origine-dite="${esc(choisie)}"` }, discrets: [],
+    appel: { nom: MOTS.suite, attrs: `data-origine-dite="${esc(choisie)}"` }, discrets: retour ? [retour] : [],
   });
 }
 

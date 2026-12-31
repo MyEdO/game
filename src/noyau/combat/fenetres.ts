@@ -140,7 +140,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, tranchee.cause.assaillantId);
       } else if (hero && (tranchee === p ? issue === 'accepter' : hero.exitReason !== 'destin' && !(issue === 'survivre' && hero.id === p.heroId))) {
         mourant ??= tranchee;
-        defaite ||= !!hero.mortEnSuspens?.defaite;
+        defaite ||= !!hero.mortEnSuspens?.defaite || !get().pendingCascade; // sous une cascade, sa clôture la constate
         const mort: Applique = [];
         constaterDeces(hero, tranchee.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(tranchee.cause), mort, get().catalogue);
         journaliser(get, set, mort, 'mort', { actorId: hero.id });

@@ -342,6 +342,8 @@ export const refus = {
   'refus.patronMort': 'Ce patron est mort.',
   'refus.patronLie': 'Ce patron est lui-même l’homme de main d’un autre héros.',
   'refus.patronFrancTireur': 'Un franc-tireur ne commande personne.',
+  'refus.sansSuite': 'Personne ne prend la suite de cette partie.',
+  'refus.rienAReprendre': 'Votre compagnie ne tenait rien que l’on puisse reprendre.',
   'refus.celebreMort': 'Un franc-tireur célèbre qui est mort reste avec la bande.',
   'refus.aDesHommesDeMain': 'Ce héros a lui-même des hommes de main.',
   'refus.autreCompagnie': 'Ce patron est dans une autre compagnie.',

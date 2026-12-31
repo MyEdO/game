@@ -345,7 +345,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'etablissements': {
       const sortes = c.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou'));
       const { marque } = c;
-      const precisions = (c.deSonDieu ? t('codex.c.etablissements.deSonDieu') : '')
+      const precisions = (c.duGroupe ? t('codex.c.etablissements.duGroupe') : '') + (c.deSonDieu ? t('codex.c.etablissements.deSonDieu') : '')
         + (c.niveau === undefined ? '' : t('codex.c.etablissements.niveau', { niveau: c.niveau }))
         + (c.pour ? t('codex.c.etablissements.pour', { activite: refLabel('activities', c.pour, undefined, cat) }) : '')
         + (marque ? t(marque.min === undefined ? 'codex.c.etablissements.marque' : 'codex.c.etablissements.marque.compte', { marque: marqueNommee(c.sortes, marque.id, cat), min: marque.min ?? '' }) : '');

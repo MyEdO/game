@@ -70,7 +70,7 @@ type Monde = Jeu & CatalogueDeLaPartie & Pick<MachinerieDuNoyau, 'reserverDesIds
 const clesDeLaPartie = <K extends keyof EtatDeJeu>(cles: readonly K[], f: (cle: K) => EtatDeJeu[K]): Partial<Pick<EtatDeJeu, K>> => tableTotale(cles, f) as Partial<Pick<EtatDeJeu, K>>;
 
 /** Les clés de part `partie`, à l'état initial d'une partie à la minute `minute`. PUR. */
-function clesNeuves(minute: number): Partial<EtatDeJeu> {
+export function clesNeuves(minute: number): Partial<EtatDeJeu> {
   const neuf = etatInitialDuJeu(minute);
   return clesDeLaPartie((Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie'), (cle) => neuf[cle]);
 }

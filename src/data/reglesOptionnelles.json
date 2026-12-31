@@ -3908,6 +3908,17 @@
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
   },
   {
+    "id": "colere-des-cites",
+    "type": "reglesOptionnelles",
+    "label": "Colère des cités",
+    "citation": "Lustria 87 l.15",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": false,
+    "hint": "Entre deux aventures, dans sa colonie, un groupe qui garde un objet que réclament les Hommes-Lézards tire après les Événements : de 1 à 10 sur 1d100, la ruine de la colonie s’annonce. Désactivée : seule la table des Événements l’annonce.",
+    "maison": "Lustria 87 l.15 fait tomber la ruine au hasard des Événements, sans regarder ce que le groupe a pris. Le tirage et sa chance de 10 % sont une adaptation, MyEdO/game#7026."
+  },
+  {
     "id": "chaudiere-manquee",
     "type": "reglesOptionnelles",
     "label": "Chaudière : Test manqué",

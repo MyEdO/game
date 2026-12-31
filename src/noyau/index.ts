@@ -1166,6 +1166,7 @@ export {
   richesseDeDepartDe,
   simulerAchatsDeProgression,
 } from './partyFlow';
+export { refusDePrendreLaSuite } from './suiteDeLaPartie';
 export { ambitionsDuPorteur, optionsDuMembre } from './partyFlow';
 export {
   apercuDuHeros,

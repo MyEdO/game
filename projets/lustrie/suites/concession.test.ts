@@ -2,57 +2,50 @@
 /** La Concession : Griet et ses familles l'ouvrent au groupe, on y coupe du bois et on y bâtit, sa ruine s'annonce, se lève chez le prêtre du
  *  fleuve ou la vide. Lustria 86 l.17-64 ; Lustria 87 l.15 ; Lustria 88 l.11-41 ; MyEdO/game#7026 */
 import { describe, expect, it } from 'vitest';
-import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
-import { enScene } from '../../../src/hote/enScene';
-import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { garanti } from '../../../src/lib/garanti';
-import { bourseDeLaCompagnie, flowFromEffects, idDeLieuSchema, lireSave, toBrass } from '../../../src/noyau';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { trajetsDepuis } from '../../../src/noyau/carteEnVue';
-import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
 import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
+import { preparerLaSemaine } from '../../../src/hote/semaine';
+import { flowFromEffects, lireSave } from '../../../src/noyau';
+import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { partie } from '../skeggi';
-import { avec, conteur, type JoueurDeSkeggi } from './conteur.testkit';
+import { griefDeLOr } from './skeggi.testkit';
+import {
+  ICI,
+  PLACE,
+  PRIX,
+  RUINES,
+  SEMAINE,
+  TEMPLE,
+  aSwampTown,
+  auBois,
+  bois,
+  bourse,
+  fonder,
+  lieu,
+  nous,
+  reponses,
+  tenue,
+  type Raconte,
+} from './concession.testkit';
 
-const ICI = idDeLieuSchema.parse('la-concession'), TEMPLE = 'temple-du-fleuve';
-const PLACE = 'la-concession-place', RUINES = 'la-concession-rasee-place', PRIX = 9600, SEMAINE = 8 * 24 * 60;
-
-type Raconte = ReturnType<typeof conteur> & { j: JoueurDeSkeggi; s: JoueurDeSkeggi['o']['partie']['etat']; ops: (...ops: GameOp[]) => void; allerA: (lieu: string) => void; menacer: () => void };
-
-/** La partie d'un héros prêt à Swamp Town, de quoi fonder deux fois en bourse. */
-const aSwampTown = (jouer: (r: Raconte) => void): void => avec(partie.prets[0].id, (j, s) => {
-  const c = conteur(j, s, 'envie_riche');
-  const ops = (...liste: GameOp[]) => c.flow({ type: 'ops', on: 'groupe', ops: liste });
-  const allerA = (lieu: string) => ops({ op: 'deplacerCompagnie', vers: { lieu: { id: lieu as never } } });
-  const menacer = () => { allerA(ICI); ops({ op: 'annoncerLaRuine' }); };
-  ops({ op: 'money', montant: { brass: 2 * PRIX } });
-  allerA('swamp-town');
-  jouer({ ...c, j, s, ops, allerA, menacer });
-});
-
-const lieu = ({ s }: Raconte) => garanti(s().worldMap!.places.find((p) => p.id === ICI), ICI, 'lieu de Skeggi');
-const bois = ({ s }: Raconte) => (s().fretDesLieux[ICI] ?? []).filter((l) => l.cargoId === 'bois-mer').reduce((n, l) => n + l.enc, 0);
 const visibles = ({ s }: Raconte) => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id);
-const bourse = ({ s }: Raconte) => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
-const tenue = ({ s }: Raconte) => s().tenants[ICI];
-const nous = ({ s }: Raconte) => ({ compagnie: { id: s().compagnieDuGroupe } });
-/** Les habitants du lieu mis à l'abattage. */
-const auBois = ({ s }: Raconte) => (s().postesDesLieux[ICI]?.travaux?.abattage?.equipe?.milice ?? []).reduce((n, l) => n + l.count, 0);
-const reponses = ({ s }: Raconte) => enScene(s())!.conversation!.reponses.map((x) => x.id);
-
-/** Le groupe paie à Griet ce qui manque aux familles, puis la quitte. */
-function fonder(r: Raconte): void {
-  r.parler('swamp-town-place', 'griet', 'r3', 'r1');
-  r.clore();
-}
 
 /** L'interlude d'une semaine s'ouvre au lieu, ses dés d'Événement tombés sur leur rangée sans effet. */
 function ouvrirLaSemaine(r: Raconte): void {
   expect(r.j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', semaines: 1 }]) }).refus).toBeUndefined();
   draineCascade(r.s, 60, poseSansEffet);
   expect(r.s().interlude, 'l’interlude s’ouvre').not.toBeNull();
+}
+
+/** Les tours passent au lieu jusqu'à la fin de la période ouverte à la minute `ouverte`. */
+function finirLaPeriode(r: Raconte, ouverte: number): void {
+  r.j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
+  while (r.s().gameTime < ouverte + 3 * SEMAINE) drainerCeQuiArrete(r.j.o, () => partie.jouerLeTour(r.j.o));
+  r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
 }
 
 /** Une semaine d'interlude où le meneur pratique `activite`. */
@@ -188,9 +181,7 @@ describe('la Concession', () => {
     r.menacer();
     semaine(r, 'deforestation');
     expect([r.s().ruinesAnnoncees[ICI], tenue(r)], 'la même période court encore').toEqual([true, nous(r)]);
-    r.j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
-    while (r.s().gameTime < ouverte + 3 * SEMAINE) drainerCeQuiArrete(r.j.o, () => partie.jouerLeTour(r.j.o));
-    r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
+    finirLaPeriode(r, ouverte);
     ouvrirLaSemaine(r);
     expect([r.s().ruinesAnnoncees[ICI], tenue(r) ?? null, lieu(r).effectif, lieu(r).services ?? [], bois(r)]).toEqual([undefined, null, undefined, [], 0]);
     expect(visibles(r), 'rasée, elle reste sur la carte').toContain(ICI);
@@ -213,44 +204,22 @@ describe('la Concession', () => {
     r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
     expect(r.s().scene?.id, 'rebâtie').toBe(PLACE);
   }), 180_000);
-});
 
-describe('le Capitole qu’on ne tient plus (Lustria 86 l.100)', () => {
-  const RIVAUX = 'pirates-de-port-reaver';
-  const rapaces = ({ s }: Raconte) => s().compagnies.filter((c) => c.pilotage?.pretention?.lieu === ICI);
-  const levees = ({ s }: Raconte) => s().faitsDuTour.filter(({ fait }) => fait.genre === 'levee' && fait.pretention).length;
-  const batir = (r: Raconte, ...sortes: string[]) => r.flow(...sortes.map((id) => ({ type: 'batir' as const, sorte: { id: id as never } })));
-  const unTour = (r: Raconte) => { r.j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never); drainerCeQuiArrete(r.j.o, () => partie.jouerLeTour(r.j.o)); r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never); };
-  const jusqua = (r: Raconte, tours: number, fini: () => boolean) => { for (let n = 0; n < tours && !fini(); n++) unTour(r); };
-
-  /** Un Capitole bâti sous sa réputation, puis le port et le monument perdus. */
-  const dechoir = (r: Raconte) => {
+  it('garder ce que les Hommes-Lézards réclament fait tirer la colère des cités, une fois par période, à son ouverture (Lustria 87 l.15)', () => aSwampTown((r) => {
     fonder(r);
     r.allerA(ICI);
-    batir(r, 'ferme', 'ferme', 'ferme', 'ferme', 'port-de-colonie', 'monument', 'lieu-de-divertissement', 'capitole');
-    unTour(r);
-    expect([lieu(r).services?.length, rapaces(r)], 'tenu, nul ne vient').toEqual([8, []]);
-    r.ops(...['port-de-colonie', 'monument'].map((id) => ({ op: 'detruireDesStructures', n: 1, sortes: [id], substitution: 'aucune' } as GameOp)));
-    expect(lieu(r).services?.length).toBe(6);
-    r.allerA('swamp-town');
-  };
-
-  it('des rivaux lèvent un équipage à leur port au premier mois qui passe et la prennent, elle seule ; Joost le dit, et le groupe qui y passe la semaine la reprend en son nom', () => aSwampTown((r) => {
-    const pris = () => { const t = tenue(r); return t != null && 'faction' in t; };
-    const vivre = () => {
-      r.ops(...Array.from({ length: 10 }, () => ({ op: 'giveTrapping', objet: { id: 'ration' } }) as unknown as GameOp));
-      for (const h of r.s().party) h.wounds = { ...h.wounds, cur: h.wounds.max } as typeof h.wounds;
+    const tiree = () => {
+      ouvrirLaSemaine(r);
+      for (let i = 0; i < 2; i++) r.j.o.partie.envoyer({ type: 'fenetreValider', args: ['interlude'] } as never);
+      draineCascade(r.s, 200, poseSansEffet);
+      expect(r.s().interlude).toBeNull();
+      return r.s().entreDeuxAventures!.tablesTirees?.includes('colere-des-cites') ?? false;
     };
-    dechoir(r);
-    jusqua(r, 6, () => { vivre(); return rapaces(r).length > 0; });
-    expect([rapaces(r).map((c) => [c.faction, c.pilotage?.pretention?.site]), levees(r)]).toEqual([[[RIVAUX, 'port-reaver']], 1]);
-    r.ops({ op: 'deplacerCompagnie', compagnie: { id: rapaces(r)[0].id }, vers: { lieu: { id: ICI } } } as unknown as GameOp);
-    jusqua(r, 3, () => { vivre(); return pris(); });
-    expect([tenue(r), r.s().tenants['swamp-town' as typeof ICI], lieu(r).services?.length]).toEqual([{ faction: { id: RIVAUX } }, undefined, 6]);
-    r.allerA(ICI);
-    r.parler(PLACE, 'joost', 'r1');
-    r.clore();
-    jusqua(r, 4, () => { vivre(); r.allerA(ICI); return !pris(); });
-    expect([tenue(r), r.s().compagnies.find((c) => c.id === r.s().compagnieDuGroupe)?.lieuxPerdus, lieu(r).services?.length]).toEqual([nous(r), [], 6]);
-  }), 240_000);
+    expect(tiree(), 'rien ne lui est réclamé').toBe(false);
+    r.flow({ type: 'giveTrapping', objet: { id: 'plaque-sacree' } });
+    r.s().party[0].items!.find((x) => x.trappingId === 'plaque-sacree')!.grief = griefDeLOr(r.s().gameTime);
+    expect(tiree(), 'la période est déjà ouverte').toBe(false);
+    finirLaPeriode(r, r.s().entreDeuxAventures!.ouverte);
+    expect(tiree()).toBe(true);
+  }), 120_000);
 });

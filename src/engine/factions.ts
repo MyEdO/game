@@ -232,6 +232,10 @@ export function tenantDe(etat: Pick<MondeEnLecture, 'worldMap' | 'tenants'>, ref
   return cle in etat.tenants ? etat.tenants[cle] ?? null : noeudDe(etat.worldMap, ref)?.tenant ?? null;
 }
 
+/** L'établissement `etablissement` du lieu `lieu` est-il tenu par le groupe (`tenuParLeGroupe`) : qui n'a pas de tenant à lui suit son lieu. */
+export const etablissementDuGroupe = (monde: Pick<MondeEnLecture, 'worldMap' | 'tenants'> & VueDuGroupe, lieu: IdDeLieu, etablissement: EtablissementCompte['id']): boolean =>
+  tenuParLeGroupe(monde, tenantDe(monde, { lieu, etablissement }) ?? tenantDe(monde, { lieu }));
+
 /** Le nombre de lieux que tient chaque faction tenante sur la carte du monde `monde` (`tenantDe`, le lieu seul, jamais ses
  *  établissements) ; une alliée n'y compte pas pour elle. MyEdO/game#7430 */
 export function lieuxTenusParFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants'>): ReadonlyMap<Id<'faction'>, number> {

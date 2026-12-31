@@ -40,6 +40,7 @@ import { rejoindreSonLieu, rentrerAuLieu } from '../garde';
 import { groupeVoitLaGarde } from '../renseignement';
 import { quitterLeLogement } from '../lieuDeLaReserve';
 import { delivrerLesCaptifsDe, verserLesRanconsDe } from '../prisonniers';
+import { finirLesAccordsDe } from '../accords';
 import { foyerDeLaMission, lieuxDeLaMission, missionFinie } from './conduite';
 import { idsDesMembres } from './rencontre';
 import { avecLeTour, journaliser } from './journal';
@@ -124,7 +125,7 @@ export function traceDesPartis(s: Jeu & CatalogueDeLaPartie, partis: readonly Co
 /** Retire la compagnie `c` de l'état, ce qu'elle et ses morts laissent soldé (`solderCeQuiSEnVa`), avec elle son trajet, son ordre, les ordres de la pister, ses rumeurs, les possessions de ses membres et leurs objectifs,
  *  ses morts nommés retenus (`Jeu.personnagesTenus`) ; sa faction sans plus aucune compagnie ni levée au réglage
  *  (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne (`tenantDeLaCompagnie`) et qui ne compte plus d'homme en
- *  armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur. Ses détenus passent à une compagnie de
+ *  armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur ; ce qu'elle ou ses membres tenaient en personne passe à `heritiere`, ou n'a plus de tenant ; ses accords finissent (`finirLesAccordsDe`). Ses détenus passent à une compagnie de
  *  la faction de `heritiere` (`reprendreLesDetenus`), les captifs qu'elle gardait sont délivrés, les rançons qu'elle a payées versées (`verserLesRanconsDe`). MyEdO/game#7224 ; MyEdO/game#7672 */
 function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<typeof reprendreLesDetenus>[1]): void {
   delivrerLesCaptifsDe(get, set, [c.id]);
@@ -133,12 +134,15 @@ function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<
   quitterLeTrajet(get, set, { compagnie: id });
   const membres = new Set(idsDesMembres(c));
   solderCeQuiSEnVa(get, set, membres, id);
+  finirLesAccordsDe(get, set, id);
   const s = get();
+  const passe = heritiere.id === id ? null : { compagnie: { id: heritiere.id } };
+  const tenus = Object.entries(s.tenants).filter(([, x]) => x && (('compagnie' in x && x.compagnie.id === id) || ('heros' in x && membres.has(x.heros.id)))).map(([noeud]) => [noeud, passe]);
   const eteinte = c.faction !== undefined && !s.reglageDuTour?.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== id && x.faction === c.faction);
   const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c) && nombreDHommes(p.effectif) === 0).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
   set((etat: Jeu) => ({
     compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)),
-    tenants: { ...etat.tenants, ...Object.fromEntries(liberes) }, rumeurs: etat.rumeurs.filter((r) => r.porteur !== id),
+    tenants: { ...etat.tenants, ...Object.fromEntries([...liberes, ...tenus]) }, rumeurs: etat.rumeurs.filter((r) => r.porteur !== id),
     ...traceDesPartis(s, effectifDeLaCompagnie(s, id), id),
   }));
   avecLeTour(set, (tour) => ({
@@ -224,8 +228,8 @@ export function retirerLaCompagnie(get: Get, set: Set, id: IdDeCompagnie, cause:
   else if (cause === 'quittee') journaliser(get, { genre: 'bande-partie', numero, compagnie });
   else if (cause !== 'videe') {
     if (!auRepaire) journaliser(get, { genre: 'oubli', numero, compagnie, membres: effectifDeLaCompagnie(s, id).flatMap((h) => (h.dead ? [] : [{ id: h.id, nom: nomDe(h) }])), ...(ou ? designeOu(s, ou) : {}) });
-  } else if (!neeCachee(s, c)) {
-    journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou!) });
+  } else if (ou && !neeCachee(s, c)) {
+    journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou) });
     if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s.worldMap, expedition.site), origine: expedition.fait });
   }
   rentrerAuLieu(get, set, c, s.tourDeCampagne?.trajets[id]?.vers.lieu);

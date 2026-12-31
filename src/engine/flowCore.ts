@@ -95,8 +95,8 @@ import {
   memeTenant,
   entrepriseGeree,
   etablissementDe,
+  etablissementDuGroupe,
   tenantDe,
-  tenuParLeGroupe,
   tenantDesigne,
   type CarteTenue,
   type MondeEnLecture,
@@ -679,7 +679,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const auLieu: ConditionCtx = { ...ctx, monde: { ...monde, lieuEvalue: lieu.id } };
       const vacants = structuresVacantes(lieu, monde);
       return siegesDuLieu(lieu, monde.cat).some(({ etablissement: { id }, tenueSi }) => !vacants.has(id) && evalCondition(tenueSi, auLieu, cat)
-        && tenuParLeGroupe(monde, tenantDe(monde, { lieu: lieu.id, etablissement: id })));
+        && etablissementDuGroupe(monde, lieu.id, id));
     }
     case 'presente': return !!ctx.monde && factionsPresentes(ctx.monde, refDeLieuDe(cond.lieu)).includes(cond.faction.id);
     case 'attitude': return !!ctx.monde && attitudeEnvers(ctx.monde, cond.faction.id, cond.relation.faction.id) === cond.relation.attitude;
@@ -703,7 +703,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieux = siens || !lieu ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
-        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
+        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id) && (!cond.duGroupe || etablissementDuGroupe(monde, l.id, s.id))
           && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
           && (!cultes || cultes.has(souche(s.dieu?.id, cat) ?? ''))
           && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
