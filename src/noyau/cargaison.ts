@@ -34,7 +34,7 @@ import {
 import { bulkCarriers, naviresAuPort, primaryCargoCarrier, vueDuMarche } from './carriers';
 import { prixDeCargaisonLocale } from './negoceDeCargaison';
 import { partialSurchargePct } from '../engine/landCargo';
-import { buySellerDR } from '../engine/seaVoyage';
+import { drDesCampsALAchat, type DRDesCampsALAchat } from '../engine/seaVoyage';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CargoCarrier, CargoLot } from '../engine/cargo';
 import type { Money } from '../engine/money';
@@ -49,7 +49,7 @@ export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'cons
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
  *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 54 l.71-76), le refus, les DR que le vendeur ajoute à son
  *  Marchandage (MDG 81 l.29-35). */
-export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDuVendeur?: number }
+export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDesCamps?: DRDesCampsALAchat }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
@@ -101,7 +101,7 @@ const PORT: FormuleDeMarche = {
   porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => auPort(s, c.id)),
   devis: (s, porteurId, cargoId, enc, cat) => {
     const { offre, ...d } = devisDAchatEnPort(s, porteurId, cargoId, enc);
-    return { ...d, drDuVendeur: offre ? buySellerDR(d.enc < offre.enc, offre.surplus, cat) : 0, variations: variationsDe([['region', pourcentRegional(s, s.port?.placeId, cargoId, cat)], ['remise', -(offre?.remisePct ?? 0)], ['consigne', offre?.marchandage?.pct]]) };
+    return { ...d, ...(offre ? { drDesCamps: drDesCampsALAchat(d.enc < offre.enc, offre.surplus, cat) } : {}), variations: variationsDe([['region', pourcentRegional(s, s.port?.placeId, cargoId, cat)], ['remise', -(offre?.remisePct ?? 0)], ['consigne', offre?.marchandage?.pct]]) };
   },
   refusDuPorteur: (s, porteurId) => (auPort(s, porteurId) ? null : { motif: 'horsDuNavire' }),
   devisDeVente: devisDeVenteAuPort,

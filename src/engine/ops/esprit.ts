@@ -1,6 +1,14 @@
 
 import { afflictionsFinies, dUnSort, entreeSansObjet, rangDeLaPose, rangDuTraitARetirer } from './sansObjet';
-import { effectivePsychTraits, isPsychAfflictionActive, possedeLeTraitPsy, psychResolution, suppressPsychTraits, traitOuRemplacant } from '../psychology';
+import {
+  effectivePsychTraits,
+  isPsychAfflictionActive,
+  possedeLeTraitPsy,
+  psychologiesEclipsees,
+  psychResolution,
+  suppressPsychTraits,
+  traitOuRemplacant,
+} from '../psychology';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { psychologieOfferte } from '../psych/registry';
 import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree } from './contexte';
@@ -74,6 +82,7 @@ export const OPS_DE_L_ESPRIT = {
     const apres = isPsychAfflictionActive(next, cat);
     if (avant !== apres) emettre(target, { genre: 'psychologie', ...sur(target), id: type, valeur: apres ? 1 : -1 });
     const entre = !avant && apres;
+    if (entre) sortie.push(...psychologiesEclipsees(target, cat)); // LDB 21 l.21
     // L'échéance que la pose déclare : l'effet porteur met fin, à son expiration, à l'entrée de même identité. LDB 09 l.204
     if (o.durationRounds != null || o.jusquALaFinDuProchainTour) {
       const fin: GameOp = { op: 'endPsych', psychType: o.psychType, ...(o.sourceId !== undefined && o.cause ? { sourceId: o.sourceId, cause: o.cause } : {}) };
@@ -235,8 +244,9 @@ export const OPS_DE_L_ESPRIT = {
     const jet = declares.length ? lecteurDe(rang, declares)('degats') : null;
     sortie.push(...applyExposureFailure(target, exposureFailureRank(target, o.volet), jet, o.volet, ctx.now ?? 0, cat, perdre, 0, ctx.martyrDe?.(target)).log);
   },
-  suppressPsych: (o, { target, ctx, appliquer }) => {
+  suppressPsych: (o, { target, ctx, cat, appliquer, emettre, sur }) => {
     const duree = durationFromCtx(ctx);
+    const actives = (target.psychState ?? []).filter((p) => isPsychAfflictionActive(p, cat));
     target.activeEffects = target.activeEffects ?? [];
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
@@ -244,6 +254,7 @@ export const OPS_DE_L_ESPRIT = {
       suppressedPsych: suppressPsychTraits(target),
     });
     appliquer(o, duree);
+    for (const p of actives) emettre(target, { genre: 'psychologie', ...sur(target), id: p.type, valeur: -1 });
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
     // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
@@ -270,15 +281,22 @@ export const OPS_DE_L_ESPRIT = {
     }
     appliquer(o, duree);
   },
-  // LDB 47 l.61 ; LDB 48 l.68
-  allegeance: (o, { target, ctx, cat, sortie, appliquer }) => {
+  // LDB 47 l.61 ; LDB 48 l.68 ; VDM 12 l.213, l.360-364 ; LSS 55 l.47, l.59
+  allegeance: (o, { target, ctx, cat, sujets, sortie, appliquer }) => {
     if (!ctx.caster) return;
-    const duree = durationFromCtx(ctx);
-    appliquer(o, duree);
+    const duree = durationFromOp(o, ctx, sujets);
+    appliquer(sansDuree(o), duree);
+    if (o.conduite === 'camp') {
+      delete target.aiControlled;
+      target.activeEffects = target.activeEffects?.filter((e) => !e.allegeance);
+      return;
+    }
     target.activeEffects = [{
       label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-      allegeance: { camp: bandeDe(ctx.caster), ...(campOf(ctx.caster) === bandeDe(ctx.caster) ? {} : { bloc: campOf(ctx.caster) }), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+      allegeance: { ...(o.contre ? { camp: campOf(ctx.caster) === 'groupe' ? 'ennemis' : 'groupe', contre: o.contre } : { camp: bandeDe(ctx.caster), ...(campOf(ctx.caster) === bandeDe(ctx.caster) ? {} : { bloc: campOf(ctx.caster) }) }), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
+    if (o.contre) delete target.summon;
+    if (o.service) target.summon ??= { byId: ctx.caster.id, label: nomDeSource(ctx), ...(ctx.sourceSpellId ? { spellId: ctx.sourceSpellId } : {}) };
     if (o.portage) sortie.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
   },
   deitySkillMod: (o, { target, ctx, cat, sujets, appliquer, lecteurDe }, rang) => {

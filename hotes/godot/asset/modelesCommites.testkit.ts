@@ -4,12 +4,10 @@ import { join } from 'node:path';
 import { fichiersDuModele } from './modeles.ts';
 import { CACHE_DES_MODELES, DOSSIER_DES_MODELES, recupererModeles, type ModeleEpingle } from './release.ts';
 
-/** Prépare les modèles épinglés du projet sous un dossier de test, disponible jusqu'au retour de `lire`. */
-export async function avecModelesCommites<T>(
-  lire: (dossier: string, modeles: readonly ModeleEpingle[]) => T | Promise<T>,
-  { source = DOSSIER_DES_MODELES, cache = CACHE_DES_MODELES } = {},
-): Promise<T> {
+/** Pose les modèles épinglés de `source` sous un dossier de test, que `retirer` efface. */
+export async function poserLesModelesCommites({ source = DOSSIER_DES_MODELES, cache = CACHE_DES_MODELES } = {}): Promise<{ dossier: string; modeles: readonly ModeleEpingle[]; retirer: () => void }> {
   const dossier = mkdtempSync(join(tmpdir(), 'modeles-commites-'));
+  const retirer = (): void => rmSync(dossier, { recursive: true, force: true });
   try {
     const { manifeste, provenance, glb } = fichiersDuModele('');
     const noms = new Set(readdirSync(source));
@@ -18,9 +16,17 @@ export async function avecModelesCommites<T>(
       const glbDuManifeste = nom.endsWith(glb) && noms.has(fichiersDuModele(nom.slice(0, -glb.length)).manifeste);
       if (estMetadata || glbDuManifeste) copyFileSync(join(source, nom), join(dossier, nom));
     }
-    const modeles = await recupererModeles({ dossier, cache, journal: () => {} });
-    return await lire(dossier, modeles);
-  } finally {
-    rmSync(dossier, { recursive: true, force: true });
+    return { dossier, modeles: await recupererModeles({ dossier, cache, journal: () => {} }), retirer };
+  } catch (e) {
+    retirer();
+    throw e;
   }
+}
+
+/** Les modèles commités (`poserLesModelesCommites`), disponibles jusqu'au retour de `lire`. */
+export async function avecModelesCommites<T>(
+  lire: (dossier: string, modeles: readonly ModeleEpingle[]) => T | Promise<T>, options?: { source?: string; cache?: string },
+): Promise<T> {
+  const { dossier, modeles, retirer } = await poserLesModelesCommites(options);
+  try { return await lire(dossier, modeles); } finally { retirer(); }
 }

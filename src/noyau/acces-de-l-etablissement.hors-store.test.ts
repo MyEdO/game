@@ -13,6 +13,12 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
 import { refusDuRepos } from './restFlow';
 import { refusDeLaBoutique } from './merchantFlow';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { applyOps } from '../engine/ops';
+import type { Combatant } from '../engine/types';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MEMBRE = 'membre-du-club';
@@ -75,5 +81,26 @@ describe('un club fermé tant que le groupe n’en est pas membre', () => {
     expect(g().pendingRest?.lieu).toEqual({ nom: 'Le Club des Gentilshommes' });
     g().ouvrirLaBoutique('forge');
     expect(g().merchant?.entityId).toBe('lieu:bourg:forge');
+  });
+});
+
+describe('qui pue la malédiction, chacun l’évite (VDM 78 l.117)', () => {
+  /** L'effet que le premier tir du pistolet maudit laisse à son porteur. */
+  const puer = (c: Combatant) => {
+    const [tir] = garanti(entreeDe('qualities', 'puanteur-maudite', g().catalogue), 'puanteur-maudite', 'Qualité').effects!;
+    const { alors } = tir!.flow as unknown as { alors: { effet: { ops: GameOp[] } } };
+    applyOps(c, alors.effet.ops, { catalogue: g().catalogue, auteurId: null, idNeuf: idsDeTest, now: g().gameTime });
+  };
+
+  it('la boutique se ferme au groupe qui pue tout entier, s’ouvre à un compagnon sain, et à tous le lendemain', () => {
+    banc.setState({ flags: { [MEMBRE]: true } });
+    const [sain, ...autres] = g().party;
+    autres.forEach(puer);
+    expect(refusDeLaBoutique(g(), 'forge')).toBeNull();
+    puer(sain!);
+    g().ouvrirLaBoutique('forge');
+    expect([dernier(), g().merchant]).toEqual([expect.objectContaining({ motif: 'refuseDInteragir', qui: 'La Forge des Pairs' }), null]);
+    g().avancerLeTemps(MINUTES_PER_DAY + 1);
+    expect(refusDeLaBoutique(g(), 'forge')).toBeNull();
   });
 });

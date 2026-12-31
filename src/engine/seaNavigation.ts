@@ -38,6 +38,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import { progressionMovement } from './shipNavigation';
 import type { Combatant, Difficulty } from './types';
+import { estSousLeCiel, libelleDuCiel, type CielDeMer } from './ciel';
 import { testValue } from './skills';
 
 type FicheDeNavigation = Catalogue['sea-navigation.json'];
@@ -236,12 +237,23 @@ export function pursuitDistanceGain(baseM: number, dr: number, metresParPoint: n
   return base + findTableEntry(tables(seaNavigation).drDeltas, dr).delta;
 }
 
-/** Un bord d'une Poursuite à une manche : le Mouvement de son navire, le DR net de son Test de Navigation ; `arrete`, il n'avance pas. */
-export interface BordEnPoursuite { m: number; dr: number; arrete?: boolean }
+/** Un bord d'une Poursuite à une manche : le Mouvement de son navire, le DR net de son Test de Navigation, `rate` s'il est manqué (à 0 DR, la
+ *  rangée « –0 à –3 ») ; `arrete`, il n'avance pas. MDG 65 l.27-46 */
+export interface BordEnPoursuite { m: number; dr: number; rate: boolean; arrete?: boolean }
 
-/** Ce qu'une manche change à la Distance qui sépare la `cible` du `poursuivant` : ce que l'une avance, moins ce qu'avance l'autre. PUR.
- *  MDG 65 l.25-50 */
+/** Ce qu'une manche, de `roundsParManche` Rounds, change à la Distance qui sépare la `cible` du `poursuivant` : ce que l'une avance, moins ce
+ *  qu'avance l'autre. PUR. MDG 65 l.5, l.25-50 */
 export function ecartDeLaManche(cible: BordEnPoursuite, poursuivant: BordEnPoursuite, metresParPoint: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const avance = ({ m, dr, arrete }: BordEnPoursuite) => (arrete ? 0 : pursuitDistanceGain(m, dr + pursuitLowMPenalty(m, cat), metresParPoint, cat));
-  return avance(cible) - avance(poursuivant);
+  const avance = ({ m, dr, rate, arrete }: BordEnPoursuite) => {
+    const net = dr + pursuitLowMPenalty(m, cat);
+    return arrete ? 0 : pursuitDistanceGain(m, rate ? Math.min(net, -1) : net, metresParPoint, cat);
+  };
+  return navigationMaritime(cat).poursuite.roundsParManche * (avance(cible) - avance(poursuivant));
+}
+
+/** La Distance où un navire sème son Poursuivant au large, sous `ciel`. PUR. MDG 65 l.11-19 */
+export function echappementAuLarge(ciel: CielDeMer, cat: Catalogue = catalogueDuProcessus()): number {
+  const rangees = navigationMaritime(cat).poursuite.escapeDistances.filter(({ auLarge }) => auLarge?.some((ecrit) => estSousLeCiel(ciel, ecrit)));
+  if (!rangees.length) throw new Error(`sea-navigation.json › poursuite.escapeDistances : aucune rangée au large sous « ${libelleDuCiel(ciel, cat)} ».`);
+  return Math.max(...rangees.map(({ distance }) => distance));
 }

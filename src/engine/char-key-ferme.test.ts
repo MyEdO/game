@@ -73,8 +73,8 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
     { nom: 'creatures.char', schema: creaturesSchema, fixture: (carac) => creature({ char: { [carac]: 30 } }) },
     { nom: 'creatures.optionals[].grant[].characteristic', schema: creaturesSchema,
       fixture: (carac) => creature({ optionals: [{ note: 'swap', label: 'Octroi fixture', remove: [], grant: [{ characteristic: carac, value: 15 }] }] }) },
-    { nom: 'activities.tests[].characteristic', schema: activitiesSchema,
-      fixture: (carac) => [{ id: 'activite-fixture', type: 'activities', label: 'Activité fixture', icon: 'navigation/repos', contexts: ['voyage'], tests: [{ characteristic: carac }], source: SOURCE }] },
+    { nom: 'activities.test.characteristic', schema: activitiesSchema,
+      fixture: (carac) => [{ id: 'activite-fixture', type: 'activities', label: 'Activité fixture', icon: 'navigation/repos', contexts: ['voyage'], test: { characteristic: carac, difficulty: 'intermediaire' }, source: SOURCE }] },
     { nom: 'miscast.entries[].test.test.characteristic', schema: miscastSchema,
       fixture: (carac) => (versDisque(BIBLIOTHEQUE['miscast.json']) as readonly { entries: readonly { id: string; min: number; max: number; label: string }[] }[]).map((table, t) => (t ? table : {
         ...table, entries: table.entries.map((r, i) => (i ? r : { id: r.id, min: r.min, max: r.max, label: r.label, test: { test: { characteristic: carac, difficulty: 'accessible' }, echec: [] } })),

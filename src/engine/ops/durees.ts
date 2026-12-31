@@ -45,7 +45,7 @@ import { nomDe } from '../nom';
 import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from '../polymorph';
 import { applyActiveEffect } from '../effetsActifs';
 import { traitsPsyAuChoix } from '../psych/opsPsy';
-import { exemplaireSansEffet } from '../items/don';
+import { exemplaireSansEffet, leverDeLExemplaire } from '../items/don';
 import { rendreLesRetenus } from '../items/saisie';
 import { itemCapability } from '../capabilities';
 import { remettreEnEtat } from '../repair';
@@ -87,7 +87,7 @@ const porterLeSortDuTest = (o: OpDuSortDuTest, { target, ctx, sujets, appliquer 
   appliquer(passif, duree);
 };
 
-type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'porteeDuLien' | 'forbidFlee'>;
+type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'amplifieLesLumieres' | 'defenseParCaracteristique' | 'porteeDuLien' | 'forbidFlee'>;
 const porterLePassifDuContexte = (o: OpDePassifDuContexte, { target, ctx, sujets, source, appliquer, uidsRetenus }: ApplicationDOps) => {
   const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : o.op === 'inapercu' ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : durationFromCtx(ctx);
   const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'inapercu' ? sansDuree(o) : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
@@ -130,7 +130,7 @@ export const OPS_DE_LA_DUREE = {
   gesteOffert: (o, { target, ctx, sujets }) => {
     const { op: _op, sansEcheance, durationRounds: _rounds, effet, cumul, ...geste } = o;
     const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
-    poserUnPorteur(target, { gesteOffert: { ...geste, ...(cumul ? { cumul: { cible: Math.max(1, formuleDuCtx(cumul.drCible, sujets, ctx)), total: 0, atteint: cumul.atteint } } : {}), ...(viseLesCiblesDuSort(geste.flow) ? { cibles: ctx.ciblesDuSort ?? [] } : {}) }, ...(effet ? { effectId: effet } : {}) }, ctx, garanti(sansEcheance || duree.scale !== 'permanent' ? duree : undefined, 'gesteOffert', 'échéance de l’op ou durée de la source'));
+    poserUnPorteur(target, { gesteOffert: { ...geste, ...(cumul ? { cumul: { cible: Math.max(1, formuleDuCtx(cumul.drCible, sujets, ctx)), total: 0, atteint: cumul.atteint } } : {}), ...(viseLesCiblesDuSort(geste.flow) ? { cibles: ctx.ciblesDuSort ?? [] } : {}) }, ...(effet ? { effectId: effet } : {}), ...(ctx.sourceSpell ? { label: ctx.label ?? ctx.sourceSpell.label } : {}) }, ctx, garanti(sansEcheance || duree.scale !== 'permanent' ? duree : undefined, 'gesteOffert', 'échéance de l’op ou durée de la source'));
   },
   manoeuvreOfferte: (o, { target, ctx, source }) => {
     poserUnPorteur(target, { manoeuvreOfferte: { manoeuvre: o.manoeuvre.id, flow: o.flow }, ...(source ? { source } : {}) }, ctx);
@@ -161,12 +161,22 @@ export const OPS_DE_LA_DUREE = {
     const lire = (champ: string): number => deTombe(ctx, cleDeDe(rang, champ));
     for (const { champ, rolled, rangee: r } of desDuTirage(o, ctx, lire, objetsEnJeu())) {
       if (!r) continue;
-      if (o.table && o.memoriser) {
+      if (o.table && o.memoriser === 'destinee') {
         const rangee = garanti(r.id, o.table.id, 'rangée de Destinée');
         target.destinee = { nature: 'table', rangee };
         sortie.push(entreeDeDonnee({ category: 'effectTableRows', id: rangee }, { nature: 'destinee', nom: nomDe(target) }));
       }
-      absorber(applyOps(target, r.ops, imbrique({ rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}), ...(o.table && o.nonIdentifie ? { nonIdentifie: true } : {}) })));
+      // VDM 10 l.239
+      const marque = o.table && o.memoriser === 'marque' ? { label: garanti(r.label, o.table.id, 'libellé de Marque'), source: { kind: 'rangee' as const, id: garanti(r.id, o.table.id, 'rangée de Marque') } } : undefined;
+      if (marque && target.activeEffects?.some((e) => e.source?.kind === 'rangee' && e.source.id === marque.source.id)) {
+        absorber(applyOps(target, [{ op: 'incantationImparfaite', gravite: 'majeure' }], imbrique()));
+        continue;
+      }
+      if (r.consequence && !marque) throw new Error(`rollTable : la conséquence de la rangée « ${r.id} » ne se joue pas ici.`);
+      if (marque) (target.activeEffects ??= []).push({ ...marque, bonus: 0, duration: { scale: 'permanent' } });
+      absorber(applyOps(target, r.ops, imbrique({ ...marque, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}), ...(o.table && o.nonIdentifie ? { nonIdentifie: true } : {}) })));
+      // VDM 25 l.29
+      if (marque && r.consequence?.kind === 'test') garanti(ctx.onTestImpose, marque.source.id, 'porte du Test qu’impose une Marque')(target, r.consequence, marque.source, marque.label);
     }
   },
   scheduleRespawn: (o, { target, ctx, sujets, sortie, lecteurDe }, rang) => {
@@ -257,6 +267,8 @@ export const OPS_DE_LA_DUREE = {
   traverserLesObstacles: porterLePassifDuContexte,
   tempsSuspendu: porterLePassifDuContexte,
   porteeDeVoix: porterLePassifDuContexte,
+  amplifieLesLumieres: porterLePassifDuContexte,
+  defenseParCaracteristique: porterLePassifDuContexte,
   porteeDuLien: porterLePassifDuContexte,
   tantQue: (o, { target, ctx, source, appliquer }) => {
     const duree = durationFromCtx(ctx);
@@ -279,7 +291,14 @@ export const OPS_DE_LA_DUREE = {
     appliquer({ op: 'aura', ...aura }, duree);
   },
   // CRB 047 l.89
-  effetDurable: (o, { target, ctx, cat, sujets, source, dureeDuFait, appliquer, absorber, lecteurDe }, rang) => {
+  effetDurable: (o, { target, ctx, cat, sujets, source, dureeDuFait, appliquer, absorber, lecteurDe, auMoinsUnObjetEnJeu }, rang) => {
+    if (o.objetVise) {
+      for (const it of auMoinsUnObjetEnJeu(o.op).filter((i) => !i.effetsDurables?.includes(o.effet))) {
+        it.effetsDurables = [...(it.effetsDurables ?? []), o.effet];
+        appliquer({ op: 'effetDurable', effet: o.effet, objetVise: true }, undefined, objetTenu(it));
+      }
+      return;
+    }
     if (o.objet) {
       const it = garanti(exemplaireSansEffet(target, o.objet.id, o.effet), o.objet.id, 'exemplaire'); // `opSansObjet`
       it.effetsDurables = [...(it.effetsDurables ?? []), o.effet];
@@ -308,7 +327,12 @@ export const OPS_DE_LA_DUREE = {
     appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
   },
   // CRB 047 l.89 ; ZI 47 l.85
-  leverLEffetDurable: (o, { target, ctx, cat, sortie, emettre, sur, absorber }) => {
+  leverLEffetDurable: (o, { target, ctx, cat, sortie, emettre, sur, absorber, appliquer, auMoinsUnObjetEnJeu }) => {
+    if (o.effet && o.objetVise) {
+      const { effet } = o;
+      for (const it of auMoinsUnObjetEnJeu(o.op).filter((i) => leverDeLExemplaire(i, effet))) appliquer(o, undefined, objetTenu(it));
+      return;
+    }
     if (o.spell && !o.unSeul) { dissipateSpell([target], o.spell.id, lanceurLeve(o.spell.id, ctx), sortie, cat); return; } // LDB 46 l.163
     const portes: Applique = [];
     const vise = effetVise(o, ctx, cat);
@@ -339,7 +363,7 @@ export const OPS_DE_LA_DUREE = {
   // MSRC 10 l.113
   suspendreLObjet: (o, { target, ctx, cat, sortie, appliquer, applyOps }) => {
     const duree = durationFromCtx(ctx);
-    if (o.armure) {
+    if (o.armure || o.enMain || o.effetsDurables || o.sequels) {
       poserUnPorteur(target, { passive: [o] }, ctx, duree);
       appliquer(o, duree);
       return;

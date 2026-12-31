@@ -17,7 +17,7 @@ import {
   type ResultatDeLAppel,
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
-import { BRUNA, etatAttable, rangsAssis } from './taverneAttablee.testkit';
+import { BRUNA, etatAttable, rangsAssis, horsJournal } from './taverneAttablee.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
@@ -238,8 +238,6 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
   const VERBES_D_HOTE = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).flatMap(([verbe, classe]) => (classe === 'hôte' ? [verbe as keyof typeof CLASSE_DES_ACTIONS_DU_NOYAU] : []));
   /** L'intention d'un verbe envoyée sans argument : la garde passe avant toute lecture des arguments. */
   const sansArgument = (verbe: string): Intention => ({ type: verbe, args: [] }) as unknown as Intention;
-  /** L'état sans fonction ni journal, ni son compte, ni le refus dit : ce qu'un geste refusé ne doit pas changer. */
-  const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse à l’écran sans rien jouer, écrire ni envoyer', () => {
     expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287, MyEdO/game#5221) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
@@ -253,7 +251,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
         const appel = partie.envoyer(sansArgument(verbe));
         expect(appel.issue, verbe).toBe('appliquee');
         expect(ditParLAppel(partie, appel), verbe).toEqual({ journal: [], refus: { motif: 'hoteSeul' } });
-        expect(horsJournal(partie), `${verbe} s’est joué dans la copie de l’invité`).toBe(avant);
+        expect(horsJournal(partie), `${verbe} s’est joué dans la copie de l’invité`).toEqual(avant);
       }
       expect(envoi, 'un verbe `hôte` est parti à l’hôte').not.toHaveBeenCalled();
     } finally {
@@ -287,7 +285,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const appel = attable.envoyer({ type: 'renvoyerLeHeros', args: [BRUNA.id], siege: 1 });
       expect(appel.issue).toBe('appliquee');
       expect(ditParLAppel(attable, appel)).toEqual({ journal: [], refus: { motif: 'siegeHoteSeul' } });
-      expect(horsJournal(attable), 'l’intention du siège s’est jouée dans la copie de l’invité').toBe(avant);
+      expect(horsJournal(attable), 'l’intention du siège s’est jouée dans la copie de l’invité').toEqual(avant);
       expect(envoi, 'l’intention du siège est partie à l’hôte').not.toHaveBeenCalled();
     } finally {
       attable.fermer();
@@ -303,7 +301,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const appel = partie.envoyer({ type: 'jetLancer', args: ['cascade'], siege: 1 });
       expect(appel.evenements, 'le refus a émis').toEqual([]);
       expect(partie.etat().refus?.raison).toEqual({ motif: 'siegeHoteSeul' });
-      expect(JSON.stringify({ ...partie.etat(), refus: undefined, journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined }), 'l’intention du siège s’est jouée').toBe(JSON.stringify({ ...JSON.parse(avant), refus: undefined }));
+      expect(horsJournal(partie), 'l’intention du siège s’est jouée').toEqual(avant);
       expect(envoi).not.toHaveBeenCalled();
     } finally {
       partie.fermer();

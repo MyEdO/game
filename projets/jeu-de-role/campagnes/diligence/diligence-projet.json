@@ -4045,7 +4045,7 @@
      "skills": [
       {
        "id": "metier",
-       "spec": "charpentier-de-marine",
+       "spec": "charpentier-naval",
        "value": 49
       },
       {
@@ -8779,7 +8779,7 @@
       },
       {
        "id": "signes-secrets",
-       "spec": "culte",
+       "spec": "cultistes",
        "value": 64
       },
       {
@@ -9323,7 +9323,7 @@
       },
       {
        "id": "representation",
-       "spec": "clown",
+       "spec": "pitreries",
        "value": 59
       }
      ],
@@ -9909,7 +9909,7 @@
       },
       {
        "id": "metier",
-       "spec": "retameur",
+       "spec": "bricoleur",
        "value": 56
       },
       {
@@ -13795,7 +13795,7 @@
       },
       {
        "id": "divertissement",
-       "spec": "divination",
+       "spec": "voyance",
        "value": 68
       },
       {
@@ -57050,6 +57050,7 @@
             "spec": "bagarre"
            },
            "noSupport": true,
+           "subi": true,
            "opposed": {
             "attacker": "capacite-de-combat",
             "attackerSkill": {

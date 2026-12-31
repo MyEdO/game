@@ -10,40 +10,50 @@ import { monterLaPlanche } from './avantApres';
 
 const sections = sectionsDeLaGalerie();
 const decors = decorsDeLaGalerie();
-const racine = document.createElement('main');
-monterLaPlanche(racine, sections, decors);
+/** Les décors d'une planche du test : tous ensemble, ils tiennent un gigaoctet. #8108 */
+const DECORS_PAR_PLANCHE = 50;
+/** Les pions de la section `s` de la galerie. */
+const pionsDe = (s: (typeof sections)[number]) => s.groupes.flatMap((g) => g.pions);
 
-/** Les cartes de la section `id`, chacune par sa clé. */
-const cartes = (id: string) => [...racine.querySelectorAll<HTMLElement>(`[data-section="${id}"] .carte-avant-apres`)];
+/** Les cartes de la planche des seuls `dePions` et `deDecors`, chacune par sa clé. */
+function cartesDe(dePions: typeof sections, deDecors: typeof decors): Map<string, HTMLElement> {
+  const racine = document.createElement('main');
+  monterLaPlanche(racine, dePions, deDecors);
+  return new Map([...racine.querySelectorAll<HTMLElement>('.carte-avant-apres')].map((c) => [c.dataset.cle!, c]));
+}
+
+/** L'avant de la carte `carte` de clé `cle` est la case de la `planche` qui porte cette clé, ou se dit absent. */
+function jugerLAvant(carte: HTMLElement, cle: string, nom: 'pions' | 'decors'): void {
+  const planche = AVANT[nom], i = planche.ids.indexOf(cle), c = carte.querySelector<HTMLElement>(`.case-d-avant.${nom}`)!;
+  if (i < 0) expect(c.textContent, cle).toContain(AVANT.commit);
+  else expect(c.style.backgroundPosition, cle).toBe(`${-(i % planche.colonnes) * planche.largeur}px ${-Math.floor(i / planche.colonnes) * planche.hauteur}px`);
+}
 
 describe('la planche avant/après des pions et des décors', () => {
-  it('montre une carte par pion de chaque section de la galerie, par décor du catalogue, sous sa clé', () => {
-    for (const s of sections) expect(cartes(s.id).map((c) => c.dataset.cle)).toEqual(s.groupes.flatMap((g) => g.pions.map((p) => `${s.id}:${p.id}`)));
-    expect(cartes('decors').map((c) => c.dataset.cle)).toEqual(decors.map((d) => d.id));
+  it.each(sections)('section $titre : une carte par pion sous sa clé, son avant découpé de la capture ou dit absent, son après s’il a une apparence', (s) => {
+    const cartes = cartesDe([s], []);
+    expect([...cartes.keys()]).toEqual(pionsDe(s).map((p) => `${s.id}:${p.id}`));
+    for (const p of pionsDe(s)) {
+      const cle = `${s.id}:${p.id}`, carte = cartes.get(cle)!;
+      jugerLAvant(carte, cle, 'pions');
+      expect(carte.querySelectorAll('.case-d-apres svg.figurine').length, p.id).toBe(p.apparence ? 1 : 0);
+    }
   });
 
-  it('dessine l’après de chaque pion qui a une apparence, et de chaque décor sur sa case', () => {
-    for (const s of sections) {
-      const parCle = new Map(cartes(s.id).map((c) => [c.dataset.cle, c]));
-      for (const p of s.groupes.flatMap((g) => g.pions)) expect(parCle.get(`${s.id}:${p.id}`)!.querySelectorAll('.case-d-apres svg.figurine').length, p.id).toBe(p.apparence ? 1 : 0);
+  it('décors : une carte par décor du catalogue sous sa clé, son avant découpé de la capture ou dit absent, son après sur sa case', () => {
+    for (let k = 0; k < decors.length; k += DECORS_PAR_PLANCHE) {
+      const lot = decors.slice(k, k + DECORS_PAR_PLANCHE), cartes = cartesDe([], lot);
+      expect([...cartes.keys()]).toEqual(lot.map((d) => d.id));
+      for (const [cle, carte] of cartes) {
+        jugerLAvant(carte, cle, 'decors');
+        expect(carte.querySelector('.case-d-apres svg.plateau-sol .case'), cle).not.toBeNull();
+      }
     }
-    for (const c of cartes('decors')) expect(c.querySelector('.case-d-apres svg.plateau-sol .case'), c.dataset.cle).not.toBeNull();
   });
 
   it('montre chaque décor de jour, à l’heure où commence une partie, et non dans la nuit de l’heure 0', () => {
     const jour = terrainDeLaScene({ ...arena({ id: 'jour', label: 'Jour', w: 1, h: 1 }), ambientLight: 'jour' }).palier;
     for (const d of decors) expect(d.terrain.palier, d.id).toBe(jour);
-  });
-
-  it('découpe l’avant de la case de la capture qui porte sa clé, et le dit absent sinon', () => {
-    for (const [nom, planche] of [['pions', AVANT.pions], ['decors', AVANT.decors]] as const) {
-      for (const c of [...racine.querySelectorAll<HTMLElement>(`.case-d-avant.${nom}`)]) {
-        const cle = c.closest<HTMLElement>('[data-cle]')!.dataset.cle!;
-        const i = planche.ids.indexOf(cle);
-        if (i < 0) expect(c.textContent, cle).toContain(AVANT.commit);
-        else expect(c.style.backgroundPosition, cle).toBe(`${-(i % planche.colonnes) * planche.largeur}px ${-Math.floor(i / planche.colonnes) * planche.hauteur}px`);
-      }
-    }
   });
 
   it('est une page du site', () => {

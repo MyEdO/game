@@ -83,6 +83,7 @@ import { deplaceLaFrontiere, ecartsDeReclassement, franchisDuCommit, lignesDeRec
 import { coteCss, sourceGit } from './cssImages.mjs'
 import { memosDAnalyse } from './memosDAnalyse.mjs'
 import { cheminDuModule, groupesParEre } from './porteDEre.mjs'
+import { paquetsDArgv } from './porteSpawn.mjs'
 
 // Chargé après la porte de version des hooks qui l'importent : scripts/node-requis.mjs (#1801).
 const { texteDeStock } = await import('./stockDeSites.mjs')
@@ -218,9 +219,12 @@ const cotesLisibles = (cotes) => () => {
   }
 }
 
+/** Le pathspec du seul `chemin` (`git help glossary`, « pathspec »). */
+const auPied = (chemin) => `:(literal)${chemin}`
+
 /** `fait` (`ceQuiChange`) restreint aux `chemins` : rien hors d'eux, rien du tout sans eux. */
 const restreinte = (fait, chemins) => {
-  const specs = chemins.map((c) => `:(literal)${c}`)
+  const specs = chemins.map(auPied)
   return {
     ...fait,
     chemins: (filtre = '') => (specs.length ? fait.chemins(filtre, specs) : []),
@@ -454,7 +458,8 @@ export function lectureDeLaPlage({ cwd = process.cwd(), debut, fin, vers = null,
   if (!commits.length) return { depot, commits, cumul: [], notes, plage, pannes, troncDesEres, sauverLesMemos }
   const bilanEntre = (a, b) => {
     const change = ceQuiChange(depot, a, b)
-    return bilanDesStocks(change.diff(), { lirePostImage: texteA(b), lirePreImage: change.lirePreImage, renommages: change.renommages() })
+    const diff = paquetsDArgv(change.chemins().filter(estPorteurDeStock).map(auPied)).map((specs) => change.diff(specs)).join('')
+    return bilanDesStocks(diff, { lirePostImage: texteA(b), lirePreImage: change.lirePreImage, renommages: change.renommages() })
   }
   /** L'état du tronc que `sha` connaît (`rangDuTronc`) : `{ etat }`, `etat` nul sans état unique (fusion croisée), `sansBase`
    *  sans ancêtre commun, `panne` quand git ne répond pas. */

@@ -55,7 +55,7 @@ const livre = (sites: object = table()): Livre => ({
  *  `territoire`. */
 function livreDePoursuite(territoire: boolean): Livre {
   const base = livre(table({ entries: [rangee({ fouilles: [FOUILLE_DU_PROJET, POURSUITE_DU_PROJET] })] }));
-  const jet = { tests: [{ skill: { id: COMPETENCE_DU_PROJET }, difficulty: 'complexe' }], stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'la cave livre son or.' }], stakeForm: 'descripteur' };
+  const jet = { test: { skill: { id: COMPETENCE_DU_PROJET }, difficulty: 'complexe' }, stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'la cave livre son or.' }], stakeForm: 'descripteur' };
   return {
     ...base,
     'skills.json': [{ id: COMPETENCE_DU_PROJET, type: 'skills', label: 'Flair des gravats', characteristic: 'initiative', acces: 'base', specs: [], desc: 'Sentir la cave sous les gravats.', source }],

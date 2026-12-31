@@ -8,7 +8,7 @@ import { formatDice } from './dice';
 import { CHAR_LABELS } from './types';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
-import { t } from '../i18n';
+import { deElide, t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouListe, refLabel } from '../data/schemas/catalogue/libelles';
@@ -17,7 +17,7 @@ import { garanti } from '../lib/garanti';
 /** Une mesure en mots, sans ses parenthèses ; une moitié se lit « ÷ 2 ». */
 function motsDeLaMesure(f: Formula): string {
   if (typeof f === 'number') return String(f);
-  if ('bonusOf' in f) return t('spellFmt.bonusOf', { char: CHAR_LABELS[f.bonusOf] });
+  if ('bonusOf' in f) return t('spellFmt.bonusOf', { deChar: deElide(CHAR_LABELS[f.bonusOf]) });
   if ('charOf' in f) return CHAR_LABELS[f.charOf];
   if ('dr' in f) return t('spellFmt.dr');
   if ('sum' in f) return f.sum.map(motsDeLaMesure).join(' + ');

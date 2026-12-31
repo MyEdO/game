@@ -167,7 +167,7 @@ const doOps = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', o
  *  branche `reussite` est vide (le Test réussi = aucun effet). L'ENJEU (#1117) descend à la LIGNE qui
  *  exige ce Test : sa fiche est le foyer, et l'issue se lit aux chips d'ops de la branche d'échec —
  *  l'entrée de catalogue ne porte donc aucun gabarit. Forme DÉJÀ EMPLOYÉE par d'autres entrées de
- *  `stakes.json` (incantation-imparfaite-ligne-test, embuscade-reperer, embuscade-vigilance). */
+ *  `stakes.json` (incantation-imparfaite-ligne-test, embuscade-reperer, embuscade-surprise-ignoree). */
 function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
   const aggrave = t.onFailHard && { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '<=' as const, value: t.onFailHard.dr }, alors: doOps(t.onFailHard.ops) };
   const fail: Flow = !aggrave ? doOps(t.echec)
@@ -209,10 +209,10 @@ function domainRowTable(row: Row, domainId: string | undefined, cat: Catalogue) 
 }
 
 /** Ops d'une rangée : ses ops IMMÉDIATS, puis — quand le Domaine du lanceur déclare la table de la
- *  clé de la rangée — un `rollTable` sur cette table. */
+ *  clé de la rangée — un `rollTable` sur cette table, dont le lanceur garde la rangée. */
 function rowOps(row: Row, sin: number, tableId: ReturnType<typeof domainRowTable>, cat: Catalogue): GameOp[] {
   const ops = lierLesOps(row.ops ?? [], sin, cat);
-  return tableId ? [...ops, { op: 'rollTable', table: { id: tableId } }] : ops;
+  return tableId ? [...ops, { op: 'rollTable', table: { id: tableId }, memoriser: 'marque' }] : ops;
 }
 
 /**

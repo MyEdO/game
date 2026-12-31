@@ -8,7 +8,9 @@ import { compagnieParId } from '../compagnies';
 import { cadreDe, enVille, otherEnd, routesConnues } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { conditionCtxDe } from '../bourseFlow';
-import { devisDeTrajet, refusDuTrajet, vitesseAPied } from '../travelFlow';
+import { refusDEntrer } from '../entree';
+import { devisDeTrajet, parLesEaux, refusDuTrajet, vitesseAPied } from '../travelFlow';
+import { marcheursDe } from '../voyageursDuTrajet';
 import type { DevisDeTrajet } from '../travelFlow';
 import type { TravelMode } from '../../engine/travel';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -17,10 +19,11 @@ import { memoParValeur } from '../../lib/memoParIdentite';
 import type { OrdreDeCampagne } from './etat';
 
 /** Le refus de la marche de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure
- *  `heuresParJour`, sur son bateau `bateau` : le siège qui ferme son départ ou son arrivée (`refusDuSiege`), puis le verdict du trajet (`refusDuTrajet`), passage payé compris ; `null` : elle marche. Verdict UNIQUE
+ *  `heuresParJour`, sur son bateau `bateau` : le siège qui ferme son départ ou son arrivée (`refusDuSiege`), puis le verdict du trajet (`refusDuTrajet`), passage payé compris, et le membre qui refuse d'embarquer (`refusDEntrer`) ; `null` : elle marche. Verdict UNIQUE
  *  de la marche, de l'offre d'ordres, du refus d'`ordonner`, de la résolution du tour et du Dijkstra de l'IA. PUR. */
-export const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number, bateau?: IdDePossession): RaisonDuRefus | null =>
-  refusDuSiege(s, id, lieu, otherEnd(route, lieu)) ?? refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour, bateau }, aPied);
+export const refusDeLaMarche = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number, bateau?: IdDePossession): RaisonDuRefus | null =>
+  refusDuSiege(s, id, lieu, otherEnd(route, lieu)) ?? refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour, bateau }, aPied)
+  ?? (parLesEaux(route, mode, catalogueDu(s)) ? refusDEntrer(s, 'eaux', marcheursDe(s, { compagnie: id })) : null);
 
 /** Chaque mode de la route `route`, puis la selle, hors mer. */
 const modesCandidats = (route: MapRoute): TravelMode[] => [...new Set<TravelMode>([...route.modes, 'monture'])].filter((m) => m !== 'mer');

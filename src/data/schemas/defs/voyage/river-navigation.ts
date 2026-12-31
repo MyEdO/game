@@ -49,6 +49,18 @@ const champs = {
   navBaseDifficulty: difficultySchema,
   tackDifficulty: difficultySchema,
   savoirVoiesFluvialesDR: z.number(),
+  /** MSRC 27 l.11 */
+  barreurSansVoile: nommerChamps(z.strictObject({
+    difficulty: difficultySchema,
+    echecPct: z.int().negative(),
+    echecSpectaculaire: nommerChamps(z.strictObject({ maxDR: z.int().negative(), pct: z.int().negative() }), { maxDR: { label: 'DR au plus' }, pct: { label: '% de vitesse' } }),
+    source: sourceRefSchema,
+  }), {
+    difficulty: { label: 'Difficulté du Test d’Agilité' },
+    echecPct: { label: '% de vitesse à l’échec' },
+    echecSpectaculaire: { label: 'Échec spectaculaire' },
+    source: { label: 'Source' },
+  }),
   /** MSRC 32 l.31 */
   surcharge: baremeDeSurchargeSchema,
   capsize: nommerChamps(z.strictObject({
@@ -106,6 +118,7 @@ const doc = document(
     navBaseDifficulty: { label: 'Difficulté de base', hint: 'Difficulté de base du Test de Navigation fluviale' },
     tackDifficulty: { label: 'Difficulté du louvoyage', hint: 'Difficulté du Test pour louvoyer contre le vent' },
     savoirVoiesFluvialesDR: { label: 'DR Savoir (Voies fluviales)', hint: 'Bonus de DR apporté par cette spécialisation' },
+    barreurSansVoile: { label: 'Barreur sans Voile', hint: 'Test d’Agilité du matin sur un voilier dont le barreur n’a pas la Compétence, et ce que l’échec ôte à la vitesse du jour' },
     surcharge: { label: 'Surcharge de la cale', hint: 'DR perdus aux Tests de Navigation par tranche au-delà du Chargement' },
     capsize: { label: 'Chavirage', hint: 'Difficultés d’amener la voile et de redresser, pénalité cumulative' },
     horsDeControle: { label: 'Hors de contrôle', hint: 'Malus au Test de Navigation quand le bateau est hors de contrôle' },

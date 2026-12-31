@@ -163,6 +163,7 @@ export const op = {
   'op.nombreNarratif': '{text} : {n}.',
   'op.feuxAllumes': 'Feux allumés',
   'op.porteDeverrouillee': 'Verrou défait',
+  'op.fracas': '{nom} vole en éclats',
   'op.porteRefermee': 'La porte claque',
   'op.feuxEteints': 'Feux éteints',
   'op.corruptionConsumee': 'Influences corruptrices consumées',

@@ -1,9 +1,11 @@
 /** EDOC 145 l.376 ; MSRC 72 l.257 ; ZI 52 l.3 ; PDTP 01 l.3 */
 import type { Combatant } from '../engine/types';
 import { ecrireLesGrimoires } from '../engine/grimoire';
+import { applyOps } from '../engine/ops';
 import { heroDeFiche } from '../engine/heroDeFiche';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
+import { dataLabel } from './schemas/dataLabel';
 import { partDeLaFiche, type FicheDeHerosEcrite, type IdentiteDeLaFiche } from './schemas/grammaire/ficheDeHeros';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './schemas/catalogue/catalogue';
@@ -25,8 +27,13 @@ const identiteDuPretire = (d: EntreeDuDataset<'pregens'>): IdentiteDeLaFiche => 
   apparence: { sex: d.sex },
 });
 
-/** Le héros du prétiré `d` du catalogue `cat`. */
-export const heroDuPretire = (d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
+/** Le héros du prétiré `d` du catalogue `cat`, sous son grand secret. ZI 52 l.150 */
+export function heroDuPretire(d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
+  const hero = heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
+  const grand = d.secrets?.grand;
+  if (grand?.ops) applyOps(hero, grand.ops, { idNeuf, auteurId: null, catalogue: cat, label: dataLabel(grand.label), source: { kind: 'pretire', id: d.id } });
+  return hero;
+}
 
 /** Le héros du prétiré `id` ; lève si `pregens.json` ne le porte pas. */
 export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {

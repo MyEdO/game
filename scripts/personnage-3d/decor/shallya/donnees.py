@@ -14,7 +14,7 @@ DECORS = {
     "autel-de-shallya": ("farine pierre or ecru bleu blanc vegetal cire laiton flamme", 26000),
     "statue-de-shallya": ("farine pierre", 9000),
     "vasque-des-larmes": ("farine pierre eau or", 6000),
-    "alcove-a-rideaux": ("bois clair bleu ecru laiton", 12000),
+    "alcove-a-rideaux": ("bois clair bleu ecru laiton", 24000),
     "banniere-au-lys": ("bleu or bois blanc", 3000),
     "colonne-de-shallya": ("farine pierre or", 3500),
     "portail-de-shallya": ("farine pierre bleu blanc or", 30000),

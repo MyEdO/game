@@ -386,6 +386,80 @@
     }
   },
   {
+    "id": "agrumes",
+    "type": "cargoes",
+    "label": "Agrumes",
+    "voie": "terre",
+    "aliment": true,
+    "price": {
+      "printemps": 3,
+      "ete": 1,
+      "automne": 0.5,
+      "hiver": 1
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 54,
+      "note": "AA 22 l.88-97, « Nouvelles marchandises » — TABLEAU DES PRIX DE BASE"
+    }
+  },
+  {
+    "id": "olives",
+    "type": "cargoes",
+    "label": "Olives",
+    "voie": "terre",
+    "aliment": true,
+    "price": {
+      "printemps": 3,
+      "ete": 2,
+      "automne": 2,
+      "hiver": 3
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 54,
+      "note": "AA 22 l.88-97, « Nouvelles marchandises » — TABLEAU DES PRIX DE BASE"
+    }
+  },
+  {
+    "id": "pierre",
+    "type": "cargoes",
+    "label": "Pierre",
+    "voie": "terre",
+    "price": {
+      "printemps": 5,
+      "ete": 5,
+      "automne": 5,
+      "hiver": 5
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 54,
+      "note": "AA 22 l.88-97, « Nouvelles marchandises » — TABLEAU DES PRIX DE BASE"
+    },
+    "resisteAuFeu": true,
+    "maison": "MDG 68 l.28 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : la pierre ne brûle pas."
+  },
+  {
+    "id": "poisson-sale-terre",
+    "type": "cargoes",
+    "label": "Poisson salé",
+    "icon": "objet/consommable",
+    "voie": "terre",
+    "aliment": true,
+    "price": {
+      "printemps": 0.5,
+      "ete": 0.3,
+      "automne": 0.5,
+      "hiver": 1
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 54,
+      "note": "AA 22 l.88-97, « Nouvelles marchandises » — TABLEAU DES PRIX DE BASE"
+    }
+  },
+  {
     "id": "ecrits-defendus",
     "type": "cargoes",
     "label": "Écrits défendus",

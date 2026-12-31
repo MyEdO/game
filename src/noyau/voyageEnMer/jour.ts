@@ -4,7 +4,6 @@ import { baseHoursPerDay } from '../travelFlow';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { propulsionsDuNavire } from '../../engine/shipBuild';
-import { RULE_REF } from '../../engine/ruleRefs';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { lighthouseSpotDifficulty, reparationMaritime } from '../../engine/seaNavigation';
 import { findWhirlpool } from '../../engine/seaPerils';
@@ -18,7 +17,6 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { sourcesDEtats } from '../triggeredEffects';
-import { empetrementDuNavire } from './perils';
 import { etapeDEquipageOuDuMonde, buildVoyageCrewStep } from './equipage';
 import { reparationTemporaireDuNavire } from './reparationTemporaire';
 import { buildOverspeedSteps, buildFoulingStep } from './allure';
@@ -44,6 +42,26 @@ export const etatsDuJour = (coque: Combatant | undefined, cat: Catalogue) =>
     return siens.length ? [{ effects: siens, stacks }] : [];
   });
 
+/** La manche de la CRISE en cours, Poursuite ou Tourbillon, avec ou sans titulaire, puis ce qu'elle répare ; rien sans crise.
+ *  MDG 65 l.3, MDG 67 l.57 ; MDG 72 l.50 ; #383 */
+export function etapesDeLaCrise(get: Get): BuiltCascadeStep[] {
+  const plan = get().travelPlan!;
+  const { crisis } = plan.sea!;
+  if (!crisis) return [];
+  const kind = crisis.kind === 'poursuite' ? 'equipage-poursuite' : 'equipage-tourbillon';
+  const testTypeId = crisis.kind === 'poursuite' ? 'progression-poursuite' : 'manoeuvre';
+  const aLaBarre = entreeDe('crewTestTypes', testTypeId, get().catalogue)?.steering;
+  // Le Test d'Évasion d'un Tourbillon (MDG 67 l.55-78) traverse des eaux dangereuses (LDB 10 l.962).
+  const evasion = crisis.kind === 'tourbillon' ? garanti(findWhirlpool(crisis.whirlpoolId, get().catalogue), crisis.whirlpoolId, 'tourbillon').evasion : undefined;
+  const st = etapeDEquipageOuDuMonde(get, testTypeId, kind, {
+    ...(evasion ? { contexte: 'perilDesEaux' as const, difficulty: evasion.difficulty } : {}), // MDG 67 l.72-76
+  });
+  const out: BuiltCascadeStep[] = [st];
+  // MDG 69 l.15
+  if (aLaBarre) pousseSi(out, reparationTemporaireDuNavire(get, plan.vehicle, st.id));
+  return out;
+}
+
 /**
  * Étapes POST-PROGRESSION du jour (crise → embuscade ancrée → signal du port → orientation → extermination →
  * entretien), calculées APRÈS que `applySeaProgress` ait posé `sea.milesToday` du jour (dépendance de
@@ -58,24 +76,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   const worldMap = get().worldMap as WorldMap;
   const route = worldMap?.routes.find((r) => r.id === plan.routeId);
   const out: BuiltCascadeStep[] = [];
-  // 6. CRISE en cours (Poursuite MDG 65 l.3 / Tourbillon MDG 67 l.57 ; MDG 72 l.50) : une étape par JOUR, avec ou
-  // sans titulaire, sinon la crise reste posée sans jamais resurgir (soft-lock #383).
-  if (sea.crisis) {
-    const kind = sea.crisis.kind === 'poursuite' ? 'equipage-poursuite' : 'equipage-tourbillon';
-    const testTypeId = sea.crisis.kind === 'poursuite' ? 'progression-poursuite' : 'manoeuvre';
-    // MDG 67 l.23-25
-    const aLaBarre = entreeDe('crewTestTypes', testTypeId, get().catalogue)?.steering;
-    const empetre = aLaBarre ? empetrementDuNavire(plan.vehicle!, get().catalogue) : undefined;
-    // Le Test d'Évasion d'un Tourbillon (MDG 67 l.55-78) traverse des eaux dangereuses (LDB 10 l.962).
-    const evasion = sea.crisis.kind === 'tourbillon' ? garanti(findWhirlpool(sea.crisis.whirlpoolId, get().catalogue), sea.crisis.whirlpoolId, 'tourbillon').evasion : undefined;
-    const st = etapeDEquipageOuDuMonde(get, testTypeId, kind, {
-      ...(empetre?.penalite.manDR ? { surLeDR: [{ label: empetre.peril.label, famille: 'jet', dr: empetre.penalite.manDR, ref: RULE_REF['echouer-en-mer'] }] } : {}),
-      ...(evasion ? { contexte: 'perilDesEaux' as const, difficulty: evasion.difficulty } : {}), // MDG 67 l.72-76
-    });
-    out.push(st);
-    // MDG 69 l.15
-    if (aLaBarre) pousseSi(out, reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id));
-  }
+  out.push(...etapesDeLaCrise(get));
   // « ÇA VA LÂCHER, CAPITAINE ! » (MDG 62 l.11-32, #443) : la Progression du jour a dépassé M+4
   // (M de conception) → `mer-survitesse`.
   out.push(...buildOverspeedSteps(get));
@@ -118,7 +119,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   // 7. Infestation de la cale : Test étendu d'EXTERMINATION (MDG 73 l.43-49), à la difficulté de l'op `infestation`.
   const infestation = get().vessel?.infestation;
   if (infestation) {
-    const st = buildVoyageCrewStep(get, infestation.crewTestType, 'equipage-extermination', { difficulty: infestation.difficulty, extendedDrTarget: infestation.drCible });
+    const st = buildVoyageCrewStep(get, infestation.crewTestType, 'equipage-extermination', { difficulty: infestation.difficulty, extendedDrTarget: infestation.drCible, extendedDrDone: infestation.progres });
     pousseSi(out, st);
   }
   // 9a. Coque endommagée → Test d'équipage d'ENTRETIEN (remplace le Métier à −2 DR, MDG 73 l.61-69), à la Difficulté

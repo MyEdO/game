@@ -197,9 +197,10 @@ const minuteOfDay = (minutes: number) => ((minutes % MINUTES_PER_DAY) + MINUTES_
 export type CreneauHoraire = z.output<ReturnType<typeof creneauHoraireSchema>>;
 
 /** La minute `minutes` tombe-t-elle dans le créneau `c` ? PUR. */
-export function dansLeCreneau(minutes: number, c: CreneauHoraire): boolean {
+export function dansLeCreneau(minutes: number, c: CreneauHoraire, cat: Catalogue): boolean {
   const m = minuteOfDay(minutes);
-  return !(c.afterHour !== undefined && m < c.afterHour * 60 + (c.afterMinute ?? 0))
+  return (!c.mois || c.mois.includes(toDate(minutes, cat).mois?.id as (typeof c.mois)[number]))
+    && !(c.afterHour !== undefined && m < c.afterHour * 60 + (c.afterMinute ?? 0))
     && !(c.beforeHour !== undefined && m >= c.beforeHour * 60 + (c.beforeMinute ?? 0));
 }
 

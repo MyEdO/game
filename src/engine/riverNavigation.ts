@@ -60,10 +60,20 @@ export function drDuSavoirFluvial(c: Combatant, cat: Catalogue): LigneDeDR[] {
   return [{ label: refLabel('skills', VOIES_FLUVIALES, undefined, cat), famille: 'jet', dr: navigationFluviale(cat).savoirVoiesFluvialesDR, ref: { category: 'skills', id: VOIES_FLUVIALES.id } }];
 }
 
-/** Km parcourus dans la JOURNÉE : distance de base (barge M × heures, EDOC — MSRC 27 l.9) modulée par l'effet du
- *  vent (% MSRC 28 l.13-17) et le facteur d'Agilité (MSRC 27 l.11). Plancher 0. PUR. */
-export function riverDayKm(baseKmPerDay: number, pourcentageDuVent: number, agilityFactor: number): number {
-  return Math.max(0, baseKmPerDay * (1 + pourcentageDuVent / 100) * agilityFactor);
+/** Km parcourus dans la part `part` d'une journée : la distance de base `baseKmPerDay` sous l'effet du vent. Plancher 0. PUR.
+ *  MSRC 27 l.9, MSRC 28 l.13-17 */
+export function riverDayKm(baseKmPerDay: number, pourcentageDuVent: number, part: number): number {
+  return Math.max(0, baseKmPerDay * (1 + pourcentageDuVent / 100) * part);
+}
+
+/** Le Test d'Agilité du matin d'un voilier dont le barreur n'a pas la Compétence. MSRC 27 l.11 */
+export const barreurSansVoileDe = (cat: Catalogue) => navigationFluviale(cat).barreurSansVoile;
+
+/** Ce que ce Test, d'issue `issue`, change en % à la vitesse du jour. PUR. MSRC 27 l.11 */
+export function ralentissementSansVoile(issue: { success: boolean; sl: number }, cat: Catalogue): number {
+  if (issue.success) return 0;
+  const { echecPct, echecSpectaculaire } = barreurSansVoileDe(cat);
+  return issue.sl <= echecSpectaculaire.maxDR ? echecSpectaculaire.pct : echecPct;
 }
 
 /** Le pourcentage de sa vitesse normale auquel un bateau dérive ; hors de contrôle, celui du vent `duVent` s'y ajoute.

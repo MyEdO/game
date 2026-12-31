@@ -16,7 +16,7 @@ import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { creditBourse } from './bourseFlow';
 import { emptyScene } from './monde/scene';
-import { buySellerDR, sellChance, type PortProfile } from '../engine/seaVoyage';
+import { drDesCampsALAchat, sellChance, type PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle, vendreALaHalle } from './landMarketFlow';
 import { persistCarriersCargo } from './carriers';
 import { createHero } from '../engine/character';
@@ -104,7 +104,18 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     lesDesA(1, 1, () => acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 20));
     const etape = marchander(get);
     expect(etape.meta?.opposed?.aT.base).toBeGreaterThan(40);
-    expect(marchandeEtLit(deDuMarchandeur(etape, 0, { marchand: buySellerDR(true, false) }))).toBeGreaterThan(0);
+    expect(marchandeEtLit(deDuMarchandeur(etape, 0, { marchand: drDesCampsALAchat(true, false).drDuVendeur }))).toBeGreaterThan(0);
+  });
+
+  it('ACHAT d’une cargaison en Surplus : le DR va au camp de l’acheteur (MDG 81 l.35)', () => {
+    const { leader, helper } = pairAvecSoutien(40);
+    setupPort([leader, helper]);
+    const port = get().port!;
+    set({ port: { ...port, offers: port.offers.map((o) => ({ ...o, surplus: true })) } });
+    lesDesA(1, 1, () => acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 20));
+    const { drDuVendeur, drDeLAcheteur } = drDesCampsALAchat(true, true);
+    expect(marchander(get).meta).toMatchObject({ drDuVendeur, drDeLAcheteur, opposed: { bonusSL: drDeLAcheteur } });
+    expect(drDeLAcheteur).toBeGreaterThan(0);
   });
 
   it('VENTE, DR égal, le DR de relation au camp du groupe : la Compétence NUE du vendeur PJ (45) l’emporte sur celle de l’acheteur — le prix MONTE', () => {

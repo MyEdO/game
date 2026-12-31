@@ -5,17 +5,20 @@ import { analyserCorpus, analyserTexte, ast, declarationQuiPorte, scriptKindDe, 
 import path from 'node:path';
 import { espionner } from './apiTypeScript.testkit.mjs';
 
-test('une analyse détachée garde son AST et ses diagnostics sans exposer le checker fermé', () => {
+test('une analyse détachée garde son AST et ses diagnostics sans exposer le checker, son compilateur rendu à la suivante', () => {
   const spy = espionner(API.prototype, 'close');
+  const captures = espionner(API.prototype, 'createSnapshot');
   try {
     const fichier = { rel: 'detache.ts', text: 'export const valeur = ;' };
     const analyse = analyserTexte(fichier);
-    assert.equal(spy.mock.callCount(), 1);
+    assert.equal(ast({ rel: 'detache.ts', text: 'export const autre = 1;' }).statements[0].getText(), 'export const autre = 1;');
+    assert.equal(spy.mock.callCount(), 0);
+    assert.equal(new Set(captures.mock.calls.map((c) => c.this)).size, 1);
     assert.equal(analyse.fichier, fichier);
     assert.deepEqual(Object.keys(analyse).sort(), ['diagnostics', 'fichier', 'sourceFile']);
     assert.equal(analyse.sourceFile.statements[0].getText(), fichier.text);
     assert.equal(analyse.diagnostics[0].code, 1109);
-  } finally { spy.mock.restore(); }
+  } finally { captures.mock.restore(); spy.mock.restore(); }
 });
 
 for (const methode of ['getSourceFile', 'getSyntacticDiagnostics']) test(`erreur native ${methode} et erreur de fermeture conservées ensemble`, () => {

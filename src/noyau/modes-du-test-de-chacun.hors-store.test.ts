@@ -2,9 +2,14 @@
  * Les trois modes du Test que chaque héros fait (`chacun`) : `tous`, `unSuffit`, et `pourSoi`, dont chaque héros porte sa
  * branche ; opposé au jet unique d'un adversaire ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 054 l.48 ; Lustria 83 l.114-127
  */
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { runFlow } from './effets/effets';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -24,6 +29,9 @@ const CAT = (() => {
     'skills.json': [...(base['skills.json'] ?? []), { id: AVANCEE, type: 'skills', label: 'Compétence de la fixture', desc: 'Texte.', characteristic: 'dexterite', acces: 'avancee', specs: [], source: { book: 'livre-de-base', page: 1 } }] as never,
   });
 })();
+
+/** Les Vapeurs. VDM 75 l.211 */
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 
 let banc: Banc;
 beforeEach(() => {
@@ -94,6 +102,40 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
   it('`pourSoi` : chacun porte sa propre branche', () => {
     jouer(test('pourSoi'), 'heros');
     expect(portes()).toEqual([[REUSSI], [ECHOUE]]);
+  });
+
+  /** MUTATION : `entrepris` ôté de `testDeChacun` (`effets/etapes.ts`) : rouge. */
+  it.each([['pourSoi', 'heros', [[ECHOUE], [REUSSI]]], ['unSuffit', 'groupe', [[REUSSI], [REUSSI]]], ['tous', 'groupe', [[ECHOUE], [ECHOUE]]]] as const)('`%s`, tous réussis : le premier aux Vapeurs manque son Calme, donc le sien (VDM 75 l.211)', (mode, on, attendus) => {
+    const [a, b] = ['a', 'b'].map((id) => heros(id, { force: 80, agilite: 80 }));
+    applyOps(a, [VAPEURS], { idNeuf: idsDeTest, auteurId: null });
+    banc.setState({ party: [a, b] });
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: { skill: { id: 'athletisme' }, chacun: mode }, reussite: poser(REUSSI, on), echec: poser(ECHOUE, on) } as never, 'Chacun');
+    for (let i = 0; i < 10 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState, (_e, rangee) => (rangee ? 50 : 99));
+    expect(portes()).toEqual(attendus);
+  });
+
+  /** MUTATION : `node.test.subi` ôté de `ouvrirLeTestDeChacun` ou de `jouerLeTestOppose` (`effets/branches.ts`), `spec.subi` d'`openSkillTest`
+   *  (`effets/testDuFlux.ts`), ou `subi` de la crue subite (`tables.json`) : rouge. */
+  it.each([
+    ['la crue subite', 'crues-subites', []],
+    ['les hauts-fonds, un seul jeteur', 'hauts-fonds-traitres', []],
+    ['les chiens du garde-chasse, opposé', 'braconnier-chiens', []],
+    ['une serrure', { skill: { id: 'crochetage' } }, ['calme']],
+    ['une course entreprise', { skill: { id: 'athletisme' }, chacun: 'pourSoi' }, ['calme']],
+    ['une course opposée', { skill: { id: 'athletisme' }, opposed: { attacker: 'agilite', attackerLabel: 'Rival', value: 1, adversaire: { id: 'humain' } } }, ['calme']],
+  ] as const)('aux Vapeurs, %s : ce dont le héros se défend n’a pas de garde, ce qu’il entreprend en a une (VDM 75 l.211)', (_, source, gardes) => {
+    const cat = typeof source === 'string' ? catalogueDuBanc() : CAT;
+    banc = ouvrirLeBanc({ catalogue: cat });
+    const nageur = heros('a', { force: 80, agilite: 80 });
+    for (const id of ['ramer', 'crochetage']) nageur.skills.push({ id, characteristic: 'agilite', advances: 10 } as never);
+    applyOps(nageur, [VAPEURS], { idNeuf: idsDeTest, auteurId: null });
+    banc.setState({ battle: null, scene: testScene(), party: [nageur] } as never);
+    const rangee = typeof source === 'string' ? garanti(collectionDuCatalogue('effectTables', cat).flatMap((x) => x.entries).find((e) => e.id === source), source, 'rangée') : undefined;
+    const flow = rangee ? rangee.consequence : { kind: 'test', test: source, reussite: EMPTY_FLOW, echec: EMPTY_FLOW };
+    runFlow(banc.getState, banc.setState, flow as never, 'Essai', { heroId: 'a' });
+    const jetees = draineEtapes(banc.getState, 20, () => 1).flatMap((e) => (e.participants?.[0].teste ?? e.teste)?.skill?.id ?? []);
+    expect(jetees.length, 'prémisse : le Test se joue').toBeGreaterThan(0);
+    expect(jetees.filter((id) => id === 'calme')).toEqual(gardes);
   });
 
   it('`pourSoi` : le Test de la branche est celui du héros qui la porte', () => {

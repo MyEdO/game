@@ -94,18 +94,23 @@ after(() => ARRET.abort())
 let rendus
 
 /** Les rendus de chaque générateur de `GENERATORS` (`script` → cible → texte), lancés UNE fois : `hote` toujours, et
- *  `win32` hors d'un hôte win32 (`null` sur lui). Les processus se mènent de front par `enFileBornee`, un par cœur
- *  (`coeurs`), lancés par `spawnBorne` (#2586). */
+ *  `win32` hors d'un hôte win32 (`null` sur lui). Les LOTS se mènent de front par `enFileBornee`, un par cœur
+ *  (`coeurs`), lancés par `spawnBorne` (#2586) ; les deux côtés d'un lot se SUIVENT : `build-field-consumers.mts` tient
+ *  6 Go à lui seul, ses deux côtés de front épuisaient la machine de CI (16 Go, 788 Mo libres mesurés, #5041). */
 function rendusParCote() {
   rendus ??= (async () => {
     const cotes = HOTE_WIN32 ? [[]] : [[], IMPORT_WIN32]
     const dossier = mkdtempSync(join(tmpdir(), 'rendus-des-generateurs-'))
     try {
-      const parTache = await enFileBornee(
-        LOTS.flatMap((lot) => cotes.map((imports) => (signal) => rendusEnProcessus(lot, imports, dossier, signal))),
+      const parLot = await enFileBornee(
+        LOTS.map((lot) => async (signal) => {
+          const parCote = []
+          for (const imports of cotes) parCote.push(await rendusEnProcessus(lot, imports, dossier, signal))
+          return parCote
+        }),
         { deFront: coeurs(process.env, availableParallelism), signal: ARRET.signal },
       )
-      const [hote, win32 = null] = cotes.map((_, i) => new Map(parTache.filter((_, j) => j % cotes.length === i).flat()))
+      const [hote, win32 = null] = cotes.map((_, i) => new Map(parLot.flatMap((parCote) => parCote[i])))
       return { hote, win32 }
     } finally {
       rmSync(dossier, { recursive: true, force: true })

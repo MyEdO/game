@@ -68,6 +68,7 @@ const OBJETS: readonly { id: string; dessin: string }[] = [
   { id: 'voyage/reparer', dessin: en(dessinDArme('marteau', { mains: 1 }), -16, 20, 40, 1.65) },
   { id: 'melee/poing', dessin: a('M-19,-7C-21,-17 -10,-19 -8,-14C-7,-21 3,-21 4,-15C7,-20 15,-18 15,-11C20,-13 24,-8 22,-2L19,12C17,19 10,22 9,28H-11C-11,20 -19,16 -20,6Z', PEAU.moyen) + nu('M-17,-6C-18,-13 -11,-15 -10,-11L-10,3C-14,7 -13,14 -8,19V26H-9.6C-10,19 -17,15 -18,6Z', PEAU.clair) + trait('M-8,-14V0M4,-14V-1M15,-10L14,0M-19,4C-10,-1 0,2 8,4C10,9 5,11 -3,10', ENCRE, 2) + a('M-13,24H11V31H-13Z', SANG.moyen) },
   { id: 'drapeau/frenesie', dessin: nu(etoile(31, 21, 9), SANG.sombre) + crane(SANG, OR.clair) + trait('M-15,-13L-4,-8M15,-13L4,-8', ENCRE, 3.4) },
+  { id: 'journal/mort', dessin: en(epee(1.2), -22, 22, 42) + en(epee(1.2), 22, 22, -42) + crane(OS, SANG.moyen) },
   { id: 'drapeau/peur', dessin: crane(OS, '#8cff74') },
   { id: 'action/monter-en-selle', dessin: `<path d="M-13,22C-28,2 -19,-23 0,-23C19,-23 28,2 13,22" fill="none" stroke="${ENCRE}" stroke-width="14"/><path d="M-13,22C-28,2 -19,-23 0,-23C19,-23 28,2 13,22" fill="none" stroke="${FER.moyen}" stroke-width="9"/><path d="M-15.6,20C-28,0 -20,-24.4 -2,-25" fill="none" stroke="${FER.clair}" stroke-width="2.6"/>` + [[-18, 6], [-17, -7], [-8, -18], [8, -18], [17, -7], [18, 6]].map(([x, y]) => rond(x, y, 1.9, ENCRE)).join('') },
   { id: 'nautique/equipage', dessin: barre() },

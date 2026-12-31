@@ -21,6 +21,7 @@ import { resoutEnEntree } from '../data/schemas/grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs/sources';
 import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
+import { effetsAgissants } from './suspension';
 import { casierPorte, type Casier } from './justice';
 
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 084 l.5, l.130. */
@@ -150,10 +151,13 @@ function collecterLesGroupes(c: PorteurDeGroupes, cat: Catalogue): string[] {
 }
 
 /** Vue PERÇUE des Groupes d'un porteur, celle que lit l'observateur : ses Groupes effectifs moins ceux de ses
- *  Traits dissimulés (`hiddenGroupsOf`) et celui de son casier. `groupesPercus ⊆ groupesDe`. */
+ *  Traits dissimulés (`hiddenGroupsOf`) et celui de son casier, plus ceux pour lesquels ses effets durables le font passer
+ *  (`GroupData.passePour`, VDM 75 l.96, l.170). */
 export function groupesPercus(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] {
   const caches = hiddenGroupsOf(c, cat);
-  return groupesDe(c.casier ? { ...c, casier: undefined } : c, cat).filter((g) => !caches.includes(g));
+  const vrais = groupesDe(c.casier ? { ...c, casier: undefined } : c, cat).filter((g) => !caches.includes(g));
+  const effets = new Set(effetsAgissants(c).map((e) => e.effectId));
+  return [...vrais, ...collectionDuCatalogue('groups', cat).filter((g) => !vrais.includes(g.id) && g.passePour?.some((e) => effets.has(e))).map((g) => g.id)];
 }
 
 /** Ids de Groupe accordés par un Trait porté DISSIMULÉ (`TraitInstance.hidden`, arbitrage `maison`

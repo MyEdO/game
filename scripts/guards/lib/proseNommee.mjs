@@ -43,9 +43,14 @@ export function classificationsProseLocale(root, fichiers, { sourcesAdditionnell
         importsSchemas.set(`${module}:${exp.name}`, { module, nom: exp.name });
       }
     };
+    /** Chaque nœud se demande au vérificateur une fois : l'arbre de chaque fichier se visite deux fois. */
+    const sorties = new WeakMap();
+    const proprieteDeSortie = expression => {
+      if (!sorties.has(expression)) sorties.set(expression, checker.getPropertyOfType(checker.getTypeAtLocation(expression), '_output'));
+      return sorties.get(expression);
+    };
     const sortie = expression => {
-      const type = checker.getTypeAtLocation(expression);
-      const prop = checker.getPropertyOfType(type, '_output');
+      const prop = proprieteDeSortie(expression);
       return prop ? checker.getTypeOfSymbolAtLocation(prop, expression) : undefined;
     };
     const admet = (type, vus = new Set()) => {
@@ -152,11 +157,11 @@ export function classificationsProseLocale(root, fichiers, { sourcesAdditionnell
       const visiter = n => {
         if (ts.isIdentifier(n) || ts.isPropertyAccessExpression(n) || ts.isCallExpression(n)) {
           const origine = origineImportee(n, sourceFile, contexte);
-          if (origine && !Object.hasOwn(sources, origine.module) && sortie(n) && !proprietairesDe(checker.getSymbolAtLocation(n)).some(p => Object.hasOwn(sources, p))) importsSchemas.set(`${origine.module}:${origine.nom}`, origine);
+          if (origine && !Object.hasOwn(sources, origine.module) && !importsSchemas.has(`${origine.module}:${origine.nom}`) && proprieteDeSortie(n) && !proprietairesDe(checker.getSymbolAtLocation(n)).some(p => Object.hasOwn(sources, p))) importsSchemas.set(`${origine.module}:${origine.nom}`, origine);
         }
         const constructeur = ts.isCallExpression(n) ? resoudre(n.expression) : undefined;
         const nomConstructeur = constructeur && ts.isPropertyAccessExpression(constructeur) ? constructeur.name.text : undefined;
-        const schemaAppele = ts.isCallExpression(n) && sortie(n);
+        const schemaAppele = ts.isCallExpression(n) && proprieteDeSortie(n);
         const typeAppel = schemaAppele ? checker.getTypeAtLocation(n) : undefined;
         const interneZod = typeAppel && checker.getPropertyOfType(typeAppel, '_zod');
         const origineZod = interneZod?.declarations?.some(d => d.resolve().getSourceFile().fileName.replaceAll('\\', '/').includes('/node_modules/zod/'));
@@ -230,7 +235,7 @@ export function classificationsProseLocale(root, fichiers, { sourcesAdditionnell
         if (ts.isIdentifier(n) || ts.isCallExpression(n)) {
           const cible = ts.isCallExpression(n) ? n.expression : n;
           const origine = origineImportee(cible, sourceFile, contexte);
-          if (origine && (sortie(n) || (ts.isCallExpression(n) && checker.getPropertyOfType(checker.getTypeAtLocation(n), 'schema'))) && !proprietairesDe(checker.getSymbolAtLocation(cible)).some(p => Object.hasOwn(sources, p))) collecterExports(origine.module);
+          if (origine && !modulesVisites.has(origine.module) && !Object.hasOwn(sources, origine.module) && (proprieteDeSortie(n) || (ts.isCallExpression(n) && checker.getPropertyOfType(checker.getTypeAtLocation(n), 'schema'))) && !proprietairesDe(checker.getSymbolAtLocation(cible)).some(p => Object.hasOwn(sources, p))) collecterExports(origine.module);
         }
         n.forEachChild(visiterImports);
       };

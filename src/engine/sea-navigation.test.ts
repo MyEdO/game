@@ -4,7 +4,7 @@ import { itemFromTrappingById } from './items/gabarit';
 import {
   forcePaceDifficulty, exhaustionDifficulty, overspeedRow, foulingEffects,
   weeklyFoulingLevel, orientationOutcome, deDuChangementDeCap, rangeesDuChangementDeCap, coteDeLaDerive, lighthouseSpotDifficulty,
-  lighthouseOrientationDR, seaMilesPerDay, pursuitDistanceGain, pursuitLowMPenalty, savoirOceansBonus,
+  lighthouseOrientationDR, seaMilesPerDay, pursuitDistanceGain, pursuitLowMPenalty, savoirOceansBonus, ecartDeLaManche, navigationMaritime,
   type OrientationOutcome, type OverspeedRow,
 } from './seaNavigation';
 import { findTableEntry } from './tables';
@@ -237,6 +237,14 @@ describe('Longs voyages & Poursuite (MDG 78 l.52-77 ; MDG 65 l.3-68)', () => {
     expect(pursuitDistanceGain(5, -1, 2, cat)).toBe(0);
     // M 5, DR −5 → M÷2 = 2 → 4 m → 1 − 2 = −1 (perd du terrain).
     expect(pursuitDistanceGain(5, -5, 2, cat)).toBe(-1);
+  });
+
+  it('Poursuite : le Test manqué à 0 DR est à la rangée « –0 à –3 », le réussi à « 0 à 3 » (MDG 65 l.27-46)', () => {
+    const contre = (m: number, dr: number, rate: boolean) => ecartDeLaManche({ m, dr, rate }, { m: 5, dr: 0, rate: false, arrete: true }, 2, cat) / navigationMaritime(cat).poursuite.roundsParManche;
+    expect([contre(5, 0, false), contre(5, 0, true), contre(5, -1, true), contre(5, -4, true)]).toEqual([
+      pursuitDistanceGain(5, 0, 2, cat), pursuitDistanceGain(5, -1, 2, cat), pursuitDistanceGain(5, -1, 2, cat), pursuitDistanceGain(5, -4, 2, cat)]);
+    expect(contre(5, 0, false) - contre(5, 0, true)).toBe(1);
+    expect(contre(1, 0, true), 'le malus du bateau lent ne se compte pas deux fois').toBe(pursuitDistanceGain(1, -3, 2, cat));
   });
 
   it('bateaux lents : M 3 → −1 DR ; M 2 → −2 ; M 1 → −3 (MDG 65 l.48)', () => {

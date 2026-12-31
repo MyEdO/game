@@ -5,6 +5,9 @@ import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { runSeaDay } from './voyageEnMer/journee';
 import { heurterLePeril, entrerDansLeTourbillon } from './voyageEnMer/perils';
+import { fixerLesCritiquesDuNavire } from './voyageEnMer/coque';
+import { etapesDOrientation } from './voyageEnMer/orientation';
+import { EVITEMENT_DU_PERIL, REPERAGE_DU_PERIL } from './voyageEnMer/tirages';
 import { buildOverspeedSteps } from './voyageEnMer/allure';
 import { rangeeDeVoyage } from '../engine/travelTables';
 import { rangeesDeVoyage } from '../engine/travelTables.testkit';
@@ -22,6 +25,7 @@ import { jouerFlowEntier } from './effets/marche';
 import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { entreeDeJalon } from '../engine/journal';
 import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
+import { sansReperage } from '../engine/seaPerils.testkit';
 import { nomDe } from '../engine/nom';
 import { hullShipSize, shipSizeOfLength } from '../engine/coque';
 import { overspeedRow } from '../engine/seaNavigation';
@@ -185,7 +189,7 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
 });
 
 describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 67 l.11-35, zéro IC/chance en dur)', () => {
-  beforeEach(freshState);
+  beforeEach(() => { freshState(); banc.recomposer(sansReperage(get().catalogue)); });
 
   /** La Collision soudaine heurte le péril `id` (op `perilDeMer`). */
   function forceHazard(id: string): void {
@@ -318,6 +322,81 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 67 l.11
     expect(sourceDeLEtat(coque, 'empetre-navire')).toBe('debris-marins');
     expect(penaliteDEmpetrement(findSeaHazard('debris-marins', get().catalogue)!, hullShipSize(coque, get().catalogue)!)).toEqual({ manDR, mMod: 0 });
     expect([etat, cible], 'le Test étendu de dégagement se joue le jour de la collision').toEqual(['empetre-navire', 10]);
+  });
+});
+
+describe('Gestion des périls — trois chances de repérer, puis la barre (MDG 66 l.7-19)', () => {
+  beforeEach(freshState);
+
+  /** Joue la Collision soudaine, la vigie repérant à sa chance de rang `reperee` et la barre évitant ou non : les étapes
+   *  du péril, leur Difficulté, et les Blessures que la coque perd avant le Test d'Orientation qui les suit. */
+  function collision(reperee: number | null, evitee: boolean) {
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'collision-soudaine' } } });
+    const avant = get().travelPlan!.vehicle!.wounds.current;
+    runSeaDay(get, set);
+    const etapes: [string, string | undefined][] = [];
+    let guets = 0;
+    for (let i = 0; i < 60 && get().pendingCascade; i++) {
+      const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor]!;
+      if (etapes.length && cur.kind === 'equipage-orientation') return { etapes, perte: avant - get().travelPlan!.vehicle!.wounds.current };
+      if (cur.kind === REPERAGE_DU_PERIL || cur.kind === EVITEMENT_DU_PERIL) etapes.push([cur.kind, cur.participants?.[0].difficulty]);
+      avanceEtapeCascade(get, (e) => (e.kind === REPERAGE_DU_PERIL ? (guets++ === reperee ? 1 : 99) : e.kind === EVITEMENT_DU_PERIL ? (evitee ? 1 : 99) : undefined));
+    }
+    throw new Error('aucun Test d’Orientation après le péril');
+  }
+
+  it('repéré à 100 m et évité : aucune Blessure', () => {
+    expect(collision(0, true)).toEqual({ etapes: [[REPERAGE_DU_PERIL, 'difficile'], [EVITEMENT_DU_PERIL, 'facile']], perte: 0 });
+  });
+
+  it('repéré à 50 m et manqué à la barre : le navire le heurte', () => {
+    const { etapes, perte } = collision(1, false);
+    expect(etapes).toEqual([[REPERAGE_DU_PERIL, 'difficile'], [REPERAGE_DU_PERIL, 'intermediaire'], [EVITEMENT_DU_PERIL, 'accessible']]);
+    expect(perte).toBeGreaterThan(0);
+  });
+
+  it('jamais repéré : le navire le heurte sans que la barre ait son mot', () => {
+    const { etapes, perte } = collision(null, true);
+    expect(etapes).toEqual([[REPERAGE_DU_PERIL, 'difficile'], [REPERAGE_DU_PERIL, 'intermediaire'], [REPERAGE_DU_PERIL, 'accessible']]);
+    expect(perte).toBeGreaterThan(0);
+  });
+});
+
+describe('la barre qui évite un péril est un Test de Manœuvre comme un autre', () => {
+  beforeEach(freshState);
+
+  /** L'étape de la barre devant la Collision soudaine, ouverte par le repérage, sous ce que `preparer` fait à la coque. */
+  function devantLePeril(preparer: () => void): CascadeStep {
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: plan });
+    preparer();
+    set({ travelPlan: { ...get().travelPlan!, sea: { ...get().travelPlan!.sea!, forcedEventId: 'collision-soudaine' } } });
+    runSeaDay(get, set);
+    for (let i = 0; i < 60 && get().pendingCascade; i++) {
+      const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor]!;
+      if (cur.kind === EVITEMENT_DU_PERIL) return cur;
+      avanceEtapeCascade(get, (e) => (e.kind === REPERAGE_DU_PERIL ? 1 : undefined));
+    }
+    throw new Error('la barre n’a pas eu son mot');
+  }
+
+  it('l’empêtrement lui ôte son DR, une fois, et le Pilote y traverse un péril des eaux (MDG 67 l.23-25 ; LDB 10 l.962)', () => {
+    const empetrement = () => devantLePeril(() => etatDuPeril('empetre-navire', 'debris-marins'));
+    const cat = get().catalogue;
+    const { manDR } = penaliteDEmpetrement(findSeaHazard('debris-marins', cat)!, 'grande');
+    banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'vehicles.json': cat['vehicles.json'].map((v) => (v.id === get().vessel!.vehicleId ? { ...v, ship: { ...v.ship!, longueurM: 40 } } : v)) }));
+    const etape = empetrement();
+    expect([manDR, etape.contexte]).toEqual([-1, 'perilDesEaux']);
+    expect((etape.meta?.aggregateDRMods ?? []).filter((m) => m.ref?.id === RULE_REF['echouer-en-mer'].id).map((m) => m.dr)).toEqual([manDR]);
+  });
+
+  it('manquée de trois DR, elle brise la barre abîmée, puis le Test d’Orientation compte la carte marine (MDG 70 l.74 ; MDG 64 l.5-7)', () => {
+    const etape = devantLePeril(() => fixerLesCritiquesDuNavire(get, set, get().vessel!, ['barre-abimee']));
+    const rate = { ...etape, result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } };
+    const rendu = applierDe(EVITEMENT_DU_PERIL)!(get, set, rate, undefined, { steps: [rate], index: 0 });
+    expect(hasCondition(get().travelPlan!.vehicle!, 'barre-brisee', get().catalogue)).toBe(true);
+    expect((rendu as { insert?: CascadeStep[] }).insert?.map(({ kind, meta }) => [kind, meta?.aggregateDRMods])).toEqual(etapesDOrientation(get).map(({ kind, meta }) => [kind, meta?.aggregateDRMods]));
   });
 });
 
