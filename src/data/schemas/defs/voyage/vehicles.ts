@@ -121,7 +121,7 @@ const doc = document(
     /** Passage payant (LDB 51 l.178-189) ; d'un navire de mer, `movement` est son M (MDG 78 l.56-69). */
     travel: nommerChamps(z.strictObject({
       movement: z.number(),
-      draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
+      draft: ref('monture', { count: nommerNoeud(z.number(), { nom: 'nombre' }) }).optional(),
       classes: z.array(vehicleTravelClassSchema),
     }), { movement: { label: "Mouvement" }, draft: { label: "attelage" }, classes: { label: "classes" } }).optional(),
     /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `longueurM` : le Mouvement et la

@@ -17,8 +17,7 @@ import type { authoredStakeSchema } from './schemas/grammaire/mecanique/tests';
 import type { EffectSource } from '../engine/types';
 import { type RangeeDe } from './schemas/rangees';
 import { type DeDeTable } from '../engine/tables';
-import { OPTIONAL_RULES } from '../engine/policy';
-import { type Catalogue, entreeDe } from './schemas/catalogue/catalogue';
+import { type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
   derivedStake as enjeuDeriveSousCatalogue, enjeuParleSousCatalogue, porteurDEnjeu, stakeRef as enjeuSousCatalogue,
@@ -34,15 +33,12 @@ import {
   type AdvancementRef,
   type TestDeclare,
 } from './schemas/catalogue/libelles';
-import { findArcanePhenomenonById } from './schemas/catalogue/arcanePhenomena';
 import {
-  CATEGORIES_A_POOL_DES_TABLES_TIREES,
   enjeuParle,
   categorieDeLEntreeDeLEnjeu,
-  estCategorieNommeeAPool,
+  estDansLePool,
   texteDeLEnjeu,
   interpolerLEnjeu,
-  type CategorieNommeeAPool,
   type StakeDataset,
   type StakeKey,
 } from './schemas/catalogue/enjeux';
@@ -54,7 +50,6 @@ import * as creationSousCatalogue from './schemas/catalogue/creation';
 import type * as tableDesCarrieresAleatoires from './schemas/defs/personnages/carrieres-aleatoires';
 import type * as tableauDesRacesAleatoires from './schemas/defs/personnages/especes-aleatoires';
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/sante/mutation-nature';
-import { findTrappingById } from './apparencesObjets';
 import especesAleatoiresJson from './especes-aleatoires.json';
 import mutationNatureJson from './mutation-nature.json';
 import grappleJson from './grapple.json';
@@ -66,47 +61,8 @@ import actionsJson from './actions.json';
 import type * as actionsDef from './schemas/defs/combat/actions';
 import { CharKey } from '../engine/types';
 import type * as waterExposureDef from './schemas/defs/voyage/water-exposure';
-import { rangeesNommees } from './effectTables';
-import {
-  creatures,
-  critiquesDeCoque,
-  etats,
-  findDiseaseById,
-  findDomainById,
-  findSeaShantyById,
-  findStation,
-  jauges,
-  lieuxServices,
-  methodesDIntrigue,
-  motivations,
-  mutations,
-  mutationTables,
-  NAVAL_TRAITS,
-  optionsDeCreation,
-  plansDeCarriere,
-  profilsDeVoyage,
-  qualities,
-  regles,
-  sortesDAmbition,
-  type SpeciesData,
-  stars,
-  symptoms,
-  talents,
-  TAVERN_GAMES,
-  traits,
-  voiesDeDeplacement,
-} from './collections';
-import {
-  byId,
-  entreeDeCategorie,
-  findCareerById,
-  findGodById,
-  findManeuverById,
-  findPsychologyById,
-  findSpeciesById,
-  findSpellById,
-  refLabel,
-} from './recherche';
+import type { SpeciesData } from './collections';
+import { refLabel } from './recherche';
 export {
   accords,
   affairesDeVille,
@@ -437,91 +393,7 @@ export interface ResolvedStake {
 
 export { cibleCodex } from './schemas/catalogue/references';
 
-/** Le prédicat d'appartenance d'un id au pool d'une catégorie. */
-type PoolDEntrees = (id: string) => boolean;
-
-/** POOLS d'ids des catégories d'entrée NOMMÉES (`CATEGORIES_NOMMEES_A_POOL`), pour les familles dont le foyer
- *  DESCEND à l'entrée jouée. Les catégories des tables tirées (`CATEGORIES_A_POOL_DES_TABLES_TIREES`) entrent seules,
- *  lues sur la racine VIVANTE (`entreeDeCategorie`) : une édition au Codex y entre. */
-const STAKE_ENTRY_POOLS = {
-  symptoms: (id) => symptoms.some((s) => s.id === id),
-  seaShanties: (id) => !!findSeaShantyById(id),
-  maladies: (id) => !!findDiseaseById(id),
-  psychologies: (id) => !!findPsychologyById(id),
-  maneuvers: (id) => !!findManeuverById(id),
-  spells: (id) => !!findSpellById(id),
-  mutations: (id) => mutations.some((m) => m.id === id),
-  mutationTables: (id) => mutationTables.some((t) => t.id === id),
-  // Un jeu de taverne PORTE sa règle (sa fiche Codex la recopie verbatim) : c'est le foyer des effets
-  // qu'une partie inflige (l'ivresse d'un jeu à boire, NADJ 61 l.9).
-  tavernGames: (id) => TAVERN_GAMES.some((g) => g.id === id),
-  // Catégories atteignables par l'ENTITÉ SOURCE d'un effet (`CATEGORY_BY_SOURCE_KIND`, engine/types) —
-  // la table est TOTALE côté source, donc le pool l'est aussi : sans elles, un jet exigé par un objet
-  // ou un Talent replierait en silence sur le foyer de son `kind`.
-  talents: (id) => talents.some((t) => t.id === id),
-  traits: (id) => traits.some((t) => t.id === id),
-  trappings: (id) => findTrappingById(id) !== undefined,
-  qualities: (id) => qualities.some((q) => q.id === id),
-  etats: (id) => etats.some((e) => e.id === id),
-  creatures: (id) => creatures.some((c) => c.id === id),
-  // L'espèce de la rangée tirée du Tableau des Races aléatoires (`especesAleatoires`). LDB 04 l.91
-  especes: (id) => !!findSpeciesById(id),
-  // La carrière de la rangée tirée du Tableau des Classes et Carrières aléatoires (`carrieresAleatoires`). LDB 05 l.214
-  careers: (id) => !!findCareerById(id),
-  // Le signe de la rangée tirée du Tableau des Signes astrologiques (`stars.json`). ADE II 18 l.9
-  stars: (id) => stars.some((s) => s.id === id),
-  regles: (id) => regles.some((r) => r.id === id),
-  actions: (id) => findActionById(id) !== undefined,
-  activities: (id) => ACTIVITIES.some((a) => a.id === id),
-  // L'acte d'une Motivation (`motivations.json`, source `motivation`) : sa fiche porte la règle. LDB 06 l.115-127
-  motivations: (id) => motivations.some((m) => m.id === id),
-  sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
-  jauges: (id) => jauges.some((j) => j.id === id),
-  optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
-  // La pression d'une voie sous la surface (`pression.effects`, source `voieDeDeplacement`) : sa fiche porte la règle. DPG 30 l.119
-  voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
-  // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`, source `planDeCarriere`). MyEdO/game#5215
-  plansDeCarriere: (id) => plansDeCarriere.some((p) => p.id === id),
-  // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 101 l.13
-  arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
-  // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
-  domains: (id) => findDomainById(id) !== undefined,
-  // Le dieu dont un commandement est enfreint, ou l'attribut d'un Dieu Sombre (`effects`), source `dieu` : sa fiche porte la règle.
-  // LDB 40 l.25-31 ; CRB 074
-  gods: (id) => findGodById(id) !== undefined,
-  // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
-  // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
-  skills: (id) => !!byId('skill', id),
-  // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
-  effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
-  // La RANGÉE tirée d'une table de Critiques de coque : le foyer du coup à l'équipage (`crewHit.test`). MSRC 29 l.35
-  rangeesDeCritiqueDeCoque: (id) => critiquesDeCoque.some((d) => d.entries.some((r) => r.id === id)),
-  // La RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux.
-  imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
-  // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 050 l.9
-  profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
-
-  // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
-  // EDOC 052 l.39 ; LSS 35 l.65 ; Lustria 83 l.56
-  weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
-  // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
-  reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
-  stations: (id) => !!findStation(id),
-  // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
-  lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
-  // La méthode d'intrigue dont un acte se joue : sa fiche porte ses issues. HEPG 51
-  methodesDIntrigue: (id) => methodesDIntrigue.some((m) => m.id === id),
-  // L'Amélioration que le groupe pose à son véhicule (`install.parLeGroupe`) : le foyer de son enjeu. EW 20
-  navalTraits: (id) => NAVAL_TRAITS.some((n) => n.id === id),
-} satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
-
-/** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
-function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
-  if (estCategorieNommeeAPool(categorie)) return STAKE_ENTRY_POOLS[categorie];
-  return CATEGORIES_A_POOL_DES_TABLES_TIREES.has(categorie) ? (id) => entreeDeCategorie(categorie, id) !== undefined : undefined;
-}
-
-/** Catégorie de l'ENTRÉE d'un `kind` — TABLE DES PORTES vers le foyer de la règle (`categorieDeLEntreeDeLEnjeu`).
+/** Fiche de l'ENTRÉE jouée par un `kind` — TABLE DES PORTES vers le foyer de la règle (`categorieDeLEntreeDeLEnjeu`).
  *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, la même à chaque tirage — porte par
  *      défaut, elle PRIME sur les suivantes.
  *  (b) DYNAMIQUE BORNÉE : le producteur fournit `key.entryCategory`, valide seulement si la catégorie
@@ -534,18 +406,13 @@ function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
  *      CRITÈRE : `entryFromSource` ne se déclare que si la catégorie est irréductiblement dynamique
  *      (le même `kind` sert N natures de source) — si une déclaration statique peut la dire, c'est
  *      (a) ou (b).
- *  Une catégorie déclarée sans pool est refusée au parse de `stakes.json` (`schemas/defs/regles/stakes.ts`). */
-function entryCategoryOf(key: StakeKey): { category: string; has: PoolDEntrees } | undefined {
-  const category = categorieDeLEntreeDeLEnjeu(key, catalogueDuProcessus());
-  const has = category === undefined ? undefined : poolDeLaCategorie(category);
-  return category !== undefined && has ? { category, has } : undefined;
-}
-
-/** Fiche de l'ENTRÉE jouée — `undefined` si la clé n'en nomme pas, si le `kind` n'a pas de catégorie
- *  d'entrées, ou si l'id est inconnu (repli DÉCLARÉ sur la fiche du `kind`). */
+ *  Une catégorie déclarée sans pool est refusée au parse de `stakes.json` (`schemas/defs/regles/stakes.ts`).
+ *  `undefined` si la clé ne nomme pas d'entrée, si le `kind` n'a pas de catégorie d'entrées, ou si l'id est inconnu
+ *  (repli DÉCLARÉ sur la fiche du `kind`). */
 function entryRule(key: StakeKey): { category: string; id: string } | undefined {
-  const cat = key.entryId ? entryCategoryOf(key) : undefined;
-  return cat && cat.has(key.entryId!) ? { category: cat.category, id: key.entryId! } : undefined;
+  const cat = catalogueDuProcessus();
+  const category = key.entryId === undefined ? undefined : categorieDeLEntreeDeLEnjeu(key, cat);
+  return category !== undefined && estDansLePool(category, key.entryId!, cat) ? { category, id: key.entryId! } : undefined;
 }
 
 /** L'entrée d'enjeu de la clé : son texte (`texteDeLEnjeu`) et le foyer de sa règle. */

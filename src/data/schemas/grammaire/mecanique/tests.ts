@@ -7,7 +7,7 @@ import { proseNommee } from '../prose';
 import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
+import { categorieAPool, categorieDeLEntreeDeLEnjeu, DOCUMENTS_DES_POOLS, estDansLePool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
 import { charKeySchema } from '../valeurs/profil';
 import { cibleEtendueSchema, ouReserve } from '../valeurs/plages';
@@ -196,12 +196,14 @@ export const catalogStakeSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     entryCategory: z.string().optional(),
   }), { dataset: { label: "registre"  }, kind: { label: "type" , texte: { regime: "technique"} }, entryId: { label: "entrée" , texte: { regime: "technique"} }, entryCategory: { label: "catégorie d’entrée" , texte: { regime: "technique"} } }),
 }), (lire) => {
-  const cat = lire.catalogueLu('stakes.json', 'weather.json', 'activity', 'psychology', 'maneuver');
+  const cat = lire.catalogueLu('stakes.json', ...DOCUMENTS_DES_POOLS);
   return ({ key }, ctx) => {
     const trous = trousDeLEnjeu(key, cat());
     const cle = `${key.dataset}/${key.kind}${key.entryId ? `/${key.entryId}` : ''}`;
     if (key.entryCategory !== undefined && !categorieAPool(key.entryCategory))
       ctx.addIssue({ code: 'custom', path: ['key', 'entryCategory'], message: `la catégorie d’entrée « ${key.entryCategory} » de l’enjeu « ${cle} » n’a aucun pool` });
+    if (key.entryId !== undefined && !estDansLePool(categorieDeLEntreeDeLEnjeu(key, cat()) ?? '', key.entryId, cat()))
+      ctx.addIssue({ code: 'custom', path: ['key', 'entryId'], message: `« ${key.entryId} » n’est l’entrée d’aucun pool de l’enjeu « ${cle} »` });
     if (!trous) ctx.addIssue({ code: 'custom', path: ['key'], message: `aucune entrée d’enjeu « ${cle} »` });
     else if (trous.length) ctx.addIssue({ code: 'custom', path: ['key'], message: `l’entrée d’enjeu « ${cle} » a des trous que seul le moteur remplit (${trous.join(', ')}) : un document ne peut pas la viser` });
   };

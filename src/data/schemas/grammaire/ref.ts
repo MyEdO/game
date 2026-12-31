@@ -78,6 +78,8 @@ export const TYPES = {
   mutationTable: { espace: 'mutationTables.json', catalogue: 'tables de mutation' },
   etat: { espace: 'etats.json', catalogue: 'états' },
   maladie: { espace: 'maladies.json', catalogue: 'maladies' },
+  // EDOC 041 l.8-89
+  monture: { espace: 'montures.json', catalogue: 'profils de monture' },
   symptome: { espace: 'symptoms.json', catalogue: 'symptômes' },
   material: { espace: 'materials.json', catalogue: 'matières' },
   // RÈGLE OPTIONNELLE : cible du terme `{rule}` d'une `Formula` (#1599) — une quantité que le livre ne
@@ -117,6 +119,8 @@ export const TYPES = {
   incidentDeMonte: { espace: 'tables.json#[incidents-monte].entries', catalogue: 'incidents de monte' },
   // EDOC 044 l.78-83 ; SWC 05 l.91-95, l.169-174 : le problème qu'une op `subirUnProbleme` ou un Critique de coque nomme.
   problemeDeVehicule: { espace: 'tables.json#[problemes-vehicule].entries', catalogue: 'problèmes de véhicule' },
+  // DSLF 096 l.13-18
+  rangeeDIntegrite: { espace: 'tables.json#[integrite].entries', catalogue: 'intégrités' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
   // MDG 63 l.11, l.28-83 : les axes d'un ciel écrit (`cielEcritSchema`) résolvent AU PARSE.
@@ -217,6 +221,7 @@ export const TYPES = {
   // EERC 103 l.11-41 ; EERC 104 l.25
   travail: { espace: 'mass-battle.json#travaux', catalogue: 'travaux de défense' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
+  facade: { espace: 'vocabulaire:facades', catalogue: 'façades composées' },
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
 } as const satisfies Record<string, DeclarationDeType>;
 

@@ -21,6 +21,7 @@ import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
+import { rangeesDeCritiqueDeCoque } from '../../catalogue/shipCriticals';
 import { sourcesDuCatalogue } from '../../../../engine/croissances';
 import { aUneHorloge, messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
 import { opDemandeUnDe } from '../../../../engine/faitsDOp';
@@ -553,6 +554,12 @@ export function refuserLaRangeeInconnue(rangee: string, cat: Catalogue, ctx: z.R
   ctx.addIssue({ code: 'custom', path: ['rangee'], message: `« ${rangee} » n’est la rangée d’aucune table.` });
 }
 
+/** Refuse la rangée `rangee` de Critique qu'aucune table n'a à la localisation de coque `localisation`. */
+export function refuserLeCritiqueDeCoqueInconnu(localisation: string, rangee: string, cat: Catalogue, ctx: z.RefinementCtx, path: string[]): void {
+  if (rangeesDeCritiqueDeCoque(cat).some(({ document, rangee: r }) => document.localisation.id === localisation && r.id === rangee)) return;
+  ctx.addIssue({ code: 'custom', path, message: `« ${rangee} » n’est une rangée de Critique d’aucune table à la localisation « ${localisation} ».` });
+}
+
 /** Refuse la marque `marque` qu'aucune des `sortes` ne déclare (`lieux-services.json`, `marques`). */
 export function refuserLaMarqueInconnue(sortes: readonly string[], marque: string, cat: Catalogue, ctx: z.RefinementCtx, path: (string | number)[]): void {
   if (sortes.some((id) => entreeDe('lieuxServices', id, cat)?.marques?.some((m) => m.id === marque))) return;
@@ -893,7 +900,7 @@ export const prixDuChoixSchema = nommerChamps(z.strictObject({
   payeur: payeurSchema,
   potDeVin: z.union([
     nommerNoeud(z.literal(true), { label: 'au prix dit' }),
-    nommerNoeud(nommerChamps(z.strictObject({ rangee: z.string().min(1) }), { rangee: { label: 'intégrité du corrompu', texte: { regime: 'technique' } } }), { label: 'selon l’intégrité du corrompu' }),
+    nommerNoeud(nommerChamps(z.strictObject({ rangee: idDe('rangeeDIntegrite') }), { rangee: { label: 'intégrité du corrompu', texte: { regime: 'technique' } } }), { label: 'selon l’intégrité du corrompu' }),
   ]).optional(),
 }).refine((p) => p.montant !== undefined || p.objets !== undefined, { path: ['montant'], message: 'Un prix a un montant, des objets, ou les deux.' })
   .refine((p) => !p.montant || !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' })

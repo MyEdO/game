@@ -7,7 +7,7 @@ import { schema } from './locations';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 
-const LIEU = { id: 'lieu-jouet', type: 'locations', label: 'Lieu jouet', parent: null, prefix: null, suffix: null, source: { book: 'livre-de-base', page: 118 } };
+const LIEU = { id: 'lieu-jouet', type: 'locations', label: 'Lieu jouet', parent: null, source: { book: 'livre-de-base', page: 118 } };
 const fautes = (lieu: object) => {
   const r = parserSousCatalogue(schema, [lieu], catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => ({ path: i.path.slice(1), message: i.message }));

@@ -5609,7 +5609,7 @@
       "pointage": {
         "skill": {
           "id": "metier",
-          "spec": "ingenierie"
+          "spec": "ingenieur"
         },
         "difficulty": "intermediaire",
         "parDR": -10

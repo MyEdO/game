@@ -478,7 +478,7 @@ export interface ZonesDeLEditeur {
    *
    * d'un étage : sa couche, les pièces de sa couche qu'il révèle, chacune pressée si elle l'est ;
    *
-   * d'une façade : son apparence en liste (`FACADE_APPEARANCE_IDS`), son étage parmi ceux du corps, chacune de ses
+   * d'une façade : son apparence en liste (`FACADE_DEFS`), son étage parmi ceux du corps, chacune de ses
    * ouvertures (sa sorte en liste, `SORTES_D_OUVERTURE` ; sa position et sa largeur le long de l'arête à la réglette,
    * au pas de 5 %, entre `BORNES_D_OUVERTURE`, ou le défaut du rendu, `DEFAUTS_D_OUVERTURE` ; son apparence en liste,
    * le défaut ou l'une du catalogue de sa sorte (`apparencesDeLOuverture`) ; la retirer), en ajouter une, refusé sans

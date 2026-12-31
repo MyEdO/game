@@ -262,8 +262,13 @@ const doc = document(
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
-      type ASpecs = { specs?: unknown[]; test?: { matches?: { skill?: { id: string }; specFromInstance?: boolean }[] } | null };
-      const { specs, test } = v as ASpecs;
+      type ASpecs = {
+        specs?: { id: string }[]; test?: { matches?: { skill?: { id: string }; specFromInstance?: boolean }[] } | null; passiveParSpec?: { specs: string[] }[];
+      };
+      const { specs, test, passiveParSpec } = v as ASpecs;
+      passiveParSpec?.forEach((p, i) => p.specs.forEach((id, j) => {
+        if (!specs?.some((s) => s.id === id)) ctx.addIssue({ code: 'custom', path: ['passiveParSpec', i, 'specs', j], message: `« ${id} » n’est aucune spécialisation de ce Talent.` });
+      }));
       const jouee = test?.matches?.find((m) => m.specFromInstance)?.skill;
       if (specs?.length && jouee) {
         ctx.addIssue({ code: 'custom', path: ['specs'], message: `Sa spécialisation est celle de « ${jouee.id} » : « specsSource » en lit la liste, « specs » la recopierait.` });

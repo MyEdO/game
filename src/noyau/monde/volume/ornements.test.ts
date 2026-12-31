@@ -12,7 +12,8 @@ import { posesDesDecors, toitsDuMonde, toitsLeves, toutesLesNappes, volumeDuMond
 import { fieldHeightAt, formeDeLaNappe, resolveNappes } from './toits';
 import { gableEnds } from './pignons';
 import { nappeDeCorps } from './pansDuToit';
-import { FACADE_APPEARANCE_IDS, facadeFeatureViz } from '../facades';
+import { facadeFeatureViz } from '../facades';
+import { FACADE_DEFS } from '../facades/_registry.generated';
 import { buildingFeatures } from '../buildings';
 import { WALL_H_M } from '../iso';
 import { scenePlanDefects } from '../../planDefects';
@@ -82,7 +83,7 @@ describe('les ornements de faîte', () => {
     .find((g) => g.edges.some((e) => edgeKey(e) === edgeKey(EPI.edge)))!
     .poly.reduce((haut, p) => (p.h > haut.h ? p : haut));
 
-  for (const apparence of FACADE_APPEARANCE_IDS)
+  for (const { id: apparence } of FACADE_DEFS)
     for (const offset of [undefined, 0, 1]) {
       it(`sur une façade ${apparence}, l’épi coiffe le sommet du pignon que borde son arête, offset ${offset ?? 'absent'} ignoré`, () => {
         const faite: FacadeFeature = { ...EPI, ...(offset === undefined ? {} : { offset }) };

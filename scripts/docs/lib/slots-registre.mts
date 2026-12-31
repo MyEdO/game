@@ -34,7 +34,7 @@ const LIVRES = new Map(listerProjetsLivres().map((rel) =>
 
 /** Le catalogue sous lequel le document `file` se juge : la base et, pour un paquet livré, le livre de son projet.
  *  MyEdO/game#5215 */
-const catalogueDuDocument = (file: string): Catalogue => catalogueDuLivre(LIVRES.get(file) ?? AUCUN_LIVRE);
+export const catalogueDuDocument = (file: string): Catalogue => catalogueDuLivre(LIVRES.get(file) ?? AUCUN_LIVRE);
 const AUCUN_LIVRE: Livre = {};
 const catalogueDuLivre = memoParIdentite((livre: Livre): Catalogue => composerSansJuger(BIBLIOTHEQUE, { regles: {}, livre }));
 

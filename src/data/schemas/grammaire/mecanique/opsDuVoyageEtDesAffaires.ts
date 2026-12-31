@@ -34,6 +34,7 @@ import {
   refuserSansQuota,
   sourceNommeeSchema,
   refuserLaRangeeInconnue,
+  refuserLeCritiqueDeCoqueInconnu,
   opJaugeDe,
   nomDOpCargaison,
   nomDOpEquipage,
@@ -379,7 +380,14 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   jauge: opJaugeDe('personnage'),
   // Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/famillesDOps.ts`) : résolues sur la cible `navire` d'un EffectOp.
   /** `shipCritical` — MDG 79 l.63 ; `equipageEpargne` : MDG 78 l.48-50 */
-  shipCritical: nommerChamps(z.strictObject({ op: z.literal('shipCritical'), localisation: z.union([variante('Localisation nommée', ref('localisationDeCoque')), variante('Tirée au hasard', z.literal('aleatoire'))]), rangee: nommerChamps(z.strictObject({ par: z.string(), remplace: z.string().optional() }), { par: { label: 'rangée qui joue', texte: { regime: 'technique' } }, remplace: { label: 'rangée qu’elle remplace', texte: { regime: 'technique' } } }).optional(), count: formulaSchema, equipageEpargne: z.literal(true).optional() }).refine((v) => !v.rangee || v.localisation !== 'aleatoire', { message: 'une rangée désignée se lit à une localisation nommée.' }), { op: { label: "opération"  }, localisation: { label: "localisation" }, rangee: { label: 'rangée' }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
+  shipCritical: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('shipCritical'), localisation: z.union([variante('Localisation nommée', ref('localisationDeCoque')), variante('Tirée au hasard', z.literal('aleatoire'))]), rangee: nommerChamps(z.strictObject({ par: z.string(), remplace: z.string().optional() }), { par: { label: 'rangée qui joue', texte: { regime: 'technique' } }, remplace: { label: 'rangée qu’elle remplace', texte: { regime: 'technique' } } }).optional(), count: formulaSchema, equipageEpargne: z.literal(true).optional() }).refine((v) => !v.rangee || v.localisation !== 'aleatoire', { message: 'une rangée désignée se lit à une localisation nommée.' }), (lire) => {
+    const catalogue = lire.catalogueLu('critiques-de-coque.json');
+    return ({ localisation, rangee }, ctx) => {
+      if (!rangee || localisation === 'aleatoire') return;
+      refuserLeCritiqueDeCoqueInconnu(localisation.id, rangee.par, catalogue(), ctx, ['rangee', 'par']);
+      if (rangee.remplace !== undefined) refuserLeCritiqueDeCoqueInconnu(localisation.id, rangee.remplace, catalogue(), ctx, ['rangee', 'remplace']);
+    };
+  }), { op: { label: "opération"  }, localisation: { label: "localisation" }, rangee: { label: 'rangée' }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
   /** `navireMod` — MDG 79 l.72, l.74, l.91, l.92 */
   navireMod: nommerChamps(z.strictObject({
     op: z.literal('navireMod'),

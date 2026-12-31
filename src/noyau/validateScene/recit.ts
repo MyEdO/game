@@ -123,8 +123,14 @@ export function validerLesArbres(v: SceneValidee): ReadonlySet<string> {
   return ouverts;
 }
 
-export function validerLesReponses({ s, signaler }: SceneValidee, vocabulaire: VocabulaireDuTag): void {
+/** Les réponses des dialogues : leur libellé, et l'offre d'un établissement de la carte qu'elles prennent. Un paquet jugé hors de sa campagne n'a que les offres de son livre : une offre
+ *  absente est un avis, un établissement absent une erreur. */
+export function validerLesReponses({ p, s, signaler }: SceneValidee, vocabulaire: VocabulaireDuTag): void {
   for (const d of s.dialogues) for (const { choix } of d.nodes) for (const c of choix) {
+    const offre = p.worldMap ? c.offre : undefined;
+    const offres = offre && p.offresDe(offre.etablissement.id);
+    if (offre && !offres) signaler('error', 'dialogue', d.id, `Dialogue « ${d.id} » → la réponse « ${c.label} » s’adresse à un établissement inexistant « ${offre.etablissement.id} »`);
+    if (offre && offres && !offres.has(offre.offre)) signaler('warn', 'dialogue', d.id, `Dialogue « ${d.id} » → la réponse « ${c.label} » prend une offre absente « ${offre.offre} » de l’établissement « ${offre.etablissement.id} »`);
     const terme = termeRecopie(c, vocabulaire);
     if (terme) signaler('warn', 'dialogue', d.id, avisLibelleRecopie(d.id, c.label, terme));
   }
