@@ -263,9 +263,12 @@ const ouvertureSchema = nommerChamps(z.strictObject({
   recrues: offreDiteSchema.optional(),
 }), { jour: { label: 'jours après le calendrier' }, joue: { label: 'déclencheurs joués' }, chaqueSemaine: { label: 'chaque semaine' }, recrues: { label: 'offre des recrues' } });
 
+/** Les films de la campagne, chacun par son dossier de la page construite (`films/`) : celui qu'on montre avant une partie neuve, et celui de chaque faction, une fois choisie. */
+const filmsSchema = nommerChamps(z.strictObject({ ouverture: texte.optional(), factions: z.record(texte, texte) }), { ouverture: { label: 'ouverture', texte: { regime: 'technique' } }, factions: { label: 'factions', texte: { regime: 'technique' } } });
+
 /** Les réglages d'une campagne : d'où viennent ses valeurs (`maison`) ; combien de héros engage son groupe ; la Compétence qui désigne le successeur d'un patron mort ; la bourse
  *  de départ d'une compagnie ; son ouverture ; ce que chaque membre fait d'office de sa semaine, dans l'ordre ; son tour ; ses niveaux de difficulté, dans l'ordre où ils s'offrent ;
- *  sa semaine 0 et son guide. */
+ *  sa semaine 0, son guide et ses films. */
 export const reglagesDeCampagneSchema = nommerChamps(z.strictObject({
   maison: texte,
   tailleDuGroupe: compte,
@@ -277,7 +280,8 @@ export const reglagesDeCampagneSchema = nommerChamps(z.strictObject({
   niveaux: listeCle(niveauDeDifficulteSchema, 'id').readonly(),
   semaineZero: semaineZeroSchema,
   guide: guideSchema,
-}), { maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, tour: { label: 'tour' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' } }).superRefine((r, ctx) => {
+  films: filmsSchema.optional(),
+}), { maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, tour: { label: 'tour' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' }, films: { label: 'films' } }).superRefine((r, ctx) => {
   const niveaux = r.niveaux.map((n) => n.id);
   for (const [issue, { niveau }] of Object.entries(r.guide.conseils)) {
     if (!niveaux.includes(niveau)) ctx.addIssue({ code: 'custom', path: ['guide', 'conseils', issue, 'niveau'], message: `« ${niveau} » n’est pas un niveau de la campagne : ${niveaux.join(', ')}` });

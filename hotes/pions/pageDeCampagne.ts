@@ -16,6 +16,7 @@ import { campagneAReprendre } from './enLigne/garde';
 import { partieEnLigne } from './enLigne';
 import type { ReseauDeLaPage } from './enLigne/etat';
 import { oublierLeTutoriel } from './guide';
+import { projeterLeFilm } from './film';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { MondeGarde } from '../../src/hote/coop/protocol';
 import { portsDeLaPage } from '../../src/hote/coop/page';
@@ -332,11 +333,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     return { section, fermer: () => { section.remove(); derriere.hidden = false; } };
   };
   const voile = monterLeVoile(page);
-  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main, ou à la place d'une autre, une fois
-   *  celle-ci quittée (`quitter`) ; le voile dit l'attente. */
+  /** La partie du groupe depuis l'écran titre, neuve, après son film, ou de sa `reprise`, à qui sa sortie rend la main, ou à la place d'une
+   *  autre, une fois celle-ci quittée (`quitter`) ; le voile dit l'attente. */
   const mener = (reprise: Sauvegarde | null, quitter = () => {}) => {
     if (voile.tenu()) return;
-    voile.passer(() => {
+    projeterLeFilm(page, reprise ? undefined : partie.films?.ouverture, vie, () => voile.passer(() => {
       quitter();
       const { section, fermer } = sectionDuGroupe(seuil);
       quitterLeTitre();
@@ -345,7 +346,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
         fermer();
         titrer();
       });
-    }, { titre, sous: 'Ouverture de la campagne…' });
+    }, { titre, sous: 'Ouverture de la campagne…' }));
   };
   /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section, le monde `reprise` rouvert s'il
    *  l'héberge. MyEdO/game#5325 */

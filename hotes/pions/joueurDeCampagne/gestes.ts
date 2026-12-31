@@ -15,6 +15,7 @@ import {
 import type { Jeu } from '../../../src/hote/elements';
 import { composer, consulter, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
 import { rendre } from './rendu';
+import { projeterLeFilm } from '../film';
 import { changerDeNiveau, choisirLaFaction, jouerAuNiveau, revenirAuxFactions, vivreLaSemaineZero } from './semaineZero';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { calculer, commencerLaSemaine, ordonner, ouvrirLaSemaine, poserLeCoup, prendre, repartir, resoudre, tenter } from './tour';
@@ -66,7 +67,7 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, je
   if ('coeur' in jeu) return rouvrir(seance, coeurARouvrir(etat(seance), jeu.coeur), jeu.coeur, seance.joueur.faction() ?? undefined);
   if ('faction' in jeu) {
     seance.regardee = `faction/${jeu.faction}`;
-    return seance.campagne.guide && !seance.tableEnLigne ? choisirLaFaction(seance, jeu.faction) : rouvrir(seance, factionARouvrir(etat(seance), jeu.faction), seance.joueur.coeur(), jeu.faction);
+    return seance.campagne.guide && !seance.tableEnLigne ? projeterLeFilm(seance.section, seance.campagne.films?.factions[jeu.faction], seance.vie, () => tenter(seance, () => choisirLaFaction(seance, jeu.faction))) : rouvrir(seance, factionARouvrir(etat(seance), jeu.faction), seance.joueur.coeur(), jeu.faction);
   }
   const raison = refusDuGeste(seance, jeu);
   if (raison) throw new Error(raison);

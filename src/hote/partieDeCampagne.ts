@@ -25,6 +25,7 @@ import type { Composition } from '../data/schemas/catalogue/catalogue';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import type { ContenuDUnJeu } from './contenu';
+import type { ReglagesDeCampagne } from '../data/schemas/defs-scenes/reglages';
 import type { Guide } from './guide';
 import type { HerosPret } from './herosPrets';
 import { refusDesResultats } from './jouerLeJeu';
@@ -83,6 +84,8 @@ export interface PartieDeCampagne {
   recrues: OffreDuRepaire | undefined;
   /** Ce qui guide le joueur (`Guide`) : sa semaine 0, ses niveaux, ses bulles ; `undefined` : le jeu commence par la fondation. MyEdO/game#5215 */
   guide: Guide | undefined;
+  /** Ses films : celui de son ouverture, et celui de chaque faction choisie. */
+  films: ReglagesDeCampagne['films'];
   /** La sauvegarde de la partie `o`, datée de `date`. */
   sauver(o: PartieAuGroupe, date: string): SaveGame;
   /** La partie de la sauvegarde `save`, rouverte aux dés et sur la carte que la sauvegarde a gardés. */
@@ -105,8 +108,8 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
   return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { ...campagneEnPartie(campagne), screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}), ...(ouverture?.tour === undefined ? {} : { tourDeCampagne: premierTour(ouverture.date, entrees.graine, ouverture.tour) }) }, humaines);
 }
 
-/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`, son joueur guidé par `guide`. */
-export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], guide }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; guide?: Guide } = {}): PartieDeCampagne {
+/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`, son joueur guidé par `guide`, ses `films`. */
+export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], guide, films }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; guide?: Guide; films?: ReglagesDeCampagne['films'] } = {}): PartieDeCampagne {
   return {
     depart: { campagne, ouverture },
     contenu,
@@ -114,6 +117,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     semaine,
     recrues: ouverture?.recrues,
     guide,
+    films,
     ouvrir: (graine, { regles = {}, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur), niveau }, persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
       if (!ouverture?.flow) return;

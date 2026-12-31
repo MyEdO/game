@@ -1973,7 +1973,7 @@
     "id": "homme-de-main",
     "serie": "bande",
     "cible": ".gs-chrome .gs-ligne[data-id=\"rang-de-bande/homme\"]",
-    "texte": "Un **homme de main** apprend moitié moins et s’équipe seul. À deux chevrons, il gagne l’étoile creuse."
+    "texte": "Un **homme de main** apprend moitié moins et s’équipe seul. À deux chevrons, presque tous gagnent l’étoile creuse."
    },
    {
     "id": "a-servi",
@@ -2053,5 +2053,18 @@
     "texte": "Une place de **lieutenant** est libre. Qui porte l’étoile creuse peut la prendre."
    }
   ]
+ },
+ "films": {
+  "ouverture": "ouverture",
+  "factions": {
+   "bande-de-mordheim": "mordheim",
+   "mercenaires-de-marienburg": "marienburg",
+   "repurgateurs": "repurgateurs",
+   "soeurs-de-sigmar": "soeurs",
+   "culte-des-possedes": "possedes",
+   "clan-eshin": "clan-eshin",
+   "morts-vivants": "morts-vivants",
+   "peaux-vertes": "peaux-vertes"
+  }
  }
 }

@@ -4,7 +4,7 @@
  */
 import type { DessinsDeLHote } from './elements';
 import { accueilDeScene, annonceDeScene, pageHorsScene } from './accueilDeScene';
-import { barreDeLaVisite } from './barres';
+import { barreDeLaVisite, barreDuFilm } from './barres';
 import { besoinsDeScene } from './besoinsDeScene';
 import { bilanDeScene } from './bilanDeScene';
 import { carnetDeScene } from './carnetDeScene';
@@ -43,6 +43,7 @@ import { soinsDeScene } from './soinsDeScene';
 
 const GABARITS = {
   visite: barreDeLaVisite,
+  film: barreDuFilm,
   accueilDeScene,
   annonceDeScene,
   pageHorsScene,
