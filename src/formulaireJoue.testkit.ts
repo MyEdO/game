@@ -608,14 +608,20 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     return offres.map((offre) => ({ offre, rang: rang(offre) })).sort((a, b) => a.rang[0] - b.rang[0] || a.rang[1] - b.rang[1]).map(({ offre }) => offre);
   }
 
+  /** Le préfixe d'id des offres sous le champ de l'offre `o`. */
+  const sousLeChamp = (o: Offre): string => `valeur/${o.chemin.join('/')}/`;
+
   function jouerLInspecteur(depart: S, out: EcritureJouee[], branches: readonly string[] = [''], jouees = new Set<string>(), tronquee: { oui: boolean; avant?: number } = { oui: false }): S {
     let s = depart;
     const deja = deLaPartie(empreintesJouees, out);
     const rejoueLesStructures = !fort && branches.some(Boolean);
     const ouvreDesChamps = (valeur: unknown) => estObjet(valeur) || Array.isArray(valeur);
+    /** Les champs que les gestes joués viennent d'ouvrir : les offres du dernier se jouent avant que le reste se redessine. */
+    const ouverts: string[] = [];
     tour: for (let n = 0; n < GESTES_AU_PLUS; n++) {
-      const zones = banc.zones(s, branches);
-      const offertes = offres(banc, banc.elements(zones)).filter((o) => branches.some((b) => o.id.startsWith(b)));
+      const dessines = ouverts.length ? ouverts.slice(-1) : branches;
+      const zones = banc.zones(s, dessines);
+      const offertes = offres(banc, banc.elements(zones)).filter((o) => [branches, dessines].every((d) => d.some((b) => o.id.startsWith(b))));
       const restantes = offertes.filter((o) => {
         const repetition = repetitionDe(s, o);
         if (repetition === undefined) return true;
@@ -630,6 +636,7 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         jouees.add(marqueDe(offre));
         if (offre.ajoutsDeCles) {
           s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
+          ouverts.push(sousLeChamp(offre));
           continue tour;
         }
         // L'élément posé au rang d'une liste est un autre champ que la liste écrite vide à son choix.
@@ -683,9 +690,13 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         if ((refusee && !exemplaire) || (inchangee && offre.rang && offre.emporte)) deja.delete(cle);
         if (offre.retrait && !inchangee) jouees.delete(marqueDe(offre));
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
-        if (!scalaire) continue tour;
+        if (!scalaire) {
+          if (offre.retrait) ouverts.length = 0;
+          else ouverts.push(sousLeChamp(offre));
+          continue tour;
+        }
       }
-      if (s === dessinee) return s;
+      if (s === dessinee && ouverts.pop() === undefined) return s;
     }
     throw new Error(`plus de ${GESTES_AU_PLUS} offres du geste valeur`);
   }
