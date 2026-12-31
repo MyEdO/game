@@ -12,6 +12,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - `hotes/kit/animation/enScene.ts` : un corps qui marche (`auPas`), qui joue (`enJeu`), qui met la main sur un objet de la scène (`mainsSur`).
 - `hotes/pions/acteurs.ts` (`acteurDe(apparence)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour chaque pion à deux bras).
 - Un geste qui manque naît dans `postures.ts` ou `gestes.ts`, avec son essai dans `ESSAIS` (page `animation/`), jamais dans la scène.
+- **Un film hors du jeu** (les arrivées de Malepierre) se refait depuis le dépôt privé `MyEdO/ubersreik-prototype`, dossier `cinematiques/`, dont le `LISEZ-MOI.md` donne les commandes : il lit les figurines et le studio de ce dépôt.
 - **Un geste se règle avant d'entrer dans une scène**, seul, en grand, en boucle : `cinematiques/bancDesGestes.ts`, joué par le chasseur, dont la face du jeu est tournée par le calcul (`figureTournee`). Tout corps qui a les mêmes pièces joue les mêmes gestes.
 
 ## 2. L'histoire d'abord
@@ -35,7 +36,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - Un coup interrompu reste levé : il ne se baisse pas pour se relever. Chaque combattant du fond a un adversaire et se bat jusqu'à la fin du duel (`duel`).
 - **Celui qui reçoit répond dans les 100 ms** : `pare`, `recule` ou `plie`, au rythme `jete`. Celui qui tombe passe par `cede` avant `surLeDos`, avec un rebond.
 - Place les combattants pour que l'arme touche : lis la pointe avec `surLArme` et fais naître l'étincelle là, jamais à une coordonnée écrite.
-- D'une marche à une posture, le premier temps est `saisir(corps, allure de la marche)`. D'un côté à l'autre, `demiTour`.
+- D'une marche à une posture, le premier temps est `saisir(corps, allure de la marche)`. D'un côté à l'autre, `demiTour` ; `versLaGauche` donne alors le côté du départ et ne change pas.
 - Un bras ne s'allonge pas : si la main n'atteint pas, avance l'épaule (`torse`) ou rapproche la figurine, et mesure l'écart entre la main posée (`brasPoses`) et sa cible à chaque instant tenu. Lanterne et arme basse se portent par `porter`.
 - **À genoux**, le tibia du fond est couché et la pointe du pied touche le sol : un talon replié sur la semelle fait mal à voir. Regarde chaque pied à la loupe.
 - Qui est à genoux ne se retourne pas : un demi-tour le montre debout, de face. Il se lève d'abord, ou reste du côté où il est tombé.

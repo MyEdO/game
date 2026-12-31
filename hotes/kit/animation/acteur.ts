@@ -309,13 +309,17 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     clair.trait(corde, brin.trait!, brin.epaisseur);
     dans(ctx, () => { ctx.translate(x, y); ctx.rotate(Math.atan2(X - x, y - Y)); flecheDe(Math.max(LONGUEUR_DE_FLECHE, Math.hypot(X - x, Y - y) + 9))(ctx); });
   };
-  /** Une main ; d'un avant-bras nu, sa peau va jusqu'à elle sans trait au poignet. */
+  /** Une main ; d'un avant-bras nu, sa peau va jusqu'à elle sans trait au poignet, et le poignet qui sort d'une manche rejoint sa main ouverte. */
   const leGant = (i: Cote, pinceau: Pinceau) => {
     const pieces = la(`main-${NOMS[i]}`), peau = peauDeLaMain(corps, i);
     for (const q of pieces) duBras(q, i, pinceau);
-    if (!bras || !pieces.length || !corps.epaules || plusGrandAplat(corps, `avant-bras-${NOMS[i]}`) !== peau) return;
+    if (!bras || !pieces.length || !corps.epaules) return;
+    const nu = plusGrandAplat(corps, `avant-bras-${NOMS[i]}`) === peau;
+    if (!nu && (mains?.[i].tient || !auPoignetNu(corps, i, peau))) return;
     const { coude: [cx, cy], main: [x, y] } = bras[i], l = Math.hypot(x - cx, y - cy) || 1, [u, v] = [(x - cx) / l, (y - cy) / l], k = tailleDuPoing(pieces[0]);
-    pinceau.trait(new Path2D(`M${x - 4.2 * k * u},${y - 4.2 * k * v}L${x - 0.6 * k * u},${y - 0.6 * k * v}`), peau, 3 * k);
+    const poignet = (de: number, a: number) => new Path2D(`M${x - de * k * u},${y - de * k * v}L${x - a * k * u},${y - a * k * v}`);
+    if (!nu) pinceau.trait(poignet(5.6, 2), ENCRE_DES_FIGURINES, 3.2 * k + 1.8);
+    pinceau.trait(poignet(nu ? 4.2 : 6, 0.6), peau, 3 * k);
   };
   const leBrasNu = (i: Cote, pinceau: Pinceau) => { for (const q of les((nom) => /^(bras|avant-bras)-/.test(nom) && coteDe(nom) === i)) duBras(q, i, pinceau); };
   /** Une main, son arme et son objet sous les doigts. */
@@ -649,6 +653,9 @@ const tailleDuPoing = ({ boite: [, , l, h] }: PieceDuCorps): number => Math.min(
 /** La couleur du plus grand aplat de la pièce `nom` : pas de ses griffes ni de ses bandes. */
 const plusGrandAplat = (corps: Corps, nom: string): string | undefined => corps.pieces.filter((q) => q.nom === nom).flatMap((q) => q.traces).filter((t) => t.fond).reduce<TraceDuCorps | null>((a, t) => (a && a.boite[2] * a.boite[3] >= t.boite[2] * t.boite[3] ? a : t), null)?.fond;
 const peauDeLaMain = (corps: Corps, i: Cote): string => plusGrandAplat(corps, `main-${NOMS[i]}`) ?? '#d9a98a';
+const canaux = (k: string) => (k.match(/[\da-f]{2}/gi) ?? []).map((v) => parseInt(v, 16));
+/** Vrai si la `peau` de sa main, un ton plus bas, dépasse déjà de sa manche. */
+const auPoignetNu = (corps: Corps, i: Cote, peau: string): boolean => corps.pieces.some((q) => q.nom === `avant-bras-${NOMS[i]}` && q.traces.some((t) => t.fond && canaux(t.fond).every((v, j) => Math.abs(v - 0.9 * canaux(peau)[j]) < 2.5)));
 
 /** De combien un poignet serré sur une hampe se plie au plus, en radians. */
 const POIGNET = 1.6;
