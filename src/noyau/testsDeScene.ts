@@ -51,7 +51,7 @@ import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
 import { markActed } from './combat/tourPilote';
 import { reprendreTestSubi } from './combat/triggeredTest';
-import { avecLesParticipants } from '../engine/flowCore';
+import { avecLesParticipants, avecLaTestee } from '../engine/brancheDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { diviseurDeReparation } from '../engine/repair';
@@ -211,7 +211,7 @@ export const TABLES = {
   appliers: {
     /** Le Test de scène (`openSkillTest`) : la casse de son outil, ce qu'il gagne ou ce que coûte l'escalade, puis sa
      *  branche, par le marcheur qui parle son vocabulaire — d'ACTEUR pour un Test SUBI, sinon de SCÈNE, cuite sur ses
-     *  participants (`avecLesParticipants`). Rien sur un Test annulé avant son dé. */
+     *  participants (`avecLesParticipants`) et sur ce qu'elle a testé (`avecLaTestee`). Rien sur un Test annulé avant son dé. */
     [TEST_DE_SCENE]: entrepris((get, set, step, hero) => {
       const { result } = step;
       if (!estJete(result) || !hero) return;
@@ -232,9 +232,10 @@ export const TABLES = {
         const b = markActed(get, set);
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }
+      const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
       const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
-      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(chute ?? (issue.reussi ? test.onSuccess : test.onFailure), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
+      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
       return { applique: [] };
     }),
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le

@@ -486,6 +486,7 @@ export const CATEGORIES_VOYAGE = {
       const c = cat[fichierCommerceMaritime];
       if (!c) return [];
       const { achat, vente, surcharge, opportunite } = c;
+      const test = collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'opportunityTrade')?.test;
       return [{
         id: c.id, label: c.label, source: src(c.source, cat),
         sections: () => sections(
@@ -518,7 +519,7 @@ export const CATEGORIES_VOYAGE = {
           {
             title: tr('codex.fiche.commerceDOpportunite'), layout: 'list',
             rows: [
-              { t: 'kv', k: tr('codex.fiche.test'), v: `${refLabelAuCatalogue('skills', opportunite.test.skill!, undefined, cat)} ${libelleDeDifficulte(opportunite.test.difficulty!, coeurDeLaPartie(cat))}` },
+              ...(test?.skill ? [{ t: 'kv', k: tr('codex.fiche.test'), v: `${refLabelAuCatalogue('skills', test.skill, undefined, cat)} ${libelleDeDifficulte(test.difficulty, coeurDeLaPartie(cat))}` } as CodexRow] : []),
               { t: 'kv', k: tr('codex.fiche.drAAtteindre'), v: String(opportunite.drCible) },
               { t: 'kv', k: tr('codex.fiche.tentativesMaximales'), v: String(opportunite.tentativesMax) },
               ...(opportunite.encInvestiMax ? [{ t: 'kv', k: tr('codex.fiche.investissementMaximalEnc'), v: tr('codex.fiche.oui') } as CodexRow] : []),

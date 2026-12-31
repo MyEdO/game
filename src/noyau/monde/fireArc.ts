@@ -1,4 +1,4 @@
-/** Les arcs de tir d'un navire, par côté relatif à son cap. MDG 57 l.45, l.63 ; MDG 63 l.98-107 */
+/** Les arcs de tir d'un navire, par côté relatif à son cap. MDG 57 l.45, l.65 ; MDG 63 l.98-107 */
 import { rotateDir8, secteurDe, DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
 import { posteSideSchema } from '../../data/schemas/grammaire/valeurs/plan';

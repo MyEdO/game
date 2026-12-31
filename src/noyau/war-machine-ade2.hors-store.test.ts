@@ -58,7 +58,7 @@ describe('firedAttackBlock — PORTÉE MINIMALE (machines de siège ADE II 29 l.
   });
 });
 
-// ── Canon à flammes nain : 2 + DR En flammes à la touche, ZONE incluse (ADE II 29 l.134) ──────────────────────────
+// ── Canon à flammes nain : 2 + DR En flammes à la touche, ZONE incluse (ADE II 29 l.161) ──────────────────────────
 const foe = (id: string, x: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x, y: 0 }, wounds: blessuresDeBase(20), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -87,7 +87,7 @@ const flameCannon = (): Weapon => {
 
 const enFlammes = (c: Combatant) => (c.conditions ?? []).find((x) => x.id === 'en-flammes')?.value;
 
-describe('Canon à flammes nain — 2 + DR En flammes (ADE II 29 l.134)', () => {
+describe('Canon à flammes nain — 2 + DR En flammes (ADE II 29 l.161)', () => {
   it('porte bien ses onHitEffects issus de la DONNÉE + Dégâts « Spéciaux » (0 Blessure)', () => {
     const w = flameCannon();
     expect(w.onHitEffects?.length).toBeGreaterThan(0);

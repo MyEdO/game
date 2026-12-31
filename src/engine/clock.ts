@@ -210,6 +210,19 @@ export function isNight(minutes: number): boolean {
   return m >= NIGHT_WINDOW.start || m < NIGHT_WINDOW.end;
 }
 
+/** Les minutes de ]`depuis`, `jusqua`] où s'ouvre une nuit que l'astre `astre` passe plein (`astres.json`, `pleine`), dans l'ordre. EDO 84 l.9 ; VDM 85 l.29 */
+export function nuitsDePleineLune(astre: string, depuis: number, jusqua: number, cat: Catalogue): number[] {
+  const fetes = entreeDe('astres', astre, cat)?.pleine ?? [];
+  const [premiere, derniere] = [toDate(depuis, cat).annee, toDate(jusqua, cat).annee];
+  return Array.from({ length: derniere - premiere + 1 }, (_, i) => premiere + i)
+    .flatMap((annee) => fetes.map((intercalaire) => fromDate({ annee, intercalaire, heure: 0, minute: NIGHT_WINDOW.start }, cat)))
+    .filter((nuit) => nuit > depuis && nuit <= jusqua).sort((a, b) => a - b);
+}
+
+/** L'astre `astre` est-il plein à la minute `minute`, de nuit ? EDO 84 l.9 */
+export const enPleineLune = (astre: string, minute: number, cat: Catalogue): boolean =>
+  isNight(minute) && nuitsDePleineLune(astre, minute - (MINUTES_PER_DAY - NIGHT_WINDOW.start + NIGHT_WINDOW.end), minute, cat).length > 0;
+
 /** Phase d'affichage pour une heure donnée (`findTierEntry`) ; avant le plus bas palier, la phase du
  *  plus HAUT, qui enjambe minuit. */
 export function dayPhase(minutes: number, cat: Catalogue = catalogueDuProcessus()): DayPhase {

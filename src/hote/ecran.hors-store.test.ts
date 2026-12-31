@@ -1,3 +1,4 @@
+import { joue } from '../engine/effetsDActivite';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { type CielDeMer, cielPose } from '../engine/ciel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -259,7 +260,7 @@ describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 
     const CHASSE = 'chasse-de-fixture';
     const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
       ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
-      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, source: { book: 'livre-de-base', page: 1 } }],
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], fourrage: 'chasse', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, source: { book: 'livre-de-base', page: 1 } }],
     } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', camp: 'groupe' })] } });
     banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
@@ -889,8 +890,8 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, progression })) }));
     banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
     const elements = corps(banc.getState()).find((e): e is Entite => e.id === `repit/${id}`)!.elements;
-    for (const [choix, resolver] of [['order', 'commande'], ['faveur', 'rachatDeFaveur']] as const) {
-      const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition))!;
+    for (const [choix, genre] of [['order', 'passerCommande'], ['faveur', 'acquitterLaFaveur']] as const) {
+      const activite = ACTIVITIES.find((a) => joue(genre)(a) && offertASonEdition(a, edition))!;
       const offre = elements.find((e): e is Choix => e.id === choix)!;
       const fiche = expect.objectContaining({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
       expect(offre.valeurs.length, choix).toBeGreaterThan(0);

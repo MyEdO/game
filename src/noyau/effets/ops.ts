@@ -208,7 +208,7 @@ export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
 });
 
 /** Le crochet d'`applyOps` qui ouvre à l'humain qui tient la cible le choix qu'une op lui laisse (`OpsCtx.onChoixDOp`).
- *  EDOC 100 l.20, EDOC 103 l.15 ; LDB 85 l.207 ; ADE II 21 l.109, l.113, l.247 ; HEPG 42 l.35, l.79 ; LDB 40 l.80 ; LDB 47 l.236 */
+ *  EDOC 100 l.20, EDOC 103 l.15 ; LDB 85 l.207 ; ADE II 21 l.109, l.113, l.247 ; HEPG 42 l.35, l.81 ; LDB 40 l.80 ; LDB 47 l.236 */
 export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     const decideur = choixDeLAuteur(op) ? ctx.caster ?? cible : cible;

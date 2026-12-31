@@ -1099,7 +1099,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
-  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.204 */
   autrePartie?: string;
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
@@ -1668,28 +1668,6 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
   });
   return out;
 }
-/** La branche `flow` d'un Test que les héros `participants` ont jeté, chaque feuille `on:'participants'` cuite en une
- *  `sequence` d'une feuille `on:'heros'` par participant ; les branches d'un `test` imbriqué cuisent à leur propre
- *  résolution, sur leurs participants. Immuable. LDB 12 l.189, l.200 ; #4834 ; #6561 */
-export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, participants: readonly string[]): ArbreDeFlow<E, T, C, D> {
-  switch (flow.kind) {
-    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
-    case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
-    case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
-    case 'repartition': return flow.effects ? { ...flow, effects: avecLesParticipants(flow.effects, participants) } : flow;
-    case 'pourChaque':
-    case 'repeter': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
-    case 'quantite': return { ...flow, puis: avecLesParticipants(flow.puis, participants) };
-    case 'test': return flow;
-    case 'effet': {
-      const { effet } = flow;
-      return isEffectOp(effet) && effet.on === 'participants'
-        ? { kind: 'sequence', etapes: participants.map((heroId) => ({ ...flow, effet: { ...effet, on: 'heros', heroId } })) }
-        : flow;
-    }
-  }
-}
-
 /** Les chemins des feuilles `on:'participants'` de `flow` qu'aucun Test à jeteur unique ne porte : le nœud `test` le
  *  plus proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque
  *  héros fait (`chacun`, N héros). #4834 ; EDOC 054 l.48 */
@@ -1861,7 +1839,7 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.204 ; VDM 51 l.296 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
   walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'has' && c.what === 'effet' && !!c.groupe && designeLArgument(c.groupe)) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });

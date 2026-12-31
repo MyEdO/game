@@ -158,7 +158,7 @@ describe('le trajet qui n’arrive pas finit le voyage, DSLF 079 l.69', () => {
   });
 });
 
-it('le journal tenu en route ouvre la planification du retour sur cette route, DSLF 115 l.30 ; DSLF 119 l.27', () => {
+it('le journal tenu en route ouvre la planification du retour sur cette route, DSLF 115 l.32 ; DSLF 119 l.27', () => {
   /** Les Tests de planification que joue le jour du départ. */
   const planifications = () => jouerLeJour({ h: 20 }, { camp: RIEN }).filter((j) => j.kind === 'testDeChacun').length;
   partir({ h: 'naviguer', k: A_L_EAU }, { km: 48 });

@@ -6,7 +6,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import type { Weapon } from '../engine/types';
 import { sourceDeLaGraine } from './rollSeam';
 
-// LDB « Point d'Impact des Créatures » p.312 / 76 l.39 : contre une créature de Taille ≥ 2 catégories
+// LDB 76 l.19 : contre une créature de Taille ≥ 2 catégories
 // supérieure, on CHOISIT gratuitement la zone (la plus proche / en Ligne de Vue) — pas le −20 « Difficile » (LDB 14 l.73).
 const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
 

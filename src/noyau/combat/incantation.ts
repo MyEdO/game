@@ -486,7 +486,7 @@ export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLi
   if (blocked) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(blocked) };
   const vent = ventExige(spell, magieDuLieu(s, caster), caster, cat);
   if (vent) return { motif: 'ventAbsent', qui: nomDe(caster), sort: { id: spell.id }, domaine: { id: vent } };
-  const suspension = suspensionDe(caster, { category: 'spells', id: spell.id }); // HEPG 42 l.79
+  const suspension = suspensionDe(caster, { category: 'spells', id: spell.id }); // HEPG 42 l.81
   if (suspension) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(suspension.label) };
   if (!s.battle && spell.target?.kind !== 'navire' && opsDuSortAuNavire(spell.effects).length && !navireVise(s)) return { motif: 'sansNavire' };
   if (!priere && !aUnNi(spell, cat)) return { motif: 'rituelNoFormula', sort: { id: spell.id } };

@@ -1,7 +1,7 @@
 /**
  * Les Sorts dont la clause « pour chaque +N DR » donne une quantité, un palier ou un choix, joués par les verbes du jeu : la
  * fenêtre offre l'échelle ou l'option, le moteur choisit sans se tromper de cible.
- * LDB 47 l.17, l.190, l.469 ; LDB 42 l.13 ; VDM 57 l.179, l.236
+ * LDB 47 l.17, l.190, l.469 ; LDB 42 l.13 ; VDM 57 l.179, l.238
  */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

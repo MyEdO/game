@@ -4923,7 +4923,7 @@
         }
       }
     ],
-    "maison": "Le porteur est réputé planter son javelot chaque soir dans une terre fertile (ADE I 41 l.64) : le poison est toujours là."
+    "maison": "Le porteur est réputé planter son javelot chaque soir dans une terre fertile (ADE I 41 l.60) : le poison est toujours là."
   },
   {
     "id": "rocher",
@@ -12029,7 +12029,7 @@
       }
     ],
     "roundsDeTraitement": 2,
-    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.333), une prière (LDB 43 l.97) ou une Focalisation (LDB 09 l.306)."
+    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.333), une prière (LDB 43 l.97) ou une Focalisation (LDB 46 l.147)."
   },
   {
     "id": "necessaire-d-ecriture",
@@ -33891,7 +33891,7 @@
         }
       }
     ],
-    "maison": "VDM 73 l.9 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 73 l.13 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 21 l.428-430) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents. Le bâton vaut tenu en main (VDM 73 l.11, l.13) : le Sort lu au grimoire, qui prend les deux mains (LDB 47 l.21), ne lui doit rien.",
+    "maison": "VDM 73 l.7 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 73 l.13 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 21 l.428-430) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents. Le bâton vaut tenu en main (VDM 73 l.11, l.13) : le Sort lu au grimoire, qui prend les deux mains (LDB 47 l.21), ne lui doit rien.",
     "artefact": {
       "id": "baton"
     },

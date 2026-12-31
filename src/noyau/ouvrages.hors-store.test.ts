@@ -64,8 +64,8 @@ const CAT = catalogueAvec({
   'lieux-services.json': [sorteDeBien(TOUR, ['basse', 'haute', 'gardee']), sorteDeBien(CARRIERE_DE_PIERRE, ['carriers'])],
   'activities.json': [
     {
-      id: RECOMPENSE, type: 'activities', label: RECOMPENSE, contexts: ['interlude'], source, test: { skill: { id: 'resistance' }, difficulty: 'accessible' },
-      issues: [{ on: 'reussite', ops: [{ op: 'money', montant: { brass: 1 } }], consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 7 } }] } } }],
+      id: RECOMPENSE, type: 'activities', label: RECOMPENSE, contexts: ['interlude'], source, temps: { activites: 1 },
+      flow: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 8 } }] } }, echec: { kind: 'sequence', etapes: [] } },
     },
     activite(FACONNER, {
       dr: 4, materiaux: { brass: 10 }, outillage: true, donne: { objet: { id: STATUETTE }, unites: 2 },
@@ -332,8 +332,8 @@ describe('un travail mené sur place, à plusieurs (LSS 42 l.13-44)', () => {
   });
 });
 
-describe('la conséquence d’une bande d’Activité', () => {
-  it.each([['réussie', 2, 8], ['ratée', -2, 0]])('%s, elle se joue une fois, après ses ops', (_issue, dr, gain) => {
+describe('l’issue d’une Activité', () => {
+  it.each([['réussie', 2, 8], ['ratée', -2, 0]])('%s, elle se joue une fois', (_issue, dr, gain) => {
     const banc = monter([heros(A, su('resistance', undefined, 'endurance'))]);
     const avant = brass(banc);
     seance(banc, RECOMPENSE, dr);

@@ -125,7 +125,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   matiere?: MatiereDObjet;
   /** Effets DÉCLENCHÉS « à la touche » portés en DONNÉE (`TriggeredEffect[]`, MÊME vocabulaire que les
    *  enchantements d'arme et les traits) : Canon à flammes nain — « 2 + DR États En flammes à chaque cible
-   *  affectée » (ADE II 29 l.134). Propagé Trapping → ItemInstance → Weapon (`onHitEffects`), dispatché
+   *  affectée » (ADE II 29 l.161). Propagé Trapping → ItemInstance → Weapon (`onHitEffects`), dispatché
    *  par `fireTriggers('onHit')` sur la cible primaire ET les cibles de la zone d'Explosion. */
   onHitEffects?: TriggeredEffect[];
   /** Effets DÉCLENCHÉS de l'objet PORTÉ ou TENU (`isHeld`), résolus par `effectSourcesOf`, jamais

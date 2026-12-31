@@ -3,13 +3,13 @@ import { teteDessineePortee, type CombattantProjete } from '../../src/hote/proje
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { buste, DEGRADES_DES_FIGURINES, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
-import { dessinDArme, longueurDe, type Arme } from './armes';
+import { dessinDroit } from './armes';
 import { deFace, deTroisQuarts, TROIS_QUARTS } from './posture';
 import { assombrir } from './trace';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
-import { dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
+import { dessinDeLArme, dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<Apparence['portee']>;
@@ -29,6 +29,8 @@ const D_OS = ['M-4,0L-.6,-1.9', 'L-1.4,-2.9H'], OUVERTES = ['M-4.4,-1.8C', D_OS[
 const poingsDe = (svg: string) => [...svg.matchAll(new RegExp(`<g transform="translate\\((-?[\\d.]+),(-?[\\d.]+)\\) rotate\\((-?[\\d.]+)\\) scale\\(-?[\\d.]+,-?[\\d.]+\\)">((?:<path [^>]*>)+)</g>`, 'g'))]
   .filter((m) => MAIN.some((d) => m[4].includes(d)))
   .map((m) => ({ index: m.index, x: +m[1], y: +m[2], pente: +m[3], griffu: GRIFFES.some((d) => m[4].includes(`d="${d}`)), os: D_OS.some((d) => m[4].includes(d)), ferme: !OUVERTES.some((d) => m[4].includes(d)) }));
+/** Le tracé de l'arme d'apparence `cle`, en main ou rangée, tel qu'une figurine le porte. */
+const dessinDArme = (cle: { id: string; racine?: string }, tenue: Parameters<typeof dessinDeLArme>[1] = {}, quand: 'svg' | 'rangee' = 'svg') => dessinDroit(dessinDeLArme(cle, tenue)![quand]);
 /** Où `svg` pose l'arme de dessin `dessin`, de combien elle penche, et à quelle échelle. */
 const armePortee = (svg: string, dessin: string) => {
   const index = svg.indexOf(dessin);
@@ -66,7 +68,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const lance = (mains: 1 | 2): Element => ({ cle: { champ: 'apparence', id: 'hache_naine', racine: 'hache' }, label: 'Hache', point: 'main', mains });
     /** De combien chaque poing s'écarte de l'axe de l'arme. */
     const ecarts = (mains: 1 | 2) => {
-      const svg = figurine(humain([lance(mains)]), 'groupe'), arme = armePortee(svg, dessinDArme('hache', { forme: 'hache', modele: 'hache_naine' }));
+      const svg = figurine(humain([lance(mains)]), 'groupe'), arme = armePortee(svg, dessinDArme({ id: 'hache_naine', racine: 'hache' }));
       const r = (arme.pente * Math.PI) / 180;
       return poingsDe(svg).map(({ x, y }) => Math.abs((x - arme.x) * Math.cos(r) + (y - arme.y) * Math.sin(r))).sort((a, b) => a - b);
     };
@@ -76,11 +78,9 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(ecarts(1)[1], 'l’autre poing, loin d’elle').toBeGreaterThan(4);
   });
 
-  it.each([
-    ['fleau_armes', 'fleau'], ['masse', 'massue'], ['demi_lance', 'lance'], ['couteau', 'dague'], ['arbalete_poing', 'arbalete'],
-  ] as const)('dessine la forme %s portée en main', (id, arme) => {
+  it.each(['fleau_armes', 'masse', 'demi_lance', 'couteau', 'arbalete_poing'])('dessine la forme %s portée en main', (id) => {
     const tenue: Element = { cle: { champ: 'apparence', id }, label: 'Objet', point: 'main', mains: 1 };
-    const dessin = dessinDArme(arme, { forme: id, modele: id });
+    const dessin = dessinDArme({ id });
     expect(figurine(humain([tenue]), 'groupe')).toContain(dessin);
     expect(figurine(humain([]), 'groupe')).not.toContain(dessin);
   });
@@ -89,12 +89,12 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
     const facture = teteDessineePortee(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }]).portee)!.facture!;
     expect(facture, 'l’Orque a sa facture').toBeDefined();
-    expect(figurine(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }, epee]), 'groupe')).toContain(dessinDArme('epee', { forme: 'epee', modele: 'epee', facture }));
+    expect(figurine(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }, epee]), 'groupe')).toContain(dessinDArme({ id: 'epee' }, { facture }));
   });
 
   it('dessine le marteau de Sigmar de son propre dessin, tenu comme un marteau d’une main', () => {
     const marteau: Element = { cle: { champ: 'apparence', id: 'marteau_de_sigmar', racine: 'marteau_guerre' }, label: 'Marteau de Sigmar', point: 'main', mains: 1 };
-    const [sien, ordinaire] = ['marteau_de_sigmar', 'marteau_guerre'].map((modele) => dessinDArme('marteau', { forme: 'marteau_guerre', modele, mains: 1 }));
+    const [sien, ordinaire] = ['marteau_de_sigmar', 'marteau_guerre'].map((modele) => dessinDArme({ id: modele, racine: 'marteau_guerre' }, { mains: 1 }));
     expect(sien).not.toBe(ordinaire);
     expect(figurine(humain([marteau]), 'groupe')).toContain(sien);
   });
@@ -203,7 +203,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
       const bras = (arms: number) => {
         const svg = figurine(humain([epee], { facteurs: { sl: 1, st: 1, legs: 1, arms, head: 1 } }), 'groupe');
-        const arme = armePortee(svg, dessinDArme('epee', { forme: 'epee', modele: 'epee' }));
+        const arme = armePortee(svg, dessinDArme({ id: 'epee' }));
         return { arme, poing: poingsDe(svg).find(({ x, y }) => x === arme.x && y === arme.y) };
       };
       const [un, deux, trois] = [bras(1), bras(2), bras(3)];
@@ -340,7 +340,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('une arme rangée au dos d’une brute s’accroche au dos de son corps, plus large, à la taille qu’elle a sur l’étalon (#6485)', () => {
       const auDos: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'dos' };
-      const dessin = dessinDArme('epee', { forme: 'epee', modele: 'epee' }, true);
+      const dessin = dessinDArme({ id: 'epee' }, {}, 'rangee');
       const rangee = (allure: string) => {
         const [, dx = '0', x, , echelle] = /(?:<g transform="translate\((-?[\d.]+),-?[\d.]+\)">)?<g transform="translate\((-?[\d.]+),(-?[\d.]+)\) rotate\(-?[\d.]+\) scale\(([\d.]+)\)">$/.exec(pion(race(allure), [auDos]).split(dessin)[0]!) ?? [];
         return { x: +dx + +x!, echelle: +echelle! };
@@ -349,15 +349,13 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(rangee('brute').x, 'plus loin en arrière').toBeLessThan(rangee('debout').x - 3);
     });
 
-    const ARMES_AU_COTE = {
-      epee: 'epee', rapiere: 'epee', sabre: 'epee', dague: 'dague', hache: 'hache', marteau_guerre: 'marteau', pique_armes: 'lance', zweihander: 'grande-epee', hallebarde: 'hallebarde',
-    } as const satisfies Record<string, Arme>;
-    it.each(ALLURES.flatMap((allure) => (Object.keys(ARMES_AU_COTE) as (keyof typeof ARMES_AU_COTE)[]).map((id) => [allure, id] as const)))(
+    const ARMES_AU_COTE = ['epee', 'rapiere', 'sabre', 'dague', 'hache', 'marteau_guerre', 'pique_armes', 'zweihander', 'hallebarde'] as const;
+    it.each(ALLURES.flatMap((allure) => ARMES_AU_COTE.map((id) => [allure, id] as const)))(
       'l’allure %s porte au côté l’arme %s la poignée à la hanche, le bout en bas, au-dessus du sol (MyEdO/game#5215)', (allure, id) => {
         for (const point of ['ceinture_g', 'ceinture_d']) {
           const svg = pion(race(allure), [{ cle: { champ: 'apparence', id }, label: 'Arme', point }]);
           const [, dy = '0', y, pente, k] = /(?:<g transform="translate\(-?[\d.]+,(-?[\d.]+)\)">)?<g transform="translate\(-?[\d.]+,(-?[\d.]+)\) rotate\((-?[\d.]+)\) scale\(-?[\d.]+,-([\d.]+)\)" data-rigide="">/.exec(svg)!;
-          const poignee = +dy + +y!, bout = poignee + +k! * longueurDe(ARMES_AU_COTE[id]) * Math.cos((+pente! * Math.PI) / 180);
+          const poignee = +dy + +y!, bout = poignee + +k! * dessinDeLArme({ id })!.longueur * Math.cos((+pente! * Math.PI) / 180);
           const { hanche } = SQUELETTE[allure];
           expect(Math.abs(poignee - hanche), 'la poignée à la hanche').toBeLessThan(5);
           expect(bout, 'le bout au-dessus du sol').toBeLessThan(0);
@@ -383,7 +381,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     const tenue = (id: string, point: 'main' | 'secondaire', mains: 1 | 2 = 1, racine?: string): Element =>
       ({ cle: { champ: 'apparence', id, ...(racine ? { racine } : {}) }, label: 'Objet', point, mains });
-    const LAME = dessinDArme('hache', { forme: 'hache', modele: 'hache_naine' }), RONDACHE = 'rx="10.6" ry="12.6"';
+    const LAME = dessinDArme({ id: 'hache_naine', racine: 'hache' }), RONDACHE = 'rx="10.6" ry="12.6"';
     it.each(ALLURES.flatMap((allure) => [
       [allure, 'sans arme', [], []],
       [allure, 'à une main', [tenue('hache_naine', 'main', 1, 'hache')], [LAME]],
@@ -601,10 +599,10 @@ describe('les traits et la pose d’un porteur', () => {
     }
   });
 
-  it.each([['hache', 'hache'], ['marteau', 'marteau_guerre'], ['massue', 'massue']] as const)('campé de face, nul ne lève à bout de bras la tête d’une arme lourde : %s contre l’épaule, pendue, ou au sol sous les deux mains', (arme, id) => {
+  it.each(['hache', 'marteau_guerre', 'massue'])('campé de face, nul ne lève à bout de bras la tête d’une arme lourde : %s contre l’épaule, pendue, ou au sol sous les deux mains', (id) => {
     const tenues = IDS.map((porteur) => {
       const svg = figurine(gens(porteur, [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 1 }], { deFace: true }), 'groupe');
-      const mains = poingsDe(svg), { x, pente } = armePortee(svg, dessinDArme(arme, { forme: id, modele: id, mains: 1 }));
+      const mains = poingsDe(svg), { x, pente } = armePortee(svg, dessinDArme({ id }, { mains: 1 }));
       expect(pente < 10 || pente > 120, `${porteur} : ${pente}`).toBe(true);
       return pente === 180 && mains.every((m) => Math.abs(m.x - x) < 3) ? 'plantee' : pente > 120 ? 'pendue' : 'epaulee';
     });
@@ -613,24 +611,24 @@ describe('les traits et la pose d’un porteur', () => {
 
   it('campé de face, une arme ne passe jamais sous le sol', () => {
     for (const id of IDS) {
-      const arme = armePortee(figurine(gens(id, [epee], { deFace: true }), 'groupe'), dessinDArme('epee', { forme: 'epee', modele: 'epee' }));
-      const bout = arme.y - Math.cos((arme.pente * Math.PI) / 180) * longueurDe('epee') * arme.echelle;
+      const arme = armePortee(figurine(gens(id, [epee], { deFace: true }), 'groupe'), dessinDArme({ id: 'epee' }));
+      const bout = arme.y - Math.cos((arme.pente * Math.PI) / 180) * dessinDeLArme({ id: 'epee' })!.longueur * arme.echelle;
       expect(bout, id).toBeLessThan(6.5);
     }
   });
 
-  it.each([['hache', 'grande_hache'], ['marteau', 'marteau_guerre'], ['epee', 'epee'], ['grande-epee', 'zweihander'], ['arbalete', 'arbalete'], ['fusil', 'arquebuse'], ['lance', 'demi_lance'], ['hallebarde', 'hallebarde'], ['baton', 'baton']] as const)(
-    'campé de face, tient des deux poings l’arme à deux mains %s, le pied d’une hampe au sol', (arme, id) => {
+  it.each(['grande_hache', 'marteau_guerre', 'epee', 'zweihander', 'arbalete', 'arquebuse', 'demi_lance', 'hallebarde', 'baton'])(
+    'campé de face, tient des deux poings l’arme à deux mains %s, le pied d’une hampe au sol', (id) => {
       const svg = figurine(gens('porteur', [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 2 }], { deFace: true }), 'groupe');
-      const { x, y, pente, echelle } = armePortee(svg, dessinDArme(arme, { forme: id, modele: id, mains: 2 })), r = (pente * Math.PI) / 180;
+      const { x, y, pente, echelle } = armePortee(svg, dessinDArme({ id }, { mains: 2 })), r = (pente * Math.PI) / 180;
       const poings = poingsDe(svg);
       expect(poings).toHaveLength(2);
       for (const p of poings) expect((p.x - x) * Math.cos(r) + (p.y - y) * Math.sin(r), 'sur l’axe de l’arme').toBeCloseTo(0, 1);
       expect(Math.hypot(poings[0].x - poings[1].x, poings[0].y - poings[1].y)).toBeGreaterThan(5.5);
       /** Le bas de la garde d'une épée, depuis sa poignée ; un poing en couvre 3,6 au-dessus de son centre. */
-      const garde = arme === 'epee' ? 4 : arme === 'grande-epee' ? 11 : undefined;
+      const garde = id === 'epee' ? 4 : id === 'zweihander' ? 11 : undefined;
       if (garde !== undefined) for (const p of poings) expect(((p.x - x) * Math.sin(r) - (p.y - y) * Math.cos(r)) / echelle, 'sous la garde').toBeLessThan(garde - 3);
-      if (arme === 'lance' || arme === 'hallebarde' || arme === 'baton') {
+      if (id === 'demi_lance' || id === 'hallebarde' || id === 'baton') {
         const leve = +(/data-piece="arme-droite"[^>]*><g transform="translate\(0,(-?[\d.]+)\)"/.exec(svg)?.[1] ?? 0);
         expect(y + leve + 40 * echelle * Math.cos(r)).toBeCloseTo(0, 0);
       }
@@ -689,13 +687,13 @@ describe('les traits et la pose d’un porteur', () => {
   });
 
   it('un marteau à une main est plus court qu’un marteau à deux mains', () => {
-    const [une, deux] = ([1, 2] as const).map((mains) => dessinDArme('marteau', { forme: 'marteau_guerre', modele: 'marteau_guerre', mains }));
+    const [une, deux] = ([1, 2] as const).map((mains) => dessinDArme({ id: 'marteau_guerre' }, { mains }));
     const haut = (svg: string) => Math.min(...[...svg.matchAll(/V(-[\d.]+)/g)].map((m) => +m[1]));
     expect(haut(une)).toBeGreaterThan(haut(deux));
   });
 
   it('ne tient une arme en seconde main que s’il en porte une', () => {
-    const dessin = dessinDArme('dague', { forme: 'dague', modele: 'dague' });
+    const dessin = dessinDArme({ id: 'dague' });
     expect([[epee], [epee, dague]].map((portees) => figurine(gens('porteur', portees, { deFace: true }), 'groupe').includes(dessin))).toEqual([false, true]);
   });
 });

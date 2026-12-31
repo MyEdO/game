@@ -149,7 +149,7 @@ function metresAuDR({ metres, parDR, max }: DimensionAuDR, caster: Combatant, dr
   return Math.sign(m) * Math.min(max === undefined ? Infinity : valeurSansTirage(max, caster, cat), Math.abs(m) + quantiteParDR(parDR, drs, caster, cat));
 }
 
-/** Sans échéance, une zone dont la Condition `permanentSi` tient sur le camp de `caster` ; `durationHours` : ce temps, et non `duration`. VDM 27 l.110 ; ISS 12 l.27 */
+/** Sans échéance, une zone dont la Condition `permanentSi` tient sur le camp de `caster` ; `durationHours` : ce temps, et non `duration`. VDM 27 l.110 ; ISS 12 l.21 */
 function dureeDeLOp(get: Get, caster: Combatant, { permanentSi, durationHours }: Extract<GameOp, { op: 'zone' }>, duration: Duration): Duration {
   const { catalogue: cat, gameTime } = get();
   const party = acteursEnJeu(get()).filter((c) => campOf(c) === campOf(caster) && !isOutOfAction(c, cat));

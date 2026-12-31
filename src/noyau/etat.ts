@@ -1358,6 +1358,9 @@ export interface EtatDeJeu {
   /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
    *  (`auTraitDuLieu`) ; purgés à l'ouverture de la période suivante (`purgeAdventureEffects`). DSLF 084 l.18 */
   guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les régions que Morrslieb a corrompues, par id de région : la nature de leur corruption, un phénomène arcanique
+   *  (`noyau/corruptionDesRegions.ts`). VDM 85 l.29-31 ; MyEdO/game#8084 */
+  regionsCorrompues: Partial<Record<import('../lib/idDeLieu').IdDeRegion, Id<'phenomeneArcanique'>>>;
   /** Les chefs que la partie a perdus ou remplacés et les morts à remplacer des lieux de la carte, par id de lieu
    *  (`noyau/garde.ts`, `noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
@@ -1485,6 +1488,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     ruinesAnnoncees: {},
     blocus: {},
     guetRenforce: {},
+    regionsCorrompues: {},
     postesDesLieux: {},
     villes: {},
     tresors: {},

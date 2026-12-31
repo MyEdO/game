@@ -405,7 +405,7 @@ describe('un brouillon dont un jet sort de son dé se refuse (#6048)', () => {
   });
 });
 
-describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 06 l.168, table l.208 ; LDB 10 l.17)', () => {
+describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 06 l.168, l.208 ; LDB 10 l.17)', () => {
   // Graine 21, halflings : Sens aiguisé au tirage 0, doublon de « Sens aiguisé (Goût) » d'espèce.
   const tire = () => avecLesTalents(withCareer(withSpecies(newDraft(21, cat), 'halflings'), 'agitateur'), cat);
   const tirage0 = adresseDeCreation.especeTirage(4, 0);
@@ -563,7 +563,7 @@ describe('second lancer sur la variante de la carrière tirée (AA 10 l.5-9 ; VD
     expect(avecLeSecondLancer(frereLoup, 0, 1, cat)).toBe(frereLoup);
   });
 
-  it('une substitution prise garde le bonus de son jet (Middenheim 54 l.11)', () => {
+  it('une substitution prise garde le bonus de son jet (MCLB 54 l.11)', () => {
     expect(careerXp(withCareer(frereLoup, 'flagellant'), cat)).toBe(50);
   });
   it('caractéristiques : +50 gardées, +25 réassignées, 0 après relance ou 100 Points — et 0 sans le GESTE', () => {

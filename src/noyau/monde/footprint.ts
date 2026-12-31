@@ -145,7 +145,7 @@ export function entiteFootTiles(ent: EntitePosee, mpt: number, cat: Catalogue = 
 }
 
 /** Le plus fort Degré d'Exposition à la Corruption des décors de `scene` ; avec un `corps`, de ceux dont il occupe une
- *  case ou une case voisine, à son étage, les `contenus` tus. LDB 19 l.40 ; VDM 27 l.258 ; MyEdO/game#5215 */
+ *  case ou une case voisine, à son étage, les `contenus` tus. LDB 19 l.40 ; VDM 27 l.254 ; MyEdO/game#5215 */
 export function expositionDesDecors(scene: Scene, corps: Corps | null, cat: Catalogue = catalogueDuProcessus(), contenus: readonly string[] = []): ExposureLevel | null {
   const mpt = sceneMetresPerTile(scene);
   const voisin = (e: SceneEntity): boolean => !corps || ((e.z ?? 0) === (corps.pos.z ?? 0)

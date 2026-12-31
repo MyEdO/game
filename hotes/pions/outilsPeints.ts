@@ -1,5 +1,5 @@
 /** Les outils et les biens peints hors du combat (MyEdO/game#7801) : ce qui ouvre une page, ce que le lieu offre, ce qui se gagne et se porte. */
-import { dessinDArme } from './armes';
+import { armeSeule } from './armes';
 import { a, BOIS, c, CUIR, EAU, en, FER, LIN, nu, OR, PEAU, r, SANG, tourne, type Matiere } from './pinceaux';
 import { BRONZE, ENCRE, rond, trait } from './trace';
 
@@ -21,7 +21,7 @@ const heure = (nuit: boolean) => r(0, 0, 27, nuit ? NUIT.moyen : '#7fc3e8') + (n
 const caisse = () => a('M-23,-8H23V22H-23Z', BOIS.moyen) + nu('M-21.6,-6.6H21.6V2H-21.6Z', BOIS.clair) + trait('M-22,7H22', BOIS.sombre, 2) + trait('M-15,-7V21M15,-7V21', ENCRE, 6) + trait('M-15,-7V21M15,-7V21', FER.moyen, 2.8);
 const feuille = () => a('M-19,-26H9L20,-15V26H-19Z', LIN.clair) + a('M9,-26V-15H20Z', LIN.sombre, 2) + trait('M-12,-15H3M-12,-7H13M-12,1H13M-12,9H4', '#8b7a57', 2.2) + r(11, 17, 6.4, SANG.moyen, 2) + rond(9.6, 15.4, 2, SANG.clair);
 const coffre = () => a('M-24,-3C-24,-22 24,-22 24,-3Z', BOIS.clair) + a('M-24,-3H24V22H-24Z', BOIS.moyen) + nu('M-22,-1.6H22V4H-22Z', BOIS.sombre) + c('M-14,-14V21M14,-14V21', OR.moyen, 2.6) + a('M-6,-7H6V8H-6Z', OR.moyen) + rond(0, -1, 2.4, ENCRE) + trait('M0,0V4', ENCRE, 2.4);
-const marteau = () => en(dessinDArme('marteau', {}), -14, 17, 40, 1.12);
+const marteau = () => en(armeSeule('marteau_guerre'), -14, 17, 40, 1.12);
 const fut = (canon: Matiere) => a('M-27,1L9,-19C16,-22 21,-11 15,-7L-17,13C-27,17 -33,6 -27,1Z', canon.moyen) + nu('M-24,1L10,-17C13,-17 14.6,-15 14.6,-13L-21,5Z', canon.clair) + r(-5, 14, 12, BOIS.moyen) + en(trait('M-10,0H10M0,-10V10M-7,-7L7,7M-7,7L7,-7', BOIS.sombre, 2.4), -5, 14) + r(-5, 14, 3.4, FER.moyen, 2);
 
 /** Les objets, chacun à l'id de l'icône qu'il remplace. */
@@ -62,14 +62,14 @@ export const OUTILS: readonly { id: string; dessin: string }[] = [
   { id: 'objet/cape', dessin: a('M-9,-24C-5,-28 5,-28 9,-24C15,-9 22,8 26,24C15,29 8,22 0,25C-8,22 -15,29 -26,24C-22,8 -15,-9 -9,-24Z', EAU.sombre) + nu('M-8,-20C-13,-6 -19,9 -22.6,22.4C-18,24 -14,23.6 -11,22.8C-10,6 -7,-8 -3,-19Z', EAU.moyen) + trait('M3,-16C5,-2 7,12 8,21', '#173c56', 2.2) + r(0, -21, 4.4, OR.moyen, 2) },
   { id: 'objet/munition', dessin: a('M-9,-9L13,-1L6,28L-16,20Z', CUIR.moyen) + nu('M-8,-6L-1,-4L-8,21L-13.6,19Z', CUIR.clair) + [[-5, -8], [3, -5], [10, -3]].map(([x, y]) => trait(`M${x},${y}L${x + 5},${y - 16}`, ENCRE, 4.6) + trait(`M${x},${y}L${x + 5},${y - 16}`, BOIS.clair, 2) + a(`M${x + 2},${y - 13}L${x + 4},${y - 23}L${x + 11},${y - 21}L${x + 8},${y - 11}Z`, SANG.moyen, 1.6)).join('') + c('M-7,1L10,7', OR.moyen, 2) },
   { id: 'objet/bouclier', dessin: a('M-21,-22C-9,-25 9,-25 21,-22C23,3 14,20 0,28C-14,20 -23,3 -21,-22Z', FER.moyen) + a('M-16,-17.6C-7,-20 7,-20 16,-17.6C17,2 10,14 0,21C-10,14 -17,2 -16,-17.6Z', SANG.moyen, 1.8) + nu('M-14.6,-16.4C-9,-18 -4,-18.4 0,-18.4V19C-9,12.6 -15.4,1 -14.6,-16.4Z', LIN.moyen) + r(0, -1, 5.4, OR.moyen, 2) },
-  { id: 'objet/dague', dessin: en(dessinDArme('dague', {}), -12, 14, 42, 2.4) },
-  { id: 'objet/hache', dessin: en(dessinDArme('hache', {}), -15, 18, 40, 1.45) },
+  { id: 'objet/dague', dessin: en(armeSeule('dague'), -12, 14, 42, 2.4) },
+  { id: 'objet/hache', dessin: en(armeSeule('hache'), -15, 18, 40, 1.45) },
   { id: 'objet/marteau', dessin: marteau() },
   { id: 'navigation/atelier', dessin: marteau() },
-  { id: 'objet/lance', dessin: en(dessinDArme('lance', {}), -8, 10, 41, 0.76) },
-  { id: 'objet/fleau', dessin: en(dessinDArme('fleau', {}), -15, 16, 40, 1.75) },
-  { id: 'objet/baton', dessin: en(dessinDArme('baton', {}), -5, 7, 41, 0.78) },
-  { id: 'objet/arbalete', dessin: en(dessinDArme('arbalete', {}), -9, 9, 45, 1.75) },
+  { id: 'objet/lance', dessin: en(armeSeule('lance'), -8, 10, 41, 0.76) },
+  { id: 'objet/fleau', dessin: en(armeSeule('fleau'), -15, 16, 40, 1.75) },
+  { id: 'objet/baton', dessin: en(armeSeule('baton'), -5, 7, 41, 0.78) },
+  { id: 'objet/arbalete', dessin: en(armeSeule('arbalete'), -9, 9, 45, 1.75) },
   { id: 'objet/canon', dessin: fut(FER) },
   { id: 'objet/baliste', dessin: a('M-24,22L-4,2L2,8L-16,27Z', BOIS.moyen) + `<path d="M-15,-22C6,-24 24,-5 23,15" fill="none" stroke="${ENCRE}" stroke-width="9" stroke-linecap="round"/><path d="M-15,-22C6,-24 24,-5 23,15" fill="none" stroke="${BOIS.clair}" stroke-width="4.8" stroke-linecap="round"/>` + trait('M-15,-22L-8,9L23,15', LIN.sombre, 2) + c('M-9,8L18,-18', BOIS.sombre, 3) + a('M14,-22L28,-28L22,-14Z', FER.clair, 2) },
   { id: 'nautique/cordage', dessin: [20, 13].map((k) => `<ellipse rx="${k + 3}" ry="${k - 2}" fill="none" stroke="${ENCRE}" stroke-width="10"/><ellipse rx="${k + 3}" ry="${k - 2}" fill="none" stroke="#c7a66d" stroke-width="5.4"/>`).join('') + c('M20,8C27,14 25,23 14,26', '#c7a66d', 4) + trait('M-20,-9L-14,-7M-10,-16L-7,-11M8,-17L7,-11M19,-10L14,-7M-20,8L-14,7M-7,17L-6,11M8,16L6,11', '#7d6236', 1.8) },

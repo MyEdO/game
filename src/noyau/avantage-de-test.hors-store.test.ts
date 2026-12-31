@@ -46,7 +46,7 @@ function jetDActivite(ops: GameOp[], activite: string, de: number): { roll: numb
     imposerLesD100(de);
     banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
     const p = testOuvert(banc.getState())!;
-    expect(p.porteur, 'témoin : le héros porte le Flow de l’Activité qu’il pratique').toEqual({ heroId: h.id, activite });
+    expect(p.porteur, 'témoin : le héros porte le Flow de l’Activité qu’il pratique').toMatchObject({ heroId: h.id, activite });
     return { roll: p.roll!, target: p.target, banc };
   }));
 }

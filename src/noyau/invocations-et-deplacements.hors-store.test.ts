@@ -1,6 +1,6 @@
 /**
  * CE QU'UN SORT INVOQUE OBÉIT À SES BORNES, ET CE QU'IL DÉPLACE À SES RÈGLES, joués par la porte du jeu.
- * VDM 57 l.197 ; VDM 63 l.63-67, l.149-151
+ * VDM 57 l.199 ; VDM 63 l.63-67, l.149-151
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyOps } from '../engine/ops';
@@ -37,7 +37,7 @@ const apresSonAttaque = ({ banc }: Combat, c: Combatant) => { fireTriggers(banc.
 const FEU = { entities: [{ id: 'camp', kind: 'prop', decor: { id: 'feu-camp' }, pos: { x: 2, y: 5 } }] as never };
 
 describe('La laisse d’une invocation', () => {
-  it('le chien de Zandox s’arrête à 4 mètres du lanceur, et le suit (VDM 57 l.197)', () => {
+  it('le chien de Zandox s’arrête à 4 mètres du lanceur, et le suit (VDM 57 l.199)', () => {
     const c = lancer(auCombat(E('e', 20)), 'parent-sauvage-de-zandox');
     const chien = invoque(c).id;
     const loin = () => [4, 5, 9].map((x) => atteint(c, chien, x, 6));
@@ -48,7 +48,7 @@ describe('La laisse d’une invocation', () => {
     expect(narrees('parent-sauvage-de-zandox')).toBe(0);
   });
 
-  it('poussé, le chien s’arrête au bord ; laissé en arrière, il ne s’éloigne pas davantage (VDM 57 l.197)', () => {
+  it('poussé, le chien s’arrête au bord ; laissé en arrière, il ne s’éloigne pas davantage (VDM 57 l.199)', () => {
     const c = lancer(auCombat(E('e', 20)), 'parent-sauvage-de-zandox'), chien = invoque(c);
     chien.pos = { x: 3, y: 4 };
     const pousser = () => applyOps(chien, [{ op: 'push', metres: 12 }], { idNeuf: idsDeTest, auteurId: 'l', caster: c.qui('l'), catalogue: CAT, ...crochetDePoussee(c.banc.getState, c.banc.setState) } as never);
@@ -202,7 +202,7 @@ describe('Le déplacement magique en combat', () => {
     expect(chebyshev(c.qui('c').pos!, c.qui('h').pos!)).toBeGreaterThan(1);
   });
 
-  it('un trajet survole ce que sa hauteur dépasse, jamais un mur plus haut, un toit ni un plancher (VDM 51 l.248)', () => {
+  it('un trajet survole ce que sa hauteur dépasse, jamais un mur plus haut, un toit ni un plancher (VDM 51 l.260)', () => {
     const passe = (survolM: number, plus: object) => {
       const c = auCombat(E('e', 20));
       scene(c, { ...MUR('pierre'), ...plus });

@@ -118,7 +118,7 @@ export interface CriticalResolved {
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.769 ;
-   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.89 */
+   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.87 */
   naturel?: number;
 }
 
@@ -408,7 +408,7 @@ export type TirageDuCritique = {
   /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
   modeDeTouche: ModeDeTouche; forcedRoll?: undefined; entree?: undefined;
 } | {
-  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.89 */
+  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.87 */
   entree: string; forcedRoll?: undefined; modeDeTouche?: undefined;
 };
 
@@ -416,7 +416,7 @@ export type TirageDuCritique = {
 export interface ModulationDuCritique {
   /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 45 l.15. */
   overkill?: number;
-  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.56 */
+  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.58 */
   severite?: number;
   /** D'où naît la Blessure critique, que lit `severiteSubie`. VDM 57 l.17 */
   origine?: OrigineCritique;

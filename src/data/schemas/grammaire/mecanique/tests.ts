@@ -102,7 +102,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
- *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.183 */
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.185 */
 export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,
@@ -316,7 +316,7 @@ const champsDeLOpposition = {
   defenderMustWin: z.boolean().optional(),
   /** La valeur contre laquelle le Test s'oppose, au lieu de celle de la fiche de l'attaquant (`ligneDeLOpposition`). TT 11 l.224 */
   value: z.number().int().positive().optional(),
-  /** Le contexte du Test de l'attaquant. DPG 21 l.53 */
+  /** Le contexte du Test de l'attaquant. DPG 21 l.55 */
   attackerContexte: contexteDeTestSchema.optional(),
 };
 const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attackerContexte: { label: "contexte du Test de l’attaquant" }, attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
@@ -383,7 +383,11 @@ const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecisio
  *  calculer : `testValue` rend 0 et le jet devient un auto-échec SILENCIEUX, sur une cible qui n'est
  *  la valeur de personne. Les deux peuvent coexister — une Compétence jouée sur une autre
  *  Caractéristique que la sienne (Venin : Résistance sur Endurance, `LDB 20`) est une forme RAW. */
-export function nommerCeQueTesteLeJet(v: { stake?: unknown; skill?: unknown; characteristic?: unknown; crewTestType?: unknown }, ctx: z.RefinementCtx): void {
+export function nommerCeQueTesteLeJet(v: { stake?: unknown; skill?: unknown; characteristic?: unknown; crewTestType?: unknown; aComposer?: unknown; ou?: unknown }, ctx: z.RefinementCtx): void {
+  if (v.aComposer !== undefined) {
+    if (v.crewTestType || v.skill || v.characteristic || v.ou) ctx.addIssue({ code: 'custom', path: ['aComposer'], message: 'Test à composer : la composition de l’Activité nomme ses voies ; retirer `skill`, `characteristic`, `ou` et `crewTestType`.' });
+    return;
+  }
   if (v.crewTestType) {
     if (!v.stake) {
       ctx.addIssue({ code: 'custom', path: ['stake'], message: 'Test d’équipage SANS enjeu : le Test nomme ce qu’il met en jeu (`stake`).' });
@@ -653,6 +657,14 @@ const metaDeLAjoutDuTestDeScene: MetaDesChamps<typeof ajoutDuTestDeScene> = { ..
  *  ne lit pas `ou` (`resolveFlowTest`). */
 export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajoutDuTestDeScene, metaDeLAjoutDuTestDeScene, opposeSchema);
 
+/** Ce que teste un Test d'Activité que sa composition nomme (`voiesDuTest`) : la Compétence de gain, la Caractéristique du Talent à
+ *  apprendre, les Savoirs avancés du héros, l'arme à maîtriser, le Métier de l'armure à réparer, le Dressage de la bête.
+ *  LDB 08 l.110 ; LDB 23 l.64-70, l.128, l.218-232 ; ACE 93 l.21 ; ADE3 24 l.26-30 */
+const sujetAComposerSchema = enumNomme({
+  gain: 'Compétence de gain', talent: 'Caractéristique du Talent', savoirs: 'Savoirs avancés', arme: 'Arme à maîtriser', reparation: 'Métier de l’armure', dressage: 'Dressage de la bête',
+});
+export type SujetAComposer = z.output<typeof sujetAComposerSchema>;
+
 /** Le Test d'un document de SCÈNE : son enjeu est la phrase que le document écrit (`authoredStakeSchema`,
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur ; ses voies au choix (`champsDesVoies`) ; les
  *  cases qu'il examine à la vue (`regarde`), dont l'éclairage pour chaque testeur pose ses sources ; ou l'interlocuteur du
@@ -660,8 +672,8 @@ export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajou
  *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 21 l.496 */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional() },
-  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestSecret, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
+  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), aComposer: sujetAComposerSchema.optional() },
+  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
   opposeHorsCombatSchema,
 );
 

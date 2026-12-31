@@ -64,3 +64,15 @@ export const surLEcuSchema = nommerChamps(
   z.strictObject({ x: z.number(), y: z.number(), cote: z.number().positive() }),
   { x: { label: 'gauche' }, y: { label: 'haut' }, cote: { label: 'côté' } },
 );
+
+/** Comment une figurine tient une arme : ses gardes, son geste au repos et sa place au dos ou à la ceinture. MyEdO/game#6442 */
+export const portDArmeSchema = enumNomme({
+  lame: 'Lame', courte: 'Arme courte', haste: 'Hampe dressée', baton: 'Bâton', lourde: 'Arme à tête lourde', brandie: 'Arme brandie',
+  fleau: 'Fléau', pendante: 'Arme qui pend', arc: 'Arc', arbalete: 'Arbalète', fusil: 'Fusil',
+});
+
+/** Où deux mains serrent une arme sous sa garde, depuis le poing qui la tient. */
+export const poigneeADeuxMainsSchema = nommerChamps(z.strictObject({ bas: z.number(), haut: z.number() }), {
+  bas: { label: 'Main basse', hint: 'Sous le poing en positif' },
+  haut: { label: 'Main haute', hint: 'Au-dessus du poing en négatif' },
+});

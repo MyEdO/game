@@ -3,13 +3,24 @@
  * Dissipation. C'est celui que déclare la scène où il se tient, sur la Saturation et les Vents de sa région, axe par axe, la scène
  * l'emportant (MyEdO/game#5492). VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7
  */
-import type { Jeu } from './etat';
+import type { EtatObserve, Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { campaignStart } from '../engine/clock';
-import { lieuChange, palierDuLieu, phenomeneEnCours, type ChangementDuLieu, type MagicEnvironment } from '../engine/magicEnvironment';
+import {
+  traitsAnnulesParLeLieu,
+  magieALaMinute,
+  palierCorrompu,
+  type MagicEnvironment,
+  lieuChange,
+  palierDuLieu,
+  phenomeneEnCours,
+  type ChangementDuLieu,
+} from '../engine/magicEnvironment';
 import { entreeDeRefus } from '../engine/journal';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
+import type { PassiveMod } from '../engine/ops/passifs';
 import { effetsAgissants } from '../engine/suspension';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -21,7 +32,17 @@ import { combatantsWithinRadius } from './monde/combatGeometry';
 import type { Scene } from './monde/scene';
 import { magieDeLaScene } from './monde/registreDesScenes';
 import { lieuxALaRonde } from './milieuxDeLaCarte';
-import { cadreDe, lieuDuGroupe, lignee, noeudsDuCadre, nomDuLieu, ouSeTient, regionDe, regionsDe } from './worldMap';
+import {
+  lieuDuGroupe,
+  lignee,
+  nomDuLieu,
+  ouSeTient,
+  regionDe,
+  regionsDe,
+  type Region,
+  cadreDe,
+  noeudsDuCadre,
+} from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { acteursEnJeu } from './monde/combatants';
 
@@ -34,11 +55,12 @@ function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { reado
   return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, undefined, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
 }
 
-type EtatDesScenes = Pick<Jeu, 'scene' | 'sceneInstances' | 'gameTime'>;
+type EtatDesScenes = Pick<Jeu, 'scene' | 'sceneInstances' | 'gameTime'> & { readonly catalogue?: Catalogue };
 
-/** Les phénomènes en cours (`phenomeneEnCours`) de la scène `sceneId`, telle que le jeu l'a changée (`magieDeLaScene`). VDM 87 l.20-26 */
+/** Les phénomènes en cours (`phenomeneEnCours`) de la scène `sceneId`, telle que le jeu l'a changée (`magieDeLaScene`), à cette heure (`magieALaMinute`).
+ *  VDM 87 l.20-26, l.57, l.75 */
 export const phenomenesDeLaScene = (s: EtatDesScenes, sceneId: string): NonNullable<MagicEnvironment['phenomena']> =>
-  (magieDeLaScene(s, sceneId)?.phenomena ?? []).filter((o) => phenomeneEnCours(o, s.gameTime));
+  (magieALaMinute(magieDeLaScene(s, sceneId) ?? {}, s.gameTime, catalogueDu(s)).phenomena ?? []).filter((o) => phenomeneEnCours(o, s.gameTime));
 
 /** Les autres lieux de la carte où se dresse l'un des phénomènes `ids`, quand le lieu du groupe en a un, hors combat. HEPG 42 l.231 */
 export function lieuxAuPhenomene(s: EtatDesScenes & Pick<Jeu, 'battle' | 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], ids: readonly string[]): { id: IdDeLieu; label: string }[] {
@@ -122,30 +144,46 @@ function siteDeLActivite(etat: Pick<Jeu, 'interlude'> & { readonly catalogue?: C
   return site && entreeDe('activities', site.activite, catalogueDu(etat))?.sites?.find((x) => x.id === site.id)?.etatMagique;
 }
 
-type EtatDeLaRegion = Parameters<typeof ouSeTient>[0] & EtatDesScenes & EtatDuLieu & Pick<Jeu, 'worldMap'> & { readonly catalogue?: Catalogue };
+type EtatDUneRegion = EtatDesScenes & EtatDuLieu & Pick<Jeu, 'worldMap' | 'regionsCorrompues'>;
+type EtatDeLaRegion = Parameters<typeof ouSeTient>[0] & EtatDUneRegion;
 
-/** La magie de la plus proche région qui en déclare une (`Region.magie`), là où se tient le groupe : ses Vents, et sa Saturation du moment (`palierDuLieu`),
- *  qui monte d'un niveau par an et que font évoluer ses phénomènes, ceux des scènes de ses lieux et ceux de la scène du groupe. VDM 85 l.3-14 */
-export function magieDeLaRegion(etat: EtatDeLaRegion): Pick<MagicEnvironment, 'saturationLevelId' | 'dominantWinds'> {
-  const region = lignee(etat.worldMap, regionDe(etat.worldMap, ouSeTient(etat))).find((r) => r.magie);
-  if (!region?.magie) return {};
-  const { saturationLevelId, dominantWinds, phenomena = [] } = region.magie, cat = catalogueDu(etat), debut = campaignStart(cat);
+/** Le palier de Saturation de la région `region` à la minute `minute` : corrompu depuis que Morrslieb l'a corrompue, sinon celui (`palierDuLieu`) qui monte d'un
+ *  niveau par an et que font évoluer ses phénomènes, ceux des scènes de ses lieux et ceux de la scène du groupe ; `undefined` si elle ne déclare pas sa magie.
+ *  VDM 85 l.3-14, l.29 */
+export function saturationDeRegion(etat: EtatDUneRegion, region: Region, minute: number): string | undefined {
+  if (!region.magie) return undefined;
+  const cat = catalogueDu(etat), corrompu = etat.regionsCorrompues[region.id] && palierCorrompu(cat);
+  if (corrompu) return corrompu.id;
+  const { saturationLevelId, phenomena = [] } = region.magie, debut = campaignStart(cat);
   const lieux = (etat.worldMap?.places ?? []).filter((p) => regionsDe(etat.worldMap, { lieu: p.id }).includes(region.id));
   const scenes = new Set([...lieux.map((p) => p.scene.id), ...(sceneDuLieu(etat)?.id === undefined ? [] : [etat.scene!.id])]);
   const env = { saturationLevelId, phenomena: [...phenomena.map((id) => ({ id })), ...[...scenes].flatMap((id) => magieDeLaScene(etat, id)?.phenomena ?? []).map((o) => ({ des: debut, ...o }))] };
-  return { saturationLevelId: palierDuLieu(env, etat.gameTime, cat, 1), ...(dominantWinds && { dominantWinds }) };
+  return palierDuLieu(env, minute, cat, 1);
+}
+
+/** La plus proche région qui déclare sa magie (`Region.magie`), là où se tient le groupe. VDM 85 l.3-14 */
+const regionMagique = (etat: EtatDeLaRegion): Region | undefined => lignee(etat.worldMap, regionDe(etat.worldMap, ouSeTient(etat))).find((r) => r.magie);
+
+/** La magie de la région où se tient le groupe : ses Vents, et sa Saturation du moment (`saturationDeRegion`). VDM 85 l.3-14 */
+export function magieDeLaRegion(etat: EtatDeLaRegion): Pick<MagicEnvironment, 'saturationLevelId' | 'dominantWinds'> {
+  const region = regionMagique(etat);
+  if (!region?.magie) return {};
+  const { dominantWinds } = region.magie;
+  return { saturationLevelId: saturationDeRegion(etat, region, etat.gameTime), ...(dominantWinds && { dominantWinds }) };
 }
 
 /**
  * L'état magique du lieu de `etat` : celui de la scène où il se tient (`sceneDuLieu`), au palier de Saturation où l'a mené le temps (`palierDuLieu`), ou du site de son
- * Activité (`siteDeLActivite`), sur celui de sa région (`magieDeLaRegion`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
- * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se
- * tient dans ce rayon de sa case. TT 11 l.444
+ * Activité (`siteDeLActivite`), sur celui de sa région (`magieDeLaRegion`), à cette heure (`magieALaMinute`), corrompu de la nature de sa région. S'y ajoutent les
+ * phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un
+ * lanceur qui se tient dans ce rayon de sa case. TT 11 l.444
  */
 export function magieDuLieu(etat: EtatDeLaRegion & Pick<Jeu, 'battle' | 'party' | 'partyPos'>, lanceur: Combatant): MagicEnvironment {
-  const scene = sceneDuLieu(etat)?.magie, region = magieDeLaRegion(etat), declare: MagicEnvironment = { ...region, ...(scene ?? siteDeLActivite(etat, lanceur)) };
-  const saturationLevelId = scene && (scene.saturationLevelId !== undefined || region.saturationLevelId === undefined) ? palierDuLieu(scene, etat.gameTime, catalogueDu(etat)) : declare.saturationLevelId;
-  const lieu = { ...declare, ...(saturationLevelId === undefined ? {} : { saturationLevelId }), ...(declare.phenomena && { phenomena: declare.phenomena.filter((o) => phenomeneEnCours(o, etat.gameTime) && dansSonRayon(etat, o, lanceur)) }) };
+  const cat = catalogueDu(etat), scene = sceneDuLieu(etat)?.magie, region = regionMagique(etat), regionale = magieDeLaRegion(etat);
+  const ecrit: MagicEnvironment = { ...regionale, ...(scene ?? siteDeLActivite(etat, lanceur)) };
+  const saturationLevelId = scene && (scene.saturationLevelId !== undefined || regionale.saturationLevelId === undefined) ? palierDuLieu(scene, etat.gameTime, cat) : ecrit.saturationLevelId;
+  const declare = magieALaMinute({ ...ecrit, ...(saturationLevelId === undefined ? {} : { saturationLevelId }) }, etat.gameTime, cat, region && (etat.regionsCorrompues[region.id] ?? region.magie?.corruption?.id));
+  const lieu = { ...declare, ...(declare.phenomena && { phenomena: declare.phenomena.filter((o) => phenomeneEnCours(o, etat.gameTime) && dansSonRayon(etat, o, lanceur)) }) };
   const presents = acteursEnJeu(etat);
   const effets = [
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),
@@ -160,4 +198,14 @@ export function magieDuLieu(etat: EtatDeLaRegion & Pick<Jeu, 'battle' | 'party' 
     poses: effets.flatMap(({ pose }) => pose ?? []),
     neutralises: effets.flatMap(({ neutralise }) => neutralise ?? []),
   };
+}
+
+/** Les Traits que les phénomènes du lieu annulent chez les combattants et les héros du groupe hors du combat (op `traitSuspendu`), par id. VDM 87 l.75 */
+export function passifsDesPhenomenes(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+  const cat = catalogueDu(s);
+  const annulables = new Set<string>(cat['arcane-phenomena.json']?.phenomena.flatMap((p) => p.cancelsTraitId?.id ?? []));
+  return new Map([...s.party, ...(s.battle?.combatants ?? [])].filter((c) => c.traits?.some((x) => annulables.has(x.id))).map((c) => [
+    c.id,
+    traitsAnnulesParLeLieu(magieDuLieu(s, c), cat).map(({ phenomene, trait }): PassiveMod => ({ op: { op: 'traitSuspendu', trait: { ...trait } }, kind: 'magique', src: { category: 'arcanePhenomena', id: phenomene.id } })),
+  ]));
 }

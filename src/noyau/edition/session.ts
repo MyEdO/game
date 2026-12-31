@@ -20,7 +20,6 @@ import type {
   WallSecret,
   WallSeg,
 } from '../monde/scene';
-import { apparencesDeLOuverture } from '../monde/facades';
 import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
 import { inventaireApres, type IntentionDObjet } from '../../engine/items/rangement';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
@@ -454,15 +453,14 @@ export const QUALITES_DE_REPOS = optionsDuNoeud(qualiteDeReposSchema) as [Qualit
 export const ENVIRONNEMENTS = sceneSchema.shape.environment.unwrap().options;
 export const AMBIANCES = sceneSchema.shape.ambiance.unwrap().options;
 
-/** Les sortes d'ouverture d'une façade et leur libellé (`facadeFeatureKindSchema`). */
-export const SORTES_D_OUVERTURE = optionsDuNoeud(facadeFeatureKindSchema) as [FacadeFeature['kind'], string][];
+/** Les sortes d'ornement d'une façade et leur libellé (`facadeFeatureKindSchema`). */
+export const SORTES_D_ORNEMENT = optionsDuNoeud(facadeFeatureKindSchema) as [FacadeFeature['kind'], string][];
 
-/** Ce que l'inspecteur écrit sur une ouverture de la façade sélectionnée : sa sorte, sa position et sa largeur le long
- *  de l'arête, son apparence (`apparencesDeLOuverture`) (`null` : le défaut du rendu). */
-export interface PatchDOuverture {
+/** Ce que l'inspecteur écrit sur un ornement de la façade sélectionnée : sa sorte, sa position le long de l'arête,
+ *  son décor (`null` : le défaut du rendu). */
+export interface PatchDOrnement {
   sorte?: FacadeFeature['kind'];
   position?: number | null;
-  largeur?: number | null;
   apparence?: string | null;
 }
 
@@ -647,7 +645,7 @@ export type GesteDEdition =
   | { geste: 'corps'; id: string }
   | { geste: 'batir'; ouvrage: Ouvrage }
   | { geste: 'architecture'; patch: PatchDArchitecture }
-  | { geste: 'baie'; id: string | null; patch: PatchDOuverture | null }
+  | { geste: 'ornement'; id: string | null; patch: PatchDOrnement | null }
   | { geste: 'scene'; patch: PatchDeScene }
   | { geste: 'avertissement'; rang: number }
   | { geste: 'scenes'; quoi: 'aller'; id: string }
@@ -913,22 +911,16 @@ function architecturePatchee(scene: Scene, sel: Sel, patch: PatchDArchitecture, 
   return patch.z === undefined ? avecLesPieces : setFacadeSectionZ(avecLesPieces, sel.bodyId, sel.id, patch.z);
 }
 
-/** La scène `scene` où la façade sélectionnée par `sel` gagne une ouverture (`id` nul), la perd (`patch` nul) ou voit
- *  l'ouverture `id` patchée ; telle quelle hors d'une façade. */
-function ouverturePosee(scene: Scene, sel: Sel, id: string | null, patch: PatchDOuverture | null, cat: Catalogue): Scene {
+/** La scène `scene` où la façade sélectionnée par `sel` gagne un ornement (`id` nul), le perd (`patch` nul) ou voit
+ *  l'ornement `id` patché ; telle quelle hors d'une façade. */
+function ornementPose(scene: Scene, sel: Sel, id: string | null, patch: PatchDOrnement | null): Scene {
   if (sel?.type !== 'facadeSection') return scene;
   if (id === null) return addFacadeFeature(scene, sel.bodyId, sel.id)?.scene ?? scene;
   if (patch === null) return removeFacadeFeature(scene, sel.bodyId, sel.id, id);
-  const actuelle = scene.architecture?.find((b) => b.id === sel.bodyId)?.facades.find((f) => f.id === sel.id)?.features?.find((f) => f.id === id);
-  // Une autre sorte garde l'apparence que son catalogue (`apparencesDeLOuverture`) nomme, sinon la retire.
-  const apparence = patch.apparence !== undefined ? patch.apparence ?? undefined
-    : patch.sorte && actuelle?.appearance !== undefined && !apparencesDeLOuverture(patch.sorte, cat).some((a) => a.id === actuelle.appearance) ? undefined
-    : actuelle?.appearance;
   return patchFacadeFeature(scene, sel.bodyId, sel.id, id, {
     ...(patch.sorte ? { kind: patch.sorte } : {}),
     ...(patch.position !== undefined ? { offset: patch.position ?? undefined } : {}),
-    ...(patch.largeur !== undefined ? { width: patch.largeur ?? undefined } : {}),
-    ...(apparence !== actuelle?.appearance ? { appearance: apparence } : {}),
+    ...(patch.apparence !== undefined ? { appearance: patch.apparence ?? undefined } : {}),
   });
 }
 
@@ -1564,8 +1556,8 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return batir(s, g.ouvrage);
     case 'architecture':
       return ecrireSurLaSelection(s, architecturePatchee(scene, s.sel, g.patch, s.catalogue), (sc) => sc.architecture);
-    case 'baie':
-      return ecrireSurLaSelection(s, ouverturePosee(scene, s.sel, g.id, g.patch, s.catalogue), (sc) => sc.architecture);
+    case 'ornement':
+      return ecrireSurLaSelection(s, ornementPose(scene, s.sel, g.id, g.patch), (sc) => sc.architecture);
     case 'scenes':
       return g.quoi === 'aller' ? allerALaScene(s, g.id)
         : g.quoi === 'retirer' ? versLaScene(s, deleteProjectScene(scenesEnProjet(s)))

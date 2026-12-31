@@ -62,7 +62,7 @@ describe('Incidents de Tir des armes naines', () => {
   });
 });
 
-describe('Flèche Vif Frisson (ADE I 41 l.80)', () => {
+describe('Flèche Vif Frisson (ADE I 41 l.82)', () => {
   function tirer(choix: string | null) {
     const banc = ouvrirLeBanc();
     const { H, E } = heroFaceAUnEnnemi(banc, { ...testScene(), metresPerTile: 1 });

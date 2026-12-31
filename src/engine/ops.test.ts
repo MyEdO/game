@@ -1032,7 +1032,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(true);
   });
 
-  it('mod : modificateur CONSTANT ajouté au jet (Haute Alchimie « 1d10 + 3 », VDM 21 l.75)', () => {
+  it('mod : modificateur CONSTANT ajouté au jet (Haute Alchimie « 1d10 + 3 », VDM 21 l.117)', () => {
     const c = hero();
     // d10=5, mod=3 → 5+3=8 → rangée 3-8 (condition sonné), PAS la rangée 9 (nerveux).
     const rng: RNG = deFixe(5);

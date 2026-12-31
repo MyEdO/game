@@ -126,7 +126,7 @@ const brulent = (b: Banc, ...ids: string[]) => ids.map((id) => leFeuBrule(b.getS
 const talents = (id: string, spec: string) => ({ talents: [{ talentId: id, spec, times: 1 }] }) as unknown as Partial<Combatant>;
 
 describe('Shyish, le Domaine de la Mort', () => {
-  it.each(COEURS)('Parent sauvage de Zandox : deux chiens que nul n’attaque, qu’une Perception Difficile entrevoit (%s, VDM 57 l.197)', (c) => {
+  it.each(COEURS)('Parent sauvage de Zandox : deux chiens que nul n’attaque, qu’une Perception Difficile entrevoit (%s, VDM 57 l.199)', (c) => {
     const b = ouvrir(c, [mage(), pion('e', 'ennemis', 9)]);
     lancer(b, 'parent-sauvage-de-zandox');
     const chiens = invoques(b);
@@ -141,7 +141,7 @@ describe('Shyish, le Domaine de la Mort', () => {
     lancer(b, 'shyish-a-decouvert');
     expect([/\((\d)\)/.exec(dites(b))?.[1], dites(b).includes('proche')]).toEqual(['1', false]);
   });
-  it.each([[RATE, true], [REUSSIT, false]] as const)('Télépathie : l’esprit lu au dé %i livre son intention %s, et celui d’un profane jamais (VDM 57 l.242)', (de, livree) => {
+  it.each([[RATE, true], [REUSSIT, false]] as const)('Télépathie : l’esprit lu au dé %i livre son intention %s, et celui d’un profane jamais (VDM 57 l.252)', (de, livree) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 1 } as never }), pion('e', 'ennemis', 9, talents('magie-des-arcanes', 'mort')), pion('p', 'ennemis', 12)]);
     lancer(b, 'telepathie', { sur: ['p'], choix: 'lire', de });
     expect(dites(b)).not.toMatch(/votre perte/);
@@ -297,7 +297,7 @@ describe('Aqshy, le Domaine du Feu', () => {
     souffler();
     expect(brulent(b, 'camp')).toEqual([false]);
   });
-  it('Flamme inextinguible lancée pour éteindre vient à bout de celle qu’elle tenait (VDM 63 l.182)', () => {
+  it('Flamme inextinguible lancée pour éteindre vient à bout de celle qu’elle tenait (VDM 63 l.180)', () => {
     const b = ouvrir('4e', [mage(), loin()], { entities: [prop('camp', 'feu-camp', 7)] });
     for (const choix of ['entretenir', 'eteindre']) lancer(b, 'flamme-inextinguible', { decor: 'camp', choix });
     expect([brulent(b, 'camp'), zonesEnJeu(b.getState())]).toEqual([[false], []]);
@@ -322,7 +322,7 @@ const jouer = (b: Banc, id: string, ops: object[], auteur = 'mage') => applyOps(
 const deplacer = (b: Banc, id: string, x: number): void => b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === id ? { ...c, pos: { x, y: 5 } } : c)) } }));
 
 describe('Aqshy, la forge, la fournaise et la tête', () => {
-  it('La Forge de Tarnus : +1 DR au Métier du forgeron et de l’armurier, près de la forge seule (VDM 63 l.192)', () => {
+  it('La Forge de Tarnus : +1 DR au Métier du forgeron et de l’armurier, près de la forge seule (VDM 63 l.190)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7), pion('hors', 'groupe', 15), loin()]);
     lancer(b, 'la-forge-de-tarnus');
     const metier = (id: string, spec: string) => skillDRBonus(lu(b, id), { id: 'metier', spec }, {}, cat(b));
@@ -400,17 +400,17 @@ describe('Ghur, le Domaine de la Bête', () => {
     const immunise = (p: string) => psychImmuneToFrom(lu(b, 'h'), { id: 'loin' } as never, p as never, cat(b));
     expect([stacks(lu(b, 'h'), 'brise'), immunise('peur'), immunise('terreur'), immunise('haine')]).toEqual([1, true, true, false]);
   });
-  it('Pelage d’hiver : 10 de moins aux Tableaux des Critiques (VDM 69 l.170)', () => {
+  it('Pelage d’hiver : 10 de moins aux Tableaux des Critiques (VDM 69 l.168)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     lancer(b, 'pelage-d-hiver');
     expect(severiteDuPorteur('ldb', lu(b, 'mage'), 0, cat(b))).toBe(-10);
   });
-  it('Régiment monstrueux : +30 en Force et en Endurance, 100 au plus (VDM 69 l.182)', () => {
+  it('Régiment monstrueux : +30 en Force et en Endurance, 100 au plus (VDM 69 l.180)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { characteristics: { force: 85, endurance: 30, 'force-mentale': 30 } as never }), loin()]);
     lancer(b, 'regiment-monstrueux-de-merciw', { sur: ['h'] });
     expect(['force', 'endurance'].map((c) => effectiveChar(lu(b, 'h'), c as never, cat(b)))).toEqual([100, 60]);
   });
-  it('Suivre le fumet : +20 à la Perception et au Pistage par l’odorat, et à la Seconde vue (VDM 69 l.198)', () => {
+  it('Suivre le fumet : +20 à la Perception et au Pistage par l’odorat, et à la Seconde vue (VDM 69 l.196)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     lancer(b, 'suivre-le-fumet');
     const bonus = (competence: string, contexte: object) => testStatePenaltyParts(lu(b, 'mage'), { id: competence }, contexte as never, cat(b)).reduce((n, l) => n + l.value, 0);
@@ -463,7 +463,7 @@ describe('Les Sorts d’Arcane des Fabriqués et des objets', () => {
     jouer(b, 'bete', [{ op: 'heal', amount: 5 }]);
     expect(lu(b, 'bete').wounds.current).toBe(30);
   });
-  it('Décrypter une malédiction dit le secret de l’objet visé (VDM 11 l.41)', () => {
+  it('Décrypter une malédiction dit le secret de l’objet visé (VDM 11 l.37)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6, { items: [{ ...itemFromTrappingById('epee-de-retenue', idsDeTest)!, uid: 'epee', identified: false }] }), loin()], {}, false);
     applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'decrypter-une-malediction'), jet(0), false, undefined, { objetsVises: { h: 'epee' } });
     lesDesA(REUSSIT, REUSSIT, () => draineCascade(b.getState, 40));
@@ -495,13 +495,13 @@ describe('La Magie du marais de Mòna', () => {
     lancer(b, 'de-la-boue-jusqu-au-bout', { sur: [], centre: { x: 5, y: 5 }, rayon: 3 });
     expect(zonesEnJeu(b.getState())[0]).toMatchObject({ sol: { terrain: { id: 'boue' } } });
   });
-  it('Empreint de bruine : le fimir ne s’Exténue pas ; −2 DR à la poudre et à la Frénésie (VDM 97 l.116)', () => {
+  it('Empreint de bruine : le fimir ne s’Exténue pas ; −2 DR à la poudre et à la Frénésie (VDM 97 l.114)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), pion('f', 'ennemis', 10, { groups: ['fimir'] as never })]);
     lancer(b, 'empreint-de-bruine', { sur: ['e', 'f'], de: RATE });
     expect(['e', 'f'].map((x) => stacks(lu(b, x), 'extenue'))).toEqual([1, 0]);
     expect([...['poudre-noire', 'ingenierie', 'arc'].map((spec) => skillDRBonus(lu(b, 'e'), { id: 'projectiles', spec }, {}, cat(b))), dr(b, 'e', { characteristic: 'force-mentale', contexte: 'frenesie' }), dr(b, 'e', { characteristic: 'force-mentale' })]).toEqual([-2, -2, 0, -2, 0]);
   });
-  it.each([[RATE, 1], [REUSSIT, 0]] as const)('Piqûres de moustiques, la Résistance au dé %i : 2 Dégâts de Projectile par Round au sang chaud seul (VDM 97 l.126)', (de, etats) => {
+  it.each([[RATE, 1], [REUSSIT, 0]] as const)('Piqûres de moustiques, la Résistance au dé %i : 2 Dégâts de Projectile par Round au sang chaud seul (VDM 97 l.124)', (de, etats) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), pion('froid', 'ennemis', 10, traits('a-sang-froid')), pion('golem', 'ennemis', 8, traits('fabrique')), pion('plante', 'ennemis', 9, { groups: ['vegetal'] as never, pos: { x: 9, y: 6 } })]);
     lancer(b, 'piqures-de-moustiques', { sur: ['e', 'froid', 'golem', 'plante'], centre: { x: 9, y: 5 }, dr: 3 });
     expect(['aveugle', 'extenue'].map((x) => stacks(lu(b, 'e'), x))).toEqual([0, 0]);
@@ -539,7 +539,7 @@ describe('ce que le livre borne', () => {
     };
     expect([explose(true), explose(false)]).toEqual([[true, false], [false, false]]);
   });
-  it('Bourbier d’abattement : le Calme Accessible à chaque fin de Round épuise qui y tient, et le Sort finit avec ses États Empêtré (VDM 97 l.80-82)', () => {
+  it('Bourbier d’abattement : le Calme Accessible à chaque fin de Round épuise qui y tient, et le Sort finit avec ses États Empêtré (VDM 97 l.86)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), loin()]);
     lancer(b, 'bourbier-d-abattement', { sur: ['e'], option: 2, dr: 2 });
     expect(stacks(lu(b, 'e'), 'empetre')).toBe(2);

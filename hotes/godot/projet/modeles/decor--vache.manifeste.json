@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "vache"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "robe",
+      "palette": "corps",
+      "matiere": "prop--pelage-blanc"
+    },
+    {
+      "nom": "crins",
+      "palette": "accent",
+      "matiere": "prop--crin"
+    },
+    {
+      "nom": "cornes",
+      "palette": "vet1",
+      "matiere": "prop--os"
+    }
+  ],
+  "glb": {
+    "sha256": "aba6a9b65612d261f0b78f7ceb200993b6760c492e9ed61993028032013a5e34",
+    "octets": 647992
+  }
+}

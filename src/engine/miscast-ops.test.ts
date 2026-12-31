@@ -1,5 +1,5 @@
 /**
- * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-83, 40 l.52-86) :
+ * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-83, LDB 40 l.52-86) :
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */

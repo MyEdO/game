@@ -1,11 +1,11 @@
 """Données du Champ de Morr d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe
 des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 05 l.254 : le sanctuaire (`autel-de-morr`, `corbeau-sur-sa-console`, `rosier-noir`), les fossoyeurs et
+D'après le BIU 19 l.18 : le sanctuaire (`autel-de-morr`, `corbeau-sur-sa-console`, `rosier-noir`), les fossoyeurs et
 leurs morts (`corps-sous-linceul`, `brouette-du-fossoyeur`, `fosse-commune`), les tombes (`stele-au-corbeau`, `pleureuse-de-morr`, `tombe-au-portique`). Le drap violet, le sablier et la rose suivent l'étude du Champ."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.254",)
+REFERENCES = ("BIU 19 l.18",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

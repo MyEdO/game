@@ -66,7 +66,7 @@ export function issuesDuCoup(attacker: Combatant, vise: Combatant, weapon: Weapo
 }
 
 /** Fait encaisser à ceux que l'aire du tir `res` prend (`resolveWeaponArea`) ce qu'elle leur fait, sa cible `target` tombée ou non.
- *  Un projectile détruit n'a pas d'aire (LDB 47 l.24). LDB 62 l.252 ; CRB 086 l.212 ; AA 49 l.17 ; EW 19 l.66 ; ADE I 41 l.80 */
+ *  Un projectile détruit n'a pas d'aire (LDB 47 l.28). LDB 62 l.252 ; CRB 086 l.212 ; AA 49 l.17 ; EW 19 l.66 ; ADE I 41 l.82 */
 export function encaisserLAire(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, { ciblesPayees, firedAmmo }: DepenseDuTir = {}): EntreeDuJournal[] {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || weapon.type !== 'distance' || !attacker.pos || !target.pos || res.sansPrise === 'bouclier-anti-fleches') return [];

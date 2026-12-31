@@ -202,7 +202,7 @@ describe('Projectile magique — recompte à PA−n (LDB 63 l.32 ; VDM 10 l.198)
 });
 
 // ── Chemin opposé : HÉROS blindé → étape `self` (Dévier/Subir) ─────────────────
-describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 l.3 + 63 l.30)', () => {
+describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 l.3 + LDB 63 l.30)', () => {
   beforeEach(() => seedBattleRng(7));
 
   it('héros victime AVEC armure → pousse une étape `self` (Critique « sec », overkill 0)', () => {
@@ -245,7 +245,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
 // ── Chemin magie : HÉROS blindé (Dévier/Subir) + ENNEMI auto + multi-cibles ───
 // Le Projectile passe par le plan PARTAGÉ avec le coup d'arme (#1595 corrb-3b C1) : sa fenêtre est celle de
 // la mêlée — la sévérité se tire DANS l'étape, et rien n'est muté avant la dernière décision.
-describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', () => {
+describe('Projectile magique — Déviation Critique (LDB 46 l.30 + LDB 63 l.30)', () => {
   beforeEach(() => seedBattleRng(99));
 
   it('HÉROS blindé : Incantation Critique → UNE fenêtre (sévérité + Dévier/Subir), aucune mutation avant la décision', () => {
@@ -391,7 +391,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
 });
 
 // ── Mêlée : overkill (dépassement) couvert par la Déviation ───────────────────
-describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.30)', () => {
+describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + LDB 63 l.30)', () => {
   beforeEach(() => seedBattleRng(31));
 
   const weapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };

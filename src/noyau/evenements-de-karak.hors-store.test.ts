@@ -6,6 +6,7 @@
  *
  * Les rangées se lisent dans la donnée par la FORME de leurs ops ou de leur conséquence, jamais par leur id.
  */
+import { effetDeLActivite, gagneDesRevenus, prendLesRevenus } from '../engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
@@ -106,7 +107,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
     const s = banc.getState();
     expect(reste(banc, 'Humain')).toBe(3);
     const refusees = collectionDuCatalogue('activities', catalogueDuProcessus()).filter((a) => a.contexts.includes('interlude') && refusDeLActivite(s, 'Humain', a)?.motif === 'activiteHorsAccueil');
-    expect(refusees.some((a) => a.resolver === 'income')).toBe(true);
+    expect(refusees.some(prendLesRevenus)).toBe(true);
     expect(exceptions.activites.filter((id) => refusees.some((a) => a.id === id))).toEqual([]);
     expect(refusDActivite(s, 'Humain')?.motif).toBe('activiteHorsAccueil');
     expect(refusDActivite(s, 'Humain', exceptions.activites[0])).toBeNull();
@@ -162,12 +163,12 @@ describe('les Revenus de la période (LSS 41 l.9, l.33, l.53, l.97, l.101)', () 
   });
 
   it('les cors appellent les seuls guerriers, qui gagnent la moitié de plus et une Faveur Majeure sur une Réussite', () => {
-    const r = rangee((x) => x.ops.length === 0 && !!activiteDe(x)?.compteCommeRevenus);
+    const r = rangee((x) => x.ops.length === 0 && !!activiteDe(x) && gagneDesRevenus(activiteDe(x)));
     const banc = auKarak(r, [heros('Guerrier'), heros('Forgeron', 'nains', 'artisan')]);
     const ost = activityById(activiteDe(r).id)!;
     expect(refusDeLActivite(banc.getState(), 'Guerrier', ost)).toBeNull();
     expect(refusDeLActivite(banc.getState(), 'Forgeron', ost)).not.toBeNull();
-    expect(ost.issues!.map((o) => [o.on, o.payoutPct])).toEqual([['reussite', 150], ['echec', 150]]);
+    expect(effetDeLActivite(ost, 'revenus')?.pct).toBe(150);
     for (const [de, sens] of [[1, 'acquise'], [99, 'due']] as const) {
       const joue = auKarak(r, [heros('Guerrier')]);
       pratiquer(joue.getState, 'Guerrier', ost.id);

@@ -1477,7 +1477,7 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *    joueur (`auJoueur`, GMB 30 l.131), la dernière. L'option choisie est jouée par
  *    `runCombatFlow`, suivie de la continuation `after`.
  *  - `par: 'cible'` : la CIBLE décide, à son siège ; sa réponse par défaut, et celle d'une cible qu'aucun siège ne tient, est
- *    `reponseDeLaCible`. LDB 43 l.70 ; ADE2 13 l.55
+ *    `reponseDeLaCible`. LDB 43 l.70 ; ADE II 13 l.52
  */
 export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow): void {
   const node = choixDeploye(choix, ctx.target, ctx.get().catalogue, ctx.opsCtx?.drDOption, faitsDuLieu(ctx.get).entreesDuMonde(ctx.caster ?? ctx.target));

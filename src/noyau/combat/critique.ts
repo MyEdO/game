@@ -270,7 +270,7 @@ function etapeDeSeverite(get: Get, etape: TableSpec, inflige: string, garde: Gar
   return gardeDeDeuxJets(get, etape, choisit, { impose: garde.mode === 'auPlusBas' ? plusBas : undefined, inverse: garde.mode === 'inversible' });
 }
 
-/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.89 */
+/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.87 */
 export function critiqueDesigne(target: Combatant, location: HitLocation, designe: { modeDeTouche: ModeDeTouche } | { entree: string }, cat: Catalogue): CriticalResolved {
   const jeu = 'entree' in designe ? garanti(findCritEntrySuffered(designe.entree, cat), designe.entree, 'Blessure critique nommée').jeu : jeuDeCritique(false, cat);
   return resolveCritique(jeu, target, location, designe, cat);
@@ -898,7 +898,7 @@ export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant,
 /** Une ligne de l'effet d'un coup, et le combattant dont elle part au journal. */
 export interface LigneDuCoup { entree: EntreeDuJournal; de: string }
 
-/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 29 l.134 */
+/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 29 l.161 */
 export function emettreLaToucheSansJet(get: Get, set: SetFn, { attackerId, targetId, weapon, location, jet, issue, blessures }: Extract<EffetDuCoup, { genre: 'toucheSansJet' }>): LigneDuCoup[] {
   const { battle, catalogue: cat } = get();
   const attacker = porteurParId(get(), attackerId);

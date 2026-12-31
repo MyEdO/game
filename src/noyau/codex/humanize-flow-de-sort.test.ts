@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { expectedSpellOutput } from '../monde/aiSpellValue';
 import { humanizeFlow } from './mots/flux';
 
-/** Ce que disent et valent les formes de Flow réservées à un Sort. #6231 ; LDB 49 l.72 ; PDTC 27 l.303 ; ADE2 13 l.55 */
+/** Ce que disent et valent les formes de Flow réservées à un Sort. #6231 ; LDB 49 l.72 ; PDTC 27 l.303 ; ADE II 13 l.52 */
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 const blesser = ops({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
 const sonner = ops({ op: 'condition', id: { id: 'sonne' } });

@@ -41,8 +41,8 @@ import { MINUTES_PER_DAY } from '../../engine/clock';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { PartDeTable } from '../tablesPosees';
 
-/** Devis du CHANTIER naval d'un navire contre les bourses du groupe `party` (`refusDesPorteurs`) : réparation (ch.13 l.643 ;
- *  ch.12 l.295) et carénage (ch.13 l.150-159), avec le refus de chaque geste (`null` : le geste passe).
+/** Devis du CHANTIER naval d'un navire contre les bourses du groupe `party` (`refusDesPorteurs`) : réparation (MDG 69 l.7-9 ;
+ *  MDG 56 l.99) et carénage (MDG 62 l.40-49), avec le refus de chaque geste (`null` : le geste passe).
  *  SOURCE UNIQUE de `reparerAuPort`, `reparerParLeGroupe` (son réparateur et les pièces détachées de `party`),
  *  `portCareenVessel` et de l'écran du port. PUR. */
 export interface DevisDeChantier {

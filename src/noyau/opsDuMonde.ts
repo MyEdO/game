@@ -177,7 +177,7 @@ export interface ContexteDuMonde {
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
-  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.256 */
+  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.262 */
   surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
   cuvee?: PorteurDuFlow['cuvee'];

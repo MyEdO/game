@@ -300,7 +300,7 @@ const OPS_CURATIVES: ReadonlySet<GameOp['op']> = new Set<GameOp['op']>([
 export const usagesCuratifs = (t: FicheDeConsommable | undefined): UsageDeConsommable[] =>
   usagesDe(t).filter((u) => consumableOps(u.consumable).some((o) => OPS_CURATIVES.has(o.op)));
 
-/** La menace (`FlowTest.menace`) d'un Test de poison. CRB 040 l.11 ; LDB 10 l.1012 */
+/** La menace (`FlowTest.menace`) d'un Test de poison. CRB 040 l.11 ; LDB 10 l.1016 */
 const MENACE_POISON = 'poison';
 
 /** Le Flow d'usage `usage` est-il celui d'un poison : fait-il résister au poison, sur-le-champ, en différé ou au
@@ -340,7 +340,7 @@ export function pouvoirDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingReso
   return fiche?.recharge ? { src: parSort ? { kind: 'sort', id: sort } : { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : qualiteDUsage(item, resolveTrapping, cat);
 }
 
-/** Refus d'user de `item`, ou du `sort` qu'il y lit, par `c` à l'heure `maintenant` : il est hors du monde (`refusHorsDuMonde`), l'objet qui se porte ne l'est pas (ADE II 21 l.465), celui qui exige la
+/** Refus d'user de `item`, ou du `sort` qu'il y lit, par `c` à l'heure `maintenant` : il est hors du monde (`refusHorsDuMonde`), l'objet qui se porte ne l'est pas (ADE II 21 l.463), celui qui exige la
  *  main principale n'y est pas (ADE II 21 l.440), son pouvoir est réservé à d'autres (DPG 34 l.431), son pouvoir se recharge (`rechargeA`, ADE II 21 l.463-466), ou sa magie
  *  dort (`magieDeFicheEndormie`, ADE II 21 l.159-172). */
 export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue, sort?: string): RaisonDuRefus | null {
