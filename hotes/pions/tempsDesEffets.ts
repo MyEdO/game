@@ -78,14 +78,18 @@ export function resultatDe(effets: readonly Effet[], i: number): { cause: DuGest
   let j = i - 1, n = 0;
   for (; j >= 0 && (effets[j].quoi === 'flottant' || effets[j].quoi === 'son'); j--) { const a = effets[j]; if (a.quoi === 'flottant' && a.sur === e.sur) n++; }
   const cause = effets[j];
-  return (cause?.quoi === 'geste' && (cause.de === e.sur || (soigne(cause) && cause.vers === e.sur))) || (cause?.quoi === 'coup' && cause.vers === e.sur && e.flottant.genre === 'etat') ? { cause, rang: j, n } : null;
+  return (cause?.quoi === 'geste' && (cause.de === e.sur || (soigne(cause) && cause.vers === e.sur) || (rugitSurEux(cause) && e.flottant.genre === 'defense'))) || (cause?.quoi === 'coup' && cause.vers === e.sur && e.flottant.genre === 'etat') ? { cause, rang: j, n } : null;
 }
 /** Le rang de la peur que gagnent ceux que prend le cri de l'effet de rang `i` ; -1 sans elle. */
 export const peurDuCri = (effets: readonly Effet[], i: number): number => { const e = effets[i]; return rugitSurEux(e) ? effets.findIndex((a, j) => j > i && a.quoi === 'geste' && a.cause === e.de) : -1; };
-/** Celui que le cri de l'effet de rang `i` fait sursauter sans que la peur le prenne, ni qu'il l'ait bravé ; `null` sans lui. */
-export function sursauteAuCri(effets: readonly Effet[], i: number): string | null {
+/** Comment répond au cri d'un autre celui que la peur n'a pas pris : il le brave, ou il en sursaute. */
+export interface ReponseAuCri { qui: string; brave: boolean }
+/** La réponse au cri de l'effet de rang `i` ; `null` sans cri, ou quand la peur en est la réponse. */
+export function reponseAuCri(effets: readonly Effet[], i: number): ReponseAuCri | null {
   const e = effets[i];
-  return rugitSurEux(e) && peurDuCri(effets, i) < 0 && !effets.some((a, j) => a.quoi === 'flottant' && a.flottant.genre === 'rate' && resultatDe(effets, j)?.rang === i) ? e.vers : null;
+  if (!rugitSurEux(e) || peurDuCri(effets, i) >= 0) return null;
+  const resiste = effets.find((a, j) => a.quoi === 'flottant' && a.flottant.genre === 'defense' && resultatDe(effets, j)?.rang === i), qui = resiste?.quoi === 'flottant' ? resiste.sur : e.vers;
+  return qui === null ? null : { qui, brave: !!resiste };
 }
 /** Ce que met à partir le cri de qui fait peur, le temps qu'il prenne son souffle ; il passe ensuite sur chacun de ceux qu'il effraie (`passageDuCri`). */
 export const LE_CRI_PART_MS = RUGIT_MS[0];
@@ -215,12 +219,12 @@ export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: J
     const parti = e.quoi === 'geste' ? departs.get(e.de) : undefined;
     if (parti !== undefined) { debuts[i] = parti; return; }
     if (peurDuCri(effets, i) > 0) { const j = peurDuCri(effets, i); gagner(i, null); t = Math.max(t + creneauDe(e, libre, joues), gagner(j, null) + creneauDe(effets[j], libre, joues)); return; }
-    if (e.quoi === 'geste') { t = gagner(i, null) + (effets.slice(i + 1).some((a) => a.quoi === 'deplacement' && a.qui === e.de && court(a, joues)) ? prepareDe(e, joues) + SE_DIT_MS : creneauDe(e, libre, joues) + (sursauteAuCri(effets, i) ? SURSAUTE_MS : 0)); return; }
+    if (e.quoi === 'geste') { t = gagner(i, null) + (effets.slice(i + 1).some((a) => a.quoi === 'deplacement' && a.qui === e.de && court(a, joues)) ? prepareDe(e, joues) + SE_DIT_MS : creneauDe(e, libre, joues) + (reponseAuCri(effets, i)?.brave === false ? SURSAUTE_MS : 0)); return; }
     const dit = resultatDe(effets, i);
     if (e.quoi === 'flottant' && dit) {
-      const { cause, rang, n } = dit, rate = e.flottant.genre === 'rate', soin = soigne(cause), mime = cause.quoi === 'geste' && !!cause.rendu?.visuel;
-      debuts[i] = debuts[rang] + n * ECART_DES_FLOTTANTS_MS + (cause.quoi === 'coup' ? prepareDe(cause, joues) + volDe(cause, sansElan(effets, rang, joues)) + ARRET_MS[cause.issue] + TOUCHE_LE_SOL_MS : soin ? SOIGNE_MS : rate ? prepareDe(cause, joues) + (rugitSurEux(cause) ? RUGIT_MS[1] : mime ? RATE_MS : RATE_TOUT_DE_SUITE_MS) : CHIFFRE_MS);
-      if (rate || soin || (cause.quoi === 'coup' && !cause.flottants.some(({ genre }) => genre === 'horsDeCombat'))) t = Math.max(t, debuts[i] + (rate ? RATE_SE_LIT_MS : soin ? RESULTAT_SE_LIT_MS : ETAT_SE_LIT_MS));
+      const { cause, rang, n } = dit, rate = e.flottant.genre === 'rate', brave = rugitSurEux(cause), soin = soigne(cause), mime = cause.quoi === 'geste' && !!cause.rendu?.visuel;
+      debuts[i] = debuts[rang] + n * ECART_DES_FLOTTANTS_MS + (cause.quoi === 'coup' ? prepareDe(cause, joues) + volDe(cause, sansElan(effets, rang, joues)) + ARRET_MS[cause.issue] + TOUCHE_LE_SOL_MS : soin ? SOIGNE_MS : brave ? prepareDe(cause, joues) + RUGIT_MS[1] : rate ? prepareDe(cause, joues) + (mime ? RATE_MS : RATE_TOUT_DE_SUITE_MS) : CHIFFRE_MS);
+      if (rate || brave || soin || (cause.quoi === 'coup' && !cause.flottants.some(({ genre }) => genre === 'horsDeCombat'))) t = Math.max(t, debuts[i] + (rate || brave ? RATE_SE_LIT_MS : soin ? RESULTAT_SE_LIT_MS : ETAT_SE_LIT_MS));
       return;
     }
     if (e.quoi === 'deplacement' && deLuiMeme(e)) {

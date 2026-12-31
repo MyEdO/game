@@ -6,7 +6,7 @@ import type { Pas } from '../../src/hote/combat';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { mouvementReduit, type Dessin } from '../kit/effets';
 import type { Point } from '../kit/animation/trace';
-import { leLongDeLArme, tenir } from './figurants';
+import { leLongDeLArme, regardDe, seCamper, tenir } from './figurants';
 import { gisant, poseGisante, seCouche } from './pionCouche';
 import { PIED_DU_PION as PIED, type placeDuPion, type SolDuCombat } from './plateau';
 
@@ -73,6 +73,14 @@ export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (
   for (const q of pions) { q.classList.add('en-retrait'); retraits.set(q, Math.max(fin, retraits.get(q) ?? 0)); }
   plusTard(() => { for (const q of pions) if (retraits.get(q)! <= fin) q.classList.remove('en-retrait'); }, ms);
 }
+/** Jusqu'à quand chaque pion tient la scène, et chaque plateau le fait. */
+const scenes = new WeakMap<HTMLElement, number>();
+/** Pendant `ms` millisecondes, `acteurs` tiennent la scène : le reste des `pions` passe dans l'ombre ; `plusTard` les rend. */
+export function tenirLaScene(pions: HTMLElement, acteurs: readonly (HTMLElement | null)[], ms: number, plusTard: (faire: () => void, ms: number) => void): void {
+  const fin = performance.now() + ms, eux = [pions, ...acteurs.filter((q) => q !== null)];
+  for (const q of eux) { q.classList.add('en-vedette'); scenes.set(q, Math.max(fin, scenes.get(q) ?? 0)); }
+  plusTard(() => { for (const q of eux) if (scenes.get(q)! <= fin) q.classList.remove('en-vedette'); }, ms);
+}
 /** Le pion `el` s'écarte de `ecart`, aux pixels du plateau, devant plus gros que lui, et reprend sa place en `ms` millisecondes. */
 export function ecarter(el: HTMLElement, [dx, dy]: Point, ms: number): void {
   const la = { translate: `${dx}px ${dy}px`, easing: 'ease-in-out' };
@@ -83,13 +91,26 @@ export function seDresser(el: HTMLElement, ms: number): void {
   for (const f of el.querySelectorAll<HTMLElement>(':scope > :is(.figurine, .figurant)')) f.animate([{ scale: '1' }, { scale: '1.04 .96', offset: 0.2 }, { scale: '1.1 1.14', offset: 0.36 }, { scale: '1.1 1.12', offset: 0.75 }, { scale: '1' }], { duration: ms, easing: 'ease-out' });
 }
 
+/** À combien de cases un ennemi est à portée de bras ; sous quelle part de ses Blessures on est gravement blessé. */
+const A_PORTEE = 1, GRAVE = 100 / 3;
+/** Ce qu'endure `c` au pas `pas` : ses ennemis à portée de bras, sa blessure grave, et de quel côté de l'écran le plus proche le menace (0 : du côté où il `regarde` déjà). */
+function situationDe(c: CombattantProjete, { plateau }: Pick<Pas, 'plateau'>, regarde: number): { cernes: number; blesse: boolean; dx: number } {
+  const [x, y] = c.pos!, face = c.camp !== 'neutre' ? plateau.filter((q) => q.pos && q.camp !== 'neutre' && q.camp !== c.camp && !q.sorti && !q.horsDAction) : [];
+  const loin = (q: CombattantProjete) => { const [u, v] = q.pos!, ecart = (a: number, b: number) => Math.max(b - a - c.empreinte + 1, a - b - q.empreinte + 1, 0); return Math.max(ecart(x, u), ecart(y, v)); };
+  /** À l'écran, un pas en `x` va à droite et un pas en `y` à gauche. */
+  const cote = ({ pos }: CombattantProjete) => pos![0] - x - (pos![1] - y), pres = Math.min(...face.map(loin)), menaces = face.filter((q) => loin(q) === pres);
+  return { cernes: Math.min(2, face.filter((q) => loin(q) <= A_PORTEE).length), blesse: c.pb[1] > 0 && partDeVie(c.pb) <= GRAVE, dx: menaces.some((q) => cote(q) * regarde >= 0) ? 0 : menaces.length ? cote(menaces[0]) : 0 };
+}
 /** Pose sur `el` l'état de `c` au pas `pas` : debout, à terre ou sorti, et sa jauge de vie. */
-export function poserLEtat(el: HTMLElement, c: CombattantProjete, pas: Pick<Pas, 'marques' | 'terrain'>, vitesse: number): void {
+export function poserLEtat(el: HTMLElement, c: CombattantProjete, pas: Pick<Pas, 'marques' | 'plateau' | 'terrain'>, vitesse: number): void {
   const couche = seCouche(c, pas.marques[c.id]);
   el.classList.toggle('gisant', gisant(c));
   el.classList.toggle('couche', couche);
   el.style.setProperty('--gisant', poseGisante(c.camp === 'groupe' ? 1 : -1));
-  tenir(el, couche, vitesse);
+  tenir(el, couche, couche && !gisant(c), vitesse);
+  const { dx, ...situation } = situationDe(c, pas, regardDe(el));
+  seCamper(el, situation, dx, vitesse);
+  el.classList.toggle('essouffle', situation.blesse);
   el.classList.toggle('sorti', c.sorti);
   el.classList.toggle('sans-blessures', c.pb[1] === 0 || (pas.terrain.parLeMonde.includes(c.id) && c.pb[0] === c.pb[1]));
   if (!el.querySelector('.pv-fig')) {
@@ -129,7 +150,7 @@ export function flotterSur(pions: HTMLElement, sur: HTMLElement | ReturnType<typ
   f.className = `flottant ${genre}${/\d/.test(texte) ? ' chiffres' : ''}${!ou && sur instanceof HTMLElement && sur.matches('.couche') ? ' au-sol' : ''}`;
   f.dataset.rang = String(rang);
   f.textContent = texte;
-  f.style.marginTop = `${rang * -1.05}em`;
+  f.style.marginTop = `${rang * -1.4}em`;
   if (couleur) f.style.color = couleur;
   if (ou) Object.assign(f.style, { left: `${PIED[0] + ou[0]}px`, top: `${PIED[1] + ou[1]}px` });
   repere.append(f);
@@ -154,9 +175,9 @@ export function dire(el: HTMLElement, ms: number, plusTard: (faire: () => void, 
   plusTard(() => { if (paroles.get(el) === fin) el.classList.remove('dit'); }, fin - performance.now());
 }
 
-/** Un coup lourd soulève la figure de `el` de `haut`, la chasse de `recul`, aux pixels du plateau, et la laisse retomber puis reprendre sa place, `ms` millisecondes. */
+/** Un coup lourd soulève la figure de `el` de `haut`, la chasse de `recul`, aux pixels du plateau, et la laisse retomber puis reprendre sa place, `ms` millisecondes ; son socle tient sa case. */
 export function soulever(el: HTMLElement, ms: number, haut: number, recul: number): void {
-  for (const f of el.querySelectorAll<HTMLElement>(':scope > :is(.figurine, .figurant)')) f.animate([[0, 0], [1, -1], [1, 0], [0.35, -0.3], [0, 0]].map(([x, y], i) => ({ translate: `${x * recul}px ${y * haut}px`, offset: [0, 0.2, 0.45, 0.75, 1][i], easing: i % 2 ? 'ease-in' : 'ease-out' })), { duration: ms });
+  for (const f of el.querySelectorAll<HTMLElement>(':scope > .figurant, :scope > .figurine > .corps')) f.animate([[0, 0], [1, -1], [1, 0], [0.35, -0.3], [0, 0]].map(([x, y], i) => ({ translate: `${x * recul}px ${y * haut}px`, offset: [0, 0.2, 0.45, 0.75, 1][i], easing: i % 2 ? 'ease-in' : 'ease-out' })), { duration: ms });
 }
 
 /** Le trait `vol` reste planté en `el` après son arrivée, et le suit quand un coup le soulève. */

@@ -41,7 +41,7 @@ export interface Corps {
   robe: Robe | null;
   visage: Visage | null;
   /** L'arme de sa main droite : le point de son dessin que serre le poing, son angle au repos, ce qui en dépasse au-dessus du poing, et ce qui en descend dessous. */
-  arme: { poing: Point; angle: number; auDessus: number; sousLePoing: number; /** Les deux bouts de sa corde, du haut vers le bas. */ corde?: readonly [Point, Point]; /** Elle s'épaule. */ crosse?: true; /** Un bâton, qu'on plante devant soi. */ baton?: true; /** Ce qui pend au bout d'une chaîne : où elle tient au manche, son angle au dessin, et sa longueur jusqu'au bout de la boule. */ fleau?: { attache: Point; angle: number; long: number } } | null;
+  arme: { poing: Point; angle: number; auDessus: number; sousLePoing: number; /** Ce que mesure en travers le bout de ce qu'on tient : un fer, une masse ; une pointe est étroite. */ tete: number; /** Les deux bouts de sa corde, du haut vers le bas. */ corde?: readonly [Point, Point]; /** Elle s'épaule. */ crosse?: true; /** Un bâton, qu'on plante devant soi. */ baton?: true; /** Ce qui pend au bout d'une chaîne : où elle tient au manche, son angle au dessin, et sa longueur jusqu'au bout de la boule. */ fleau?: { attache: Point; angle: number; long: number } } | null;
   /** Son visage passe devant ses bras : il porte la tête en avant de ses épaules. */
   voute: boolean;
   /** Le même corps dessiné de trois quarts, tourné vers la droite : ce que montre la vue `profil`. Son arme est du côté de qui
@@ -220,7 +220,7 @@ function armeDe(arme: PieceDuCorps | undefined): Corps['arme'] {
   const corde = arme.traces.find((t) => t.arme === 'corde')?.lignes[0].points;
   if (corde) {
     const [[x1, y1], [x2, y2]] = corde[0][1] < corde[1][1] ? corde : [corde[1], corde[0]];
-    return { poing, angle: Math.atan2(x1 - x2, y2 - y1), auDessus: Math.hypot(x1 - poing[0], y1 - poing[1]), sousLePoing: Math.hypot(x2 - poing[0], y2 - poing[1]), corde: [[x1, y1], [x2, y2]] };
+    return { poing, angle: Math.atan2(x1 - x2, y2 - y1), auDessus: Math.hypot(x1 - poing[0], y1 - poing[1]), sousLePoing: Math.hypot(x2 - poing[0], y2 - poing[1]), tete: 0, corde: [[x1, y1], [x2, y2]] };
   }
   const [hx, hy] = poing, points = arme.traces.filter((t) => t.arme !== 'chaine' && t.arme !== 'boule').flatMap((t) => t.lignes.flatMap((l) => l.points)), fleau = fleauDe(arme);
   const loin = points.reduce((a, p) => { const d = Math.hypot(p[0] - hx, p[1] - hy) * (p[1] < hy ? 1.6 : 1); return d > a.d ? { d, p } : a; }, { d: 0, p: poing }).p;
@@ -229,7 +229,8 @@ function armeDe(arme: PieceDuCorps | undefined): Corps['arme'] {
   const canon = arme.traces.find((t) => t.arme === 'canon')?.lignes[0].points.map((p, i, tous): Point => { const [X, Y] = tous[(i + 1) % tous.length]; return [X - p[0], Y - p[1]]; }).reduce((a, b) => (Math.hypot(...b) > Math.hypot(...a) ? b : a));
   const sens = canon && Math.sign(canon[0] * (loin[0] - hx) + canon[1] * (loin[1] - hy));
   const angle = canon ? Math.atan2(sens! * canon[0], -sens! * canon[1]) : bout < 5 ? versLeFer : Math.atan2(hx - milieu[0], milieu[1] - hy);
-  return { poing, angle, auDessus: Math.hypot(loin[0] - hx, loin[1] - hy), sousLePoing: Math.max(0, ...dessous(angle)), ...(arme.traces.some((t) => t.arme === 'crosse') ? { crosse: true } : {}), ...(fleau ? { fleau } : {}) };
+  const auDessus = Math.hypot(loin[0] - hx, loin[1] - hy), enTravers = arme.traces.filter((t) => t.arme !== 'chaine').flatMap((t) => t.lignes.flatMap((l) => l.points)).filter(([x, y]) => (x - hx) * Math.sin(angle) - (y - hy) * Math.cos(angle) > 0.6 * auDessus).map(([x, y]) => (x - hx) * Math.cos(angle) + (y - hy) * Math.sin(angle));
+  return { poing, angle, auDessus, sousLePoing: Math.max(0, ...dessous(angle)), tete: enTravers.length ? Math.max(...enTravers) - Math.min(...enTravers) : 0, ...(arme.traces.some((t) => t.arme === 'crosse') ? { crosse: true } : {}), ...(fleau ? { fleau } : {}) };
 }
 
 /** Le corps que dessinent `lues`. */

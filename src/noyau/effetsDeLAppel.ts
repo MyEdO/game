@@ -169,9 +169,9 @@ type EffetEmis = Exclude<Effet, { de: string | null }> | (Extract<Effet, { de: s
  *  (`positionPosee`), 0 pour la première. */
 export type CaseDuChemin = CaseDEffet & { metres: number };
 
-/** Le genre d'un flottant : celui d'un retour du bus (`EVT.ANIM_FLOAT`), ou l'issue d'un coup (`encaisse`, `defense` : paré
- *  ou esquivé, `horsDeCombat`). */
-export type GenreDeFlottant = ChargesDuBus['anim_float']['kind'] | 'encaisse' | 'defense' | 'horsDeCombat';
+/** Le genre d'un flottant : celui d'un retour du bus (`EVT.ANIM_FLOAT`), ou l'issue d'un coup (`encaisse`, `horsDeCombat`) ;
+ *  `defense` : paré, esquivé, ou un Test opposé auquel on résiste. */
+export type GenreDeFlottant = ChargesDuBus['anim_float']['kind'] | 'encaisse' | 'horsDeCombat';
 
 /** La teinte du flottant de chaque genre. */
 export const TEINTE_DU_FLOTTANT: Record<GenreDeFlottant, string> = {

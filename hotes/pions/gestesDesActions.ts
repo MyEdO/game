@@ -1,12 +1,12 @@
 /**
  * CE QUE MIMENT LES ACTIONS D'UN COMBAT : le geste que joue le pion de qui soigne, rompt, harangue ou rugit, tourné vers qui il vise,
- * et le sursaut de celui-ci. L'écran (`ecranDeCombat.ts`) dit quand. MyEdO/game#7981
+ * et la réponse de celui-ci. L'écran (`ecranDeCombat.ts`) dit quand. MyEdO/game#7981
  */
 import { RUGIT_MS } from '../kit/animation/assauts';
 import type { Dessin } from '../kit/effets';
-import { haranguer, mainLibre, rompre, rugir, soigner, tressaillir } from './figurants';
+import { haranguer, mainLibre, repondre, rompre, rugir, soigner } from './figurants';
 import { echelleDe, piedDe } from './mesuresDesPions';
-import { rompt, soigne, type DuGeste } from './tempsDesEffets';
+import { rompt, soigne, type DuGeste, type ReponseAuCri } from './tempsDesEffets';
 
 /** Ce que met un cri à secouer qui l'entend, la vue venue jusqu'à lui. */
 const PORTE_MS = 260;
@@ -27,13 +27,13 @@ function linge(de: HTMLElement): Dessin {
     ctx.restore();
   } };
 }
-/** Le pion `de` mime à `t0` l'action `e` vers le pion `cible`, que son cri fait sursauter quand il le `secoue` ; rend ce qu'il tient pour le faire. */
-export function mimer(e: DuGeste, de: HTMLElement, cible: HTMLElement | null, secoue: boolean, t0: number, vitesse: number): Dessin | null {
+/** Le pion `de` mime à `t0` l'action `e` vers le pion `cible`, qui donne sa `reponse` à son cri ; rend ce qu'il tient pour le faire. */
+export function mimer(e: DuGeste, de: HTMLElement, cible: HTMLElement | null, reponse: ReponseAuCri | null, t0: number, vitesse: number): Dessin | null {
   const cote = cible ? piedDe(cible)[0] - piedDe(de)[0] : 0;
   if (soigne(e)) soigner(de, cible ? cote : null, t0, vitesse);
   if (rompt(e)) rompre(de, cote, t0, vitesse);
   if (e.rendu?.visuel === 'harangue') haranguer(de, t0, vitesse);
   if (e.rendu?.visuel === 'fureur') rugir(de, t0, vitesse, Math.abs(cote) > 1 ? cote < 0 ? -1 : 1 : undefined);
-  if (cible && secoue) tressaillir(cible, -cote, t0 + RUGIT_MS[0] + PORTE_MS, vitesse);
+  if (cible && reponse) repondre(cible, reponse.brave, -cote, t0 + RUGIT_MS[0] + PORTE_MS, vitesse);
   return soigne(e) && !de.matches('.couche') ? linge(de) : null;
 }

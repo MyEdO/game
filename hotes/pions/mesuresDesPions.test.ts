@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#7981
-import { describe, expect, it } from 'vitest';
-import { quiCachent } from './gestesDesPions';
+import { describe, expect, it, vi } from 'vitest';
+import { flotterSur, quiCachent, soulever, tenirLaScene } from './gestesDesPions';
 import { aCote, bouscules, corpsDe, deSesPiedsASaRage, emporteContreLesSiens, hautDuMot, placeDuChiffre } from './mesuresDesPions';
 
 /** Un pion au pied `[x, y]`, haut de `haut`, à l'échelle `s`. */
@@ -33,7 +33,35 @@ describe('ce qui s’écrit sur un pion', () => {
 });
 
 describe('un coup dans la mêlée', () => {
+  it('un coup lourd chasse le corps, jamais son socle', () => {
+    const lui = pion([0, 0]), chasses: string[] = [];
+    lui.innerHTML = '<svg class="figurine"><g class="socle"></g><g class="corps"></g></svg><canvas class="figurant"></canvas>';
+    for (const q of lui.querySelectorAll('*')) q.animate = (() => { chasses.push(q.getAttribute('class')!); }) as never;
+    soulever(lui, 400, 14, 52);
+    expect(chasses).toEqual(['corps', 'figurant']);
+  });
+  it('deux textes sur le même pion ne se recouvrent pas', () => {
+    const la = document.createElement('div'), lui = pion([0, 0]);
+    lui.dataset.id = 'a'; la.append(lui);
+    flotterSur(la, lui, 'Paré', 'defense', '', null); flotterSur(la, lui, 'À Terre', 'etat', '', null);
+    const marges = [...la.querySelectorAll<HTMLElement>('.flottant')].map((q) => parseFloat(q.style.marginTop));
+    expect(marges[0]).toBeCloseTo(0);
+    expect(marges[1]).toBeLessThan(-22 / 17);
+  });
   const plateau = (...pions: HTMLElement[]) => { const el = document.createElement('div'); pions.forEach((q) => { q.classList.add('pion'); el.append(q); }); return el; };
+  it('laisse la scène à qui la tient, jusqu’à la fin du dernier échange', () => {
+    const [de, vers] = [pion([0, 0]), pion([60, 0])], la = plateau(de, vers), dits: (() => void)[] = [], horloge = vi.spyOn(performance, 'now').mockReturnValue(0), enScene = () => [la, de, vers].map((q) => q.classList.contains('en-vedette'));
+    const plusTard = (faire: () => void) => { dits.push(faire); };
+    tenirLaScene(la, [de, vers, null], 500, plusTard);
+    horloge.mockReturnValue(300);
+    tenirLaScene(la, [de], 500, plusTard);
+    expect(enScene()).toEqual([true, true, true]);
+    dits[0]();
+    expect(enScene()).toEqual([true, true, false]);
+    dits[1]();
+    expect(enScene()).toEqual([false, false, false]);
+    horloge.mockRestore();
+  });
   it('efface qui se tient devant l’attaquant ou sa cible', () => {
     const de = pion([0, 0], { classe: 'camp-ennemis' }), vers = pion([60, 0]), devantLui = pion([5, 30]), loin = pion([300, 30]);
     expect(quiCachent(plateau(de, vers, devantLui, loin), de, vers, [60, -50])).toEqual([devantLui]);

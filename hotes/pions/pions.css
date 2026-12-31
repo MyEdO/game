@@ -158,18 +158,27 @@
 }
 .combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause),
 .combat-ecran.recit-pose .marques-d-etat { visibility: hidden; }
-.pion > :is(.marques-d-etat, .calque-d-effets), .pion.en-jeu > .figurant { transition: opacity .2s; }
+.pion > :is(.marques-d-etat, .calque-d-effets), .pion.en-jeu > .figurant { transition: opacity .3s, filter .45s; }
 /* entre deux actions, les noms d'États ne clignotent pas : ils reviennent quand le plateau se tait */
 .pions:not(.dit) .marques-d-etat { transition-delay: .7s; }
 .pions.dit .marques-d-etat, .pion.dit:not([data-emoi]) > .calque-d-effets { opacity: 0; }
 .pion.gisant:not(:hover) > .marques-d-etat { visibility: hidden; }
-.pion.en-retrait:not(.actif, .cible) > :is(.figurant, .figurine) { opacity: .4; }
+/* pendant un échange, ceux qui n'y sont pas passent dans l'ombre ; qui le cache n'est plus qu'une silhouette */
+.pions.en-vedette > .pion:not(.en-vedette, .actif) > :is(.figurant, .figurine) { filter: brightness(.58) saturate(.6); transition: opacity .2s, filter .25s; }
+.pions.en-vedette > .pion:not(.en-vedette, .actif) > .pv-fig { opacity: .3; }
+.pions.en-vedette > .pion > .marques-d-etat { opacity: 0; }
+.pions.en-vedette > .pion:not(.emu) > .calque-d-effets { opacity: .35; }
+.pion.en-retrait:not(.actif, .cible) > :is(.figurant, .figurine) { opacity: .3; filter: brightness(.2) !important; transition: opacity .2s, filter .2s; }
 .pion.en-retrait:not(.actif, .cible) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 /* la fiche d'un combattant (`ficheDeScene`) couvre le combat entier, son coin compris */
 .combat-ecran.recit-pose > .main.grande-scene { z-index: 20; max-height: none; }
 .combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
 /* pris de peur, il tremble ; brisé, il sanglote */
+/* qui tient debout respire, chacun à son rythme (`confier`) ; gravement blessé, il halète */
+.pion.en-jeu:not(.couche) > .figurant { animation: respire var(--souffle) ease-in-out var(--retard) infinite; }
+.pion.en-jeu.essouffle:not(.couche) > .figurant { animation-duration: 1.3s; }
+@keyframes respire { 50% { scale: 1 1.014; } }
 .pion[data-emoi="effroi"] > :is(.figurine, .figurant) { animation: tremble .13s steps(2, jump-none) infinite alternate; }
 .pion[data-emoi="deroute"] > :is(.figurine, .figurant) { animation: sanglote .7s ease-in-out infinite alternate; }
 @keyframes tremble { from { transform: translateX(-.7px); } to { transform: translateX(.7px); } }
@@ -192,7 +201,7 @@
 .flottant.au-sol { top: 52%; }
 .flottant.soin { left: 104%; top: calc(118px - var(--haut, 106px)); }
 @keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine, .pion [data-emoi], [data-emoi] { animation: none !important; } .flottant { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion > .figurant, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine, .pion [data-emoi], [data-emoi] { animation: none !important; } .flottant { opacity: 1; } }
 .carte-du-monde { display: block; width: 100%; height: auto; }
 .sol-de-la-carte .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sol-de-la-carte .route[data-voie="air"] { stroke-dasharray: 10 8; }

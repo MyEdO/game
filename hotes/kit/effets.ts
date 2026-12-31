@@ -972,9 +972,9 @@ export const VISUELS = {
       derriere(ctx, ms) {
         for (const i of [0, 1, 2, 3]) {
           /** Elle s'élargit autour de sa bouche, vibre, passe sur qui elle effraie et s'amincit derrière lui, suivie de son écho. */
-          const u = fenetre(ms, i * 90, i * 90 + 740), rayon = PORTEE_DU_CRI * u * loin + 9 * k + Math.sin(ms / 13 + graine) * 0.9 * k, gros = Math.min(1, u * 5 + 0.3) * (1 - u ** 3) ** 0.7 * k;
+          const u = fenetre(ms, i * 90, i * 90 + 740), rayon = PORTEE_DU_CRI * u * loin + 9 * k + Math.sin(ms / 13 + graine) * 0.9 * k, gros = 0.7 * Math.min(1, u * 5 + 0.3) * (1 - u ** 3) ** 0.7 * k;
           if (u <= 0 || u >= 1) continue;
-          for (const [recul, l, demi] of [[6, 1.1, 0.4], [0, 2.6, 0.62]]) if (l * gros >= 0.4 && rayon > recul * k) tirer(ctx, Array.from({ length: N + 1 }, (_, j) => au(((2 * j) / N - 1) * (demi - 0.12 * u), rayon - recul * k)), l * gros);
+          for (const [recul, l, demi] of [[6, 1.1, 0.3], [0, 2.6, 0.46]]) if (l * gros >= 0.4 && rayon > recul * k) tirer(ctx, Array.from({ length: N + 1 }, (_, j) => au(((2 * j) / N - 1) * (demi - 0.12 * u), rayon - recul * k)), l * gros);
         }
         /** Il jaillit de sa gueule. */
         for (const a of [-0.75, -0.4, 0, 0.4, 0.75]) { const u = fenetre(ms, 0, 260); if (u < 1) tirer(ctx, [0, 0.33, 0.66, 1].map((s) => au(a, (2 + 16 * u + s * 15 * (1 - u)) * k)), 3 * k * (1 - u), pinceau); }

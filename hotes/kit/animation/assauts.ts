@@ -85,7 +85,7 @@ const LE_SOUFFLE_COUPE = { arme: [152, 0.84, 118], libre: [166, 0.56], bassin: [
 /** Assis, appuyé sur sa main libre posée derrière lui. */
 const ADOSSE = { bassin: [-0.22, 0.77], pres: [0.42], penche: -32, hoche: 32, arme: [118, 0.8, 122], libre: [240, 0.97] } as const;
 /** Sur un coude, il cherche le sol de sa main. */
-const SUR_UN_COUDE = { bassin: [-0.22, 0.8], penche: -62, hoche: 40, fond: [0.52, 0, -30], pres: [0.34], arme: [150, 0.9, 152], libre: [255, 0.72] } as const;
+export const SUR_UN_COUDE = { bassin: [-0.22, 0.8], penche: -62, hoche: 40, fond: [0.52, 0, -30], pres: [0.34], arme: [150, 0.9, 152], libre: [255, 0.72] } as const;
 /** Assis, sa main toujours au sol derrière lui, il ramène ses pieds sous lui. */
 const SE_POUSSE = { ...ADOSSE, fond: [0.46], pres: [0.12, 0, 16], bassin: [-0.22, 0.75], penche: -29, hoche: 28 } as const;
 /** Il prend son élan en arrière, puis son buste passe devant, sa main poussant encore du sol. */
@@ -155,6 +155,9 @@ export const EMOIS = {
 } as const satisfies Record<string, readonly Pas[]>;
 /** Un cri le secoue sans que la peur le tienne : il en a le sursaut, puis se remet en garde. */
 export const TRESSAILLE = [...EMOIS.effroi.filter(([t]) => t <= 640), [980, 0, 'garde']] as const satisfies readonly Temps[];
+/** Un cri passe sur lui sans l'ébranler : il rentre la tête et s'arc-boute, puis relève le menton, les bras ouverts, et se remet en garde. */
+const FACE_AU_CRI = { fond: [0.5], pres: [-0.6, 0, 14], bassin: [0.02, 0.16], penche: 18, hoche: 18, arme: [116, 0.62, 34], libre: [84, 0.62] } as const, MENTON_HAUT = { fond: [0.34], pres: [-0.36], bassin: [0.04, -0.01], penche: -8, hoche: -14, arme: [148, 0.98, 116], libre: [132, 0.98] } as const;
+export const BRAVE = [[0, 0, 'garde'], [110, 0, 'garde', 'jete', FACE_AU_CRI], [260, -2, 'garde', 'doux', { ...FACE_AU_CRI, penche: 13 }], [520, -1, 'garde', 'doux', FACE_AU_CRI], [740, 1, 'garde', 'jete', MENTON_HAUT], [1240, 1, 'garde', 'doux', { ...MENTON_HAUT, hoche: -10 }], [1560, 0, 'garde']] as const satisfies readonly Temps[];
 /** Frappé alors qu'il gît : tout son corps sursaute et retombe. */
 export const SOUBRESAUT = [[0, 0, 'surLeDos'], [70, 0, 'surLeDos', 'jete', { bassin: [-0.2, 0.7], penche: -64, hoche: -16, fond: [0.74, 0.16, -44], pres: [0.42, 0.12], arme: [150, 1, 150], libre: [160, 0.96] }], [230, 0, 'surLeDos', 'tombe'], [310, 0, 'surLeDos', 'jete', { bassin: [-0.2, 0.79], penche: -80 }], [440, 0, 'surLeDos', 'tombe'], [900, 0, 'surLeDos']] as const satisfies readonly Pas[];
 /** Ce que devient sa garde tant que dure cet émoi : sa peur prise, il se bat ; brisé, il ne se relève pas. */
@@ -181,18 +184,19 @@ export const seTraine = (duree: number): Temps[] => {
 const TIENT_TETE = { ...ADOSSE, penche: -6, hoche: -14, fond: [0.5, 0, -10], pres: [0.24, 0, 10], arme: [66, 1.02, 14], libre: [232, 1.04] } as const;
 export const RAGE_A_TERRE = [[0, -26, 'surLeDos'], [180, -18, 'assis', 'doux', SUR_UN_COUDE], [RUGIT_MS[0], -12, 'assis', 'doux', { ...ADOSSE, penche: -30, hoche: 16, arme: [70, 0.7, 60] }], [450, -12, 'assis', 'jete', TIENT_TETE], ...[560, 670, 780, 890, 1000, 1100].map((t, i): Pas => [t, -12, 'assis', 'jete', i % 2 ? TIENT_TETE : { ...TIENT_TETE, penche: 2, hoche: -20, arme: [74, 1.04, 40] }]), [1380, -12, 'assis', 'doux', ADOSSE], [1620, -18, 'assis', 'doux', SUR_UN_COUDE], [1860, -26, 'surLeDos', 'tombe']] as const satisfies readonly Temps[];
 
-/** Ce que change le poids d'une arme à deux mains ou d'un fléau : levée plus tôt, elle attend au-dessus de lui, puis l'entraîne plus bas et le retient avant qu'il la relève. */
-const alourdi = ([t, dx, posture, rythme, retouches]: Pas): Pas => {
-  if (t < -120) return [Math.round(t * (posture === 'garde' ? 1 : 1.18)), dx, posture, rythme, retouches];
-  if (posture === 'garde') return [t + 130, dx, posture, rythme, retouches];
+/** Ce que change son `poids`, de 0 à 1 : une lame part tard et revient aussitôt ; une masse se lève tôt, attend au-dessus de lui, l'entraîne plus bas et le retient avant qu'il la relève. */
+const pesee = (poids: number) => ([t, dx, posture, rythme, retouches]: Pas): Pas => {
+  const de = (leger: number, lourd: number) => leger + (lourd - leger) * poids;
+  if (t < -120) return [Math.round(t * (posture === 'garde' ? 1 : de(0.86, 1.22))), dx, posture, rythme, retouches];
+  if (posture === 'garde') return [Math.round(t * de(0.74, 1.36)), dx, posture, rythme, retouches];
   const { bassin, penche } = { bassin: [0, 0] as const, penche: 0, ...(POSTURES[posture] as Partial<Posture>), ...retouches };
-  return [t && Math.round(t * 1.3), dx, posture, rythme, t > 0 ? { ...retouches, bassin: [bassin[0], Math.min(0.46, bassin[1] + 0.05)], penche: penche + 5 } : retouches];
+  return [t && Math.round(t * de(0.7, 1.5)), dx, posture, rythme, t > 0 ? { ...retouches, bassin: [bassin[0], Math.min(0.46, bassin[1] + 0.07 * poids)], penche: penche + 7 * poids } : retouches];
 };
 /** Le jeu de qui se tient à `x`, tourné vers `sens`, et porte ou reçoit l'assaut `nom` qui touche à `choc`. `elan` : la vitesse
- *  dont il arrive en courant, en unités de la scène par milliseconde ; son premier temps est alors à prendre à sa course ; `lourd` : son arme pèse. */
-export function assaut(nom: NomDAssaut, role: keyof Assaut, choc: number, { x, sens, echelle, elan = 0, lourd = false }: { x: number; sens: -1 | 1; echelle: number; elan?: number; lourd?: boolean }): Temps[] {
+ *  dont il arrive en courant, en unités de la scène par milliseconde ; son premier temps est alors à prendre à sa course ; `poids` : ce que pèse son arme (`poidsDe`). */
+export function assaut(nom: NomDAssaut, role: keyof Assaut, choc: number, { x, sens, echelle, elan = 0, poids }: { x: number; sens: -1 | 1; echelle: number; elan?: number; poids?: number }): Temps[] {
   const pas: readonly Pas[] = ASSAUTS[nom][role];
-  return (lourd ? pas.map(alourdi) : pas).map(([t, dx, posture, rythme, retouches]): Temps => [choc + t, x + sens * (dx * echelle + (elan && t < 0 ? t * elan : 0)), posture, rythme, retouches]);
+  return (poids === undefined ? pas : pas.map(pesee(poids))).map(([t, dx, posture, rythme, retouches]): Temps => [choc + t, x + sens * (dx * echelle + (elan && t < 0 ? t * elan : 0)), posture, rythme, retouches]);
 }
 
 /** De combien les assauts d'un duel s'espacent. */

@@ -19,11 +19,13 @@ import {
   recevoir,
   rompre,
   rugir,
+  seCamper,
   soigner,
   tenir,
   tirer,
-  tressaillir,
+  repondre,
 } from './figurants';
+import { poserLEtat } from './gestesDesPions';
 import { laisserLaPlace, placesDe } from './mesuresDesPions';
 
 const apparence = (id: string, creature: string) => figurineDe(id, { creature: { id: creature } } as Parameters<typeof figurineDe>[1]);
@@ -53,7 +55,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     el.innerHTML = '<svg class="figurine"></svg>';
     document.body.append(el);
     confier(el, a, sens);
-    tenir(el, false, 1);
+    tenir(el, false, false, 1);
     return el;
   };
   /** Met l'horloge du pion à `ms` et joue son image ; rend de combien sa figure s'écarte du milieu de sa case. */
@@ -99,7 +101,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
 
   it('à terre, se traîne et crie sans se relever', () => {
     const el = poser(ORC, 1);
-    tenir(el, true, 1); a(el, 4000); horloges[horloges.length - 1].currentTime = null;
+    tenir(el, true, false, 1); a(el, 4000); horloges[horloges.length - 1].currentTime = null;
     const vu = (ms: number) => { const n = appels.length; a(el, ms); return appels.slice(n).join(); };
     courir(el, [[900, 3, 60]], 300, 1);
     const [assis, pousse] = [vu(400), vu(700)];
@@ -111,7 +113,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('se penche sur qui il soigne, rompt et sursaute sur sa case, et reprend sa garde', () => {
-    for (const joue of [(el: HTMLElement) => soigner(el, 20, 100, 1), (el: HTMLElement) => soigner(el, null, 0, 1), (el: HTMLElement) => rompre(el, -20, 0, 1), (el: HTMLElement) => tressaillir(el, -20, 300, 1)]) {
+    for (const joue of [(el: HTMLElement) => soigner(el, 20, 100, 1), (el: HTMLElement) => soigner(el, null, 0, 1), (el: HTMLElement) => rompre(el, -20, 0, 1), (el: HTMLElement) => repondre(el, false, -20, 300, 1), (el: HTMLElement) => repondre(el, true, -20, 300, 1)]) {
       const el = poser(ORC, -1), avant = horloges.length;
       joue(el);
       expect(horloges.length).toBe(avant + 1);
@@ -126,8 +128,29 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     recevoir(el, 'pare', 20, 400, 1, false);
     const [x, y] = ouIlPare(el, 400)!;
     expect([x > 5, y < -20]).toEqual([true, true]);
-    tenir(el, true, 1);
+    tenir(el, true, false, 1);
     expect(ouIlPare(el, 400)).toBeNull();
+  });
+
+  it('attend selon ce qui pèse sur lui, et y passe sans saut depuis sa garde', () => {
+    const el = poser(ORC, -1), peint = () => { const n = appels.length; immobiliser(el); return appels.slice(n).join(); }, vus = new Set<string>();
+    images.length = 0;
+    for (const [cernes, blesse] of [[0, false], [1, false], [2, false], [0, true]] as const) {
+      const avant = peint();
+      seCamper(el, { cernes, blesse }, 0, 1);
+      if (horloges.length) { a(el, 0); a(el, horloges[horloges.length - 1].duree); }
+      if (vus.size) expect(peint()).not.toBe(avant);
+      vus.add(peint());
+    }
+    expect(vus.size).toBe(4);
+  });
+
+  it('gravement blessé, il souffle court ; un ennemi au contact le met en garde, un allié non', () => {
+    const lui = { id: 'a', camp: 'groupe', pos: [4, 4, 0], empreinte: 1, pb: [10, 10], etats: [], sorti: false, horsDAction: false, horsCombat: false }, autre = (camp: string) => ({ ...lui, id: 'b', camp, pos: [5, 4, 0] });
+    const attend = (c: object, ...plateau: object[]) => { const el = poser(ORC, 1); images.length = 0; poserLEtat(el, c as never, { marques: {}, terrain: { parLeMonde: [] }, plateau: [c, ...plateau] } as never, 1); if (images.length) a(el, horloges[horloges.length - 1].duree); const n = appels.length; immobiliser(el); return [el.classList.contains('essouffle'), appels.slice(n).join()] as const; };
+    const [seul, allie, ennemi, blesse] = [attend(lui), attend(lui, autre('groupe')), attend(lui, autre('ennemis')), attend({ ...lui, pb: [3, 10] })];
+    expect([seul[0], ennemi[0], blesse[0]]).toEqual([false, false, true]);
+    expect([allie[1] === seul[1], ennemi[1] === seul[1], blesse[1] === seul[1]]).toEqual([true, false, false]);
   });
 
   it('au repos, le peint une fois, sans horloge', () => {
@@ -182,11 +205,13 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(peint(el)).toEqual(libre);
   });
 
-  it('sa peur prise, il reprend la garde qu’il avait', () => {
+  it('tant que la peur le tient, il en garde la posture ; elle passée, il reprend sa garde', () => {
     const [el, autre] = [poser(ORC, -1), poser(ORC, -1)], peint = (q: HTMLElement) => { const n = appels.length; immobiliser(q); return appels.slice(n); };
     images.length = 0;
     eprouver(el, 'effroi', true, 1);
     a(el, horloges[0].duree);
+    expect(peint(el)).not.toEqual(peint(autre));
+    eprouver(el, null, false, 1);
     expect(peint(el)).toEqual(peint(autre));
   });
 
@@ -208,7 +233,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
 
   it('tombe au coup qui le couche, pas avant, et reste à terre', () => {
     const el = poser(ORC, -1);
-    tenir(el, true, 1);
+    tenir(el, true, false, 1);
     recevoir(el, 'touche', -40, 1000, 1, true);
     const [avant] = a(el, 700), debout = appels.length;
     expect(Math.abs(avant)).toBeLessThan(1);

@@ -6,7 +6,7 @@
 import { adoucie, borne, fenetre } from '../peinture';
 import { surLArme, type Place } from './acteur';
 import { hautDuVisage, type Corps } from './corps';
-import { AU_VENTRE, aUneHampe, estVoute, gardeDe, GRIFFES } from './gardes';
+import { AU_VENTRE, aUneHampe, aUneTeteLourde, estVoute, gardeDe, GRIFFES } from './gardes';
 import {
   angleDegage,
   angleSurLEpaule,
@@ -251,7 +251,9 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   const [versLArme, deLArme] = [enNombres(A.arme)[0], enNombres(B.arme)[0]], croise = objet === 'arme' && !arc && !A.barre && !B.barre && (versLArme - LE_VISAGE) * (deLArme - LE_VISAGE) < 0 && Math.max(versLArme, deLArme) < 180 ? (LE_VISAGE - versLArme) / (deLArme - versLArme) : 0;
   const vite = (k: number) => (!croise ? k : k < croise ? croise * (k / croise) ** 2 : loi === RYTHMES.sec ? k : 1 - (1 - croise) * ((1 - k) / (1 - croise)) ** 2);
   const a_ = (cle: (typeof ORDRE)[number]) => { const [part, arrive] = revient && (cle === 'bassin' || cle === 'penche') ? [0, 0.62] : loi === RYTHMES.vole ? [0, 1] : RELAIS[cle]; return loi(borne((u - part) / (arrive - part))); };
-  const entre = (cle: (typeof ORDRE)[number]) => { const [v, w, k] = [enNombres(A[cle]), enNombres(B[cle]), cle === 'arme' ? vite(borne(a_(cle))) : a_(cle)]; return v.map((q, i) => q + (w[i] - q) * k); };
+  /** Lancée, une tête lourde reste en arrière des mains qui l'emmènent, et les rattrape au choc. */
+  const tarde = objet === 'arme' && loi === RYTHMES.sec && aUneTeteLourde(corps);
+  const entre = (cle: (typeof ORDRE)[number]) => { const [v, w, k] = [enNombres(A[cle]), enNombres(B[cle]), cle === 'arme' ? vite(borne(a_(cle))) : a_(cle)]; return v.map((q, i) => q + (w[i] - q) * (cle === 'arme' && i === 2 && tarde ? k ** 1.9 : k)); };
   const aDeux = aDeuxMains * (1 - entre('quitte')[0]), x = a[1] + (b[1] - a[1]) * a_('bassin'), [avant, encoreAvant] = traineDe ? [1, 2].map((n) => jouer(corps, ms - n * RETARD, jeu, { echelle, versLaGauche, objet, aDeux: aDeuxMains, traineDe: false })) : [];
   /** De combien ce qui pend de lui traîne derrière son élan, de l'instant `la` à l'instant `ici`. */
   const tire = (ici: Joue, la: Joue) => Math.max(-1, Math.min(1, ((sens * (ici.x - la.x)) / echelle + ici.allure.bassin![0] - la.allure.bassin![0]) / (0.32 * H) + (ici.allure.penche! - la.allure.penche!) * 0.9));

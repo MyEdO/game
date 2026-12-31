@@ -53,7 +53,7 @@ import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../../data/
 import { actorIn, entreesDesFaits, inBattleId, porteurParId, coqueParId } from '../monde/combatants';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
-import { montrerLEchec, touchActors } from '../combatOrParty';
+import { montrerLaResistance, touchActors } from '../combatOrParty';
 import { crochetDuSol, lacherAuSol } from '../objetsAuSol';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { isOutOfAction, retirerLEtat, COND, sansReactionAuxEtats, sortirDeLaRencontre, finDEffet } from '../../engine/conditions';
@@ -395,7 +395,7 @@ export const TABLES = {
       set(touchActors(get()));
       const applique = [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)];
       journaliser(get, set, applique, 'information', { actorId: mover.id, targetId: opposant.id, entite: step.meta?.source });
-      if (!success) montrerLEchec(get(), mover.id);
+      if (!success) montrerLaResistance(get(), opposant.id);
       return applique.length ? { applique, dejaDites: true } : {};
     },
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 86 l.17

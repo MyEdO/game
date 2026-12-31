@@ -16,8 +16,8 @@ import {
   peurDuCri,
   prisEnsemble,
   quandIlsCedent,
+  reponseAuCri,
   sansElan,
-  sursauteAuCri,
   viseDeLaMarche,
   zoneDuCoup,
 } from './tempsDesEffets';
@@ -131,10 +131,10 @@ describe('la file des effets d’un pas', () => {
     expect(impactsDe(effets, false, jouesParLeStudio).get('b')).toBe(debuts[1]);
   });
 
-  it('un cri dit son échec une fois poussé ; réussi, il fait sursauter qui il vise, ou donne sa peur en passant', () => {
-    const cri = action('intimider', 'fureur'), rate = [cri, suivi('a', 'rate')], peur = (de: string) => ({ ...geste(de, 'psychologie'), cause: 'a', vers: null }) as unknown as Effet, gagnee = [cri, peur('b'), peur('c')];
-    expect([sursauteAuCri([cri], 0), sursauteAuCri(rate, 0), sursauteAuCri(gagnee, 0)]).toEqual(['b', null, null]);
-    expect(fileDesEffets(rate, false, jouesParLeStudio).debuts[1]).toBeGreaterThan(1150);
+  it('qui essuie un cri y répond : il sursaute, tient bon et le dit une fois le cri poussé, ou prend peur quand il passe', () => {
+    const cri = action('intimider', 'fureur'), tenu = [cri, suivi('b', 'defense')], peur = (de: string) => ({ ...geste(de, 'psychologie'), cause: 'a', vers: null }) as unknown as Effet, gagnee = [cri, peur('b'), peur('c')];
+    expect([reponseAuCri([cri], 0), reponseAuCri(tenu, 0), reponseAuCri(gagnee, 0)]).toEqual([{ qui: 'b', brave: false }, { qui: 'b', brave: true }, null]);
+    expect(fileDesEffets(tenu, false, jouesParLeStudio).debuts[1]).toBeGreaterThan(1150);
     expect([peurDuCri(gagnee, 0), peurDuCri([cri], 0)]).toEqual([1, -1]);
     expect(Math.min(...fileDesEffets(gagnee, false, jouesParLeStudio).debuts.slice(1))).toBeLessThan(740);
   });

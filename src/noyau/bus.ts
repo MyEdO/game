@@ -107,7 +107,7 @@ export interface ChargesDuBus {
   scene_dirty: undefined;
   anim_attack: ChargeDAttaque;
   anim_impact: { to: string; result: ChargeDAttaque['result'] };
-  anim_float: { to?: string; pos?: Case; text: string; kind: 'blessures' | 'rate' | 'etat' | 'soin' };
+  anim_float: { to?: string; pos?: Case; text: string; kind: 'blessures' | 'rate' | 'defense' | 'etat' | 'soin' };
   anim_move: ChargeDeDeplacement;
   move_blocked: Record<string, never>;
   anim_aoe: ChargeDeZone;

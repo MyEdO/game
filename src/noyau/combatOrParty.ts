@@ -51,6 +51,11 @@ export function montrerLEchec(etat: Jeu, id: string): void {
   if (inBattleId(etat.battle, id)) bus.emit(EVT.ANIM_FLOAT, { to: id, text: t('fx.rate'), kind: 'rate' });
 }
 
+/** Le combattant `id`, visé par l'action d'un autre, l'emporte au Test opposé : c'est sur lui qu'on le voit. */
+export function montrerLaResistance(etat: Jeu, id: string): void {
+  if (inBattleId(etat.battle, id)) bus.emit(EVT.ANIM_FLOAT, { to: id, text: t('fx.resists'), kind: 'defense' });
+}
+
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le
  *  groupe, les réserves des compagnies (#5252) et les détenus ; hors combat les mêmes (`ecrireActeur`,
