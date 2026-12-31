@@ -763,7 +763,7 @@ export type RaisonDuRefus =
   | { motif: 'attelageSousLeMinimum'; vehicule: NomDeDonnee; n: number; minimum: number }
   | { motif: 'beteHorsDEtat'; bete: NomDeDonnee }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
-  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'objetHorsDuMonde' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
+  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'rangementNonAdmis' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'objetHorsDuMonde' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
   | { motif: 'hommeDeMainSEquipe' | 'acheteDeSaSolde'; qui: NomDeDonnee }
   | { motif: 'armureNeVaPas' | 'stowTooBig' | 'bienDeLHomme'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }

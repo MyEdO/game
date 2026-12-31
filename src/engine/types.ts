@@ -1605,6 +1605,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   derivedWeapon?: Weapon;
   /** #2967 */
   apparence?: string;
+  /** L'emplacement de la garde-robe où son porteur le range hors des mains ; absent, celui de son trapping. #3441 */
+  rangement?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.116 */
   sortLie?: string;
   /** Grimoire (`isGrimoire`) : ids des Sorts, ou du Rituel, qu'il contient ; absent, le contenu reste à écrire. VDM 76 l.21-29 */

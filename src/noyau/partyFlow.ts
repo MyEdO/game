@@ -35,6 +35,7 @@ import {
 } from '../engine/items/armesDuPorteur';
 import { avecObjet } from '../engine/items/reception';
 import { choisirApparenceDObjet } from '../engine/items/apparence';
+import { emplacementsDeLArme, rangementDeLObjet } from './apparence/composition';
 import { contexteDeNaissanceDObjet, ficheDObjetPorte } from '../engine/items/naissance';
 import { itemFromTrappingById, itemFromTrappingRef, objetTenu, domaineDeLObjet, estLieAUnDomaine } from '../engine/items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
@@ -759,6 +760,21 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
   }
   mutLoadout(set, heroId, (c) => {
     choisirApparenceDObjet(c.items!.find((i) => i.uid === uid)!, apparence, resolveTrapping, cat);
+  });
+}
+
+/** Range l'arme `uid` hors des mains à l'emplacement `emplacement` (`emplacementsDeLArme`) ; celui de son trapping retire le
+ *  choix. MyEdO/game#3441 */
+export function poserLeRangement(get: Get, set: Set, uid: string, emplacement: string): void {
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const cat = catalogueDu(get());
+  const it = membreParId(get(), heroId)!.items!.find((i) => i.uid === uid)!;
+  if (!emplacementsDeLArme(it, cat).includes(emplacement)) return void refuserGeste(get, set, { motif: 'rangementNonAdmis', objet: dataLabel(it.label) });
+  mutLoadout(set, heroId, (c) => {
+    const objet = c.items!.find((i) => i.uid === uid)!;
+    delete objet.rangement;
+    if (rangementDeLObjet(objet, cat) !== emplacement) objet.rangement = emplacement;
   });
 }
 
@@ -2500,6 +2516,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     transmettreLObjet: (uid, destinataireId, unites) => transmettreLObjet(get, set, uid, destinataireId, unites),
     poserLObjet: (uid, unites) => poserLObjet(get, set, uid, unites),
     poserLApparence: (uid, apparence) => poserLApparence(get, set, uid, apparence),
+    poserLeRangement: (uid, emplacement) => poserLeRangement(get, set, uid, emplacement),
     acheterLaCaracteristique: (heroId, char) => acheterLaCaracteristique(get, set, heroId, char),
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),

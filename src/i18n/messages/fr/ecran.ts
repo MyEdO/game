@@ -807,6 +807,7 @@ export const ecran = {
   'ecran.objet.lire': 'Lire, pour cibler',
   'ecran.objet.depecer': 'Dépecer',
   'ecran.objet.ranger': 'Ranger dans',
+  'ecran.objet.placer': 'Hors des mains : {ou}. La ranger plutôt',
   'ecran.fiche.poches': 'Sortir de ses poches',
   'ecran.objet.verser': 'Y verser une dose',
   'ecran.objet.lier': 'Lier à',
