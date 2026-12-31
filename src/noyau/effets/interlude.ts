@@ -33,7 +33,6 @@ import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
 import type { EffectEnv } from './environnement';
 import type { EffectHandler, EffectRefIssue } from './contratDesEffets';
-import { sansRefus } from './refus';
 import type { EffectHandlerMap } from './semis';
 
 /** Ce que lit un Effet d'interlude : le héros qui pratique l'Activité, elle, ses choix, et leur provenance au journal. */
@@ -59,7 +58,7 @@ function horsDUneActivite(): EffectRefIssue[] {
 /** La facette commune des Effets d'interlude, au libellé de leur type. */
 function effet<T extends EffetDInterlude>(type: T['type'], icon: EffectHandler['icon'], make: (cat: Catalogue) => T, apply: (e: T, p: Pratique, env: EffectEnv) => void): EffectHandler<T> {
   return {
-    group: 'Activités', label: libelleEffet(type), icon, make, refusDOuverture: sansRefus, refs: horsDUneActivite,
+    group: 'Activités', label: libelleEffet(type), icon, make, refusDOuverture: () => null, refs: horsDUneActivite,
     apply: (e, env) => apply(e, pratiqueDe(env), env),
   };
 }
