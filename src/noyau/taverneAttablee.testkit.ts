@@ -5,6 +5,7 @@
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { emptyScene, type Scene } from './monde/scene';
 import { assignSeat } from './monde/seating';
+import type { Partie } from './partie';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const hero = (id: string) => combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe' });
@@ -33,4 +34,11 @@ export const rangsAssis = (sc: Scene | null): number[] =>
 /** Aldo et Bruna attablés dans la taverne. */
 export function etatAttable(): EtatDeJeu {
   return { ...etatInitialDuJeu(), party: [ALDO, BRUNA], scene: taverneAttablee() };
+}
+
+/** L'état hors du catalogue, de son journal et du refus dit : ce qu'un geste refusé ne doit pas changer. Le catalogue, composé
+ *  et figé, se compare par identité. */
+export function horsJournal(partie: Pick<Partie, 'etat'>): { catalogue: unknown; reste: string } {
+  const { catalogue, ...reste } = partie.etat();
+  return { catalogue, reste: JSON.stringify({ ...reste, journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined }) };
 }

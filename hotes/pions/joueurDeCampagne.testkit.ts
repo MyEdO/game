@@ -20,13 +20,6 @@ function retenirLesDeparts(partie: PartieDeCampagne): void {
   const auDepart = ouvrirAuDepartRetenu(partie);
   vi.spyOn(partie, 'ouvrir').mockImplementation(auDepart);
 }
-/** La vie d'une page qui se ferme avec l'essai qui l'ouvre : ses écoutes ne retiennent plus sa partie. */
-function vieDeLEssai(): AbortSignal {
-  const controle = new AbortController();
-  onTestFinished(() => controle.abort());
-  return controle.signal;
-}
-
 /** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
 export const EN_SCENE = '.grande-scene:not([hidden]) .gs-chrome';
 export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]:not([data-quartier])`;
@@ -42,6 +35,14 @@ export const SUITES: readonly string[] = [
   '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider', '"attaquer"'].map((v) => `.vue [data-jeu*='${v}']:enabled`),
   '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
 ];
+
+/** La vie d'une page de l'essai en cours, qui finit avec lui : ses écoutes au document retiendraient la page, et sa partie, d'un essai
+ *  au suivant. #8108 */
+export const vieDeLEssai = (): AbortSignal => {
+  const vie = new AbortController();
+  onTestFinished(() => vie.abort());
+  return vie.signal;
+};
 
 /** Recrute le premier pré-tiré offert à la page `page`, et joue à leur fenêtre les dés de sa dotation, jusqu'au groupe à
  *  composer. #7589 */
@@ -180,7 +181,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       document.body.append(page);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
-      jeu.demarrer(page, stockageEnMemoire(), () => 1);
+      jeu.demarrer(page, stockageEnMemoire(), () => 1, undefined, vieDeLEssai());
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
       expect($('.gs-fondation .gs-devise')?.textContent).toContain(depart);
