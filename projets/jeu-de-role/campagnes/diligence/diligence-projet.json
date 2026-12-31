@@ -66662,6 +66662,7 @@
      "id": "altdorf-porte-du-loup"
     },
     "motif": "lieu/capitale",
+    "enceinte": "rempart",
     "taille": 4,
     "octroi": {
      "id": "droit-d-entree"
@@ -66694,6 +66695,12 @@
      "id": "la-diligence"
     },
     "km": 10,
+    "points": [
+     {
+      "x": 28.5,
+      "y": 67
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -66791,6 +66798,16 @@
      "id": "croisee-des-chemins"
     },
     "km": 30,
+    "points": [
+     {
+      "x": 33,
+      "y": 63
+     },
+     {
+      "x": 34,
+      "y": 60.5
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -66852,6 +66869,20 @@
      "id": "route-principale"
     },
     "km": 35,
+    "points": [
+     {
+      "x": 38.5,
+      "y": 58
+     },
+     {
+      "x": 40.5,
+      "y": 54
+     },
+     {
+      "x": 42.5,
+      "y": 53
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -66913,6 +66944,32 @@
      "id": "auberge-des-sept-rayons"
     },
     "km": 115,
+    "points": [
+     {
+      "x": 48,
+      "y": 48.5
+     },
+     {
+      "x": 52,
+      "y": 43
+     },
+     {
+      "x": 58,
+      "y": 40.5
+     },
+     {
+      "x": 62,
+      "y": 34
+     },
+     {
+      "x": 67,
+      "y": 31.5
+     },
+     {
+      "x": 69.5,
+      "y": 28
+     }
+    ],
     "modes": [
      "pied",
      "diligence"

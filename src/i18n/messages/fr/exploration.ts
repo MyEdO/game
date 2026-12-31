@@ -19,6 +19,7 @@ export const exploration = {
   'carnet.montant': 'Montant',
   'carnet.restant': 'Reste',
   'carnet.lieu': 'Lieu',
+  'carnet.mene': 'Mène à',
   'carnet.rumeur.neeA': 'Source',
   'carnet.rumeur.jour': 'Nouvelle du',
   'carnet.rumeur.biens': 'Biens',

@@ -237,6 +237,8 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 - **Boursoufleur** : Test de Résistance Difficile (−20), ou une Blessure Critique au corps. (ZI 47 l.55)
 - **Long sommeil** : Test de Résistance Difficile (−20). Raté, la victime se sent juste un peu fatiguée. Quand elle s'endort, second Test Difficile (−20), ou elle ne se réveille jamais. Avant qu'elle dorme, un antidote puissant ou un sort peut la sauver. Potion, avec une glande de mangeuse d'hommes de la Drakwald (1 Enc). (ZI 47 l.59, ZI 47 l.61, ZI 47 l.63, ZI 47 l.71)
 - **Le repérer** dans un plat : −40 aux Tests. (ZI 47 l.63)
+- **Schlaff** : Test de Résistance Difficile (−20), ou 1 État *Exténué* par dose. Pas d'antidote courant : quelques jours au lit. (AU3 11 l.195, AU3 11 l.197)
+- **Repérer le schlaff** : Test de Perception Facile (+40) si tu connais la victime, Test de Savoir (Médecine) Difficile (−20) pour nommer la cause. (AU3 11 l.195, AU3 11 l.197)
 - **Sibilance** : pendant 6 heures, tout effort donne 1 État *Exténué*, ou 2 s'il en donnait déjà un. À la fin de chaque heure, un Test de Résistance Intermédiaire (+0) y met fin, mais les *Exténué* restent jusqu'au repos. Potion, avec un foie de rhinox (1 Enc). (ZI 47 l.75, ZI 47 l.77, ZI 47 l.79, ZI 47 l.81)
 
 #### Les drogues › Prix d'une drogue
@@ -264,6 +266,9 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 - **Mystracine** : +10 aux Tests d'Endurance et de Force Mentale, −10 aux Tests d'Agilité, d'Initiative et d'Intelligence, tant que tu mâches et 1d10 × 10 minutes de plus. (LDB 71 l.33)
 - **Racine de mandragore** : à chaque Round, Test de Force Mentale pour agir ou bouger, l'un ou l'autre. Mouvement réduit de moitié, +20 aux Tests de Calme, tant que tu mâches et 1d10 × 10 minutes de plus. (LDB 71 l.35)
 - **Mystracine, pour lire l'avenir** : un Test d'Intelligence Difficile (−20) remplace un Test d'Augure. (VDM 19 l.114)
+- **Kurts** : 1 dose, 1 État *Exténué*. 2 doses, *Inconscient*. L'effet vient après 2d10 minutes plus ton Bonus d'Endurance et dure 1d10 heures. (NDS 06 l.103, NDS 06 l.105)
+- **Contre le kurts** : un Test de Résistance Intermédiaire (+0) réussi retire 1 heure, et 1 de plus par DR ; il en reste au moins 1. (NDS 06 l.105)
+- **Le goût du kurts** dans un plat : Test de Perception Très difficile (−30), réussi d'office avec *Sens aiguisé (Goût)*. (NDS 06 l.99)
 - **Amanite mauve** : au bout de 1d10 Rounds, le même Test que pour la mystracine. Qui succombe a des visions du passé et du futur. (EERC 033 l.15)
 
 ### Preuves
@@ -333,6 +338,13 @@ Drogue de rue courante. Mâchée pour euphorie et hallucinations.
   d'Initiative et d'Intelligence.
 - **Durée** : active tant que mâchée + 1d10 × 10 minutes supplémentaires.
 
+#### Kurts (ni prix ni Disponibilité imprimés)
+Drogue tirée de la plante de Gortsiete, versée dans un plat (`NDS 06 l.99-105`).
+
+> « Une dose induit un état de somnolence, faisant gagner un État *Exténué*. Deux doses endorment les Personnages, les faisant gagner l'État *Inconscient*. » — `NDS 06 l.103`
+
+> « Il faut 2d10 + Bonus d'Endurance minutes pour que les effets se déclenchent et durent 1d10 heures. Cette durée est réduite de 1 heure si le Personnage réussit un Test de **Résistance Intermédiaire (+0)**. Elle est réduite de 1 heure supplémentaire par DR obtenu, jusqu'à un minimum d'une heure. » — `NDS 06 l.105`
+
 #### Racine de mandragore (1 CO, Rare)
 Substance hallucinogène extrêmement addictive. Pousse sous les potences.
 
@@ -354,6 +366,11 @@ Sève d'une plante des jungles des Terres du Sud. Utilisée pour enduire les lam
 - Effet : toute victime subissant au moins **1 Point de Blessure** d'une lame
   enduite reçoit immédiatement **2 États *Empoisonné***.
 - Antidote : Test de **Résistance Complexe (−10)**.
+
+#### Schlaff (ni prix ni Disponibilité imprimés)
+Somnifère mêlé aux repas (`AU3 11 l.189-197`, VO) : parole lente, indifférence, yeux rougis.
+
+> « Should a Character consume Schlaf, then they must pass an immediate **Hard (-20) Endurance** Test or gain one Fatigued Condition for each dose consumed. » — `AU3 11 l.197`
 
 #### Poisons du Zoo impérial (`ZI 47 l.37-81`)
 

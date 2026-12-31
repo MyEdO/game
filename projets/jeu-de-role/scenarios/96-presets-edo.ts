@@ -1,8 +1,17 @@
-import { groupeDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { buildScene, effetDArgentDuGroupe, emptyNarratif, flowFromEffects, paquetDuJeu, type Dialogue, type Catalogue, type Scene } from '../../../src/noyau';
-import type { NarratifBlock, PresetPnj } from '../../../src/data/schemas/defs-scenes/narratif';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
+import {
+  buildScene,
+  effetDArgentDuGroupe,
+  emptyNarratif,
+  flowFromEffects,
+  paquetDuJeu,
+  type Catalogue,
+  type Dialogue,
+  type NarratifBlock,
+  type PresetPnj,
+  type Scene,
+} from '../../../src/noyau';
 import { diligenceCampaign } from '../campagnes';
-import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 /**
  * Recette du LOT C de #671 : trois PNJ de « L'Ennemi Intérieur » authorés en `presetsPnj` (base globale
@@ -153,7 +162,7 @@ function construireScene(cat: Catalogue): Scene {
   return scene;
 }
 
-export const scenario: TestScenario = {
+export const scenario = scenarioDuJeu({
   id: 'presets-edo',
   order: 23,
   category: 'scenarios',
@@ -164,9 +173,9 @@ export const scenario: TestScenario = {
     'au chargement du narratif. Spawn (Josef), dialogue avec portrait de preset (Phillipe), et combat ' +
     '(Knud Cratinx) déclenché depuis le dialogue.',
   partyNote: 'Soldat · Chasseur · Prêtre',
-  construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'pretre'),
+  heros: ['soldat', 'chasseur', 'pretre'],
+  construire: (_heros, cat) => ({
     scene: construireScene(cat),
     narratif: construireNarratif(),
   }),
-};
+});

@@ -60491,5 +60491,363 @@
       "page": 32,
       "note": "VDM 12 l.321"
     }
+  },
+  {
+    "id": "schlaff",
+    "type": "trappings",
+    "label": "Schlaff",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "aventures-a-ubersreik-3",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "schlaff-poisoning",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "20759eb6ad5faae1"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-3",
+      "page": 24,
+      "note": "AU3 11 l.189-197"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Schlaff"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "extenue"
+              },
+              "value": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "kurts",
+    "type": "trappings",
+    "label": "Kurts",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "nuit-de-sang",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kurts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3c5a0a1026f41d31"
+        }
+      ]
+    },
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 7,
+      "note": "NDS 06 l.101-105"
+    },
+    "dose": "comptee",
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "intermediaire",
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Kurts"
+      },
+      "reussite": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "dosesDuJour": {
+              "id": "kurts"
+            }
+          },
+          "op": ">=",
+          "value": 2
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "minimum": 1,
+                  "of": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      -1,
+                      {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      }
+                    ]
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "minimum": 1,
+                  "of": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      -1,
+                      {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      }
+                    ]
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1,
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "dosesDuJour": {
+              "id": "kurts"
+            }
+          },
+          "op": ">=",
+          "value": 2
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1,
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
   }
 ]

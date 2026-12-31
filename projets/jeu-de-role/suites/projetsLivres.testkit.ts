@@ -7,7 +7,6 @@ import { join } from 'node:path';
 import { campagnes } from '../campagnes';
 import { type BuiltinCampaign } from '../../../src/noyau/index';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 
 export const campagnesLivrees: ReadonlyArray<readonly [string, BuiltinCampaign, string]> = listerProjetsLivres().filter((rel) => rel.startsWith('jeu-de-role/')).map((rel) => {
@@ -20,4 +19,4 @@ export const campagnesLivrees: ReadonlyArray<readonly [string, BuiltinCampaign, 
 
 /** Le catalogue sous lequel la porte juge le paquet livré `rel` : la base et le livre de son projet (`lireLeLivre`).
  *  MyEdO/game#5215 */
-export const catalogueDuPaquet = (rel: string): Catalogue => composerLeJeu({ regles: {}, livre: lireLeLivre(join(dossierDesProjetsLivres(), rel)) });
+export const catalogueDuPaquet = (rel: string) => composerLeJeu({ regles: {}, livre: lireLeLivre(join(dossierDesProjetsLivres(), rel)) });

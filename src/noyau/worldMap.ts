@@ -145,6 +145,8 @@ export interface MapPlace extends ChampsDAmarrage {
   assaut?: z.output<typeof mapPlaceSchema>['assaut'];
   /** Les deux scènes d'un lieu qui se peuple et se rase. Lustria 87 l.15 */
   scenesSelonSesHabitants?: z.output<typeof mapPlaceSchema>['scenesSelonSesHabitants'];
+  /** Ce qui clôt le lieu quand les murs de ses scènes ne le montrent pas. #4277 */
+  enceinte?: z.output<typeof mapPlaceSchema>['enceinte'];
   /** Ce que le groupe voit et sait du lieu en y arrivant, lu à l'écran du lieu. */
   prose?: string;
   source?: SourceRef;

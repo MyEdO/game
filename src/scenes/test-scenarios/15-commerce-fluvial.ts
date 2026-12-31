@@ -167,6 +167,11 @@ function quay(e: ReikEntry, start: boolean, cat: Catalogue): Scene {
   }, cat);
 }
 
+/** Le point du ruban fluvial schématique au rang `i` de `RIVER_ORDER` : x croît amont→aval, y ondule. */
+const auRuban = (i: number) => ({ x: Math.round(6 + (i / (RIVER_ORDER.length - 1)) * 88), y: Math.round(34 + 20 * Math.sin(i * 0.8)) });
+/** Le point à mi-chemin de `a` et `b`, par où passe la route qui les relie. */
+const aMiChemin = (a: { x: number; y: number }, b: { x: number; y: number }) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
 // ── Génère lieux + scènes + routes depuis l'Index (RIVER_ORDER) ──────────────────────────────────────
 function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   const entries = RIVER_ORDER.map(byId);
@@ -175,8 +180,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   const places: CarteEcrite['places'] = entries.map((e, i) => ({
     id: `p-${e.id}`,
     label: e.label,
-    // Ruban fluvial schématique : x croît amont→aval, y ondule (sans chevauchement des médaillons).
-    pos: { x: Math.round(6 + (i / (RIVER_ORDER.length - 1)) * 88), y: Math.round(34 + 20 * Math.sin(i * 0.8)) },
+    pos: auRuban(i),
     scene: { id: `quai-${e.id}` },
     taille: e.taille,
     richesse: e.r!,
@@ -198,6 +202,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
     return {
       id: id ?? `r-${aId}-${bId}`,
       a: { id: placeIdOf(aId) }, b: { id: placeIdOf(bId) },
+      points: [aMiChemin(auRuban(RIVER_ORDER.indexOf(aId)), auRuban(RIVER_ORDER.indexOf(bId)))],
       km,
       modes: ['barge-fluviale', 'pied'],
       perilDie: 0,

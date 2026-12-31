@@ -85,7 +85,7 @@ function lectures(i: Entite): string {
 /** Un indice de l'affaire ouverte : son nom, ses puces en étiquettes (à la teinte de leur ton, `nouveau` à la cire), le
  *  bouton qui l'épingle, puis ses lectures. */
 function indice(i: Entite, d: DessinsDeLHote): string {
-  const puces = i.elements.filter((e): e is Puce => e.type === 'puce').map((p) => etiquette({ texte: esc(p.libelle), teinte: p.id === 'nouveau' ? 'cire' : TEINTE[p.ton] })).join('');
+  const puces = i.elements.filter((e): e is Puce => e.type === 'puce').map((p) => etiquette({ texte: esc(p.valeur === null ? p.libelle : `${p.libelle} : ${p.valeur}`), teinte: p.id === 'nouveau' ? 'cire' : TEINTE[p.ton] })).join('');
   const epingle = boutonDe(i, 'epingle');
   return `<div class="indice" ${designe('entite', i.id, i.ton)}>${nom({ texte: esc(i.nom), taille: 'grand' })}${puces}${epingle ? plaque(esc(epingle.libelle), gesteDuBouton(epingle), { icone: d.icone('outil-de-carte/epingle'), armee: epingle.presse, taille: 'petite' }) : ''}</div>${lectures(i)}`;
 }
