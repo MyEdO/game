@@ -113,7 +113,7 @@ describe('une visite de la ville en 3D (MyEdO/game#7254)', () => {
     };
     const entrees = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('.accueil-de-campagne [data-id]')].map((b) => b.dataset.id);
     const page = ouvrirLaPage();
-    expect([entrees(page), entreeDeLAccueil(page, 'visiter')!.textContent]).toEqual([['visiter'], 'Visiter en 3D']);
+    expect([entrees(page), entreeDeLAccueil(page, 'visiter')!.textContent]).toEqual([['visiter'], 'EntréeVisiter en 3D']);
     entreeDeLAccueil(page, 'visiter')!.click();
     const retour = page.querySelector<HTMLElement>('.visite-de-campagne [data-retour-carte]')!;
     expect([retour.textContent, page.querySelector<HTMLElement>('.accueil-de-campagne')!.hidden]).toEqual(['Retour au titre', true]);

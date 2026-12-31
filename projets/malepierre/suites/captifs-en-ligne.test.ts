@@ -156,8 +156,10 @@ describe('les captifs d’une table', () => {
     const ia = s.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!.id;
     const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }], (h) => ({ ...h, characteristics: { ...h.characteristics, sociabilite: 200 } }), mondeQuiEnrole(anna));
     semaine(o, anna, (chez) => {
-      auSiege(chez, 'deciderDuCaptif', [anna, id, 'enrolement']);
-      jouerLesGestesAttendus(chez, [], { choisir: choisirSansJoueur }, () => null);
+      lesDesA(9, 5, () => {
+        auSiege(chez, 'deciderDuCaptif', [anna, id, 'enrolement']);
+        jouerLesGestesAttendus(chez, [], { choisir: choisirSansJoueur }, () => null);
+      });
       expect(compagnieParId(etat(chez), anna)!.captifsARegler, 'prémisse : il la suivra').toEqual([{ captif: id, sort: 'enrolement', hommes: 1, essai: etat(chez).gameTime }]);
     });
     semaine(o, bandes(s)[CARL]);
