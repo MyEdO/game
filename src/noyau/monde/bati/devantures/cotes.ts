@@ -4,7 +4,8 @@ import { encombrementDHabillage, estHabillageDeMur } from '../../../../data/sche
 import { baiesDeTaudis } from '../baiesDeTaudis';
 import { delabrer } from '../delabrement';
 import { poserLesAppuis } from '../encorbellement';
-import { couleur, lotDe, N, type Plan, W } from '../lot';
+import { patine } from '../atelier';
+import { appareilDe, couleur, lotDe, N, type Plan, W } from '../lot';
 import { profilVuDehors, type Onglet } from '../menuiserie';
 import { maconnerieNaine } from '../pierreNaine';
 import { auCote, poserLesAjouts } from './ajouts';
@@ -42,6 +43,19 @@ const traveesDe = (l: number, serrees: boolean) => {
 /** La porte d'office d'une maison naine, puis des autres : sa largeur et sa hauteur (m). */
 const PORTE_NAINE = [2.08, 2.285] as const, PORTE_D_OFFICE = [1.68, 2.795] as const;
 
+/** Ce que le cadre d'une croisée prend autour de sa baie (m). */
+const CADRE_DE_BAIE_M = 0.08;
+/** Les baies que le mur du côté `cote` de `emprise`, la dernière bâtie de l'atelier, vient de recevoir, au repère de ce côté. */
+function baiesDuCote(atelier: PosteDesDevantures['atelier'], emprise: string, cote: number) {
+  const { pieces } = atelier, [x, , z] = atelier.pt(0, 0, 0), [X, , Z] = atelier.pt(1, 0, 0), baies: { x: number; demi: number; bas: number; haut: number }[] = [];
+  for (let i = pieces.length - 1; i >= 0 && pieces[i].emprise === emprise; i--) if (pieces[i].cote === cote) for (const { mat, pts } of pieces[i].faces) {
+    if (mat !== 'baie') continue;
+    const us = pts.map((q) => (q[0] - x) * (X - x) + (q[2] - z) * (Z - z)), ys = pts.map((q) => q[1]), g = Math.min(...us), d = Math.max(...us);
+    baies.push({ x: (g + d) / 2, demi: (d - g) / 2, bas: Math.min(...ys), haut: Math.max(...ys) });
+  }
+  return baies;
+}
+
 export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: SceneDuReleve, entreeTracee: boolean) {
   const { atelier, menuiserie } = poste;
   const { box, panel } = atelier;
@@ -50,7 +64,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
   if (annexe && !niveaux && !emprise.ajouts?.some((p) => p.type === 'portail' || p.type === 'enseigneSuspendue')) return;
   const { x: X, z: Z } = repere;
   const { genre: type, floors, h, style: st } = maison;
-  const seed = emprise.graine;
+  const seed = emprise.graine, enduit = couleur(maison.enduit);
   const aveugles = new Set(emprise.cotesAveugles), sansAuvent = new Set(emprise.sansAuvent);
   const etroite = new Set(emprise.devantsLibres?.etroite), baie = new Set(emprise.devantsLibres?.baie);
   const enRue = type === 'artisan' || type === 'marchand' || type === 'place';
@@ -85,7 +99,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     if (onglets && couvert) {
       if (court) continue;
     } else if (onglets) {
-      menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed, {
+      menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, enduit, seed, {
         debut: onglets[j], fin: onglets[(j + 1) % ring.length], planches: maison.couverture === 'planchesARecouvrement',
       });
       if (court) continue;
@@ -111,11 +125,11 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     /** Le retrait du niveau `n` de ce côté, en son milieu. */
     const retrait = (n: number) => maison.retraitsDeNiveau?.reduce((somme, r) => r.niveau === n && r.cote === j ? somme + r.retraitM + (r.biaisM ?? 0) / 2 : somme, 0) ?? 0;
     if (maison.appuis) {
-      const prises = ajouts.filter(estHabillageDeMur).map((p) => ({ p, e: encombrementDHabillage(p, maison) }));
-      const pris = (x: number, demi: number, bas: number, haut: number) => prises.some(({ p, e }) =>
-        Math.abs(p.x + (e.decalage ?? 0) - x) < e.demi + demi && e.bas < haut && e.haut > bas);
+      const prises = [...baiesDuCote(atelier, emprise.id, j).map((b) => ({ ...b, demi: b.demi + CADRE_DE_BAIE_M, haut: b.haut + CADRE_DE_BAIE_M })),
+        ...ajouts.filter(estHabillageDeMur).map((p) => { const { decalage = 0, ...e } = encombrementDHabillage(p, maison); return { ...e, x: p.x + decalage }; })];
+      const pris = (x: number, demi: number, bas: number, haut: number) => prises.some((p) => Math.abs(p.x - x) < p.demi + demi && p.bas < haut && p.haut > bas);
       for (let f = 1; f < floors; f++) {
-        poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, retrait(f - 1) - retrait(f), pris, seed + 7 * j + f, maison.delabrement);
+        poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, retrait(f - 1) - retrait(f), pris, seed + 7 * j + f, maison.delabrement, appareilDe(type) ? patine(couleur(maison.pierre), 1.06) : undefined);
       }
     }
     if (niveaux) placer(ring);
@@ -127,7 +141,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     };
     const story = niveaux ? maison.story : (h - 0.32) / floors;
     if (maison.ossatureBois) {
-      if (!onglets && len > 2.74) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed, maison.delabrement ? 0.62 : 0.46, maison.sansFenetres, true);
+      if (!onglets && len > 2.74) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, enduit, seed, maison.delabrement ? 0.62 : 0.46, maison.sansFenetres, true);
       if (compose || maison.sansFenetres) continue;
       if (baie.has(j)) travees();
       else if (etroite.has(j)) menuiserie.narrow(len, story, floors, h, seed + j, maison, !baie.size && j === Math.min(...etroite));
@@ -140,7 +154,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
       continue;
     }
     if (len < 2.74) continue;
-    if (!onglets && !couvert && !maison.couronne && len > (militaire ? 2.74 : 3.1)) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed,
+    if (!onglets && !couvert && !maison.couronne && len > (militaire ? 2.74 : 3.1)) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, enduit, seed,
       militaire ? 0.46 : 0.823, maison.sansFenetres || maison.fenetresManuelles, militaire, maison.fenetres);
     if (compose || maison.parement) continue;
     if (len > 4.5 && floors > 1 && enRue && baie.has(j) && !maison.sansFenetres) {

@@ -1,4 +1,4 @@
-/** La pierre des maisons d'un secteur tracé : contreforts entre les fenêtres des murs d'appareil, soubassements et chaînes d'angle des murs lisses. PUR.
+/** La pierre des maisons d'un secteur tracé : contreforts entre les fenêtres des murs d'appareil, soubassements et chaînes d'angle des murs lisses, frontons aux portes des villas. PUR.
  *  MyEdO/game#7949 */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { HabillageDeMur } from '../../data/schemas/grammaire/encombrementDesAjouts';
@@ -13,15 +13,17 @@ type Applique = Extract<HabillageDeMur, { type: 'applique' }>;
 const CONTREFORT = { large: 0.56, part: 0.74, plusHaut: 7, mur: 7, angle: 1.4, pas: 3.2, jour: 0.34, devant: 1.5 };
 /** Un soubassement et une chaîne d'angle (m) : la hauteur de l'un, la largeur de l'autre et ce qu'elle laisse sous l'égout, le moindre pan de l'un, et le vide devant eux. */
 const LISSE = { socle: 0.72, chaine: 0.72, sousLEgout: 0.45, pan: 0.4, devant: 0.6 };
+/** Un fronton au blason (m) : ses hauteurs, la plus grande qui tienne sous la fenêtre du dessus, ce qu'il déborde de la porte de chaque côté, son écart au linteau, et le vide devant lui. */
+const FRONTON = { hauts: [1.05, 0.9, 0.75], deborde: 0.2, surLeLinteau: 0.24, devant: 1.5 };
 /** Le pas (m) dont se cherche la place d'un contrefort. */
 const PAS_M = 0.2;
-const DE_PIERRE: ReadonlySet<string> = new Set(['chaine', 'soubassement', 'contrefort', 'pinacle']);
+const DE_PIERRE: ReadonlySet<string> = new Set(['chaine', 'soubassement', 'contrefort', 'pinacle', 'frontonAuBlason']);
 const auCentieme = (v: number) => Math.round(v * 100) / 100, pair = (v: number) => 2 * auCentieme(v / 2);
 
-/** Ce que la pierre fait d'une maison : des contreforts sur son appareil, ou le pied et les angles de son mur lisse ; rien si elle en porte déjà. */
-function partiDe({ batisseur: b, ajouts }: Emprise): 'contreforts' | 'lisse' | undefined {
+/** Ce que la pierre fait d'une maison : des contreforts sur son appareil, le pied et les angles de son mur lisse, ou un fronton aux portes d'une villa ; rien si elle en porte déjà. */
+function partiDe({ batisseur: b, ajouts }: Emprise): 'contreforts' | 'lisse' | 'frontons' | undefined {
   if (b?.type !== 'maisonMarchande' || b.ossatureBois || b.aile || b.gabarit || ajouts?.some((a) => a.type === 'applique' && DE_PIERRE.has(a.modele))) return undefined;
-  return b.parement === 'lisse' ? 'lisse' : b.genre === 'roc' && !b.parement ? 'contreforts' : undefined;
+  return b.parement === 'lisse' ? 'lisse' : b.genre === 'villas' ? 'frontons' : b.genre === 'roc' && !b.parement ? 'contreforts' : undefined;
 }
 
 /** `emprises`, leurs maisons de pierre renforcées ; `voisines`, les emprises des autres secteurs. */
@@ -39,9 +41,14 @@ export function maconnerLesMaisons(emprises: readonly Emprise[], voisines: reado
       const l = mur.longueur, libre = (x: number, loin: number) => releve.degage(e, mur, x, loin);
       if (!l || e.cotesAveugles?.includes(cote)) return;
       const passages = portes.filter((p) => p.cote === cote).map((p) => {
-        const modele = e.ajouts?.find((a) => a.type === 'porteDeFacade' && a.cote === cote && Math.abs(a.x - p.a) < PAS_M);
-        return [p.a, (modele?.type === 'porteDeFacade' ? encombrementDePorte(modele).demi : p.largeur / 2 + 0.3) + 0.02] as const;
+        const dessinee = e.ajouts?.find((a) => a.type === 'porteDeFacade' && a.cote === cote && Math.abs(a.x - p.a) < PAS_M);
+        const { demi, haut } = dessinee?.type === 'porteDeFacade' ? encombrementDePorte(dessinee) : { demi: p.largeur / 2 + 0.3, haut: p.hauteur + FRONTON.surLeLinteau };
+        return [p.a, demi + 0.02, haut] as const;
       }).sort(([a], [b]) => a - b);
+      if (parti === 'frontons') {
+        for (const [a, demi, linteau] of passages) if (libre(a, FRONTON.devant)) FRONTON.hauts.some((h) => poser('frontonAuBlason', cote, a, 2 * (demi + FRONTON.deborde), linteau, h));
+        return;
+      }
       if (parti === 'contreforts') {
         const { large, part, plusHaut, angle, pas, jour, devant } = CONTREFORT, h = Math.min(part * maison.h, plusHaut), poses: number[] = [];
         if (l >= CONTREFORT.mur) for (let x = angle + large / 2 - l / 2; x <= l / 2 - angle - large / 2; x += PAS_M) {

@@ -25,6 +25,12 @@ describe('maconnerLesMaisons', () => {
     const surLaRue = e.ajouts!.filter(estHabillageDeMur).filter((a) => a.cote === 2).map((a) => ({ x: a.x, ...encombrementDHabillage(a, batisseur) }));
     for (const [i, a] of surLaRue.entries()) for (const b of surLaRue.slice(i + 1)) expect(Math.abs(a.x - b.x) >= a.demi + b.demi - 1e-6 || a.bas >= b.haut - 1e-6 || b.bas >= a.haut - 1e-6).toBe(true);
   });
+  it('couronne la porte d’une villa d’un fronton au blason, sous la fenêtre de l’étage, une seule fois', () => {
+    const [e] = maconnerLesMaisons([dePierre('v', 0, { genre: 'villas', story: 4, h: 8.4, fenetresManuelles: true })], [], rep, cat), [fronton, ...autres] = poses(e, 'frontonAuBlason', 2);
+    expect(autres).toEqual([]);
+    expect(encombrementDHabillage(fronton as never, e.batisseur as Maison).bas).toBeGreaterThan(2.1);
+    expect(maconnerLesMaisons([e], [], rep, cat)[0]).toBe(e);
+  });
   it('laisse tels quels les pans de bois et le mur contre lequel un voisin se tient', () => {
     const bois = maison('b', rectangle(40, 0, 54, 8), []), [e, laissee] = maconnerLesMaisons([dePierre('a', 0, {}), bois], [maison('c', rectangle(0, 8.4, 14, 16), [])], rep, cat);
     expect(laissee).toBe(bois);

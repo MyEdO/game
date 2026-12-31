@@ -18422,6 +18422,84 @@
     "vegetal": true
   },
   {
+    "id": "buis-en-pot",
+    "type": "props",
+    "label": "Buis taillé en pot",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.21
+          },
+          "axis": "h",
+          "radiusM": 0.27,
+          "longueurM": 0.42,
+          "sides": 16,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.85
+          },
+          "axis": "h",
+          "radiusM": 0.028,
+          "longueurM": 0.96,
+          "sides": 16,
+          "material": "ecorce"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.72
+          },
+          "axis": "h",
+          "radiusM": 0.3,
+          "longueurM": 0.56,
+          "sides": 16,
+          "material": "feuillage"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.17
+          },
+          "axis": "h",
+          "radiusM": 0.23,
+          "longueurM": 0.44,
+          "sides": 16,
+          "material": "feuillage"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.54
+          },
+          "axis": "h",
+          "radiusM": 0.165,
+          "longueurM": 0.31,
+          "sides": 16,
+          "material": "feuillage"
+        }
+      ]
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><ellipse cx=\"0\" cy=\"0\" rx=\"12\" ry=\"6\" fill=\"#15131a\" opacity=\".32\"/><path d=\"M-1.2,-10V-48H1.2V-10Z\" fill=\"#3a2a1e\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6,2L-8.6,-11.5H8.6L6,2Q0,4.6 -6,2Z\" fill=\"#8a4f32\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-9.4,-11.2V-14.2H9.4V-11.2Z\" fill=\"#9c5c3b\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M9.7,-24.0L7.8,-19.0L4.5,-15.7L0.0,-14.3L-4.5,-15.6L-8.4,-19.1L-9.3,-24.0L-8.6,-28.5L-4.7,-32.6L-0.0,-33.3L4.6,-32.6L7.7,-28.9Z\" fill=\"#2b3726\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M7.0,-39.0L6.0,-35.4L3.7,-32.6L0.0,-31.9L-3.5,-32.5L-6.1,-35.2L-6.9,-39.0L-6.2,-42.6L-3.7,-45.6L-0.0,-46.1L3.7,-45.2L6.1,-42.5Z\" fill=\"#2f3c29\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M4.9,-51.0L4.2,-48.4L2.5,-46.6L0.0,-46.0L-2.7,-46.5L-4.4,-48.4L-5.1,-51.0L-4.7,-53.5L-2.7,-55.6L-0.0,-55.9L2.5,-55.6L4.2,-53.6Z\" fill=\"#35422b\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6,-27l3,-2.4M1,-29l3.4,-1M-4,-41l2.6,-2M1.6,-52.6l2,-1\" fill=\"none\" stroke=\"#56643f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></svg>",
+    "vegetal": true
+  },
+  {
     "id": "massif-de-fleurs",
     "type": "props",
     "label": "Massif de fleurs",

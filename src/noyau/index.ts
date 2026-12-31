@@ -735,6 +735,8 @@ export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
 export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
 export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
+export { decorsHorsDesMurs } from './edition/decorsHorsDesMurs';
+export { mettreLesToitsDeNiveau } from './edition/toitsDeNiveau';
 export { garnirLesPlaces } from './edition/placesDuTrace';
 export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';

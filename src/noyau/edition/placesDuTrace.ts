@@ -86,12 +86,12 @@ const PAS_M = 1.5, CELLULE_M = 16;
 const ecartAu = (p: Point, contour: readonly Point[]) => (dansLeContour(p, contour) ? 0 : Math.sqrt(Math.min(...cotesDe(contour).map(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b)))));
 
 /** Le sol nu d'une ville, où peut s'ouvrir une place. */
-export interface SolDeVille extends Pick<Scene, 'fleuve' | 'sols' | 'montees'> { emprises: readonly Emprise[]; decors: readonly DecorPose[] }
+export interface SolDeVille extends Pick<Scene, 'fleuve' | 'sols' | 'montees' | 'terrasses'> { emprises: readonly Emprise[]; decors: readonly DecorPose[] }
 
 /**
  * Les décors neufs qui garnissent les places vides de `ville` dont le mur le plus proche est à l'une des `emprises`, chacun nommé par `idLibre` depuis
  * cette maison. Le groupe posé suit le genre de la maison, ou l'herbe sous lui, et ce que le quartier a le moins d'abord ; il laisse passer entre lui et les murs, les
- * montées, le fleuve et les autres décors.
+ * montées, les bords des terrasses, le fleuve et les autres décors.
  */
 export function garnirLesPlaces(emprises: readonly Emprise[], ville: SolDeVille, rep: RepereTrace, cat: Catalogue, idLibre: (maison: string, prop: IdDeDecor) => string): DecorPose[] {
   const { enReleve, enScene } = reperesDuReleve(rep), siennes = new Set(emprises), portee = PLACE.loin + PAS_M;
@@ -102,7 +102,8 @@ export function garnirLesPlaces(emprises: readonly Emprise[], ville: SolDeVille,
   const dehors = ville.decors.filter((d) => !d.z && touche([enReleve(d.pos)])).map((d) => contourDuMeuble(d, rep, cat)).filter((c) => !murs(milieuDe(c), milieuDe(c), (m) => dansLeContour(milieuDe(c), m.contour)));
   const decors = indexDeBoites(dehors.map((c) => [boiteDe(c), c] as const), CELLULE_M), montees = (ville.montees ?? []).map((m) => m.contour.map(enReleve)).filter(touche);
   const rives = (ville.fleuve ?? []).slice(1).map((est, i) => { const o = ville.fleuve![i]; return [{ x: o.x, y: o.nord }, { x: est.x, y: est.nord }, { x: est.x, y: est.sud }, { x: o.x, y: o.sud }]; });
-  const interdits = [...montees, ...rives.filter(touche)], sols = [...(ville.sols ?? [])].reverse();
+  const bords = (ville.terrasses ?? []).flatMap((t) => cotesDe(t.contour.map(enReleve))).map(({ a, b }) => [a, b]);
+  const interdits = [...montees, ...bords.filter(touche), ...rives.filter(touche)], sols = [...(ville.sols ?? [])].reverse();
   const terrainSous = (p: Point) => { const q = enScene(p); return sols.find((s) => dansLeContour(q, s.contour))?.terrain.id; };
 
   const milieux: { p: Point; vide: number; maison: Emprise; face: number }[] = [];

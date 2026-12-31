@@ -886,7 +886,7 @@ const NOMMES = [
   'ouverts|clos',
   'lancette|rose|roseDeMorr',
   'comedie|tragedie|ancetre',
-  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|chaine|soubassement|contrefort|pinacle|colonne|arcature|arcade|fronton|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
+  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|chaine|soubassement|contrefort|pinacle|colonne|arcature|arcade|fronton|frontonAuBlason|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron|falot',

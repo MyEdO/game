@@ -1,6 +1,6 @@
 /** `streetFront` et `oriel` du POC : l'étage d'une façade sur la rue, selon le genre de la maison. */
 import type { AtelierDeBati, PointDeBati } from '../atelier';
-import { F, G, N, type Plan, W } from '../lot';
+import { N, type Plan, W } from '../lot';
 import { canvasRoof } from './toiles';
 
 export function oriel(atelier: AtelierDeBati, x: number, y: number, span: number, paint: number) {
@@ -31,24 +31,10 @@ export function oriel(atelier: AtelierDeBati, x: number, y: number, span: number
 }
 
 export function streetFront(atelier: AtelierDeBati, type: string, len: number, story: number, h: number, seed: number, etageEnRetrait = false) {
-  const { face, box, cyl } = atelier;
+  const { face, box } = atelier;
   if (len < 5 || h < 5.1) return;
   if (type === 'marchand' || type === 'place') {
     if (seed % 3 === 0) oriel(atelier, -0.15 * len, story + 0.16, Math.min(3.21, len * 0.39), seed % 2 ? 0xa57442 : 0x833e28);
-  } else if (type === 'villas' && len > 6) {
-    const w = Math.min(len * 0.73, 5.6);
-    box(0, story + 0.19, 0.48, w, 0.196, 1.12, 'stone', 0xd1c1a8);
-    for (const y of [0.31, 1.12, 1.19]) box(0, story + y, 0.98, w, 0.054, 0.064, 'iron', N);
-    const n = Math.round(w / 0.24);
-    for (let k = 0; k <= n; k++) {
-      const x = w * (k / n - 0.5);
-      box(x, story + 0.74, 0.98, 0.038, 1, 0.038, 'iron', N);
-      if (k % 2 === 0) cyl(x, story + 1.17, 0.98, 0.061, 0.14, 'iron', G, 0.008, 6);
-    }
-    for (const s of [-1, 1]) {
-      box((s * w) / 2, story + 1.16, 0.54, 0.07, 0.07, 1, 'iron', N);
-      box(s * w * 0.36, story - 0.04, 0.32, 0.38, 0.35, 0.72, 'brick', F);
-    }
   } else if (type === 'dawi') {
     const y = etageEnRetrait ? story - 0.22 : story + 0.17;
     const ancrage = etageEnRetrait ? 0.06 : 0;
