@@ -7,8 +7,13 @@ import { indexSerre } from './filDuDecor';
  *  taille ; en deçà du double, il se dessine tel quel. */
 export const EBAUCHE = { part: 0.12, plancher: 60, ecart: 0.03 };
 
-/** L'ébauche de `geometrie`, à `ecart` au plus de sa taille, sur ses mêmes sommets ; aucune à un modèle déjà léger. */
-export async function ebaucheDe(geometrie: BufferGeometry, ecart = EBAUCHE.ecart): Promise<BufferGeometry | null> {
+const faites = new WeakMap<BufferGeometry, Map<number, Promise<BufferGeometry | null>>>();
+/** L'ébauche de `geometrie`, à `ecart` au plus de sa taille, sur ses mêmes sommets, faite une fois ; aucune à un modèle déjà léger. */
+export function ebaucheDe(geometrie: BufferGeometry, ecart = EBAUCHE.ecart): Promise<BufferGeometry | null> {
+  const siennes = faites.get(geometrie) ?? faites.set(geometrie, new Map()).get(geometrie)!;
+  return siennes.get(ecart) ?? siennes.set(ecart, reduire(geometrie, ecart)).get(ecart)!;
+}
+async function reduire(geometrie: BufferGeometry, ecart: number): Promise<BufferGeometry | null> {
   const index = geometrie.getIndex(), triangles = (index?.count ?? 0) / 3, voulus = Math.max(EBAUCHE.plancher, Math.ceil(triangles * EBAUCHE.part));
   if (!index || triangles < 2 * voulus) return null;
   await MeshoptSimplifier.ready;

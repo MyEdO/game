@@ -10,8 +10,9 @@ import { devantures } from './devantures';
 import { roofscape } from './toiture';
 import { emprisesDuBati, reglerLesAngles } from './angles';
 import { poserLesCroisees, vitreAuLoin } from './croisees';
-import { facesAuLoin } from './auLoin';
+import { facesALHorizon, facesAuLoin } from './auLoin';
 import type { DessinDeMorceau } from './dessinsServis';
+import type { VueDuBati } from './vues';
 import { emprisesAuxEntreesTracees, portesDuBati, type PorteDuBati } from './portesDuBati';
 import { coteDuPalier, escaliersDuBati, HAUTEUR_RAMPE } from './escaliersDuBati';
 import { ouvrirLeBati } from './ouvertures';
@@ -145,8 +146,8 @@ function batirLeDehors(scene: Scene) {
 }
 
 /** La silhouette d'un morceau, vue de loin : ses murs, ses toits et ses vitres, ni devanture ni dedans, au
- *  niveau que leur donnent les `portes` de la scène. */
-export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, portes: readonly PorteDuBati[]): LotDeBati[] {
+ *  niveau que leur donnent les `portes` de la scène ; et ce qui s'en voit encore de l'horizon. */
+export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, portes: readonly PorteDuBati[]): { ebauche: LotDeBati[]; horizon: LotDeBati[] } {
   const { atelier, toiture } = batirLesMaisons(scene, false), dehors = batirLeDehors(scene), vis = escaliersDuBati(scene, portes, dehors);
   const { travees, ...ronde } = tracerRondes(scene, vis, enFace), sienne = (id: string) => !voisines?.has(id);
   poserOuvragesFluviaux(dehors, scene, { ...ronde, travees: travees.filter((t) => sienne(t.emprise)) });
@@ -158,7 +159,8 @@ export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, por
   salir(souches, scene);
   const pieces = ruiner([...atelier.pieces, ...souches, ...dehors.pieces], ruinesDe(scene), scene)
     .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: facesAuLoin(p, emprises.get(p.emprise)).flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
-  return dessiner(pieces, (p) => p, scene, portes, () => 'loin');
+  const lotsDe = (siennes: readonly PieceDeBati[]) => dessiner(siennes, (p) => p, scene, portes, () => 'loin');
+  return { ebauche: lotsDe(pieces), horizon: lotsDe(pieces.map((p) => ({ ...p, faces: facesALHorizon(p) }))) };
 }
 
 function* finies(pieces: readonly PieceDeBati[], finir: (p: PieceDeBati) => PieceDeBati) {
@@ -178,14 +180,17 @@ export function atelierDuMorceau(morceau: MorceauDeBati, avancer?: (part: number
   avancer?.(1);
   return { lots, ...bati };
 }
-/** Un morceau préparé d'avance : `releve`, ce que la marche, le regard et les portes lisent de toute une ville ; et ses deux
- *  dessins, de loin et de près. */
-export function preparerLeMorceau(morceau: MorceauDeBati): { releve: BatiDUnMorceau; ebauche: DessinDeMorceau; detail: DessinDeMorceau } {
-  const bati = batirLeMorceau(morceau), { pieces, finir, seuils, portes } = bati;
+/** Un morceau préparé d'avance : `releve`, ce que la marche, le regard et les portes lisent de toute une ville ; et le dessin de
+ *  chacune de ses vues. */
+export function preparerLeMorceau(morceau: MorceauDeBati): { releve: BatiDUnMorceau; vues: Record<VueDuBati, DessinDeMorceau> } {
+  const bati = batirLeMorceau(morceau), { pieces, finir, seuils, portes } = bati, { ebauche, horizon } = ebaucheDuMorceau(morceau, seuils);
+  const lots = dessiner(pieces, finir, morceau[0], seuils, porteeDe), dessin = (siens: LotDeBati[]): DessinDeMorceau => ({ lots: siens, vantaux: [] });
   return {
     releve: releverLeMorceau(bati),
-    ebauche: { lots: ebaucheDuMorceau(morceau, seuils), vantaux: [] },
-    detail: { lots: dessiner(pieces, finir, morceau[0], seuils, porteeDe), vantaux: portes.flatMap(({ id, vantail }) => (vantail ? [[id, vantail]] : [])) },
+    vues: {
+      horizon: dessin(horizon), ebauche: dessin(ebauche), dedans: dessin(lots.filter((l) => l.portee === 'dedans')),
+      detail: { lots: lots.filter((l) => l.portee !== 'dedans'), vantaux: portes.flatMap(({ id, vantail }) => (vantail ? [[id, vantail]] : [])) },
+    },
   };
 }
 /** Les pièces du dehors des maisons de `scene`, chacune dans sa silhouette, et leurs portes, au repère du relevé : ce qu'un
