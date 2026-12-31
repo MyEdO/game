@@ -145,6 +145,11 @@ describe('la porte verrouillée', () => {
     const scene = g().scene!;
     expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(g)]).toEqual([true, true, 0]);
   });
+  it('un verrou qui dit sa solidité la donne à qui l’enfonce, au lieu de sa Structure (EDO 39 l.55)', () => {
+    const { g } = devant(piece([{ ...SERRURE, solidite: { BE: 2, B: 6 } }]), [heros()]);
+    g().actionnerLaPorte(porteDe(g).id, 'force');
+    expect(porteFrappee(g())).toMatchObject({ doorBE: 2, doorB: 6 });
+  });
   /** Le groupe devant la porte à `n` runes de Verrouillage gravées par `h-graveur` sur une relique posée à `x`. */
   const sousLaRune = (n: number, party: Combatant[], { coeur, qualite = 'securisee', x = 1 }: { coeur?: '5e'; qualite?: 'securisee' | 'classique'; x?: number } = {}) => {
     const scene = piece([{ ...SERRURE, qualite }]);

@@ -33,7 +33,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { corruptionTarget } from '../corruptionFlow';
 import { retenirLeSort } from '../../engine/grimoire';
 import { refusDesSortsChoisis, sortsImprimes } from '../../engine/sortsDuPnj';
-import { dialoguesDeLaScene, setDoorOpen, setDoorRevealed, setDoorTentee } from '../monde/scene';
+import { dialoguesDeLaScene, poserLesVolets, setDoorOpen, setDoorRevealed, setDoorTentee, verrouillerLaPorte } from '../monde/scene';
 import { possesses } from '../../engine/skills';
 import { ECHEC_SANS_JET } from '../../engine/tests';
 import { issueDeTest } from '../../engine/issueDeTest';
@@ -737,7 +737,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         const z = e.z ?? 0;
         const tentee = e.attempted === undefined ? s.scene : setDoorTentee(s.scene, e.x, e.y, e.side, z, e.attempted);
         const revelee = e.revealed === undefined ? tentee : setDoorRevealed(tentee, e.x, e.y, e.side, z, e.revealed);
-        return { scene: e.open === undefined ? revelee : setDoorOpen(revelee, e.x, e.y, e.side, z, e.open) };
+        const posee = e.open === undefined ? revelee : poserLesVolets(setDoorOpen(revelee, e.x, e.y, e.side, z, e.open), e.x, e.y, e.side, z, e.open);
+        return { scene: e.verrouille ? verrouillerLaPorte(posee, e.x, e.y, e.side, z) : posee };
       });
     },
   },

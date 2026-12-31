@@ -1,0 +1,3870 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8b4c41f80bdf1fe288eb2777c65efb7d92371419"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Deux scènes-clés (l'ivrogne nain au pilori, puis le fuyard gobelin) doivent à tout prix avoir lieu pour préparer la suite de l'aventure, de préférence dans cet ordre.",
+      "ref": [
+        "EDO 42 l.13",
+        "EDO 42 l.15",
+        "EDO 42 l.16",
+        "EDO 42 l.18"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Donner vie au champ de foire bondé et bruyant pendant que les Personnages inspectent étals et attractions et s'intéressent aux évènements et à certains PNJ.",
+      "ref": [
+        "EDO 42 l.20"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "La dernière rumeur (l'édit de l'Empereur sur les mutants) est importante et on l'entend partout ; elle atteint Bögenhafen le jour de l'arrivée des joueurs.",
+      "ref": [
+        "EDO 43 l.33",
+        "EDO 43 l.58",
+        "EDO 43 l.60"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "S'assurer que les Personnages rencontrent Elvyra, que le groupe pourra revoir et tirer d'une situation délicate dans Mort sur le Reik.",
+      "ref": [
+        "EDO 43 l.25"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Les Emplacements principaux sont les plus importants de la foire et servent pour la suite de l'aventure.",
+      "ref": [
+        "EDO 44 l.5"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "La prédiction « sept hommes et deux » ne devrait pas être faite avant que les aventuriers soient sortis des égouts après avoir découvert le corps de Gottri.",
+      "ref": [
+        "EDO 43 l.71",
+        "EDO 43 l.72"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Si le groupe garde Gottri près de lui, il faut le faire disparaître avant la fin de la journée, puisqu'il réapparaît plus tard dans d'autres circonstances.",
+      "ref": [
+        "EDO 44 l.87"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Une fois les bagages posés, les Personnages sont censés se mettre au travail immédiatement (descente dans les égouts) ; Richter n'accepte de délai que pour des blessés.",
+      "ref": [
+        "EDO 44 l.122"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Arrivée à la Schaffenfest",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'arrivée elle-même : les Personnages « auront certainement envie de faire un tour à la Schaffenfest » et « il n'y a pas de raison d'aller ailleurs ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 42 l.7",
+        "EDO 42 l.9"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Les démonstrations médicales des charlatans",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les événements optionnels décrits ici peuvent être utilisés comme bon vous semble »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.5",
+        "EDO 43 l.9",
+        "EDO 43 l.11"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Le stand d'herboriste d'Elvyra Kleinestun",
+      "statut": "optionnel",
+      "preuveDuStatut": "Rangé sous les Événements optionnels, mais « Cela vaut donc la peine de s'assurer que les Personnages rencontrent Elvyra ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 43 l.5",
+        "EDO 43 l.15",
+        "EDO 43 l.25"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Les diseurs de bonne aventure",
+      "statut": "optionnel",
+      "preuveDuStatut": "Événement optionnel : « Il n'est pas nécessaire de tous les utiliser ».",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.5",
+        "EDO 43 l.29"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Les rumeurs de la foire",
+      "statut": "optionnel",
+      "preuveDuStatut": "Section des Événements optionnels, à utiliser comme les rumeurs de la page 15 ; la dernière rumeur est toutefois dite importante et entendue partout.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 43 l.5",
+        "EDO 43 l.33"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "La tente de Megret la mystique",
+      "statut": "optionnel",
+      "preuveDuStatut": "Événement optionnel : « Que le groupe s'intéresse à sa tente [...] vous donne l'occasion de glisser quelques indices ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 43 l.5",
+        "EDO 43 l.64"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Événement aléatoire : accusation de vol",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici lorsque vous sentez que c'est approprié »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.103"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Événement aléatoire : animosité de péquenauds ivres",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.107",
+        "EDO 43 l.109"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Événement aléatoire : arrestation d'un passant",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.113"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Événement aléatoire : bagarre",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.117",
+        "EDO 43 l.119"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Événement aléatoire : bétail en liberté",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.130",
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Événement aléatoire : la buvette",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.143"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Événement aléatoire : bousculade par un garde du corps",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.147",
+        "EDO 43 l.149"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Événement aléatoire : les jeux de foire",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.153"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Événement : le jeu truqué du manipulateur",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici » (Manipulateur figure à la table).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.93",
+        "EDO 43 l.165"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Événement : le mendiant",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici » (Mendiant figure à la table).",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.173"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Événement : les mercenaires ivres",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici » (Mercenaires figure à la table).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.179"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Événement aléatoire : patrouille du Guet",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.183"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Événement aléatoire : saltimbanques",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.187"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Événement : vendeurs ambulants",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici » (Vendeur ambulant/Étal figure à la table).",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.193"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Événement aléatoire : le voleur à la tire",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire appel à n'importe lequel des évènements listés ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 43 l.80",
+        "EDO 43 l.197",
+        "EDO 43 l.199"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Le ring de lutte : le défi du champion",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Emplacement principal dit « important pour l'aventure ou la foire », sans que le défi soit déclaré obligatoire ou optionnel.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.11",
+        "EDO 44 l.21"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Ring de lutte : remplacer Braugen blessé",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.23"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Ring de lutte : Rosa Blatt et le lutteur amoureux",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.24",
+        "EDO 44 l.26"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Le marché aux bestiaux et le Geltgrubetag",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Emplacement principal dit important, sans que la visite soit déclarée obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.30",
+        "EDO 44 l.34"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Marché aux bestiaux : l'hippogriffe et le percepteur",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.38",
+        "EDO 44 l.40"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Marché aux bestiaux : le contrat sur le mouton Alberich",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Les lices et le tournoi",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Emplacement principal dit important, sans que la visite soit déclarée obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Les lices : Primus von Bildhofen cherche un sosie pour jouter",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.50"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Les lices : le serviteur suspect au festin du Grand-Duc",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.51"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Le nain chanceux : veiller sur Gottri",
+      "statut": "optionnel",
+      "preuveDuStatut": "Encart intitulé « OPTIONS : LE NAIN CHANCEUX ! »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 44 l.53",
+        "EDO 44 l.55"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Le Tribunal des Fêtes : comparaître et subir le pilori",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Procédure appliquée à « tout Personnage accusé d'un crime » : aucun passage ne la dit obligatoire ou optionnelle comme scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 44 l.59",
+        "EDO 44 l.63",
+        "EDO 44 l.65"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "Tribunal des Fêtes : la fuite d'Innocent Havrebas",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.67",
+        "EDO 44 l.69"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Tribunal des Fêtes : les gamins réclament des munitions",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.71"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Scène-clé : l'ivrogne nain au pilori",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« deux scènes-clés doivent à tout prix avoir lieu pour bien préparer la suite de l'aventure » (1. l'ivrogne nain)",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 42 l.13",
+        "EDO 42 l.15",
+        "EDO 44 l.75",
+        "EDO 44 l.77"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "Boire avec Gottri et s'en débarrasser",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Suite conditionnelle de la scène-clé (« Ceux qui se joignent à Gottri pour boire un verre ») ; aucun passage ne la qualifie à part.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 44 l.79",
+        "EDO 44 l.81",
+        "EDO 44 l.83",
+        "EDO 44 l.85"
+      ]
+    },
+    {
+      "id": "b37",
+      "titre": "Premier passage devant la Zoocopée encore fermée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« La première fois que les Personnages passent devant la Zoocopée [...], elle est fermée » : aucun statut donné.",
+      "mediasCandidats": [
+        "interlude",
+        "dialogue",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 44 l.91",
+        "EDO 44 l.93"
+      ]
+    },
+    {
+      "id": "b38",
+      "titre": "Zoocopée : porter la pancarte pour Grunni",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.95"
+      ]
+    },
+    {
+      "id": "b39",
+      "titre": "Zoocopée : l'enquête commandée par le répurgateur Alprecht Kassel",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Chaque Emplacement principal propose également deux rencontres optionnelles »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.97"
+      ]
+    },
+    {
+      "id": "b40",
+      "titre": "Scène-clé : le fuyard gobelin (première évasion)",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« deux scènes-clés doivent à tout prix avoir lieu » (2. le fuyard gobelin)",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 42 l.13",
+        "EDO 42 l.16",
+        "EDO 44 l.106",
+        "EDO 44 l.108"
+      ]
+    },
+    {
+      "id": "b41",
+      "titre": "Le spectacle de la Zoocopée et la seconde évasion du gobelin",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Partie de la scène-clé du fuyard gobelin, qui doit « à tout prix avoir lieu ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 42 l.13",
+        "EDO 44 l.112",
+        "EDO 44 l.114",
+        "EDO 44 l.116"
+      ]
+    },
+    {
+      "id": "b42",
+      "titre": "Témoignage au Tribunal des Fêtes et mission de rattraper le gobelin",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Partie de la scène-clé du fuyard gobelin, nécessaire à la bonne progression de l'aventure.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 42 l.18",
+        "EDO 44 l.118",
+        "EDO 44 l.120"
+      ]
+    },
+    {
+      "id": "b43",
+      "titre": "Logement à la Fin du Voyage et entrée dans les égouts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à l'acceptation du travail (« Si les Personnages ont accepté le travail ») ; aucun passage ne le dit obligatoire ou optionnel.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 44 l.120",
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "b44",
+      "titre": "Interpellation par le Guet : se disculper, soudoyer la patrouille ou être arrêté",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Procédure appliquée à « Tout membre du groupe qui est surpris dans des circonstances suspectes » : aucun passage ne la dit obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 42 l.30",
+        "EDO 42 l.32",
+        "EDO 42 l.36"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Nature réelle et prix (en général 2d10 pistoles) des mixtures des charlatans laissés à l'entière discrétion du MJ.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 43 l.11"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Événements optionnels utilisables à volonté, dans n'importe quel ordre, en ville comme sur la foire, voire dans une autre aventure.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 43 l.5"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Rumeur de la maquignonne : au MJ de décider si elle est vraie et si c'est la maquignonne ou la jument qui a été pendue.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 43 l.36"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Rumeur du duc de Midwald pendu au Grand Chêne : au MJ de décider si elle est vraie.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 43 l.44",
+        "EDO 43 l.46"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Rumeur du hameau de Sust : au MJ de décider si elle est vraie (elle l'est probablement).",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 43 l.50"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Rumeur des corneilles : véracité au choix du MJ.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 43 l.56"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Prédictions de Megret : à doser selon le moment, sans tout révéler d'un coup, pour permettre aux Personnages de revenir.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 43 l.64"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Megret peut servir de mentor à un Personnage souhaitant devenir Mystique ; si le groupe en compte déjà un, elle s'en rend compte et se présente.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 43 l.76"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Événements aléatoires à appeler quand le MJ le juge approprié, ou à tirer sur la table quand il ne se passe rien.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 43 l.80"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Animosité : au MJ de déterminer la raison pour laquelle les péquenauds s'en prennent aux Personnages.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 43 l.107"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Arrestation : le MJ peut fournir des indices sur la culpabilité réelle et réutiliser le PNJ de l'événement Voleur ; les joueurs décident quoi faire.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 43 l.113"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Bagarre : participants choisis par le MJ ou tirés au d10.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 43 l.117"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Jeux de foire : le MJ peut inventer d'autres épreuves ou ajouter des jeux de taverne de Nuits Agitées & Dures Journées.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 43 l.153",
+        "EDO 43 l.161"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Saltimbanques : nature précise du spectacle au choix du MJ.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 43 l.187"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Voleur : victime déterminée au hasard, sauf si un Personnage a fait étalage de sa richesse.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 43 l.199"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Le MJ est libre d'ajouter des emplacements (cirque Cuppolalinni, nonnes de Myrmidia, opéra comique).",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 44 l.5",
+        "EDO 44 l.7"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Encart « Le nain chanceux » : si les Personnages veillent sur Gottri, Gideon choisit une autre victime et un autre corps sera découvert.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 44 l.55"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Contrat sur le mouton Alberich : réaction des Personnages laissée ouverte si un autre que Jeph gagne et que Talya ne peut pas payer.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Primus veut faire jouter un sosie à sa place : l'issue de la substitution n'est pas fixée.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 44 l.50"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Serviteur suspect au festin : la réaction des Personnages et ses suites ne sont pas fixées.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 44 l.51"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Affaires entendues au Tribunal des Fêtes : détails à improviser, éventuellement à l'aide des Événements aléatoires.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 44 l.61"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Gottri gardé par le groupe : au MJ de s'arranger pour qu'il disparaisse avant la fin de la journée.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 44 l.87"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Récompenses en PX : le MJ est libre d'en accorder pour d'autres exploits.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 45 l.17"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Richter pourrait remarquer un Personnage civil doté de Savoir (Loi) et décider de devenir son allié ou son mentor.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 46 l.49"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "Bétail : si l'animal n'est pas un défi suffisant ou si la rencontre se répète, le MJ pioche des Traits facultatifs ou standards.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 46 l.153"
+      ]
+    },
+    {
+      "id": "mj26",
+      "texte": "Visiteurs : le MJ agrémente si nécessaire les profils génériques de Traits standards de Créature.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 46 l.206"
+      ]
+    },
+    {
+      "id": "mj27",
+      "texte": "Les deux rencontres optionnelles de chaque Emplacement principal s'utilisent « comme bon vous semble ».",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 42 l.18"
+      ]
+    },
+    {
+      "id": "mj28",
+      "texte": "Des Personnages « particulièrement chanceux » pourraient tomber sur un noble préparant une expédition semblable à celle manquée à Altdorf, ou trouver un petit boulot de garde du corps ou de livraison : le livre n'en écrit pas la scène.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    },
+    {
+      "id": "mj29",
+      "texte": "Diseurs de bonne aventure : un « authentique » devin pourrait fournir à un Personnage des informations utiles.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 43 l.29"
+      ]
+    },
+    {
+      "id": "mj30",
+      "texte": "Rumeur de la cousine revenue d'Altdorf avec les cheveux noirs : seulement « peut-être » vraie.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 43 l.49"
+      ]
+    },
+    {
+      "id": "mj31",
+      "texte": "Montant de l'amende d'un Personnage reconnu coupable : de 1 à 20 pistoles, selon la nature du crime.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 44 l.65"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Prédiction de Megret : un endroit sombre et exigu, avec de l'eau, où se trouve la mort (l'égout où sera jeté le corps de Gottri).",
+      "ref": [
+        "EDO 43 l.66",
+        "EDO 43 l.67"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Prédiction de Megret : se méfier de l'homme grand et riche, cause d'un grand danger (Johannes Teugen).",
+      "ref": [
+        "EDO 43 l.68"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Prédiction de Megret : un homme sombre qui n'est pas ce qu'il paraît être (le démon Gideon).",
+      "ref": [
+        "EDO 43 l.69"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Prédiction de Megret : le signe de la rose est rouge et sanglant (symbole de la maison Teugen).",
+      "ref": [
+        "EDO 43 l.70"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Prédiction de Megret : sept hommes et deux, l'un des deux détruira les autres (Conseil Intérieur, Teugen et Gideon).",
+      "ref": [
+        "EDO 43 l.71",
+        "EDO 43 l.72"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Prédiction de Megret : le grand tue le petit, le plus haut sert le plus bas, l'œil est sur vous.",
+      "ref": [
+        "EDO 43 l.73",
+        "EDO 43 l.74"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Rumeur : le conseiller Teugen ne participe plus qu'aux réunions du soir et a fait modifier l'emploi du temps de la Guilde des Marchands.",
+      "ref": [
+        "EDO 43 l.52"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Rumeur : le brouillard sur la Bögen est de pire en pire, mauvais signe.",
+      "ref": [
+        "EDO 43 l.53"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Rumeur : plus de patrouilles dans les égouts de Bögenhafen, des choses errent là-dessous.",
+      "ref": [
+        "EDO 43 l.54"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "En buvant avec Gottri, on apprend qu'il a été exclu de la Guilde des Ingénieurs Nains pour une invention et noie son chagrin depuis.",
+      "ref": [
+        "EDO 44 l.81"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Le gobelin panique à l'approche de Grunni et tressaille de terreur chaque fois que le nain s'approche.",
+      "ref": [
+        "EDO 44 l.106",
+        "EDO 46 l.109"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Le gobelin disparaît par un petit trou du mur de la ville dont la grille s'est partiellement désagrégée sous l'effet de la rouille ; ce passage mène aux égouts.",
+      "ref": [
+        "EDO 44 l.116",
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Un Test d'Intuition réussi révèle que l'épuisement du champion fait partie du spectacle.",
+      "ref": [
+        "EDO 44 l.19"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Un Test de Perception Très difficile permet de comprendre comment le jeu du manipulateur est truqué.",
+      "ref": [
+        "EDO 43 l.167"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Un Personnage versé dans les herbes constate que les produits d'Elvyra sont authentiques.",
+      "ref": [
+        "EDO 43 l.17"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Malthusius vérifie qu'aucun répurgateur n'est dans le public, puis omet de dire au Guet que le gobelin est un mutant ; si les Personnages mentionnent la troisième jambe, les soldats froncent les sourcils et il sourit d'un air innocent.",
+      "ref": [
+        "EDO 44 l.114",
+        "EDO 44 l.118"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Braugen fixe Rosa du regard depuis trois heures ; il a écrasé la fleur qu'il lui destinait, et une rose écrasée figure dans ses possessions.",
+      "ref": [
+        "EDO 44 l.24",
+        "EDO 44 l.26",
+        "EDO 46 l.41"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Rumeur : la Bögen est infestée de mutants, trois péniches ont été coulées le mois dernier près du château Grauenburg.",
+      "ref": [
+        "EDO 43 l.41"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Rumeur : un régiment de mercenaires au service de la famille Trott marche vers le sud en direction de Schrabwald.",
+      "ref": [
+        "EDO 43 l.57"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Gideon a choisi de sacrifier Gottri pour invoquer le démon gardien parce que le nain est seul et ne manquerait à personne ; son corps sera jeté dans les égouts.",
+      "ref": [
+        "EDO 44 l.55",
+        "EDO 43 l.67"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Teugen a tué Gottri, et les dirigeants de Bögenhafen sont les pions involontaires d'un démon majeur au service de Tzeentch.",
+      "ref": [
+        "EDO 43 l.74"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les « sept hommes » sont le Conseil Intérieur de l'Ordo Septenarius ; les « deux » sont Johannes Teugen et Gideon, le démon qu'il a invoqué.",
+      "ref": [
+        "EDO 43 l.72",
+        "EDO 43 l.69"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "L'Ordo Septenarius fait son possible pour que ses activités sous Bögenhafen passent inaperçues.",
+      "ref": [
+        "EDO 43 l.54"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "La rumeur sur la nièce de la Comtesse de Nuln est partiellement vraie.",
+      "ref": [
+        "EDO 43 l.39"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "La Bögen est bien infestée de mutants, comme on le verra dans Mort sur le Reik.",
+      "ref": [
+        "EDO 43 l.42"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "L'édit impérial sur les mutants, qui rend illégaux leur exil et leur massacre, est entièrement vrai.",
+      "ref": [
+        "EDO 43 l.58",
+        "EDO 43 l.60"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Le père Luthor Huss est bien passé récemment à Bögenhafen et vient du nord ; le refus au temple n'est qu'un préjugé.",
+      "ref": [
+        "EDO 43 l.55"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Braugen est fou amoureux de Rosa Blatt : il a feint de se tordre la cheville pour aller la voir, puis s'est réfugié dans l'alcool.",
+      "ref": [
+        "EDO 44 l.24",
+        "EDO 44 l.26"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Le champion feint d'être épuisé et moins bon qu'il n'est pendant les 12 premiers Rounds pour ne pas décourager les volontaires.",
+      "ref": [
+        "EDO 44 l.21",
+        "EDO 46 l.29"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Talya n'a pas les moyens de payer le meurtre d'Alberich.",
+      "ref": [
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Kassel veut utiliser la découverte de mutants pour faire chanter Malthusius et l'enrôler dans les Tours d'Argent, culte secret de Tzeentch.",
+      "ref": [
+        "EDO 44 l.97"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Le Docteur Malthusius est en réalité Hans Pfliefer, escroc connu à Middenheim dont la tête est mise à prix 5 CO.",
+      "ref": [
+        "EDO 46 l.79"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Malthusius sait parfaitement qu'il abrite un mutant et feindra la surprise si on le soutient.",
+      "ref": [
+        "EDO 46 l.111",
+        "EDO 44 l.118"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "« L'Ignoble Chien borgne de Diersdorf » est un véritable chien mutant, tout à fait illégal.",
+      "ref": [
+        "EDO 44 l.114"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "Megret porte une perruque noire et simule un accent sylvanien ; son accent et son caractère sont reiklanders.",
+      "ref": [
+        "EDO 46 l.127"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "La rose rouge stylisée en forme de croix est le symbole de la maison Teugen.",
+      "ref": [
+        "EDO 43 l.70"
+      ]
+    },
+    {
+      "id": "sec18",
+      "texte": "Le brouillard sur la Bögen est effectivement plus épais chaque année, et il va y avoir des problèmes à Bögenhafen sous peu.",
+      "ref": [
+        "EDO 43 l.53"
+      ]
+    },
+    {
+      "id": "sec19",
+      "texte": "La rumeur sur les tours de communication commandées par l'Empereur est partiellement vraie, ce que révélera Mort sur le Reik.",
+      "ref": [
+        "EDO 43 l.48"
+      ]
+    },
+    {
+      "id": "sec20",
+      "texte": "La rumeur des mercenaires est vraie : l'alliance récente des maisons Trott et Jungfreud a constitué une force armée significative près d'Ubersreik.",
+      "ref": [
+        "EDO 43 l.57"
+      ]
+    },
+    {
+      "id": "sec21",
+      "texte": "Les curiosités de la Zoocopée ne sont pas ce qu'annoncent leurs noms : « L'Horreur Horriblement Velue du Hochland » est un singe acheté à Marienburg, « l'Incommensurable Gueule » un petit squig, et le gobelin dit « de Grissenwald » a été capturé par des mercenaires dans les Montagnes Grises.",
+      "ref": [
+        "EDO 44 l.114",
+        "EDO 46 l.109"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Josef annonce qu'il doit se rendre à la Schaffenfest pour ses affaires.",
+      "condition": "« Que les Personnages se soient rendus au cabinet juridique précédemment ou pas »",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Une patrouille du Guet arrive après un appel à l'aide.",
+      "condition": "« il faut donc compter 2 à 20 (2d10) minutes pour qu'une patrouille arrive »",
+      "ref": [
+        "EDO 42 l.26"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "La rumeur de l'édit sur les mutants atteint Bögenhafen et est au cœur de toutes les conversations.",
+      "condition": "« le jour de l'arrivée des joueurs »",
+      "ref": [
+        "EDO 43 l.60"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Un forain ou visiteur accuse un membre du groupe de vol, et les passants tentent de le retenir.",
+      "condition": "« jusqu'à ce qu'une patrouille du Guet arrive pour l'arrêter »",
+      "ref": [
+        "EDO 43 l.103"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Des rustres agressifs s'en prennent aux Personnages ; une patrouille arrête tous les bagarreurs.",
+      "condition": "« Si un affrontement éclate, une patrouille de quatre hommes du Guet arrive au bout de 1d10 Rounds »",
+      "ref": [
+        "EDO 43 l.107",
+        "EDO 43 l.109"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Une patrouille arrive sur la bagarre et arrête autant de participants que possible, passants innocents compris.",
+      "condition": "« après 1d10 Rounds »",
+      "ref": [
+        "EDO 43 l.119"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Un animal échappé, affolé, charge un Personnage au hasard.",
+      "condition": "« L'animal arrive d'une direction inattendue [...] à moins que les Personnages ne l'en empêchent »",
+      "ref": [
+        "EDO 43 l.130",
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Le propriétaire de l'animal fait appel au Guet, qui escorte tout le monde au Tribunal des Fêtes.",
+      "condition": "« si l'animal est tué, il s'attend à être dédommagé, et fait appel au Guet si cela ne peut se régler à l'amiable »",
+      "ref": [
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Une bagarre est en cours dans une buvette.",
+      "condition": "« Il y a 10% de chances qu'une bagarre soit en cours dans chaque buvette que les Personnages croisent »",
+      "ref": [
+        "EDO 43 l.143"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Un garde du corps bouscule un Personnage ; à l'arrivée du Guet, le notable fait retomber la faute sur les Personnages.",
+      "condition": "« Si un combat s'ensuit [...] au moment où la patrouille du Guet interviendra, après 1d10 Rounds »",
+      "ref": [
+        "EDO 43 l.147"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Un autre mendiant vient voir les Personnages.",
+      "condition": "« Si les Personnages lui donnent de l'argent, il y a 50% de chances [...] au cours des trois prochaines rencontres »",
+      "ref": [
+        "EDO 43 l.173"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Le mendiant suit les Personnages en les injuriant.",
+      "condition": "« S'ils ne lui donnent rien, il y a 50% de chances [...] pendant 1d10 minutes »",
+      "ref": [
+        "EDO 43 l.175"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Des mercenaires ivres insultent les Personnages ; une patrouille arrête les combattants.",
+      "condition": "« Si un combat éclate, une patrouille de quatre hommes du Guet arrive 1d10 Rounds plus tard »",
+      "ref": [
+        "EDO 43 l.179"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "La victime s'aperçoit du vol commis sur elle.",
+      "condition": "« si le voleur réussit un Test Opposé d'Escamotage/Perception, la victime ne remarque le vol qu'au bout de 2d10 Rounds »",
+      "ref": [
+        "EDO 43 l.199"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Quelqu'un dans la foule pousse un Personnage sur le ring en criant qu'il tente le coup.",
+      "condition": "« Si personne ne se manifeste »",
+      "ref": [
+        "EDO 44 l.17"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Le champion se met à cogner dur et cherche à mettre son adversaire au tapis.",
+      "condition": "« Après cette période » (« au cours des 12 premiers Rounds », il fait semblant d'être moins bon)",
+      "ref": [
+        "EDO 44 l.21"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Les cloches sonnent le début du Geltgrubetag : 24 heures de ventes de bétail exemptées de taxes.",
+      "condition": "« À minuit, le deuxième jour »",
+      "ref": [
+        "EDO 44 l.34"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "La Grande Mêlée du tournoi a lieu aux lices.",
+      "condition": "« prévue le troisième jour »",
+      "ref": [
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Un hurlement puissant sème la panique au marché aux bestiaux (hippogriffe en cage).",
+      "condition": "Aucune condition ni délai écrit : « Un hurlement puissant déchire l'air »",
+      "ref": [
+        "EDO 44 l.38"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Gideon se rabat sur une autre victime que Gottri.",
+      "condition": "« s'il découvre que les Personnages veillent sur lui »",
+      "ref": [
+        "EDO 44 l.55"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Un prisonnier est retiré du pilori.",
+      "condition": "« jusqu'à la tombée de la nuit, ou jusqu'à ce qu'un autre prisonnier ait besoin de la place, ce qui arrive au bout d'1d10 heures »",
+      "ref": [
+        "EDO 44 l.65"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Le halfling Innocent Havrebas s'élance dans la foule, poursuivi par un soldat.",
+      "condition": "« Au moment où les Personnages passent devant le Tribunal des Fêtes »",
+      "ref": [
+        "EDO 44 l.67"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Gottri se trouve à nouveau sur la route du groupe (buvette ou pilori).",
+      "condition": "« 20% de chances que Gottri se trouve dans la buvette [...] et 10% de chances cumulatifs qu'il soit de nouveau au pilori, à chaque fois qu'ils repassent devant le Tribunal des Fêtes »",
+      "ref": [
+        "EDO 44 l.85"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Le gobelin à trois pattes brise son collier, s'enfuit et court droit vers les Personnages.",
+      "condition": "À l'approche de Grunni, pendant que Malthusius chauffe la foule",
+      "ref": [
+        "EDO 44 l.106",
+        "EDO 44 l.108"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Le gobelin est capturé par d'autres personnes de la foule.",
+      "condition": "« S'ils n'y parviennent pas »",
+      "ref": [
+        "EDO 44 l.108"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Le gobelin mord la main de Grunni, s'échappe de nouveau et disparaît dans un trou du mur.",
+      "condition": "« Au moment où Grunni fait sortir le gobelin de sa cage »",
+      "ref": [
+        "EDO 44 l.116"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Une patrouille de soldats arrive, puis escorte Malthusius, Grunni et les Personnages au Tribunal des Fêtes.",
+      "condition": "Peu après la seconde évasion (« se rend rapidement sur les lieux »)",
+      "ref": [
+        "EDO 44 l.118",
+        "EDO 44 l.120"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "La foire ferme jusqu'au lendemain matin.",
+      "condition": "« Le temps que tout le monde soit entendu et qu'un plan d'action soit décidé, il fait déjà presque nuit »",
+      "ref": [
+        "EDO 44 l.120"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Le Guet réplique par la violence et siffle des renforts ; les Personnages se retrouvent vite en infériorité numérique.",
+      "condition": "« S'ils résistent et se montrent violents »",
+      "ref": [
+        "EDO 42 l.32"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Megret reconnaît un Personnage Mystique et vient se présenter.",
+      "condition": "« si votre groupe comporte déjà un tel Personnage »",
+      "ref": [
+        "EDO 43 l.76"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "La patrouille du Guet intercepte et interroge les Personnages, puis les arrête s'ils réagissent trop agressivement.",
+      "condition": "« Si les Personnages attirent leur attention d'une manière ou d'une autre »",
+      "ref": [
+        "EDO 43 l.183"
+      ]
+    },
+    {
+      "id": "d32",
+      "evenement": "Une patrouille du Guet accourt au cri au voleur.",
+      "condition": "« crier au voleur, ce qui attire une patrouille du Guet en 1d10 Rounds »",
+      "ref": [
+        "EDO 43 l.197"
+      ]
+    },
+    {
+      "id": "d33",
+      "evenement": "Aux lices, des hommes du Guet, des soldats ou des hommes d'armes remettent le roturier à sa place, sous les quolibets de jeunes débauchés ivres ; il est arrêté s'il leur répond sur le même ton.",
+      "condition": "« Tout Personnage qui ne semble pas issu des classes supérieures, et qui s'écarterait des gradins »",
+      "ref": [
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "d34",
+      "evenement": "Gottri implore qu'on lui prête les 2 pistoles de son amende.",
+      "condition": "« Si quelqu'un s'approche à portée de voix »",
+      "ref": [
+        "EDO 44 l.77"
+      ]
+    },
+    {
+      "id": "d35",
+      "evenement": "Gottri disparaît, puisqu'il réapparaît plus tard dans des circonstances bien différentes.",
+      "condition": "« S'ils décident de le garder près d'eux [...] d'ici à la fin de la journée »",
+      "ref": [
+        "EDO 44 l.87"
+      ]
+    },
+    {
+      "id": "d36",
+      "evenement": "Grunni rabroue le curieux et l'invite à revenir dans une heure.",
+      "condition": "« Si quelqu'un s'approche de trop près »",
+      "ref": [
+        "EDO 44 l.93"
+      ]
+    },
+    {
+      "id": "d37",
+      "evenement": "Le spectacle de la Zoocopée ouvre au public.",
+      "condition": "« Dans une heure à peine » (Malthusius) ; « Revenez dans une heure » (Grunni)",
+      "ref": [
+        "EDO 44 l.93",
+        "EDO 44 l.103"
+      ]
+    },
+    {
+      "id": "d38",
+      "evenement": "Malthusius prend la parole devant la patrouille et raconte l'évasion de façon théâtrale, sans dire que le gobelin est un mutant.",
+      "condition": "« Si les Personnages n'expliquent pas spontanément ce qui s'est passé »",
+      "ref": [
+        "EDO 44 l.118"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Josef",
+      "role": "Fait savoir qu'il doit aller à la Schaffenfest et peut indiquer le chemin (tout passant le peut aussi).",
+      "motivation": "Il doit s'y rendre pour ses affaires.",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Gottri Gurnisson",
+      "role": "Nain ivrogne au pilori devant le Tribunal des Fêtes (scène-clé 1) ; réapparaît plus tard dans l'aventure.",
+      "motivation": "Obtenir les 2 pistoles de son amende, puis de quoi boire ; exclu de la Guilde des Ingénieurs Nains, il noie son chagrin.",
+      "ref": [
+        "EDO 44 l.75",
+        "EDO 44 l.77",
+        "EDO 44 l.81",
+        "EDO 44 l.83",
+        "EDO 44 l.87",
+        "EDO 46 l.63"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Docteur Malthusius (Hans Pfliefer)",
+      "role": "Propriétaire de la Zoocopée ; récompense la capture du gobelin puis propose 5 couronnes pour le ramener (scène-clé 2).",
+      "motivation": "Gagner de l'argent avec son spectacle, au mépris de la légalité ; cache sa véritable identité d'escroc recherché à Middenheim et la mutation du gobelin.",
+      "ref": [
+        "EDO 44 l.110",
+        "EDO 44 l.118",
+        "EDO 44 l.120",
+        "EDO 46 l.79",
+        "EDO 46 l.111"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Grunni",
+      "role": "Nain assistant de Malthusius : prépare les cages, encaisse l'entrée, montre les créatures ; recrute un porteur de pancarte.",
+      "motivation": "Trouver de la main-d'œuvre pour la publicité ; plein de rancœur, il passe sa méchante humeur sur les créatures.",
+      "ref": [
+        "EDO 44 l.93",
+        "EDO 44 l.95",
+        "EDO 44 l.112",
+        "EDO 46 l.95"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Le gobelin mutant à trois jambes",
+      "role": "S'échappe deux fois de la Zoocopée et disparaît dans les égouts, ce qui lance la suite de l'aventure.",
+      "motivation": "S'éloigner de Grunni à tout prix.",
+      "ref": [
+        "EDO 44 l.106",
+        "EDO 44 l.108",
+        "EDO 44 l.116",
+        "EDO 46 l.109"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Juge Heinz Richter",
+      "role": "Président du Tribunal des Fêtes ; juge les litiges, recueille les témoignages après l'évasion et envoie le groupe dans les égouts.",
+      "motivation": "Rendre la justice sur place ; sous son air sévère, cœur d'or ; veut débarrasser les égouts de la créature sans délai.",
+      "ref": [
+        "EDO 42 l.36",
+        "EDO 44 l.61",
+        "EDO 44 l.120",
+        "EDO 44 l.122",
+        "EDO 46 l.47",
+        "EDO 46 l.49"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Klaus Schattiger",
+      "role": "Maître du ring de lutte : harangue la foule, encaisse les mises, propose de remplacer son champion.",
+      "motivation": "Attirer les foules et tenir la caisse ; considère le reste du monde comme des proies potentielles ; veut couvrir son manque à gagner.",
+      "ref": [
+        "EDO 44 l.11",
+        "EDO 44 l.23",
+        "EDO 46 l.9",
+        "EDO 46 l.29"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Braugen « l'Écraseur »",
+      "role": "Champion du ring ; rencontre optionnelle à la Buvette de la Bögen où il fixe Rosa.",
+      "motivation": "Amoureux fou de Rosa Blatt : il a feint une entorse pour lui offrir une fleur, puis, paralysé par la peur, s'est réfugié dans l'alcool.",
+      "ref": [
+        "EDO 44 l.21",
+        "EDO 44 l.24",
+        "EDO 44 l.26",
+        "EDO 46 l.29"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Rosa Blatt",
+      "role": "Propriétaire de la Buvette de la Bögen ; demande au groupe de la débarrasser du lutteur.",
+      "motivation": "Elle a peur de Braugen et offre de la bière gratuite en échange.",
+      "ref": [
+        "EDO 44 l.24"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Elvyra Kleinestun",
+      "role": "Apothicaire tenant le seul stand de vrais remèdes ; contact de soins et personnage à revoir dans Mort sur le Reik.",
+      "motivation": "Passion pour son métier ; ravie de rencontrer qui s'y connaît, ne s'intéresse aux Personnages que s'ils montrent un intérêt sincère et de vraies compétences.",
+      "ref": [
+        "EDO 43 l.15",
+        "EDO 43 l.19",
+        "EDO 43 l.21",
+        "EDO 43 l.25",
+        "EDO 46 l.125"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Megret la mystique",
+      "role": "Voyante dont les présages distillent des indices sur ce qui se passe à Bögenhafen ; mentor possible.",
+      "motivation": "Vivre de son don de voyance, comme son père ; soigne l'apparence d'authenticité (perruque noire, faux accent sylvanien).",
+      "ref": [
+        "EDO 43 l.64",
+        "EDO 43 l.76",
+        "EDO 46 l.127"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Alprecht Kassel",
+      "role": "Répurgateur qui engage des gens pour enquêter sur la Zoocopée (rencontre optionnelle).",
+      "motivation": "Savoir si Malthusius abrite des mutants, pour le faire chanter et l'enrôler dans les Tours d'Argent, culte secret de Tzeentch.",
+      "ref": [
+        "EDO 44 l.97"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "« Innocent » Havrebas",
+      "role": "Halfling en fuite devant le Tribunal des Fêtes ; poursuite optionnelle.",
+      "motivation": "Échapper au tribunal ; offre 6 pistoles pour qu'on oublie l'avoir vu et dit qu'il se souviendra du rôle des Personnages.",
+      "ref": [
+        "EDO 44 l.67",
+        "EDO 44 l.69"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Les gamins des piloris",
+      "role": "Bombardent les condamnés et réclament des munitions aux Personnages.",
+      "motivation": "Revendre 1 sou ce qu'on leur donne à ceux qui cherchent des munitions.",
+      "ref": [
+        "EDO 44 l.65",
+        "EDO 44 l.71",
+        "EDO 44 l.75"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Le soldat à la hallebarde",
+      "role": "Crie d'arrêter le halfling puis tombe dans la boue.",
+      "motivation": "Arrêter le fuyard.",
+      "ref": [
+        "EDO 44 l.67"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Les hallebardiers du Tribunal des Fêtes",
+      "role": "Gardent l'entrée et l'intérieur de la tente.",
+      "motivation": "Ordre de ne laisser entrer que ceux qui ont un intérêt dans une affaire en cours.",
+      "ref": [
+        "EDO 44 l.59",
+        "EDO 44 l.61"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Godri Widdensehen",
+      "role": "Chasseur de monstres sermonné par un percepteur à propos de son hippogriffe en cage.",
+      "motivation": "Vendre l'hippogriffe lors du Geltgrubetag sans taxes (motivation déduite de la remontrance du percepteur).",
+      "ref": [
+        "EDO 44 l.40"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Le percepteur",
+      "role": "Sermonne Widdensehen sur la taxe.",
+      "motivation": "Faire payer la taxe : un hippogriffe n'est pas un animal domestique.",
+      "ref": [
+        "EDO 44 l.40"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Talya Schwering",
+      "role": "Propriétaire du mouton Jeph ; propose 2 CO pour tuer le favori Alberich, sans avoir les moyens de payer si Jeph perd.",
+      "motivation": "Faire gagner le titre à Jeph, qui vaudrait dix à vingt fois son prix.",
+      "ref": [
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Nanci Alschwartz",
+      "role": "Propriétaire d'Alberich, mouton presque assuré d'être couronné roi.",
+      "motivation": "Le livre n'en donne pas d'autre que la possession du favori.",
+      "ref": [
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Primus von Bildhofen",
+      "role": "Jouteur réticent qui veut envoyer un sosie (un Personnage) jouter à sa place.",
+      "motivation": "Terrifié, il ne veut pas participer à la joute que son grand-père exige.",
+      "ref": [
+        "EDO 44 l.50"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "La servante de Primus von Bildhofen",
+      "role": "Signale à Primus qu'elle a repéré quelqu'un qui lui ressemble.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "EDO 44 l.50"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Grand-Duc Leopold du Middenland",
+      "role": "Noble de passage : sa suite joute, un festin est donné en son honneur.",
+      "motivation": "Exige que son petit-fils participe à la joute.",
+      "ref": [
+        "EDO 44 l.46",
+        "EDO 44 l.50",
+        "EDO 44 l.51"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Le serviteur suspect du festin",
+      "role": "Met quelque chose dans le bol à punch doré.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "EDO 44 l.51"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Graf Wilhelm von Saponatheim",
+      "role": "Seigneur de cette partie du Reikland, dont la suite affronte celle du Grand-Duc à la joute.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Jeunes débauchés et chevaliers, écuyers, hommes d'armes des lices",
+      "role": "Les hommes d'armes, avec le Guet et des soldats, remettent à leur place les roturiers qui s'écartent des gradins ; les jeunes débauchés ivres ne font que les railler ; les écuyers qui proposent leurs services à un chevalier sont éconduits avec condescendance.",
+      "motivation": "Mépris de classe envers les roturiers.",
+      "ref": [
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "La patrouille du Guet de la Schaffenfest et son chef ou sergent",
+      "role": "Maintient l'ordre, interpelle, arrête, accepte parfois un pot-de-vin ; recrues temporaires peu compétentes.",
+      "motivation": "Maintenir l'ordre et surveiller voleurs et indésirables ; coopération achetable de 2 à 20 pistoles.",
+      "ref": [
+        "EDO 42 l.24",
+        "EDO 42 l.30",
+        "EDO 42 l.32",
+        "EDO 43 l.103",
+        "EDO 43 l.183"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Gideon",
+      "role": "Démon invoqué par Teugen ; visé par une prédiction et susceptible de changer de victime si le groupe veille sur Gottri.",
+      "motivation": "Sacrifier un être seul, que personne ne regrettera, pour invoquer le démon gardien.",
+      "ref": [
+        "EDO 43 l.69",
+        "EDO 44 l.55"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Johannes Teugen (évoqué)",
+      "role": "Non mis en scène : cité par une rumeur et par les prédictions de Megret.",
+      "motivation": "Le chapitre n'en donne pas ; il dit que Teugen a tué Gottri et cause un grand danger.",
+      "ref": [
+        "EDO 43 l.52",
+        "EDO 43 l.68",
+        "EDO 43 l.74"
+      ]
+    },
+    {
+      "id": "pnj30",
+      "nom": "Charlatans des démonstrations médicales",
+      "role": "Vendent de faux remèdes en spectacle.",
+      "motivation": "Gagner autant d'argent que possible.",
+      "ref": [
+        "EDO 43 l.9"
+      ]
+    },
+    {
+      "id": "pnj31",
+      "nom": "Voyants et chiromanciens",
+      "role": "Disent la bonne aventure contre 5 à 16 sous.",
+      "motivation": "Être payés, en ajustant le prix à la bourse estimée du client.",
+      "ref": [
+        "EDO 43 l.29"
+      ]
+    },
+    {
+      "id": "pnj32",
+      "nom": "Forain ou visiteur accusateur",
+      "role": "Événement Accusation : crie au vol en prenant la foule à témoin.",
+      "motivation": "Croit avoir été volé ; il y a manifestement erreur.",
+      "ref": [
+        "EDO 43 l.103"
+      ]
+    },
+    {
+      "id": "pnj33",
+      "nom": "Bande de péquenauds ivres",
+      "role": "Événement Animosité : s'en prend au groupe.",
+      "motivation": "Au choix : hostilité aux étrangers ou à un elfe, nain, halfling, lanceur de sorts.",
+      "ref": [
+        "EDO 43 l.107",
+        "EDO 43 l.109"
+      ]
+    },
+    {
+      "id": "pnj34",
+      "nom": "Le prisonnier emmené par le Guet",
+      "role": "Événement Arrestation.",
+      "motivation": "Clame son innocence ; culpabilité réelle à fixer.",
+      "ref": [
+        "EDO 43 l.113"
+      ]
+    },
+    {
+      "id": "pnj35",
+      "nom": "Propriétaire de l'animal échappé",
+      "role": "Événement Bétail en liberté : récompense ou réclame.",
+      "motivation": "Récupérer l'animal (10 sous de récompense) ou être dédommagé s'il est tué.",
+      "ref": [
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "pnj36",
+      "nom": "Notable et son garde du corps",
+      "role": "Événement Garde du corps : bousculade puis faute rejetée sur le groupe.",
+      "motivation": "Le notable use de son influence pour faire retomber la faute sur les Personnages ; le garde est un fauteur de trouble notoire.",
+      "ref": [
+        "EDO 43 l.147",
+        "EDO 43 l.149"
+      ]
+    },
+    {
+      "id": "pnj37",
+      "nom": "Organisateur d'épreuve foraine",
+      "role": "Cherche des candidats pour les jeux.",
+      "motivation": "Recruter des participants (épreuves sponsorisées par des tavernes et auberges).",
+      "ref": [
+        "EDO 43 l.153"
+      ]
+    },
+    {
+      "id": "pnj38",
+      "nom": "Le manipulateur",
+      "role": "Tient un jeu truqué sur un étal improvisé.",
+      "motivation": "Plumer les joueurs grâce à la triche et au bluff.",
+      "ref": [
+        "EDO 43 l.165",
+        "EDO 43 l.167"
+      ]
+    },
+    {
+      "id": "pnj39",
+      "nom": "Le mendiant",
+      "role": "Aborde le groupe, puis le suit en l'injuriant s'il ne donne rien.",
+      "motivation": "Obtenir quelques sous.",
+      "ref": [
+        "EDO 43 l.173",
+        "EDO 43 l.175"
+      ]
+    },
+    {
+      "id": "pnj40",
+      "nom": "Mercenaires en permission",
+      "role": "Insultent le groupe et cherchent la bagarre.",
+      "motivation": "Ivres et en permission après avoir escorté un marchand, ils veulent se battre.",
+      "ref": [
+        "EDO 43 l.179"
+      ]
+    },
+    {
+      "id": "pnj41",
+      "nom": "Saltimbanques",
+      "role": "Spectacle improvisé avec quête.",
+      "motivation": "Quémander.",
+      "ref": [
+        "EDO 43 l.187"
+      ]
+    },
+    {
+      "id": "pnj42",
+      "nom": "Vendeurs ambulants",
+      "role": "Vendent camelote et nourriture au double du prix.",
+      "motivation": "Plumer les visiteurs de passage.",
+      "ref": [
+        "EDO 43 l.193"
+      ]
+    },
+    {
+      "id": "pnj43",
+      "nom": "Le voleur à la tire",
+      "role": "Détrousse un riche citoyen ou un Personnage.",
+      "motivation": "Voler, de préférence qui étale sa richesse.",
+      "ref": [
+        "EDO 43 l.197",
+        "EDO 43 l.199"
+      ]
+    },
+    {
+      "id": "pnj44",
+      "nom": "L'inconnu de la foule du ring",
+      "role": "Pousse un Personnage en avant en criant « Je vais tenter le coup ! », si personne ne relève le défi.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "EDO 44 l.17"
+      ]
+    },
+    {
+      "id": "pnj45",
+      "nom": "Percepteurs et représentants du duc de Saponatheim au marché aux bestiaux",
+      "role": "Surveillent les marchands jusqu'aux cloches de minuit, puis la légalité des ventes du Geltgrubetag.",
+      "motivation": "S'assurer que les échanges s'effectuent en toute légalité.",
+      "ref": [
+        "EDO 44 l.34"
+      ]
+    },
+    {
+      "id": "pnj46",
+      "nom": "Osanna Winandus (évoquée)",
+      "role": "Avocate d'Ubersreik, correspondante de Richter ; la connaître ravit le juge, qui demande de ses nouvelles.",
+      "motivation": "Le chapitre n'en donne pas : elle n'est que citée.",
+      "ref": [
+        "EDO 46 l.49"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Chemin vers la foire : Hafenstrasse jusqu'à la porte Est, rues pavoisées et foule de festivaliers.",
+      "ref": [
+        "EDO 42 l.9"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Champ de foire de la Schaffenfest, entre la Porte Est et la Poterne : enclos, stands, attractions.",
+      "ref": [
+        "EDO 42 l.5",
+        "EDO 42 l.20"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Ring de lutte de Klaus Schattiger : espace délimité par une corde.",
+      "ref": [
+        "EDO 44 l.11"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Buvette de la Bögen, sous tente, tenue par Rosa Blatt.",
+      "ref": [
+        "EDO 44 l.24"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Buvettes du champ de foire : tavernes sous tente (bagarres, potins, l'édit sur les mutants) ; on peut y retrouver Gottri.",
+      "ref": [
+        "EDO 43 l.143",
+        "EDO 44 l.81",
+        "EDO 44 l.85"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Marché aux bestiaux, au nord de la foire : deux grands espaces d'enchères et de Grande Parade, enclos gardés.",
+      "ref": [
+        "EDO 44 l.30",
+        "EDO 44 l.32",
+        "EDO 44 l.36"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Enclos à volaille du marché aux bestiaux, près de l'hippogriffe en cage.",
+      "ref": [
+        "EDO 44 l.38",
+        "EDO 44 l.40"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Les lices : barrière de joute, tentes circulaires à chaque extrémité, gradins pour les roturiers.",
+      "ref": [
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Grand pavillon des nobles contre un mur de la ville, où se tient le festin en l'honneur du Grand-Duc.",
+      "ref": [
+        "EDO 44 l.46",
+        "EDO 44 l.51"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Tente du Tribunal des Fêtes, au blason de la ville, entrée gardée par des hallebardiers.",
+      "ref": [
+        "EDO 44 l.59",
+        "EDO 44 l.61"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Les deux piloris devant le Tribunal des Fêtes.",
+      "ref": [
+        "EDO 44 l.65",
+        "EDO 44 l.75"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Zoocopée du Docteur Malthusius : enclos de corde en demi-cercle contre la muraille, deux chariots, cages bâchées.",
+      "ref": [
+        "EDO 44 l.91",
+        "EDO 44 l.106"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Trou dans le mur de la ville, grille rouillée, par où fuit le gobelin (passage réservé au Talent Contorsionniste, sans équipement).",
+      "ref": [
+        "EDO 44 l.116",
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Stand d'herbes d'Elvyra Kleinestun.",
+      "ref": [
+        "EDO 43 l.15",
+        "EDO 46 l.138"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Tente de Megret la mystique (« jaune et rouge vif » au chapitre des événements, « rouge et blanc » dans ses Possessions : divergence du livre).",
+      "ref": [
+        "EDO 43 l.64",
+        "EDO 46 l.149"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Petites tentes peu éclairées des diseurs de bonne aventure.",
+      "ref": [
+        "EDO 43 l.29"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Stands des démonstrations médicales.",
+      "ref": [
+        "EDO 43 l.9"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Étal improvisé du manipulateur.",
+      "ref": [
+        "EDO 43 l.165"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Petits stands et allées des vendeurs ambulants.",
+      "ref": [
+        "EDO 43 l.193"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Auberge de la Fin du Voyage, près de la Porte Est : logement offert aux frais de la ville.",
+      "ref": [
+        "EDO 44 l.120",
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Plaque d'égout menant aux tunnels sous la ville (Point A de la carte des égouts).",
+      "ref": [
+        "EDO 44 l.122"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Ouverture du chapitre : après l'héritage-leurre, la grande foire est à deux pas.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 41 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Présentation de la foire : marché aux bestiaux, étals, spectacles, cris des saltimbanques et camelots.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 42 l.5"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Josef annonce qu'il doit se rendre à la foire pour ses affaires.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Indication du chemin : « Tournez à gauche sur la Hafenstrasse, et continuez tout droit jusqu'à la porte Est. Vous ne pouvez pas la manquer ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 42 l.9"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Arrivée : banderoles, foule vers l'est, festivaliers joyeux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 42 l.9"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Atmosphère du champ de foire : mélange des gens, chants, pleurs de bébés, camelots, brouhaha.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 42 l.20"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Interpellation par le Guet : disculpation, pot-de-vin, arrestation, sifflets.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 42 l.30",
+        "EDO 42 l.32"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Noms des faux remèdes vendus : « Le Tonique Merveilleux du Docteur Zeuss », « La Rarissime Eau de vie des Elfes », « Les Authentiques Talismans en Argent de Norsca ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.9"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Arguments de vente : « soigne les coliques, les rhumatismes, les verrues et la mauvaise haleine », « éloigne le froid, les esprits malins et le chat du voisin ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.11"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Elvyra accueille qui « connait les herbes de fumier » et propose des cours à qui veut « étudier sérieusement les vrais remèdes » ; sinon, invite à passer à Weissbruck.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.19",
+        "EDO 43 l.21",
+        "EDO 43 l.23"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Prédictions habituelles des diseurs de bonne aventure (étrangers grands et sombres, longs voyages).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.29"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Rumeur : la maquignonne d'Averland et la jument aux neuf yeux.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.35"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Rumeur : le sorcier de la nièce de la Comtesse de Nuln et l'assassinat d'un rival.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.37"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Rumeur : la Bögen infestée de mutants, trois péniches coulées.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.41"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Rumeur : la comète à deux queues au-dessus de Lachenbad.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.43"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Rumeur : le duc de Midwald pendu au Grand Chêne de Bluttal.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.44"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Rumeur : l'Empereur, les Collèges de Magie et les tours de communication.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.48"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Rumeur : la cousine revenue d'Altdorf les cheveux noirs.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.49"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Rumeur : le hameau de Sust pris d'assaut.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.50"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Rumeur : le conseiller Teugen ne vient plus qu'aux réunions du soir.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.52"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Rumeur : le brouillard sur la Bögen.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.53"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Rumeur : plus de patrouilles dans les égouts de Bögenhafen.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.54"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Rumeur : le père Huss refoulé du Grand Temple de Sigmar.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.55"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Rumeur : clouer les corneilles, ne pas les confondre avec les corbeaux.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.56"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Rumeur : un régiment de mercenaires de la famille Trott vers Schrabwald.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.57"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Rumeur majeure, partout : l'édit impérial déclarant qu'il n'y a pas de mutants dans l'Empire.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.58",
+        "EDO 43 l.60"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Présage de Megret : « Je vois un endroit sombre. Un endroit exigu, avec de l'eau. La mort s'y trouve. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.66"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Présage de Megret : « Faites attention à l'homme grand, l'homme riche. Il est la cause d'un grand danger. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.68"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Présage de Megret : « Je vois un homme sombre. Il n'est pas ce qu'il paraît être. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.69"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Présage de Megret : « Le signe de la rose est rouge et sanglant. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.70"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Présage de Megret : « Je vois sept hommes, et j'en vois deux. L'un des deux détruira les autres, et bien plus encore. » (seulement après la découverte du corps dans les égouts).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.71",
+        "EDO 43 l.72"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Présage de Megret : « Le grand tue le petit, et le plus haut sert le plus bas. Vous êtes en grand danger. L'œil est sur vous. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 43 l.73"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Megret reconnaît un Personnage Mystique et se présente ; mentorat possible.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.76"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Événement Accusation : le forain crie au vol ; le sergent n'est pas facile à convaincre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.103"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Événement Animosité : invectives des rustres ivres.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.107",
+        "EDO 43 l.109"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Événement Arrestation : quelqu'un est emmené en clamant son innocence.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.113"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Événement Bagarre : le groupe pris au milieu d'une mêlée, puis arrivée du Guet.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.117",
+        "EDO 43 l.119"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Événement Bétail en liberté : l'animal affolé fonce à travers la foule.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.130",
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Description d'une buvette sous tente.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.143"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Épreuves de foire et appel aux candidats.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.153"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Jeux truqués du manipulateur (tasses, cartes, anneaux).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.165",
+        "EDO 43 l.169"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Demande du mendiant puis injures s'il n'obtient rien.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.173",
+        "EDO 43 l.175"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Insultes des mercenaires ivres.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.179"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Spectacles improvisés de saltimbanques.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.187"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Vol à la tire aperçu ou subi.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.197",
+        "EDO 43 l.199"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Premier boniment du ring : « Approchez, approchez, venez gagner deux couronnes ! [...] Pour deux petites pistoles, il est tout à vous ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.13"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Second boniment du ring : « Allez mes amis, qui va relever le défi ? [...] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.15"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Cri d'un inconnu qui pousse un Personnage : « Je vais tenter le coup ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.17"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Le champion : l'air épuisé fait partie du spectacle (révélé par l'Intuition).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.11",
+        "EDO 44 l.19"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Demande de Rosa Blatt et confidence de Braugen sur ses sentiments.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.24",
+        "EDO 44 l.26"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Marché aux bestiaux : bruits, odeurs, Grande Parade, titres, Geltgrubetag de minuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.30",
+        "EDO 44 l.32",
+        "EDO 44 l.34"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Le hurlement, la panique des bêtes et l'hippogriffe en cage.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.38"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Le percepteur : « Non, Herr Widdensehen, peu importe ce que vous en dites, ce n'est pas un poulet géant. [...] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.40"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Proposition de Talya Schwering de tuer Alberich pour 2 CO, puis son impossibilité de payer.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Les lices : pavillon, chevaliers, joute Saponatheim contre Middenland, accueil froid des roturiers.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "txt56",
+      "texte": "Demande de substitution à la joute de Primus von Bildhofen.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.50"
+      ]
+    },
+    {
+      "id": "txt57",
+      "texte": "Le serviteur suspect et le bol à punch doré.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.51"
+      ]
+    },
+    {
+      "id": "txt58",
+      "texte": "Le Tribunal des Fêtes : tente, gardes, défilé de cas sans intérêt.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.59",
+        "EDO 44 l.61"
+      ]
+    },
+    {
+      "id": "txt59",
+      "texte": "Plaidoiries et verdict de Richter (vrai ou faux coupable).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.63",
+        "EDO 44 l.65"
+      ]
+    },
+    {
+      "id": "txt60",
+      "texte": "Mise au pilori : bombardement de fruits pourris par les garnements.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.65"
+      ]
+    },
+    {
+      "id": "txt61",
+      "texte": "Cri du soldat : « Arrêtez-le ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.67"
+      ]
+    },
+    {
+      "id": "txt62",
+      "texte": "Répliques d'Innocent : « Moi je suis Innocent, m'sieur ! Et j'mens jamais ! » et « J'me souviendrai de vot' rôle dans cette histoire, les gars ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.69"
+      ]
+    },
+    {
+      "id": "txt63",
+      "texte": "Les gamins : « Hé, les gars, vous auriez pas des trucs en trop ? [...] mais on en f 'ra bon usage ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.71"
+      ]
+    },
+    {
+      "id": "txt64",
+      "texte": "Scène-clé : Gottri au pilori, moqué par les gamins.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.75"
+      ]
+    },
+    {
+      "id": "txt65",
+      "texte": "Gottri implore les 2 pistoles, jure une reconnaissance éternelle, parle de boisson et de son exclusion de la Guilde.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.77",
+        "EDO 44 l.79",
+        "EDO 44 l.81"
+      ]
+    },
+    {
+      "id": "txt66",
+      "texte": "Portrait de Gottri : saleté, puanteur, puces, parler grossier.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 46 l.63"
+      ]
+    },
+    {
+      "id": "txt67",
+      "texte": "Panneau au cou du condamné : « IVROGNE ET VAGABOND » (phrase hôte mal formée dans le fichier Source).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 46 l.63"
+      ]
+    },
+    {
+      "id": "txt68",
+      "texte": "Bannière : « La Zoocopée du Docteur Malthusius ! D'étranges créatures des quatre koins du monde ! [...] Unike au monde ! » (graphies du livre).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.91"
+      ]
+    },
+    {
+      "id": "txt69",
+      "texte": "La Zoocopée fermée : chariots, cages bâchées, bruits, panneaux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.91",
+        "EDO 44 l.93"
+      ]
+    },
+    {
+      "id": "txt70",
+      "texte": "Grunni : « Hé ! On n'a pas encore commencé. Revenez dans une heure. Le Docteur vous recevra à ce moment-là ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.93"
+      ]
+    },
+    {
+      "id": "txt71",
+      "texte": "Pancarte : « La Zoocopée du Docteur Malthusius. Venez voir la gueule sans fond ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.95"
+      ]
+    },
+    {
+      "id": "txt72",
+      "texte": "Embauche par Kassel pour enquêter sur le spectacle.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.97"
+      ]
+    },
+    {
+      "id": "txt73",
+      "texte": "Boniment : « Approchez, approchez [...] Dans une heure à peine, vous assisterez au plus extraordinaire et au plus étrange défilé de curiosités zoologiques [...] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.103"
+      ]
+    },
+    {
+      "id": "txt74",
+      "texte": "Boniment : « Soyez les bienvenus à la Zoocopée du Docteur Malthusius ! [...] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.104"
+      ]
+    },
+    {
+      "id": "txt75",
+      "texte": "Scène-clé : le gobelin enchaîné panique, le collier cède, il fuit vers les Personnages.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.106",
+        "EDO 44 l.108"
+      ]
+    },
+    {
+      "id": "txt76",
+      "texte": "Remerciement de Malthusius : 1 pistole et invitation au spectacle.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.110"
+      ]
+    },
+    {
+      "id": "txt77",
+      "texte": "Noms des créatures : « L'Horreur Horriblement Velue du Hochland », « l'Ignoble Chien borgne de Diersdorf », « l'Incommensurable Gueule des Montagnes centrales », « L'Épouvantable Gobelin à Trois Pattes de Grissenwald ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.114"
+      ]
+    },
+    {
+      "id": "txt78",
+      "texte": "Seconde évasion : morsure, panique, fuite par le trou du mur.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.116"
+      ]
+    },
+    {
+      "id": "txt79",
+      "texte": "Malthusius à la patrouille : « Bien sûr, mes spectacles peuvent parfois comporter quelques imprévus. [...] Ce n'est rien de plus qu'un gobelin, messeigneurs ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.118"
+      ]
+    },
+    {
+      "id": "txt80",
+      "texte": "Malthusius au tribunal : « un citoyen responsable, et qu'il est important que je joue mon rôle dans l'élimination de cette menace », avec offre de 5 couronnes.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.120"
+      ]
+    },
+    {
+      "id": "txt81",
+      "texte": "Richter : « Puisque vous l'avez déjà attrapé, cela ne devrait pas vous prendre trop longtemps. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 44 l.120"
+      ]
+    },
+    {
+      "id": "txt82",
+      "texte": "Fin de journée, logement à la Fin du Voyage, départ immédiat vers les égouts.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.120",
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "txt83",
+      "texte": "Portraits du maître du ring et du lutteur (voix, accents, allure).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 46 l.9",
+        "EDO 46 l.11",
+        "EDO 46 l.29"
+      ]
+    },
+    {
+      "id": "txt84",
+      "texte": "Portrait du juge Richter ; intérêt pour un Personnage versé en Loi ou connaissant Osanna Winandus.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 46 l.47",
+        "EDO 46 l.49"
+      ]
+    },
+    {
+      "id": "txt85",
+      "texte": "Portraits de Malthusius, de Grunni et du gobelin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 46 l.79",
+        "EDO 46 l.95",
+        "EDO 46 l.109"
+      ]
+    },
+    {
+      "id": "txt86",
+      "texte": "Malthusius mis en cause sur la mutation : il prétend une espèce peu connue et feint la surprise.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 46 l.111"
+      ]
+    },
+    {
+      "id": "txt87",
+      "texte": "Portraits d'Elvyra et de Megret (allure, accent, gestes).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 46 l.125",
+        "EDO 46 l.127"
+      ]
+    },
+    {
+      "id": "txt88",
+      "texte": "Événement Garde du corps : la bousculade, puis le notable qui rejette la faute sur les Personnages devant le Guet.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.147",
+        "EDO 43 l.149"
+      ]
+    },
+    {
+      "id": "txt89",
+      "texte": "Événement Patrouille du Guet : interception et interrogatoire des Personnages.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.183"
+      ]
+    },
+    {
+      "id": "txt90",
+      "texte": "Vendeurs ambulants : plateaux au cou, petits stands, camelote, tartes et confiseries à tarif gonflé.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 43 l.193"
+      ]
+    },
+    {
+      "id": "txt91",
+      "texte": "Propriétaire de l'animal échappé : remerciements chaleureux et 10 sous, ou demande de dédommagement si la bête est tuée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "txt92",
+      "texte": "Klaus Schattiger propose à un Personnage de remplacer Braugen jusqu'à la fin de la journée, puis réclame son manque à gagner en cas d'échec.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.23"
+      ]
+    },
+    {
+      "id": "txt93",
+      "texte": "Innocent Havrebas offre 6 pistoles pour qu'on oublie l'avoir vu.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.69"
+      ]
+    },
+    {
+      "id": "txt94",
+      "texte": "Départ de Gottri vers la buvette la plus proche, sans un merci, l'air à la fois déterminé et triste.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 44 l.83"
+      ]
+    },
+    {
+      "id": "txt95",
+      "texte": "Grunni propose 1 pistole pour porter la pancarte toute la journée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 44 l.95"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Un personnage surpris dans des circonstances suspectes sur la foire peut éviter l'arrestation. À défaut, il peut corrompre le Guet (2d10 pistoles selon l'incartade).",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 42 l.30"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Négocier le prix des remèdes d'Elvyra Kleinestun, vendus au double du tarif habituel.",
+      "competence": "Marchandage",
+      "difficulte": "non précisée",
+      "ref": [
+        "EDO 43 l.19"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Arrêter un animal échappé et affolé qui charge (le livre donne ces compétences en exemple).",
+      "competence": "Dressage ou Emprise sur les animaux",
+      "difficulte": "non précisée",
+      "ref": [
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Course à pied : Test Étendu, le Mouvement s'ajoute au DR à chaque Round ; le premier à +15 DR l'emporte.",
+      "competence": "Athlétisme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 43 l.155"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Retournement d'ancre : une réussite retourne l'ancre une fois, trois fois pour gagner. Échec à -4 DR ou pire : un État Exténué ; effondrement au-delà du Bonus d'Endurance. Une boisson ou une demi-heure de repos ôte les États.",
+      "competence": "Force",
+      "difficulte": "Presque Impossible (-40)",
+      "ref": [
+        "EDO 43 l.156"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Poteau graissé : Test Étendu, le premier à cumuler +8 DR l'emporte.",
+      "competence": "Escalade",
+      "difficulte": "Presque Impossible (-40)",
+      "ref": [
+        "EDO 43 l.157"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Lancer de marteau : DR plus Bonus de Force donnent la distance ; 3 tentatives chacun, le plus grand total gagne.",
+      "competence": "Projectiles (Lancer)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 43 l.158"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Tir à la corde par équipes de 4, 6 ou 8 : chacun ajoute son Bonus de Force au DR, la plus grosse somme d'équipe gagne.",
+      "competence": "Force",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 43 l.159"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Après une altercation avec un garde du corps, convaincre le Guet que les personnages sont les victimes, contre le notable.",
+      "competence": "Charme",
+      "difficulte": "Test Opposé (contre le Charme du notable)",
+      "ref": [
+        "EDO 43 l.149"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Comprendre comment le jeu du manipulateur est truqué.",
+      "competence": "Perception",
+      "difficulte": "Très difficile (-30)",
+      "ref": [
+        "EDO 43 l.167"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Négocier auprès des vendeurs ambulants (marchandises en général au double du prix normal).",
+      "competence": "Marchandage",
+      "difficulte": "non précisée",
+      "ref": [
+        "EDO 43 l.193"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Voleur à la tire contre un personnage : si le voleur réussit, la victime ne remarque le vol qu'au bout de 2d10 Rounds.",
+      "competence": "Escamotage contre Perception",
+      "difficulte": "Test Opposé",
+      "ref": [
+        "EDO 43 l.199"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Ring de lutte : se rendre compte que l'épuisement du champion fait partie du spectacle.",
+      "competence": "Intuition",
+      "difficulte": "non précisée (« un Test d'Intuition réussi »)",
+      "ref": [
+        "EDO 44 l.19"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Remplacer Braugen pour la journée : 5 Tests Opposés contre une compétence de 40, DR additionnés. Total +0 ou plus : gain de 1 + DR pistoles ; -0 ou moins : 1d10 pistoles dues à Klaus.",
+      "competence": "Corps à corps (Bagarre)",
+      "difficulte": "Test Opposé contre 40",
+      "ref": [
+        "EDO 44 l.23"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Après la journée sur le ring (perte de 1d10 - DR Points de Blessure, minimum 1) : éviter un État Exténué, plus un par tranche de -2 DR.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 44 l.23"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Tribunal des Fêtes : l'accusé plaide sa version, le plaignant peut s'y opposer avec les mêmes possibilités. La difficulté monte d'un niveau si l'accusé a résisté à l'arrestation.",
+      "competence": "Charme ou Savoir (Loi)",
+      "difficulte": "Charme Intermédiaire (+0) ou Savoir (Loi) Facile (+40)",
+      "ref": [
+        "EDO 44 l.63"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Jugement de Richter : le vainqueur de l'opposition peut modifier le DR final dans le sens voulu. 0 DR ou plus : jugement juste ; sinon il donne raison à la mauvaise personne.",
+      "competence": "Intuition (juge Richter)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 44 l.63"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Au pilori, un Test par heure écoulée : premier échec +1 État Exténué (retiré par une nuit dans un lit), chaque échec suivant 1 Point de Blessure.",
+      "competence": "Résistance",
+      "difficulte": "Très facile (+60)",
+      "ref": [
+        "EDO 44 l.65"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Attraper le gobelin à trois jambes qui court droit vers les personnages ; en cas d'échec, d'autres le capturent.",
+      "competence": "Corps à corps (Bagarre)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 44 l.108"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Poursuite du halfling « Innocent » Havrebas selon les règles de poursuite, Distance initiale fixée à 2.",
+      "competence": "Athlétisme (contre Athlétisme 39, Mouvement 3)",
+      "difficulte": "non précisée (« utilisez les règles de poursuite »)",
+      "ref": [
+        "EDO 44 l.67",
+        "EDO 44 l.69"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Guet de la Schaffenfest : arrive en 2d10 minutes après un appel, réplique à la violence et siffle des renforts. Effectifs non donnés ici ; le livre renvoie à la page 112 pour les profils.",
+      "ref": [
+        "EDO 42 l.26",
+        "EDO 42 l.32"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Accusation de vol : tous les PNJ voisins (profil Citadins, effectif non donné) retiennent le personnage jusqu'à l'arrivée d'une patrouille.",
+      "ref": [
+        "EDO 43 l.103"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Animosité : 1d10+10 Ruraux ivres. Si l'affrontement éclate, une patrouille de 4 hommes arrive en 1d10 Rounds et arrête tous les impliqués.",
+      "ref": [
+        "EDO 43 l.107",
+        "EDO 43 l.109"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Bagarre (table d10) : charretiers contre débardeurs (Citadins), habitants contre fermiers (Citadins contre Ruraux), 1d10 autochtones contre un elfe, ou mercenaires (Guerriers) contre gens du coin. Patrouille de 4 hommes après 1d10 Rounds. Effectifs donnés seulement pour les autochtones.",
+      "ref": [
+        "EDO 43 l.119",
+        "EDO 43 l.123",
+        "EDO 43 l.124",
+        "EDO 43 l.125",
+        "EDO 43 l.126"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Bétail en liberté : un animal (d10 : mouton, vache, chèvre ou cochon) attaque un personnage au hasard, qui reçoit un État Surpris. Profils animaux avec Traits facultatifs.",
+      "ref": [
+        "EDO 43 l.132",
+        "EDO 43 l.136",
+        "EDO 43 l.137",
+        "EDO 43 l.138",
+        "EDO 43 l.139",
+        "EDO 46 l.153",
+        "EDO 46 l.155",
+        "EDO 46 l.165",
+        "EDO 46 l.178",
+        "EDO 46 l.194"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Garde du corps (Guerrier) escortant un notable (Citadin) qui bouscule un personnage ; la patrouille intervient après 1d10 Rounds.",
+      "ref": [
+        "EDO 43 l.147"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Mercenaires : 1d10+1 Guerriers ivres cherchant la bagarre ; patrouille de 4 hommes 1d10 Rounds après le début du combat.",
+      "ref": [
+        "EDO 43 l.179"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Patrouille du Guet : 4 hommes qui interceptent les personnages s'ils attirent l'attention et les arrêtent s'ils réagissent trop agressivement.",
+      "ref": [
+        "EDO 43 l.183"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Voleur à la tire (Roublard), qui vise un riche citoyen ou un personnage ; crier au voleur attire une patrouille en 1d10 Rounds.",
+      "ref": [
+        "EDO 43 l.197"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Profils génériques des visiteurs : Roublards, Guerriers, Citadins, Ruraux, avec Traits et Traits facultatifs.",
+      "ref": [
+        "EDO 46 l.208",
+        "EDO 46 l.218",
+        "EDO 46 l.230",
+        "EDO 46 l.240"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Combat au ring contre Braugen (1 adversaire, 2 pistoles d'entrée) : 18 Rounds, seule la compétence Corps à corps (Bagarre). Il accumule de l'Avantage par Intuition tant qu'il n'est pas attaqué, applique un DR de +0 aux oppositions qu'il remporte pendant les 12 premiers Rounds, puis cogne. Le premier à 0 Points de Blessure a perdu.",
+      "ref": [
+        "EDO 44 l.21"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Profils du ring : Braugen « l'Écraseur » (CC 57, F 54, E 52, B 18, Combat déloyal 2, Mâchoires d'acier, Renversement, Arme (Poings) +5) et Klaus Schattiger.",
+      "ref": [
+        "EDO 46 l.13",
+        "EDO 46 l.31",
+        "EDO 46 l.35",
+        "EDO 46 l.37",
+        "EDO 46 l.39",
+        "EDO 46 l.41"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Poursuite du halfling « Innocent » Havrebas (Mouvement 3, Athlétisme 39), Distance initiale 2 ; rattrapé, il se rend aussitôt.",
+      "ref": [
+        "EDO 44 l.67",
+        "EDO 44 l.69"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Fuite du gobelin mutant (1 ; M 6, B 5, Arme (Dents et griffes) +5, Infecté). Capture à la première évasion ; lors de la seconde, la foule empêche toute poursuite.",
+      "ref": [
+        "EDO 44 l.108",
+        "EDO 44 l.116",
+        "EDO 46 l.117",
+        "EDO 46 l.119"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Lices : un personnage non noble qui répond aux quolibets des jeunes débauchés est arrêté par le Guet, des soldats ou des hommes d'armes (effectifs non donnés).",
+      "ref": [
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "PNJ de la Zoocopée avec profils : Malthusius / Hans Pfliefer (B 11, Fouet, Dague) et Grunni (B 27, bâton pointu, dague infectée).",
+      "ref": [
+        "EDO 46 l.85",
+        "EDO 46 l.89",
+        "EDO 46 l.101",
+        "EDO 46 l.103",
+        "EDO 46 l.105"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Braugen « l'Écraseur » ivre à la Buvette de la Bögen (1 adversaire potentiel) : il réagit très mal aux menaces mais apprécie d'être écouté.",
+      "ref": [
+        "EDO 44 l.24",
+        "EDO 44 l.26"
+      ]
+    },
+    {
+      "id": "renc18",
+      "texte": "Contrat sur le mouton Alberich : un animal à tuer sur un marché aux enclos bien gardés ; effectif des gardes non donné, profil générique du mouton disponible.",
+      "ref": [
+        "EDO 44 l.30",
+        "EDO 44 l.42",
+        "EDO 46 l.194"
+      ]
+    },
+    {
+      "id": "renc19",
+      "texte": "Autres PNJ à profil du chapitre : Heinz Richter (B 18), Gottri Gurnisson (B 15), Elvyra Kleinestun (B 18) et Megret See (B 17).",
+      "ref": [
+        "EDO 46 l.55",
+        "EDO 46 l.69",
+        "EDO 46 l.132",
+        "EDO 46 l.143"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "PX : 5 pour avoir affronté Braugen, 10 pour l'avoir vaincu.",
+      "ref": [
+        "EDO 45 l.9",
+        "EDO 45 l.10"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "PX : 5 pour la bonne aventure de Megret, 10 pour avoir fait libérer Gottri.",
+      "ref": [
+        "EDO 45 l.11",
+        "EDO 45 l.12"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "PX : 5-10 pour avoir attrapé le gobelin à sa première évasion, 5-10 pour un événement aléatoire difficile résolu, 10 pour avoir accepté de rattraper le gobelin.",
+      "ref": [
+        "EDO 45 l.13",
+        "EDO 45 l.14",
+        "EDO 45 l.15"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "PX libres en sus. Le texte renvoie à une « liste ci-dessous » qui ne figure pas dans le fichier de conclusion, lequel s'arrête à cette ligne.",
+      "ref": [
+        "EDO 45 l.17"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Ring : 2 couronnes pour tenir trois minutes, 4 pour battre le champion (mise de 2 pistoles).",
+      "ref": [
+        "EDO 44 l.13",
+        "EDO 44 l.21"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Journée comme remplaçant au ring : 1 + DR pistoles.",
+      "ref": [
+        "EDO 44 l.23"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Bière gratuite chez Rosa Blatt pour l'avoir débarrassée de Braugen ; Braugen accepte de truquer un combat le lendemain si un rendez-vous est organisé.",
+      "ref": [
+        "EDO 44 l.24",
+        "EDO 44 l.26"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Animal rendu sain et sauf : 10 sous du propriétaire.",
+      "ref": [
+        "EDO 43 l.132"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Jeux de foire : lots en bière ou en vin aux vainqueurs.",
+      "ref": [
+        "EDO 43 l.153"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Alberich : 2 CO promises pour tuer le mouton, que Talya n'a pas les moyens de payer si Jeph ne gagne pas.",
+      "ref": [
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Halfling : 6 pistoles offertes pour oublier, ou 1 pistole de Richter pour sa capture et la promesse d'Innocent de se souvenir du rôle des personnages.",
+      "ref": [
+        "EDO 44 l.69"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Porter la pancarte de la Zoocopée toute la journée : 1 pistole.",
+      "ref": [
+        "EDO 44 l.95"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Aide à la capture du gobelin : 1 pistole par participant et spectacle gratuit.",
+      "ref": [
+        "EDO 44 l.110"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Ramener le gobelin : 5 couronnes proposées par Malthusius, même somme proposée par Richter pour en débarrasser les égouts ; logement aux frais de la ville à l'auberge de la Fin du Voyage.",
+      "ref": [
+        "EDO 44 l.120"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Relation avec Elvyra : invitation à Weissbruck avec des cours possibles, et contact pour les soins sur la foire.",
+      "ref": [
+        "EDO 43 l.21",
+        "EDO 43 l.23",
+        "EDO 43 l.25"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Mentors possibles : Megret pour un futur Mystique ; Richter, allié voire mentor d'un civil doté de Savoir (Loi).",
+      "ref": [
+        "EDO 43 l.76",
+        "EDO 46 l.49"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Reconnaissance éternelle (et embarrassante) de Gottri si son amende de 2 pistoles est réglée.",
+      "ref": [
+        "EDO 44 l.77"
+      ]
+    },
+    {
+      "id": "rec18",
+      "texte": "PX de fin de session pour la bonne interprétation et les bons moments, en plus des PX listés pour le chapitre.",
+      "ref": [
+        "EDO 45 l.7"
+      ]
+    },
+    {
+      "id": "rec19",
+      "texte": "Petit boulot de garde du corps ou de livraison trouvé à la foire : une bourse de pièces, montant non donné.",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Les personnages ont découvert que l'héritage était un leurre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 41 l.5"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Passage préalable ou non au cabinet juridique : la venue à la foire vaut dans les deux cas. Josef doit s'y rendre pour ses affaires.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Expédition manquée à Altdorf, qu'un noble rencontré à la foire pourrait remplacer.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Des personnages venus d'Ubersreik et connaissant Osanna Winandus reçoivent l'intérêt de Richter.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 46 l.49"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "La composition du groupe (elfe, nain, halfling, lanceur de sorts) peut motiver l'agression des Ruraux.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 43 l.107"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "L'édit impérial sur les mutants arrive à Bögenhafen le jour de l'arrivée des personnages ; ses raisons sont expliquées au dernier volume.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 43 l.58",
+        "EDO 43 l.60"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Elvyra Kleinestun rencontrée : on peut lui rendre visite et la tirer d'affaire dans Mort sur le Reik.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 43 l.25"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Prédictions de Megret entendues, qui renvoient à des faits ultérieurs. Celle des « sept et deux » attend la sortie des égouts après la découverte du corps de Gottri.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 43 l.64",
+        "EDO 43 l.72"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Gottri veillé par les personnages : Gideon choisit une autre victime, et un autre corps est découvert plus tard.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 44 l.55"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Gottri libéré ou non du pilori ; s'il est gardé auprès du groupe, il doit disparaître avant la fin de la journée car il réapparaît plus tard.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 44 l.77",
+        "EDO 44 l.87"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Gottri libéré : 20 % de le croiser à la buvette, 10 % cumulatifs de le retrouver au pilori à chaque passage.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.85"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Gobelin attrapé ou non à sa première évasion (conditionne une récompense et la remarque de Richter).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.108",
+        "EDO 44 l.120"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Le gobelin mutant s'est enfui dans les égouts par le trou du mur.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 44 l.116"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Mission de retrouver le gobelin acceptée ou non : logement offert et descente par la plaque d'égout (point A) ; seuls les Contorsionnistes passent par le trou, sans équipement.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 44 l.120",
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Arrestation, résistance à l'arrestation (difficulté du plaidoyer accrue d'un niveau), culpabilité, amende de 1 à 20 pistoles ou pilori.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.63",
+        "EDO 44 l.65"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Aumône au mendiant : 50 % qu'un autre vienne dans les trois rencontres suivantes ; refus : 50 % qu'il suive le groupe en l'injuriant.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 43 l.173",
+        "EDO 43 l.175"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Le voleur déjà croisé peut être le même PNJ que la personne arrêtée par la suite.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 43 l.113"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "« Innocent » Havrebas promet de se souvenir du rôle des personnages ; le chapitre ne dit pas où ce souvenir est relu.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.69"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Richter devient allié, voire mentor, d'un civil doté de Savoir (Loi).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 46 l.49"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Enquête pour le répurgateur Kassel sur les mutants de la Zoocopée, qu'il compte exploiter pour faire chanter Malthusius et le recruter aux Tours d'Argent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.97"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Braugen, à qui un rendez-vous avec Rosa a été organisé, accepte de truquer un combat le jour suivant.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.26"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Alberich tué ou non pour le compte de Talya Schwering, qui ne peut pas payer si un autre que Jeph remporte le prix.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.42"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Descente immédiate dans les égouts, ou après une nuit de repos accordée par Richter parce que des Personnages sont blessés.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Richter et Malthusius connus du groupe après le témoignage au Tribunal des Fêtes : les Personnages les retrouvent pendant l'enquête du chapitre 8.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 44 l.120",
+        "EDO 56 l.9",
+        "EDO 57 l.15"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "La Schaffenfest dure trois jours, au printemps.",
+      "ref": [
+        "EDO 42 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Les personnages sont coincés à Bögenhafen pour un jour ou deux ; la foire sert à passer le temps.",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Deux scènes-clés obligatoires, de préférence dans l'ordre (ivrogne nain puis fuyard gobelin), entourées d'événements optionnels, de cinq emplacements principaux et de deux rencontres optionnelles par emplacement. Aucune durée en séances n'est chiffrée dans ce passage.",
+      "ref": [
+        "EDO 42 l.13",
+        "EDO 42 l.15",
+        "EDO 42 l.16",
+        "EDO 42 l.18"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Au terme de la scène du gobelin, il fait presque nuit et la foire ferme jusqu'au lendemain. La suite dans les égouts commence immédiatement ; un délai d'une nuit n'est accepté que si des personnages sont blessés.",
+      "ref": [
+        "EDO 44 l.120",
+        "EDO 44 l.122"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Calendrier de la foire : Grande Parade les deux premiers jours, puis Geltgrubetag (24 heures sans taxes) à partir de minuit le deuxième jour. Tournoi de trois jours, Grande Mêlée le troisième.",
+      "ref": [
+        "EDO 44 l.32",
+        "EDO 44 l.34",
+        "EDO 44 l.46"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Dangerosité du Guet : il réagit lentement et ses recrues temporaires sont peu efficaces, mais les personnages violents se retrouvent vite en infériorité numérique et le Guet ne prend pas de risques pour les prendre vivants.",
+      "ref": [
+        "EDO 42 l.24",
+        "EDO 42 l.26",
+        "EDO 42 l.32"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Le spectacle de la Zoocopée commence une heure après l'annonce de Grunni ou le boniment de Malthusius.",
+      "ref": [
+        "EDO 44 l.93",
+        "EDO 44 l.103"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Le défi du ring dure 18 Rounds, pour couvrir les trois minutes annoncées ; le champion ne cogne vraiment qu'après les 12 premiers.",
+      "ref": [
+        "EDO 44 l.21"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

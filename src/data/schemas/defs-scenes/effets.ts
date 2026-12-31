@@ -533,7 +533,8 @@ export const fallSchema = nommerChamps(z.strictObject({
  *  tout intérieur (donjon, salle, théâtre). null implicite = auto (horloge/ambiance) tant qu'aucun setLight. */
 export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), niveau: z.number() }), { type: { label: "type"  }, niveau: { label: "niveau" } });
 
-/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), et/ou RÉVÈLE
+/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), ou les volets de sa croisée, la VERROUILLE
+ *  (`verrouille` : fermée, ses verrous remis), et/ou RÉVÈLE
  *  une porte secrète (`setDoorRevealed`, `EDO 58 l.241`) — `revealed` s'applique AVANT `open` —, et/ou
  *  pose la marque de TENTATIVE de sa découverte (`attempted`, `setDoorTentee` ; arbitrage #700,
  *  2026-09-29). Une porte fermée bloque vue ET passage. Pour un levier/piège/scripted authored. */
@@ -546,11 +547,13 @@ export const setDoorSchema = nommerChamps(z.strictObject({
   open: z.boolean().optional(),
   revealed: z.boolean().optional(),
   attempted: z.boolean().optional(),
+  verrouille: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
-  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed` ou `attempted`" });
+  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined && !v.verrouille) {
+    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed`, `attempted` ou `verrouille`" });
   }
-}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" } });
+  if (v.open && v.verrouille) ctx.addIssue({ code: 'custom', path: ['verrouille'], message: 'setDoor : une porte qu’on verrouille (`verrouille`) ne s’ouvre pas (`open`)' });
+}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" }, verrouille: { label: "verrouillé" } });
 
 /** Repositionne (ANIMÉ) ou RETIRE une entité de scène posée — mise en scène scriptée (#701 : fuite,
  *  entrée, disparition d'un figurant). `to` = case cible (repositionnement) ; `remove` = l'entité

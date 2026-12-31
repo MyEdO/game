@@ -24,7 +24,7 @@ const viseeA = (s: SceneMontee, ev: MouseEvent) => {
 const seuilA = (s: SceneMontee, { x, y }: { x: number; y: number }): Seuil | undefined => s.seuils.find(({ pos }) => pos.x === x && pos.y === y);
 
 function cliquerLeChamp(s: SceneMontee, ev: MouseEvent): void {
-  if (!s.sol || s.parle || !s.meneur) return;
+  if (!s.sol || s.parle || !s.meneur || (ev.target as Element).closest('.porte-du-tour, .pastilles-entite')) return;
   if (s.marche?.attendue) return s.marche.finir();
   const { case: c, id } = viseeA(s, ev);
   const seuil = id === undefined && seuilA(s, c);
