@@ -9038,14 +9038,12 @@
                 },
                 {
                   "op": "testDAgir",
-                  "tests": [
-                    {
-                      "skill": {
-                        "id": "calme"
-                      },
-                      "difficulty": "intermediaire"
-                    }
-                  ],
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire"
+                  },
                   "echec": [
                     {
                       "op": "loseTurn",
@@ -19402,21 +19400,21 @@
                     },
                     {
                       "op": "testDAgir",
-                      "tests": [
-                        {
-                          "skill": {
-                            "id": "athletisme"
-                          },
-                          "difficulty": "difficile"
+                      "test": {
+                        "skill": {
+                          "id": "athletisme"
                         },
-                        {
-                          "skill": {
-                            "id": "representation",
-                            "spec": "danser"
-                          },
-                          "difficulty": "intermediaire"
-                        }
-                      ],
+                        "difficulty": "difficile",
+                        "ou": [
+                          {
+                            "skill": {
+                              "id": "representation",
+                              "spec": "danser"
+                            },
+                            "difficulty": "intermediaire"
+                          }
+                        ]
+                      },
                       "echec": [
                         {
                           "op": "loseTurn"
@@ -19497,12 +19495,10 @@
                         "ops": [
                           {
                             "op": "testDAgir",
-                            "tests": [
-                              {
-                                "characteristic": "force-mentale",
-                                "difficulty": "intermediaire"
-                              }
-                            ],
+                            "test": {
+                              "characteristic": "force-mentale",
+                              "difficulty": "intermediaire"
+                            },
                             "echec": [
                               {
                                 "op": "loseTurn",

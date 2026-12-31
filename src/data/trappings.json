@@ -16903,12 +16903,10 @@
           },
           {
             "op": "testDAgir",
-            "tests": [
-              {
-                "characteristic": "force-mentale",
-                "difficulty": "intermediaire"
-              }
-            ]
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire"
+            }
           }
         ]
       }
@@ -34960,14 +34958,12 @@
             "ops": [
               {
                 "op": "testDAgir",
-                "tests": [
-                  {
-                    "skill": {
-                      "id": "calme"
-                    },
-                    "difficulty": "difficile"
-                  }
-                ],
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "difficile"
+                },
                 "avantUnTest": {
                   "contexte": "mensonge"
                 }

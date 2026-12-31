@@ -268,6 +268,7 @@ export const refus = {
   'refus.pasAvecLeGroupe': 'Cette possession n’est pas avec le groupe.',
   'refus.pasAvecLeGroupe.embarquer': 'Cette possession doit être avec le groupe pour embarquer.',
   'refus.apparenceNonAdmise': '{objet} n’admet pas cette apparence.',
+  'refus.rangementNonAdmis': '{objet} ne se range pas là.',
   'refus.apparenceSansCatalogue': '{objet} n’a pas d’apparence à choisir.',
   'refus.poserConjure': '{objet} ne vit que le temps de son Sort : il ne quitte pas son lanceur.',
   'refus.hommeDeMainSEquipe': '{qui} est un homme de main : il choisit et paie lui-même son équipement.',

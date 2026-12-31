@@ -227,7 +227,7 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
   /** MUTATION : `entrepris` ôté de `chargesDuPouvoir` (`interlude/cloture.ts`) : rouge. */
   it.each([[1, 2], [98, 1]])('aux Vapeurs, un Calme au dé %i précède le Test réussi : Standing %i (VDM 75 l.211)', (calme, standing) => {
     const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
-    applyOps(lui(banc), [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    applyOps(lui(banc), [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
     cloture(banc, 1);
     avanceEtapeCascade(banc.getState, () => calme);
     expect(actorStatus(lui(banc))).toEqual({ tier: 'bronze', standing });

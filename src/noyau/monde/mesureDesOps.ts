@@ -37,6 +37,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 
 /** Un point de Mouvement gagné ou perdu pendant un Round : une cible atteinte un Round plus tôt tous les quelques points. */
 export const POIDS_DU_MOUVEMENT = 0.25;
@@ -490,7 +491,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   prayerForAction: { tour: tourSansAction },
   // Attaquer n'importe qui rend son Action à ses adversaires ; attaquer les siens ne coûte qu'à qui ferait mieux d'autre chose.
   tourImpose: { tour: (op, m) => ({ action: op.geste !== 'attaquer' ? 0 : op.parmi === 'tous' ? -m.action() : m.action('melee') }) },
-  testDAgir: { tour: (op, m) => ({ action: m.action() * Math.max(0, ...op.tests.map((t) => m.reussite(t, m.sujet, t.difficulty ?? DIFFICULTE_PAR_DEFAUT))) }) },
+  testDAgir: { tour: (op, m) => ({ action: m.action() * Math.max(0, ...voiesDuTestAuChoix(op.test).map(({ test, difficulty }) => m.reussite(test, m.sujet, difficulty))) }) },
   actionSupplementaire: (op, m) => (op.quoi === 'mouvement' ? valeurDuDeplacement(m, op.metres ?? Infinity) : actionDuSujet(m)),
   allegeance: { tour: (_op, m) => ({ action: effectivelyHostile(m.auteur, m.sujet) ? -m.action() : m.action() }) },
   detourneDeLAuteur: { tour: (_op, m) => ({ action: (1 - PART_DUN_TOUR_DETOURNE) * m.action() }) },

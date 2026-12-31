@@ -375,7 +375,7 @@ function flowDAbsolution(cat: Catalogue): TriggeredEffect['flow'] {
   const seuils = [0, paliers.normal, paliers.impressionnant, paliers.stupefiant];
   const reussite = seuils.slice(1).filter((sl, i) => !memeJsonCanonique(ops(sl), ops(seuils[i]))).reduce<TriggeredEffect['flow']>(
     (dessous, value) => ({ kind: 'si', condition: { kind: 'slThreshold', op: '>=', value }, alors: issue(value), sinon: dessous }), issue(0));
-  return { kind: 'test', test: { ...garanti(activite.tests?.[0], activite.id, 'Test'), label: activite.label }, reussite, echec: EMPTY_FLOW };
+  return { kind: 'test', test: { ...garanti(activite.test, activite.id, 'Test'), label: activite.label }, reussite, echec: EMPTY_FLOW };
 }
 
 /** Les pénitences de `actor` : chaque acte de son culte achève les Pénitences qu'il doit, ou, sans aucune due, lui offre de se

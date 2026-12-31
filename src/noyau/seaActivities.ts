@@ -116,7 +116,7 @@ export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaP
 /** Test d'une Activité en mer à compétence FIXE (MDG 80 l.11-27) ; le chemin générique dérive la
  *  sienne du héros (`travelActivitySpec`). Spec par ID (#1341). */
 function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee } | undefined {
-  if (def.resolver === 'seaChart') { const sk = def.tests?.[0]?.skill; return sk && { skill: sk }; }
+  if (def.resolver === 'seaChart') { const sk = def.test?.skill; return sk && { skill: sk }; }
   if (def.resolver === 'opportunityTrade') return { skill: commerceDOpportunite(cat).test.skill };
   return undefined;
 }
@@ -150,7 +150,7 @@ function eligibleSeaActivityPicks(get: Get, picks: Record<string, SeaActivityPic
 function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityPick, cat: Catalogue): BuiltCascadeStep | undefined {
   const chart = seaActivityTest(def, cat)!;
   const test: RollRequest['test'] = chart;
-  const difficulty = def.tests?.[0]?.difficulty ?? 'complexe';
+  const difficulty = garanti(def.test, def.id, 'Test de l’Activité').difficulty;
   return monoStep({
     id: `merActiviteCarte-${hero.id}`, kind: 'merActiviteCarte', actor: hero,
     label: composeRollLabel(hero, dataLabel(def.label), test, cat), difficulty, rollLabel: libelleDeRef('skills', chart.skill, undefined, cat),

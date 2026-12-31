@@ -86,6 +86,7 @@ export interface CascadeStepMeta {
     | import('../embuscade').ActeDEmbuscade
     | readonly { naturel: number; effectif: number }[]
     | import('../chasse').ActeDeTraque
+    | import('../reparationEnRoute').OuvrageAFinir
     | import('../intrigueFlow').ActeEnJeu
     | import('../interlude/activite').ActiviteEnCours
     | ArriveeDuDecor
@@ -143,7 +144,7 @@ export interface CascadeStepMeta {
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
-    | import('../../engine/types').Cuvee
+    | import('../../engine/brassage').Cuvee
     | import('./dialogue').ObjetEnJeu
     | LigneDeDR[]
     | ManeuverDefenseFreeze
@@ -300,6 +301,8 @@ export interface CascadeStepMeta {
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
+  /** L'ouvrage que cette étape finit, ses heures passées. #4987 */
+  ouvrageAFinir?: import('../reparationEnRoute').OuvrageAFinir;
   /** La Structure que répare l'étape, par l'id de son arête ; `reussie` : son Test l'est. AA 77 l.39 */
   structureAReparer?: string;
   reussie?: true;
@@ -358,6 +361,11 @@ export interface CascadeStepMeta {
   jetDeDotation?: import('../../engine/adresseDeCreation').AdresseDeCreation;
   /** La dotation du héros engagé dont l'étape jette un dé (`partyFlow.ts`). LDB 06 l.236, l.258 */
   dotationDeLEngage?: [import('../../data/schemas/grammaire/reference').TrappingRef];
+  /** La somme de `dotationDeLEngage` se prend à un compagnon. EDOC 145 l.1296 */
+  dotationVolee?: true;
+  /** Le prétiré dont l'étape offre un secret, et ceux déjà pris. EDOC 145 l.510 */
+  secretDuPretire?: import('../designations').IdDePretire;
+  secretsPris?: string[];
   /** La levée dont l'étape tire le lieu où elle se cache (`tourDeCampagne/levees.ts`). MyEdO/game#7467 */
   leveeCachee?: [Extract<Cloture, { verbe: 'leverDesCompagnies' }>];
   /** Le plan de carrière que l'étape reprend à la chute de son dé, dont `opsDeCle` est la clé (`delegationDuPlan.ts`).
@@ -509,7 +517,7 @@ export interface CascadeStepMeta {
   mondeCompagnie?: IdDeCompagnie;
   /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 75 l.280-282 */
   mondeObjet?: import('./dialogue').ObjetEnJeu;
-  mondeCuvee?: import('../../engine/types').Cuvee;
+  mondeCuvee?: import('../../engine/brassage').Cuvee;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),

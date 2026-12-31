@@ -17,6 +17,7 @@ import { castTestOf, lancementSansTest, testDuLancement } from '../engine/magic'
 import { effetsAgissants } from '../engine/suspension';
 import { DIFFICULTY_LADDER, estJete } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
@@ -61,7 +62,7 @@ export function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
       const { sauf, difficulty, contexte } = testDAgir?.avantUnTest ?? {};
       const garde = testDAgir?.avantUnTest && (!sauf || (teste?.skill && !sauf.some((s) => s === teste.skill?.id)))
         && (!difficulty || DIFFICULTY_LADDER.indexOf(rangDuTest) >= DIFFICULTY_LADDER.indexOf(difficulty)) && (!contexte || cadre === contexte);
-      return garde ? [{ porteur: id, label, tests: testDAgir.tests, ...(source ? { source } : {}) }] : [];
+      return garde ? [{ porteur: id, label, test: testDAgir.test, ...(source ? { source } : {}) }] : [];
     });
   });
 }
@@ -72,8 +73,8 @@ export function etapeDeGarde(get: Get, { etape, gardes: [garde, ...gardes] }: Te
   const { apresSuite, differeLaSuite, source, testDeScene } = etape.meta ?? {};
   return garanti(monoStep({
     id: `${etape.id}-garde-${garde.porteur}${gardes.length || ''}`, kind: etape.kind as GenreDEtape, icon: 'objet/consommable', label: t('turn.testDAgir', { label: garde.label }),
-    groupe: groupeDUnSeul(garanti(porteurParId(get(), garde.porteur), garde.porteur, 'porteur de la garde')), test: garde.tests.map(({ difficulty, ...voie }) => ({ test: voie, difficulty })),
-    difficulty: garde.tests[0].difficulty, ligne: {}, stake: enjeuDAgirMalgre(garde.source, cat),
+    groupe: groupeDUnSeul(garanti(porteurParId(get(), garde.porteur), garde.porteur, 'porteur de la garde')), test: voiesDuTestAuChoix(garde.test),
+    difficulty: garde.test.difficulty, ligne: {}, stake: enjeuDAgirMalgre(garde.source, cat),
     meta: { ...(apresSuite ? { apresSuite } : {}), ...(differeLaSuite ? { differeLaSuite } : {}), ...(source ? { source } : {}), ...(testDeScene ? { testDeScene } : {}), retenu: { etape, gardes } },
   }, cat), etape.id, 'garde du Test');
 }

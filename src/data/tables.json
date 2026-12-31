@@ -7403,14 +7403,12 @@
                 "ops": [
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "calme"
-                        },
-                        "difficulty": "accessible"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "accessible"
+                    },
                     "echec": [
                       {
                         "op": "loseTurn",
@@ -7420,14 +7418,12 @@
                   },
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "calme"
-                        },
-                        "difficulty": "accessible"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "accessible"
+                    },
                     "avantUnTest": {
                       "sauf": [
                         "calme",
@@ -8873,14 +8869,12 @@
                 "ops": [
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "calme"
-                        },
-                        "difficulty": "accessible"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "accessible"
+                    },
                     "echec": [
                       {
                         "op": "loseTurn",
@@ -8890,14 +8884,12 @@
                   },
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "calme"
-                        },
-                        "difficulty": "accessible"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "accessible"
+                    },
                     "avantUnTest": {
                       "sauf": [
                         "calme",
@@ -13749,14 +13741,12 @@
                   },
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "calme"
-                        },
-                        "difficulty": "intermediaire"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire"
+                    },
                     "avantUnTest": {
                       "difficulty": "complexe"
                     }

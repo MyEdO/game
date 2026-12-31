@@ -1046,8 +1046,8 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>): SequenceRound
     return figurantRow(get, idAdverse(p), p.opponentName, p.opponentValue, { test: { ...test, difficulty }, combatTest }, p.advantage?.[CAMP_OPPONENT] ?? ELAN_NUL);
   };
   // LDB 12 l.174
-  const etendu = seq.parametres.target != null ? { extendedDrTarget: seq.parametres.target } : {};
-  const rows = [{ ...tavernRow(get, p, challenger, game, choix), ...etendu }, { ...adverse(), ...etendu }];
+  const etendu = (camp: string) => (seq.parametres.target != null ? { extendedDrTarget: seq.parametres.target, extendedDrDone: seq.cumuls[camp] ?? 0 } : {});
+  const rows = [{ ...tavernRow(get, p, challenger, game, choix), ...etendu(CAMP_PLAYER) }, { ...adverse(), ...etendu(CAMP_OPPONENT) }];
   const band = bandStep({
     id: idDansLaSequence(get, TAVERN_ROUND_KIND), // id = ADRESSE ; la MANCHE voyage sur `meta.round` (#1852)
     kind: TAVERN_ROUND_KIND,

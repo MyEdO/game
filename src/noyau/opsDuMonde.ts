@@ -109,7 +109,7 @@ import { refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { avancerLaPiste } from './chasse';
-import { jouerLaRangee } from './rangeesDeTable';
+import { consequenceDeLaRangee, jouerLaRangee } from './rangeesDeTable';
 import { amenager } from './amenagements';
 import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
 import { choiceStep, sourceAuxFaces } from './rollSeam';
@@ -719,8 +719,9 @@ function jouerLeTirageCommun(get: Get, set: Set, lue: Extract<GameOp, { op: 'tir
   const enJeu = { ...(ctx.objet ? { objet: ctx.objet } : {}), ...(ctx.cuvee ? { cuvee: ctx.cuvee } : {}) };
   if (o.target) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros', undefined, enJeu)) get().ecrireAuJournal(e);
   else {
-    jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
-    jouerLaRangee(get, set, { ...rangee, ops: [] }, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], { referent: heroId, issue: ctx.issue });
+    const consequence = consequenceDeLaRangee(rangee, get().catalogue);
+    cloturer(get, set, applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }),
+      consequence ? [{ verbe: 'reprendreFlow', flow: consequence, porteur: { heroId, ...(rangee.id ? { source: rangee.id } : {}), pourSaCompagnie: true }, ...(rangee.label ? { label: rangee.label } : {}), ...(ctx.issue === undefined ? {} : { issue: ctx.issue }) }] : []);
   }
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, tableId, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, tableId, 'libellé de rangée')) })];
 }

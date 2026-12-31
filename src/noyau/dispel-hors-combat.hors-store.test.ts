@@ -74,7 +74,7 @@ describe('Dissipation permanente — hors combat (#461)', () => {
   it.each([['cible', 5, ['calme', 'langue'], false], ['cible', 97, ['calme', 'langue'], true], ['mage', 97, ['langue'], false]] as const)(
     'aux Vapeurs, le Sort que porte %s, Calme au dé %i : Tests %j, encore actif %s (VDM 75 l.211)', (porteur, calme, tests, actif) => {
       const vapeurs = { label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
-        testDAgir: { tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } } as unknown as NonNullable<Combatant['activeEffects']>[number];
+        testDAgir: { test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } } as unknown as NonNullable<Combatant['activeEffects']>[number];
       const effets = (id: string) => (id === porteur ? malediction(1, 'ennemi') ?? [] : []);
       banc.setState({ party: [mk('mage', { activeEffects: [vapeurs, ...effets('mage')] }), mk('cible', { talents: [], activeEffects: effets('cible') })] });
       banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');

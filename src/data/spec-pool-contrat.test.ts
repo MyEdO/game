@@ -138,14 +138,14 @@ describe('#1600 — spécialisations de Compétence au parse des Talents et des 
 
   it('Établir des cartes désigne Art (Dessin) par son id de catalogue', () => {
     const [cartes] = jugerSousCatalogue(catalogueDuProcessus(), () => activitiesSchema.parse([versDisque(activitiesJson.find((a) => a.id === 'etablir-cartes'))]));
-    const index = cartes.tests!.findIndex((t) => t.skill?.id === 'art');
-    expect(cartes.tests![index]?.skill).toEqual({ id: 'art', spec: 'dessin' });
+    const index = cartes.test!.ou!.findIndex((t) => t.skill?.id === 'art');
+    expect(cartes.test!.ou![index]?.skill).toEqual({ id: 'art', spec: 'dessin' });
 
     const activite = structuredClone(cartes);
-    activite.tests![index].skill!.spec = 'Dessin';
+    activite.test!.ou![index].skill!.spec = 'Dessin';
     expect(parserSousCatalogue(activitiesSchema, [activite], catalogueDuProcessus()).error?.issues).toEqual([
       expect.objectContaining({
-        path: [0, 'tests', index, 'skill', 'spec'],
+        path: [0, 'test', 'ou', index, 'skill', 'spec'],
         message: expect.stringMatching(/absente des spécialisations de « art » au catalogue/),
       }),
     ]);

@@ -46,7 +46,7 @@ import {
   testFixeDEquipageSchema,
   flowTestSchema,
   nommerCeQueTesteLeJet,
-  designeUneVoie,
+  testAuChoixSchema,
   decisionDuTestSchema,
   stakeRefSchema,
   champsDuDRAjoute,
@@ -81,7 +81,6 @@ import {
   exigerUnePorteeDAura,
   montantSchema,
   formuleParDRSchema,
-  sujetDuJetSchema,
   contreQuiSeTesterSchema,
   zoneShapeSchema,
   dimensionAuDRSchema,
@@ -450,16 +449,13 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     auxDeuxBouts: marquerProduit(nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema, test: z.lazy(() => flowTestSchema), echec: executeesDe(liens.op()) }), { radiusM: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, test: { label: 'Test' }, echec: { label: 'opérations de l’échec' } }), 'declarationsDOpsRecursives', 'teleport.auxDeuxBouts').optional(),
   }).refine((v) => !v.surLOccupant || v.auRoundSuivant, { path: ['surLOccupant'], message: '« surLOccupant » exige « auRoundSuivant » : une arrivée immédiate vise une case libre' })
     .refine((v) => !v.ensemble || v.auRoundSuivant, { path: ['ensemble'], message: '« ensemble » exige « auRoundSuivant » : le groupe se retrouve à la case où son premier est attendu' }), { op: { label: "opération"  }, metres: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, terrain: { label: "gêné par le terrain" }, depuisLeLanceur: { label: "à cette distance du lanceur", hint: "Absent : du téléporté" }, auRoundSuivant: { label: "arrive au Round suivant" }, ensemble: { label: "tout le groupe à la même case", hint: "En vue du lanceur, comptée du centre de la Zone" }, devie: { label: "Test de la cible adverse", hint: "Réussi, elle change sa destination de DR mètres" }, survolM: { label: "hauteur survolée (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, terrainsFermes: { label: "terrains fermés", hint: "Il n’en part ni n’y surgit, et ne traverse aucun mur", texte: { regime: "technique" } }, surLOccupant: { label: "sur qui occupe l’arrivée" }, surLesEngages: { label: "sur les ennemis Engagés" }, auxDeuxBouts: { label: "autour du départ et de l’arrivée" } }), 'declarationsDOpsRecursives', 'teleport'),
-  /** Le Test qui ouvre au porteur son tour, l'un des `tests` au choix, ou, avec `contre`, tout acte hostile envers l'auteur de
+  /** Le Test qui ouvre au porteur son tour, `test`, ou, avec `contre`, tout acte hostile envers l'auteur de
    *  l'op (`auteur`), et de l'auteur envers lui (`lunLAutre`). Raté, `echec` s'applique au porteur, un tour perdu au sien ; sans
    *  elle, il choisit au tour entre son Action et son Mouvement, et renonce à l'acte. LDB 71 l.35 ; VDM 51 l.90, l.106 ;
    *  TOS 28 l.13, l.89, l.190 */
   testDAgir: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('testDAgir'),
-    tests: listeSansCle(z.array(marquerProduit(nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, difficulty: difficultySchema }).superRefine((v, ctx) => {
-      nommerCeQueTesteLeJet(v, ctx);
-      designeUneVoie(v, ctx);
-    }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } }), 'declarationsDOpsRecursives', 'testDAgir.tests')).min(1)),
+    test: testAuChoixSchema,
     contre: contreQuiSeTesterSchema.optional(),
     echec: executeesDe(liens.op()).optional(),
     /** Hors combat, avant un Test que le porteur entreprend. VDM 75 l.86, l.211, l.391 */
@@ -471,7 +467,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
   }).superRefine((o, ctx) => {
     if (o.avantUnTest && (o.contre || o.echec)) ctx.addIssue({ code: 'custom', path: ['avantUnTest'], message: '« avantUnTest » se joue seul : son échec fait manquer le Test, et il ne garde ni un tour ni un acte hostile.' });
   }), {
-    op: { label: 'opération' }, tests: { label: 'Tests au choix' },
+    op: { label: 'opération' }, test: { label: 'Test' },
     contre: { label: 'avant un acte hostile', hint: 'Absent : au début du tour' },
     avantUnTest: { label: 'avant un Test hors combat', hint: 'Raté, il fait manquer le Test' },
     echec: { label: 'opérations de l’échec', hint: 'Absentes : l’Action ou le Mouvement, au choix' }, durationRounds: META_D_ECHEANCE.durationRounds,

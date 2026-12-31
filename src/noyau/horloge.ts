@@ -3,7 +3,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, pushReveal } from './effets/journal';
 import { fireScheduledEffects } from './effets/effets';
-import { MAIN_RENDUE } from './effets/marche';
+import { jouerFlowEntier, MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
 import {
   echeancesDuPas,
   type EcheanceDHorloge,
@@ -74,6 +74,7 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes, campeurs) => {
+      const aLEntree = comptePorteursDeSuite(get());
       doublerLaVieDesInvoques(get, set, minutes);
       daterLesPosesSansHeure(get, set);
       const echeances = echeancesDuPas(get, minutes, campeurs);
@@ -89,6 +90,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
       fireScheduledEffects(get, set);
       if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes, retenues: [] }]);
       else jouerLesEcheances(get, set, echeances, minutes, []);
+      return comptePorteursDeSuite(get()) > aLEntree ? MAIN_RENDUE : undefined;
     },
   } satisfies FabriqueDuNoyau;
 }
@@ -230,8 +232,7 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
       }
     }
     if (!reprise?.apresLHorloge) {
-      get().avancerLHorloge(minutes);
-      if (comptePorteursDeSuite(get()) > avant) {
+      if (get().avancerLHorloge(minutes) === MAIN_RENDUE) {
         confierLaSuite(set, [{ ...suite, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
         return;
       }
@@ -246,7 +247,11 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
   }
 }
 
-const avancerAvecEntretien = (...args: Parameters<typeof avanceAvecEntretien>): void => jusquAuBout(avanceAvecEntretien(...args));
+function avancerAvecEntretien(get: Get, ...suite: Parameters<typeof avanceAvecEntretien> extends [Get, ...infer S] ? S : never): SignalDeSuite {
+  const avant = comptePorteursDeSuite(get());
+  jusquAuBout(avanceAvecEntretien(get, ...suite));
+  return comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
+}
 
 function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: readonly ContagionSpec[]): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
@@ -344,7 +349,7 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
       const pas = pasDeLAttente(get, sure);
       minutes = sure < minutes && pas.duree === sure ? 0 : minutes - pas.duree;
       echeance = pas.echeance;
-      get().avancerLeTemps(pas.duree);
+      jouerFlowEntier(get().avancerLeTemps(pas.duree));
     }
     // Une bande d'entretien peut tenir la main sans porter de suite elle-même.
     if (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien) {
@@ -369,10 +374,10 @@ export function creerActionsDHorloge(get: Get, set: Set) {
 export const TABLES = {
   clotures: {
     /** L'horloge avance APRÈS le Flow de son site — verbe de CLÔTURE (#1508). */
-    avancerHorloge: (get, _set, c) => get().avancerLeTemps(c.minutes),
+    avancerHorloge: (get, _set, c) => { jouerFlowEntier(get().avancerLeTemps(c.minutes)); },
     echeancesDHorloge: (get, set, c) => jouerLesEcheances(get, set, c.restantes, c.minutes, c.retenues),
     reprendreEntretienDesRounds: (get, set, { reprise }) => { reprendreEntretienDesRounds(get, set, reprise); },
     poursuivreLAttente: (get, set, c) => poursuivreLAttente(get, set, c.minutes, c.echeance),
-    reprendreEntretienDeLHorloge: (get, set, c) => avancerAvecEntretien(get, set, c.restantes ?? 0, c),
+    reprendreEntretienDeLHorloge: (get, set, c) => { jouerFlowEntier(avancerAvecEntretien(get, set, c.restantes ?? 0, c)); },
   },
 } satisfies FragmentDeTables;

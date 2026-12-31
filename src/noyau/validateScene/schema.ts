@@ -6,7 +6,8 @@ import { sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { worldMapSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { ouvrirPortees, porteesDesignees } from '../../data/schemas/grammaire/collection-cle';
 import { metaDesChamps, nommerChamps } from '../../data/schemas/grammaire/meta';
-import { LIEUX_DU_PROJET } from '../../data/schemas/grammaire/route';
+import type { PorteeLocale } from '../../data/schemas/grammaire/ref';
+import { LIEUX_DU_PROJET, REGIONS_DU_PROJET, ROUTES_DU_PROJET } from '../../data/schemas/grammaire/route';
 import { OBJETS_DU_PROJET } from '../../data/schemas/grammaire/valeurs/objets';
 import { cheminLisible, validerFormeVivante, type ElementDeLieu, type Faute, type SegmentDeLieu } from '../../data/schemas/validate';
 import type { Scene } from '../monde/scene';
@@ -24,7 +25,7 @@ type ProjetAutour = { readonly narratif?: NarratifBlock; readonly worldMap?: Wor
 const verdictsDeSchema = memoByRefDeps<object, readonly Faute[] | null>();
 export const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue, { narratif, worldMap }: ProjetAutour): readonly Faute[] | null =>
   verdictsDeSchema(objet, [schema, cat, narratif, worldMap], () => {
-    const autour = { ...(narratif ? { narratif: { objets: narratif.objets } } : {}), ...(worldMap ? { worldMap: { places: worldMap.places } } : {}) };
+    const autour = { ...(narratif ? { narratif: { objets: narratif.objets } } : {}), ...(worldMap ? { worldMap: { places: worldMap.places, regions: worldMap.regions, routes: worldMap.routes } } : {}) };
     const fautes = (validerFormeVivante(sousLesPorteesDuProjet(schema, narratif !== undefined), { ...autour, valeur: objet }, cat)?.fautes ?? [])
       .filter((f) => f.chemin[0] === 'valeur')
       .map((f) => ({ ...f, chemin: f.chemin.slice(1), lieu: f.lieu.slice(1) }));
@@ -32,8 +33,9 @@ export const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue,
   });
 
 /** `schema` sous les portées que la racine du projet (`projetSchema`) ouvre et qu'il désigne (`porteesDesignees`), à
- *  leur collection au projet : la valeur validée sous `valeur`, les lieux de la carte sous `worldMap.places` (`LIEUX_DU_PROJET`), et, sous un narratif
- *  (`avecObjets`), les objets de la campagne sous `narratif.objets` (`OBJETS_DU_PROJET`). */
+ *  leur collection au projet : la valeur validée sous `valeur`, les lieux, les régions et les routes de la carte sous
+ *  `worldMap` (`PORTEES_DE_LA_CARTE`), et, sous un narratif (`avecObjets`), les objets de la campagne sous `narratif.objets` (`OBJETS_DU_PROJET`). */
+const PORTEES_DE_LA_CARTE: readonly PorteeLocale[] = [LIEUX_DU_PROJET, REGIONS_DU_PROJET, ROUTES_DU_PROJET];
 const OUVREURS_DU_PROJET = new Map<z.ZodType, Map<boolean, z.ZodType>>();
 function sousLesPorteesDuProjet(schema: z.ZodType, avecObjets: boolean): z.ZodType {
   const siens = OUVREURS_DU_PROJET.get(schema) ?? new Map<boolean, z.ZodType>();
@@ -41,10 +43,12 @@ function sousLesPorteesDuProjet(schema: z.ZodType, avecObjets: boolean): z.ZodTy
   const connu = siens.get(avecObjets);
   if (connu) return connu;
   const narratif = nommerChamps(z.strictObject({ objets: narratifSchema.shape.objets }), { objets: metaNarratif.objets });
-  const worldMap = nommerChamps(z.strictObject({ places: worldMapSchema.shape.places }), { places: metaDesChamps(worldMapSchema, { exigees: true }).places });
+  const { places, regions, routes } = worldMapSchema.shape;
+  const metaDeLaCarte = metaDesChamps(worldMapSchema, { exigees: true });
+  const worldMap = nommerChamps(z.strictObject({ places, regions, routes }), { places: metaDeLaCarte.places, regions: metaDeLaCarte.regions, routes: metaDeLaCarte.routes });
   const racine = nommerChamps(z.strictObject({ narratif: narratif.optional(), worldMap: worldMap.optional(), valeur: schema }), { narratif: { label: 'Bloc narratif' }, worldMap: { label: 'Carte du monde' }, valeur: { label: 'valeur' } });
   const designees = porteesDesignees(schema);
-  const ouvreur = ouvrirPortees(racine, (avecObjets ? [OBJETS_DU_PROJET, LIEUX_DU_PROJET] : [LIEUX_DU_PROJET]).filter((portee) => designees.has(portee)));
+  const ouvreur = ouvrirPortees(racine, [...(avecObjets ? [OBJETS_DU_PROJET] : []), ...PORTEES_DE_LA_CARTE].filter((portee) => designees.has(portee)));
   siens.set(avecObjets, ouvreur);
   return ouvreur;
 }

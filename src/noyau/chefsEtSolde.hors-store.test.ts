@@ -215,7 +215,7 @@ describe('la solde sous les gardes (VDM 75 l.211)', () => {
     });
     try {
       mener(o, 10);
-      for (const h of o.partie.etat().party) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+      for (const h of o.partie.etat().party) applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
       tour(o, groupeDe(o));
       tour(o, groupeDe(o));
       expect([vus.slice(-2), nombreDHommes(compagnieParId(o.partie.etat(), groupeDe(o))!.effectif)]).toEqual([['commandement', 'calme'], restent]);

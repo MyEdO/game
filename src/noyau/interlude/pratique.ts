@@ -127,7 +127,7 @@ export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDAct
   } else if (def.resolver === 'ritualFocus') {
     ouvrirLeRituel(get, set, heros, garanti(entreeDe('spells', c.cibles.spellId, get().catalogue), heroId, 'Rituel composé'), { activite: def.id, cibleId: c.cibles.animalUid });
   } else {
-    const avant = def.resolver === 'income' && !def.tests?.length && c.cibles.sourceId === undefined && heros.career
+    const avant = def.resolver === 'income' && !def.test && c.cibles.sourceId === undefined && heros.career
       ? entreeDe('careers', heros.career, get().catalogue)?.avantLesRevenus : undefined;
     if (avant) prendreApresLeTirage(get, set, heroId, def, avant);
     else openCatalogActivity(get, set, heroId, def, c.cibles);

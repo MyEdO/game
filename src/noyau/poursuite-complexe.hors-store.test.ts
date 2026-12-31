@@ -32,7 +32,7 @@ const catalogue = catalogueDuBanc({ 'poursuite-complexe': true });
 const REGLE = garanti(entreeDe('regles', 'poursuite', catalogue)?.courseComplexe, 'poursuite', 'course complexe');
 
 /** Les Vapeurs. VDM 75 l.211 */
-const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 
 /** Les graines que joue chaque milieu. */
 const GRAINES = Number(process.env.GRAINES ?? 2);

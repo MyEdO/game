@@ -27,7 +27,7 @@ const competence = (id: string, characteristic: 'agilite' | 'force') => ({ type:
 const enjeu = (id: string) => ({ type: 'stakes' as const, id, label: id, cascade: 'combat' as const, source });
 const coureurAPied = (id: string, poursuite: object, champs: object = {}) => ({ type: 'talents' as const, id, label: id, max: null, test: null, source, combat: { poursuite }, ...champs });
 /** Les Vapeurs. VDM 75 l.211 */
-const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 /** Rangée 1 : deux Tests au choix ; 2 : un Test par rôle ; 3 : celui de l'allure ; 4 : celui que sert la corde. */
 const catalogue = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,

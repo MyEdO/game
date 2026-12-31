@@ -6,7 +6,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import type { BrassageDePotion, VoieDeBrassage } from '../data/schemas/grammaire/fabrication';
 import type { OuvrageFixe } from '../data/schemas/grammaire/ouvrage';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -19,6 +19,10 @@ import { toBrass } from './money';
 import { ouvrageFixeDe } from './ouvrages';
 import { possesses } from './skills';
 import type { Combatant, ItemInstance } from './types';
+
+/** La cuvée qu'un Test de brassage vient de trancher : la potion, ce qu'en gardent ses doses, celles que ses Talents y ajoutent, si
+ *  sa voie se passe de laboratoire, et le Talent qui ne la fait durer qu'un interlude. VDM 75 l.280-282 ; CRB 021 l.149, l.482 */
+export interface Cuvee { potion: Id<'trapping'>; preparee: NonNullable<ItemInstance['preparee']>; dosesEnPlus?: number; sansAtelier?: true; concoction?: string }
 
 /** `def` brasse-t-elle une potion ? VDM 13 l.30 */
 export const brasse = ({ ouvrage }: Pick<ActivityDef, 'ouvrage'>): boolean => ouvrage?.cote === 'brassage';

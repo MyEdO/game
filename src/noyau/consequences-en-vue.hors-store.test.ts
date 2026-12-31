@@ -93,7 +93,7 @@ describe('une rangée de bande que sa garde fait manquer (VDM 75 l.211)', () => 
   it('garde ses faits sur sa rangée', () => {
     seedBattleRng(42);
     get().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
-    applyEffects(get, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'h-artur', ops: [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as never] }], undefined, undefined, { heroId: 'h-artur' });
+    applyEffects(get, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'h-artur', ops: [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as never] }], undefined, undefined, { heroId: 'h-artur' });
     banc.setState({ travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { 'h-artur': { activityId: 'plein-air' } } } } as never);
     startCascade(get, banc.setState, { title: fixtureText('Étape'), purpose: 'travelDay', steps: buildStageSteps(get, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteEnBande') });
     imposerLesD100(1, 100);

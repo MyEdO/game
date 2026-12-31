@@ -7,7 +7,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { ActivityDef, VoieDActivite } from '../../engine/activities';
-import { metiersAppris } from '../../engine/activities';
+import { competencesApprises } from '../../engine/activities';
 import {
   activitesDuBrassage,
   brassageDe,
@@ -55,7 +55,7 @@ const talentsLibres = (h: Combatant, cat: Catalogue): string[] =>
  *  puis les objets. VDM 75 l.238-247, l.312 */
 function refusDeLaVoie(s: EtatDInterlude, h: Combatant, def: ActivityDef, voie: VoieDeBrassage, potion: string | undefined, parTalent: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  const sues = metiersAppris(h, { tests: [{ skill: voie.skill }] });
+  const sues = competencesApprises(h, [voie]);
   if (!sues.length) return { motif: 'craftNoSkill', qui: nomDe(h) };
   if (parTalent !== undefined) {
     const concoction = concoctionsDe(h, cat).find((x) => x.talent === parTalent)?.ouvrages;
@@ -146,7 +146,7 @@ export function voiesDuBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDe
     return polarite ? [{ label: refLabel('qualities', { id: q.id }, undefined, cat), dr: polarite === 'defaut' ? -drDuLaboratoire : drDuLaboratoire, famille: 'jet', ref: { category: 'qualities', id: q.id } }] : [];
   }) : [];
   return {
-    voies: metiersAppris(h, { tests: [{ skill: voie.skill }] }).map(({ id, spec }) =>
+    voies: competencesApprises(h, [voie]).map(({ id, spec }) =>
       ({ ...voieALAtelier(s, h, { skill: spec === undefined ? { id } : { id, spec } }), ...(brassage ? { difficulty: voie.difficulties[brassage.instabilite] } : {}) })),
     surLeDR: [
       ...(brassage?.dr && potion !== undefined ? [{ label: t('ligne.potionBrassee'), dr: brassage.dr, famille: 'jet' as const, ref: { category: 'trappings' as const, id: potion } }] : []),

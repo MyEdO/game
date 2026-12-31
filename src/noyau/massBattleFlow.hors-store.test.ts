@@ -566,7 +566,7 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
       'activities.json': [
         ...livre['activities.json']!,
         scene(id, 'Survol du banc', 'test', {
-          tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }], generalDownOn: 'stupefying',
+          test: { characteristic: 'initiative', difficulty: 'intermediaire' }, generalDownOn: 'stupefying',
           issues: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
         }),
       ],
@@ -924,7 +924,7 @@ describe('les gardes d’un Test de bataille (VDM 75 l.211)', () => {
     genres[genre]();
     const e = etape()!;
     expect(e.kind).toBe(genre);
-    if (calme !== undefined) for (const h of banc.getState().party) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    if (calme !== undefined) for (const h of banc.getState().party) applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
     jeterAuDR(dr);
     if (calme !== undefined) {
       expect(etape()?.teste).toEqual({ skill: { id: 'calme' } });
@@ -971,7 +971,7 @@ describe('Tenez votre position (ADE II 29 l.52) — Point de rupture + bonus cum
     openHold(0, 0, 2);
     const [a, b] = banc.getState().party.map((h) => h.id);
     retenir(a, b);
-    for (const h of banc.getState().party) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    for (const h of banc.getState().party) applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
     jeterAuDR(1);
     expect(etape()?.teste).toEqual({ skill: { id: 'calme' } });
     jeterAuDR(calme);
@@ -1565,7 +1565,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 29 l.200-213)
     const facteur: Facteur = { id: EVENT.id, min: 1, max: 10, label: 'Facteur du banc', desc: 'Il pèse.', source, ...autres, ...(fin ? { fin: { scene: { id: sceneId('lever-le-facteur') }, ...fin } } : {}) };
     banc.recomposer(catalogueDeTest({
       ...livre,
-      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { tests: [testDe('corps-a-corps')], ...champs })],
+      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { test: testDe('corps-a-corps'), ...champs })],
       'mass-battle.json': { ...table, hazards: { die: { n: 1, sides: 10 }, entries: [facteur] } },
       'stakes.json': [...livre['stakes.json']!, ...['bataille-fin-de-round', 'bataille-troupe'].map((id) => ({
         id, type: 'stakes' as const, label: id, cascade: 'combat' as const, template: 'Subir le facteur du banc.', form: 'descripteur' as const, source, entryCategory: 'massBattleHazards' as const,

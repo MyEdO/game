@@ -13,6 +13,7 @@ import { garanti } from '../../../../lib/garanti';
 import { libelleDeDifficulte } from '../../../../engine/types';
 import { coeurDeLaPartie } from '../../../../data/schemas/catalogue/catalogue';
 import { type MotsDesOps, humanizeOp } from '../../humanize';
+import { voiesDuTestAuChoix } from '../../../../engine/voiesDuTest';
 
 export const MOTS_DES_ETATS = {
   condition: (o, cat) => {
@@ -55,7 +56,7 @@ export const MOTS_DES_ETATS = {
     + (o.etapes ? t('codex.op.vivresAssures.etapes', { n: o.etapes }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   loseTurn: (o) => t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) }) + (o.count === undefined ? '' : t('codex.op.perd.tours', { n: o.count, s: pluriel(o.count) })),
   testDAgir: (o, cat) => {
-    const tests = o.tests.map((x) => `${garanti(testSkillLabel(x, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(x.difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
+    const tests = voiesDuTestAuChoix(o.test).map(({ test, difficulty }) => `${garanti(testSkillLabel(test, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
     if (o.avantUnTest) {
       const { sauf, difficulty, contexte } = o.avantUnTest;
       return t('codex.op.testDAgir.avantUnTest', { tests })

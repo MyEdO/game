@@ -58,7 +58,7 @@ export function franchirLEntree(get: Get, set: SetFn, entree: NatureDEntree, ges
       const cle = cleDeLEntree(e);
       if (!e.retient || e.flow.kind !== 'test' || h.infractionsConsenties?.includes(cle)) continue;
       const { joue, difficulty } = resoudreFlowTest(e.flow.test, { cc: combatConditionCtx(h, { now: get().gameTime, catalogue: cat }, faitsDuLieu(get)), sujet: h, catalogue: cat });
-      const etape = joue && etapeDeGarde(get, h, { label: t('fenetre.avantDEntrer'), tests: [{ ...idsDuNoeud(e.flow, cat), difficulty }], stake: enjeuDAgirMalgre(e.source, cat) },
+      const etape = joue && etapeDeGarde(get, h, { label: t('fenetre.avantDEntrer'), test: { ...idsDuNoeud(e.flow, cat), difficulty }, stake: enjeuDAgirMalgre(e.source, cat) },
         { source: e.source, consentements: [cle], gestesFermes: [cle], geste });
       if (!etape) continue;
       const surface = surfaceDeLEtape(get, etape);

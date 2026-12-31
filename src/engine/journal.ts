@@ -770,7 +770,7 @@ export type RaisonDuRefus =
   | { motif: 'attelageSousLeMinimum'; vehicule: NomDeDonnee; n: number; minimum: number }
   | { motif: 'beteHorsDEtat'; bete: NomDeDonnee }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
-  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'objetHorsDuMonde' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
+  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'rangementNonAdmis' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'objetHorsDuMonde' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
   | { motif: 'hommeDeMainSEquipe' | 'acheteDeSaSolde'; qui: NomDeDonnee }
   | { motif: 'armureNeVaPas' | 'stowTooBig' | 'bienDeLHomme'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
@@ -1247,6 +1247,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'repasDuTalent'; porteur: PlayerText; nourri: boolean; siens: readonly PlayerText[] }
   /** L'allié `allie` de `nom` disparu. Lustria 83 l.116 */
   | { sorte: 'alliePerdu'; nom: PlayerText; allie: PlayerText }
+  /** Le secret que `nom`, prétiré, prend à son engagement. EDOC 145 l.508 */
+  | { sorte: 'secret'; nom: PlayerText; secret: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
   /** Un enfant que conçoivent `mere` et `pere`, ou qui leur naît, de son `sexe`. LDB 43 l.50 */
   | { sorte: 'enfant'; mere: PlayerText; pere: PlayerText; sexe?: Sexe }

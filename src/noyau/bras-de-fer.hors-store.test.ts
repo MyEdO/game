@@ -133,7 +133,7 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
   it('aux Vapeurs, l’arrivante passe un Calme avant son Intimidation, la tenante aucun avant sa réponse (VDM 75 l.211)', () => {
     const { o, jets, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 5 });
     try {
-      arriveeAD(o, GUILDE, LIGUE, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: {} } as unknown as GameOp]);
+      arriveeAD(o, GUILDE, LIGUE, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: {} } as unknown as GameOp]);
       expect(jets.map((j) => [j.competence, j.porteur])).toEqual([['intimidation', 'a1'], ['calme', 'a1'], ['calme', 't1']]);
     } finally {
       fermer();

@@ -1,4 +1,4 @@
-import type { Cuvee } from '../../engine/types';
+import type { Cuvee } from '../../engine/brassage';
 import type { FacesDeNaissance } from '../../engine/dice';
 import type { ActiviteDuTest } from '../../engine/flowCore';
 import type { Dialogue } from '../monde/scene';

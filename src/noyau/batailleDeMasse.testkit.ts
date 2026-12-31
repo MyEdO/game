@@ -37,7 +37,7 @@ const activite = (
 const preparation = (id: string, label: string, champs: Partial<Activite>): Activite =>
   activite(id, label, 'bataille', { stake: label, stakeForm: 'descripteur', ...champs });
 export const scene = (id: string, label: string, sceneKind: Activite['sceneKind'], champs: Partial<Activite> = {}): Activite =>
-  activite(id, label, 'bataille-round', { sceneKind, ...(champs.tests ? { stake: label, stakeForm: 'descripteur' } : {}), ...champs });
+  activite(id, label, 'bataille-round', { sceneKind, ...(champs.test ? { stake: label, stakeForm: 'descripteur' } : {}), ...champs });
 
 const combatDeRound = reussite(effet('might', -1, 'ennemi', 'perHit'), effet('might', -2, 'ennemi', 'perKill'));
 const competenceDeBataille = (id: string, characteristic: CharKey) => ({
@@ -98,44 +98,44 @@ export const catalogueDeBataille = catalogueDeTest({
   ],
   'activities.json': [
     preparation('inspire', 'Discours inspirant', {
-      tests: [testDe('commandement')], difficultyFrom: { gap: 'armyMight', roundTo: 10 },
+      test: testDe('commandement'), difficultyFrom: { gap: 'armyMight', roundTo: 10 },
       issues: [reussite(effet('firstRoundBonus', 10))],
     }),
     preparation('planification', 'Planification', {
-      tests: [testDe('savoir', 'guerre')], assisted: true, grantsFlag: 'planned', testModFrom: 'planningBonus',
+      test: testDe('savoir', 'guerre'), assisted: true, grantsFlag: 'planned', testModFrom: 'planningBonus',
       issues: selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20)),
     }),
     preparation('infiltration', 'Infiltration', {
-      tests: [testDe('discretion'), testDe('perception')], combined: true, requires: ['planned'],
+      test: testDe('discretion'), combined: testDe('perception'), requires: ['planned'],
       issues: [reussite(effet('planningBonus', 20))],
     }),
     preparation('rassembler-des-forces', 'Rassembler des forces', {
-      tests: [testDe('commandement'), testDe('charme'), testDe('intimidation')],
+      test: { ...testDe('commandement'), ou: [testDe('charme'), testDe('intimidation')] },
       issues: [
         ...selonLePalier(effet('startMight', 5, 'allie'), effet('startMight', 10, 'allie')),
         { on: 'echec', palier: 'stupefiant', battle: [effet('startMight', -10, 'allie')] },
       ],
     }),
     preparation('reperage', 'Repérage', {
-      tests: [testDe('chevaucher'), testDe('perception')], combined: true, grantsFlag: 'scouted',
+      test: testDe('chevaucher'), combined: testDe('perception'), grantsFlag: 'scouted',
       issues: [reussite(effet('planningBonus', 10))],
     }),
     preparation('sabotage', 'Sabotage', {
-      tests: [testDe('discretion'), testDe('divertissement')], requires: ['scouted'],
+      test: { ...testDe('discretion'), ou: [testDe('divertissement')] }, requires: ['scouted'],
       issues: selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi')),
     }),
     scene('motivation', 'Motivation', 'test', {
-      tests: [testDe('commandement'), testDe('intimidation'), testDe('charme')],
+      test: { ...testDe('commandement'), ou: [testDe('intimidation'), testDe('charme')] },
       issues: [reussite(effet('might', 1, 'allie', 'perDR'))],
     }),
     scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, issues: [combatDeRound] }),
     scene('tenez-votre-position', 'Tenez votre position', 'hold', {
-      rounds: 5, tests: [testDe('corps-a-corps'), testDe('athletisme')],
+      rounds: 5, test: { ...testDe('corps-a-corps'), ou: [testDe('athletisme')] },
       hold: { breakpoint: 10, maxRounds: 5, enemyBonusPerHold: 10 },
       issues: [reussite(effet('might', -2, 'ennemi'))],
     }),
     scene('compte-a-rebours', 'Compte à rebours', 'test', {
-      rounds: 3, tests: [testDe('corps-a-corps'), testDe('athletisme')],
+      rounds: 3, test: { ...testDe('corps-a-corps'), ou: [testDe('athletisme')] },
       issues: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
     }),
     scene('percee', 'Percée', 'combat', {
@@ -145,14 +145,14 @@ export const catalogueDeBataille = catalogueDeTest({
       ],
     }),
     scene('ligne-de-mire', 'Ligne de mire', 'test', {
-      tests: [testDe('corps-a-corps'), testDe('projectiles')], generalDownOn: 'success',
+      test: { ...testDe('corps-a-corps'), ou: [testDe('projectiles')] }, generalDownOn: 'success',
       issues: [
         reussite(effet('might', -5, 'ennemi')),
         { ...reussite(effet('might', -5, 'ennemi')), when: 'generalDown' },
       ],
     }),
     scene('survol', 'Survol', 'test', {
-      tests: [testDe('chevaucher')], generalDownOn: 'stupefying',
+      test: testDe('chevaucher'), generalDownOn: 'stupefying',
       issues: [
         reussite(effet('might', -5, 'ennemi')),
         { ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' },
@@ -168,9 +168,9 @@ export const catalogueDeBataille = catalogueDeTest({
       ],
     }),
     scene('intrus', 'Intrus', 'threat', { threat: { penalty: -20 } }),
-    scene('rassemblement', 'Rassemblement', 'rally', { tests: [testDe('resistance')] }),
+    scene('rassemblement', 'Rassemblement', 'rally', { test: testDe('resistance') }),
     activite('exercice-au-camp', 'Exercice au camp', 'interlude', {
-      tests: [testDe('athletisme')], stake: 'Faire un exercice au camp', stakeForm: 'descripteur',
+      test: testDe('athletisme'), stake: 'Faire un exercice au camp', stakeForm: 'descripteur',
     }),
   ],
   'mass-battle.json': {

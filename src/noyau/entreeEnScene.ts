@@ -31,7 +31,6 @@ import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
 import { sceneApresLeCombat } from './monde/zones';
 import { resetFields } from './stateFields';
-import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import { lieuDeLaScene } from './worldMap';
 import { refusDesCompagniesDeDepart } from './tourDeCampagne/departs';
@@ -215,7 +214,6 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const meneur = meneurDuMonde(get());
     if (meneur) emettreLeDeplacement(get, set, meneur);
     if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
-    get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
     bus.emit(EVT.SCENE_DIRTY);
     // Point de reprise de l'hôte (`EVT.ARRIVEE_EN_SCENE`) AVANT qu'une rencontre ne démarre le combat.
     arriverEnScene(get, set, false)();

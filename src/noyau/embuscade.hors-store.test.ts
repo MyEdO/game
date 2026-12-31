@@ -63,7 +63,7 @@ import type { WorldMap } from './worldMap';
 const [X, Y, Z] = ['x', 'y', 'z'].map((id) => lieuDeTest(`embuscade-${id}`));
 const XY = 'embuscade-xy';
 /** Les Vapeurs. VDM 75 l.211 */
-const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const DETROUSSEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { detrousser: 1 }, portee: 10 } };
 const jeuDesBandes = (reglage: Partial<ReglageDuTour> = {}): JeuOuvert => {
   const j = jeu({ ...REGLAGE, duree: 200, rencontres: 'resumees', ...reglage });

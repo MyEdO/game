@@ -181,7 +181,7 @@ function aiderLesOuvrages(get: Get, set: Set): void {
     const { lines, flows } = total >= ouvrage.cible ? acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe, 0) : { lines: [cumulerLOuvrage({ proprietaire, ouvrage }, total, false, cat)], flows: [] };
     set(touchActors(get()));
     get().ecrireAuJournal(lines);
-    for (const flow of flows) jouerFlowEntier(runFlow(get, set, flow, def.label, { heroId: proprietaire.id, activite: def.id }));
+    jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: flows }, def.label, { heroId: proprietaire.id, activite: def.id }));
   }
 }
 

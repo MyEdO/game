@@ -18,7 +18,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 /** Les Vapeurs. VDM 75 l.211 */
-const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');
 const [TRICHE, LECTURE, FORCE] = ['triche-de-test', 'lecture-de-test', 'force-de-test'];

@@ -259,7 +259,7 @@ describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 
     const CHASSE = 'chasse-de-fixture';
     const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
       ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
-      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, source: { book: 'livre-de-base', page: 1 } }],
     } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', camp: 'groupe' })] } });
     banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,

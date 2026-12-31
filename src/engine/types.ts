@@ -180,9 +180,6 @@ export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as cons
 export type Availability = (typeof AVAILABILITIES)[number];
 /** L'objet d'un ouvrage : un Équipement du catalogue, ou un engin de siège. LDB 23 l.74 ; DPG 33 l.29 */
 export interface ObjetOuvre { type: 'trapping' | 'engin'; id: string }
-/** La cuvée qu'un Test de brassage vient de trancher : la potion, ce qu'en gardent ses doses, celles que ses Talents y ajoutent, si
- *  sa voie se passe de laboratoire, et le Talent qui ne la fait durer qu'un interlude. VDM 75 l.280-282 ; CRB 021 l.149, l.482 */
-export interface Cuvee { potion: Id<'trapping'>; preparee: NonNullable<ItemInstance['preparee']>; dosesEnPlus?: number; sansAtelier?: true; concoction?: string }
 /** Un ouvrage qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`) : l'Activité qui l'a engagé, ses DR réunis
  *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une rune sur un objet possédé
  *  (`rune`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.74-100 ; LSS 42 l.15-73 ; DPG 33 l.7 */
@@ -903,9 +900,9 @@ export interface EffectSource {
   exemplaire?: string;
 }
 
-/** Les Tests au choix que l'op `testDAgir` exige, leur échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
+/** Le Test que l'op `testDAgir` exige, son échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
 export interface TestDAgir {
-  tests: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['tests'];
+  test: import('../data/schemas/grammaire/mecanique/tests').TestAuChoix;
   contre?: string;
   reciproque?: true;
   avantUnTest?: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['avantUnTest'];
@@ -1616,6 +1613,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   derivedWeapon?: Weapon;
   /** #2967 */
   apparence?: string;
+  /** L'emplacement de la garde-robe où son porteur le range hors des mains ; absent, celui de son trapping. #3441 */
+  rangement?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.116 */
   sortLie?: string;
   /** Grimoire (`isGrimoire`) : ids des Sorts, ou du Rituel, qu'il contient ; absent, le contenu reste à écrire. VDM 76 l.21-29 */
@@ -1743,8 +1742,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.201 */
   inapercu?: { jusquA?: number };
-  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée ; `vieDeLEsprit` : ce qu'il
-   *  lui restait à vivre quand on l'a liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 63 l.214 ; HEPG 37 l.13 ; VDM 12 l.105 */
+  /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée ; `vieDeLEsprit` : ce qu'il lui restait à vivre quand on l'a liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 63 l.214 ; HEPG 37 l.13 ; VDM 12 l.105 */
   etat?: { id: string; jusquA?: number; esprit?: string; vieDeLEsprit?: { minutes: number; dureeDouble?: import('./flowCore').Condition } };
   /** Qui a lié à l'objet l'esprit de son `etat`. VDM 77 l.29 */
   lieurDeLEsprit?: string;

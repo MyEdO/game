@@ -1,5 +1,5 @@
 import { herosDeLInterlude } from '../compagnies';
-import { activitesDuBrassage, brassageDe, ingredientsUtilisables, prixDesIngredients, voieDeBrassage } from '../../engine/brassage';
+import { activitesDuBrassage, brassageDe, type Cuvee, ingredientsUtilisables, prixDesIngredients, voieDeBrassage } from '../../engine/brassage';
 import { brassageCompose } from '../verdictsDInterlude/brassage';
 import type { ModLine } from '../../engine/combat';
 import { touchActors } from '../combatOrParty';
@@ -96,7 +96,7 @@ import { testDeRegle } from '../../engine/reglesChiffrees';
 import type { TestNomme } from '../../engine/reglesChiffrees';
 import { conservationSchema } from '../../data/schemas/grammaire/valeurs/recolte';
 import { idDObjet, objetOuvre, qualitesALaNaissance } from '../../data/schemas/catalogue/objets';
-import type { Combatant, Cuvee, Difficulty, ItemInstance, ObjetOuvre, OuvrageEnCours, SkillInstance, EffectSource } from '../../engine/types';
+import type { Combatant, Difficulty, ItemInstance, ObjetOuvre, OuvrageEnCours, SkillInstance, EffectSource } from '../../engine/types';
 import { exemplairesDuHeros } from '../monde/carrier';
 import type { Get, Set } from '../flowTypes';
 import type { PlayerText } from '../../i18n/playerText';

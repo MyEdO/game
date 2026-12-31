@@ -358,7 +358,7 @@ describe('en mer, par pas de dix minutes (DPG 30 l.107-119)', () => {
   /** MUTATION : `entrepris` ôté de `limiteALaBarre` ou de `limiteALaMachine` (`plongee.ts`) : rouge. */
   it.each([[[1, 1], 1], [[98, 1], 0], [[1, 98], 0]] as const)('aux Vapeurs, chaque Test de l’équipage passe son Calme, aux dés %j : %i offre de remonter (VDM 75 l.211)', (calmes, offres) => {
     appareiller();
-    for (const h of get().party) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    for (const h of get().party) applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
     get().plongerEnMer();
     const choix = ['plonger', 'plonger'];
     const des = [...calmes];

@@ -181,7 +181,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
       return projectiles.skill ? [{ test: projectiles }, { test: { characteristic: 'capacite-de-tir' } }] : [{ test: projectiles }];
     },
     ligne: { surLaCible: [arme, ...(munition ? [munition] : [])].flatMap((objet) => lignesDeRechargeDeLObjet(objet, cat)) },
-    extendedDrTarget: indice,
+    extendedDrTarget: indice, extendedDrDone: reloadProgressOf(porteur, arme),
     meta: { porteur: porteur.id, arme: arme.uid ?? '', source: entiteDAction(piece ? 'rechargement-piece' : 'rechargement') },
     annulable: {},
   }, cat);

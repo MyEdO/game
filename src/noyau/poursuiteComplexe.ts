@@ -15,8 +15,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { carryOverState, sortieDeRencontre } from '../engine/persistence';
 import { comparerEn4e } from '../engine/combat';
 import { COND, conditionGating, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat } from '../engine/conditions';
-import {
-  avanceDeRuptureComplexe, avancerLesCoureurs, DR_DU_COUP_RECU, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
+import { avanceDeRuptureComplexe, avancerLesCoureurs, DR_DU_COUP_RECU, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
   pointsDeDepart, pointsDeLaRangee, pointsParRound, rangeeDeProgression, type ObstaclePose, type PositionsDeCourse,
 } from '../engine/courseComplexe';
 import { spellOps } from '../engine/flowCore';
@@ -81,6 +80,7 @@ import { setSequenceChargeUtile, startSequence } from './sequenceCore';
 import { jetSurfaced, siegeDe } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 
 /** Ce qu'une fenêtre met en jeu, dans l'ordre où un Round les joue ; les rênes et la rupture ne s'ouvrent qu'au départ. */
 const PHASES = ['attelage', 'rupture', 'tirage', 'allure', 'course', 'obstacles', 'creation', 'rattrapage', 'epuisement'] as const;
@@ -1081,7 +1081,7 @@ export const TABLES = {
       const autre = competenceDe(s, allure === 'enSelle' ? 'a-l-attelage' : 'en-selle');
       const persuader = monoStep({
         ...carte(get, 'courseRelancer', id), id: `${step.id}-relancer`, label: t('step.course.relancer', { nom: nomDe(corps) }), ...testDe(get, coureur(get, id).h),
-        test: relancer.filter((v) => v.skill.id === skill || v.skill.id !== autre).map((v) => ({ test: { skill: v.skill }, difficulty: v.difficulty })), difficulty: relancer[0].difficulty, stake: enjeu(cat),
+        test: voiesDuTestAuChoix(relancer).filter(({ test }) => test.skill?.id === skill || test.skill?.id !== autre), difficulty: relancer.difficulty, stake: enjeu(cat),
       }, cat);
       return { applique, insert: inserer(persuader) };
     }),

@@ -116,7 +116,7 @@ describe('Incantation hors combat (couture D)', () => {
       for (const id of ['priere', 'langue']) for (const s of h.skills.filter((x) => x.id === id)) s.advances = 60;
       h.spells = [...new Set([...(h.spells ?? []), sort])];
       h.wounds.current = h.wounds.max - 3;
-      applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+      applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
       banc.setState({ party: [h], battle: null });
       banc.getState().incanterLeSort(h.id, sort, h.id);
       jeterLIncantation(banc.getState());

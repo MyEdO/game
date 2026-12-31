@@ -44,7 +44,7 @@ import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 const source = { book: 'livre-de-base', page: 166 } as const;
 const PARCOURS = 'parcours-du-banc';
 /** Les Vapeurs. VDM 75 l.211 */
-const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const LENTEUR = 'lenteur-du-banc';
 const catalogue = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,

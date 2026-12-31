@@ -101,7 +101,7 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     const { banc, id } = ouvrir({ vdm });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
     payer(banc);
-    applyOps(heros(banc), [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    applyOps(heros(banc), [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
     jouer(banc, 'focaliser');
     jouer(banc);
     expect(etape(banc)?.teste).toEqual({ skill: { id: 'calme' } });
@@ -116,7 +116,7 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
     payer(banc);
     focaliserN(banc, ROUNDS_ACTIVITE);
-    applyOps(heros(banc), [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    applyOps(heros(banc), [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
     incanter(banc);
     expect(etape(banc)?.teste).toEqual({ skill: { id: 'calme' } });
     jouer(banc, undefined, calme);

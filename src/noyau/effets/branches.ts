@@ -8,6 +8,7 @@ import { haisDeLInterlocuteur } from '../accueil';
 import type { Combatant, Difficulty, ModificateursDuTest, ModLine } from '../../engine/types';
 import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
 import { incomingTestLines } from '../../engine/ops/passifs';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { contexteDuSujet, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
@@ -63,7 +64,6 @@ import {
   openSkillTest,
   preparerLeTestDuPorteur,
   DE_DU_TEST_SOCIAL,
-  voiesDuTestDeFlux,
   ficheDeLInterlocuteur,
 } from './testDuFlux';
 import type { DesDuTestSocial } from './testDuFlux';

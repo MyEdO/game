@@ -7827,26 +7827,26 @@
               ]
             }
           },
-          "relancer": [
-            {
-              "skill": {
-                "id": "emprise-sur-les-animaux"
-              },
-              "difficulty": "intermediaire"
+          "relancer": {
+            "skill": {
+              "id": "emprise-sur-les-animaux"
             },
-            {
-              "skill": {
-                "id": "chevaucher"
+            "difficulty": "intermediaire",
+            "ou": [
+              {
+                "skill": {
+                  "id": "chevaucher"
+                },
+                "difficulty": "complexe"
               },
-              "difficulty": "complexe"
-            },
-            {
-              "skill": {
-                "id": "conduite-d-attelage"
-              },
-              "difficulty": "difficile"
-            }
-          ],
+              {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "difficile"
+              }
+            ]
+          },
           "obstacles": [
             {
               "id": "gros-rondin",
@@ -15756,21 +15756,20 @@
           }
         },
         "degagement": {
-          "voies": [
-            {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "accessible"
+          "test": {
+            "skill": {
+              "id": "resistance"
             },
-            {
-              "skill": {
-                "id": "savoir",
-                "spec": "geologie"
-              },
-              "difficulty": "accessible"
-            }
-          ],
+            "difficulty": "accessible",
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "geologie"
+                }
+              }
+            ]
+          },
           "drCible": 10
         }
       }

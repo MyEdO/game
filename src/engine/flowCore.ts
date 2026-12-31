@@ -60,6 +60,7 @@ import {
   isNight,
 } from './clock';
 import type { StageOutcome } from './activities';
+import type { Cuvee } from './brassage';
 import type { Status } from './money';
 import {
   memeLancer,
@@ -67,7 +68,6 @@ import {
   type CharKey,
   type Combatant,
   type ContexteDeTest,
-  type Cuvee,
   type Difficulty,
   type EffectSource,
   type HitLocation,

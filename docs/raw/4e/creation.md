@@ -1410,24 +1410,24 @@ Les compagnons de campagne et *Le Zoo impérial* impriment des Personnages prêt
 | Prétiré | Fiche | Apparence et personnalité | Historique | Secrets |
 |---|---|---|---|---|
 | Harbull Piedvelu | `EDOC 145 l.376` | `EDOC 145 l.496` | `EDOC 145 l.502` | `EDOC 145 l.508` |
-| Werner Murrmann | `EDOC 145 l.524` | `EDOC 145 l.639` | `EDOC 145 l.647` | `EDOC 145 l.653` |
-| Wanda Weltschmertz | `EDOC 145 l.669` | `EDOC 145 l.791` | `EDOC 145 l.797` | `EDOC 145 l.801` |
-| Johann « Dam'de nage » Dassbüt | `EDOC 145 l.821` | `EDOC 145 l.939` | `EDOC 145 l.947` | `EDOC 145 l.953` |
-| Malmir Giluviel | `EDOC 145 l.969` | `EDOC 145 l.1102` | `EDOC 145 l.1110` | `EDOC 145 l.1118` |
-| Kirsten Krank | `EDOC 145 l.1134` | `EDOC 145 l.1259` | `EDOC 145 l.1269` | `EDOC 145 l.1275` |
+| Werner Murrmann | `EDOC 145 l.527` | `EDOC 145 l.642` | `EDOC 145 l.650` | `EDOC 145 l.656` |
+| Wanda Weltschmertz | `EDOC 145 l.675` | `EDOC 145 l.797` | `EDOC 145 l.803` | `EDOC 145 l.807` |
+| Johann « Dam'de nage » Dassbüt | `EDOC 145 l.830` | `EDOC 145 l.948` | `EDOC 145 l.956` | `EDOC 145 l.962` |
+| Malmir Giluviel | `EDOC 145 l.981` | `EDOC 145 l.1114` | `EDOC 145 l.1122` | `EDOC 145 l.1130` |
+| Kirsten Krank | `EDOC 145 l.1149` | `EDOC 145 l.1274` | `EDOC 145 l.1284` | `EDOC 145 l.1290` |
 | Sigrid Sommerfeld | `MSRC 72 l.257` | `MSRC 72 l.373` | `MSRC 72 l.379` | `MSRC 72 l.383` |
 | Erina Eberhauer | `PDTP 01 l.3` | `PDTP 01 l.157` | `PDTP 01 l.163` | `PDTP 01 l.167` |
-| Golthog | `PDTP 01 l.204` | `PDTP 01 l.355` | `PDTP 01 l.361` | `PDTP 01 l.367` |
-| Erich Massenbach | `ZI 52 l.3` | `ZI 52 l.124` | `ZI 52 l.124` | `ZI 52 l.146` |
-| Jorunn Gromsdottir | `ZI 52 l.162` | `ZI 52 l.294` | `ZI 52 l.300` | `ZI 52 l.304` |
-| Lynathryn Chantenuit | `ZI 52 l.320` | `ZI 52 l.430` | `ZI 52 l.436` | `ZI 52 l.450` |
-| Theodosius Schreiber | `ZI 52 l.466` | `ZI 52 l.598` | `ZI 52 l.604` | `ZI 52 l.616` |
-| Vasya Ghorshkov | `ZI 52 l.631` | `ZI 52 l.744` | `ZI 52 l.750` | `ZI 52 l.754` |
-| Kistiane Brockdorf | `ZI 52 l.766` | `ZI 52 l.881` | `ZI 52 l.887` | `ZI 52 l.891` |
+| Golthog | `PDTP 01 l.207` | `PDTP 01 l.358` | `PDTP 01 l.364` | `PDTP 01 l.370` |
+| Erich Massenbach | `ZI 52 l.3` | `ZI 52 l.124` | `ZI 52 l.124` | `ZI 52 l.148` |
+| Jorunn Gromsdottir | `ZI 52 l.168` | `ZI 52 l.300` | `ZI 52 l.306` | `ZI 52 l.310` |
+| Lynathryn Chantenuit | `ZI 52 l.330` | `ZI 52 l.440` | `ZI 52 l.446` | `ZI 52 l.460` |
+| Theodosius Schreiber | `ZI 52 l.480` | `ZI 52 l.612` | `ZI 52 l.618` | `ZI 52 l.630` |
+| Vasya Ghorshkov | `ZI 52 l.650` | `ZI 52 l.763` | `ZI 52 l.769` | `ZI 52 l.773` |
+| Kistiane Brockdorf | `ZI 52 l.793` | `ZI 52 l.908` | `ZI 52 l.914` | `ZI 52 l.918` |
 
-Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 145 l.448`, Musicien (Mandoline) `EDOC 145 l.1040`, Savoir (Ostermark) `ZI 52 l.694`.
+Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 145 l.448`, Musicien (Mandoline) `EDOC 145 l.1052`, Savoir (Ostermark) `ZI 52 l.713`.
 
-**Statut du niveau atteint et Richesse de départ.** Les prétirés du *Zoo impérial* sont au niveau 2 de leur carrière (1000 PX dépensés), et leur Richesse de départ se tire au Statut de ce niveau, au barème de la création (`LDB 06 l.262-267`) : Erich Massenbach, Artiste, Argent 3, 3d10 pistoles d'argent (`ZI 52 l.5-9`, `ZI 52 l.48-50`) ; Jorunn Gromsdottir, Apothicaire, Argent 1, 1d10 pistoles (`ZI 52 l.166-168`, `ZI 52 l.215`) ; Lynathryn Chantenuit, Chasseur, Bronze 4, 8d10 sous de cuivre (`ZI 52 l.324-326`, `ZI 52 l.367`) ; Theodosius Schreiber, Érudit, Argent 2, 2d10 pistoles d'argent (`ZI 52 l.468-470`, `ZI 52 l.565`).
+**Statut du niveau atteint et Richesse de départ.** Les prétirés du *Zoo impérial* sont au niveau 2 de leur carrière (1000 PX dépensés), et leur Richesse de départ se tire au Statut de ce niveau, au barème de la création (`LDB 06 l.262-267`) : Erich Massenbach, Artiste, Argent 3, 3d10 pistoles d'argent (`ZI 52 l.5-9`, `ZI 52 l.48-50`) ; Jorunn Gromsdottir, Apothicaire, Argent 1, 1d10 pistoles (`ZI 52 l.172-174`, `ZI 52 l.221`) ; Lynathryn Chantenuit, Chasseur, Bronze 4, 8d10 sous de cuivre (`ZI 52 l.334-336`, `ZI 52 l.377`) ; Theodosius Schreiber, Érudit, Argent 2, 2d10 pistoles d'argent (`ZI 52 l.482-484`, `ZI 52 l.579`).
 
 ### Jeu sans MJ (règle 7) — entrée d'un héros au niveau N
 

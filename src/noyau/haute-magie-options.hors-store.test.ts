@@ -92,7 +92,7 @@ describe('Options de Surincantation', () => {
     const { banc } = combat();
     const jeu = banc.getState;
     const h = { ...jeu().party[0], activeEffects: [{ label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
-      testDAgir: { tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } }] } as unknown as Combatant;
+      testDAgir: { test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } }] } as unknown as Combatant;
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
     jeu().incanterLeSort(h.id, SOUS_COMPETENCE.id, h.id);
     jeterLIncantation(jeu());

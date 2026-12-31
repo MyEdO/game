@@ -206,7 +206,7 @@ describe('prendre la tête', () => {
   it.each([[1, 'tete'], [99, 'chasse']] as const)('sous les Vapeurs, le défiant passe un Calme au dé %i, le capitaine aucun : %s (VDM 75 l.211)', (calme, suite) => {
     const { o: enPaix, id } = enService(4);
     const o = rouverteAuLieu(enPaix, ({ compagnies }) => {
-      for (const { heros: h } of compagnies.flatMap((c) => c.reserve)) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as GameOp], { idNeuf: idsDeTest, auteurId: null });
+      for (const { heros: h } of compagnies.flatMap((c) => c.reserve)) applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as GameOp], { idNeuf: idsDeTest, auteurId: null });
       return { compagnies };
     }, TOURS);
     fermer(o, () => {

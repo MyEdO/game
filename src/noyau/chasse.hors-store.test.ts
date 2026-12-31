@@ -96,7 +96,7 @@ const CATALOGUE = catalogueAvec(LIVRE as never);
 const PANNEAU = etablissementDeTest('panneau');
 const PRIME = 480;
 /** Les Vapeurs. VDM 75 l.211 */
-const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const DATE = '2026-12-22T00:00:00.000Z';
 
 /** La chaîne A-B-C-D-E, un panneau aux lieux `panneaux`. */

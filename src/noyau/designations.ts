@@ -319,6 +319,8 @@ export type IdDeDefenseSubstituee = `substituee:${string}`;
 export type IdDeLieuVisable = string;
 /** Une apparence du catalogue (`apparences.json`), ou la forme propre d'un objet (`TrappingData.shape`). */
 export type IdDApparence = string;
+/** Un emplacement du corps (`garde-robe.json?kind=emplacement`). */
+export type IdDEmplacementDuCorps = string;
 /** Un Talent du catalogue (`talents.json`). */
 export type IdDeTalent = string;
 /** Un Trait du catalogue (`traits.json`). */
@@ -435,6 +437,8 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
     return x === undefined ? null : nommer(x);
   };
 };
+/** Les emplacements du corps de la garde-robe. */
+const emplacementsDuCorps = (s: JeuDesDesignations) => collectionDuCatalogue('gardeRobe', catalogueDu(s)).filter((l) => l.kind === 'emplacement');
 /** Les échoppes des lieux où se tient chaque compagnie (`echoppesDuLieu`). MyEdO/game#5214 */
 const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
@@ -821,6 +825,7 @@ export const DESIGNATIONS = {
     },
     nom: (s) => parLabel(collectionDuCatalogue('apparences', catalogueDu(s))),
   },
+  IdDEmplacementDuCorps: { mot: 'id d’emplacement du corps', lire: (s) => ids(emplacementsDuCorps(s)), nom: (s) => parLabel(emplacementsDuCorps(s)) },
   IdDeTalent: { mot: 'id de Talent', ...designationDeCollection('talents') },
   IdDeTrait: { mot: 'id de Trait', ...designationDeCollection('traits') },
   IdDeCarriere: { mot: 'id de Carrière', ...designationDeCollection('careers') },

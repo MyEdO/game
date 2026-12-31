@@ -317,6 +317,17 @@ describe.each([
     expect([courante() !== undefined, secours()]).toEqual([true, false]);
   });
 
+  it('le Test que le Round écoulé ouvre passe avant la manche suivante, qui l’attend (#4987)', () => {
+    porter([pion(BRASIER, 3)]);
+    jour();
+    const rien = { kind: 'sequence' as const, etapes: [] };
+    set({ scheduledEffects: [{ executeAt: get().gameTime + TIME_COST.combatRound, flow: { kind: 'test', test: { characteristic: 'force' }, reussite: rien, echec: rien } }] });
+    jeter(100);
+    expect(courante()?.kind).toBe('testDeScene');
+    jeter(100);
+    expect([secours(), pions(BRASIER)]).toEqual([true, 3]);
+  });
+
   it('la sauvegarde relit l’étape ouverte, l’État et son cumul à l’identique', () => {
     porter([pion(BRASIER, 3), pion(FILETS, 1, { drCumule: 4 })]);
     jour();

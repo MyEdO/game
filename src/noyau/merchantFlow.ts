@@ -137,6 +137,8 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
 import { oppositionDeLEtape, startCascade } from './cascade';
+import { jouerLesClotures } from './effets/suites';
+import type { Cloture } from './pendings/cloture';
 import {
   choiceStep,
   composeRollLabel,
@@ -178,6 +180,7 @@ import {
   colonneDeDisponibiliteDuMarchand,
   lieuDeLaScene,
   lieuDuGroupe,
+  regionsDe,
   placeServiceMerchantId,
   regionDe,
   auNouveauMonde,
@@ -883,13 +886,15 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const exclus = ent?.merchant?.exclus ?? arch.exclus;
   const offre = offreDuMarchand(ent, arch);
   const saison = currentSeason(now, cat);
+  const lieu = lieuDuGroupe(s, compagnie)?.id;
+  const regions = lieu ? regionsDe(s.worldMap, { lieu }) : [];
   const articles: CatalogItem[] = trappingsEnVente(cat)
     .filter((t) => vendLeTrapping(arch, { rayon, exclus }, t))
     .flatMap((t): CatalogItem[] => {
       const { availability } = sousLOffre(t.id, t, { tarifs: offre.tarifs }, cat);
       const base: CatalogItem['availability'] = isTradable(availability) && !t.horsCommerce ? disponibiliteEnSaison(availability, t.saisons, saison) : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
-      return clesDeLObjet(t, cat).map((cle) => {
+      return clesDeLObjet(t, cat, regions).map((cle) => {
         const article = garanti(catalogEntryOf(cle, cat), cle, 'article du rayon');
         // Sans prix, aucun tirage au rayon.
         return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES };
@@ -1145,7 +1150,14 @@ const MERCHANT_INSPECTION_KIND = 'marchand-inspection';
  *  suit celle du groupe seul, puis le réassort (`reassortir`). MyEdO/game#5685 */
 function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restockPeriod: number, gossipDay: boolean): void {
   const recherche = { heure: get().gameTime, compagnie: garanti(get().merchant, entityId, 'échoppe ouverte').compagnie };
-  if (recherche.compagnie === get().compagnieDuGroupe) get().avancerLeTemps(MINUTES_PER_DAY); // l'horloge cascade normalement (#T3)
+  jouerLesClotures(get, set, [
+    ...(recherche.compagnie === get().compagnieDuGroupe ? [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY } as const] : []),
+    { verbe: 'reassortirApresLaRecherche', entityId, restockPeriod, gossipDay, recherche },
+  ]);
+}
+
+/** Le réassort d'une échoppe, la journée de `recherche` passée ; rien si la visite s'est fermée. LDB 59 l.50 */
+function reassortirApresLaRecherche(get: Get, set: Set, { entityId, restockPeriod, gossipDay, recherche }: Extract<Cloture, { verbe: 'reassortirApresLaRecherche' }>): void {
   const { gameTime: now, merchant: m } = get();
   if (!m || m.entityId !== entityId) return;
   const { compagnie, archetype, settlement, resaleRate, buyMarkup = 1, backdrop } = m;
@@ -2360,6 +2372,7 @@ export const GENRES_D_ETAPE = [
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  clotures: { reassortirApresLaRecherche },
   appliers: {
     [MERCHANT_GUILD_CHOICE]: (get, _set, step) => {
       if (step.chosen !== 'consulter') return {};

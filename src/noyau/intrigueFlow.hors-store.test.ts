@@ -200,7 +200,7 @@ describe('en cours de jeu', () => {
   it.each([[1, 'tout'], [99, undefined]] as const)('sous les Vapeurs, l’intrigant passe un Calme au dé %i, sa cible aucun : il lit « %s » (VDM 75 l.211)', (calme, devinee) => {
     observer(4);
     persuader(1);
-    const vapeurs = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as never;
+    const vapeurs = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as never;
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: INTRIGANT, ops: [vapeurs] }], undefined, undefined, { heroId: INTRIGANT });
     const jets = poserLesDes({ intuition: [1, 1, 35], calme });
     jouer('sonder');

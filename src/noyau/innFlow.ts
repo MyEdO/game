@@ -6,7 +6,7 @@
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
-import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
+import { type Difficulty } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
@@ -44,13 +44,13 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | 
 function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, meta: CascadeStepMeta): void {
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);
-  const test = def?.tests?.[0];
+  const test = def?.test;
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
     ...(typeof meta.compagnie === 'string' ? { membres: membresDebout(get(), meta.compagnie) } : {}),
     actionLabel: dataLabel(def.label),
-    difficulty: difficulty ?? test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
+    difficulty: difficulty ?? test.difficulty,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
   }, INN_GOSSIP_KIND, meta);
 }

@@ -18,9 +18,10 @@ import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
-import { MAIN_RENDUE, jouerFlowEntier } from './effets/marche';
-import { applyEffects, runFlow } from './effets/effets';
+import { runFlow } from './effets/effets';
+import { MAIN_RENDUE } from './effets/marche';
 import { applyLeafOps } from './effets/ops';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -61,6 +62,7 @@ export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string; issue?: Issu
 export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string, enJeu: Pick<PorteurDuFlow, 'objet' | 'cuvee'> = {}): Applique {
   if (!heros.length) return [];
   const source = ev.id ? { source: ev.id } : {};
+  const avant = comptePorteursDeSuite(get());
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
     label: ev.label, referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
   });
@@ -71,10 +73,15 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
     if (issue !== MAIN_RENDUE) sortie.push(...issue);
     set(touchActors(get()));
   }
-  for (const h of heros) {
-    if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
-    if (porteur === 'chaqueHeros') jouerFlowEntier(ouvrirLaConsequence(get, set, ev, { heroId: h.id, ...source, ...enJeu }));
-  }
-  if (porteur !== 'chaqueHeros') jouerFlowEntier(ouvrirLaConsequence(get, set, ev, { heroId: porteur.referent, ...source, pourSaCompagnie: true }, porteur.issue));
+  const consequence = consequenceDeLaRangee(ev, get().catalogue);
+  const label = ev.label ? { label: ev.label } : {};
+  const jouer = (flow: Flow, duFlow: PorteurDuFlow) => ({ verbe: 'reprendreFlow' as const, flow, porteur: { ...duFlow, ...source }, ...label });
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [
+    ...heros.flatMap(({ id: heroId }) => [
+      ...(bete === undefined && reste.length ? [jouer({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [...reste], ...label } }, { heroId })] : []),
+      ...(consequence && porteur === 'chaqueHeros' ? [jouer(consequence, { heroId, ...enJeu })] : []),
+    ]),
+    ...(consequence && porteur !== 'chaqueHeros' ? [{ ...jouer(consequence, { heroId: porteur.referent, pourSaCompagnie: true }), ...(porteur.issue === undefined ? {} : { issue: porteur.issue }) }] : []),
+  ]);
   return sortie;
 }
