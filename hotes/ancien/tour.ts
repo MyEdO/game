@@ -538,13 +538,17 @@ function deSeul(e: Entite): string {
   return `<div class="de-seul">${d10(esc(de?.valeur ?? ''), 'grand')}${dits.length ? `<div class="defile-au-besoin">${dits.join('')}</div>` : ''}</div>`;
 }
 
+/** Les lignes que le texte d'une table montre sans défiler ; au-delà il se pose sur deux colonnes. */
+const LIGNES_DU_TEXTE = 4;
+
 /** La table qu'un jet impose : son nom en titre ; le jet qui la tire, son dé (vide avant le jet), son libellé et les
  *  lignes qui le suivent, l'une sous l'autre ; sa dernière ligne, le texte, qui défile. */
 function table(e: Entite): string {
   const lignes = e.elements.filter((x) => x.type === 'ligne');
   const tirage = e.elements.find((x) => x.type === 'jet');
   const nomme = e.nom && titreDuPanneau({ texte: esc(e.nom) });
-  const texte = defile(`<p data-texte="texte de la table">${esc(lignes[lignes.length - 1].texte)}</p>`);
+  const dernier = lignes[lignes.length - 1].texte;
+  const texte = defile(`<p${dernier.split('\n').length > LIGNES_DU_TEXTE ? ' class="en-deux"' : ''} data-texte="texte de la table">${esc(dernier)}</p>`);
   if (tirage?.type !== 'jet') return `<div id="critique">${nomme}${texte}</div>`;
   const dit = [tirage.libelle, ...lignes.slice(0, -1).map((l) => l.texte)].filter(Boolean).map(esc).join('<br>');
   return `<div id="critique"><div class="tete-c">${nomme}<div class="tirage">${d10(esc(tirage.resultat ?? ''))}<span class="rubrique">${dit}</span></div></div>${texte}</div>`;
@@ -862,16 +866,18 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   const horsPlace = [...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e));
   // Sous un jet, ce qui se règle à côté du dé se replie : la fenêtre reste à son Test.
   const replies = testeurALaPlace ? horsPlace.filter((e) => (z[reglages] ?? []).some((r) => r === e)) : [];
-  const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d)
-    + (replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '');
+  const menu = replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '';
+  // La bande tient tout le large : le menu se pose au bout de sa tête.
+  const enTete = !!html('large');
+  const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d) + (enTete ? '' : menu);
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
   const droite = A_DROITE.map(html).join('') + restes;
   const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());
   const places = pagine?.type === 'choix' ? {
-    gauche: html('gauche') + restes,
+    gauche: html('gauche') + restes || html('centre'),
     large: cartesPaginees(PIECES_DE_LA_FENETRE.choix([pagine], d), pagine.valeurs.findIndex((v) => v.presse), CARTES_DE_LA_FENETRE, { precedent: d.icone('interface/precedent'), suivant: d.icone('interface/suivant') }),
   } : choisis.length ? choixEnCartes(html('gauche') + restes || html('centre'), de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), z[gestes]?.length ? 'large' : 'pleine-large', d) : {
-    gauche: html('gauche'), droite, large: seulAuLarge ? '' : html('large'), testeurs: html('testeurs'),
+    gauche: html('gauche'), droite, large: seulAuLarge ? '' : html('large'), 'autres-moyens': enTete ? menu : '', testeurs: html('testeurs'),
     ...(html('pas')
       ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
       : (html('issue') || html('verdict') || (tombe && !html('large'))) && !z[reglages]?.length

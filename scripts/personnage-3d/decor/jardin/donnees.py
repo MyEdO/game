@@ -4,7 +4,7 @@ l'est, le front de la recette vers -y, z vers le haut).
 
 - `haie-de-buis` : un pied de pierre, une charmille taillée au cordeau, d'un seul tenant ; bouts à plat, elle s'aboute ;
 - `if-taille` : une motte de terre, un cône serré, une boule à sa pointe ;
-- `massif-de-fleurs` : une bordure de pierres, la terre, des touffes et leurs fleurs de trois couleurs."""
+- `massif-de-fleurs` : une bordure de pierres, la terre, des touffes de feuilles et leurs fleurs à pétales, de trois couleurs."""
 
 REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
 
@@ -13,14 +13,14 @@ TERRE = {"terre": ("cuir", "terre-battue")}
 FEUILLAGE = {"feuillage": ("vegetal", "feuillage")}
 MATERIAUX = {
     "haie-de-buis": {**PIERRE, **FEUILLAGE},
-    "if-taille": {**TERRE, **FEUILLAGE},
-    "massif-de-fleurs": {**PIERRE, **TERRE, **FEUILLAGE, "rouge": ("accent", "chapeau-rouge"), "blanche": ("vet1", "petale"),
+    "if-taille": {**TERRE, "aiguilles": ("vegetal", "ramure-d-if")},
+    "massif-de-fleurs": {**PIERRE, **TERRE, "feuilles": ("vegetal", "feuillage"), "rouge": ("accent", "chapeau-rouge"), "blanche": ("vet1", "petale"),
                          "orange": ("vet2", "toile-orange")},
 }
 
-BUDGET_TRIANGLES = {"haie-de-buis": 1200, "if-taille": 900, "massif-de-fleurs": 3400}
+BUDGET_TRIANGLES = {"haie-de-buis": 1200, "if-taille": 900, "massif-de-fleurs": 16000}
 
-ANGLE_LISSE = {"pierre": 25, "terre": 40, "feuillage": 5, "rouge": 40, "blanche": 40, "orange": 40}
+ANGLE_LISSE = {"feuilles": 60, "pierre": 25, "terre": 40, "feuillage": 5, "aiguilles": 5, "rouge": 40, "blanche": 40, "orange": 40}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`) : le feuillage reste facetté."""
 
 RETRAIT = 0.0005
@@ -36,7 +36,10 @@ IF = {"motte": 0, "haut": 2.42, "cotes": 18, "taille": (0.90, 1.0),
                  (0.79, 0.175), (0.86, 0.11), (0.885, 0.055), (0.90, 0.055), (0.925, 0.10), (0.955, 0.115), (0.985, 0.08))}
 
 # Massif : rangs de la bordure et de la terre ; pierres par long et par petit côté, leur largeur (m) ; touffes et fleurs
-# en quinconce (rangs, files) ; une fleur : ses pétales, leur rayon et leur bombé (m), la hauteur où elle s'ouvre (tirée).
+# en quinconce (rangs, files) ; une feuille : sa longueur tirée, sa hauteur, sa largeur et son épaisseur (m), sa nervure (part de
+# la longueur, de la hauteur, de la largeur) ; une fleur : ses pétales, en rayons de fleur, et la hauteur où elle s'ouvre (tirée).
 MASSIF = {"bordure": 0, "terre": 1, "pierres": (5, 2), "large": 0.09, "joint": 0.01, "rangs": 4, "files": 9,
-          "touffe": {"cotes": 6, "bosse": (0.7, 1.0), "rayon": (0.075, 0.105), "haut": (0.16, 0.26), "profil": ((0.0, 0.7), (0.45, 1.0), (0.8, 0.6))},
-          "fleur": {"rayon": (0.050, 0.072), "haut": (0.34, 0.48), "profil": ((0.0, 0.3), (1.0, 1.0)), "cotes": 6, "epais": 0.035, "tige": 0.006}}
+          "touffe": {"feuilles": 9, "long": (0.11, 0.17), "haut": 0.17, "large": 0.030, "fine": 0.004,
+                     "nervure": ((0.0, 0.0, 0.3), (0.35, 0.62, 1.0), (0.75, 0.9, 0.75), (1.0, 0.82, 0.08))},
+          "fleur": {"rayon": (0.042, 0.058), "haut": (0.30, 0.46), "petales": 6, "epais": 0.003, "tige": 0.004,
+                    "petale": ((0.1, 0.0, 0.16), (0.6, 0.22, 0.42), (1.0, 0.3, 0.2))}}

@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-ronde-naine"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--granit-taille"
+    },
+    {
+      "nom": "argent",
+      "palette": "metal",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    }
+  ],
+  "glb": {
+    "sha256": "afd75c7044dc7f4dfc771863b44b631de3b2c1e565459bdb186c4bb68e7ac45c",
+    "octets": 114660
+  }
+}

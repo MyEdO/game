@@ -1,7 +1,7 @@
 import { nomDuNavire } from '../carriers';
 import { ouvrirLeRepos } from '../restFlow';
 import type { TravelRecapDay } from '../travelFlow';
-import { shipboardSouls } from '../shipCrew';
+import { shipboardSouls } from '../registresDuBord';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -13,7 +13,7 @@ import { refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { sectionDuVent } from '../../engine/navigationAuVent';
-import { pursuitDistanceGain, pursuitLowMPenalty, voileSansProfil } from '../../engine/seaNavigation';
+import { ecartDeLaManche, voileSansProfil } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -121,8 +121,7 @@ export function jouerLaMancheDePoursuite(get: Get, set: Set, dr: { equipage: num
   const myM = eff.m ?? 1;
   const plan = get().travelPlan!;
   const parPoint = metresParPoint(voieEnVigueur(plan.vehicle!, plan, cat), cat);
-  const avance = eff.propulsion.avarie.bloque ? 0 : pursuitDistanceGain(myM, dr.equipage + pursuitLowMPenalty(myM, cat), parPoint, cat);
-  const gain = avance - pursuitDistanceGain(c.foeM, dr.poursuivant + pursuitLowMPenalty(c.foeM, cat), parPoint, cat);
+  const gain = ecartDeLaManche({ m: myM, dr: dr.equipage, arrete: eff.propulsion.avarie.bloque }, { m: c.foeM, dr: dr.poursuivant }, parPoint, cat);
   const distance = c.distance + gain;
   const j: EntreeDuJournal[] = [entreeDeCompte({ flux: 'poursuite', quoi: 'manche', enMer: true, ecart: gain })];
   const outcome = pursuitOutcome(distance, c.escapeAt);

@@ -322,5 +322,323 @@
     "licence": "dessin fait pour l'utilisateur (#7264)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "74bbb36634a98ccfe037f4452a914405fff0a16b53a30bdaba40fa587e7d1fb6"
+  },
+  "metier-peniche.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des Constructeurs de Bateaux",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0d0c547853e91aa54ce1f0e82312a57151d98ba5e98cadf3b5ebef838a5e1c7b"
+  },
+  "metier-caducee.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de la Guilde des Médecins",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0f43ce41cbfcac03bfbf922617fd21c64f2536532e79a7c92f7d327bbc2aacc7"
+  },
+  "nain-enclume.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "c41effdff15d475d54a71e5fa630ccb14a434402474865e251271832b252410a"
+  },
+  "nain-cloche.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "7e816f45b75da8a713d479e73644deafdbb66db0a2dc4347d595d72747b66660"
+  },
+  "nain-meule.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0fb17085c7ab25ba84ba7406e5bcfd227bd5f7671b26a92a7118a64fe6a60106"
+  },
+  "nain-lingot.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0001275a517d30ee568e8f91e877b11c29a022bce78d53925f3241b1e2da8e01"
+  },
+  "nain-verre.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5cc3b67465609b24c6beaf3e71c6dbb7d328ca9ab46edb14a86ccc82c97534b1"
+  },
+  "nain-navette.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "2ae692e3e5007ecdb658d2fa4773c8fecffe71e1d43f4f4e86130921d88bba98"
+  },
+  "nain-soufflet.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "99765046db7524d8b23e1f9487bbd31b9827dec930cf459c5317587ab953e8d8"
+  },
+  "nain-marteau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "f5f92f56300e7a778e8c2e4ac7efb4177a512704d6ad5ae08ff7d83f64358771"
+  },
+  "nain-poids.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "9434e957d1dc18d63cb68a636b4d3fee999c58c795178b3a46cc69ec7094580b"
+  },
+  "nain-maillon.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "b5a1df2597da97852a5d02ea61c013f4e58ccb2905f4f9c842926f03f4849839"
+  },
+  "nain-ciseau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "a7d2310ef675a143f4c9f1698d15fbb05f069fb79b15f0da7cc4a6a4b4439910"
+  },
+  "nain-clou.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "071a4773ba591dc3350a35614225d1c40c5c9935d012f474842f8b2b4e686f12"
+  },
+  "nain-lime.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "cd69a3e7303fd9f34669e9077a6e07d77d6414ed754c38e23e86435070229744"
+  },
+  "nain-chope.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "423f09895ed7cc0238f5a40079c35e4864acfbe4420cb0ee9ce95a49c559526a"
+  },
+  "nain-heaume.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "f452ebed58dfe52fc37e2662fd2c6b4dd37ed289237ecb392f1c95f90735f677"
+  },
+  "nain-poele.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "e7c88114480bf630cd02ba53b52fc6c754efc2dec28b22015ff4659bc950eda2"
+  },
+  "nain-sac.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "2b128f7bd2e558fd60902c52021677f9ab62125ebf6546572d7f0f30a66cfc0b"
+  },
+  "nain-fourneau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; disque de bronze des métiers de Dawihafen, d'après l'enseigne de la Hache et du Marteau",
+    "licence": "dessin fait pour l'utilisateur (#7949)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "d3c238248fed073184989d2e0579f345a0db8862c970224d24387dac419d0f4a"
+  },
+  "metier-bouton.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "af78d23752d59f1e2d90d698c6c501a25da1ca5bbbd281760f2f95183d4ef317"
+  },
+  "metier-gant.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "61be68ab726b871ebe5c30a34716fa0d52b67a5101319f0d6f62428ffdfd6a52"
+  },
+  "metier-vitre.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "341b34765e704c367c2a653f4bead6af04f15037ca9f16898aaaa4e67352697d"
+  },
+  "metier-tuile.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "6fdea722e00a170011fd02d1d4793fc6bf32197d962b8d086ab3be45294ae1e5"
+  },
+  "metier-pot.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "7eca32587ae163a8b0227bc618763f873bf101fe8157c41eadf200d3c50d066a"
+  },
+  "metier-parchemin.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "a0520f22b04bdd1023fb4af33cdcc295655ef1bc41ff578b299573959218a342"
+  },
+  "metier-sabot.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "887e178e947b2e96fe251562e622bae0356d854af59d7d299f066cda69444ab8"
+  },
+  "metier-collier.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "3e170b9c3ac58393769eeefdfb5dbbb82d3d98486e2b2596029621116b47724c"
+  },
+  "metier-panier.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "8c8e35e2964d15eef49c99026c20f68bad9917f7ce8b3b3237b8f6cb8a8f22ed"
+  },
+  "metier-echeveau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "fa2ecdf1d6b1ce962d4e6f4e196cb674530f3fd122e1c78354c0c5bbba23ceb9"
+  },
+  "metier-roue.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "03922e99da84cf827b5cf1ac7dd48f08e3740773945c4abb2abeffa86e781d96"
+  },
+  "metier-truelle.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "b05e8e5c8e4f76791a409b1a7ae93cfcb10018ab8de7642b3de7189f96dac537"
+  },
+  "metier-fuseau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "88ae2166400cc30b938a2b8ac8a80af1faf20a45862bfe67cd03bc609ffb8446"
+  },
+  "metier-ancre.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "739899f1492d3139d7afdaf4b91119f1cb9e95fe01a05dfbddd80db8cb4e10d7"
+  },
+  "metier-poisson.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5d473a4e4b40633441130bce98a9649c65e0fe745708a9fe4dfa0a04be02f057"
+  },
+  "metier-cordage.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "29cd88866ea53ccd39d67f91797d44330cca1fae86ed9ddfea93f6ebe76ebe41"
+  },
+  "metier-rame.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "fe7911acf71c3aecd404c68c978dbee73c306a6b8f0b0e510a6c4936971d1338"
+  },
+  "metier-voile.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "4314e23993f67959083519b2078cc942b4fc55dec01a758f63df7ae39ee1e45c"
+  },
+  "metier-crochet.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "99f48dcada75e8ae974c6773fd978cf5b75df0b78432e211e4c18d233341ec9c"
+  },
+  "metier-maillet.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "c2edf6e72956e1f37240c34810177b6f87165c385c583ee0006f05ee99534955"
+  },
+  "metier-brosse.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "4783201ff30a373e5ead3e1a5b6922bdf082544f34424492d4199183cf61c26f"
+  },
+  "metier-savon.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "d89ed1464ce884ef6fb69fa17183e88eaee99ebcdf468227c64c5cac4dfd8e9c"
+  },
+  "metier-herisson.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "abc62b3de3ec81e17a1deabeece11a311dbbcf831f1c70c7acccc381fd93bd8b"
+  },
+  "metier-creuset.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "427cfbaa7cf79edfa1aefd55077a68fd5d67a4da9f11cea5dba5836053ac0878"
+  },
+  "metier-ecu.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "b86863655a999e894009fc45bed968084c1256329d2bd1c81d4061e30aa396de"
+  },
+  "metier-peau.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "18225d55c8007079bd301361b03c6388154581b56e0dba1063797cecf1aef5e0"
+  },
+  "metier-cuve.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "58aa8ece3d9e3ac2e0f757b4ced4f7cd801e53b2e2180d690443499bc34667f6"
+  },
+  "metier-aiguille.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "40ae4d5492ba68ed029e145b8b41e556e92303f094a3a29ecdb9eb9f1e5b539c"
+  },
+  "metier-lit.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0d208ad5c0532655df802e5428347e6cf0e81709e59ed94f2099e5b01d0d4e8c"
+  },
+  "metier-lanterne.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "e04219ee06f3947e6de18c907d0216fc674db29c5f0f2eb4ca1d8b637099cdac"
+  },
+  "metier-tambour.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "a6bf1be99c4396dc8ad61b55351656dd5724abf19f9a73d89225ca6c80b04853"
+  },
+  "metier-marmite.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "a4310254ada02e68bd6cba8c9c0b17e2a525181f95a16f24e2e8473729297d4c"
+  },
+  "metier-echelle.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-29 ; enseigne de métier des quartiers d'artisans et des quais",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "4e2bb0ec0a695984adaf15b2f309c3879dff147b012df79eaafd39a0c7236220"
   }
 }

@@ -1,6 +1,6 @@
 /** Le contenu propre au roguelite que porte sa SaveGame. MyEdO/game#5251 */
 import type { Money } from '../../src/noyau';
-import type { Rang, TypeDeSalle } from './src/jeu/valeurs';
+import type { TypeDeSalle } from './src/jeu/valeurs';
 
 /** MyEdO/game#5206 */
 export type Salle = {
@@ -30,8 +30,6 @@ export type SuiviDuHeros = {
   expeditions: number;
   /** MyEdO/game#4574 */
   victoires: number;
-  /** MyEdO/game#4990 */
-  rang?: Rang;
 };
 
 export type ContenuDuProjet = {

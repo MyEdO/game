@@ -106,6 +106,7 @@ export const combat = {
   'cf.battement': '{name} bat l’arme de {foe}, sans Dégâts : {foe} ne pare plus jusqu’à la fin du prochain Tour de {name}.',
   'cf.desarmement': '{name} désarme {foe}, sans Dégâts.',
   'cf.coupBas': '{name} frappe {foe} d’un coup bas, sans Dégâts.',
+  'cf.renversement': '{name} retourne la situation contre {foe}, sans Dégâts.',
   // ── Phase C : narration moteur de tour (psychologie/Frénésie de l'IA, noyau/combat/turnHooks). ──
   'turn.reperage': 'Repérer un adversaire inaperçu',
   'turn.tenebres': 'Percer l’obscurité magique',
@@ -409,4 +410,9 @@ export const combat = {
   'acost.mouvement': 'Mouvement',
   'acost.gratuit': 'gratuit',
   'acost.aucun': '',
+  'prevision.puissance': 'Puissance de bataille : {nous} pour vous, {eux} pour eux.',
+  'prevision.largement': 'Vous avez largement le dessus.',
+  'prevision.dessus': 'Vous avez un peu l’avantage.',
+  'prevision.dessous': 'Ils sont au moins aussi forts que vous.',
+  'prevision.perdu': 'Ils sont bien plus forts que vous. Vous avez toutes les chances d’y mourir.',
 } as const satisfies TextesDe<'combat'>;

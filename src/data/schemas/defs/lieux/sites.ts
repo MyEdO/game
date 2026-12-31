@@ -29,7 +29,7 @@ const refuserLaProseRecopiee = (entree: z.ZodType<unknown>) => affinerAvecCatalo
 
 const couverture = couvertureDeclareeDuDe<Document>(file, (table) => (table.borneHauteOuverte ? 'ouverte' : 'fermee'));
 
-/** Une rangée se désigne par son seul id (`EtatDuSite.rangee`, `MapPlace.site`) : aucune table n'en reprend un. */
+/** Une rangée se désigne par son seul id (`SiteConnu.rangee`, `MapPlace.site`) : aucune table n'en reprend un. */
 const rangeesUniques = (dataset: z.ZodType<unknown>) => dataset.superRefine((valeur, ctx) => {
   const vues = new Set<string>();
   (valeur as readonly { readonly entries: readonly { readonly id: string }[] }[]).forEach(({ entries }, i) => entries.forEach(({ id }, j) => {

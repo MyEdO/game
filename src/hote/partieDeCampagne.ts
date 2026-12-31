@@ -158,12 +158,13 @@ export function rencontresDuTour({ rencontres, journal }: TourJoue): RencontreDi
   const jouees = [...rencontres];
   return journal.flatMap((e, rang): RencontreDite[] => {
     if (e.sorte !== 'tour') return [];
-    const enLice = e.fait.genre === 'issue' && e.fait.vaincus ? new Set(e.fait.vainqueurs?.map((c) => c.id)) : undefined;
+    const enLice = e.fait.genre === 'issue' && e.fait.vaincus ? new Set([...e.fait.vainqueurs ?? [], ...e.fait.attendent ?? []].map((c) => c.id)) : undefined;
     const fait = enLice ? journal.slice(0, rang).flatMap((x) => (x.sorte === 'tour' && x.fait.genre === 'rencontre' && x.fait.camps.flat().some((c) => enLice.has(c.id)) ? [x.fait] : [])).pop() : e.fait;
     if (fait?.genre !== 'rencontre') return [];
     const enPresence = enLice ? fait.camps.filter((camp) => camp.some((c) => enLice.has(c.id))) : fait.camps;
-    const camps = JSON.stringify(enPresence.map((camp) => camp.map((c) => c.id)));
-    const i = jouees.findIndex((r) => JSON.stringify(r.camps) === camps);
+    const cle = (camps: readonly (readonly string[])[]) => JSON.stringify(camps.map((camp) => camp.join()).sort());
+    const camps = cle(enPresence.map((camp) => camp.map((c) => c.id)));
+    const i = jouees.findIndex((r) => cle(r.camps) === camps);
     const [jouee] = i < 0 ? [] : jouees.splice(i, 1);
     return [{
       ...('lieu' in fait

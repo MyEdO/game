@@ -15,7 +15,7 @@ import { ecrireLePorteur, rencontreEngagee } from './monde/combatants';
 import { refusAQuai } from './portFlow';
 import { refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
-import { nombreDInscrits } from './shipCrew';
+import { nombreDInscrits } from './registresDuBord';
 import { quaiDuGroupe } from './worldMap';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
@@ -46,9 +46,11 @@ const refusDeLaManoeuvre = (s: Partie): RaisonDuRefus | null => (rencontreEngage
 
 const navireDuRegistre = (s: Jeu, uid: string): Possession | undefined => s.possessions.find((p) => p.uid === uid && p.nature === 'navire');
 
-/** Ce qui empêche de prendre la mer sur le navire possédé `uid` : il n'est pas au groupe ni là où il est, aucun quai ne le reçoit au lieu
+/** Ce qui empêche de prendre la mer sur le navire possédé `uid` : un tour de campagne, où il part sur l'ordre de sa compagnie
+ *  (`bateauxDeLaRoute`) ; il n'est pas au groupe ni là où il est, aucun quai ne le reçoit au lieu
  *  du groupe, ou celui qu'on quitte ne se désarme pas (`refusDeDesarmer`). PUR. */
 export function refusDArmer(s: Partie, uid: string): RaisonDuRefus | null {
+  if (s.tourDeCampagne) return { motif: 'deplacementParOrdre' };
   const p = navireDuRegistre(s, uid);
   const refus = refusDeDetention(s, p) ?? refusDeLaManoeuvre(s) ?? refusDAcces(s, p);
   if (refus) return refus;

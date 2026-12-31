@@ -292,3 +292,10 @@ export function sortsDuPnj(c: Combatant, choisis: readonly string[], des: Source
   });
   return connus;
 }
+
+/** Les sorts du PNJ `c` sous ses `gabarits` : ses sorts et ceux qu'ils donnent (`sortsConnusDesGabarits`) ; à défaut, `sortsDuPnj` aux
+ *  quotas qu'ils portent (`quotasDesGabarits`). TT 10 l.227 ; MyEdO/game#6016 */
+export function sortsSousSesGabarits(c: Combatant, choisis: readonly string[], des: SourceDeDes, cat: Catalogue, gabarits: PorteurDeFiche['gabarits']): string[] {
+  const donnes = sortsConnusDesGabarits(gabarits, cat);
+  return donnes.length ? [...new Set([...c.spells ?? [], ...donnes])] : sortsDuPnj(c, choisis, des, cat, quotasDesGabarits(gabarits, cat));
+}

@@ -16,6 +16,7 @@ import {
   basculer,
   cliquer,
   fermerLesOptions,
+  GESTE_DU_RECIT,
   jouerAuClic,
   mainPosee,
   passer,
@@ -69,6 +70,29 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       }
     });
   }
+
+  it('le combat fini se rejoue par la main de son récit, l’écran retiré et l’issue jamais rendue ; sans rejeu, rien ne le propose (MyEdO/game#8041)', () => {
+    const REJOUER = '.main [data-id="rejouer"][data-jeu]';
+    const rejouer = vi.fn();
+    const t = ouvrirLaRencontre('rapide', 3, {}, 'salle-et-reduit', undefined, rejouer);
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!t.racine.querySelector(REJOUER));
+      expect(t.racine.querySelector(GESTE_DU_RECIT), 'l’issue s’accepte aussi').not.toBeNull();
+      cliquer(t.racine.querySelector(REJOUER)!);
+      vi.runAllTimers();
+      expect([rejouer.mock.calls.length, t.close(), t.ecran.hidden, combatOuvert()]).toEqual([1, null, true, false]);
+    } finally {
+      t.fermer();
+    }
+    const sans = ouvrirLaRencontre('rapide');
+    try {
+      let propose = false;
+      jouerAuClic(sans.ecran, () => { propose ||= !!sans.racine.querySelector(REJOUER); return !!sans.close(); });
+      expect(propose).toBe(false);
+    } finally {
+      sans.fermer();
+    }
+  });
 
   it('une cible se vise à son rang de l’ordre du tour comme à son pion ; un héros qui n’en est pas une ne désarme rien (#7160)', () => {
     const t = ouvrirLaRencontre('manuel');

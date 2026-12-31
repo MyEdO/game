@@ -1,13 +1,36 @@
 import type { Emprise } from '../scene';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { couleur } from './lot';
+import visage from './visageDAncetre.json';
 
 type Mascaron = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'mascaron' }>;
 type Profil = [number, number, number, number, number, number, number, number, number];
 const abscisses: Profil = [0, 0.115, 0.22, 0.33, 0.46, 0.6, 0.74, 0.9, 1];
 
+type Point3 = readonly number[];
+/** La demi-face d'un ancêtre taillée à grands plans (`visageDAncetre.json`, que lit aussi le modeleur des décors), en demi-largeur, demi-hauteur et saillie : chaque facette
+ *  du front, des sourcils, du nez, de la moustache et de la barbe dans le sens direct vu de la rue, et l'ombre de son creux. */
+const { facettes: FACETTES } = visage;
+
+/** Le visage d'ancêtre taillé dans sa dalle en mitre : ses deux moitiés de part et d'autre du nez, la barbe en mèches qui se rejoignent en pointe. */
+function poserAncetre({ face, sculpture }: AtelierDeBati, { x, y, z, w, h, couleur: pierre }: Mascaron) {
+  const calcaire = couleur(pierre), e = w * 0.24, au = (g: number, [u, v, s]: Point3): PointDeBati => [x + (g * u * w) / 2, y + (v * h) / 2, z + s * e];
+  const mitre = (r: number, s: number): Point3[] => [[0, -r, s], [r, -r, s], [r, 0.52 * r, s], [0, r, s]];
+  sculpture(() => {
+    for (const g of [-1, 1]) {
+      const facette = (k: number, points: readonly Point3[]) => { const p = points.map((q) => au(g, q)); face('stone', patine(calcaire, k), g < 0 ? p.reverse() : p, 0.4, 0.4); };
+      const [dehors, listel, dedans, champ] = [mitre(1, -0.1), mitre(0.99, 0.3), mitre(0.88, 0.3), mitre(0.85, 0.06)];
+      facette(0.7, champ);
+      for (const [a, b, k] of [[dehors, listel, 0.9], [listel, dedans, 1.04], [dedans, champ, 0.62]] as const) for (let i = 0; i < 3; i++) facette(k, [a[i], a[i + 1], b[i + 1], b[i]]);
+      for (const { ombre, points } of FACETTES) facette(ombre, points);
+    }
+  });
+}
+
 /** Les deux moitiés partagent l'arête du nez, le philtrum et le milieu du menton. */
-export function poserMascaron(atelier: AtelierDeBati, { x, y, z, w, h, couleur: pierre, expression }: Mascaron) {
+export function poserMascaron(atelier: AtelierDeBati, mascaron: Mascaron) {
+  if (mascaron.expression === 'ancetre') return poserAncetre(atelier, mascaron);
+  const { x, y, z, w, h, couleur: pierre, expression } = mascaron;
   const calcaire = couleur(pierre);
   const nuance = (k: number) => patine(calcaire, k);
   const ombre = nuance(0.52), creux = nuance(0.055), pli = nuance(0.29), lumiere = nuance(1.17);

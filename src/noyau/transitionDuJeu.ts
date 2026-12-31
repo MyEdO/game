@@ -14,7 +14,7 @@ import {
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
-import { surFichesFigees } from '../engine/fichesFigees';
+import { relireLaFiche, surFichesFigees } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
 import { altitudeDe, passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
@@ -32,10 +32,11 @@ import {
   objetsPoses,
 } from './monde/auras';
 import { avecLesZonesPosees, sansLesSortis, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
-import { positionPosee } from './monde/spawn';
-import { porteParLaScene } from './monde/footprint';
+import { poseEn } from './monde/poseDuCorps';
+import { coteEntier, porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
+import { avecLesGensDuBord } from './voyageEnMer/bord';
 import { passifsDuSeulPorteur } from './tenebres';
 import { passifsDeLAlea } from './aleaDeBataille';
 import {
@@ -63,6 +64,7 @@ import {
   apresLeReport,
   ecrireActeur,
   inBattleId,
+  surLeTerrain,
 } from './monde/combatants';
 import { tablesPosees } from './tablesPosees';
 import { bandeDuCombattant, siegeDuHeros } from './sieges';
@@ -97,17 +99,21 @@ import type { Pt } from './monde/path';
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), le Destin des gradés (`destinDesGrades`), le Talent du chef (`talentDuChef`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les neuf premières rendent : la vision qu'elles changent est celle que le
- * propriétaire va poser.
+ * propriétaire va poser. Hors combat, les fiches que l'écriture remplace ne se collectent qu'une fois d'ici aux passifs projetés, sauf celle qu'une observation écrit (`relireLaFiche`).
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
   Object.assign(objets, runesSuivies(prev, { ...s, ...objets }, dits));
-  const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
-  const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
-  Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, talentDuChef(prev, { ...s, ...ecriture }));
-  const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
+  const scene = avecLesGensDuBord(solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene }), s, catalogueDu(s));
+  const fiches: Combatant[] = [];
+  if (!s.battle) combattantsReecrits({ ...s, ...objets }, (c) => { fiches.push(c); return c; }, prev);
+  const { ecriture, projetes } = surFichesFigees(fiches, () => {
+    const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
+    Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
+    Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
+    Object.assign(ecriture, talentDuChef(prev, { ...s, ...ecriture }));
+    return { ecriture, projetes: passifsProjetesSuivis(prev, { ...s, ...ecriture }) };
+  });
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
@@ -124,12 +130,13 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
   return rendue === enJeu ? scene : rendue;
 }
 
-/** Porte le corps posé `c` à la hauteur que ses passifs lui donnent, ou l'en redescend ; rend s'il a bougé. VDM 39 l.150 */
-function suivreSonAltitude(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
+/** Repose le corps `c` où il est : à la hauteur que ses passifs lui donnent, ou l'en redescend, et au côté que le lieu lui laisse
+ *  (`serreEn`) ; rend s'il a bougé. VDM 39 l.150 ; LDB 15 l.12 */
+function reposerLeCorps(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
   const { pos } = c, altitude = altitudeDe(c, cat);
-  if (!scene || !pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h)) return false;
-  const voulue = positionPosee(scene, pos, cat, altitude);
-  if (Math.abs((voulue.h ?? 0) - (pos.h ?? 0)) < 1e-9) return false;
+  if (!scene || !pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h && coteEntier(c, cat) === 1)) return false;
+  const voulue = poseEn(scene, c, pos, cat, altitude).pos;
+  if (Math.abs((voulue.h ?? 0) - (pos.h ?? 0)) < 1e-9 && voulue.cote === pos.cote) return false;
   c.pos = voulue;
   return true;
 }
@@ -178,19 +185,21 @@ function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPrese
   const groupe: CibleVisee = { pos: s.partyPos, footprint: 1 };
   const enJeu = (id: string): CibleVisee | undefined => inBattleId(battle, id);
   const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: () => string, chance?: number) =>
-    (objets ?? []).filter(estRunique).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
+    (!objets?.some(estRunique) ? [] : objets.filter(estRunique)).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
   const combattants = battle?.combatants ?? [];
-  const auSol = Object.values(objetsAuSol).flat();
+  const auSol = Object.values(objetsAuSol).flatMap((objets) => objets.filter(estRunique));
   return [
     ...combattants.flatMap((c) => [...de(c.items, c, () => nomDe(c), c.fortune), ...de(c.postes?.map((p) => p.item), c, () => nomDe(c))]),
     ...combattants.flatMap((c) => de(c.mannedPoste && [c.mannedPoste.item], c, () => nomDe(c), c.fortune)),
     ...herosPlaces(s).flatMap((h) => de(h.items, battle ? enJeu(h.id) ?? null : party.includes(h) ? groupe : null, () => nomDe(h), h.fortune)),
     ...s.possessions.flatMap((p) => {
+      const exemplaires = exemplairesDeLaPossession(p);
+      if (!exemplaires.some(estRunique)) return [];
       const proprietaire = enJeu(p.ownerId);
       const suit = possessionLaOuEstLeGroupe(s, p) || (!p.destroyed && !!proprietaire && p.location.kind === 'avec-son-proprietaire');
-      return de(exemplairesDeLaPossession(p), enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), () => possessionLabel(p, cat));
+      return de(exemplaires, enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), () => possessionLabel(p, cat));
     }),
-    ...objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => estRunique(objet) && auSol.includes(objet)).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
+    ...(auSol.length ? objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => auSol.includes(objet)) : []).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
     ...de(auSol, null),
   ];
 }
@@ -244,16 +253,16 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
     && evalCondition(op.when, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
-  const surPlace = battle?.combatants ?? s.party.map((h) => ({ ...h, pos: s.partyPos }));
+  const surPlace = surLeTerrain(s).map((c) => (battle ? c : { ...c, pos: s.partyPos }));
   const enJeu = zonesEnJeu(s), zones = sansLesSortis(enJeu, surPlace, s.scene, cat);
   const suivies = zones === enJeu ? {} : battle ? { battle: { ...battle, zones } } : s.scene ? { scene: avecLesZonesPosees(s.scene, zones) } : {};
   const desZones = passifsDesZones(s.scene, surPlace, zones, cat);
-  const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => surFichesFigees([c], () => {
+  const voulusPour = (c: Combatant, ...places: readonly Pick<ReadonlyMap<string, PassiveMod[]>, 'get'>[]): Combatant['passifsProjetes'] => surFichesFigees([c], () => {
     const recus = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     const projetes = [
       ...recus.flatMap((m) => (m.op.op !== 'tantQue' ? [m] : tenu(c, m) ? m.op.passive.map((op) => ({ ...m, op })) : [])),
       ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', when: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
-      ...passiveMods(c, cat).filter((m) => tenu(c, m)).map((m) => structuredClone(m)), // #2097
+      ...passiveMods(c, cat).filter((m) => tenu(c, m)),
     ];
     return projetes.length ? projetes : undefined;
   });
@@ -269,9 +278,9 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
       const voulus = voulusPour(c, auras, desPassages, desCoques);
       const inchange = memes(c, voulus);
       const quittes = traitsPsyProjetes(c.passifsProjetes);
-      c.passifsProjetes = voulus;
+      if (!inchange) c.passifsProjetes = structuredClone(voulus); // #2097
       for (const pt of quittes) desactiverLAfflictionSansTrait(c, pt);
-      change = suivreSonAltitude(s.scene, c, cat) || change;
+      change = reposerLeCorps(s.scene, c, cat) || change;
       if (inchange && sansPret(c)) continue;
       if (!synchroniserLesTraitsConferes(c, cat) && inchange) continue;
       etats.push(...syncDerivedConditions(c, cat, s.gameTime).map((entree) => ({ entree, cid: c.id })));
@@ -300,8 +309,11 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
   const poser = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => {
     const inchange = memes(c, voulus);
     if (inchange && sansPret(c)) return false;
-    c.passifsProjetes = voulus;
-    return synchroniserLesTraitsConferes(c, cat) || !inchange;
+    if (!inchange) c.passifsProjetes = structuredClone(voulus); // #2097
+    relireLaFiche(c);
+    const ecrite = synchroniserLesTraitsConferes(c, cat) || !inchange;
+    relireLaFiche(c);
+    return ecrite;
   };
   // Sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs du groupe ou de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c, champ) => {
@@ -338,6 +350,7 @@ function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
     const wounds = surFichesFigees([c], () => blessuresReconciliees(c, catalogueDu(s)));
     if (wounds === c.wounds) return c;
     c.wounds = wounds;
+    relireLaFiche(c);
     return ECRIT_EN_PLACE;
   }, prev);
 }

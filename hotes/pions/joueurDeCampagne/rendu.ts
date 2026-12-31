@@ -229,7 +229,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, commerce, depa
       personnages: [
         cree ? { nom: heros.label, sous: seance.joueur.quiEst(heros), attrs: seance.enComposition ? 'data-geste="composer"' : '', choisi: true }
           : { nom: 'Créer un personnage', sous: choisie.reserve ?? 'Son peuple, son métier, son nom', attrs: 'data-geste="creer"', choisi: false, ...(perd ? { perd } : {}) },
-        ...prets.map((p) => ({ nom: p.nom, sous: seance.joueur.quiEstPret(p), attrs: `data-pret="${esc(p.id)}"`, choisi: p === montre, ...ouvrant(seance.joueur.devantLOrigine(choisie.id, p)) })),
+        ...prets.map((p) => ({ nom: p.nom, sous: seance.joueur.quiEstPret(p), attrs: `data-heros-pret="${esc(p.id)}"`, choisi: p === montre, ...ouvrant(seance.joueur.devantLOrigine(choisie.id, p)) })),
       ],
       heros: heros ? { id: heros.id, nom: heros.label, qui: seance.joueur.quiEst(heros) } : null,
       recit: montre ? { titre: montre.nom, texte: montre.desc } : cree ? { titre: heros.label, texte: seance.joueur.quiEst(heros) } : { titre: choisie.titre, texte: choisie.desc },
@@ -252,8 +252,11 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, commerce, depa
       return true;
     }
     const route = seance.routeDepuis ? bilanDeLaRoute(s, seance.routeDepuis, seance.vecue.entrees) : undefined;
-    const mots = aLaSemaine(seance) ? undefined : { ailleurs: t('ecran.bilan.ailleurs'), ...(seance.semainePassee ? {} : { titre: t('ecran.bilan.journee'), lundi: t('ecran.bilan.ceMatin') }) };
-    seance.grandeScene.enFond({ bilan: { mots, bilan: bilanDeLaSemaine(s, seance.vecue, route !== undefined), route, refus: seance.refus, journal: carnet, suite: { touche: 'Entrée', nom: route || !aLaSemaine(seance) ? t('ecran.moment.suite') : 'Semaine suivante', attrs: 'data-bilan-lu' } } }, route && s.scene ? { decor: s.scene, catalogue: s.catalogue } : null);
+    const mots = {
+      ...(auJourLeJour(seance) ? { ailleurs: t('ecran.bilan.ailleurs'), lundi: t('ecran.bilan.auDepart') } : {}),
+      ...(aLaSemaine(seance) ? {} : { ailleurs: t('ecran.bilan.ailleurs'), ...(seance.semainePassee ? {} : { titre: t('ecran.bilan.journee'), lundi: t('ecran.bilan.ceMatin') }) }),
+    };
+    seance.grandeScene.enFond({ bilan: { mots, bilan: bilanDeLaSemaine(s, seance.vecue, route !== undefined), route, refus: seance.refus, journal: carnet, suite: { touche: 'Entrée', nom: auJourLeJour(seance) || !aLaSemaine(seance) ? t('ecran.moment.suite') : 'Semaine suivante', attrs: 'data-bilan-lu' } } }, route && s.scene ? { decor: s.scene, catalogue: s.catalogue } : null);
     return true;
   }
   // En ligne, sa fin lue, le joueur tient encore la table.

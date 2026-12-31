@@ -57,7 +57,7 @@ import {
   harvestRaritySchema,
   harvestSizeSchema,
 } from '../../../data/schemas/grammaire/valeurs/recolte';
-import { formatMoney, libelleDuStatut } from '../../../engine/money';
+import { formatMoney, libelleDuStatut, toMoney } from '../../../engine/money';
 import {
   careerLabelFor,
   entryKey,
@@ -109,9 +109,16 @@ const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): str
   return tr('codex.fiche.piecesEtRegles', { pieces: pieces.join(', '), regles: regles.join(' ; ') });
 };
 
-/** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 053 l.35 ; LDB 23 l.74-93 ; LSS 42 l.17, l.50 */
+/** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 053 l.35 ; LDB 23 l.74-93 ; LSS 42 l.17, l.50 ; DSLF 118 l.57 */
 function valeurDuTestEtendu(a: EntreeDuDataset<'activities'>, cat: Catalogue): string | null {
-  if (a.extended) return a.extended.drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage });
+  if (a.extended?.parTrajet) return tr('codex.fiche.unTestParTrajet');
+  if (a.extended) {
+    const { drPerStage, valeurParEtape, soin } = a.extended;
+    const dr = drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage });
+    if (!valeurParEtape) return dr;
+    const valeur = { dr, prix: formatMoney(toMoney(valeurParEtape)) };
+    return soin?.facteur ? tr('codex.fiche.valeurParEtapeSoignee', { ...valeur, facteur: soin.facteur, drMin: soin.drMin }) : tr('codex.fiche.valeurParEtape', valeur);
+  }
   if (fabriqueDuCatalogue(a)) return tr('codex.fiche.drDuCatalogue');
   const o = ouvrageFixeDe(a);
   if (!o) return null;
@@ -471,6 +478,8 @@ export const CATEGORIES_TABLES = {
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.activitesRequises'), a.endeavours && a.endeavours > 1 ? String(a.endeavours) : null),
         fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
+        fact(tr('codex.fiche.testSiEtat'), a.testSiEtat ? refLabelAuCatalogue('etats', a.testSiEtat, undefined, cat) : null),
+        fact(tr('codex.fiche.recuperationAuCamp'), a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),
         ...[ouvrageFixeDe(a) ?? []].flat().flatMap((o) => [
           fact(tr('codex.fiche.rendement'), o.rendement ? tr('codex.fiche.rendementParDR', { parDR: o.rendement.parDR, max: o.rendement.max }) : null),
           ...(o.options ?? []).map((g) => fact(g.label, valeurDuGroupeDOptions(o, g, cat))),
@@ -545,6 +554,7 @@ export const CATEGORIES_TABLES = {
             { t: 'kv', k: tr('codex.fiche.cheminDeRonde'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.cheminDeRonde, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.masseDUnMurPlein'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.masse, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.pontDeNavire'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.pont, undefined, cat) },
+            { t: 'kv', k: tr('codex.fiche.large'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.large, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.plancherDEmprise'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.plancherDEmprise, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.enversDEmprise'), v: refLabelAuCatalogue('materials', defautsDeCompilation.enversDEmprise, undefined, cat) },
           ],

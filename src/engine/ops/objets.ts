@@ -22,7 +22,7 @@ import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue } from '../quali
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
 import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
 import { aRetirer, armeAEnchanter, armesAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
-import { type Applique, type ObjetTenu, faitDArgent, faitDObjet, faitDePossession, nomDeSource, objetPossede, sourceDuLot } from '../faits';
+import { type Applique, type ObjetTenu, faitDArgent, faitDuPret, faitDObjet, faitDePossession, nomDeSource, objetPossede, sourceDuLot } from '../faits';
 import { tableTotale } from '../../lib/tableTotale';
 import {
   isolerDuLot,
@@ -34,7 +34,9 @@ import {
   poserLEtatDeLObjet,
   prisesEntieres,
   retirerLesUnites,
+  unitesDUnAchat,
   unitesDeLObjet,
+  valeurDUnAchat,
   valeurDeLObjet,
   enMetal,
 } from '../items/inventaire';
@@ -47,6 +49,7 @@ import {
   damageArmour,
   detruireLObjetVise,
   detruireLesPieces,
+  reduireDeMoitie,
   champsDeLaMatiere,
   enVersionMetallique,
   endommagerLEquipementPorte,
@@ -59,14 +62,17 @@ import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { casesDeMain } from '../items/lots';
 import { objetSourceDeLArme } from '../weaponLoad';
-import { giveTrappingLabel, itemFromGive, leverDeLExemplaire } from '../items/don';
+import { giveTrappingLabel, itemFromGive, itemLabel, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
-import { fromBrass } from '../money';
+import { formatMoney, fromBrass } from '../money';
+import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { effetDurableSchema } from '../../data/schemas/grammaire/valeurs/enums';
+import { EFFET_DU_PRET, type Pret, effetsAuPret, pretDe } from '../dettes';
 import { qualitesAuChoix } from '../qualities/craftEconomy';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { tablesDuTirage } from '../traitOctroye';
 import { MINUTES_PER_DAY } from '../clock';
-import { type Combatant, type ItemInstance, MAINS, type QualityInstance, effectRef } from '../types';
+import { type Combatant, type ItemInstance, MAINS, type QualityInstance, effectRef, locationLabel } from '../types';
 import { avecLaQualite, qualityInstance } from '../../data/schemas/catalogue/objets';
 import { revelerLeDefaut } from '../defautDeRune';
 import { effectiveSize } from '../size';
@@ -313,11 +319,17 @@ export const OPS_DES_OBJETS = {
     for (const s of target.skills) if (s.id === o.skill.id) s.advances = 0;
     appliquer(o);
   },
-  ecouler: (o, { target, ctx, cat, sujets, sortie, emettre }) => {
+  ecouler: (o, { target, ctx, cat, sujets, sortie, emettre, applyOps }) => {
+    const prixDe = (i: ItemInstance): number => Math.floor(((o.unSeulAchat ? valeurDUnAchat(i, cat) : valeurDeLObjet(i, cat)) * formuleDuCtx(o.pct, sujets, ctx)) / 100);
+    if (estOpAChoix(o)) {
+      const options = objetsAPrix(target, cat).sort((a, b) => Number(a.equipped) - Number(b.equipped)).map((i): ChoixDOp => ({ key: i.uid, label: dataLabel(itemLabel(i, cat)), detail: formatMoney(fromBrass(prixDe(i))) }));
+      if (options.length && !ctx.onChoixDOp?.(target, o, options, ctx)) sortie.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
+      return;
+    }
     const objet = objetsAPrix(target, cat).find((i) => i.uid === o.objet);
     if (!objet) return;
-    const prix = Math.floor((valeurDeLObjet(objet, cat) * formuleDuCtx(o.pct, sujets, ctx)) / 100);
-    retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
+    const prix = prixDe(objet);
+    retirerLesUnites(target, { [objet.uid]: o.unSeulAchat ? unitesDUnAchat(objet, cat) : unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
     if (prix <= 0) return;
     setBourseBrass(target, bourseBrass(target) + prix, ctx.idNeuf, cat);
     emettre(target, faitDArgent(target, prix));
@@ -326,6 +338,16 @@ export const OPS_DES_OBJETS = {
     const du = Math.round(formuleDuCtx(o.montant, sujets, ctx));
     if (du <= 0) return;
     const bourse = bourseBrass(target);
+    if (o.pret) {
+      const { interet, creancier } = o.pret;
+      const enCours = pretDe(target);
+      const pret: Pret = enCours ? { ...enCours, montant: enCours.montant + du, interet: enCours.interet + interet } : { montant: du, creancier, impayes: 0, interet, ...(ctx.now === undefined ? {} : { depuis: ctx.now }) };
+      setBourseBrass(target, bourse + du, ctx.idNeuf, cat);
+      emettre(target, faitDuPret(target, { geste: 'emprunte', valeur: du, creancier: pret.creancier }));
+      target.activeEffects = enCours ? effetsAuPret(target, () => pret)
+        : [...(target.activeEffects ?? []), { label: libelleDeValeur(effetDurableSchema, EFFET_DU_PRET), effectId: EFFET_DU_PRET, bonus: 0, duration: { scale: 'permanent' }, pret }];
+      return;
+    }
     const paye = Math.min(bourse, du);
     if (paye > 0) { setBourseBrass(target, bourse - paye, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -paye)); }
     if (paye === du) return;
@@ -393,7 +415,13 @@ export const OPS_DES_OBJETS = {
       emettre(target, faitDObjet(target, objetTenu(lost.item), 'perdue'));
     }
   },
-  damageArmour: (o, { target, ctx, cat, sujets, source, sortie, emettre, endommager, sur, lecteurDe }, rang) => {
+  damageArmour: (o, { target, ctx, cat, sujets, source, sortie, emettre, endommager, sur, lecteurDe, applyOps }, rang) => {
+    if (estOpAChoix(o)) {
+      const options = armuresAUser(target, o, cat).map((loc) => ({ key: loc, label: locationLabel(loc, target.bodyShape) })); // `opSansObjet` : une au moins
+      if (options.length === 1 || !ctx.onChoixDOp?.(target, o, options, ctx)) sortie.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
+      return;
+    }
+    if (o.moitie) { for (const fait of reduireDeMoitie(target, o.bypass!, cat)) endommager(target, fait); return; }
     if (o.localisation === 'toutes') { for (const loc of armuresAUser(target, o, cat)) endommager(target, userLArmure(target, o, cat, undefined, loc)!); return; }
     if (o.bypass) { for (const fait of detruireLesPieces(target, ctx.location ?? 'corps', o.bypass, cat)) endommager(target, fait); return; }
     if (o.auHasard !== undefined) {

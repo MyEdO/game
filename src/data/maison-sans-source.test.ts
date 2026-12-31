@@ -16,8 +16,7 @@ describe('provenance des documents de données', () => {
     expect(Object.keys(SOURCE_EN_PROFONDEUR).sort()).toEqual([
 
       'arcane-phenomena', 'crew-test-types', 'disponibilite', 'land-cargo',
-      'mass-battle', 'naval-progression', 'river-perils', 'sea-cargo',
-      'sea-navigation', 'sea-perils', 'ship-construction', 'weather',
+      'mass-battle', 'naval-progression', 'river-perils', 'sea-perils', 'ship-construction', 'weather',
     ]);
     expect(Object.keys(SANS_LIVRE_DEFINITIF).sort()).toEqual([
       'actions', 'ambiance', 'apparences', 'books', 'buildings', 'calendarPhases',
@@ -32,6 +31,10 @@ describe('provenance des documents de données', () => {
     const communes = Object.keys(SANS_LIVRE_DEFINITIF).filter((k) => k in SOURCE_EN_PROFONDEUR);
     expect(communes).toEqual([]);
 
+  });
+
+  it('aucun document cité en profondeur ne porte de `source` à sa racine (MyEdO/game#5914)', () => {
+    expect(Object.keys(SOURCE_EN_PROFONDEUR).filter((type) => (lire(DATA_DIR, `${type}.json`) as { source?: unknown }).source !== undefined)).toEqual([]);
   });
 
   it('`maison` est TOUJOURS une chaîne, ou le `null` d’une variante complète — zéro drapeau booléen, à TOUTE profondeur des deux racines', () => {

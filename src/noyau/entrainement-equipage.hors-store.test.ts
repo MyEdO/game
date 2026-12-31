@@ -19,7 +19,8 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { estAuMonde, inscritAuRole } from './pendings/cascade';
 import { sourceDeLaGraine } from './rollSeam';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
-import { applyVesselCrewLoss, membreDuBord, navigationDuNavire, titulairesDuTestDEquipage } from './shipCrew';
+import { applyVesselCrewLoss, navigationDuNavire, titulairesDuTestDEquipage } from './shipCrew';
+import { membreDuBord } from './registresDuBord';
 import { buildVoyageCrewStep, titulairesDuTest } from './voyageEnMer/equipage';
 
 poserLeBancDeMer();

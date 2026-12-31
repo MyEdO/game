@@ -45,10 +45,10 @@ const CATALOGUE = composerLeJeu(COMPOSITION);
 const EN_PROPRE: Partial<Record<Bande, readonly string[]>> = {
   'soeurs-de-sigmar': ['marteau-de-sigmar', 'fouet-d-acier', 'livre-saint'],
   repurgateurs: ['fer-a-braise', 'marteau-des-sorcieres'],
-  'clan-eshin': ['griffes-de-poing', 'lame-suintante', 'etoile-de-malepierre', 'pistolet-a-malepierre', 'poudre-et-balles-en-malepierre', 'filet-eshin', 'sarbacane', 'flechette-de-sarbacane'],
+  'clan-eshin': ['griffes-de-poing', 'lame-suintante', 'etoile-de-malepierre', 'pistolet-a-malepierre', 'poudre-et-balles-en-malepierre', 'filet-eshin', 'sarbacane-eshin', 'flechette-eshin'],
   'culte-des-possedes': ['epee-en-obsidienne', 'masse-en-obsidienne', 'plastron-du-chaos'],
   'morts-vivants': ['livre-des-morts'],
-  'peaux-vertes': ['boulet-et-chaine', 'champignons-de-folie'],
+  'peaux-vertes': ['boulet', 'champignons-de-folie'],
 };
 const AVEC_FORGE: readonly Bande[] = ['mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 

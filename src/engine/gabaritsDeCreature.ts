@@ -10,6 +10,7 @@ import type { CharKey, Characteristics } from './types';
 import { skillCharacteristicById } from './character';
 import { t } from '../i18n';
 import type { QuotasDeSorts } from './sortsDuPnj';
+import type { HungerState } from './provisions';
 import {
   emplacementsDeDotation,
   emplacementTranche,
@@ -283,7 +284,7 @@ export function deplierLeProfil(
     const duLivre = livre.find((s) => meme(s, d)) ?? livre.find((s) => refCouvre(s, d));
     return duLivre ? duLivre.value - baseDuLivre[ch] : 0;
   };
-  for (const g of gabarits) {
+  for (const [rang, g] of gabarits.entries()) {
     const def = gabaritDe(g.id, cat);
     for (const [k, n] of Object.entries(def.characteristics)) charAdvances[k as CharKey] = (charAdvances[k as CharKey] ?? 0) + n!;
     Object.assign(caracteristiquesFixees, def.caracteristiquesFixees);
@@ -315,7 +316,8 @@ export function deplierLeProfil(
       }
     }
     const poses = traitsPosesPar(def, g);
-    const reposes = (id: string) => poses.some((p) => p.id === id);
+    const reposesEnsuite = gabarits.slice(rang + 1).flatMap((suivant) => traitsPosesPar(gabaritDe(suivant.id, cat), suivant));
+    const reposes = (id: string) => [...poses, ...reposesEnsuite].some((p) => p.id === id);
     const retires = (def.retireTraits ?? []).filter((id) => !reposes(id));
     traitsRemplaces.push(...(def.retireTraits ?? []).filter(reposes));
     if (retires.length) optionals.push({ note: 'swap', label: def.label, remove: retires, grant: [] });
@@ -359,4 +361,16 @@ export function quotasDesGabarits(gabarits: readonly GabaritApplique[] | undefin
 /** Les sorts que les gabarits `gabarits` donnent à la créature, sans doublon : sa liste de sorts imprimée. TT 10 l.227 */
 export function sortsConnusDesGabarits(gabarits: readonly GabaritApplique[] | undefined, cat: Catalogue): string[] {
   return [...new Set((gabarits ?? []).flatMap((g) => gabaritDe(g.id, cat).sortsConnus ?? []))];
+}
+
+/** La faim où les gabarits `gabarits` mettent la créature, la plus longue ; `undefined` sans l'un d'eux. TT 10 l.195 */
+export function faimDesGabarits(gabarits: readonly GabaritApplique[] | undefined, cat: Catalogue): HungerState | undefined {
+  const days = Math.max(0, ...(gabarits ?? []).map((g) => gabaritDe(g.id, cat).joursSansManger ?? 0));
+  return days ? { days, tests: 0, failures: 0 } : undefined;
+}
+
+/** Les gabarits `gabarits` sans `id`, ni ceux qui le requièrent (`requiert`). TT 10 l.111, l.195 */
+export function sansLeGabarit(gabarits: readonly GabaritApplique[], id: string, cat: Catalogue): GabaritApplique[] {
+  const restent = gabarits.filter((g) => g.id !== id);
+  return restent.reduce((r, g) => (gabaritDe(g.id, cat).requiert?.id === id ? sansLeGabarit(r, g.id, cat) : r), restent);
 }

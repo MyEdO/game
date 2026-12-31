@@ -1,10 +1,11 @@
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, isWalkable, type Scene, type SceneEntity, type WallSeg } from './scene';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE } from './sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './seatingCatalogue.testkit';
 import { DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
-import { assignSeat, pruneSeatAssignments, releaseSeat, seatIsOccupiable, seatPoseOf, seatSlotsOf, type SeatOccupant } from './seating';
+import { assignSeat, pruneSeatAssignments, releaseSeat, seatIsOccupiable, seatPoseOf, seatSlotsOf } from './seating';
 
 const CAT = catalogueDeTest(LIVRE_DES_ASSISES);
 
@@ -13,8 +14,8 @@ const TABLE = 'table-ronde-4-tabourets';
 const PROP = 'table-1';
 const POS = { x: 5, y: 5 };
 
-const PARTY: SeatOccupant = { kind: 'groupe', rang: 1 };
-const NPC: SeatOccupant = { kind: 'entite', entityId: { id: 'pnj-1' } };
+const PARTY: ActeurDeScene = { kind: 'groupe', rang: 1 };
+const NPC: ActeurDeScene = { kind: 'entite', entityId: { id: 'pnj-1' } };
 const GROUPE = 1; // un groupe d'UN héros : seul l'emplacement 1 est tenu
 
 /**
@@ -234,7 +235,7 @@ describe('approche EFFECTIVE — une chaise contre un comptoir reste occupable',
     const scene = recoin({ 'pnj-1': { x: 6, y: 6 }, 'pnj-2': { x: 5, y: 6 }, 'pnj-3': { x: 4, y: 5 } });
     scene.entities.push({ id: 'pnj-3', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 4, y: 5 } });
     const slots = seatSlotsOf(scene, PROP, CAT);
-    const occupants: SeatOccupant[] = [PARTY, NPC, { kind: 'entite', entityId: { id: 'pnj-2' } }, { kind: 'entite', entityId: { id: 'pnj-3' } }];
+    const occupants: ActeurDeScene[] = [PARTY, NPC, { kind: 'entite', entityId: { id: 'pnj-2' } }, { kind: 'entite', entityId: { id: 'pnj-3' } }];
     let courant: Scene = scene;
     slots.forEach((s, i) => {
       const res = assignSeat(courant, PROP, s.slotId, occupants[i], GROUPE, CAT);

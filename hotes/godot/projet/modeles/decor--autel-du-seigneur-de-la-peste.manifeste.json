@@ -1,0 +1,81 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "autel-du-seigneur-de-la-peste"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "grise",
+      "palette": "bois",
+      "matiere": "prop--bois-grise"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "os",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "ombre",
+      "palette": "corne",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    },
+    {
+      "nom": "vert",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "cire",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "sang",
+      "palette": "accent",
+      "matiere": "prop--sang-repandu"
+    },
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "poil",
+      "palette": "cuir",
+      "matiere": "prop--fourrure"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "9e4059e6d147595cd9b64aecf8973826bf0e32750c329cb89be1644817909206",
+    "octets": 293712
+  }
+}

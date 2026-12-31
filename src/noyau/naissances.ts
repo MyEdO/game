@@ -25,13 +25,14 @@ import { confierALaSequenceDeLaFenetre, runCascadeImmediate } from './cascade';
 import { desDeLaGrappe, groupeDe } from './effets/ops';
 import { jouerLesClotures } from './effets/suites';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import { ficheDuPersonnage, ficheGardee, nomDEntite, pnjAuPreset } from './monde/sceneNpc';
+import { ficheDuPersonnage, ficheDuPnjDeScene, ficheGardee, nomDEntite, pnjAuPreset } from './monde/sceneNpc';
 import { ficheDeLaBete, naitreAuxTraits } from './monde/spawn';
 import { ficheDeLEngage } from './creation/engagement';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { dieStep, sourceAuxFaces, sourceDeLaGraine, stepDetail } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
+import { estDuBord } from './registresDuBord';
 
 const NAISSANCE = 'naissance';
 
@@ -109,9 +110,16 @@ export function ouvrirLesNaissances(get: Get, set: Set): void {
   faireNaitre(get, set, scene.id, scene.entities.map((ent) => ent.id));
 }
 
-/** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore. #7589 */
+/** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore, hors des gens de son
+ *  bord, que leur registre tient ; ceux qui ont faim se gardent, et le temps passe sur eux (`journeesDesGardes`). #7589 ; TT 10 l.195 */
 export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readonly string[]): void {
-  const etapes = entites.flatMap((entite) => (ficheGardee(get(), sceneId, entite) ? [] : etapesDeLaNaissance(get, { sceneId, entite }, new Map())));
+  const aNaitre = entites.filter((entite) => !estDuBord(entite) && !ficheGardee(get(), sceneId, entite));
+  const etapes = aNaitre.flatMap((entite) => etapesDeLaNaissance(get, { sceneId, entite }, new Map()));
+  const affames = aNaitre.flatMap((entite) => {
+    const fiche = ficheDuPnjDeScene(get(), entite, null);
+    return fiche?.hunger ? [fiche] : [];
+  });
+  if (affames.length) garderLesFichesDesPnj(get, set, affames);
   if (etapes.length) faireTomber(get, set, etapes, t('naissance.titre'));
 }
 

@@ -19,38 +19,13 @@
       "matiere": "prop--or-fin"
     },
     {
-      "nom": "noir",
-      "palette": "corne",
-      "matiere": "prop--encre-noire"
-    },
-    {
-      "nom": "rouge",
-      "palette": "accent",
-      "matiere": "prop--toile-ecarlate"
-    },
-    {
-      "nom": "vegetal",
-      "palette": "vegetal",
-      "matiere": "prop--feuillage"
-    },
-    {
-      "nom": "argent",
-      "palette": "metal",
-      "matiere": "prop--argenterie"
-    },
-    {
-      "nom": "ocre",
-      "palette": "cuir",
-      "matiere": "prop--toile-orange"
-    },
-    {
-      "nom": "ecru",
+      "nom": "peinture",
       "palette": "vet2",
       "matiere": "prop--toile-ecrue"
     }
   ],
   "glb": {
-    "sha256": "a8ab10df15330ca4c5bd3eddb02ed11d88e8fea03954f631b5c005a3ee017317",
-    "octets": 39488
+    "sha256": "1e85d6d8de74ec51ba3d495f58e29286ce34105be284e41fe853c790b3d82935",
+    "octets": 298140
   }
 }

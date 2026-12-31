@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "truie-et-porcelets"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "robe",
+      "palette": "corps",
+      "matiere": "prop--couenne"
+    },
+    {
+      "nom": "truffe",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "15578663ea18a4348f8a45199dae000f96609eca9cfea8a8712d26f2c4bb00f9",
+    "octets": 1316096
+  }
+}

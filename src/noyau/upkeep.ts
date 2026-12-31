@@ -33,7 +33,16 @@
  * le voyage terrestre et la journée de mer avancent l'horloge et DIFFÈRENT l'entretien à la cascade
  * de nuit.
  */
-import { type Entretien, type OptionsDeLEntretien, absent, bornesDeLEntretien, faitsDeLEntretien, vecuDe, vecuParLaCompagnie } from './entretien/faits';
+import {
+  type Entretien,
+  type OptionsDeLEntretien,
+  absent,
+  bornesDeLEntretien,
+  faitsDeLEntretien,
+  nourriParSonTravail,
+  vecuDe,
+  vecuParLaCompagnie,
+} from './entretien/faits';
 import { MINUTES_PER_DAY, aubeApresNuits, dayIndex } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { lieuALaBorne } from './lieuDeLaReserve';
@@ -154,8 +163,7 @@ const rangerLaCale = (ent: Entretien): void => {
     if (coque) ent.lines.unshift(...faitsDesVivres(coque, ent.provisions, ent.cale.lots, { libelle: t('upkeep.sourceRepasALaCale') }, ent.cat).map((entree) => ({ entree })));
   }
 };
-/** Ce qui suit l'entretien d'un jour franchi : blessés au repos, équipage payé, gages, affiches, exploitations, travail, trains
- *  de vie. #216, #1652 */
+/** Ce qui suit l'entretien d'un jour franchi : blessés au repos, équipage payé, gages, affiches, exploitations, travail. #216, #1652 */
 const suitesDeLEntretien = (ent: Entretien, gardees: ReturnType<typeof fichesGardees>, reposDesGardes: Applique): void => {
   for (const [id, part] of Object.entries(ent.opts.nuitPayee ?? {})) dater(ent, id, ent.today, toBrass(part));
   garderSousLeursScenes(ent.get, ent.set, gardees);
@@ -166,9 +174,19 @@ const suitesDeLEntretien = (ent: Entretien, gardees: ReturnType<typeof fichesGar
   suivreLesAffiches(ent.get, ent.set, ent.today);
   noterLesExploitations(ent.get, ent.set, ent.last, ent.today);
   payerLeTravail(ent.get, ent.set);
-  ent.lines.push(...jugerLesTrainsDeVie(ent.get, ent.set, ent.bandes.flatMap(({ compagnie, membres }) => membres.map(({ id }) => ({
-    id, dernierJour: Math.min(Math.max(ent.last, vecuParLaCompagnie(ent, compagnie).jour), ent.today), nourri: compagnie === ent.etat.compagnieDuGroupe && ent.opts.fedDaily === 'offert',
-  }))), ent.today, ent.depensesDatees));
+};
+/** Les trains de vie de ceux que l'entretien suit, engagés et réserve de chaque bande d'un joueur, avec leurs dépenses datées.
+ *  LDB 57 l.36 ; LDB 08 l.112 ; MyEdO/game#7182 */
+const tenirLesTrainsDeVie = (ent: Entretien): void => {
+  ent.lines.push(...jugerLesTrainsDeVie(ent.get, ent.set, ent.bandes.flatMap(({ compagnie, membres }) => {
+    const dernierJour = Math.min(Math.max(ent.last, vecuParLaCompagnie(ent, compagnie).jour), ent.today);
+    const offert = compagnie === ent.etat.compagnieDuGroupe && ent.opts.fedDaily === 'offert';
+    const engages = new Set(membres.map(({ id }) => id));
+    const reserve = ent.reserve.flatMap(({ heros: { id } }) => (ent.compagnieParHeros.get(id) === compagnie && !engages.has(id) ? [id] : []));
+    return [...engages, ...reserve].map((id) => ({
+      id, dernierJour, nourri: (jour: number) => (offert && engages.has(id)) || nourriParSonTravail(ent, id, jour * MINUTES_PER_DAY),
+    }));
+  }), ent.today, ent.depensesDatees));
 };
 /** Le jour `d` franchi : tables, journées de chacun, bêtes, et le réveil d'une nuit déjà dormie. */
 const vivreLeJour = (ent: Entretien, d: number): void => {
@@ -231,6 +249,7 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   persister(ent, detenus);
   debiterLesCarnets(ent);
   if (entretienDu) suitesDeLEntretien(ent, gardees, reposDesGardes);
+  tenirLesTrainsDeVie(ent);
   ecrireLesLignes(get, lines);
   // Ce qu'une aube déjà passée a posé peut être échu à l'heure courante.
   lines.push(...purgeClockEffects(get, set));

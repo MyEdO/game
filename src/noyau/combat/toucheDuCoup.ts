@@ -66,6 +66,7 @@ import type { PendingBladeTrap } from '../pendings/incident';
 import { proposerLePiegeALame } from './defense';
 import { nomDe } from '../../engine/nom';
 import { avantageDuCoup, coupDApresLElan, etatDAvantage, faitsDuRenversement } from './advantagePool';
+import { frappeEnRetourDue } from './oups';
 import { applyCoupCritiqueSec, encaisserLeCoup, solderLeCoup } from './critiquesDuCoup';
 import { symptomeALaCapacite } from '../../engine/disease';
 import type { DepenseDuTir, SauvegardeSuite, SuiteDeCoup } from '../pendings/coup';
@@ -246,13 +247,12 @@ function laisserLArmeLancee(get: Get, set: SetFn, attacker: Combatant, target: C
   const { battle, catalogue: cat } = get();
   const lignes: CombatEvent[] = [];
   const chute: Applique = [];
-  const lancee = laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
+  const sort = attacker.activeEffects?.find((e) => e.conjuredSet && e.conjuredSet.itemUid === weapon.uid)?.spell; // LRCC 23 l.69
+  const lancee = sort ? undefined : laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
   lignes.push(...evLines(chute, 'etat', attacker.id));
-  // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
-  const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
   for (const entree of sort ? leverLeSort(get, set, battle ? battle.combatants : [attacker], sort, false) : [])
     lignes.push(...evLines([entree], 'sort', (entree.sorte === 'fait' && entree.fait.cible) || attacker.id));
-  const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
+  const objet = lancee && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
   if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (!incident) {
     ouvrirLaDispersion(set, {
       depuis: attacker.pos, vers: target.pos, distance: DISTANCE_DE_DISPERSION, unite: 'm',
@@ -430,7 +430,8 @@ function appliquerLaTouche(
   if (weapon.type !== 'distance') compterLaSurchauffe(attacker, weapon, get().battle?.round);
   const { firedAmmo, ciblesPayees }: DepenseDuTir = weapon.type !== 'distance' || suite.volee ? {} : suite.depense ?? servirLeTir(get, set, attacker, weapon, critLog, { cible: target, res });
   if (res.hit && res.woundsLost) interrompreParLaBlessure(target, cat);
-  const apres = jouerLAvantageDuCoup(get, set, 'apresCoup', attacker, target, weapon, res, differe, avantLeCoup);
+  const apres = jouerLAvantageDuCoup(get, set, 'apresCoup', attacker, target, weapon, res, differe, avantLeCoup, frappeEnRetourDue(get(), attacker, target, { weapon, res, suite }));
+  if (apres.renversement) res.renverse = true;
   critLog.push(...faitsDuRenversement(apres, [attacker, opposant]));
   const entree = coupDApresLElan(coupApplique(res), !res.hit, apres.faits, opposant);
   montrerLeCoup(get, set, attacker, target, weapon, res, entree);

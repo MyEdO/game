@@ -4,6 +4,7 @@
  * bataille jouée à la graine.
  */
 import { describe, expect, it } from 'vitest';
+import { chebyshev } from '../engine/grid';
 import { COND, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -295,7 +296,7 @@ describe('l’eau, le convoi et la personne du scénario (MyEdO/game#5215)', () 
     menee.aller('b1', 10, 6);
     menee.aller('b1', 5, 6);
     jouerElle(menee);
-    expect(Math.max(Math.abs(menee.de('elle').pos!.x - 5), Math.abs(menee.de('elle').pos!.y - 6))).toBeLessThanOrEqual(1);
+    expect(chebyshev(menee.de('elle').pos!, { x: 5, y: 6 })).toBeLessThanOrEqual(1);
   });
 
   it('seule, elle marche vers le lieu suivant de son chemin ; attachée, elle ne bouge pas', () => {

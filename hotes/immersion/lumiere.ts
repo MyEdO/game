@@ -18,8 +18,6 @@ const OMBRE_EN_TENTE = `vec2 auTexel=shadowCoord.xy*shadowMapSize,base=floor(auT
  shadow/=144.;`;
 ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replace(/vec2 texelSize = [^]*?\* 0\.2;/, () => OMBRE_EN_TENTE);
 
-/** Le facteur qui porte une énergie du noyau à une intensité three. */
-export const ENERGIE_EN_THREE = Math.PI;
 /** Le plan proche et le plan lointain de l'œil, en mètres (caméra de `makeCity`, `city.js`). */
 export const PRES_DE_L_OEIL = 0.065;
 export const LOIN_DE_L_OEIL = 3980;
@@ -27,7 +25,13 @@ export const LOIN_DE_L_OEIL = 3980;
 /** Ce qui couvre l'œil : rien, un toit que le ciel éclaire par ses jours, ou la terre d'une cave. */
 export type Abri = 'ciel' | 'toit' | 'terre';
 /** La part du ciel que reçoit un œil selon son abri, de jour puis de nuit, et la part du chemin vers elle que fait une seconde. */
-const CIEL_SELON_L_ABRI: Readonly<Record<Abri, readonly [number, number]>> = { ciel: [1, 1], toit: [0.8, 0.5], terre: [0.14, 0.2] }, PAR_SECONDE = 3;
+const CIEL_SELON_L_ABRI: Readonly<Record<Abri, readonly [number, number]>> = { ciel: [1, 1], toit: [0.42, 0.36], terre: [0.14, 0.2] }, PAR_SECONDE = 3;
+
+/** La part du ciel qui éclaire une pièce vue de la rue. */
+const VU_DE_LA_RUE = 0.2;
+
+/** La couleur que murs et planchers renvoient à un œil couvert, au lieu de celle du ciel. */
+const REBOND = new Color(0xb9b2a8), REBOND_DU_SOL = new Color(0x7a6f64);
 
 /** Les demi-côtés du sol que l'ombre couvre, en mètres. */
 const RAYONS_DE_L_OMBRE = [54, 94, 196, 350, 640];
@@ -89,7 +93,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   soleil.castShadow = true;
   soleil.shadow.mapSize.setScalar(Math.min(4096, rendu.capabilities.maxTextureSize));
   soleil.shadow.bias = -0.00008;
-  const hemi = new HemisphereLight(0xcadaf4, 0x897165);
+  const TERRE = new Color(0x897165), hemi = new HemisphereLight(0xcadaf4, TERRE);
   const direction = new Vector3(0, 1, -1).normalize();
   const ombre = suivreLOmbre(rendu, soleil, direction);
   const ciel = vouteDuCiel(panorama, atmosphere, brume, direction);
@@ -97,8 +101,8 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   scene.add(soleil, soleil.target, hemi, ciel.voute);
   if (surface) scene.add(surface.miroir);
 
-  const ton = new Color();
-  let minute = NaN, resserrement = 1, partDuCiel = 1, avant = performance.now();
+  const ton = new Color(), teinteDuCiel = new Color();
+  let minute = NaN, resserrement = 1, partDuCiel = 1, aCouvert = 0, avant = performance.now();
   const pleinCiel = { reflets: 1, hemi: 1 };
   let temps: InstantDuCiel['fx']['temps'], visibilite: InstantDuCiel['fx']['visibilite'];
   function actualiserLeTemps(instant: InstantDuCiel) {
@@ -121,7 +125,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
     const nuit = 1 - jour;
     atmosphere.night.value = Math.min(1, 0.16 + nuit);
     brume.color.set(0x233349).lerp(ton.set(0xa6a7b2), jour);
-    hemi.color.set(0x7794c2).lerp(ton.set(0xcadaf4), jour);
+    teinteDuCiel.set(0x7794c2).lerp(ton.set(0xcadaf4), jour);
     soleil.color.set(0xffa464).lerp(ton.set(0xffcf95), clair)
       .lerp(ton.set(0xffedcd), MathUtils.smoothstep(soleilDuJour, 31, 54));
     ciel.voute.material.color.set(0x7890bf).lerp(ton.set(0xffffff), jour);
@@ -132,7 +136,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
       transmission *= 1 - alpha;
       ton.set(v.tint);
       soleil.color.lerp(ton, alpha);
-      hemi.color.lerp(ton, alpha);
+      teinteDuCiel.lerp(ton, alpha);
       ciel.voute.material.color.lerp(ton, alpha);
       brume.color.lerp(ton.multiplyScalar(0.13 + 0.87 * jour), alpha);
       if (v.brume) {
@@ -142,6 +146,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
       }
     }
     ciel.voile.value = 1 - transmission * resserrement;
+    ciel.eclaircie.value = jour * transmission * resserrement;
     ciel.voute.material.color.multiplyScalar(0.125 + 0.933 * jour);
     pleinCiel.reflets = (0.17 + 0.74 * jour) * transmission;
     pleinCiel.hemi = (0.50 + 1.26 * jour) * (0.6 + 0.4 * transmission);
@@ -157,9 +162,14 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
       const [deJour, deNuit] = CIEL_SELON_L_ABRI[abri], maintenant = performance.now(), nuit = MathUtils.clamp(atmosphere.night.value - 0.16, 0, 1);
       partDuCiel += (MathUtils.lerp(deJour, deNuit, nuit) * (abri === 'ciel' ? ouverture : 1) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
       atmosphere.venelle.value += ((abri === 'ciel' ? 1 - ouverture : 0) - atmosphere.venelle.value) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      aCouvert += ((abri === 'ciel' ? 0 : 1) - aCouvert) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      atmosphere.auDedans.value = MathUtils.lerp(VU_DE_LA_RUE, 1, aCouvert);
+      // Sous un toit, le bleu du ciel n'entre que par les jours : les murs rendent le reste.
+      scene.environmentIntensity = pleinCiel.reflets * partDuCiel * (1 - 0.65 * aCouvert);
+      hemi.intensity = pleinCiel.hemi * partDuCiel * (1 + 0.6 * aCouvert);
+      hemi.color.copy(teinteDuCiel).lerp(REBOND, 0.95 * aCouvert);
+      hemi.groundColor.copy(TERRE).lerp(REBOND_DU_SOL, aCouvert);
       avant = maintenant;
-      scene.environmentIntensity = pleinCiel.reflets * partDuCiel;
-      hemi.intensity = pleinCiel.hemi * partDuCiel;
       const plan = camera.projectionMatrix.elements[15] === 1;
       const hauteur = Math.max(0, camera.position.y);
       const densite = 0.00139 / Math.max(1, 1 + (hauteur - 45) / 135);

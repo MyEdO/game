@@ -86,7 +86,7 @@ def mannequin(D, G, pieces, a):
     M, bois, corde, fer = D["MANNEQUIN"], pieces["bois"], pieces["corde"], pieces["fer"]
     casque = G.primitives[M["tete"]]
     sol, pied = tourne(bois, G.primitives[M["socle"]], M["tournes"]["socle"], M["cotes"], MAT)
-    col, cime = tourne(pieces["laiton"], casque, M["tournes"]["casque"], M["cotes"], "laiton")
+    col, cime = tourne(pieces["acier"], casque, M["tournes"]["casque"], M["cotes"], "acier")
     rt = apotheme(casque)
     cp, (px, _, _) = pave(G.primitives[M["poteau"]])
     demi = px / 2 * M["cote"]

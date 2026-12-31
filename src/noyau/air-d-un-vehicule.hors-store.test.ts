@@ -2,6 +2,7 @@
  * Une coque suit l'horloge : son air baisse sous l'eau et remonte à l'air libre, ses gens suffoquent quand il est épuisé, sa
  * pression l'éprouve. DPG 30 l.115-119 ; LDB 18 l.342-344
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -78,7 +79,7 @@ const scene = (vehicleId: string, altitude?: number): Scene => ({
   ...emptyScene('s', 24, 24, CAT), metresPerTile: 4, layers: [{ z: 0, tiles: Array.from({ length: 576 }, () => 'eau') }],
   entities: [
     { id: 'coque', kind: 'personnage', vehicule: { id: vehicleId }, pos: { x: 18, y: 18 }, facing: 'E', ...(altitude ? { altitude } : {}) },
-    { id: 'ennemie', kind: 'personnage', vehicule: { id: NEF }, pos: { x: 2, y: 2 }, crewIds: ['corsaire'] },
+    { id: 'ennemie', kind: 'personnage', vehicule: { id: NEF }, pos: { x: 2, y: 2 }, equipage: personnagesDeScene('corsaire') },
     { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 2, y: 2 } },
   ],
   encounters: [{ id: 'enc', members: [

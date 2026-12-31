@@ -373,8 +373,11 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
                             le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
-                            `releves-du-bati.mjs`, #7374), publié sur GitHub Pages
-                            par `pages.yml` à chaque push sur `main`
+                            `releves-du-bati.mjs` ; les communs des pages rangés une fois sous `communs/`, `communs.mjs`, #8044,
+                            leurs textures compressées pour la carte graphique, `textures-compressees.mjs`, #7374), publié sur GitHub Pages
+                            par `pages.yml` à chaque push sur `main` ;
+                            une visite de ville en un seul Artifact, données en sacs (`ensacher-une-visite.mjs`,
+                            `sac.js`, `lzma.js`, `visite-ensachee.html`, skill `deployer`)
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),
@@ -561,9 +564,13 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   partyFlow.ts                équipement, avancement PX, consommables de fiche, butin
   merchantFlow.ts             marchand : réassort, panier, achat/vente/réparation, Marchandage, Évaluation
   travelFlow.ts               voyage jour par jour (temps, fatigue, péripéties d10+auteur, interruption/reprise)
+  etapesDuJour.ts             les Étapes qu'un jour ouvre ou clôt : Météo, postes, camp, fin ; meteoPrevue.ts, le temps tombé d'avance
+  travelPostes.ts             postes d'une Étape, bande et bilan ; rolesDeMarche.ts, les postes offerts et le rôle de chacun
+  campDuTrajet.ts             Activité de plus et camp du soir : la fenêtre du convenu, le choix de chacun, la nuit
+  finDuTrajet.ts              porte unique d'un trajet qui se retire (`quitterLeTrajet`, `onFinDuVoyage`)
   evenementDuJour.ts          l'événement raconté du jour d'un trajet, tous milieux : `noteEvent`, seul écrivain de
                               `TravelPlan.evenements`, et `rangerLesEvenements`, appelé par chaque sortie de jour
-  billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main, Marchandage du billet
+  billetFlow.ts               billet d'un passage payant : offre de départ (estimation = débit), billet en main d'une compagnie, Marchandage du billet
   upkeep.ts, entretien/       entretien QUOTIDIEN (#T3 cascade : rations/faim + maladies + convalescence
                               des critiques, jours CALENDAIRES) + purge des effets a duree d'horloge
                               (castPenalties/ActiveEffect.untilTime) — anti-double-comptage lastUpkeepDay

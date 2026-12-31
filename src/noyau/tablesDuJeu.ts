@@ -26,7 +26,11 @@ import { TABLES as pieceCoincee } from './pieceCoincee';
 import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
+import { TABLES as etapesDuJour } from './etapesDuJour';
+import { TABLES as meteoPrevue } from './meteoPrevue';
+import { TABLES as campDuTrajet } from './campDuTrajet';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
+import { TABLES as planificationDuVoyage } from './planificationDuVoyage';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
@@ -50,6 +54,7 @@ import { TABLES as manoeuvreDuNavire } from './combat/manoeuvreDuNavire';
 import { TABLES as conduiteDeCoque } from './conduiteDeCoque';
 import { TABLES as shipManeuver } from './shipManeuver';
 import { TABLES as shipwreck } from './shipwreck';
+import { TABLES as prolongations } from './combat/prolongations';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
@@ -229,11 +234,13 @@ function assembler() {
     problemeDeVehicule.appliers,
     machineEnRoute.appliers,
     pursuitFlow.appliers,
+    planificationDuVoyage.appliers,
     rencontresDeVoyage.appliers,
     restFlow.appliers,
     rituelFlow.appliers,
     riverVoyageFlow.appliers,
     rollSeam.appliers,
+    prolongations.appliers,
     roundHooks.appliers,
     seaActivities.appliers,
     entrainementDEquipage.appliers,
@@ -255,6 +262,9 @@ function assembler() {
     travailDesCompagnies.appliers,
     travelFlow.appliers,
     travelPostes.appliers,
+    campDuTrajet.appliers,
+    etapesDuJour.appliers,
+    meteoPrevue.appliers,
     triggeredTest.appliers,
     turnHooks.appliers,
     usureDArmure.appliers,
@@ -310,6 +320,7 @@ function assembler() {
     annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
     critiques: disjointes('critiques', combatFlow.critiques),
+    tempsForts: disjointes('tempsForts', combatFlow.tempsForts),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', voyageEnMer.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
@@ -335,7 +346,7 @@ function assembler() {
       ...voyageEnMer.famillesTirables,
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,
-      ...travelFlow.famillesTirables,
+      ...etapesDuJour.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
     crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...plongee.crochetsDeCombat, ...pieceCoincee.crochetsDeCombat, ...navireOps.crochetsDeCombat, ...incendieDeCoque.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),

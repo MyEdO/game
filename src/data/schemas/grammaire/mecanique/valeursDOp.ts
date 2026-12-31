@@ -56,11 +56,12 @@ export const paNonMetalliquesSchema = variante('Points non métalliques', nommer
 export type ArmourBypass = z.infer<typeof armourBypassSchema> | z.infer<typeof paNonMetalliquesSchema>;
 
 /** `StageOutcome` (`src/engine/activities.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 053 l.15-54 ;
- *  Lustria 83 l.72 */
+ *  Lustria 83 l.72 ; DSLF 118 l.11, l.23 ; DSLF 119 l.33, l.39 */
 export const stageOutcomeSchema = enumNomme({
   suppressExposure: 'le groupe dispensé d’Exposition', gatherInfo: 'une rumeur recueillie', noSurprise: 'le groupe aux aguets', mapMade: 'une carte établie',
   reverseToken: 'une Compétence pratiquée', countsAsRest: 'une Étape de repos', campCare: 'un camp monté', abri: 'un abri trouvé',
-  rencontreInversee: 'la Rencontre au dé inversé',
+  rencontreInversee: 'la Rencontre au dé inversé', routeTrouvee: 'la route trouvée', pasDouble: 'le pas doublé par tous',
+  campMonte: 'le camp de la nuit', campReposant: 'un camp reposant', repasCuit: 'le repas du soir', reposAuCamp: 'un jour de repos au camp',
 });
 
 /** Localisation dont l'op `wounds` déduit les PA. LDB 16 l.84 ; LRCC 23 l.245 */
@@ -226,11 +227,14 @@ export const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours »
 /** Le sens où l'on franchit le bord d'une `zone`. LDB 49 l.31 ; HEPG 45 l.217 */
 export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', sortie: 'en en sortant', bord: 'en en passant le bord' });
 
+/** La nature d'un objet : ce que dit sa fiche, sa cueillette, `cru`, cueilli ou chassé que nul état n'assainit ni n'altère, ou `alimentOuVetement`. DSLF 119 l.9 ; LRCC 23 l.399 */
+export const natureDObjetSchema = enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', cru: 'aliment cueilli ou chassé, encore cru', alimentOuVetement: 'aliment ou vêtement' });
+
 /** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.244 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
  *  DSLF 018 l.49 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
-  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', alimentOuVetement: 'aliment ou vêtement' }).optional(),
+  nature: natureDObjetSchema.optional(),
   matiere: matiereViseeSchema.optional(),
   magique: z.boolean().optional(),
   deValeur: z.literal(true).optional(),
@@ -836,8 +840,10 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
+/** Un nombre d'unités d'un objet, que chaque champ borne à son sens. */
+export const nombreDUnitesSchema = z.number().int();
 /** `count` unités du trapping `objet`. */
-export const objetEnNombreSchema = nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
+export const objetEnNombreSchema = nommerChamps(z.strictObject({ objet: objetDonneSchema, count: nombreDUnitesSchema.min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
 /** L'Encombrement que perd ou brûle un Round. */
 export const encParRoundSchema = z.number().int().min(1);
 /** `enc` points d'Encombrement de la marchandise `cargo`. */

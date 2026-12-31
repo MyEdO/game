@@ -1,6 +1,7 @@
 import { groupeVitrineDeScenario } from './_heros';
 import type { AuthoredShipPoste, FireArc } from '../../engine/types';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
+import { personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -31,7 +32,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       upgrades: AMELIORATIONS.map((id) => ({ id })),
       appearance: { embleme: { id: 'taureau-rouge' } } } as SceneEntity,
     { id: 'cogue-rendu', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 5 }, facing: 'O', label: 'La cogue pirate',
-      crewIds: ['pirate-1', 'pirate-2'] } as SceneEntity,
+      equipage: personnagesDeScene('pirate-1', 'pirate-2') } as SceneEntity,
     { id: 'pirate-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 20, y: 4 }, label: 'Pirate' },
     { id: 'pirate-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 20, y: 6 }, label: 'Pirate' },
   ],

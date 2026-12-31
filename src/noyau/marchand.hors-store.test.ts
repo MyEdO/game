@@ -82,7 +82,7 @@ describe('#3059 — prix d’achat : une seule fonction pour l’écran et le d�
       expect(toBrass(devis.total)).toBe(0);
       expect(devis.refus).toBeNull();
       expect(debit).toBe(0);
-      expect(partie.etat().merchant!.pendingDistribution?.length, 'le paiement a eu lieu').toBe(1);
+      expect(partie.etat().party[0].items!.some((i) => i.trappingId === id), 'le paiement a eu lieu').toBe(true);
     } finally {
       partie.fermer();
     }

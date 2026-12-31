@@ -17,12 +17,12 @@ const JOUEUR = { ...RESUMEE.jeu, id: `${RESUMEE.jeu.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction(RESUMEE, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
-/** Une bande de la faction `faction`, aux recrues du métier `metier`, entrée dans la cité dès que son effectif le permet. */
+/** Une bande de la faction `faction`, trois membres, son chef compris, aux recrues du métier `metier`, entrée dans la cité. */
 function enVille(faction = 'clan-eshin', metier = 'coureur-d-egouts'): Page {
   const p = ouvrirLaPage();
   p.choisir(faction);
   p.prendreUnChef();
-  while (!p.$('[data-geste="commencer"]:enabled')) p.engager(1, metier);
+  p.engager(2, metier);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }

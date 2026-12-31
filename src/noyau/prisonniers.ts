@@ -42,6 +42,7 @@ import { laRegie } from './constructionsDuLieu';
 import {
   changerLaCompagnie,
   compagnieParId,
+  estDUnJoueur,
   designeLaCompagnie,
   effectifDeLaCompagnie,
   hommesDebout,
@@ -52,8 +53,9 @@ import {
   reserveDuHeros,
 } from './compagnies';
 import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, rendreLaGarde, reprendreSonPoste } from './garde';
+import { laisserPartirLeHeros } from './partyFlow';
 import { attendusParLaJustice } from './justiceDuTour';
-import { capturer, ecrireLeDetenu, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
+import { capturer, ecrireLeDetenu, jouerLOpDeLaJustice, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
 import { chefDeLaCompagnie, constater, leChef, type RefDeChef } from './viesDesChefs';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu } from './worldMap';
@@ -234,6 +236,17 @@ export function enrolerLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdDe
   changerLaCompagnie(set, compagnie, (x) => ({ ...x, effectif: reunis(x.effectif ?? {}, hommes) }));
 }
 
+/** Le captif `c` est vendu à son prix (`prixDuCaptif`), que touche qui le garde, fait `vendus` au journal : le héros d'un joueur sert un maître jusqu'à ce qu'il ait
+ *  rendu ce prix (op `emprisonner`), tout autre quitte la partie avec ses biens (`laisserPartirLeHeros`). Lustria 39 l.49 ; valeur maison MyEdO/game#8019 */
+function vendreLeCaptif(get: Get, set: SetFn, c: Captif, aUnJoueur: boolean): void {
+  const prix = prixDuCaptif(get(), c);
+  direLeSort(get, 'vendus', c, c.nombre, prix);
+  toucherLaRancon(get, set, c, prix);
+  if (c.lot) retirerDuLot(get, set, c, c.nombre);
+  else if (!aUnJoueur) laisserPartirLeHeros(get, set, c.id);
+  else get().ecrireAuJournal(jouerLOpDeLaJustice(get, set, { op: 'emprisonner', geole: 'maitre', terme: { amende: { brass: prix } } }, c.id, { referent: () => undefined, heros: () => [c.id] }));
+}
+
 /** Le captif `c` est-il aux mains de l'IA : sa compagnie gardienne est la sienne, ou nulle compagnie d'un joueur ne commande le lieu. PUR. */
 export const auxMainsDeLIA = (s: EnJeu, { lieu, gardien }: Captif): boolean => (gardien !== undefined ? compagnieParId(s, gardien)?.pilotage !== undefined
   : !s.compagnies.some((x) => !x.pilotage && !x.garde && commandeLeLieu(s, lieu, x)));
@@ -325,14 +338,14 @@ function depouillerLeCaptif(get: Get, set: SetFn, id: string, compagnie: IdDeCom
 
 /** Ce que l'IA fait des captifs, chacun à son tour : les compagnies qu'elle mène rachètent les leurs, à défaut une ville ou le trésor de leur faction (`payeurDe`) ; deux de ses
  *  gardiens qui se tiennent chacun un des leurs les échangent ; au bout de `semainesDeCaptivite`, elle enrôle si c'est la conduite de sa faction (`conduiteEnvers`) et
- *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, mène la première fin de captivité de sa faction (`voieDeLIA`) si elle l'admet, ou relâche ; et elle demande rançon des nouveaux. */
+ *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, mène la première fin de captivité de sa faction (`voieDeLIA`) si elle l'admet, vend (`vendreLeCaptif`), ou relâche ; et elle demande rançon des nouveaux, sauf à les vendre. */
 function reglerLesSorts(get: Get, set: SetFn): void {
   const delai = semainesDeCaptivite(get()) * minutesParSemaine(catalogueDu(get()));
   for (const { id } of captifsEnJeu(get())) {
     const s = get();
     const c = captifsEnJeu(s).find((x) => x.id === id);
     if (!c) continue;
-    const sienne = c.detenu && compagnieParId(s, c.detenu.compagnie);
+    const sienne = c.detenu && compagnieParId(s, c.detenu.heros.gages?.detacheDe ?? c.detenu.compagnie);
     const payeur = c.rancon === undefined ? undefined : payeurDe(s, c, c.rancon);
     if (payeur && !('compagnie' in payeur) && puiser(get, set, payeur, c.rancon!, t('bourse.source.rancon'))) {
       toucherLaRancon(get, set, c, c.rancon!);
@@ -342,19 +355,22 @@ function reglerLesSorts(get: Get, set: SetFn): void {
     if (payeur && 'compagnie' in payeur && payeur.compagnie.pilotage && racheterLeCaptif(get, set, c, payeur.compagnie.id)) continue;
     if (!auxMainsDeLIA(s, c)) continue;
     const faction = factionGardienne(s, c);
+    const conduite = conduiteEnvers(s, faction);
     const enEchange = faction === undefined || c.faction === undefined ? undefined
       : captifsEnJeu(s).find((x) => x.faction === faction && factionGardienne(s, x) === c.faction && auxMainsDeLIA(s, x));
     if (enEchange) for (const x of [c, enEchange]) rendreLaLiberte(get, set, x, 'echanges');
     else if (s.gameTime - c.depuis >= delai) {
-      const recrute = conduiteEnvers(s, faction) === 'enrolement' && (!sienne || sienne.pilotage !== undefined);
+      const aUnJoueur = sienne !== undefined && estDUnJoueur(sienne);
+      const recrute = conduite === 'enrolement' && !aUnJoueur;
       const voie = voieDeLIA(s, c);
       const compagnie = c.gardien ?? s.compagnies.find((x) => x.pilotage && x.faction === faction && x.position?.lieu === c.lieu)?.id;
-      if (recrute && compagnie !== undefined) enrolerLeCaptif(get, set, c, compagnie, c.nombre);
+      if (conduite === 'vente') vendreLeCaptif(get, set, c, aUnJoueur);
+      else if (recrute && compagnie !== undefined) enrolerLeCaptif(get, set, c, compagnie, c.nombre);
       else if (recrute && c.lot) {
         direLeSort(get, 'enroles', c, c.nombre);
         rejoindreUnLieu(get, set, faction, c.lieu, retirerDuLot(get, set, c, c.nombre));
       } else if (voie && refusDeLaVoie(s, compagnie, voie) === null) finirLaCaptivite(get, set, c, compagnie, voie);
       else rendreLaLiberte(get, set, c, 'relaches');
-    } else if (c.rancon === undefined && conduiteEnvers(s, faction) !== undefined) demanderLaRancon(get, set, c);
+    } else if (c.rancon === undefined && conduite !== undefined && conduite !== 'vente') demanderLaRancon(get, set, c);
   }
 }

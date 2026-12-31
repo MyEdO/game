@@ -164,19 +164,31 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
       expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([1, 2]);
     }, 60_000);
 
-    it('une faction choisie, puis une autre et un autre cœur : la bande se fonde au départ de la seconde, sur la même graine ; un membre engagé, le choix se refuse', () => {
+    /** La faction de la bande que garde la page `p`, son chef pris. */
+    const fondee = (p: Page) => { p.prendreUnChef(); const s = p.gardee()!; return [s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.faction, s.suiteDesBrouillons.graine]; };
+    const titre = (p: Page) => p.$('.gs-fondation .gs-devise')!.textContent;
+
+    it('une faction choisie, puis une autre : la bande se fonde au départ de la seconde, sur la même graine ; un membre engagé, le choix se refuse', () => {
       suivante = 1;
       const p = ouvrir();
-      const titre = () => p.$('.gs-fondation .gs-devise')!.textContent;
-      expect(titre()).toBe(entreeDe('factions', MORDHEIM, CATALOGUE)!.label);
+      expect(titre(p)).toBe(entreeDe('factions', MORDHEIM, CATALOGUE)!.label);
       p.clic('[data-geste="factions"]');
-      p.clic('.gs-faction .gs-regles [aria-pressed="false"]');
       p.choisir('clan-eshin');
-      expect(titre()).toBe(entreeDe('factions', 'clan-eshin', CATALOGUE)!.label);
-      expect(graineDe(p)).toBe(1);
-      const s = p.gardee()!;
-      expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.faction).toBe('clan-eshin');
+      expect(titre(p)).toBe(entreeDe('factions', 'clan-eshin', CATALOGUE)!.label);
+      expect(fondee(p)).toEqual(['clan-eshin', 1]);
       expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
+    }, 60_000);
+
+    it('un autre cœur choisi, la bande se fonde sur la même graine', () => {
+      suivante = 1;
+      const p = ouvrir();
+      const coeur = () => p.$('.gs-faction .gs-regles [aria-pressed="true"]')!.textContent;
+      p.clic('[data-geste="factions"]');
+      const avant = coeur();
+      p.clic('.gs-faction .gs-regles [aria-pressed="false"]');
+      expect(coeur()).not.toBe(avant);
+      p.choisir(MORDHEIM);
+      expect(fondee(p)).toEqual([MORDHEIM, 1]);
     }, 60_000);
   });
 

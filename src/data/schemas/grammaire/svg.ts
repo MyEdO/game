@@ -68,7 +68,7 @@ const longueur = (valeur: string): string | null => {
 };
 
 /** Le refus d'un `svg` qui n'est pas un document `<svg …>…</svg>` nu (sans `<metadata>`, sans attribut `id` ni
- *  `class`, sans espace de noms préfixé) ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` ou un cadre calculé
+ *  `class`, sans espace de noms préfixé), dont une coordonnée n'est pas un nombre, ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` ou un cadre calculé
  *  (`CadreDeRepere`, `cadreDeLaCoque`) est un `viewBox` exact ; celui d'un
  *  emblème, un `viewBox` carré à taille intrinsèque carrée : `width` et `height`, chacun remplacé à défaut par le côté du
  *  `viewBox`, la taille à laquelle il se rastérise. */
@@ -76,11 +76,17 @@ export function refusDeSvg(svg: string, repere: Repere | CadreDeRepere): string 
   const corps = svg.replace(PROLOGUE_SVG, '').trimEnd();
   const ouverture = /^<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(corps);
   if (!ouverture || !corps.endsWith('</svg>')) return 'n’est pas un document « <svg …>…</svg> »';
+  const ouvertes: string[] = [];
+  for (const [, fermante, nom, seule] of corps.matchAll(/<(\/?)([a-zA-Z][\w:-]*)(?:[^>"']|"[^"]*"|'[^']*')*?(\/?)>/g)) {
+    if (!fermante) { if (!seule) ouvertes.push(nom); } else if (ouvertes.pop() !== nom) return `ferme un <${nom}> qui n’est pas le dernier ouvert`;
+  }
   if (/<metadata\b/.test(corps)) return 'porte un bloc <metadata>, document nu attendu';
   if (/\sid\s*=/.test(corps)) return 'porte un attribut id, document nu attendu';
   if (/\sclass\s*=/.test(corps)) return 'porte un attribut class, document nu attendu';
   const prefixe = /\sxmlns:([\w.-]+)\s*=/.exec(corps);
   if (prefixe) return `déclare l’espace de noms « ${prefixe[1]} », document nu attendu`;
+  const sansNombre = /="[^"]*(NaN|Infinity|undefined)[^"]*"/.exec(corps);
+  if (sansNombre) return `porte « ${sansNombre[1]} » pour coordonnée, nombre attendu`;
   const valeur = attribut(ouverture[0], 'viewBox');
   if (repere !== 'embleme') {
     const { x, y, largeur, hauteur } = typeof repere === 'string' ? REPERES[repere] : repere;

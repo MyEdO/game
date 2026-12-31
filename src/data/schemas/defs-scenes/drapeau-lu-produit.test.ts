@@ -91,6 +91,13 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
     expect(lusSansProducteur(p).filter((l) => / : (état|valeur) /.test(l))).toEqual(['s › déclencheur u : valeur issue=v', 's › rencontre r : état sosie']);
   });
 
+  it('la politique d’une faction est produite par le tour, chacune de ses valeurs déclarées comprise', () => {
+    const p = jouet();
+    (p.narratif as { etats?: unknown[] }).etats = [{ id: 'issue', politiqueDe: { id: 'une-faction' }, forme: { kind: 'enum', valeurs: [{ id: 'v' }] } }];
+    expect(declaresNonProduits(p)).toEqual([]);
+    expect(lusSansProducteur(p).filter((l) => / : (état|valeur) /.test(l))).toEqual(['s › rencontre r : état sosie']);
+  });
+
   it('un état déclaré que rien ne produit est nommé', () => {
     const p = jouet();
     (p.narratif as { etats?: unknown[] }).etats = [{ id: 'issue' }, { id: 'muet' }, { id: 'sosie' }];

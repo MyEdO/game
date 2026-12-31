@@ -11,7 +11,7 @@ déjà là (`coffre`, `armoire`, `chaise`…), celles-ci l'encadrent :
   `chaise-a-haut-dossier`, `tabouret-de-velours`, `banc-a-dossier`, `lit-a-colonnettes`, `lit-double-a-colonnettes`,
   `table-a-balustres`, `bureau-a-caissons`, `lustre-de-laiton`, `applique-au-miroir`, `miroir-dore` ;
 - et ce qui n'a pas de rang mais lassait à force d'être seul : `coffre-peint`, `caisse-a-claire-voie`, `tonneau-ouvert`,
-  `portrait-de-dame`, `portrait-d-ancien`, `paysage-au-mur`, `nature-morte-au-mur`."""
+  `table-ronde-2-bancs`, `portrait-au-mur`, `portrait-de-dame`, `portrait-d-ancien`, `paysage-au-mur`, `nature-morte-au-mur`."""
 from matieres import MATIERES, RONDS
 
 REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
@@ -19,22 +19,23 @@ REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
     "coffre-de-planches": ("clair corde fer jute", 1200),
-    "coffre-peint": ("email laque faience fer or", 1600),
+    "coffre-peint": ("pbleu rouille blanchi fer por", 1600),
     "coffre-sculpte": ("brun laiton or", 3800),
     "armoire-de-planches": ("clair fer jute drap", 1000),
     "armoire-a-corniche": ("brun laiton or", 2400),
-    "etagere-de-planches": ("clair terre jute corde ble vert", 2000),
+    "etagere-de-planches": ("clair terre jute corde ble vert", 3000),
     "bibliotheque-a-fronton": ("brun or cuir rouge nuit jade papier", 5400),
     "chaise-paillee": ("clair ble", 800),
     "chaise-a-haut-dossier": ("brun velours laiton", 2600),
-    "tabouret-a-trois-pieds": ("clair", 400),
+    "tabouret-a-trois-pieds": ("clair", 1600),
     "tabouret-de-velours": ("brun velours laiton", 2200),
-    "banc-de-rondin": ("clair bois", 200),
+    "banc-de-rondin": ("clair bois", 2400),
+    "table-ronde-2-bancs": ("bois fer", 5000),
     "banc-a-dossier": ("brun velours", 2800),
     "lit-de-planches": ("clair ble jute laine corde", 2800),
     "lit-a-colonnettes": ("brun ecru velours or drap", 3600),
     "lit-double-a-colonnettes": ("brun ecru nuit or drap", 4000),
-    "table-a-treteaux": ("clair terre", 800),
+    "table-a-treteaux": ("clair terre", 1900),
     "table-a-balustres": ("brun velours or argent verre", 3600),
     "bureau-de-planches": ("clair papier noir cire sel terre", 1600),
     "bureau-a-caissons": ("brun laiton cuir papier noir sel cire rouge", 3000),
@@ -43,12 +44,13 @@ DECORS = {
     "chandelle-au-clou": ("clair fer argent cire flamme", 600),
     "applique-au-miroir": ("laiton argent cire flamme", 1800),
     "miroir-dore": ("or argent brun", 1800),
-    "caisse-a-claire-voie": ("clair ble vegetal fer", 3600),
+    "caisse-a-claire-voie": ("clair ble vegetal chou-pale fer", 9500),
     "tonneau-ouvert": ("bois fer rouge vegetal", 4400),
-    "portrait-de-dame": ("or nuit ivoire velours ecru cuir laiton", 2000),
-    "portrait-d-ancien": ("brun or noir ivoire ecru rouge laine", 1800),
-    "paysage-au-mur": ("or bleu vegetal farine ecru canard bois cendre", 1800),
-    "nature-morte-au-mur": ("brun or noir rouge vegetal argent ocre ecru", 1200),
+    "portrait-au-mur": ("or laiton peinture", 16000),
+    "portrait-de-dame": ("or laiton peinture", 16000),
+    "portrait-d-ancien": ("brun or peinture", 16000),
+    "paysage-au-mur": ("or laiton peinture", 16000),
+    "nature-morte-au-mur": ("brun or peinture", 16000),
 }
 MATERIAUX = {id_: {m: MATIERES[m] for m in mats.split()} for id_, (mats, _) in DECORS.items()}
 BUDGET_TRIANGLES = {id_: budget for id_, (_, budget) in DECORS.items()}

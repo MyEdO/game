@@ -62,6 +62,9 @@ const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin 
 const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
+/** La ligne qui poursuit la sortie de la bande, quand un quartier à elle, autre que `quartier`, est envahi pendant sa semaine. */
+const poursuivreVers = (quartier) => `${JOUEUR} .vue .gs-fenetre:not(:has-text("Défendre ${quartier}")) .gs-ligne[data-jeu*='"continuer"']:visible`
+
 /** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
 const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
 
@@ -400,12 +403,6 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${faction}"]`)
       await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`)
     },
-    /** Choisit `faction` : l'hôte la refuse au motif `motif`, et sa réponse traverse le relay. */
-    seVoirRefuser: async (faction, motif) => {
-      await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
-      await page.locator(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`).first().click()
-      await page.locator(`${JOUEUR} .refus`).filter({ hasText: motif }).waitFor({ timeout: 60_000 })
-    },
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
       await engagerJusqua(page, membres)
@@ -432,12 +429,9 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await menerALaScene(page, `${ORDRES}, ${FINI}, ${ENSUITE}, ${JOUEUR} .gs-sieges > li:visible`)
     },
     dit: () => page.locator('body').textContent(),
-    /** Ferme le navigateur ; rend ce qu'il garde. */
-    fermer: async () => {
-      const gardee = await page.evaluate(() => ({ ...localStorage }))
-      await page.context().close()
-      return gardee
-    },
+    /** Ce que garde le navigateur. */
+    garde: () => page.evaluate(() => ({ ...localStorage })),
+    fermer: () => page.context().close(),
   }
 }
 
@@ -464,22 +458,23 @@ async function menerJusquAuCombat(combattant, ...autres) {
   return true
 }
 
-/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille qui les réunit ; celle qu'un seul a sous les yeux, un quartier qu'il défend,
- *  se joue d'abord chez lui. */
-async function menerAuDuel(joueurs) {
-  const enBataille = () => Promise.all(joueurs.map((j) => j.page.locator(`${JOUEUR} .combat:visible`).count()))
-  for (const limite = Date.now() + 600_000; Date.now() < limite;) {
-    // La bataille d'un duel s'ouvre chez l'un, puis chez l'autre.
-    if ((await enBataille()).some(Boolean)) await joueurs[0].page.waitForTimeout(3_000)
-    if ((await enBataille()).every(Boolean)) return
-    for (const j of joueurs) {
-      const seul = j.page.locator(`${JOUEUR} .combat:visible`)
-      if (await seul.count()) await seBattreJusqua([j], async () => !await seul.count())
+/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille de `quartier` qui les réunit, son tenant le défendant et les autres poursuivant leur sortie ; celle qu'un seul a sous les yeux, contre l’ordinateur, se
+ *  joue d'abord chez lui. */
+async function menerALaMelee(joueurs, quartier) {
+  const poursuivre = poursuivreVers(quartier)
+  const tours = joueurs.map(() => ({ cle: '', n: 0 }))
+  const enBataille = (j) => j.page.locator(`${JOUEUR} .combat:visible`).count()
+  for (const limite = Date.now() + 900_000; Date.now() < limite;) {
+    if ((await Promise.all(joueurs.map(enBataille))).every(Boolean)) return
+    assert.ok(!(await Promise.all(joueurs.map((j) => j.page.locator(ORDRES).count()))).every(Boolean), 'la semaine s’achève sans leur bataille')
+    for (const [i, j] of joueurs.entries()) {
+      if (await enBataille(j)) tours[i] = await seBattre(j.page, tours[i])
+      else if (await j.page.locator(poursuivre).count()) await j.clic(poursuivre)
       else await avancer(j.page)
     }
     await joueurs[0].page.waitForTimeout(250)
   }
-  assert.fail('les deux joueurs ne se rencontrent pas')
+  assert.fail('les joueurs ne se rencontrent pas')
 }
 
 /** Presse sur l'écran de combat de `page` ce qu'un joueur qui se bat presserait : sa fenêtre, sinon, au tour d'un des siens, un ennemi
@@ -584,6 +579,8 @@ async function enLigne() {
     await marc.ecran('affaire-vue-de-l-hote')
     await finirLeTour(marc, anna, carl)
     await chacunLaSienne([[marc, deMarc], [anna, dAnna], [carl, deCarl]])
+    // La reprise repart d'ici, où chaque bande tient encore : la bataille de Carl peut se faire attendre des semaines, et les défaire.
+    const [chezAnna, chezMarc] = [await anna.garde(), await marc.garde()]
 
     // Carl attaque à son tour, la semaine où il trouve quelqu'un, et part au milieu de sa bataille : le monde la finit.
     for (;;) {
@@ -599,32 +596,27 @@ async function enLigne() {
     await marc.ecran('depart-en-pleine-affaire')
     await marc.presser(confier)
     await finirLeTour(marc, anna)
+    await anna.fermer()
+    await marc.fermer()
 
     // Un autre soir, Anna rouvre la campagne en hôte ; Marc la rejoint, Carl manque : l'ordinateur joue sa semaine.
-    const [chezAnna, chezMarc] = [await anna.fermer(), await marc.fermer()]
     const [hote, invite] = [await ouvrir('Anna', chezAnna), await ouvrir('Marc', chezMarc)]
     await hote.clic('.gs-au-menu [data-id="salon"]')
     await hote.page.locator('[data-en-ligne="reprendre"]').waitFor()
-    const [, semaine] = /Anna, Marc et Carl, semaine (\d+)/.exec(await hote.dit()) ?? []
-    assert.ok(semaine, 'l’écran titre ne dit pas la campagne gardée')
+    assert.ok((await hote.dit()).includes('Anna, Marc et Carl, semaine 2'))
     await hote.photo('reprise-au-titre')
     await hote.clic('[data-en-ligne="reprendre"]')
     const nouveau = await hote.heberger()
-    await hote.attendre(`Semaine ${semaine}`)
+    await hote.attendre('Semaine 2')
     await hote.ecran('reprise-table')
-    // Une bande défaite depuis n'a plus de siège à reprendre : la table le dit à son joueur, et la semaine se joue sans lui.
-    const siege = (nom) => hote.page.locator(`${JOUEUR} .gs-sieges > li`).filter({ hasText: nom })
-    const attendu = await siege('Marc').count() > 0
-    const enJeu = !await siege('Campagne finie').count()
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
-    if (attendu) await invite.choisir('repurgateurs')
-    else await invite.seVoirRefuser('repurgateurs', 'Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée')
+    await invite.choisir('repurgateurs')
     await hote.presser(confier)
-    if (enJeu) await hote.presser('Jouer ma semaine')
-    const presents = [...enJeu ? [hote] : [], ...attendu ? [invite] : []]
-    for (const j of presents) await j.ordonner()
-    await finirLeTour(...presents)
+    await hote.presser('Jouer ma semaine')
+    await hote.ordonner()
+    await invite.ordonner()
+    await finirLeTour(hote, invite)
     await hote.photo('reprise-semaine-suivante')
     await chacunLaSienne([[hote, dAnna], [invite, deMarc]])
     sansErreur(erreurs)
@@ -634,36 +626,50 @@ async function enLigne() {
   }
 }
 
-/** Marc héberge, à la cadence Auto, Anna le rejoint ; ils marchent la même semaine sur un quartier voisin des deux et s'y battent jusqu'à l'issue. */
-async function duel() {
+/** Marc héberge, à la cadence Auto, Anna et Carl le rejoignent ; ils marchent la même semaine sur un quartier voisin des trois et s'y battent, un camp chacun, jusqu'à l'issue. */
+async function melee() {
   const relay = await leRelayLocal()
   const erreurs = []
-  const joueurs = [await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }), await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 })]
-  const [marc, anna] = joueurs
+  const joueurs = [
+    await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }),
+    await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 }),
+    await ouvrirLeJoueur('Carl', relay, erreurs, { cadence: 'rapide', densite: 2 }),
+  ]
+  const [marc, anna, carl] = joueurs
   try {
     assert.deepEqual(relay.erreurs, [])
     await marc.salon()
     const code = await marc.heberger()
-    await anna.salon()
-    await anna.rejoindre(code)
+    for (const j of [anna, carl]) {
+      await j.salon()
+      await j.rejoindre(code)
+    }
     await marc.presser('Choisir ma faction')
-    await marc.choisir('soeurs-de-sigmar')
-    await anna.choisir(FACTION)
-    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
+    // La porte Sud, voisine du clan Eshin et des Morts-Vivants, est aux mercenaires de Mordheim : Marc et Carl y attaquent Anna, que défendre son quartier retient.
+    await marc.choisir(FACTION)
+    await anna.choisir('bande-de-mordheim')
+    await carl.choisir('morts-vivants')
+    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Fonder les bandes')
     await Promise.all(joueurs.map((j) => j.fonder(9)))
-    for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
-    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
+    for (const j of joueurs) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
+    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Entrer dans la cité')
-    for (const j of joueurs) await j.partir('La porte Sud')
-    await menerAuDuel(joueurs)
+    await menerALaScene(anna.page)
+    await anna.clic(ORDRES)
+    await anna.clic(`${CITE} [data-interlude]`)
+    for (const j of [marc, carl]) await j.partir('La porte Sud')
+    await menerALaMelee(joueurs, 'la porte Sud')
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
-      if (!ecran) throw new Error('la bataille a fini sans que les deux joueurs se voient')
+      if (!ecran) throw new Error('la bataille a fini sans que les trois joueurs se voient')
       const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
       return vus('.pion:not(.camp-groupe)').length > 0 && vus('.pion.camp-groupe').length > 0
     }))
+    for (const { nom, page } of joueurs) {
+      assert.ok(await page.locator('.combat-ecran .pion.camp-ennemis[class*=" du-"]').count(), `${nom} ne voit aucune bannière : la bataille n’oppose pas les trois camps`)
+    }
     await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
 
     // Anna recharge au milieu de la bataille : elle la retrouve où elle en est.
@@ -676,7 +682,7 @@ async function duel() {
 
     await seBattreJusqua(joueurs, async (page) => !await page.locator(`${JOUEUR} .combat:visible`).count())
     // La semaine reprend, fût-ce pour une bande sans survivant.
-    await finirLeTour(marc, anna)
+    await finirLeTour(...joueurs)
     sansErreur(erreurs)
     await Promise.all(joueurs.map((j) => j.page.context().close()))
   } finally {
@@ -715,6 +721,6 @@ await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu
   const debut = performance.now()
   await enLigne()
   console.log(`Partie en ligne de trois joueurs, deux semaines, une bataille chez son joueur, un départ et la reprise par une invitée vérifiés en ${Math.round((performance.now() - debut) / 1000)} s.`)
-  await duel()
-  console.log('Bataille entre deux joueurs, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
+  await melee()
+  console.log('Bataille entre trois joueurs, un camp chacun, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
 })

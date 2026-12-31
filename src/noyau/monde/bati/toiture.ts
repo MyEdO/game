@@ -93,10 +93,10 @@ function conduit(face: AtelierDeBati['face'], x: number, y: number, z: number, w
     const u = Math.hypot(edge(i)[0] - edge(j)[0], edge(i)[2] - edge(j)[2]) / 1.65;
     face(mat, color, [p(i, -0.008, foot), p(j, -0.008, foot), edge(j), edge(i)], u, height / 1.65);
     face(mat, color, [edge(i), edge(j), throat(j), throat(i)], u, 0.098);
-    face(sides === 4 ? mat : 'flat', sides === 4 ? 0x463b32 : 0x302620, [throat(i), throat(j), bottom(j), bottom(i)], u, height / 1.65);
-    if (sides !== 4) face('flat', 0x060504, [bottom(i), bottom(j), [x, y + 0.012, z]]);
+    face(sides === 4 ? mat : 'stone', sides === 4 ? 0x463b32 : 0x302620, [throat(i), throat(j), bottom(j), bottom(i)], u, height / 1.65);
+    if (sides !== 4) face('stone', 0x060504, [bottom(i), bottom(j), [x, y + 0.012, z]]);
   }
-  if (sides === 4) face('flat', 0x060504, [bottom(0), bottom(1), bottom(2), bottom(3)]);
+  if (sides === 4) face('stone', 0x060504, [bottom(0), bottom(1), bottom(2), bottom(3)]);
 }
 
 /** `intersects(ring, x, z, 0)` de `city.js` : parité des croisements, arêtes prises de `ring[k]` vers `ring[k + 1]`. */
@@ -121,7 +121,7 @@ export function croisements(p: Plan, q: Plan, lignes: Lignes): Plan[] {
 export function roofscape(atelier: AtelierDeBati): Toiture {
   const { base, box, cyl, pt, face, panel, rod } = atelier;
   const { abs, max } = Math;
-  const timber = 0x5d402c, lead = 0x67696b, sides = [-1, 1];
+  const timber = 0x5d402c, lead = 0x474a4d, sides = [-1, 1];
   const stacks: Souche[] = [];
 
   function flue(emprise: string, x: number, z: number, a: number, X: number, Z: number, h: number, rise: number, toit: Pick<Comble, 'hauteur' | 'lignes'>, seed: number, type: string, riverside = false, delabrement?: MaisonLue['delabrement']) {

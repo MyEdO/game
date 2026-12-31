@@ -13,7 +13,7 @@ import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/types
 import type { Gravite } from '../../../src/data/schemas/grammaire/justice';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
-import { leGroupeEnSceneALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
+import { leGroupeALaTour, leGroupeEnSceneALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
 import { idDuTest, testOuvert } from '../../../src/noyau/testDeScene.testkit';
 import { testEtendu } from '../../../src/noyau/testEtendu.testkit';
 
@@ -90,6 +90,19 @@ describe('le héros vendu en esclave à Skeggi (MyEdO/game#7658)', () => {
     const pecule = toBrass(bourseOf(captif()!.heros));
     expect(pecule).toBeGreaterThanOrEqual(2 * PA_PER_CO);
     clore();
+  }, 180_000);
+
+  it('qui renie sa dette est pris le premier du mois : il perd ses biens et son prêt, et finit chez le sterk', () => {
+    x = leGroupeALaTour();
+    const [{ id }] = s().party;
+    surLui({ op: 'dette', montant: 5 * PA_PER_CO, pret: { creancier: 'Prêteuse', interet: 60 } });
+    x.partie.envoyer({ type: 'fenetreFermer', args: ['butin'] });
+    surLui({ op: 'refuserLePret', refus: 'dette' });
+    x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
+    for (let n = 0; n < 7 && !captif(); n++) jouerUnTour();
+    expect([s().party, captif()?.heros.id, captif()?.lieu.lieu, toBrass(bourseOf(captif()!.heros)), captif()!.heros.activeEffects?.some((e) => e.pret)]).toEqual([[], id, 'kedja-nes', 0, false]);
+    for (let n = 0; n < 2 && captif()?.geole !== 'maitre'; n++) jouerUnTour();
+    expect(captif()).toMatchObject({ geole: 'maitre', amende: 10 * PA_PER_CO });
   }, 180_000);
 
   /** Le récidiviste d'un délit Modéré, chez le sterk. */

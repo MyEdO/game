@@ -38,13 +38,13 @@
  *       • décor↔véhicule : un DÉCOR (meuble, `props.json`) homonyme d'un VÉHICULE à coque (`vehicles.json`)
  *           — l'entité porte sa NATURE (`SceneEntity.kind`), qui dit dans quel catalogue lire sa réf, donc
  *           SANS DANGER, mais actée : chaise (chaise de meuble vs chaise à porteurs EDOC 044 l.11),
- *           charrette.
+ *           charrette, barge-de-plaisance.
  *       • décor↔trapping : un DÉCOR homonyme d'une POSSESSION ordinaire (le sac PORTE l'objet, la scène
  *           POSE le décor — deux entités, même mot) — rocher, tonneau, marmite, tente, hamac, brasero, coffre, etendard, bourse (la
  *           Bourse de sac, LDB folio 301, vs la bourse POSÉE au sol — #1680 ligne 14), grappin (le Grappin de sac, LDB folio 308, vs
  *           celui qu'une ligne d'abordage plante, #6616), alambic (l'Alambic d'apothicaire vs celui de cuivre des boutiques),
  *           enclume-du-destin (le décor montre l'objet, `props.json:objet`, DPG folio 97), presse-a-imprimer (l'outil d'atelier vs la
- *           presse d'une imprimerie).
+ *           presse d'une imprimerie), tete-de-dragon.
  *       • décor↔sort : girouette — le Sort du Domaine des Cieux (ISS 12 l.23, folio 9) vs la girouette
  *           posée en décor (`props.json`) : même mot, deux entités.
  *       • décor↔qualité : siege — la qualité d'arme « Siège » (ADE II folio 89) vs le FAUTEUIL d'opéra
@@ -86,14 +86,14 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 
 /** Ensemble VOULU des ids partagés entre ≥ 2 catalogues (cf. familles documentées ci-dessus). */
 const KNOWN_CROSS = [
-  'aeskhaine', 'alambic', 'arme', 'beni', 'boeuf', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'cheval', 'chien', 'chute', 'cochon', 'coffre',
+  'aeskhaine', 'alambic', 'arme', 'barge-de-plaisance', 'beni', 'boeuf', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'cheval', 'chien', 'chute', 'cochon', 'coffre',
   'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'epouvantail', 'escalade', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouton', 'mouvement', 'obsession', 'ogre', 'ombre-errante', 'oeil-invisible', 'ours', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'pointes', 'poudre-impregnee-d-aqshy', 'presse-a-imprimer',
   'protection', 'rapide', 'rat', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
-  'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers', 'vice',
-  'vision-nocturne', 'voile-de-contagion', 'vomi-bileux', 'vomissement',
+  'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'tete-de-dragon', 'toile', 'tonneau', 'vers', 'vice',
+  'vision-nocturne', 'voile-de-contagion', 'vomi-bileux', 'vomi-de-saumure', 'vomissement',
   'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
   'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
   'tir-parfait-de-fanmaris', 'defense-de-leitdorf',

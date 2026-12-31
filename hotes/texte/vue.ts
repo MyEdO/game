@@ -76,7 +76,7 @@ import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
 import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/fiche';
-import { conduiteDuMode, libelleDuMode } from '../../src/hote/ecran/carte';
+import { libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
 import { libelleDAltitude } from '../../src/hote/fiche';
@@ -621,7 +621,7 @@ function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVu
 function lignesDuTrajet(trajet: TrajetEnVue, cat: Catalogue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
-    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${[mode.mode.id, conduiteDuMode(mode)].filter(Boolean).join(' ')} · ${libelleDuMode(mode, cat)}`, mode)),
+    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.id} · ${libelleDuMode(mode, cat)}`, mode)),
     ...trajet.ordres.flatMap((o) => lignesDuChoix(`${o.ordre} · ${t(`ecran.carte.${o.ordre}`)}`, o)),
   ];
 }

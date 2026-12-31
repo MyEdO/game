@@ -15,6 +15,7 @@
  *  - IMMÉDIAT (`runCascadeImmediate`) — repos de plusieurs jours, reprise auto, triche de recette :
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
+import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
 import { t } from '../i18n';
 import { stepInteraction } from './interactionDEtape';
 import type { SequencePotOutcome } from '../engine/sequenceVocab';
@@ -310,7 +311,7 @@ export interface TableStepDef {
    *  même `kind` d'étape tire sur N tables (une Blessure critique se joue sur celle de SA
    *  Localisation). C'est elle qui fait DESCENDRE l'enjeu à la ligne jouée après le tirage
    *  (`stakeAtTableRow`) ; absente, l'enjeu reste au foyer du `kind`. */
-  entryCategory?: string;
+  entryCategory?: CleCodex;
   /** Sa rangée ne se lit qu'à la fenêtre qui l'a tirée : nulle révélation ne la suit. Tirée d'office (`deNuDOffice`), elle s'y arrête. */
   seLit?: true;
 }
@@ -587,14 +588,14 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
 export const jetDeLOpposition = (step: Pick<CascadeStep, 'base' | 'decidee'>, jet: CascadeRoll, cat: Catalogue): TestResult =>
   ({ ...hydrateTR({ ...jet, base: step.base }, cat), ...(step.decidee ? { dOffice: true as const } : {}) });
 
-/** Le Test opposé de deux étapes jetées, `attaque` contre `defense`, chacune son issue entière (`issueEntiere`) : le juge
- *  (`resolveOpposed`) et les deux Tests qu'il a lus. LDB 12 l.160 ; CRB 024 l.83 */
-export function issueOpposee(attaque: CascadeStep, defense: CascadeStep, cat: Catalogue) {
+/** Le Test opposé de deux étapes jetées, `attaque` contre `defense`, chacune son issue entière (`issueEntiere`), l'attaque à l'initiative
+ *  ou sans initiateur (`initiateur`) : le juge (`resolveOpposed`) et les deux Tests qu'il a lus. LDB 12 l.160 ; CRB 024 l.83 */
+export function issueOpposee(attaque: CascadeStep, defense: CascadeStep, cat: Catalogue, initiateur: 'attaquant' | null = 'attaquant') {
   const [a, d] = [attaque, defense].map((etape) => {
     const r = issueEntiere(etape);
     return jetDeLOpposition(etape, garanti(estJete(r) ? r : undefined, etape.id, 'Test opposé jeté'), cat);
   });
-  return { ...resolveOpposed(a, d, getTestPolicy(cat), 'attaquant'), a, d };
+  return { ...resolveOpposed(a, d, getTestPolicy(cat), initiateur), a, d };
 }
 
 /** L'issue ENTIÈRE du jet d'une étape ou d'une rangée `p` : un Test combiné (`second`) n'est réussi que si ses deux
@@ -1720,7 +1721,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // ouvert → `battle.log`, sinon `journal`.
     lines = out?.applique ? recapDe(out.applique) : [];
     if (out?.dejaDites) assertDejaDitesPorteSesLignes(step, lines);
-    else journaliser(get, set, lines.map((l) => l.entree), 'information', auteur);
+    else journaliser(get, set, lines.map((l) => l.entree), tablesPosees().tempsForts[step.kind] ?? 'information', auteur);
     const differe = signal === MAIN_RENDUE || comptePorteursDeSuite(get()) > differesAvant ? MAIN_RENDUE : undefined;
     // La CONSÉQUENCE est dite ; la CONTINUATION que l'étape porte (#1508 — le reste du lot/de la pile que
     // son dé a fait attendre) se joue MAINTENANT, jamais avant : c'est ce qui garde l'ordre de l'auteur
@@ -1806,7 +1807,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   const aOuvertOuEtendu = (after !== null && after !== before) || pile.length > rangDeParcage;
   // Les BORNES des fragments collectés (`startCascade` sous fenêtre) : le pilote les fusionne à SON
   // écriture du slot, comme l'append hors fenêtre les fusionne au store (`startCascade`).
-  return { steps: next, suspended, parked, rangDeParcage, aOuvertOuEtendu, seq: Math.max(seqBase, vive?.seq ?? 0) + insereesParLApplier.length, bornes };
+  return { steps: next, suspended, parked, rangDeParcage, aOuvertOuEtendu, seq: Math.max(seqBase, vive?.seq ?? 0) + inseres.length, bornes };
 }
 
 /** Le RANG qui suit la dernière entrée ANTÉRIEURE à l'applier dans la pile de sortie (`0` si aucune ne l'est) :
@@ -2594,14 +2595,6 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
 /** « Tout résoudre », la rangée omise de `jetLancer('cascade')` (`RollFlowSpec.multi.sansRangee`) : les étapes restantes
  *  (`resolveRemainingCascade`), puis le dénouement de la séquence qu'elles finalisent (`clotureDeCascade`). */
 export function toutResoudre(get: Get, set: Set): void {
-  const s = get();
-  const p = s.pendingCascade;
-  const etape = p?.participants[p.cursor];
-  const fermeture = etape && fermetureHoteDeToutResoudre(s, etape);
-  if (fermeture) {
-    refuserGeste(get, set, { motif: 'jetFerme', fermeture });
-    return;
-  }
   const done = resolveRemainingCascade(get, set);
   if (done) clotureDeCascade(done);
 }

@@ -103,6 +103,7 @@ import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
+import { interetDuPret, pretDe } from '../engine/dettes';
 import { sortDesigne } from '../engine/grimoire';
 import {
   charAbr,
@@ -273,6 +274,8 @@ export interface FicheDuPorteur {
   jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
   /** Sa bourse (`bourseOf`). */
   bourse: Money;
+  /** Le prêt qu'il doit (`pretDe`), en sous de cuivre, `interet` à la prochaine échéance ; `null` : aucun. ADE3 07 l.13-29 */
+  pret: { montant: number; interet: number; creancier: string; impayes: number } | null;
   mouvement: number;
   /** Son Mouvement avant sa charge et ses États (`mouvementSansCharge`), et ce que sa charge en ôte (`chargeSurLeMouvement`). */
   mouvementSansCharge: number;
@@ -577,6 +580,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   const source = sourceDuProfil(c, cat);
   const creature = c.porteurDeFiche?.ref === undefined ? undefined : entreeDe('creatures', c.porteurDeFiche.ref, cat);
   const espece = entreeDe('species', c.species, cat);
+  const pret = pretDe(c);
   return {
     ...enTeteDuCombattant(c, nomDe(c), cat),
     gardes: gardesDesCommandements(c).map(({ dieu, flow, effet }) => {
@@ -593,6 +597,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     }),
     reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
+    pret: pret ? { montant: pret.montant, interet: interetDuPret(pret), creancier: pret.creancier, impayes: pret.impayes } : null,
     mouvement: effectiveMovement(c, cat),
     mouvementSansCharge: mouvementSansCharge(c, cat),
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),

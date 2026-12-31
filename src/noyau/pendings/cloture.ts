@@ -161,6 +161,9 @@ export type Cloture =
   /** L'entrée du groupe dans l'embuscade `then`, sa bande tirée au flux `flux` et aux faces `faces` (`travelFlow.ts`).
    *  MyEdO/game#7502 ; #7589 */
   | { verbe: 'entrerDansLEmbuscade'; then: import('../travelFlow').EmbuscadeDeRoute & { route: string }; flux: string; faces: FacesDeNaissance }
+  /** L'attaque de la compagnie `compagnie` en marche au tour sur la route `route`, `surpris` ou non, sa bande tirée au flux `flux` et aux faces
+   *  `faces` (`tourDeCampagne/assaillants.ts`). MyEdO/game#7134 */
+  | { verbe: 'lancerLesAssaillants'; compagnie: IdDeCompagnie; route: string; flux: string; surpris: boolean; faces: FacesDeNaissance }
   /** L'entrée du héros `id` né de la fiche de créature `fiche` aux faces `faces`, recruté par le siège `siege`
    *  (`partyFlow.recruterLeHeros`). #7589 */
   | { verbe: 'accueillirLaRecrue'; id: string; fiche: import('../creation/engagement').FicheDeCreature; compagnie?: IdDeCompagnie; options: import('../partyFlow').OptionsDeRecrutement; siege: number; faces: FacesDeNaissance }
@@ -200,7 +203,7 @@ export type Cloture =
     verbe: 'reprendreLaNuit'; p: import('../restFlow').PendingRest; nightsLeft: number;
     extraContagion: import('../contagion').ContagionSpec[]; reprise?: import('../restFlow').RepriseDeLaNuitReglee;
   }
-  | { verbe: 'reprendreLeRepos'; reprise: import('../restFlow').RepriseDuRepos }
+  | { verbe: 'reprendreLeRepos'; reprise: import('./repos').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('../interlude/etat').SuiteDuReposDInterlude }
   /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
    *  MDG 56 l.117 ; MSRC 39 l.248 */
@@ -222,6 +225,10 @@ export type Cloture =
   | { verbe: 'poursuivreLeVol' }
   /** Le héros `heroId`, tel que la partie vient de l'écrire, porté au roster de l'hôte (`plateforme.persisterLeHeros`). */
   | { verbe: 'persisterLeHeros'; heroId: string }
+  /** La route sur l'eau ou en l'air du trajet en cours, une fois le groupe monté à bord (`travelFlow.ts`). #5155 */
+  | { verbe: 'poursuivreLaTraversee' }
+  /** Le Test de la traversée rapide, une fois le groupe monté à bord (`voyageEnMer/journee.ts`). MDG 78 l.21-37 ; #5155 */
+  | { verbe: 'ouvrirLaTraverseeRapide' }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`voyageEnMer/journee.ts`). MDG 78 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
   /** L'arrivée du groupe passé en mer sur un navire marchand, ses jours de traversée écoulés (`travelFlow.ts`). MDG 78 l.56-75 */
@@ -307,8 +314,8 @@ export type Cloture =
  *  ADE II 21 l.51-52 */
 export interface SoupconDObjet { objet: string; activite?: EffectSource; nombre: number; soupcons: string[] }
 
-/** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`effets/ops.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' | 'naitre' }> & { label: string };
+/** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`effets/ops.lierLaSuite`), libellée, un Flow sans titre excepté. */
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' }> | Extract<Cloture, { verbe: 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' | 'naitre' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`

@@ -9,7 +9,7 @@ import { cielPose, cielPoseEnMer, degresDeLAxe, tempeteDuCiel, type Ciel, type C
 import type { BattleState, Jeu, EtatObserve } from './etat';
 import type { TravelRecapDay } from './travelFlow';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
-import { abriTrouve } from '../engine/activities';
+import { abriTrouve } from '../engine/postesDEtape';
 import type { Combatant } from '../engine/types';
 import { vapeursPercees } from '../engine/perception';
 import { catalogueDu } from '../engine/catalogueDu';

@@ -5,7 +5,6 @@
  *  - Opérations bancaires : LDB 23 l.162-174
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
-import { degreDuCiel } from './ciel';
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type {
@@ -22,10 +21,10 @@ import type { Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
+import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type Flow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
-import { bestSkilledOption, cleDuTeste, contexteDesEtats, peutTenter, refusNePeutTenter, testeDeLaCle, testValue } from './skills';
+import { cleDuTeste, peutTenter, refusNePeutTenter, testeDeLaCle, testValue } from './skills';
 import type { TestDesigne, VoieDuTest } from './skills';
 import { maxBy } from './pick';
 import type { RefusNonTentable } from './journal';
@@ -38,13 +37,13 @@ import {
   clampTarget,
   cibleDuTest,
   palierDuJet,
-  seuilModule,
   ECHEC_SANS_JET,
   type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
   type JetPose,
   DIFFICULTY_LADDER,
+  isDoubleRoll,
 } from './tests';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
 import { estDansLaBande } from './tables';
@@ -76,8 +75,7 @@ import {
 import {
   talentSlotsUpTo,
   designationsFor,
-  skillSlots,
-  refKey,
+  skillSlots, refKey,
   slotCovers,
   parseRefKey,
   refusDeLaPrise,
@@ -85,11 +83,9 @@ import {
 import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, secretFerme, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere, talentsVendusParListe } from './talentEffects';
-import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from './types';
-import { drDesEffets } from './conditions';
-import { drDuPorteur } from './apportsDeLaFiche';
+import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
+import { stacks } from './conditions';
 import { isTradable } from './disponibilite';
-import { forageYield, type ProfilDeVoyage, type Weather } from './travelStages';
 import { sortDeLaFiche } from './lecture';
 import { conservationSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import { type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
@@ -121,7 +117,7 @@ import { parLibelle } from '../lib/ordre.mjs';
  *  Ligne de mire/Survol/Duel/Tenez votre position/… + Rassemblement ADE II 29 l.13) ; `auberge` = Activité jouée
  *  HORS voyage, au comptoir d'une auberge du hub de ville (#352 : `recueillir-informations` s'y ouvre
  *  à la demande, un jet indépendant d'une Étape). */
-export type ActivityContext = 'interlude' | 'voyage' | 'mer' | 'bataille' | 'bataille-round' | 'auberge' | 'convoi';
+export type ActivityContext = 'interlude' | 'voyage' | 'depart' | 'mer' | 'bataille' | 'bataille-round' | 'auberge' | 'convoi';
 
 /** Cible d'une issue d'Activité/Scène de bataille (ADE II 26-29) qui porte sur l'ARMÉE, non sur le héros
  *  acteur : `might` = delta de Puissance COURANTE (heal/wounds sur le Combattant-armée, plafonné au
@@ -146,7 +142,8 @@ export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
  *  `suppressExposure` EDOC 053 l.15, `gatherInfo` l.27, `noSurprise` l.31, `mapMade` l.35,
  *  `reverseToken` EDOC 053 l.46, `countsAsRest` l.50, `campCare` l.54, `abri` Lustria 83 l.72, `rencontreInversee`
- *  Lustria 83 l.80. */
+ *  Lustria 83 l.80, `routeTrouvee` DSLF 118 l.23, `pasDouble` DSLF 118 l.11,
+ *  `campMonte`, `campReposant` DSLF 119 l.33, `repasCuit` DSLF 119 l.7-11, `reposAuCamp` DSLF 119 l.39. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
 /**
@@ -225,7 +222,7 @@ export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
 /** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
- *  déclare, sinon celles de l'échec. ACE 93 l.15. Une bande sans `on`
+ *  déclare, sinon celles de l'échec. ACE 93 l.15. Une réussite sur un double ouvre aussi les bandes `on:'critique'`. LDB 12 l.127. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une issue sans dé (`EchecSansJet`, Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(
@@ -237,7 +234,8 @@ export function matchOutcomes(
     if (fb.length) return fb;
   }
   const palier = palierDuJet(issue.sl, roll, cat);
-  return bands.filter((b) => estDansLaBande(b, issue)
+  const critique = issue.reussi && roll !== null && isDoubleRoll(roll);
+  return bands.filter((b) => (b.on === 'critique' ? critique && estDansLaBande({ ...b, on: 'reussite' }, issue) : estDansLaBande(b, issue))
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 
@@ -297,7 +295,6 @@ export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution, cat: 
 export function activityAvailableAt(def: ActivityDef, placeId: string | null): boolean {
   return !def.where?.length || (placeId != null && def.where.includes(placeId));
 }
-
 
 /** Ce que désigne le Test d'une option : sa Compétence, sinon sa Caractéristique. PUR. */
 export function designeDe(test: TestDOption): TestDesigne {
@@ -421,15 +418,6 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
   return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked && ouvertParSaRegle(a, cat));
 }
 
-/** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune ;
- *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 053 l.5 ; LSS 36 l.7, l.39 ;
- *  Lustria 83 l.60, l.68 */
-export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
-  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
-  const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
-  return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id) && (!seules || nommee(seules, id)));
-}
-
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
  *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 053 l.5. */
 export interface TravelActivityResult {
@@ -444,11 +432,15 @@ export interface TravelActivityResult {
   success: boolean;
   /** Effets mécaniques (GameOp) à passer à `applyOps` : `reussite` sur réussite, puis les bandes `issues` du jet. */
   ops: GameOp[];
+  /** L'issue du jet, telle que la lisent ses `consequences` jouées au bilan de l'Étape. */
+  issue?: IssueDeTest;
+  /** Les conséquences des bandes `issues` du jet, que l'appelant joue. DSLF 118 */
+  consequences?: Flow[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
   /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 053 l.7). */
   extenue: boolean;
-  /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, à la méthode `ActivityDef.fourrage`). */
+  /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, au fourrage de l'Activité, `fourrageDe`). */
   resolver?: ActivityResolver;
   /** Cible d'un Test ÉTENDU : `drPerStage` × Étapes, ou une réussite par Étape (`reussiteParEtape`). */
   drTarget?: number;
@@ -514,13 +506,13 @@ interface OptionsDActivite {
  *  (LDB 09 l.30 ; LDB 16 l.113). Vide : une Activité à compétence LIBRE sans
  *  compétence choisie n'est PAS TENUE, ni Test, ni issue, ni Exténué (EDOC 053 l.7). PUR. LDB 12 l.195 */
 export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: OptionsDActivite = {}, cat: Catalogue = catalogueDuProcessus()): TravelActivitySpec[] {
-  const drTarget = def.extended && opts.stages != null ? (def.extended.drPerStage ?? 1) * opts.stages : undefined;
+  const drTarget = def.extended && opts.stages != null ? (def.extended.parTrajet ? 1 : (def.extended.drPerStage ?? 1) * opts.stages) : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return [];
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
-  // Activité SANS Test (Récupérer) : pas d'étape-jet.
-  if (!voies.length) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
+  // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
+  if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
   const lire = (voie: VoieDActivite, refus?: RefusNonTentable) => {
     const { test } = voie;
@@ -557,9 +549,20 @@ export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | 
   return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
 }
 
+/** Les voies du Test de l'Activité `def` pour des voyageurs sous une tente (`difficulteSousUneTente`) ; `undefined`, celles de la donnée. PUR. DSLF 111 l.33 */
+export const voiesSousUneTente = ({ tests = [], difficulteSousUneTente: difficulty }: Pick<ActivityDef, 'tests' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
+  (difficulty && sousTente ? tests.map((o: TestDOption) => ({ test: designeDe(o), difficulty })) : undefined);
+
 /** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 053 l.46) ? PUR. */
 function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {
   return (def.freeSkill ?? []).some((r) => refCouvre(r, ref));
+}
+
+/** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
+ *  sa liste (`competenceOfferte`, EDOC 053 l.46) — sinon ni Test, ni issue. SOURCE UNIQUE du prédicat, lue
+ *  par `travelActivitySpec` et `postingTenu`. PUR. */
+export function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesignee | undefined): boolean {
+  return !def.freeSkill || (!!freeSkill && competenceOfferte(def, freeSkill));
 }
 
 /** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence,
@@ -581,10 +584,10 @@ export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, '
 }
 
 /** Refus d'un candidat à une Activité de voyage, au PREMIER niveau du choix : l'accès réservé (`when`) que le héros ne
- *  remplit pas, lu sur lui seul, puis la meilleure compétence du poste qu'il ne peut pas tenter, ou — compétence LIBRE — aucune compétence à pratiquer qu'il puisse
+ *  remplit pas, lu sur lui et, à portée de compagnie, sur ses `compagnons`, lui compris, puis la meilleure compétence du poste qu'il ne peut pas tenter, ou — compétence LIBRE — aucune compétence à pratiquer qu'il puisse
  *  tenter (LDB 09 l.30 ; #2588). `undefined` = candidat ouvert. PUR. */
-export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable | NonNullable<ReturnType<typeof refusDAcces>> | undefined {
-  const ferme = refusDAcces(def, { flags: {}, gameTime: 0, party: [actor] }, cat);
+export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus(), compagnons: readonly Combatant[] = [actor]): RefusNonTentable | NonNullable<ReturnType<typeof refusDAcces>> | undefined {
+  const ferme = refusDAcces(def, { flags: {}, gameTime: 0, party: [actor], compagnie: { porteurs: compagnons, bourse: {}, lieuxDits: [] } }, cat);
   if (ferme) return ferme;
   if (!def.freeSkill) return travelActivitySpec(actor, def, {}, cat)?.refus;
   return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: dataLabel(def.label) });
@@ -592,7 +595,7 @@ export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: C
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
- *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite`.
+ *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite` ; leurs conséquences sont rendues.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -618,218 +621,10 @@ export function applyTravelActivityResult(
   out.success = issue.reussi;
   const bandes = matchOutcomes(def, { issue, roll: jet.roll ?? null }, cat);
   out.ops = [...(issue.reussi ? (def.reussite ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
+  const consequences = bandes.flatMap((o) => o.consequence ?? []);
+  if (consequences.length) out.consequences = consequences;
   out.stageOutcome = bandes.find((o) => o.stageOutcome)?.stageOutcome ?? def.stageOutcome;
   out.extenue = !issue.reussi && !!def.failExtenue;
-  return out;
-}
-
-// ── Postes d'une Étape : héros → 1 Activité (jamais deux) ; un poste a 0..N titulaires ──────────
-
-/** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 053 l.5) :
- *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri) ;
- *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
- *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 053 l.35 ; LDB 12 l.170-185) ;
- *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80). */
-export type StageOutcomeAgg = 'gate' | 'spend' | 'extended' | 'revers';
-
-/** Mode d'agrégation de chaque issue d'Activité ; `null` : l'issue revient à chaque titulaire, à la résolution de son
- *  poste. EDOC 053 l.27, l.46, l.50 */
-export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
-  suppressExposure: 'gate',
-  noSurprise: 'gate',
-  abri: 'gate',
-  campCare: 'spend',
-  mapMade: 'extended',
-  rencontreInversee: 'revers',
-  countsAsRest: null,
-  reverseToken: null,
-  gatherInfo: null,
-};
-
-/** Poste tenu par un héros : l'Activité, et ce qui la précise, la compétence choisie (Pratiquer une Compétence) ou le
- *  `gibier` visé, un id d'objet (chasse ; petit gibier sans). Rôle de marche PERSISTANT (`Combatant.travelRole`) comme
- *  poste d'une Étape (`TravelPlan.postes`). DSLF 121 l.13-15 */
-export interface StagePosting { activityId: string; freeSkill?: RefDesignee; gibier?: string }
-
-/** L'Activité `def` vise-t-elle un gibier : son fourrage est une chasse. PUR. DSLF 121 l.13-15 */
-export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def.fourrage === 'chasse';
-
-/** Une bête de chasse aide-t-elle au Test de l'Activité `def` qui vise le gibier `gibier`, petit gibier sans : une chasse
- *  (`viseUnGibier`), hors d'un gibier qui se pêche. PUR. DSLF 126 l.61 ; DSLF 127 l.43 */
-export const chasseAvecDesBetes = (def: Pick<ActivityDef, 'fourrage'>, gibier: string | undefined, cat: Catalogue): boolean =>
-  viseUnGibier(def) && !entreeDe('trappings', gibier, cat)?.gibier?.peche;
-
-/** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
-export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
-
-/** Les DR qu'un résultat réussi donne à répartir : son auteur, son DR, et le camp qui les offre (`ActivityDef.camp`). */
-export type DrARepartir = Pick<TravelActivityResult, 'actorId' | 'sl' | 'camp'>;
-
-/** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et jets d'un Test étendu. */
-export interface StageAggregation {
-  /** Portes OUVERTES (≥ 1 succès, ou ≥ 1 échec d'un `revers`) — ex. `suppressExposure`, `noSurprise`. */
-  gates: StageOutcome[];
-  /** DR à répartir par résultat réussi, dans l'ordre des tests — ex. `campCare` —, un camp de DR nul compris (`camp`). */
-  aRepartir: Partial<Record<StageOutcome, DrARepartir[]>>;
-  /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
-   *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
-  etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
-}
-
-/** Agrège les issues des Activités d'une Étape selon `STAGE_OUTCOME_AGG`. Hors Test étendu, un échec
- *  n'apporte pas l'issue (mais a déjà donné l'Exténué via `result.extenue`). PUR. */
-export function aggregateActivityOutcomes(results: TravelActivityResult[]): StageAggregation {
-  const gates = new Set<StageOutcome>();
-  const aRepartir: StageAggregation['aRepartir'] = {};
-  const etendus: StageAggregation['etendus'] = {};
-  for (const r of results) {
-    if (!r.stageOutcome) continue;
-    const mode = STAGE_OUTCOME_AGG[r.stageOutcome];
-    if (mode === 'extended') {
-      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl, roll: r.roll });
-      continue;
-    }
-    if (mode === 'revers') {
-      if (!r.success) gates.add(r.stageOutcome);
-      continue;
-    }
-    if (!r.success) continue;
-    switch (mode) {
-      case 'gate': gates.add(r.stageOutcome); break;
-      case 'spend':
-        if (r.sl > 0 || r.camp) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl: r.sl, ...(r.camp ? { camp: r.camp } : {}) });
-        break;
-    }
-  }
-  return { gates: [...gates], aRepartir, etendus };
-}
-
-/** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 053 l.31 ; LSS 36 l.21 */
-export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
-
-/** L'une des Activités aux issues `results` a trouvé un abri aux voyageurs de l'Étape. PUR. Lustria 83 l.72 */
-export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('abri');
-
-// ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
-
-/** Parmi les `activites` offertes (`activitesDeVoyage`) à Test fixe (hors compétence libre / sans Test), la meilleure que
- *  `hero` peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est ouvert (`refusCandidatActivite`), avec sa
- *  valeur ; `null` si aucune n'est tentable. LDB 09 l.30. PUR. */
-export const meilleureActivite = (hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue) =>
-  bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
-
-/** La cible qu'atteint `hero` au Test de l'Activité `def` : le plus haut dé qui la réussit (`seuilModule`), les modificateurs
- *  de DR de ses effets, de ses États et de ses passifs comptés (`drDesEffets`, `drDuPorteur`) ; 0 quand il ne peut pas la
- *  tenter, 100 sans Test. PUR. CRB 024 l.58-63 ; CRB 042 l.13 */
-export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue): number {
-  const spec = travelActivitySpec(hero, def, {}, cat);
-  if (!spec || spec.refus) return 0;
-  if (spec.target == null) return 100;
-  const dr = sommeDesModificateursDR([...drDesEffets(hero, contexteDesEtats(hero, spec.test, undefined, cat), cat), ...drDuPorteur(hero, { teste: spec.test }, false, {}, cat).toute]);
-  return seuilModule(cibleDuTest(spec.value, spec.difficulty, spec.skillMod, getTestPolicy(cat)), { solde: 0, dr }, undefined, cat);
-}
-
-/** La cible du Test sous laquelle un héros ne prend pas d'office une Activité dont l'échec l'épuise pour de bon : autant
- *  de chances de réussir que d'échouer. Lustria 83 l.68 ; valeur maison MyEdO/game#7616 */
-export const CIBLE_DU_ROLE_EPUISANT = 50;
-
-/** L'échec de l'Activité `def` coûte-t-il à qui la tente : un État, ou les effets d'un palier d'échec. PUR. */
-const echecCouteux = (def: ActivityDef): boolean => !!def.failExtenue || !!def.issues?.some((o) => o.on === 'echec' && !!o.ops?.length);
-
-/** L'échec de l'Activité `def` coûte-t-il un État que le repos laisse à qui la tente : chaque profil de voyage qui la nomme
- *  porte le passif `etatTenace`. PUR. Lustria 83 l.66 ; LSS 36 l.9 */
-function epuisePourDeBon(def: ActivityDef, cat: Catalogue): boolean {
-  const siens = collectionDuCatalogue('profilsDeVoyage', cat).filter((p) => p.activites?.some((id) => id === def.id));
-  return echecCouteux(def) && siens.length > 0 && siens.every((p) => p.passive?.some((op) => op.op === 'etatTenace'));
-}
-
-/** Rôle de marche INFÉRÉ d'un héros, ses vivres couvrant la route : sa `meilleureActivite`, aucune quand son échec l'épuise
- *  pour de bon (`epuisePourDeBon`) et que sa cible est sous `CIBLE_DU_ROLE_EPUISANT`. Défaut quand le joueur n'a pas épinglé
- *  de `travelRole`. EDOC 053 l.5 ; Lustria 83 l.66-68. PUR. */
-export function defaultTravelRole(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): string | null {
-  const m = meilleureActivite(hero, activites, cat);
-  const renonce = m && epuisePourDeBon(m.option, cat) && cibleAtteinte(hero, m.option, cat) < CIBLE_DU_ROLE_EPUISANT;
-  return m && !renonce ? m.option.id : null;
-}
-
-/** Les bouches que nourrit la réussite de justesse de l'Activité `def` ; 0 hors d'un fourrage. PUR. LDB 09 l.560-562 */
-const bouchesNourries = (def: Pick<ActivityDef, 'fourrage'> | undefined, cat: Catalogue): number =>
-  (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat) : 0);
-
-/** La cible du Test sous laquelle un héros n'est pas envoyé d'office fourrager. Valeur maison MyEdO/game#7616 */
-export const CIBLE_A_TENTER = 30;
-
-/** La cible du Test sous laquelle nul n'est envoyé d'office tenter une Activité de site dont l'échec coûte
- *  (`echecCouteux`). Valeur maison MyEdO/game#7616 */
-export const CIBLE_AU_SITE = 20;
-
-/** Une compagnie sur place envoie-t-elle d'office `hero` à l'Activité de site `def`, qu'il réussit à `cible` : sans rien à
- *  y perdre, à la moindre chance ; sinon, à `CIBLE_AU_SITE` au moins. PUR. MyEdO/game#7616 */
-export const seTenteAuSite = (def: ActivityDef, cible: number): boolean => cible >= (echecCouteux(def) ? CIBLE_AU_SITE : 1);
-
-/** Le fourrage inféré de ceux de `heros` qui partent chercher à manger : du mieux placé au moins bien, sa meilleure
- *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_A_TENTER` au moins,
- *  jusqu'à nourrir `bouches` (`bouchesNourries`). Valeur maison MyEdO/game#7616. PUR. */
-function fourrageursInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], bouches: number, cat: Catalogue): Map<string, string> {
-  if (bouches <= 0) return new Map();
-  const fourrages = activites.filter((d) => d.fourrage).sort((a, b) => bouchesNourries(b, cat) - bouchesNourries(a, cat));
-  const candidats = heros.flatMap((h) => {
-    const m = meilleureActivite(h, fourrages, cat);
-    const cible = m ? cibleAtteinte(h, m.option, cat) : 0;
-    return m && cible >= CIBLE_A_TENTER ? [{ id: h.id, option: m.option, cible }] : [];
-  }).sort((a, b) => b.cible - a.cible);
-  const partent = new Map<string, string>();
-  let reste = bouches;
-  for (const { id, option } of candidats) {
-    if (reste <= 0) break;
-    partent.set(id, option.id);
-    reste -= bouchesNourries(option, cat);
-  }
-  return partent;
-}
-
-/** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
- *  sa liste (`competenceOfferte`, EDOC 053 l.46) — sinon ni Test, ni issue. SOURCE UNIQUE du prédicat, lue
- *  par `travelActivitySpec` et `postingTenu`. PUR. */
-function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesignee | undefined): boolean {
-  return !def.freeSkill || (!!freeSkill && competenceOfferte(def, freeSkill));
-}
-
-/** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`), et, s'il vise un gibier, une chasse
- *  (`viseUnGibier`) et un objet qui en est un. PUR. */
-export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const def = activityById(posting.activityId, cat);
-  return !!def && activiteTenue(def, posting.freeSkill)
-    && (posting.gibier === undefined || (viseUnGibier(def) && !!entreeDe('trappings', posting.gibier, cat)?.gibier));
-}
-
-/** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`), parmi les `activites` offertes
- *  (`activitesDeVoyage`) et ouvert au héros (`refusCandidatActivite`) : un épinglage non tenu, non offert ou à l'accès fermé
- *  n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): StagePosting | undefined {
-  const poste = hero.travelRole;
-  const def = poste && postingTenu(poste, cat) ? activites.find((a) => a.id === poste.activityId) : undefined;
-  return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
-}
-
-/** Assignation d'Étape initialisée depuis les RÔLES persistants, parmi les `activites` offertes : chaque héros tient son `travelRole`,
- *  ou son rôle inféré : un fourrage tant que `bouches` restent à nourrir, celles que nourrissent les rôles tenus déduites
- *  (`fourrageursInferes`), sinon le sien au mieux (`defaultTravelRole`). C'est la copie de départ d'un trajet (surchargeable par
- *  poste/par Étape) — un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[], activites: readonly ActivityDef[], cat: Catalogue, bouches = 0): Record<string, StagePosting> {
-  const out: Record<string, StagePosting> = {};
-  const epingles = new Map(party.flatMap((h) => {
-    const poste = posteEpingle(h, activites, cat);
-    return poste ? [[h.id, poste] as const] : [];
-  }));
-  const tenues = bouches && [...epingles.values()].reduce((n, p) => n + bouchesNourries(activityById(p.activityId, cat), cat), 0);
-  const fourrageurs = fourrageursInferes(party.filter((h) => !epingles.has(h.id)), activites, bouches - tenues, cat);
-  for (const hero of party) {
-    const pin = epingles.get(hero.id);
-    const inferred = pin ? null : fourrageurs.get(hero.id) ?? defaultTravelRole(hero, activites, cat);
-    const posting = pin ?? (inferred ? { activityId: inferred } : null);
-    if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
-  }
   return out;
 }
 

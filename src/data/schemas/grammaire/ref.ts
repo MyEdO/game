@@ -34,7 +34,7 @@ import { norm } from '../../../lib/normalize';
 import { marquerProduit, produitDe } from './interne/produits';
 import { declarationDeFeuilleDId as declarationLue, declarerFeuilleDId, estFeuilleDId as feuilleLue, typeDeFeuilleDId as typeLu } from './interne/feuilles';
 import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSpec } from './interne/feuillesDeSpec';
-import { enfantsDe } from './descente';
+import { defDe, enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
 import {
@@ -959,6 +959,12 @@ export function refs(cible: TypeEntite | PorteeLocale, opts?: { min?: number; so
   return opts?.min === undefined ? liste : liste.min(opts.min);
 }
 
+/** Les contrôles de `recordDIds`, qui ne jugent rien : ils posent les repères du parse de mesure (`mesureDuParse`). */
+const CONTROLES_DE_MESURE = new WeakSet<object>();
+
+/** Le contrôle `controle` d'un nœud ne fait-il que poser les repères du parse de mesure (`recordDIds`) ? */
+export const estControleDeMesure = (controle: unknown): boolean => CONTROLES_DE_MESURE.has(controle as object);
+
 /** Record PARTIEL keyé par les ids de `type` (aucune donnée n'y couvre tout l'espace) : une clé refusée porte le message de sa feuille `idDe`, qui nomme le
  *  catalogue, jamais la « clé invalide » générique de zod. `sousListe` restreint chaque clé comme `idDe`.
  *  Au parse de mesure, la clé n'émet pas son repère (zod ne parserait plus la valeur) : le record le pose
@@ -967,7 +973,7 @@ export function refs(cible: TypeEntite | PorteeLocale, opts?: { min?: number; so
 export function recordDIds<T extends TypeEntite, V extends z.ZodType, S extends SousListe | undefined = undefined>(type: T, valeur: V, sousListe?: S, options?: { readonly portee?: PorteeLocale }) {
   const portee = options?.portee;
   const site = siteDeFeuille(type, sousListe, portee);
-  return z
+  const record = z
     .partialRecord(feuilleDId(type, sousListe, portee, false), valeur, { error: (iss) => (iss as { issues?: readonly { message: string }[] }).issues?.[0]?.message })
     .superRefine((v, ctx) => {
       if (!parseDeMesure) return;
@@ -977,6 +983,8 @@ export function recordDIds<T extends TypeEntite, V extends z.ZodType, S extends 
         ctx.addIssue({ code: 'invalid_key', origin: 'record', path: [cle], input: cle, issues: [repere], continue: true });
       }
     });
+  for (const controle of defDe(record)!.checks!) CONTROLES_DE_MESURE.add(controle as object);
+  return record;
 }
 
 /** Méta du champ `id` de toute référence construite ici. */
@@ -1001,20 +1009,6 @@ function feuilleLocale<K extends string>(portee: PorteeLocale<K>): z.ZodType<K, 
   const feuille = z.string();
   FEUILLES_LOCALES.set(feuille, portee);
   return feuille as z.ZodType<string, string> as z.ZodType<K, string>;
-}
-
-/** Les feuilles locales OUVERTES (`idDActeur`). */
-const FEUILLES_OUVERTES = new WeakSet<object>();
-
-/** `noeud` est une feuille locale OUVERTE (`idDActeur`) : un id absent de la collection de sa portée y est admis. */
-export const estFeuilleOuverte = (noeud: unknown): boolean => typeof noeud === 'object' && noeud !== null && FEUILLES_OUVERTES.has(noeud);
-
-/** L'id nu d'un ACTEUR : une entrée de la portée `portee`, que l'objet qui l'ouvre rend parmi ses sites
- *  (`sitesDeLaPortee`), ou un acteur hors du document, un héros du groupe, admis sans refus. #5403 */
-export function idDActeur(portee: PorteeLocale): z.ZodType<string, string> {
-  const feuille = feuilleLocale(portee);
-  FEUILLES_OUVERTES.add(feuille);
-  return feuille;
 }
 
 /** Feuille `idDe(type)` qui admet en plus des valeurs réservées (`ouReserve`, `grammaire/valeurs/plages.ts`). */

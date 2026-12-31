@@ -8,16 +8,17 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, bosselee, bossue, coque, fil, lisse, normales, pave,
+from geometrie import (COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bosselee, bossue, cordage, coque, fil, glene, lisse, normales, pave,
                        planche, profile, rampante, rond, tourne, tournee)
 from maille import tore
 
 DECORS = ("bitte-d-amarrage", "grue-de-quai", "pilotis", "pieux-d-amarrage", "epave-engloutie", "garde-corps-a-chaines")
 
 
-def spires(tours, creux):
-    """Le profil (`geometrie.tournee`) de `tours` tours de corde jointifs, le rayon ramené à `creux` entre deux."""
-    return [(k / (2 * tours), creux if k % 2 == 0 else 1.0) for k in range(2 * tours + 1)]
+def glene_de(m, primitive, brin, a):
+    """La glène de cordage de rayon `brin` dans le cylindre debout `primitive`."""
+    c, _, long = rond(primitive)
+    glene(m, c - HAUT * (long / 2), c + HAUT * (long / 2), apotheme(primitive), brin, a)
 
 
 def bitte(D, G, pieces, a):
@@ -26,7 +27,7 @@ def bitte(D, G, pieces, a):
     tourne(m, G.primitives[B["pieu"]], B["fut"], B["cotes"], MAT)
     tourne(m, G.primitives[B["tete"]], B["chapeau"], B["cotes"], MAT, (B["ancrage"], 0.0))
     profile(m, G.primitives[B["traverse"]], "x", B["barre"], MAT)
-    tourne(pieces["corde"], G.primitives[B["glene"]], spires(*B["tours"]), B["cotes"], "corde")
+    glene_de(pieces["corde"], G.primitives[B["glene"]], B["brin"], a)
 
 
 def grue(D, G, pieces, a):
@@ -52,6 +53,7 @@ def grue(D, G, pieces, a):
         sous = Vector((c.x + (bout.x - c.x) * tete, c.y, f.z - fz / 2))
         rampante(m, pied + HAUT * (haut * part), sous, cote * dl, cote * de, arete)
 
+    k, (kx, _, kz) = pave(G.primitives[K["corde"]])
     treuil = G.primitives[K["treuil"]]
     t, rayon, long = rond(treuil)
     cotes, joues = K["tambour"]
@@ -60,23 +62,24 @@ def grue(D, G, pieces, a):
     for sy in COTES:
         sol = Vector((t.x, t.y + sy * long / 2 * place, 0.0))
         planche(m, sol, sol + HAUT * (t.z + rayon * monte), X, Y, cote * dl, cote * de, arete)
-    tours, creux, large, part = K["spires"]
-    tournee(corde, t - Y * (long / 2 * large), t + Y * (long / 2 * large), HAUT, X, rayon * part, spires(tours, creux),
-            cotes, "corde")
+    large, part = K["spires"]
+    glene(corde, t - Y * (long / 2 * large), t + Y * (long / 2 * large), rayon * part, kx / 2, a)
 
-    k, (kx, _, kz) = pave(G.primitives[K["corde"]])
     r_poulie, demi, pans = K["poulie"]
     r_poulie *= fz
     axe = k + HAUT * (kz / 2 - r_poulie)
     tournee(m, axe - Y * (r_poulie * demi), axe + Y * (r_poulie * demi), HAUT, X, r_poulie, CYLINDRE, pans, MAT)
-    fil(corde, k - HAUT * (kz / 2), axe, kx / 2, K["cotes_corde"], "corde")
-    fil(corde, t + (X + HAUT) * (rayon * part / 2), axe, kx / 2, K["cotes_corde"], "corde")
+    for bout in (k - HAUT * (kz / 2), t + (X + HAUT) * (rayon * part / 2)):
+        cordage(corde, [bout.lerp(axe, s / K["troncons"]) for s in range(K["troncons"] + 1)], kx / 2)
 
     ch, (lx, ly, lz) = pave(G.primitives[K["charge"]])
     Ba = K["ballot"]
     tete = ch + HAUT * (lz / 2)
     bossue(pieces["toile"], ch - HAUT * (lz / 2), tete, bosselee(a, X, Y, Ba["cotes"], Ba["bosse"]), min(lx, ly) / 2,
            Ba["profil"], "toile", tete)
+    for part, large in Ba["liens"]:
+        lien, e = ch + HAUT * (lz * (part - 0.5)), Ba["lien_m"]
+        tournee(corde, lien - HAUT * e, lien + HAUT * e, X, Y, min(lx, ly) / 2 * large, ((0.0, 0.97), (0.5, 1.03), (1.0, 0.97)), Ba["cotes"], "corde")
 
 
 def pilotis(D, G, pieces, a):
@@ -85,7 +88,7 @@ def pilotis(D, G, pieces, a):
     for rang in P["pieux"]:
         tourne(m, G.primitives[rang], P["fut"], P["cotes"], MAT)
     profile(m, G.primitives[P["moise"]], "x", POTEAU, MAT)
-    tourne(pieces["corde"], G.primitives[P["glene"]], spires(*P["tours"]), P["cotes"], "corde")
+    glene_de(pieces["corde"], G.primitives[P["glene"]], P["brin"], a)
     tourne(pieces["fer"], G.primitives[P["frette"]], P["cercle"], P["cotes"], "fer")
 
 
@@ -95,8 +98,8 @@ def pieux(D, G, pieces, a):
     for x0, y0, x1, y1, haut in P["pieux"]:
         pied, tete = Vector((x0, y0, P["fond"])), Vector((x1, y1, haut))
         tournee(pieces[MAT], pied, tete, *normales((tete - pied).normalized()), P["rayon"], P["fut"], P["cotes"])
-    z, long, rayon = P["glene"]
-    tournee(pieces["corde"], HAUT * z, HAUT * (z + long), X, Y, rayon, spires(*P["tours"]), 12, "corde")
+    z, long, rayon, brin = P["glene"]
+    glene(pieces["corde"], HAUT * z, HAUT * (z + long), rayon, brin, a)
 
 
 def epave(D, G, pieces, a):

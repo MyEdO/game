@@ -13,6 +13,9 @@ import { rosterExport } from '../../../src/noyau/persistance/roster';
 import { t } from '../../../src/i18n';
 import { quiComprime } from '../../../src/lib/stockage';
 
+/** Le geste qui mène la fenêtre des dés d'une recrue : chaque dé se lance, puis se continue. */
+const DES = ['jetLancer', 'jetValider', 'fenetreFermer'].map((geste) => `[data-jeu*='"${geste}"']:enabled`).join(', ');
+
 /** La page neuve, et ce qu'un clic y presse ou y lit. */
 function ouvrir() {
   const page = document.createElement('main');
@@ -23,8 +26,7 @@ function ouvrir() {
   /** Recrute le premier héros offert, et joue les dés de sa dotation et leur clôture jusqu'à rendre la main. LDB 06 l.258 */
   const recruterLePremier = () => {
     clic('[data-id^="recruter/"]');
-    const DE = ':is([data-id^="jetLancer@"], [data-id^="jetValider@"], [data-id^="fenetreFermer@"]):enabled';
-    for (let n = 0; n < 40 && $(DE); n++) clic(DE);
+    for (let n = 0; n < 40 && $(DES); n++) clic(DES);
   };
   return { page, $, clic, recruterLePremier };
 }

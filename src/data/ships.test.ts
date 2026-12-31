@@ -171,7 +171,7 @@ describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
   it('les aéronefs, les chars, les chariots et les tanks seuls ont une Taille, sur leur combattant aussi, sans toucher à leurs Blessures', () => {
     const tailles = vehicles.flatMap((v) => (v.hull?.size ? [[v.id, vehicleCombatant(v)!.size]] : []));
     expect(Object.fromEntries(tailles)).toEqual({
-      diligence: 'grande', charrette: 'grande', 'chariot-leger': 'grande', 'chariot-moyen': 'grande', 'chariot-lourd': 'grande', 'char-leger': 'grande', 'char-moyen': 'grande',
+      diligence: 'grande', carrosse: 'grande', charrette: 'grande', 'chariot-leger': 'grande', 'chariot-moyen': 'grande', 'chariot-lourd': 'grande', 'char-leger': 'grande', 'char-moyen': 'grande',
       'char-de-tiranoc': 'grande', 'char-des-lions-blancs': 'grande', 'char-lourd': 'grande', 'char-scourgerunner': 'grande', 'char-de-sang-froid': 'grande', 'char-fend-ciel': 'grande', 'char-fend-maree': 'grande',
       gyrocoptere: 'enorme', gyrobombardier: 'enorme', 'gyrocoptere-au-canon-a-soufre': 'enorme', 'gyrocoptere-sans-canon': 'enorme', 'gyrocoptere-rapide': 'enorme',
       'gyrocoptere-de-bat': 'enorme', 'gyrocoptere-de-bat-arme': 'enorme', 'gyrobombardier-de-ravitaillement': 'enorme', 'ballon-de-guerre': 'enorme',

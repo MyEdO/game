@@ -1,19 +1,18 @@
 import type { PorteeDeCotisation } from '../../data/schemas/grammaire/mecanique/valeursDOp';
-import type { Jeu, PosteDuBord } from '../etat';
-import type { Get, Set as SetFn } from '../flowTypes';
+import type { Jeu } from '../etat';
 import type { Combatant } from '../../engine/types';
 import { estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { posteDuMembre, shipboardSouls } from '../shipCrew';
-import type { PorteurABord } from '../shipCrew';
+import { shipboardSouls, tousLesGensDuBord, type MembreEmbarque } from '../registresDuBord';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { membresDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { EffectOp } from '../../engine/flowCore';
-import { referentDeScene } from '../navireOps';
+import { bateauVise, referentDeScene } from '../navireOps';
+import { marcheursDe } from '../voyageursDuTrajet';
+import { garanti } from '../../lib/garanti';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
-import { equipageABord } from './equipage';
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
 export const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
@@ -47,16 +46,26 @@ export function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectO
   return { ...reste, untilTime: env.get().gameTime + Math.max(0, Math.round(jours)) * MINUTES_PER_DAY, ...(label ? { label } : {}) };
 }
 
-/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants `heros`, l'effectif PNJ, puis la
- *  troupe du groupe. MDG 79 l.65, l.69 ; MDG 72 l.11 */
-export function amesDuBord(s: Jeu, heros: readonly Combatant[]): number {
+/** Ceux que porte le bateau de la compagnie du héros `porteurId` (`bateauVise`), debout ; `undefined` sans bateau. Lustria 83 l.141 */
+const rameursDuBateau = (s: Jeu, porteurId: string | undefined): Combatant[] | undefined => {
+  const vise = bateauVise(s, porteurId);
+  return vise && marcheursDe(s, { compagnie: vise.compagnie });
+};
+
+/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : ceux que porte le bateau de la compagnie de
+ *  `porteurId`, sinon les héros vivants `heros`, l'effectif PNJ, puis la troupe du groupe. MDG 79 l.65, l.69 ; MDG 72 l.11 ; Lustria 83 l.141 */
+export function amesDuBord(s: Jeu, heros: readonly Combatant[], porteurId?: string): number {
+  const rameurs = rameursDuBateau(s, porteurId);
+  if (rameurs) return rameurs.length;
   const { crew, troupe } = shipboardSouls(s);
   return heros.length + crew + troupe;
 }
 
-/** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
- *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 79 l.65, l.69 ; MDG 72 l.11 */
-export function membreTire(get: Get, set: SetFn, face: number, heros: readonly Combatant[]): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
+/** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un de ceux que porte le bateau de la compagnie de `porteurId`,
+ *  sinon un héros, ou l'un des gens du bord (`tousLesGensDuBord`). MDG 79 l.65, l.69 ; MDG 72 l.11 ; Lustria 83 l.141 */
+export function membreTire(s: Jeu, face: number, heros: readonly Combatant[], porteurId?: string): { heros: Combatant } | { membre: MembreEmbarque } {
+  const rameurs = rameursDuBateau(s, porteurId);
+  if (rameurs) return { heros: garanti(rameurs[face - 1], String(face), 'rameur tiré') };
   return face <= heros.length ? { heros: heros[face - 1] }
-    : { equipage: equipageABord(get, set), poste: posteDuMembre(get(), face - 1 - heros.length) };
+    : { membre: garanti(tousLesGensDuBord(s)[face - 1 - heros.length], face, 'membre du bord tiré') };
 }

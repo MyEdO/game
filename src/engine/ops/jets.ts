@@ -17,7 +17,7 @@ import { nomDeSource } from '../faits';
 import { ALL_MAGIC, type Combatant } from '../types';
 import { garanti } from '../../lib/garanti';
 import { entreeSansObjet } from './sansObjet';
-import { lierMainAuSaignement, removeActiveEffects } from '../conditions';
+import { lierLaMainAuPion, removeActiveEffects } from '../conditions';
 import { slBonus, valeurSansTirage } from '../formule';
 import { diviseurDuJetDeTrait, figerLaCible } from './passifs';
 import { mainDuBras } from '../localisations';
@@ -102,12 +102,12 @@ export const OPS_DES_TESTS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      ...(o.tables ? { regimeDeRelance: { tables: o.tables } } : { freeReroll: true }),
+      ...(o.tables && !o.enVoyage ? {} : { freeReroll: true }), ...(o.effet ? { effectId: o.effet } : {}),
       ...(o.skills ? { competencesDeRelance: [...o.skills] } : {}),
       ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
       ...(o.psychTypes ? { psychologiesDeRelance: [...o.psychTypes] } : {}),
       ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
-      ...(o.attaque || o.cadence || o.cout || o.enVoyage || restantes !== undefined ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout, enVoyage: o.enVoyage, restantes } } : {}),
+      ...(o.attaque || o.cadence || o.cout || o.enVoyage || o.tables || restantes !== undefined ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout, enVoyage: o.enVoyage, restantes, ...(o.tables ? { tables: o.tables } : {}) } } : {}),
       ...(o.contreLui ? { relanceContreLui: o.contreLui } : {}),
       ...(o.domains ? { domainesDeRelance: [...o.domains] } : {}),
       ...(o.aPorteeDeBras && target.pos ? { aPorteeDeBras: { ...target.pos } } : {}),
@@ -228,8 +228,8 @@ export const OPS_DES_TESTS = {
   },
   handGate: (o, { target, ctx, appliquer }) => {
     const hand = garanti(mainDuBras(ctx.location), String(ctx.location), 'bras du coup dont la main est gatée');
-    if (o.dernierSaignement && !lierMainAuSaignement(target, hand)) return;
-    target.handGates = [...(target.handGates ?? []).filter((h) => h !== hand), hand];
+    if (o.dernierSaignement && !lierLaMainAuPion(target, o.tantQue.id, hand)) return;
+    target.handGates = [...(target.handGates ?? []).filter((g) => g.main !== hand), { main: hand, tantQue: o.tantQue.id }];
     appliquer(o);
   },
   senseLoss: (o, { target, ctx, source, appliquer }) => {

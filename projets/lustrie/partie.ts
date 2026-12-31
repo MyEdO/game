@@ -2,8 +2,8 @@
  * les réserves et la tenue de la colonie vivent dans la sauvegarde du noyau. */
 import { jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
-import type { OptionsDUneNeuve } from '../../src/hote/partieDeCampagne';
 import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { OptionsDUneNeuve } from '../../src/hote/partieDeCampagne';
 import { flowFromEffects, lancementDuProjet, paquetDuJeu, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
 import { colons } from './colons';
 import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';

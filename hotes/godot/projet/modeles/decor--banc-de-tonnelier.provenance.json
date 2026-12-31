@@ -1,0 +1,13 @@
+{
+  "model": "decor--banc-de-tonnelier.glb",
+  "model_sha256": "01bb8cb12d5d6601e49a9e9d9d5ce00ffea57bc083951eb1279a233205885271",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

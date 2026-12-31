@@ -5,7 +5,7 @@ import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { changerLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur } from '../compagnies';
-import { repartirLeButin } from '../affairesDesMorts';
+import { passerLesPossessions, repartirLeButin } from '../affairesDesMorts';
 import { jouerPourLIA } from '../cascade';
 import { butinDesVaincus, verserLesBourses } from '../effets/butin';
 import { solderCeQuiSEnVa } from '../effets/effets';
@@ -26,7 +26,7 @@ import { cloturer } from '../effets/suites';
 import { delitsRecents } from '../justiceDuTour';
 import { remettreLesParts } from '../equipes';
 import { graineDuTirage } from '../battleRng';
-import { redeployerLesGuets } from '../garde';
+import { compterLesMorts, mortsEnFiches, redeployerLesGuets } from '../garde';
 import { entrainerLesPostes, pourvoirLesPostes, remplacerLesMorts } from '../chefsDePoste';
 import { menerLesApproches } from '../approches';
 import { retenirLesGarnisons } from '../renseignement';
@@ -40,13 +40,14 @@ import { avancerLesChantiers } from '../chantierDuLieu';
 import { avancerLesTravaux } from '../travauxDuLieu';
 import { aUnMembreVivant } from './presence';
 import { journaliser, avecLeTour, deplacer } from './journal';
-import { sansLaCompagnie } from './deroule';
+import { quitterLeTrajet } from '../finDuTrajet';
 import { refusDOrdonner } from './ordres';
 import { TENIR } from './reglage';
 import { vaincreAuLieu } from './rencontre';
 import { routesOuvertes } from './marche';
 import { daterLesCompagniesLibres, dissoudreLesCompagnies, traceDesPartis } from './compagnies';
 import { materielDeLaRoute } from './executionDesOrdres';
+import { suivreLesPolitiques } from '../politiques';
 import { formerLesBandes, leverLesEquipes, leveesEchues, leverLesReponses } from './levees';
 
 /** Sous `ReglageDuTour.depuisLeCamp`, les affaires du tour réglées, chaque compagnie qui garde un membre vivant rentre à son camp (`campDe`), ou l'établit où son
@@ -65,7 +66,7 @@ export function rentrerAuxCamps(get: Get, set: Set): void {
     if (repli !== undefined) journaliser(get, { genre: 'repli', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), repaire: designeLeLieu(get().worldMap, voulu), camp: designeLeLieu(get().worldMap, repli) });
     changerLaCompagnie(set, id, (x) => ({ ...x, camp }));
     if (c.position?.lieu === camp) continue;
-    avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
+    quitterLeTrajet(get, set, { compagnie: id });
     gagner(get, set, id, camp);
   }
 }
@@ -118,10 +119,10 @@ export function fuirAuLieuVoisin(get: Get, set: Set, id: IdDeCompagnie): void {
   logerLaCompagnieASonLieu(get, set, id);
 }
 
-/** Chaque compagnie de l'IA arrivée à un lieu y laisse ses morts : ce qui sert (`partagerLesSacs`), leur Bourse (`verserLesBourses`)
- *  et ce que ses vivants peuvent porter (`repartirLeButin`) pris sur eux, leurs affaires soldées (`solderCeQuiSEnVa`), puis ils
- *  quittent l'état (`laisserPartirLeHeros`) ; sauf un mort recherché (`Casier.mandats`), dont la prime court.
- *  Valeur maison du tour. MyEdO/game#6363, MyEdO/game#7825 */
+/** Chaque compagnie de l'IA arrivée à un lieu y laisse ses morts : ce qui sert (`partagerLesSacs`), leur Bourse (`verserLesBourses`),
+ *  leurs montures, véhicules et engins (`passerLesPossessions`), et ce que ses vivants peuvent porter (`repartirLeButin`) pris sur eux, ceux qui viennent d'un lieu comptés à y
+ *  remplacer (`compterLesMorts`), leurs affaires soldées (`solderCeQuiSEnVa`), puis ils quittent l'état (`laisserPartirLeHeros`) ; sauf un mort recherché (`Casier.mandats`), dont la prime court.
+ *  Valeur maison du tour. MyEdO/game#6363, MyEdO/game#7825, MyEdO/game#6407 */
 function laisserLesMorts(get: Get, set: Set): void {
   for (const { id, pilotage, position } of get().compagnies) {
     if (!pilotage || !position || estTenueParUnSiege(get(), id) || !aUnMembreVivant(get(), id)) continue;
@@ -129,6 +130,7 @@ function laisserLesMorts(get: Get, set: Set): void {
     if (!morts().length) continue;
     partagerLesSacs(get, id, () => materielDeLaRoute(get(), id));
     verserLesBourses(get, set, morts(), id);
+    passerLesPossessions(get, set, id);
     const lignes = butinDesVaincus(morts(), get().forgerUnId, get().catalogue);
     const receveurs = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && !sEquipeSeul(get(), h));
     const destinataires = Object.entries(repartirLeButin(get(), lignes, receveurs));
@@ -137,6 +139,8 @@ function laisserLesMorts(get: Get, set: Set): void {
     });
     const partis = morts().filter((h) => !h.casier?.mandats?.length);
     if (!partis.length) continue;
+    const c = garanti(compagnieParId(get(), id), id, 'compagnie des morts');
+    compterLesMorts(get, set, c, mortsEnFiches(c.reserve.filter(({ heros }) => partis.some((h) => h.id === heros.id))));
     solderCeQuiSEnVa(get, set, new Set(partis.map((h) => h.id)));
     set(traceDesPartis(get(), partis));
     for (const { id: mort } of partis) laisserPartirLeHeros(get, set, mort);
@@ -177,10 +181,11 @@ export function cloreLeTour(get: Get, set: Set): void {
   cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 
-/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), les plans suivis d'office (`suivreLesPlansDOffice`), numéro suivant, début à `gameTime`, ordres vidés, graine
+/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), les politiques des factions, bandes levées comprises (`suivreLesPolitiques`), les plans suivis d'office (`suivreLesPlansDOffice`), numéro suivant, début à `gameTime`, ordres vidés, graine
  *  de reprise du tirage. */
 export function passerAuTourSuivant(get: Get, set: Set): void {
   leverLesReponses(get, set);
+  suivreLesPolitiques(get, set);
   set((s: Jeu) => bandesVuesNotees(s));
   suivreLesPlansDOffice(get, set);
   const numero = get().tourDeCampagne!.numero;

@@ -1,5 +1,5 @@
 /** L'épreuve hors d'un combat à la fenêtre du bas de l'ancien kit. MyEdO/game#7160, #7875 */
-import type { Choix, Entite, Ligne, Jet, Puce } from '../../src/hote/elements';
+import type { Choix, Element, Entite, Ligne, Jet, Puce } from '../../src/hote/elements';
 import type { DessinsDeLHote } from '../kit/elements';
 import { type Testeur, type Corps, texteDe, estUneQuestion, type Zones, textesDe, choixDe, testeursDe, courantDe, auDe, de } from '../kit/epreuve';
 import { fenetreDeCombat } from './tour';
@@ -10,6 +10,12 @@ const MOTS = { suite: 'Lancer la suite', chacun: 'Chacun son Test', posteApresPo
 
 /** Ce qui arrête la route sous le Test : son titre, son jour, et si la fenêtre l'a déjà nommé. */
 interface ArretDuTest { titre: string; jour: string; nomme?: true }
+
+/** Les gestes offerts à chaque autre testeur que `t`, à son nom : la fenêtre du Test les replie (`fenetreDeCombat`). */
+const gestesDesAutres = (t: Testeur, ts: readonly Testeur[]): Choix[] => ts.filter((x) => x !== t).flatMap((x) => {
+  const valeurs = x.gestes.flatMap((g) => (g.type === 'bouton' && g.refus === null ? [{ ...g, detail: null }] : []));
+  return valeurs.length ? [{ type: 'choix', id: `gestes/${x.jet.combattant}`, ton: 'neutre', libelle: x.jet.qui, focus: false, refus: null, valeurs }] : [];
+});
 
 /** La bande des Tests de `ts` au large de la fenêtre, celui de `t` en lumière : le Test qu'ils passent, une case par
  *  testeur, les Tests entre lesquels on y choisit (`choix`), ce qu'il joue et ce qu'il décide. */
@@ -45,9 +51,9 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
   const { titre, question } = nommerLeTest([arret?.nomme ? '' : textesDe(z['fenetre.etape']), enBande ? textesDe(z['fenetre.titre']) : '', jet.libelle]);
   const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? '', enBande ? '' : jet.chances?.dit ?? ''].filter(Boolean).join(' · ');
   const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : '';
-  const reglages = z['fenetre.reglages'] ?? [], gestes = t.gestes.filter((e) => e.type !== 'choix');
+  const reglages = z['fenetre.reglages'] ?? [], gestes = t.gestes.filter((e) => e.type !== 'choix' && !z['fenetre.gestes']?.includes(e));
   const choix = [...choixDe(t.gestes), ...ts.flatMap((x) => choixDe(reglages).filter((c) => x.jet.combattant && c.id.endsWith(`/${x.jet.combattant}`)).map((c) => ({ ...c, libelle: `${x.jet.qui} · ${c.libelle}` })))];
-  const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
+  const suivants = (z['fenetre.gestes'] ?? []).filter((g) => !ts.some((x) => x !== t && x.gestes.includes(g))).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
   return fenetreDeCombat({
     'fenetre.titre': [ligneDit('titre', titre)],
     'fenetre.corps': enBande ? [{ ...jet, id: 'jet' }, bandeDesTests(t, ts, corps, phrase, choix)] : [
@@ -57,7 +63,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
       ...(enjeux.length ? [{ type: 'entite' as const, id: 'enjeu', ton: 'neutre' as const, nom: '', elements: enjeuxDuTest(enjeux) }] : []),
       ...corps.filter((e) => e.id === 'sorte' || e.id.startsWith('consequence/')),
     ],
-    'fenetre.reglages': enBande ? reglages.filter((e) => !choix.some((c) => c.id === e.id)) : [...reglages, ...choixDe(t.gestes)],
+    'fenetre.reglages': enBande ? [...reglages.filter((e) => !choix.some((c) => c.id === e.id)), ...gestesDesAutres(t, ts)] : [...reglages, ...choixDe(t.gestes)],
     'fenetre.gestes': [...gestes, ...suivants],
   }, d);
 }
@@ -66,7 +72,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
  *  fenêtre (`rangee/<k>`), sinon son jet, aux places de l'hôte (`fenetreDuCombat`). Vide quand aucun dé ne se joue. */
 export function epreuveDuGroupe(z: Zones, d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], auxHeros = testeursDe({ 'groupe.heros': z['groupe.heros'] ?? [] });
-  const testeurs = auxHeros.length ? auxHeros : corps.some((e) => e.id.startsWith('rangee/')) ? testeursDe({ 'fenetre.corps': corps }) : [];
+  const testeurs = auxHeros.length ? auxHeros : corps.some((e) => e.id.startsWith('rangee/')) ? testeursDe({ 'fenetre.corps': corps, 'fenetre.gestes': z['fenetre.gestes'] ?? [] }) : [];
   const courant = courantDe(testeurs);
   if (courant && ((z['fenetre.gestes'] ?? []).length || courant.gestes.length)) return fenetreDuTest(courant, testeurs, z, null, d);
   return corps.some(auDe) ? fenetreHorsDuCombat(z, d) : '';
@@ -85,12 +91,14 @@ export function fenetreHorsDuCombat(z: Zones, d: DessinsDeLHote): string {
       'fenetre.corps': auJet.question ? [ligneDit('sujet', auJet.question), ...dits] : dits, 'fenetre.reglages': reglages, 'fenetre.gestes': gestes,
     }, d);
   }
-  const choix = choixDe([...reglages, ...gestes]), question = estUneQuestion(titre);
+  // La fenêtre pagine elle-même ses cartes : un choix en liste s'y offre comme un autre.
+  const enChoix = (e: Element): Element => (e.type === 'liste' ? { ...e, type: 'choix' } : e);
+  const choix = choixDe([...reglages, ...gestes].map(enChoix)), question = estUneQuestion(titre);
   return fenetreDeCombat({
     'fenetre.titre': question ? [ligneDit('titre', MOTS.decision)] : titre,
     'fenetre.corps': [...(question ? titre : []), ...etape, ...corps].map((e, k) => (e.type === 'ligne' ? { ...e, id: `consigne/${k}` } : e)),
     // La fenêtre nomme déjà son seul choix.
-    'fenetre.reglages': [...reglages.filter((e) => e.type !== 'choix'), ...(choix.length === 1 ? [{ ...choix[0], libelle: '' }] : choix)],
-    'fenetre.gestes': gestes.filter((e) => e.type !== 'choix'),
+    'fenetre.reglages': [...reglages.filter((e) => enChoix(e).type !== 'choix'), ...(choix.length === 1 ? [{ ...choix[0], libelle: '' }] : choix)],
+    'fenetre.gestes': gestes.filter((e) => enChoix(e).type !== 'choix'),
   }, d);
 }

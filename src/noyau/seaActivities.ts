@@ -11,7 +11,7 @@ import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
 import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
 import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
-import { nombreDInscrits } from './shipCrew';
+import { nombreDInscrits } from './registresDuBord';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';

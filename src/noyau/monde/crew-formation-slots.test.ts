@@ -13,7 +13,7 @@ const scene = (w = 10, h = 10): Scene =>
 
 describe('crewFormationSlots — anneau ordonné autour de l’empreinte (#210)', () => {
   it('empreinte 2×2, cap N : jamais l’avant (rangée y=py-1), flancs (E/O) avant les angles/l’arrière', () => {
-    const slots = crewFormationSlots({ pos: { x: 6, y: 10 }, footprint: 2 }, { crewIds: [] }, { heading: 'N' });
+    const slots = crewFormationSlots({ pos: { x: 6, y: 10 }, footprint: 2 }, {}, { heading: 'N' });
     // Aucune case de la rangée frontale (avant l'engin, y = py-1 = 9) : c'est là qu'il frappe.
     expect(slots.some((p) => p.y === 9)).toBe(false);
     // 8 cases au total pour une empreinte 2×2 (2 flancs × 2 + 2 angles arrière + 2 arrière).
@@ -30,14 +30,14 @@ describe('crewFormationSlots — anneau ordonné autour de l’empreinte (#210)'
 
   it('ORDRE STABLE : deux appels avec les mêmes arguments renvoient EXACTEMENT la même séquence', () => {
     const hull = { pos: { x: 3, y: 3 }, footprint: 2 };
-    const a = crewFormationSlots(hull, { crewIds: [] }, { heading: 'N' });
-    const b = crewFormationSlots(hull, { crewIds: [] }, { heading: 'N' });
+    const a = crewFormationSlots(hull, {}, { heading: 'N' });
+    const b = crewFormationSlots(hull, {}, { heading: 'N' });
     expect(a).toEqual(b);
   });
 
   it('ADJACENCE à l’empreinte : chaque case est à distance de Chebyshev EXACTEMENT 1 de l’empreinte, jamais dessus', () => {
     const hull = { pos: { x: 3, y: 3 }, footprint: 2 };
-    const slots = crewFormationSlots(hull, { crewIds: [] }, { heading: 'S' });
+    const slots = crewFormationSlots(hull, {}, { heading: 'S' });
     for (const p of slots) {
       const inside = p.x >= 3 && p.x < 5 && p.y >= 3 && p.y < 5;
       expect(inside).toBe(false); // jamais SOUS l'empreinte
@@ -48,13 +48,13 @@ describe('crewFormationSlots — anneau ordonné autour de l’empreinte (#210)'
   });
 
   it('empreinte 1×1 (poste sans footprint dédié) : 5 cases (flancs + 2 angles + arrière), jamais l’avant', () => {
-    const slots = crewFormationSlots({ pos: { x: 5, y: 5 } }, { crewIds: [] }, { heading: 'S' });
+    const slots = crewFormationSlots({ pos: { x: 5, y: 5 } }, {}, { heading: 'S' });
     expect(slots).toHaveLength(5);
     expect(slots.some((p) => p.x === 5 && p.y === 6)).toBe(false); // (5,6) = au Sud = l'AVANT d'un cap Sud
   });
 
   it('sans hull.pos : aucune case (géométrie non résolue)', () => {
-    expect(crewFormationSlots({ footprint: 2 }, { crewIds: [] })).toEqual([]);
+    expect(crewFormationSlots({ footprint: 2 }, {})).toEqual([]);
   });
 });
 
@@ -66,13 +66,13 @@ describe('assignCrewFormation — occupation + repli `findFreeTile` (empreinte e
     const hull = { pos: { x: 3, y: 3 }, footprint: 2 };
     const pts = assignCrewFormation(hull, poste, s, () => false, { heading: 'N' });
     expect(pts).toHaveLength(3);
-    expect(pts).toEqual(crewFormationSlots(hull, poste, { heading: 'N' }).slice(0, 3));
+    expect(pts).toEqual(crewFormationSlots(hull, {}, { heading: 'N' }).slice(0, 3));
   });
 
   it('case occupée → sautée au profit de la suivante de la formation', () => {
     const s = scene();
     const hull = { pos: { x: 3, y: 3 }, footprint: 2 };
-    const all = crewFormationSlots(hull, poste, { heading: 'N' });
+    const all = crewFormationSlots(hull, {}, { heading: 'N' });
     const occupiedSet = new Set([`${all[0].x},${all[0].y}`]);
     const pts = assignCrewFormation(hull, poste, s, (p) => occupiedSet.has(`${p.x},${p.y}`), { heading: 'N' });
     expect(pts[0]).toEqual(all[1]); // la 1ère case de formation est prise → repli sur la 2e

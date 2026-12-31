@@ -9,7 +9,7 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { rangeeDuMonde, schema } from '../data/schemas/defs/regles/tables';
 import { schema as profils } from '../data/schemas/defs/voyage/profils-de-voyage';
-import { rencontresEnPleineNatureSchema, tableDuJourSchema } from '../data/schemas/grammaire/profilDeVoyage';
+import { enPleineNatureSchema, tableDuJourSchema } from '../data/schemas/grammaire/profilDeVoyage';
 import { ref } from '../data/schemas/grammaire/ref';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { TABLES_DE_VOYAGE } from './travelTables';
@@ -76,8 +76,8 @@ describe('une table de voyage se tire par son seul moment', () => {
     const admet = (lecteur: z.ZodType, valeur: unknown) => parserSousCatalogue(lecteur, valeur, LIVRE).success;
     const dEtape = (id: string) => LIVRE['profils-de-voyage.json'].map((p) => (p.tablesDEtape ? { ...versDisque(p), tablesDEtape: [id] } : versDisque(p)));
     const hors = (id: string) => ({ cadence: { die: { n: 1, sides: 10 }, seuil: 8 }, tables: [id] });
-    expect([admet(profils, dEtape('peripeties')), admet(tableDuJourSchema, { table: { id: 'peripeties' }, tirages: 1 }), admet(rencontresEnPleineNatureSchema, hors('peripeties'))]).toEqual([true, true, true]);
-    expect([admet(profils, dEtape(table.id)), admet(tableDuJourSchema, { table, tirages: 1 }), admet(rencontresEnPleineNatureSchema, hors(table.id))]).toEqual([false, false, false]);
+    expect([admet(profils, dEtape('peripeties')), admet(tableDuJourSchema, { table: { id: 'peripeties' }, tirages: 1 }), admet(enPleineNatureSchema, hors('peripeties'))]).toEqual([true, true, true]);
+    expect([admet(profils, dEtape(table.id)), admet(tableDuJourSchema, { table, tirages: 1 }), admet(enPleineNatureSchema, hors(table.id))]).toEqual([false, false, false]);
   });
 
   it('elle n’a pas de nature', () => {

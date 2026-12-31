@@ -252,6 +252,12 @@ describe('qui porte le pot se paie dessus', () => {
     expect(payer(lu).restent).toEqual(['a2', 'a3', 'a4']);
   });
 
+  it('un membre stupide, dont la solde reste au pot, ne part pas du pot vide', () => {
+    const lu = bande(0);
+    lu.banc.setState((s) => ecrireActeur(s, 'a4', (h) => ({ ...h, traits: [{ id: 'stupide' }] as never })));
+    expect(payer(lu).restent).toEqual(['a2', 'a4']);
+  });
+
   it('un homme de main impayé part toujours, le pot vide', () => {
     const lu = bande(24000);
     lu.banc.setState((s) => ecrireActeur(s, ['a2'], (h) => withBourseMoney(h, fromBrass(0), idsDeTest)));

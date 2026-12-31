@@ -42,6 +42,7 @@ import { refusDesSejoursDus } from './lieuDeLaReserve';
 import { avecLaPosition, avecLaReserve, effectifDeLaCompagnie } from './compagnies';
 import { carteQuittee } from './adhesions';
 import { quitterLeTravail } from './travailDesCompagnies';
+import type { IdDeCompagnie } from './designations';
 import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
@@ -71,7 +72,7 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
 /** Les Entreprises de `s` où des héros investissent `entreprise` dans le niveau de coût `cout` de l'établissement `ref`
  *  (`entrepriseInvestie`) ; sans apports, inchangées. ADE3 06 l.24 ; ADE3 09 l.103 */
 const entreprisesInvesties = (s: Jeu, ref: RefDeLieu, cout: NiveauDEtablissement['price'], entreprise: ApportsDEntreprise | undefined): Jeu['entreprises'] =>
-  (entreprise ? { ...s.entreprises, [cleDuNoeud(ref)]: entrepriseInvestie(entrepriseDe(s, ref), entreprise, garanti(typeof cout.montant.brass === 'number' ? cout.montant.brass : undefined, cleDuNoeud(ref), 'coût littéral d’un niveau à crédit')) } : s.entreprises);
+  (entreprise ? { ...s.entreprises, [cleDuNoeud(ref)]: entrepriseInvestie(entrepriseDe(s, ref), entreprise, garanti(typeof cout.montant.brass === 'number' ? cout.montant.brass : undefined, cleDuNoeud(ref), 'coût littéral d’un niveau à crédit'), s.tourDeCampagne ? s.gameTime : undefined) } : s.entreprises);
 
 /** Monte d'un niveau l'établissement `ref`, sauf si `refusDeDevelopper` le refuse sur l'état du moment : une étape d'un
  *  Flow joué en entier n'a pas été jugée seule à son ouverture (`refusDOuvrirLeFlow`) ; les apports `entreprise` investis
@@ -194,9 +195,9 @@ export function batirAuLieu(get: Get, set: Set, lieu: IdDeLieu, sorte: PlaceServ
 /** Au lieu du groupe, le premier établissement bâti des `sortes` de l'op `o`, dans l'ordre de bâtisse, dont le niveau
  *  apporte du ravitaillement (`apportDuNiveau`) et qui n'en apporte pas déjà en plus, en apporte 1 en plus ; rend
  *  l'entrée du journal qui le dit. Sans tel établissement, ou hors de la carte, rien. Lustria 87 l.127 */
-export function ravitaillementEnPlus(get: Get, set: Set, o: Extract<GameOp, { op: 'ravitaillementEnPlus' }>): EntreeDuJournal[] {
+export function ravitaillementEnPlus(get: Get, set: Set, o: Extract<GameOp, { op: 'ravitaillementEnPlus' }>, compagnie?: IdDeCompagnie): EntreeDuJournal[] {
   const s = get();
-  const lieu = lieuDuGroupe(s);
+  const lieu = lieuDuGroupe(s, compagnie);
   const cat = catalogueDu(s);
   const cible = lieu && etablissementsBatis(lieu, o.sortes, cat).find((sv) => sv.ravitaillementEnPlus === undefined && apportDuNiveau(sv, cat) > 0);
   if (!lieu || !cible || !s.worldMap) return [];
@@ -212,9 +213,9 @@ const sortesDetruitesALaPlace = (s: Partial<CatalogueDeLaPartie>): PlaceService[
  *  l'op `o` détruit au lieu du groupe : une par structure, ou une seule pour toutes (`unique`) ; `undefined` quand rien ne
  *  s'offre (`aucune`, aucune telle structure bâtie, ou aucune structure à détruire) : l'op détruit d'office. Le choix ne
  *  s'offre que si les deux existent ; une rangée à sorte nommée est substituable. Lustria 86 l.48 ; Lustria 87 l.11, l.23, l.27 */
-export function choixDesDestructions(s: Jeu & Partial<CatalogueDeLaPartie>, o: Extract<GameOp, { op: 'detruireDesStructures' }>): Flow | undefined {
+export function choixDesDestructions(s: Jeu & Partial<CatalogueDeLaPartie>, o: Extract<GameOp, { op: 'detruireDesStructures' }>, compagnie?: IdDeCompagnie): Flow | undefined {
   const aLaPlace = sortesDetruitesALaPlace(s);
-  const lieu = lieuDuGroupe(s);
+  const lieu = lieuDuGroupe(s, compagnie);
   const cat = catalogueDu(s);
   if (o.substitution === 'aucune' || !lieu || !aLaPlace.length || !etablissementsBatis(lieu, aLaPlace, cat).length || !etablissementsBatis(lieu, o.sortes, cat).length) return undefined;
   const detruire = (n: number, sortes: PlaceService['kind']['id'][]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'detruireDesStructures', n, sortes, substitution: 'aucune' }] } });
@@ -247,8 +248,8 @@ function structuresADetruire(lieu: MapPlace, o: Extract<GameOp, { op: 'detruireD
 
 /** Joue l'op `o` au lieu du groupe : détruit les structures que tirent les dés `des` (`structuresADetruire`), ou rend la
  *  demande du premier dé manquant ; hors de la carte, rien. Lustria 87 l.11, l.15-27 */
-export function detruireDesStructures(get: Get, set: Set, o: Extract<GameOp, { op: 'detruireDesStructures' }>, des: ReadonlyMap<string, number> | undefined): EntreeDuJournal[] | DemandeDe {
-  const lieu = lieuDuGroupe(get());
+export function detruireDesStructures(get: Get, set: Set, o: Extract<GameOp, { op: 'detruireDesStructures' }>, des: ReadonlyMap<string, number> | undefined, compagnie?: IdDeCompagnie): EntreeDuJournal[] | DemandeDe {
+  const lieu = lieuDuGroupe(get(), compagnie);
   if (!lieu) return [];
   const r = structuresADetruire(lieu, o, des, catalogueDu(get()));
   return 'demande' in r ? r.demande : detruireLesEtablissements(get, set, lieu.id, r.ids);

@@ -1,3 +1,4 @@
+import { possessionNeuve } from '../../engine/possessionGrants';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -12,7 +13,7 @@ import { ciblesDuGrief, griefsDuMonde } from '../griefs';
 import type { GriefDetenu } from '../griefs';
 import { patchDesGriefs } from '../monde/carrier';
 import { dureeEnJours, MINUTES_PER_DAY } from '../../engine/clock';
-import { avecLaCompagnie, designeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout, leveeAuPlafond } from '../compagnies';
+import { avecLaCompagnie, designeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout, compagniesAuComplet, leveeAuPlafond } from '../compagnies';
 import { designeLeLieu, lieuxParDistance, regionDe } from '../worldMap';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
 import { dieStep, idDansLaSequence, sourceDeLaGraine } from '../rollSeam';
@@ -37,6 +38,7 @@ import { seBattent } from '../hostilites';
 import { ajouterLaPossession } from '../possessionsFlow';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { creerUneCompagnie, rallierAuLieu, departsDe, departDeLaFaction } from './departs';
+import { armeUnNavire } from './compagnies';
 import { leveesDu } from './reglage';
 import { journaliser, avecLeTour } from './journal';
 
@@ -44,7 +46,7 @@ import { journaliser, avecLeTour } from './journal';
  *  son profil et selon `o` (`creerUneCompagnie`, `OptionsDeCreationDeCompagnie`), posée à son lieu et ralliée à sa faction
  *  (`rallierAuLieu`), engagée à son effectif (`engagerLEffectifDeDepart`) ou formée du seul héros `transfuge`, pris où il
  *  est (`remettreALaCompagnie`), les engins et les véhicules de son profil à son premier membre
- *  (`ProfilDeCompagnie.engins`, MyEdO/game#7632 ; `vehicules`, MyEdO/game#7625),
+ *  (`ProfilDeCompagnie.engins`, MyEdO/game#7632 ; `vehicules`, MyEdO/game#7625), ses navires à quai (MyEdO/game#8024),
  *  puis logée à son lieu (`logerLaCompagnieASonLieu`). `louee` : elle se loue, avec ses `hommes`, son contrat finit dans
  *  `franche` semaines, 0 : elle est libre, sans faction ; son premier membre en est le capitaine (MyEdO/game#7860). Geste
  *  UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
@@ -60,8 +62,11 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
   if (chef) {
     const { engins = [], vehicules = [] } = get().profilsDeCompagnie[profil];
     const aLui = { ownerId: chef.id, location: { kind: 'avec-son-proprietaire' as const }, items: [] };
-    for (const trappingId of engins) ajouterLaPossession(get, set, { nature: 'engin', trappingId, ...aLui });
-    for (const vehicleId of vehicules) ajouterLaPossession(get, set, { nature: 'vehicule', vehicleId, ...aLui });
+    for (const engin of engins) ajouterLaPossession(get, set, possessionNeuve({ id: engin, type: 'engin' }, aLui, get().gameTime, get().catalogue));
+    for (const vehicule of vehicules) {
+      const neuve = possessionNeuve({ id: vehicule, type: 'vehicle' }, aLui, get().gameTime, get().catalogue);
+      ajouterLaPossession(get, set, neuve.nature === 'navire' ? { ...neuve, location: { kind: 'au-lieu', ref: { lieu } } } : neuve);
+    }
   }
   logerLaCompagnieASonLieu(get, set, id);
   return id;
@@ -69,7 +74,7 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
 
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
  *  chacune à son lieu : au premier départ de chaque faction `humaines`, dans leur ordre, une compagnie vide, sans profil,
- *  la compagnie du groupe pour la première ; puis, dans l'ordre de `worldMap.places` et de chaque liste, celle de l'IA
+ *  la compagnie du groupe à son nom pour la première ; puis, dans l'ordre de `worldMap.places` et de chaque liste, celle de l'IA
  *  aux autres départs (`poserUneCompagnie`), son Ambition de groupe
  *  (`CompagnieDeDepart.ambitionId`) posée par l'Effet `poserAmbition` au Flow de son premier membre ; une compagnie
  *  franche, si des compagnies se louent (`seLouent`). MyEdO/game#7020 ; MyEdO/game#5215 ; MyEdO/game#7860 */
@@ -77,7 +82,9 @@ export function poserLesCompagniesDeDepart(get: Get, set: Set, humaines: readonl
   const departs = departsDe(get().worldMap ?? { places: [] });
   const prises = humaines.map((f) => garanti(departDeLaFaction(departs, f), f, 'départ de la faction'));
   for (const [rang, { lieu, compagnie: { label, faction } }] of prises.entries()) {
-    rallierAuLieu(get, set, rang === 0 ? get().compagnieDuGroupe : creerUneCompagnie(get, set, label), faction?.id, lieu.id);
+    const id = rang === 0 ? get().compagnieDuGroupe : creerUneCompagnie(get, set, label);
+    if (rang === 0) set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, label })) }));
+    rallierAuLieu(get, set, id, faction?.id, lieu.id);
   }
   for (const { lieu, compagnie: { label, profil, faction, ambitionId, franche, hommes } } of departs.filter((d) => !prises.includes(d))) {
     if (franche !== undefined && !seLouent(get())) continue;
@@ -91,16 +98,19 @@ export function poserLesCompagniesDeDepart(get: Get, set: Set, humaines: readonl
   }
 }
 
-/** Le lieu où la faction `faction` lève une compagnie dans le monde `s` : parmi les lieux de la faction
- *  (`lieuDeLaFaction`) où ne se tient aucune compagnie en lice (`enLice`) avec qui elle s'y bat (`seBattent`), celui où
+/** Le lieu où la faction `faction` lève une compagnie du profil `profil` dans le monde `s` : parmi les lieux de la faction
+ *  (`lieuDeLaFaction`), un port (`MapPlace.port`) si le profil arme un navire (`armeUnNavire`), où ne se tient aucune compagnie en lice (`enLice`) avec qui elle s'y bat (`seBattent`), celui où
  *  elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places`, hors d'un lieu dont la garnison n'a pas
- *  plus de `hommes` hommes à lui donner (`hommesAMobiliser`) ; `undefined` sans tel lieu. PUR.
- *  MyEdO/game#5959, MyEdO/game#6501, MyEdO/game#7191, MyEdO/game#7672 */
-function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, hommes: number): IdDeLieu | undefined {
+ *  plus que l'effectif du profil à lui donner (`hommesAMobiliser`) ; `undefined` sans tel lieu. PUR.
+ *  MyEdO/game#5959, MyEdO/game#6501, MyEdO/game#7191, MyEdO/game#7672, MyEdO/game#8024 */
+function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, profil: IdDeProfil): IdDeLieu | undefined {
   const monde = { worldMap: s.worldMap, tenants: s.tenants, ...relationsDe(s) };
   const battent = seBattent(s);
+  const hommes = s.profilsDeCompagnie[profil].effectif;
+  const aFlot = armeUnNavire(s, profil);
   let choisi: { lieu: IdDeLieu; siennes: number } | undefined;
-  for (const { id: lieu } of s.worldMap?.places ?? []) {
+  for (const { id: lieu, port } of s.worldMap?.places ?? []) {
+    if (aFlot && !port) continue;
     const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu);
     if (!lieuDeLaFaction(monde, { faction }, lieu) || hommesAMobiliser(s, { faction, position: { lieu } }) <= hommes || presentes.some((c) => enLice(s, c) && battent({ faction }, c, { lieu }))) continue;
     const siennes = presentes.filter((c) => c.faction === faction).length;
@@ -158,7 +168,7 @@ function transfuge(s: Jeu, faction: Id<'faction'>): string | undefined {
 }
 
 /** Lève `nombre` compagnies de la faction `faction` à sa levée du réglage (`ReglageDuTour.levees`), l'une après l'autre,
- *  chacune sous son plafond (les compagnies de la faction) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), son fait
+ *  chacune sous son plafond (`leveeAuPlafond`) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), son fait
  *  `levee` au journal ; cachée (`LeveeDeFaction.cachee`), à une cachette (`cachettes`, à l'entour de `entour`) que tire son
  *  dé (`tirerLaCachette`), `lieu` une fois tirée, sans fait. Les
  *  ops `puis` de la levée se jouent sur son premier membre (`jouerLesOpsDuTour`), et les suivantes sont confiées à leur suite.
@@ -173,7 +183,7 @@ export function leverDesCompagnies(get: Get, set: Set, demande: Extract<Cloture,
   if (levee.transfugeDe && deserteur === undefined) return;
   const lieux = levee.cachee ? cachettes(s, entour) : [];
   if (demande.lieu === undefined && lieux.length > 1) return tirerLaCachette(get, set, demande, lieux);
-  const lieu = demande.lieu ?? (levee.cachee ? lieux[0] : lieuDeLaLevee(s, faction, s.profilsDeCompagnie[levee.profil].effectif));
+  const lieu = demande.lieu ?? (levee.cachee ? lieux[0] : lieuDeLaLevee(s, faction, levee.profil));
   if (lieu === undefined) return;
   const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu, {}, deserteur);
   if (levee.cachee) set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, cachee: true })) }));
@@ -205,12 +215,13 @@ function reponseDue(s: Jeu & Partial<CatalogueDeLaPartie>, g: GriefDetenu) {
 
 /** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui en doit une (`reponseDue`) fait
  *  lever à sa puissance lésée, au site de la prise (`poserUneCompagnie`), sa compagnie, sans richesse de départ
- *  (`sansRichesseDeDepart`), qui porte l'objet pour grief, le site pour foyer ;
+ *  (`sansRichesseDeDepart`), qui porte l'objet pour grief, le site pour foyer, tant que le jeu n'est pas au complet (`compagniesAuComplet`) ;
  *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
  *  pour cause, au journal. Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7208 */
 export function leverLesReponses(get: Get, set: Set): void {
   for (const { objet: { uid } } of griefsDuMonde(get())) {
     const s = get();
+    if (compagniesAuComplet(s)) return;
     const g = garanti(griefsDuMonde(s).find((x) => x.objet.uid === uid), uid, 'grief détenu');
     const due = reponseDue(s, g);
     if (!due) continue;
@@ -228,9 +239,10 @@ export function leverLesReponses(get: Get, set: Set): void {
 }
 
 /** Lève au repaire l'équipe que chacun doit à ce tour (`equipesAEnvoyer`, `poserUneCompagnie`), ses hommes pris à leur poste
- *  (`partirEnEquipe`), et son fait `levee` au journal. MyEdO/game#7728 */
+ *  (`partirEnEquipe`), et son fait `levee` au journal, tant que le jeu n'est pas au complet (`compagniesAuComplet`). MyEdO/game#7728 */
 export function leverLesEquipes(get: Get, set: Set): void {
   for (const { ref, equipe: { poste, profil, label, faction } } of equipesAEnvoyer(get())) {
+    if (compagniesAuComplet(get())) return;
     const id = poserUneCompagnie(get, set, label, profil, faction, ref.lieu, { sansRichesseDeDepart: true });
     partirEnEquipe(get, set, id, ref, poste);
     journaliser(get, { genre: 'levee', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, ref.lieu) });
@@ -238,7 +250,7 @@ export function leverLesEquipes(get: Get, set: Set): void {
 }
 
 /** Les soldats sans maître du tour (`TourDeCampagne.disperses`) se font brigands : ceux d'un lieu rejoignent la plus proche par les routes des bandes de la faction
- *  du réglage (`ReglageDuTour.deserteurs`) dans leur région ; sans elle, ils en forment une à ce lieu, ses membres pris parmi eux ; trop peu pour son profil, ils
+ *  du réglage (`ReglageDuTour.deserteurs`) dans leur région ; sans elle, ils en forment une à ce lieu, ses membres pris parmi eux ; trop peu pour son profil, ou le jeu au complet (`compagniesAuComplet`), ils
  *  quittent le jeu ; fait `deserteurs` au journal. Valeur maison. AA 09 l.11 ; MyEdO/game#7713 */
 export function formerLesBandes(get: Get, set: Set): void {
   const { disperses } = get().tourDeCampagne!;
@@ -252,7 +264,7 @@ export function formerLesBandes(get: Get, set: Set): void {
     const bandes = s.compagnies.filter((c) => c.faction === reglage.faction && c.pilotage && enLice(s, c));
     const proche = lieuxParDistance(s.worldMap!, lieu).filter((l) => regionDe(s.worldMap, { lieu: l })?.id === region)
       .flatMap((l) => bandes.filter((c) => c.position?.lieu === l))[0]?.id;
-    if (proche === undefined && nombreDHommes(hommes) < s.profilsDeCompagnie[reglage.profil].effectif) continue;
+    if (proche === undefined && (compagniesAuComplet(s) || nombreDHommes(hommes) < s.profilsDeCompagnie[reglage.profil].effectif)) continue;
     const bande = proche ?? poserUneCompagnie(get, set, reglage.label, reglage.profil, reglage.faction, lieu, { sansRichesseDeDepart: true });
     const enNombre = proche === undefined ? apresLesPertes(hommes, effectifDeLaCompagnie(get(), bande).length) : hommes;
     if (nombreDHommes(enNombre) > 0) set((x: Jeu) => ({ compagnies: avecLaCompagnie(x.compagnies, bande, (c) => ({ ...c, effectif: reunis(c.effectif ?? {}, enNombre) })) }));

@@ -15,11 +15,11 @@
 // bruyamment au lancement au lieu de glisser sur le port du voisin et de le servir en silence —
 // c'est la propriété recherchée, un refus se lit, un faux vert non.
 import { statSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** Racine de l'arbre : le dossier qui contient `scripts/`. */
-export const RACINE = fileURLToPath(new URL('..', import.meta.url))
+export const RACINE = dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** Port de l'arbre PRINCIPAL (dev), et premier port de la plage dérivée des worktrees liés. */
 export const PORT_DEV_PRINCIPAL = 5173

@@ -33,7 +33,7 @@ import type { Applique, DureeDuFait, FaitDObjet } from '../faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { campOf } from '../relations';
 import { recomputeLoadout, ajouterLesArmesSansObjet, armesAlterees, mainsNuesDe, estUneVraieArme } from './armesDuPorteur';
-import { unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
+import { deLaNatureVisee, unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
 import { avantagesDuModele } from './mecanisme';
 import { objetTenu, gabaritDObjet } from './gabarit';
 import { wornArmourPoints } from './armure';
@@ -219,6 +219,37 @@ export function detruireLesPieces(c: Combatant, loc: HitLocation, sorte: 'metal'
   return faits;
 }
 
+/** Les pièces de `sorte` que porte `c`, avec les Localisations où elles ont plus d'un PA, celles dont `reduireDeMoitie` retire. MDG 34 l.13 */
+const piecesAReduire = (c: Combatant, sorte: 'metal' | 'nonMagic', cat: Catalogue): { piece: ItemInstance; locs: HitLocation[] }[] => {
+  const pieces = new Set(LOCALISATIONS_DE_COUP.flatMap((loc) => piecesADetruire(c, loc, sorte, cat)));
+  return [...pieces].flatMap((piece) => {
+    const locs = (piece.locs ?? []).filter((loc) => paNette(pieceEtendue(c.items, piece, cat), loc, cat) > 1);
+    return locs.length ? [{ piece, locs }] : [];
+  });
+};
+
+/** Les Localisations où une armure de `sorte` que portent les Traits de `c` a plus d'un PA. LDB 85 l.39 */
+const traitsAReduire = (c: Combatant, sorte: 'metal' | 'nonMagic', cat: Catalogue): { loc: HitLocation; matiere: MatiereDArmure; perte: number }[] => (armureOtee(c) ? [] : LOCALISATIONS_DE_COUP.flatMap((loc) =>
+  sourcesDuTraitA(c, loc, cat).flatMap(({ matiere, portee, pa }) => (portee && matiere && pa > 1 && (sorte === 'nonMagic' || matiere === 'metal') ? [{ loc, matiere, perte: Math.floor(pa / 2) }] : []))));
+
+/** Reste-t-il à `c` une armure de `sorte` que `reduireDeMoitie` entame ? */
+export const armureAReduire = (c: Combatant, sorte: 'metal' | 'nonMagic', cat: Catalogue): boolean => piecesAReduire(c, sorte, cat).length > 0 || traitsAReduire(c, sorte, cat).length > 0;
+
+/** Réduit de moitié, arrondis au supérieur, les PA de chaque pièce de `sorte` que porte `c`, à toutes ses Localisations ; un fait chacune. MDG 34 l.13 */
+export function reduireDeMoitie(c: Combatant, sorte: 'metal' | 'nonMagic', cat: Catalogue): FaitDObjet[] {
+  const usee = (loc: HitLocation): FaitDObjet => faitDObjet(c, { armure: loc }, 'usee');
+  const faits = piecesAReduire(c, sorte, cat).flatMap(({ piece, locs }) => locs.map((loc) => subirLeDommage(c, piece, () => {
+    piece.usure = { ...piece.usure, [loc]: (piece.usure?.[loc] ?? 0) + Math.floor(paNette(pieceEtendue(c.items, piece, cat), loc, cat) / 2) };
+    return usee(loc);
+  }, cat)));
+  for (const { loc, matiere, perte } of traitsAReduire(c, sorte, cat)) {
+    for (let i = 0; i < perte; i++) userLePADuTrait(c, loc, cat, matiere);
+    faits.push(usee(loc));
+  }
+  if (faits.length) recomputeLoadout(c, cat);
+  return faits;
+}
+
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const piece = piecesUsablesA(c, loc, cat).find((i) => qualiteACapacite(i, 'casseSurMaladresse', cat));
@@ -358,9 +389,9 @@ type UsureDArmure = Extract<GameOp, { op: 'damageArmour' }>;
 export const armuresAUser = (c: Combatant, visee: UsureDArmure, cat: Catalogue): HitLocation[] => LOCALISATIONS_DE_COUP.filter((loc) => armureAUser(c, visee, cat, undefined, loc));
 
 /** L'armure que l'op `visee` userait chez `c` : l'exemplaire porteur de l'effet, même rangé, sinon la première pièce portée, qui protège
- *  encore une Localisation, sinon, pour le cuir, la Localisation de son armure de Trait , à la seule `lieu` si elle est dite ; `undefined` sans rien à user.
+ *  encore une Localisation, sinon, pour le cuir, la Localisation de son armure de Trait, à la seule `lieu` si elle est dite ; `undefined` sans rien à user.
  *  LDB 47 l.236 ; TOS 20 l.9 ; VDM 69 l.269 */
-export function armureAUser(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu?: HitLocation): { loc: HitLocation; piece?: ItemInstance } | undefined {
+export function armureAUser(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu = visee.localisation === 'toutes' ? undefined : visee.localisation): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (piece.kind !== 'armor' || (exemplaire === undefined || !visee.objet ? !piece.equipped : piece.uid !== exemplaire)) continue;
     if ((visee.objet ? piece.trappingId !== visee.objet.id : matiereDuGroupe(piece.subType, cat) !== 'leather') || isUnbreakable(pieceEtendue(c.items, piece, cat), cat)) continue;
@@ -380,13 +411,6 @@ export interface ObjetVise {
   lieu: 'tenu' | 'surLui' | 'sac' | 'auSol' | 'decor';
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
-
-/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, un vêtement, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ?
- *  DSLF 079 l.25 ; LRCC 23 l.399 */
-export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'subType'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean {
-  if (visee === 'alimentOuVetement' && it.subType === 'vetements-et-accessoires') return true;
-  return !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'liquide' ? visee : 'aliment'] && (visee !== 'sauvage' || !!it.sauvage);
-}
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
  *  LDB 47 l.236 ; VDM 33 l.96, l.177 */

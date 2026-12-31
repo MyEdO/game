@@ -1,5 +1,5 @@
 /** Orientation des combattants et du groupe (`facing`, données MONDE `Dir8`). */
-import { campOf } from '../engine/relations';
+import { campOf, seCombattent } from '../engine/relations';
 import { isVehicle } from '../engine/coque';
 import { facingToward, secteurDe, type Dir8 } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
@@ -50,7 +50,7 @@ export function creerActionsDOrientation(get: Get, set: Set) {
         const authored = scene?.entities.find((e) => e.id === c.id)?.facing;
         if (authored) { next[c.id] = authored; continue; }
         if (isVehicle(c)) { next[c.id] = 'N'; continue; }
-        const foes = battle.combatants.filter((o) => o.pos && (campOf(o) === 'groupe') !== (campOf(c) === 'groupe'));
+        const foes = battle.combatants.filter((o) => o.pos && seCombattent(campOf(c), campOf(o)));
         const soi = corpsDe(corpsQuiPorte(battle.combatants, c))!;
         let best: Corps | undefined;
         let bd = Infinity;

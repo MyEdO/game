@@ -1,0 +1,13 @@
+{
+  "model": "decor--maquette-de-coque.glb",
+  "model_sha256": "897d08499abc1b3fd380738e6ae3698084c5af36407191e8d519589068c77fc1",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

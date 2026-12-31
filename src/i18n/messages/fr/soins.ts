@@ -73,7 +73,7 @@ export const soins = {
   // procès-verbal affichait son id (« Contagion (peste-noire) »). ──
   'rf.nightmaresLabel': 'Cauchemars',
   'rf.nuit': 'Nuit',
-  'rf.pleinAirDispense': 'Plein air réussi : aucun Test d’Exposition dû au mauvais temps cette nuit.',
+  'rf.pleinAirDispense': 'Nuit bien abritée : aucun Test d’Exposition dû au mauvais temps.',
   'rf.heat': 'la chaleur',
   'rf.nightInn': 'Nuit à l’auberge',
   'rf.nightHome': 'Nuit chez soi',

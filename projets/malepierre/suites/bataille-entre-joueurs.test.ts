@@ -507,7 +507,16 @@ describe('la bataille entre deux joueurs', () => {
     expect(Math.min(...px(bandes[gagnante])), 'les PX de la victoire au vainqueur, ceux de la survie aux deux : CRB 076 l.129, l.137').toBeGreaterThan(Math.max(0, ...px(bandes[vaincue])));
     expect(rendues[vaincue].filter((h) => depouilles.includes(h.id)).flatMap((h) => h.sac), 'aux vaincus, ce que nul n’a pu porter').toEqual(restent);
 
-    const joue = new Set(rapport.journal.map(dit));
+    /** L'entrée vue du siège de rang `rang` : `groupe` pour les siens, `ennemis` pour ceux d'en face ; un invoqué tient le camp où il est né, dit du premier rang. */
+    const vueDe = (rang: number, e: EntreeDuJournal): EntreeDuJournal => {
+      if (e.sorte !== 'fait' || e.fait.camp === 'neutre') return e;
+      const auPremier = siens.flat().includes(e.fait.cible) ? siens[0].includes(e.fait.cible) : e.fait.camp === 'groupe';
+      return { ...e, fait: { ...e.fait, camp: auPremier === (rang === 0) ? 'groupe' : 'ennemis' } };
+    };
+    // Chaque siège lit le camp d'une ligne à son point de vue : une ligne de la bataille se reconnaît sans lui.
+    const sansCamp = (e: EntreeDuJournal) => dit(e.sorte === 'fait' ? { ...e, fait: { ...e.fait, camp: 'neutre' } } : e);
+    const joue = new Set(rapport.journal.map(sansCamp));
+    const deLaBataille = (e: EntreeDuJournal) => joue.has(sansCamp(e));
     const transfert = (e: EntreeDuJournal) => (e.sorte === 'fait' && (e.fait.genre === 'possession' || e.fait.genre === 'argent') ? e.fait.cible : null);
     expect(JSON.stringify(rapport.journal), 'le journal dit chacun par son nom').not.toContain(JSON.stringify(t('vision.horsDeVue')));
     expect(new Set(rapport.journal.flatMap((e) => transfert(e) ?? [])).size, 'prémisse : le butin passe de l’un à l’autre').toBeGreaterThan(1);
@@ -515,16 +524,16 @@ describe('la bataille entre deux joueurs', () => {
     const lisibles = (siege: number, compagnie: string) => new Set((siege === MARC ? etat(o).journal : compagnieParId(etat(o), compagnie)!.memoire!.journal).filter((e) => !e.ailleurs).map(dit));
     for (const [rang, siege] of sieges.entries()) {
       const lues = lisibles(siege, bandes[rang]);
-      expect(rapport.journal.filter((e) => e.sorte !== 'narration' && transfert(e) === null).map(dit).filter((l) => !lues.has(l)), `les lignes de sa bataille, au siège ${siege}, la nuit passée`).toEqual([]);
+      expect(rapport.journal.filter((e) => e.sorte !== 'narration' && transfert(e) === null).map((e) => dit(vueDe(rang, e))).filter((l) => !lues.has(l)), `les lignes de sa bataille, au siège ${siege}, la nuit passée`).toEqual([]);
       expect(phrases.map((phrase) => [...lues].some((l) => l.includes(phrase))), `la phrase de son rôle, au siège ${siege}`).toEqual(phrases.map((phrase) => phrase === phrases[rang]));
       const memoire = siege === MARC ? { journal: ecrites, explored: etat(o).explored } : compagnieParId(etat(o), bandes[rang])!.memoire!;
-      const cibles = memoire.journal.filter((e) => !deja.has(dit(e)) && joue.has(dit(e))).flatMap((e) => transfert(e) ?? []);
+      const cibles = memoire.journal.filter((e) => !deja.has(dit(e)) && deLaBataille(e)).flatMap((e) => transfert(e) ?? []);
       expect(cibles.length, `le siège ${siege} a ses transferts`).toBeGreaterThan(0);
       expect(siens[rang], `le journal du siège ${siege} : ses seuls transferts`).toEqual(expect.arrayContaining(cibles));
       expect(Object.keys(memoire.explored), `ce que la bande du siège ${siege} a vu du terrain`).toContain(s.scene!.id);
     }
     if (!sieges.includes(MARC as never)) {
-      expect([ecrites.filter((e) => joue.has(dit(e)) && !deja.has(dit(e))), etat(o).explored], 'rien de la bataille des autres à Marc').toEqual([[], vuDeMarc]);
+      expect([ecrites.filter((e) => deLaBataille(e) && !deja.has(dit(e))), etat(o).explored], 'rien de la bataille des autres à Marc').toEqual([[], vuDeMarc]);
     }
   }, 240_000);
 
@@ -541,7 +550,8 @@ describe('la bataille entre deux joueurs', () => {
       expect(autres.length).toBeGreaterThan(0);
       expect(vue.battle!.combatants.filter((c) => campEnVue(vue, c) === 'groupe').map((c) => c.id).sort(), 'les siens au camp des siens').toEqual(vue.party.map((h) => h.id).sort());
       for (const c of vue.battle!.combatants) {
-        const vrai = s.battle!.combatants.find((x) => x.id === c.id)!;
+        // L'instantané part sans les passifs projetés, que l'invité reprojette (`snapshotSave`).
+        const { passifsProjetes: _derives, ...vrai } = s.battle!.combatants.find((x) => x.id === c.id)!;
         if (!autres.some((h) => h.id === c.id)) { expect(c).toEqual(JSON.parse(JSON.stringify(vrai))); continue; }
         expect([c.pos, c.weapons, c.skills, c.talents, c.items], `${vrai.label} derrière les murs`).toEqual([undefined, [], [], [], undefined]);
         expect(brut).not.toContain(JSON.stringify(vrai.label));

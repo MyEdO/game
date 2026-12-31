@@ -3,7 +3,7 @@
  * joue un tour par période échue depuis son dernier tour (`jouerLesToursDesCompagnies`). Un tour reçoit d'abord la
  * récompense de sa période, un fait du monde (l'op `px`, `jouerLesOpsDuMonde`), puis son pilote joue par les seuls verbes
  * du joueur (`jouerPourLIA`) : il engage les recrues manquantes que le recrutement admet, une par renfort de son profil, puis fait suivre son plan à
- * chaque membre (`suivreLePlanDuHeros`). Une compagnie de départ naît à son effectif par la même porte
+ * chaque membre (`suivreLePlanDuHeros`, ou ses seuls objets sans PX : `acheterLesObjetsDuPlan`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`), comme les candidats qu'un lieu présente au groupe (`offrirDesRecrues`).
  */
 import type { RaisonDuRefus } from '../engine/journal';
@@ -55,6 +55,7 @@ import {
 import { refusDeLaPrise } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { acheterLesObjetsDuPlan } from './delegationDuPlan';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { creerLaCompagnie, laisserPartirLeHeros, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
@@ -282,7 +283,7 @@ export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
         if (!engagerUnRenfort(get, jouer, id, profil, dernierTour)) break;
         if (membres().length > nombre) mobiliser(get, set, id);
       }
-      for (const h of vivantsDe(get(), id)) jouer(h.id, (actions) => actions.suivreLePlanDuHeros(h.id));
+      for (const h of vivantsDe(get(), id)) jouer(h.id, (actions) => (h.xp ? actions.suivreLePlanDuHeros(h.id) : acheterLesObjetsDuPlan(get, set, h.id)));
       const recrues = membres().filter((m) => !avant.has(m));
       logerLaCompagnieASonLieu(get, set, id, recrues);
       yield;

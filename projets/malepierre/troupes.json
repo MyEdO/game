@@ -244,6 +244,7 @@
      "chef": true,
      "couronnes": 17,
      "apparence": {
+      "tenue": "habit-de-capitaine-mercenaire",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"
@@ -418,6 +419,7 @@
      "chef": true,
      "couronnes": 24,
      "apparence": {
+      "tenue": "habit-de-capitaine-mercenaire",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"
@@ -740,6 +742,7 @@
      "chef": true,
      "couronnes": 15,
      "apparence": {
+      "tenue": "habit-de-capitaine-repurgateur",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"

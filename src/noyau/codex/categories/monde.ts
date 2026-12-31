@@ -715,7 +715,7 @@ export const CATEGORIES_MONDE = {
         }] : []),
         ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
         ...(r.integrite ? sectionsDeLIntegrite(r.integrite, cat) : []),
-        ...sectionsDesFlows(fichierRegles, r, ['faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
+        ...sectionsDesFlows(fichierRegles, r, ['geste', 'faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
       ];
       return depuisEnveloppe(r, sections(...blocs).length ? { sections: () => sections(...blocs) } : undefined, cat);
     }),

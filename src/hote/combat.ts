@@ -40,7 +40,7 @@ import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, tourEnVue, type C
 import { lignesDuJournal, type ZonesDeLaSuite } from './ecran/ensemble';
 import { zonesDuTour } from './ecran/tour';
 import { type ZonesDeLEcran } from './ecran/zones';
-import { bouton, choix, type Choix } from './elements';
+import { bouton, choix, type Bouton, type Choix } from './elements';
 import { titre, type RecitEnScene, type ZonesDuRecit } from './recit';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { choisirSansJoueur, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
@@ -150,11 +150,11 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
   const ennemis = adversaires.length - allies;
   const largeur = Math.max(6, Math.max(effectif, ennemis, allies) * 2);
   const hauteur = ECART + effectif + 2;
-  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
+  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, ambientLight: lumiere, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
   const auNord = ligne(ennemis, largeur, 1);
   const devantLeGroupe = ligne(allies, largeur, ECART);
   const rang = { allie: 0, ennemi: 0 };
-  const posee = avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
+  const posee = avecRencontres(scene, [{
     id: RENCONTRE_DE_L_ARENE,
     enemies: adversaires.map((a) => (allie(a)
       ? { ...a, pos: devantLeGroupe(rang.allie++), facing: a.facing ?? 'N' }
@@ -308,6 +308,9 @@ export function recitDeLIssueEnScene(issue: IssueDuCombat, suite: string | null)
 export const offreDePasser = (): Choix => choix('deroule', t('ecran.combat.passer'), [
   { ...bouton('passer', t('ecran.combat.passer'), { finDuCombat: true }), detail: t('ecran.combat.passer.detail'), icone: 'interface/suivant', place: 'fin' },
 ]);
+
+/** Le geste qui rejoue un combat fini : son écran se ferme, et le jeu revient avant lui, à d'autres dés. PUR. MyEdO/game#8041 */
+export const offreDeRejouer = (): Bouton => ({ ...bouton('rejouer', t('ecran.combat.rejouer'), { rejouerLeCombat: true }), detail: t('ecran.combat.rejouer.detail') });
 
 /** Ce qu'un camp a perdu sur N combats : ses combattants engagés, créatures invoquées à part, ceux mis hors de combat vivants
  *  (`isOutOfAction`), ses morts, ceux qui ont fui. */

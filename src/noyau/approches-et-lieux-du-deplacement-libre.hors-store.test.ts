@@ -27,9 +27,9 @@ import { corpsSolideEn } from './monde/exploreNav';
 import { distanceDeContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { approcheUtile, distancesDeMarcheVers, distancesDeTirVers, manhattan, placesAPortee, reachable, tileFromKey, tileKey, type Pt } from './monde/path';
-import { basculerLaPorteBatie, type Scene, type SceneEntity } from './monde/scene';
+import { ouvrirLesPortesBaties, type Scene, type SceneEntity } from './monde/scene';
 import { seatIsOccupiable, seatSlotsOf } from './monde/seating';
-import { positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/poseDuCorps';
 import { toucheLeBati } from './monde/volume/partsDesCases';
 import { casesCouvrent, discTiles } from './monde/zones';
 
@@ -37,8 +37,9 @@ const cat = catalogueDuProcessus();
 const M = 2;
 let n = 0;
 const fermee: Scene = rueDu48.construire(() => `e${n++}`, cat).scene;
-const porte = espaceDeLaScene(fermee, cat).bati.portes.find((p) => p.id.startsWith('emprise|greffe-sud|'))!;
-const rue = basculerLaPorteBatie(fermee, porte);
+const portesDuGreffe = espaceDeLaScene(fermee, cat).bati.portes.filter((p) => p.emprise === 'greffe-sud');
+/** La rue, la porte du greffe et celles de ses pièces grandes ouvertes. */
+const rue = ouvrirLesPortesBaties(fermee, portesDuGreffe);
 const HOMME = espaceDeLaScene(rue, cat).pour(0.36);
 
 const RUE = { x: 29.7, y: 41 }, PLUS_LOIN = { x: 34, y: 41 };

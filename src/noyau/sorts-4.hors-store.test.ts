@@ -75,9 +75,9 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
 }
 const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 const cat = (b: Banc) => b.getState().catalogue;
-interface Lancer { sur?: string[]; decor?: string; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string }
+interface Lancer { sur?: string[]; decor?: string; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string; lieu?: string }
 /** `mage` lance `id`, réussi à `dr` DR, et joue ses étapes. */
-function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, rayon = 2, dr = 0, option, objet: uid, cap }: Lancer = {}): void {
+function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, rayon = 2, dr = 0, option, objet: uid, cap, lieu }: Lancer = {}): void {
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
   const cibles = decor ? [decorVise(b.getState().scene, decor, cat(b))!] : sur.map((x) => lu(b, x));
@@ -86,7 +86,7 @@ function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, ray
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
     ...(centre ? { pose: { centre, cases: discTiles(centre, rayon), forme: { kind: 'disque', rayon } } } : {}),
   });
-  draineCascade(b.getState, 200, undefined, (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));
+  draineCascade(b.getState, 200, undefined, (e) => [choix, lieu].find((c) => e.options?.some((o) => o.key === c)));
 }
 const dites = (b: Banc): string => {
   const s = b.getState();
@@ -95,7 +95,7 @@ const dites = (b: Banc): string => {
 const finDuRound = (b: Banc): void => {
   b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
   advanceTurn(b.getState, b.setState);
-  draineCascade(b.getState, 40);
+  draineCascade(b.getState, 40, undefined, (e) => (e.kind === 'sortProlongeChoix' ? 'non' : undefined));
   if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
 };
 /** Le geste que `id` offre au mage, son Test au dé 1. */
@@ -178,7 +178,7 @@ describe('la Magie mineure', () => {
     const b = ouvrir(c, [mage(), pion('e', 'ennemis', 20)], { entities: [prop('contact', 'brasero', 6), prop('loin', 'brasero', 9)] });
     for (const d of ['contact', 'loin']) lancer(b, 'coup-de-vent', { decor: d });
     lancer(b, 'flamme-magique');
-    expect(lu(b, 'mage').activeEffects!.flatMap((e) => (e.light ? [[e.light.radiusM, e.light.feu]] : []))).toEqual([[10, true]]);
+    expect(lu(b, 'mage').activeEffects!.flatMap((e) => (e.light ? [[e.light.radiusM, e.light.feu]] : []))).toEqual([[c === '5e' ? 2 : 10, true]]);
     jouerLeGeste(b, 'flamme-magique');
     expect(['contact', 'loin'].map((id) => leFeuBrule(b.getState().scene!, id))).toEqual([true, false]);
   });
@@ -190,14 +190,14 @@ describe('la Magie mineure', () => {
     expect([lignes('pistage', 'rural'), lignes('pistage', 'urbain'), lignes('perception', 'rural')]).toEqual([[cible, dr], [[], []], [[], []]]);
   });
 
-  it.each(COEURS)('Putréfaction pourrit un objet organique léger, ou use le cuir (%s)', (c) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 6, { items: [{ ...objet('justaucorps-de-cuir'), equipped: true }, objet('ration')] })]);
-    const cuir = () => Object.values(lu(b, 'e').armour).reduce((n, pa) => n + pa, 0);
+  it.each(COEURS)('Putréfaction pourrit un objet organique léger, ou use le cuir à la Localisation que choisit le lanceur (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 6, { items: [{ ...objet('veste-de-cuir'), equipped: true }, objet('ration')] })]);
+    const cuir = () => { const { brasG, brasD, corps } = lu(b, 'e').armour; return { brasG, brasD, corps }; };
     const avant = cuir();
     lancer(b, 'putrefaction', { sur: ['e'], choix: 'objet', objet: 'ration' });
     expect([lu(b, 'e').items!.find((i) => i.uid === 'ration')?.destroyed, cuir()]).toEqual([true, avant]);
-    lancer(b, 'putrefaction', { sur: ['e'], choix: 'cuir' });
-    expect(cuir()).toBe(avant - 1);
+    lancer(b, 'putrefaction', { sur: ['e'], choix: 'cuir', lieu: 'brasD' });
+    expect(cuir()).toEqual({ ...avant, brasD: avant.brasD - 1 });
   });
 
   it.each(COEURS)('Repères dit où est le nord ; Source assure l’eau du jour, pas les vivres (%s)', (c) => {

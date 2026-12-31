@@ -34,7 +34,7 @@ import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
 import { zonesEnJeu } from '../monde/zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
-import { drQuiBatLIncantation } from '../../engine/flowCore';
+import { drQuiBatLIncantation } from '../../engine/contreLIncantation';
 import {
   apercoit,
   reperagesOuverts,
@@ -51,7 +51,7 @@ import { applyOps } from '../../engine/ops';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { auDRRequis } from '../../engine/tests';
 import { chancesDuJet, conditionsTenues } from '../soldeDuJet';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -129,6 +129,7 @@ function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): vo
   const { battle } = etat;
   const cat = catalogueDu(etat);
   if (!battle || isOutOfAction(c, cat)) return;
+  delete c.focus?.tenue;
   if (focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) checkFocusInterruption(get, set, c);
   else if (reserveAGarder(c, battle.reserveTenue, cat)) eprouverLaGardeDeLaReserve(get, set, c);
   else return;

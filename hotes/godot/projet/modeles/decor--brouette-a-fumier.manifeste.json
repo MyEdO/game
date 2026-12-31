@@ -24,13 +24,13 @@
       "matiere": "prop--paille"
     },
     {
-      "nom": "ombre",
-      "palette": "corne",
-      "matiere": "prop--ombre"
+      "nom": "terreau",
+      "palette": "corps",
+      "matiere": "prop--terreau"
     }
   ],
   "glb": {
-    "sha256": "d00417be9e30125c8fce0218ee6f7168ceda1047208b9eb9e613f59fb7d55bbb",
-    "octets": 103264
+    "sha256": "18691ca387b0b5751b2c26a3f6decfede10dbfa7c3baf4a83e8a3975b45ba16f",
+    "octets": 103268
   }
 }

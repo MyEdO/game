@@ -5,13 +5,13 @@ fraction de la primitive qui la porte (son rang dans la recette), dans le repèr
 la recette vers -y, z vers le haut) ; le sol de la recette est celui du quai, les deux pièces du fleuve descendent sous lui.
 
 - `bitte-d-amarrage` : un pieu tourné, sa tête en champignon ; la traverse de la recette, à chanfreins arrêtés ; une
-  glène de quatre tours d'amarre serrée à son pied.
+  glène d'amarre serrée à son pied.
 - `grue-de-quai` : deux semelles en croix ; un mât à chanfreins arrêtés, une jambe de force de chaque bout de semelle
   au mât ; la flèche de la recette, un aisselier de chaque côté du mât ; un treuil à joues entre deux flasques
   plantés, des tours de corde sur son tambour ; une poulie sous le bout de la flèche, la corde du treuil à la poulie
   et de la poulie à la charge ; la charge, un ballot de toile noué en tête.
 - `pilotis` : trois pieux battus de hauteurs inégales, la tête abattue ; une moise à chanfreins arrêtés en travers ;
-  une glène de trois tours d'amarre sur le plus court ; une frette de fer sous la tête du plus haut.
+  une glène d'amarre sur le plus court ; une frette de fer sous la tête du plus haut.
 - `pieux-d-amarrage` : trois pieux battus dans le lit, penchés l'un vers l'autre, sous une glène ;
 - `epave-engloutie` : le mât penché d'une barge coulée, sa vergue et un lambeau de voile, ses membrures et une lisse hors
   de l'eau ;
@@ -26,17 +26,17 @@ BOIS = {"bois": ("bois", "bois-chene")}
 CORDE = {"corde": ("accent", "corde")}
 MATERIAUX = {
     "bitte-d-amarrage": {**BOIS, **CORDE},
-    "grue-de-quai": {**BOIS, **CORDE, "toile": ("vet1", "toile-ecrue")},
+    "grue-de-quai": {**BOIS, **CORDE, "toile": ("vet1", "toile-de-jute")},
     "pilotis": {**BOIS, **CORDE, "fer": ("metal", "fer-noirci")},
     "pieux-d-amarrage": {**BOIS, **CORDE},
     "epave-engloutie": {"bois": ("bois", "bois-mort"), "toile": ("vet1", "toile-ecrue"), **CORDE},
     "garde-corps-a-chaines": {"fer": ("metal", "fer-noirci")},
 }
 
-BUDGET_TRIANGLES = {"bitte-d-amarrage": 500, "grue-de-quai": 1500, "pilotis": 600, "pieux-d-amarrage": 900,
-                    "epave-engloutie": 1700, "garde-corps-a-chaines": 2400}
+BUDGET_TRIANGLES = {"bitte-d-amarrage": 4200, "grue-de-quai": 10500, "pilotis": 4000, "pieux-d-amarrage": 5000,
+                    "epave-engloutie": 1700, "garde-corps-a-chaines": 4200}
 
-ANGLE_LISSE = {"bois": 40, "corde": 50, "toile": 60, "fer": 40}
+ANGLE_LISSE = {"bois": 40, "corde": 60, "toile": 60, "fer": 40}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
 arêtes, un cordage et un ballot sont ronds."""
 
@@ -48,14 +48,13 @@ ARETE = 0.08
 
 # Bitte d'amarrage : rangs du pieu, de sa tête, de la traverse et de la glène dans la recette. `pieu` et `chapeau` :
 # leurs profils (`geometrie.tourne`) ; `ancrage` : ce dont la tête descend dans le pieu (part de sa hauteur) ;
-# `barre` : le profil de la traverse (`geometrie.profile`) ; `glene` : ses tours, le rayon du creux entre deux
-# (fraction du sien).
+# `barre` : le profil de la traverse (`geometrie.profile`) ; `brin` : le rayon de son cordage (m).
 BITTE = {
-    "pieu": 0, "tete": 1, "traverse": 2, "glene": 3, "cotes": 10,
+    "pieu": 0, "tete": 1, "traverse": 2, "glene": 3, "cotes": 24,
     "fut": ((0.0, 1.0), (0.90, 0.96), (1.0, 0.90)),
     "chapeau": ((0.0, 0.72), (0.25, 1.0), (0.70, 1.0), (1.0, 0.76)), "ancrage": 0.3,
     "barre": ((0.0, 0.70, 0.70, 0.25), (0.04, 1.0, 1.0, 0.30), (0.96, 1.0, 1.0, 0.30), (1.0, 0.70, 0.70, 0.25)),
-    "tours": (4, 0.86),
+    "brin": 0.027,
 }
 
 # Grue de quai : rangs des semelles et leur axe, du mât, de la flèche, du treuil, de la charge et de la corde dans la
@@ -68,30 +67,32 @@ GRUE = {
     "jambes": (0.86, 0.36, (0.30, 0.22)), "aisseliers": (0.86, 0.55, (0.26, 0.20)),
     # Treuil : côtés et profil de son tambour à joues (`geometrie.tourne`) ; `flasques` : leur place le long de son axe
     # (part de sa demi-longueur), leur tête au-dessus de l'axe (en rayons), leur section (fractions du côté du mât) ;
-    # `spires` : tours de corde, creux entre deux, demi-largeur (part de la demi-longueur du tambour), rayon (fraction
-    # du sien).
+    # `spires` : demi-largeur de la corde enroulée (part de la demi-longueur du tambour), rayon (fraction du sien).
     "tambour": (10, ((0.0, 0.55), (0.06, 0.55), (0.08, 1.0), (0.13, 1.0), (0.15, 0.66), (0.85, 0.66), (0.87, 1.0),
                      (0.92, 1.0), (0.94, 0.55), (1.0, 0.55))),
-    "flasques": (0.78, 1.35, (0.34, 0.20)), "spires": (5, 0.88, 0.40, 0.80),
-    # Poulie : son rayon (fraction du côté de la flèche), sa demi-épaisseur (fraction de son rayon), ses côtés.
-    "poulie": (0.45, 0.35, 8), "cotes_corde": 6,
+    "flasques": (0.78, 1.35, (0.34, 0.20)), "spires": (0.40, 0.80),
+    # Poulie : son rayon (fraction du côté de la flèche), sa demi-épaisseur (fraction de son rayon), ses côtés ; `troncons` d'une corde tendue.
+    "poulie": (0.45, 0.35, 8), "troncons": 60,
     # Ballot (`geometrie.bossue`) : ses côtés, la part du rayon que garde chacun (tirée), son profil.
-    "ballot": {"cotes": 10, "bosse": (0.86, 1.0),
-               "profil": ((0.0, 0.55), (0.10, 0.90), (0.42, 1.0), (0.78, 0.86), (0.92, 0.36))},
+    # Ses liens : la hauteur de chacun (part de la sienne), leur rayon (part du sien) et leur demi-épaisseur (m).
+    "ballot": {"cotes": 22, "bosse": (0.95, 1.0),
+               "profil": ((0.0, 0.5), (0.03, 0.78), (0.1, 0.95), (0.25, 1.0), (0.45, 0.95), (0.62, 0.85), (0.76, 0.66),
+                          (0.84, 0.32), (0.87, 0.24), (0.92, 0.42), (0.97, 0.34)),
+               "liens": ((0.35, 1.0), (0.87, 0.27)), "lien_m": 0.012},
 }
 
 # Pilotis : rangs des pieux, de la moise, de la glène et de la frette dans la recette. `fut` : profil d'un pieu
-# (`geometrie.tourne`) ; `tours` de la glène et rayon du creux entre deux ; `cercle` : profil de la frette.
+# (`geometrie.tourne`) ; `brin` : le rayon du cordage de la glène (m) ; `cercle` : profil de la frette.
 PILOTIS = {
-    "pieux": (0, 1, 2), "moise": 3, "glene": 4, "frette": 5, "cotes": 10,
+    "pieux": (0, 1, 2), "moise": 3, "glene": 4, "frette": 5, "cotes": 18,
     "fut": ((0.0, 1.0), (0.90, 0.95), (0.97, 0.86), (1.0, 0.62)),
-    "tours": (3, 0.86), "cercle": ((0.0, 0.96), (0.12, 1.0), (0.88, 1.0), (1.0, 0.96)),
+    "brin": 0.03, "cercle": ((0.0, 0.96), (0.12, 1.0), (0.88, 1.0), (1.0, 0.96)),
 }
 
 # Pieux d'amarrage, en mètres : `pieux` (x, y au pied, x, y en tête, hauteur), leur `rayon` ; `glene` : sa hauteur, sa
-# longueur, son rayon ; `fond` : celui du lit.
+# longueur, son rayon, celui de son cordage ; `fond` : celui du lit.
 PIEUX = {"fond": -4.0, "pieux": ((-0.62, -0.34, -0.2, -0.1, 0.95), (0.6, -0.3, 0.19, -0.1, 0.62), (0.02, 0.62, 0.0, 0.2, 0.36)), "rayon": 0.17,
-         "fut": ((0.0, 1.0), (0.93, 0.9), (0.97, 0.84), (1.0, 0.6)), "cotes": 9, "glene": (-0.42, 0.42, 0.46), "tours": (4, 0.9)}
+         "fut": ((0.0, 1.0), (0.93, 0.9), (0.97, 0.84), (1.0, 0.6)), "cotes": 18, "glene": (-0.42, 0.42, 0.46, 0.045)}
 
 # Épave, en mètres : `mat` : pied, tête, rayon ; `vergue` : ses deux bouts, son rayon ; `lambeau` : ses points sous la
 # vergue (part de sa longueur, chute) ; `etai` : la corde qui en pend ; `membrures` : leurs places sur x et leur sortie ;
@@ -104,5 +105,5 @@ EPAVE = {"fond": -4.0, "mat": ((-0.5, 0.2, -4.0), (0.75, -0.25, 3.3), 0.13), "ve
 
 # Garde-corps : `poteau` : son profil tourné sur la hauteur et le rayon de la recette ; `chaine` : hauteur de ses
 # attaches et sa flèche (m), nombre de maillons, leur rayon et celui de leur fer, segments du tour et de la section.
-GARDE = {"poteaux": (0, 1), "cotes": 8, "chaine": (0.84, 0.3, 28, 0.085, 0.017, (7, 4)),
+GARDE = {"poteaux": (0, 1), "cotes": 8, "chaine": (0.84, 0.3, 28, 0.085, 0.017, (12, 5)),
          "poteau": ((0.0, 1.0), (0.06, 1.0), (0.09, 0.55), (0.84, 0.45), (0.86, 0.7), (0.89, 0.7), (0.91, 0.42), (0.95, 0.72), (0.985, 0.6), (1.0, 0.2))}

@@ -14,6 +14,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { dawnMinute, dayIndex } from './clock';
 import { parOrdreDeForge } from './fabriqueDId';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
+import { buildActorView } from './actorView';
 import { castBlockedBy, priestCult } from './magic';
 import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
 import { memeSource, sommeilDesObjetsMagiques } from './suspension';
@@ -56,7 +57,8 @@ export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemIns
     motPrononce: !tue && peutParler(c, cat),
     joursDeRespect: (dieu) => aujourdhui - (priestCult(c, cat) === dieu ? c.dernierPeche ?? -Infinity : it.tenuDepuis?.jour ?? aujourdhui),
   };
-  return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, magie }, cat);
+  const vue = buildActorView(c, cat);
+  return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, party: [c], caster: vue, target: vue, magie }, cat);
 }
 
 /** L'état de `it`, que tient `c`, sous `ou` : ses Qualités, depuis quand il le tient, et ce qui l'endort : `tue`, qui tait tous ceux du porteur, ou sa Particularité. */
@@ -111,7 +113,10 @@ const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, N
 /** Le jugement « l'objet porte-t-il une rune ? » sous `cat`. */
 export function porteUneRuneSous(cat: Catalogue): (it: Pick<ItemInstance, 'qualities'>) => boolean {
   const desRunes = runesDuCatalogue(cat);
-  return ({ qualities }) => qualities.some(({ id }) => desRunes.has(id));
+  return ({ qualities }) => {
+    for (const q of qualities) if (desRunes.has(q.id)) return true;
+    return false;
+  };
 }
 
 /** Juge les runes des objets `presents`, à `ecartMeters` l'un de l'autre, et écrit en place celles qui dorment. Orgueil : de deux

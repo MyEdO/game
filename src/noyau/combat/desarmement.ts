@@ -3,7 +3,8 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { DispersionDifferee } from '../pendings/cloture';
 import { porteurParId } from '../monde/combatants';
-import { faireErrer, faireTomberLeSouffle } from './finDeCombat';
+import { faireErrer } from './deplacementImpose';
+import { faireTomberLeSouffle } from './finDeCombat';
 import { bornesDeLaScene, pointDeChute } from '../monde/espaceDeLaScene';
 import { scatter } from '../../engine/scatter';
 import { echelleDe } from '../../geometry/grid';

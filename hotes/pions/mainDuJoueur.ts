@@ -62,9 +62,9 @@ export function porteurDuClicDroit(cible: Element): string | undefined {
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), la case ce qu'il en coûte d'y aller, les cibles marquées (`ciblable`),
  *  au plateau comme à leur rang de l'ordre du tour, qui ouvre sinon la fiche du combattant (#2206), montrée à sa `page` ; un héros qui n'est pas une cible laisse armée l'action qui en vise d'autres ;
  *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitEnScene`), la fenêtre à la pièce de `fenetreDeScene` ou le tour à `tourDeScene`, ou
- *  ce qu'en dessine l'`habit` de la page, dessinés par `dessins`, `refus` dit au-dessus, la valeur de clé `retenue` armée, la liste que `pressee` nomme ouverte, l'emplacement rapide `garnie` ouvert sur ce qu'on y range (`garnitureDuRapide`). Rend les
+ *  ce qu'en dessine l'`habit` de la page, dessinés par `dessins`, `refus` dit au-dessus, la valeur de clé `retenue` armée, la liste que `pressee` nomme ouverte, l'emplacement rapide `garnie` ouvert sur ce qu'on y range (`garnitureDuRapide`), les gestes `aLaFin` à la suite de celui du récit. Rend les
  *  identifiants visibles des participants au jet et les clés des valeurs à retenir avant de les jouer (`clesARetenir`). */
-export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null, pressee?: string, garnie?: string | null, page: PageDeLaFiche = FICHE_NEUVE, habit?: HabitDuCombat): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
+export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null, pressee?: string, garnie?: string | null, page: PageDeLaFiche = FICHE_NEUVE, habit?: HabitDuCombat, aLaFin: readonly Bouton[] = []): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
   const etat = o.partie.etat();
   montrerLaZone(plateau, etat, null);
   retirerLesOffres(plateau);
@@ -103,12 +103,12 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   main.classList.remove('grande-scene');
   const enImages = habit ? null : recitEnScene(etat);
   if (enImages) {
-    poserLEcran(main, monterLeGabarit('recitDeScene', { recit: enImages, refus }, dessins));
+    poserLEcran(main, monterLeGabarit('recitDeScene', { recit: { ...enImages, geste: [...enImages.geste, ...aLaFin] }, refus }, dessins));
     return { jeteurs: [], aRetenir: new Set() };
   }
   const recit = habit && recitDeLaFenetre(etat);
   if (recit) {
-    main.innerHTML = habit.main({ recit, refus }, dessins);
+    main.innerHTML = habit.main({ recit: { ...recit, 'recit.geste': [...recit['recit.geste'], ...aLaFin] }, refus }, dessins);
     return { jeteurs: [], aRetenir: new Set() };
   }
   const fenetre = fenetreADessiner(etat);

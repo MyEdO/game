@@ -134,7 +134,7 @@ import { ameliorationsDuBien } from './ameliorationsDuBien';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
-import { profilDuVehicule } from './profilDuVehicule';
+import { ecrireLaTraction, profilDuVehicule } from './profilDuVehicule';
 import { avariesDuBien, gestesDeReparation } from './reparationsDuBien';
 import {
   avecCout,
@@ -147,6 +147,7 @@ import {
   ligne,
   puce,
   puceDeBourse,
+  puceDuPret,
   type Bouton,
   type Choix,
   type Element,
@@ -544,6 +545,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche', porteur ? chanceDisponible(porteur, acteursEnJeu(etat)) : undefined),
       ...(du ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
+      ...(du && f.pret ? [puceDuPret(f.pret)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
       ...(du ? mauxDe(du, cat).map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),
@@ -1257,8 +1259,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   const voilure = v?.propulsions?.flatMap((p) => ('crew' in p && entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles' ? [p] : []))[0];
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
-  // EDOC 044 l.50-62
-  const traction = v?.traction && { ...v.traction, n: v.traction.min === v.traction.max ? String(v.traction.min) : `${v.traction.min}-${v.traction.max}`, s: pluriel(v.traction.max) };
+  const traction = v?.traction && ecrireLaTraction(v.traction);
   const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : profilDuVehicule(b, traction);
   const compteurs: Puce[] = [
     ...(n ? [puce('equipage', t('ecran.bien.equipage'), String(n.crew))] : []),

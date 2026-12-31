@@ -28,7 +28,7 @@ import { refusDAppareiller } from './croisiere';
 import { zoneDuTrajet } from './meteo';
 import { noteSeaLine, tell, patchSea } from './journal';
 import { PALIER_RAPIDE } from './tirages';
-import { openAuthoredSeaAmbush } from './abordage';
+import { embuscadeDuLarge, openAuthoredSeaAmbush } from './abordage';
 
 /** Construit le TravelPlan d'une TRAVERSÉE (voie de procédure `mer`) sur le navire de campagne — `null` si aucun
  *  navire ; une coque à 0 Blessure navigue (MDG 70 l.5, l.23). La coque de trajet repart des Blessures PERSISTÉES (#30). */
@@ -118,7 +118,7 @@ export function finalizeFastVoyage(get: Get, set: Set): void {
   // Embuscade ANCRÉE non déclenchée : le rythme forcé du voyage rapide court-circuite la vigie —
   // l'abordage surgit à son ancrage et SURPREND le navire (pas de Test de Perception jour par jour).
   const route = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === plan.routeId);
-  if (!plan.sea.ambushFired && route?.ambush?.scene.id && route.ambush.encounter) {
+  if (embuscadeDuLarge(plan.sea, route)) {
     tell(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: designeLeLieu(get().worldMap, plan.toPlaceId), rapide: true })]);
     openAuthoredSeaAmbush(get, set, route, false); // reprise post-combat → ce finalize s'exécute à nouveau (ambushFired le saute)
     return;

@@ -11,6 +11,7 @@
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
 import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie } from './compagnies';
+import { bateauxAQuai, chargeHorsVrac } from './bateauDuVoyage';
 import { porteurLocalise } from './monde/carrier';
 import { ficheDuVivant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
@@ -37,7 +38,7 @@ import {
   cargoRaidLossPct,
   type CargoRaidOutcome,
 } from '../engine/cargo';
-import type { Jeu } from './etat';
+import type { CampaignVessel, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
@@ -58,7 +59,8 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';
-import { effectifNominal, shipboardSouls } from './shipCrew';
+import { effectifNominal } from './shipCrew';
+import { shipboardSouls } from './registresDuBord';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
@@ -70,8 +72,8 @@ const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
 /** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue), situé par
  *  `porteurLocalise`. */
-function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue): CargoCarrier {
-  return { ...porteurLocalise(s, { nature: 'possession', possession: p }), label: possessionLabel(p, cat), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [] };
+function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue, discreteEnc = 0): CargoCarrier {
+  return { ...porteurLocalise(s, { nature: 'possession', possession: p }), label: possessionLabel(p, cat), capacity, discreteEnc, cargo: p.cargo ?? [] };
 }
 
 /** Possessions terrestres intactes qui suivent un propriétaire engagé au groupe (`avec-son-proprietaire`). */
@@ -92,6 +94,25 @@ function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'comp
   }
   return { vehicles, beasts };
 }
+
+/** Les bateaux de la compagnie du groupe, au registre, là où elle se tient (`bateauxAQuai`) : leur cale moins ce qu'y prennent ses gens et ses
+ *  biens (`chargeHorsVrac`). MDG 54 l.21-37 ; MyEdO/game#8024 */
+const porteursAQuai = (s: CarrierStateSlice, cat: Catalogue): CargoCarrier[] => bateauxAQuai(s, s.compagnieDuGroupe).map((p) => porteurAQuai(s, p, cat));
+
+/** Le porteur qu'est le bateau `p` de la compagnie du groupe, sa cale moins ce qu'y prennent ses gens et ses biens (`chargeHorsVrac`). PUR. */
+export const porteurAQuai = (s: CarrierStateSlice, p: NavirePossede, cat: Catalogue): CargoCarrier =>
+  possessionCarrier(s, p, possessionCapacity(p, cat) ?? 0, cat, chargeHorsVrac({ ...s, catalogue: cat }, s.compagnieDuGroupe, p));
+
+/** Un navire du groupe qui commerce au port : celui de campagne, ou l'un de ceux qu'il possède. */
+export type NavireAuPort = CampaignVessel | NavirePossede;
+
+/** Les navires du groupe qui commercent là où il se tient : celui de campagne, puis ceux qu'il a à quai (`bateauxAQuai`). PUR.
+ *  MDG 81 l.13 ; MyEdO/game#8024 */
+export const naviresAuPort = (s: CarrierStateSlice): NavireAuPort[] => [...(s.vessel ? [s.vessel] : []), ...bateauxAQuai(s, s.compagnieDuGroupe)];
+
+/** L'écriture du navire du groupe `uid` (`naviresAuPort`), changé par `changer`, là où l'état le tient. PUR. */
+export const leNavireChange = (s: Pick<Jeu, 'vessel' | 'possessions'>, uid: string, changer: <N extends NavireAuPort>(n: N) => N): PatchDeFlux =>
+  (s.vessel?.uid === uid ? { vessel: changer(s.vessel) } : { possessions: s.possessions.map((p) => (p.uid === uid && p.nature === 'navire' ? changer(p) : p)) });
 
 /** Le nom du navire de campagne : celui de l'instance (#230), sinon celui de sa fiche de véhicule — SOURCE UNIQUE (#1906). */
 export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: Catalogue = catalogueDuProcessus()): PlayerText {
@@ -145,7 +166,7 @@ function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'co
 function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
   if (!vessel || (navireAmarreAilleurs(s) && accosteEnToutLieu(vessel, cat))) return undefined;
-  return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: contenanceDuNavire(vessel.vehicleId, vessel.upgrades, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
+  return { id: vessel.uid, label: nomDuNavire(vessel, cat), capacity: contenanceDuNavire(vessel.vehicleId, vessel.upgrades, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 
 /** La charge du navire de campagne (`carrierUsedEnc` de son porteur), sa cale seule quand le groupe n'est pas avec lui ;
@@ -164,16 +185,19 @@ export function surchargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue
   return cargoOverload(chargeDuNavireDeCampagne(s, cat) + embarque, s.vessel ? contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat) : 0, procedureDuNavire(s, cat), cat);
 }
 
-/** Enc EMBARQUABLE avant le plafond DUR de surcharge (`overloadMaxEnc`) sous la charge du navire de campagne
- *  (`chargeDuNavireDeCampagne`) ; au-delà de la Contenance, la surcharge (`cargoOverload`, #243). MDG 54 l.69-78 */
-export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
+/** Enc EMBARQUABLE sur le navire `navire` : celui de campagne avant le plafond DUR de surcharge (`overloadMaxEnc`) sous sa charge
+ *  (`chargeDuNavireDeCampagne`), au-delà de la Contenance, la surcharge (`cargoOverload`, #243) ; un navire possédé, sa place libre
+ *  (`porteurAQuai`), qu'il ne passe pas (`refusDeNaviguer`). MDG 54 l.69-78 */
+export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus(), navire: NavireAuPort | null | undefined = s.vessel): number {
+  if (navire && 'nature' in navire) return Math.floor(carrierFreeEnc(porteurAQuai(s, navire, cat)));
   if (!s.vessel) return 0;
   return Math.max(0, overloadMaxEnc(contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), procedureDuNavire(s, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
-/** Enc embarquable SANS surcharge (`overloadNominalMaxEnc`) sous la charge du navire de campagne
- *  (`chargeDuNavireDeCampagne`), min 0. MDG 54 l.71-76. PUR. */
-export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
+/** Enc embarquable SANS surcharge sur le navire `navire` : celui de campagne (`overloadNominalMaxEnc`) sous sa charge
+ *  (`chargeDuNavireDeCampagne`), min 0 ; un navire possédé, `encEmbarquable`. MDG 54 l.71-76. PUR. */
+export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus(), navire: NavireAuPort | null | undefined = s.vessel): number {
+  if (navire && 'nature' in navire) return encEmbarquable(s, cat, navire);
   if (!s.vessel) return 0;
   return Math.max(0, overloadNominalMaxEnc(contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), procedureDuNavire(s, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
@@ -222,27 +246,27 @@ export function contenanceAFlot(s: CarrierStateSlice, lieu: IdDeLieu, cat: Catal
   }, 0);
 }
 
-/** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → navire). Chaque carrier LIT sa
+/** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → bateaux à quai → navire). Chaque carrier LIT sa
  *  source unique (aucune copie persistée). */
 export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const out: CargoCarrier[] = [];
   for (const h of s.party) {
     if (!heroInParty(h)) continue;
     // Le héros lui-même : contenu = objets DISCRETS (transfert d'objet = giveTrapping, hors canal vrac).
-    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h, cat), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
+    out.push({ id: h.id, label: nomDe(h), capacity: maxEncumbrance(h, cat), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: avecLeGroupe(s) });
   }
   const { vehicles, beasts } = landCarriers(s, cat);
-  out.push(...vehicles, ...beasts);
+  out.push(...vehicles, ...beasts, ...porteursAQuai(s, cat));
   const v = vesselCarrier(s, cat);
   if (v) out.push(v);
   return out;
 }
 
-/** Porteurs qui HÉBERGENT du vrac (`CargoLot`) : bêtes de bât, véhicules terrestres, navire — hors héros
+/** Porteurs qui HÉBERGENT du vrac (`CargoLot`) : bêtes de bât, véhicules terrestres, bateaux à quai, navire — hors héros
  *  (canal discret). Cible du commerce de cargaison et du transfert. */
 export function bulkCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const { vehicles, beasts } = landCarriers(s, cat);
-  const out = [...vehicles, ...beasts];
+  const out = [...vehicles, ...beasts, ...porteursAQuai(s, cat)];
   const v = vesselCarrier(s, cat);
   if (v) out.push(v);
   return out;
@@ -256,13 +280,13 @@ const mostFree = (list: CargoCarrier[]): CargoCarrier | undefined =>
 export const vueDuMarche = (s: Jeu): Jeu => vueDeLaCompagnie(s, s.landMarket?.compagnie ?? s.compagnieDuGroupe);
 
 /** Porteur DE DÉFAUT d'un achat de cargaison (verrou 4 / décision 7) : navire de campagne s'il est accessible,
- *  sinon le véhicule terrestre le plus libre, sinon la bête de bât la plus libre. `undefined` = le groupe
+ *  sinon le bateau à quai le plus libre, sinon le véhicule terrestre le plus libre, sinon la bête de bât la plus libre. `undefined` = le groupe
  *  n'a AUCUN porteur → le commerce de cargaison refuse (Contenance = plafond réel). */
 export function primaryCargoCarrier(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier | undefined {
   const v = vesselCarrier(s, cat);
   if (v) return v;
   const { vehicles, beasts } = landCarriers(s, cat);
-  return mostFree(vehicles) ?? mostFree(beasts);
+  return mostFree(porteursAQuai(s, cat)) ?? mostFree(vehicles) ?? mostFree(beasts);
 }
 
 /** Un lot de vrac et son porteur — pour lister/vendre/brader à travers tous les porteurs. */

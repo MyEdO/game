@@ -31,7 +31,7 @@ import { conditionsTenues } from '../soldeDuJet';
 import { campGain, campSpend } from './advantagePool';
 import { opsDeLAction } from './coup';
 import { payerLesActions } from './etapes';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 
 /** La source des faits du coup `id`. */
 const sourceDuCoup = (id: ActionId): EffectSource => ({ kind: 'action', id });

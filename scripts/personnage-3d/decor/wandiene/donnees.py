@@ -5,7 +5,7 @@ D'après BIU 09 l.67 : les hautes maisons bancales qui s'épaulent (`etai-traver
 fortune (`abri-de-fortune`, `couchettes-de-paille`, `rechaud-d-argile`, `seau-sous-la-fuite`, `mur-creve`, `ballots-de-hardes`,
 `natte-rapiecee`), les résistants de Guido Falck (`table-des-resistants`). D'après l'étude du quartier : l'échoppe du savetier sous la
 passerelle (`etabli-de-savetier`, `corde-de-souliers`), l'eau et l'ordure des ruelles (`baquets-de-ruelle`, `tas-d-ordures`,
-`fumier-de-ruelle`, `tonneau-creve`, `caisse-eventree`), le couchage et le mobilier de rebut (`grabat`, `escabeau-de-rebut`, `table-de-rebut`)."""
+`fumier-de-ruelle`, `planches-sur-la-boue`, `tonneau-creve`, `caisse-eventree`), le couchage et le mobilier de rebut (`grabat`, `escabeau-de-rebut`, `table-de-rebut`)."""
 from matieres import MATIERES as COMMUNES, RONDS
 
 MATIERES = {**COMMUNES, "fange": ("cuir", "cuir-use")}
@@ -32,6 +32,7 @@ DECORS = {
     "escabeau-de-rebut": ("grise corde", 4000),
     "table-de-rebut": ("grise fer jute rouille terre bois cire ble", 16000),
     "fumier-de-ruelle": ("fange ble grise", 16000),
+    "planches-sur-la-boue": ("grise fange rouille", 6000),
     "caisse-eventree": ("grise ble jute rouille", 14000),
 }
 MATERIAUX = {id_: {m: MATIERES[m] for m in mats.split()} for id_, (mats, _) in DECORS.items()}

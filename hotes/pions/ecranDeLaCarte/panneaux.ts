@@ -1,5 +1,6 @@
 /** Les fiches et les aperçus de la carte du monde. */
-import { quandDuMonde, type teintesDesFactions } from '../../../src/hote/projection';
+import { quandDuMonde } from '../../../src/hote/projection';
+import type { teintesDesFactions } from '../../../src/hote/pionsDeLaCarte';
 import { contracter, deElide, enTete, t } from '../../../src/i18n';
 import { joue, lieuDesigne } from '../../kit/elements';
 import { apercuDe, esc, type Apercu } from '../../kit/kit';

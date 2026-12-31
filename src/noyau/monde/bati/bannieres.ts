@@ -10,6 +10,10 @@ const or = 0xe9bb59, ombre = 0x261e28;
 /** L'orle d'or, en mètres : de chaque bord de l'étoffe, ou du seul bas. */
 const ORLE_M: Record<NonNullable<Banniere['orle']>, number> = { complet: 0.0765, bas: 0.054 };
 const EPS = 1e-6;
+/** Le profil de la pomme : sa distance au bout de la hampe, son rayon. */
+const POMME_M: readonly Point[] = [[-0.05, 0.058], [-0.03, 0.082], [-0.015, 0.06], [0.01, 0.052], [0.035, 0.083], [0.075, 0.095], [0.115, 0.078], [0.14, 0.036], [0.165, 0.022], [0.18, 0.001]];
+/** Les lés d'une étoffe : assez pour que chaque pli se creuse rond. */
+const LES = 72;
 
 const pointe: Point[] = [[0, 83], [50, 100], [100, 83]];
 const frange: Point[] = [[0, 99], [4, 94], [9, 96], [11, 89], [13, 98], [17, 95], [25, 100], [31, 98], [38, 99], [39, 94],
@@ -49,18 +53,23 @@ export function poserBanniere(atelier: AtelierDeBati, b: Banniere) {
   const fer = 0x463b32, bronze = 0xbc8b48;
   const sens = z < 0 ? -1 : 1, mur = z < 0 ? -RETOUR_DE_POSE_M : 0;
   atelier.rod([x - w / 2 - .23, y, z], [x + w / 2 + .23, y, z], .105, .11, bronze, 'iron');
+  /** La pomme tournée qui arrête l'étoffe au bout `u` de la hampe. */
+  const pomme = (u: number, signe: number) => atelier.sculpture(() => {
+    const au = ([l, r]: Point, i: number): PointDeBati => [u + signe * l, y + r * Math.cos((i * Math.PI) / 5), z + r * Math.sin((i * Math.PI) / 5)];
+    for (let k = 1; k < POMME_M.length; k++) for (let i = 0; i < 10; i++) atelier.face('iron', or, [au(POMME_M[k - 1], i), au(POMME_M[k - 1], i + signe), au(POMME_M[k], i + signe), au(POMME_M[k], i)]);
+  });
   for (const signe of [-1, 1]) {
     const u = x + signe * (w / 2 + .09);
     atelier.box(u, y - .16, mur, .13, .52, .09, 'iron', fer);
     atelier.rod([u, y, mur], [u, y, z], .082, .082, fer, 'iron');
     atelier.rod([u, y - .34, mur], [u, y, z], .064, .064, fer, 'iron');
-    atelier.box(u + signe * .12, y, z, .115, .165, .165, 'iron', or);
+    pomme(u + signe * .1, signe);
   }
 
   const point = (u: number, v: number, decalage = 0): PointDeBati => {
     const a = u / 100, b = v / 100, angle = Math.PI * a;
     const pli = Math.sin(8 * angle + .45 * Math.sin(3 * angle)) + .38 * Math.sin(14 * angle);
-    return [x + w * (a - .5) + .036 * b, y - h * b - .038 * Math.sin(angle), z + sens * (.032 * pli + b * (.095 + .061 * pli) + decalage)];
+    return [x + w * (a - .5) + .036 * b, y - h * b - .038 * Math.sin(angle), z + sens * (.02 + .013 * pli + b * (.075 + .022 * pli) + decalage)];
   };
   const { contour, champ, ombres } = DECOUPES[b.decoupe];
   const e = b.orle ? ORLE_M[b.orle] : 0, tour = b.orle === 'complet' ? e : 0;
@@ -71,7 +80,7 @@ export function poserBanniere(atelier: AtelierDeBati, b: Banniere) {
   const debut = Math.max(u0, eu), fin = Math.min(u1, 100 - eu), haut = Math.max(v0, eh);
 
   const coupes = new Set([
-    ...Array.from({ length: 25 }, (_, i) => 100 * i / 24),
+    ...Array.from({ length: LES + 1 }, (_, i) => 100 * i / LES),
     ...[contour, champ, ...ombres].flat().map(([u]) => u),
     eu, 100 - eu,
     ...[debut, fin].filter((u) => u > 0 && u < 100),
@@ -101,18 +110,18 @@ export function poserBanniere(atelier: AtelierDeBati, b: Banniere) {
     };
     const zero = () => 0, orle = () => eh;
     if (m < eu || m > 100 - eu) {
-      bande('flat', or, zero, bas);
+      bande('linge', or, zero, bas);
       continue;
     }
-    bande('flat', or, zero, orle);
-    bande('flat', couleur(m > 50 && b.parti || b.couleur), orle, fond);
+    bande('linge', or, zero, orle);
+    bande('linge', couleur(m > 50 && b.parti || b.couleur), orle, fond);
     const section = ombres.map((o) => sectionDeLOmbre(o, m)).find((s) => s !== null);
     if (section) {
       const [o1, o2] = section;
-      bande('flat', or, fond, o1);
-      bande('flat', ombre, o1, o2);
-      bande('flat', or, o2, bas);
-    } else bande('flat', or, fond, bas);
+      bande('linge', or, fond, o1);
+      bande('linge', ombre, o1, o2);
+      bande('linge', or, o2, bas);
+    } else bande('linge', or, fond, bas);
     if (m > debut && m < fin) {
       bande(`embleme:${b.embleme.id}`, 0xffffff, () => haut, (u) => Math.min(v1, fond(u)), .012,
         (u, v) => [sens > 0 ? (u - u0) / (u1 - u0) : (u1 - u) / (u1 - u0), 1 - (v - v0) / (v1 - v0)]);

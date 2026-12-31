@@ -1,8 +1,9 @@
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import type { IdDeCompagnie } from '../designations';
+import type { IdDeCompagnie, IdDePossession } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
+import { bateauxDeLaRoute } from '../bateauDuVoyage';
 import { compagnieParId } from '../compagnies';
 import { cadreDe, enVille, otherEnd, routesConnues } from '../worldMap';
 import type { MapRoute } from '../worldMap';
@@ -16,10 +17,10 @@ import { memoParValeur } from '../../lib/memoParIdentite';
 import type { OrdreDeCampagne } from './etat';
 
 /** Le refus de la marche de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure
- *  `heuresParJour` : le siège qui ferme son départ ou son arrivée (`refusDuSiege`), puis le verdict du trajet (`refusDuTrajet`), passage payé compris ; `null` : elle marche. Verdict UNIQUE
+ *  `heuresParJour`, sur son bateau `bateau` : le siège qui ferme son départ ou son arrivée (`refusDuSiege`), puis le verdict du trajet (`refusDuTrajet`), passage payé compris ; `null` : elle marche. Verdict UNIQUE
  *  de la marche, de l'offre d'ordres, du refus d'`ordonner`, de la résolution du tour et du Dijkstra de l'IA. PUR. */
-export const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number): RaisonDuRefus | null =>
-  refusDuSiege(s, id, lieu, otherEnd(route, lieu)) ?? refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour }, aPied);
+export const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number, bateau?: IdDePossession): RaisonDuRefus | null =>
+  refusDuSiege(s, id, lieu, otherEnd(route, lieu)) ?? refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour, bateau }, aPied);
 
 /** Chaque mode de la route `route`, puis la selle, hors mer. */
 const modesCandidats = (route: MapRoute): TravelMode[] => [...new Set<TravelMode>([...route.modes, 'monture'])].filter((m) => m !== 'mer');
@@ -31,20 +32,31 @@ export function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, l
   return modesCandidats(route).filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour, aPied) === null);
 }
 
-/** Les routes d'un lieu que la compagnie `id` connaît (`routesConnues`), ouvertes à elle par au moins un mode
- *  (`modesDeLaCompagnie`), à sa vitesse à pied `aPied` (`vitesseAPied`) ; ses conditions lues une fois pour tous les
+/** Une façon de faire une route : un mode, et le bateau à soi qui le porte. */
+export interface FaconDeMarcher { mode: TravelMode; bateau?: IdDePossession }
+
+/** Les façons dont la compagnie `id` peut faire la route `route` depuis `lieu` : ses modes (`modesDeLaCompagnie`), puis chacun de ses bateaux
+ *  (`bateauxDeLaRoute`) que sa marche admet (`refusDeLaMarche`). PUR. MyEdO/game#8024 */
+export const faconsDeLaCompagnie = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, heuresParJour?: number, aPied?: number): FaconDeMarcher[] => [
+  ...modesDeLaCompagnie(s, id, route, lieu, heuresParJour, aPied).map((mode) => ({ mode })),
+  ...bateauxDeLaRoute(s, id, route).filter((b) => refusDeLaMarche(s, id, route, lieu, b.vehicleId, heuresParJour, aPied, b.uid) === null).map((b) => ({ mode: b.vehicleId, bateau: b.uid })),
+];
+
+/** Les routes d'un lieu que la compagnie `id` connaît (`routesConnues`), ouvertes à elle d'au moins une façon
+ *  (`faconsDeLaCompagnie`), à sa vitesse à pied `aPied` (`vitesseAPied`) ; ses conditions lues une fois pour tous les
  *  lieux. MyEdO/game#7023 ; MyEdO/game#5982 */
 export function routesOuvertes(s: Jeu, id: IdDeCompagnie, aPied: number = vitesseAPied(s, { compagnie: id })): (lieu: IdDeLieu) => MapRoute[] {
   const { worldMap } = s;
   if (!worldMap) return () => [];
   const ctx = conditionCtxDe(s, id);
-  return memoParValeur((lieu: IdDeLieu) => routesConnues(worldMap, lieu, ctx).filter((r) => modesCandidats(r).some((m) => refusDeLaMarche(s, id, r, lieu, m, undefined, aPied) === null)));
+  return memoParValeur((lieu: IdDeLieu) => routesConnues(worldMap, lieu, ctx).filter((r) => modesCandidats(r).some((m) => refusDeLaMarche(s, id, r, lieu, m, undefined, aPied) === null)
+    || bateauxDeLaRoute(s, id, r).some((b) => refusDeLaMarche(s, id, r, lieu, b.vehicleId, undefined, aPied, b.uid) === null)));
 }
 
 /** Le devis du voyage de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure `heuresParJour` :
- *  le devis du trajet de la compagnie (`devisDeTrajet`), à sa vitesse à pied `aPied`. */
-export const devisDeMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number): DevisDeTrajet =>
-  devisDeTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour }, aPied);
+ *  le devis du trajet de la compagnie (`devisDeTrajet`), à sa vitesse à pied `aPied`, sur son bateau `bateau`. */
+export const devisDeMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number, aPied?: number, bateau?: IdDePossession): DevisDeTrajet =>
+  devisDeTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour, bateau }, aPied);
 
 /** La compagnie `id` marche-t-elle par la route `route` jusqu'à `vers` sans prendre le tour : ses deux bouts d'une même
  *  région à plan (`cadreDe`), en ville (`enVille`), hors du site de son expédition, que le tour visite

@@ -34,7 +34,7 @@ import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
-import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { rollFrozenOpposedAttacker } from './combat/jetDuTestDeclenche';
 import { gacherLaVisee } from './visee';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, enfilerAuJournal } from './effets/journal';
@@ -169,6 +169,7 @@ import { influenceOuverte, sensibleAuCharme } from '../engine/influence';
 import { auditoireGagne } from '../engine/persuasion';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { tileKey, type Pt } from './monde/path';
+import { poseEn } from './monde/poseDuCorps';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import {
   combatantsWithinRadius,
@@ -933,8 +934,8 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
 }
 
 /** Les cases que l'empreinte d'`attacker` a survolées ou traversées par ses Mouvements de ce Tour. SWC 06 l.83 */
-const casesDuTrajet = (battle: BattleState, attacker: Combatant, cat: Catalogue): Map<string, Pt> =>
-  new Map((battle.trajetDuTour ?? []).flatMap((p) => footprintTiles(p, footprintN(attacker, cat))).map((c) => [tileKey(c.x, c.y), c]));
+const casesDuTrajet = (scene: Scene | null, battle: BattleState, attacker: Combatant, cat: Catalogue): Map<string, Pt> =>
+  new Map((battle.trajetDuTour ?? []).flatMap((p) => footprintTiles(p, footprintN(poseEn(scene, attacker, p, cat), cat))).map((c) => [tileKey(c.x, c.y), c]));
 
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
  *  d'impact ou de population, route du véhicule jusqu'à la cible) — pure, lue par la résolution (`resolveManeuver`) et par la porte d'infraction. `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
@@ -971,7 +972,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
     return { affected, center: null, radius };
   }
   if (def.ciblage === 'surLeTrajet') {
-    const cases = casesDuTrajet(battle, attacker, cat);
+    const cases = casesDuTrajet(scene, battle, attacker, cat);
     const corps = new Set(corpsDuCouple(battle, attacker).map((c) => c.id));
     const affected = battle.combatants.filter((c) => !corps.has(c.id) && inPlay(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat)
       && footprintTiles(c.pos!, footprintN(c, cat)).some((p) => cases.has(tileKey(p.x, p.y))));
@@ -1107,7 +1108,7 @@ export function resolveManeuver(
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     lines.push(...detruireLesHordes(get, set, emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat))));
   } else if (def.ciblage === 'surLeTrajet') {
-    const tiles = clampZoneTiles([...casesDuTrajet(battle, attacker, cat).values()], get().scene?.dimensions);
+    const tiles = clampZoneTiles([...casesDuTrajet(get().scene, battle, attacker, cat).values()], get().scene?.dimensions);
     bus.emit(EVT.ANIM_AOE, { de: attacker.id, centre: { ...attacker.pos }, tiles, ...(def.rendu ? { rendu: def.rendu.id } : {}) });
     lines.push(...detruireLesHordes(get, set, tiles));
   } else {

@@ -4,7 +4,7 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; la rumeur de Huatl au Cast Away, la carte de Huatl chez le cartographe du quartier des Étrangers, son prix, son vol et son brouillon, MyEdO/game#7312 ; les trois Ambitions personnelles et leurs seuils, MyEdO/game#7315 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024 ; l’intrigue du roi Adella pour la garde de la montée, ses leviers et ses 2 CO (Lustria 18 l.49-53 ; Lustria 21 l.99), MyEdO/game#7489 ; les chefs de poste des trois Vakts, sans nom, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les faux du marché au quartier des Explorateurs (Lustria 20 l.13, l.19), leurs prix et le coffre de Brandt, MyEdO/game#7965 ; le camp des Orcs sauvages au bord du marais du Naufragé (Lustria 78 l.9), ses dix-huit Orcs, ses guetteurs et sa piste, valeur d’adaptation MyEdO/game#7820",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; la rumeur de Huatl au Cast Away, la carte de Huatl chez le cartographe du quartier des Étrangers, son prix, son vol et son brouillon, MyEdO/game#7312 ; les trois Ambitions personnelles et leurs seuils, MyEdO/game#7315 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024 ; l’intrigue du roi Adella pour la garde de la montée, ses leviers et ses 2 CO (Lustria 18 l.49-53 ; Lustria 21 l.99), MyEdO/game#7489 ; les chefs de poste des trois Vakts, sans nom, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les faux du marché au quartier des Explorateurs (Lustria 20 l.13, l.19), leurs prix et le coffre de Brandt, MyEdO/game#7965 ; le camp des Orcs sauvages au bord du marais du Naufragé (Lustria 78 l.9), ses dix-huit Orcs, ses guetteurs et sa piste, valeur d’adaptation MyEdO/game#7820 ; l’anse où débarquent les Elfes noirs, ses dix-huit corsaires et sa piste, valeur d’adaptation MyEdO/game#8019",
  "narratif": {
   "affaires": [
    {
@@ -396,6 +396,24 @@
     }
    },
    {
+    "id": "commande-de-port-reaver",
+    "label": "La commande de Port Reaver",
+    "maison": "Dix lances tous les seize jours : Port Reaver demande des armes (Lustria 86 l.60), valeur d’adaptation MyEdO/game#8024",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "attendue",
+       "label": "Attendue"
+      },
+      {
+       "id": "confiee",
+       "label": "Confiée"
+      }
+     ]
+    }
+   },
+   {
     "id": "peage-de-port-reaver",
     "label": "Le péage de Port Reaver",
     "maison": "« Requires paying the Captain-in-Chief’s tribute » (Lustria 23 l.9), sans chiffre : deux couronnes d’or par groupe pour huit jours, valeur d’adaptation MyEdO/game#7984",
@@ -409,6 +427,172 @@
       {
        "id": "paye",
        "label": "Payé"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-de-la-dodvakt",
+    "label": "Ce que fait la Dodvakt",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "dodvakt"
+    },
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "La Dodvakt s’attend à une attaque"
+      },
+      {
+       "id": "renforcer",
+       "label": "La Dodvakt paie des gens pour garder la Palissade, depuis le vol de Pahuax"
+      },
+      {
+       "id": "enroler",
+       "label": "La Dodvakt manque de soldats et en cherche"
+      },
+      {
+       "id": "tenir",
+       "label": "La Dodvakt surveille le port et la Palissade"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-du-sterk",
+    "label": "Ce que fait la bande du sterk",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "bande-du-sterk"
+    },
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "La bande du sterk défend sa tour"
+      },
+      {
+       "id": "racheter",
+       "label": "Le sterk paie pour ce qui a été volé à Pahuax"
+      },
+      {
+       "id": "conquerir",
+       "label": "La bande du sterk veut une rue de plus et va la prendre"
+      },
+      {
+       "id": "se-refaire",
+       "label": "La bande du sterk a perdu des hommes et ne quitte plus sa tour"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-du-negociant",
+    "label": "Ce que fait le négociant de la Playa",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "maisonnee-du-negociant"
+    },
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "fermer",
+       "label": "Le négociant de la Playa a fermé boutique, il a peur qu’on le vole"
+      },
+      {
+       "id": "livrer",
+       "label": "Le négociant de la Playa cherche quelqu’un pour livrer le Naufragé"
+      },
+      {
+       "id": "vendre",
+       "label": "Le négociant de la Playa vend ses marchandises à son comptoir"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-des-skinks",
+    "label": "Ce que fait le réseau skink",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "reseau-skink-d-hexoatl"
+    },
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "Les Skinks défendent leur camp contre une bande"
+      },
+      {
+       "id": "reprendre",
+       "label": "Les Skinks cherchent ceux qui ont volé Pahuax"
+      },
+      {
+       "id": "se-refaire",
+       "label": "Les Skinks ont perdu des leurs et restent à leur camp"
+      },
+      {
+       "id": "surveiller",
+       "label": "Les Skinks surveillent la jungle autour de leur camp"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-des-orcs",
+    "label": "Ce que font les Orcs sauvages",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "orcs-sauvages-de-lustrie"
+    },
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "Les Orcs sauvages s’attendent à une attaque et gardent leur camp"
+      },
+      {
+       "id": "chasser",
+       "label": "Les Orcs sauvages sont sortis de leur camp et attaquent ceux qu’ils croisent"
+      },
+      {
+       "id": "garder",
+       "label": "Les Orcs sauvages gardent leur camp"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-des-elfes-noirs",
+    "label": "Ce que font les Elfes noirs",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8019",
+    "politiqueDe": {
+     "id": "elfes-noirs-de-karond-kar"
+    },
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "Les Elfes noirs s’attendent à une attaque et gardent leurs barques"
+      },
+      {
+       "id": "se-refaire",
+       "label": "Les Elfes noirs ont perdu des leurs et restent près de leurs barques"
+      },
+      {
+       "id": "prendre",
+       "label": "Les Elfes noirs cherchent des prisonniers sur les pistes, pour les vendre"
+      },
+      {
+       "id": "piller",
+       "label": "Les Elfes noirs sont à terre et cherchent un temple à piller"
       }
      ]
     }
@@ -429,7 +613,7 @@
     "etapes": [
      {
       "id": "une-carte-en-main",
-      "desc": "Un membre de la compagnie porte une carte de Huatl.",
+      "desc": "Se procurer une carte de Huatl.",
       "when": {
        "kind": "hasItem",
        "objet": {
@@ -1659,7 +1843,7 @@
    },
    {
     "rangee": "greement-arrache",
-    "prose": "Un coup de vent arrache les cordages. La voile claque dans le vide : le bateau n’avance plus."
+    "prose": "Une bourrasque arrive par le travers. Des cordages claquent et volent dans tous les sens."
    },
    {
     "rangee": "gouvernail-brise",
@@ -1679,7 +1863,7 @@
    },
    {
     "rangee": "bome-folle",
-    "prose": "Le vent tourne et la bôme traverse le pont à hauteur de tête. Baissez-vous !"
+    "prose": "Le vent tourne d’un coup et le bateau penche. Baissez-vous !"
    },
    {
     "rangee": "debris-genants",
@@ -1687,7 +1871,7 @@
    },
    {
     "rangee": "vent-contraire",
-    "prose": "Le vent souffle en face. Il faut ranger la voile et ramer."
+    "prose": "Le vent souffle en face. Il faut ramer, et longtemps."
    },
    {
     "rangee": "destinee-5e-01",
@@ -7220,6 +7404,13 @@
          }
         },
         {
+         "id": "r4",
+         "label": "« Il est à vendre, ce bateau ? »",
+         "next": {
+          "id": "vendre"
+         }
+        },
+        {
          "id": "r3",
          "label": "S’éloigner."
         }
@@ -7227,7 +7418,7 @@
       },
       {
        "id": "ports",
-       "desc": "« Port Reaver, à un peu moins de cinq jours de mer. C’est un port de pirates : on y paie les armes plus cher qu’ici. Trois jours plus loin, il y a Swamp Town, un village dans un marais. Eux, ils manquent de grain. »",
+       "desc": "« Port Reaver, à un peu moins de cinq jours de mer. C’est un port de pirates : ils ont toujours besoin d’armes. Trois jours plus loin, il y a Swamp Town, un village dans un marais. Eux, ils manquent de grain. »",
        "choix": [
         {
          "id": "r1",
@@ -7292,6 +7483,54 @@
           "kind": "flag",
           "expr": "ports_du_sud_connus"
          }
+        }
+       ]
+      },
+      {
+       "id": "vendre",
+       "desc": "« Le mien, non. Mais mon frère ne navigue plus. Son knarr est au bout du quai. Soixante couronnes, et il est à vous. Il faut être deux pour le mener. »",
+       "relu": "« Le knarr de mon frère est toujours là. Soixante couronnes. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je le prends. »",
+         "price": {
+          "montant": {
+           "brass": 14400
+          },
+          "payeur": "groupe"
+         },
+         "note": "Deux personnes au moins ; porte 150 d’Encombrement ; plus de passage à payer",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "possession": {
+            "id": "knarr",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Pas aujourd’hui. »"
+        }
+       ]
+      },
+      {
+       "id": "vendu",
+       "desc": "« Il est à vous. Vous pouvez le charger ici, au quai : on y achète et on y vend à la caisse. Et le jour du départ, montez dans le vôtre, pas dans le mien. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Merci. »",
+         "note": "Une cargaison s’achète et se vend au port, sur le quai ; au moment de partir, choisissez votre bateau"
         }
        ]
       }
@@ -7938,7 +8177,22 @@
           },
           "offre": "ravitailler-le-cast-away"
          },
-         "note": "Vingt charges, une journée de marche. Trois couronnes de caution, rendues à l’arrivée avec deux de plus"
+         "note": "Vingt charges, une journée de marche. Vous les payez trois couronnes ici, Willsen vous en donne cinq"
+        },
+        {
+         "id": "r-port-reaver",
+         "label": "« J’ai un bateau. Vous avez quelque chose à livrer ? »",
+         "when": {
+          "kind": "bateau",
+          "possede": true
+         },
+         "offre": {
+          "etablissement": {
+           "id": "comptoir-du-negociant"
+          },
+          "offre": "armer-port-reaver"
+         },
+         "note": "Dix lances à porter par la mer. Vous les payez huit couronnes ici, Sabine vous en donne quatorze à Port Reaver"
         },
         {
          "id": "r3",
@@ -8946,7 +9200,7 @@
       },
       {
        "id": "petit",
-       "desc": "« Du travail, il y en a toujours. J’ai une barque à vider : c’est lourd, c’est payé à la journée. Ou vous portez des caisses au Naufragé, mais là, il me faut une caution. »",
+       "desc": "« Du travail, il y en a toujours. J’ai une barque à vider : c’est lourd, c’est payé à la journée. Ou vous m’achetez des caisses, et vous les portez au Naufragé : Willsen vous les paiera plus cher. »",
        "choix": [
         {
          "id": "r-barque",
@@ -9012,7 +9266,22 @@
           },
           "offre": "ravitailler-le-cast-away"
          },
-         "note": "Vingt charges, une journée de marche. Trois couronnes de caution, rendues à l’arrivée avec deux de plus"
+         "note": "Vingt charges, une journée de marche. Vous les payez trois couronnes ici, Willsen vous en donne cinq"
+        },
+        {
+         "id": "r-port-reaver",
+         "label": "« J’ai un bateau. Vous avez quelque chose à livrer ? »",
+         "when": {
+          "kind": "bateau",
+          "possede": true
+         },
+         "offre": {
+          "etablissement": {
+           "id": "comptoir-du-negociant"
+          },
+          "offre": "armer-port-reaver"
+         },
+         "note": "Dix lances à porter par la mer. Vous les payez huit couronnes ici, Sabine vous en donne quatorze à Port Reaver"
         },
         {
          "id": "r1",
@@ -28560,6 +28829,35 @@
          }
         },
         {
+         "id": "r-bateaux",
+         "label": "« Vous vendez des bateaux ? »",
+         "next": {
+          "id": "bateaux"
+         }
+        },
+        {
+         "id": "r-abime",
+         "label": "« Mon bateau a pris des coups. »",
+         "when": {
+          "kind": "any",
+          "of": [
+           {
+            "kind": "bateau",
+            "possede": true,
+            "abime": "coque"
+           },
+           {
+            "kind": "bateau",
+            "possede": true,
+            "abime": "avaries"
+           }
+          ]
+         },
+         "next": {
+          "id": "reparer"
+         }
+        },
+        {
          "id": "r2",
          "label": "S’éloigner."
         }
@@ -28614,6 +28912,199 @@
         {
          "id": "r9",
          "label": "« Laissez-moi me préparer. »"
+        }
+       ]
+      },
+      {
+       "id": "bateaux",
+       "desc": "« J’en ai trois au ponton. La barque, on la mène tout seul, mais elle est lente. L’esquif a une voile. Le knarr est le plus rapide, et c’est lui qui porte le plus. Pour ces deux-là, il faut être deux. »",
+       "choix": [
+        {
+         "id": "r-barque",
+         "label": "« La barque. »",
+         "price": {
+          "montant": {
+           "brass": 1440
+          },
+          "payeur": "groupe"
+         },
+         "note": "Se mène seul ; porte 60 d’Encombrement ; une Étape de plus qu’avec la rameuse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "possession": {
+            "id": "barque-fluviale",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r-esquif",
+         "label": "« L’esquif. »",
+         "price": {
+          "montant": {
+           "brass": 10800
+          },
+          "payeur": "groupe"
+         },
+         "note": "Deux personnes au moins ; porte 120 d’Encombrement ; aussi rapide que la rameuse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "possession": {
+            "id": "esquif",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r-knarr",
+         "label": "« Le knarr. »",
+         "price": {
+          "montant": {
+           "brass": 14400
+          },
+          "payeur": "groupe"
+         },
+         "note": "Deux personnes au moins ; porte 150 d’Encombrement ; une Étape de moins qu’avec la rameuse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "possession": {
+            "id": "knarr",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r-question",
+         "label": "« Une autre question. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "vendu",
+       "desc": "« Il est à vous. Je l’attache au bout du ponton. Si vous tapez dans quelque chose, ramenez-le-moi, je le réparerai. »",
+       "choix": [
+        {
+         "id": "r-merci",
+         "label": "« Merci. »",
+         "note": "Au moment de partir, choisissez-le à la place de la rameuse"
+        }
+       ]
+      },
+      {
+       "id": "reparer",
+       "desc": "*Elle fait le tour du bateau et tape sur les planches.*\n\n« Ça se répare. Pour la coque, c’est cinq couronnes à chaque trou. Pour le gouvernail, les rames et la voile, une couronne. »",
+       "choix": [
+        {
+         "id": "r-coque",
+         "label": "« Réparez la coque. »",
+         "price": {
+          "montant": {
+           "brass": 1200
+          },
+          "payeur": "groupe"
+         },
+         "note": "Rend 5 Blessures au bateau",
+         "when": {
+          "kind": "bateau",
+          "possede": true,
+          "abime": "coque"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "navire",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 5
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "reparer"
+         }
+        },
+        {
+         "id": "r-avaries",
+         "label": "« Réparez le gouvernail, les rames et la voile. »",
+         "price": {
+          "montant": {
+           "brass": 240
+          },
+          "payeur": "groupe"
+         },
+         "note": "Le bateau se mène de nouveau sans gêne",
+         "when": {
+          "kind": "bateau",
+          "possede": true,
+          "abime": "avaries"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "navire",
+           "ops": [
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "gouvernail-brise"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "rame-brisee"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "greement-arrache"
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "reparer"
+         }
+        },
+        {
+         "id": "r-question",
+         "label": "« Une autre question. »",
+         "next": {
+          "id": "n"
+         }
         }
        ]
       }
@@ -40076,6 +40567,832 @@
    },
    "lisiere": {
     "id": "jungle-de-lustrie"
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-plateau-mer",
+   "label": "Deux ponts",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "mat-1",
+     "kind": "prop",
+     "decor": {
+      "id": "mat-de-navire"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "mat-2",
+     "kind": "prop",
+     "decor": {
+      "id": "mat-de-navire"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "barre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "barre-de-navire"
+     },
+     "pos": {
+      "x": 5,
+      "y": 7
+     }
+    },
+    {
+     "id": "barre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "barre-de-navire"
+     },
+     "pos": {
+      "x": 21,
+      "y": 13
+     }
+    },
+    {
+     "id": "cordage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 10,
+      "y": 6
+     }
+    },
+    {
+     "id": "cordage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 18,
+      "y": 14
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 11,
+      "y": 13
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
+     "id": "tonneau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 16,
+      "y": 11
+     }
+    },
+    {
+     "id": "grappin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grappin"
+     },
+     "pos": {
+      "x": 10,
+      "y": 9
+     }
+    },
+    {
+     "id": "grappin-2",
+     "kind": "prop",
+     "decor": {
+      "id": "grappin"
+     },
+     "pos": {
+      "x": 15,
+      "y": 9
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 9,
+      "y": 13
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Deux navires bord à bord, tenus par les grappins ; trois planches passent de l’un à l’autre.",
+   "entryPoints": {
+    "adverse": {
+     "x": 17,
+     "y": 7
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "large-de-skeggi"
    }
   },
   {
@@ -94180,6 +95497,31 @@
          }
         },
         {
+         "id": "r-pret",
+         "label": "« Vous prêtez de l’argent ? »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "effetDurable",
+           "id": "pret"
+          }
+         },
+         "next": {
+          "id": "pret"
+         }
+        },
+        {
+         "id": "r-rendre",
+         "label": "« Je viens pour l’argent que je vous dois. »",
+         "when": {
+          "kind": "effetDurable",
+          "id": "pret"
+         },
+         "next": {
+          "id": "rendre"
+         }
+        },
+        {
          "id": "r2",
          "label": "« Que deviennent ceux qui ne peuvent pas payer ? »",
          "next": {
@@ -94946,6 +96288,195 @@
         {
          "id": "r2",
          "label": "« Merci. »"
+        }
+       ]
+      },
+      {
+       "id": "pret",
+       "desc": "« Cinq couronnes, ou dix. Vous me les rendez quand vous pouvez, mais le premier de chaque mois, je touche mon intérêt. »\n\n*Elle ouvre un cahier.*\n\n« La première fois que vous ne payez pas, l’intérêt suivant est triplé. La deuxième, mes hommes prennent ce que vous avez de plus cher. La troisième, c’est vous qu’on vend. »",
+       "choix": [
+        {
+         "id": "p5",
+         "label": "« Cinq couronnes. »",
+         "note": "Intérêt : 5 pistoles le premier de chaque mois, pris sur votre bourse, puis sur celles de vos compagnons, tant que tout n’est pas rendu",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "dette",
+             "montant": 1200,
+             "pret": {
+              "creancier": "Sunniva",
+              "interet": 60
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "prete"
+         }
+        },
+        {
+         "id": "p10",
+         "label": "« Dix couronnes. »",
+         "note": "Intérêt : 10 pistoles le premier de chaque mois, pris sur votre bourse, puis sur celles de vos compagnons, tant que tout n’est pas rendu",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "dette",
+             "montant": 2400,
+             "pret": {
+              "creancier": "Sunniva",
+              "interet": 120
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "prete"
+         }
+        },
+        {
+         "id": "p0",
+         "label": "« Non, merci. »",
+         "next": {
+          "id": "accueil"
+         }
+        }
+       ]
+      },
+      {
+       "id": "prete",
+       "desc": "*Elle compte les pièces devant vous, puis elle écrit votre nom dans le cahier.*\n\n« Voilà. Si vous êtes loin le premier du mois, je prendrai l’intérêt sur ce que vous avez. Arrangez-vous pour en garder un peu. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "rendre",
+       "desc": "*Elle sort son cahier et cherche votre page.*\n\n« Alors, vous me rendez combien ? »",
+       "choix": [
+        {
+         "id": "d5",
+         "label": "Rendre cinq couronnes.",
+         "price": {
+          "montant": {
+           "brass": 1200
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "rembourser",
+             "montant": 1200,
+             "pret": true
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "rendu"
+         }
+        },
+        {
+         "id": "d1",
+         "label": "« Je ne paierai pas l’intérêt le mois prochain. »",
+         "note": "Vous gardez votre argent, mais cela compte comme un intérêt manqué",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "refuserLePret",
+             "refus": "interet"
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "retard"
+         }
+        },
+        {
+         "id": "d0",
+         "label": "« Je ne vous rendrai rien du tout. »",
+         "note": "Le premier du mois, ses hommes prendront tout ce que vous portez et vous vendront",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "refuserLePret",
+             "refus": "dette"
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "renie"
+         }
+        },
+        {
+         "id": "d9",
+         "label": "« Je repasserai. »"
+        }
+       ]
+      },
+      {
+       "id": "rendu",
+       "desc": "*Elle recompte les pièces et barre une ligne.*\n\n« C’est noté. »",
+       "choix": [
+        {
+         "id": "r8",
+         "label": "« Une autre question. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "retard",
+       "desc": "« C’est vous qui voyez. Mais je vous ai dit comment ça se passe. Un, deux, trois. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "renie",
+       "desc": "*Elle referme le cahier.*\n\n« Vous avez jusqu’au premier du mois pour me rendre l’argent. Après, on viendra vous chercher. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -111449,6 +112980,84 @@
      "creature": {
       "id": "orc-sauvage"
      }
+    },
+    {
+     "id": "orc-au-feu-1",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 9
+     },
+     "label": "Orc sauvage",
+     "facing": "E",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-2",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 10
+     },
+     "label": "Orc sauvage",
+     "facing": "N",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-3",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 8
+     },
+     "label": "Orc sauvage",
+     "facing": "O",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-4",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 8
+     },
+     "label": "Orc sauvage",
+     "facing": "E",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "orc-au-feu-5",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 7
+     },
+     "label": "Orc sauvage",
+     "facing": "S",
+     "creature": {
+      "id": "orc-sauvage"
+     }
+    },
+    {
+     "id": "chef-du-camp",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 9
+     },
+     "label": "Chef orc",
+     "facing": "O",
+     "creature": {
+      "id": "chef-orc-sauvage"
+     }
     }
    ],
    "dialogues": [
@@ -111460,18 +113069,1329 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Deux Orcs peints en bleu gardent le sentier. Ils ne vous ont pas encore vus. Derrière eux, vous en comptez une quinzaine autour des feux.*",
+       "desc": "*Deux Orcs peints en bleu gardent le sentier. Ils ne vous ont pas encore vus. Derrière eux, cinq autres mangent autour des feux avec leur chef.*",
        "choix": [
         {
          "id": "r1",
          "label": "Les attaquer.",
-         "note": "Deux Orcs contre vous",
+         "note": "Huit Orcs contre vous",
          "flow": {
           "kind": "effet",
           "effet": {
            "type": "startCombat",
            "encounter": {
-            "id": "les-guetteurs"
+            "id": "le-camp"
+           }
+          }
+         }
+        },
+        {
+         "id": "r9",
+         "label": "Reculer sans bruit."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "camp-en-alerte",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Un Orc lève la tête et vous voit. Il pousse un hurlement. Tous les autres attrapent leur hache.*",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Se battre.",
+         "note": "Huit Orcs contre vous",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startCombat",
+           "encounter": {
+            "id": "le-camp"
+           }
+          }
+         }
+        },
+        {
+         "id": "r2",
+         "label": "Courir vers la jungle.",
+         "note": "Vous ressortez du camp",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "transition",
+           "scene": {
+            "id": "skeggi-camp-des-orcs"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [
+    {
+     "id": "dans-le-camp",
+     "rect": {
+      "x": 4,
+      "y": 4,
+      "w": 18,
+      "h": 8
+     },
+     "when": {
+      "kind": "flag",
+      "expr": "!camp_des_orcs_battu"
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "startDialogue",
+       "dialogue": {
+        "id": "camp-en-alerte"
+       },
+       "speakerId": {
+        "id": "orc-au-feu-1"
+       }
+      }
+     }
+    }
+   ],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    },
+    {
+     "id": "le-camp",
+     "members": [
+      {
+       "entityId": {
+        "id": "guetteur-orc-1"
+       }
+      },
+      {
+       "entityId": {
+        "id": "guetteur-orc-2"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-1"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-2"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-3"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-4"
+       }
+      },
+      {
+       "entityId": {
+        "id": "orc-au-feu-5"
+       }
+      },
+      {
+       "entityId": {
+        "id": "chef-du-camp"
+       }
+      }
+     ],
+     "onVictory": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 50
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setFlag",
+         "flag": "camp_des_orcs_battu"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Des tentes de peaux autour des feux, entre la jungle et le marais, à une journée du Naufragé.",
+   "entryPoints": {
+    "adverse": {
+     "x": 12,
+     "y": 7
+    }
+   },
+   "zoneJouable": {
+    "x": 2,
+    "y": 2,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-anse-aux-barques",
+   "label": "L’anse aux barques",
+   "dimensions": {
+    "w": 28,
+    "h": 20
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "barque-1",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 5,
+      "y": 13
+     }
+    },
+    {
+     "id": "barque-2",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 12,
+      "y": 12
+     }
+    },
+    {
+     "id": "barque-3",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 20,
+      "y": 12
+     }
+    },
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 6,
+      "y": 8
+     }
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 10,
+      "y": 7
+     }
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 19,
+      "y": 7
+     }
+    },
+    {
+     "id": "tente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 22,
+      "y": 9
+     }
+    },
+    {
+     "id": "cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 14,
+      "y": 9
+     }
+    },
+    {
+     "id": "cage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 16,
+      "y": 9
+     }
+    },
+    {
+     "id": "cage-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 18,
+      "y": 9
+     }
+    },
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 11,
+      "y": 10
+     }
+    },
+    {
+     "id": "etendard-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 9,
+      "y": 10
+     }
+    },
+    {
+     "id": "etendard-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 21,
+      "y": 10
+     }
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 17,
+      "y": 5
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 7,
+      "y": 11
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 8,
+      "y": 11
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 23,
+      "y": 11
+     }
+    },
+    {
+     "id": "rouleau-de-cordage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "rouleau-de-cordage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 22,
+      "y": 12
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 20,
+      "y": 8
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 23,
+      "y": 2
+     }
+    },
+    {
+     "id": "palmier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     }
+    },
+    {
+     "id": "palmier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 25,
+      "y": 7
+     }
+    },
+    {
+     "id": "palmier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 8,
+      "y": 3
+     }
+    },
+    {
+     "id": "palmier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 19,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 5,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 16,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 17,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 25,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    },
+    {
+     "id": "rocher-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rocher"
+     },
+     "pos": {
+      "x": 2,
+      "y": 12
+     }
+    },
+    {
+     "id": "rocher-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rocher"
+     },
+     "pos": {
+      "x": 25,
+      "y": 12
+     }
+    },
+    {
+     "id": "rocher-3",
+     "kind": "prop",
+     "decor": {
+      "id": "rocher"
+     },
+     "pos": {
+      "x": 3,
+      "y": 10
+     }
+    },
+    {
+     "id": "recif-de-corail-1",
+     "kind": "prop",
+     "decor": {
+      "id": "recif-de-corail"
+     },
+     "pos": {
+      "x": 4,
+      "y": 17
+     }
+    },
+    {
+     "id": "recif-de-corail-2",
+     "kind": "prop",
+     "decor": {
+      "id": "recif-de-corail"
+     },
+     "pos": {
+      "x": 24,
+      "y": 17
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 13,
+      "y": 3
+     }
+    },
+    {
+     "id": "corsaire-1",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 6
+     },
+     "label": "Corsaire elfe noir",
+     "facing": "N",
+     "creature": {
+      "id": "elfe-noir"
+     },
+     "dialogueId": {
+      "id": "corsaire-de-garde"
+     }
+    },
+    {
+     "id": "corsaire-2",
+     "kind": "personnage",
+     "pos": {
+      "x": 15,
+      "y": 6
+     },
+     "label": "Corsaire aux aguets",
+     "facing": "N",
+     "creature": {
+      "id": "elfe-noir"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "corsaire-de-garde",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Deux Elfes noirs gardent l’entrée de la plage. Ils ne vous ont pas encore vus. Derrière eux, d’autres veillent près de trois barques et d’une rangée de cages.*",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Les attaquer.",
+         "note": "Deux corsaires contre vous",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startCombat",
+           "encounter": {
+            "id": "les-gardes-de-l-anse"
            }
           }
          }
@@ -111495,16 +114415,16 @@
      }
     },
     {
-     "id": "les-guetteurs",
+     "id": "les-gardes-de-l-anse",
      "members": [
       {
        "entityId": {
-        "id": "guetteur-orc-1"
+        "id": "corsaire-1"
        }
       },
       {
        "entityId": {
-        "id": "guetteur-orc-2"
+        "id": "corsaire-2"
        }
       }
      ],
@@ -111524,18 +114444,18 @@
     }
    ],
    "flags": {},
-   "desc": "Des tentes de peaux autour des feux, entre la jungle et le marais, à une journée du Naufragé.",
+   "desc": "Une petite plage cachée par la jungle, loin à l’ouest de Skeggi. Trois longues barques noires y sont tirées sur le sable.",
    "entryPoints": {
     "adverse": {
-     "x": 12,
-     "y": 7
+     "x": 13,
+     "y": 10
     }
    },
    "zoneJouable": {
     "x": 2,
-    "y": 2,
-    "w": 22,
-    "h": 16
+    "y": 1,
+    "w": 24,
+    "h": 17
    },
    "lisiere": {
     "id": "jungle-de-lustrie"
@@ -117945,10 +120865,6 @@
      "pos": {
       "x": 7,
       "y": 13
-     },
-     "label": "Le port",
-     "etablissement": {
-      "id": "port"
      }
     },
     {
@@ -118820,7 +121736,7 @@
       },
       {
        "id": "vend",
-       "desc": "« Des armes, et des pièces de navire. On use les deux très vite. Apportez-m’en, la halle vous les prendra plus cher qu’ailleurs. En échange, on a du bois, et parfois de l’or des temples. »",
+       "desc": "« Des armes, et des pièces de navire. On use les deux très vite. Apportez-m’en : ça se vend mieux ici qu’à Swamp Town. En échange, on a du bois, et parfois de l’or des temples. »",
        "choix": [
         {
          "id": "r1",
@@ -118954,7 +121870,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "« Sabine. J’achète et je vends à la caisse, pas à la pièce. Il vous faut un chariot ou une bête pour porter. »",
+       "desc": "« Sabine. J’achète et je vends à la caisse, pas à la pièce. Il vous faut un chariot, une bête ou un bateau pour porter. »",
        "relu": "« Vous avez trouvé de quoi charger ? »",
        "choix": [
         {
@@ -118966,6 +121882,32 @@
            "id": "marche"
           },
           "offre": "entrer"
+         }
+        },
+        {
+         "id": "r4",
+         "label": "« J’ai mon bateau au quai. »",
+         "note": "Acheter et vendre au prix du port, la cargaison à bord",
+         "when": {
+          "kind": "bateau",
+          "possede": true
+         },
+         "offre": {
+          "etablissement": {
+           "id": "port"
+          },
+          "offre": "entrer"
+         }
+        },
+        {
+         "id": "r5",
+         "label": "« Vous vendez des bateaux ? »",
+         "note": "Bateaux et engins de siège. Il n’y a pas un bateau à vendre tous les jours",
+         "offre": {
+          "etablissement": {
+           "id": "port"
+          },
+          "offre": "acheter"
          }
         },
         {
@@ -122269,6 +125211,157 @@
   "label": "Skeggi et Pahuax",
   "places": [
    {
+    "id": "stockade",
+    "label": "La Palissade",
+    "pos": {
+     "x": 51.5,
+     "y": 77.4
+    },
+    "scene": {
+     "id": "skeggi-stockade"
+    },
+    "motif": "lieu/chateau",
+    "services": [
+     {
+      "id": "stockade-de-la-dodvakt",
+      "kind": {
+       "id": "fortification"
+      },
+      "label": "La Palissade de la Dodvakt",
+      "niveau": 1,
+      "offres": [
+       {
+        "id": "garde",
+        "label": "Renforcer la garde de la Palissade",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "garde-du-stockade",
+          "titre": "Tenir la Palissade",
+          "desc": "Tenir la Palissade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
+          "afterDays": 24,
+          "when": {
+           "kind": "position",
+           "lieu": {
+            "lieu": {
+             "id": "stockade"
+            }
+           }
+          },
+          "poseur": {
+           "faction": {
+            "id": "dodvakt"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 480
+          },
+          "auSolde": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "sessionEnd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "garde_du_stockade_renforcee"
+             }
+            }
+           ]
+          },
+          "pendantJours": 7
+         }
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "etat",
+           "etat": "politique-de-la-dodvakt",
+           "value": "renforcer"
+          },
+          {
+           "kind": "flag",
+           "expr": "!garde_du_stockade_renforcee"
+          }
+         ]
+        },
+        "refus": {
+         "texte": "La Dodvakt n’a besoin de personne en ce moment, ou vous avez déjà renforcé la garde de la Palissade."
+        },
+        "exclusif": true
+       }
+      ]
+     },
+     {
+      "id": "port-de-la-dodvakt",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "label": "Le port de la Dodvakt",
+      "niveau": 1
+     },
+     {
+      "id": "eureka",
+      "kind": {
+       "id": "lieu-de-divertissement"
+      },
+      "label": "L’Eureka",
+      "niveau": 1,
+      "scene": {
+       "id": "eureka"
+      }
+     }
+    ],
+    "tenant": {
+     "faction": {
+      "id": "dodvakt"
+     }
+    },
+    "compagnies": [
+     {
+      "label": "La garnison de la Dodvakt",
+      "profil": "garnison-de-la-dodvakt",
+      "faction": {
+       "id": "dodvakt"
+      }
+     }
+    ],
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "The Stockade is an entire town district, only arranged vertically, barely forty metres across at its widest point. About halfway up sits the Eureka, a tavern named for the word in the Classical tongue for 'I see it'. Skeggi has a pidgin language that borrows words from modern Estalian and Tilean, Classical, and lots of Norse, but in the Eureka, it is the first three that dominate.",
+    "source": {
+     "book": "lustria",
+     "page": 48,
+     "note": "Lustria 21 l.49"
+    },
+    "presenceDuGuet": 1,
+    "guet": {
+     "complet": 20
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "count": 20
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "capitaine-du-guet"
+     }
+    },
+    "taille": 2
+   },
+   {
     "id": "playa",
     "label": "La Playa",
     "pos": {
@@ -122398,7 +125491,7 @@
             "type": "setObjective",
             "id": "ravitaillement-du-cast-away",
             "titre": "Ravitailler le Naufragé",
-            "desc": "Porter vingt charges de marchandises au Naufragé, à une journée de marche de la Playa : le négociant de la Playa rend la caution de 3 couronnes d’or et en paie 2 de plus.",
+            "desc": "Porter vingt charges de marchandises au Naufragé, à une journée de marche de la Playa. Vous les avez payées 3 couronnes d’or à Aldegonde ; Willsen, l’aubergiste, vous en donne 5.",
             "afterDays": 16,
             "when": {
              "kind": "all",
@@ -122419,11 +125512,6 @@
                }
               }
              ]
-            },
-            "poseur": {
-             "faction": {
-              "id": "maisonnee-du-negociant"
-             }
             },
             "montantAuSolde": {
              "brass": 1200
@@ -122460,15 +125548,185 @@
          ]
         },
         "when": {
-         "kind": "not",
-         "of": {
-          "kind": "etat",
-          "etat": "commande-du-cast-away",
-          "value": "confiee"
-         }
+         "kind": "all",
+         "of": [
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "commande-du-cast-away",
+            "value": "confiee"
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "politique-du-negociant",
+            "value": "fermer"
+           }
+          }
+         ]
         },
         "refus": {
-         "texte": "La commande du mois est déjà confiée : le Naufragé n’attend rien d’autre."
+         "texte": "Le négociant n’a rien à faire livrer : la commande du mois est déjà partie, ou il a fermé boutique."
+        },
+        "exclusif": true
+       },
+       {
+        "id": "armer-port-reaver",
+        "label": "Livrer dix lances à Port Reaver",
+        "price": {
+         "montant": {
+          "brass": 1920
+         },
+         "payeur": "groupe"
+        },
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "lance"
+            },
+            "count": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 180
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "lance"
+            },
+            "count": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 180
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "poserEtat",
+            "etat": "commande-de-port-reaver",
+            "value": "confiee"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 16,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "poserEtat",
+              "etat": "commande-de-port-reaver",
+              "value": "attendue"
+             }
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setObjective",
+            "id": "livraison-de-port-reaver",
+            "titre": "Livrer les lances à Port Reaver",
+            "desc": "Porter dix lances par la mer jusqu’à Port Reaver, sur votre navire. Vous les avez payées 8 couronnes d’or à Aldegonde ; Sabine, à la halle de Port Reaver, vous en donne 14.",
+            "afterDays": 16,
+            "when": {
+             "kind": "all",
+             "of": [
+              {
+               "kind": "hasItem",
+               "objet": {
+                "id": "lance"
+               },
+               "count": 10
+              },
+              {
+               "kind": "position",
+               "lieu": {
+                "lieu": {
+                 "id": "port-reaver"
+                }
+               }
+              }
+             ]
+            },
+            "montantAuSolde": {
+             "brass": 3360
+            },
+            "auSolde": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "payerEnObjets",
+                  "objet": {
+                   "id": "lance"
+                  },
+                  "count": 10
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "sessionEnd"
+               }
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "bateau",
+           "possede": true
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "commande-de-port-reaver",
+            "value": "confiee"
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "politique-du-negociant",
+            "value": "fermer"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "La négociante ne confie ses lances qu’à qui a son navire à quai, et pas plus d’une commande à la fois."
         },
         "exclusif": true
        }
@@ -122485,7 +125743,8 @@
     },
     "presences": [
      "defricheurs-du-cap",
-     "defricheurs-de-la-baie"
+     "defricheurs-de-la-baie",
+     "marins-de-skeggi"
     ],
     "compagnies": [
      {
@@ -122507,6 +125766,13 @@
       "profil": "compagnie-de-defricheurs",
       "faction": {
        "id": "defricheurs-de-la-baie"
+      }
+     },
+     {
+      "label": "Les marins de Skeggi",
+      "profil": "marins-marchands",
+      "faction": {
+       "id": "marins-de-skeggi"
       }
      }
     ],
@@ -122533,157 +125799,6 @@
       "id": "sous-officier"
      }
     }
-   },
-   {
-    "id": "stockade",
-    "label": "La Palissade",
-    "pos": {
-     "x": 51.5,
-     "y": 77.4
-    },
-    "scene": {
-     "id": "skeggi-stockade"
-    },
-    "motif": "lieu/chateau",
-    "services": [
-     {
-      "id": "stockade-de-la-dodvakt",
-      "kind": {
-       "id": "fortification"
-      },
-      "label": "La Palissade de la Dodvakt",
-      "niveau": 1,
-      "offres": [
-       {
-        "id": "garde",
-        "label": "Renforcer la garde de la Palissade",
-        "flow": {
-         "kind": "effet",
-         "effet": {
-          "type": "setObjective",
-          "id": "garde-du-stockade",
-          "titre": "Tenir la Palissade",
-          "desc": "Tenir la Palissade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
-          "afterDays": 24,
-          "when": {
-           "kind": "position",
-           "lieu": {
-            "lieu": {
-             "id": "stockade"
-            }
-           }
-          },
-          "poseur": {
-           "faction": {
-            "id": "dodvakt"
-           }
-          },
-          "montantAuSolde": {
-           "brass": 480
-          },
-          "auSolde": {
-           "kind": "sequence",
-           "etapes": [
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "sessionEnd"
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "setFlag",
-              "flag": "garde_du_stockade_renforcee"
-             }
-            }
-           ]
-          },
-          "pendantJours": 7
-         }
-        },
-        "when": {
-         "kind": "all",
-         "of": [
-          {
-           "kind": "grief",
-           "lese": {
-            "id": "reseau-skink-d-hexoatl"
-           }
-          },
-          {
-           "kind": "flag",
-           "expr": "!garde_du_stockade_renforcee"
-          }
-         ]
-        },
-        "refus": {
-         "texte": "Aucun pillage de la cité-temple n’est signalé, ou vous avez déjà renforcé la garde de la Palissade."
-        },
-        "exclusif": true
-       }
-      ]
-     },
-     {
-      "id": "port-de-la-dodvakt",
-      "kind": {
-       "id": "port-de-colonie"
-      },
-      "label": "Le port de la Dodvakt",
-      "niveau": 1
-     },
-     {
-      "id": "eureka",
-      "kind": {
-       "id": "taverne"
-      },
-      "label": "L’Eureka",
-      "scene": {
-       "id": "eureka"
-      }
-     }
-    ],
-    "tenant": {
-     "faction": {
-      "id": "dodvakt"
-     }
-    },
-    "compagnies": [
-     {
-      "label": "La garnison de la Dodvakt",
-      "profil": "garnison-de-la-dodvakt",
-      "faction": {
-       "id": "dodvakt"
-      }
-     }
-    ],
-    "region": {
-     "id": "skeggi"
-    },
-    "prose": "The Stockade is an entire town district, only arranged vertically, barely forty metres across at its widest point. About halfway up sits the Eureka, a tavern named for the word in the Classical tongue for 'I see it'. Skeggi has a pidgin language that borrows words from modern Estalian and Tilean, Classical, and lots of Norse, but in the Eureka, it is the first three that dominate.",
-    "source": {
-     "book": "lustria",
-     "page": 48,
-     "note": "Lustria 21 l.49"
-    },
-    "presenceDuGuet": 1,
-    "guet": {
-     "complet": 20
-    },
-    "effectif": {
-     "guet": [
-      {
-       "id": "humain-guet",
-       "count": 20
-      }
-     ]
-    },
-    "chefs": {
-     "guet": {
-      "id": "capitaine-du-guet"
-     }
-    },
-    "taille": 2
    },
    {
     "id": "tour-d-eriksson",
@@ -122742,6 +125857,11 @@
          "kind": "all",
          "of": [
           {
+           "kind": "etat",
+           "etat": "politique-du-sterk",
+           "value": "racheter"
+          },
+          {
            "kind": "grief",
            "lese": {
             "id": "reseau-skink-d-hexoatl"
@@ -122760,7 +125880,7 @@
          ]
         },
         "refus": {
-         "texte": "Il faudrait qu’une autre bande ait volé de l’or à Pahuax. Aucune n’en a en ce moment."
+         "texte": "Le sterk n’achète rien qui vienne de Pahuax en ce moment. Revenez quand une autre bande y aura volé de l’or."
         },
         "exclusif": true
        }
@@ -123792,6 +126912,76 @@
     },
     "services": [
      {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-3",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-4",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-5",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-6",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-7",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-8",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-9",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-10",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
       "id": "la-maison-longue-de-frida",
       "kind": {
        "id": "demeure"
@@ -123868,6 +127058,56 @@
     "chefs": {
      "garnison": {
       "id": "chef-orc-sauvage"
+     }
+    }
+   },
+   {
+    "id": "anse-aux-barques",
+    "label": "L’anse aux barques",
+    "pos": {
+     "x": 47,
+     "y": 95
+    },
+    "scene": {
+     "id": "skeggi-anse-aux-barques"
+    },
+    "motif": "lieu/port",
+    "when": {
+     "kind": "any",
+     "of": [
+      {
+       "kind": "etat",
+       "etat": "politique-des-elfes-noirs"
+      },
+      {
+       "kind": "membresVivants",
+       "faction": {
+        "id": "elfes-noirs-de-karond-kar"
+       },
+       "min": 1
+      }
+     ]
+    },
+    "tenant": {
+     "faction": {
+      "id": "elfes-noirs-de-karond-kar"
+     }
+    },
+    "region": {
+     "id": "lustrie"
+    },
+    "prose": "Trois longues barques noires sont tirées sur le sable, à l’abri d’une pointe. Des Elfes noirs montent la garde autour de leurs cages. Leur navire attend au large.",
+    "effectif": {
+     "garnison": [
+      {
+       "id": "elfe-noir",
+       "count": 18
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "elfe-noir-de-haute-naissance"
      }
     }
    },
@@ -123973,12 +127213,41 @@
       "label": "Les mules de Sabine"
      }
     ],
+    "presences": [
+     "pirates-de-port-reaver"
+    ],
+    "compagnies": [
+     {
+      "label": "Les pirates de Port Reaver",
+      "profil": "equipage-de-pirates",
+      "faction": {
+       "id": "pirates-de-port-reaver"
+      }
+     }
+    ],
     "region": {
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "prose": "Port Reaver, a few hundred miles south, is another place one might try such things, but it is a pirate port under pirate law. The Captain-in-Chief is always a retired pirate, and he rules with the harsh law of the sea. Vessels not flying pirate colours are turned away or sunk on sight.",
     "source": {
@@ -124028,8 +127297,25 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "prose": "Swamptown was founded by a group of disaffected refugees from Port Reaver trying to establish a better expression of what is called 'seaborne justice'. This is a romanticised idea of the old pirate codes, where justice was meted out by a ship court and jury, each man took a share of the prize, and no man but the elected captain could stand above another. They chose a swampland where they grow hops and hemp and try to build a more perfect union between man and nature.",
     "source": {
@@ -124041,6 +127327,9 @@
   ],
   "enceinteBatie": {
    "id": "skeggi-enceinte"
+  },
+  "params": {
+   "perilDie": 0
   },
   "routes": [
    {
@@ -124137,7 +127426,7 @@
      "id": "pahuax"
     },
     "km": 100,
-    "etapes": 2,
+    "etapes": 1,
     "modes": [
      "barque-fluviale"
     ],
@@ -124157,7 +127446,7 @@
       "maison": "Du Cast Away à Pahuax par le lac ; valeur d’adaptation MyEdO/game#7011 ; au monde de la page, l’arrière-pays de Skeggi se lit à 3 km par unité du cadre de la carte, MyEdO/game#7024."
      },
      "etapes": {
-      "maison": "La traversée du lac vaut l’Étape de deux lieux proches, et une de plus en barque sans voile ; Lustria 83 l.11, l.16 ; Lustria 22 l.13 ; valeur d’adaptation MyEdO/game#7827."
+      "maison": "La traversée du lac vaut l’Étape de deux lieux proches ; le bateau dit le reste (Lustria 83 l.11, l.15-16) ; Lustria 22 l.13 ; valeur d’adaptation MyEdO/game#7827, MyEdO/game#6516."
      }
     },
     "ambush": {
@@ -124572,6 +127861,41 @@
     }
    },
    {
+    "id": "piste-anse-pahuax",
+    "a": {
+     "id": "anse-aux-barques"
+    },
+    "b": {
+     "id": "pahuax"
+    },
+    "km": 127,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "De la côte à Pahuax par la jungle, en longeant le lac par l’ouest, à 3 km par unité du cadre de la carte ; valeur d’adaptation MyEdO/game#8019."
+     },
+     "etapes": {
+      "source": {
+       "book": "lustria",
+       "page": 202,
+       "note": "Lustria 83 l.11"
+      }
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-jungle"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "territoire-de-pahuax"
+    }
+   },
+   {
     "id": "lac-cast-away-ruines-de-la-rive",
     "a": {
      "id": "cast-away"
@@ -124580,7 +127904,7 @@
      "id": "ruines-de-la-rive"
     },
     "km": 55,
-    "etapes": 2,
+    "etapes": 1,
     "modes": [
      "barque-fluviale"
     ],
@@ -124682,11 +128006,34 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "refus": {
      "texte": "Vous ne savez pas encore quels bateaux descendent vers le sud."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-mer"
+     },
+     "encounter": "rencontre"
     }
    },
    {
@@ -124719,11 +128066,34 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "ports_du_sud_connus"
+     "kind": "any",
+     "of": [
+      {
+       "kind": "flag",
+       "expr": "ports_du_sud_connus"
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "marins-de-skeggi"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "pirates-de-port-reaver"
+       }
+      }
+     ]
     },
     "refus": {
      "texte": "Vous ne savez pas encore quels bateaux descendent vers le sud."
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-mer"
+     },
+     "encounter": "rencontre"
     }
    }
   ],
@@ -133886,20 +137256,36 @@
     },
     "contour": [
      {
-      "x": 74,
+      "x": 76,
+      "y": 100
+     },
+     {
+      "x": 76,
       "y": 100
      },
      {
       "x": 80,
+      "y": 96
+     },
+     {
+      "x": 86,
       "y": 94
      },
      {
-      "x": 90,
+      "x": 93,
       "y": 90
      },
      {
       "x": 100,
-      "y": 87
+      "y": 88
+     },
+     {
+      "x": 100,
+      "y": 88
+     },
+     {
+      "x": 100,
+      "y": 100
      },
      {
       "x": 100,

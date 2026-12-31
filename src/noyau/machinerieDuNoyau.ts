@@ -16,7 +16,7 @@ import type { LignesDesArmees, SuiteDeBataille } from './massBattleFlow';
 import type { PossessionInput } from '../engine/possession';
 import type { CandidatDuTest, JetDuGroupe } from './pendings/test';
 import type { SoinPret } from './pendings/soin';
-import type { PendingDesignationHeros, TestEtendu } from './pendings/testEtendu';
+import type { PendingDesignationHeros, PorteAEnfoncer, TestEtendu } from './pendings/testEtendu';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -122,10 +122,10 @@ export interface MachinerieDuNoyau {
   amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
-  /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`, depuis le `total` acquis. LDB 12 l.170-200 */
-  ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound' | 'maladresse'> & Partial<Pick<TestEtendu, 'total'>>) => void;
+  /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`, depuis le `total` acquis ; `sansRenoncement` : son jeteur ne l'arrête pas. LDB 12 l.170-200 */
+  ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound' | 'maladresse'> & Partial<Pick<TestEtendu, 'total'>> & { sansRenoncement?: true }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
-  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; rounds?: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string }) => void;
+  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[] } & Pick<PorteAEnfoncer, 'flag' | 'verrou' | 'reussite' | 'rounds'>) => void;
   /** Le cap à l'entrée en combat des combattants `ids`, tous sans eux. */
   orienterLesCombattants: (ids?: readonly string[]) => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;

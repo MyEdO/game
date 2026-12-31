@@ -24,8 +24,9 @@ import { sourceCombattant, sourceInterlocuteur } from '../../engine/psychology';
 import { cielSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
-import { activityById, chasseAvecDesBetes } from '../../engine/activities';
-import { lignesDuJeteur, withDerivedStake } from '../combat/triggeredTest';
+import { activityById } from '../../engine/activities';
+import { lignesDuJeteur, withDerivedStake } from '../combat/jetDuTestDeclenche';
+import { chasseAvecDesBetes } from '../../engine/postesDEtape';
 import { ccDuTesteur } from '../bourseFlow';
 import { caseDuRegard, eclairagePourLePorteur } from '../visionState';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
@@ -217,6 +218,8 @@ export function openSkillTest(
     cancellable?: boolean;
     /** Les seuls héros qui peuvent jeter le Test (`FlowTest.gate`) ; le meilleur d'entre eux est proposé. */
     parmi?: readonly string[];
+    /** Le nom du Flow dont le Test est une étape, sous lequel sa branche se joue ; absent : celui du Test. */
+    flowLabel?: string;
     /** Les dés sociaux du Test, tombés à la porte avant lui (`ouvrirLeTestDuFlow`). */
     des?: DesDuTestSocial;
   },
@@ -243,7 +246,7 @@ export function openSkillTest(
     ...(opts?.cancellable ? { annulable: {} } : {}),
     meta: {
       differeLaSuite: true,
-      ...(opts?.issueTue ? { issueTue: true } : {}),
+      ...(opts?.issueTue ? { issueTue: true } : {}), ...(opts?.flowLabel === undefined ? {} : { flowLabel: opts.flowLabel }),
       testDeScene: structuredClone({ onSuccess, onFailure, ...(porteur ? { porteur } : {}), ...(subi ? { subi } : {}), ...(combatAdvantage ? { combatAdvantage } : {}), ...(escalade ? { escalade } : {}) }), // #2097
     },
   }, jeu, cat);
