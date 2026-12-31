@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { type sceneSun, voilesDuLieu } from '../../src/noyau/index';
 import type { Atmosphere, InstantDuCiel } from './atmosphere';
+import type { Cellules } from './cellules';
 import { miroirDuPanorama, type EauDuPanorama } from './eau';
 import { vouteDuCiel } from './horizon';
 
@@ -78,13 +79,13 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
     caler(droite);
     caler(haut);
     soleil.position.copy(cible).addScaledVector(direction, 2 * rayon + 50);
-    rendu.shadowMap.needsUpdate = true;
+    rendu.shadowMap.needsUpdate = soleil.shadow.needsUpdate = true;
   };
 }
 
 /** `panorama` : l'image du ciel (`sky.png`), chargée. */
 export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosphere, panorama: Texture,
-  origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>) {
+  origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>, { refleter }: Pick<Cellules, 'refleter'>) {
   rendu.shadowMap.enabled = true;
   rendu.shadowMap.type = PCFShadowMap;
   rendu.shadowMap.autoUpdate = false;
@@ -98,13 +99,15 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   scene.fog = brume;
   const soleil = new DirectionalLight();
   soleil.castShadow = true;
+  soleil.shadow.autoUpdate = false;
+  soleil.shadow.needsUpdate = true;
   soleil.shadow.mapSize.setScalar(Math.min(4096, rendu.capabilities.maxTextureSize));
   soleil.shadow.bias = -0.00008;
   const TERRE = new Color(0x897165), hemi = new HemisphereLight(0xcadaf4, TERRE);
   const direction = new Vector3(0, 1, -1).normalize();
   const ombre = suivreLOmbre(rendu, soleil, direction);
   const ciel = vouteDuCiel(panorama, atmosphere, brume, direction);
-  const surface = eau && miroirDuPanorama(rendu, eau, atmosphere, brume, direction, origine);
+  const surface = eau && miroirDuPanorama(rendu, eau, atmosphere, brume, direction, origine, refleter);
   scene.add(soleil, soleil.target, hemi, ciel.voute);
   if (surface) scene.add(surface.miroir);
 
@@ -163,6 +166,8 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
 
   return {
     reflets,
+    /** L'ombre du soleil est à refaire. */
+    ombrer() { soleil.shadow.needsUpdate = true; },
     /** `ouverture` : la part du ciel que les maisons d'alentour laissent à l'œil qui est dehors. */
     actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abri: Abri = 'ciel', ouverture = 1) {
       actualiserLeTemps(instant);

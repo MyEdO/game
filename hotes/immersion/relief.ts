@@ -92,8 +92,8 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
     });
   });
   type Triangle = ReturnType<typeof triangles>[number];
-  const couches = [altitude.maisons.map((m) => ({ contour: m.contour, altitude: () => m.altitude })), ...altitude.solsBatis.map((s) => [s])]
-    .map((sols) => indexDeBoites(triangles(sols).map((t) => [boiteDe(t.convexe), t] as const), CELLULE_M));
+  const dessusDe = indexDeBoites([altitude.maisons.map((m) => ({ contour: m.contour, altitude: () => m.altitude })), ...altitude.solsBatis.map((s) => [s])]
+    .flatMap((sols, couche) => triangles(sols).map((t) => [boiteDe(t.convexe), { ...t, couche }] as const)), CELLULE_M);
 
   const positions: number[] = [], normales: number[] = [], attributs = noms.map((): number[] => []);
   const lus = noms.map((nom) => source.getAttribute(nom)), tailles = lus.map((a) => a.itemSize);
@@ -116,11 +116,10 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
       return [a[0] + u * (b[0] - a[0]) + v * (c[0] - b[0]), a[1] + u * (b[1] - a[1]) + v * (c[1] - b[1]), a[2] + u * (b[2] - a[2]) + v * (c[2] - b[2]), a[3] + u * (b[3] - a[3]) + v * (c[3] - b[3])];
     };
     const [x0, x1] = etendue(p, 0), [z0, z1] = etendue(p, 1);
+    const couches: Triangle[][] = [];
+    dessusDe({ x: x0, y: z0 }, { x: x1, y: z1 }, (t) => { (couches[t.couche] ??= []).push(t); return false; });
     let restes = [p];
-    for (const autour of couches) {
-      const dessus: Triangle[] = [];
-      autour({ x: x0, y: z0 }, { x: x1, y: z1 }, (t) => { dessus.push(t); return false; });
-      if (!dessus.length) continue;
+    for (const dessus of Object.values(couches)) {
       for (const reste of restes) for (const { convexe, plan } of dessus) {
         let dedans = reste;
         for (let k = 0; k < 3 && dedans.length > 2; k++) {
@@ -137,7 +136,7 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
 
   /** La maille `i`, `j` est-elle au plan zéro, rien ne s'y posant qui s'en écarte ? */
   const auPlanZero = (i: number, j: number) => [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].every(([u, v]) => { const [h, nx, , nz] = noeud(u, v); return !h && !nx && !nz; })
-    && !couches.some((autour) => autour({ x: i, y: j }, { x: i + 1, y: j + 1 }, ({ convexe, plan }) => !plan || convexe.some((p) => plan([p.x, p.y])[0] !== 0)));
+    && !dessusDe({ x: i, y: j }, { x: i + 1, y: j + 1 }, ({ convexe, plan }) => !plan || convexe.some((p) => plan([p.x, p.y])[0] !== 0));
 
   const groupes: { start: number; count: number; materialIndex?: number }[] = [];
   const sommet = (i: number) => sommetAPlat(position, lus, i);
