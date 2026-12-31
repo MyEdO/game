@@ -572,6 +572,9 @@ const ATTENDU = {
     // (`mkdtempSync` + `writeFileSync`/`copyFileSync` sous os.tmpdir(), `rmSync` en finally) — un
     // `engines.node` intenable ne se fabrique pas autrement ; l'arbre du dépôt n'est jamais écrit.
     'scripts/node-requis.test.mjs',
+    // +1 le 2026-12-31 (#8108) : le banc de la file commune pose ses fichiers d'essai et le cache de Vitest sous un
+    // `mkdtempSync` d'os.tmpdir(), retiré par `t.after` ; l'arbre n'est jamais écrit.
+    'scripts/test/fileCommune.test.mjs',
     'scripts/test/gitDeBanc.test.mjs',
     // #5573
     'scripts/test/identiteMesuree.test.mjs',

@@ -383,7 +383,8 @@ export const ECRIT_LU = {
       '(node_modules/.cache/docs-fraicheur.json) que depuis `executer` sous la porte `import.meta.main` de build-all.mjs, ' +
       'que les bancs de la gate n’appellent pas ; +1 le 2026-10-15 (#2603) : `purgerPerimes.mjs`, atteint par `perimetre.mjs` → ' +
       '`memosDAnalyse.mjs`, ne purge que le dossier de mémos de son appelant (node_modules/.cache/perimetre, ou un ' +
-      '`mkdtempSync` d’os.tmpdir() des bancs)',
+      '`mkdtempSync` d’os.tmpdir() des bancs) ; +1 le 2026-12-31 (#8108) : `scripts/test/fileCommune.test.mjs` pose ses ' +
+      'fichiers d’essai et le cache de Vitest sous un `mkdtempSync` d’os.tmpdir(), retiré par t.after',
   },
   'noyau:chargement': {
     ecrit: [],

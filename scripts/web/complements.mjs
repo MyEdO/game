@@ -14,6 +14,8 @@ const JUSTIFICATIONS = new Set(['alsoIn', 'descRef', 'maison', 'note', 'provenan
 const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'pieces', 'variantesPieces', 'couleurs', 'maleFirstNames', 'femaleFirstNames', 'lastNames', 'effects', 'flow', 'ops', 'skills', 'traits', 'trappings']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
 const NOMS = new Set(['id', 'label']);
+/** L'entrée que peint l'écran titre reste entière : l'épée du bouton d'une partie neuve (`navigation/nouvelle-partie`, `hotes/pions/objetsPeints.ts`). */
+const PEINTES_AU_TITRE = new Set(['arme-epee']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
 const PEU = 8_000;
 /** Ce que la donnée porte à la place d'une valeur sortie, le seul poids qu'elle y laisse. */
@@ -35,7 +37,7 @@ const corpsDe = (id) => CORPS.find(({ document }) => document.test(id))?.cles;
 export function sortir(donnee) {
   const valeurs = [];
   const visiter = (o, enListe) => {
-    const cles = enListe ? Object.keys(o).filter((k) => o[k] !== null && (JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG))) : [];
+    const cles = enListe && !PEINTES_AU_TITRE.has(o.id) ? Object.keys(o).filter((k) => o[k] !== null && (JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG))) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = MARQUE;
