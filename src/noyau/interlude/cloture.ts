@@ -47,6 +47,7 @@ import { engagerLaBataille } from '../massBattleFlow';
 import { activityById } from '../../engine/activities';
 import { ouvrageFixeDe } from '../../engine/ouvrages';
 import { actorStatus, perdreUnStanding } from '../../engine/social';
+import { enGardantSonStatut } from '../../engine/trainDeVie';
 import { dettesPayees } from '../../engine/dettes';
 import { campOf } from '../../engine/relations';
 import { remplacer, remplacerLePersonnel } from '../personnel';
@@ -128,7 +129,11 @@ function cloreLesEntreprises(get: Get, set: Set): void {
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
   const lines: EntreeDuJournal[] = [];
   for (const { heroId, niveau } of devis.retrogradations) {
-    set((s: Jeu) => ecrireActeur(s, heroId, (h) => ({ ...h, careerLevel: niveau })));
+    set((s: Jeu) => ecrireActeur(s, heroId, (h) => {
+      const retrograde = { ...h };
+      enGardantSonStatut(retrograde, () => { retrograde.careerLevel = niveau; }, s.catalogue);
+      return retrograde;
+    }));
     const h = garanti(membreParId(get(), heroId), heroId, 'membre rétrogradé');
     lines.push(entreeDeFait(h, { genre: 'niveauDeCarriere', cible: h.id, camp: campOf(h), valeur: -1, niveau, raison: 'sansRevenus' }));
   }

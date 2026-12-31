@@ -1,13 +1,13 @@
 /**
  * Conserver les apparences : le compte de la semaine d'un héros, ce que coûte un jour de son Statut tenu, et le
  * Standing perçu qu'il perd ou regagne. Règle optionnelle `conserver-les-apparences`. LDB 08 l.93-101 ;
- * LDB 57 l.26-36 ; LDB 59 l.11 ; EDO 84 l.13-22
+ * LDB 57 l.26-36 ; LDB 59 l.11 ; EDO 84 l.13-22 ; GMB 33 l.31-33
  */
 import type { ActiveEffect, Combatant } from './types';
 import { t } from '../i18n';
 import { modeleDe } from './modeleDeProgression';
 import { statusBudgetBrass, type Status } from './money';
-import { decalerLeStatut, statutTenu, type PorteurDeStatut } from './social';
+import { decalerLeStatut, standingsAGravir, statutTenu, type PorteurDeStatut } from './social';
 import { semainesCompletes } from './clock';
 import { effetActif } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -124,7 +124,11 @@ export function pointsPerdus(h: Pick<Combatant, 'activeEffects'>): number {
 export function effetsApresLaSemaine(h: Pick<Combatant, 'career' | 'careerLevel' | 'activeEffects'>, tenue: boolean, cat: Catalogue = catalogueDuProcessus()): ActiveEffect[] | null {
   const n = pointsPerdus(h);
   const m = tenue ? Math.max(0, n - 1) : Math.min(distanceABronzeZero(statutTenu(h, cat)), n + 1);
-  if (m === n) return null;
+  return m === n ? null : effetsAuxPointsPerdus(h, m);
+}
+
+/** Les effets actifs de `h`, `m` Points de Standing perdus. */
+function effetsAuxPointsPerdus(h: Pick<Combatant, 'activeEffects'>, m: number): ActiveEffect[] {
   const actuel = effetActif(h, EFFET_DES_APPARENCES);
   const autres = (h.activeEffects ?? []).filter((e) => e !== actuel);
   if (!m) return autres;
@@ -132,4 +136,16 @@ export function effetsApresLaSemaine(h: Pick<Combatant, 'career' | 'careerLevel'
     label: t('trainDeVie.effet'), effectId: EFFET_DES_APPARENCES, source: { kind: 'regle', id: 'statut' },
     bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'statusMod', amount: -m }],
   }];
+}
+
+/** `hero` au plein Statut de sa Carrière, sans Point perdu aux apparences : celui d'un héros qui n'a pas encore joué. */
+export const auPleinStatut = (hero: Combatant): Combatant => (pointsPerdus(hero) ? { ...hero, activeEffects: effetsAuxPointsPerdus(hero, 0) } : hero);
+
+/** Joue `entrer`, qui met `hero` au Niveau d'une Carrière (mute le héros) ; sous la règle `statut-peu-a-peu`, il garde le
+ *  Statut qu'il tenait, borné par le nouveau, et regagne le reste au train de vie. GMB 33 l.31-33 */
+export function enGardantSonStatut(hero: Combatant, entrer: () => void, cat: Catalogue = catalogueDuProcessus()): void {
+  const garde = hero.career !== undefined && regle('statut-peu-a-peu', cat) && trainDeVieCompte(hero, cat);
+  const tenu = garde ? decalerLeStatut(statutTenu(hero, cat), -pointsPerdus(hero)) : undefined;
+  entrer();
+  if (tenu) hero.activeEffects = effetsAuxPointsPerdus(hero, standingsAGravir(tenu, statutTenu(hero, cat)));
 }

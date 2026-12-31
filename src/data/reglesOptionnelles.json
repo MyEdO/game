@@ -990,6 +990,21 @@
     "hint": "Chaque semaine, les dépenses d’un héros doivent atteindre la moitié de son Standing par jour compté, arrondie au sou supérieur. En fin de semaine, il peut compléter ce qui manque ; sinon il est perçu d’un Point de Standing de moins, jusqu’à Bronze 0, et regagne un Point par semaine tenue. Sans effet en 5e édition."
   },
   {
+    "id": "statut-peu-a-peu",
+    "type": "reglesOptionnelles",
+    "label": "Un nouveau Statut, peu à peu",
+    "citation": "GMB 33 l.31-33",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 15
+    },
+    "group": "Social",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Qui change de Carrière ou de Niveau garde son Échelon et son Standing : les nouveaux ne sont que son maximum. Il y monte d’un Point de Standing par semaine tenue. Sans effet si la règle « Conserver les apparences » est éteinte."
+  },
+  {
     "id": "social-statut-meme-echelon",
     "type": "reglesOptionnelles",
     "label": "Statut au sein d’un même Échelon",
