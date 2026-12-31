@@ -10,9 +10,9 @@ import { TAS_DE_RENOUVELLEMENT_MO, TETE_DE_LA_SUITE, empreinteDe } from './parti
 export const VARIABLE_SERVICE = 'WFRP_FILE_SERVICE'
 export const VARIABLE_JETON = 'WFRP_FILE_JETON'
 
-/** Durée visée d'un paquet, en ms, et celle prêtée à un fichier absent de la tête, qui n'y entre qu'à 3 s. Paramètres
- *  maison (#5041). */
-const PAQUET_MS = 60_000
+/** Durée visée d'un paquet, en ms, et celle prêtée à un fichier absent de la tête, qui n'y entre qu'à 3 s. GitHub n'admet que
+ *  200 créations d'entrée de cache par minute et par dépôt. Paramètres maison (#5041). */
+const PAQUET_MS = 120_000
 const FICHIER_COURT_MS = 3_000
 
 /** Les fichiers `ordre`, dans cet ordre, en paquets de `PAQUET_MS` au plus ; un fichier plus long est seul au sien. PURE. */
@@ -57,9 +57,10 @@ function reservationsDe(env, paquets) {
   return (nom) => reserver(acces, `${prefixe}-${nom}`)
 }
 
-/** La partie `i` peut-elle jouer à la file commune des `paquets` ? Non hors d'Actions, et quand le service ne répond pas. */
+/** L'ouverture de la file commune des `paquets` par la partie `i` : `prise`, elle y joue ; `refusee`, elle y a déjà joué dans cet
+ *  essai, et ce qu'elle y tenait est perdu ; `inconnue` ou `undefined`, il n'y a pas de file. */
 export async function ouvrirLaFile(env, { i }, paquets) {
-  return await reservationsDe(env, paquets)?.(`ouverture-${i}`) === 'prise'
+  return reservationsDe(env, paquets)?.(`ouverture-${i}`)
 }
 
 /** Ce que le lanceur lit de chaque paquet : les fichiers d'un paquet pris attendent leur verdict. */

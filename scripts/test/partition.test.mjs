@@ -127,6 +127,11 @@ test('jugerLeTravail (#8108) : un budget dépassé dans la suite entière se nom
   assert.deepEqual(refusDe({ a: 60_000, 'projets/neuf/a': 1_000 }, { commun: 1 }), ['projets/neuf'], 'un projet sans budget')
 })
 
+test('jugerLeTravail (#8108) : d’une relance d’un seul fichier court, ce que les autres essais ont joué ne se projette pas', () => {
+  const suite = ['neuf']
+  assert.deepEqual(jugerLeTravail({ neuf: 2_500 }, suite, { a: 60_000 }, { commun: 1 }).refus, [])
+})
+
 test('BUDGETS_DE_LA_SUITE (#8108) : leur somme tient dans le travail admis pour la suite', () => {
   const somme = Object.values(BUDGETS_DE_LA_SUITE).reduce((n, m) => n + m, 0)
   assert.ok(somme <= TRAVAIL_MAX_DE_LA_SUITE, `${somme} min pour ${TRAVAIL_MAX_DE_LA_SUITE}`)

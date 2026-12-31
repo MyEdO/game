@@ -45,6 +45,8 @@ test('relance partielle : un job hérité a commencé et terminé avant le nouve
   const archive = zip({ '0_branche.txt': 'relance' })
   assert.equal(projeterJournal(archive, jobs, { ...options, debutEssai }), 'branche\tUNKNOWN STEP\trelance')
   assert.throws(() => projeterJournal(archive, jobs, options), /journal absent ou incomplet.*suite 1\/3/)
+  const lu = projeterJournal(archive, jobs, { ...options, manquantsAdmis: true })
+  assert.ok(lu && !lu.includes('suite 1/3\t'), 'admis, le job sans journal n’a pas de ligne, les autres gardent les leurs')
   const encoreEnCours = { ...herite, completedAt: '2026-11-16T07:59:01Z' }
   assert.throws(() => projeterJournal(archive, [encoreEnCours, jobs[1]], { ...options, debutEssai }), /journal absent ou incomplet.*suite 1\/3/)
 })

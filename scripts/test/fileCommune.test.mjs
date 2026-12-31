@@ -63,10 +63,10 @@ async function jouer(racine, i, service, essai = 1, dejaVerts = []) {
   return { code, sortie, rendus: [...sortie.matchAll(/^ [✓❯] (\S+\.test\.ts) /gm)].map(([, f]) => f) }
 }
 
-test('paquetsDe : une minute au plus par paquet, dans l’ordre, un fichier plus long seul au sien', () => {
-  const tete = { long: 90_000, moyen: 50_000, petit: 10_000 }
+test('paquetsDe : deux minutes au plus par paquet, dans l’ordre, un fichier plus long seul au sien', () => {
+  const tete = { long: 150_000, moyen: 110_000, petit: 10_000 }
   assert.deepEqual(paquetsDe(['long', 'moyen', 'petit', 'court'], tete), [['long'], ['moyen', 'petit'], ['court']])
-  assert.deepEqual(paquetsDe(Array.from({ length: 21 }, (_, n) => `c${n}`), {}).map((p) => p.length), [20, 1])
+  assert.deepEqual(paquetsDe(Array.from({ length: 41 }, (_, n) => `c${n}`), {}).map((p) => p.length), [40, 1])
 })
 
 test('deux parties se partagent la suite : chaque fichier joué une fois, le rouge rendu par la sienne', { timeout: 60_000 }, async (t) => {
@@ -94,6 +94,23 @@ test('une partie arrivée quand tout est pris rend vert sans rien jouer ; un ess
   assert.deepEqual([vide.code, vide.rendus], [0, []], vide.sortie)
 })
 
+test('une partie reprise dans le même essai rejoue tout : ce qu’elle tenait est perdu', { timeout: 60_000 }, async (t) => {
+  const { url } = await serviceLocal(t)
+  const racine = depot(t)
+  await jouer(racine, 1, url)
+  const reprise = await jouer(racine, 1, url)
+  assert.deepEqual([reprise.code, reprise.rendus.length], [0, SUITE.length], reprise.sortie)
+})
+
+test('un fichier dont tout est sauté a son verdict : la partie rend vert', { timeout: 60_000 }, async (t) => {
+  const { url } = await serviceLocal(t)
+  const racine = depot(t)
+  writeFileSync(join(racine, 't4.test.ts'), "test.skip('4', () => {})")
+  const { code, sortie } = await jouer(racine, 1, url)
+  assert.equal(code, 0, sortie)
+  assert.match(sortie, new RegExp(`^\\[verts\\] ${SUITE.length}$`, 'm'))
+})
+
 test('service muet : la partie joue sa tranche ; relancée, tout ce qui n’est pas vert', { timeout: 60_000 }, async (t) => {
   const racine = depot(t)
   const muet = 'http://127.0.0.1:9/'
@@ -106,9 +123,9 @@ test('service muet : la partie joue sa tranche ; relancée, tout ce qui n’est 
 test('ouvrirLaFile : deux listes différentes ne partagent aucune clé, un accès absent ne demande rien', async (t) => {
   const { url, cles } = await serviceLocal(t)
   const env = { [VARIABLE_SERVICE]: url, [VARIABLE_JETON]: 'jeton', GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: '1' }
-  assert.equal(await ouvrirLaFile(env, { i: 1 }, [['a', 'b']]), true)
-  assert.equal(await ouvrirLaFile(env, { i: 1 }, [['a', 'b']]), false)
-  assert.equal(await ouvrirLaFile(env, { i: 1 }, [['a'], ['b']]), true)
-  assert.equal(await ouvrirLaFile({}, { i: 1 }, [['a']]), false)
+  assert.equal(await ouvrirLaFile(env, { i: 1 }, [['a', 'b']]), 'prise')
+  assert.equal(await ouvrirLaFile(env, { i: 1 }, [['a', 'b']]), 'refusee')
+  assert.equal(await ouvrirLaFile(env, { i: 1 }, [['a'], ['b']]), 'prise')
+  assert.equal(await ouvrirLaFile({}, { i: 1 }, [['a']]), undefined)
   assert.equal(cles.size, 2)
 })

@@ -379,11 +379,15 @@ export const SENTINELLES = [
  *  `logHeapUsage` (`BaseReporter.getModuleLog` de Vitest). */
 export const TAS_UTILISE = /(\d+) MB heap used/
 
-/** Le fichier dont Vitest rend le verdict et sa durée en ms, sur la ligne de module du même reporter. */
-export const FICHIER_RENDU = new RegExp(String.raw`[✓❯×↓] (\S+${SUFFIXE_SUITE}) \([^)]*\) (\d+)ms(?: |$)`)
+/** La ligne de MODULE du même reporter (`getModuleLog`, `getStateSymbol`), un espace de tête : son symbole (✓ réussi, × ou ❯ en
+ *  échec, ↓ sauté), le fichier, une suite (`SUFFIXE_SUITE`), et sa durée en ms, absente d'un fichier tout sauté. */
+export const FICHIER_RENDU = new RegExp(String.raw`^ ([✓×❯↓]) (\S+${SUFFIXE_SUITE}) \([^)]*\)(?: (\d+)ms)?(?: |$)`)
 
-/** La même ligne, d'un fichier sans test en échec. */
-export const FICHIER_VERT = new RegExp(String.raw`^ [✓↓] (\S+${SUFFIXE_SUITE}) \([^)]*\) \d+ms(?: |$)`)
+/** Le fichier vert d'une ligne de Vitest, sans test en échec, ou `null`. PURE. */
+export const fichierVertDe = (ligne) => {
+  const [, symbole, fichier] = FICHIER_RENDU.exec(ligne) ?? []
+  return symbole === '✓' || symbole === '↓' ? fichier : null
+}
 
 /** Le compte des erreurs qu'aucun test ne porte, au bilan de Vitest : rejet non rattrapé, worker perdu. */
 export const ERREURS_HORS_D_UN_TEST = /^\s*Errors\s+\d+ error/
@@ -560,8 +564,8 @@ const LENTEUR_MAX = 1.75
 const enMinutes = (ms) => `${(ms / 60_000).toFixed(1).replace('.', ',')} min`
 
 /** Travail de la suite entière par budget (`budgetDuFichier`), projeté d'une seule partie : ses fichiers à leur durée
- *  `normales`, ceux de `suite` joués ailleurs à leur durée de `tete`, et les autres, trop courts pour elle, à la durée moyenne
- *  des courts que la partie a joués dans toute la suite. PURE. */
+ *  `normales`, ceux de `suite` joués ailleurs à leur durée de `tete`, et ceux qu'elle ne nomme pas, trop courts, à la moyenne
+ *  des courts de cette partie. PURE. */
 function travailParBudget(normales, suite, tete) {
   const mesures = new Map(normales)
   const courts = normales.filter(([chemin]) => !tete[chemin])

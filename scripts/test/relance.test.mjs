@@ -11,7 +11,7 @@ const job = (name, ...rouges) => ({ name, steps: ['Run npm test', 'Arbre inchang
 test('vertsDuJournal : les verts d’une partie qui a soldé, le rouge de ses fichiers compris', () => {
   const journal = journalDe({
     'suite 1/3': [vert('a.test.ts'), ' ❯ b.test.ts (3 tests | 1 failed) 12ms', '   ✓ un test qui nomme c.test.ts (1) 3ms', '[verts] 1'],
-    'filet 2/3': [vert('d.test.ts'), ' ↓ e.test.ts (2 tests | 2 skipped) 1ms', '[verts] 2'],
+    'filet 2/3': [vert('d.test.ts'), ' ↓ e.test.ts (2 tests | 2 skipped)', '[verts] 2'],
   })
   assert.deepEqual(vertsDuJournal(journal, [job('suite 1/3', 'Run npm test'), job('filet 2/3')]), ['a.test.ts', 'd.test.ts', 'e.test.ts'])
 })

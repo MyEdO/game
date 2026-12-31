@@ -35,7 +35,7 @@ import {
   separerArguments,
   cheminsGlobSuspects,
   FICHIER_RENDU,
-  FICHIER_VERT,
+  fichierVertDe,
   ERREURS_HORS_D_UN_TEST,
   jugerLeTravail,
   SILENCE_MAX_MS,
@@ -204,11 +204,11 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     derniereLigne = Date.now()
     const rendu = ligne.match(FICHIER_RENDU)
     if (rendu) {
-      sansVerdict.delete(rendu[1])
-      durees[rendu[1]] = Number(rendu[2])
+      sansVerdict.delete(rendu[2])
+      durees[rendu[2]] = Number(rendu[3] ?? 0)
     }
-    const vert = ligne.match(FICHIER_VERT)
-    if (vert) verts.add(vert[1])
+    const vert = fichierVertDe(ligne)
+    if (vert) verts.add(vert)
     if (ERREURS_HORS_D_UN_TEST.test(ligne)) erreurHorsDUnTest = true
     const sort = ligne.match(SORT_D_UN_PAQUET)
     if (sort) paquetsVus.add(sort[1])
@@ -234,7 +234,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
 
   /** Un test qui tourne sans fin tient son worker et tait Vitest : la partie s'arrête sur les noms, sans attendre le plafond du job. */
   const veillerAuSilence = () => {
-    if (arret || !sansVerdict.size || Date.now() - derniereLigne < silenceMaxMs) return
+    if (arret || !(sansVerdict.size || paquetsVus.size < paquets.length) || Date.now() - derniereLigne < silenceMaxMs) return
     const ligne = `[partie] Vitest muet depuis ${Math.round(silenceMaxMs / 60_000)} min, fichier(s) sans verdict : ${[...sansVerdict].slice(0, 20).join(', ')}`
     process.stderr.write(`${ligne}\n`)
     ecrireCapture(`${ligne}\n`)
@@ -333,7 +333,6 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
       observer(refus, true)
       return 1
     }
-    const entiere = suite
     const zone = env[VARIABLE_ZONE]
     if (zone) {
       let selection
@@ -363,13 +362,16 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
       ecrireCapture(ligneProuves)
       suite = suite.filter((f) => !prouves.has(f))
     }
+    let ouverture
     if (env[VARIABLE_JETON] && suite.length) {
       const lireEnvironnement = (f) => environnementDe(fs.readFileSync(path.join(RACINE, f), 'utf8'))
       const enPaquets = paquetsDe(grouperParEnvironnement(lourdsDAbord(suite, (f) => f), lireEnvironnement))
-      if (await ouvrirLaFile(env, PARTIE, enPaquets)) paquets = enPaquets
+      ouverture = await ouvrirLaFile(env, PARTIE, enPaquets)
+      if (ouverture === 'prise') paquets = enPaquets
     }
-    // Une relance sans file joue tout ce qui reste : sa partie est peut-être la seule relancée.
-    const tranche = trancher(suite, paquets.length || Number(env.GITHUB_RUN_ATTEMPT) > 1 ? { i: 1, k: 1 } : PARTIE)
+    // Relancée sans file, ou reprise dans le même essai, une partie joue tout ce qui reste : aucune autre ne le lui doit.
+    const seule = Number(env.GITHUB_RUN_ATTEMPT) > 1 || ouverture === 'refusee'
+    const tranche = trancher(suite, paquets.length || seule ? { i: 1, k: 1 } : PARTIE)
     const ligne = paquets.length
       ? `[file] ${suite.length} fichier(s) en ${paquets.length} paquet(s), à partager entre ${PARTIE.k} parties · empreinte ${tranche.empreinte}\n`
       : `[partie] ${PARTIE.i}/${PARTIE.k} : ${tranche.fichiers.length} fichier(s) sur ${suite.length}` +
@@ -392,7 +394,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     derniereLigne = Date.now()
     const joue = await lancer(['--config', ecrireConfig('partie', tranche.fichiers), ...ARGV])
     const rendus = Object.keys(durees).length
-    const { bilan, refus } = jugerLeTravail(durees, entiere)
+    const { bilan, refus } = jugerLeTravail(durees, suite)
     if (paquetsVus.size < paquets.length) refus.push(`${paquets.length - paquetsVus.size} paquet(s) ni pris ni laissé(s)`)
     if (sansVerdict.size) refus.push(`fichier(s) sans verdict : ${[...sansVerdict].slice(0, 20).join(', ')}`)
     // Une relance s'appuie sur ces verts (`vertsDuJournal`) : aucun quand le rouge ne tient pas aux seuls fichiers.

@@ -1,7 +1,7 @@
 // LA RELANCE D'UNE PARTIE (#5041) : sous la file commune, une partie relancée seule ne sait pas d'avance ce que les autres ont
 // joué. Elle le lit au journal des essais précédents de sa course, au même commit, et ne joue que ce qui n'y est pas vert.
 import { essaiDe, lignesDuJournal } from '../guards/lib/coursesCi.mjs'
-import { FICHIER_VERT } from './partition.mjs'
+import { fichierVertDe } from './partition.mjs'
 
 /** Le job d'une partie : `suite i/K` (`suite.yml`, `ci.yml`), `filet i/K` (`filet-de-main.yml`). */
 const JOB_D_UNE_PARTIE = /^(?:suite|filet) \d+\/\d+$/
@@ -16,8 +16,8 @@ export function vertsDuJournal(journal, jobs) {
   const soldes = {}
   for (const { job, texte } of lignesDuJournal(journal)) {
     if (!JOB_D_UNE_PARTIE.test(job) || !sains.has(job)) continue
-    const vert = FICHIER_VERT.exec(texte)
-    if (vert) (verts[job] ??= []).push(vert[1])
+    const vert = fichierVertDe(texte)
+    if (vert) (verts[job] ??= []).push(vert)
     const solde = SOLDE.exec(texte)
     if (solde) soldes[job] = Number(solde[1])
   }
@@ -29,7 +29,7 @@ export function vertsDesEssaisPrecedents(env, cwd, essai = essaiDe) {
   const verts = new Set()
   for (let attempt = 1; attempt < Number(env.GITHUB_RUN_ATTEMPT ?? 1); attempt++) {
     const lu = essai({ cwd, id: Number(env.GITHUB_RUN_ID), attempt })
-    const journal = lu.disponible ? lu.valeur.journal({ echecsSeuls: false }) : lu
+    const journal = lu.disponible ? lu.valeur.journal({ echecsSeuls: false, manquantsAdmis: true }) : lu
     if (journal.disponible) for (const f of vertsDuJournal(journal.valeur, lu.valeur.jobs)) verts.add(f)
   }
   return verts
