@@ -70,11 +70,11 @@ export function mancheCoupee(jointures: readonly [Jointure, Jointure, Jointure],
       + de('avant-bras', trait(`M${b(auBord, pr * 1.35)}L${b(auBord, -pr * 1.35)}`, ENCRE, 2.4) + trait(`M${b(auBord, pr * 1.2)}L${b(auBord, -pr * 1.2)}`, '#e4dcc8', 1.3));
   }
   if (coupe === 'amples') {
-    const R = pr * 3, creux = `M${b(0.54, R)}Q${b(0.68, R * 0.2)} ${b(0.54, -R)}Q${b(0.4, -R * 0.2)} ${b(0.54, R)}Z`;
+    const R = Math.min(pr * 3, 0.7 * Math.hypot(px - cx, py - cy)), creux = `M${b(0.54, R)}Q${b(0.68, R * 0.2)} ${b(0.54, -R)}Q${b(0.4, -R * 0.2)} ${b(0.54, R)}Z`;
     const pan = `M${b(-0.2, cr)}Q${b(0.2, cr * 1.05)} ${b(0.54, R)}Q${b(0.68, R * 0.2)} ${b(0.54, -R)}Q${b(0.2, -cr * 1.1)} ${b(-0.2, -cr)}Z`;
     return manche([epaule, coude, [n(cx + 0.3 * (px - cx)), n(cy + 0.3 * (py - cy)), n(cr * 0.98)]], etoffe, emmanchure, de)
       + de('avant-bras', p(pan, etoffe, contour) + p(`M${b(-0.2, 0)}Q${b(0.28, cr * 0.2)} ${b(0.6, R * 0.2)}L${b(0.54, R)}Q${b(0.2, cr * 1.05)} ${b(-0.2, cr)}Z`, ombre, 'opacity=".6"') + trait(`M${b(0.08, -cr * 0.3)}L${b(0.46, -R * 0.4)}M${b(0.16, cr * 0.4)}L${b(0.48, R * 0.45)}`, pli, 0.5)
-        + p(creux, assombrir(etoffe, 0.3), contour) + trait(`M${b(0.48, R * 0.94)}Q${b(0.62, R * 0.2)} ${b(0.48, -R * 0.94)}`, doublure, 1.1)
+        + p(creux, assombrir(etoffe, 0.3), contour) + trait(`M${b(0.48, R * 0.8)}Q${b(0.62, R * 0.17)} ${b(0.48, -R * 0.8)}`, doublure, 1.1)
         + p(`M${b(0.54, pr)}L${b(0.9, pr)}L${b(0.9, -pr)}L${b(0.54, -pr)}Z`, assombrir(peau, 0.9), '') + trait(`M${b(0.54, pr)}L${b(0.9, pr)}M${b(0.54, -pr)}L${b(0.9, -pr)}`, ENCRE, 0.8));
   }
   /** Où l'étoffe s'arrête sur le bras : déchirée à mi-bras, ou roulée au-dessus du coude. */

@@ -1942,6 +1942,9 @@
      },
      "pretre-guerrier-5e": {
       "id": "habit-de-soeur-de-sigmar"
+     },
+     "nonne": {
+      "id": "habit-de-nonne-de-sigmar"
      }
     }
    },
@@ -5478,6 +5481,94 @@
      "ceinture",
      "insigne",
      "bottes"
+    ]
+   },
+   {
+    "id": "habit-de-nonne-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-gris"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    },
+    "coiffure": {
+     "id": "crane-rase"
+    },
+    "variantesPieces": {
+     "bottes": {
+      "id": "souliers"
+     },
+     "voile": {
+      "id": "voile-et-guimpe"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-nonne-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-nonne-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "bottes",
+     "ceinture",
+     "insigne",
+     "voile"
+    ]
+   },
+   {
+    "id": "habit-de-nonne-de-sigmar-au-voile-clair",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar au voile clair",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-lie-de-vin"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
+    "coiffure": {
+     "id": "crane-rase"
+    },
+    "variantesPieces": {
+     "bottes": {
+      "id": "souliers"
+     },
+     "voile": {
+      "id": "voile-et-guimpe"
+     },
+     "ceinture": {
+      "id": "cordeliere"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-nonne-de-sigmar-au-voile-clair",
+    "type": "garde-robe",
+    "label": "Habit de Nonne de Sigmar au voile clair",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-nonne-de-sigmar-au-voile-clair",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "bottes",
+     "ceinture",
+     "insigne",
+     "voile",
+     "parchemins-de-ceinture"
     ]
    },
    {
