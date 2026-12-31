@@ -15,9 +15,10 @@ import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { EntreeVivante } from '../data/schemas/datasets';
 
 const descRef = adresseDeTest('livre-de-test');
-const AVEC_SECRETS: EntreeDuDataset<'pregens'> = {
+const AVEC_SECRETS: EntreeVivante<EntreeDuDataset<'pregens'>> = {
   ...PRETIRE_DE_TEST,
   richesse: { monnaie: 'brass', count: { fixed: 0 } },
   secrets: {
