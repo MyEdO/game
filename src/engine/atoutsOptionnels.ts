@@ -22,11 +22,11 @@ function atoutsOptionnelsDe(
   };
 }
 
-/** Le choix de ne payer aucun Atout de la munition, ou de n'en prendre aucun du profil. ADE I 41 l.80 ; TOS 19 l.46 */
+/** Le choix de ne payer aucun Atout de la munition, ou de n'en prendre aucun du profil. ADE I 41 l.82 ; TOS 19 l.46 */
 export const SANS_ATOUT = 'aucun';
 
 /** Ce que le tireur choisit avant son Test : les Atouts optionnels du profil, ou aucun s'il l'admet, ou de payer ceux de sa munition (`qualite`
- *  absente : aucun) ; un chargeur entamé garde le sien. AA 48 l.59-67 ; ADE I 41 l.80 ; Lustria 38 l.23 */
+ *  absente : aucun) ; un chargeur entamé garde le sien. AA 48 l.59-67 ; ADE I 41 l.82 ; Lustria 38 l.23 */
 export function atoutsAChoisir(c: Combatant, arme: Weapon, cat: Catalogue): { id: string; qualite?: QualityInstance; payant?: true }[] {
   if (arme.atoutOptionnel === undefined) return [];
   if (arme.atoutsPayants) return [{ id: SANS_ATOUT }, ...arme.atoutsPayants.map((qualite) => ({ id: qualite.id, qualite, payant: true as const }))];
@@ -36,7 +36,7 @@ export function atoutsAChoisir(c: Combatant, arme: Weapon, cat: Catalogue): { id
     .filter((o) => atoutEntame === undefined || o.id === atoutEntame);
 }
 
-/** L'Atout que ce coup paie d'une munition par cible. ADE I 41 l.80 */
+/** L'Atout que ce coup paie d'une munition par cible. ADE I 41 l.82 */
 export const atoutPayeDuCoup = (arme: Weapon): string | undefined =>
   arme.atoutsPayants?.find((q) => q.id === arme.atoutOptionnel)?.id;
 

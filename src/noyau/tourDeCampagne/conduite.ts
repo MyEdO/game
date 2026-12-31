@@ -7,6 +7,7 @@ import type { ButDeCampagne } from '../../engine/journal';
 import type { ConditionCondCtx } from '../../data/schemas/grammaire/campagne';
 import { ciblesDuGrief, griefsDuMonde, leseDuSite } from '../griefs';
 import { compagnieParId, effectifDeLaCompagnie, hommesDebout } from '../compagnies';
+import { lieuPretendu } from '../pretentions';
 import { kmDeLaRoute } from '../mesureDesRoutes';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, profilDeVoyageDeLaRoute, routesFrom } from '../worldMap';
 import { saisonDeLaRoute } from '../meteoDeLaRoute';
@@ -22,6 +23,7 @@ import type { Preparatif } from '../preparatifs';
 import { previsionsDeTrajet } from '../previsionsDeTrajet';
 import type { TronconPaye } from '../previsionsDeTrajet';
 import { livraisonDe } from '../convoi';
+import { gagesAVenir } from '../gages';
 import { objectifsEnCours } from '../partyFlow';
 import { impunite, lieuxAPatrouiller } from '../justiceDuTour';
 import { chassesDe, lieuxDeLaCible } from '../mandats';
@@ -133,6 +135,19 @@ export function lieuxDuGrief(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie
   }))].filter((x): x is IdDeLieu => x !== undefined);
 }
 
+/** Le foyer de la mission qui a levé la compagnie `c`, un grief (`pilotage.grief`) ou une prétention (`pilotage.pretention`) ; `undefined` : aucune. PUR. */
+export const foyerDeLaMission = ({ pilotage }: Compagnie): IdDeLieu | undefined => pilotage?.grief?.site ?? pilotage?.pretention?.site;
+
+/** Les lieux que vise la mission de la compagnie `c` : ceux de son grief (`lieuxDuGrief`), ou celui qu'elle vient prendre ou garde (`lieuPretendu`) ;
+ *  `undefined` : aucune mission active. PUR. */
+export function lieuxDeLaMission(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): IdDeLieu[] | undefined {
+  const pretendu = lieuPretendu(s, c);
+  return lieuxDuGrief(s, c) ?? (pretendu === undefined ? undefined : [pretendu]);
+}
+
+/** La mission de la compagnie `c` est-elle finie : plus un lieu à viser (`lieuxDeLaMission`). PUR. */
+export const missionFinie = (s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean => foyerDeLaMission(c) !== undefined && lieuxDeLaMission(s, c) === undefined;
+
 /** Le mode où l'IA fait voyager la compagnie `id` par la route `route` depuis `depart`, à l'allure `heuresParJour` : parmi
  *  ses modes et sur ses bateaux (`faconsDeLaCompagnie`), l'arrivée la plus tôt (`minuteDeMarche` au plan du devis, `devisDeMarche`), puis le passage
  *  le moins cher, puis l'ordre des modes. Plan § 3.18 ; aucun dé. PUR. */
@@ -186,7 +201,7 @@ export const PART_DES_VIVRES = 1 / 2;
 
 /** Ce que la compagnie `id` prévoit avant de marcher vers le motif `motif`, le sien par défaut : les prévisions
  *  (`previsionsDeTrajet`) du chemin du lieu du motif (`cheminVers`), d'un tour sur place et, hors repli, du retour ; l'argent
- *  qu'elle garde (`frais`), ses passages, ses péages et la réserve de son profil (`ordres.reserve`), et les notes de ses haltes
+ *  qu'elle garde (`frais`), ses passages, ses péages, les gages de ses gens d'ici à son arrivée, un tour au moins (`gagesAVenir`), et la réserve de son profil (`ordres.reserve`), et les notes de ses haltes
  *  (`auberges`) ; et des
  *  sortes que son profil juge indispensables (`ordres.preparation`), dans son ordre, leurs `preparatifs`. `undefined` sans
  *  profil qui en juge. PUR. MyEdO/game#5602 */
@@ -195,11 +210,12 @@ export function previsionsDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie,
   const depuis = c?.position?.lieu;
   const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
   if (depuis === undefined || !motif || !ordres?.preparation?.length) return undefined;
-  const { preparatifs, passages, peages, auberges } = previsionsDeTrajet(s, { compagnie: id }, {
+  const { jours, preparatifs, passages, peages, auberges } = previsionsDeTrajet(s, { compagnie: id }, {
     aller: cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour), sejour: joursDuTour(s),
     retour: motif.but === 'replier' ? [] : cheminVers(s, id, motif.cible.lieu, depuis, ordres.heuresParJour),
   });
-  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(passages + peages + (ordres.reserve ?? 0)), auberges: Math.ceil(auberges) };
+  const { total } = gagesAVenir({ party: effectifDeLaCompagnie(s, id), gameTime: s.gameTime, catalogue: s.catalogue }, Math.max(jours, joursDuTour(s)));
+  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(passages + peages + toBrass(total) + (ordres.reserve ?? 0)), auberges: Math.ceil(auberges) };
 }
 
 /** Les buts qu'une bande de l'IA ne sert que chez elle, sous `ReglageDuTour.depuisLeCamp`. Valeur maison. MyEdO/game#7875 */

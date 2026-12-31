@@ -6,8 +6,7 @@ import { snapshotSave } from '../../src/noyau/index';
 
 /** Les jeux qui se rejouent, par le nom que la commande attend : le module et l'export de chacun. */
 const JEUX = Object.freeze([
-  { nom: 'skeggi', module: '../../projets/lustrie/skeggi.ts', jeu: 'contenu' },
-  { nom: 'lustrie', module: '../../projets/lustrie/partie.ts', jeu: 'JEU' },
+  { nom: 'lustrie', module: '../../projets/lustrie/skeggi.ts', jeu: 'contenu' },
   { nom: 'ubersreik', module: '../../projets/ubersreik/contenu.ts', jeu: 'contenu' },
   { nom: 'chroniques', module: '../../projets/chroniques/contenu.ts', jeu: 'contenu' },
   { nom: 'malepierre', module: '../../projets/malepierre/partie.ts', jeu: 'JEU' },

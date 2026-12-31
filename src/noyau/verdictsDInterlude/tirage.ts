@@ -111,11 +111,12 @@ export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tabl
   return permise && s.interlude?.inversion === undefined && inverse !== roll ? inverse : undefined;
 }
 
-/** Les tables que tire le groupe après les Événements de l'état `s` (`tirageDuGroupe`) et qu'il n'a pas tirées cet interlude, et
+/** Les tables que tire le groupe après les Événements de l'état `s` (`tirageDuGroupe`), à l'interlude qui ouvre la période, et qu'il n'a pas tirées cet interlude, et
  *  ce que chacune ajoute à son dé : les Ambitions de ses sortes accomplies moins celles que nul n'a accomplies et qui sont
  *  perdues depuis le dernier interlude (`Jeu.ambitionsSoldees`), chacune comptée une fois, dans sa borne. LSS 48 l.39 */
 export function tablesDuGroupe(s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; mod: number }[] {
   const cat = catalogueDu(s);
+  if (s.entreDeuxAventures && s.entreDeuxAventures.ouverte !== s.gameTime) return [];
   return collectionDuCatalogue('effectTables', cat).flatMap(({ id, tirageDuGroupe }) => {
     if (!tirageDuGroupe || s.interlude?.tablesTirees?.includes(id) || !evalCondition(tirageDuGroupe.when, conditionCtxDe(s), cat)) return [];
     const { modDesAmbitions } = tirageDuGroupe;

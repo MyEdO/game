@@ -1,12 +1,12 @@
 """Données du Bureau des Douanes d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.68-90 : la taxe des bateaux (`guichet-a-claire-voie`), les cargaisons (`fleau-a-ballots`,
+D'après le BIU 12 l.25-36 : la taxe des bateaux (`guichet-a-claire-voie`), les cargaisons (`fleau-a-ballots`,
 `etalons-de-mesure`), l'eau-de-vie de Bretonnie et les biens confisqués (`eau-de-vie-saisie`, `ballots-sous-scelles`), les taxes du duché
 (`coffre-a-claire-voie`). L'aigle de la façade (`aigle-de-pierre`), le guichet et le coffre suivent l'étude des Douanes."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.68-90",)
+REFERENCES = ("BIU 12 l.25-36",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

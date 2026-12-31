@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DESSINS_DES_MOTIFS, SEMIS_DES_MOTIFS } from '../data/schemas/motifs';
-import { DECOR_DU_PLAN_VIDE, decorDuPlan, semerLaZone, traceDansLaMer, type ZoneSemee } from './decorDeCarte';
+import { DECOR_DU_PLAN_VIDE, decorDuPlan, joignableParLaMer, merDuDecor, semerLaZone, traceDansLaMer, type ZoneSemee } from './decorDeCarte';
 import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import { CADRE } from './worldMap';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -148,5 +148,12 @@ describe('la route de mer tracée dans la mer (`traceDansLaMer`)', () => {
     const apres = structuredClone(MER);
     traceDansLaMer(apres, B, C);
     expect(traceDansLaMer(apres, A, B)).toEqual(frais);
+  });
+
+  it('deux points se joignent dans une même mer, pas d’un bassin à l’autre ; d’un port hors de toute mer, tout point se joint (MyEdO/game#7026)', () => {
+    const bassin = (id: string, x: number) => ({ id, motif: 'eau/mer' as const, graine: 1, contour: [{ x, y: 10 }, { x: x + 20, y: 10 }, { x: x + 20, y: 60 }, { x, y: 60 }] });
+    const mer = merDuDecor({ poses: [], traces: [], zones: [bassin('ouest', 5), bassin('est', 75)] });
+    const au = (x: number, y: number) => ({ x: (x / 100) * CADRE.w, y: (y / 100) * CADRE.h });
+    expect([joignableParLaMer(mer, au(15, 20), au(15, 50)), joignableParLaMer(mer, au(15, 20), au(85, 50)), joignableParLaMer(mer, au(50, 95), au(85, 50))]).toEqual([true, false, true]);
   });
 });

@@ -1,0 +1,13 @@
+{
+  "model": "decor--cible-d-archerie.glb",
+  "model_sha256": "ac32bb84aa0321e90761147fc2b6cc742b347800d6631e3a39ee8ce50b6e9a2a",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

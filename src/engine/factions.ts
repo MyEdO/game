@@ -80,6 +80,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly echelonDuLieu?: StatusTier;
   readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
   readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
+  readonly ruinesAnnoncees: Readonly<Partial<Record<IdDeLieu, true>>>;
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   /** Ce que la guerre a fait de chaque lieu (`paysDuLieu`). MyEdO/game#7713 */
   readonly pays: (lieu: IdDeLieu) => EffetsDuPays;
@@ -230,6 +231,10 @@ export function tenantDe(etat: Pick<MondeEnLecture, 'worldMap' | 'tenants'>, ref
   const cle = cleDuNoeud(ref);
   return cle in etat.tenants ? etat.tenants[cle] ?? null : noeudDe(etat.worldMap, ref)?.tenant ?? null;
 }
+
+/** L'établissement `etablissement` du lieu `lieu` est-il tenu par le groupe (`tenuParLeGroupe`) : qui n'a pas de tenant à lui suit son lieu. */
+export const etablissementDuGroupe = (monde: Pick<MondeEnLecture, 'worldMap' | 'tenants'> & VueDuGroupe, lieu: IdDeLieu, etablissement: EtablissementCompte['id']): boolean =>
+  tenuParLeGroupe(monde, tenantDe(monde, { lieu, etablissement }) ?? tenantDe(monde, { lieu }));
 
 /** Le nombre de lieux que tient chaque faction tenante sur la carte du monde `monde` (`tenantDe`, le lieu seul, jamais ses
  *  établissements) ; une alliée n'y compte pas pour elle. MyEdO/game#7430 */

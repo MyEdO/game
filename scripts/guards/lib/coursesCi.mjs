@@ -451,7 +451,7 @@ export function essaiDe({ cwd = process.cwd(), id, attempt = null, spawn = spawn
   if (status !== 'completed' || !Array.isArray(jobs))
     return indisponible(`${libelle} : jobs illisibles ou tentative non terminée`)
 
-  function journal({ echecsSeuls }) {
+  function journal({ echecsSeuls, manquantsAdmis }) {
     if (echecsSeuls && !jobs.some((job) => estEchecDuJournal(job?.conclusion))) return fait('')
 
     const chemin = `${cheminDeCourse(id)}/attempts/${essai.valeur}/logs`
@@ -462,7 +462,7 @@ export function essaiDe({ cwd = process.cwd(), id, attempt = null, spawn = spawn
     }
     try {
       const debutEssai = essai.valeur > 1 ? Date.parse(startedAt) : NaN
-      return fait(projeterJournal(archive.valeur, jobs, { echecsSeuls, estRouge: estEchecDuJournal, debutEssai }))
+      return fait(projeterJournal(archive.valeur, jobs, { echecsSeuls, estRouge: estEchecDuJournal, debutEssai, manquantsAdmis }))
     } catch (e) {
       return indisponible(`${libelle} : journal illisible — ${e.message}`)
     }

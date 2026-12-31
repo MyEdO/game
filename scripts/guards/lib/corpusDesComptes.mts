@@ -72,6 +72,7 @@ import { scanAll, SOURCE_FORMAT } from '../../raw/check-source-format.mjs';
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
 import { estFichierVitest } from './fichierVitest.mjs';
 import { cheminsDeDocument } from './cheminsDeSchema.mts';
+import { superviserProcessus } from './superviserProcessus.mjs';
 
 /** Les clés de PREMIER niveau du payload de chaque op de `opDefs` dont le schéma, ouvert de ses enveloppes
  *  (`ouverts`), est une feuille `idDe` (`estFeuilleDId`) : la référence À PLAT (`DETTE_OPS`). */
@@ -256,7 +257,7 @@ export function detecteurDuCommit(depot: Depot, sha: string): Detecteur {
 }
 
 /** La première ligne d'erreur d'un processus enfant : la première `…Error`, sinon la dernière ligne de son stderr. */
-const premiereErreur = (vu: SpawnSyncReturns<string>): string =>
+const premiereErreur = (vu: Pick<SpawnSyncReturns<string>, 'stderr'>): string =>
   (vu.stderr ?? '').split('\n').find((l) => /^\w*Error\b/.test(l)) ?? (vu.stderr ?? '').trim().split('\n').slice(-1)[0];
 
 /** La génération du code d'une image : le `genererCode` de SON `scripts/docs/build-all.mjs` (argv[1]), cwd = l'image. */
@@ -290,24 +291,27 @@ function poserCeQueLisentLesGenerateurs(depot: Depot, sha: string, dossier: stri
   if (dossiers.length) ecrireDeLImage(depot, sha, dossier, dossiers);
 }
 
+/** `args` joué par Node dans l'image `dossier`, sous supervision : les deux bornes se mesurent en même temps, et un signal reçu
+ *  par la porte arrête toute la descendance puis la porte elle-même. */
+async function jouerDansLImage(dossier: string, args: readonly string[], env: NodeJS.ProcessEnv, ce: string): Promise<string> {
+  const vu = await superviserProcessus({ commande: process.execPath, args, cwd: dossier, env });
+  if (vu.error) throw new Error(`${ce} : ${vu.error.message}`);
+  if (vu.status !== 0) throw new MesureImpossible(`${ce} en échec (${vu.status ?? vu.signal}) — ${premiereErreur(vu)}`);
+  return vu.stdout;
+}
+
 /** Les cibles de code de l'image `dossier` du commit `sha`, produites par le `scripts/` qui y est posé
  *  (`GENERATION_DE_L_IMAGE`) sous ses `dependances`, dans un processus enfant. */
-function genererLesCibles(depot: Depot, sha: string, dossier: string, dependances: string, configuration: string): void {
+async function genererLesCibles(depot: Depot, sha: string, dossier: string, dependances: string, configuration: string): Promise<void> {
   relierLesDependances(dossier, dependances);
   poserCeQueLisentLesGenerateurs(depot, sha, dossier, configuration);
-  const vu = spawnSync(process.execPath, ['--input-type=module', '-e', GENERATION_DE_L_IMAGE, pathToFileURL(join(dossier, 'scripts/docs/build-all.mjs')).href], {
-    cwd: dossier, env: envDeGeneration(), encoding: 'utf8', maxBuffer: 1 << 28,
-  });
-  if (vu.status !== 0) throw new MesureImpossible(`${configuration} : génération en échec (${vu.status ?? vu.signal}) — ${premiereErreur(vu)}`);
+  await jouerDansLImage(dossier, ['--input-type=module', '-e', GENERATION_DE_L_IMAGE, pathToFileURL(join(dossier, 'scripts/docs/build-all.mjs')).href], envDeGeneration(), `${configuration} : génération`);
 }
 
 /** Les comptes de l'image posée sous `dossier`, mesurés DANS l'image : ses defs, sa grammaire, son `OP_DEFS`. */
-function mesurerImage(dossier: string, configuration: string): Comptes {
-  const vu = spawnSync(process.execPath, [join(RACINE, 'node_modules/tsx/dist/cli.mjs'), POINT_D_ENTREE], {
-    cwd: dossier, encoding: 'utf8', maxBuffer: 1 << 28,
-  });
-  if (vu.status !== 0) throw new MesureImpossible(`${configuration} : mesure en échec (${vu.status ?? vu.signal}) — ${premiereErreur(vu)}`);
-  return new Map(JSON.parse(vu.stdout) as [string, EntreeDeCompte[]][]);
+async function mesurerImage(dossier: string, configuration: string): Promise<Comptes> {
+  const lu = await jouerDansLImage(dossier, [join(RACINE, 'node_modules/tsx/dist/cli.mjs'), POINT_D_ENTREE], process.env, `${configuration} : mesure`);
+  return new Map(JSON.parse(lu) as [string, EntreeDeCompte[]][]);
 }
 
 /** L'image de chaque commit, générée par son propre code, une fois par processus : son dossier, ou la raison de son
@@ -326,13 +330,13 @@ function effacerALaSortie(): void {
 
 /** Le dossier de l'image de `sha` : `DE_L_IMAGE` et `DU_DETECTEUR` de `sha`, ses cibles de code produites par SON
  *  `genererCode` (`genererLesCibles`). */
-function imageGeneree(depot: Depot, sha: string, configuration: string): ImageGeneree {
+async function imageGeneree(depot: Depot, sha: string, configuration: string): Promise<ImageGeneree> {
   if (!IMAGES_GENEREES.has(sha)) {
     effacerALaSortie();
     const dossier = dossierDImage();
     try {
       ecrireDeLImage(depot, sha, dossier, [...DE_L_IMAGE, ...DU_DETECTEUR]);
-      genererLesCibles(depot, sha, dossier, dependancesDe(depot, sha), configuration);
+      await genererLesCibles(depot, sha, dossier, dependancesDe(depot, sha), configuration);
       IMAGES_GENEREES.set(sha, { dossier });
     } catch (e) {
       rmSync(dossier, { recursive: true, force: true });
@@ -409,9 +413,9 @@ function scissionsDe(depot: Depot, shaBase: string, shaTete: string): ReadonlyMa
 /** Les comptes de `sha` sous les cibles de SON image (`imageGeneree`), le code du `detecteur` posé à la place du sien,
  *  sur le classement de l'image qu'une pose précédente a pu recouvrir ; ses modules générés aux chemins que déclare
  *  l'image (`CIBLES_DECLAREES`). */
-function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Comptes {
+async function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Promise<Comptes> {
   const configuration = `${sha.slice(0, 9)} sous les cibles de l’image`;
-  const image = imageGeneree(depot, sha, configuration);
+  const image = await imageGeneree(depot, sha, configuration);
   const empreinte = `${detecteur.empreinte()}\u0000${JSON.stringify(deplacements)}`;
   // Seule la dernière pose réussie est réutilisable, sous ses déplacements : une pose intermédiaire peut laisser d’autres fichiers dans l’image.
   if (image.derniereMesure?.empreinte === empreinte) return image.derniereMesure.comptes;
@@ -426,7 +430,7 @@ function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Dete
   relierLesDependances(dossier, detecteur.dependances());
   const poses = poserLesDeplacements(dossier, deplacements);
   try {
-    const comptes = mesurerImage(dossier, configuration);
+    const comptes = await mesurerImage(dossier, configuration);
     image.derniereMesure = { empreinte, comptes };
     return comptes;
   } finally {
@@ -435,7 +439,7 @@ function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Dete
 }
 
 /** Les comptes de `sha` sous les cibles des générateurs du `detecteur` : `DE_L_IMAGE` de `sha`, le code du `detecteur`. */
-function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Comptes {
+async function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Promise<Comptes> {
   const configuration = `${sha.slice(0, 9)} sous les cibles du détecteur`;
   const dossier = dossierDImage();
   try {
@@ -443,8 +447,8 @@ function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: D
     detecteur.poser(dossier);
     poserLesDeclarations(depot, sha, dossier);
     poserLesDeplacements(dossier, deplacements);
-    genererLesCibles(depot, sha, dossier, detecteur.dependances(), configuration);
-    return mesurerImage(dossier, configuration);
+    await genererLesCibles(depot, sha, dossier, detecteur.dependances(), configuration);
+    return await mesurerImage(dossier, configuration);
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }
@@ -453,17 +457,17 @@ function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: D
 /** Les comptes du commit `sha` sous `detecteur`, une fois par processus : sous les cibles de l'image, sinon sous celles
  *  du détecteur ; les deux impossibles, les deux raisons. */
 const COMPTES_PAR_MESURE = new Map<string, Comptes>();
-function comptesDuCommit(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Comptes {
+async function comptesDuCommit(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Promise<Comptes> {
   const cle = `${detecteur.cle}\u0000${sha}`;
   const connus = COMPTES_PAR_MESURE.get(cle);
   if (connus) return connus;
   let comptes: Comptes;
   try {
-    comptes = mesurerSousLesCiblesDeLImage(depot, sha, detecteur, deplacements);
+    comptes = await mesurerSousLesCiblesDeLImage(depot, sha, detecteur, deplacements);
   } catch (e) {
     if (!(e instanceof MesureImpossible)) throw e;
     try {
-      comptes = mesurerSousLesCiblesDuDetecteur(depot, sha, detecteur, deplacements);
+      comptes = await mesurerSousLesCiblesDuDetecteur(depot, sha, detecteur, deplacements);
     } catch (repli) {
       if (!(repli instanceof MesureImpossible)) throw repli;
       throw new MesureImpossible(`${e.message} ; ${repli.message}`);
@@ -487,24 +491,23 @@ const versLaTete = (comptes: Comptes, renommages: ReadonlyMap<string, string>): 
     return vers === undefined ? e : { ...e, fichier: vers };
   })]));
 
-/** La paire base/tête mesurée par `detecteur`, ou sautée quand elle ne se lie pas ; `renommages` : chemin de la base ↦
+/** La paire base/tête mesurée EN MÊME TEMPS par `detecteur`, chaque borne dans son image, ou sautée quand elle ne se lie pas ; `renommages` : chemin de la base ↦
  *  chemin de la tête ; `scissions` : `scissionsDe`. Une borne se mesure sous le détecteur de l'autre avec un renvoi à chaque
  *  module déplacé ou scindé (`poserLesDeplacements`) ; les comptes de la base se lisent aux chemins de la tête (`versLaTete`). */
-function mesurerLaPaire(depot: Depot, shaBase: string, shaTete: string, detecteur: Detecteur, renommages: ReadonlyMap<string, string>,
-  scissions: ReadonlyMap<string, readonly string[]>): MesureDUnDetecteur {
+async function mesurerLaPaire(depot: Depot, shaBase: string, shaTete: string, detecteur: Detecteur, renommages: ReadonlyMap<string, string>,
+  scissions: ReadonlyMap<string, readonly string[]>): Promise<MesureDUnDetecteur> {
   const modules = [...renommages].filter(([b, t]) => estModuleDeSrc(b) && estModuleDeSrc(t));
   const deplacementsDe = (sha: string): Deplacements => {
     if (detecteur.cle === sha) return [];
     if (sha === shaBase) return [...[...scissions].flatMap(([b, nes]) => nes.map((t) => [t, [b]] as const)), ...modules.map(([b, t]) => [t, [b]] as const)];
     return [...scissions, ...modules.map(([b, t]) => [b, [t]] as const)];
   };
-  try {
-    const base = versLaTete(comptesDuCommit(depot, shaBase, detecteur, deplacementsDe(shaBase)), renommages);
-    return { detecteur: detecteur.nom, base, tete: comptesDuCommit(depot, shaTete, detecteur, deplacementsDe(shaTete)) };
-  } catch (e) {
-    if (!(e instanceof MesureImpossible)) throw e;
-    return { detecteur: detecteur.nom, sautee: e.message };
-  }
+  const [base, tete] = await Promise.allSettled([shaBase, shaTete].map((sha) => comptesDuCommit(depot, sha, detecteur, deplacementsDe(sha))));
+  if (base.status === 'fulfilled' && tete.status === 'fulfilled') return { detecteur: detecteur.nom, base: versLaTete(base.value, renommages), tete: tete.value };
+  const raisons = [base, tete].flatMap((b) => (b.status === 'rejected' ? [b.reason] : []));
+  const panne = raisons.find((e) => !(e instanceof MesureImpossible));
+  if (panne) throw panne;
+  return { detecteur: detecteur.nom, sautee: raisons.map((e: MesureImpossible) => e.message).join(' ; ') };
 }
 
 /** #2948. */
@@ -573,7 +576,7 @@ export function verdictDesDetecteurs(plage: string, mesures: readonly MesureDUnD
  * borne est posée sous `os.tmpdir()` et mesurée dans son image (`comptesDuCommit`) ; un détecteur de base sans point
  * d'entrée (`POINT_D_ENTREE`) est sauté sans poser d'image.
  */
-export function jugerLesComptes({ depot, base = TRONC.suivi, tete = 'HEAD', message }: { depot: Depot; base?: string; tete?: string; message?: string }): { ok: boolean; texte: string } {
+export async function jugerLesComptes({ depot, base = TRONC.suivi, tete = 'HEAD', message }: { depot: Depot; base?: string; tete?: string; message?: string }): Promise<{ ok: boolean; texte: string }> {
   const index = tete === INDEX;
   const viderLesMesures = (): void => { effacerLesImages(); IMAGES_GENEREES.clear(); DEPENDANCES_INSTALLEES.clear(); COMPTES_PAR_MESURE.clear(); };
   if (index) viderLesMesures();
@@ -596,9 +599,9 @@ export function jugerLesComptes({ depot, base = TRONC.suivi, tete = 'HEAD', mess
     const renommages: ReadonlyMap<string, string> = ceQuiChange(depot, shaBase, shaTete).renommages();
     const scissions = scissionsDe(depot, shaBase, shaTete);
     return verdictDesDetecteurs(plage, [
-      mesurerLaPaire(depot, shaBase, shaTete, deLaTete, renommages, scissions),
+      await mesurerLaPaire(depot, shaBase, shaTete, deLaTete, renommages, scissions),
       listerImage(depot, shaBase, POINT_D_ENTREE).length
-        ? mesurerLaPaire(depot, shaBase, shaTete, deLaBase, renommages, scissions)
+        ? await mesurerLaPaire(depot, shaBase, shaTete, deLaBase, renommages, scissions)
         : { detecteur: deLaBase.nom, sautee: `\`${POINT_D_ENTREE}\` absent de la base` },
     ], [...journal.map((c) => c.message), ...(message === undefined ? [] : [message])].join('\n'));
   } catch (e) {

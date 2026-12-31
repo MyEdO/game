@@ -103,10 +103,11 @@ const PROFILS_DES_ELFES_NOIRS: Profils = {
 
 /** Les équipages de la côte, chacun à bord de son knarr (Lustria 86 l.52, l.72) : quatre marins de Skeggi, de quoi voguer jour et nuit (MDG 78 l.75), chacun de quoi payer d'avance une commande, qui servent et portent
  *  celles des ports du sud ; quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port, un des leurs remplacé toutes les quatre
- *  semaines. Valeur d'adaptation MyEdO/game#8024 */
+ *  semaines ; dix hommes sur le même navire pour prendre une colonie (Lustria 86 l.100), de quoi attaquer deux fois plus nombreux qu'eux. Valeur d'adaptation MyEdO/game#8024, MyEdO/game#7026 */
 const PROFILS_DES_EQUIPAGES: Profils = {
   'marins-marchands': { ...profil({ servir: 1 }, marins(4, 8), undefined, [], { portee: 340 }), vehicules: ['knarr'] },
   'equipage-de-pirates': { ...profil({ detrousser: 1, defendre: 0.3 }, marins(4), undefined, [], { portee: 340, jours: 32 }), vehicules: ['knarr'] },
+  'equipage-de-conquete': { ...profil({ conquerir: 1, defendre: 0.5 }, marins(10, 3), undefined, [], { portee: 340, jours: 32, rapportMin: 1 / 2 }), vehicules: ['knarr'] },
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
@@ -177,6 +178,13 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
   'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
 };
 
+/** Qui vient prendre la colonie d'un joueur dont le Capitole n'est plus tenu (Lustria 86 l.100) : les pirates de Port Reaver, voisins par la mer
+ *  (Lustria 23 l.7), ou les marins de Skeggi si le joueur est des leurs. Valeur d'adaptation MyEdO/game#7026 */
+const PRETENDANTS: NonNullable<ReglageDuTour['pretendants']> = [
+  { faction: 'pirates-de-port-reaver', profil: 'equipage-de-conquete', label: 'Les rapaces de Port Reaver' },
+  { faction: 'marins-de-skeggi', profil: 'equipage-de-conquete', label: 'Les marins en armes de Skeggi' },
+];
+
 const PILLAGE_CONNU = { kind: 'grief', lese: { id: 'reseau-skink-d-hexoatl' } };
 const vivants = (faction: string, min: number) => ({ kind: 'membresVivants', faction: { id: faction }, min });
 
@@ -237,18 +245,23 @@ const seReveiller = (jours: number, lieu: string, scene: string, personne: strin
     { kind: 'effet', effet: { type: 'startDialogue', dialogue: { id: `${personne}-reveil` }, speakerId: { id: personne } } },
   ],
 }) as NonNullable<ReglageDuTour['secours']>['ailleurs'];
-const AU_NAUFRAGE = seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage');
-/** Au-delà de la ville, la rameuse ramène le groupe au Naufragé ; en ville, on le porte chez Ása. Valeur d'adaptation MyEdO/game#7967 */
+const SECOURUS_AU_LOIN = [
+  { lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'anse-aux-barques', 'ruines-de-la-rive', 'ruines-de-l-interieur'], flow: seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage') },
+  { lieux: ['swamp-town', 'la-concession', 'temple-du-fleuve'], flow: seReveiller(2, 'swamp-town', 'la-brasserie-commune', 'anneliese', 'secouru_a_swamp_town') },
+  { lieux: ['port-reaver'], flow: seReveiller(2, 'port-reaver', 'la-quille-en-l-air', 'oda', 'secouru_a_port_reaver') },
+];
+/** Au-delà de la ville, la rameuse ramène le groupe au Naufragé, les gens du sud le relèvent au port le plus proche ; en ville, on le porte chez Ása.
+ *  Valeur d'adaptation MyEdO/game#7967, MyEdO/game#7026 */
 const SECOURS: ReglageDuTour['secours'] = {
-  lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'anse-aux-barques', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
+  lieux: SECOURUS_AU_LOIN.flatMap(({ lieux, flow }) => lieux.map((id) => ({ lieu: idDeLieuSchema.parse(id), flow }))),
   ailleurs: seReveiller(2, 'taudis', 'la-cahute-d-asa', 'asa', 'secouru_chez_asa'),
 };
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`), les réponses aux
- *  griefs (`REPONSES`) et les politiques (`POLITIQUES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
+ *  griefs (`REPONSES`), les prétendants à une colonie déchue (`PRETENDANTS`) et les politiques (`POLITIQUES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
  *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`) ; seize compagnies au plus à la fois (`compagniesAuPlus`, MyEdO/game#8005). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 ; ses
- *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 ; le groupe n'y sait d'une autre bande que ce qu'il voit, éclaire ou file, MyEdO/game#7801 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', compagniesAuPlus: 16, levees: LEVEES, reponses: REPONSES, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS, vue: 'sur-place', eclaireurs: true, pistage: true };
+ *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 ; le groupe anéanti, un autre héros prend sa suite, MyEdO/game#7026 ; le groupe n'y sait d'une autre bande que ce qu'il voit, éclaire ou file, MyEdO/game#7801 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', compagniesAuPlus: 16, levees: LEVEES, reponses: REPONSES, pretendants: PRETENDANTS, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS, succession: true, vue: 'sur-place', eclaireurs: true, pistage: true };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 
@@ -335,7 +348,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
+  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true, 'colere-des-cites': true, 'expedition-suivie': 10 }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
   tailleDuGroupe: 4,
   rejeu: true,
   campagnes: [paquet],
@@ -343,8 +356,8 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
 };
 
 /** Ce que chaque membre fait d'office de sa semaine, dans l'ordre : servir le maître qui le tient captif, guérir l'esprit qui souffre,
- *  s'entraîner au combat. Valeurs d'adaptation MyEdO/game#7658 ; MyEdO/game#7875 ; ADE II 21 l.218 ; CRB 048 l.74-76 */
-const SEMAINE = ['servir-le-sterk', 'convalescence', 'entrainement-au-combat-5e'];
+ *  couper le bois de sa colonie, s'entraîner au combat. Valeurs d'adaptation MyEdO/game#7658 ; MyEdO/game#7875 ; MyEdO/game#7026 ; ADE II 21 l.218 ; CRB 048 l.74-76 */
+const SEMAINE = ['servir-le-sterk', 'convalescence', 'deforestation', 'entrainement-au-combat-5e'];
 
 /** La partie de Skeggi et Pahuax. */
 export const partie = partieDeCampagne(paquet, contenu, { prets, semaine: SEMAINE });

@@ -49,11 +49,11 @@ const activite = (id: string, extra: Partial<ActiviteDeTest>): ActiviteDeTest =>
 /** Les Activités de voyage du banc : chasse et piégeage sous leur équipement, la recherche ouverte à tous. */
 const ACTIVITES: ActiviteDeTest[] = [
   activite('chasse', {
-    resolver: 'forage', fourrage: 'chasse', when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: REFUS.chasse },
+    fourrage: 'chasse', when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: REFUS.chasse },
     variants: [{ when: { coeur: '5e', rule: 'fourrage-outils' }, test: { ...survie, difficulty: 'accessible' } }],
   }),
-  activite('piegeage', { resolver: 'forage', fourrage: 'piegeage', test: { skill: { id: 'piegeage' }, difficulty: 'intermediaire' }, when: { kind: 'hasItem', objet: { id: PIEGE } }, refus: { texte: REFUS.piegeage } }),
-  activite('recherche', { resolver: 'forage', fourrage: 'recherche' }),
+  activite('piegeage', { fourrage: 'piegeage', test: { skill: { id: 'piegeage' }, difficulty: 'intermediaire' }, when: { kind: 'hasItem', objet: { id: PIEGE } }, refus: { texte: REFUS.piegeage } }),
+  activite('recherche', { fourrage: 'recherche' }),
 ];
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
 const objet = (id: string, extra: Partial<ObjetDeTest> = {}): ObjetDeTest => ({ id, type: 'trappings', label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE, ...extra } as ObjetDeTest);

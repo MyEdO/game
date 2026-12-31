@@ -2,6 +2,8 @@
 import type { Get, Set } from '../flowTypes';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { AttaqueJetee } from '../pendings/attaque';
+import type { TirRetenu } from '../etat';
+import type { Combatant } from '../../engine/types';
 import { MAIN_RENDUE, type SignalDeSuite } from '../effets/marche';
 import { porteurParId } from '../monde/combatants';
 import { attackWeaponOf, paireDeLaDoubleFrappe } from './arme';
@@ -28,6 +30,19 @@ import { echelleDe } from '../../geometry/grid';
 import type { EnchainementDuCoup, SuiteDeCoup } from '../pendings/coup';
 import { autresDuTourbillon } from './critique';
 import { avantageDiffere } from './advantagePool';
+
+/** Applique le Tir rapide jeté `tir` de `tireur` sur `cibleId` ; il se paie même quand sa cible a quitté le combat. Le tireur n'est PAS actif (`turn: -1`), le tour n'avance pas ; il
+ *  épuise son tour NORMAL, l'Action (= ce tir) et le Mouvement, consommés à l'ouverture de son slot normal (loseNext*).
+ *  LDB 11 l.97-103 */
+export function appliquerLeTirRapide(get: Get, set: Set, tireur: Combatant, cibleId: string, { arme, res, victimeId, passe }: TirRetenu): SignalDeSuite {
+  payerLeTirRapide(get, set, tireur);
+  const [cible, victime] = [porteurParId(get(), cibleId), porteurParId(get(), victimeId)];
+  const signal = cible && victime ? applyAttackResult(get, set, tireur, cible, arme, res, { victime, suite: { passe, enchainement: { mode: 'aucun' } } }) : undefined;
+  set({ battle: { ...get().battle! } });
+  bus.emit(EVT.SCENE_DIRTY);
+  checkBattleOver(get, set);
+  return signal;
+}
 
 /** RÉSOUDRE LE COUP d'une attaque pilotée au jet FINAL (#5636) : interposition de la défense surfacée, Tir rapide,
  *  pilonnage ou coup normal. Suite de l'étape d'attaque (`jetDAttaque`) et de celle de la défense (`jetDeDefense`) : ce
@@ -65,19 +80,13 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   }
   if (!battle) return undefined;
   if (pa.interrupt) {
-    // Tir rapide (INTERRUPTION, LDB 11 l.97-103) : le tireur n'est PAS actif (on est à pendingRoundStart). On
-    // applique le tir puis on N'AVANCE PAS le tour ; on épuise son tour NORMAL — l'Action (= ce tir) et
-    // le Mouvement, consommés à l'ouverture de son slot normal (loseNext*). Aucun effet début/fin de tour
-    // n'est déplacé (ils vivent dans `advanceTurn` et `ouvrirLeRound`). La fenêtre du
-    // défenseur surfacé s'est interposée plus haut (#997) : on arrive ici avec le résultat opposé.
-    payerLeTirRapide(get, set, attacker);
-    const signal = applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite: { passe: pa.passe, enchainement: { mode: 'aucun' } } });
-    // Le tour n'avance pas : à la pause de début de Round (`turn: -1`), `resumeSuspendedAI`/`advanceTurn`
-    // sont no-op au dénouement de la séquence.
-    set({ battle: { ...get().battle! } });
-    bus.emit(EVT.SCENE_DIRTY);
-    checkBattleOver(get, set);
-    return signal;
+    // Tir rapide (INTERRUPTION, LDB 11 l.97-103) : la fenêtre du défenseur surfacé s'est interposée plus haut (#997), on
+    // arrive ici avec le résultat opposé. À plusieurs au rang, il se retient jusqu'aux jets des autres.
+    const tir: TirRetenu = { arme: weapon, res: lance, victimeId: victim.id, passe: pa.passe };
+    const tirs = battle.tirsRapides ?? [];
+    const seul = tirs.filter((t) => t.auRang).length < 2;
+    set({ battle: { ...get().battle!, tirsRapides: tirs.flatMap((t) => (t.id !== attacker.id ? [t] : seul ? [] : [{ ...t, tir }])) } });
+    return seul ? appliquerLeTirRapide(get, set, attacker, target.id, tir) : undefined;
   }
   if (pa.siege && pa.center) {
     pilonner(get, set, pa.passe, attacker, target, weapon, lance, pa.center);

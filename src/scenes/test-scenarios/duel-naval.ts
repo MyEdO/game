@@ -8,7 +8,7 @@ import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Banc du MODÈLE DEUX-ÉCHELLES couche MER (MDG 59-77, plan combat-naval-modele §1bis) : DEUX jetons-coques sur
-// l'eau ouverte à ~150 m (portée LONGUE du canon, MDG 57 l.37 → 15 cases à 10 m/case), l'équipage ABSTRAIT
+// l'eau ouverte à ~150 m (portée LONGUE du canon, MDG 57 l.40 → 15 cases à 10 m/case), l'équipage ABSTRAIT
 // (passager, hors ordre ET hors rendu — il s'exprime par les Tests d'équipage). Le joueur joue LE TOUR DU NAVIRE ;
 // la coque adverse est pilotée par l'IA de coque (`runShipAI` : manœuvre pour aligner sa bordée, puis feu). L'approche
 // se JOUE sur plusieurs Rounds (M du navire en Distance-points/Round, 1 point = 1 case à cette échelle).

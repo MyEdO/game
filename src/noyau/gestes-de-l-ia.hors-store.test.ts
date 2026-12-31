@@ -257,7 +257,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     ['au bord de tomber, le sien Inconscient : il frappe', 1, 1, { conditions: [{ id: COND.inconscient, value: 1 }] }, false],
     ['loin de tomber, un des siens agit : il frappe', 1, 12, {}, false],
     ['au bord de tomber mais loin de tout : il approche', 6, 1, {}, false],
-  ] as const)('au bâton face à l’épée, %s (LDB 13 l.118)', (_cas, ecart, blessures, sien, garde) => {
+  ] as const)('au bâton face à l’épée, %s (LDB 13 l.108-110)', (_cas, ecart, blessures, sien, garde) => {
     const heros = fiche('heros', 'groupe', ICI.x + ecart, { ...DEJA_CRAINTIF, ...IMPASSIBLE });
     bataille(fiche('soigneur', 'ennemis', ICI.x, { weapons: [BATON], skills: [] }, blessures), ...(sien ? [fiche('allie', 'ennemis', ICI.x + ecart + 1, sien as Partial<Combatant>)] : []), heros);
     if (ecart === 1) setEngaged(vif('soigneur'), vif('heros'));
@@ -672,7 +672,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     }
   });
 
-  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.304)', () => {
+  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.306)', () => {
     const projetee = (reste: readonly string[]): void => {
       const c = fiche('desarme', 'ennemis', ICI.x, { traits: [] });
       c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
@@ -786,7 +786,7 @@ describe('Les gestes de l’IA (#5042)', () => {
       expect(tour(fumee, coeur, elan, 'groupe')).toEqual(['souffle', 'frappe']);
       expect(tour(fumee, coeur, elan, 'ennemis')).toEqual(['frappe']);
     });
-    it('le hurlement de la Bête indomptable brise ses adversaires avant qu’elle frappe, et épargne les siens (Middenheim 38 l.22)', () => {
+    it('le hurlement de la Bête indomptable brise ses adversaires avant qu’elle frappe, et épargne les siens (MCLB 38 l.22)', () => {
       const bete = { id: 'hurlement-de-la-bete-indomptable' };
       expect(tour(bete, '4e', 1, 'groupe')).toEqual([bete.id, 'frappe']);
       expect(tour(bete, '4e', 1, 'ennemis')).toEqual([bete.id, 'frappe']);

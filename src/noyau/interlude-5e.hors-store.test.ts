@@ -30,7 +30,7 @@ import { interludeCatalog } from './interlude/catalogue';
 import { type BankDeposit } from './interlude/etat';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
-import { pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { pratiquer, activiteOuverte, issueDActivite, idDeLActivite, faireConnaitreUnLieu } from './interlude.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -65,8 +65,8 @@ const lui = (banc: Banc) => banc.getState().party[0];
 const bourse = (banc: Banc) => toBrass(bourseOf(lui(banc)));
 
 /** L'entrée `id`, dérivée de `modele`, au livre `book`. */
-const auLivre = (modele: string, id: string, book: string, over: Omit<Partial<ActivityDef>, 'flow' | 'temps'> = {}): ActivityDef =>
-  ({ ...structuredClone(activityById(modele)!), id, source: { book, page: 1 }, ...over });
+const auLivre = (modele: string, id: string, book: string, over: Partial<ActivityDef> = {}): ActivityDef =>
+  ({ ...structuredClone(activityById(modele)!), id, source: { book, page: 1 }, ...over }) as ActivityDef;
 
 describe('Catalogue par édition (CRB 116 l.3-35)', () => {
   const LDB = auLivre('dernieres-nouvelles', 'fx-ldb', 'livre-de-base');
@@ -106,15 +106,11 @@ it('une Activité sous une règle optionnelle ne se propose ni ne s’ouvre sans
 
 describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tombe à zéro sur un Échec Stupéfiant (LDB 08 l.110)', () => {
   /** Les bandes de chaque livre, telles que leur texte les donne. */
-  const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e', {
-    issues: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
-  });
+  const gagne = (pct: number) => ({ kind: 'effet', effet: { type: 'revenus', pct } }) as const;
+  const auTest = { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: gagne(100) } as const;
+  const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e', { flow: { ...auTest, echec: gagne(50) } });
   const REVENUS = auLivre('revenus', 'fx-revenus', 'livre-de-base', {
-    issues: [
-      { on: 'reussite', resolver: 'income', payoutPct: 100 },
-      { on: 'echec', drMin: -5, resolver: 'income', payoutPct: 50 },
-      { on: 'echec', drMax: -6, resolver: 'income', payoutPct: 0 },
-    ],
+    flow: { ...auTest, echec: { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: 'stupefiant' }, alors: gagne(0), sinon: gagne(50) } },
   });
 
   /** Le gain d'Income de `h` sur `def`, jet posé à `success`/`sl`, tirage du gain à graine fixe. */
@@ -279,7 +275,7 @@ describe('Raise Reputation, sans Test : le gain maximal d’Income dépensé, St
 });
 
 describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent, à la source de l’Activité (CRB 048 l.188)', () => {
-  it('le journal du geste reçoit EXACTEMENT le fait d’argent du coût, puis le Standing différé à la clôture', () => {
+  it('le journal du geste reçoit EXACTEMENT le fait d’argent du coût et la prise de l’offre, le Standing attend la clôture', () => {
     const REPUTATION = auLivre('reputation-5e', 'fx-reputation', 'core-rulebook-5e');
     avecActivite(REPUTATION, () => {
       const banc = apresLeTirage(heros('tueur-5e', 1, '5e'));
@@ -287,8 +283,9 @@ describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent
       pratiquer(banc.getState, lui(banc).id, 'fx-reputation');
       expect(journal).toEqual([
         entreeDeFait(lui(banc), faitDArgent(lui(banc), -40), { entite: { kind: 'activite', id: 'fx-reputation' } }),
-        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }, valeur: 1 }, nom: nomDe(lui(banc)) },
+        { sorte: 'geste', acteur: { id: lui(banc).id, nom: nomDe(lui(banc)) }, geste: { verbe: 'accepterLOffre', offre: REPUTATION.label } },
       ]);
+      expect(banc.getState().interlude!.perHero[lui(banc).id].closeOps?.flatMap((lot) => lot.ops)).toEqual([{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }]);
     });
   });
 });
@@ -318,7 +315,7 @@ describe('Foment Dissent : deux Endeavours, et un Income pour l’Agitator (CRB 
   /** Le repérage de `h` sur deux semaines (deux Endeavours, CRB 048 l.5), jet posé à `success`. */
   function reperage(h: Combatant, success: boolean): Banc {
     const banc = apresLeTirage(h, [], 2);
-    pratiquer(banc.getState, lui(banc).id, 'fx-dissension');
+    pratiquer(banc.getState, lui(banc).id, 'fx-dissension', { cible: faireConnaitreUnLieu(banc) });
     banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
     banc.setState((s) => issueDActivite(s, { roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(success ? 1 : -2) }));
     banc.actions.jetValider('cascade');
@@ -338,13 +335,13 @@ describe('Foment Dissent : deux Endeavours, et un Income pour l’Agitator (CRB 
       const banc = apresLeTirage(heros('soldat-5e', 1, '5e'), [], 2);
       const id = lui(banc).id;
       banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, [id]: { ...s.interlude!.perHero[id], left: 1 } } } }));
-      pratiquer(banc.getState, id, 'fx-dissension');
+      pratiquer(banc.getState, id, 'fx-dissension', { cible: faireConnaitreUnLieu(banc) });
       expect([activiteOuverte(banc.getState()), banc.getState().interlude!.perHero[id].left]).toEqual([null, 1]);
     });
   });
 
   it('repérage raté : l’Agitator touche un Income, le Soldat rien', () => {
-    avecActivite({ ...DISSENSION, compteCommeRevenus: ['agitateur-5e'] }, () => {
+    avecActivite(DISSENSION, () => {
       const revenus = (careerId: string) => { const banc = reperage(heros(careerId, 1, '5e'), false); return !!banc.getState().interlude!.perHero[lui(banc).id].didRevenus; };
       expect([revenus('agitateur-5e'), revenus('soldat-5e')]).toEqual([true, false]);
     });

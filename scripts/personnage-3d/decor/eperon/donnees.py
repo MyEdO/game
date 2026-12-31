@@ -1,11 +1,11 @@
 """Données de l'Éperon d'Étain d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe
 des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 05 l.265 : l'éperon d'étain de l'enseigne (`tenture-a-l-eperon`), les rares costumes et accessoires de scène
+D'après le BIU 19 l.27 : l'éperon d'étain de l'enseigne (`tenture-a-l-eperon`), les rares costumes et accessoires de scène
 (`tete-de-dragon`, `table-des-accessoires`), les ours muselés et enchaînés (`pieu-aux-chaines`), les paris (`ardoise-des-paris`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.265",)
+REFERENCES = ("BIU 19 l.27",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

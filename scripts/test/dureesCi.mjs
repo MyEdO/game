@@ -1,12 +1,12 @@
 // DURÉES DE LA CI (#2497, #2474) : les durées par fichier lues au JOURNAL de la dernière course `merge_group`
 // réussie avec mesures (`referenceCi`), mémorisées sous `durees-ci.json` (`rapatrierDureesCi`) pour
 // `scripts/test/perimetre.mjs`. Vitest : la ligne de module de son reporter par défaut, jobs `suite i/K`
-// (`LIGNE_VITEST`, `PARTIE`) ; node : la ligne `[durees] node <gate> {json}` de `scripts/test/node-tests.mjs`.
+// (`FICHIER_RENDU`, `PARTIE`) ; node : la ligne `[durees] node <gate> {json}` de `scripts/test/node-tests.mjs`.
 import { spawnSync } from 'node:child_process'
 import { coursesCi, essaiDe, lignesDuJournal } from '../guards/lib/coursesCi.mjs'
-import { SUFFIXE_SUITE } from '../guards/lib/fichierVitest.mjs'
 import { fait, indisponible } from '../guards/lib/gitPorte.mjs'
 import { dureesValides } from './mesures.mjs'
+import { FICHIER_RENDU } from './partition.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
 
 /** Le mémo des durées de la CI, sous `dossierDesMesures` : `{ run, attempt, sha, date, vitest, node }`. */
@@ -14,10 +14,6 @@ export const DUREES_CI = 'durees-ci.json'
 
 /** Le job d'une partie de la suite Vitest (`ci.yml`, `suite i/K`). */
 const JOB_DE_SUITE = /^suite (\d+)\/(\d+)$/
-
-/** La ligne de MODULE du reporter Vitest par défaut (`getModuleLog`, `getStateSymbol` : ✓ réussi, × ou ❯ en
- *  échec, ↓ sauté), un espace de tête : `<symbole> <fichier> (<compte>) <n>ms`, le fichier une suite (`SUFFIXE_SUITE`). */
-const LIGNE_VITEST = new RegExp(String.raw`^ [✓×❯↓] (\S+${SUFFIXE_SUITE}) \([^)]*\) (\d+)ms(?: |$)`)
 
 /** Le bilan d'une partie (`scripts/test/run.mjs`) : `[partie] i/K : N fichier(s) sur T`. */
 const PARTIE = /^\[partie\] (\d+\/\d+) : (\d+) fichier\(s\)/
@@ -42,9 +38,9 @@ export function dureesDuJournal(journal) {
   for (const { job, texte } of lignesDuJournal(journal)) {
     const partie = PARTIE.exec(texte)
     if (partie && JOB_DE_SUITE.test(job)) parties.set(partie[1], Number(partie[2]))
-    const module = JOB_DE_SUITE.test(job) && LIGNE_VITEST.exec(texte)
+    const module = JOB_DE_SUITE.test(job) && FICHIER_RENDU.exec(texte)
     if (module) {
-      vitest[module[1]] = Number(module[2])
+      vitest[module[2]] = Number(module[3] ?? 0)
       lus += 1
     }
     const gate = LIGNE_NODE.exec(texte.trim())

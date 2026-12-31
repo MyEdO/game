@@ -80,8 +80,8 @@ export function jouerSurUnMembreDuBord(get: Get, set: SetFn, { id, poste }: Memb
 export const CLE_DU_MEMBRE_DU_BORD = 'membre';
 
 /** Le porteur du Flow d'un lot d'Effets, relu de son environnement. */
-export const porteurDeLEnv = ({ porteurId, source, activite, objet, cuvee, coque, ctx }: EffectEnv): PorteurDuFlow | undefined =>
-  (porteurId === undefined ? undefined : { heroId: porteurId, ...(source !== undefined ? { source } : {}), ...(activite !== undefined ? { activite } : {}), ...(objet !== undefined ? { objet } : {}), ...(cuvee !== undefined ? { cuvee } : {}), ...(coque !== undefined ? { coque } : {}), ...(ctx !== undefined ? { ctx } : {}) });
+export const porteurDeLEnv = ({ porteurId, source, activite, objet, ouvrage, cuvee, composition, coque, ctx }: EffectEnv): PorteurDuFlow | undefined =>
+  (porteurId === undefined ? undefined : { heroId: porteurId, ...(source !== undefined ? { source } : {}), ...(activite !== undefined ? { activite } : {}), ...(objet !== undefined ? { objet } : {}), ...(ouvrage !== undefined ? { ouvrage } : {}), ...(cuvee !== undefined ? { cuvee } : {}), ...(composition !== undefined ? { composition } : {}), ...(coque !== undefined ? { coque } : {}), ...(ctx !== undefined ? { ctx } : {}) });
 
 /** La cible de scène de la feuille `e` ; lève sur une cible que le marcheur de scène ne joue pas. */
 export function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | CibleDeRole {

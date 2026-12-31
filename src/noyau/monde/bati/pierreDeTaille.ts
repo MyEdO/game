@@ -1,5 +1,5 @@
 /** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : chaînes d'angle, soubassements, contreforts, colonnes, arcatures, grandes arcades,
- *  frontons, échauguettes et comète de Sigmar (temple de Wallen, Bâtiments du Reikland 09 l.13-15). MyEdO/game#7264 */
+ *  frontons, échauguettes et comète de Sigmar (temple de Wallen, BDR 09 l.13-15). MyEdO/game#7264 */
 import { corpsDEchauguette } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { FENTE, patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { hash32, seedStream } from '../../../lib/hash';

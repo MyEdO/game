@@ -98,13 +98,13 @@ export interface CourseEnPoints extends CampsDePoursuite, PositionsDeCourse {
   rompu?: { id: string; coup: boolean };
   /** Les coureurs qu'un Obstacle arrête jusqu'au Round suivant. AA 83 l.56 */
   arretes: string[];
-  /** Les Rounds courus d'affilée. AA 83 l.82-84 */
+  /** Les Rounds courus d'affilée. AA 83 l.72-74 */
   foulees: Record<string, number>;
   /** Ceux dont la bête n'a pas voulu repartir. AA 83 l.76 */
   auPas: string[];
   /** Ceux que leur véhicule brisé laisse à pied. EDOC 044 l.87 */
   aPied: string[];
-  /** Les enlisés, sur quelle rangée d'Obstacle et depuis combien de Rounds. AA 83 l.90 */
+  /** Les enlisés, sur quelle rangée d'Obstacle et depuis combien de Rounds. AA 83 l.88 */
   enlises: Record<string, { rangee: string; rounds: number }>;
   /** Les poursuivis que chaque poursuivant a dépassés. AA 83 l.42 */
   depasses: Record<string, string[]>;
@@ -244,7 +244,7 @@ const chute = (metres: number): GameOp[] => [{ op: 'fall', hauteur: { metres } }
 const DU_CORPS: ReadonlySet<GameOp['op']> = new Set(['condition', 'fall', 'wounds', 'blessureCritique']);
 
 /** Joue les conséquences `ops` d'un Obstacle : ce qui touche le corps va à la bête, et son cavalier tombe avec elle.
- *  AA 83 l.58, l.88-96 */
+ *  AA 83 l.58, l.82-96 */
 function subirLObstacle(get: Get, set: Set, id: string, ops: readonly GameOp[], label: PlayerText): EntreeDuJournal[] {
   const { h, corps, allure } = coureur(get, id);
   if (corps === h) return infliger(get, set, h, ops, label);
@@ -286,7 +286,7 @@ function auxRenes(p: CourseEnPoints, id: string): CourseEnPoints {
 
 /** Le véhicule que mène le groupe en route : ses bêtes entrent dans la course, un cocher y court pour tous, le
  *  meilleur d'abord (`etapeDesRenes`).
- *  AA 83 l.25, AA 83 l.109 */
+ *  AA 83 l.25, AA 83 l.104-110 */
 function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyards' | 'poursuivants' | 'attelage'> {
   const cat = catalogueDu(s);
   const role = roleDansLaPoursuite(s, camps) === 'fleeing' ? 'fuyards' : 'poursuivants';
@@ -409,7 +409,7 @@ const devantUnObstacle = (s: JeuLu, p: CourseEnPoints): { c: Coureur; pose: Obst
   libres(s, p).filter((c) => !p.arretes.includes(c.h.id)).flatMap((c) => { const pose = obstacleDevant(p, c.h.id); return pose ? [{ c, pose }] : []; });
 
 /** Le Test qui négocie l'Obstacle `pose` ; en selle ou à l'attelage, la Compétence de Mouvement y tient lieu de la sienne.
- *  AA 83 l.58, l.88-96 */
+ *  AA 83 l.58, l.82-96 */
 function etapeQuiNegocie(get: Get, c: Coureur, pose: ObstaclePose, percu: boolean): BuiltCascadeStep | undefined {
   const s = get();
   const cat = catalogueDu(s);
@@ -723,7 +723,7 @@ const passer = (get: Get, set: Set, id: string, uid: number): void =>
 
 const arreter = (get: Get, set: Set, id: string): void => changer(get, set, (p) => ({ arretes: [...p.arretes, id] }));
 
-/** Un Round sans courir rompt l'élan de `id`. AA 83 l.82-84 */
+/** Un Round sans courir rompt l'élan de `id`. AA 83 l.72-74 */
 const souffler = (get: Get, set: Set, id: string): void => changer(get, set, (p) => ({ foulees: sans(p.foulees, id) }));
 
 /** Pose l'Obstacle `rangee` à la position `position`, `passes` l'ayant derrière eux. */
@@ -786,7 +786,7 @@ function tomber(get: Get, set: Set, step: CascadeStep, id: string, r: JetPose): 
   return { lignes };
 }
 
-/** Le Test, celui du coureur ou d'un passant, qu'un Obstacle raté impose encore. AA 83 l.95-96 */
+/** Le Test, celui du coureur ou d'un passant, qu'un Obstacle raté impose encore. AA 83 l.93, l.95 */
 function etapeDEpreuve(get: Get, set: Set, step: CascadeStep, id: string, o: ObstacleDeCourse): BuiltCascadeStep | undefined {
   if (!o.epreuve) return undefined;
   const cat = catalogueDu(get());
@@ -800,7 +800,7 @@ function etapeDEpreuve(get: Get, set: Set, step: CascadeStep, id: string, o: Obs
 }
 
 /** Ce que l'échec de `c` fait de l'Obstacle `pose` : il devient autre chose devant lui, en laisse un autre derrière lui, le
- *  tient arrêté, ou se passe quand même. AA 83 l.88-96 */
+ *  tient arrêté, ou se passe quand même. AA 83 l.82-96 */
 function defaire(get: Get, set: Set, id: string, pose: ObstaclePose, o: ObstacleDeCourse): void {
   if (!o.devient && !o.laisse) return o.bloque ? arreter(get, set, id) : passer(get, set, id, pose.uid);
   changer(get, set, (p) => ({ obstacles: p.obstacles.filter((x) => x.uid !== pose.uid) }));
@@ -891,7 +891,7 @@ export const TABLES = {
       souffler(get, set, h.id);
       return { applique };
     },
-    /** AA 83 l.47-49, AA 83 l.90 */
+    /** AA 83 l.47-49, AA 83 l.88 */
     courseLiberation: auTest((get, set, step, r, id) => {
       const s = get();
       const cat = catalogueDu(s);
@@ -922,12 +922,12 @@ export const TABLES = {
       const { difficulty, ...sujet } = enlisement.epreuve;
       return { applique, insert: inserer(monoStep({ ...carte(get, 'courseCalme', id, { subi: true, rangee: o.id }), id: `${step.id}-calme`, label: t('step.course.calme', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
     }),
-    /** AA 83 l.90 */
+    /** AA 83 l.88 */
     courseEtreinte: (get, set, step) => {
       resserrerLEtreinte(prisDe(get, step), COND.empetre, garanti(step.de?.result, step.id, 'dé de l’étreinte').total);
       set(touchActors(get()));
     },
-    /** AA 83 l.90 */
+    /** AA 83 l.88 */
     courseCalme: auTest((get, _set, step, r) => {
       if (r.success) return {};
       const cat = catalogueDu(get());
@@ -936,7 +936,7 @@ export const TABLES = {
       const pris = prisDe(get, step);
       return { insert: inserer(monoStep({ ...carte(get, 'courseNoyade', String(step.meta?.coureur), { subi: true, rangee: o.id }), id: `${step.id}-noyade`, label: t('step.course.noyade', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
     }),
-    /** AA 83 l.90 */
+    /** AA 83 l.88 */
     courseNoyade: auTest((get, set, step, r) => {
       if (r.success) return {};
       const o = obstacleDe(get(), String(step.meta?.rangee));
@@ -967,7 +967,7 @@ export const TABLES = {
         changer(get, set, (p) => ({ reste: { ...p.reste, [id]: 0 } }));
       } else arreter(get, set, id);
     },
-    /** AA 83 l.56-58, l.88-96 */
+    /** AA 83 l.56-58, l.82-96 */
     courseFranchir: auTest((get, set, step, r, id) => {
       const s = get();
       const cat = catalogueDu(s);
@@ -988,7 +988,7 @@ export const TABLES = {
         ),
       };
     }),
-    /** AA 83 l.95-96 */
+    /** AA 83 l.93, l.95 */
     courseEpreuve: auTest((get, set, step, r) => {
       if (r.success) return {};
       const o = obstacleDe(get(), String(step.meta?.rangee));

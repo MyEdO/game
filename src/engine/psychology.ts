@@ -581,7 +581,7 @@ export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCat
  * dans les modificateurs purs (attackModifiers). Futurs Talents/effets d'immunité psy : ajouter ICI.
  */
 export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  // Belliqueux (LDB 85 l.49) : « Tant qu'elle a plus d'Avantages que son adversaire, elle gagne
+  // Belliqueux (LDB 85 l.51) : « Tant qu'elle a plus d'Avantages que son adversaire, elle gagne
   // Immunité Psychologique » — `foesMaxAdvantage` = le meilleur Avantage de ses adversaires ENGAGÉS
   // (fourni par les appelants qui ont le contexte de bataille ; absent ⇒ trait inerte).
   if (foesMaxAdvantage != null && bellicosePsychImmune(c, foesMaxAdvantage, cat)) return true;

@@ -111,7 +111,7 @@ it('une extraction : sa propre cible de DR, ses minutes par passe, ni Blessure, 
   expect([s().medic?.surgery, s().pendingCascade, ...etat()]).toEqual([undefined, null, 12, false, 60, 0, 1, 2]);
 });
 
-describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul (LDB 09 l.258-259 ; LDB 10 l.182 ; LDB 12 l.172)', () => {
+describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul (LDB 09 l.260-261 ; LDB 10 l.182 ; LDB 12 l.172)', () => {
   it('l’Hémorragie arrêtée puis des Blessures rendues entre deux passes : le cumul gardé, l’opération réussie à sa reprise', () => {
     opererUnePasse(patient(12), 30);
     draineCascade(s);
@@ -121,12 +121,12 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
     expect(hasCondition(lePatient(), 'hemorragique', s().catalogue)).toBe(true);
     attendLaReprise();
     soigner('hemorragique', 20);
-    expect(hasCondition(lePatient(), 'hemorragique', s().catalogue), 'la Guérison retire l’Hémorragique (LDB 09 l.259)').toBe(false);
+    expect(hasCondition(lePatient(), 'hemorragique', s().catalogue), 'la Guérison retire l’Hémorragique (LDB 09 l.261)').toBe(false);
     soigner('blessures', 20);
     expect(lePatient().wounds.current, 'BI + DR, au plafond').toBe(12);
     expect(s().medic?.surgery?.cumDR, 'le cumul du Test étendu est gardé').toBe(cumul);
     reglerLeSoin(banc, 'acte', 'blessures');
-    expect(soinTenu(s())?.mode, 'un seul jet de soin des Blessures par rencontre (LDB 09 l.258)').not.toBe('blessures');
+    expect(soinTenu(s())?.mode, 'un seul jet de soin des Blessures par rencontre (LDB 09 l.260)').not.toBe('blessures');
     reglerLeSoin(banc, 'acte', 'chirurgie');
     passe(30);
     draineCascade(s);

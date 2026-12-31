@@ -6,7 +6,6 @@
  *   - `src/data/reglesOptionnelles.json`
  *   - `src/data/river-perils.json`
  *   - `projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json`
- *   - `projets/lustrie/cote-de-lustrie-projet.json`
  *   - `projets/lustrie/skeggi-projet.json`
  *
  * Sortie 1 nominative à la première panne. IDEMPOTENT : un document sans `ref` nu reste tel quel.
@@ -27,7 +26,6 @@ const MIGRATIONS = {
   'src/data/reglesOptionnelles.json': (doc) => doc.map(regle),
   'src/data/river-perils.json': (doc) => ({ ...doc, perils: doc.perils.map((p) => sansRef(p, () => [])) }),
   'projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json': carte,
-  'projets/lustrie/cote-de-lustrie-projet.json': carte,
   'projets/lustrie/skeggi-projet.json': carte,
 };
 

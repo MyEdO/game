@@ -65,6 +65,7 @@ import { colonneDeLaTaille } from '../engine/disponibilite';
 import {
   apportsActifs,
   croissanceDuLieu,
+  estDesert,
   estUneAgglomeration,
   niveauEnVue,
   richesseEcrite,
@@ -142,6 +143,8 @@ export interface MapPlace extends ChampsDAmarrage {
   backdrop?: z.output<typeof mapPlaceSchema>['backdrop'];
   /** L'enceinte du lieu : la scène de son assaut. MyEdO/game#7566 */
   assaut?: z.output<typeof mapPlaceSchema>['assaut'];
+  /** Les deux scènes d'un lieu qui se peuple et se rase. Lustria 87 l.15 */
+  scenesSelonSesHabitants?: z.output<typeof mapPlaceSchema>['scenesSelonSesHabitants'];
   /** Ce que le groupe voit et sait du lieu en y arrivant, lu à l'écran du lieu. */
   prose?: string;
   source?: SourceRef;
@@ -454,9 +457,10 @@ function valeurEnJeu(place: MapPlace, ctx: ConditionCtx, cle: 'taille' | 'riches
 
 /** Le lieu `place` commerce-t-il avec l'extérieur sous `ctx` : la Condition `commerce` de la croissance qu'il déclare
  *  (`MapPlace.croissance`), évaluée au lieu, est vraie ; sans elle, rien ne le restreint, ni la croissance qu'il reçoit
- *  d'une règle (`partoutSous`). Lustria 86 l.5, l.74 */
+ *  d'une règle (`partoutSous`). Nul ne commerce dans un lieu sans habitants (`estDesert`). Lustria 86 l.5, l.74 */
 export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
   const monde = ctx.monde;
+  if (estDesert(place)) return false;
   const commerce = monde && place.croissance && croissanceDuLieu(place, monde.cat)?.commerce;
   return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
 }
@@ -552,6 +556,13 @@ export function ouSeTient(
   if (lieu) return { lieu };
   const route = s.tourDeCampagne?.trajets[compagnie]?.route ?? (compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined);
   return route === undefined ? undefined : { route };
+}
+
+/** La compagnie `compagnie` est-elle en mer : sur une route de mer, à bord du navire qui la porte, le sien ou celui où elle paie sa place. MDG 15 l.9 */
+export function estEnMer(s: Parameters<typeof ouSeTient>[0] & Partial<Pick<EtatDeJeu, 'worldMap'>>, compagnie: IdDeCompagnie, cat: Catalogue): boolean {
+  const ou = ouSeTient(s, compagnie);
+  const route = ou && !('lieu' in ou) && s.worldMap?.routes.find((r) => r.id === ou.route);
+  return !!route && routeEnMer(route, cat);
 }
 
 /** La région la plus interne où se tient `ou` sur la carte `carte` : celle de son lieu ou de sa route. CRB 046 l.5,
@@ -990,6 +1001,9 @@ export function routesEtat(
     .map((r) => ({ route: r, ouverte: ctx == null || refusDAcces(r, ctx) === null }));
 }
 
+/** Les routes de la carte `map` dont le lieu `placeId` est un bout, dans un sens ou dans l'autre. PUR. */
+export const routesDuLieu = (map: Pick<WorldMap, 'routes'>, placeId: IdDeLieu): MapRoute[] => map.routes.filter((r) => r.a.id === placeId || r.b.id === placeId);
+
 /** Lieux EXISTANTS de la carte pour l'acteur du contexte `ctx`, son brouillard — frère NŒUD de `routesFrom` : source
  *  unique de la liste de lieux offerte au joueur (rendu, cadrage) et des lieux qu'un acteur connaît. Un lieu y est quand
  *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
@@ -999,7 +1013,7 @@ export function routesEtat(
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
   const porteurs = ctx?.compagnie?.porteurs ?? [];
   const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {
-    routes: map.routes.filter((r) => r.a.id === p.id || r.b.id === p.id).map((r) => r.id),
+    routes: routesDuLieu(map, p.id).map((r) => r.id),
     regions: lignee(map, regionDe(map, { lieu: p.id })).map((r) => r.id),
   }).some(({ items }) => items.length > 0);
   return map.places.filter((p) =>

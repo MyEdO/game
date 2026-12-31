@@ -3,6 +3,8 @@
  * recherche, la Détection d'artefact et l'Évaluation, sur le flux réel, sous un catalogue de fixtures. Un objet révélé
  * n'a qu'une forme, le champ `identified` absent (#4880) ; chaque palier dit les Qualités qu'il laisse tues (#7305). ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41
  */
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import type { EffetDInterlude } from '../data/schemas/defs-scenes/effetsDInterlude';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -38,16 +40,21 @@ const RARE = 'rare-6859';
 const EPEE = 'epee-6859';
 
 const qualite = (id: string, label: string) => ({ id, type: 'qualities', label, polarite: 'defaut', subType: 'particularite', source }) as const;
-const reussite = (palier: 'stupefiant' | 'impressionnant' | 'normal' | 'minime') => ({ on: 'reussite', palier, resolver: 'identifyByResearch' }) as const;
+type Apprentissage = Extract<EffetDInterlude, { type: 'identifierLObjet' }>['apprend'];
+const apprend = (quoi: Apprentissage): FlowDeScene => ({ kind: 'effet', effet: { type: 'identifierLObjet', apprend: quoi } });
+/** Au palier `value` ou mieux, `alors`, sinon `sinon`. */
+const des = (value: 'impressionnant' | 'normal', alors: FlowDeScene, sinon: FlowDeScene): FlowDeScene => ({ kind: 'si', condition: { kind: 'slThreshold', op: '>=', value }, alors, sinon });
+const seMeprend = (soupcons: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'seMeprendre', soupcons } });
+/** Au palier `value` ou pire, `alors`, sinon `sinon`. */
+const auPire = (value: 'stupefiant' | 'impressionnant' | number, alors: FlowDeScene, sinon?: FlowDeScene): FlowDeScene => ({ kind: 'si', condition: { kind: 'slThreshold', op: '<=', value }, alors, ...(sinon ? { sinon } : {}) });
 
 const LIVRE = {
   'books.json': [{ id: 'livre-de-base', type: 'books', label: 'Livre de base (fixture)', abbr: 'LDB', langue: null, folder: null }],
   'activities.json': [
-    { id: IDENTIFICATION, type: 'activities', label: 'Identification (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
-      test: { skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }, resolver: 'identify' },
-    { id: RECHERCHE, type: 'activities', label: 'Recherche (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
-      test: { skill: { id: 'recherche' }, difficulty: 'complexe' }, resolver: 'identifyByResearch',
-      issues: [reussite('stupefiant'), reussite('impressionnant'), reussite('normal'), reussite('minime')] },
+    { id: IDENTIFICATION, type: 'activities', label: 'Identification (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source, temps: { activites: 1 },
+      flow: { kind: 'test', test: { skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }, reussite: des('impressionnant', apprend('tout'), des('normal', apprend('visible'), apprend('uneCachee'))), echec: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'subirLEnergieEtudiee' } }, apprend('evident'), auPire('stupefiant', seMeprend(2), auPire('impressionnant', seMeprend(1), auPire(-2, seMeprend(0))))] } } },
+    { id: RECHERCHE, type: 'activities', label: 'Recherche (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source, temps: { activites: 1 },
+      flow: { kind: 'test', test: { skill: { id: 'recherche' }, difficulty: 'complexe' }, reussite: des('impressionnant', apprend('tout'), apprend('activation')), echec: { kind: 'effet', effet: { type: 'subirLEnergieEtudiee' } } } },
   ],
   'qualities.json': [qualite(Q0, 'Q0 (fixture)'), qualite(Q1, 'Q1 (fixture)'), qualite(Q2, 'Q2 (fixture)'),
     { ...qualite(EVIDENTE, 'Évidente (fixture)'), aspect: true },
@@ -245,7 +252,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
     expect(activiteOuverte(banc.getState())).toBeNull();
-    expect(banc.getState().refus?.raison).toEqual({ motif: 'noSavoirMagie', qui: nomDe(h) });
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'nonTentable', qui: nomDe(h), quoi: { skill: { id: 'savoir', spec: 'magie' } } });
   });
 
   it('C9b — un Test de Savoir (Magie) Intermédiaire, l’Activité consommée (ADE II 21 l.41)', () => {

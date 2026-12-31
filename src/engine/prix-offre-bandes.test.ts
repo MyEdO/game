@@ -29,7 +29,7 @@ const cat = catalogueDeTest({
     },
     surcharge: { pctPlafond: 100, seuilInclus: false, paliers: [], source },
     opportunite: {
-      encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
+      encInvestiMax: false,
       drCible: 10, tentativesMax: 1, issues: [], source,
     },
   },

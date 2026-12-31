@@ -108,7 +108,7 @@ describe('cœur 5e : sort non Projectile, une fenêtre par cible, dans l’ordre
     expect(coups, 'la négation se dit au journal').toMatchObject([{ issue: { genre: 'manque', cible: 'h1', sort: { id: SORT.id } } }]);
   });
 
-  it('Test opposé perdu par H1, puis nié ; la cible qui a résisté n’a pas de fenêtre : LDB 46 l.106', () => {
+  it('Test opposé perdu par H1, puis nié ; la cible qui a résisté n’a pas de fenêtre : LDB 46 l.104', () => {
     const { banc, mage } = combat('5e', [heros('h1', 3), heros('h2', 5)]);
     const g = banc.getState;
     applyCast(g, banc.setState, PASSE, mage, [vivant(banc, 'h1'), vivant(banc, 'h2')], SORT_OPPOSE, INCANTATION, false, undefined,

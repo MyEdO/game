@@ -1,7 +1,7 @@
 /**
  * MANŒUVRES de combat : celles des créatures (attaques naturelles activées, LDB 85 ; `maneuvers.json`, effets en
  * GameOp), jouées par le résolveur générique `resolveManeuver`, et les Tests de Battement (LDB 10 l.103) et de
- * Distraire (LDB 10 l.362) et du Désarmer (LDB 10 l.304), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
+ * Distraire (LDB 10 l.362) et du Désarmer (LDB 10 l.306), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
  * `ManeuverDef.ciblage`, `range`, `blast`) ; les Dégâts et États sont la donnée (`ManeuverDef.effects`).
  *
  * Module FEUILLE : n'importe RIEN de la chaîne du coup (`combat/toucheDuCoup`, `combat/apresLeCoup`).
@@ -29,7 +29,7 @@ import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { attelageComplet, marcheDe, routeDuTrace, routeVers } from './conduiteDeCoque';
-import { bordQuiSepare, motifDeSeparation, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, motifDeSeparation, piecesDuChef, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
@@ -71,7 +71,17 @@ import {
 } from '../engine/tests';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
+import {
+  effectiveSkillCharKey,
+  hasSkillAdvance,
+  meilleurTestDe,
+  membreAuTest,
+  testValue,
+  possesses,
+  peutTenter,
+  type TestDesigne,
+  type VoieDuTest,
+} from '../engine/skills';
 import {
   isOutOfAction,
   peutPrendrePourCible,
@@ -120,7 +130,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jetDeLOpposition, oppositionDeLEtape } from './cascade';
 import { tenuParUnHumain } from './sieges';
-import { idDansLaSequence, jouerLaSequence, monoStep, openChoice, openSequence, ouvrirLEtape } from './rollSeam';
+import { groupeDUnSeul, idDansLaSequence, jouerLaSequence, monoStep, openChoice, openSequence, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { maxBy } from '../engine/pick';
 import { garanti } from '../lib/garanti';
@@ -244,7 +254,6 @@ import {
 } from '../engine/journal';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { mannedPosteWeapon } from '../engine/items/postes';
-import { piecesDuChef } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -920,8 +929,7 @@ export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Ca
   const teste = choisie ? designeGaranti(defenseTestOf(tgt, choisie.mode, undefined, choisie.competenceSubstituee, cat), tgt.id) : { characteristic: 'initiative' as const };
   if (cannotDefend(tgt, cat) || !peutLancerLeTest(tgt, teste)) return null;
   if (!choisie) {
-    const valeur = effectiveChar(tgt, 'initiative', cat);
-    return { teste, valeur, base: valeur, libelle: CHAR_LABELS.initiative };
+    return { teste, valeur: testValue(tgt, teste, undefined, cat), base: effectiveChar(tgt, 'initiative', cat), libelle: CHAR_LABELS.initiative };
   }
   const { mode } = choisie, sub = substitutionDe(tgt, choisie, cat);
   return { teste, valeur: defenseValue(tgt, mode, undefined, sub, cat), base: defenseBaseValue(tgt, mode, undefined, sub, cat), libelle: sub?.label ?? DEFENSE_LABEL[mode === 'substituee' ? 'parade' : mode] };
@@ -968,7 +976,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   }
   if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     // Hurlement fantomatique (LDB 85 l.170) : `toutAutour`, aucun camp ; `adversairesAutour` sert les textes qui
-    // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 38 l.22). Les vivantes seules : `cibleVivante`.
+    // DÉSIGNENT le camp (Hurlement de la Bête indomptable, MCLB 38 l.22). Les vivantes seules : `cibleVivante`.
     const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, echelle);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
     const affected = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat),
@@ -1164,7 +1172,8 @@ const defenseContreLaManoeuvre = (tgt: Combatant, defense: Exclude<ReactionDeMan
   (defense === 'auto' ? defenseDeMelee(tgt, undefined, cat, combatants) : { mode: defense });
 
 /** L'étape où se défend chacune des `cibles` de la manœuvre `def` qui peut lui réagir (`reactionDe`), contre le jet figé `atk` de
- *  l'attaquant. LDB 16 l.135 */
+ *  l'attaquant ; qui peut lancer un Contre-sort choisit entre l'Initiative et sa Langue (Magick) (`voieDuContreSort`).
+ *  LDB 16 l.135 ; LDB 85 l.290 ; CRB 115 l.198 */
 function etapesDeDefense(
   attacker: Combatant, def: ManoeuvreComposee, defense: ReactionDeManoeuvre,
   { indice, atk, spent, projectile }: { indice: number; atk: TestResult; spent: number; projectile?: IncantationDuProjectile }, cibles: readonly Combatant[], cat: Catalogue, combatants: readonly Combatant[],
@@ -1174,15 +1183,28 @@ function etapesDeDefense(
   const test: TestDesigne = typeof def.stat === 'object' ? { skill: structuredClone(def.stat) } : attackTestOf(attacker, arme && freeAttackWeapon(arme, cat), def.stat === 'capacite-de-combat' ? 'melee' : 'distance', { cat });
   return cibles.flatMap((actor) => {
     const reaction = isOutOfAction(actor, cat) ? null : reactionDe(actor, defense, cat, combatants);
-    return reaction ? monoStep({
-      id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', actor, enDefense: true, label, rollLabel: reaction.libelle,
-      teste: reaction.teste, difficulty: 'intermediaire', montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true, ...colonnesDeLaGarde(actor, reaction.teste, cat) }, cat),
+    if (!reaction) return [];
+    const etape = {
+      id: `maneuverDef-${actor.id}`, kind: 'defenseDeManoeuvre', enDefense: true, label, difficulty: 'intermediaire',
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }, cat),
       meta: {
         opposed: { aT: atk, attackerId: attacker.id, attackerName: nomDe(attacker), test, attackerLabel: label },
         defenseDeManoeuvre: { attackerId: attacker.id, def: structuredClone(def), indice, spent, ...(projectile ? { projectile: structuredClone(projectile) } : {}) },
       },
-    }, cat) ?? [] : [];
+    } as const;
+    // LDB 85 l.290 ; CRB 115 l.198
+    const contreSort = defense === 'init' && peutDissiper(actor, cat) ? voieDuContreSort(actor, cat) : undefined;
+    if (contreSort?.skill) {
+      const voie = (sujet: VoieDuTest['test']): VoieDuTest => {
+        const { surLaCible, surLeDR = [] } = colonnesDeLaGarde(actor, sujet, cat);
+        return { test: sujet, surLaCible, surLeDR: () => surLeDR };
+      };
+      return monoStep({ ...etape, groupe: groupeDUnSeul(actor), test: [{ ...voie(reaction.teste), valeur: reaction.valeur }, voie(contreSort)] }, cat) ?? [];
+    }
+    return monoStep({
+      ...etape, actor, rollLabel: reaction.libelle, teste: reaction.teste,
+      montee: rollLine({ actor, test: reaction.teste, difficulty: 'intermediaire', valeur: reaction.valeur, valeurEtrangere: true, ...colonnesDeLaGarde(actor, reaction.teste, cat) }, cat),
+    }, cat) ?? [];
   });
 }
 
@@ -1354,7 +1376,7 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
 
 /** Adversaires ÉLIGIBLES au désarmement de `c` : Engagés, pas de Taille supérieure, une arme tenue à perdre, celle du
  *  mode de touche que `c` arme (`armeDeLaParadeOuDeLaMain`), sinon celle de l'action (`armeADesarmer`) — SOURCE UNIQUE :
- *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.304 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
+ *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
 export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const armeAPerdre = armeLeModeDeTouche(c, 'desarmement', cat)
     ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping, cat)
@@ -1428,7 +1450,7 @@ export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats
 }
 
 /** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
- *  figé à la construction, que `mover` doit remporter. LDB 10 l.304 ; LDB 12 l.160 */
+ *  figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
 function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const { teste, ligne } = testDeCombatBrut(mover, 'melee', armeDeMainPrincipale(mover, cat), cat);
@@ -1445,7 +1467,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
 }
 
 /** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
- *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.304 */
+ *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.306 */
 export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
@@ -1704,7 +1726,7 @@ export const TABLES = {
       const test = mover && foe && etapeDeDistraire(get, mover, foe);
       if (test) return { insert: [test] };
     },
-    // LDB 10 l.304
+    // LDB 10 l.306
     adversaireADesarmer: (get, _set, step, mover) => {
       const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
       const test = mover && foe && etapeDuDesarmer(get, mover, foe);

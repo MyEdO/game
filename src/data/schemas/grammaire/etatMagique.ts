@@ -5,7 +5,8 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { nommerChamps, nommerNoeud } from './meta';
-import { idDe, ref, refs } from './ref';
+import { affinerAvecCatalogues, idDe, ref, refs, type LecturesDuRaffinement } from './ref';
+import { findArcanePhenomenonById } from '../catalogue/arcanePhenomena';
 import { ptSchema } from '../defs-scenes/communs';
 
 /** Un phénomène présent au lieu : `dr`, le DR retenu dans la fourchette `[dr, drMax]` du phénomène, absent = sa borne
@@ -45,6 +46,15 @@ export const etatMagiqueSchema = nommerChamps(z.strictObject({
   refraction: { label: 'prisme de pouvoir' },
 });
 
+/** Refuse une nature de corruption, au champ `champ`, qui n'est pas un phénomène de type « corruption ». VDM 85 l.31 */
+export const jugerLaNature = <C extends string>(champ: C) => (lire: LecturesDuRaffinement) => {
+  const cat = lire.catalogueLu('phenomeneArcanique');
+  return (porteur: { readonly [K in C]?: { readonly id: string } }, ctx: z.RefinementCtx): void => {
+    const nature = porteur[champ];
+    if (nature && findArcanePhenomenonById(nature.id, cat())?.kind !== 'corruption') ctx.addIssue({ code: 'custom', path: [champ], message: 'la nature d’une corruption est un phénomène de type « corruption ».' });
+  };
+};
+
 /** Un site où une Activité s'accomplit, et son état magique. VDM 13 l.11 */
 export const siteDActiviteSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
@@ -56,14 +66,16 @@ export const siteDActiviteSchema = nommerChamps(z.strictObject({
   etatMagique: { label: 'État magique' },
 });
 
-/** La magie d'une région : son palier de Saturation au début de la campagne, ses Vents prépondérants, et les
- *  phénomènes qui font évoluer ce palier (`palierDuLieu`, `engine/magicEnvironment.ts`). VDM 85 l.3-14 ; VDM 86 l.22 */
-export const magieDeRegionSchema = nommerChamps(z.strictObject({
+/** La magie d'une région : son palier de Saturation à la première minute du calendrier de la campagne, ses Vents prépondérants, les
+ *  phénomènes qui font évoluer ce palier (`palierDuLieu`, `engine/magicEnvironment.ts`), et la nature qu'y prend la corruption. VDM 85 l.3-14, l.31 ; VDM 86 l.22 */
+export const magieDeRegionSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
   saturationLevelId: idDe('palierDeSaturation', undefined, { nue: true }),
   dominantWinds: refs('domain').optional(),
   phenomena: refs('phenomeneArcanique', { min: 1 }).optional(),
-}), {
+  corruption: ref('phenomeneArcanique').optional(),
+}), jugerLaNature('corruption')), {
   saturationLevelId: { label: 'palier de Saturation au départ', texte: { regime: 'technique' } },
   dominantWinds: { label: 'Vents dominants', texte: { regime: 'technique' } },
   phenomena: { label: 'phénomènes de la région', hint: 'Ils ne jouent que sur la Saturation ; ceux qui aident ou gênent un Sort se posent à la scène' },
+  corruption: { label: 'nature de sa corruption', hint: 'Chaotique ou nécromantique ; vide : celle du palier corrompu' },
 });

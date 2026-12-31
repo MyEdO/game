@@ -41,10 +41,11 @@ export function vueParLaCompagnie(s: Jeu, entree: EntreeDuJournal, compagnie: Id
 }
 
 /** Le fait du tour `fait` est-il un secret pour le groupe : la rumeur qu'apprend une compagnie loin de lui
- *  (`placePourLeGroupe`), ce que font les seules bandes qu'il ne voit pas (`horsDeSaVue`, MyEdO/game#7875), ou un fait qui nomme un lieu caché (`nommeUnLieuCache`) ; aucun sans un héros au
+ *  (`placePourLeGroupe`), ce que font les seules bandes qu'il ne voit pas (`horsDeSaVue`, MyEdO/game#7875), ou un fait qui nomme un lieu caché (`nommeUnLieuCache`), sauf la levée de qui vient lui prendre un lieu ; aucun sans un héros au
  *  groupe. MyEdO/game#7128 */
 export function estUnSecret(s: Jeu, fait: FaitDuTour): boolean {
   if (!s.party.length) return false;
+  if (fait.genre === 'levee' && fait.pretention?.tenante.id === s.compagnieDuGroupe) return false;
   if (fait.genre === 'rumeur' && placePourLeGroupe(s, fait.compagnie.id) === 'loin') return true;
   return horsDeSaVue(s, s.compagnieDuGroupe, fait) || nommeUnLieuCache(s, fait);
 }

@@ -148,7 +148,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-chrome .gs-modes > .tenu em { color: inherit; }
 .gs-chrome .gs-onglets > button:is(.tenu, :hover) { color: var(--gs-os); }
 .gs-chrome .gs-onglets > .tenu { border-bottom-color: var(--gs-or); background: rgba(var(--gs-fond), .95); }
-.gs-modes { display: flex; }
+.gs-modes { display: flex; flex-wrap: wrap; }
 .gs-chrome .gs-modes > button { min-height: 40px; padding: calc(7 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .85); font: 700 max(14px, calc(19 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-chrome .gs-modes > button:not(.tenu):hover { color: var(--gs-os); }
 .gs-chrome .gs-modes > .tenu { border-color: var(--gs-or); background: var(--gs-arme); color: var(--gs-sur-arme); }

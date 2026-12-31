@@ -15,7 +15,7 @@
 import { Scene, type SceneDuVolume, type SceneEntity, hauteurDe, layerTiles, leFeuBrule, tileAt } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
-import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
+import { caseDansGrille, regardSurLaGrille, sommetAuSol, type Occ } from './opacite';
 import { oeilDeLaCase } from './iso';
 import {
   SANS_VOILE,
@@ -58,7 +58,7 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
-  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 27 l.183 */
+  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 27 l.185 */
   tenebres?: readonly PartDeZone[];
   /** Le voile de sa vue (`voileDuLieu`), aucun absent. */
   voile?: VoileDeVue;
@@ -607,18 +607,20 @@ export function computeVisible(
 type PiedDeMasse = Required<Pt> & { masses: { x: number; y: number; dx: number; dy: number }[] };
 
 /** La case (x,y,z), hors de toute masse, au pied d'une masse opaque (`GrilleDesMasses`, couche 0) : ses voisines cardinales
- *  massives dont le sommet n'est pas sous son sol, chacune avec le sens (`dx`, `dy`) qui va de la masse au pied ; `null`
+ *  massives au sol dont le sommet n'est pas sous le sien, chacune avec le sens (`dx`, `dy`) qui va de la masse au pied ; `null`
  *  sans elles. On voit la face d'une masse quand on voit le sol à son pied et qu'on se tient au-delà de son plan, du côté
  *  du pied, comme un bâtiment (`etatDuPied`, `visionDuGroupe.ts`) ; son dessus se voit par le regard (`regardSurLaGrille`). */
 function piedDeMasse(scene: Scene, occ: Occ, x: number, y: number, z: number): PiedDeMasse | null {
-  if (!caseDansGrille(occ, x, y) || occ.g[y * occ.w + x]) return null;
+  if (!caseDansGrille(occ, x, y) || sommetAuSol(occ, y * occ.w + x) > -Infinity) return null;
   let masses: PiedDeMasse['masses'] | null = null;
   let sol: number | undefined;
   for (const [dx, dy] of CARDINAUX) {
     const mx = x - dx, my = y - dy;
-    if (!caseDansGrille(occ, mx, my) || !occ.g[my * occ.w + mx]) continue;
+    if (!caseDansGrille(occ, mx, my)) continue;
+    const sommet = sommetAuSol(occ, my * occ.w + mx);
+    if (sommet === -Infinity) continue;
     sol ??= hauteurDe(scene, { x, y, z });
-    if (sol <= occ.topH[my * occ.w + mx]) (masses ??= []).push({ x: mx, y: my, dx, dy });
+    if (sol <= sommet) (masses ??= []).push({ x: mx, y: my, dx, dy });
   }
   return masses && { x, y, z, masses };
 }

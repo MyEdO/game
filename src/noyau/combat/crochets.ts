@@ -121,21 +121,21 @@ export function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catal
   }, revealPurpose('sequence', false));
 }
 
-/** La distance et la direction de la Dispersion d'une arme désarmée que le vainqueur d'un Désarmer choisit. LDB 10 l.304 */
+/** La distance et la direction de la Dispersion d'une arme désarmée que le vainqueur d'un Désarmer choisit. LDB 10 l.306 */
 export type PoseDuDesarmement = Pick<DispersionDifferee, 'distancePosee' | 'direction'>;
 
 /** Ce que `attaquant` accomplirait en saisissant au vol l'arme `arme` de `porteur` : la prendre en main, si une main libre peut
- *  la tenir. CRB 021 l.195 ; LDB 10 l.304 */
+ *  la tenir. CRB 021 l.195 ; LDB 10 l.306 */
 export function faitsDeLaSaisie(attaquant: Combatant, porteur: Combatant, arme: Weapon, cat: Catalogue): FaitAccompli[] {
   const objet = objetSourceDeLArme(porteur, arme);
   return objet && !mainLibrePour(attaquant, objet, cat) ? [] : [portDe([objet ?? arme])];
 }
 
-/** Les paliers de marge du Désarmer : la distance choisie, la direction choisie, la saisie d'une main libre. LDB 10 l.304 */
+/** Les paliers de marge du Désarmer : la distance choisie, la direction choisie, la saisie d'une main libre. LDB 10 l.306 */
 const PALIERS_DU_DESARMER = { distance: 2, direction: 4, saisie: 6 } as const;
 
 /** Ce que la marge `marge` d'un Désarmer gagné par `attaquant` sur l'arme `arme` de `porteur` le laisse choisir
- *  (`PALIERS_DU_DESARMER`) : la saisie exige une main libre qui peut la tenir (`mainLibrePour`). LDB 10 l.304 */
+ *  (`PALIERS_DU_DESARMER`) : la saisie exige une main libre qui peut la tenir (`mainLibrePour`). LDB 10 l.306 */
 export function choixDuDesarmer(attaquant: Combatant, porteur: Combatant, arme: Weapon, marge: number, cat: Catalogue): { distance: boolean; direction: boolean; saisie: boolean } {
   const objet = objetSourceDeLArme(porteur, arme);
   return {
@@ -145,7 +145,7 @@ export function choixDuDesarmer(attaquant: Combatant, porteur: Combatant, arme: 
   };
 }
 
-/** Les distances d'une arme désarmée, en pieds, du plus petit au plus grand total de son dé. LDB 10 l.304 ; CRB 021 l.195 */
+/** Les distances d'une arme désarmée, en pieds, du plus petit au plus grand total de son dé. LDB 10 l.306 ; CRB 021 l.195 */
 export const distancesDuDesarmement = (): number[] =>
   Array.from({ length: DISTANCE_DU_DESARMEMENT.n * (DISTANCE_DU_DESARMEMENT.sides - 1) + 1 }, (_, i) => DISTANCE_DU_DESARMEMENT.n + i);
 
@@ -154,7 +154,7 @@ export const directionsQuiDecalent = (cat: Catalogue): number[] =>
   Array.from({ length: facesDuDe(deDeDispersion(cat)) }, (_, i) => i + 1).filter((n) => rangeeADistance(rangeeDeDispersion(n, cat)));
 
 /** La direction qui éloigne le plus de `porteur` l'arme que `attaquant` fait voler à `distancePosee` pieds, la première du
- *  diagramme à égalité. LDB 10 l.304 ; LDB 14 l.142-149 */
+ *  diagramme à égalité. LDB 10 l.306 ; LDB 14 l.142-149 */
 export function directionQuiEloigne(get: Get, attaquant: Combatant, porteur: Combatant, distancePosee: number): number {
   const s = get();
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
@@ -222,7 +222,7 @@ export function sensDuPlusProche(battle: BattleState, scene: Scene, corps: Comba
   return proche ? sensDepuis(corps.pos!, proche.pos!, echelle) : null;
 }
 
-/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 69 l.25 */
+/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 69 l.31 */
 export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onCavalier'>> {
   return {
     onCavalier: (op, cible, ctx) => {

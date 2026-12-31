@@ -261,7 +261,7 @@ function genererHalle(s: EtatDeLEtal, { compagnie }: ContextesDeLot['land'], tir
 function apresHalle(get: Get, set: Set, compagnie: IdDeCompagnie): void {
   const cur = currentMarket(get, compagnie);
   if (!cur) return;
-  // MSRC 40 l.172-176 ; l'« index géographique du Reikland » (l.176) = les Lieux de la carte porteurs d'un `market`.
+  // MSRC 40 l.172-176 ; l'« index géographique » (l.176) = les Lieux de la carte porteurs d'un `market`.
   const cat = get().catalogue;
   openPartyTest(get, set, {
     skill: { id: 'ragot' }, sansSoutien: true, membres: vueDuMarche(get()).party,

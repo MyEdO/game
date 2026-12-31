@@ -67,8 +67,9 @@ describe('de l’offre à la phase d’Activités', () => {
     banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
     banc.actions.jetValider('cascade');
     expect(participant(banc, meneur).modificateurs?.length).toBe(1);
+    const enBourse = bourse(banc, meneur);
     pratiquer(banc.getState, meneur, 'reputation');
-    expect(activiteOuverte(banc.getState())).toMatchObject({ heroId: meneur, costBrass: aide });
+    expect([activiteOuverte(banc.getState())?.heroId, enBourse - bourse(banc, meneur)]).toEqual([meneur, aide]);
     banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
     banc.actions.jetValider('cascade');
     expect(participant(banc, meneur).modificateurs).toEqual([]);

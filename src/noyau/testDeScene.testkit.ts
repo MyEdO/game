@@ -25,7 +25,8 @@ export type TestOuvert = Omit<CascadeStep, 'result'> & Omit<CascadeRoll, 'roll'>
 };
 
 type AvecCascade = Pick<Jeu, 'pendingCascade'>;
-const etapeDuTest = (s: AvecCascade): CascadeStep | undefined => {
+/** L'étape du Test de scène que tient la main. */
+export const etapeDuTest = (s: AvecCascade): CascadeStep | undefined => {
   const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
   return etape?.kind === TEST_DE_SCENE ? etape : undefined;
 };

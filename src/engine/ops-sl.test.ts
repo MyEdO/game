@@ -112,7 +112,7 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.issue)', () => {
     expect(slBonus({}, { every: 1, amount: 1, enCasDEchec: true })).toBe(0);
   });
 
-  it('condition « 1 Sonné par niveau d’échec » (Hallucinogène, MdRC ch.13 l.167) — value:0 + valueParDR.onFailure', () => {
+  it('condition « 1 Sonné par niveau d’échec » (Hallucinogène, MSRC 52 l.37) — value:0 + valueParDR.onFailure', () => {
     const c = dummy();
     applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2) });
     expect(stacks(c, 'sonne', cat)).toBe(2);

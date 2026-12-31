@@ -690,7 +690,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   const monos: BuiltCascadeStep[] = [];
   const inlineLines: EntreeDuJournal[] = [];
   // Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171 : « Une fois la rencontre terminée… ») :
-  // le nœud ARMÉ au critique (`Trauma.pendingAmputation`, enjeu posé) part par la PORTE canonique — porteur
+  // le nœud ARMÉ au critique (`Combatant.amputationsDues`, enjeu posé) part par la PORTE canonique — porteur
   // SURFACÉ : étape influençable APPENDÉE à la cascade 'combat' de fin de combat (`startCascade` OU-e la
   // borne quand `openSequence` suit), en bataille comme à la fermeture d'une série (`fermerLaSerieSubie`, la série
   // encore posée) ; sinon voie inline de la porte, dont le journal est drainé ici.
@@ -892,7 +892,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const tour = get().tourDeCampagne;
   const [jouee, ...suivantes] = tour?.rencontres ?? [];
   if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: [...jouee.enfuis ?? [], ...battle.combatants.filter(partiDebout).map((c) => c.id)], ...(battle.scenario ? { introductions: introductionsDesCamps(battle.scenario) } : {}) }, ...suivantes] } });
-  // VDM 69 l.29
+  // VDM 69 l.31
   const enFuite = (c: Combatant) => (c.dead ? undefined : effetActif(c, EFFET_BETE_EN_FUITE));
   for (const { uid } of possessions.filter((p) => p.nature === 'bete' && !p.destroyed)) {
     const c = inBattleId(battle, uid), fuite = c && enFuite(c);
@@ -1049,6 +1049,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
   constaterLesMisesHorsDeCombat(get, set);
   if (get().pendingFateSave) return true;
+  if (get().battle!.tirsRapides?.some((t) => typeof t.tir === 'object')) return false; // LDB 11 l.103 : les tirs du même rang portent d'abord
   // Le navire de campagne coule sous le groupe, passé par-dessus bord (`resolveShipUnits`) : AVANT le calcul de victoire, le combat se clôt
   // sans issue (`cloreLeCombatQuitte`), ses séquences avec lui, et le naufrage s'ouvre (`beginShipwreck`). MDG 70 l.23 ; #4119
   const vessel = get().vessel;
@@ -1138,7 +1139,7 @@ function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: Fi
   openCombatEndCascade(get, set, issues);
 }
 
-/** La pause de début de Round d'un combat fini : un Tir rapide y abat le dernier adversaire. LDB 11 l.97-103 */
+/** La pause de début de Round d'un combat fini, dont une visée de Tir rapide reste armée. LDB 11 l.97-103 */
 const SANS_DEBUT_DE_ROUND = { pendingRoundStart: null, preemptAiming: null } as const;
 
 /** Pose les issues `issues` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à

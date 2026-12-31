@@ -10,7 +10,7 @@ const PONT = 1;
 const CHATEAU = 2;
 
 /** L'équipage : son id, son gabarit, son profil et sa case. CCF 05-13 ; valeurs d'adaptation (#7494) : les effectifs, les
- *  postes à bord, des rameurs humains (« thralls or captives », CCF 10 l.7), le Dompteur au fouet. */
+ *  postes à bord, des rameurs humains (« thralls or captives », CCF 10 l.5), le Dompteur au fouet. */
 const EQUIPAGE = [
   { id: 'capitaine', gabarit: 'capitaine-corsaire', creature: 'elfe-noir', x: 22, y: 4, z: CHATEAU, options: ['cape'] },
   { id: 'second', gabarit: 'second-de-bord', creature: 'elfe-noir', x: 11, y: 4, z: PONT, options: ['maniement-de-deux-armes', 'pied-marin', 'cape'] },

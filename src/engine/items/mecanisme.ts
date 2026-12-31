@@ -34,7 +34,7 @@ export const deblocageDuModele = (it: GabaritDObjet, cat: Catalogue) => avantage
 export const refusDuMecanisme = (it: ItemInstance, cat: Catalogue): RaisonDuRefus | null =>
   (it.mecanismeBloque && deblocageDuModele(it, cat) ? { motif: 'mecanismeBloque', objet: dataLabel(itemLabel(it, cat)) } : null);
 
-/** Refus de tout geste sur `it` rangé hors du monde, sauf l'en retirer. VDM 51 l.244 ; ISS 11 l.29 */
+/** Refus de tout geste sur `it` rangé hors du monde, sauf l'en retirer. VDM 51 l.246 ; ISS 11 l.25 */
 export const refusHorsDuMonde = (it: ItemInstance, cat: Catalogue): RaisonDuRefus | null =>
   (it.horsDuMonde ? { motif: 'objetHorsDuMonde', objet: dataLabel(itemLabel(it, cat)) } : null);
 

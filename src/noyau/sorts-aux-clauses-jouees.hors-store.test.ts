@@ -403,9 +403,9 @@ describe('Les contextes de Test nommés', () => {
 });
 
 describe('Ce que la cible subit ou charge', () => {
-  it('Amarante : 10 de moins au jet des Tableaux des Critiques (VDM 57 l.17)', () => {
+  it('Amarante : 10 de moins au jet des Tableaux des Critiques d’un Coup Critique, et de lui seul (VDM 57 l.17)', () => {
     const c = choisir(auCombat({ id: 'c', x: 3 }), 'amarante', 'l').qui('l');
-    for (const jeu of ['ldb', 'aa'] as const) expect(severiteDuPorteur(jeu, c, 0, CAT)).toBe(-10);
+    for (const jeu of ['ldb', 'aa'] as const) expect((['coup-critique', 'depassement', 'imposee'] as const).map((origine) => severiteDuPorteur(jeu, c, 0, CAT, origine))).toEqual([-10, 0, 0]);
   });
 
   it('Plume de plomb : deux paliers de Surcharge de plus, ou aucun (LDB 48)', () => {

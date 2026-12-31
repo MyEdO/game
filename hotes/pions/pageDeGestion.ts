@@ -1,8 +1,8 @@
 /** La page de gestion d'une compagnie, son panneau et la place du combat. MyEdO/game#5236 */
 import { zonesDeLAccueil, zonesDeLEcranTitre, type TitreDuJeu } from '../../src/hote/accueil';
 import type { Appel, EntreeDeLAccueil, Jeu } from '../../src/hote/elements';
-import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
-import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import { zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
+import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { OUVRIR_LE_MENU } from '../kit/ouverture';
@@ -13,11 +13,6 @@ import { ouvrirLaGestion, poserLaPause, type Gestion } from './pageDeGestion/ten
 import type { Vue } from './pageDeGestion/vue';
 import { installerLaPage } from './page';
 import { menuDeLaPage } from './pause';
-
-/** La vue des sauvegardes du jeu `jeu` sur `stockage`, la partie `etat` ouverte (`null` : depuis l'accueil, sans partie) :
- *  ses emplacements, et l'instant de la partie à son cartouche. */
-export const vueDesSauvegardes = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: (Parameters<typeof zonesDeLaPartie>[0] & NonNullable<Parameters<typeof zonesDesSauvegardes>[2]>) | null) =>
-  ({ type: 'sauvegardes' as const, zones: { ...zonesDesSauvegardes(stockage, jeu, etat), 'partie.menu': etat ? zonesDeLaPartie(etat, null, [])['partie.menu'] : [] } });
 
 /** La vue de l'accueil du jeu `jeu` sur `stockage`, à son titre `titre` : l'écran titre, « Continuer » sur sa sauvegarde
  *  la plus récente, les entrées que la page sert (« Jouer », les sauvegardes de la partie) et les options, que la page

@@ -28,7 +28,9 @@ import {
   hasCondition,
   pionsPortes,
   porteUnPionDe,
+  porteursDeLEtat,
   poserLEtat,
+  removeActiveEffects,
   retirerLEtat,
   retirerLesPions,
 } from '../conditions';
@@ -174,7 +176,10 @@ export const OPS_DES_ETATS = {
     const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
     if (v !== 'tous' && v <= 0) return;
     const portes = pionsPortes(target, id);
-    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
+    const siens = porteursDeLEtat(target, id, sourceDuCtx(ctx)); // LDB 47 l.275
+    const suites: Applique = [];
+    if (siens.length) removeActiveEffects(target, (e) => siens.includes(e), suites, cat);
+    absorber(siens.length ? suites : retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
     const retires = portes - pionsPortes(target, id);
     if (o.devient && retires > 0) absorber(applyOps(target, [{ op: 'condition', id: o.devient, value: retires }], imbrique()));
   },
@@ -192,7 +197,7 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      // `count` (Les dames de L'Anguille, MDG 41 l.93 : « peut ignorer UN État ») → n'ignore que
+      // `count` (Les dames de L'Anguille, MDG 41 l.97 : « peut ignorer UN État ») → n'ignore que
       // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
       ...(o.etats || o.pensees ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
     });

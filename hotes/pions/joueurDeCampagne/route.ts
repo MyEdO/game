@@ -5,7 +5,7 @@ import { calculer, jouerLeTour, ordonner, poserLeCoup, prendre, tenter } from '.
 import { departEnScene, enScene, sansChemin } from '../../../src/hote/enScene';
 import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
 import { t } from '../../../src/i18n';
-import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { type CoupJoue, jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { jeuDuClicDeScene } from '../ecranDeScene';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { ServiceDeVisite } from '../../immersion/immersion';
@@ -91,15 +91,20 @@ const partir = (seance: Seance, lieu: string) => {
     });
   });
 };
+/** Met à la scène du départ qui y vient, `mene` par le joueur. */
+const tenirLeDepart = (seance: Seance, { coup, brouillon }: { coup: CoupJoue; brouillon: Brouillon }) => {
+  poserLeCoup(seance, coup);
+  if (seance.heritage) seance.heritage.brouillon = brouillon;
+};
 export const prendreLePret = (seance: Seance, id: string) => tenter(seance, () => {
-  poserLeCoup(seance, seance.joueur.prendre(id, seance.panneau));
+  tenirLeDepart(seance, seance.joueur.prendre(id, seance.panneau));
   seance.pret = id;
   seance.enComposition = null;
 });
 /** Le héros du brouillon `brouillon` tient la scène, au volet `volet` de sa composition ; un nom que le joueur n'écrit
  *  pas se tire, le `noms`-ième. */
 export const composer = (seance: Seance, brouillon: Brouillon, volet: 'peuple' | 'metier', noms = seance.enComposition?.noms ?? 0) => {
-  poserLeCoup(seance, seance.joueur.menerPar(brouillon.label || !noms ? brouillon : seance.joueur.sousUnAutreNom(brouillon, noms), seance.panneau));
+  tenirLeDepart(seance, seance.joueur.menerPar(brouillon.label || !noms ? brouillon : seance.joueur.sousUnAutreNom(brouillon, noms), seance.panneau));
   seance.enComposition = { brouillon, heros: etat(seance).party[0], volet, ouvert: true, noms };
 };
 /** Mène le groupe hors de sa scène vers le lieu `lieu` : à pied jusqu'à la sortie qui y mène, d'où il part (`partir`)

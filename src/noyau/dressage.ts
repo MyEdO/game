@@ -20,6 +20,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude/confirmation';
+import { effetDeLActivite } from '../engine/effetsDActivite';
 
 export type EtatDesBetes = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
@@ -56,15 +57,16 @@ export function disciplinesLibres(bete: BetePossedee, cat: Catalogue, propre?: s
 }
 
 /** Les bêtes que l'Activité `def` dresse : la Spécialisation de chacune, la voie que son Groupe lui ouvre
- *  (`voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
+ *  (`dresserLaBete.voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
  *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.128 ; LDB 85 l.100-118 ;
  *  CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 ; DSLF 126 l.45 ; DSLF 127 l.33 */
-export function ciblesDeDressage(s: EtatDesBetes, h: Combatant, def: Pick<ActivityDef, 'voiesParGroupe'>) {
+export function ciblesDeDressage(s: EtatDesBetes, h: Combatant, def: Pick<ActivityDef, 'flow'>) {
   const cat = catalogueDuProcessus();
+  const voiesParGroupe = effetDeLActivite(def, 'dresserLaBete')?.voiesParGroupe;
   return animauxDuHeros(s, h).flatMap((bete) => {
     const spec = specialisationDeLaBete(bete, cat);
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
-    const voie = def.voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
+    const voie = voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
     const libres = disciplinesLibres(bete, cat, voie?.discipline.id);
     const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.skill }, cat);
     return libres.length === 0 ? [] : [{ bete, spec, voie, dOffice, disciplines: libres }];
@@ -91,7 +93,7 @@ export function devoirLaSemaine(set: Set, uid: string, avec: string, jours: numb
 /** La discipline que la bête du héros apprend, son dé de bonus ouvert dans la fenêtre `purpose`. LDB 23 l.128 ; LDB 85 l.106 ;
  *  CRB 048 l.49 ; CRB 115 l.338 ; ADE3 69 l.13. `duree` : les jours de l'Activité qui l'apprend, dus avant l'harmonie
  *  dont la discipline est le prérequis (`harmoniserLesBetes`). ADE3 70 l.7 */
-export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: CibleDeDressage, purpose: Parameters<typeof pushDie>[2] = 'interlude', duree = 0): EntreeDuJournal[] {
+export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: CibleDeDressage, purpose: Parameters<typeof pushDie>[2], duree = 0): EntreeDuJournal[] {
   const choix = disciplineDisponible(get(), heros, cible);
   if (!choix) return [];
   const { bete, discipline } = choix;

@@ -531,6 +531,49 @@
         "note": "EERC 104 l.25"
       },
       "maison": "Un Point de Victoire de Diesdorf (EERC 109 l.41-45) vaut un point de Puissance au siège."
+    },
+    {
+      "id": "abattage",
+      "label": "Abattre la forêt",
+      "ouvrage": "Bois coupé",
+      "icon": "objet/hache",
+      "journees": 96,
+      "recolte": {
+        "croissance": {
+          "id": "colonie"
+        },
+        "cargo": {
+          "cargo": {
+            "id": "bois-mer"
+          },
+          "enc": 10
+        }
+      },
+      "source": {
+        "book": "lustria",
+        "page": 216,
+        "note": "Lustria 88 l.19"
+      },
+      "maison": "Le livre fait couper le Bois par une équipe de colons que mène un aventurier : +10 au moins. Douze colons sans meneur en rendent autant en une semaine de huit jours."
+    },
+    {
+      "id": "chasse",
+      "label": "Chasser pour la colonie",
+      "ouvrage": "Gibier rapporté",
+      "icon": "scenario/bestiaire",
+      "journees": 96,
+      "recolte": {
+        "croissance": {
+          "id": "colonie"
+        },
+        "ravitaillement": 1
+      },
+      "source": {
+        "book": "lustria",
+        "page": 210,
+        "note": "Lustria 86 l.30"
+      },
+      "maison": "Le livre ne nourrit une colonie que de ses fermes et de ses achats. Douze colons à la chasse valent une ferme, tant qu’ils y restent."
     }
   ],
   "hazards": {

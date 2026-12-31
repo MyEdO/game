@@ -13,7 +13,7 @@ import {
   avecSequelles,
   plaieDAmputation,
 } from './trauma';
-import { traumaAvecConvalescence } from './trauma';
+import { traumaAvecConvalescence, traumaFicheById } from './trauma';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
 import { faitsDe, type Applique, type EtapeDeConvalescence } from './faits';
@@ -185,16 +185,14 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(hasSurgeryTrauma(c)).toBe(false);
   });
 
-  it('parité #365 : prose migrée en donnée (traumas.json), byte-identique à l’ancien code en dur', () => {
-    // Séquelle de fracture mal ressoudée (LDB 18 l.200) — desc lue depuis la fiche.
-    const membre = C({});
-    applyFractureEnd(membre, false, 'mineur', 'jambeG', cat);
-    expect(membre.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests d’Agilité pour une blessure au Bras, à la Jambe ou au Torse.');
-    const tete = C({});
-    applyFractureEnd(tete, false, 'majeur', 'tete', cat);
-    expect(tete.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests de Langue s’il s’agit d’une blessure à la tête mal guérie.');
-    // Plaie chirurgicale d'amputation (LDB 18 l.237).
-    expect(amputationWoundDesc(cat)).toBe('Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.');
+  it('la séquelle d’une fracture mal ressoudée porte la prose de sa fiche ; la plaie d’amputation, la sienne (LDB 18 l.200, l.237)', () => {
+    for (const [severite, lieu, fiche] of [['mineur', 'jambeG', 'fracture-mal-ressoudee-membre'], ['majeur', 'tete', 'fracture-mal-ressoudee-tete']] as const) {
+      const c = C({});
+      applyFractureEnd(c, false, severite, lieu, cat);
+      expect(c.traumas![0].desc).toBe(traumaFicheById(fiche, cat).desc);
+      expect(c.traumas![0].desc).toContain('Sur un échec, vous subirez une pénalité permanente');
+    }
+    expect(amputationWoundDesc(cat)).toContain('Toutes les amputations nécessitent d’être traitées par la chirurgie');
   });
 
   it('hasTreatableTrauma : faux pour une fracture hors fenêtre d’une semaine', () => {

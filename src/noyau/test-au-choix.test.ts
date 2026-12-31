@@ -31,9 +31,9 @@ describe('le poste d’une Activité et la porte du groupe retiennent la même v
   it.each([
     ['etablir-cartes', heros(), { skill: { id: 'art', spec: 'dessin' } }],
     ['etablir-cartes', heros([{ id: 'metier', spec: 'cartographe', advances: 10 }]), { skill: { id: 'metier', spec: 'cartographe' } }],
-    // Charme Complexe contre Narration Intermédiaire : la Difficulté de la voie compte
-    ['punchausen', heros([{ id: 'charme', advances: 5 }]), { skill: { id: 'divertissement', spec: 'narration' } }],
-    ['punchausen', heros([{ id: 'charme', advances: 30 }]), { skill: { id: 'charme' } }],
+    // Cartographe Intermédiaire contre Dessin Complexe : la Difficulté de la voie compte
+    ['cartographier-sous-terre', heros([{ id: 'metier', spec: 'cartographe', advances: 5 }, { id: 'art', spec: 'dessin', advances: 5 }]), { skill: { id: 'metier', spec: 'cartographe' } }],
+    ['cartographier-sous-terre', heros([{ id: 'metier', spec: 'cartographe', advances: 5 }, { id: 'art', spec: 'dessin', advances: 30 }]), { skill: { id: 'art', spec: 'dessin' } }],
     // Cuisinier Accessible contre Survie Intermédiaire
     ['cuisiner', heros(), { skill: { id: 'survie-en-exterieur' } }],
     ['cuisiner', heros([{ id: 'metier', spec: 'cuisinier', advances: 5 }]), { skill: { id: 'metier', spec: 'cuisinier' } }],

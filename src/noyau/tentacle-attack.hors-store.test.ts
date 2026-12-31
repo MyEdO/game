@@ -20,6 +20,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { draineCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -104,14 +105,14 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     expect(pa?.result).toBeNull(); // rien n'est tiré avant Lancer
     lancerLAttaque(banc.getState());
     expect(attaqueEnCours(banc.getState())?.result).toBeTruthy();
-    banc.getState().jetValider('cascade');
+    draineCascade(banc.getState, 50, undefined, (e) => (e.kind === 'choixDeclenche' ? 'oui' : undefined));
     const st = banc.getState();
     const e2 = st.battle!.combatants.find((c) => c.id === E.id)!;
     const h2 = st.battle!.combatants.find((c) => c.id === H.id)!;
     expect(st.battle!.acted).toBe(false); // GRATUITE : l'Action reste disponible
     expect(h2.freeAttacksThisTurn?.tentacules).toBe(1); // consommée pour ce tour (compteur 1/tour)
     expect(e2.wounds.current).toBeLessThan(before); // CC 95 vs Mutant : touche déterministe (seed 2)
-    expect(hasCondition(e2, 'empetre')).toBe(true); // LDB 85 l.405 : Dégâts → Empêtré (État keyé par id stable)
+    expect(hasCondition(e2, 'empetre')).toBe(true); // LDB 85 l.405 : « peut », au choix de l’attaquant
     // 2ᵉ tentative le même tour : la mutation Tentacule n'est PLUS dans la liste d'attaques (1/tour).
     expect(availableAttacks(banc.getState().scene, h2, st.battle!).filter((o) => o.kind === 'tentacules')).toEqual([]);
   });

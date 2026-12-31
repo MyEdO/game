@@ -136,7 +136,7 @@ test('les sept projets ne passent que par les portes de configuration de leur h√
     ['ubersreik', 'pions/pageDeCampagne', 'pions/figures'],
     ['atelier-pnj', 'pions/pageDAtelier', 'pions/ficheDePnj'],
     ['malepierre', 'pions/pageDeCampagne', 'pions/joueurDeCampagne'],
-    ['lustrie', 'pions/partieDeGestion', 'pions/pageDeGestion'],
+    ['lustrie', 'pions/pageDeCampagne', 'pions/pageDeGestion'],
     ['roguelite', 'pions/compositionDAventure', 'pions/renduDAventure'],
     ['jeu-de-role', 'godot/cibles/propositions/sources/maquettes/elements', 'godot/asset/importer'],
   ]) {

@@ -75,7 +75,6 @@ if (import.meta.main) {
   await deposerLesSons(join(SORTIE, 'sons'));
   await deposerLesPlateaux(SORTIE);
   for (const { dossier, construire } of PAGES) {
-    if (!construire) continue;
     execFileSync(process.execPath, [join(DEPOT, construire)], { stdio: 'inherit' });
     cpSync(join(DEPOT, 'dist', dossier), join(SORTIE, dossier), { recursive: true });
   }

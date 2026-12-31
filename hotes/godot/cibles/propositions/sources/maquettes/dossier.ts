@@ -7,7 +7,7 @@
  * (`src/noyau/carriers.ts`). Cogue : `src/data/vehicles.json`, `src/data/naval-traits.json` (MDG 54-58),
  * Moral MDG 74 l.3-13 ; mule : `src/data/creatures.json` (EDOC 041), traits LDB 23 ; charrette :
  * `src/data/vehicles.json` (LDB 70). Abréviations du profil : bête `docs/raw/4e/combat.md:2707` ;
- * navire, Mer de Griffe 29 l.96 (M, Man, E, B) ; véhicule, EDOC 044 l.52 (Enc).
+ * navire, MDG 54 l.86 (M, Man, E, B) ; véhicule, EDOC 044 l.52 (Enc).
  */
 import type { Bouton, Element, Entite, Formulaire, Jauge, Puce } from '../../../../../../src/hote/elements.ts';
 import { groupeAuBandeau } from './compagnie.ts';

@@ -1,4 +1,5 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { sansLesDR } from '../../engine/drDeLEchange';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import { nomEnVue } from '../visionDuGroupe';
@@ -245,10 +246,11 @@ export function tirAuHasard(
   { dansLeTas, withhold, siege, center, defended, localisationAuPalier: lieu, lieuDuCritique }: GesteDuTir,
 ): TirAuHasard | null {
   const cat = catalogueDu(s);
-  const detail = res.attackerDetail;
-  if (weapon.type !== 'distance' || !s.battle || !detail || seLargue(weapon, cat) || (res.hit || rateSurLocalisationAbsente(res)) !== !!dansLeTas) return null; // EERC 030 l.39
+  const ligne = res.attackerDetail;
+  if (weapon.type !== 'distance' || !s.battle || !ligne || seLargue(weapon, cat) || (res.hit || rateSurLocalisationAbsente(res)) !== !!dansLeTas) return null; // EERC 030 l.39
   if (!dansLeTas && !siege && !defended && !res.defenderDetail && modesDeDefenseDus(s, attacker, target, weapon).length) return null;
   const battle = withAttackerAt(s.battle, attacker);
+  const detail = sansLesDR(ligne, cat);
   const rendre = (possibles: readonly Combatant[], atk: TestResult, incident: NonNullable<AttackResult['incidents']>[number]): TirAuHasard | null => (possibles.length ? {
     eligibles: center ? possibles.slice(0, 1) : possibles,
     touche: (victime) => ({
