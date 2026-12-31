@@ -14,11 +14,6 @@
       "matiere": "prop--pierre-atre"
     },
     {
-      "nom": "ombre",
-      "palette": "corne",
-      "matiere": "prop--ombre"
-    },
-    {
       "nom": "drap",
       "palette": "vet2",
       "matiere": "prop--soie"
@@ -50,7 +45,7 @@
     }
   ],
   "glb": {
-    "sha256": "62b9a0339dfa01a60b5962e1ac93f3fb198566ffd423e9de5a1a04792b641806",
-    "octets": 68756
+    "sha256": "e508c68f6b9352a858cd04835009a0b03addc87c60f4375ed23c3f95c2f9406d",
+    "octets": 77060
   }
 }

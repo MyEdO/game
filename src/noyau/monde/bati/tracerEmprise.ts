@@ -3,7 +3,8 @@ import { z } from 'zod';
 import earcut from 'earcut';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { champsDesValeursDeMaison, empriseSchema } from '../../../data/schemas/grammaire/bati';
+import { champsDesValeursDeMaison, empriseSchema, pontonLibreSchema } from '../../../data/schemas/grammaire/bati';
+import { listeCle } from '../../../data/schemas/grammaire/collection-cle';
 import { champsDuTerrain, refusDesCourbes, type ListeDuTerrain } from '../../../data/schemas/grammaire/terrain';
 import {
   aireCommune,
@@ -35,9 +36,9 @@ type Sommet = PointTrace & { t: number };
 type Repere = NonNullable<Emprise['repere']>;
 const EPS = 1e-8;
 
-/** Valide ce qu'on trace du terrain d'une ville, chaque genre toute la ville ensemble. */
-export function verifierLesTraces(traces: Record<ListeDuTerrain, unknown>, cat: Catalogue) {
-  const lus = parserSousCatalogue(z.strictObject(champsDuTerrain), traces, cat);
+/** Valide ce qu'on trace du terrain d'une ville et ses pontons, chaque genre toute la ville ensemble. */
+export function verifierLesTraces(traces: Record<ListeDuTerrain | 'pontons', unknown>, cat: Catalogue) {
+  const lus = parserSousCatalogue(z.strictObject({ ...champsDuTerrain, pontons: listeCle(pontonLibreSchema, 'id') }), traces, cat);
   if (!lus.success) throw lus.error;
   const refus = refusDesCourbes(lus.data.courbesDeNiveau ?? []);
   if (refus) throw new Error(refus);

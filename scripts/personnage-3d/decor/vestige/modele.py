@@ -213,19 +213,29 @@ def interpolee(table, x):
 
 
 def tour(D, G, pieces, a):
-    """Une tour ronde en ruine d'après `RUINE` : mur, pierres en saillie, crête rompue, meurtrières, éboulis."""
+    """Une tour ronde en ruine d'après `RUINE` : mur percé de ses meurtrières, pierres en saillie, crête rompue, éboulis."""
     R, m = D["RUINE"], pieces[PIERRE]
     crete = lambda azimut: interpolee(R["crete"], azimut % 360)
     dehors = lambda z: interpolee(R["dehors"], z)
     au_mur = lambda azimut, z, saillie=0.0: cap(azimut) * (dehors(z) + saillie) + HAUT * z
-    sections = []
-    for k in range(R["pans"]):
-        azimut = 360 * k / R["pans"]
-        haut = crete(azimut)
-        dedans = dehors(haut) - R["mur"]
-        hauteurs = [z for z, _ in R["dehors"][:-1]] + [haut]
-        sections.append([*(au_mur(azimut, z) for z in hauteurs), cap(azimut) * dedans + HAUT * haut, cap(azimut) * dedans + HAUT * R["fond"]])
-    coque(m, [*sections, sections[0]], PIERRE)
+    perce = lambda azimut, z, marge=0.0: next((f for f in R["fentes"] if abs((azimut - f[0] + 180) % 360 - 180) * math.pi / 180 * dehors(f[1]) < f[2] + marge and abs(z - f[1]) < f[3] + marge), None)
+
+    def pan(azimuts, bas=None, haut=None):
+        """Le mur par ses sections aux `azimuts`, de `bas` à `haut` : du fond et jusqu'à la crête s'ils manquent."""
+        sections = []
+        for azimut in azimuts:
+            sommet = haut or crete(azimut)
+            dedans = dehors(crete(azimut)) - R["mur"]
+            hauteurs = [bas] if bas else [z for z, _ in R["dehors"][:-1]]
+            sections.append([*(au_mur(azimut, z) for z in (*hauteurs, sommet)), cap(azimut) * dedans + HAUT * sommet, cap(azimut) * dedans + HAUT * hauteurs[0]])
+        coque(m, sections, PIERRE)
+
+    jours = sorted((azimut - demi, azimut + demi, z - dv, z + dv) for azimut, z, du, dv in R["fentes"] for demi in (math.degrees(du / dehors(z)),))
+    for (_, fin, _, _), (debut, *_) in zip(jours, [*jours[1:], (jours[0][0] + 360,)]):
+        pan([fin, *(360 * k / R["pans"] for k in range(2 * R["pans"]) if fin + 1 < 360 * k / R["pans"] < debut - 1), debut])
+    for debut, fin, appui, linteau in jours:
+        pan([debut, fin], haut=appui)
+        pan([debut, fin], bas=linteau)
 
     nombre, part, saillies = R["pierres"]
     rang, z = 0, R["fond"] + 1.2
@@ -233,7 +243,7 @@ def tour(D, G, pieces, a):
         for j in range(nombre):
             azimut = 360 * (j + rang % 2 / 2 + a.uniform(-0.12, 0.12)) / nombre
             demi = math.pi * dehors(z) / nombre * a.uniform(0.6, 0.92)
-            if a.random() < part and z + R["assise"] / 2 < min(crete(azimut + d) for d in (-9, 0, 9)):
+            if a.random() < part and not perce(azimut, z, demi) and z + R["assise"] / 2 < min(crete(azimut + d) for d in (-9, 0, 9)):
                 moellon(m, au_mur(azimut, z, a.uniform(*saillies)), cap(azimut), cap(azimut + 90), demi, R["assise"] / 2, 0.4, R["taille"], a)
         rang, z = rang + 1, z + R["assise"]
     nombre, demis, demi_haut = R["couronne"]
@@ -246,7 +256,6 @@ def tour(D, G, pieces, a):
     for azimut, z, du, dv in R["fentes"]:
         n, u = cap(azimut), cap(azimut + 90)
         p = au_mur(azimut, z)
-        relief(pieces["ombre"], p, n, u, du, dv, 0.05, 0.0, "ombre")
         for cote in COTES:
             moellon(m, p + n * 0.1 + HAUT * (cote * (dv + 0.13)), n, u, du * 3.4, 0.13, 0.4, R["taille"], a)
             moellon(m, p + n * 0.09 + u * (cote * du * 2.2), n, u, du * 1.2, dv, 0.4, R["taille"], a)

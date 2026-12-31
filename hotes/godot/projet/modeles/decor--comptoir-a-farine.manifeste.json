@@ -39,13 +39,18 @@
       "matiere": "prop--toile-de-jute"
     },
     {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
       "nom": "clair",
       "palette": "bois",
       "matiere": "prop--bois-blond"
     }
   ],
   "glb": {
-    "sha256": "02ca42b17c1cdbda94dd1842d6f512da41847d5ef3624ace6eea497b61fdd913",
-    "octets": 118080
+    "sha256": "34c38bc8262466bbe40e02267a5753834c418846aa6db16273c55e42a203a4e2",
+    "octets": 148336
   }
 }

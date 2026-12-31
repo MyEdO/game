@@ -1,0 +1,13 @@
+{
+  "model": "decor--tenture-a-l-eperon.glb",
+  "model_sha256": "b8ab8ce5c7617533f96d809e7435857081feec137bd33abf882f983ccd2b4c2d",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

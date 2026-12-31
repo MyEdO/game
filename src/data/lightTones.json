@@ -33,7 +33,7 @@
     "id": "lanterne",
     "type": "lightTones",
     "label": "Lanterne",
-    "couleur": "#ffe6b3",
+    "couleur": "#ffcb85",
     "intensity": 0.6,
     "visuel": "flammeche"
   },

@@ -1,15 +1,15 @@
 /** Chaque geste écrit dans la ville tenue, vérifié puis annulable. */
-import { type Atelier, message, secteurDuBatiment, selection, tenter, texteDErreur, toit, valider } from './atelier';
+import { type Atelier, message, selection, tenter, texteDErreur, toit, traceChoisi, valider } from './atelier';
 import type { Jeu } from '../../../src/hote/elements';
 import { type GesteDuFormulaire, refusDeValeurDit } from '../../../src/hote/formulaire';
 import type { Batiment, Decor, Emprise, SecteurTrace } from '../documentEmprises';
 import { gesteDuTrace } from '../formulaireDuTrace';
 import { ouvertApres } from './formulaire';
 import { ouvrirLeCatalogue } from '../catalogueDuTrace';
-import type { Etat, Outil, Point } from './contrat';
-import { avecBatiments, batimentsDe, emprisesDe, estVide, redistribuer } from './ville';
+import type { Etat, Outil, Point, TraceDe } from './contrat';
+import { AUCUN_SECTEUR, avecBatiments, avecLesDecors, batimentsDe, emprisesDe, estVide, idDeDecorLibre, redistribuer, secteurDuBatiment } from './ville';
 import { distance } from './geometrie';
-import { basculer, lister } from './menu';
+import { basculer, lister, menu } from './menu';
 import { verifierEncadrements } from './facades';
 import { contourDuNiveau } from '../../../src/geometry/contour';
 
@@ -95,14 +95,13 @@ function verifierLesFixations(atelier: Atelier, suite: Etat) {
     }
   }
 }
-/** Pose `decors` à la place de ceux du secteur du bâtiment `b`. */
+/** Pose `decors` à la place de ceux que tient le bâtiment `b` (`avecLesDecors`). */
 export function ecrireLesDecors(atelier: Atelier, b: Batiment, decors: Decor[]) {
-  const secteur = secteurDuBatiment(atelier, b)!;
-  poser(atelier, { ...atelier.etat, secteurs: atelier.etat.secteurs.map((s) => (s === secteur ? { ...s, decors } : s)) }, 'fait', atelier.mode);
+  poser(atelier, { ...atelier.etat, secteurs: avecLesDecors(atelier.etat, b, decors) }, 'fait', atelier.mode);
 }
 /** Pose `suite` à la place du bâtiment `b`, ou le retire ; ses emprises sont d'un même secteur. */
 export function ecrireLeBatiment(atelier: Atelier, b: Batiment, suite?: Batiment) {
-  const secteur = secteurDuBatiment(atelier, b)!;
+  const secteur = secteurDuBatiment(atelier.etat, b)!;
   const etrangere = suite?.emprises.find((id) => !secteur.emprises.some((e) => e.id === id));
   if (etrangere) throw new Error(`« ${etrangere} » n’est pas du secteur « ${secteur.id} » : passez-la d’abord dans ce secteur.`);
   const anciens = secteur.batiments ?? [], poses = suite ? [suite] : [];
@@ -178,6 +177,55 @@ export function desencombrer(atelier: Atelier) {
   const compte = (liste: readonly Emprise[]) => liste.reduce((n, e) => n + (e.ajouts?.length ?? 0), 0), retires = compte(anciennes) - compte(emprises);
   if (retires) appliquer(atelier, emprises);
   message(atelier, retires ? `${retires} ajouts logés chez un voisin retirés.` : 'Aucun ajout n’est logé chez un voisin.');
+}
+/** Habille les maisons ordinaires du secteur ouvert : le métier que dit leur nom, son enseigne, une lanterne et des objets devant la porte. */
+export function habillerLeSecteur(atelier: Atelier) {
+  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = etat.secteurs.find((s) => s.id === etat.secteurOuvert);
+  if (!secteur) throw new Error(AUCUN_SECTEUR);
+  const autres = etat.secteurs.filter((s) => s !== secteur), pris = new Set<string>();
+  const suite = trace.habillerLesMaisons(secteur, { emprises: autres.flatMap((s) => s.emprises), decors: autres.flatMap((s) => s.decors) },
+    new Set(batimentsDe(etat).flatMap((b) => b.emprises)), repere, catalogue, (maison, prop) => {
+      const id = idDeDecorLibre(etat, maison, prop, pris);
+      pris.add(id);
+      return id;
+    });
+  const maisons = suite.emprises.filter((e, i) => e !== secteur.emprises[i]);
+  if (maisons.length) {
+    valider(atelier, maisons);
+    poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? suite : s)) });
+  }
+  message(atelier, maisons.length ? `Maisons habillées dans « ${secteur.id} » : ${maisons.length}, objets devant leurs portes : ${pris.size}.` : `Aucune maison de « ${secteur.id} » n’attend d’habillage.`);
+}
+/** Refait le devant de la maison choisie : ce que son métier tient dehors, sa pièce maîtresse d'abord. */
+export function refaireLeDevant(atelier: Atelier) {
+  const { etat, repere, options: { trace, catalogue } } = atelier, e = selection(atelier);
+  if (!e) throw new Error('Choisissez d’abord une maison.');
+  const secteur = etat.secteurs.find((s) => s.emprises.includes(e))!, autres = etat.secteurs.filter((s) => s !== secteur), poses: string[] = [];
+  const suite = trace.refaireLeDevant(secteur, { emprises: autres.flatMap((s) => s.emprises), decors: autres.flatMap((s) => s.decors) }, e.id, repere, catalogue, (maison, prop) => {
+    const id = idDeDecorLibre(etat, maison, prop, new Set(poses));
+    poses.push(id);
+    return id;
+  });
+  if (suite !== secteur) poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? suite : s)) });
+  message(atelier, suite === secteur ? `« ${e.id} » n’a pas de métier dont garnir le devant.` : `Devant « ${e.id} » : ${poses.join(', ') || 'aucun objet ne tient'}.`);
+}
+/** Garnit le sol choisi du décor à planter, au bord ou en rangs ; les pieds naissent au secteur du sol. */
+export function planterLeSolChoisi(atelier: Atelier) {
+  const { etat, repere, options: { trace, catalogue }, pasDesPieds, ecartDesPieds, decorAPlanter, disposition } = atelier, sol = traceChoisi(atelier, 'sol')!.trace as TraceDe<'sol'>;
+  if (![pasDesPieds, ecartDesPieds].every((c) => c.reportValidity())) return;
+  const secteur = etat.secteurs.find((s) => s.sols?.some((x) => x === sol))!, prop = decorAPlanter.value as NonNullable<Decor['decor']>['id'], pris = new Set<string>();
+  const decors = trace.planterLeSol(sol, { prop, disposition: disposition.value as keyof typeof trace.DISPOSITIONS, pasM: pasDesPieds.valueAsNumber, ecartM: ecartDesPieds.valueAsNumber },
+    { emprises: emprisesDe(etat), decors: etat.secteurs.flatMap((s) => s.decors), sols: etat.secteurs.flatMap((s) => s.sols ?? []) }, repere, catalogue, () => {
+      const id = idDeDecorLibre(etat, sol.id, prop, pris);
+      pris.add(id);
+      return id;
+    });
+  if (decors.length) {
+    poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? { ...s, decors: [...s.decors, ...decors] } : s)) }, 'fait', 'sol');
+    atelier.volets.sol.liste.value = sol.id;
+    menu(atelier);
+  }
+  message(atelier, decors.length ? `Pieds plantés sur « ${sol.id} » : ${decors.length}.` : `Aucun pied ne tient sur « ${sol.id} » : rapprochez-le du bord, ou changez de décor.`);
 }
 /** Passe l'emprise choisie, et le bâtiment qu'elle fait seule, à la fin du secteur ouvert. */
 export function versLeSecteurOuvert(atelier: Atelier) {

@@ -1,0 +1,67 @@
+// Les textures d'une page construite, compressées pour la carte graphique (KTX2, ETC1S) : chacune déposée à la place de son image sous
+// `<fichier>.ktx2`, que la `provenance.json` déposée nomme avec sa couleur moyenne (`hotes/immersion/texturesCompressees.ts`).
+// Une image décodée occupe quatre à huit fois plus de mémoire. Chacune se garde sous `node_modules/.cache/textures-compressees/`, au
+// nom de ses octets et du réglage qui la compresse. MyEdO/game#7374
+// Usage : node scripts/web/textures-compressees.mjs dist/<page>/textures
+import { createHash } from 'node:crypto'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
+import { basename, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
+import { Color, SRGBColorSpace } from 'three'
+import { repartir } from './fils.mjs'
+
+const CACHE = fileURLToPath(new URL('../../node_modules/.cache/textures-compressees', import.meta.url))
+const FIL = new URL('./fil-des-textures.mjs', import.meta.url)
+
+/** Les images qui portent une direction ou une mesure, et non une couleur : reliefs et cartes ARM (`hotes/immersion/matieres.ts`). */
+const DE_MESURE = /\.(?:normale|arm)\.jpg$|[NA]\.webp$/
+/** Ce que dépose la compression : un changement de ce réglage la refait. */
+const REGLAGE = { qualityLevel: 200, compressionLevel: 1 }
+/** Le côté (px) le plus grand d'une image, et celui de tout sol : la page les empile (`hotes/immersion/matiereDuSol.ts`). */
+const COTE = 1024
+
+/** La couleur moyenne de l'image `source`, que la page ne peut plus lire d'une texture compressée. */
+async function moyenneDe(source) {
+  const pixels = await sharp(source).resize({ width: 16, height: 16, fit: 'fill' }).toColourspace('srgb').removeAlpha().raw().toBuffer()
+  const somme = new Color(0, 0, 0), un = new Color()
+  for (let i = 0; i < pixels.length; i += 3) somme.add(un.setRGB(pixels[i] / 255, pixels[i + 1] / 255, pixels[i + 2] / 255, SRGBColorSpace))
+  return `#${somme.multiplyScalar(3 / pixels.length).getHexString()}`
+}
+
+/** Compresse les textures du dossier `dossier`, gardées sous `cache`, et les nomme à sa `provenance.json`. */
+export async function compresserLesTextures(dossier, cache = CACHE) {
+  const liste = join(dossier, 'provenance.json'), provenance = JSON.parse(readFileSync(liste, 'utf8'))
+  const images = Object.keys(provenance).filter((nom) => /\.(?:jpg|webp)$/.test(nom)).map((nom) => {
+    const tache = { ...REGLAGE, mesure: DE_MESURE.test(nom), cote: COTE, sol: nom.startsWith('terrain--') }
+    const somme = createHash('sha256').update(JSON.stringify(tache)).update(readFileSync(join(dossier, nom))).digest('hex')
+    return { nom, source: join(dossier, nom), range: join(cache, `${somme}.ktx2`), tache }
+  })
+  mkdirSync(cache, { recursive: true })
+  const gardees = new Set(images.map(({ range }) => basename(range)))
+  for (const f of readdirSync(cache)) if (!gardees.has(f)) rmSync(join(cache, f), { force: true })
+  await repartir({
+    module: FIL, nombre: availableParallelism(), options: { stdout: true }, taches: images.filter(({ range }) => !existsSync(range)),
+    recevoir: ({ range }, octets) => {
+      writeFileSync(`${range}.${process.pid}`, octets)
+      renameSync(`${range}.${process.pid}`, range)
+    },
+  })
+  for (const { nom, source, range } of images) {
+    provenance[`${nom}.ktx2`] = { ...provenance[nom], sha256: createHash('sha256').update(readFileSync(range)).digest('hex'), moyenne: await moyenneDe(source) }
+    copyFileSync(range, `${source}.ktx2`)
+    rmSync(source)
+  }
+  writeFileSync(liste, JSON.stringify(provenance))
+  return images.length
+}
+
+if (import.meta.main) {
+  const dossier = process.argv[2] && resolve(process.argv[2])
+  if (!dossier) {
+    console.error('Usage : node scripts/web/textures-compressees.mjs dist/<page>/textures')
+    process.exit(2)
+  }
+  console.log(`[textures] ${await compresserLesTextures(dossier)} texture(s) compressée(s) dans ${dossier}`)
+}

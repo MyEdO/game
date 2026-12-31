@@ -16,7 +16,7 @@
     {
       "nom": "toile",
       "palette": "vet1",
-      "matiere": "prop--toile-ecrue"
+      "matiere": "prop--toile-de-jute"
     },
     {
       "nom": "paille",
@@ -29,9 +29,9 @@
       "matiere": "prop--corde"
     },
     {
-      "nom": "laiton",
+      "nom": "acier",
       "palette": "metal2",
-      "matiere": "prop--laiton-dore"
+      "matiere": "prop--acier-battu"
     },
     {
       "nom": "fer",
@@ -40,7 +40,7 @@
     }
   ],
   "glb": {
-    "sha256": "704ae1c405d1df20effe28d232842789320ee2a61c35959b26b023f8ddb82a3c",
-    "octets": 59568
+    "sha256": "0365d9f338f853d3d7e59260a89f1bcf1f9cd1c23533a173facbb0be73763f4f",
+    "octets": 59564
   }
 }

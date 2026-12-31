@@ -7,6 +7,7 @@ import math
 from mathutils import Vector
 
 import geometrie
+from gestes import chou
 from geometrie import (COTES, FRONT, HAUT, MAT, POTEAU, X, Y, autour, bordage, coque, decoupee, fil, pave, piece, planche, profilee, rampant,
                        rond, sous_le_rampant, tour, tournee)
 
@@ -16,6 +17,23 @@ def boule(m, c, r, profil, mat, cotes, a):
     haut = HAUT * (r * a.uniform(0.86, 1.0))
     t = a.uniform(0, math.pi)
     tournee(m, c - haut, c + haut, autour(X, Y, t), autour(X, Y, t + math.pi / 2), r, profil, cotes, mat)
+
+
+def jambon(pieces, jarret, sens, large, long, rayon, J, a):
+    """Un jambon fumé d'après `J`, du `jarret` à sa coupe le long de `sens`, sa largeur sur `large` : sa couenne bosselée, l'os qui
+    sort du jarret, la coupe et son lard, un lien."""
+    plat = sens.cross(large)
+    bosse = [a.uniform(0.94, 1.04) for _ in range(J["cotes"])]
+    pose = lambda t, part, ventre: [jarret + sens * (long * t) + large * (rayon * (ventre + part * b * math.cos(s))) + plat * (rayon * J["epais"] * part * b * math.sin(s))
+                                    for b, s in ((b, 2 * math.pi * j / J["cotes"]) for j, b in enumerate(bosse))]
+    coque(pieces["jambon"], [pose(*rang) for rang in J["profil"]], "jambon")
+    fin, part, ventre = J["profil"][-1]
+    for mat, retrait, saillie in J["coupe"]:
+        coque(pieces[mat], [pose(fin - 0.02, part * retrait, ventre), pose(fin + saillie, part * retrait, ventre)], mat)
+    os, gros = jarret - sens * (long * 0.07), rayon * J["os"]
+    tournee(pieces["os"], jarret + sens * (long * 0.05), os, large, plat, gros, ((0.0, 0.9), (0.55, 0.8), (0.8, 1.25), (1.0, 0.8)), 9, "os")
+    noeud, serre = jarret + sens * (long * 0.07), J["profil"][1][1]
+    tournee(pieces["corde"], noeud, noeud + sens * 0.018, large, plat, rayon * serre * 1.12, ((0.0, 0.85), (0.5, 1.0), (1.0, 0.85)), 10, "corde")
 
 
 def toile(pieces, primitive, lambrequin, les, T):
@@ -46,20 +64,20 @@ def toile(pieces, primitive, lambrequin, les, T):
 def cageot(bois, c, lx, ly, K):
     """Un cageot de côtés `lx`, `ly` posé en `c`, penché vers le front. Rend son repère et le centre de son fond."""
     t = math.radians(K["pente"])
-    fil_, n = FRONT * math.cos(t) - HAUT * math.sin(t), HAUT * math.cos(t) + FRONT * math.sin(t)
+    sens, n = FRONT * math.cos(t) - HAUT * math.sin(t), HAUT * math.cos(t) + FRONT * math.sin(t)
     fond = c + HAUT * (ly / 2 * math.sin(t) + K["ais"])
     e = K["ais"] / 2
-    planche(bois, fond - X * (lx / 2), fond + X * (lx / 2), fil_, n, ly / 2, e, 0.002)
+    planche(bois, fond - X * (lx / 2), fond + X * (lx / 2), sens, n, ly / 2, e, 0.002)
     for cote in COTES:
-        q = fond + fil_ * (cote * (ly / 2 - e)) + n * (K["haut"] / 2)
-        planche(bois, q - X * (lx / 2), q + X * (lx / 2), n, fil_, K["haut"] / 2, e, 0.002)
+        q = fond + sens * (cote * (ly / 2 - e)) + n * (K["haut"] / 2)
+        planche(bois, q - X * (lx / 2), q + X * (lx / 2), n, sens, K["haut"] / 2, e, 0.002)
         q = fond + X * (cote * (lx / 2 - e)) + n * (K["haut"] / 2)
-        planche(bois, q - fil_ * (ly / 2 - 2 * e), q + fil_ * (ly / 2 - 2 * e), n, X, K["haut"] / 2, e, 0.002)
-    return fond, fil_, n
+        planche(bois, q - sens * (ly / 2 - 2 * e), q + sens * (ly / 2 - 2 * e), n, X, K["haut"] / 2, e, 0.002)
+    return fond, sens, n
 
 
-def garnir(m, fond, u, v, n, lx, ly, sol, r, profil, mat, a):
-    """Des fruits de rayon `r` dans le rectangle `lx`, `ly` autour de `fond`, à la hauteur `sol` : une couche, puis un tas
+def garnir(D, pieces, fond, u, v, n, lx, ly, sol, r, mat, a):
+    """Des denrées `mat` de rayon `r` dans le rectangle `lx`, `ly` autour de `fond`, à la hauteur `sol` : une couche, puis un tas
     plus serré par-dessus, qui cache le cœur de la première, laissé vide."""
     for couche, serre in ((0, 1.0), (1, 0.72)):
         nx, ny = max(1, int(lx * serre / (2.05 * r))), max(1, int(ly * serre / (2.05 * r)))
@@ -68,7 +86,11 @@ def garnir(m, fond, u, v, n, lx, ly, sol, r, profil, mat, a):
                 if couche == 0 and 2 <= i < nx - 2 and 2 <= j < ny - 2:
                     continue
                 p = fond + u * (lx * serre * ((i + 0.5) / nx - 0.5) + a.uniform(-0.12, 0.12) * r) + v * (ly * serre * ((j + 0.5) / ny - 0.5) + a.uniform(-0.12, 0.12) * r)
-                boule(m, p + n * (sol + r * (1 + 1.3 * couche)), r * a.uniform(0.92, 1.04), profil, mat, 6, a)
+                c, rayon = p + n * (sol + r * (1 + 1.3 * couche)), r * a.uniform(0.92, 1.04)
+                if mat == "chou":
+                    chou(pieces, a, c, rayon * 0.9, a.uniform(0.0, 0.6), 4)
+                else:
+                    boule(pieces[mat], c, rayon, D["BOULE"], mat, 6, a)
 
 
 def pose(x, y, h):
@@ -81,12 +103,12 @@ def denrees(D, E, pieces, a, dessus):
     bois, K = pieces[MAT], D["CAGEOT"]
     for x, y, large, long, mat, r in E.get("cageots", ()):
         fond, v, n = cageot(bois, pose(x, y, dessus), large, long, K)
-        garnir(pieces[mat], fond, X, v, n, large - 0.04, long - 0.05, K["ais"] / 2, r, D["BOULE"], mat, a)
+        garnir(D, pieces, fond, X, v, n, large - 0.04, long - 0.05, K["ais"] / 2, r, mat, a)
     for x, y, sol, r, haut, mat, fruit in E.get("paniers", ()):
         pied = pose(x, y, sol)
         tour(pieces["osier"], [(pied.z + haut * h, r * part) for h, part in D["PANIER"]], "z", (pied.x, pied.y, 0), 16, "osier")
         cote = r * 1.36
-        garnir(pieces[mat], pied + HAUT * (haut * 0.74), X, Y, HAUT, cote, cote, 0.0, fruit, D["BOULE"], mat, a)
+        garnir(D, pieces, pied + HAUT * (haut * 0.74), X, Y, HAUT, cote, cote, 0.0, fruit, mat, a)
     for x, y, pose_dessus, forme, r, haut, mat in E.get("pots", ()):
         q = pose(x + a.uniform(-0.03, 0.03), y, dessus if pose_dessus else 0.0)
         tour(pieces[mat], [(q.z + haut * h, r * part) for h, part in D["POTS"][forme]], "z", (q.x, q.y, 0), 14, mat)
@@ -168,7 +190,7 @@ def etal(D, G, pieces, a):
         corde, haut = 0.1, 0.42
         q = Vector((x, d.y, g.z - dv - corde))
         fil(pieces["corde"], q, q + HAUT * (corde + 0.02), 0.006, 5, "corde")
-        tournee(pieces["jambon"], q - HAUT * haut, q, autour(X, Y, a.uniform(-0.4, 0.4)), autour(X, Y, math.pi / 2), 0.115, D["JAMBON"], 12, "jambon")
+        jambon(pieces, q, -HAUT, autour(X, Y, a.uniform(-0.5, 0.5)), haut, 0.115, D["JAMBON"], a)
     H = D["CHAPELET"]
     for x0, x1 in E.get("chapelets", ()):
         nombre = round((x1 - x0) / H["maillon"]) + 2
@@ -177,8 +199,8 @@ def etal(D, G, pieces, a):
             axe = (q - p).normalized()
             tournee(pieces["saucisse"], p, q, *geometrie.normales(axe), H["rayon"], ((0.0, 0.25), (0.12, 0.85), (0.5, 1.0), (0.88, 0.85), (1.0, 0.25)), 7, "saucisse")
     for x, y, r in E.get("pieces", ()):
-        q = pose(x, y, dessus + r * 0.62)
-        tournee(pieces["jambon"], q - X * (r * 1.3), q + X * (r * 1.3), Y, HAUT, r * 0.62, D["PAIN"], 12, "jambon")
+        sens = autour(X, FRONT, a.uniform(-0.5, 0.5)) * a.choice(COTES)
+        jambon(pieces, pose(x, y, dessus + r * 0.55) - sens * (r * 1.4), sens, sens.cross(HAUT), r * 2.8, r * 0.8, D["JAMBON"], a)
     if "billot" in E:
         x, y, r, haut = E["billot"]
         q = pose(x, y, dessus)
@@ -223,12 +245,12 @@ def pavillon(D, G, pieces, a):
     tours = ((X, FRONT), (FRONT, -X), (-X, -FRONT), (-FRONT, X))
     k, (kx, ky, kz) = pave(P[V["coffre"]])
     e = D["COMPTOIR"]["epais"]
-    for (dehors, fil_), (demi, long) in zip(tours, ((kx / 2, ky), (ky / 2, kx)) * 2):
-        bordage(bois, k + dehors * (demi - e / 2), fil_, HAUT, long - 2 * e, kz, e, D["COMPTOIR"]["panneau"], D, a)
+    for (dehors, sens), (demi, long) in zip(tours, ((kx / 2, ky), (ky / 2, kx)) * 2):
+        bordage(bois, k + dehors * (demi - e / 2), sens, HAUT, long - 2 * e, kz, e, D["COMPTOIR"]["panneau"], D, a)
     for rang in V["plateaux"]:
         c, (lx, ly, lz) = pave(P[rang])
-        fil_, travers, long, large = (X, Y, lx, ly) if lx > ly else (Y, X, ly, lx)
-        bordage(bois, c, fil_, travers, long, large, lz, D["COMPTOIR"]["madriers"], D, a)
+        sens, travers, long, large = (X, Y, lx, ly) if lx > ly else (Y, X, ly, lx)
+        bordage(bois, c, sens, travers, long, large, lz, D["COMPTOIR"]["madriers"], D, a)
     denrees(D, V, pieces, a, c.z + lz / 2)
 
     geometrie.pointe(pieces, [n + t * (2 * j / V["les"] - 1) for n, t in tours for j in range(V["les"])], T)
@@ -262,6 +284,8 @@ def souche(D, G, pieces, a):
         return r * (part * 0.93 + racine + bosses[j] * (1 - h * 0.4) - (S["gercure"] if j % 3 == 0 else 0.0))
     anneaux = [[autour(X, Y, 2 * math.pi * j / n) * rayon(h, part, j) + HAUT * (haut * h + (bosses[j] * 1.2 if h > 0.9 else 0)) for j in range(n)] for h, part in S["profil"]]
     coque(ecorce, anneaux, "ecorce")
+    # Le fil de l'écorce monte le long du fût : la hauteur, puis le tour.
+    ecorce.uv = [[(ecorce.v[i][2] * 1.0, r * 2 * math.pi * (i % n + (n if i % n < f[0] % n else 0)) / n) for i in f] for f in ecorce.f]
     bord = [(p - HAUT * p.z).length * 0.965 for p in anneaux[-1]]
     cernes = []
     for i in range(S["cernes"] * 2, 0, -1):

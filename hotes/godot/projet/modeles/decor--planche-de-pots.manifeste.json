@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "planche-de-pots"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "canard",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleu-vert"
+    }
+  ],
+  "glb": {
+    "sha256": "69f866ae1f9d6149054f71183e4e8fc6b36a57f0bf7f3099dff7cfb6ca3aaeab",
+    "octets": 229272
+  }
+}

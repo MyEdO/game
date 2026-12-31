@@ -9,18 +9,28 @@
   },
   "surfaces": [
     {
-      "nom": "toile",
-      "palette": "vet1",
+      "nom": "jute",
+      "palette": "cuir",
       "matiere": "prop--toile-de-jute"
     },
     {
       "nom": "corde",
-      "palette": "accent",
+      "palette": "cuir",
       "matiere": "prop--corde"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
     }
   ],
   "glb": {
-    "sha256": "998b924d3d6863e64991f455e9003dfc6c7b3ad5123fff894642da29a5220672",
-    "octets": 79852
+    "sha256": "e6dc58d9a24cd49a1a6c176acd18521ea890dcca2d935a928994559c1ee1a7aa",
+    "octets": 178084
   }
 }

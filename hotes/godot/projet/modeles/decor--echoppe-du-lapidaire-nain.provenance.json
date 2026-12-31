@@ -1,0 +1,13 @@
+{
+  "model": "decor--echoppe-du-lapidaire-nain.glb",
+  "model_sha256": "4a56329dac26671cb41a48bf0f3b9f6b3c2e1c87bb39fa1bf70a24ec216d1d66",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

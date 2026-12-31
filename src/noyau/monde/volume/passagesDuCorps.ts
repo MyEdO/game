@@ -111,7 +111,7 @@ function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: numbe
       for (const { poly } of faces) {
         for (const [i, a] of poly.entries()) {
           sommet = Math.max(sommet, a.h);
-          if (a.h <= haut) points.push(a);
+          if (a.h <= haut) points.push({ x: a.x, y: a.y });
           const b = poly[(i + 1) % poly.length];
           if ((a.h <= haut) === (b.h <= haut)) continue;
           const t = (haut - a.h) / (b.h - a.h);

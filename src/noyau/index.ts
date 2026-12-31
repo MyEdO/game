@@ -586,7 +586,7 @@ export {
 } from './monde/bati/escaliersDuBati';
 export { arretsDeLAscenseur, equipageDeLAscenseur } from './monde/batiment/ascenseur';
 export { pleinDe } from './monde/batiment/espaceLibre';
-export type { PlanDuBatiment } from './monde/batiment/plan';
+export { convexesDe, estUneFosse, type PlanDuBatiment } from './monde/batiment/plan';
 export { carreDeLaDistanceAuSegment, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';
@@ -729,8 +729,14 @@ export {
   retirerLeMeuble,
   surelevationMaximale,
 } from './edition/meublesDuTrace';
-export { meublerLesNiveauxVides, TRAINS_DE_VIE } from './edition/mobilierDuTrace';
+export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
+export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
+export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
+export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
+export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
+export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
+export { rangerLesMeubles } from './edition/rangementDuTrace';
 export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,
@@ -826,6 +832,7 @@ export {
   horsCarteVuDeHaut,
   lumiereDeLaScene,
   sourceDuBati,
+  sourceDuDecor,
   sourcesPoseesDeLaScene,
   terrainDuPourtour,
   type SourceDeLumiere,

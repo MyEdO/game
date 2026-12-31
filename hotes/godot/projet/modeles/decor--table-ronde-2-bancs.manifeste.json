@@ -12,10 +12,15 @@
       "nom": "bois",
       "palette": "bois",
       "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
     }
   ],
   "glb": {
-    "sha256": "4c081617e888b51a8bee122224b127c60444e4a138ff85d3c78f90c70e115517",
-    "octets": 5692
+    "sha256": "814119e7ef210a80eff4d534360dd2cc0d358a180893b12b5f1bdfbe3eb54df8",
+    "octets": 96900
   }
 }

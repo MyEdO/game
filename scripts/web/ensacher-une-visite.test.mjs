@@ -1,0 +1,60 @@
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { deplierLzma } from './lzma.js'
+import { arrondirLeModele, ensacher } from './ensacher-une-visite.mjs'
+
+const dossier = mkdtempSync(join(tmpdir(), 'visite-')), page = join(dossier, 'page'), sortie = join(dossier, 'sortie')
+const morceau = (x) => ({ portes: [{ emprise: `m${x}`, x, z: 0 }], batiments: [] })
+/** Un triangle en glTF binaire, ses places puis ses normales. */
+function modele(places, normales) {
+  const tete = Buffer.from(JSON.stringify({
+    meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 } }] }],
+    accessors: [0, 1].map((bufferView) => ({ bufferView, componentType: 5126, count: 3 })), bufferViews: [{ byteOffset: 0 }, { byteOffset: 36 }],
+  })), entete = Buffer.alloc(20), corps = Buffer.from(new Float32Array([...places, ...normales]).buffer)
+  entete.writeUInt32LE(tete.length, 12)
+  return Buffer.concat([entete, tete, Buffer.alloc(8), corps])
+}
+const TRIANGLE = modele([0, 0, 0, 1.23456789, 0, 0, 0, 0.98765432, 0], [0, 0.6012345, 0.7990735, 0, 0.6012345, 0.7990735, 0, 0.6012345, 0.7990735])
+const FICHIERS = {
+  'index.html': '<html></html>', 'jeu.js': 'jeu', 'partieDeScenario-a.js': 'combat', 'assets/filDuBati-x.js': 'fil',
+  'textures/mur.jpg': 'mur', 'textures/sol.jpg': 'sol', 'modeles/decor--tonneau.glb': TRIANGLE, 'vues/rue.json': '[{"case":{"x":0,"y":0}}]',
+  'ville/ville.json': '{"scene":{"origineDuReleve":{"x":0,"z":0},"props":["tonneau"]}}',
+  'ville/releve/bati.bin': gzipSync(JSON.stringify({ dessins: [{ ebauche: 'e900.bin', detail: 'd900.bin' }, { ebauche: 'e5.bin', detail: 'd5.bin' }], morceaux: [morceau(900), morceau(5)] })),
+  ...Object.fromEntries(['e900', 'd900', 'e5', 'd5'].map((nom) => [`ville/releve/dessins/${nom}.bin`, gzipSync(`dessin ${nom} `.repeat(300) + nom)])),
+}
+for (const [chemin, contenu] of Object.entries(FICHIERS)) {
+  mkdirSync(dirname(join(page, chemin)), { recursive: true })
+  writeFileSync(join(page, chemin), contenu)
+}
+test('une page ensachée rend chacun de ses fichiers depuis ses sacs, et ses images déposées à leur adresse', async () => {
+  const mur = createHash('sha256').update('mur').digest('hex')
+  const { sacs, dehors } = await ensacher(page, sortie, 'rue', 'La « rue »', { [mur]: '/_blob/mur' })
+  assert.deepEqual([sacs, dehors], [3, 0])
+  assert.deepEqual(readdirSync(sortie).sort(), ['assets', 'index.html', 'jeu.js', 'lzma.js', 'sac.js', 'sacs'])
+  assert.equal(readFileSync(join(sortie, 'assets/filDuBati-x.js'), 'utf8'), "import '../sac.js';\nfil")
+  const racine = 'https://visite.test/v/', natif = async (adresse, init) => {
+    if (adresse.startsWith('/_blob/')) return new Response('déposée')
+    const octets = readFileSync(join(sortie, adresse.slice(racine.length))), [, debut, fin] = /bytes=(\d+)-(\d+)/.exec(init?.headers?.Range ?? '') ?? []
+    return debut === undefined ? new Response(octets) : new Response(octets.subarray(+debut, +fin + 1), { status: 206 })
+  }
+  const monde = { fetch: natif, URL: class extends URL {}, Response, Blob, location: { href: racine } }
+  const sac = readFileSync(join(sortie, 'sac.js'), 'utf8').replace(/^import .*lzma.*$/m, '').replace('import.meta.url', JSON.stringify(`${racine}sac.js`))
+  new Function('globalThis', 'URL', 'deplierLzma', sac)(monde, monde.URL, deplierLzma)
+  const lire = async (chemin) => (await monde.fetch(racine + chemin)).text()
+  for (const nom of ['d900', 'e5']) assert.ok(await lire(`ville/releve/dessins/${nom}.bin`) === `dessin ${nom} `.repeat(300) + nom, nom)
+  assert.equal(await lire('textures/sol.jpg'), 'sol')
+  assert.deepEqual(Buffer.from(await (await monde.fetch(`${racine}modeles/decor--tonneau.glb`)).arrayBuffer()), arrondirLeModele(TRIANGLE))
+  assert.equal(await lire('textures/mur.jpg'), 'déposée')
+  rmSync(dossier, { recursive: true })
+})
+
+test('un modèle arrondi garde ses places au huitième de millimètre près par mètre, et ses normales au demi-degré', () => {
+  const valeurs = (glb) => Array.from({ length: 18 }, (_, i) => glb.readFloatLE(glb.length - 72 + 4 * i)), arrondi = valeurs(arrondirLeModele(TRIANGLE))
+  valeurs(TRIANGLE).forEach((v, i) => assert.ok(Math.abs(v - arrondi[i]) <= (i < 9 ? 1 / 8192 : 1 / 256), `valeur ${i}`))
+  assert.notDeepEqual(arrondi, valeurs(TRIANGLE))
+})

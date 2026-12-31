@@ -72,9 +72,9 @@ export function chargerVis(atelier: Atelier) {
 }
 export function legenderCoiffe(atelier: Atelier) {
   atelier.chercher('[data-legende-coiffe]').textContent = COIFFES[coiffeChoisie(atelier)].legende;
-  const { sansTeinte } = COIFFES[coiffeChoisie(atelier)];
-  atelier.chercher('[data-heritage-legende]').textContent = sansTeinte ?? '';
-  atelier.chercher('[data-couverture]').hidden = !sansTeinte;
+  const { sansTeinte, figure } = COIFFES[coiffeChoisie(atelier)];
+  atelier.chercher('[data-heritage-legende]').textContent = sansTeinte;
+  atelier.chercher('[data-figure]').hidden = !figure;
   atelier.chercher('[data-vers]').hidden = !atelier.figureDuSommet.value;
   atelier.chercher('[data-bardeaux]').hidden = coiffeChoisie(atelier) !== 'poivriere';
   atelier.chercher('[data-dome]').hidden = coiffeChoisie(atelier) !== 'coupole';

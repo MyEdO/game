@@ -30,7 +30,7 @@ export interface OptionsAtelier {
 export type Point = PointTrace;
 export type Sommet = Point & { t: number };
 /** Ce qui se trace du terrain, point à point, et sa liste au secteur. */
-export const LISTES_DU_TERRAIN = { courbe: 'courbesDeNiveau', terrasse: 'terrasses', montee: 'montees', sol: 'sols' } as const;
+export const LISTES_DU_TERRAIN = { courbe: 'courbesDeNiveau', terrasse: 'terrasses', montee: 'montees', sol: 'sols', ponton: 'pontons' } as const;
 export type GenreDeTerrain = keyof typeof LISTES_DU_TERRAIN;
 export type TraceDe<G extends GenreDeTerrain> = NonNullable<SecteurTrace[(typeof LISTES_DU_TERRAIN)[G]]>[number];
 /** Le volet d'un genre : sa liste, ce que ses champs donnent au tracé, ou rien s'ils sont refusés, et ce qu'un tracé y montre. */
@@ -43,6 +43,8 @@ export interface Volet<T> {
   lire(): Partial<T> | undefined;
   montrer(trace: T): void;
 }
+/** Vrai du genre qui se trace par son axe, d'un bout à l'autre, et non par son contour. */
+export const seTraceParSonAxe = (mode: string) => mode === 'ponton';
 export const estDuTerrain = (mode: string): mode is GenreDeTerrain => mode in LISTES_DU_TERRAIN;
 export type Outil = 'choisir' | 'murs' | 'rectangle' | 'couper' | GenreDeTerrain | 'pignon' | 'croupes' | 'pans' | 'tourelle' | 'vis' | 'caler' | 'porte' | 'portail' | 'fenetre' | 'enseigne' | 'retrait' | 'facade' | 'decaler' | OutilDInterieur;
 export type Ajout = NonNullable<Emprise['ajouts']>[number];
