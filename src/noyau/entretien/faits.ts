@@ -178,7 +178,7 @@ export const recuperer = (ent: Entretien, c: Combatant, d: number, defer: Upkeep
   if (!ent.quotidien || ent.recuperations.has(cle) || !needsRecoveryRoll(c, ent.cat)) return;
   ent.recuperations.add(cle);
   (c.recuperationsEnAttente ??= []).push({ jour: d, manque: c.wounds.max - c.wounds.current });
-  defer({ ...testDeRecuperation(c, d - 1), meta: { journee: { jour: d - 1, reposDepuis } } });
+  defer({ ...testDeRecuperation(c, d - 1, undefined, ent.cat), meta: { journee: { jour: d - 1, reposDepuis } } });
 };
 export const entretienDesPlaies = (ent: Entretien, h: Combatant, d: number, defer: UpkeepDeferTest): void => {
   if (ent.plaiesVues.has(h.id)) return;

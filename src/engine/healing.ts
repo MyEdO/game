@@ -23,7 +23,7 @@ import {
   aUnVerrouLevePar,
 } from './conditions';
 import type { OpsCtx } from './ops/contexte';
-import { opsDuPorteur, fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
+import { opsDuPorteur, difficulteDeLaFracture, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
@@ -229,7 +229,7 @@ export function difficulteDuSoin(test: TestDeSoin, mode: HealMode, cat: Catalogu
   if (remede && patient) return voiesDuRemede(remede, patient, cat).find((v) => v.test === test)?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
   if (test !== 'dexterite' && mode === 'traumatisme' && patient) {
     const t = traumaATraiter(patient, cat);
-    if (t?.crb && t.kind === 'fracture') return fractureEndDifficulty(t.severity ?? 'mineur');
+    if (t?.kind === 'fracture') return difficulteDeLaFracture(t, cat); // LDB 18 l.202, l.210 ; CRB 038 l.224, l.230
   }
   return test === 'dexterite' ? 'intermediaire' : healDifficulty(mode, cat, patient);
 }
@@ -351,12 +351,14 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
 }
 
 /** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
- *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale : celle de sa règle (`aide-medicale`).
+ *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale, l'infection d'une plaie, la Chirurgie et la
+ *  rééducation : celle de leur règle (`testDeRegle`).
  *  L'acte d'un État : la Difficulté que sa source lui a
  *  posée (`difficulteDeLEtat`), sinon celle de `retireParSoins`. LDB 16 l.70 ; CRB 042 l.105 */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
-  if (mode === 'infection') return 'complexe'; // CRB 038 l.31
+  if (mode === 'infection') return testDeRegle('guerison-des-blessures', 'traiter-l-infection', cat).difficulty; // CRB 038 l.31
   if (mode === 'aideMedicale') return testDeRegle('guerison-des-blessures', 'aide-medicale', cat).difficulty;
+  if (mode === 'chirurgie' || mode === 'reeducation') return testDeRegle('blessures-critiques', mode, cat).difficulty; // LDB 10 l.182 ; LDB 18 l.120, l.179 ; CRB 038 l.88, l.142, l.192
   const traitement = mode === 'maladie' && patient ? maladieATraiter(patient, cat) : undefined;
   if (traitement) return garanti(entreeDe('maladies', traitement.id, cat)?.traitement, traitement.id, 'Difficulté du traitement');
   const retrait = retraitParSoins(mode, cat);

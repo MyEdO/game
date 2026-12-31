@@ -21,7 +21,6 @@ import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
-import { type TestDesigne } from '../../engine/skills';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
   poserLEtat,
@@ -35,6 +34,7 @@ import {
   suffoquerDesLaPose,
 } from '../../engine/conditions';
 import type { OpsCtx } from '../../engine/ops/contexte';
+import { testDeRegle } from '../../engine/reglesChiffrees';
 import { findTableEntry } from '../../engine/tables';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
@@ -96,8 +96,6 @@ import { type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 
-const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
-
 // ============================================================================================
 // Séquence de franchissement de Round : crochets `onRoundEnd` ordonnés par `order`, que le golden
 // `roundBoundary.golden.hors-store.test.ts` fige (ordre et tirages).
@@ -154,7 +152,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
   }));
 }
 
-/** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test de Perception Facile de
+/** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test (`reperer-les-vents`) de
  *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.182-192 */
 export function tirerLesVents(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
@@ -165,11 +163,12 @@ export function tirerLesVents(get: Get, set: SetFn): void {
     id: idDansLaSequence(get, 'forceDesVents', 'combat'), kind: 'forceDesVents', worldOwner: true, auMJ: true, icon, label: t('step.ventsDuLancement'),
     spec: deDesVents(catalogue), stake: combatStakeRef('vents-tourbillonnants-table', undefined, catalogue), meta: { differeLaSuite: true },
   }));
+  const { skill, difficulty } = testDeRegle('reperer-les-vents', 'reperer', catalogue);
   for (const c of battle.combatants) {
     if (isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
     pousseSi(steps, monoStep({
-      id: idDansLaSequence(get, `ventsReperes-${c.id}`, 'combat'), kind: 'ventsReperes', actor: c, icon, label: t('step.ventsReperes'), difficulty: 'facile',
-      ligne: { test: { ...PERCEPTION, contexte: 'secondeVue' } }, stake: combatStakeRef('vents-reperes', undefined, catalogue), meta: { differeLaSuite: true },
+      id: idDansLaSequence(get, `ventsReperes-${c.id}`, 'combat'), kind: 'ventsReperes', actor: c, icon, label: t('step.ventsReperes'), difficulty,
+      ligne: { test: { skill, contexte: 'secondeVue' } }, stake: combatStakeRef('vents-reperes', undefined, catalogue), meta: { differeLaSuite: true },
     }, catalogue));
   }
   jouerLaSequence(get, set, { title: t('step.ventsDuLancement'), icon, purpose: 'combat', steps });

@@ -8,6 +8,7 @@ import {
   type LivreDeTest,
   REGLES_DE_MAGIE,
   TABLES_DE_SURINCANTATION,
+  testNommeDeTest,
 } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
@@ -48,6 +49,8 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
   ],
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_MAGIE, {
+    id: 'reperer-les-vents', type: 'regles', label: 'Vents tourbillonnants', desc: '', source, tests: [testNommeDeTest('reperer', 'perception', 'facile')],
+  }, {
     id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
     rangees: [
       { id: 'deux-contre-un', label: 'Deux contre un', palier: 'accessible', famille: 'circonstance', seuil: 2 },

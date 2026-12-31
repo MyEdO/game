@@ -194,7 +194,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sinMod': return { op: 'sinMod', amount: 1 };
     case 'penitenceAchevee': return { op: 'penitenceAchevee' };
     case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
-    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'tresDifficile' };
+    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'intermediaire' };
     case 'corruptionExposure': return { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
@@ -277,7 +277,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
     case 'inattaquable': return { op: 'inattaquable', groupes: [''] };
-    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
+    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'intermediaire' };
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, spells: true };
     case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };

@@ -53,7 +53,7 @@ import { posteDeLaBataille } from '../monde/shipPostes';
 import { distanceDeLAttaque } from './environnement';
 import { garanti } from '../../lib/garanti';
 import type { CoupRetenu, FreeAttackFreeze } from '../pendings/gels';
-import { armeDeLAutreMain, dualStrikeTargets, resolveDualSecond } from './resolution';
+import { armeDeLAutreMain, dualStrikeTargets, pousserLaVictimeDuTir, resolveDualSecond, tirSurLEquipage } from './resolution';
 import {
   applyFreeAttackEffects,
   armeDeLaFrappeAccordee,
@@ -92,9 +92,10 @@ import { resumeEnemyTurn } from './passageDuTour';
  * cible vivante (`toucheAuJetPose`), et l'applique par la couture du coup (MDG 73 l.73) ; les suivants voyagent dans sa suite (`enchainement: 'bordee'`), si
  * bien qu'une fenêtre ouverte par un coup (sauvegarde, Critique) les reprend à sa fermeture. Une cible
  * hors de combat ne reçoit plus rien. Toutes les pièces ont fait feu : chaque tir dépense sa munition avant le premier coup.
+ * Un tir à l'Équipage frappe le marin exposé `victimeId`, que son dé désigne parmi plusieurs (`tirSurLEquipage`). MDG 68 l.20
  * Rend `true` quand un coup a suspendu.
  */
-export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee): boolean {
+export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee, victimeId?: string): boolean {
   const battle = get().battle;
   if (!battle || battle.over) return false;
   const [tir, ...tirs] = bordee.tirs.map((t) => (t.depense ? t : { ...t, depense: depenserLeTirDeBordee(get, set, bordee.passe, battle, bordee.targetId, t) }));
@@ -124,8 +125,14 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
     checkBattleOver(get, set);
     return jouerLesTirsDeBordee(get, set, { ...bordee, tirs });
   }
-  return applyAttackResult(get, set, tireur, cible, weapon, res,
-    { suite: { passe: bordee.passe, depense: tir.depense, enchainement: { mode: 'bordee', ...bordee, tirs } } }) === MAIN_RENDUE;
+  const equipage = tirSurLEquipage(get(), tireur, cible, weapon, res);
+  const victime = equipage?.eligibles.length === 1 ? equipage.eligibles[0] : equipage?.eligibles.find((c) => c.id === victimeId);
+  if (equipage && !victime) {
+    pousserLaVictimeDuTir(get, set, equipage.eligibles, { bordee: { ...bordee, tirs: [tir, ...tirs] } });
+    return true;
+  }
+  return applyAttackResult(get, set, tireur, cible, weapon, equipage && victime ? equipage.touche(victime) : res,
+    { ...(victime ? { victime } : {}), suite: { passe: bordee.passe, depense: tir.depense, enchainement: { mode: 'bordee', ...bordee, tirs } } }) === MAIN_RENDUE;
 }
 
 /** La touche du tourbillon de `attacker` sur le PREMIER Engagé restant encore en action (`toucheAuJetPose`), par la couture du

@@ -276,8 +276,7 @@ export interface SequenceCombinedRules {
  * nomme son premier client — un second jeu à lanceurs dont la sanction diffère est une entrée JSON.
  */
 export interface SequenceThrowerPenalty {
-  /** Le Test que doit passer le lanceur qui a manqué (« un Test de **Résistance à l'alcool
-   *  Intermédiaire (+0)** », `NADJ 64 l.7`). */
+  /** Le Test que doit passer le lanceur qui a manqué. NADJ 64 l.7 */
   test: JetFixe<'difficulty'>;
   /** Intitulé du geste qui accompagne ce Test — AFFICHAGE (« Descendre une pinte »). */
   label?: string;

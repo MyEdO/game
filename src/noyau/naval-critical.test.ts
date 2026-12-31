@@ -196,15 +196,15 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     return { s: { ...ship(), id: 'nav', crewIds: marins.map((m) => m.id), ...sur }, marins };
   };
 
-  it('Équipage : le premier marin exposé encaisse le coup, la coque ne prend rien (MDG 68 l.20)', () => {
+  it('Équipage : le marin exposé que le dé désigne encaisse le coup, la coque ne prend rien (MDG 68 l.20)', () => {
     const { s, marins } = armee(2);
     const a = auteur();
     const banc = enBataille([a, s, ...marins]);
-    expect(critiquer(banc, s, { localisation: 5 }, a)).toEqual(['localisationDeNavire']);
-    expect(enJeu(banc, 'm0').wounds.current).toBeLessThan(13);
-    expect(enJeu(banc, 'm1').wounds.current).toBe(13);
+    expect(critiquer(banc, s, { localisation: 5, rangee: 2 }, a)).toEqual(['localisationDeNavire', 'deDuCritiqueDeNavire']);
+    expect(enJeu(banc, 'm0').wounds.current).toBe(13);
+    expect(enJeu(banc, 'm1').wounds.current).toBeLessThan(13);
     expect(enJeu(banc, 'nav').criticalWounds ?? 0).toBe(0);
-    expect(critiquesDits(banc)).toEqual([{ localisation: 'equipage', marin: 'm0' }]);
+    expect(critiquesDits(banc)).toEqual([{ localisation: 'equipage', marin: 'm1' }]);
   });
 
   it('Équipage sans marin exposé : le coup touche la Coque, et l’entrée le dit (MDG 68 l.20)', () => {

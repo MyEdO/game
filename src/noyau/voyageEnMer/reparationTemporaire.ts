@@ -89,7 +89,7 @@ export function reparationTemporaireDuNavire(get: Get, hull: Combatant | undefin
     regle('mer-reparation-temporaire-difficulte', get().catalogue), reparationMaritime(get().catalogue).temporaire.failDamage);
 }
 
-/** Le Test d'Endurance Accessible (+20) de la coque `hull` tenue par une réparation temporaire, après le Test `apres`
+/** Le Test d'Endurance de la coque `hull` tenue par une réparation temporaire, après le Test `apres`
  *  du barreur ou les Dégâts du fleuve. MSRC 30 l.13 */
 export function reparationTemporaireFluviale(get: Get, hull: Combatant, apres: string): BuiltCascadeStep | undefined {
   const { enduranceDifficulty, failDamage } = navigationFluviale(get().catalogue).temporaryRepair;

@@ -25,6 +25,7 @@ import {
   type Weapon,
   CHAR_LABELS,
 } from '../engine/types';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
@@ -1555,7 +1556,7 @@ function leChoisiPuisLesPlusProches(get: Get, mover: Combatant, foe: Combatant, 
 
 /** L'étape de l'Intimidation que désigne la clé `cle` : sous `commandementDuLDB`, l'adversaire en vue `cle`, puis les autres
  *  du plus proche au plus loin, contre le meilleur Calme d'entre eux (LDB 09 l.273 ; maison de l'action) ; sinon cet
- *  adversaire seul, contre son Calme, ou la bande `bande:<camp>` en vue, Difficile (CRB 037 l.33-37). */
+ *  adversaire seul, contre son Calme, ou la bande `bande:<camp>` en vue (CRB 037 l.33-37). */
 function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const enjeu = stakeRef('flux', 'intimider-test', undefined, cat);
@@ -1570,7 +1571,7 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
   }
   const camp = cle.slice(CLE_DE_BANDE.length) as Camp;
   const bande = foes.filter((c) => campOf(c) === camp);
-  return etapeDIntimider(get, mover, { action: 'intimider', cibles: bande.map((c) => c.id), test: INTIMIDATION, difficulty: 'difficile', stake: enjeu }, opposantDuGroupe(get, camp, bande));
+  return etapeDIntimider(get, mover, { action: 'intimider', cibles: bande.map((c) => c.id), test: INTIMIDATION, difficulty: testDeRegle('intimider-en-combat', 'un-groupe', cat).difficulty, stake: enjeu }, opposantDuGroupe(get, camp, bande));
 }
 
 /** La Spécialisation de Dressage de l'animal `c` que `mover` possède, absente sinon. LDB 09 l.200-204 */

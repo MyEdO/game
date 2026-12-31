@@ -280,8 +280,7 @@ const capacitesDeCombatSchema = z.lazy(() =>
     frenesieMaitrisee: z.literal(true).optional(),
     /** Sans peur (LDB 10 l.1047) : PAS une immunité — détecte que le porteur a le Talent contre
      *  l'Ennemi spécifié (`ctx.spec` ; sans spec — talent ACCORDÉ par Flambeau de Vertu/Cœurs
-     *  ardents — toutes sources). L'effet réel (un seul Test de Calme Accessible (+20), qui PEUT
-     *  échouer) est résolu par `sansPeurVs`/`psychTest`/`pasDePeur` (psychology.ts). */
+     *  ardents — toutes sources). L'effet réel est résolu par `sansPeurVs`/`psychTest`/`pasDePeur` (psychology.ts). */
     fearImmune: z.boolean().optional(),
     /** Les Psychologies auxquelles le porteur est immunisé quand leur source est du groupe de `ctx.spec` (toute source
      *  sans spécialisation). CRB 021 l.258 */

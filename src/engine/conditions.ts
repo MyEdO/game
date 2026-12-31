@@ -154,7 +154,6 @@ import {
   effectiveSkillCharKey,
   testValue,
   type SujetContextualise,
-  type TestDesigne,
 } from './skills';
 import {
   dropExpiredGrantedPsych,
@@ -2280,9 +2279,6 @@ export function epuiserLesRoundsHorsCombat(c: Combatant, cat: Catalogue): Appliq
     && flowPorteUneOp(flow.alors, (op) => op.op === 'removeCondition' && op.id?.id === id));
   return c.conditions.filter(passe).flatMap(({ id }) => retirerLEtat(c, id, 'tous', cat));
 }
-
-/** Ce que teste la nuit d'un Personnage aux Cauchemars. LDB 21 l.95 */
-export const TEST_DES_CAUCHEMARS: TestDesigne = { skill: { id: 'calme' } };
 
 const seuilHemorragique = 10;
 

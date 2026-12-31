@@ -25,11 +25,16 @@ import { concoctionsDe, voiesDeGainParTalent } from '../../engine/combatFeatures
 import type { ContexteDeTest, CharKey, Combatant, Difficulty, LigneDeDR } from '../../engine/types';
 import { attackTestOf } from '../../engine/combat';
 import { joue, prendLesRevenus, testAComposer } from '../../engine/effetsDActivite';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import type { ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { identitesDuTalent } from '../../engine/social';
-import { specsAuTest, testsDeLActivite, travelActivitySpecs } from '../../engine/activities';
+import {
+  specsAuTest,
+  testsDeLActivite,
+  travelActivitySpecs,
+} from '../../engine/activities';
 import type { ActivityDef, VoieDActivite } from '../../engine/activities';
 import { coteDeLaRune, fabriqueDuCatalogue, difficulteDeLOuvrage, optionsRetenues, ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import type { OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
@@ -259,7 +264,7 @@ export function voiesDuTest(s: EtatDInterlude, h: Combatant, def: ActivityDef, c
       return {
         voies: savoirs.length
           ? savoirs.map((k) => ({ test: { skill: { id: k.id, ...(k.spec ? { spec: k.spec } : {}) } } }))
-          : [{ test: { characteristic: 'intelligence' }, difficulty: 'complexe' }],
+          : voiesDuTestDeFlux(test).flatMap(({ characteristic, difficulty }) => (characteristic ? [{ test: { characteristic }, difficulty }] : [])),
       };
     }
   }

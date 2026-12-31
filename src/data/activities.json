@@ -8309,6 +8309,12 @@
       "test": {
         "aComposer": "savoirs",
         "difficulty": "accessible",
+        "ou": [
+          {
+            "characteristic": "intelligence",
+            "difficulty": "complexe"
+          }
+        ],
         "difficultyBy": [
           {
             "when": {

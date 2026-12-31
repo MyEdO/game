@@ -551,8 +551,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
 }
 
 /**
- * DÉCLARATION de la SECONDE LECTURE d'un jeu à Test COMBINÉ (`NADJ 61 l.9` : « un Test combiné
- * d'**Initiative** et de **Pari Accessible (+20)** ») — ce que la RANGÉE dit d'elle-même : la
+ * DÉCLARATION de la SECONDE LECTURE d'un jeu à Test COMBINÉ (`NADJ 61 l.9`) — ce que la RANGÉE dit d'elle-même : la
  * Compétence/Caractéristique que le MÊME dé tranche aussi, sa valeur et sa cible. C'est la SEULE
  * source de la seconde ligne affichée ; le compte des échecs, lui, reste au réducteur de clôture
  * (`combinedClose`), qui lit la même lecture (`TestResult.secondeLecture`). Absente quand le jeu ne
@@ -898,8 +897,7 @@ function effetsDeLaSanction(
 /**
  * LE RATÉ d'un lancer — la SANCTION est DÉCLARÉE (famille 10, `SequenceParams.throwerPenalty`) :
  * le Test imposé, sa Difficulté, ce que l'échec applique au lanceur et ce qu'il coûte à son camp
- * viennent tous de l'entrée du jeu. Torchon l.111 : « vous devez descendre une pinte de bière et
- * faire un Test de **Résistance à l'alcool Intermédiaire (+0)** ». Un HÉROS tenu par un siège reçoit
+ * viennent tous de l'entrée du jeu. Un HÉROS tenu par un siège reçoit
  * son étape, APPENDÉE à la fenêtre du lancer (patron du choix d'option) ; tout autre lanceur
  * (figurant, héros sans siège) le passe d'office, sans fenêtre. Aucune sanction déclarée : le raté ne
  * coûte rien. Rendu : la trace du dé sans siège, puis le compte de la sanction.
@@ -2365,13 +2363,6 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
 }
 
 /* ── LE TEST COMBINÉ À CONSÉQUENCES DISTINCTES (Cerevis, `NADJ 61 l.9`) ────────────────────────
- * « à chaque tour de Cerevis, chaque joueur effectue un Test combiné d'**Initiative** et de **Pari
- * Accessible (+20)**. Le joueur qui a obtenu le moins de DR à son Test de **Pari** perd le tour, et
- * doit marquer une chouette. En cas d'échec du Test d'Initiative, le joueur utilise accidentellement
- * le nom correct d'une des cartes et doit prendre une grosse gorgée. Pour chaque 3 Tests d'Initiative
- * auxquels vous échouez et pour chaque 2 chouettes que vous effacez, faites un Test de **Résistance à
- * l'alcool Intermédiaire (+0)**. »
- *
  * UN SEUL DÉ, DEUX LECTURES (`LDB 12 l.202-208`) : le jet du tour est celui de la première lecture
  * (le Test que la manche joue déjà) ; la seconde se juge sur LE MÊME dé quand il tombe
  * (`jeterLeCombine`) — aucun second tirage n'existe.

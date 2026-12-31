@@ -5,6 +5,7 @@ import { nommerChamps, variante } from '../../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { conditionDeMagieSchema } from '../../grammaire/mecanique/conditions';
+import { testDeCaracteristiqueSchema } from '../../grammaire/mecanique/tests';
 import { litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { contreSchema } from '../../grammaire/reference';
 import { enumNomme, partDeMaledictionSchema, polariteSchema, rechargeSchema, sousTypeDeQualiteSchema } from '../../grammaire/valeurs/enums';
@@ -57,6 +58,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   pushback: z.boolean().optional(),
   /** Piège-lame : ce qui suit le choix de piéger une lame sur un Critique défensif. LDB 62 l.278 ; CRB 086 l.270-272 */
   piegeALame: enumNomme({ opposeDeForce: 'Test opposé de Force', arrachement: 'lame arrachée sans Test' }).optional(),
+  /** CRB 086 l.272 */
+  brisureDeLaLame: testDeCaracteristiqueSchema.optional(),
   /** CRB 086 l.246 */
   parade: z.boolean().optional(),
   /** LDB 62 l.248 ; CRB 086 l.232-234 */
@@ -224,6 +227,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fumbleDigits: { label: 'Chiffres de maladresse' },
   pushback: { label: 'Repousse' },
   piegeALame: { label: 'Piège-lame', hint: 'Ce que fait le choix de piéger la lame : un Test opposé de Force, ou l’arracher sans Test' },
+  brisureDeLaLame: { label: 'Brisure de la lame', hint: 'Le Test qui brise la lame arrachée sans Test' },
   parade: { label: 'Parade', hint: 'Arme de parade du combat à deux armes' },
   empale: { label: 'Empale', hint: 'Ses Coups Critiques percent les points faibles d’une armure' },
   damagesArmour: { label: 'Dommages à l’armure' },

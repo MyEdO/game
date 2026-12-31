@@ -1,7 +1,7 @@
 /**
  * LA MARIA BORGER : une barge au bord du Reik, deux matelots exsangues, une caisse au sceau des Orlok. MSRC 15 ; MSRC 16 ; MSRC 17 ; MSRC 18 l.3-9 ; MyEdO/game#6595
  *
- * Valeurs d'adaptation : la barge est amarrée à la rive ; soigner Hans, Test de Guérison Intermédiaire (+0) ; la morsure reconnue
+ * Valeurs d'adaptation : la barge est amarrée à la rive ; la morsure reconnue
  * facilite d'un cran la demande faite à Bernhardt ; l'expérience, entre les 20 et 50 PX du livre, compte la preuve gardée intacte ;
  * la Comtesse prend le profil du Vampire ; le comte réveillé la nuit s'accorde sur un Test opposé, pour 30 PX.
  */

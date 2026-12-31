@@ -599,7 +599,7 @@ interface ChaineDuCamp { day: number; difficulte: Difficulty; milieux: string[];
 function difficulteDuCampDuGroupe(get: Get): Difficulty {
   const { catalogue } = get();
   const severite = severiteDExposition(meteoDuLieu(get()), catalogue);
-  return severite === 'clement' ? regle('campement-difficulte', catalogue) : severite === 'difficile' ? 'intermediaire' : 'difficile';
+  return severite === 'clement' ? regle('campement-difficulte', catalogue) : testDeRegle('camper', severite === 'difficile' ? 'sous-la-pluie' : 'dans-la-tempete', catalogue).difficulty;
 }
 
 /** L'étape du camp : l'un des `candidats`, que le groupe désigne, tente la Survie en extérieur, à la Difficulté de la

@@ -36,7 +36,7 @@ import { crochetDuSol } from '../objetsAuSol';
 import { estTue, isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { regle } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { echelleDe } from '../../geometry/grid';
@@ -119,13 +119,14 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   return true;
 }
 
-/** Joue le Test de Dextérité Accessible de `porteur` avant le coup `coup`, tenu dans la main gatée `main` : l'étape
- *  `mainEnsanglantee`, dont l'applier rend le coup à son cours (`rendreLeCoup`). AA 46 l.49 */
+/** Joue le Test (`mainEnsanglantee`) de `porteur` avant le coup `coup`, tenu dans la main gatée `main` : l'étape du même
+ *  genre, dont l'applier rend le coup à son cours (`rendreLeCoup`). LDB 18 l.112 ; AA 46 l.49 ; CRB 038 l.132 */
 export function testerLaMain(get: Get, set: SetFn, porteur: Combatant, main: Main, coup: CoupRetenu): void {
   const cat = get().catalogue;
+  const { characteristic, difficulty } = garanti(entreeDe('regles', 'blessures-critiques', cat)?.mainEnsanglantee, 'blessures-critiques', 'Test de la main ensanglantée');
   jouerAvantLeCoup(get, set, coup, () => monoStep({
     id: idDansLaSequence(get, 'main-ensanglantee'), kind: 'mainEnsanglantee', label: tr('fenetre.mainEnsanglantee'), actor: porteur,
-    ligne: { test: { characteristic: 'dexterite' } }, difficulty: 'accessible',
+    ligne: { test: { characteristic } }, difficulty,
     stake: stakeRef('flux', 'main-ensanglantee-test', undefined, cat),
     meta: { source: entiteDAction('attaque'), mainGatee: main, coupRetenu: coup },
     ...(coup.mode === 'declaration' ? { annulable: {} } : {}),

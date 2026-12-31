@@ -13,6 +13,7 @@ import type { Applique } from '../engine/faits';
 import { retirerLesUnites, isRation, unitesDeLObjet } from '../engine/items/inventaire';
 import { entreeDeJalon, type SourceDuFait, type RaisonDuRefus } from '../engine/journal';
 import { estRationCrue } from '../engine/provisions';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { forageYield } from '../engine/travelStages';
 import { type Combatant, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
@@ -326,10 +327,11 @@ const enDoubleJournee = ({ results, auCamp }: StageContext, id: string): boolean
 function prixDuCamp(get: Get, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const stage = garanti(trajetDEtape(get(), voyageurs)?.stage, 'etapeCampPrix', 'Étape en cours');
+  const { skill, difficulty } = testDeRegle('double-journee', 'tenir', cat);
   const rangees = heros.flatMap((id, k) => {
     const actor = porteurParId(get(), id);
     return !actor || choix[k] === RENONCER || !enDoubleJournee(stage, id) ? []
-      : rangeeDuPorteur({ actor, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } } }, 'difficile', cat) ?? [];
+      : rangeeDuPorteur({ actor, ligne: { test: { skill, contexte: 'etat' } } }, difficulty, cat) ?? [];
   });
   return bandStep({ id: `camp-prix${suffixeDEtape(stage.index)}`, kind: 'etapeCampPrix', icon: 'repos/campement', label: t('step.campPrix'),
     stake: stakeRef('voyage', 'etape-double-journee', undefined, cat), meta: metaDeLaSuite('camp', voyageurs, heros, choix) }, rangees);

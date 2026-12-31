@@ -581,8 +581,7 @@ export const corruptionExposureSchema = nommerChamps(z.strictObject({
   heroId: z.string().optional(),
 }), { type: { label: "type"  }, niveau: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
-/** Exposition HYDRIQUE (`MSRC 53` p.91 — « Maladies transmises par l'eau ») : Test de **Résistance
- *  Intermédiaire (+0)** modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone
+/** Exposition HYDRIQUE (`MSRC 53` p.91) : Test modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone
  *  d'eau ; tableau 2 « Blessures et États » DÉRIVÉ du héros, immersion seule) ; raté → d100 « +10
  *  pour chaque DR négatif » → maladie CONTRACTÉE directement (le Test d'exposition EST le test —
  *  jamais un second Test de Contraction). `mode` : `ingestion` (boire de l'eau non bouillie, MSRC 53 l.5) /

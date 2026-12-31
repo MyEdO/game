@@ -285,13 +285,13 @@ it.each([['rangees', RANGEES_DE_REGLE], ['tests', TESTS_DE_REGLE]] as const)(
 
 /**
  * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173), sous chaque cœur (#1816) : compétence et Difficulté
- * imprimées à la réf. `LIVRE_TESTS` couvre le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, hors la garde de la Focalisation
- * et la poursuite du désengagé, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
+ * imprimées à la réf. `LIVRE_TESTS` couvre le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, hors la garde de la Focalisation,
+ * la poursuite du désengagé et l'intimidation d'un groupe, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510 ; CRB 037 l.35), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
  */
 type TestAttendu = { skill: string; difficulty: Difficulty; ref: string };
-type TestsDuCoeur = { [R in RegleATest]?: Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu> };
+type TestsDuCoeur = { [R in RegleATest]?: Partial<Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu>> };
 
-const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement'>> = {
+const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement' | 'intimider-en-combat'>> = {
   course: { courir: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.41' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.82' } },
   'tomber-d-une-monture': {
@@ -331,6 +331,24 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     spirituelle: { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 19 l.29' },
   },
   corrompu: { contenir: { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 19 l.70' } },
+  'double-journee': { tenir: { skill: 'resistance', difficulty: 'difficile', ref: 'DSLF 116 l.7' } },
+  camper: {
+    'sous-la-pluie': { skill: 'survie-en-exterieur', difficulty: 'intermediaire', ref: 'LDB 09 l.552' },
+    'dans-la-tempete': { skill: 'survie-en-exterieur', difficulty: 'difficile', ref: 'LDB 09 l.552' },
+  },
+  'ignorer-la-peur': { ignorer: { skill: 'calme', difficulty: 'accessible', ref: 'LDB 10 l.1047' } },
+  'reperer-les-vents': { reperer: { skill: 'perception', difficulty: 'facile', ref: 'LDB 46 l.184' } },
+  trauma: {
+    cauchemars: { skill: 'calme', difficulty: 'facile', ref: 'LDB 21 l.95' },
+    'ambition-aneantie': { skill: 'calme', difficulty: 'accessible', ref: 'ADE II 33 l.7' },
+  },
+  'blessures-critiques': {
+    chirurgie: { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 10 l.182 ; CRB 038 l.88' },
+    reeducation: { skill: 'guerison', difficulty: 'accessible', ref: 'LDB 18 l.120, l.179 ; CRB 038 l.142, l.192' },
+    'infection-apres-chirurgie': { skill: 'resistance', difficulty: 'accessible', ref: 'LDB 10 l.182' },
+  },
+  'lieu-de-l-entretien-du-navire': { 'reparer-un-critique': { skill: 'metier', difficulty: 'difficile', ref: 'MDG 80 l.43' } },
+  'prevenir-le-scorbut': { 'a-la-soupe-de-chou': { skill: 'resistance', difficulty: 'facile', ref: 'MDG 75 l.29' } },
   'temps-de-voyage': { 'marche-forcee': { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 51 l.195' } },
   'bras-de-fer-en-ville': {
     initier: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
@@ -393,7 +411,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
     'a-l-attelage': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'LDB 15 l.92' },
   },
-  'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.304-310 ; CRB 038 l.82 (maison)' } },
+  'guerison-des-blessures': {
+    'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.304-310 ; CRB 038 l.82 (maison)' },
+    recuperer: { skill: 'resistance', difficulty: 'accessible', ref: 'LDB 18 l.294' },
+  },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
   'creation-d-artefact': {
     enchanter: { skill: 'savoir', difficulty: 'tresDifficile', ref: 'ADE II 21 l.94' },
@@ -415,7 +436,15 @@ const CRB_TESTS: TestsDuCoeur = {
   'interruption-de-focalisation': { maintenir: { skill: 'calme', difficulty: 'difficile', ref: 'CRB 070 l.65' } },
   'garde-de-la-focalisation': { garder: { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 070 l.59' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
-  'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.304-310 ; CRB 038 l.82 (maison)' } },
+  'intimider-en-combat': { 'un-groupe': { skill: 'intimidation', difficulty: 'difficile', ref: 'CRB 037 l.35' } },
+  'guerison-des-blessures': {
+    'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.304-310 ; CRB 038 l.82 (maison)' },
+    recuperer: { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 038 l.13' },
+    'traiter-l-infection': { skill: 'guerison', difficulty: 'complexe', ref: 'CRB 038 l.31' },
+    'plaie-ouverte': { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 038 l.31' },
+    infection: { skill: 'resistance', difficulty: 'tresFacile', ref: 'CRB 039 l.173' },
+    'infection-purulente': { skill: 'resistance', difficulty: 'facile', ref: 'CRB 039 l.173' },
+  },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
   serrures: {
     loquet: { skill: 'crochetage', difficulty: 'accessible', ref: 'CRB 027 l.163-170' },
@@ -433,12 +462,19 @@ describe.each([
   for (const regle of Object.keys(table) as RegleATest[]) {
     const attendus = table[regle] as Record<string, TestAttendu>;
     it(`${regle} : tests et Difficultés du livre`, () => {
-      expect(Object.keys(attendus)).toEqual([...TESTS_DE_REGLE[regle]]);
+      expect(entreeDe('regles', regle, cat)?.tests?.map((t) => t.id)).toEqual(Object.keys(attendus));
       for (const [cle, a] of Object.entries(attendus)) {
         const t = testDeRegle(regle, cle as never, cat);
         expect({ skill: t.skill?.id, difficulty: t.difficulty }, `${regle}/${cle} — ${a.ref}`).toEqual({ skill: a.skill, difficulty: a.difficulty });
       }
     });
+  }
+});
+
+it('les deux tables couvrent exactement le vocabulaire des Tests', () => {
+  for (const regle of Object.keys(TESTS_DE_REGLE) as RegleATest[]) {
+    const couverts = new Set([...Object.keys((LIVRE_TESTS as TestsDuCoeur)[regle] ?? {}), ...Object.keys(CRB_TESTS[regle] ?? {})]);
+    expect([...couverts].sort(), regle).toEqual([...TESTS_DE_REGLE[regle]].sort());
   }
 });
 

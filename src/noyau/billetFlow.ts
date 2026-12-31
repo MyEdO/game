@@ -17,7 +17,7 @@ import type { DevisDeTrajet } from './travelFlow';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import { cleDeBillet, lieuDuGroupe, otherEnd, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
 import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine/travel';
-import type { BargainOutcome } from '../engine/bargain';
+import { MARCHANDAGE, type BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
 import { entreeDeGeste, entreeDeRefus } from '../engine/journal';
@@ -167,7 +167,7 @@ export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule
   if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
   ouvrirMarchandage(
     get, set, { kind: 'billet', compagnie, routeId, vehicule, depuis: offre.depuis, vendeur: offre.vendeurPresetId, titre: t('out.bargainTitreBillet') },
-    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, negociateurs,
+    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, MARCHANDAGE) }, negociateurs,
   );
 }
 

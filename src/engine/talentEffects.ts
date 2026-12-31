@@ -272,7 +272,7 @@ interface AjoutDeCompetence { ref: RefASpecialisation; remise: number;
 
 /** Les cas de la spécialisation générique `spec` de la Compétence `id` : « (Région) » en nomme une au choix. LDB 11 l.204 */
 const casDe = (id: string, spec: string | undefined, cat: Catalogue): string[] =>
-  (spec === undefined ? [] : (entreeDe('skills', id, cat)?.specs ?? []).flatMap((s) => (s.generique === spec ? [s.id] : [])));
+  entreeDe('skills', id, cat)?.specs?.find((s) => s.id === spec)?.cas ?? [];
 
 /** La clé sous laquelle une Carrière retient (`careerSlotChoices`) le cas choisi de la générique `generique`. LDB 11 l.204 */
 const cleDeLAjout = (id: string, generique: string): string => `generique:${refKey(id, generique)}`;

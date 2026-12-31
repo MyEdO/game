@@ -385,7 +385,8 @@ const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecisio
  *  Caractéristique que la sienne (Venin : Résistance sur Endurance, `LDB 20`) est une forme RAW. */
 export function nommerCeQueTesteLeJet(v: { stake?: unknown; skill?: unknown; characteristic?: unknown; crewTestType?: unknown; aComposer?: unknown; ou?: unknown }, ctx: z.RefinementCtx): void {
   if (v.aComposer !== undefined) {
-    if (v.crewTestType || v.skill || v.characteristic || v.ou) ctx.addIssue({ code: 'custom', path: ['aComposer'], message: 'Test à composer : la composition de l’Activité nomme ses voies ; retirer `skill`, `characteristic`, `ou` et `crewTestType`.' });
+    if (v.crewTestType || v.skill || v.characteristic) ctx.addIssue({ code: 'custom', path: ['aComposer'], message: 'Test à composer : la composition de l’Activité nomme ses voies ; retirer `skill`, `characteristic` et `crewTestType`.' });
+    if (v.ou && v.aComposer !== 'savoirs') ctx.addIssue({ code: 'custom', path: ['ou'], message: 'Test à composer : seuls les Savoirs avancés prennent les voies de `ou`, faute d’en compter un.' });
     return;
   }
   if (v.crewTestType) {
@@ -648,6 +649,15 @@ export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
   difficulty: metaDuTestFixe.difficulty,
 });
 
+/** Le Test fixe d'une Caractéristique nue, à Difficulté déclarée. LDB 18 l.112 ; CRB 086 l.272 */
+export const testDeCaracteristiqueSchema = nommerChamps(z.strictObject({
+  characteristic: testFixeSchema.shape.characteristic.unwrap(),
+  difficulty: testFixeSchema.shape.difficulty.unwrap(),
+}), {
+  characteristic: metaDuTestFixe.characteristic,
+  difficulty: metaDuTestFixe.difficulty,
+});
+
 /** Ce que le Test d'un document de scène ajoute au Test de donnée : sa décision, ses modificateurs de situation et le
  *  héros choisi. */
 const ajoutDuTestDeScene = { ...decisionDuTestSchema.shape, ...champsDeSituation, ...champsDuDRAjoute, testeur: z.string().min(1).optional() };
@@ -658,7 +668,7 @@ const metaDeLAjoutDuTestDeScene: MetaDesChamps<typeof ajoutDuTestDeScene> = { ..
 export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajoutDuTestDeScene, metaDeLAjoutDuTestDeScene, opposeSchema);
 
 /** Ce que teste un Test d'Activité que sa composition nomme (`voiesDuTest`) : la Compétence de gain, la Caractéristique du Talent à
- *  apprendre, les Savoirs avancés du héros, l'arme à maîtriser, le Métier de l'armure à réparer, le Dressage de la bête.
+ *  apprendre, les Savoirs avancés du héros (sans aucun, les voies de `ou`), l'arme à maîtriser, le Métier de l'armure à réparer, le Dressage de la bête.
  *  LDB 08 l.110 ; LDB 23 l.64-70, l.128, l.218-232 ; ACE 93 l.21 ; ADE3 24 l.26-30 */
 const sujetAComposerSchema = enumNomme({
   gain: 'Compétence de gain', talent: 'Caractéristique du Talent', savoirs: 'Savoirs avancés', arme: 'Arme à maîtriser', reparation: 'Métier de l’armure', dressage: 'Dressage de la bête',

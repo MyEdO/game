@@ -21,7 +21,8 @@ import { continueSeaActivitiesAfterCascade } from '../seaActivities';
 import { reprendreLOuverture } from './ouverture';
 import { enterRoundStartPause, franchirLeTour, jouerLaFinDuRound, reprendreLaRelance, resumeSuspendedAI } from './passageDuTour';
 import { checkBattleOver, finishCombatEnd } from './finDeCombat';
-import { resumeManeuverDefense } from './suiteDuCoup';
+import { jouerLesTirsDeBordee, resumeManeuverDefense } from './suiteDuCoup';
+import { MAIN_RENDUE } from '../effets/marche';
 import { resoudreLeCoup } from './coupAuJet';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { attaqueDeLEtape } from '../etapeDAttaque';
@@ -142,11 +143,12 @@ export const GENRES_D_ETAPE = ['victimeDuTir', 'jetDAttaque', 'jetDeDefense'] as
 export const TABLES = {
   appliers: {
     /** Le dé de la victime est tombé : le coup reprend à sa résolution, sur celui que sa face désigne. LDB 14 l.104, l.114 ;
-     *  CRB 036 l.203 */
+     *  CRB 036 l.203 ; MDG 68 l.20 */
     victimeDuTir: (get, set, step) => {
       const hasard = step.meta?.tirAuHasard;
       if (!hasard || !step.de?.result) return;
-      const suspendu = resoudreLeCoup(get, set, hasard.pa, hasard.parmi[step.de.result.total - 1]);
+      const victimeId = hasard.parmi[step.de.result.total - 1];
+      const suspendu = hasard.bordee ? (jouerLesTirsDeBordee(get, set, hasard.bordee, victimeId) ? MAIN_RENDUE : undefined) : resoudreLeCoup(get, set, hasard.pa, victimeId);
       return confierLaSuiteDeLEtape(set, step, suspendu);
     },
     /** L'attaquant a jeté : son coup se résout. Une étape close sans jet n'en porte aucun. LDB 13 l.120-142 */

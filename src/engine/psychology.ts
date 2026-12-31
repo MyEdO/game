@@ -15,6 +15,7 @@ import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { testDeRegle } from './reglesChiffrees';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   coeurDeLaPartie,
@@ -300,10 +301,10 @@ export function psychResolution(kind: string, cat: Catalogue = catalogueDuProces
 
 /** Le Test de Psychologie d'un état, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du Test de
  *  combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module.
- *  `sansPeur` : Accessible. LDB 10 l.1047 */
+ *  `sansPeur` : celui de sa règle (`ignorer-la-peur`). LDB 10 l.1047 */
 export function psychTest(kind: string, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; difficulty: Difficulty } {
   const td = entreeDe('psychologies', kind, cat)?.test;
-  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
+  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? testDeRegle('ignorer-la-peur', 'ignorer', cat).difficulty : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
 /** Une affliction psy est-elle ACTIVE ? Ciblé : drapeau `active` ; sinon `sousPeur`. */

@@ -147,7 +147,11 @@ const doc = document(
     affinerEntree: (entree) => entree
       .superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']]))
       .superRefine((v, ctx) => {
-        const { specs, specsDeBase } = v as { specs?: readonly { id: string }[]; specsDeBase?: readonly string[] };
+        const { specs, specsDeBase } = v as { specs?: readonly { id: string; cas?: readonly string[] }[]; specsDeBase?: readonly string[] };
+        specs?.forEach((generique, i) => {
+          if (generique.cas?.some((cas) => cas === generique.id || !specs.some((s) => s.id === cas)))
+            ctx.addIssue({ code: 'custom', path: ['specs', i, 'cas'], message: `« ${generique.id} » couvre une spécialisation qui n’est pas de ses sœurs.` });
+        });
         specsDeBase?.forEach((spec, i) => {
           if (!specs?.some((s) => s.id === spec)) ctx.addIssue({ code: 'custom', path: ['specsDeBase', i], message: `« ${spec} » n’est pas une spécialisation de la Compétence` });
         });

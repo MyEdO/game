@@ -380,8 +380,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
  *
  * PRÉDICAT UNIQUE, consommé par le réticule (`attackAffordance`) ET par l'aperçu d'attaque de la
  * projection (`apercuDuPreview`, lu par `apercuDe`) : sans lui, chacun tenait SA liste de `targeting`,
- * et l'aperçu nommait une Difficulté d'arme là où le réticule se taisait — mesuré sur l'Empoignade
- * (Test opposé de FORCE, `LDB 14 l.159`) : réticule « Empoignade · Force » sans Difficulté, aperçu « Intermédiaire (+0) ».
+ * et l'aperçu nommait une Difficulté d'arme là où le réticule se taisait (Empoignade, `LDB 14 l.159`).
  * Les gestes qui n'en sont PAS : servir une pièce (on rejoint une équipe),
  * zone (Souffle/Vomi/Langue/Regard), « Au contact » (Corps à corps opposé, `LDB 62 l.174`) et
  * Empoignade — tous des Tests dont la Difficulté ne se compose pas depuis une arme.

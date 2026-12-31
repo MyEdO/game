@@ -102,7 +102,7 @@ describe('au moins un Talent par Niveau atteint (EDO 79 l.15)', () => {
 
 describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Niveau où il est pris (LDB 10 l.70, l.465, l.741, l.887 ; arbitrage du 2026-11-08, #773)', () => {
   const voyageur = (carrieres: ParcoursDeCarriere['carrieres']) => porte({ carrieres, talentsDeCarriere: { flagellant: [{ id: 'voyageur-aguerri' }] } });
-  const regions = (entreeDe('skills', 'savoir', cat)?.specs ?? []).flatMap((x) => (x.generique && x.id !== 'empire' ? [x.id] : []));
+  const regions = (entreeDe('skills', 'savoir', cat)?.specs?.find((x) => x.id === 'region')?.cas ?? []).filter((id) => id !== 'empire');
   /** Les Augmentations du Savoir de région que son Talent a donné à `c`, hors du Savoir (Empire) du Flagellant. */
   const region = (c: Parameters<typeof avances>[0]) => regions.map((spec) => avances(c, 'savoir', spec)).find((n) => n !== undefined);
   it('Voyageur aguerri pris au Niveau 3 du Flagellant : le Savoir d’une région reçoit +5 aux Niveaux 3 et 4, puis à chaque Niveau des carrières suivantes', () => {

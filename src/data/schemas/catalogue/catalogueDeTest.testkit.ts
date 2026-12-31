@@ -6,6 +6,7 @@ import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import type { DescRef } from '../grammaire/valeurs/prose';
 import type { SourceRef } from '../grammaire/valeurs/source';
+import type { Difficulty } from '../../../engine/types';
 import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
@@ -112,14 +113,23 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Voyage', kind: 'flag', default: false },
 ];
 
+/** Un Test nommé d'une fiche de règle de fixture (`testDeRegle`), libellé par sa clé. */
+export const testNommeDeTest = (id: string, skill: string, difficulty: Difficulty) => ({ id, label: id, source: SOURCE_DE_TEST, test: { skill: { id: skill }, difficulty } });
+
 /** La Guérison des Blessures que tout repos, toute avance d'horloge et tout soin lisent (`momentDeLaRecuperation`,
- *  `plaiesOuvertesActives`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.292-298 ; CRB 038 l.13-35 */
+ *  `plaiesOuvertesActives`, ses Tests nommés) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.292-298 ; CRB 038 l.13-35 */
 export const REGLES_DE_GUERISON: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'guerison-des-blessures', type: 'regles', label: 'Guérison des Blessures', desc: 'Guérison de fixture.',
     source: { book: 'livre-de-base', page: 181 },
     momentDeLaRecuperation: 'apresLeSommeil', soinDesAnimauxParSoinAuxAnimaux: false, maladresseDuSoin: false, plaiesOuvertes: false,
+    tests: [testNommeDeTest('aide-medicale', 'guerison', 'intermediaire'), testNommeDeTest('recuperer', 'resistance', 'accessible')],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 },
-      momentDeLaRecuperation: 'finDuJour', soinDesAnimauxParSoinAuxAnimaux: true, maladresseDuSoin: true, plaiesOuvertes: true }] },
+      momentDeLaRecuperation: 'finDuJour', soinDesAnimauxParSoinAuxAnimaux: true, maladresseDuSoin: true, plaiesOuvertes: true,
+      tests: [
+        testNommeDeTest('aide-medicale', 'guerison', 'intermediaire'), testNommeDeTest('recuperer', 'resistance', 'accessible'),
+        testNommeDeTest('traiter-l-infection', 'guerison', 'complexe'), testNommeDeTest('plaie-ouverte', 'resistance', 'accessible'),
+        testNommeDeTest('infection', 'resistance', 'tresFacile'), testNommeDeTest('infection-purulente', 'resistance', 'facile'),
+      ] }] },
 ];
 
 /** Le Traitement des maladies que lit tout jour veillé par un soignant (`plancherDuSoin`, Test du soignant, protégés du

@@ -44,7 +44,7 @@ import { cleDuTravail, defautARabais, degatsSubis, isRepairable, itemRepairCostB
 import { facteurDePrixALaNaissance, facteurDePrixDeLObjet, tailleALaNaissance, versionDeLObjet, versionnable, type SizeCategory } from '../engine/size';
 import { isHeld } from '../engine/weaponLoad';
 import {
-  bargainBuyFactor, bargainSellFactor, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, variationDuNegoce, type BargainOutcome, type TermesDuNegoce,
+  bargainBuyFactor, bargainSellFactor, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, MARCHANDAGE, variationDuMarchandage, variationDuNegoce, type BargainOutcome, type TermesDuNegoce,
 } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -526,7 +526,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
  *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.124 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
-  return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
+  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -1187,7 +1187,6 @@ function chercherLaDisponibilite(get: Get, set: Set): void {
   const ent = get().scene?.entities.find((e) => e.id === m.entityId);
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'recherche de Disponibilité');
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY;
-  // Test de Ragot de la compagnie (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
   if (!membres.some((h) => peutTenter(h, RAGOT_AU_MARCHE, cat))) {
     get().ecrireAuJournal(entreeDeRefus(refusPersonneNePeutTenter({ skill: { id: 'ragot' } })));
     finalizeSearchAvailability(get, set, m.entityId, restockPeriod, false);
@@ -2036,7 +2035,7 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
 
 /** Le refus d'un Marchandage qu'aucun des `membres` ne peut tenter ; `null` sinon. LDB 59 l.43 */
 export const refusSansNegociateur = (membres: readonly Combatant[], cat: Catalogue): RaisonDuRefus | null =>
-  (membres.some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : { motif: 'sansNegociateur' });
+  (membres.some((h) => peutTenter(h, MARCHANDAGE, cat)) ? null : { motif: 'sansNegociateur' });
 
 /**
  * Raison du refus de Marchandage pour le `mode` demandé, ou `null` si le Test peut être lancé.

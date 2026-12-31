@@ -135,7 +135,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     // « Diriger l'équipe » (Commandant d'équipe, AA 86 l.29-35) : le Personnage doté du Talent aide une équipe
-    // servant une Arme d'équipe à portée de voix — Test de Commandement Intermédiaire (+0) RÉUTILISÉ (openSkillTest,
+    // servant une Arme d'équipe à portée de voix — Test de Commandement RÉUTILISÉ (openSkillTest,
     // LANCEUR restreint à l'acteur actif ; Soutien laissé au régime général du § Soutien,
     // LDB 12 l.187-198). Sur réussite, chaque chef dirigé qui l'entend (`ceuxQuiEntendent`, VDM 43 l.23) est lié au commandant (op
     // `teamCommander`) → son équipe tire ensuite au score de Projectiles du commandant (substitution `attackEnv`).

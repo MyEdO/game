@@ -63,6 +63,7 @@ import type { CascadeStepMeta } from './pendings/etape';
 import type { DeviationCtx } from './pendings/critique';
 import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { anonymesDuNavire } from './shipCrew';
+import { nomEnVue } from './visionDuGroupe';
 import { membresExposes, rangsTires, type MembreEmbarque } from './registresDuBord';
 import { dieStep, stepPrecision, tableStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -422,7 +423,18 @@ function critiqueSurLEquipage(get: Get, set: Set, f: FileDeCritiques, localisati
   const visee = coqueDeLaFile(get, f);
   if (!visee) return ouvrirLesCritiques(get, set, f);
   if (f.equipageEpargne) return [entreeDeSansObjet(nomDe(visee.coque), { motif: 'critiqueEcartee', cause: 'equipageEpargne' }), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste))];
-  const marin: Combatant | undefined = occupantsExposes(visee.equipage, get().catalogue)[0];
+  const exposes = occupantsExposes(visee.equipage, get().catalogue);
+  if (f.coup && exposes.length > 1 && f.des?.marin === undefined) {
+    pousser(get, set, f, ({ meta, ...commun }, index) => dieStep({
+      ...commun, id: `marin-du-critique-${index}`, kind: 'deDuCritiqueDeNavire', icon: 'navigation/des',
+      label: t('step.victimeDuTir', { victimes: exposes.map((c, i) => `${i + 1} : ${nomEnVue(get(), c.id)}`).join(', ') }),
+      spec: { n: 1, sides: exposes.length },
+      stake: combatStakeRef('navire-localisation', undefined, get().catalogue),
+      meta: { ...meta, opsDeCle: 'marin' },
+    }));
+    return [];
+  }
+  const marin: Combatant | undefined = exposes[(f.des?.marin ?? 1) - 1];
   if (f.coup && marin) {
     const dit: Applique = [{ sorte: 'critiqueDeNavire', critique: { localisation, marin: nomDe(marin) } }];
     return [...dit, ...frapperLeMarin(get, set, f.coup.ctx, marin), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste))];

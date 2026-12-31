@@ -7,6 +7,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeGeste } from '../engine/journal';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { locationLabel, type Combatant } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
@@ -318,7 +319,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const extraction = extractionDe(patient, sg.traumaUid, get().catalogue);
   reparerLaPlaie(get, patient, sg.traumaUid, log);
   finishPlayerAction(get, set, { auteur: sg.healerId }, log, 'soin');
-  if (!extraction) openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
+  if (!extraction) openContractionCascade(get, set, patient, 'infection-mineure', testDeRegle('blessures-critiques', 'infection-apres-chirurgie', get().catalogue).difficulty, t('medic.afterSurgery'));
 }
 
 /** Pose la peine `c` du membre rééduqué, la même échéance à toutes ses ops, puis solde la Blessure critique qui la laisse.
