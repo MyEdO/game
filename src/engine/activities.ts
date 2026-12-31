@@ -51,7 +51,15 @@ import { estDansLaBande } from './tables';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, entreeDeLEdition, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  entreeDe,
+  entreeDeLEdition,
+  estPropose,
+  ouvertParSaRegle,
+  type Catalogue,
+  type EntreeDuDataset,
+} from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, ligneDuHeros } from '../data/schemas/catalogue/porteurs';
@@ -1193,7 +1201,7 @@ export interface LearnOption {
 }
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
- *  s'achètent par l'Avancement), ni vendus par une liste (`talentsVendusParListe`), ni fermés au héros (`refusDeLaPrise`), ni d'un secret du métier (`secretFerme`), ni déjà pris quand le modèle n'enseigne que le premier
+ *  s'achètent par l'Avancement), ni vendus par une liste (`talentsVendusParListe`), ni fermés au héros (`refusDeLaPrise`), ni d'un livre écarté (`estPropose`), ni d'un secret du métier (`secretFerme`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni source de magie à spécialisation (`combat.castingKind`) ; un Talent à spécialisation en compte une option par spécialisation du pool.
  *  LDB 23 l.66 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
@@ -1236,7 +1244,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
   const edition = cleDeProgression(hero);
   const vendus = talentsVendusParListe(cat);
   return (t, spec) => {
-    if (vendus.has(t.id)) return undefined;
+    if (vendus.has(t.id) || !estPropose(t, cat)) return undefined;
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (talentEnCarriere(hero, slots, desig, t.id, spec, undefined, cat) != null) return undefined; // de carrière → Avancement
     if (refusDeLaPrise(hero, { id: t.id, spec }, cat) || secretFerme(hero, 'talent', t.id, cat)) return undefined;

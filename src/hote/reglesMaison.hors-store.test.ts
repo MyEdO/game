@@ -6,11 +6,11 @@
  */
 import { afterEach, describe, it, expect } from 'vitest';
 import {
+  catalogueDUneNeuve,
   prendreLeTemoinDesReglesMaison,
   reglerUneRegleDeLaPartie,
   reglerUneRegleDuJeu,
   reglesDuStockage,
-  reglesDUnePartieNeuve,
   type JeuQuiSeRegle,
   type PartieReglee,
 } from './reglesMaison';
@@ -49,6 +49,8 @@ function partieAuVerrou(verrou: Verrou): PartieReglee & { catalogue: () => Catal
   };
 }
 
+/** Les règles d'une partie neuve du jeu `jeu`. */
+const neuve = (s: Parameters<typeof catalogueDUneNeuve>[0], jeu: JeuQuiSeRegle) => catalogueDUneNeuve(s, jeu).composition.regles;
 const persiste = (s: ReturnType<typeof stockageEnMemoire>): unknown => JSON.parse(s.contenu.get(CLE)!);
 const valeurs = (r: Readonly<Record<string, unknown>>) => [FLAG, MODE, PARAM].map((d) => r[d.id] ?? d.default);
 
@@ -127,29 +129,29 @@ describe('le réglage hors partie, celui du jeu', () => {
   it('la règle réglée se persiste et toute partie neuve du jeu la prend ; revenue à sa valeur, elle quitte le stockage', () => {
     const s = stockageEnMemoire();
     reglerUneRegleDuJeu(s, JEU, FLAG.id, !FLAG.default);
-    expect([persiste(s), reglesDUnePartieNeuve(s, JEU)]).toEqual([{ [FLAG.id]: !FLAG.default }, { [FLAG.id]: !FLAG.default }]);
+    expect([persiste(s), neuve(s, JEU)]).toEqual([{ [FLAG.id]: !FLAG.default }, { [FLAG.id]: !FLAG.default }]);
     reglerUneRegleDuJeu(s, JEU, FLAG.id);
-    expect([persiste(s), reglesDUnePartieNeuve(s, JEU)]).toEqual([{}, {}]);
+    expect([persiste(s), neuve(s, JEU)]).toEqual([{}, {}]);
   });
 
   it('elle ne vaut que pour ce jeu (#8053)', () => {
     const s = stockageEnMemoire();
     reglerUneRegleDuJeu(s, JEU, FLAG.id, !FLAG.default);
-    expect(reglesDUnePartieNeuve(s, { id: 'autre', composition: { regles: { [MODE.id]: AUTRE_MODE } } })).toEqual({ [MODE.id]: AUTRE_MODE });
+    expect(neuve(s, { id: 'autre', composition: { regles: { [MODE.id]: AUTRE_MODE } } })).toEqual({ [MODE.id]: AUTRE_MODE });
   });
 
   it('une règle que le jeu règle : son défaut choisi se garde, la valeur du jeu quitte le stockage', () => {
     const s = stockageEnMemoire(), regleur: JeuQuiSeRegle = { id: 'essai', composition: { regles: { [FLAG.id]: !FLAG.default } } };
     reglerUneRegleDuJeu(s, regleur, FLAG.id);
-    expect([persiste(s), reglesDUnePartieNeuve(s, regleur)]).toEqual([{ [FLAG.id]: FLAG.default }, { [FLAG.id]: FLAG.default }]);
+    expect([persiste(s), neuve(s, regleur)]).toEqual([{ [FLAG.id]: FLAG.default }, { [FLAG.id]: FLAG.default }]);
     reglerUneRegleDuJeu(s, regleur, FLAG.id, !FLAG.default);
-    expect([persiste(s), reglesDUnePartieNeuve(s, regleur)]).toEqual([{}, { [FLAG.id]: !FLAG.default }]);
+    expect([persiste(s), neuve(s, regleur)]).toEqual([{}, { [FLAG.id]: !FLAG.default }]);
   });
 
   it('sans stockage, ou un stockage qui lève : rien ne casse, la partie neuve prend les règles du jeu', () => {
     for (const s of [null, stockageQuiLeve]) {
       reglerUneRegleDuJeu(s, JEU, FLAG.id, !FLAG.default);
-      expect(reglesDUnePartieNeuve(s, JEU)).toEqual({});
+      expect(neuve(s, JEU)).toEqual({});
     }
   });
 });

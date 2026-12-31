@@ -28,6 +28,7 @@ export {
   reserveDuHeros,
   type AdversaireDuCombat,
 } from './compagnies';
+export { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
 export type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
@@ -449,7 +450,6 @@ export { distanceDeCombat } from './monde/lineOfSight';
 export {
   bonusDe,
   charModLines,
-  effectiveArmourAt,
   effectiveChar,
   effectiveMaxWounds,
   forceDuPorteur,

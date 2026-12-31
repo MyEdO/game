@@ -59,7 +59,7 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
       const presse = () => vue.$(`[data-jeu*='"regle","args":["${REGLE}",true]']`)!.getAttribute('aria-pressed');
       return { ...vue, presse };
     };
-    const { $, clic, presse, recruterLePremier } = aLAccueil('arene');
+    const { clic, presse, recruterLePremier } = aLAccueil('arene');
     expect(presse(), 'la valeur du projet').toBe('false');
     clic(`[data-jeu*='"regle","args":["${REGLE}",true]']`);
     clic('[data-id="reglages"]');

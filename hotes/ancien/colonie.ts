@@ -6,7 +6,7 @@ import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import type { OptionsDUneNeuve } from '../../src/hote/partieDeCampagne';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
+import { reglagesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeReglage, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { quandDuMonde } from '../../src/hote/projection';
@@ -92,7 +92,7 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
   let batiment: string | undefined;
   let refus: string | null = null;
   const ouvrirLaPartie = uneFois(() => {
-    o = config.ouvrir(graine, { regles: reglesDuStockage(stockage, config.jeu) });
+    o = config.ouvrir(graine, reglagesDuStockage(stockage, config.jeu));
     coeur = o.partie.etat().catalogue.composition.coeur;
   });
   const dessins = dessinsDeLaPage(() => { ouvrirLaPartie(); return o.partie.etat(); });
@@ -274,7 +274,7 @@ function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, grain
         const champ = tableau.querySelector<HTMLInputElement>('[data-graine]')!;
         if (!champ.reportValidity()) return;
         depart = champ.valueAsNumber;
-        if (fondee || aRouvrir || depart !== graine || coeur !== o.partie.etat().catalogue.composition.coeur) remplacer(config.ouvrir(depart, { regles: reglesDuStockage(stockage, config.jeu), coeur }));
+        if (fondee || aRouvrir || depart !== graine || coeur !== o.partie.etat().catalogue.composition.coeur) remplacer(config.ouvrir(depart, { ...reglagesDuStockage(stockage, config.jeu), coeur }));
         else { fondee = true; enregistrer(); }
       } else if (colonie === 'coeur') {
         coeur = COEURS_DE_REGLES.find((c) => c === el.dataset.coeur) ?? coeur;

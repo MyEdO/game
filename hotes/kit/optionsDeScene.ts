@@ -85,10 +85,10 @@ function panneauDeLaRegle(r: RegleEnScene | undefined, famille: string, v: VueDe
   const { familles, verrou } = v.reglages;
   const aRemettre = verrou === null && familles.some((f) => f.regles.some((x) => x.changee));
   return panneauDeScene({
-    ...(r ? { titre: r.nom, sousTitre: `${famille}, ${r.maison ? 'règle maison' : 'règle du livre'}` } : {}), cle: r?.id ?? '',
+    ...(r ? { titre: r.nom, sousTitre: r.maison === null ? famille : `${famille}, ${r.maison ? 'règle maison' : 'règle du livre'}` } : {}), cle: r?.id ?? '',
     corps: r ? `${r.aide ? `<p>${esc(r.aide)}</p>` : ''}${valeursDe(r)}${r.action ? ligneDeScene({ nom: r.action.libelle, attrs: joue(r.action.jeu), fermee: r.action.refus }) : ''}` : '',
     pied: v.remettre ? demandeDeScene({
-      question: 'Toutes les règles que vous avez changées reprendront leur réglage de départ.', oui: { nom: 'Les remettre', touche: 'Entrée', attrs: 'data-pause="oui"' }, non: { nom: 'Garder mes règles', touche: 'Échap', attrs: 'data-pause="annuler"' },
+      question: 'Tout ce que vous avez changé aux règles et aux livres reprendra son réglage de départ.', oui: { nom: 'Tout remettre', touche: 'Entrée', attrs: 'data-pause="oui"' }, non: { nom: 'Garder mes réglages', touche: 'Échap', attrs: 'data-pause="annuler"' },
     }) : (aRemettre ? outilsDeScene([{ nom: MOTS.remettre, touche: 'X', attrs: 'data-pause="remettre"' }]) : '') + appelDeScene(v.revenir),
   }, d);
 }

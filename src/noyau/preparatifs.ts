@@ -16,7 +16,7 @@ import { manquesDeVivres, rationsPour } from '../engine/provisions';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { type ProfilDeVoyage, type SaisonDeMeteo } from '../engine/travelStages';
 import type { Combatant, Difficulty } from '../engine/types';
-import { collectionDuCatalogue, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, estPropose, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
@@ -60,8 +60,8 @@ export const idDuPreparatif = ({ sorte, activite, voies }: Pick<Preparatif, 'sor
   [sorte, activite ?? voies[0]?.map(({ id, sujets }) => [id, ...(sujets ?? [])].join('.')).join('.') ?? ''].join(':');
 
 type Trapping = ReturnType<typeof collectionDuCatalogue<'trappings'>>[number];
-/** L'objet `o` se vend-il, à un prix, sous les règles de la partie ? */
-const duCommerce = (o: Trapping, cat: Catalogue): boolean => typeof o.price === 'object' && o.price !== null && ouvertParSaRegle(o, cat);
+/** L'objet `o` se vend-il, à un prix, sous les règles et les livres de la partie ? */
+const duCommerce = (o: Trapping, cat: Catalogue): boolean => typeof o.price === 'object' && o.price !== null && ouvertParSaRegle(o, cat) && estPropose(o, cat);
 /** Les objets du commerce qui passent `garde`, une voie chacun. */
 const voiesDuCommerce = (cat: Catalogue, garde: (o: Trapping) => boolean): ObjetDuPreparatif[][] =>
   collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat) && garde(o)).map((o) => [{ id: o.id }]);

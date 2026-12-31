@@ -118,6 +118,8 @@ export interface SaveGame {
   rules: Record<string, RuleValue>;
   /** Le cœur de règles de la partie à la sauvegarde (`coeurDeLaPartie`), sous lequel elle se rouvre. #6167 */
   coeur: Coeur;
+  /** Les livres que la partie ne propose pas à la sauvegarde (`livreEcarte`). #4919 */
+  livresEcartes: string[];
   /** L'état du tirage de la partie à la sauvegarde : la graine qui, posée à son chargement, reprend la suite de ses
    *  tirages (`RNGAGraine.graine`). */
   tirage: number;
@@ -175,6 +177,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
     data: { ...copie, ...sansAuras },
     rules: { ...etat.catalogue.composition.regles },
     coeur: coeurDeLaPartie(etat.catalogue),
+    livresEcartes: [...(etat.catalogue.composition.livresEcartes ?? [])],
     tirage: graineDuTirage(),
   };
 }

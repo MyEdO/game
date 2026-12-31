@@ -68,13 +68,15 @@ export type ModificationsJugees = Modifications & { readonly [JUGEES]: true };
 export type LivreJuge = Livre & { readonly [JUGEES]: true };
 
 /** La composition qu'un jeu déclare : ses règles, fermées au registre des règles optionnelles, ses modifications,
- *  son livre, son cœur de règles (absent : `'4e'`, `coeurDeLaPartie`) et ce qui se lit de la VO (`ProseVO`). */
+ *  son livre, son cœur de règles (absent : `'4e'`, `coeurDeLaPartie`), ce qui se lit de la VO (`ProseVO`) et les livres qu'il ne
+ *  propose pas (`livreEcarte`). */
 export interface CompositionDeclaree {
   readonly regles: { readonly [I in RegleOptionnelleId]?: ValeurDeRegle[I] };
   readonly modifications?: Modifications;
   readonly livre?: Livre;
   readonly coeur?: Coeur;
   readonly proseVO?: ProseVO;
+  readonly livresEcartes?: Composition['livresEcartes'];
 }
 
 /** Ce que `composerLaComposition` reçoit : les règles d'un catalogue ou d'un jeu, ses modifications, son livre et son
@@ -85,6 +87,7 @@ export interface CompositionAJuger {
   readonly livre?: Livre;
   readonly coeur?: Coeur;
   readonly proseVO?: ProseVO;
+  readonly livresEcartes?: Composition['livresEcartes'];
 }
 
 /** Un refus de composition : une modification sans entrée, une modification qui casse son document ou un lecteur
@@ -196,7 +199,7 @@ function refusDuLivre(bibliotheque: Readonly<Record<string, unknown>>, livre: Li
  */
 export function composerLaComposition(bibliotheque: Readonly<Record<string, unknown>>, composition: CompositionAJuger, dire?: DireLaVO): Resultat {
   const { modifications } = composition;
-  const fondement: Composition = { regles: composition.regles, ...(composition.coeur ? { coeur: composition.coeur } : {}), ...(composition.proseVO ? { proseVO: composition.proseVO } : {}) };
+  const fondement: Composition = { regles: composition.regles, ...(composition.coeur ? { coeur: composition.coeur } : {}), ...(composition.proseVO ? { proseVO: composition.proseVO } : {}), ...(composition.livresEcartes?.length ? { livresEcartes: composition.livresEcartes } : {}) };
   const parCle = Object.entries(modifications ?? {})
     .map(([cle, parId]) => ({ cle: cle as CleModifiable, parId: new Map(Object.entries(parId as Readonly<Record<string, object>>)) }))
     .filter(({ parId }) => parId.size > 0);

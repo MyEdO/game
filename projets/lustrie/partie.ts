@@ -52,11 +52,11 @@ function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
   if (refus) throw new Error(refus);
 }
 
-/** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu) et les règles maison `regles` que le joueur a choisis,
+/** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), les règles maison `regles` et les livres écartés `livresEcartes` que le joueur a choisis,
  * MyEdO/game#7000. Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
  * colons avec vingt tonneaux d'eau et 735 rations de biscuits pour son équipage. MDG 76 l.9, l.16. */
-export function ouvrir(graine: number, { regles, coeur }: Pick<OptionsDUneNeuve, 'regles' | 'coeur'> = {}): PartieDeLHote {
-  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, { ...JEU.composition.regles, ...regles }, coeur), JEU, sansPersistance));
+export function ouvrir(graine: number, { regles, livresEcartes, coeur }: Pick<OptionsDUneNeuve, 'regles' | 'livresEcartes' | 'coeur'> = {}): PartieDeLHote {
+  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, { ...JEU.composition.regles, ...regles }, coeur, livresEcartes), JEU, sansPersistance));
   try {
     const { catalogue, forgerUnId } = o.partie.etat();
     const { worldMap, scenes } = paquetDuJeu(COTE);
