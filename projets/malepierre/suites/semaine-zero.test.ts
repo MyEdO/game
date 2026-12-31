@@ -115,7 +115,7 @@ describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
 
   it('à la Découverte, un gradé garde un Point de Destin, un homme de main non ; la partie rouverte tient son niveau, ou celui qu’on lui donne', () => {
     const { joueur, etat, jouer } = fondee('bande-de-mordheim', { niveau: 'decouverte' });
-    for (const metier of ['champion-mercenaire', 'champion-mercenaire', 'spadassin-5e']) jouer(candidatsOfferts(etat()).find((c) => idDuMetier(placeDuHeros(etat(), c.id)!.heros, etat().catalogue) === metier)!.engagement);
+    for (const metier of ['champion-mercenaire', 'champion-mercenaire', 'homme-d-armes']) jouer(candidatsOfferts(etat()).find((c) => idDuMetier(placeDuHeros(etat(), c.id)!.heros, etat().catalogue) === metier)!.engagement);
     const ruiner = (p: typeof joueur.o.partie) => changer(p, ({ party }) => ({ party: party.map((h) => ({ ...h, fate: 0 })) }));
     const destins = (s: ReturnType<typeof etat>) => {
       const grades = [chefDeBande(s, s.compagnieDuGroupe)!, ...lieutenantsDe(s, s.compagnieDuGroupe)].map((h) => h.id);

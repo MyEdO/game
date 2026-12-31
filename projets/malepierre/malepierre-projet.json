@@ -239394,8 +239394,8 @@
      "id": "jost",
      "kind": "personnage",
      "pos": {
-      "x": 20,
-      "y": 8
+      "x": 8,
+      "y": 7
      },
      "label": "Jost Haferkamp",
      "facing": "S",

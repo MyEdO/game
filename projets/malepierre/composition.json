@@ -1554,20 +1554,25 @@
      "veste-de-cuir",
      "jambieres-en-cuir",
      "justaucorps-de-cuir",
-     "plastron-de-cuir"
+     "plastron-de-cuir",
+     "arbalete-de-poing",
+     "epee-batarde"
     ]
    },
    "fournitures-d-expedition": {
     "rayon": [
      "bandages",
      "cataplasme-de-guerison",
-     "necessaire-antipoison"
+     "necessaire-antipoison",
+     "sac",
+     "outils-de-crochetage",
+     "assortiment-d-herbes",
+     "piege-a-homme"
     ]
    },
    "herboriste": {
     "rayon": [
      "cataplasme-de-guerison",
-     "potion-de-guerison",
      "potion-de-vitalite",
      "faxtoryll",
      "soude-commune",
@@ -1588,7 +1593,8 @@
      "calotte-de-cuir",
      "veste-de-cuir",
      "jambieres-en-cuir",
-     "patte-de-lapin"
+     "patte-de-lapin",
+     "sac"
     ]
    },
    "avitailleur": {
@@ -1600,7 +1606,10 @@
      "javelot",
      "flechette",
      "coup-de-poing",
-     "cape-2"
+     "cape-2",
+     "sac",
+     "outils-de-crochetage",
+     "assortiment-d-herbes"
     ]
    },
    "magasin-de-luxe": {
@@ -2124,6 +2133,39 @@
    "habit-de-fanatique-de-sigmar": {
     "carrieres": [
      "fanatique-religieux"
+    ]
+   },
+   "uniforme-de-soldat": {
+    "carrieres": [
+     "soldat",
+     "soldat-5e",
+     "homme-d-armes",
+     "recrue-de-rue",
+     "capitaine-de-rue",
+     "champion-de-rue"
+    ]
+   },
+   "habit-d-arquebusier": {
+    "carrieres": [
+     "arquebusier",
+     "arquebusier-de-rue"
+    ]
+   },
+   "habit-de-voleur": {
+    "carrieres": [
+     "voleur",
+     "voleur-5e",
+     "vide-gousset",
+     "monte-en-l-air",
+     "detourneur-de-fonds",
+     "rodeur-des-toits"
+    ]
+   },
+   "habit-d-eclaireur": {
+    "carrieres": [
+     "eclaireur",
+     "eclaireur-5e",
+     "coureur-de-ruines"
     ]
    }
   }
@@ -3084,27 +3126,70 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "malepierre-brute"
-      }
-     },
-     {
-      "op": "corruptionExposure",
-      "niveau": "moderee",
-      "nature": "physique"
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Un éclat de malepierre et une Exposition modérée à la Corruption."
+      "effet": "Un éclat de malepierre et une Exposition modérée à la Corruption. Sur un Test d’Escalade, un second éclat, pris plus bas."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "malepierre-brute"
+          }
+         },
+         {
+          "op": "corruptionExposure",
+          "niveau": "moderee",
+          "nature": "physique"
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "escalade"
+        },
+        "difficulty": "accessible"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "giveTrapping",
+           "objet": {
+            "id": "malepierre-brute"
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "vider-le-filon",
@@ -3446,7 +3531,7 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Un éclat de Malepierre, et un dé de plus à la prochaine fouille."
+      "effet": "Un éclat de Malepierre, et un dé de plus à la prochaine fouille. Sur un Test d’Intuition, l’éclat qu’il gardait dans sa botte."
      }
     ],
     "stakeForm": "descripteur",
@@ -3488,6 +3573,34 @@
         "label": "Les dires du vagabond",
         "pendantJours": 9
        }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "intuition"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "giveTrapping",
+           "objet": {
+            "id": "malepierre-brute"
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
       }
      ]
     }
@@ -3507,6 +3620,12 @@
      {
       "skill": {
        "id": "perception"
+      },
+      "difficulty": "accessible"
+     },
+     {
+      "skill": {
+       "id": "crochetage"
       },
       "difficulty": "accessible"
      }
@@ -3591,6 +3710,12 @@
     "tests": [
      {
       "skill": {
+       "id": "marchandage"
+      },
+      "difficulty": "intermediaire"
+     },
+     {
+      "skill": {
        "id": "commandement"
       },
       "difficulty": "intermediaire"
@@ -3634,108 +3759,161 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "epee-batarde"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "grande-hache"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "fleau-d-armes"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "hallebarde"
-          },
-          "count": 2
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "marteau-de-guerre"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "money",
-          "montant": {
-           "brass": {
-            "times": {
-             "of": {
-              "dice": {
-               "n": 6,
-               "sides": 10
-              }
-             },
-             "facteur": 12
-            }
-           }
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Une arme forgée, ou du métal à vendre."
+      "effet": "Une arme forgée, ou du métal à vendre. Sur un Test d’Évaluation, 5d10 pistoles d’argent de plus : quelqu’un a su quoi emporter."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 1,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "epee-batarde"
+              }
+             }
+            ]
+           },
+           {
+            "min": 2,
+            "max": 2,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "grande-hache"
+              }
+             }
+            ]
+           },
+           {
+            "min": 3,
+            "max": 3,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "fleau-d-armes"
+              }
+             }
+            ]
+           },
+           {
+            "min": 4,
+            "max": 4,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "hallebarde"
+              },
+              "count": 2
+             }
+            ]
+           },
+           {
+            "min": 5,
+            "max": 5,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "marteau-de-guerre"
+              }
+             }
+            ]
+           },
+           {
+            "min": 6,
+            "max": 6,
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": {
+                "times": {
+                 "of": {
+                  "dice": {
+                   "n": 6,
+                   "sides": 10
+                  }
+                 },
+                 "facteur": 12
+                }
+               }
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "evaluation"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": {
+             "times": {
+              "of": {
+               "dice": {
+                "n": 5,
+                "sides": 10
+               }
+              },
+              "facteur": 12
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "escorter-les-prisonniers",
@@ -3850,114 +4028,167 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arc-court"
-          },
-          "count": 2
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "fleche"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arc"
-          },
-          "count": 2
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "fleche"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arc-long"
-          },
-          "count": 2
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "fleche"
-          },
-          "count": 2
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "fleche-bodkin"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arbalete"
-          },
-          "count": 2
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "carreau"
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Des arcs ou des arbalètes, et de quoi tirer."
+      "effet": "Des arcs ou des arbalètes, et de quoi tirer. Sur un Test d’Évaluation, 5d10 pistoles d’argent de plus : quelqu’un a su quoi emporter."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 2,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "arc-court"
+              },
+              "count": 2
+             },
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "fleche"
+              }
+             }
+            ]
+           },
+           {
+            "min": 3,
+            "max": 3,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "arc"
+              },
+              "count": 2
+             },
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "fleche"
+              }
+             }
+            ]
+           },
+           {
+            "min": 4,
+            "max": 4,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "arc-long"
+              },
+              "count": 2
+             },
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "fleche"
+              },
+              "count": 2
+             }
+            ]
+           },
+           {
+            "min": 5,
+            "max": 5,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "fleche-bodkin"
+              }
+             }
+            ]
+           },
+           {
+            "min": 6,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "arbalete"
+              },
+              "count": 2
+             },
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "carreau"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "evaluation"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": {
+             "times": {
+              "of": {
+               "dice": {
+                "n": 5,
+                "sides": 10
+               }
+              },
+              "facteur": 12
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "saluer-le-debiteur",
@@ -4004,80 +4235,125 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "tromblon"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "ferraille-et-poudre"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "pistolet"
-          },
-          "count": 2
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "balle-et-poudre"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arquebuse"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "balle-et-poudre"
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Une arme à poudre et ses munitions."
+      "effet": "Une arme à poudre et ses munitions. Sur un Test de Métier (Explosifs), deux charges de plus, encore sèches."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 1,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "tromblon"
+              }
+             },
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "ferraille-et-poudre"
+              }
+             }
+            ]
+           },
+           {
+            "min": 2,
+            "max": 3,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "pistolet"
+              },
+              "count": 2
+             },
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "balle-et-poudre"
+              }
+             }
+            ]
+           },
+           {
+            "min": 4,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "arquebuse"
+              }
+             },
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "balle-et-poudre"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "metier",
+         "spec": "explosifs"
+        },
+        "difficulty": "accessible"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "giveTrapping",
+           "objet": {
+            "id": "balle-et-poudre"
+           },
+           "count": 2
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "sauver-les-reliques",
@@ -4234,88 +4510,141 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "bouclier"
-          },
-          "count": 2
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "heaume-ouvert"
-          },
-          "count": 2
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "chemise-de-mailles"
-          },
-          "count": 2
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "plastron"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "plastron-en-ithilmar"
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Des boucliers, des casques ou une armure."
+      "effet": "Des boucliers, des casques ou une armure. Sur un Test d’Évaluation, 5d10 pistoles d’argent de plus : quelqu’un a su quoi emporter."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 2,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "bouclier"
+              },
+              "count": 2
+             }
+            ]
+           },
+           {
+            "min": 3,
+            "max": 3,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "heaume-ouvert"
+              },
+              "count": 2
+             }
+            ]
+           },
+           {
+            "min": 4,
+            "max": 4,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "chemise-de-mailles"
+              },
+              "count": 2
+             }
+            ]
+           },
+           {
+            "min": 5,
+            "max": 5,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "plastron"
+              }
+             }
+            ]
+           },
+           {
+            "min": 6,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "plastron-en-ithilmar"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "evaluation"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": {
+             "times": {
+              "of": {
+               "dice": {
+                "n": 5,
+                "sides": 10
+               }
+              },
+              "facteur": 12
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "fouiller-le-laboratoire",
@@ -4332,6 +4661,13 @@
      {
       "skill": {
        "id": "perception"
+      },
+      "difficulty": "accessible"
+     },
+     {
+      "skill": {
+       "id": "savoir",
+       "spec": "magie"
       },
       "difficulty": "accessible"
      }
@@ -4918,25 +5254,59 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Trois fils des galeries. Qui en suit un sort de terre où il veut à la prochaine bataille."
+      "effet": "Trois fils des galeries. Qui en suit un sort de terre où il veut à la prochaine bataille. Sur un Test d’Orientation, deux fils de plus."
      }
     ],
     "stakeForm": "descripteur",
     "flow": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "giveTrapping",
-        "objet": {
-         "id": "fil-des-galeries"
-        },
-        "count": 3
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "fil-des-galeries"
+          },
+          "count": 3
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "orientation"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "giveTrapping",
+           "objet": {
+            "id": "fil-des-galeries"
+           },
+           "count": 2
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
     },
     "temps": {
      "activites": 0
@@ -5162,37 +5532,90 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "times": {
-           "of": {
-            "dice": {
-             "n": 1,
-             "sides": 6
-            }
-           },
-           "facteur": 2
-          }
-         },
-         "facteur": 240
-        }
-       }
-      }
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "De 2 à 12 couronnes d’or."
+      "effet": "De 2 à 12 couronnes d’or. Sur un Test de Crochetage, 1d6 couronnes d’or de plus, dans le double fond."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": {
+            "times": {
+             "of": {
+              "times": {
+               "of": {
+                "dice": {
+                 "n": 1,
+                 "sides": 6
+                }
+               },
+               "facteur": 2
+              }
+             },
+             "facteur": 240
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "crochetage"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": {
+             "times": {
+              "of": {
+               "dice": {
+                "n": 1,
+                "sides": 6
+               }
+              },
+              "facteur": 240
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "prendre-les-bijoux",
@@ -5292,59 +5715,102 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 5,
-        "ops": [
-         {
-          "op": "money",
-          "montant": {
-           "brass": {
-            "times": {
-             "of": {
-              "dice": {
-               "n": 2,
-               "sides": 6
-              }
-             },
-             "facteur": 240
-            }
-           }
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "sceau-des-francs-marchands"
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "2d6 couronnes d’or, ou une fois sur six le sceau qui fait baisser les prix."
+      "effet": "2d6 couronnes d’or, ou une fois sur six le sceau qui fait baisser les prix. Sur un Test d’Évaluation, un joyau que personne d’autre n’avait vu."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 5,
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": {
+                "times": {
+                 "of": {
+                  "dice": {
+                   "n": 2,
+                   "sides": 6
+                  }
+                 },
+                 "facteur": 240
+                }
+               }
+              }
+             }
+            ]
+           },
+           {
+            "min": 6,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "sceau-des-francs-marchands"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "evaluation"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "giveTrapping",
+           "objet": {
+            "id": "joyau"
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "fouiller-les-gravats",
@@ -5385,7 +5851,7 @@
        "kind": "test",
        "test": {
         "skill": {
-         "id": "commandement"
+         "id": "emprise-sur-les-animaux"
         },
         "difficulty": "accessible"
        },
@@ -5415,7 +5881,7 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Un à trois éclats. Sur un Test de Commandement, le chien qui gardait la maison vous suit."
+      "effet": "Un à trois éclats. Sur un Test d’Emprise sur les animaux, le chien qui gardait la maison vous suit."
      }
     ],
     "stakeForm": "descripteur"
@@ -5431,22 +5897,65 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "plan-des-catacombes"
-      }
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Le plan des catacombes : un dé de plus à chaque fouille, tant que la bande le garde."
+      "effet": "Le plan des catacombes : un dé de plus à chaque fouille, tant que la bande le garde. Sur un Test d’Orientation, un éclat au fond d’une impasse."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "plan-des-catacombes"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "orientation"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "giveTrapping",
+           "objet": {
+            "id": "malepierre-brute"
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "ouvrir-le-coffre-cache",
@@ -5459,200 +5968,243 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 5,
-           "sides": 6
-          }
-         },
-         "facteur": 240
-        }
-       }
-      }
-     },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 3,
-        "ops": []
-       },
-       {
-        "min": 4,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "malepierre-brute"
-          },
-          "count": {
-           "dice": {
-            "n": 1,
-            "sides": 3
-           }
-          }
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 3,
-        "ops": []
-       },
-       {
-        "min": 4,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "joyau"
-          },
-          "count": {
-           "dice": {
-            "n": 1,
-            "sides": 3
-           }
-          }
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 4,
-        "ops": []
-       },
-       {
-        "min": 5,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "relique"
-          }
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 4,
-        "ops": []
-       },
-       {
-        "min": 5,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "plastron"
-          }
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 4,
-        "ops": []
-       },
-       {
-        "min": 5,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "cape-elfique"
-          }
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 4,
-        "ops": []
-       },
-       {
-        "min": 5,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "livre-saint"
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "5d6 couronnes d’or, et peut-être des éclats, des joyaux, une relique, un livre saint, un plastron ou une cape elfique."
+      "effet": "5d6 couronnes d’or, et peut-être des éclats, des joyaux, une relique, un livre saint, un plastron ou une cape elfique. Sur un Test de Crochetage, un joyau de plus, dans le double fond."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": {
+            "times": {
+             "of": {
+              "dice": {
+               "n": 5,
+               "sides": 6
+              }
+             },
+             "facteur": 240
+            }
+           }
+          }
+         },
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 3,
+            "ops": []
+           },
+           {
+            "min": 4,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "malepierre-brute"
+              },
+              "count": {
+               "dice": {
+                "n": 1,
+                "sides": 3
+               }
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 3,
+            "ops": []
+           },
+           {
+            "min": 4,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "joyau"
+              },
+              "count": {
+               "dice": {
+                "n": 1,
+                "sides": 3
+               }
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 4,
+            "ops": []
+           },
+           {
+            "min": 5,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "relique"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 4,
+            "ops": []
+           },
+           {
+            "min": 5,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "plastron"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 4,
+            "ops": []
+           },
+           {
+            "min": 5,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "cape-elfique"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 4,
+            "ops": []
+           },
+           {
+            "min": 5,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "livre-saint"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "crochetage"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "giveTrapping",
+           "objet": {
+            "id": "joyau"
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "fouiller-la-forge-naine",
@@ -5665,109 +6217,162 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "grande-hache"
-          },
-          "count": {
-           "dice": {
-            "n": 1,
-            "sides": 3
-           }
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "plastron"
-          },
-          "count": {
-           "dice": {
-            "n": 1,
-            "sides": 3
-           }
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "hache-naine-en-gromril"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "marteau-nain-en-gromril"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "grande-hache-naine-en-gromril"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "plastron-en-gromril"
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Des haches, des plastrons, ou une pièce en gromril."
+      "effet": "Des haches, des plastrons, ou une pièce en gromril. Sur un Test d’Évaluation, 5d10 pistoles d’argent de plus : quelqu’un a su quoi emporter."
      }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 1,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "grande-hache"
+              },
+              "count": {
+               "dice": {
+                "n": 1,
+                "sides": 3
+               }
+              }
+             }
+            ]
+           },
+           {
+            "min": 2,
+            "max": 2,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "plastron"
+              },
+              "count": {
+               "dice": {
+                "n": 1,
+                "sides": 3
+               }
+              }
+             }
+            ]
+           },
+           {
+            "min": 3,
+            "max": 3,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "hache-naine-en-gromril"
+              }
+             }
+            ]
+           },
+           {
+            "min": 4,
+            "max": 4,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "marteau-nain-en-gromril"
+              }
+             }
+            ]
+           },
+           {
+            "min": 5,
+            "max": 5,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "grande-hache-naine-en-gromril"
+              }
+             }
+            ]
+           },
+           {
+            "min": 6,
+            "max": 6,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "plastron-en-gromril"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "evaluation"
+        },
+        "difficulty": "intermediaire"
+       },
+       "reussite": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": {
+             "times": {
+              "of": {
+               "dice": {
+                "n": 5,
+                "sides": 10
+               }
+              },
+              "facteur": 12
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "echec": {
+        "kind": "sequence",
+        "etapes": []
+       }
+      }
+     ]
+    },
+    "temps": {
+     "activites": 0
+    }
    },
    {
     "id": "depouiller-la-bande-massacree",
@@ -7601,6 +8206,9 @@
       "id": "livree-de-marienburg"
      },
      "duelliste-5e": {
+      "id": "livree-de-marienburg"
+     },
+     "homme-d-armes": {
       "id": "livree-de-marienburg"
      }
     },
@@ -14047,6 +14655,173 @@
      "page": 73
     },
     "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#5215"
+   },
+   {
+    "id": "capitaine-de-rue",
+    "type": "careers",
+    "label": "Capitaine de rue",
+    "class": {
+     "id": "guerriers"
+    },
+    "grantGroups": [
+     "soldat"
+    ],
+    "races": [
+     "humain"
+    ],
+    "factions": [
+     "bande-de-mordheim",
+     "mercenaires-de-marienburg"
+    ],
+    "desc": "Il a promis de l’or à des gens qui savent compter. Il a donc intérêt à en trouver.\n\nOn ne devient pas capitaine à Mordheim par lettres patentes. On l’est le jour où dix hommes regardent la même porte et se tournent vers vous. Il faut alors une voix, un plan, et l’air d’avoir su d’avance ce qui s’est passé.\n\nLes vieux capitaines dorment peu. Ils savent le nom de leurs morts, et la part que chacun attendait.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "champion-de-rue",
+    "type": "careers",
+    "label": "Champion de rue",
+    "labelF": "Championne de rue",
+    "class": {
+     "id": "guerriers"
+    },
+    "grantGroups": [
+     "soldat"
+    ],
+    "races": [
+     "humain"
+    ],
+    "factions": [
+     "bande-de-mordheim",
+     "mercenaires-de-marienburg"
+    ],
+    "desc": "Quand la porte cède, c’est lui qui passe le premier. Il dit que c’est pour la vue.\n\nChaque bande a son champion, et chaque quartier a sa liste de ceux qui l’ont été. Il touche une part et demie, boit le double, et ne parle jamais des autres.\n\nIl choisit ses armes comme d’autres leurs amis : peu, lourdes, et toujours à portée de main.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "homme-d-armes",
+    "type": "careers",
+    "label": "Homme d’armes",
+    "labelF": "Femme d’armes",
+    "class": {
+     "id": "guerriers"
+    },
+    "grantGroups": [
+     "soldat"
+    ],
+    "races": [
+     "humain"
+    ],
+    "factions": [
+     "bande-de-mordheim",
+     "mercenaires-de-marienburg"
+    ],
+    "desc": "Il tient la rue. C’est un métier : la plupart des gens la descendent en courant.\n\nIl a servi un baron, une ville ou un créancier. À Mordheim il sert quiconque paie le dimanche. On le poste à l’endroit étroit, avec un bouclier et un voisin, et on lui demande d’y être encore après.\n\nIl y est, en général. Le voisin change.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "arquebusier-de-rue",
+    "type": "careers",
+    "label": "Arquebusier de rue",
+    "labelF": "Arquebusière de rue",
+    "class": {
+     "id": "guerriers"
+    },
+    "grantGroups": [
+     "soldat"
+    ],
+    "races": [
+     "humain"
+    ],
+    "factions": [
+     "bande-de-mordheim",
+     "mercenaires-de-marienburg"
+    ],
+    "desc": "Il monte au troisième, il cale son arme sur la pierre, et il attend que quelqu’un croie la place vide.\n\nLa poudre coûte cher et l’humidité ne coûte rien : il passe ses soirées à disputer l’une à l’autre. On le moque pour ses chiffons et ses petites boîtes. On le moque de loin.\n\nIl connaît toutes les fenêtres du quartier, et ce qu’on voit de chacune.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "rodeur-des-toits",
+    "type": "careers",
+    "label": "Rôdeur des toits",
+    "labelF": "Rôdeuse des toits",
+    "class": {
+     "id": "roublards"
+    },
+    "grantGroups": [
+     "criminel"
+    ],
+    "races": [
+     "humain"
+    ],
+    "factions": [
+     "bande-de-mordheim",
+     "mercenaires-de-marienburg"
+    ],
+    "desc": "Les rues de Mordheim appartiennent à qui les tient. Les toits sont à lui.\n\nIl passe par ce qui reste : une poutre, une corniche, le bras d’une statue. Il arrive derrière les gens, et les gens détestent cela. Entre deux batailles, il ouvre ce que les autres enfonceraient.\n\nIl ne jure jamais de rien, sauf d’avoir trouvé la caisse vide.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "coureur-de-ruines",
+    "type": "careers",
+    "label": "Coureur de ruines",
+    "labelF": "Coureuse de ruines",
+    "class": {
+     "id": "ruraux"
+    },
+    "races": [
+     "humain"
+    ],
+    "factions": [
+     "bande-de-mordheim",
+     "mercenaires-de-marienburg"
+    ],
+    "desc": "Il rentre le soir et dit : « Le pont tient encore, la tour est prise, évitez la fontaine. » On évite la fontaine.\n\nMordheim change chaque nuit. Une rue s’effondre, une bande s’installe, quelque chose emménage dans les caves. Il court devant, compte les feux, relève les traces, et revient avant que la soupe soit froide.\n\nLes capitaines qui le paient mal apprennent la fontaine par eux-mêmes.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "recrue-de-rue",
+    "type": "careers",
+    "label": "Recrue des ruines",
+    "class": {
+     "id": "citadins"
+    },
+    "races": [
+     "humain"
+    ],
+    "factions": [
+     "bande-de-mordheim",
+     "mercenaires-de-marienburg"
+    ],
+    "desc": "Il est venu pour la malepierre. On lui a donné un sac et une arme, dans cet ordre.\n\nLa recrue porte, fouille, compte et tient l’échelle. Elle apprend vite ce qui se vend, à qui, et de quelle ruine on ne remonte pas. Les vieux se battent mieux qu’elle ; ils mangent grâce à elle.\n\nCelles qui passent l’hiver deviennent des soldats. Les plus malignes deviennent indispensables.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
    }
   ],
   "careerLevels.json": [
@@ -21311,6 +22086,1773 @@
      "page": 73
     },
     "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#5215"
+   },
+   {
+    "id": "capitaine-de-rue-1",
+    "type": "careerLevels",
+    "label": "Chef de coin",
+    "labelF": "Cheffe de coin",
+    "carriere": {
+     "id": "capitaine-de-rue"
+    },
+    "niveau": 1,
+    "skills": [
+     {
+      "id": "commandement"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "calme"
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "intimidation"
+     },
+     {
+      "id": "perception"
+     }
+    ],
+    "gain": {
+     "id": "commandement"
+    },
+    "talents": [
+     {
+      "id": "guerrier-ne"
+     },
+     {
+      "id": "coude-a-coude"
+     },
+     {
+      "id": "menacant"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "arme-simple"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "characteristics": [
+     "capacite-de-combat",
+     "force-mentale",
+     "sociabilite"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 4
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "capitaine-de-rue-2",
+    "type": "careerLevels",
+    "label": "Capitaine de rue",
+    "carriere": {
+     "id": "capitaine-de-rue"
+    },
+    "niveau": 2,
+    "skills": [
+     {
+      "id": "resistance"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "projectiles",
+      "spec": "poudre-noire"
+     }
+    ],
+    "talents": [
+     {
+      "id": "presence-imposante"
+     },
+     {
+      "id": "coeur-vaillant"
+     },
+     {
+      "id": "combat-instinctif"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "plastron"
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "bouclier"
+       },
+       {
+        "id": "couteau-de-lancer"
+       }
+      ]
+     },
+     {
+      "id": "cor-de-guerre"
+     },
+     {
+      "id": "bandages"
+     }
+    ],
+    "characteristics": [
+     "endurance"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 2
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "capitaine-de-rue-3",
+    "type": "careerLevels",
+    "label": "Capitaine d’aventure",
+    "carriere": {
+     "id": "capitaine-de-rue"
+    },
+    "niveau": 3,
+    "skills": [
+     {
+      "id": "charme"
+     },
+     {
+      "id": "pistage"
+     }
+    ],
+    "talents": [
+     {
+      "id": "seigneur-de-guerre"
+     },
+     {
+      "id": "frappe-blessante"
+     },
+     {
+      "id": "vigilance"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "heaume"
+     },
+     {
+      "id": "pistolet"
+     },
+     {
+      "id": "balle-et-poudre"
+     },
+     {
+      "id": "lanterne"
+     },
+     {
+      "id": "corde-et-grappin"
+     }
+    ],
+    "characteristics": [
+     "initiative"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 4
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "capitaine-de-rue-4",
+    "type": "careerLevels",
+    "label": "Maître d’un quartier",
+    "labelF": "Maîtresse d’un quartier",
+    "carriere": {
+     "id": "capitaine-de-rue"
+    },
+    "niveau": 4,
+    "skills": [
+     {
+      "id": "evaluation"
+     }
+    ],
+    "talents": [
+     {
+      "id": "exaltant"
+     },
+     {
+      "id": "inebranlable"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "bombe-fumigene"
+     },
+     {
+      "id": "brassards"
+     },
+     {
+      "id": "jambieres-d-acier"
+     },
+     {
+      "id": "carte-de-mordheim"
+     },
+     {
+      "id": "patte-de-lapin"
+     },
+     {
+      "id": "cataplasme-de-guerison"
+     }
+    ],
+    "characteristics": [
+     "force"
+    ],
+    "statut": {
+     "tier": "or",
+     "standing": 1
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "champion-de-rue-1",
+    "type": "careerLevels",
+    "label": "Bras fort",
+    "carriere": {
+     "id": "champion-de-rue"
+    },
+    "niveau": 1,
+    "skills": [
+     {
+      "id": "corps-a-corps",
+      "choix": [
+       "base",
+       "armes-d-hast",
+       "deux-mains"
+      ]
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "calme"
+     },
+     {
+      "id": "resistance"
+     },
+     {
+      "id": "intimidation"
+     }
+    ],
+    "gain": {
+     "id": "corps-a-corps",
+     "choix": [
+      "base",
+      "armes-d-hast",
+      "deux-mains"
+     ]
+    },
+    "talents": [
+     {
+      "id": "guerrier-ne"
+     },
+     {
+      "id": "combat-instinctif"
+     },
+     {
+      "id": "dur-a-cuire"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "arme-simple"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "characteristics": [
+     "capacite-de-combat",
+     "force",
+     "endurance"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 3
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "champion-de-rue-2",
+    "type": "careerLevels",
+    "label": "Champion",
+    "labelF": "Championne",
+    "carriere": {
+     "id": "champion-de-rue"
+    },
+    "niveau": 2,
+    "skills": [
+     {
+      "id": "commandement"
+     },
+     {
+      "id": "escalade"
+     },
+     {
+      "id": "projectiles",
+      "spec": "lancer"
+     }
+    ],
+    "talents": [
+     {
+      "id": "frappe-blessante"
+     },
+     {
+      "id": "coup-puissant"
+     },
+     {
+      "id": "robuste"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "chemise-de-mailles"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "calotte-de-cuir"
+     },
+     {
+      "id": "bandages"
+     }
+    ],
+    "characteristics": [
+     "agilite"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 1
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "champion-de-rue-3",
+    "type": "careerLevels",
+    "label": "Lame de la bande",
+    "carriere": {
+     "id": "champion-de-rue"
+    },
+    "niveau": 3,
+    "skills": [
+     {
+      "id": "perception"
+     },
+     {
+      "id": "guerison"
+     }
+    ],
+    "talents": [
+     {
+      "id": "maniement-de-deux-armes"
+     },
+     {
+      "id": "assaut-feroce"
+     },
+     {
+      "id": "riposte"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "epee-batarde"
+     },
+     {
+      "id": "brassards"
+     },
+     {
+      "id": "heaume"
+     },
+     {
+      "id": "couteau-de-lancer"
+     },
+     {
+      "id": "corde-et-grappin"
+     }
+    ],
+    "characteristics": [
+     "initiative"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 3
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "champion-de-rue-4",
+    "type": "careerLevels",
+    "label": "Légende des ruines",
+    "carriere": {
+     "id": "champion-de-rue"
+    },
+    "niveau": 4,
+    "skills": [
+     {
+      "id": "charme"
+     }
+    ],
+    "talents": [
+     {
+      "id": "impitoyable"
+     },
+     {
+      "id": "reflexes-foudroyants"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "plastron"
+     },
+     {
+      "id": "jambieres-d-acier"
+     },
+     {
+      "id": "crampons"
+     },
+     {
+      "id": "patte-de-lapin"
+     },
+     {
+      "id": "cataplasme-de-guerison"
+     },
+     {
+      "id": "lanterne"
+     }
+    ],
+    "characteristics": [
+     "force-mentale"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 5
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "homme-d-armes-1",
+    "type": "careerLevels",
+    "label": "Piétaille",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "niveau": 1,
+    "skills": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "armes-d-hast"
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "resistance"
+     },
+     {
+      "id": "calme"
+     },
+     {
+      "id": "athletisme"
+     }
+    ],
+    "gain": {
+     "id": "corps-a-corps",
+     "spec": "base"
+    },
+    "talents": [
+     {
+      "id": "coude-a-coude"
+     },
+     {
+      "id": "guerrier-ne"
+     },
+     {
+      "id": "infatigable"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "arme-simple"
+     },
+     {
+      "id": "calotte-de-cuir"
+     }
+    ],
+    "characteristics": [
+     "capacite-de-combat",
+     "endurance",
+     "force"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 2
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "homme-d-armes-2",
+    "type": "careerLevels",
+    "label": "Homme d’armes",
+    "labelF": "Femme d’armes",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "niveau": 2,
+    "skills": [
+     {
+      "id": "intimidation"
+     },
+     {
+      "id": "perception"
+     },
+     {
+      "id": "escalade"
+     }
+    ],
+    "talents": [
+     {
+      "id": "porte-bouclier"
+     },
+     {
+      "id": "dur-a-cuire"
+     },
+     {
+      "id": "combat-instinctif"
+     }
+    ],
+    "trappings": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "bouclier"
+       },
+       {
+        "id": "corde-et-grappin"
+       }
+      ]
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "bandages"
+     }
+    ],
+    "characteristics": [
+     "force-mentale"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 4
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "homme-d-armes-3",
+    "type": "careerLevels",
+    "label": "Vieux soldat",
+    "labelF": "Vieille soldate",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "niveau": 3,
+    "skills": [
+     {
+      "id": "commandement"
+     },
+     {
+      "id": "guerison"
+     }
+    ],
+    "talents": [
+     {
+      "id": "robuste"
+     },
+     {
+      "id": "inebranlable"
+     },
+     {
+      "id": "frappe-blessante"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "chemise-de-mailles"
+     },
+     {
+      "id": "heaume"
+     },
+     {
+      "id": "hallebarde"
+     },
+     {
+      "id": "crampons"
+     },
+     {
+      "id": "lanterne"
+     }
+    ],
+    "characteristics": [
+     "initiative"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 1
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "homme-d-armes-4",
+    "type": "careerLevels",
+    "label": "Sergent de bande",
+    "labelF": "Sergente de bande",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "niveau": 4,
+    "skills": [
+     {
+      "id": "marchandage"
+     }
+    ],
+    "talents": [
+     {
+      "id": "tres-resistant"
+     },
+     {
+      "id": "assaut-feroce"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "plastron"
+     },
+     {
+      "id": "brassards"
+     },
+     {
+      "id": "jambieres-d-acier"
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "bouclier-grand"
+       },
+       {
+        "id": "bombe-fumigene"
+       }
+      ]
+     },
+     {
+      "id": "cataplasme-de-guerison"
+     },
+     {
+      "id": "patte-de-lapin"
+     }
+    ],
+    "characteristics": [
+     "agilite"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 3
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "arquebusier-de-rue-1",
+    "type": "careerLevels",
+    "label": "Tireur novice",
+    "labelF": "Tireuse novice",
+    "carriere": {
+     "id": "arquebusier-de-rue"
+    },
+    "niveau": 1,
+    "skills": [
+     {
+      "id": "projectiles",
+      "choix": [
+       "poudre-noire",
+       "arbalete",
+       "arc"
+      ]
+     },
+     {
+      "id": "perception"
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "calme"
+     },
+     {
+      "id": "escalade"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     }
+    ],
+    "gain": {
+     "id": "projectiles",
+     "choix": [
+      "poudre-noire",
+      "arbalete",
+      "arc"
+     ]
+    },
+    "talents": [
+     {
+      "id": "tireur-de-precision"
+     },
+     {
+      "id": "rechargement-rapide"
+     },
+     {
+      "id": "tireur-embusque"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "dague"
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "lot": [
+         {
+          "id": "arbalete"
+         },
+         {
+          "id": "carreau"
+         }
+        ]
+       },
+       {
+        "lot": [
+         {
+          "id": "arc"
+         },
+         {
+          "id": "fleche"
+         }
+        ]
+       },
+       {
+        "lot": [
+         {
+          "id": "arquebuse"
+         },
+         {
+          "id": "balle-et-poudre"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "characteristics": [
+     "capacite-de-tir",
+     "initiative",
+     "agilite"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 3
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "arquebusier-de-rue-2",
+    "type": "careerLevels",
+    "label": "Arquebusier",
+    "labelF": "Arquebusière",
+    "carriere": {
+     "id": "arquebusier-de-rue"
+    },
+    "niveau": 2,
+    "skills": [
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "discretion",
+      "spec": "urbaine"
+     },
+     {
+      "id": "metier",
+      "spec": "explosifs"
+     }
+    ],
+    "talents": [
+     {
+      "id": "tir-precis"
+     },
+     {
+      "id": "artilleur"
+     },
+     {
+      "id": "tir-rapide"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "arquebuse"
+     },
+     {
+      "id": "balle-et-poudre"
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "arme-simple"
+     }
+    ],
+    "characteristics": [
+     "force-mentale"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 1
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "arquebusier-de-rue-3",
+    "type": "careerLevels",
+    "label": "Franc-tireur",
+    "labelF": "Franc-tireuse",
+    "carriere": {
+     "id": "arquebusier-de-rue"
+    },
+    "niveau": 3,
+    "skills": [
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "resistance"
+     }
+    ],
+    "talents": [
+     {
+      "id": "tireur-d-elite"
+     },
+     {
+      "id": "tir-sur"
+     },
+     {
+      "id": "grimpeur"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "corde-et-grappin"
+     },
+     {
+      "id": "calotte-de-cuir"
+     },
+     {
+      "id": "pistolet"
+     },
+     {
+      "id": "bandages"
+     },
+     {
+      "id": "lanterne"
+     }
+    ],
+    "characteristics": [
+     "endurance"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 3
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "arquebusier-de-rue-4",
+    "type": "careerLevels",
+    "label": "Œil de la bande",
+    "carriere": {
+     "id": "arquebusier-de-rue"
+    },
+    "niveau": 4,
+    "skills": [
+     {
+      "id": "commandement"
+     }
+    ],
+    "talents": [
+     {
+      "id": "tir-mortel"
+     },
+     {
+      "id": "reflexes-foudroyants"
+     }
+    ],
+    "trappings": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "poire-de-poudre-noire-amelioree"
+       },
+       {
+        "id": "chausse-trappes"
+       }
+      ]
+     },
+     {
+      "id": "chemise-de-mailles"
+     },
+     {
+      "id": "bombe-fumigene"
+     },
+     {
+      "id": "crampons"
+     },
+     {
+      "id": "cataplasme-de-guerison"
+     },
+     {
+      "id": "patte-de-lapin"
+     }
+    ],
+    "characteristics": [
+     "capacite-de-combat"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 5
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "rodeur-des-toits-1",
+    "type": "careerLevels",
+    "label": "Monte-en-l’air",
+    "carriere": {
+     "id": "rodeur-des-toits"
+    },
+    "niveau": 1,
+    "skills": [
+     {
+      "id": "discretion",
+      "spec": "urbaine"
+     },
+     {
+      "id": "escalade"
+     },
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "crochetage"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "esquive"
+     }
+    ],
+    "gain": {
+     "id": "crochetage"
+    },
+    "talents": [
+     {
+      "id": "grimpeur"
+     },
+     {
+      "id": "combat-deloyal"
+     },
+     {
+      "id": "chat-de-gouttiere"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "dague"
+     },
+     {
+      "id": "pied-de-biche"
+     }
+    ],
+    "characteristics": [
+     "agilite",
+     "initiative",
+     "capacite-de-combat"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 1
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "rodeur-des-toits-2",
+    "type": "careerLevels",
+    "label": "Rôdeur des toits",
+    "labelF": "Rôdeuse des toits",
+    "carriere": {
+     "id": "rodeur-des-toits"
+    },
+    "niveau": 2,
+    "skills": [
+     {
+      "id": "perception"
+     },
+     {
+      "id": "projectiles",
+      "spec": "lancer"
+     },
+     {
+      "id": "evaluation"
+     }
+    ],
+    "talents": [
+     {
+      "id": "pas-de-cote"
+     },
+     {
+      "id": "effraction"
+     },
+     {
+      "id": "chanceux"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "outils-de-crochetage"
+     },
+     {
+      "id": "couteau-de-lancer"
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "corde-et-grappin"
+     }
+    ],
+    "characteristics": [
+     "dexterite"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 3
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "rodeur-des-toits-3",
+    "type": "careerLevels",
+    "label": "Coupe-jarret",
+    "carriere": {
+     "id": "rodeur-des-toits"
+    },
+    "niveau": 3,
+    "skills": [
+     {
+      "id": "intimidation"
+     },
+     {
+      "id": "calme"
+     }
+    ],
+    "talents": [
+     {
+      "id": "frappe-precise"
+     },
+     {
+      "id": "souplesse-feline"
+     },
+     {
+      "id": "feinte"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "main-gauche"
+     },
+     {
+      "id": "calotte-de-cuir"
+     },
+     {
+      "id": "bombe-fumigene"
+     },
+     {
+      "id": "jambieres-en-cuir"
+     },
+     {
+      "id": "bandages"
+     }
+    ],
+    "characteristics": [
+     "capacite-de-tir"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 5
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "rodeur-des-toits-4",
+    "type": "careerLevels",
+    "label": "Fantôme de la cité",
+    "carriere": {
+     "id": "rodeur-des-toits"
+    },
+    "niveau": 4,
+    "skills": [
+     {
+      "id": "marchandage"
+     }
+    ],
+    "talents": [
+     {
+      "id": "maniement-de-deux-armes"
+     },
+     {
+      "id": "frappe-blessante"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "cape-elfique"
+     },
+     {
+      "id": "arbalete-de-poing"
+     },
+     {
+      "id": "carreau"
+     },
+     {
+      "id": "lanterne"
+     },
+     {
+      "id": "patte-de-lapin"
+     },
+     {
+      "id": "cataplasme-de-guerison"
+     }
+    ],
+    "characteristics": [
+     "force"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 2
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "coureur-de-ruines-1",
+    "type": "careerLevels",
+    "label": "Guetteur",
+    "labelF": "Guetteuse",
+    "carriere": {
+     "id": "coureur-de-ruines"
+    },
+    "niveau": 1,
+    "skills": [
+     {
+      "id": "perception"
+     },
+     {
+      "id": "pistage"
+     },
+     {
+      "id": "discretion",
+      "spec": "urbaine"
+     },
+     {
+      "id": "escalade"
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc"
+     },
+     {
+      "id": "esquive"
+     }
+    ],
+    "gain": {
+     "id": "perception"
+    },
+    "talents": [
+     {
+      "id": "vigilance"
+     },
+     {
+      "id": "fuite"
+     },
+     {
+      "id": "grimpeur"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "arc-court"
+     },
+     {
+      "id": "fleche"
+     }
+    ],
+    "characteristics": [
+     "initiative",
+     "agilite",
+     "capacite-de-tir"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 2
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "coureur-de-ruines-2",
+    "type": "careerLevels",
+    "label": "Coureur de ruines",
+    "labelF": "Coureuse de ruines",
+    "carriere": {
+     "id": "coureur-de-ruines"
+    },
+    "niveau": 2,
+    "skills": [
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "orientation"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "piegeage"
+     }
+    ],
+    "talents": [
+     {
+      "id": "tireur-de-precision"
+     },
+     {
+      "id": "sens-de-l-orientation"
+     },
+     {
+      "id": "pas-de-cote"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "arc"
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "lanterne"
+     },
+     {
+      "id": "corde-et-grappin"
+     }
+    ],
+    "characteristics": [
+     "endurance"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 4
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "coureur-de-ruines-3",
+    "type": "careerLevels",
+    "label": "Guide des quartiers",
+    "carriere": {
+     "id": "coureur-de-ruines"
+    },
+    "niveau": 3,
+    "skills": [
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "intuition"
+     }
+    ],
+    "talents": [
+     {
+      "id": "tir-precis"
+     },
+     {
+      "id": "flairer-les-ennuis"
+     },
+     {
+      "id": "vivacite"
+     },
+     {
+      "id": "trappeur"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "carte-de-mordheim"
+     },
+     {
+      "id": "calotte-de-cuir"
+     },
+     {
+      "id": "jambieres-en-cuir"
+     },
+     {
+      "id": "bandages"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "piege-a-homme"
+     }
+    ],
+    "characteristics": [
+     "force-mentale"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 1
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "coureur-de-ruines-4",
+    "type": "careerLevels",
+    "label": "Celui qui connaît les caves",
+    "labelF": "Celle qui connaît les caves",
+    "carriere": {
+     "id": "coureur-de-ruines"
+    },
+    "niveau": 4,
+    "skills": [
+     {
+      "id": "commandement"
+     }
+    ],
+    "talents": [
+     {
+      "id": "tireur-d-elite"
+     },
+     {
+      "id": "dur-a-cuire"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "chemise-de-mailles"
+     },
+     {
+      "id": "chausse-trappes"
+     },
+     {
+      "id": "bombe-fumigene"
+     },
+     {
+      "id": "crampons"
+     },
+     {
+      "id": "cataplasme-de-guerison"
+     },
+     {
+      "id": "patte-de-lapin"
+     }
+    ],
+    "characteristics": [
+     "capacite-de-combat"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 3
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "recrue-de-rue-1",
+    "type": "careerLevels",
+    "label": "Bouche à nourrir",
+    "carriere": {
+     "id": "recrue-de-rue"
+    },
+    "niveau": 1,
+    "skills": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc"
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "perception"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "resistance"
+     }
+    ],
+    "gain": {
+     "id": "marchandage"
+    },
+    "talents": [
+     {
+      "id": "chanceux"
+     },
+     {
+      "id": "coude-a-coude"
+     },
+     {
+      "id": "fuite"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "arme-simple"
+     },
+     {
+      "id": "sac"
+     }
+    ],
+    "characteristics": [
+     "capacite-de-combat",
+     "endurance",
+     "initiative"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 1
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "recrue-de-rue-2",
+    "type": "careerLevels",
+    "label": "Fouilleur",
+    "labelF": "Fouilleuse",
+    "carriere": {
+     "id": "recrue-de-rue"
+    },
+    "niveau": 2,
+    "skills": [
+     {
+      "id": "crochetage"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "guerison"
+     },
+     {
+      "id": "soin-aux-animaux"
+     }
+    ],
+    "talents": [
+     {
+      "id": "negociateur"
+     },
+     {
+      "id": "pansement-de-fortune"
+     },
+     {
+      "id": "dur-a-cuire"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "pied-de-biche"
+     },
+     {
+      "id": "lanterne"
+     },
+     {
+      "id": "calotte-de-cuir"
+     },
+     {
+      "id": "bouclier"
+     }
+    ],
+    "characteristics": [
+     "intelligence"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 2
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "recrue-de-rue-3",
+    "type": "careerLevels",
+    "label": "Chef de fouille",
+    "labelF": "Cheffe de fouille",
+    "carriere": {
+     "id": "recrue-de-rue"
+    },
+    "niveau": 3,
+    "skills": [
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "savoir",
+      "spec": "magie"
+     }
+    ],
+    "talents": [
+     {
+      "id": "flairer-les-ennuis"
+     },
+     {
+      "id": "effraction"
+     },
+     {
+      "id": "guerrier-ne"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "corde-et-grappin"
+     },
+     {
+      "id": "assortiment-d-herbes"
+     },
+     {
+      "id": "bandages"
+     },
+     {
+      "id": "dague"
+     }
+    ],
+    "characteristics": [
+     "sociabilite"
+    ],
+    "statut": {
+     "tier": "bronze",
+     "standing": 4
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
+   },
+   {
+    "id": "recrue-de-rue-4",
+    "type": "careerLevels",
+    "label": "Intendant",
+    "labelF": "Intendante",
+    "carriere": {
+     "id": "recrue-de-rue"
+    },
+    "niveau": 4,
+    "skills": [
+     {
+      "id": "commandement"
+     }
+    ],
+    "talents": [
+     {
+      "id": "chirurgie"
+     },
+     {
+      "id": "doue-en-calcul"
+     }
+    ],
+    "trappings": [
+     {
+      "id": "chemise-de-mailles"
+     },
+     {
+      "id": "heaume"
+     },
+     {
+      "id": "patte-de-lapin"
+     },
+     {
+      "id": "cataplasme-de-guerison"
+     },
+     {
+      "id": "carte-de-mordheim"
+     },
+     {
+      "id": "crampons"
+     }
+    ],
+    "characteristics": [
+     "force-mentale"
+    ],
+    "statut": {
+     "tier": "argent",
+     "standing": 2
+    },
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125
+    },
+    "maison": "Carrière de la campagne de Mordheim, valeurs d’adaptation MyEdO/game#7875"
    }
   ],
   "plans-de-carriere.json": [
@@ -21895,7 +24437,7 @@
        "id": "outils-professionnels-herboriste"
       },
       {
-       "id": "potion-de-guerison"
+       "id": "cataplasme-de-guerison"
       }
      ]
     },
@@ -22042,7 +24584,7 @@
      ],
      "4": [
       {
-       "id": "potion-de-guerison"
+       "id": "cataplasme-de-guerison"
       }
      ]
     },
@@ -22183,7 +24725,7 @@
        "id": "outils-professionnels-herboriste"
       },
       {
-       "id": "potion-de-guerison"
+       "id": "cataplasme-de-guerison"
       }
      ]
     },
@@ -23691,125 +26233,163 @@
     "id": "capitaine-mercenaire",
     "type": "plans-de-carriere",
     "label": "Capitaine mercenaire",
-    "maison": "Plan de la recrue capitaine-mercenaire de la campagne de Mordheim, son armure payée par le budget de la recrue, MyEdO/game#5215",
+    "maison": "Plan de la carrière capitaine-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "soldat"
+     "id": "capitaine-de-rue"
     },
     "talents": {
      "1": [
       {
-       "id": "guerrier-ne"
+       "id": "coude-a-coude"
       }
      ],
      "2": [
       {
-       "id": "coude-a-coude"
+       "id": "presence-imposante"
+      },
+      {
+       "id": "coeur-vaillant"
       }
      ],
      "3": [
       {
-       "id": "inebranlable"
+       "id": "seigneur-de-guerre"
+      },
+      {
+       "id": "frappe-blessante"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "exaltant"
+      },
+      {
+       "id": "inebranlable"
       }
      ]
     },
     "skills": {
      "1": [
       {
+       "id": "commandement"
+      },
+      {
        "id": "corps-a-corps",
        "spec": "base"
       },
       {
-       "id": "esquive"
+       "id": "calme"
       }
      ],
      "2": [
       {
-       "id": "corps-a-corps",
-       "spec": "base"
+       "id": "commandement"
       },
       {
-       "id": "esquive"
+       "id": "corps-a-corps",
+       "spec": "base"
       }
      ],
      "3": [
       {
+       "id": "commandement"
+      },
+      {
        "id": "corps-a-corps",
        "spec": "base"
       },
       {
        "id": "esquive"
-      },
-      {
-       "id": "commandement"
       }
      ],
      "4": [
       {
-       "id": "corps-a-corps",
-       "spec": "base"
+       "id": "commandement"
       },
       {
-       "id": "esquive"
+       "id": "corps-a-corps",
+       "spec": "base"
       }
      ]
     },
     "characteristics": {
      "1": [
       "capacite-de-combat",
-      "endurance"
+      "force-mentale"
      ],
      "2": [
       "capacite-de-combat",
-      "endurance"
+      "endurance",
+      "force-mentale"
      ],
      "3": [
       "capacite-de-combat",
+      "initiative",
       "endurance"
      ],
      "4": [
       "capacite-de-combat",
-      "endurance"
+      "force"
      ]
     },
     "equipement": {
      "1": [
       {
-       "id": "plastron"
+       "id": "veste-de-cuir"
       },
       {
-       "id": "arme-simple"
-      },
-      {
-       "id": "bouclier"
+       "id": "epee"
       }
      ],
      "2": [
       {
-       "id": "heaume"
+       "id": "plastron"
+      },
+      {
+       "id": "bouclier"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "cor-de-guerre"
       }
      ],
      "3": [
       {
-       "id": "brassards"
+       "id": "heaume"
       },
       {
-       "id": "cotte-de-mailles"
+       "id": "lanterne"
       },
       {
-       "id": "chausses-de-mailles"
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "pistolet"
+      },
+      {
+       "id": "balle-et-poudre"
       }
      ],
      "4": [
       {
+       "id": "brassards"
+      },
+      {
        "id": "jambieres-d-acier"
       },
       {
-       "id": "carte"
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "carte-de-mordheim"
       }
      ]
     },
@@ -25746,7 +28326,7 @@
      ]
     },
     "prix": {
-     "gold": 8,
+     "gold": 5,
      "silver": 0,
      "brass": 0
     }
@@ -27424,822 +30004,12 @@
     ]
    },
    {
-    "id": "soldat-hallebarde",
-    "type": "plans-de-carriere",
-    "label": "Soldat, hallebarde",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
-    "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "soldat"
-    },
-    "talents": {
-     "1": [
-      {
-       "id": "guerrier-ne"
-      }
-     ],
-     "2": [
-      {
-       "id": "infatigable"
-      }
-     ],
-     "3": [
-      {
-       "id": "combattant-en-espace-clos"
-      }
-     ],
-     "4": [
-      {
-       "id": "coeur-vaillant"
-      }
-     ]
-    },
-    "skills": {
-     "1": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "2": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "3": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "4": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ]
-    },
-    "characteristics": {
-     "1": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "2": [
-      "capacite-de-combat",
-      "endurance"
-     ],
-     "3": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "4": [
-      "capacite-de-combat",
-      "endurance"
-     ]
-    },
-    "equipement": {
-     "1": [
-      {
-       "id": "hallebarde"
-      },
-      {
-       "id": "plastron-de-cuir"
-      }
-     ],
-     "2": [
-      {
-       "id": "plastron"
-      },
-      {
-       "id": "heaume"
-      }
-     ],
-     "3": [
-      {
-       "id": "cotte-de-mailles"
-      },
-      {
-       "id": "chausses-de-mailles"
-      }
-     ],
-     "4": [
-      {
-       "id": "brassards"
-      },
-      {
-       "id": "jambieres-d-acier"
-      },
-      {
-       "id": "carte"
-      }
-     ]
-    },
-    "prix": {
-     "gold": 5,
-     "silver": 0,
-     "brass": 0
-    }
-   },
-   {
-    "id": "soldat-deux-mains",
-    "type": "plans-de-carriere",
-    "label": "Soldat, arme à deux mains",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
-    "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "soldat"
-    },
-    "talents": {
-     "1": [
-      {
-       "id": "guerrier-ne"
-      }
-     ],
-     "2": [
-      {
-       "id": "infatigable"
-      }
-     ],
-     "3": [
-      {
-       "id": "inebranlable"
-      }
-     ],
-     "4": [
-      {
-       "id": "coeur-vaillant"
-      }
-     ]
-    },
-    "skills": {
-     "1": [
-      {
-       "id": "corps-a-corps",
-       "spec": "deux-mains"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "2": [
-      {
-       "id": "corps-a-corps",
-       "spec": "deux-mains"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "3": [
-      {
-       "id": "corps-a-corps",
-       "spec": "deux-mains"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "4": [
-      {
-       "id": "corps-a-corps",
-       "spec": "deux-mains"
-      },
-      {
-       "id": "esquive"
-      }
-     ]
-    },
-    "characteristics": {
-     "1": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "2": [
-      "capacite-de-combat",
-      "endurance"
-     ],
-     "3": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "4": [
-      "capacite-de-combat",
-      "endurance"
-     ]
-    },
-    "equipement": {
-     "1": [
-      {
-       "id": "grande-hache"
-      },
-      {
-       "id": "plastron-de-cuir"
-      }
-     ],
-     "2": [
-      {
-       "id": "plastron"
-      },
-      {
-       "id": "heaume"
-      }
-     ],
-     "3": [
-      {
-       "id": "cotte-de-mailles"
-      },
-      {
-       "id": "chausses-de-mailles"
-      }
-     ],
-     "4": [
-      {
-       "id": "brassards"
-      },
-      {
-       "id": "jambieres-d-acier"
-      },
-      {
-       "id": "carte"
-      }
-     ]
-    },
-    "prix": {
-     "gold": 5,
-     "silver": 0,
-     "brass": 0
-    }
-   },
-   {
-    "id": "soldat-archer",
-    "type": "plans-de-carriere",
-    "label": "Soldat, arc",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
-    "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "soldat"
-    },
-    "talents": {
-     "1": [
-      {
-       "id": "infatigable"
-      }
-     ],
-     "2": [
-      {
-       "id": "tireur-de-precision"
-      }
-     ],
-     "3": [
-      {
-       "id": "rechargement-rapide"
-      }
-     ],
-     "4": [
-      {
-       "id": "coeur-vaillant"
-      }
-     ]
-    },
-    "skills": {
-     "1": [
-      {
-       "id": "projectiles",
-       "spec": "arc"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "2": [
-      {
-       "id": "projectiles",
-       "spec": "arc"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "3": [
-      {
-       "id": "projectiles",
-       "spec": "arc"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "4": [
-      {
-       "id": "projectiles",
-       "spec": "arc"
-      },
-      {
-       "id": "esquive"
-      }
-     ]
-    },
-    "characteristics": {
-     "1": [
-      "capacite-de-tir",
-      "endurance"
-     ],
-     "2": [
-      "capacite-de-tir",
-      "agilite"
-     ],
-     "3": [
-      "capacite-de-tir",
-      "initiative"
-     ],
-     "4": [
-      "capacite-de-tir",
-      "endurance"
-     ]
-    },
-    "equipement": {
-     "1": [
-      {
-       "id": "arc"
-      },
-      {
-       "id": "fleche"
-      },
-      {
-       "id": "dague"
-      },
-      {
-       "id": "plastron-de-cuir"
-      }
-     ],
-     "2": [
-      {
-       "id": "plastron"
-      },
-      {
-       "id": "heaume"
-      }
-     ],
-     "3": [
-      {
-       "id": "cotte-de-mailles"
-      },
-      {
-       "id": "chausses-de-mailles"
-      }
-     ],
-     "4": [
-      {
-       "id": "brassards"
-      },
-      {
-       "id": "jambieres-d-acier"
-      },
-      {
-       "id": "carte"
-      }
-     ]
-    },
-    "prix": {
-     "gold": 5,
-     "silver": 0,
-     "brass": 0
-    }
-   },
-   {
-    "id": "soldat-arbaletrier",
-    "type": "plans-de-carriere",
-    "label": "Soldat, arbalète",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
-    "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "soldat"
-    },
-    "talents": {
-     "1": [
-      {
-       "id": "infatigable"
-      }
-     ],
-     "2": [
-      {
-       "id": "rechargement-rapide"
-      }
-     ],
-     "3": [
-      {
-       "id": "tireur-de-precision"
-      }
-     ],
-     "4": [
-      {
-       "id": "coeur-vaillant"
-      }
-     ]
-    },
-    "skills": {
-     "1": [
-      {
-       "id": "projectiles",
-       "spec": "arbalete"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "2": [
-      {
-       "id": "projectiles",
-       "spec": "arbalete"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "3": [
-      {
-       "id": "projectiles",
-       "spec": "arbalete"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "4": [
-      {
-       "id": "projectiles",
-       "spec": "arbalete"
-      },
-      {
-       "id": "esquive"
-      }
-     ]
-    },
-    "characteristics": {
-     "1": [
-      "capacite-de-tir",
-      "endurance"
-     ],
-     "2": [
-      "capacite-de-tir",
-      "agilite"
-     ],
-     "3": [
-      "capacite-de-tir",
-      "initiative"
-     ],
-     "4": [
-      "capacite-de-tir",
-      "endurance"
-     ]
-    },
-    "equipement": {
-     "1": [
-      {
-       "id": "arbalete"
-      },
-      {
-       "id": "carreau"
-      },
-      {
-       "id": "dague"
-      },
-      {
-       "id": "plastron-de-cuir"
-      }
-     ],
-     "2": [
-      {
-       "id": "plastron"
-      },
-      {
-       "id": "heaume"
-      }
-     ],
-     "3": [
-      {
-       "id": "cotte-de-mailles"
-      },
-      {
-       "id": "chausses-de-mailles"
-      }
-     ],
-     "4": [
-      {
-       "id": "brassards"
-      },
-      {
-       "id": "jambieres-d-acier"
-      },
-      {
-       "id": "carte"
-      }
-     ]
-    },
-    "prix": {
-     "gold": 5,
-     "silver": 0,
-     "brass": 0
-    }
-   },
-   {
-    "id": "soldat-lance",
-    "type": "plans-de-carriere",
-    "label": "Soldat, lance",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
-    "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "soldat"
-    },
-    "talents": {
-     "1": [
-      {
-       "id": "coude-a-coude"
-      }
-     ],
-     "2": [
-      {
-       "id": "guerrier-ne"
-      }
-     ],
-     "3": [
-      {
-       "id": "combattant-en-espace-clos"
-      }
-     ],
-     "4": [
-      {
-       "id": "coeur-vaillant"
-      }
-     ]
-    },
-    "skills": {
-     "1": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "2": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "3": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "4": [
-      {
-       "id": "corps-a-corps",
-       "spec": "armes-d-hast"
-      },
-      {
-       "id": "esquive"
-      }
-     ]
-    },
-    "characteristics": {
-     "1": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "2": [
-      "capacite-de-combat",
-      "endurance"
-     ],
-     "3": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "4": [
-      "capacite-de-combat",
-      "endurance"
-     ]
-    },
-    "equipement": {
-     "1": [
-      {
-       "id": "lance"
-      },
-      {
-       "id": "plastron-de-cuir"
-      }
-     ],
-     "2": [
-      {
-       "id": "plastron"
-      },
-      {
-       "id": "heaume"
-      }
-     ],
-     "3": [
-      {
-       "id": "cotte-de-mailles"
-      },
-      {
-       "id": "chausses-de-mailles"
-      }
-     ],
-     "4": [
-      {
-       "id": "brassards"
-      },
-      {
-       "id": "jambieres-d-acier"
-      },
-      {
-       "id": "carte"
-      }
-     ]
-    },
-    "prix": {
-     "gold": 5,
-     "silver": 0,
-     "brass": 0
-    }
-   },
-   {
-    "id": "soldat-fleau",
-    "type": "plans-de-carriere",
-    "label": "Soldat, fléau",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
-    "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "soldat"
-    },
-    "talents": {
-     "1": [
-      {
-       "id": "coude-a-coude"
-      }
-     ],
-     "2": [
-      {
-       "id": "porte-bouclier"
-      }
-     ],
-     "3": [
-      {
-       "id": "frappe-blessante"
-      }
-     ],
-     "4": [
-      {
-       "id": "coeur-vaillant"
-      }
-     ]
-    },
-    "skills": {
-     "1": [
-      {
-       "id": "corps-a-corps",
-       "spec": "fleau"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "2": [
-      {
-       "id": "corps-a-corps",
-       "spec": "fleau"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "3": [
-      {
-       "id": "corps-a-corps",
-       "spec": "fleau"
-      },
-      {
-       "id": "esquive"
-      }
-     ],
-     "4": [
-      {
-       "id": "corps-a-corps",
-       "spec": "fleau"
-      },
-      {
-       "id": "esquive"
-      }
-     ]
-    },
-    "characteristics": {
-     "1": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "2": [
-      "capacite-de-combat",
-      "endurance"
-     ],
-     "3": [
-      "capacite-de-combat",
-      "force"
-     ],
-     "4": [
-      "capacite-de-combat",
-      "endurance"
-     ]
-    },
-    "equipement": {
-     "1": [
-      {
-       "id": "fleau"
-      },
-      {
-       "id": "bouclier"
-      },
-      {
-       "id": "plastron-de-cuir"
-      }
-     ],
-     "2": [
-      {
-       "id": "plastron"
-      },
-      {
-       "id": "heaume"
-      }
-     ],
-     "3": [
-      {
-       "id": "cotte-de-mailles"
-      },
-      {
-       "id": "chausses-de-mailles"
-      }
-     ],
-     "4": [
-      {
-       "id": "brassards"
-      },
-      {
-       "id": "jambieres-d-acier"
-      },
-      {
-       "id": "carte"
-      }
-     ]
-    },
-    "prix": {
-     "gold": 5,
-     "silver": 0,
-     "brass": 0
-    }
-   },
-   {
     "id": "arquebusier-tromblon",
     "type": "plans-de-carriere",
-    "label": "Arquebusier, tromblon",
-    "maison": "Plan de la recrue arquebusier de la campagne de Mordheim, MyEdO/game#5215",
+    "label": "Tireur au tromblon",
+    "maison": "Plan de la carrière arquebusier-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "arquebusier"
-    },
-    "archetypeDe": {
-     "id": "arquebusier"
+     "id": "arquebusier-de-rue"
     },
     "talents": {
      "1": [
@@ -28249,17 +30019,26 @@
      ],
      "2": [
       {
-       "id": "rechargement-rapide"
+       "id": "tir-precis"
+      },
+      {
+       "id": "tir-rapide"
       }
      ],
      "3": [
       {
-       "id": "menacant"
+       "id": "tireur-d-elite"
+      },
+      {
+       "id": "tir-sur"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "tir-mortel"
+      },
+      {
+       "id": "reflexes-foudroyants"
       }
      ]
     },
@@ -28270,6 +30049,9 @@
        "spec": "poudre-noire"
       },
       {
+       "id": "perception"
+      },
+      {
        "id": "esquive"
       }
      ],
@@ -28279,13 +30061,16 @@
        "spec": "poudre-noire"
       },
       {
-       "id": "esquive"
+       "id": "perception"
       }
      ],
      "3": [
       {
        "id": "projectiles",
        "spec": "poudre-noire"
+      },
+      {
+       "id": "escalade"
       },
       {
        "id": "perception"
@@ -28297,26 +30082,28 @@
        "spec": "poudre-noire"
       },
       {
-       "id": "esquive"
+       "id": "perception"
       }
      ]
     },
     "characteristics": {
      "1": [
       "capacite-de-tir",
-      "endurance"
+      "initiative"
      ],
      "2": [
       "capacite-de-tir",
-      "agilite"
+      "agilite",
+      "force-mentale"
      ],
      "3": [
       "capacite-de-tir",
-      "initiative"
+      "initiative",
+      "endurance"
      ],
      "4": [
       "capacite-de-tir",
-      "endurance"
+      "initiative"
      ]
     },
     "equipement": {
@@ -28328,52 +30115,58 @@
        "id": "balle-et-poudre"
       },
       {
-       "id": "arme-simple"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "ration"
-      },
-      {
-       "id": "arquebuse"
+       "id": "dague"
       }
      ],
      "2": [
       {
-       "id": "plastron-de-cuir"
+       "id": "veste-de-cuir"
       },
       {
-       "id": "calotte-de-cuir"
+       "id": "arme-simple"
+      },
+      {
+       "id": "arquebuse"
+      },
+      {
+       "id": "balle-et-poudre"
       }
      ],
      "3": [
       {
-       "id": "plastron"
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "pistolet"
       }
      ],
      "4": [
       {
-       "id": "heaume"
+       "id": "poire-de-poudre-noire-amelioree"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
       }
      ]
     },
@@ -28381,35 +30174,47 @@
      "gold": 5,
      "silver": 0,
      "brass": 0
+    },
+    "archetypeDe": {
+     "id": "arquebusier-de-rue"
     }
    },
    {
     "id": "champion-mercenaire",
     "type": "plans-de-carriere",
     "label": "Champion mercenaire",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
+    "maison": "Plan de la carrière champion-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "soldat"
+     "id": "champion-de-rue"
     },
     "talents": {
      "1": [
       {
-       "id": "coude-a-coude"
+       "id": "guerrier-ne"
       }
      ],
      "2": [
       {
-       "id": "porte-bouclier"
+       "id": "frappe-blessante"
+      },
+      {
+       "id": "coup-puissant"
       }
      ],
      "3": [
       {
-       "id": "inebranlable"
+       "id": "maniement-de-deux-armes"
+      },
+      {
+       "id": "assaut-feroce"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "impitoyable"
+      },
+      {
+       "id": "reflexes-foudroyants"
       }
      ]
     },
@@ -28421,6 +30226,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "athletisme"
       }
      ],
      "2": [
@@ -28430,6 +30238,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "athletisme"
       }
      ],
      "3": [
@@ -28439,6 +30250,12 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "athletisme"
+      },
+      {
+       "id": "calme"
       }
      ],
      "4": [
@@ -28454,28 +30271,33 @@
     "characteristics": {
      "1": [
       "capacite-de-combat",
-      "endurance"
+      "force"
      ],
      "2": [
       "capacite-de-combat",
-      "endurance"
+      "force",
+      "agilite"
      ],
      "3": [
       "capacite-de-combat",
-      "endurance"
+      "force",
+      "initiative"
      ],
      "4": [
       "capacite-de-combat",
-      "endurance"
+      "force"
      ]
     },
     "equipement": {
      "1": [
       {
+       "id": "veste-de-cuir"
+      },
+      {
        "id": "epee"
       },
       {
-       "id": "bouclier"
+       "id": "dague"
       }
      ],
      "2": [
@@ -28484,6 +30306,12 @@
       },
       {
        "id": "calotte-de-cuir"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bandages"
       }
      ],
      "3": [
@@ -28491,18 +30319,30 @@
        "id": "heaume"
       },
       {
-       "id": "plastron"
+       "id": "brassards"
+      },
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "couteau-de-lancer"
       }
      ],
      "4": [
       {
-       "id": "brassards"
+       "id": "plastron"
       },
       {
-       "id": "jambieres-d-acier"
+       "id": "cataplasme-de-guerison"
       },
       {
-       "id": "carte"
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "crampons"
       }
      ]
     },
@@ -28516,13 +30356,10 @@
    {
     "id": "champion-hallebarde",
     "type": "plans-de-carriere",
-    "label": "Champion mercenaire, hallebarde",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
+    "label": "Champion à la hallebarde",
+    "maison": "Plan de la carrière champion-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "champion-mercenaire"
+     "id": "champion-de-rue"
     },
     "talents": {
      "1": [
@@ -28532,17 +30369,26 @@
      ],
      "2": [
       {
-       "id": "infatigable"
+       "id": "frappe-blessante"
+      },
+      {
+       "id": "coup-puissant"
       }
      ],
      "3": [
       {
-       "id": "combattant-en-espace-clos"
+       "id": "riposte"
+      },
+      {
+       "id": "assaut-feroce"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "impitoyable"
+      },
+      {
+       "id": "reflexes-foudroyants"
       }
      ]
     },
@@ -28554,6 +30400,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "athletisme"
       }
      ],
      "2": [
@@ -28572,6 +30421,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "athletisme"
       }
      ],
      "4": [
@@ -28591,19 +30443,24 @@
      ],
      "2": [
       "capacite-de-combat",
-      "endurance"
+      "force",
+      "agilite"
      ],
      "3": [
       "capacite-de-combat",
-      "force"
+      "force",
+      "initiative"
      ],
      "4": [
       "capacite-de-combat",
-      "endurance"
+      "force"
      ]
     },
     "equipement": {
      "1": [
+      {
+       "id": "veste-de-cuir"
+      },
       {
        "id": "hallebarde"
       }
@@ -28614,6 +30471,12 @@
       },
       {
        "id": "calotte-de-cuir"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bandages"
       }
      ],
      "3": [
@@ -28621,18 +30484,36 @@
        "id": "heaume"
       },
       {
-       "id": "plastron"
+       "id": "brassards"
+      },
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "couteau-de-lancer"
+      },
+      {
+       "id": "epee-batarde"
       }
      ],
      "4": [
       {
-       "id": "brassards"
+       "id": "plastron"
       },
       {
        "id": "jambieres-d-acier"
       },
       {
-       "id": "carte"
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "crampons"
       }
      ]
     },
@@ -28641,18 +30522,18 @@
      "gold": 7,
      "silver": 0,
      "brass": 0
+    },
+    "archetypeDe": {
+     "id": "champion-mercenaire"
     }
    },
    {
     "id": "champion-deux-mains",
     "type": "plans-de-carriere",
-    "label": "Champion mercenaire, arme à deux mains",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
+    "label": "Champion à la grande hache",
+    "maison": "Plan de la carrière champion-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "champion-mercenaire"
+     "id": "champion-de-rue"
     },
     "talents": {
      "1": [
@@ -28662,17 +30543,26 @@
      ],
      "2": [
       {
-       "id": "infatigable"
+       "id": "frappe-blessante"
+      },
+      {
+       "id": "coup-puissant"
       }
      ],
      "3": [
       {
-       "id": "inebranlable"
+       "id": "riposte"
+      },
+      {
+       "id": "assaut-feroce"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "impitoyable"
+      },
+      {
+       "id": "reflexes-foudroyants"
       }
      ]
     },
@@ -28684,6 +30574,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "athletisme"
       }
      ],
      "2": [
@@ -28702,6 +30595,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "athletisme"
       }
      ],
      "4": [
@@ -28721,19 +30617,24 @@
      ],
      "2": [
       "capacite-de-combat",
-      "endurance"
+      "force",
+      "agilite"
      ],
      "3": [
       "capacite-de-combat",
-      "force"
+      "force",
+      "initiative"
      ],
      "4": [
       "capacite-de-combat",
-      "endurance"
+      "force"
      ]
     },
     "equipement": {
      "1": [
+      {
+       "id": "veste-de-cuir"
+      },
       {
        "id": "grande-hache"
       }
@@ -28744,6 +30645,12 @@
       },
       {
        "id": "calotte-de-cuir"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bandages"
       }
      ],
      "3": [
@@ -28751,18 +30658,36 @@
        "id": "heaume"
       },
       {
-       "id": "plastron"
+       "id": "brassards"
+      },
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "couteau-de-lancer"
+      },
+      {
+       "id": "epee-batarde"
       }
      ],
      "4": [
       {
-       "id": "brassards"
+       "id": "plastron"
       },
       {
        "id": "jambieres-d-acier"
       },
       {
-       "id": "carte"
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "crampons"
       }
      ]
     },
@@ -28771,15 +30696,18 @@
      "gold": 7,
      "silver": 0,
      "brass": 0
+    },
+    "archetypeDe": {
+     "id": "champion-mercenaire"
     }
    },
    {
     "id": "recrue-mercenaire",
     "type": "plans-de-carriere",
     "label": "Jeune recrue mercenaire",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
+    "maison": "Plan de la carrière recrue-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "soldat"
+     "id": "recrue-de-rue"
     },
     "talents": {
      "1": [
@@ -28789,17 +30717,26 @@
      ],
      "2": [
       {
-       "id": "porte-bouclier"
+       "id": "dur-a-cuire"
+      },
+      {
+       "id": "pansement-de-fortune"
       }
      ],
      "3": [
       {
-       "id": "inebranlable"
+       "id": "guerrier-ne"
+      },
+      {
+       "id": "flairer-les-ennuis"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "chirurgie"
+      },
+      {
+       "id": "doue-en-calcul"
       }
      ]
     },
@@ -28810,6 +30747,9 @@
        "spec": "base"
       },
       {
+       "id": "resistance"
+      },
+      {
        "id": "esquive"
       }
      ],
@@ -28829,6 +30769,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "perception"
       }
      ],
      "4": [
@@ -28837,7 +30780,7 @@
        "spec": "base"
       },
       {
-       "id": "esquive"
+       "id": "perception"
       }
      ]
     },
@@ -28848,11 +30791,13 @@
      ],
      "2": [
       "capacite-de-combat",
-      "endurance"
+      "endurance",
+      "initiative"
      ],
      "3": [
       "capacite-de-combat",
-      "endurance"
+      "endurance",
+      "initiative"
      ],
      "4": [
       "capacite-de-combat",
@@ -28870,26 +30815,50 @@
        "id": "bouclier"
       },
       {
-       "id": "plastron-de-cuir"
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "pied-de-biche"
       }
      ],
      "3": [
       {
-       "id": "cotte-de-mailles"
+       "id": "veste-de-cuir"
       },
       {
-       "id": "chausses-de-mailles"
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "assortiment-d-herbes"
       }
      ],
      "4": [
       {
-       "id": "brassards"
+       "id": "heaume"
       },
       {
-       "id": "jambieres-d-acier"
+       "id": "chemise-de-mailles"
       },
       {
-       "id": "carte"
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "carte-de-mordheim"
+      },
+      {
+       "id": "crampons"
       }
      ]
     },
@@ -28904,33 +30873,39 @@
    {
     "id": "recrue-archer",
     "type": "plans-de-carriere",
-    "label": "Jeune recrue mercenaire, arc",
-    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4), et l'équipement visé dans l'ordre d'achat, objets du catalogue cohérents avec les dotations de la carrière et ce que l'archétype vise pour combattre. Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Arme simple, Bouclier et Plastron de cuir. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Plastron, Heaume, Arc et Flèche. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Cotte de mailles et Chausses de mailles. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance ; équipement : Brassards, Jambières d'acier et Carte. #5600 #5601",
+    "label": "Jeune recrue à l’arc",
+    "maison": "Plan de la carrière recrue-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "recrue-mercenaire"
+     "id": "recrue-de-rue"
     },
     "talents": {
      "1": [
       {
-       "id": "infatigable"
+       "id": "coude-a-coude"
       }
      ],
      "2": [
       {
-       "id": "tireur-de-precision"
+       "id": "dur-a-cuire"
+      },
+      {
+       "id": "pansement-de-fortune"
       }
      ],
      "3": [
       {
-       "id": "rechargement-rapide"
+       "id": "guerrier-ne"
+      },
+      {
+       "id": "flairer-les-ennuis"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "chirurgie"
+      },
+      {
+       "id": "doue-en-calcul"
       }
      ]
     },
@@ -28941,6 +30916,9 @@
        "spec": "arc"
       },
       {
+       "id": "resistance"
+      },
+      {
        "id": "esquive"
       }
      ],
@@ -28960,6 +30938,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "perception"
       }
      ],
      "4": [
@@ -28968,25 +30949,27 @@
        "spec": "arc"
       },
       {
-       "id": "esquive"
+       "id": "perception"
       }
      ]
     },
     "characteristics": {
      "1": [
-      "capacite-de-tir",
+      "capacite-de-combat",
       "endurance"
      ],
      "2": [
-      "capacite-de-tir",
-      "agilite"
+      "capacite-de-combat",
+      "endurance",
+      "initiative"
      ],
      "3": [
-      "capacite-de-tir",
+      "capacite-de-combat",
+      "endurance",
       "initiative"
      ],
      "4": [
-      "capacite-de-tir",
+      "capacite-de-combat",
       "endurance"
      ]
     },
@@ -29004,26 +30987,53 @@
      ],
      "2": [
       {
-       "id": "plastron-de-cuir"
+       "id": "bouclier"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "pied-de-biche"
       }
      ],
      "3": [
       {
-       "id": "cotte-de-mailles"
+       "id": "veste-de-cuir"
       },
       {
-       "id": "chausses-de-mailles"
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "assortiment-d-herbes"
       }
      ],
      "4": [
       {
-       "id": "brassards"
+       "id": "heaume"
       },
       {
-       "id": "jambieres-d-acier"
+       "id": "chemise-de-mailles"
       },
       {
-       "id": "carte"
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "carte-de-mordheim"
+      },
+      {
+       "id": "crampons"
       }
      ]
     },
@@ -29033,131 +31043,172 @@
      "silver": 0,
      "brass": 0
     },
-    "commandement": "engagement"
+    "commandement": "engagement",
+    "archetypeDe": {
+     "id": "recrue-mercenaire"
+    }
    },
    {
     "id": "capitaine-deux-mains",
     "type": "plans-de-carriere",
-    "label": "Capitaine mercenaire, arme à deux mains",
-    "maison": "Plan de la recrue capitaine-mercenaire de la campagne de Mordheim, son armure payée par le budget de la recrue, MyEdO/game#5215",
+    "label": "Capitaine à la grande hache",
+    "maison": "Plan de la carrière capitaine-de-rue de la campagne de Mordheim, MyEdO/game#7875",
     "carriere": {
-     "id": "soldat"
-    },
-    "archetypeDe": {
-     "id": "capitaine-mercenaire"
+     "id": "capitaine-de-rue"
     },
     "talents": {
      "1": [
       {
-       "id": "guerrier-ne"
+       "id": "coude-a-coude"
       }
      ],
      "2": [
       {
-       "id": "infatigable"
+       "id": "presence-imposante"
+      },
+      {
+       "id": "coeur-vaillant"
       }
      ],
      "3": [
       {
        "id": "seigneur-de-guerre"
+      },
+      {
+       "id": "frappe-blessante"
       }
      ],
      "4": [
       {
-       "id": "coeur-vaillant"
+       "id": "exaltant"
+      },
+      {
+       "id": "inebranlable"
       }
      ]
     },
     "skills": {
      "1": [
       {
-       "id": "corps-a-corps",
-       "spec": "deux-mains"
+       "id": "commandement"
       },
       {
-       "id": "esquive"
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "calme"
       }
      ],
      "2": [
       {
-       "id": "corps-a-corps",
-       "spec": "deux-mains"
+       "id": "commandement"
       },
       {
-       "id": "esquive"
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "calme"
       }
      ],
      "3": [
       {
+       "id": "commandement"
+      },
+      {
        "id": "corps-a-corps",
-       "spec": "deux-mains"
+       "spec": "base"
       },
       {
        "id": "esquive"
-      },
-      {
-       "id": "commandement"
       }
      ],
      "4": [
       {
-       "id": "corps-a-corps",
-       "spec": "deux-mains"
+       "id": "commandement"
       },
       {
-       "id": "esquive"
+       "id": "corps-a-corps",
+       "spec": "base"
       }
      ]
     },
     "characteristics": {
      "1": [
       "capacite-de-combat",
-      "force"
+      "force-mentale"
      ],
      "2": [
       "capacite-de-combat",
-      "endurance"
+      "endurance",
+      "force-mentale"
      ],
      "3": [
       "capacite-de-combat",
-      "force"
+      "initiative",
+      "endurance"
      ],
      "4": [
       "capacite-de-combat",
-      "endurance"
+      "force"
      ]
     },
     "equipement": {
      "1": [
       {
-       "id": "grande-hache"
+       "id": "veste-de-cuir"
       },
       {
-       "id": "plastron"
+       "id": "grande-hache"
       }
      ],
      "2": [
       {
-       "id": "heaume"
+       "id": "plastron"
+      },
+      {
+       "id": "couteau-de-lancer"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "cor-de-guerre"
       }
      ],
      "3": [
       {
-       "id": "brassards"
+       "id": "heaume"
       },
       {
-       "id": "cotte-de-mailles"
+       "id": "lanterne"
       },
       {
-       "id": "chausses-de-mailles"
+       "id": "pistolet"
+      },
+      {
+       "id": "balle-et-poudre"
       }
      ],
      "4": [
       {
+       "id": "brassards"
+      },
+      {
        "id": "jambieres-d-acier"
       },
       {
-       "id": "carte"
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "carte-de-mordheim"
       }
      ]
     },
@@ -29166,6 +31217,9 @@
      "gold": 12,
      "silver": 0,
      "brass": 0
+    },
+    "archetypeDe": {
+     "id": "capitaine-mercenaire"
     }
    },
    {
@@ -32717,6 +34771,1743 @@
     "archetypeDe": {
      "id": "sorcier-du-chaos"
     }
+   },
+   {
+    "id": "homme-d-armes",
+    "type": "plans-de-carriere",
+    "label": "Homme d’armes",
+    "maison": "Plan de la carrière homme-d-armes de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "coude-a-coude"
+      }
+     ],
+     "2": [
+      {
+       "id": "porte-bouclier"
+      },
+      {
+       "id": "dur-a-cuire"
+      }
+     ],
+     "3": [
+      {
+       "id": "robuste"
+      },
+      {
+       "id": "inebranlable"
+      }
+     ],
+     "4": [
+      {
+       "id": "tres-resistant"
+      },
+      {
+       "id": "assaut-feroce"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "resistance"
+      },
+      {
+       "id": "calme"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "commandement"
+      },
+      {
+       "id": "resistance"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "resistance"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "endurance",
+      "capacite-de-combat"
+     ],
+     "2": [
+      "endurance",
+      "force-mentale",
+      "capacite-de-combat"
+     ],
+     "3": [
+      "endurance",
+      "initiative",
+      "capacite-de-combat"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "endurance"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "epee"
+      },
+      {
+       "id": "calotte-de-cuir"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "bouclier"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bandages"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "hallebarde"
+      }
+     ],
+     "4": [
+      {
+       "id": "plastron"
+      },
+      {
+       "id": "brassards"
+      },
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "bouclier-grand"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    }
+   },
+   {
+    "id": "homme-d-armes-hallebarde",
+    "type": "plans-de-carriere",
+    "label": "Hallebardier",
+    "maison": "Plan de la carrière homme-d-armes de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "coude-a-coude"
+      }
+     ],
+     "2": [
+      {
+       "id": "combat-instinctif"
+      },
+      {
+       "id": "dur-a-cuire"
+      }
+     ],
+     "3": [
+      {
+       "id": "robuste"
+      },
+      {
+       "id": "inebranlable"
+      }
+     ],
+     "4": [
+      {
+       "id": "tres-resistant"
+      },
+      {
+       "id": "assaut-feroce"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "resistance"
+      },
+      {
+       "id": "calme"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "commandement"
+      },
+      {
+       "id": "resistance"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "resistance"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "endurance",
+      "capacite-de-combat"
+     ],
+     "2": [
+      "endurance",
+      "force-mentale",
+      "capacite-de-combat"
+     ],
+     "3": [
+      "endurance",
+      "initiative",
+      "capacite-de-combat"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "endurance"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "hallebarde"
+      },
+      {
+       "id": "calotte-de-cuir"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bandages"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "hallebarde"
+      }
+     ],
+     "4": [
+      {
+       "id": "plastron"
+      },
+      {
+       "id": "brassards"
+      },
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "bombe-fumigene"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "archetypeDe": {
+     "id": "homme-d-armes"
+    }
+   },
+   {
+    "id": "homme-d-armes-lance",
+    "type": "plans-de-carriere",
+    "label": "Lancier",
+    "maison": "Plan de la carrière homme-d-armes de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "coude-a-coude"
+      }
+     ],
+     "2": [
+      {
+       "id": "combat-instinctif"
+      },
+      {
+       "id": "dur-a-cuire"
+      }
+     ],
+     "3": [
+      {
+       "id": "robuste"
+      },
+      {
+       "id": "inebranlable"
+      }
+     ],
+     "4": [
+      {
+       "id": "tres-resistant"
+      },
+      {
+       "id": "assaut-feroce"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "resistance"
+      },
+      {
+       "id": "calme"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "commandement"
+      },
+      {
+       "id": "resistance"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps",
+       "spec": "armes-d-hast"
+      },
+      {
+       "id": "resistance"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "endurance",
+      "capacite-de-combat"
+     ],
+     "2": [
+      "endurance",
+      "force-mentale",
+      "capacite-de-combat"
+     ],
+     "3": [
+      "endurance",
+      "initiative",
+      "capacite-de-combat"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "endurance"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "lance"
+      },
+      {
+       "id": "calotte-de-cuir"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bandages"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "hallebarde"
+      }
+     ],
+     "4": [
+      {
+       "id": "plastron"
+      },
+      {
+       "id": "brassards"
+      },
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "bombe-fumigene"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "archetypeDe": {
+     "id": "homme-d-armes"
+    }
+   },
+   {
+    "id": "bretteur",
+    "type": "plans-de-carriere",
+    "label": "Bretteur",
+    "maison": "Plan de la carrière homme-d-armes de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "homme-d-armes"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "guerrier-ne"
+      }
+     ],
+     "2": [
+      {
+       "id": "combat-instinctif"
+      },
+      {
+       "id": "dur-a-cuire"
+      }
+     ],
+     "3": [
+      {
+       "id": "frappe-blessante"
+      },
+      {
+       "id": "robuste"
+      }
+     ],
+     "4": [
+      {
+       "id": "assaut-feroce"
+      },
+      {
+       "id": "tres-resistant"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      },
+      {
+       "id": "athletisme"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      },
+      {
+       "id": "calme"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      },
+      {
+       "id": "athletisme"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "2": [
+      "capacite-de-combat",
+      "force",
+      "force-mentale"
+     ],
+     "3": [
+      "capacite-de-combat",
+      "force",
+      "initiative"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "force"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "epee"
+      },
+      {
+       "id": "calotte-de-cuir"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "bouclier"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bandages"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "lanterne"
+      }
+     ],
+     "4": [
+      {
+       "id": "plastron"
+      },
+      {
+       "id": "brassards"
+      },
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "bouclier-grand"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 7,
+     "silver": 0,
+     "brass": 0
+    },
+    "archetypeDe": {
+     "id": "homme-d-armes"
+    }
+   },
+   {
+    "id": "arquebusier-de-rue",
+    "type": "plans-de-carriere",
+    "label": "Arquebusier",
+    "maison": "Plan de la carrière arquebusier-de-rue de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "arquebusier-de-rue"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "tireur-de-precision"
+      }
+     ],
+     "2": [
+      {
+       "id": "tir-precis"
+      },
+      {
+       "id": "tir-rapide"
+      }
+     ],
+     "3": [
+      {
+       "id": "tireur-d-elite"
+      },
+      {
+       "id": "tir-sur"
+      }
+     ],
+     "4": [
+      {
+       "id": "tir-mortel"
+      },
+      {
+       "id": "reflexes-foudroyants"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "projectiles",
+       "spec": "poudre-noire"
+      },
+      {
+       "id": "perception"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "2": [
+      {
+       "id": "projectiles",
+       "spec": "poudre-noire"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "3": [
+      {
+       "id": "projectiles",
+       "spec": "poudre-noire"
+      },
+      {
+       "id": "escalade"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "projectiles",
+       "spec": "poudre-noire"
+      },
+      {
+       "id": "perception"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "capacite-de-tir",
+      "initiative"
+     ],
+     "2": [
+      "capacite-de-tir",
+      "agilite",
+      "force-mentale"
+     ],
+     "3": [
+      "capacite-de-tir",
+      "initiative",
+      "endurance"
+     ],
+     "4": [
+      "capacite-de-tir",
+      "initiative"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "arquebuse"
+      },
+      {
+       "id": "balle-et-poudre"
+      },
+      {
+       "id": "dague"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "arquebuse"
+      },
+      {
+       "id": "balle-et-poudre"
+      }
+     ],
+     "3": [
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "pistolet"
+      }
+     ],
+     "4": [
+      {
+       "id": "poire-de-poudre-noire-amelioree"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    }
+   },
+   {
+    "id": "arbaletrier-de-rue",
+    "type": "plans-de-carriere",
+    "label": "Arbalétrier",
+    "maison": "Plan de la carrière arquebusier-de-rue de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "arquebusier-de-rue"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "tireur-de-precision"
+      }
+     ],
+     "2": [
+      {
+       "id": "tir-precis"
+      },
+      {
+       "id": "tir-rapide"
+      }
+     ],
+     "3": [
+      {
+       "id": "tireur-d-elite"
+      },
+      {
+       "id": "tir-sur"
+      }
+     ],
+     "4": [
+      {
+       "id": "tir-mortel"
+      },
+      {
+       "id": "reflexes-foudroyants"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "projectiles",
+       "spec": "arbalete"
+      },
+      {
+       "id": "perception"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "2": [
+      {
+       "id": "projectiles",
+       "spec": "arbalete"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "3": [
+      {
+       "id": "projectiles",
+       "spec": "arbalete"
+      },
+      {
+       "id": "escalade"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "projectiles",
+       "spec": "arbalete"
+      },
+      {
+       "id": "perception"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "capacite-de-tir",
+      "initiative"
+     ],
+     "2": [
+      "capacite-de-tir",
+      "agilite",
+      "force-mentale"
+     ],
+     "3": [
+      "capacite-de-tir",
+      "initiative",
+      "endurance"
+     ],
+     "4": [
+      "capacite-de-tir",
+      "initiative"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "arbalete"
+      },
+      {
+       "id": "carreau"
+      },
+      {
+       "id": "dague"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "arquebuse"
+      },
+      {
+       "id": "balle-et-poudre"
+      }
+     ],
+     "3": [
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "pistolet"
+      }
+     ],
+     "4": [
+      {
+       "id": "chausse-trappes"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "archetypeDe": {
+     "id": "arquebusier-de-rue"
+    }
+   },
+   {
+    "id": "archer-de-rue",
+    "type": "plans-de-carriere",
+    "label": "Archer",
+    "maison": "Plan de la carrière arquebusier-de-rue de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "arquebusier-de-rue"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "tireur-de-precision"
+      }
+     ],
+     "2": [
+      {
+       "id": "tir-precis"
+      },
+      {
+       "id": "tir-rapide"
+      }
+     ],
+     "3": [
+      {
+       "id": "tireur-d-elite"
+      },
+      {
+       "id": "tir-sur"
+      }
+     ],
+     "4": [
+      {
+       "id": "tir-mortel"
+      },
+      {
+       "id": "reflexes-foudroyants"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      },
+      {
+       "id": "perception"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "2": [
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "3": [
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      },
+      {
+       "id": "escalade"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      },
+      {
+       "id": "perception"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "capacite-de-tir",
+      "initiative"
+     ],
+     "2": [
+      "capacite-de-tir",
+      "agilite",
+      "force-mentale"
+     ],
+     "3": [
+      "capacite-de-tir",
+      "initiative",
+      "endurance"
+     ],
+     "4": [
+      "capacite-de-tir",
+      "initiative"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "arc"
+      },
+      {
+       "id": "fleche"
+      },
+      {
+       "id": "dague"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "arquebuse"
+      },
+      {
+       "id": "balle-et-poudre"
+      }
+     ],
+     "3": [
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "pistolet"
+      }
+     ],
+     "4": [
+      {
+       "id": "chausse-trappes"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "archetypeDe": {
+     "id": "arquebusier-de-rue"
+    }
+   },
+   {
+    "id": "rodeur-des-toits",
+    "type": "plans-de-carriere",
+    "label": "Rôdeur des toits",
+    "maison": "Plan de la carrière rodeur-des-toits de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "rodeur-des-toits"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "combat-deloyal"
+      }
+     ],
+     "2": [
+      {
+       "id": "pas-de-cote"
+      },
+      {
+       "id": "effraction"
+      }
+     ],
+     "3": [
+      {
+       "id": "frappe-precise"
+      },
+      {
+       "id": "souplesse-feline"
+      }
+     ],
+     "4": [
+      {
+       "id": "maniement-de-deux-armes"
+      },
+      {
+       "id": "frappe-blessante"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "discretion",
+       "spec": "urbaine"
+      },
+      {
+       "id": "escalade"
+      }
+     ],
+     "2": [
+      {
+       "id": "discretion",
+       "spec": "urbaine"
+      },
+      {
+       "id": "crochetage"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "discretion",
+       "spec": "urbaine"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "discretion",
+       "spec": "urbaine"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "agilite",
+      "capacite-de-combat"
+     ],
+     "2": [
+      "agilite",
+      "capacite-de-combat",
+      "initiative"
+     ],
+     "3": [
+      "agilite",
+      "capacite-de-combat",
+      "initiative"
+     ],
+     "4": [
+      "agilite",
+      "capacite-de-combat"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "dague"
+      },
+      {
+       "id": "pied-de-biche"
+      }
+     ],
+     "2": [
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "outils-de-crochetage"
+      },
+      {
+       "id": "couteau-de-lancer"
+      }
+     ],
+     "3": [
+      {
+       "id": "main-gauche"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "jambieres-en-cuir"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "bandages"
+      }
+     ],
+     "4": [
+      {
+       "id": "cape-elfique"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "arbalete-de-poing"
+      },
+      {
+       "id": "carreau"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    }
+   },
+   {
+    "id": "coureur-de-ruines",
+    "type": "plans-de-carriere",
+    "label": "Coureur de ruines",
+    "maison": "Plan de la carrière coureur-de-ruines de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "coureur-de-ruines"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "vigilance"
+      }
+     ],
+     "2": [
+      {
+       "id": "tireur-de-precision"
+      },
+      {
+       "id": "pas-de-cote"
+      }
+     ],
+     "3": [
+      {
+       "id": "tir-precis"
+      },
+      {
+       "id": "vivacite"
+      },
+      {
+       "id": "trappeur"
+      }
+     ],
+     "4": [
+      {
+       "id": "tireur-d-elite"
+      },
+      {
+       "id": "dur-a-cuire"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "perception"
+      },
+      {
+       "id": "pistage"
+      },
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      }
+     ],
+     "2": [
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "3": [
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      },
+      {
+       "id": "perception"
+      },
+      {
+       "id": "pistage"
+      },
+      {
+       "id": "piegeage"
+      }
+     ],
+     "4": [
+      {
+       "id": "projectiles",
+       "spec": "arc"
+      },
+      {
+       "id": "perception"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "initiative",
+      "capacite-de-tir"
+     ],
+     "2": [
+      "initiative",
+      "capacite-de-tir",
+      "agilite"
+     ],
+     "3": [
+      "initiative",
+      "capacite-de-tir",
+      "agilite"
+     ],
+     "4": [
+      "capacite-de-tir",
+      "initiative"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "arc-court"
+      },
+      {
+       "id": "fleche"
+      }
+     ],
+     "2": [
+      {
+       "id": "arc"
+      },
+      {
+       "id": "veste-de-cuir"
+      },
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "corde-et-grappin"
+      }
+     ],
+     "3": [
+      {
+       "id": "carte-de-mordheim"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "jambieres-en-cuir"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "piege-a-homme"
+      }
+     ],
+     "4": [
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "crampons"
+      },
+      {
+       "id": "chausse-trappes"
+      },
+      {
+       "id": "bombe-fumigene"
+      },
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "patte-de-lapin"
+      }
+     ]
+    },
+    "prix": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    }
+   },
+   {
+    "id": "fourrageur",
+    "type": "plans-de-carriere",
+    "label": "Fourrageur",
+    "maison": "Plan de la carrière recrue-de-rue de la campagne de Mordheim, MyEdO/game#7875",
+    "carriere": {
+     "id": "recrue-de-rue"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "chanceux"
+      }
+     ],
+     "2": [
+      {
+       "id": "negociateur"
+      },
+      {
+       "id": "pansement-de-fortune"
+      }
+     ],
+     "3": [
+      {
+       "id": "flairer-les-ennuis"
+      },
+      {
+       "id": "effraction"
+      }
+     ],
+     "4": [
+      {
+       "id": "chirurgie"
+      },
+      {
+       "id": "doue-en-calcul"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "perception"
+      },
+      {
+       "id": "evaluation"
+      },
+      {
+       "id": "marchandage"
+      }
+     ],
+     "2": [
+      {
+       "id": "marchandage"
+      },
+      {
+       "id": "crochetage"
+      }
+     ],
+     "3": [
+      {
+       "id": "perception"
+      },
+      {
+       "id": "marchandage"
+      },
+      {
+       "id": "evaluation"
+      }
+     ],
+     "4": [
+      {
+       "id": "marchandage"
+      },
+      {
+       "id": "guerison"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "initiative",
+      "endurance"
+     ],
+     "2": [
+      "intelligence",
+      "initiative",
+      "endurance"
+     ],
+     "3": [
+      "sociabilite",
+      "intelligence",
+      "initiative"
+     ],
+     "4": [
+      "intelligence",
+      "initiative"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "epee"
+      },
+      {
+       "id": "sac"
+      }
+     ],
+     "2": [
+      {
+       "id": "lanterne"
+      },
+      {
+       "id": "pied-de-biche"
+      },
+      {
+       "id": "calotte-de-cuir"
+      },
+      {
+       "id": "bouclier"
+      }
+     ],
+     "3": [
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "corde-et-grappin"
+      },
+      {
+       "id": "assortiment-d-herbes"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "veste-de-cuir"
+      }
+     ],
+     "4": [
+      {
+       "id": "cataplasme-de-guerison"
+      },
+      {
+       "id": "carte-de-mordheim"
+      },
+      {
+       "id": "patte-de-lapin"
+      },
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "chemise-de-mailles"
+      },
+      {
+       "id": "crampons"
+      }
+     ]
+    },
+    "titre": "Recrue",
+    "prix": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "commandement": "engagement",
+    "archetypeDe": {
+     "id": "recrue-mercenaire"
+    }
    }
   ],
   "talents.json": [
@@ -34443,7 +38234,8 @@
      "cordes-d-ail",
      "symbole-religieux",
      "chausse-trappes",
-     "crampons"
+     "crampons",
+     "piege-a-homme"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -37723,8 +41515,12 @@
     "type": "trappings",
     "label": "Bottes et corde de Pieter",
     "accord": "feminin",
-    "availability": null,
-    "price": null,
+    "availability": "exotique",
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
     "source": {
      "book": "livre-de-base",
      "page": 308
@@ -37757,7 +41553,7 @@
      "id": "base"
     },
     "enc": 0,
-    "availability": null,
+    "availability": "exotique",
     "reach": "Très courte",
     "localisation": null,
     "pa": null,
@@ -37776,7 +41572,11 @@
       "id": "incassable"
      }
     ],
-    "price": null,
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
     "source": {
      "book": "livre-de-base",
      "page": 308
@@ -37808,7 +41608,7 @@
     "shape": {
      "id": "plastron"
     },
-    "availability": null,
+    "availability": "exotique",
     "pa": 3,
     "qualities": [
      {
@@ -37825,7 +41625,11 @@
       "id": "points-faibles"
      }
     ],
-    "price": null,
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
     "maison": "Objet de Mordheim : du gromril, et trois runes : presque aucun Sort hostile n’y prend, aucun mur ne l’arrête, et qui la porte encaisse mieux. Effet, valeur d’adaptation MyEdO/game#5215.",
     "source": {
      "book": "livre-de-base",
@@ -37861,7 +41665,7 @@
      "id": "arc"
     },
     "enc": 2,
-    "availability": null,
+    "availability": "exotique",
     "reach": null,
     "range": 150,
     "localisation": null,
@@ -37884,7 +41688,11 @@
       "id": "pointue"
      }
     ],
-    "price": null,
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
     "source": {
      "book": "livre-de-base",
      "page": 308
@@ -37914,8 +41722,12 @@
     "type": "trappings",
     "label": "Cagoule du bourreau",
     "accord": "feminin",
-    "availability": null,
-    "price": null,
+    "availability": "exotique",
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
     "source": {
      "book": "livre-de-base",
      "page": 308
@@ -37951,8 +41763,12 @@
     "type": "trappings",
     "label": "Œil de Numas",
     "accord": "masculin",
-    "availability": null,
-    "price": null,
+    "availability": "exotique",
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
     "source": {
      "book": "livre-de-base",
      "page": 308
@@ -38021,7 +41837,7 @@
     "qualities": [],
     "categorie": "trapping",
     "subType": {
-     "id": "vetements-et-accessoires"
+     "id": "livres-et-documents"
     },
     "enc": 0,
     "id": "plan-des-catacombes",
@@ -38051,7 +41867,7 @@
     "qualities": [],
     "categorie": "trapping",
     "subType": {
-     "id": "vetements-et-accessoires"
+     "id": "livres-et-documents"
     },
     "enc": 0,
     "id": "manuel-de-l-arene",

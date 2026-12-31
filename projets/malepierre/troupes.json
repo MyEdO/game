@@ -245,7 +245,7 @@
    ],
    "recrues": [
     {
-     "carriere": "soldat",
+     "carriere": "capitaine-de-rue",
      "plan": "capitaine-mercenaire",
      "chef": true,
      "niveau": 2,
@@ -260,7 +260,7 @@
      }
     },
     {
-     "carriere": "soldat",
+     "carriere": "champion-de-rue",
      "plan": "champion-mercenaire",
      "apparence": {
       "tenue": "habit-de-champion",
@@ -273,8 +273,8 @@
      "niveau": 2
     },
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -285,8 +285,8 @@
      }
     },
     {
-     "carriere": "arquebusier",
-     "plan": "arquebusier",
+     "carriere": "arquebusier-de-rue",
+     "plan": "arquebusier-de-rue",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -297,8 +297,8 @@
      }
     },
     {
-     "carriere": "soldat",
-     "plan": "soldat",
+     "carriere": "homme-d-armes",
+     "plan": "homme-d-armes",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -309,8 +309,8 @@
      }
     },
     {
-     "carriere": "voleur",
-     "plan": "voleur",
+     "carriere": "rodeur-des-toits",
+     "plan": "rodeur-des-toits",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -321,8 +321,8 @@
      }
     },
     {
-     "carriere": "eclaireur",
-     "plan": "eclaireur",
+     "carriere": "coureur-de-ruines",
+     "plan": "coureur-de-ruines",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -333,8 +333,8 @@
      }
     },
     {
-     "carriere": "soldat",
-     "plan": "soldat",
+     "carriere": "homme-d-armes",
+     "plan": "homme-d-armes",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -345,7 +345,7 @@
      }
     },
     {
-     "carriere": "soldat",
+     "carriere": "recrue-de-rue",
      "plan": "recrue-mercenaire",
      "apparence": {
       "tenue": "habit-de-recrue",
@@ -357,8 +357,8 @@
      }
     },
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -369,8 +369,8 @@
      }
     },
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -381,8 +381,8 @@
      }
     },
     {
-     "carriere": "arquebusier",
-     "plan": "arquebusier",
+     "carriere": "arquebusier-de-rue",
+     "plan": "arquebusier-de-rue",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -393,8 +393,8 @@
      }
     },
     {
-     "carriere": "arquebusier",
-     "plan": "arquebusier",
+     "carriere": "arquebusier-de-rue",
+     "plan": "arquebusier-de-rue",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -405,8 +405,8 @@
      }
     },
     {
-     "carriere": "voleur",
-     "plan": "voleur",
+     "carriere": "rodeur-des-toits",
+     "plan": "rodeur-des-toits",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -432,28 +432,28 @@
     },
     {
      "de": [
-      "arquebusier",
-      "soldat-archer",
-      "soldat-arbaletrier",
+      "arquebusier-de-rue",
+      "archer-de-rue",
+      "arbaletrier-de-rue",
       "recrue-archer"
      ],
      "max": 7
     },
     {
      "de": [
-      "spadassin"
+      "bretteur"
      ],
      "max": 5
     },
     {
      "de": [
-      "voleur"
+      "rodeur-des-toits"
      ],
      "max": 2
     },
     {
      "de": [
-      "eclaireur"
+      "coureur-de-ruines"
      ],
      "max": 2
     }
@@ -473,7 +473,7 @@
    ],
    "recrues": [
     {
-     "carriere": "soldat",
+     "carriere": "capitaine-de-rue",
      "plan": "capitaine-mercenaire",
      "chef": true,
      "niveau": 2,
@@ -489,7 +489,7 @@
     },
     {
      "count": 2,
-     "carriere": "soldat",
+     "carriere": "champion-de-rue",
      "plan": "champion-mercenaire",
      "apparence": {
       "tenue": "habit-de-champion",
@@ -514,8 +514,8 @@
      }
     },
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -526,8 +526,8 @@
      }
     },
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -538,8 +538,8 @@
      }
     },
     {
-     "carriere": "arquebusier",
-     "plan": "arquebusier",
+     "carriere": "arquebusier-de-rue",
+     "plan": "arquebusier-de-rue",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -550,8 +550,8 @@
      }
     },
     {
-     "carriere": "soldat",
-     "plan": "soldat",
+     "carriere": "homme-d-armes",
+     "plan": "homme-d-armes",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -562,7 +562,7 @@
      }
     },
     {
-     "carriere": "soldat",
+     "carriere": "recrue-de-rue",
      "plan": "recrue-mercenaire",
      "apparence": {
       "tenue": "habit-de-recrue",
@@ -586,8 +586,8 @@
      }
     },
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -598,8 +598,8 @@
      }
     },
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -611,8 +611,8 @@
     },
     {
      "count": 2,
-     "carriere": "arquebusier",
-     "plan": "arquebusier",
+     "carriere": "arquebusier-de-rue",
+     "plan": "arquebusier-de-rue",
      "px": 200,
      "apparence": {
       "apparencesObjets": {
@@ -638,16 +638,16 @@
     },
     {
      "de": [
-      "arquebusier",
-      "soldat-archer",
-      "soldat-arbaletrier",
+      "arquebusier-de-rue",
+      "archer-de-rue",
+      "arbaletrier-de-rue",
       "recrue-archer"
      ],
      "max": 7
     },
     {
      "de": [
-      "spadassin"
+      "bretteur"
      ],
      "max": 5
     },
@@ -1909,8 +1909,8 @@
    "id": "aguerris-bande-de-mordheim",
    "recrues": [
     {
-     "carriere": "soldat",
-     "plan": "soldat",
+     "carriere": "homme-d-armes",
+     "plan": "homme-d-armes",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -1922,8 +1922,8 @@
      "niveau": 2
     },
     {
-     "carriere": "arquebusier",
-     "plan": "arquebusier",
+     "carriere": "arquebusier-de-rue",
+     "plan": "arquebusier-de-rue",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -1940,8 +1940,8 @@
    "id": "aguerris-mercenaires-de-marienburg",
    "recrues": [
     {
-     "carriere": "spadassin",
-     "plan": "spadassin",
+     "carriere": "homme-d-armes",
+     "plan": "bretteur",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -1953,8 +1953,8 @@
      "niveau": 2
     },
     {
-     "carriere": "arquebusier",
-     "plan": "arquebusier",
+     "carriere": "arquebusier-de-rue",
+     "plan": "arquebusier-de-rue",
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {

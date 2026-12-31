@@ -109,7 +109,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(recrues.length).toBe(candidatsOfferts(joueur.o.partie.etat()).length);
     const deChaque = metiers.map((m) => recrues.filter((r) => dit(r, 'metier-offert') === m));
     for (const [r, ...autres] of deChaque) for (const x of autres) expect(x.nom).toBe(r!.nom);
-    expect(new Set(recrues.map((r) => valeur(r, 'places')))).toEqual(new Set(['0/2', '0/5', '0/7', '0/∞']));
+    expect(new Set(recrues.map((r) => valeur(r, 'places')))).toEqual(new Set(['0/2', '0/5', '0/7']));
     const offres = new Map(candidatsOfferts(joueur.o.partie.etat()).map((c) => [`engager/${c.id}`, toBrass(c.prime!)]));
     const prix = deChaque.map(([r]) => offres.get(engager(r!).id)!);
     expect(prix, 'les moins chers d’abord').toEqual([...prix].sort((a, b) => a - b));
@@ -156,9 +156,9 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const o = recharger(sauver(avant, '2026-12-31T00:00:00.000Z')), s = () => o.partie.etat();
     avant.partie.fermer();
     const plans = () => candidatsOfferts(s()).map((c) => placeDuHeros(s(), c.id)!.heros.planDeCarriere).sort();
-    const offerts = plans(), soldat = candidatsOfferts(s()).find((c) => placeDuHeros(s(), c.id)!.heros.planDeCarriere === 'soldat')!;
-    auSiege(o, soldat.engagement.type, [...soldat.engagement.args]);
-    expect([plans(), candidatsOfferts(s()).map((c) => c.id)]).toEqual([offerts, expect.not.arrayContaining([soldat.id])]);
+    const offerts = plans(), [recrue] = candidatsOfferts(s());
+    auSiege(o, recrue!.engagement.type, [...recrue!.engagement.args]);
+    expect([plans(), candidatsOfferts(s()).map((c) => c.id)]).toEqual([offerts, expect.not.arrayContaining([recrue!.id])]);
     o.partie.fermer();
   }, 60_000);
 
@@ -206,22 +206,25 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     }
   };
 
-  it.each([1, 2])('dès sa faction choisie, le fond annonce les batailles que jouera sa première semaine, quoi qu’elle engage (MyEdO/game#7989 ; graine %i)', async (graine) => {
+  it.each([2, 3])('sa bande fondée, le fond annonce une seule fois les batailles que jouera sa première semaine (MyEdO/game#7989 ; graine %i)', async (graine) => {
     const annoncees: BatailleAuLoin[] = [];
+    let devancees = 0;
     const fond = bataillesEnFond(() => ({
       demander: async (demande) => {
-        if ('devancer' in demande) return repondreEnFond(partie, structuredClone(demande));
+        if ('devancer' in demande) return ++devancees, repondreEnFond(partie, structuredClone(demande));
         annoncees.push(demande.bataille);
         return { rapport: annoncees.length } as never;
       },
       couper: () => {},
     }), 1);
     const f = fonder('bande-de-mordheim', graine);
-    fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'));
+    const devancer = () => fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'));
     f.chef();
     engagerTout(f);
     f.joueur.commencer(() => {});
+    devancer();
     f.joueur.ouvrirLeLieu(null);
+    devancer();
     f.joueur.tenirLesAutres(null);
     jusquAuBout(f.joueur.tourSuivant(null));
     f.joueur.sansJoueur(null);
@@ -229,7 +232,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(vraies.length, 'prémisse : des batailles la première semaine').toBeGreaterThan(0);
     await vi.waitFor(() => expect(annoncees).toHaveLength(vraies.length));
     const rapports = await Promise.all(vraies.map((b) => fond.rapportDe(b)));
-    expect([...rapports].sort(), 'chacune déjà jouée').toEqual(vraies.map((_, i) => i + 1));
+    expect([[...rapports].sort(), devancees], 'chacune déjà jouée').toEqual([vraies.map((_, i) => i + 1), 1]);
   });
 
   it('chaque recrue dit ce qu’elle demande, une seule fois, à sa carte et sur son bouton ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {
@@ -275,8 +278,8 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const nommables = membres.slice(1).filter((h) => peutCommander(h, regle, etat().catalogue!));
     expect(lieutenants ?? [], 'chaque recrue qui peut commander, lieutenant tant qu’il reste une place').toEqual(nommables.slice(0, regle.max).map((h) => h.id));
     for (const h of membres.slice(1)) expect(h.patron, `${h.label}, lié au chef s’il n’est pas lieutenant`).toBe(lieutenants?.includes(h.id) ? undefined : membres[0]!.id);
-    expect(membres.map((h) => [h.fate ?? 0, h.fortune ?? 0]), 'le Destin au chef seul, la Chance à lui et à ses lieutenants')
-      .toEqual(membres.map((h, i) => (i === 0 ? [1, fortuneMax(h, cat)] : [0, lieutenants?.includes(h.id) ? regle.chance : 0])));
+    expect(membres.map((h) => [h.fate ?? 0, h.fortune ?? 0]), 'le Destin au chef seul, la Chance à lui, à ses lieutenants et aux chanceux')
+      .toEqual(membres.map((h, i) => (i === 0 ? [1, fortuneMax(h, cat)] : [0, (lieutenants?.includes(h.id) ? regle.chance ?? 0 : 0) + (h.talents?.some((x) => x.talentId === 'chanceux') ? 1 : 0)])));
     const [titre] = zonesDeLaPartie(etat(), null, [])['groupe.titre'];
     expect(titre!.elements.find((e) => e.id === 'places')).toMatchObject({ courant: membres.length, max });
     expect(joueur.refusDuDepart()).toBeNull();

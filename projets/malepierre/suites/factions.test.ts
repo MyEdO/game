@@ -133,8 +133,10 @@ const CARRIERES: ReadonlySet<string> = new Set(LIVRE['careers.json'].map((c) => 
 
 /** Les carrières de la campagne que la création offre à chaque espèce de chaque bande ; les bêtes, les zombies et le troll
  *  n'en ont aucune. MyEdO/game#5215 */
+/** Les carrières des mercenaires de Mordheim, que leurs deux bandes partagent. */
+const DE_RUE = { 'humains-reiklander': ['arquebusier-de-rue', 'capitaine-de-rue', 'champion-de-rue', 'coureur-de-ruines', 'homme-d-armes', 'recrue-de-rue', 'rodeur-des-toits'] };
 const A_LA_CREATION: Readonly<Record<Bande, Readonly<Record<string, readonly string[]>>>> = {
-  'bande-de-mordheim': {}, 'mercenaires-de-marienburg': {}, 'soeurs-de-sigmar': { 'humains-reiklander': ['soeur-de-sigmar', 'soeur-superieure'] },
+  'bande-de-mordheim': DE_RUE, 'mercenaires-de-marienburg': DE_RUE, 'soeurs-de-sigmar': { 'humains-reiklander': ['soeur-de-sigmar', 'soeur-superieure'] },
   repurgateurs: { 'humains-reiklander': ['fanatique-religieux'] },
   'culte-des-possedes': { 'humains-reiklander': ['ame-damnee', 'cultiste-du-chaos', 'mutant', 'possede', 'sorcier-du-chaos'], gors: ['gor'], ungors: ['gor'] },
   'clan-eshin': { skavens: ['assassin', 'coureur-d-egouts', 'coureur-nocturne', 'jeune-skaven', 'skaven', 'sorcier-eshin', 'vermine-de-choc'] },
@@ -150,8 +152,8 @@ describe.each(BANDES)('la création d’un héros de « %s »', (id) => {
     const d = { ...newDraft(1, CATALOGUE), faction: id as Id<'faction'> };
     const offertes = especesAdmises(d, CATALOGUE).map((e) => [e.id, carrieresOffertes(withSpecies(d, e.id, CATALOGUE), CATALOGUE).map((c): string => c.id).filter((c) => CARRIERES.has(c)).sort()] as const);
     expect(Object.fromEntries(offertes.filter(([, c]) => c.length))).toEqual(A_LA_CREATION[id]);
-    const reservees = especesAdmises(d, CATALOGUE).flatMap((e) => carrieresOffertes(withIgnoreRestrictions(withSpecies(d, e.id, CATALOGUE), true), CATALOGUE).flatMap((c) => c.factions ?? []));
-    expect(reservees.filter((f) => f !== (id as string))).toEqual([]);
+    const reservees = especesAdmises(d, CATALOGUE).flatMap((e) => carrieresOffertes(withIgnoreRestrictions(withSpecies(d, e.id, CATALOGUE), true), CATALOGUE).filter((c) => c.factions));
+    expect(reservees.filter((c) => !c.factions!.some((f) => f === (id as string))).map((c) => c.id)).toEqual([]);
   });
 
   it('chacune donne un héros complet, au premier rang, avec les objets de sa carrière', () => {
@@ -192,8 +194,8 @@ it('une bande sans faction se lève à toute graine, aucun de ses membres dans u
 
 /** Qui mène chaque bande et ses unités emblématiques, leurs métiers (`idDuMetier`). Histoire de Mordheim, MyEdO/game#5215 */
 const EMBLEMES: Readonly<Record<Bande, { meneur: string; unites: readonly string[] }>> = {
-  'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'soldat-5e', 'spadassin-5e', 'arquebusier'] },
-  'mercenaires-de-marienburg': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'duelliste-5e', 'spadassin-5e', 'arquebusier'] },
+  'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'homme-d-armes', 'arquebusier-de-rue', 'rodeur-des-toits', 'coureur-de-ruines'] },
+  'mercenaires-de-marienburg': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'duelliste-5e', 'homme-d-armes', 'arquebusier-de-rue'] },
   'soeurs-de-sigmar': { meneur: 'matriarche-des-soeurs-de-sigmar', unites: ['augure-des-soeurs-de-sigmar', 'superieure-des-soeurs-de-sigmar', 'nonne-de-sigmar'] },
   repurgateurs: { meneur: 'capitaine-repurgateur', unites: ['repurgateur-5e', 'pretre-guerrier-5e', 'flagellant-5e', 'fanatique-religieux', 'chien-de-chasse'] },
   'culte-des-possedes': { meneur: 'sorcier-du-chaos', unites: ['possede', 'mutant', 'ame-damnee', 'cultiste-du-chaos', 'gor'] },

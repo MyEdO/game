@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import type { CastableSpell } from './ai/contrat';
 import { emptyScene, Scene } from './scene';
-import { Combatant } from '../../engine/types';
+import { CHAR_KEYS, type Combatant } from '../../engine/types';
 import { doctrines, type SpellData } from '../../data';
 import { FICHE_DE_TEST, blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
@@ -11,6 +11,9 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { RANGEES_DE_REGLE } from '../../engine/ruleRefs';
 import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
+import { tableTotale } from '../../lib/tableTotale';
+
+const MOYENNES = tableTotale(CHAR_KEYS, () => 30);
 
 /** Projectile magique RÉSOLU minimal (`CastableSpell`) — `range` en cases (null = pas de gate). */
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
@@ -41,7 +44,7 @@ describe('IA — respecte la Ligne de Vue au tir (LDB 13 l.114)', () => {
   });
   it('que personne ne voit, sa marche finie, il joue à son gré le geste qui le sert, sinon il s’arrête (CRB 027 l.31)', () => {
     const geste = (op: object) => ({ gesteId: 'regles/se-cacher', geste: { flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } } }) as never;
-    const joue = (offerts: never[]) => chooseEnemyAction({ enemy: enemy(), heroes: [hero(6)], scene: scene(8, { '3,0': 'mur' }), env: { blocked: new Set() }, movement: 0, perceived: () => new Set(), manoeuvresSurSoiOffertes: [], spells: [], gestesOfferts: offerts });
+    const joue = (offerts: never[]) => chooseEnemyAction({ enemy: enemy({ characteristics: MOYENNES }), heroes: [{ ...hero(6), characteristics: MOYENNES }], scene: scene(8), env: { blocked: new Set() }, movement: 0, perceived: () => new Set(), manoeuvresSurSoiOffertes: [], spells: [], gestesOfferts: offerts });
     expect(joue([geste({ op: 'effetDurable', effet: 'tapi', finDeRencontre: true, passive: [{ op: 'inapercu', forme: 'tapi' }] })])).toEqual({ kind: 'gesteOffert', gesteId: 'regles/se-cacher' });
     expect([joue([]), joue([geste({ op: 'narrative', texte: 'Rien.' })])]).toEqual([{ kind: 'fin' }, { kind: 'fin' }]);
   });

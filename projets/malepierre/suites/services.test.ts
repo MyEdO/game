@@ -201,7 +201,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
   /** Chaque lieu qui recrute, le service qui l'offre, s'il l'offre sans que la bande le tienne, les métiers de ses recrues, et son franc-tireur. */
   const RECRUTEURS = [
     ['bourg', 'recruteur', true, ['chasseur', 'duelliste', 'eclaireur', 'medecin', 'soldat', 'voleur'], []], ['coupe-gorges', 'recruteur', true, Array(4).fill('hors-la-loi'), []],
-    ['geoles', 'recruteur', false, Array(4).fill('hors-la-loi'), ['geolier-a-louer']], ['petit-moot', 'recruteur', false, [], ['halfling-a-louer']],
+    ['geoles', 'recruteur', false, Array(4).fill('hors-la-loi'), []], ['petit-moot', 'recruteur', false, [], ['halfling-a-louer']],
     ['amphitheatre', 'recruteur', false, Array(3).fill('gladiateur'), ['gladiateur-a-louer']], ['porte-sud', 'recruteur', false, ['soldat', 'soldat', 'spadassin', 'spadassin'], []],
     ['palais', 'intendant', false, [], ['chevalier-solitaire']], ['quartier-nain', 'armurerie', false, [], ['tueur-de-trolls-a-louer']], ['baraquements', 'forge', false, [], ['ogre-a-louer']],
     ['bibliotheque', 'erudit', false, [], ['mage-a-louer']], ['marchands', 'magasin', false, [], ['eclaireur-elfe']],

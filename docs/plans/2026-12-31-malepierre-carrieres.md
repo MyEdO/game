@@ -1,5 +1,7 @@
 # Les carrières de Malepierre : le plan
 
+Ticket: #7875
+
 Demande de laurent, 31 décembre 2026 (#7875, PR #8060) : des carrières propres à Malepierre, avec leur matériel, leurs archétypes et leurs plans, et seulement des Compétences et des Talents qui servent.
 
 ## En bref
@@ -39,7 +41,7 @@ Les Talents vont donc plutôt bien : presque tous jouent en combat. Ce sont les 
 | Athlétisme, Escalade | Sauts, murs et étages des ruines |
 | Discrétion, Perception | Se cacher, repérer, éviter une poursuite ; Perception fait aussi six des neuf fouilles qui demandent un jet |
 | Pistage | Suivre une bande sur la carte |
-| Guérison | Soigner pendant et après la bataille |
+| Guérison | Soigner pendant et après la bataille ; les bêtes de la bande se soignent par Soin aux animaux |
 | Focalisation, Langue (Magick), Prière | Sorts, bénédictions et miracles |
 | Dressage, Emprise sur les animaux | Actions de combat contre les bêtes |
 | Marchandage, Évaluation, Ragot | Prix du marché, valeur d'un objet, recherche d'un vendeur ou d'une recrue |
@@ -52,13 +54,12 @@ Les Talents vont donc plutôt bien : presque tous jouent en combat. Ce sont les 
 | Emprise sur les animaux | Ramener le chien des gravats (c'est Commandement aujourd'hui) |
 | Escalade | Descendre au puits qui luit |
 | Orientation | Trouver les catacombes et revenir des galeries |
-| Savoir | Une seule spécialité par usage : Théologie à la chapelle et aux tombes, Magie au laboratoire |
-| Métier | Poudre à l'atelier, Poisons au laboratoire, Forge à la forge |
-| Intuition, Charme ou Intimidation | Faire parler le vagabond, au choix |
-| Résistance | Vider le filon sans trop s'exposer à la corruption |
-| Piégeage | Piéger les abords du camp avant une attaque (demande du code, voir plus bas) |
+| Savoir | Magie, pour fouiller le laboratoire |
+| Métier | Explosifs, à l'atelier à poudre |
+| Intuition | Lire le vagabond et trouver ce qu'il cache |
+| Piégeage | Piéger les abords du camp avant une attaque, avec les pièges de la 5e (#8113) ; les carrières l'offrent déjà |
 
-Ces compétences quittent les carrières de Malepierre, faute d'y avoir leur place : Divertissement, Musicien, Représentation, Art, Pari, Résistance à l'alcool, Conduite d'attelage, Signes secrets, Soin aux animaux, Subornation, Recherche, Natation, Escamotage, Survie en extérieur, et les Langues autres que le Magick.
+Ces compétences quittent les carrières de Malepierre, faute d'y avoir leur place : Divertissement, Musicien, Représentation, Art, Pari, Résistance à l'alcool, Conduite d'attelage, Signes secrets, Subornation, Recherche, Natation, Escamotage, Survie en extérieur, et les Langues autres que le Magick.
 
 ### Les Talents
 
@@ -66,7 +67,7 @@ Ces compétences quittent les carrières de Malepierre, faute d'y avoir leur pla
 | --- | --- |
 | Servent déjà | Les Talents de combat, de tir, de magie et de foi ; Négociateur au marché ; Pansement de fortune et Chirurgie pour les soins ; Grimpeur ; Vigilance contre la surprise ; Inébranlable contre les armes à poudre |
 | Serviront avec les fouilles ci-dessus | Effraction (Crochetage), Sens de l'orientation, Savant, Doué en calcul (Évaluation), Flairer les ennuis (Intuition) |
-| Devraient servir et demandent du code | Sixième sens : sentir l'embuscade avant qu'elle tombe. Sens aiguisé : aider la fouille. Discret : filer une bande sans être vu. Lire/Écrire : tirer parti d'un livre trouvé. Trappeur : les pièges du camp |
+| Devraient servir et demandent du code | Sixième sens : sentir l'embuscade avant qu'elle tombe. Sens aiguisé : aider la fouille. Discret : filer une bande sans être vu. Lire/Écrire : tirer parti d'un livre trouvé. Trappeur : les pièges du camp (#8113), déjà offert au Coureur de ruines |
 | Quittent les carrières | Savoir-vivre, Visions sacrées, Insignifiant, Maîtrise des dés, Artiste, Magnum opus, Linguistique, Faire la manche |
 
 ## Les règles communes
@@ -89,7 +90,7 @@ Ces compétences quittent les carrières de Malepierre, faute d'y avoir leur pla
 - Chaque objet se porte, s'emploie ou se consomme en jeu. Plus de clef, de bourse ou de chope qui ne servent qu'à cocher.
 - Chaque objet s'achète dans la cité ou au camp de la bande. Un objet trouvé en fouille coche aussi.
 - Un rang mêle une pièce chère (arme ou armure), une pièce moyenne et des objets bon marché. Les cases bon marché se cochent dès les premières semaines, les autres se gagnent.
-- Le matériel propre à la cité y entre : corde et grappin, lame suintante, marteau de Sigmar, filet eshin, bombe fumigène, étendard, cor de guerre.
+- Le matériel propre à la cité y entre : corde et grappin, lame suintante, marteau de Sigmar, filet eshin, bombe fumigène, cor de guerre.
 
 ## Les douze archétypes
 
@@ -97,7 +98,7 @@ Un archétype dit quoi acheter en premier. Il vaut pour les huit bandes, et chaq
 
 | Archétype | Son rôle | Compétences | Talents, du rang 1 au rang 4 | Matériel visé |
 | --- | --- | --- | --- | --- |
-| Meneur | Tient la bande et frappe avec elle | Commandement, Corps à corps, Calme | Présence imposante, Cœur vaillant, Seigneur de guerre, Exaltant | Bonne lame, plastron, cor de guerre, étendard |
+| Meneur | Tient la bande et frappe avec elle | Commandement, Corps à corps, Calme | Présence imposante, Cœur vaillant, Seigneur de guerre, Exaltant | Bonne lame, plastron, cor de guerre, pistolet |
 | Lame | Tue au contact | Corps à corps, Esquive, Athlétisme | Guerrier né, Frappe blessante, Maniement de deux armes, Assaut féroce | Deux armes, mailles |
 | Rempart | Tient une rue ou une porte | Corps à corps, Résistance, Calme | Coude-à-coude, Porte-bouclier, Robuste, Inébranlable | Bouclier, plastron, heaume |
 | Tireur | Tue de loin, depuis un étage | Projectiles, Perception, Escalade | Tir précis, Rechargement rapide, Tireur d'élite, Tir mortel | Arc, arbalète ou arquebuse, munitions |
@@ -108,7 +109,7 @@ Un archétype dit quoi acheter en premier. Il vaut pour les huit bandes, et chaq
 | Prieur | Bénit et frappe | Prière, Corps à corps, Calme | Béni, Invocation, Âme pure, Haine sacrée | Marteau, symbole, livre saint |
 | Soigneur | Remet les blessés debout | Guérison, Perception, Calme | Pansement de fortune, Chirurgie, Imperturbable, Chanceux | Bandages, herbes, potions |
 | Fourrageur | Fouille mieux, vend plus cher | Perception, Évaluation, Marchandage | Chanceux, Négociateur, Flairer les ennuis, Effraction | Pied-de-biche, lanterne, corde |
-| Maître des bêtes | Mène chiens, rats, loups ou squigs | Emprise sur les animaux, Dressage, Intimidation | Menaçant, Cœur vaillant, Dur à cuire, Présence imposante | Fouet, filet, arme d'hast |
+| Maître des bêtes | Mène chiens, rats, loups ou squigs | Emprise sur les animaux, Dressage, Soin aux animaux, Intimidation | Menaçant, Cœur vaillant, Dur à cuire, Présence imposante | Fouet, filet, arme d'hast |
 
 **Une bande équilibrée** tient un Meneur, deux ou trois hommes au contact, un ou deux tireurs, une Ombre ou un Éclaireur, un Fourrageur et de quoi soigner. Ces deux derniers manquent partout aujourd'hui.
 
@@ -140,27 +141,27 @@ Les Compétences marquées « + » s'ajoutent à celles des rangs d'avant. L'éq
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
 | 1. Chef de coin | Commandement, Corps à corps (Base), Calme, Esquive, Intimidation, Perception | Guerrier né, Coude-à-coude, Menaçant | CC, FM, Soc | Arme simple, dague, veste de cuir |
-| 2. Capitaine de rue | + Résistance, Marchandage, Projectiles (Poudre noire) | Présence imposante, Cœur vaillant, Combat instinctif | + E | Plastron, bouclier, cor de guerre, bandages |
-| 3. Capitaine d'aventure | + Charme, Pistage | Seigneur de guerre, Frappe blessante, Vigilance | + I | Heaume, pistolet, balles et poudre, étendard, corde et grappin |
-| 4. Maître d'un quartier | + Évaluation | Exaltant, Inébranlable | + F | Épée bâtarde, brassards, jambières d'acier, lanterne, patte de lapin, potion de guérison |
+| 2. Capitaine de rue | + Résistance, Marchandage, Projectiles (Poudre noire) | Présence imposante, Cœur vaillant, Combat instinctif | + E | Plastron, bouclier ou couteau de lancer, cor de guerre, bandages |
+| 3. Capitaine d'aventure | + Charme, Pistage | Seigneur de guerre, Frappe blessante, Vigilance | + I | Heaume, pistolet, balle et poudre, lanterne, corde et grappin |
+| 4. Maître d'un quartier | + Évaluation | Exaltant, Inébranlable | + F | Fumigène, brassards, jambières d'acier, carte de Mordheim, patte de lapin, cataplasme de guérison |
 
 ### Champion (Lame)
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Bras fort | Corps à corps (Base), Esquive, Athlétisme, Calme, Résistance, Intimidation | Guerrier né, Combat instinctif, Dur à cuire | CC, F, E | Arme simple, veste de cuir |
-| 2. Champion | + Corps à corps (Deux mains), Escalade, Commandement | Frappe blessante, Coup puissant, Robuste | + Ag | Chemise de mailles, dague, calotte de cuir, bandages |
-| 3. Lame de la bande | + Perception, Projectiles (Lancer) | Maniement de deux armes, Assaut féroce, Riposte | + I | Épée bâtarde, brassards, heaume, couteaux de lancer, corde et grappin |
-| 4. Légende des ruines | + Charme | Impitoyable, Réflexes foudroyants | + FM | Plastron, jambières d'acier, grande hache, patte de lapin, potion de guérison, lanterne |
+| 1. Bras fort | Corps à corps (Base, Armes d'hast, Deux mains au choix), Esquive, Athlétisme, Calme, Résistance, Intimidation | Guerrier né, Combat instinctif, Dur à cuire | CC, F, E | Arme simple, veste de cuir |
+| 2. Champion | + Commandement, Escalade, Projectiles (Lancer) | Frappe blessante, Coup puissant, Robuste | + Ag | Chemise de mailles, dague, calotte de cuir, bandages |
+| 3. Lame de la bande | + Perception, Guérison | Maniement de deux armes, Assaut féroce, Riposte | + I | Épée bâtarde, brassards, heaume, couteau de lancer, corde et grappin |
+| 4. Légende des ruines | + Charme | Impitoyable, Réflexes foudroyants | + FM | Plastron, jambières d'acier, crampons, patte de lapin, cataplasme de guérison, lanterne |
 
 ### Homme d'armes (Rempart, ou Lame)
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
 | 1. Piétaille | Corps à corps (Base), Corps à corps (Armes d'hast), Esquive, Résistance, Calme, Athlétisme | Coude-à-coude, Guerrier né, Infatigable | CC, E, F | Arme simple, calotte de cuir |
-| 2. Homme d'armes | + Intimidation, Perception, Escalade | Porte-bouclier, Dur à cuire, Combat instinctif | + FM | Bouclier, veste de cuir, dague, bandages |
+| 2. Homme d'armes | + Intimidation, Perception, Escalade | Porte-Bouclier, Dur à cuire, Combat instinctif | + FM | Bouclier ou corde et grappin, veste de cuir, dague, bandages |
 | 3. Vieux soldat | + Commandement, Guérison | Robuste, Inébranlable, Frappe blessante | + I | Chemise de mailles, heaume, hallebarde, crampons, lanterne |
-| 4. Sergent | + Marchandage | Très résistant, Assaut féroce | + Ag | Plastron, brassards, jambières d'acier, grand bouclier, potion de guérison, patte de lapin |
+| 4. Sergent de bande | + Marchandage | Très résistant, Assaut féroce | + Ag | Plastron, brassards, jambières d'acier, bouclier (grand) ou fumigène, cataplasme de guérison, patte de lapin |
 
 ### Arquebusier (Tireur)
 
@@ -168,37 +169,37 @@ Le plan se décline en arquebuse, arbalète et arc.
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Tireur novice | Projectiles (son arme), Perception, Esquive, Calme, Escalade, Corps à corps (Base) | Tireur de précision, Rechargement rapide, Tireur embusqué | CT, I, Ag | Arbalète ou arc, munitions |
-| 2. Arquebusier | + Athlétisme, Discrétion, Métier (Poudre) | Tir précis, Artilleur, Tir rapide | + FM | Arquebuse, balles et poudre, veste de cuir, dague |
+| 1. Tireur novice | Projectiles (Poudre noire, Arbalète, Arc au choix), Perception, Esquive, Calme, Escalade, Corps à corps (Base) | Tireur de précision, Rechargement rapide, Tireur embusqué | CT, I, Ag | Dague, arbalète et carreau ou arc et flèche ou arquebuse et balle et poudre |
+| 2. Arquebusier | + Athlétisme, Discrétion (Urbaine), Métier (Explosifs) | Tir précis, Artilleur, Tir rapide | + FM | Arquebuse, balle et poudre, veste de cuir, arme simple |
 | 3. Franc-tireur | + Évaluation, Résistance | Tireur d'élite, Tir sûr, Grimpeur | + E | Corde et grappin, calotte de cuir, pistolet, bandages, lanterne |
-| 4. Œil de la bande | + Commandement | Tir mortel, Réflexes foudroyants | + CC | Poudre améliorée, chemise de mailles, bombe fumigène, patte de lapin, potion de guérison, crampons |
+| 4. Œil de la bande | + Commandement | Tir mortel, Réflexes foudroyants | + CC | Poire de poudre noire améliorée ou chausse-trappes, chemise de mailles, fumigène, crampons, cataplasme de guérison, patte de lapin |
 
 ### Rôdeur des toits (Ombre)
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
 | 1. Monte-en-l'air | Discrétion (Urbaine), Escalade, Athlétisme, Crochetage, Corps à corps (Base), Esquive | Grimpeur, Combat déloyal, Chat de gouttière | Ag, I, CC | Dague, pied-de-biche |
-| 2. Rôdeur des toits | + Perception, Projectiles (Lancer), Évaluation | Pas de côté, Effraction, Chanceux | + Dex | Outils de crochetage, couteaux de lancer, veste de cuir, corde et grappin |
-| 3. Coupe-jarret | + Intimidation, Calme | Frappe précise, Souplesse féline, Feinte | + CT | Main gauche, calotte de cuir, bombe fumigène, jambières de cuir, bandages |
-| 4. Fantôme de la cité | + Marchandage | Maniement de deux armes, Frappe blessante | + F | Cape elfique, arbalète de poing, carreaux, lanterne, patte de lapin, potion de guérison |
+| 2. Rôdeur des toits | + Perception, Projectiles (Lancer), Évaluation | Pas de côté, Effraction, Chanceux | + Dex | Outils de crochetage, couteau de lancer, veste de cuir, corde et grappin |
+| 3. Coupe-jarret | + Intimidation, Calme | Frappe précise, Souplesse féline, Feinte | + CT | Main gauche, calotte de cuir, fumigène, jambières de cuir, bandages |
+| 4. Fantôme de la cité | + Marchandage | Maniement de deux armes, Frappe blessante | + F | Cape elfique, arbalète de poing, carreau, lanterne, patte de lapin, cataplasme de guérison |
 
 ### Coureur de ruines (Éclaireur)
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Guetteur | Perception, Pistage, Discrétion (Urbaine), Escalade, Projectiles (Arc), Esquive | Vigilance, Fuite !, Grimpeur | I, Ag, CT | Arc court, flèches |
-| 2. Coureur de ruines | + Athlétisme, Orientation, Corps à corps (Base) | Tireur de précision, Sens de l'orientation, Pas de côté | + E | Arc, veste de cuir, lanterne, corde et grappin |
-| 3. Guide des quartiers | + Ragot, Intuition | Tir précis, Flairer les ennuis, Vivacité | + FM | Carte de la cité, calotte de cuir, jambières de cuir, bandages, dague |
-| 4. Celui qui connaît les caves | + Commandement | Tireur d'élite, Dur à cuire | + CC | Chemise de mailles, chausse-trappes, bombe fumigène, patte de lapin, potion de guérison, crampons |
+| 1. Guetteur | Perception, Pistage, Discrétion (Urbaine), Escalade, Projectiles (Arc), Esquive | Vigilance, Fuite !, Grimpeur | I, Ag, CT | Arc court, flèche |
+| 2. Coureur de ruines | + Athlétisme, Orientation, Corps à corps (Base), Piégeage | Tireur de précision, Sens de l'orientation, Pas de côté | + E | Arc, veste de cuir, lanterne, corde et grappin |
+| 3. Guide des quartiers | + Ragot, Intuition | Tir précis, Flairer les ennuis, Vivacité, Trappeur | + FM | Carte de Mordheim, calotte de cuir, jambières de cuir, bandages, dague, piège à homme |
+| 4. Celui qui connaît les caves | + Commandement | Tireur d'élite, Dur à cuire | + CC | Chemise de mailles, chausse-trappes, fumigène, crampons, cataplasme de guérison, patte de lapin |
 
 ### Recrue (Rempart, ou Fourrageur)
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Bouche à nourrir | Corps à corps (Base), Esquive, Perception, Évaluation, Marchandage, Résistance | Chanceux, Coude-à-coude, Fuite ! | CC, E, I | Arme simple, sac |
-| 2. Fouilleur | + Crochetage, Ragot, Guérison | Négociateur, Pansement de fortune, Dur à cuire | + Int | Pied-de-biche, lanterne, calotte de cuir, bouclier |
-| 3. Chef de fouille | + Athlétisme, Savoir (Magie) | Flairer les ennuis, Effraction, Guerrier né | + Soc | Veste de cuir, corde et grappin, herbes, bandages, dague |
-| 4. Intendant | + Commandement | Chirurgie, Doué en calcul | + FM | Chemise de mailles, heaume, patte de lapin, potion de guérison, carte de la cité, pistolet |
+| 1. Bouche à nourrir | Corps à corps (Base), Projectiles (Arc), Esquive, Perception, Évaluation, Marchandage, Résistance | Chanceux, Coude-à-coude, Fuite ! | CC, E, I | Arme simple, sac |
+| 2. Fouilleur | + Crochetage, Ragot, Guérison, Soin aux animaux | Négociateur, Pansement de fortune, Dur à cuire | + Int | Pied-de-biche, lanterne, calotte de cuir, bouclier |
+| 3. Chef de fouille | + Athlétisme, Savoir (Magie) | Flairer les ennuis, Effraction, Guerrier né | + Soc | Veste de cuir, corde et grappin, assortiment d'herbes, bandages, dague |
+| 4. Intendant | + Commandement | Chirurgie, Doué en calcul | + FM | Chemise de mailles, heaume, patte de lapin, cataplasme de guérison, carte de Mordheim, crampons |
 
 ### Deux plans détaillés
 
@@ -217,7 +218,7 @@ Le plan se décline en arquebuse, arbalète et arc.
 | --- | --- | --- |
 | 1 (6 achats) | Chanceux ; Perception ; Évaluation ; Initiative ; Marchandage ; Endurance | Lanterne, pied-de-biche, calotte, bouclier |
 | 2 (7 achats) | Négociateur ; Pansement de fortune ; Marchandage ; Crochetage ; Guérison ; Int ; Initiative | Bandages, corde et grappin, herbes, dague, veste |
-| 3 (8 achats) | Flairer les ennuis ; Effraction ; Perception ; Marchandage ; Évaluation ; Soc ; Int ; Esquive | Potion, carte de la cité, patte de lapin, heaume, mailles, pistolet |
+| 3 (8 achats) | Flairer les ennuis ; Effraction ; Perception ; Marchandage ; Évaluation ; Soc ; Int ; Esquive | Potion, carte de la cité, patte de lapin, heaume, mailles, crampons |
 | 4 | Chirurgie ; Doué en calcul ; puis Marchandage, Perception et Guérison | Ce que la bande trouve de mieux |
 
 ## L'ordre du travail

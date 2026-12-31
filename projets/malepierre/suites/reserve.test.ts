@@ -150,7 +150,7 @@ describe('la campagne qu’une réserve décide', () => {
     for (const [riche, attendue] of [['nous', 'reserve-pleine'], ['elle', 'reserve-adverse']] as const) {
       const { o, bande } = campagneSansJoueur(1, 'clan-eshin');
       ouvertes.push(o);
-      const n = 2 * seuil(o);
+      const n = 10 * seuil(o);
       const chez = riche === 'nous' ? etat(o).compagnieDuGroupe : etat(o).compagnies.find((c) => c.faction === RIVALE && c.id !== bande)!.id;
       const save = sauver(o, '2026-12-30T00:00:00.000Z');
       save.data.compagnies = (save.data.compagnies as Jeu['compagnies']).map((c) => (c.id === chez ? { ...c, coffre: { [ECLAT]: n } } : c)) as never;

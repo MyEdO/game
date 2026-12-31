@@ -76,6 +76,13 @@ describe('qui s’infiltre se place hors de vue (MyEdO/game#5215)', () => {
     expect(de('c1').pos!.x).toBe(MUR + 1);
     expect(de('c2').pos!.x).toBeGreaterThanOrEqual(20);
   });
+
+  it('ceux que le jeu mène s’infiltrent ensemble : le second se pose à côté du premier', () => {
+    const { de } = muree(['c1', 'c2']);
+    const [tete, suite] = ADVERSES.map((id) => de(id).pos!);
+    expect(tete.x).toBe(MUR + 1);
+    expect(Math.max(Math.abs(suite.x - tete.x), Math.abs(suite.y - tete.y))).toBe(1);
+  });
 });
 
 describe('le placement avant le premier tour (MyEdO/game#7875)', () => {

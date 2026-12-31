@@ -95,7 +95,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('la fiche sépare l’expérience de l’argent : Progression mène étape par étape au rang suivant, Achats dit le quartier et le prix de chaque objet', () => {
-    const p = retouchee(enVille('bande-de-mordheim', 'soldat'), ({ data }) => { data.party[1].xp = 150; });
+    const p = retouchee(enVille('bande-de-mordheim', 'homme-d-armes'), ({ data }) => { data.party[1].xp = 150; });
     p.clic(`${EN_SCENE} [data-membre-en-scene="${p.gardee()!.party[1].id}"], ${EN_SCENE} .gs-membre:nth-of-type(2)`);
     p.clic('.gs-fiche [data-onglet-de-fiche="progression"]');
     const etapes = () => p.tous('.gs-fiche .gs-plan .gs-etape');
@@ -112,7 +112,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('« Leurs besoins » : chaque chose sous le lieu qui la vend, avec qui la veut', () => {
-    const p = enVille('bande-de-mordheim', 'soldat');
+    const p = enVille('bande-de-mordheim', 'homme-d-armes');
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
     p.clic('.gs-compagnie [data-besoins="tous"]');
     const choses = () => p.tous('.gs-besoins .gs-voulu[data-besoins]');

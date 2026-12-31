@@ -80,7 +80,8 @@ describe('le plan d’un membre', () => {
       expect(ventes.filter((v) => v.camp).every((v) => camp === undefined || v.lieu === camp), id).toBe(true);
     }
     const vue = achatsEnScene(etat(o), homme.id)!;
-    expect(vue.rangs.flatMap((r) => r.achats.map((a) => [a.cle, a.plusTard]))).toEqual(rangs.flatMap((r) => r.objets.map((x) => [`achat/${x.id}`, r.niveau > (homme.careerLevel ?? 1)])));
+    const coches = progressionEnScene(etat(o), homme.id)!.objets.map((a) => a.cle);
+    expect(vue.rangs.flatMap((r) => r.achats.map((a) => [a.cle, a.plusTard]))).toEqual(rangs.flatMap((r) => r.objets.map((x) => [`achat/${x.id}`, r.niveau > (homme.careerLevel ?? 1) && !coches.includes(`achat/${x.id}`)])));
     const autre = vue.rangs.flatMap((r) => r.achats)[1].cle;
     expect(achatsEnScene(etat(o), homme.id, autre)!.choisi!.cle).toBe(autre);
     expect(achatsEnScene(etat(o), homme.id, 'achat/rien-de-tel')!.choisi!.cle, 'une chose qu’il n’attend pas').toBe(vue.choisi!.cle);
@@ -104,15 +105,14 @@ describe('la prime', () => {
   it('ce qui manque à un homme à gages se verse d’un geste, à Achats comme aux besoins : il a l’objet, la bande a payé', () => {
     const o = bandeDe('bande-de-mordheim');
     const [id, vise] = auCamp(o, (_, h) => tientSaBourse(etat(o), h)), homme = () => membres(o).find((h) => h.id === id)!, sesSous = (gold: number, siens: number) => retoucher(o, (h) => ({ items: h.items?.map((i) => (i.money ? { ...i, money: { gold: h.id === id ? siens : gold, silver: 0, brass: 0 } } : i)) }));
+    sesSous(0, 0);
+    expect(achatsEnScene(etat(o), id, vise)!.choisi!.geste!.refus).toBeTruthy();
     sesSous(300, 0);
     const { geste } = achatsEnScene(etat(o), id, vise)!.choisi!, objet = vise.replace('achat/', '');
     expect(geste).toMatchObject({ nom: 'Verser une prime', refus: null, jeu: { type: 'verserUnePrime', args: [id, objet] } });
     const pot = () => toBrass(bourseDeLaCompagnie(etat(o), etat(o).compagnieDuGroupe)), avant = pot();
     o.partie.envoyer(geste!.jeu as never);
     expect([homme().items!.some((i) => i.trappingId === objet), avant - pot()]).toEqual([true, toBrass(geste!.prix!)]);
-    sesSous(0, 0);
-    const autre = achatsEnScene(etat(o), id)!.rangs.flatMap((r) => r.achats).find((a) => a.ou?.nom === 'Votre camp')!;
-    expect(achatsEnScene(etat(o), id, autre.cle)!.choisi!.geste!.refus).toBeTruthy();
   }, 60_000);
 });
 

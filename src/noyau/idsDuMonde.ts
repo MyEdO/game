@@ -4,8 +4,8 @@
  *  du `battle` courant. Les compteurs voyagent dans la save et dans l'instantané coop. Seul l'hôte
  *  les écrit. L'id d'un héros de roster vient de l'entropie de la plateforme, que l'hôte passe à `engagerLeHeros`
  *  (`hote/roster.ts`). */
-import { GENRES_D_ID, idDuGenre, parOrdreDeForge, type FabriqueDId, type GenreDId } from '../engine/fabriqueDId';
-import { prefixeDId } from '../lib/idDeHerosDuRoster';
+import { GENRES_D_ID, idDuGenre, type FabriqueDId, type GenreDId } from '../engine/fabriqueDId';
+import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import type { EtatDeJeu } from './etat';
 import type { Get, PatchDeFlux, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -43,20 +43,22 @@ function reprendreLesIds<T>(valeur: T, enId: (texte: string) => string): T {
 export const auCompteurDuMonde = <T>(valeur: T, prochainId: number): T => reprendreLesIds(valeur, (texte) =>
   texte.replace(IDS_HORS_DU_MONDE, (_id, genre: string, rang: string) => `${genre}-${Number(rang) - RANG_HORS_DU_MONDE + prochainId}`));
 
-const OBJETS = new RegExp(`\\b${prefixeDId('it')}(?!1\\d{12}\\b)\\d+\\b`, 'g');
+/** Les ids que forgent un achat, un engagement et une mutation. */
+const DU_COMPTEUR = new RegExp(`\\b(?:it|trait|${GENRE_DU_HEROS})-(?!1\\d{12}\\b)\\d+\\b`, 'g');
+const rangDe = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1));
 
-/** Le texte JSON `json`, ses objets du monde désignés par leur rang dans `objets`, leurs ids dans leur ordre de forge (`parOrdreDeForge`) : deux états qui ne diffèrent que
+/** Le texte JSON `json`, ses ids du monde désignés par leur rang dans `ids`, dans leur ordre de forge : deux états qui ne diffèrent que
  *  par le compteur dont ils ont forgé les leurs donnent le même. PUR. MyEdO/game#7989 */
-export function sansLeCompteurDesObjets(json: string): { json: string; objets: readonly string[] } {
-  const objets = [...new Set(json.match(OBJETS))].sort(parOrdreDeForge);
-  const rangs = new Map(objets.map((id, i) => [id, `it#${i}`]));
-  return { json: json.replace(OBJETS, (id) => rangs.get(id)!), objets };
+export function sansLeCompteurDesIds(json: string): { json: string; ids: readonly string[] } {
+  const ids = [...new Set(json.match(DU_COMPTEUR))].sort((a, b) => rangDe(a) - rangDe(b));
+  const rangs = new Map(ids.map((id, i) => [id, `${id.slice(0, id.lastIndexOf('-'))}#${i}`]));
+  return { json: json.replace(DU_COMPTEUR, (id) => rangs.get(id)!), ids };
 }
 
-/** `valeur`, clés comprises, chaque objet de `de` repris sous l'id de même rang de `vers`. PUR. MyEdO/game#7989 */
-export function auxObjets<T>(valeur: T, de: readonly string[], vers: readonly string[]): T {
+/** `valeur`, clés comprises, chaque id de `de` repris sous celui de même rang de `vers`. PUR. MyEdO/game#7989 */
+export function auxIds<T>(valeur: T, de: readonly string[], vers: readonly string[]): T {
   const repris = new Map(de.map((id, i) => [id, vers[i]!]));
-  return reprendreLesIds(valeur, (texte) => texte.replace(OBJETS, (id) => repris.get(id) ?? id));
+  return reprendreLesIds(valeur, (texte) => texte.replace(DU_COMPTEUR, (id) => repris.get(id) ?? id));
 }
 
 /** Le plus grand rang d'id du monde (`idDuGenre`) que `valeur` porte, 0 sans aucun. */

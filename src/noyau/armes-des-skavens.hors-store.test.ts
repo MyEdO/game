@@ -7,6 +7,8 @@ import { fixtureText } from '../i18n/fixtureText';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { findTrappingById } from '../data';
 import { MINUTES_PER_DAY } from '../engine/clock';
+import { stacks } from '../engine/conditions';
+import { hasTrait } from '../engine/traits/dispatch';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -23,9 +25,10 @@ import { incomingAttackLines } from '../engine/ops/passifs';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { corruptionsDues } from './corruptionDue.testkit';
 import { draineEtapes, jouerLaFrappe, type PoseDe } from './cascade.testkit';
-import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
+import { combatReduit, heroDuDuel, reluDans } from './combatDeTest.testkit';
 import { firedWeapon } from './combat/arme';
 import { openAttackCascade } from './combat/attaque';
 import { firedAttackBlock } from './combat/environnement';
@@ -261,4 +264,21 @@ describe('Ce qui touche', () => {
     };
     expect([exposes([]), exposes([{ id: 'mort-vivant' }])]).toEqual([[true, true], [true, false]]);
   });
+});
+
+describe('Le breuvage skaven (LRCC 21 l.308-321)', () => {
+  /** Ce que boit un héros humain, le tableau à `jet` : ses États, sa Haine, son Trait Frénésie, et s'il enrage. */
+  const boire = (jet: number) => {
+    const banc = ouvrirLeBanc({ cadence: 'manuel', catalogue: jeu('lrcc') }), g = banc.getState, cat = g().catalogue;
+    const { H } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), items: [{ ...garanti(itemFromTrappingById('breuvage-skaven', idsDeTest, undefined, undefined, cat), 'breuvage-skaven', 'Breuvage'), uid: 'breuvage' }] }], 1);
+    lesDesA(5, jet, () => { expect(g().utiliserLObjet('breuvage')).not.toBe(false); draineEtapes(g); });
+    const lui = reluDans(g, H[0]), psy = (id: string) => !!lui.psychTraits?.some(({ type }) => type === id);
+    return { empoisonne: stacks(lui, 'empoisonne', cat), haine: psy('haine'), frenesie: hasTrait(lui.traits, 'frenesie', cat), enrage: !!lui.activeEffects?.some((e) => e.effectId === 'enrage') };
+  };
+
+  it.each([
+    [1, { empoisonne: 2, haine: false, frenesie: false, enrage: false }], [29, { empoisonne: 2, haine: false, frenesie: false, enrage: false }],
+    [30, { empoisonne: 0, haine: true, frenesie: false, enrage: false }], [60, { empoisonne: 0, haine: false, frenesie: true, enrage: false }],
+    [90, { empoisonne: 0, haine: false, frenesie: false, enrage: true }],
+  ])('sur %i au tableau', (jet, attendu) => expect(boire(jet)).toEqual(attendu));
 });

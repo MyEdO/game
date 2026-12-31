@@ -3,6 +3,9 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import { activityById } from '../../../src/engine/activities';
+import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
+import { opsAuxFaces } from '../../../src/engine/opsAuxDes.testkit';
+import { contratDe } from '../../../src/engine/gages';
 import { cibleAtteinte } from '../../../src/engine/postesDEtape';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
@@ -203,6 +206,31 @@ describe('le matériel et la fouille (MyEdO/game#5215)', () => {
       donner();
       expect(cible(o, activite)).toBe(avec);
     });
+
+  it('le plan des catacombes vaut un dé de plus à chaque fouille tant que la bande le garde, un second n’y ajoute rien', () => {
+    const o = campagne(), des = () => fouilleAVenir(o.partie.etat(), o.partie.etat().worldMap!.places.find((p) => p.id === 'fosse')!, o.partie.etat().compagnieDuGroupe)!.des;
+    const avant = des(), donner = () => jouerLesOps(o, [{ op: 'giveTrapping', objet: { id: 'plan-des-catacombes' } }], 'heros');
+    for (let n = 0; n < 2; n++) {
+      donner();
+      for (const { uid } of chef(o).items!.filter((i) => i.trappingId === 'plan-des-catacombes' && !i.equipped)) o.partie.etat().equiperLObjet(uid, true);
+      expect(des()).toBe(avant + 1);
+    }
+    for (const h of o.partie.etat().party) h.items = h.items?.filter((i) => i.trappingId !== 'plan-des-catacombes');
+    expect(des()).toBe(avant);
+  });
+
+  it('la Descente dans la Fosse garde un homme sur trois, les autres en remontent deux à sept éclats ; le Culte des Possédés, toujours sept', () => {
+    const catalogue = composerLeJeu(JEU.composition), { flow } = activityById('descente-dans-la-fosse' as never, catalogue)!;
+    if (flow?.kind !== 'si') throw new Error('la Descente se lit selon la faction');
+    const descend = (branche: typeof flow.alors, face: number, eclats = 0) => {
+      if (branche.kind !== 'effet' || branche.effet.type !== 'ops') throw new Error('la Descente se joue en ops');
+      const c = combattantDeTest({ items: [] });
+      opsAuxFaces(c, branche.effet.ops, { idNeuf: idsDeTest, auteurId: null, catalogue }, (de) => (de.plus ? eclats : face));
+      return c.dead ? 'mort' : (c.items ?? []).filter((i) => i.trappingId === 'malepierre-brute').reduce((n, i) => n + (i.qty ?? 1), 0);
+    };
+    expect([descend(flow.sinon!, 1, 2), descend(flow.sinon!, 2, 7), descend(flow.sinon!, 3, 2), descend(flow.sinon!, 6, 7)]).toEqual(['mort', 'mort', 2, 7]);
+    expect(descend(flow.alors, 1)).toBe(7);
+  });
 });
 
 /** Ce que vaut le quartier `lieu` sur sa fiche, sans qui s'y trouve ni ce qui s'y joue, et ses signes sur la carte. */
@@ -248,6 +276,11 @@ describe('ce que vaut un quartier (MyEdO/game#5215)', () => {
 
 describe('les vivres de la bande (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
+
+  it('le troll des Peaux-vertes mange pour trois couronnes la semaine, à la place de gages', () => {
+    const { semaine: due, prime } = contratDe({ creatureId: 'troll' as never }, { tier: 'bronze', standing: 1 }, composerLeJeu(JEU.composition));
+    expect([toBrass(due), toBrass(prime!)]).toEqual([3 * 240, 37 * 240]);
+  });
 
   it('elle mange ses sacs d’abord : la semaine annoncée ne compte que les jours qu’ils ne tiennent pas, et nul n’a faim', () => {
     const o = campagne();

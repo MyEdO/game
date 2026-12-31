@@ -20,11 +20,9 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import { auxDesDuPlan, niveauDeLEngagement, nomDeLaRecrue, type HerosEngage, type RemplacantEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
 import { repartitionDeCarriere } from '../engine/character';
-import { hashSeed } from '../engine/dice';
+import { graineDerivee, hashSeed } from '../engine/dice';
 import { fromBrass, toBrass } from '../engine/money';
 import { francTireur } from '../engine/gages';
-import { idDuGenre } from '../engine/fabriqueDId';
-import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { carriereDeLaRecrue, effectifComplet, leveUneRecrue, recruesDeRenfort, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
 import {
   avecLaCompagnie,
@@ -42,7 +40,7 @@ import { garanti } from '../lib/garanti';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
-import { graineDuTirage } from './battleRng';
+import { graineDuTirage, seedBattleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   careerSkillEntries,
@@ -83,7 +81,7 @@ const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTie
 type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => RaisonDuRefus | null;
 
 type MachineDesBrouillons = Pick<MachinerieDuNoyau, 'leverLeBrouillon' | 'leverLeTirage'>;
-type EtatDeLaLevee = Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId' | 'party' | 'compagnies' | 'detenus'>;
+type EtatDeLaLevee = Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'party' | 'compagnies' | 'detenus'>;
 
 /** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
  *  parmi les options du Talent de carrière (`careerTalentOptions`) que ses Talents d'espèce ne ferment pas
@@ -148,14 +146,14 @@ function archetypeTire(r: RecrueACarriere<Livre>, graine: number, cat: Catalogue
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles que la faction admet et qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses Compétences de carrière
  *  d'abord celles qu'il vise (`competencesDuPlan`), ses sorts au choix ceux qu'il vise sous leur quota (`sortsDuPlan`), les dotations au choix de sa carrière celles qu'il porte (`dotationsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
- *  de la recrue, ou au niveau où elle entre, les dés de ce plan tirés aux flux de l'id que la partie forgera à la recrue
+ *  de la recrue, ou au niveau où elle entre, les dés de ce plan tirés aux flux de cette graine
  *  (`auxDesDuPlan`), puis ceux de sa bourse au Statut du niveau qu'elle atteint (`tirerLaBourse`) ; aucun si aucune
  *  espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
 export function engagementDeLaRecrue(machinerie: MachineDesBrouillons, etat: EtatDeLaLevee, visee: RecrueDeCarriere<Livre>, graine: number, faction: Id<'faction'> | undefined): RemplacantEngage | undefined;
 export function engagementDeLaRecrue(machinerie: MachineDesBrouillons, etat: EtatDeLaLevee, visee: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined, figurant?: boolean): HerosEngage | undefined;
 export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: MachineDesBrouillons, etat: EtatDeLaLevee, visee: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined, figurant = false): HerosEngage | undefined {
-  const { catalogue: cat, prochainId } = etat;
+  const { catalogue: cat } = etat;
   if ('fiche' in visee) {
     const nom = nomDeLaRecrue(visee.fiche, graine, herosPlaces(etat), cat);
     return { fiche: { ...visee.fiche, ...(nom === null ? {} : { nom }) } };
@@ -169,7 +167,7 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
   const vise = competencesDuPlan(withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent), r, cat);
   const brouillon = leverLeBrouillon(dotationsDuPlan(sortsDuPlan(vise, r, cat), r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  const engagement = auxDesDuPlan({ brouillon, ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) }, idDuGenre(GENRE_DU_HEROS, prochainId), leverLeTirage, cat);
+  const engagement = auxDesDuPlan({ brouillon, ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) }, `recrue/${graine}`, leverLeTirage, cat);
   const niveau = niveauDeLEngagement(engagement, cat);
   return ilManqueUnDe(engagement.brouillon, niveau, cat) ? { ...engagement, brouillon: leverLeTirage(engagement.brouillon, tirerLaBourse(niveau)) } : engagement;
 }
@@ -244,7 +242,8 @@ export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompag
  *  (`mobiliser`), puis le plan suivi par chaque membre vivant, à son siège, par les seuls verbes du joueur, ou, le tour passé au camp (`passeLeTourAuCamp`), le soin qu'il y reçoit (`soinAuCamp`, MyEdO/game#5215) ; chaque
  *  recrue que le tour engage loge au lieu de sa compagnie (`logerLaCompagnieASonLieu`). Le tour ne
  *  se joue que s'il est jouable (`tourJouable`), relu avant chaque tour : sinon ce tour et les suivants, de toutes les
- *  compagnies, attendent l'entretien suivant, leur date gardée. Cède après chaque tour joué.
+ *  compagnies, attendent l'entretien suivant, leur date gardée. Sous un tour de campagne, chacun se joue aux dés de sa compagnie et de sa date (`graineDerivee`), que rien
+ *  d'autre ne décale (MyEdO/game#7989), et cède ensuite.
  *  MyEdO/game#5982 */
 export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
   for (const { id } of get().compagnies) {
@@ -256,6 +255,8 @@ export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
       if (s.gameTime - pilotage.dernierTour < profil.periode) break;
       if (!tourJouable(s)) return;
       const dernierTour = pilotage.dernierTour + profil.periode;
+      const des = graineDuTirage();
+      if (s.tourDeCampagne) seedBattleRng(graineDerivee(s.tourDeCampagne.graine, 'tour-de-compagnie', id, dernierTour));
       set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
       recompenserLaCompagnie(get, set, id, profil.recompense);
       const membres = () => effectifDeLaCompagnie(get(), id).map((h) => h.id);
@@ -274,6 +275,7 @@ export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
       }
       const recrues = membres().filter((m) => !avant.has(m));
       logerLaCompagnieASonLieu(get, set, id, recrues);
+      if (s.tourDeCampagne) seedBattleRng(des);
       yield;
     }
   }

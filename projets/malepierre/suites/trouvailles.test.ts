@@ -101,7 +101,7 @@ describe('la fouille du vieux cimetière et des galeries', () => {
 describe('les recrues des quartiers', () => {
   sousLaCadence('auto');
 
-  it.each<[Bande, string, string]>([['bande-de-mordheim', 'quais', 'soldat-5e'], ['soeurs-de-sigmar', 'quais', 'nonne-de-sigmar'], ['clan-eshin', 'jardins', 'skaven'], ['peaux-vertes', 'jardins', 'guerrier-orc']])(
+  it.each<[Bande, string, string]>([['bande-de-mordheim', 'quais', 'homme-d-armes'], ['soeurs-de-sigmar', 'quais', 'nonne-de-sigmar'], ['clan-eshin', 'jardins', 'skaven'], ['peaux-vertes', 'jardins', 'guerrier-orc']])(
     '« %s » engage aux %s des siens, au rang 2', (faction, lieu, plan) => {
       const o = auQuartier(faction, lieu);
       auSiege(o, 'prendreLOffre', ['aguerris', 'recruter']);
