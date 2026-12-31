@@ -988,7 +988,17 @@
     "autodestruction": "Par une Action à la chaudière, passe un **Test de Métier (Ingénieur) Intermédiaire (+0)**. Réussi, elle explose aussitôt, comme au pire incident du tank. Tous ceux à moins de 3 mètres du véhicule en subissent aussi les Dégâts.",
     "inflammable": "Beaucoup de plantes et quelques bêtes craignent le feu. **−20** aux Tests pour ne pas prendre l'État *En flammes*, et **deux fois plus de Blessures** quand il brûle.",
     "charge-inarretable": "**+3 Avantages** quand il charge.",
-    "frenesie-du-sang": "Dès qu'il cause une Blessure en combat, il entre en *Frénésie*, jusqu'à ce que tous les ennemis qu'il perçoit soient morts."
+    "frenesie-du-sang": "Dès qu'il cause une Blessure en combat, il entre en *Frénésie*, jusqu'à ce que tous les ennemis qu'il perçoit soient morts.",
+    "skink": "Porter une armure de mailles ou de plates compte **le double de son Encombrement** ; au sac, elle pèse son poids. **−2 DR** en Résistance à l'alcool. N'attrape que les maladies des sangs froids.",
+    "marque-de-chotec": "Crête orange ou vermillon. **+10 en Initiative et en Agilité**, et le Talent *Combat instinctif*.",
+    "marque-de-huanchi": "Écailles noires. **+5 en Initiative, +10 en Agilité**, le Talent *Discret*, et les Traits *Infravision* et *Furtif*.",
+    "marque-d-itzl": "Grande crête. **+5 en Agilité et en Sociabilité**, le Talent *Affinité avec les animaux*, et le droit d'apprendre à Chevaucher un sang-froid.",
+    "marque-de-quetzl": "Peau épaisse, hérissée d'os. **+5 en Endurance, +1 Point d'Armure** partout, le Talent *Endurci* et le Trait *Endurant*.",
+    "marque-de-sotek": "Écailles rouge sang. **+10 en Capacité de Combat, +5 en Force**, le Talent *Charge berserk*, *Haine* des Skavens et *Immunité* au poison.",
+    "marque-de-tepok": "Écailles violettes. **+5 en Initiative, +15 en Intelligence**, le Talent *Sixième sens* et *Résistance à la magie 1*.",
+    "marque-de-tlazcotl": "Écailles jaunes. **+10 en Force Mentale**, et le Talent *Sans peur* face aux morts-vivants et aux sangs chauds.",
+    "marque-de-tzunki": "Écailles vert de mer. **+5 en Capacité de Tir et en Agilité**, et le Talent *Sens aiguisé* pour la vue.",
+    "marque-des-anciens": "Écailles blanches. **+15 en Sociabilité**, le Talent *Chanceux* et le Trait *Meneur*."
   },
   "maneuvers": {
     "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round.",

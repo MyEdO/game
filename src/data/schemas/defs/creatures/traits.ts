@@ -194,7 +194,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   seuleGuerison: { label: 'Seule guérison des Blessures', hint: 'Le porteur ne regagne de Blessures que par cette attaque, ou par l’un des Traits exceptés' },
   sansSubsistance: { label: 'Sans nourriture ni eau' },
   encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
-  armuresAuDouble: { label: 'Armures au double Encombrement', hint: 'Matières d’armure qui pèsent double au porteur, sauf magiques' },
+  armuresAuDouble: { label: 'Armures au double Encombrement', hint: 'Matières d’armure qui pèsent double au porteur qui les a sur lui' },
   maladiesDesSiensSeules: { label: 'Maladies des siens seules', hint: 'Le porteur ne contracte que les maladies dont la cible (« Ne touche que ») le désigne' },
   etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },
   corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
@@ -305,7 +305,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', critiquesDeCoque: 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
-    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp).optional(),
+    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp)
+      .refine((ops) => !ops.some((o) => o.op === 'grantTrait' || o.op === 'indiceMod'), { message: 'un Trait porté ne prête ni Trait ni Indice : l’op se joue où il s’accorde (`rangees[].ops`, `confereTrait`)' }).optional(),
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),

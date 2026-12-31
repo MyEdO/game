@@ -1318,7 +1318,7 @@ export const refus = {
   'refus.neTraitePas': 'Elle ne passe pas cet accord.',
   'refus.neSeComprennentPas': 'Personne chez vous ne comprend leur langue. Il vous faut un interprète.',
   'refus.neVeutPasDArgent': 'Elle n’a que faire de l’argent.',
-  'refus.butinReclame': 'Rendez-leur d’abord ce que vous leur avez pris.',
+  'refus.butinReclame': 'Ils veulent d’abord ravoir ce que vous leur avez pris.',
   'refus.rienARendre': 'Vous n’avez rien à elle.',
   'refus.horsLaLoi': 'Qui fait la loi ne traite pas avec qui la fuit.',
   'refus.dejaLies': 'Un accord vous lie déjà.',

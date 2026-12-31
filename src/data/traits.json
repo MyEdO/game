@@ -10305,7 +10305,7 @@
     "source": {
       "book": "lustria",
       "page": 162,
-      "note": "Lustria 67 l.95, l.111, l.127"
+      "note": "Lustria 67 l.95, l.112, l.127"
     },
     "capabilities": {
       "armuresAuDouble": [
@@ -10326,7 +10326,7 @@
         "unite": "dr"
       }
     ],
-    "maison": "Le malus de Résistance à l’alcool vaut pour toute boisson : le jeu ne connaît pas le mezcal, que le livre en excepte (Lustria 67 l.111). Lecture révisable (#8116)."
+    "maison": "Le malus de Résistance à l’alcool vaut pour toute boisson : le jeu ne connaît pas le mezcal, que le livre en excepte (Lustria 67 l.112). Lecture révisable (#8116)."
   },
   {
     "id": "marque-de-chotec",
@@ -10403,18 +10403,6 @@
         "op": "charMod",
         "characteristic": "agilite",
         "mod": 10
-      },
-      {
-        "op": "grantTrait",
-        "trait": {
-          "id": "infravision"
-        }
-      },
-      {
-        "op": "grantTrait",
-        "trait": {
-          "id": "furtif"
-        }
       },
       {
         "op": "grantTalent",
@@ -10496,19 +10484,6 @@
         "mod": 5
       },
       {
-        "op": "indiceMod",
-        "trait": {
-          "id": "armure"
-        },
-        "amount": 1
-      },
-      {
-        "op": "grantTrait",
-        "trait": {
-          "id": "endurant"
-        }
-      },
-      {
         "op": "grantTalent",
         "talent": {
           "id": "endurci"
@@ -10555,13 +10530,6 @@
         "mod": 5
       },
       {
-        "op": "grantTrait",
-        "trait": {
-          "id": "immunite",
-          "arg": "poison"
-        }
-      },
-      {
         "op": "grantTalent",
         "talent": {
           "id": "charge-berserk"
@@ -10602,13 +10570,6 @@
         "op": "charMod",
         "characteristic": "intelligence",
         "mod": 15
-      },
-      {
-        "op": "grantTrait",
-        "trait": {
-          "id": "resistance-a-la-magie",
-          "value": 1
-        }
       },
       {
         "op": "grantTalent",
@@ -10698,12 +10659,6 @@
         "mod": 5
       },
       {
-        "op": "grantTrait",
-        "trait": {
-          "id": "amphibie"
-        }
-      },
-      {
         "op": "grantTalent",
         "talent": {
           "id": "sens-aiguise",
@@ -10740,12 +10695,6 @@
         "op": "charMod",
         "characteristic": "sociabilite",
         "mod": 15
-      },
-      {
-        "op": "grantTrait",
-        "trait": {
-          "id": "meneur"
-        }
       },
       {
         "op": "grantTalent",

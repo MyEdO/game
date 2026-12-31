@@ -264,7 +264,7 @@ const TRAITS = {
 };
 
 const OPTIONS = {
-  'marque-d-un-ancien': 'Quelques Skinks naissent avec la marque d’un Ancien, un dieu de leur peuple. Elle vous donne des dons, mais vous commencez avec deux points de Chance de moins.',
+  'marque-d-un-ancien': 'Quelques Skinks naissent avec la marque d’un Ancien, un dieu de leur peuple. Elle vous donne des dons, mais vous avez deux points de Chance de moins, pour toujours.',
 };
 
 /** L'armure des Hommes-Lézards. Lustria 67 l.127 */

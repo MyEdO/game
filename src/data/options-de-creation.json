@@ -427,7 +427,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -442,6 +442,18 @@
             "trait": {
               "id": "marque-de-huanchi"
             }
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "infravision"
+            }
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "furtif"
+            }
           }
         ],
         "reserves": {
@@ -449,7 +461,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -471,7 +483,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -486,6 +498,19 @@
             "trait": {
               "id": "marque-de-quetzl"
             }
+          },
+          {
+            "op": "indiceMod",
+            "trait": {
+              "id": "armure"
+            },
+            "amount": 1
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "endurant"
+            }
           }
         ],
         "reserves": {
@@ -493,7 +518,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -508,6 +533,13 @@
             "trait": {
               "id": "marque-de-sotek"
             }
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "immunite",
+              "arg": "poison"
+            }
           }
         ],
         "reserves": {
@@ -515,7 +547,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -530,6 +562,13 @@
             "trait": {
               "id": "marque-de-tepok"
             }
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "resistance-a-la-magie",
+              "value": 1
+            }
           }
         ],
         "reserves": {
@@ -537,7 +576,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -559,7 +598,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -581,7 +620,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]
@@ -596,6 +635,12 @@
             "trait": {
               "id": "marque-des-anciens"
             }
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "meneur"
+            }
           }
         ],
         "reserves": {
@@ -603,7 +648,7 @@
           "sansSupplementaire": [
             {
               "op": "gainResource",
-              "resource": "fortune",
+              "resource": "perteDeResilience",
               "amount": -2
             }
           ]

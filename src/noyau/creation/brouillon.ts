@@ -66,6 +66,7 @@ import {
   baseDEspece,
   variationDEspece,
   octroisDeNaissance,
+  traitsDesOptions,
   caracteristiquesDeLEspece,
   variantesDeLEspece,
   poseDeLaVariante,
@@ -363,11 +364,11 @@ function especesDeLaProcedure(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue
   }
 }
 /** Les langues d'espèce du brouillon et leurs points. CRB 008 l.55 */
-export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { refs: RefDesignee[]; points: number } {
+export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; points: number }[] {
   const especes = MODELES_DE_PROGRESSION[d.procedure].especes;
   switch (especes.type) {
-    case 'ldb': return { refs: [], points: 0 };
-    case 'crb': return { refs: entreeDe('especesCrb', d.speciesId, cat)?.langues ?? [], points: especes.pointsDesLangues };
+    case 'ldb': return [];
+    case 'crb': return (entreeDe('especesCrb', d.speciesId, cat)?.langues ?? []).map(({ augmentations = especes.augmentationsDesLangues, ...ref }) => ({ ref, points: 5 * augmentations }));
   }
 }
 /** Les réserves de départ du brouillon : celles de l'espèce (Destin, Résilience et leurs points supplémentaires ; ou
@@ -1124,7 +1125,7 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
     if (ref.choix == null || spec) add(designer('talent', ref, spec, undefined, undefined, cat));
   });
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], traits: traitsDesOptions(prisesDuBrouillon(d, cat)), movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 const competencesRetenues = memoParIdentiteEtDeps<CreatorDraft, readonly CompetenceDeCarriere[]>();

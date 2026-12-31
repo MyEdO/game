@@ -211,8 +211,8 @@ function empechement(s: EnJeu, x: Proposition): RaisonDuRefus | null {
   return entendues ? null : { motif: 'neSeComprennentPas' };
 }
 
-/** Ce qui empêche l'accord que propose `x`, qu'on se comprenne ou non : ce qui ne se demande pas à ce rang ; une faction qui ne traite pas, ou pas de mariage, ou pas d'argent ; un objet qu'elle réclame à la
- *  compagnie, qu'un accord ne ferait pas oublier (`seBattent`) ; la loi et qui la fuit ; deux parties déjà liées, ou du même camp ; une compagnie sans troupe, qui sert une autre maison ou tient déjà un lieu ; un créancier trop faible ; nul à marier ; un employeur sans ennemi ; un accord qui n'apporterait rien à qui le
+/** Ce qui empêche l'accord que propose `x`, qu'on se comprenne ou non : ce qui ne se demande pas à ce rang ; une faction qui ne traite pas, ou pas de mariage, ou pas d'argent ; la loi et qui la fuit ; deux parties déjà liées, ou du même camp ; un objet qu'elle réclame à la
+ *  compagnie, qu'un accord ne ferait pas oublier (`seBattent`) ; une compagnie sans troupe, qui sert une autre maison ou tient déjà un lieu ; un créancier trop faible ; nul à marier ; un employeur sans ennemi ; un accord qui n'apporterait rien à qui le
  *  propose ; `null` : rien. PUR. LDB 54 l.84-86 ; AA 21 l.5 */
 function empechementDeLAccord(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefus | null {
   const { dit, cran, troupes, redevable, loue, mariage, fief } = natureDe(s, { nature });
@@ -224,7 +224,6 @@ function empechementDeLAccord(s: EnJeu, { nature, entre, de }: Proposition): Rai
   if (entre.some((p) => 'faction' in p && !(mariage || fief ? traite(s, p.faction.id) === 'mariages' : traite(s, p.faction.id)))) return { motif: 'neTraitePas' };
   if (enArgent && entre.some((p) => 'faction' in p && refuseLArgent(s, p.faction.id))) return { motif: 'neVeutPasDArgent' };
   const compagnie = entre.flatMap((p) => ('compagnie' in p ? [p.compagnie.id] : []))[0];
-  if (compagnie !== undefined && entre.some((p) => 'faction' in p && reclame(s)(p.faction.id, compagnie))) return { motif: 'butinReclame' };
   const loi = entre.map((p) => devantLaLoi(s, p));
   if (loi.includes('justice') && loi.includes('horsLaLoi')) return { motif: 'horsLaLoi' };
   if (accordEntre(s, debiteur, creancier)) return { motif: 'dejaLies' };
@@ -236,6 +235,7 @@ function empechementDeLAccord(s: EnJeu, { nature, entre, de }: Proposition): Rai
     if (s.worldMap?.places.some((p) => tenantEnPersonne(s, p.id, c))) return { motif: 'tientDejaUnLieu' };
     if (siennes[1] === undefined || fiefARemettre(s, siennes[1]) === undefined) return { motif: 'sansFiefARemettre' };
   } else if (siennes[0] !== undefined && siennes[0] === siennes[1]) return { motif: 'dejaDesSiens' };
+  if (compagnie !== undefined && entre.some((p) => 'faction' in p && reclame(s)(p.faction.id, compagnie))) return { motif: 'butinReclame' };
   const sansTroupe = troupes && entre.find((p) => 'compagnie' in p && nombreDHommes(hommesEnNombre(s, p)) === 0);
   if (sansTroupe) return { motif: 'sansTroupe', compagnie: dataLabel(nommer(s, sansTroupe).nom) };
   const exige = de === 1 ? redevable?.exige : undefined;

@@ -5118,7 +5118,55 @@
       "skills": [
         {
           "id": "art",
-          "choix": "toutes"
+          "spec": "calligraphie"
+        },
+        {
+          "id": "art",
+          "spec": "cartographie"
+        },
+        {
+          "id": "art",
+          "spec": "ecriture"
+        },
+        {
+          "id": "art",
+          "spec": "gravure"
+        },
+        {
+          "id": "art",
+          "spec": "icones"
+        },
+        {
+          "id": "art",
+          "spec": "mosaique"
+        },
+        {
+          "id": "art",
+          "spec": "peinture"
+        },
+        {
+          "id": "art",
+          "spec": "sculpture"
+        },
+        {
+          "id": "art",
+          "spec": "tatouage"
+        },
+        {
+          "id": "art",
+          "spec": "tissage"
+        },
+        {
+          "id": "art",
+          "spec": "redaction"
+        },
+        {
+          "id": "art",
+          "spec": "dessin"
+        },
+        {
+          "id": "art",
+          "spec": "poesie"
         },
         {
           "id": "metier",
@@ -5191,10 +5239,6 @@
         {
           "id": "savoir",
           "spec": "loi"
-        },
-        {
-          "id": "savoir",
-          "spec": "magie"
         },
         {
           "id": "savoir",
@@ -5622,19 +5666,6 @@
         }
       ],
       "talents": [],
-      "leves": [
-        {
-          "trait": {
-            "id": "marque-d-itzl"
-          },
-          "skills": [
-            {
-              "id": "chevaucher",
-              "spec": "sang-froid"
-            }
-          ]
-        }
-      ],
       "carriere": "unique"
     },
     "movement": 6,

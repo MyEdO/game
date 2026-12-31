@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { possesses } from '../../../src/engine/skills';
 import { enScene } from '../../../src/hote/enScene';
-import { seComprennent } from '../../../src/noyau/accords';
+import { propositionDe, refusDeProposerUnAccord, seComprennent } from '../../../src/noyau/accords';
 import { partie } from '../skeggi';
 import { avec, conteur } from './conteur.testkit';
 
@@ -33,6 +33,21 @@ describe('l’interprète', () => {
   }));
 });
 
+describe('la trêve', () => {
+  it('se demande sans troupe quand on se bat ; sans interprète, personne ne l’entend', () => avec(partie.prets[0].id, (j, s) => {
+    const { parler, clore } = conteur(j, s, 'envie_riche');
+    const refus = () => {
+      const { compagnieDuGroupe: groupe, ...etat } = s();
+      const hostile = { ...etat, compagnieDuGroupe: groupe, reputations: { ...etat.reputations, [groupe]: { [SKINKS]: { score: 1, depuis: etat.gameTime } } } };
+      return refusDeProposerUnAccord(hostile, groupe, propositionDe(groupe, SKINKS as never, 'treve' as never, true))?.motif ?? null;
+    };
+    expect(refus()).toBe('neSeComprennentPas');
+    parler(QUARTIER, 'interprete', 'r-engage', 'r1');
+    clore();
+    expect(refus()).toBe(null);
+  }));
+});
+
 describe('les métiers du continent', () => {
   it.each([
     [QUARTIER, 'interprete', ['r-embauche'], 'interprete'],
@@ -49,7 +64,7 @@ describe('les métiers du continent', () => {
     expect(reponses(s)).not.toContain(dites[0]);
   }));
 
-  it('Elsabeth confie son travail aux Itinérants comme aux Ruraux', () => avec(partie.prets[0].id, (j, s) => {
+  it('Elsabeth confie son travail aux Itinérants comme aux Ruraux, et le leur paie', () => avec(partie.prets[0].id, (j, s) => {
     const { parler, clore, flow } = conteur(j, s, 'envie_riche');
     parler(TOUR, 'elsabeth');
     expect(reponses(s)).not.toContain('r-metier');
@@ -57,6 +72,12 @@ describe('les métiers du continent', () => {
     flow({ type: 'ops', on: 'groupe', ops: [{ op: 'entrerEnCarriere', carrieres: ['messager-5e'] }] });
     expect(s().party[0].career).toBe('messager-5e');
     parler(TOUR, 'elsabeth', 'r-metier', 'r1');
-    expect(s().objectives.map((o) => o.id)).toContain('le-metier-ruraux');
+    const affaire = () => s().objectives.some((o) => o.id === 'le-metier-ruraux');
+    expect(affaire()).toBe(true);
+    parler('skeggi-fermes', 'la-piste-de-la-bete', 'b');
+    clore();
+    const xp = s().party[0].xp!;
+    parler(TOUR, 'elsabeth', 'r-metier-b');
+    expect([affaire(), s().party[0].xp! - xp, s().party[0].passagesOuverts]).toEqual([false, 25, { 'messager-5e': 2 }]);
   }));
 });

@@ -126,7 +126,7 @@ function octroyer(hero: Combatant, prises: readonly PriseDOption[], garde: (op: 
 
 /** Pose au héros assemblé `hero` ce que ses options `prises` lui donnent et lui coûtent : les plafonds de réserve, ce que
  *  vaut l'absence de Points supplémentaires (`sansPoints`), l'octroi de la rangée choisie, puis la première branche tenue de
- *  chaque rangée vécue ; Chance et Détermination restent sous leur maximum. DPG 19 l.99 ; HEPG 19 l.23, l.27 ;
+ *  chaque rangée vécue ; Chance et Détermination suivent la hausse de leur maximum et restent dessous. DPG 19 l.99 ; HEPG 19 l.23, l.27 ;
  *  HEPG 20 l.19-26 */
 export function appliquerLesOptions(hero: Combatant, prises: readonly PriseDOption[], sansPoints: boolean, idNeuf: FabriqueDId, cat: Catalogue): void {
   if (!prises.length) return;
@@ -134,8 +134,9 @@ export function appliquerLesOptions(hero: Combatant, prises: readonly PriseDOpti
     if (reserves?.plafond !== undefined) for (const r of reserveVarieeSchema.options) ecrireLaReserve(hero, r, Math.min(0, reserves.plafond - valeurDeLaReserve(hero, r)), cat);
     if (sansPoints && reserves?.sansSupplementaire) poser(hero, option, reserves.sansSupplementaire, undefined, idNeuf, cat);
   }
+  const avant = maximaDesReserves(hero, cat);
   octroyer(hero, prises, () => true, idNeuf, cat);
-  for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as ['fortune' | 'resolve', number][]) hero[champ] = Math.min(hero[champ] ?? 0, max);
+  for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as ['fortune' | 'resolve', number][]) hero[champ] = Math.min((hero[champ] ?? 0) + Math.max(0, max - (avant[champ] ?? 0)), max);
 }
 
 /** Pose au héros `hero`, assemblé d'une fiche qui écrit déjà ses réserves, ses Talents et ses Caractéristiques, le reste de

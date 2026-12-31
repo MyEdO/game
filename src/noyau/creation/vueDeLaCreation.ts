@@ -984,7 +984,7 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
   const langues = languesDEspece(d, cat);
   const enVue = competencesEnVue(d, sp ? dataLabel(sp.label) : null, [...paliers].reverse().flatMap((n) => (n ? [{ n, pris: (n === 5 ? d.speciesPlus5 : d.speciesPlus3).length, quota: n === 5 ? quotas.plus5 : quotas.plus3 }] : [])), cat);
   return [
-    ...langues.refs.map((r, i) => valeur(`langue/${i}`, { genre: 'langue', id: r.id, ...specDe(r.spec), nom: refLabel('skills', r, undefined, cat), points: langues.points })),
+    ...langues.map(({ ref: r, points }, i) => valeur(`langue/${i}`, { genre: 'langue', id: r.id, ...specDe(r.spec), nom: refLabel('skills', r, undefined, cat), points })),
     gesteDe('defaut', geste('competencesDEspece')),
     ...speciesSkillRefs(d, cat).map((ref, i) => {
       const retenue = speciesSkillPick(d, ref, cat);

@@ -29,7 +29,7 @@ const NORSE = { id: 'langue', spec: 'norse' } as const;
 const skink = {
   type: 'especesCrb', source: { book: 'lustria', page: 160, note: 'Chapitre 67, lignes 17 à 53' }, movement: 6, fortune: 2,
   baseChar: { 'capacite-de-combat': 10, force: 20, endurance: 15, initiative: 30, dexterite: 20, intelligence: 20, 'force-mentale': 15 },
-  langues: [{ id: 'langue', spec: 'saurien' }, REIKSPIEL],
+  langues: [{ id: 'langue', spec: 'saurien' }, { ...REIKSPIEL, augmentations: 1 }],
   skills: [
     { id: 'athletisme' }, { id: 'escalade' }, { id: 'esquive' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'survie-en-exterieur' }, { id: 'perception' },
     { id: 'projectiles', choix: ['arc', 'sarbacane', 'lancer'] }, { id: 'discretion', spec: 'rurale' },
@@ -37,7 +37,7 @@ const skink = {
   traits: [
     { id: 'skink' }, { id: 'amphibie' }, { id: 'arboricole' }, { id: 'armure', value: 1, matiere: 'peau' }, { id: 'a-sang-froid' }, { id: 'vision-nocturne' }, { id: 'taille', arg: 'petite' },
   ],
-  maison: 'Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; ses deux Points supplémentaires sont sa Fortune. Le reikspiel en plus du saurien : le Skink qui part vivre à Skeggi le parle.',
+  maison: 'Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; ses deux Points supplémentaires sont sa Fortune. Le reikspiel en plus du saurien, à une seule Augmentation : un Skink s’y fait comprendre et l’articule mal (Lustria 54, ligne 89). Petite Taille : ses Blessures suivent la table du livre de base 5e.',
 } as const;
 const TALENTS_DE_SKINK = [{ id: 'tir-precis' }, { id: 'imperturbable' }, { id: 'reflexes-foudroyants' }, { id: 'doigts-de-fee' }, { id: 'perspicace' }] as const;
 
