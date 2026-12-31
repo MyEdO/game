@@ -23,7 +23,7 @@ import { nombreDHommes } from '../../../src/engine/effectifs';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
-import { contenu, partie } from '../skeggi';
+import { CATALOGUE, contenu, partie } from '../skeggi';
 import { avecLaCompagnieSauvee, deLaFaction, griefDeLOr, greverLePremierObjet, leGroupeALaTour, pillageConnu, rechargerAvec, sauver } from './skeggi.testkit';
 import { JSDOM } from 'jsdom';
 import { formatJourImperial } from '../../../src/engine/clock';
@@ -96,7 +96,7 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
   it('deux tours, sauvée puis rechargée : le monde est égal, et le tour suivant le reste', () => {
     partie.jouerLeTour(o);
     const avant = sauver(o);
-    const lue = lireSave(exporterLaSauvegarde(avant), null);
+    const lue = lireSave(exporterLaSauvegarde(avant), null, CATALOGUE);
     if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
     const rechargee = partie.recharger(lue);
     try {

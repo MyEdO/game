@@ -189,7 +189,7 @@ const NOMMES = [
   // Le terme de Formule `reserve` : la réserve du véhicule de l'auteur, EW 18 l.7-9.
   'score|marge',
   // `jauges.json › circonstances[].fait` (#7672, #7711) : le constat qu'une jauge de lieu ou de chef lit. EERC 108 l.17 ; AA 19 l.11
-  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees|pille|refugies|bataille|assiege|detrousse|enPaix|garde|victoire|defaite|abandonne|sansGages|soldatsAuxTravaux|placeManquee|camaradeReleve|promu|laisseCaptif|rachete|ecoute|malEcoute|present|sansGrief|vaincuEnsemble|combattu|relache|hommesCombattus|lieuPris|aCede|combatCommun|captifsRendus|chefPerdu|cadeau|duRegle|duManque|parjure|rancuneOubliee|amitieRefroidie',
+  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees|pille|refugies|bataille|assiege|detrousse|enPaix|garde|victoire|defaite|abandonne|sansGages|soldatsAuxTravaux|placeManquee|camaradeReleve|promu|laisseCaptif|rachete|ecoute|malEcoute|present|sansGrief|vaincuEnsemble|combattu|relache|hommesCombattus|lieuPris|aCede|combatCommun|captifsRendus|butinRendu|chefPerdu|cadeau|duRegle|duManque|parjure|rancuneOubliee|amitieRefroidie',
   // `caractereDeChefSchema` (#7711) : ce qui attache un chef à qui il sert. DSLF 100 l.9-11
   'devoir|ambition|interet|orgueil',
   // `jauges.json › paliers[].conduite` (#7711) : ce que fait un chef à ce palier. AA 19 l.11

@@ -16,7 +16,7 @@ import {
   type SaveGame, humanizeRefus,
 } from '../../../src/noyau';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
-import { partie } from '../skeggi';
+import { CATALOGUE, partie } from '../skeggi';
 
 /** Une partie de Skeggi ouverte. */
 export type Ouverte = ReturnType<typeof partie.ouvrir>;
@@ -46,7 +46,7 @@ export const deLaFaction = (data: Donnees, faction: string): CompagnieSauvee => 
 export function rechargerAvec(x: Ouverte, changer: (data: Donnees) => Donnees): Ouverte {
   const save = sauver(x);
   x.partie.fermer();
-  const lue = lireSave(JSON.stringify({ ...save, data: changer(save.data) }), null);
+  const lue = lireSave(JSON.stringify({ ...save, data: changer(save.data) }), null, CATALOGUE);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
   return partie.recharger(lue);
 }

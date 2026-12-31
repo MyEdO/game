@@ -35,12 +35,12 @@ const VILLE = regionDeTest('ville-gardee');
 export const ENCEINTE = 'scene-enceinte';
 type JeuDuBanc = ReturnType<typeof jeu>;
 
-/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`. */
-export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json']): void {
+/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`, et aux créatures `creatures` en plus des siennes. */
+export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json'], creatures: readonly unknown[] = []): void {
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions } as never);
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions, 'creatures.json': [...BIBLIOTHEQUE['creatures.json'] as readonly unknown[], ...creatures] } as never);
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }

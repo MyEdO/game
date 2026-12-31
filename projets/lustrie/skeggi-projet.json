@@ -20896,7 +20896,8 @@
            {
             "kind": "classeDeCarriere",
             "classes": [
-             "ruraux"
+             "ruraux",
+             "itinerants"
             ]
            },
            {
@@ -21427,7 +21428,8 @@
            {
             "kind": "classeDeCarriere",
             "classes": [
-             "ruraux"
+             "ruraux",
+             "itinerants"
             ]
            },
            {
@@ -21622,6 +21624,57 @@
          }
         },
         {
+         "id": "r-survie",
+         "label": "« Apprenez-moi à vivre dans la jungle. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "career",
+             "id": "survivaliste"
+            }
+           },
+           {
+            "kind": "flag",
+            "expr": "connu_a_skeggi,!embauche_elsabeth_survie"
+           }
+          ]
+         },
+         "note": "Vous pourrez en faire votre métier",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "embauche_elsabeth_survie"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "ouvrirLePassage",
+               "carrieres": [
+                "survivaliste"
+               ]
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "survie"
+         }
+        },
+        {
          "id": "r4",
          "label": "S’éloigner."
         }
@@ -21765,6 +21818,16 @@
            }
           ]
          }
+        }
+       ]
+      },
+      {
+       "id": "survie",
+       "desc": "*Elle vide votre sac sur la table et en met la moitié de côté.*\n\n« Ça, vous n’en aurez pas besoin. Avec un couteau et une corde, on mange, on fait du feu et on dort au sec. Venez demain à la lisière, je vous montre. Et ne prenez pas de petit déjeuner. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« J’y réfléchis. »"
         }
        ]
       }
@@ -28120,6 +28183,57 @@
          }
         },
         {
+         "id": "r-defricher",
+         "label": "« Comment s’installe-t-on dans la jungle ? »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "career",
+             "id": "defricheur"
+            }
+           },
+           {
+            "kind": "flag",
+            "expr": "connu_a_skeggi,!embauche_willsen_terre"
+           }
+          ]
+         },
+         "note": "Vous pourrez en faire votre métier",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "embauche_willsen_terre"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "ouvrirLePassage",
+               "carrieres": [
+                "defricheur"
+               ]
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "defricher"
+         }
+        },
+        {
          "id": "r-ramene",
          "label": "« C’est vous qui avez pansé mes plaies, l’autre jour ? »",
          "when": {
@@ -28447,6 +28561,16 @@
         {
          "id": "r1",
          "label": "« Je vais lui parler. »"
+        }
+       ]
+      },
+      {
+       "id": "defricher",
+       "desc": "*Il vous montre ses mains. Il manque un doigt.*\n\n« J’ai ouvert cette clairière à la hache, avant de bâtir l’auberge. On coupe un arbre, on dort à côté, et on recommence le lendemain. Il y en a trois derrière la remise. Prenez la hache, je vous dirai où taper. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« J’y réfléchis. »"
         }
        ]
       }
@@ -63697,7 +63821,7 @@
       "id": "humain"
      },
      "carrieres": {
-      "bourgeois-5e": 1
+      "interprete": 2
      },
      "appearance": {
       "species": "humains-tileens",
@@ -63705,6 +63829,18 @@
      },
      "dialogueId": {
       "id": "interprete"
+     },
+     "competencesDeCarriere": {
+      "interprete": [
+       {
+        "id": "langue",
+        "spec": "saurien"
+       },
+       {
+        "id": "langue",
+        "spec": "norse"
+       }
+      ]
      }
     }
    ],
@@ -63853,13 +63989,71 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "« Interprète ! Reikspiel, estalien, tiléen, norse, arabe. J’ai aussi un peu de langue des hommes-lézards, mais je préfère vous prévenir : eux disent que non. »",
+       "desc": "« Interprète ! Reikspiel, norse, et la langue des hommes-lézards. Celle-là, je la comprends et je l’écris. Personne ne sait la parler : il faut leur gorge. »",
        "choix": [
         {
          "id": "r1",
          "label": "« Qui faut-il connaître, dans ce quartier ? »",
          "next": {
           "id": "qui"
+         }
+        },
+        {
+         "id": "r-engage",
+         "label": "« Venez avec nous. On va chez les hommes-lézards. »",
+         "next": {
+          "id": "part"
+         }
+        },
+        {
+         "id": "r-embauche",
+         "label": "« Apprenez-moi leurs signes. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "career",
+             "id": "interprete"
+            }
+           },
+           {
+            "kind": "flag",
+            "expr": "connu_a_skeggi,!embauche_interprete"
+           }
+          ]
+         },
+         "note": "Vous pourrez en faire votre métier",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "embauche_interprete"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "ouvrirLePassage",
+               "carrieres": [
+                "interprete"
+               ]
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "embauche"
          }
         },
         {
@@ -63916,6 +64110,43 @@
         {
          "id": "r1",
          "label": "« Bon à savoir. »"
+        }
+       ]
+      },
+      {
+       "id": "part",
+       "desc": "« Chez eux ? »\n\n*Il range déjà ses papiers dans un sac.*\n\n« Onze ans que j’étudie leurs signes, et je n’ai jamais vu un homme-lézard de près. Je m’appelle Baldo. Je me paie à la semaine. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« On y va, Baldo. »",
+         "note": "Baldo, interprète, rejoint votre groupe et se paie à la semaine",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "engagerAGages",
+           "personne": {
+            "entite": {
+             "id": "interprete"
+            },
+            "nom": "Baldo"
+           }
+          }
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Plus tard. »"
+        }
+       ]
+      },
+      {
+       "id": "embauche",
+       "desc": "*Il trace des signes dans la poussière avec un bâton.*\n\n« Ça, c’est “eau”. Ça, c’est “danger”. Et ça, c’est “partez d’ici”. Apprenez d’abord celui-là. »\n\n*Vous les recopiez. Il corrige deux traits.*\n\n« C’est lisible. Revenez me voir, je vous montrerai les autres. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« J’y réfléchis. »"
         }
        ]
       }
@@ -64588,6 +64819,57 @@
          }
         },
         {
+         "id": "r-embauche",
+         "label": "« Apprenez-moi à lire les rêves. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "career",
+             "id": "oracle"
+            }
+           },
+           {
+            "kind": "flag",
+            "expr": "connu_a_skeggi,!embauche_remedios"
+           }
+          ]
+         },
+         "note": "Vous pourrez en faire votre métier",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "embauche_remedios"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "ouvrirLePassage",
+               "carrieres": [
+                "oracle"
+               ]
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "embauche"
+         }
+        },
+        {
          "id": "r3",
          "label": "S’éloigner."
         }
@@ -64752,6 +65034,57 @@
          "label": "« Quels rêves vous raconte-t-on ? »",
          "next": {
           "id": "voit"
+         }
+        },
+        {
+         "id": "r-embauche",
+         "label": "« Apprenez-moi à lire les rêves. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "career",
+             "id": "oracle"
+            }
+           },
+           {
+            "kind": "flag",
+            "expr": "connu_a_skeggi,!embauche_remedios"
+           }
+          ]
+         },
+         "note": "Vous pourrez en faire votre métier",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "embauche_remedios"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "ouvrirLePassage",
+               "carrieres": [
+                "oracle"
+               ]
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "embauche"
          }
         },
         {
@@ -65044,6 +65377,16 @@
            }
           ]
          }
+        }
+       ]
+      },
+      {
+       "id": "embauche",
+       "desc": "*Elle allume une bougie et la pose entre vous.*\n\n« Fermez les yeux. Dites-moi ce que vous voyez, pas ce que ça veut dire. »\n\n*Vous parlez longtemps. Elle ne vous coupe pas.*\n\n« Bien. Demain matin, notez vos rêves avant de vous lever, et revenez me les lire. On apprend comme ça. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« J’y réfléchis. »"
         }
        ]
       }
@@ -111665,6 +112008,52 @@
          }
         },
         {
+         "id": "r-signe",
+         "label": "Tracer un salut dans la terre.",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "skill",
+            "id": "langue",
+            "spec": "saurien"
+           },
+           {
+            "kind": "flag",
+            "expr": "!oxitla_salue"
+           }
+          ]
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "oxitla_salue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 20
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "signe"
+         }
+        },
+        {
          "id": "r2",
          "label": "Lui montrer le bracelet de feuilles.",
          "when": {
@@ -111867,6 +112256,16 @@
       {
        "id": "huile",
        "desc": "*Il s’approche et renifle votre bras. Il en lèche un peu. Puis il en lèche encore.*\n\n*Quand il ne reste plus d’huile, il baisse sa crête et s’écarte pour vous laisser passer.*",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "signe",
+       "desc": "*Il se penche sur votre signe et le regarde longtemps. Avec une griffe, il corrige un trait.*\n\n*Puis il baisse sa crête et s’écarte pour vous laisser passer.*",
        "choix": [
         {
          "id": "r9",
@@ -135025,7 +135424,8 @@
     },
     "chefs": {
      "garnison": {
-      "id": "skinks"
+      "id": "skink-lettre",
+      "nom": "Tlaqua"
      }
     }
    }

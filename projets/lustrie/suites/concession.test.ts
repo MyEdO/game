@@ -13,7 +13,7 @@ import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { flowFromEffects, lireSave } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
-import { partie } from '../skeggi';
+import { CATALOGUE, partie } from '../skeggi';
 import { griefDeLOr } from './skeggi.testkit';
 import {
   ICI,
@@ -80,7 +80,7 @@ describe('la Concession', () => {
     r.parler('swamp-town-place', 'griet');
     expect(reponses(r), 'Griet ne vend pas deux fois').toEqual(['r1']);
     r.clore();
-    expect(typeof lireSave(JSON.stringify(partie.sauver(r.j.o, '2026-12-30T00:00:00.000Z')), null), 'la partie se relit').toBe('object');
+    expect(typeof lireSave(JSON.stringify(partie.sauver(r.j.o, '2026-12-30T00:00:00.000Z')), null, CATALOGUE), 'la partie se relit').toBe('object');
   }), 60_000);
 
   it('une ferme se bâtit du bois des familles, une semaine à la hache en rapporte dix, et qui n’a pas d’ordre en coupe', () => aSwampTown((r) => {

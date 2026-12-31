@@ -13,7 +13,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RaisonDuRefus, SuiteDUnAccord } from '../engine/journal';
 import type { EffectSource } from '../engine/types';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
-import type { Id } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 import {
   interet,
   MANQUES_ADMIS,
@@ -37,6 +37,7 @@ import { gravite } from '../engine/entente';
 import { cranEntre, relationsDe, tenantDe, type Partie } from '../engine/factions';
 import { enPieces, fromBrass, toBrass, type Money } from '../engine/money';
 import { testDeRegle } from '../engine/reglesChiffrees';
+import { possesses } from '../engine/skills';
 import { actorStatus } from '../engine/social';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -44,8 +45,10 @@ import { payerLesGages, refusDuMontant, toucherPourLaCompagnie } from './bourseF
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur, membresDebout, placeDuHeros } from './compagnies';
 import { aDejaNote, ententeEnvers, faireTomberLEntente, noterLEntente, type Jugee } from './ententes';
 import { grantFavor } from './favorFlow';
-import { ecrireLEffectif, factionDuTenant, hommesDuLieuEntier, postesDeLaFaction, rejoindreUnLieu, tenantEnPersonne } from './garde';
+import { capitaine, ecrireLEffectif, factionDuTenant, gardeDuLieu, hommesDuLieuEntier, postesDeLaFaction, rejoindreUnLieu, tenantEnPersonne } from './garde';
+import { griefsDuMonde, reclame, type GriefDetenu } from './griefs';
 import { mandatsOuverts } from './mandats';
+import { lotDeLObjet, objetsDuPorteur, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { changerDeSeigneur } from './priseDuLieu';
 import { refuserGeste } from './refusVisible';
 import { gardesSues, type SaitDeLaGarde } from './renseignement';
@@ -61,7 +64,7 @@ type EnJeu = Jeu & CatalogueDeLaPartie;
 const REGLE_DE_LA_DIPLOMATIE = { kind: 'regle', id: 'diplomatie' } as const satisfies EffectSource;
 
 /** Ce qu'une compagnie fait de l'accord, de la proposition ou de l'humeur d'une faction. */
-export const GESTES_ENVERS_UNE_FACTION = ['accepter', 'refuser', 'promettreUneFaveur', 'present', 'verserEnArgent', 'verserEnHommes', 'denoncer', 'trahir'] as const;
+export const GESTES_ENVERS_UNE_FACTION = ['accepter', 'refuser', 'promettreUneFaveur', 'rendre', 'present', 'verserEnArgent', 'verserEnHommes', 'denoncer', 'trahir'] as const;
 export type GesteEnversUneFaction = (typeof GESTES_ENVERS_UNE_FACTION)[number];
 
 /** Ce qui se propose : la nature d'un accord, ses parties dans l'ordre de `AccordConclu.entre`, et le rang de qui propose. */
@@ -172,22 +175,56 @@ function devantLaLoi(s: EnJeu, p: PartieDAccord): 'justice' | 'horsLaLoi' | unde
 /** Les accords que passe la faction `id`, tant qu'elle a des hommes ; `undefined` : aucun. PUR. */
 export const traite = (s: EnJeu, id: Id<'faction'>) => (forceDe(s, deLaFaction(id)) > 0 ? entreeDe('factions', id, s.catalogue)?.traite : undefined);
 
+/** Les objets que réclame la faction `faction` et que détient la compagnie `id`. PUR. */
+const prisesARendre = (s: EnJeu, id: IdDeCompagnie, faction: Id<'faction'>): GriefDetenu[] => griefsDuMonde(s).filter((g) => g.grief.lese === faction && g.compagnie === id);
+
+/** La compagnie `id` et la faction `faction` se comprennent-elles : une faction sans langue à elle ; un membre debout possède la sienne ; ou qui parle pour elle, au lieu où se tient la compagnie
+ *  (`capitaine`), en possède une d'un membre debout. PUR. CRB 020 l.155 ; Lustria 54 l.81, l.89 ; Lustria 57 l.41 */
+export function seComprennent(s: EnJeu, id: IdDeCompagnie, faction: Id<'faction'>): boolean {
+  const langue = entreeDe('factions', faction, s.catalogue)?.langue;
+  if (!langue) return true;
+  const debout = membresDebout(s, id);
+  const parle = (spec: string | undefined) => debout.some((h) => possesses(h, { id: 'langue', spec }, s.catalogue));
+  if (parle(langue)) return true;
+  const lieu = compagnieParId(s, id)?.position?.lieu;
+  const garde = lieu === undefined || factionDuTenant(s, lieu) !== faction ? undefined : gardeDuLieu(s, lieu);
+  return lieu !== undefined && garde !== undefined && capitaine(s, { lieu, garde }).heros.skills.some((k) => refCouvre({ id: 'langue' }, k) && parle(k.spec));
+}
+
 /** Les factions en guerre avec la partie `p`. PUR. */
 const ennemies = (s: EnJeu, p: PartieDAccord): Id<'faction'>[] => {
   const relations = relationsDe(s);
   return collectionDuCatalogue('factions', s.catalogue).flatMap(({ id }) => (cranEntre(relations, enRelation(s, p), { faction: id }) === 'guerre' ? [id] : []));
 };
 
-/** Ce qui empêche la proposition `x`, d'où qu'elle vienne : ce qui ne se demande pas à ce rang ; une faction qui ne traite pas, ou pas de mariage ; la loi et qui la fuit ; deux parties déjà liées, ou du
- *  même camp ; une compagnie sans troupe, qui sert une autre maison ou tient déjà un lieu ; un créancier trop faible ; nul à marier ; un employeur sans ennemi ; un accord qui n'apporterait rien à qui le
+/** La faction `id` ne prend ni ne verse d'argent. PUR. */
+const refuseLArgent = (s: EnJeu, id: Id<'faction'>): boolean => !!entreeDe('factions', id, s.catalogue)?.sansArgent;
+
+/** Ce qui empêche la proposition `x`, d'où qu'elle vienne : ce qui empêche l'accord (`empechementDeLAccord`), puis deux parties qui ne se comprennent pas (`seComprennent`), deux factions quand chacune a sa langue ;
+ *  `null` : rien. PUR. */
+function empechement(s: EnJeu, x: Proposition): RaisonDuRefus | null {
+  const empeche = empechementDeLAccord(s, x);
+  if (empeche) return empeche;
+  const [a, b] = x.entre;
+  const entendues = 'faction' in a && 'faction' in b ? entreeDe('factions', a.faction.id, s.catalogue)?.langue === entreeDe('factions', b.faction.id, s.catalogue)?.langue
+    : 'faction' in a ? 'compagnie' in b && seComprennent(s, b.compagnie.id, a.faction.id) : !('faction' in b) || seComprennent(s, a.compagnie.id, b.faction.id);
+  return entendues ? null : { motif: 'neSeComprennentPas' };
+}
+
+/** Ce qui empêche l'accord que propose `x`, qu'on se comprenne ou non : ce qui ne se demande pas à ce rang ; une faction qui ne traite pas, ou pas de mariage, ou pas d'argent ; un objet qu'elle réclame à la
+ *  compagnie, qu'un accord ne ferait pas oublier (`seBattent`) ; la loi et qui la fuit ; deux parties déjà liées, ou du même camp ; une compagnie sans troupe, qui sert une autre maison ou tient déjà un lieu ; un créancier trop faible ; nul à marier ; un employeur sans ennemi ; un accord qui n'apporterait rien à qui le
  *  propose ; `null` : rien. PUR. LDB 54 l.84-86 ; AA 21 l.5 */
-function empechement(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefus | null {
+function empechementDeLAccord(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefus | null {
   const { dit, cran, troupes, redevable, loue, mariage, fief } = natureDe(s, { nature });
+  const enArgent = loue || mariage || (redevable && !redevable.verse.includes('verserEnHommes'));
   const [debiteur, creancier] = entre;
   const deFactionACompagnie = 'faction' in debiteur && 'compagnie' in creancier, deCompagnieAFaction = 'compagnie' in debiteur && 'faction' in creancier;
   if (!dit[de === 0 ? 'premiere' : 'seconde'] || (loue && !deFactionACompagnie) || (fief && !deCompagnieAFaction)) return { motif: 'neSeDemandePas' };
   if (loue && s.reglageDuTour?.rendLaMain && memePartie(creancier, deLaCompagnie(s.compagnieDuGroupe))) return { motif: 'neSeDemandePas' };
   if (entre.some((p) => 'faction' in p && !(mariage || fief ? traite(s, p.faction.id) === 'mariages' : traite(s, p.faction.id)))) return { motif: 'neTraitePas' };
+  if (enArgent && entre.some((p) => 'faction' in p && refuseLArgent(s, p.faction.id))) return { motif: 'neVeutPasDArgent' };
+  const compagnie = entre.flatMap((p) => ('compagnie' in p ? [p.compagnie.id] : []))[0];
+  if (compagnie !== undefined && entre.some((p) => 'faction' in p && reclame(s)(p.faction.id, compagnie))) return { motif: 'butinReclame' };
   const loi = entre.map((p) => devantLaLoi(s, p));
   if (loi.includes('justice') && loi.includes('horsLaLoi')) return { motif: 'horsLaLoi' };
   if (accordEntre(s, debiteur, creancier)) return { motif: 'dejaLies' };
@@ -487,7 +524,7 @@ export function refusDeProposerUnAccord(s: EnJeu, id: IdDeCompagnie, x: Proposit
 const ENTENTE_ACQUISE = 60;
 
 /** Ce qui refuse à la compagnie `id` le geste `geste` envers la faction `faction` : ce qui lui ferme toute diplomatie (`refusDeNegocier`), puis, au geste, nulle proposition ou une qui ne tient plus ; une faction qui
- *  l'estime déjà, ou un présent déjà fait cette semaine ; rien qu'elle ait refusé, une Faveur qu'on lui doit déjà, ou personne pour la promettre ; nul accord, rien à verser, ou pas de quoi ; un accord
+ *  l'estime déjà, ou un présent déjà fait cette semaine, ou d'argent à qui n'en veut pas, ou sans se comprendre ; rien qu'elle réclame ; rien qu'elle ait refusé, une Faveur qu'on lui doit déjà, ou personne pour la promettre ; nul accord, rien à verser, ou pas de quoi ; un accord
  *  à terme, trop jeune, un dû en retard, ou un mariage, pour le dénoncer ; `null` : elle le fait. PUR. */
 export function refusEnversLaFaction(s: EnJeu, id: IdDeCompagnie, faction: Id<'faction'>, geste: GesteEnversUneFaction): RaisonDuRefus | null {
   const ferme = refusDeNegocier(s, id);
@@ -504,9 +541,12 @@ export function refusEnversLaFaction(s: EnJeu, id: IdDeCompagnie, faction: Id<'f
     if ((s.favors ?? []).some((f) => f.faction === faction && f.sens === 'due')) return { motif: 'serviceDejaDu' };
     return empechement(s, x) ?? (membresDebout(s, id).length ? null : { motif: 'chefAbsent', compagnie: dataLabel(c.label) });
   }
+  if (geste === 'rendre') return prisesARendre(s, id, faction).length ? null : { motif: 'rienARendre' };
   if (geste === 'present') {
     const p = jugee(s, moi);
     if (!traite(s, faction)) return { motif: 'neTraitePas' };
+    if (refuseLArgent(s, faction)) return { motif: 'neVeutPasDArgent' };
+    if (!seComprennent(s, id, faction)) return { motif: 'neSeComprennentPas' };
     if (p.faction === faction) return { motif: 'dejaDesSiens' };
     if (ententeEnvers(s, faction, p) >= ENTENTE_ACQUISE) return { motif: 'dejaBienVu' };
     return aDejaNote(s, faction, p, 'cadeau') ? { motif: 'cadeauRecent' } : refusDuMontant(s, prixDuPresent(s, id), { compagnie: id });
@@ -528,6 +568,20 @@ export function refusEnversLaFaction(s: EnJeu, id: IdDeCompagnie, faction: Id<'f
       return doit && x.du?.manques ? { motif: 'duEnRetard' } : null;
     case 'trahir': return null;
   }
+}
+
+/** Les noms des objets que la compagnie `id` rendrait à la faction `faction` (geste `rendre`). PUR. */
+export const nomsDesPrises = (s: EnJeu, id: IdDeCompagnie, faction: Id<'faction'>): string[] => prisesARendre(s, id, faction).map(({ objet }) => objet.label);
+
+/** La compagnie `id` rend à la faction `faction` chaque objet qu'elle lui réclame : il quitte la partie, son grief éteint, et la faction qui ne l'estime pas déjà le note. Lustria 85 l.23-51 ; MyEdO/game#8116 */
+function rendreLesPrises(get: Get, set: Ecrire, id: IdDeCompagnie, faction: Id<'faction'>): void {
+  const s = get();
+  const prises = prisesARendre(s, id, faction);
+  const { patch, faits } = patchDuTransfert(s, prises.map(({ objet, porteur }) => ({ de: porteur, lot: lotDeLObjet(objetsDuPorteur(garanti(resolveCarrier(s, porteur), porteur, 'porteur d’une prise')), objet.uid) })), s.catalogue, { entite: REGLE_DE_LA_DIPLOMATIE });
+  set(patch);
+  const numero = garanti(s.tourDeCampagne, id, 'tour où l’on rend').numero;
+  get().ecrireAuJournal([...faits, ...prises.map(({ objet }) => ({ sorte: 'tour' as const, fait: { genre: 'grief-eteint' as const, numero, objet: { id: objet.uid, nom: objet.label }, compagnie: designeLaCompagnie(s, id) } }))]);
+  if (ententeEnvers(s, faction, jugee(s, deLaCompagnie(id))) < ENTENTE_ACQUISE) noterLEntente(get, set, [faction], [jugee(s, deLaCompagnie(id))], 'butinRendu');
 }
 
 /** Le Test de Charme des membres debout de la compagnie `id` qui propose l'accord `accord` à la faction `faction` (`propositionDe`). PUR. CRB 028 l.150-152 */
@@ -574,6 +628,7 @@ export function creerActionsDesAccords(get: Get, set: Ecrire) {
       const refus = refusEnversLaFaction(s, compagnie, elle, geste);
       if (refus) return void refuserGeste(get, set, refus);
       const moi = deLaCompagnie(compagnie);
+      if (geste === 'rendre') return rendreLesPrises(get, set, compagnie, elle);
       if (geste === 'present') {
         payerLesGages(get, set, prixDuPresent(s, compagnie), { libelle: t('bourse.source.present') }, { compagnie });
         return noterLEntente(get, set, [elle], [jugee(s, moi)], 'cadeau');

@@ -1094,7 +1094,7 @@
       "page": 95,
       "note": "Lustria 42 l.11 ; 58 l.11"
     },
-    "maison": "En guerre avec les deux compagnies de Défricheurs, pilleurs des cités-temples (Lustria 85 l.27) ; valeur d’adaptation MyEdO/game#7011, MyEdO/game#7191.",
+    "maison": "En guerre avec les deux compagnies de Défricheurs, pilleurs des cités-temples (Lustria 85 l.27) ; valeur d’adaptation MyEdO/game#7011, MyEdO/game#7191. Ses Skinks parlementent si la situation s’y prête (Lustria 55 l.27), sans rien vouloir de l’argent (Lustria 55 l.9 ; 56 l.87) ; valeur d’adaptation MyEdO/game#8116.",
     "relations": [
       {
         "faction": {
@@ -1108,7 +1108,10 @@
         },
         "attitude": "guerre"
       }
-    ]
+    ],
+    "traite": "accords",
+    "langue": "saurien",
+    "sansArgent": true
   },
   {
     "id": "orcs-sauvages-de-lustrie",

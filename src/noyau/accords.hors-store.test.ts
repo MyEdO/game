@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
-import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE, LIVRE_DES_FACTIONS, factionDeTest } from '../engine/factionsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
 import { scoreDeLAttitude } from '../engine/entente';
@@ -18,14 +18,28 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { auLieu, faits, fermer, garnison, groupeDe, partie, rouverteAuLieu, sousLesFactionsDeTest, tenantEn, tour } from '../bancDeLaGarde.testkit';
 import { heros } from './herosDeRencontre.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { seBattent } from './hostilites';
+import { FOUILLES, OBJETS, poserLaTableDesSites } from './sites.testkit';
 import { draineCascade } from './cascade.testkit';
+import { aDejaNote } from './ententes';
 import { refusDeProposerUnAccord, propositionDe, propositionRecue, refusEnversLaFaction, type GesteEnversUneFaction } from './accords';
 import type { Jeu } from './etat';
 import { A, B, C, D } from './tourDeCampagne.testkit';
 
 const [LA_GUILDE, LA_LIGUE] = LIVRE_DES_FACTIONS['factions.json'];
 const [, LA_BELLIGERANTE] = FACTIONS_DES_CRANS;
-sousLesFactionsDeTest([{ ...LA_GUILDE, traite: 'mariages' }, { ...LA_LIGUE, traite: 'mariages' }, LA_BELLIGERANTE]);
+/** Une faction qui a sa langue et n'a que faire de l'argent, et un chef de garnison qui en parle une autre. MyEdO/game#8116 */
+const RECLUSE = factionDeTest('recluse-de-fixture');
+const LETTRE = 'lettre-de-fixture';
+sousLesFactionsDeTest([
+  { ...LA_GUILDE, traite: 'mariages' }, { ...LA_LIGUE, traite: 'mariages' }, LA_BELLIGERANTE,
+  { type: 'factions', id: RECLUSE, label: 'La recluse', source: { book: 'livre-de-base', page: 1 }, traite: 'accords', langue: 'saurien', sansArgent: true },
+], [{
+  id: LETTRE, type: 'creatures', label: 'Lettré', titre: null, folder: 'Test', source: { book: 'livre-de-base', page: 0 },
+  char: { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 10 },
+  traits: [], optionals: [], skills: [{ id: 'langue', spec: 'reikspiel', value: 35 }], talents: [], trappings: [], spells: [], desc: '',
+}]);
+poserLaTableDesSites(true);
 
 const SEMAINE_DE_JEU = 8 * MINUTES_PER_DAY;
 const etat = (o: PartieAuGroupe) => o.partie.etat();
@@ -234,6 +248,50 @@ describe('la semaine des accords', () => {
         tour(o, groupeDe(o));
         expect([etat(o).accords, suites(o), cran(o, GUILDE)]).toEqual([[], ['echu'], 'neutre']);
       }
+    }));
+  });
+});
+
+describe('une faction qui a sa langue et n’a que faire de l’argent (MyEdO/game#8116)', () => {
+  /** Le groupe chez la recluse, en D, qui le tient à l'estime `estime` ; `langue` : son meneur parle la sienne ; `lettre` : le chef de la garnison parle reikspiel ; `prise` : le meneur porte un objet qu'elle réclame. */
+  const chezElle = ({ estime = 5, langue = false, lettre = false, prise = false } = {}) => face({}, (o, s) => {
+    const objet = { uid: 'prise-1', trappingId: OBJETS.or, label: 'L’idole', qty: 1, qualities: [], grief: { lese: RECLUSE, poursuite: FOUILLES.poursuite, depuis: s.gameTime } };
+    return {
+      ...pense(o, RECLUSE, estime, s.gameTime),
+      tenants: { ...s.tenants, [D]: { faction: { id: RECLUSE as never } } },
+      compagnies: s.compagnies.map((c) => (c.id === groupeDe(o) ? { ...c, position: { lieu: D as never } } : c)),
+      party: s.party.map((h) => ({ ...h, items: [...(h.items ?? []), ...(prise ? [objet as never] : [])], skills: [...h.skills, ...(langue ? [{ id: 'langue', spec: 'saurien', advances: 1 } as never] : [])] })),
+      ...(lettre ? { postesDesLieux: { ...s.postesDesLieux, [D]: { chefs: { garnison: { id: LETTRE } } } } as never } : {}),
+    };
+  });
+  const battus = (o: PartieAuGroupe) => seBattent(etat(o))(etat(o).compagnies.find((c) => c.id === groupeDe(o))!, { faction: RECLUSE as never }, { lieu: B as never });
+
+  it('sans personne qui la comprenne, elle n’entend rien ; un interprète, ou un chef qui parle la langue du groupe, et l’on traite', () => {
+    const [muet, interprete, lettre] = [chezElle(), chezElle({ langue: true }), chezElle({ lettre: true })];
+    fermer(muet, () => fermer(interprete, () => fermer(lettre, () => {
+      expect([muet, interprete, lettre].map((o) => refusDe(o, RECLUSE, 'treve'))).toEqual(['neSeComprennentPas', null, null]);
+      expect([battus(muet), battus(interprete)]).toEqual([true, true]);
+      expect(proposer(interprete, RECLUSE, 'treve', true, 1)).toBe('appliquee');
+      expect([etat(interprete).accords.map((x) => x.nature.id), battus(interprete), battus(muet)]).toEqual([['treve'], false, true]);
+    })));
+  });
+
+  it('elle ne prend ni ne verse d’argent : ni tribut, ni contrat, ni présent', () => {
+    const o = chezElle({ langue: true, estime: 50 });
+    fermer(o, () => {
+      expect([refusDe(o, RECLUSE, 'tribut', true), refusDe(o, RECLUSE, 'contrat', false), refus(o, RECLUSE, 'present')]).toEqual(['neVeutPasDArgent', 'neVeutPasDArgent', 'neVeutPasDArgent']);
+    });
+  });
+
+  it('nul accord tant qu’elle réclame son bien ; le rendre éteint le grief et la fait mieux penser du groupe, sans parler sa langue', () => {
+    const [voleur, honnete] = [chezElle({ prise: true, estime: 50 }), chezElle({ estime: 50 })];
+    fermer(voleur, () => fermer(honnete, () => {
+      expect([refusDe(voleur, RECLUSE, 'treve'), battus(voleur), refus(voleur, RECLUSE, 'rendre'), refus(honnete, RECLUSE, 'rendre')]).toEqual(['butinReclame', true, null, 'rienARendre']);
+      const note = () => aDejaNote(etat(voleur), RECLUSE as never, { id: groupeDe(voleur) } as never, 'butinRendu');
+      expect(note()).toBe(false);
+      expect(faire(voleur, RECLUSE, 'rendre')).toBe('appliquee');
+      expect([etat(voleur).party[0].items?.some((i) => i.uid === 'prise-1'), faits(voleur, 'grief-eteint').map((f) => f.objet.nom), note(), battus(voleur), refus(voleur, RECLUSE, 'rendre')])
+        .toEqual([false, ['L’idole'], true, false, 'rienARendre']);
     }));
   });
 });

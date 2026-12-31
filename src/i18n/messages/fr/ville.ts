@@ -360,6 +360,7 @@ export const ville = {
   'porteParole.accepter': 'Accepter',
   'porteParole.refuser': 'Refuser',
   'porteParole.present': 'Offrir un présent',
+  'porteParole.rendre': 'Leur rendre ce que vous leur avez pris',
   'porteParole.verserEnArgent': 'Verser ce que vous devez',
   'porteParole.verserEnHommes': 'Donner {n} de vos hommes',
   'porteParole.promettreUneFaveur': '« Et si nous vous devions un service ? » ({faveur})',
