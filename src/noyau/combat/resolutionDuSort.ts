@@ -371,7 +371,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
   const absorbee = critique ? sourceDeLaCapacite(caster, 'castNoMiscastOnDouble', cat) : undefined;
   if (absorbee) lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: absorbee }));
   // LDB 46 l.28, l.88, l.135 ; SHP 06 l.23
-  const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, cat);
+  const echecApresFocalisation = reserveServie && !res.sansTest && incantationFocaliseeEchouee(res, cat);
   const propre = isSort && (imposee || (critique && !absorbee) || res.isFumble || echecApresFocalisation) ? 'mineure' : null;
   const divinite = diviniteDeLaPriere(caster, spell.id, cat);
   const inscription = spell.inscription === undefined ? undefined : { uid: spell.inscription, sort: { id: spell.id } };

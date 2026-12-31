@@ -242,7 +242,7 @@ export const TABLES = {
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : sa branche ; chacun pour soi, celle de
      *  chaque héros, portée par lui sous l'issue de son jet, l'une après l'autre. La continuation est la
      *  suite confiée à l'étape. EDOC 054 l.48 ; Lustria 83 l.114-127 */
-    testDeChacun: (get, set, step) => {
+    testDeChacun: entrepris((get, set, step) => {
       const { meta } = step;
       if (step.aggregate === 'none') {
         jouerLesClotures(get, set, (step.participants ?? []).flatMap((rangee): Suite => {
@@ -256,7 +256,7 @@ export const TABLES = {
       if (!step.result) return;
       jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
-    },
+    }),
     /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */
     testOppose: entrepris((get, set, step) => {
       if (!step.result) return;

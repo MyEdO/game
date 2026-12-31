@@ -2721,19 +2721,11 @@
               {
                 "id": "divertissement",
                 "spec": "beuglement"
-              },
-              {
-                "id": "divertissement",
-                "spec": "plaidoirie"
-              },
-              {
-                "id": "divertissement",
-                "spec": "anecdotes-militaires"
               }
             ]
           }
         ],
-        "maison": "VDM 31 l.23 donne deux exemples des « Tests qui impliquent de parler » (Ragot, Divertissement (Chant)) sans en finir la liste. Valeur maison, révisable : Ragot, Charme, Marchandage, Commandement, Langue et chaque Spécialisation de Divertissement qui passe par la voix."
+        "maison": "VDM 31 l.23 donne deux exemples des « Tests qui impliquent de parler » (Ragot, Divertissement (Chant)) sans en finir la liste. Valeur maison, révisable : Ragot, Charme, Marchandage, Commandement, Langue et chaque Spécialisation de Divertissement qui passe par la voix et s’offre aux héros."
       },
       {
         "id": "marque-metal-juste-un-peu-raide",

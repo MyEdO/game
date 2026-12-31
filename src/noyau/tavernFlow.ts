@@ -85,7 +85,7 @@ import {
   asTest,
 } from './rollSeam';
 import { secondeLecture } from './testCombine';
-import { entrepris, sansLesGardes } from './gardesDuTest';
+import { entrepris, etapeDeGarde, gardesDe, sansLesGardes } from './gardesDuTest';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeTableDecl } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -1063,8 +1063,8 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>): SequenceRound
   };
 }
 
-/** Les DEUX jets d'une manche close, une rangée par camp, un jet relancé (`TavernPayload.relances`) à la place du premier :
- *  SOURCE UNIQUE de lecture du réducteur. */
+/** Les DEUX jets d'une manche close, une rangée par camp, un jet relancé (`TavernPayload.relances`) à la place du premier,
+ *  sauf où une garde l'a fait manquer : SOURCE UNIQUE de lecture du réducteur. VDM 75 l.211 */
 function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep): {
   joueur: TestResult; adversaire: TestResult; acteurDuJoueur?: Combatant; acteurDeLAdversaire?: Combatant;
 } | undefined {
@@ -1073,7 +1073,7 @@ function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep): {
   const sien = step.participants?.find((r) => r.id === idAdverse(p));
   if (!mien || !sien || !estJete(mien.result) || !estJete(sien.result)) return undefined;
   return {
-    joueur: relances?.joueur ?? asTest(mien.result, mien.base), adversaire: relances?.adversaire ?? asTest(sien.result, sien.base),
+    joueur: (mien.decidee?.issue !== 'echec' && relances?.joueur) || asTest(mien.result, mien.base), adversaire: (sien.decidee?.issue !== 'echec' && relances?.adversaire) || asTest(sien.result, sien.base),
     acteurDuJoueur: tavernActor(get, p.challengerId),
     acteurDeLAdversaire: p.ficheAdverseDeLaPartie ?? tavernActor(get, p.opponentId),
   };
@@ -1344,25 +1344,34 @@ function offrirLaRemise(get: Get, set: Set, step: CascadeStep): void {
 const testeDeLaManche = (step: CascadeStep, porteurId: string): CeQueTeste | undefined =>
   step.participants?.find((r) => r.id === porteurId)?.teste;
 
-/** Relance le jet du vis-à-vis de `porteurId` dans la manche `step`, et le dit au nom du Talent qui le permet. CRB 021 l.97 */
-function relancerLAdverse(get: Get, set: Set, step: CascadeStep, porteurId: string): void {
+/** Relance le jet du vis-à-vis de `porteurId` dans la manche `step`, et le dit au nom du Talent qui le permet. Vrai quand ses
+ *  gardes, qu'un jet manqué n'avait pas appelées, attendent. CRB 021 l.97 ; VDM 75 l.211 */
+function relancerLAdverse(get: Get, set: Set, step: CascadeStep, porteurId: string): boolean {
   const cat = get().catalogue;
   const p = garanti(activeSequence<TavernPayload>(get), step.id, 'partie en cours').chargeUtile;
   const porteur = garanti(tavernActor(get, porteurId), porteurId, 'porteur de la relance');
   const camp = porteurId === p.challengerId ? CAMP_OPPONENT : CAMP_PLAYER;
   const rangee = garanti(step.participants?.find((r) => r.id !== porteurId), step.id, 'rangée adverse');
   const adversaire = tavernActor(get, rangee.id);
-  const jet = asTest(rangeeJetee(rangee, undefined, cat), rangee.base);
+  const result = rangeeJetee(rangee, undefined, cat);
+  const jet = asTest(result, rangee.base);
   const talent = garanti(capaciteSurLaCompetence(porteur, 'relanceAdverseSurDouble', testeDeLaManche(step, porteurId)?.skill, cat), porteurId, 'Talent de la relance');
   const manche = garanti(step.meta?.round, step.id, 'manche');
   setSequenceChargeUtile(get, set, { ...p, relances: { manche, jets: { ...(p.relances?.manche === manche ? p.relances.jets : {}), [camp]: jet } } });
   const libelle = t('tavern.relanceAdverse', { talent: refLabel('talents', { id: talent.id }, undefined, cat) });
   get().ecrireAuJournal({ sorte: 'jet', camp: campDuJet(adversaire ? nomDe(adversaire) : p.opponentName, { teste: rangee.teste, difficulte: rangee.difficulty, precision: { libelle } }, jet), reussi: jet.success });
+  if (estJete(rangee.result) && rangee.result.success) return false;
+  const relancee = { ...rangee, result };
+  const { gardes: _passees, ...meta } = step.meta ?? {};
+  const gardes = gardesDe(get, { ...step, meta, participants: [relancee] });
+  if (!gardes.length) return false;
+  pushStep(set, etapeDeGarde(get, { etape: { ...step, participants: step.participants?.map((r) => (r === rangee ? relancee : r)) }, gardes }), SEQUENCE_PURPOSE);
+  return true;
 }
 
 /** Donne à chaque porteur de `relanceAdverseSurDouble` dont le jet de la manche `step` est un double la relance du jet
  *  adverse, `apres` et ceux d'avant lui servis : un choix pour celui qu'un siège tient, sinon la relance quand il ne
- *  l'emporte pas. Vrai quand un choix attend. CRB 021 l.97 */
+ *  l'emporte pas. Vrai quand un choix, ou la garde d'un jet relancé, attend. CRB 021 l.97 ; VDM 75 l.211 */
 function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres?: string): boolean {
   const cat = get().catalogue;
   const seq = activeSequence<TavernPayload>(get);
@@ -1391,7 +1400,7 @@ function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres?: stri
       pushStep(set, etape, SEQUENCE_PURPOSE);
       return true;
     }
-    if (!gagne) relancerLAdverse(get, set, step, porteur.id);
+    if (!gagne && relancerLAdverse(get, set, step, porteur.id)) return true;
   }
   return false;
 }
@@ -1763,8 +1772,7 @@ function egaliteRemisee(ctx: SequenceCloseCtx<TavernPayload>, p: TavernPayload):
  * Ne mute rien : les effets de manche déclarés (famille 4) sont DÉCLENCHÉS par le socle sur les
  * porteurs que le verdict nomme.
  */
-function tavernClose(close: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernPayload> {
-  const ctx = { ...close, mancheClose: { participants: sansLesGardes({ steps: close.mancheClose.participants, index: -1 }, close.get().catalogue).steps } };
+function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernPayload> {
   const { seq } = ctx;
   const p = seq.chargeUtile;
   const game = findTavernGameById(p.gameId, ctx.get().catalogue);
@@ -2657,9 +2665,13 @@ export const GENRES_D_ETAPE = [
 export const TABLES = {
   appliers: {
     /** Applier de la manche : l'issue est GLOBALE, la clôture la décide (réducteur du socle) ; chaque dé est dit par
-     *  sa rangée. Il ne dit que le torchon raté d'une bande, et offre la remise d'une égalité (`offrirLaRemise`). */
+     *  sa rangée. Il ne dit que le torchon raté d'une bande, et offre la remise d'une égalité (`offrirLaRemise`), après la
+     *  dernière relance adverse servie, dont la garde le rappelle. */
     [TAVERN_ROUND_KIND]: entrepris((get, set, step) => {
-      if (!relancerLesAdverses(get, set, step)) offrirLaRemise(get, set, step);
+      const p = activeSequence<TavernPayload>(get)?.chargeUtile;
+      const relances = p?.relances?.manche === step.meta?.round ? p?.relances?.jets : undefined;
+      const servi = relances?.joueur ? p?.opponentId : relances?.adversaire && p?.challengerId;
+      if (!relancerLesAdverses(get, set, step, servi)) offrirLaRemise(get, set, step);
       return step.participants ? { applique: torchonRate(get, set, step.participants) } : {};
     }),
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
@@ -2686,7 +2698,7 @@ export const TABLES = {
     [TAVERN_REROLL_KIND]: (get, set, step, _hero, ctx) => {
       const manche = garanti(sansLesGardes(ctx, get().catalogue).steps.find((x) => x.id === step.meta?.etape), step.id, 'manche relancée');
       const porteur = garanti(step.actorId, step.id, 'porteur de la relance');
-      if (step.chosen === 'relancer') relancerLAdverse(get, set, manche, porteur);
+      if (step.chosen === 'relancer' && relancerLAdverse(get, set, manche, porteur)) return {};
       if (!relancerLesAdverses(get, set, manche, porteur)) offrirLaRemise(get, set, manche);
       return {};
     },

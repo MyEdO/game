@@ -2,10 +2,12 @@
  * RITUEL hors combat (`noyau/rituelFlow.ts`) — joué par l'Activité `accomplir-un-rituel` et par les verbes de magie : ses
  * composants, son sacrifice, sa boucle, ses effets ou ses conséquences. VDM 10 l.129-141, VDM 12 l.3-35, VDM 13 l.13
  */
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -92,6 +94,34 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
     expect([objets(banc, 'baton-de-combat').length, objets(banc, 'baton-enchante').length]).toEqual([0, 0]);
     expect(heros(banc).focus).toBeUndefined();
     expect(rituelAuJournal(banc)).toBe(1);
+  });
+
+  /** MUTATION : `entrepris` ôté de `[FOCALISATION_KIND]` (`combat/registre.ts`) : rouge. */
+  it.each([[REUSSI, DR], [MANQUE, 0]] as const)('aux Vapeurs, un Calme au dé %i précède la Focalisation, qui en garde %s DR (VDM 75 l.211)', (calme, dr) => {
+    const { banc, id } = ouvrir({ vdm });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    payer(banc);
+    applyOps(heros(banc), [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    jouer(banc, 'focaliser');
+    jouer(banc);
+    expect(etape(banc)?.teste).toEqual({ skill: { id: 'calme' } });
+    jouer(banc, undefined, calme);
+    surLeTour(banc);
+    expect(heros(banc).focus?.dr).toBe(dr);
+  });
+
+  /** MUTATION : la branche de l'incantation ôtée de `testsDeLEtape` (`gardesDuTest.ts`) : rouge. */
+  it.each([[REUSSI, 1, 0], [MANQUE, 0, 1]] as const)('aux Vapeurs, un Calme au dé %i précède l’Incantation du Rituel : %i bâton reçu (VDM 75 l.211)', (calme, batons, echecs) => {
+    const { banc, id } = ouvrir({ vdm });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    payer(banc);
+    focaliserN(banc, ROUNDS_ACTIVITE);
+    applyOps(heros(banc), [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    incanter(banc);
+    expect(etape(banc)?.teste).toEqual({ skill: { id: 'calme' } });
+    jouer(banc, undefined, calme);
+    const etapes = draineEtapes(banc.getState).map((e) => e.kind);
+    expect([objets(banc, 'baton-enchante').length, rituelAuJournal(banc), etapes.filter((k) => k.toLowerCase().includes('imparfaite'))]).toEqual([batons, echecs, []]);
   });
 
   it('réussit son Test d’Incantation sans le NI : le Rituel échoue comme un autre (VDM 12 l.33)', () => {

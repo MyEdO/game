@@ -2,6 +2,9 @@
  * Les trois modes du Test que chaque héros fait (`chacun`) : `tous`, `unSuffit`, et `pourSoi`, dont chaque héros porte sa
  * branche ; opposé au jet unique d'un adversaire ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 054 l.48 ; Lustria 83 l.114-127
  */
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -24,6 +27,9 @@ const CAT = (() => {
     'skills.json': [...(base['skills.json'] ?? []), { id: AVANCEE, type: 'skills', label: 'Compétence de la fixture', desc: 'Texte.', characteristic: 'dexterite', acces: 'avancee', specs: [], source: { book: 'livre-de-base', page: 1 } }] as never,
   });
 })();
+
+/** Les Vapeurs. VDM 75 l.211 */
+const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 
 let banc: Banc;
 beforeEach(() => {
@@ -85,6 +91,16 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
   it('`pourSoi` : chacun porte sa propre branche', () => {
     jouer(test('pourSoi'), 'heros');
     expect(portes()).toEqual([[REUSSI], [ECHOUE]]);
+  });
+
+  /** MUTATION : `entrepris` ôté de `testDeChacun` (`effets/etapes.ts`) : rouge. */
+  it.each([['pourSoi', 'heros', [[ECHOUE], [REUSSI]]], ['unSuffit', 'groupe', [[REUSSI], [REUSSI]]], ['tous', 'groupe', [[ECHOUE], [ECHOUE]]]] as const)('`%s`, tous réussis : le premier aux Vapeurs manque son Calme, donc le sien (VDM 75 l.211)', (mode, on, attendus) => {
+    const [a, b] = ['a', 'b'].map((id) => heros(id, { force: 80, agilite: 80 }));
+    applyOps(a, [VAPEURS], { idNeuf: idsDeTest, auteurId: null });
+    banc.setState({ party: [a, b] });
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: { skill: { id: 'athletisme' }, chacun: mode }, reussite: poser(REUSSI, on), echec: poser(ECHOUE, on) } as never, 'Chacun');
+    for (let i = 0; i < 10 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState, (_e, rangee) => (rangee ? 50 : 99));
+    expect(portes()).toEqual(attendus);
   });
 
   it('`pourSoi` : le Test de la branche est celui du héros qui la porte', () => {
