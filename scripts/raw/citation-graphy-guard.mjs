@@ -130,7 +130,7 @@ export const MULTI_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\
 // voit toute réf au folio, en fin de chapitre ou non.
 export const CHAPTER_BOUNDARY_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\d+) p\\.(\\d+)(?!\\d|[/,-]\\d)`, 'g')
 
-// (m) Réf à la ligne : le sigle et le chapitre écrits, que `detecteChapitreMalEcrit` compare au nom du fichier.
+// (m) Réf à la ligne : le sigle et le chapitre écrits, que `chapitresMalEcrits` compare au nom du fichier.
 const CHAPITRE_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\d+) l\\.\\d`, 'g')
 
 // --- PASSE UNIQUE : un corpus lu une fois, une itération par (fichier, ligne), tous les détecteurs
@@ -235,11 +235,14 @@ function numeroDuChapitre(abbr, ch, lecteur) {
   return memoise(`${abbr} ${Number(ch)}`, () => chapterFile(abbr, ch, undefined, lecteur)?.file.match(/^\d+/)?.[0] ?? null, NUMEROS.get(lecteur))
 }
 
-/** (m) Réfs de la ligne dont le chapitre n'est pas écrit comme au nom de son fichier : la réf, et le numéro attendu. Pur. */
-export function detecteChapitreMalEcrit(ln, lecteur = LECTEUR_DU_DISQUE) {
-  return !AVEC_LIGNE_RE.test(ln) ? [] : [...ln.matchAll(CHAPITRE_RE())].flatMap(([, abbr, ch]) => {
+/** (m) Le sigle et le chapitre de chaque réf à la ligne que porte `ln`. Pur, sans lecture du Source. */
+export const detecteChapitresCites = (ln) => (AVEC_LIGNE_RE.test(ln) ? [...ln.matchAll(CHAPITRE_RE())].map(([, abbr, ch]) => ({ abbr, ch })) : [])
+
+/** (m) Les réfs de `cites` dont le chapitre n'est pas écrit comme au nom de son fichier : la réf, et le numéro attendu. */
+export function chapitresMalEcrits(cites, lecteur = LECTEUR_DU_DISQUE) {
+  return cites.flatMap(({ abbr, ch, ...site }) => {
     const attendu = numeroDuChapitre(abbr, ch, lecteur)
-    return attendu === null || attendu === ch ? [] : [{ ref: `${abbr} ${ch}`, attendu }]
+    return attendu === null || attendu === ch ? [] : [{ ...site, ref: `${abbr} ${ch}`, attendu }]
   })
 }
 
@@ -293,29 +296,28 @@ function fichesScannees(rawDir) {
   }))
 }
 
-const FAMILLES = ['graphy', 'separateurEtranger', 'refCoupee', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'chapitreMalEcrit', 'multiFolioSplit', 'chapterBoundaryFolio']
+const FAMILLES = ['graphy', 'separateurEtranger', 'refCoupee', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'chapitreCite', 'multiFolioSplit', 'chapterBoundaryFolio']
 const vide = () => tableTotale(FAMILLES, () => [])
 /** Gèle les familles et leur porteur : ce que rend une passe est IMMUABLE. */
 const geler = (familles) => {
   for (const f of FAMILLES) Object.freeze(familles[f])
   return Object.freeze(familles)
 }
-const memoise = (cle, calcul, memo) => {
+const MEMO = new Map()
+const memoise = (cle, calcul, memo = MEMO) => {
   const vu = memo.get(cle)
   if (vu) return vu
   const fait = calcul()
   memo.set(cle, fait)
   return fait
 }
-/** Mémos des passes sur les citants et sur les fiches, par lecteur du Source PUIS par corpus : une passe lue par un lecteur ne se
- *  sert jamais à un autre. */
-const MEMO_CITANTS = new WeakMap()
+/** Mémo des passes sur les fiches, par lecteur du Source PUIS par Atlas : une passe lue par un lecteur ne se sert
+ *  jamais à un autre. */
 const MEMO_FICHES = new WeakMap()
 
 /** Passe unique sur les citants (`RACINES_CITANTES`) : chaque fichier lu UNE fois, chaque ligne ENTIÈRE offerte à tous les
  *  détecteurs dont la classe couvre ce corpus. Pur. */
-function passeSrc(racines, exts, lecteur) {
-  if (!MEMO_CITANTS.has(lecteur)) MEMO_CITANTS.set(lecteur, new Map())
+function passeSrc(racines, exts) {
   return memoise(JSON.stringify(['src', [racines].flat().map((r) => resolve(r)), exts]), () => {
     const out = vide()
     for (const f of fichiersCitants(racines, exts)) {
@@ -329,12 +331,12 @@ function passeSrc(racines, exts, lecteur) {
         for (let n = detecteChDot(ln); n > 0; n--) out.chDot.push({ fichier, row, text })
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
         for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })
-        for (const x of detecteChapitreMalEcrit(ln, lecteur)) out.chapitreMalEcrit.push({ fichier, row, ...x, text })
+        for (const cite of detecteChapitresCites(ln)) out.chapitreCite.push({ fichier, row, ...cite })
         for (const ref of detecteFolioSrc(ln)) out.folioSrc.push({ fichier, row, ref, text })
       })
     }
     return geler(out)
-  }, MEMO_CITANTS.get(lecteur))
+  })
 }
 
 /** Passe unique sur les fiches `docs/raw/*.md` : TOUTE ligne est en scope (prose de citation, pas
@@ -357,7 +359,7 @@ function passeFiches(rawDir, lecteur = LECTEUR_DU_DISQUE) {
         for (let n = detecteBareFolio(ln); n > 0; n--) out.bareFolio.push({ fichier, row, text })
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
         for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })
-        for (const x of detecteChapitreMalEcrit(ln, lecteur)) out.chapitreMalEcrit.push({ fichier, row, ...x, text })
+        for (const cite of detecteChapitresCites(ln)) out.chapitreCite.push({ fichier, row, ...cite })
         for (const { folios } of detecteMultiFolioSplit(ln, lecteur)) out.multiFolioSplit.push({ fichier, row, folios, text })
         for (const { abbr, ch, folio } of detecteChapterBoundary(ln, lecteur)) out.chapterBoundaryFolio.push({ fichier, row, abbr, ch, folio, text })
       })
@@ -369,7 +371,7 @@ function passeFiches(rawDir, lecteur = LECTEUR_DU_DISQUE) {
 /** Les familles du garde, citants (`RACINES_CITANTES`) PUIS fiches `docs/raw/*.md` (l'ordre des deux passes
  *  décide de l'ordre du rapport). Pur (aucune écriture). */
 export function scanTout(racines = RACINES_CITANTES, exts = EXTS_CITANTES, rawDir = RAWDIR, lecteur = LECTEUR_DU_DISQUE) {
-  const src = passeSrc(racines, exts, lecteur)
+  const src = passeSrc(racines, exts)
   const fiches = passeFiches(rawDir, lecteur)
   return geler(tableTotale(FAMILLES, (f) => [...src[f], ...fiches[f]]))
 }
@@ -391,13 +393,13 @@ export function scanChapterBoundaryFolioViolations(rawDir = RAWDIR, lecteur = LE
 /** Scan (j) : réfs au FOLIO de `racines` (défaut `RACINES_CITANTES`), toute ligne. Retourne
  *  `{ fichier, row, ref, text }[]`, UNE entrée par correspondance — `ref` = le texte de la réf. */
 export function scanFolioSrcViolations(racines = RACINES_CITANTES, exts = EXTS_CITANTES) {
-  return passeSrc(racines, exts, LECTEUR_DU_DISQUE).folioSrc
+  return passeSrc(racines, exts).folioSrc
 }
 
 /** Scan (a′) : graphie chapitre-relative de `racines` (défaut `RACINES_CITANTES`). Retourne `{ fichier, row, text }[]`
  *  — `text` = la ligne tronquée (160c) pour le diagnostic. */
 export function scanGraphyViolations(racines = RACINES_CITANTES, exts = EXTS_CITANTES) {
-  return passeSrc(racines, exts, LECTEUR_DU_DISQUE).graphy
+  return passeSrc(racines, exts).graphy
 }
 
 /** Scans (b)/(c) des fiches `docs/raw/*.md` (hors rapports/épreuves) : réf de livre sans chapitre, nom de
@@ -516,7 +518,7 @@ function main() {
   const docs = passe.docsRaw
   const implProse = passe.implProse
   const unknownAbbr = passe.unknownAbbr
-  const chapitres = passe.chapitreMalEcrit
+  const chapitres = chapitresMalEcrits(passe.chapitreCite)
   const multiFolioSplit = passe.multiFolioSplit
   const { juges, neuves, perimees } = cliquets(passe, lireEntreesDeSite(STOCK_PATH))
 

@@ -107,8 +107,7 @@ function lancerLaPiece(face: 1 | 2): void {
 function trancher(kind: string, cle: string): void {
   const cur = courant();
   expect(cur?.kind, `le choix « ${kind} » est ouvert`).toBe(kind);
-  get().jetRegler('cascade', 'choix', cle, cur!.id);
-  get().jetValider('cascade');
+  avanceEtapeCascade(get, undefined, () => cle);
 }
 
 /** SAISIT le nombre de l'étape « quantité » ouverte (gain libre, l.97), et le commit. */
