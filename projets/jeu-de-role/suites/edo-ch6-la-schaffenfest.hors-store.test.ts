@@ -299,6 +299,7 @@ describe('la foule (EDO 43 l.78-199)', () => {
     foule({ foule: 41 });
     sousLesDes({ confrere: 50 }, () => get().fenetreChoisir('dialogue', 'reponse', 'donner'));
     if (dialogue()) repondre('fin');
+    banc.setState((s) => ({ flags: { ...s.flags, 'edo-ch6-gobelin-perdu': true } }));
     pasTire(32, 20, {});
     expect([dialogue(), cachee('autre-mendiant')]).toEqual(['edo-ch6-mendiant', false]);
   });

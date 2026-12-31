@@ -31,7 +31,7 @@ function lectures(p: PaquetASites): Lecture[] {
 function produits(p: PaquetASites): Record<Lecture['genre'], Set<string>> {
   const out = { drapeau: new Set<string>(), état: new Set<string>(), valeur: new Set<string>() };
   for (const { effet } of sitesDuPaquet(p).effets) {
-    if (effet.type === 'setFlag' && typeof effet.flag === 'string') out.drapeau.add(effet.flag);
+    if ((effet.type === 'setFlag' || effet.type === 'extendedTest' || effet.type === 'forceDoor') && typeof effet.flag === 'string') out.drapeau.add(effet.flag);
     if ((effet.type === 'poserEtat' || effet.type === 'designerHeros') && typeof effet.etat === 'string') out.état.add(effet.etat);
     if (effet.type === 'poserEtat' && typeof effet.etat === 'string' && typeof effet.value === 'string') out.valeur.add(`${effet.etat}=${effet.value}`);
   }

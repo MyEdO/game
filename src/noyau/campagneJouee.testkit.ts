@@ -32,7 +32,7 @@ export const heros = (label: string, seed: number, careerId: string) => {
 export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('Deux', 2, 'soldat')];
 
 /** La campagne lancée avec `membres`, puis, si l'une est dite, la scène `scene` et les drapeaux `flags` d'une partie déjà avancée. */
-export function lancer(membres = duo(), scene?: string, flags: Record<string, true> = {}): void {
+export function lancer(membres = duo(), scene?: string, flags: Record<string, boolean> = {}): void {
   const [ouverture] = paquetDuJeu(campagne).scenes;
   banc = ouvrirLeBanc({ desFixes: false });
   get().fixerLeGroupe(membres);
@@ -85,6 +85,28 @@ export function tomber(): void {
   finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire' });
   get().fenetreFermer('defaite');
   draineCascade(banc.getState);
+}
+
+/** Un pas sur place : ce qui attend l'arrivée du groupe s'ouvre. */
+export const unPas = () => aller(get().partyPos.x, get().partyPos.y);
+/** Ferme la page ouverte, et celles que sa fin ouvre. */
+export const ferme = () => { for (let i = 0; i < 6 && get().dialogue; i++) repondre('fin'); };
+/** Le groupe contre `id`, sur la première case libre qui le touche ; les pages que le chemin ouvre se referment. */
+export function contre(id: string): void {
+  const { x, y } = garanti(entite(id), id, 'entité').pos, autour = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [-2, 0], [2, 0], [0, 2]];
+  expect(autour.some(([dx, dy]) => poserLeGroupe(banc.getState, banc.setState, { x: x + dx, y: y + dy })), `contre ${id}`).toBe(true);
+  draineCascade(banc.getState);
+  ferme();
+}
+export const voir = (id: string) => { contre(id); parler(id); };
+export const toucher = (id: string, action: string) => { contre(id); agir(id, action); };
+/** Apprend au premier héros la Compétence `id` (`spec`), et le voilà à son Test. */
+export const apprend = (id: string, spec?: string) => banc.setState((s) => ({ party: s.party.map((h, i) => (i ? h : { ...h, skills: [...h.skills, { id, ...(spec ? { spec } : {}), characteristic: 'intelligence' as const, advances: 30 }] })) }));
+export const passer = (heures: number) => { get().laisserPasserLeTemps(heures * 60); draineCascade(banc.getState); };
+/** Le lendemain, à l'heure `heure`. */
+export function sonner(heure: number): void {
+  banc.setState({ gameTime: (Math.floor(get().gameTime / 1440) + 1) * 1440 + heure * 60 - 1 });
+  passer(1 / 60);
 }
 
 export const passerLaNuit = () => { get().fenetreValider('repos'); draineCascade(banc.getState); };

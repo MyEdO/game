@@ -6,9 +6,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { resetDesFixes, setDesFixes } from '../../../src/engine/fixedDie';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { constaterLesMisesHorsDeCombat } from '../../../src/noyau/combat/finDeCombat';
+import { marqueDuDeclencheur } from '../../../src/noyau/monde/decouvertePorteSecrete';
 import { checkPartyWiped } from '../../../src/noyau/partyWipe';
 import {
-  abattre, agir, aller, banc, cachee, dialogue, duo, entite, gagnes, get, heureDuJour, jouerLaCampagne, lancer, objectifs, offertes, parler, passerLaNuit, px,
+  abattre, agir, aller, apprend, banc, cachee, dialogue, duo, entite, gagnes, get, heureDuJour, jouerLaCampagne, lancer, objectifs, offertes, parler, passerLaNuit, px,
   repondre, sous, suivre, tomber,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
@@ -24,8 +25,6 @@ const effets = (heros: number) => (get().party[heros].activeEffects ?? []).map((
 const indices = () => Object.keys(get().clues ?? {}).filter((i) => i.startsWith('edo-ch7-')).map((i) => i.replace('edo-ch7-indice-', '')).sort();
 const tient = (objet: string) => get().party.some((h) => h.items?.some((i) => i.trappingId === objet));
 
-/** Apprend au premier héros la Compétence `id` (`spec`). */
-const apprend = (id: string, spec: string) => banc.setState((s) => ({ party: s.party.map((h, i) => (i ? h : { ...h, skills: [...h.skills, { id, spec, characteristic: 'intelligence' as const, advances: 20 }] })) }));
 /** Le groupe sous la plaque, une bourse en poche. */
 function enBas(flags: Record<string, true> = {}): void {
   lancer(duo(), EGOUTS, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, ...flags });
@@ -33,7 +32,7 @@ function enBas(flags: Record<string, true> = {}): void {
 }
 /** Le groupe devant l’auberge, la nuit finie sous terre. */
 function dehors(flags: Record<string, true> = {}): void {
-  lancer(duo(), RUE, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-sorti': true, ...flags });
+  lancer(duo(), RUE, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-sorti': true, [marqueDuDeclencheur('edo-ch5-arrivee')]: true, ...flags });
   creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 });
 }
 /** Pose le groupe en (x, y), chaque dé du meneur à la valeur que `des` donne à son nom, à 1 sans elle. */

@@ -2038,5 +2038,35 @@
       "page": 68,
       "note": "EDO 46 l.149"
     }
+  },
+  {
+    "id": "ceux-qui-se-mettent-en-travers-de-leur-chemin",
+    "type": "groups",
+    "label": "Ceux qui se mettent en travers de leur chemin",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 97,
+      "note": "EDO 61 l.19"
+    }
+  },
+  {
+    "id": "gens-qui-s-introduisent-chez-les-autres",
+    "type": "groups",
+    "label": "Les gens qui s’introduisent chez les autres",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 99,
+      "note": "EDO 61 l.91"
+    }
+  },
+  {
+    "id": "classes-inferieures",
+    "type": "groups",
+    "label": "Les classes inférieures",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 99,
+      "note": "EDO 61 l.116"
+    }
   }
 ]
