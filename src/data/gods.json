@@ -1062,6 +1062,7 @@
     "id": "mathlann",
     "type": "gods",
     "label": "Mathlann",
+    "couleur": "#2f6fa8",
     "titre": "Le Seigneur des Profondeurs",
     "blessings": [],
     "miracles": [

@@ -3,7 +3,8 @@
  * sont, sous leur nom officiel, depuis que leur livre est entré ; Sanctuaire et Crue Mortelle les rejoignent, et chacun se
  * pose sur les profils du guide qui l'impriment. Second chantier après `2026-11-08-3666-sorts-guide-frenchy.mjs`.
  *
- * GESTES, chacun sur sa seule forme d'avant (#3080) :
+ * GESTES, sur un corpus à sa seule forme d'avant (#3080), dont témoigne le NI d'Algues Cruelles (`FORME_D_AVANT`) ; une entrée absente ou
+ * révisée passe sans faute :
  *  1. `spells.json` : `NEUFS`, absents du catalogue — Sanctuaire adresse le bloc de MSR 54 (`prouver`), Crue Mortelle porte
  *     la cellule « Effet » du guide, p. 503, VERBATIM (extraction de `31b6c588b4^`) ;
  *  2. `gods.json` : Sanctuaire entre aux Miracles de Sigmar ;
@@ -12,7 +13,7 @@
  *  4. `creatures.json` : `POSES`, relevées aux tables de Sorts du guide par leur titre VO, sur un profil du guide qui ne
  *     porte pas le Sort.
  *
- * Entrées : les trois fichiers (écrits), `Source/**`, `src/data/books.json`. Sort de `POSES` ou profil absent, preuve qui
+ * Entrées : les trois fichiers (écrits), `Source/**`, `src/data/books.json`. Preuve qui
  * échoue, fichier hors de `serializeDataset` : RIEN n'est écrit, sortie 1 nominative. IDEMPOTENT.
  */
 import fs from 'node:fs';
@@ -109,6 +110,12 @@ const lire = (nom) => {
   return { nom, texte, doc };
 };
 const [spells, gods, creatures] = ['spells', 'gods', 'creatures'].map(lire);
+const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const FORME_D_AVANT = { id: 'algues-cruelles', cn: SANS_LE_BATON['algues-cruelles'].cn[0] };
+if (!spells.doc.some((s) => s.id === FORME_D_AVANT.id && s.cn === FORME_D_AVANT.cn)) {
+  console.log('#3740 — 0 pose(s).');
+  process.exit(0);
+}
 
 for (const neuf of NEUFS) {
   if (spells.doc.some((s) => s.id === neuf.id)) continue;
@@ -117,29 +124,25 @@ for (const neuf of NEUFS) {
   if (preuve.erreur) { echecs.push(preuve.erreur); continue; }
   spells.doc.push(Object.fromEntries(Object.entries(neuf).map(([k, v]) => (k === 'desc' ? ['descRef', preuve.ref] : [k, v]))));
 }
-const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 for (const [id, champs] of Object.entries(SANS_LE_BATON)) {
   const i = spells.doc.findIndex((s) => s.id === id);
-  if (i < 0) { echecs.push(`${id} : absent de spells.json`); continue; }
+  if (i < 0) continue;
   for (const [chemin, [avant, apres]] of Object.entries(champs)) {
     const [champ, tete] = chemin.split('.').reverse();
     const sort = tete ? spells.doc[i][tete] : spells.doc[i];
-    if (pareil(sort[champ], apres)) continue;
-    if (!pareil(sort[champ], avant)) { echecs.push(`${id}.${chemin} : ni la valeur d'avant, ni celle d'après`); continue; }
+    if (!pareil(sort[champ], avant)) continue;
     if (champ in sort) sort[champ] = apres;
     else spells.doc[i] = Object.fromEntries(Object.entries(spells.doc[i]).flatMap(([k, v]) => (k === 'cn' ? [[champ, apres], [k, v]] : [[k, v]])));
   }
 }
 const sigmar = gods.doc.find((g) => g.id === 'sigmar');
-if (!sigmar) echecs.push('gods.json : sigmar absent');
-else if (!sigmar.miracles.includes(SANCTUAIRE.id)) sigmar.miracles = [...sigmar.miracles, SANCTUAIRE.id].sort();
+if (sigmar && !sigmar.miracles.includes(SANCTUAIRE.id)) sigmar.miracles = [...sigmar.miracles, SANCTUAIRE.id].sort();
 let poses = 0;
 for (const [sort, profils] of Object.entries(POSES)) {
-  if (!spells.doc.some((s) => s.id === sort)) echecs.push(`${sort} : absent de spells.json`);
+  if (!spells.doc.some((s) => s.id === sort)) continue;
   for (const id of profils) {
     const profil = creatures.doc.find((c) => c.id === id && c.source?.book === 'guide-frenchy');
-    if (!profil) { echecs.push(`${id} : profil du guide absent de creatures.json`); continue; }
-    if (profil.spells.includes(sort)) continue;
+    if (!profil || profil.spells.includes(sort)) continue;
     profil.spells.push(sort);
     poses += 1;
   }
