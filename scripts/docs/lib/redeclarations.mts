@@ -4,7 +4,7 @@ import { estModule } from '../../guards/lib/importGraph.mjs';
 import { estSuiteVitest } from '../../guards/lib/fichierVitest.mjs';
 import { readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
-import { parUnitesDeCode, listerArbre } from '../../guards/lib/lister.mjs';
+import { listerArbre } from '../../guards/lib/lister.mjs';
 import { REGISTRIES } from './cibles-registres.mjs';
 import { defsDeDocument } from './slots-registre.mjs';
 import { conceptDe } from '../../../src/data/schemas/grammaire/concepts';
@@ -12,8 +12,7 @@ import { classeDeProduit } from '../../../src/data/schemas/grammaire/produits';
 import { descendre, valeursAdmises } from '../../../src/data/schemas/grammaire/descente';
 import { TYPES } from '../../../src/data/schemas/grammaire/ref';
 import * as ts from 'typescript/ast';
-import { CONCEPTS, CONCEPT_DE_LA_POSE, CONCEPT_REFERENCE, signature } from './structures-lexique.mjs';
-import { type Classement, classerValeur, CONCEPTS_STRUCTURELS, inc, statutDe } from './classement-des-valeurs.mjs';
+import { CONCEPT_DE_LA_POSE, conceptDuLitteral, signature } from './lexique-des-formes.mjs';
 
 // ---------------------------------------------------------------------------
 // Redéclarations LOCALES : AST des modules de schéma des documents (`DOSSIERS_DE_DEFS`), littéraux d'objet
@@ -184,7 +183,6 @@ type LitteralZod = {
   ligne: number;
   champ: string;
   cles: string[];
-  aSpread: boolean;
   forme: string;
   etiquettes: ReadonlyMap<string, string>;
   kindLitteral: string | undefined;
@@ -217,7 +215,6 @@ function litterauxZod(node: ts.Node, sf: ts.SourceFile, resoudre: Resolveur) {
       ligne: sf.getLineAndCharacterOfPosition(lit.getStart(sf)).line + 1,
       champ,
       cles,
-      aSpread: lit.properties.some(ts.isSpreadAssignment),
       forme: formeDuLitteral(cles, etiquettes),
       etiquettes,
       kindLitteral,
@@ -266,54 +263,13 @@ function litterauxDefs(root: string, resoudre: Resolveur = resolveurDe(sourcesGr
   return out;
 }
 
-/**
- * Empreinte d'un concept dans les defs par critère SUPERSET de clés — indépendante du classement
- * ordonné : un littéral qui porte à la fois `min`/`max` et `book` compte dans les deux.
- */
-export function empreintesDefs(root: string) {
-  const lits = litterauxDefs(root);
-  return CONCEPTS.filter((c) => c.noyau?.length).map((c) => {
-    const hits = lits.filter((l) => c.noyau!.filter((k) => l.cles.includes(k)).length >= (c.noyauMin ?? c.noyau!.length));
-    return {
-      concept: c.id,
-      noyau: c.noyau!.join(','),
-      noyauMin: c.noyauMin ?? c.noyau!.length,
-      litteraux: hits.length,
-      defs: [...new Set(hits.map((h) => h.def))].sort(),
-      /** Site NOMINATIF de chaque littéral : `def:ligne`, champ porteur, clés PRÉSENTES du noyau. */
-      sites: hits
-        .map((h) => ({
-          site: `${h.def}:${h.ligne}`,
-          champ: h.champ,
-          cles: c.noyau!.filter((k) => h.cles.includes(k)),
-        }))
-        .sort((a, b) => parUnitesDeCode(a.site, b.site)),
-    };
-  });
-}
-
 export type Redeclaration = {
   def: string;
   ligne: number;
   champ: string;
   signature: string;
   concept: string;
-  statut: string;
   commun: string;
-};
-
-/**
- * Classement d'un LITTÉRAL de schéma : aucune donnée à résoudre ici, donc une valeur par son noyau,
- * une référence par sa GRAPHIE exacte au lexique — jamais par projection (un schéma déclare ses
- * clés, il n'a pas de charge utile à replier).
- */
-const classerLitteral = (sig: string, cles: readonly string[], champ: string): Classement | null => {
-  // Un littéral de schéma n'a ni dataset porteur ni pose : seuls le noyau et les entrées NUES du
-  // lexique lui répondent.
-  const valeur = classerValeur(sig, cles, { dataset: '', champ, candidats: CONCEPTS_STRUCTURELS.map((c) => c.id) });
-  if (valeur) return valeur;
-  const hit = CONCEPT_REFERENCE.signatures.find((s) => s.sig === sig);
-  return hit ? statutDe(CONCEPT_REFERENCE, sig) : null;
 };
 
 /**
@@ -345,58 +301,33 @@ function etiquettesDesPoses(): Map<string, Map<string, Set<string>>> {
  * déclaré plus d'une fois (`declarations`, grammaire et defs réunies) — un littéral unique est sa définition.
  */
 const admisAuConcept = (
-  classe: Classement,
+  concept: string,
   etiquettes: ReadonlyMap<string, string>,
   admises: ReadonlyMap<string, ReadonlyMap<string, ReadonlySet<string>>>,
   declarations: ReadonlyMap<string, number>,
 ): boolean => {
-  const parCle = admises.get(classe.concept);
-  return parCle ? [...etiquettes].every(([k, v]) => parCle.get(k)?.has(v) ?? false) : (declarations.get(classe.concept) ?? 0) > 1;
+  const parCle = admises.get(concept);
+  return parCle ? [...etiquettes].every(([k, v]) => parCle.get(k)?.has(v) ?? false) : (declarations.get(concept) ?? 0) > 1;
 };
 
-/** Redéclarations locales dans les modules de `DOSSIERS_DE_DEFS` (un seul walk des defs). */
-export function scannerRedeclarations(root: string): {
-  redeclarations: Redeclaration[];
-  totalLitteraux: number;
-  /** Littéraux de def à spread (vus sur leurs seules clés propres) et littéraux de grammaire PARTIELS (exclus des communs). */
-  angleMortDesSpreads: { defsASpread: number; grammairePartiels: number };
-} {
+/** Redéclarations locales dans les modules de `DOSSIERS_DE_DEFS`. */
+export function scannerRedeclarations(root: string): Redeclaration[] {
   const grammaire = sourcesGrammaire(root);
   const resoudre = resolveurDe(grammaire);
   const communPour = schemasCommuns(grammaire, resoudre);
-  const lits = litterauxDefs(root, resoudre);
-  const litsGrammaire = grammaire.flatMap((sf) => litterauxZod(sf, sf, resoudre));
   const admises = etiquettesDesPoses();
-  const classer = (l: { cles: string[]; champ: string }): Classement | null => {
-    const sig = signature(l.cles);
-    return sig ? classerLitteral(sig, l.cles, l.champ) : null;
-  };
-  const classements = lits.map(classer);
+  const lits = litterauxDefs(root, resoudre).filter((l) => l.cles.length).map((lit) => ({ lit, concept: conceptDuLitteral(lit.cles, lit.champ) }));
+  const deLaGrammaire = grammaire
+    .flatMap((sf) => litterauxZod(sf, sf, resoudre))
+    .filter((l) => !l.resolu.partiel)
+    .map((l) => conceptDuLitteral(l.resolu.cles, l.champ));
   const declarations = new Map<string, number>();
-  const declarationsDeGrammaire = litsGrammaire.filter((l) => !l.resolu.partiel).map((l) => classer({ cles: l.resolu.cles, champ: l.champ }));
-  for (const c of [...declarationsDeGrammaire, ...classements])
-    if (c && !admises.has(c.concept)) inc(declarations, c.concept);
-  const out: Redeclaration[] = [];
-  lits.forEach((lit, i) => {
-    const sig = signature(lit.cles);
-    if (!sig) return;
-    const classe = classements[i];
-    const cl = classe && admisAuConcept(classe, lit.etiquettes, admises, declarations) ? classe : null;
+  for (const concept of [...deLaGrammaire, ...lits.map((l) => l.concept)])
+    if (concept !== undefined && !admises.has(concept)) declarations.set(concept, (declarations.get(concept) ?? 0) + 1);
+  return lits.flatMap(({ lit, concept }) => {
+    const redit = concept !== undefined && admisAuConcept(concept, lit.etiquettes, admises, declarations);
     const commun = communPour(lit);
-    if (!cl && !commun) return;
-    out.push({
-      def: lit.def,
-      ligne: lit.ligne,
-      champ: lit.champ,
-      signature: cl?.signature ?? sig,
-      concept: cl?.concept ?? '',
-      statut: cl?.statut ?? 'hors lexique',
-      commun: commun ?? '',
-    });
+    if (!redit && commun === undefined) return [];
+    return [{ def: lit.def, ligne: lit.ligne, champ: lit.champ, signature: signature(lit.cles), concept: redit ? concept : '', commun: commun ?? '' }];
   });
-  return {
-    redeclarations: out,
-    totalLitteraux: lits.length,
-    angleMortDesSpreads: { defsASpread: lits.filter((l) => l.aSpread).length, grammairePartiels: litsGrammaire.filter((l) => l.resolu.partiel).length },
-  };
 }

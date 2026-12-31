@@ -20,7 +20,7 @@ export const etendueMesureeSchema = nommerChamps(z.strictObject({ min: z.number(
 
 /**
  * FOURCHETTE d'une rangée de table de tirage — forme CANONIQUE du concept `plage`
- * (`scripts/docs/lib/structures-lexique.mts`) : deux bornes INCLUSIVES, PLATES, portées par la rangée
+ * (`scripts/docs/lib/lexique-des-formes.mts`) : deux bornes INCLUSIVES, PLATES, portées par la rangée
  * elle-même, jamais emboîtées sous un champ `range`. C'est exactement ce que lit `findTableEntry`
  * (`src/engine/tables.ts`), primitive unique du lookup par fourchette.
  *
@@ -107,7 +107,7 @@ export const seulementNommee = ({ min, max }: { min: number | null; max: number 
 
 /**
  * PALIER d'une table à SEUILS — forme CANONIQUE du concept `palier`
- * (`scripts/docs/lib/structures-lexique.mts`) : un seul nombre, le `seuil` à partir duquel la rangée
+ * (`scripts/docs/lib/lexique-des-formes.mts`) : un seul nombre, le `seuil` à partir duquel la rangée
  * vaut ; l'ordre total des seuils fait les bandes, et la rangée retenue est celle du plus haut seuil
  * atteint. C'est exactement ce que lit `findTierEntry` (`src/engine/tables.ts`), primitive unique de ce
  * lookup. Ni `plageSchema` ni `plageOuverteSchema` : aucune borne haute n'est écrite.
@@ -141,7 +141,7 @@ export type CibleEtendue = z.infer<typeof cibleEtendueSchema>;
 
 /**
  * BORNES DE DOMAINE d'un RÉGLAGE chiffré — concept `bornes` du lexique
- * (`scripts/docs/lib/structures-lexique.mts`), DISTINCT de `plage` : aucune rangée n'est tirée ici,
+ * (`scripts/docs/lib/lexique-des-formes.mts`), DISTINCT de `plage` : aucune rangée n'est tirée ici,
  * rien ne traverse `findTableEntry` ; ce sont les bornes de SAISIE d'un paramètre éditable, qui
  * vivent avec sa valeur par défaut ou son pas. Les deux bornes sont OPTIONNELLES (un réglage peut
  * n'en porter aucune), mais jamais SEULES : le domaine d'une saisie a deux côtés — d'où le refine de

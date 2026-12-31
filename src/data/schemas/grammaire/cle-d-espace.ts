@@ -288,8 +288,7 @@ export function libellesDeCollection(marque: MarqueDeCollection, valeur: unknown
   return [...libelles];
 }
 
-/** La CARTE d'un record marqué dans sa valeur : la valeur elle-même, ou son champ `sous`. Lue par
- *  `idsDeCollection` et le scan des strates (`scripts/docs/lib/structures-scan.mts`). */
+/** La CARTE d'un record marqué dans sa valeur : la valeur elle-même, ou son champ `sous`. */
 export function carteDuRecord(marque: Extract<MarqueDeCollection, { forme: 'record' }>, valeur: unknown): unknown {
   return marque.sous === undefined ? valeur : estObjet(valeur) ? valeur[marque.sous] : undefined;
 }

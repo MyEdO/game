@@ -231,8 +231,7 @@ export const ECRIT_LU = {
       'puis, son `scripts/` retiré, la mesure deux fois : avec une COPIE de `scripts/`, `package.json` et `tsconfig.json` de l’arbre (le détecteur de la tête), ' +
       'puis avec ceux du commit de base lus par git (`detecteurDuCommit`), les déclarations `scripts/raw/decoupes/` de l’image reposées par-dessus chaque détecteur (`poserLesDeclarations`) ; une mesure en échec se rejoue sur une image neuve, effacée en finally, ' +
       'dont les cibles de code sont produites par le `genererCode` du détecteur ; chaque image se mesure dans un processus tsx fils ; ' +
-      'puis l’inventaire de la dette de l’arbre (#3021, scripts/guards/lib/inventaireDeDette.mts) se rend sur la sortie et, ' +
-      'en CI, au résumé du job (`GITHUB_STEP_SUMMARY`, hors de l’arbre) ; aucune écriture dans l’arbre',
+      'aucune écriture dans l’arbre',
   },
   'test:corpus': {
     ecrit: [],
@@ -636,7 +635,7 @@ export const ECRIT_LU = {
       'docs/lib, data/lib, qc/lib, raw, migrations, campagne, arene, gen-registry.mjs) ; ' +
       'LIT docs/ ET docs/raw/ (sonde `fs` du 2026-09-16, #1738) : la famille des ' +
       'CLIQUETS ET CONTRATS qui confrontent le code à un doc DÉRIVÉ (data-atlas-complete, ' +
-      'index-moteur-ratchet, slots-contrat, structures-contrat, ' +
+      'index-moteur-ratchet, ' +
       'scene-field-editability-guard) — d’où la lane ' +
       'SÉPARÉE des trois écrivains de docs/raw ; LIT les racines citantes (`LIT_DES_CITANTS`) : ' +
       'src/raw-ref-integrity.test.ts balaie leurs réfs (`sitesCites`, scripts/guards/lib/rawRefIntegrity.mjs), ' +

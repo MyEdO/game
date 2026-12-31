@@ -135,7 +135,7 @@ const idDeTrait: z.ZodType<string, string> = idDe('trait');
 
 /** L'argument d'une Qualité ou d'un Trait posé : une chaîne que juge sa déclaration. */
 const argumentSchema = z.string();
-/** La MAGNITUDE d'une « référence indicée » (`scripts/guards/lib/structuresStock.mjs`, signature `id,value`). */
+/** La MAGNITUDE d'une « référence indicée » `{id, value}`. */
 const magnitude = () => nommerNoeud(z.number().optional(), { nom: 'valeur' });
 
 /** `QualityRef` — id + Indice éventuel (« Solide 3 », « Taillade (1A) » → `value`). Vue COMMUNE du joker de

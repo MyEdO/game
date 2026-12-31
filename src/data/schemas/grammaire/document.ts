@@ -343,9 +343,7 @@ export interface OptionsDocument {
   /**
    * Le document porte un DÉ DE TIRAGE : la fabrique pose `die` (`deDeTirageSchema`) avec sa
    * méta FR (`META_CHARGE`), requis — ou porté par les seuls cas qui le nomment dans
-   * `espace.chargeParDiscriminant` (`refusDeCharge`), ou `'facultatif'`. Sans cette déclaration, `die` n'existe pas sur le document — le poser à tous
-   * ferait de `die` une clé DÉCLARÉE JAMAIS OBSERVÉE sur les documents qui n'en ont pas (inventaire
-   * `STRUCTURES_DEFAUT`, `scripts/guards/lib/inventaireDeDette.mts`). Exige `rangee`.
+   * `espace.chargeParDiscriminant` (`refusDeCharge`), ou `'facultatif'`. Sans cette déclaration, `die` n'existe pas sur le document. Exige `rangee`.
    */
   readonly deDeTirage?: boolean | 'facultatif';
   /**
@@ -556,7 +554,7 @@ const DOCUMENT_DE_L_ENTREE_PARTIELLE = new WeakMap<object, z.ZodType<unknown>>()
  * Le `schema` du document dont `noeud` est l'entrée PARTIELLE (`DocumentHandle.entreePartielle`),
  * `undefined` sinon. Lu à la co-descente (`coDescendre`, `grammaire/descente.ts`) : une entrée
  * partielle EMBARQUÉE dans un autre document y retrouve son document par l'identité de `schema`
- * (`clesPortees`, `scripts/docs/lib/poses-et-mecaniques.mts`).
+ * (`clesJamaisPortees`, `scripts/docs/lib/entrees-des-documents.mts`).
  */
 export const documentDeLEntreePartielle = (noeud: unknown): z.ZodType<unknown> | undefined =>
   noeud !== null && typeof noeud === 'object' ? DOCUMENT_DE_L_ENTREE_PARTIELLE.get(noeud) : undefined;

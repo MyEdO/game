@@ -220,7 +220,7 @@ export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution, cat: 
 /** Gate GÉOGRAPHIQUE : l'Activité est-elle proposable au lieu courant (`MapPlace.id`, null = hors carte) ?
  *  Sans `where`, partout ; avec, il faut ÊTRE au lieu (les Activités d'ACE Annexe I sont « à Altdorf »). */
 export function activityAvailableAt(def: ActivityDef, placeId: string | null): boolean {
-  return !def.where?.length || (placeId != null && def.where.includes(placeId));
+  return !def.where?.length || def.where.some((lieu) => lieu === placeId);
 }
 
 /** Les voies d'une Activité au Test combiné (`ActivityDef.combined`) : chacun de ses Tests au choix `tests`, avec le dernier, que toutes lisent. PUR. ADE II 28 l.19 ; LDB 12 l.202-206 */

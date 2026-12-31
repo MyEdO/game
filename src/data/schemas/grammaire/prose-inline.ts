@@ -2,8 +2,7 @@
  * STOCK NOMINATIF DATÉ de la PROSE INLINE tolérée (#1389 Lot A, épique #1388) — le DÉNOMINATEUR de
  * la campagne d'adressage #1390, à cible ZÉRO. Une ligne = un `type` de document dont des nœuds
  * portent encore, en `desc`, de la prose recopiée d'un livre EXTRAIT, avec le COMPTE de ces nœuds.
- * Patron du dépôt : `scripts/guards/lib/structuresStock.mjs` (stock nominatif daté à comptes,
- * contrat bidirectionnel, décroissant).
+ * Contrat bidirectionnel, décroissant.
  *
  * MASQUE de la mesure, mot à mot : « nœud portant un `desc` chaîne non vide dont la source EFFECTIVE
  * — son `source.book` propre, sinon le `source.book` de l'ancêtre le plus proche qui en porte un —

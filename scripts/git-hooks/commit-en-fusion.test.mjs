@@ -133,9 +133,9 @@ test('#1463 fusion en cours : la porte des comptes est disponible dès qu’une 
   } finally { rmSync(racine, { recursive: true, force: true }) }
 })
 
-const PORTEUR_SOUS_LA_PORTE = 'scripts/guards/lib/structuresStock.mjs'
-const stockSousLaPorte = (...refs) => `export const STRUCTURES_CIBLES = [\n${refs.map((r) => `  { fichier: 'src/data#activities', ref: '[].${r}', occurrence: 1 },\n`).join('')}]\n`
-const GRANDIT_SOUS_LA_PORTE = /STOCK SOUS LA PORTE `comptes:plage` qui NAÎT ou GRANDIT : scripts\/guards\/lib\/structuresStock\.mjs : \+1/
+const PORTEUR_SOUS_LA_PORTE = 'scripts/raw/source-format-stock.json'
+const stockSousLaPorte = (...refs) => `[\n${refs.map((r) => `  {"famille":"titre","fichier":"Source/Livre/01.md","ref":"${r}","occurrence":1}`).join(',\n')}\n]\n`
+const GRANDIT_SOUS_LA_PORTE = /STOCK SOUS LA PORTE `comptes:plage` qui NAÎT ou GRANDIT : scripts\/raw\/source-format-stock\.json : \+1/
 
 /** Une fusion de `amont` (le TRONC, `origin/main`) en cours dans le chantier, dont le stock sous la porte est en conflit. */
 function stockSousLaPorteEnConflit({ socle, chantier, main, conflit = true }) {
@@ -175,7 +175,7 @@ test('#3023 fusion du tronc en cours : un stock SOUS LA PORTE dont le tronc sold
     chantier: ['a', 'b-chantier', 'c'], main: ['a'],
   })
   try {
-    assert.match((await juger('a', 'b-chantier', 'c'))?.reason ?? '', /structuresStock\.mjs : \+2/)
+    assert.match((await juger('a', 'b-chantier', 'c'))?.reason ?? '', /source-format-stock\.json : \+2/)
     assert.equal(await juger('a'), null)
   } finally { rmSync(racine, { recursive: true, force: true }) }
 })

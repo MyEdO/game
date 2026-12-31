@@ -120,8 +120,7 @@ test('portée — aucune ENVELOPPE ne cache un stock de module', () => {
 
 // ── LA DÉFINITION : porteur = tableau OU objet atteignable depuis une liaison de module ───────────
 // Une entrée se lit sur l'IMAGE, par l'AST : c'est la POSITION dans le porteur qui la définit, jamais
-// la forme de son littéral. Le plus gros stock du dépôt (`structuresStock`) ouvre ses lignes par une
-// accolade, et chacune de ses entrées compte.
+// la forme de son littéral.
 
 /** Les quatre formes de stock du dépôt, et les lignes (1-based) où vivent leurs entrées. */
 const FORMES = {

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { catalogueDuDocument, defsDeDocument } from '../../../scripts/docs/lib/slots-registre.mjs';
-import { lireDocuments, listerDocuments } from '../../../scripts/docs/lib/classement-des-valeurs.mjs';
+import { lireDocuments, listerDocuments } from '../../../scripts/docs/lib/documents-de-donnee.mjs';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { referencesNonJugees, specsHorsCatalogue } from '../../../src/data/referencesJugees.testkit';
 

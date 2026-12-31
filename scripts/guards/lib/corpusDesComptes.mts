@@ -44,8 +44,6 @@
 // Un algorithme de classement de `src/` sans la MARQUE suit l’image, et un détecteur antérieur à la marque d’un module
 // mesure par celui de l’image : leur changement peut masquer une baisse sous les deux détecteurs. Un export d’un module
 // de classement que l’image importe et que l’autre détecteur ne porte pas empêche une mesure.
-// La table des poses (`grammaire/interne/poses.ts`) se lit dans l’image : la changer re-classe les formes de
-// l’inventaire sous les deux détecteurs, hors porte.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -53,7 +51,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lierDependances } from '../../migrations/replay-head.mjs';
-import { scannerRedeclarations } from '../../docs/lib/redeclarations.mjs';
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { OPS_NON_TYPEES } from '../../../src/data/schemas/grammaire/mecanique/regimes';
 import { enfantsDe, ouverts } from '../../../src/data/schemas/grammaire/descente';
@@ -66,7 +63,7 @@ import { ceQuiChange } from './git/changements.mjs';
 import { fusionnesEnCours, type Depot } from './gitPorte.mjs';
 import { lireEnLot, listerImage } from './git/images.mjs';
 import {
-  DETTE_OPS, FEUILLES_D_ID, MOTIF_NON_TYPEE, SOUS_LA_PORTE, STRUCTURES_REDECLARATIONS, motifAPlat,
+  DETTE_OPS, FEUILLES_D_ID, MOTIF_NON_TYPEE, SOUS_LA_PORTE, motifAPlat,
   type EntreeDeCompte, type SiteDeDetteDOp,
 } from './occurrencesStock.mjs';
 import { ecartsDeStock, remedeDeNaissance, sitesEnEntrees } from './stock.mjs';
@@ -94,10 +91,9 @@ export type Comptes = ReadonlyMap<string, readonly EntreeDeCompte[]>;
 /** Une liste de sites comme entrées de compte. */
 const enEntrees = (sites: readonly object[]): EntreeDeCompte[] => sites as unknown as EntreeDeCompte[];
 
-/** Les comptes de la racine `root` (le répertoire courant pour `Source/`) mesurés sur le code de l'image. */
-const comptesDeLaRacine = (root: string): Comptes =>
+/** Les comptes du répertoire courant, mesurés sur le code de l'image. */
+const comptesDeLaRacine = (): Comptes =>
   new Map([
-    [STRUCTURES_REDECLARATIONS.nom, STRUCTURES_REDECLARATIONS.mesure(scannerRedeclarations(root).redeclarations)],
     [DETTE_OPS.nom, enEntrees(sitesDeDetteDOps(OPS_NON_TYPEES, OP_DEFS))],
     [FEUILLES_D_ID.nom, enEntrees(sitesEnEntrees(cheminsDeDocument()))],
     [SOURCE_FORMAT.nom, enEntrees(sitesEnEntrees(scanAll()))],
@@ -611,4 +607,4 @@ export function jugerLesComptes({ depot, base = TRONC.suivi, tete = 'HEAD', mess
   }
 }
 
-if (import.meta.main) process.stdout.write(JSON.stringify([...comptesDeLaRacine(process.cwd())]));
+if (import.meta.main) process.stdout.write(JSON.stringify([...comptesDeLaRacine()]));

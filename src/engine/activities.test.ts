@@ -537,9 +537,9 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
 
 describe('activityAvailableAt — gate géographique `where`', () => {
   it('une Activité à `where` ne s’offre qu’à ses lieux ; sans `where`, partout', () => {
-    const situee = { where: ['lieu-a'] } as ActivityDef;
-    expect(activityAvailableAt(situee, 'lieu-a')).toBe(true);
-    expect(activityAvailableAt(situee, 'lieu-b')).toBe(false);
+    const situee = { where: ['altdorf'] } as ActivityDef;
+    expect(activityAvailableAt(situee, 'altdorf')).toBe(true);
+    expect(activityAvailableAt(situee, 'nuln')).toBe(false);
     expect(activityAvailableAt(situee, null)).toBe(false); // hors carte
     const partout = {} as ActivityDef;
     expect(activityAvailableAt(partout, null)).toBe(true);

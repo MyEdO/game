@@ -31,8 +31,8 @@ import { fileURLToPath } from 'node:url';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { especeDApparenceSchema } from './schemas/grammaire/valeurs/objets';
 import { parserSousCatalogue, jugerSousCatalogue } from './schemas/catalogue/references';
-import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
-import { scanDuCorpus } from '../../scripts/docs/lib/structures-scan.mjs';
+import { defsDeDocument, opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
+import { lireDocuments } from '../../scripts/docs/lib/documents-de-donnee.mjs';
 import { violationsDesDossiers } from '../../scripts/source/porteDuSource.mjs';
 import { numeroDuFichier } from './schemas/source/decoupe/chapitre';
 import { norm } from '../lib/normalize';
@@ -44,8 +44,6 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
-/** Le corpus des DEUX racines (`scanDuCorpus`), lu UNE fois pour tout le fichier. */
-const CORPUS_SCANNE = scanDuCorpus(REPO_ROOT);
 describe('refs migrées — refs structurées par id, zéro libellé résiduel', () => {
   it('weaponGroups portent un id stable + kind valide', () => {
     const kinds = new Set(['weapon', 'ammo', 'armour', 'inventory']);
@@ -392,15 +390,16 @@ describe('appearance.species — espèce d’apparence (especeDApparenceSchema),
 });
 
 describe('GameOp — les références de la donnée sont jugées au parse (#847, #1473)', () => {
-  const { defs: DEFS, scan: CORPUS } = CORPUS_SCANNE;
+  const DEFS = defsDeDocument();
+  const { brutParNom } = lireDocuments(REPO_ROOT);
 
   it('chaque nœud GameOp des deux racines atteint son schéma de porteur', () => {
-    const fichiersAvecOps = [...CORPUS.brutParNom].map(([file, doc]) => [file, [...noeudsDOp(doc, file)]] as const)
+    const fichiersAvecOps = [...brutParNom].map(([file, doc]) => [file, [...noeudsDOp(doc, file)]] as const)
       .filter(([, ops]) => ops.length > 0);
     const racines = new Set(DEFS.filter((d) => fichiersAvecOps.some(([file]) => file === d.file)).map((d) => d.root));
     expect([...racines].sort()).toEqual(['src/data', 'src/scenes']);
     const noeuds = fichiersAvecOps.flatMap(([, ops]) => ops);
-    const atteintes = opsDuParse(CORPUS, DEFS);
+    const atteintes = new Set(opsDuParse(brutParNom, DEFS).map((o) => o.op));
     const lignes = horsDuParse(noeuds, atteintes);
     expect(lignes, `nœuds d’op hors du parse :\n${lignes.join('\n')}`).toEqual([]);
     expect(atteintes.size).toBe(noeuds.length);
@@ -412,7 +411,7 @@ describe('GameOp — les références de la donnée sont jugées au parse (#847,
     const document = { params: { ops: [op] } };
     const noeuds = [...noeudsDOp(document, def.file)];
     expect(noeuds.map((n) => n.noeud)).toEqual([op]);
-    const atteintes = opsDuParse({ brutParNom: new Map([[def.file, document]]) }, [def]);
+    const atteintes = new Set<object>(opsDuParse(new Map([[def.file, document]]), [def]).map((o) => o.op));
     expect(atteintes.has(op)).toBe(false);
     expect(horsDuParse(noeuds, atteintes)).toEqual(['opaque.json.params.ops[0] : domeWard']);
   });
