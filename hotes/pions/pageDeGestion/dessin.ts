@@ -1,10 +1,9 @@
 /** Dessine une vue de la page de gestion, et ce que la page en tient. */
 import { PAYSAGE_DU_SOIR } from '../../kit/decision';
 import { monterLeGabarit } from '../../kit/gabarits';
-import { esc } from '../../kit/kit';
 import { combatOuvert } from '../combatALEcran';
 import { poserLesOptions } from '../pause';
-import { cadreDe, texteDeLaConsigne, type Cadre } from './cadre';
+import { cadreDe, type Cadre } from './cadre';
 import { dessinerLeCommerce } from './commerce';
 import { dessinerLeCodex, ficheOuParcours } from './fiche';
 import { annoncesDe, nouvellesDuCarnet } from './nouvelles';
@@ -14,7 +13,7 @@ import { alEcranDuLieu, type Panneau, type Vue } from './vue';
 
 /** Tient les nouvelles que le carnet dit à l'écran du lieu de la vue `v`. */
 function tenirLesNouvelles(g: Gestion, v: Vue): void {
-  if (v.type === 'accueil' || v.type === 'sauvegardes') [g.dites, g.decorDuLieu] = [undefined, undefined];
+  if (v.type === 'accueil') [g.dites, g.decorDuLieu] = [undefined, undefined];
   else if (v !== g.montree && v.type === 'panneau' && alEcranDuLieu(v, g.bord.postes ? 'postesDeBord' : v.disposition ?? '')) {
     const auCarnet = nouvellesDuCarnet(v.zones['carnet.affaires']);
     g.neuves = g.dites ? auCarnet.filter((n) => !g.dites!.has(n.cle)) : [];
@@ -63,7 +62,7 @@ function tenirLeMenu(g: Gestion, v: Vue): boolean {
 
 function dessinerLaColonie(g: Gestion, v: Extract<Vue, { type: 'lieu' }>, c: Cadre): void {
   g.repit = { zones: v.zones, selection: { ...g.selection, colonie: v.colonie } };
-  const avis = (v.avis ?? '') + c.avis + (v.consigne ? texteDeLaConsigne(v.consigne) : '');
+  const avis = (v.avis ?? '') + c.avis;
   c.poser(monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, g.dessins, { selection: g.repit.selection, sortie: v.sortie, avis }));
 }
 
@@ -77,7 +76,6 @@ function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: 
     case 'faction': return c.poser(monterLeGabarit('faction', v.zones, dessins, { dessus, decor: dessins.paysage(v.decor), pressee: v.pressee, retour: v.retour }), undefined, seul);
     case 'recit': return c.poser(monterLeGabarit('recit', v.zones, dessins, { dessus, decor: v.surLaCarte ? '' : g.decorDuLieu?.() || dessins.paysage(PAYSAGE_DU_SOIR) }));
     case 'recitDeScene': return c.poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
-    case 'sauvegardes': return c.poser(monterLeGabarit('sauvegardes', v.zones, dessins, { avis: dessus + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') }));
     case 'lieu': return dessinerLaColonie(g, v, c);
     case 'panneau': return dessinerLePanneau(g, v, c);
   }

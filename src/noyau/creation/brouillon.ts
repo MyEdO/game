@@ -191,6 +191,8 @@ export interface CreatorDraft
   /** La faction de la compagnie que le héros rejoint, dont il naît membre (`buildHero`) : seuls les espèces et le sexe
    *  qu'elle admet s'offrent (`especesAdmises`, `sexesAdmis`). MyEdO/game#5215 */
   faction?: string;
+  /** Le personnage prêt de la campagne que ce brouillon lève (`Combatant.personnage`). MyEdO/game#7026 */
+  personnage?: string;
   // 2) Carrière
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
@@ -1750,6 +1752,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   const faction = entreeDe('factions', d.faction, cat);
   if (faction) hero.faction = faction.id;
   if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
+  if (d.personnage) hero.personnage = d.personnage;
   ecrireLesGrimoires(hero, cat);
   const destinee = destineeDuBrouillon(d, cat)?.rangee;
   if (destinee) hero.destinee = { nature: 'table', rangee: destinee.id };

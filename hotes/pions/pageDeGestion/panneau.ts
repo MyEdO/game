@@ -7,7 +7,7 @@ import { monterLeGabarit } from '../../kit/gabarits';
 import { courseDe } from '../../kit/epreuve';
 import { esc } from '../../kit/kit';
 import { carteFigee, VUE_D_ENSEMBLE } from '../carte';
-import { defilementDeLaPage, defilerLaPage, texteDeLaConsigne, type Cadre } from './cadre';
+import { defilementDeLaPage, defilerLaPage, type Cadre } from './cadre';
 import { annoncesDe, noteDuCarnet } from './nouvelles';
 import { retenirLeDecor, type Gestion } from './tenue';
 import { alEcranDuLieu, type Panneau } from './vue';
@@ -106,7 +106,7 @@ const auLieu: Dessin = (g, lu, c) => {
   const haut = relu ? surPlace()?.scrollTop ?? 0 : 0, page = relu ? defilementDeLaPage(g) : 0;
   c.poser(monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, g.dessins, {
     surface: surfaceDe(lu), ...v.auLieu, gestes: v.auLieu?.gestes ?? '', nom: ici?.nom, volet: g.volet,
-    avis: c.message + noteDuCarnet(g.neuves, g.dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
+    avis: c.message + noteDuCarnet(g.neuves, g.dessins) + (v.auLieu?.avis ?? ''),
   }), () => {
     retenirLeDecor(g);
     const fond = surPlace();
@@ -123,7 +123,6 @@ const auChapitre: Dessin = (g, { v }, c) => {
 };
 
 const auChevet: Dessin = (g, { v }, c) => {
-  if (v.etape) return false;
   const decor = v.zones['soins.praticien']?.length ? decorDuCabinet() : g.decorDuLieu?.() || g.dessins.paysage(PAYSAGE_DU_SOIR);
   const chevet = monterLeGabarit('soins', v.zones, g.dessins, { avis: c.message, decor, duJet: v.duJet });
   if (chevet) c.poser(chevet);
@@ -131,7 +130,6 @@ const auChevet: Dessin = (g, { v }, c) => {
 };
 
 const aLaDecision: Dessin = (g, { v, disposition, tenues }, c) => {
-  if (v.etape) return false;
   const derriere = !!g.repit;
   const decision = monterLeGabarit('decision', tenues, g.dessins, { disposition, avis: v.refus ? esc(v.refus) : '', surLaCarte: v.surLaCarte, decor: g.decorDuLieu?.(), repit: g.repit });
   if (!decision) return false;
@@ -151,6 +149,5 @@ export function dessinerLePanneau(g: Gestion, v: Panneau, c: Cadre): void {
   const lu: Lu = { v, disposition, tenues: { ...v.zones, ...v.duJet }, ici: v.monde?.lieux.find((l) => l.ici) };
   if (ECRANS.some((dessiner) => dessiner(g, lu, c))) return;
   const z = { 'journal.lignes': [], ...lu.tenues };
-  c.poser(v.etape ? monterLeGabarit('etape', z, g.dessins, { etape: v.etape, disposition, dessus: c.message })
-    : monterLeGabarit('panneaux', z, g.dessins, { disposition, dessus: c.coin + c.message }), undefined, { sansCoin: true });
+  c.poser(monterLeGabarit('panneaux', z, g.dessins, { disposition, dessus: c.coin + c.message }), undefined, { sansCoin: true });
 }

@@ -60,6 +60,8 @@ export interface InterludeHeroState {
   favorProgress?: string[];
   /** L'Activité que le héros compose (`fenetreChoisir('interlude', …)`), que le choix `pratiquer` conclut. */
   composition?: CompositionDActivite;
+  /** Les établissements (`cleDuNoeud`) dont le séjour vaut déjà au héros pour la prochaine aventure (`jouerLesSejours`). Lustria 86 l.82, l.90 */
+  sejours?: string[];
   /** Où le héros accomplit son Rituel : le site `id` de l'Activité `activite` (`ActivityDef.sites`), lu par `magieDuLieu`. VDM 13 l.11 */
   site?: { activite: ActivityDef['id']; id: string };
   /** A fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
@@ -109,6 +111,13 @@ export interface InterludeState {
   contactsTires?: string[];
   /** Le héros qui a inversé son jet d'intermède cet interlude (`inversionOfferte`) ; un seul le peut. Lustria 86 l.100 */
   inversion?: string;
+}
+
+/** Ce qu'une période entre deux aventures garde d'un interlude au suivant, sous un tour de campagne (`periode.ts`) : la minute
+ *  où elle s'est ouverte, les Événements tirés et ce qu'ils y tiennent. LDB 22 l.5 ; MyEdO/game#7026 */
+export interface PeriodeEntreDeuxAventures extends Pick<InterludeState, 'modificateurs' | 'regional' | 'tablesTirees' | 'biensTires' | 'contactsTires' | 'inversion'> {
+  ouverte: number;
+  perHero: Record<string, Pick<InterludeHeroState, 'evenement' | 'sejours' | 'modificateurs'>>;
 }
 
 /** Dépôt bancaire (Opérations bancaires, LDB 23 l.162-174 ; `mecenat` = variante d'ACE 93 l.45-49,

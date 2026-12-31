@@ -642,6 +642,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLaCarte: () => void;
   /** Fait venir les gens du lieu au groupe dont plus personne ne tient debout (`secoursDu`). MyEdO/game#7967 */
   releverLeGroupe: () => void;
+  /** Un autre héros prend la suite du groupe anéanti, en reprenant ce que sa compagnie tenait (`reprendre`) ou de rien (`refusDePrendreLaSuite`). MyEdO/game#7026 */
+  prendreLaSuite: (heros: RemplacantEngage, reprendre: boolean) => void;
   /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
   ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: import('./travelFlow').ConduiteDuDepart) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,

@@ -2314,11 +2314,11 @@ export interface Combatant {
   motivation?: IdsParEspace['motivations.json'];
   /** Les mentions de ses dotations (`DotationDeMention`), posées par `doterLePorteur` ; absent si aucune. #4053 */
   mentions?: MentionDuPorteur[];
-  /** L'Entreprise de départ choisie à sa création (`EntrepriseDeDepart`), jusqu'à ce que la carte la porte
-   *  (`poserLEntrepriseDeDepart`). ADE3 06 l.20 */
+  /** L'Entreprise de départ choisie à sa création (`EntrepriseDeDepart`), jusqu'à ce que la carte la porte (`poserLEntrepriseDeDepart`). ADE3 06 l.20 */
   entrepriseDeDepart?: EntrepriseDeDepart;
-  /** Signe astral (« Naissance sous les Étoiles », ADE II) — `id` STABLE du signe (≠ libellé —
-   *  multilangue-safe) ; résolu à l'affichage par `findStarById`. */
+  /** Le personnage prêt de la campagne (`HerosPret`) que ce héros est, par id : mort, il ne s'offre plus (`Jeu.personnagesTenus`). MyEdO/game#7026 */
+  personnage?: string;
+  /** Signe astral (« Naissance sous les Étoiles », ADE II) — `id` STABLE du signe (≠ libellé — multilangue-safe) ; résolu à l'affichage par `findStarById`. */
   star?: string;
   /** Détails supplémentaires (âge, taille, yeux, cheveux, ambitions — LDB 05 étape 6). */
   details?: HeroDetails;

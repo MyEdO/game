@@ -50,6 +50,7 @@ import {
   refusDeLaBoutique,
 } from './merchantFlow';
 import { snapshotSave } from './persistance/save';
+import { estASolder } from './expeditionFinancee';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './effets/effets';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -57,6 +58,11 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, enVilleSur, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { ordreDeLIA } from './tourDeCampagne/forces';
+import { previsionsDeLIA } from './tourDeCampagne/conduite';
+import { joursDuTour } from './tourDeCampagne/reglage';
+import { dayIndex, semainesCompletes } from '../engine/clock';
+import { gagesHebdo } from '../engine/gages';
+import { actorStatus } from '../engine/social';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { JeuOuvert } from '../hote/partie';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -433,6 +439,16 @@ describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
     expect(acheteurDesPrises(g(), B, X)).toBeUndefined();
   });
 
+  it('rentrée d’une expédition financée, elle ne la solde qu’une fois ses trouvailles vendues, ou quand personne ne les achète (MyEdO/game#7026)', () => {
+    const { B, C } = ouvrir();
+    tenir({ compagnie: { id: C } });
+    argent('b1', 0);
+    const suivi = (trouvailles: number) => ({ compagnie: { id: B, nom: 'B' }, avant: 0, trouvailles });
+    expect([estASolder(g(), suivi(0)), estASolder(g(), suivi(1))]).toEqual([true, false]);
+    for (const id of ['c1', 'c2']) argent(id, 0);
+    expect(estASolder(g(), suivi(1))).toBe(true);
+  });
+
   it('une contrepartie prend les prises par gain décroissant que sa cotisation paie, la trop chère sautée ; la vente les passe à un membre de l’acheteuse, or de la partie inchangé (MyEdO/game#7129)', () => {
     const { B, C } = ouvrir();
     tenir({ compagnie: { id: C } });
@@ -705,6 +721,24 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       } finally { o.partie.fermer(); }
     }
   }, 60_000);
+
+  it('elle garde les gages de ses gens avant d’acheter ses vivres (MyEdO/game#7026)', () => {
+    const o = lancer();
+    try {
+      const voyageuse = poser(o, X, 'prevoyants');
+      const s = o.partie.etat();
+      const semaine = semainesCompletes(dayIndex(s.gameTime), s.catalogue);
+      const aGages = (dus: number) => ({
+        ...s, compagnies: s.compagnies.map((c) => (c.id === voyageuse ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, gages: { payeeJusqua: semaine - dus } } })) } : c)),
+      });
+      const but = { but: 'defendre', cible: { lieu: Y } } as never;
+      const frais = (dus?: number) => previsionsDeLIA(dus === undefined ? s : aGages(dus), voyageuse, but)!.frais;
+      const gens = effectifDeLaCompagnie(s, voyageuse).reduce((n, h) => n + toBrass(gagesHebdo(actorStatus(h, s.catalogue), s.catalogue)), 0);
+      expect(gens, 'des gages à payer').toBeGreaterThan(0);
+      expect(frais(1) - frais(0), 'une semaine de retard').toBe(gens);
+      expect(frais(0) - frais()).toBe(gens * (semainesCompletes(dayIndex(s.gameTime) + joursDuTour(s), s.catalogue) - semaine));
+    } finally { o.partie.fermer(); }
+  });
 
   it('à court de vivres là où rien n’en vend, elle repasse d’abord par l’étal qui en vend, son motif gardé ; sans de quoi les payer ni travail à son lieu, elle part (MyEdO/game#7616)', () => {
     for (const [brass, vers] of [[24_000, X], [0, Z]] as const) {

@@ -77,8 +77,7 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
  * Ce qui vit HORS de l'arbre n'est pas déclaré : `node_modules/.cache/…` est nommé par PID, et les
  * fixtures de test se fabriquent sous `os.tmpdir()`. `dist/` est ignoré par git mais un sous-dossier
  * qu'une gate lit se déclare : `dist/malepierre/` en `ecritFerme` de `malepierre:construire`, lu par
- * `malepierre:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
- * de `dist/` n'est lu par aucune gate.
+ * `malepierre:recette` ; le reste de `dist/` n'est lu par aucune gate.
  *
  * `prerequis` (optionnel) dit ce que la gate exige d'AVOIR sous la racine pour mesurer quoi que ce
  * soit, et la commande qui le pose : sans lui, elle rend l'erreur brute de son outil, qui ne nomme
@@ -492,26 +491,12 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/lustrie/':
-        'la page de Lustrie et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
-        '`lustrie:recette`, le suit dans le job `lustrie-recette` de ci.yml, une SÉRIE',
+        'la page de Lustrie et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
     ...lectureDesZones(['lustrie', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
-      'vite (scripts/web/construire-une-page.mjs, lu par projets/lustrie/construire.mjs, #5582, #7006) empaquette la façade du noyau de Lustrie (`partie.ts`) et sa page, ' +
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/lustrie/construire.mjs, #5582, #7006) empaquette la façade du noyau de Lustrie (`skeggi.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/lustrie/ (`ecritFerme`)',
-  },
-  'lustrie:recette': {
-    ecrit: [],
-    ...lectureDesZones(['lustrie'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
-    raison:
-      'Le lot (projets/lustrie/recette/lot.mjs, #7006) joue chaque recette dans son processus : le navigateur épinglé ' +
-      '(scripts/recette/navigateur.mjs, #5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf ' +
-      'par page, son profil sous os.tmpdir(), la construction de dist/lustrie/ servie par interception (`route`), ' +
-      'polices du kit commun comprises, sous le rendu de texte de scripts/recette/polices.conf (FONTCONFIG_FILE, ' +
-      'polices DejaVu du système) ; la recette de commerce tire ses parties (`halle.ts`, par tsx, qui lit les ' +
-      'zones). Les captures vont sous dist/lustrie-recette/, que git ignore et qu’aucune gate ne lit. Il LIT aussi ' +
-      'dist/lustrie/, absent d’un checkout propre : c’est l’`ecritFerme` de `lustrie:construire`, qui le précède dans ' +
-      'le job `lustrie-recette` de ci.yml, une SÉRIE',
   },
   'chroniques:construire': {
     ecrit: [],

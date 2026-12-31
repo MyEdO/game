@@ -345,8 +345,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
   nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: kindDEntite(kind), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
 
-/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), et ce qui le tient fermé. */
-const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional() }, { ...META_DE_POSE, verrous: { label: "verrous" } });
+/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), ce qui le tient fermé, et
+ *  l'établissement du lieu avec lequel il paraît, bâti, et disparaît, détruit (`auxBatisDuLieu`). MyEdO/game#7026 */
+const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional(), batiAvec: ref(idDEtablissementSchema).optional() }, { ...META_DE_POSE, verrous: { label: "verrous" }, batiAvec: { label: "établissement dont il fait partie", texte: { regime: "technique"} } });
 
 type EntityKindId = z.infer<typeof entityKindSchema>;
 

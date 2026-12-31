@@ -44,7 +44,7 @@ import { routesOuvertes } from './marche';
 import { daterLesCompagniesLibres, dissoudreLesCompagnies, traceDesPartis } from './compagnies';
 import { materielDeLaRoute } from './executionDesOrdres';
 import { suivreLesPolitiques } from '../politiques';
-import { formerLesBandes, leverLesEquipes, leveesEchues, leverLesReponses } from './levees';
+import { formerLesBandes, leverLesEquipes, leveesEchues, leverLesPretendants, leverLesReponses } from './levees';
 
 /** Sous `ReglageDuTour.depuisLeCamp`, les affaires du tour réglées, chaque compagnie qui garde un membre vivant rentre à son camp (`campDe`), ou l'établit où son
  *  ordre `camper` l'a menée sans défaite : elle quitte son trajet et son logement, et se loge au camp. Vaincue à son camp, elle l'y reste ; son repaire perdu, elle se replie (`repliDe`), dit au journal. MyEdO/game#7875 */
@@ -159,14 +159,15 @@ export function cloreLeTour(get: Get, set: Set): void {
   avancerLesTravaux(get, set, get().tourDeCampagne!.debut);
   avancerLesChantiers(get, set, get().tourDeCampagne!.debut);
   menerLesApproches(get, set, get().tourDeCampagne!.debut);
-  retenirLesGarnisons(get, set, get().tourDeCampagne!.debut);
+  retenirLesGarnisons(get, set);
   cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 
-/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), les politiques des factions, bandes levées comprises (`suivreLesPolitiques`), les plans suivis d'office (`suivreLesPlansDOffice`), numéro suivant, début à `gameTime`, ordres vidés, graine
+/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), les prétendants aux colonies déchues (`leverLesPretendants`), les politiques des factions, bandes levées comprises (`suivreLesPolitiques`), les plans suivis d'office (`suivreLesPlansDOffice`), numéro suivant, début à `gameTime`, ordres vidés, graine
  *  de reprise du tirage. */
 export function passerAuTourSuivant(get: Get, set: Set): void {
   leverLesReponses(get, set);
+  leverLesPretendants(get, set);
   suivreLesPolitiques(get, set);
   set((s: Jeu) => bandesVuesNotees(s));
   suivreLesPlansDOffice(get, set);

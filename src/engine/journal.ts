@@ -205,7 +205,7 @@ export type DetailDeDonnee =
   /** Les ensevelis d'un effondrement dégagés, ou non, à `dr` sur `cible`. LSS 38 l.104 */
   | { nature: 'degagement'; dr: number; cible: number; reussi: boolean }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
-  | { nature: 'fretApporte'; enc: number }
+  | { nature: 'fretApporte'; enc: number; lieu: PlayerText }
   /** L'occupant d'un objet en prend la main, au `bruit` de sa lutte. ADE II 21 l.177 */
   | { nature: 'occupantEnMain'; bruit: string }
   | { nature: 'etablissementBati'; lieu: PlayerText }
@@ -286,8 +286,8 @@ export type DetailDeDonnee =
   | { nature: 'modDeGain'; mod: number }
   /** La rangée de la Maladresse de `nom` (`cible` : oups), à son `jet`, son `libelle`. LDB 14 l.21-34 ; CRB 036 l.102-113 */
   | { nature: 'maladresse'; nom: PlayerText; jet: number; libelle: PlayerText }
-  /** La rangée d'Événement tirée pour le héros `nom`. LDB 22 l.5 */
-  | { nature: 'evenementDuHeros'; nom: PlayerText }
+  /** La rangée d'Événement tirée pour `nom`, qui est le héros `heros`, ou un Contact ou un service. LDB 22 l.5 */
+  | { nature: 'evenementDuHeros'; nom: PlayerText; heros?: string }
   /** Le facteur environnemental d'une bataille de masse : il tombe (sans `suite`), relève `puissance` morts à l'ennemi, finit au
    *  bout de `rounds` Rounds de bataille, pèse sur le seul ennemi, ou finit, l'ennemi perdant la `puissance` qu'il
    *  lui avait donnée. ADE II 29 l.200-213 */
@@ -484,7 +484,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'prise'; lieu: Designe; tenant: Designe; ancien?: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)
-  | { genre: 'levee'; compagnie: Designe; lieu: Designe; grief?: { objet: Designe; poursuite: Designe } }
+  | { genre: 'levee'; compagnie: Designe; lieu: Designe; grief?: { objet: Designe; poursuite: Designe }; pretention?: { lieu: Designe; tenante: Designe } }
   | { genre: 'cloture' }
   | { genre: 'objectif-rempli'; porteur?: Designe; objectif: Designe; paye: number; enEntier: boolean }
   | { genre: 'objectif-echoue'; porteur?: Designe; objectif: Designe }
@@ -712,6 +712,7 @@ export type RaisonDuRefus =
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'gesteOffertFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
+  | { motif: 'sansSuite' | 'rienAReprendre' }
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' | 'equipageABord' | 'aucunPosteAArmer' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
@@ -1144,7 +1145,7 @@ export type RaisonDuRefus =
   | { motif: 'approcheFaite'; compagnie: NomDeDonnee; lieu: NomDeDonnee }
   | { motif: 'statutTropBas'; statut: Status }
   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
-  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }
+  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'horsDeLaColonie' | 'habitantsCalmes' | 'dejaIndemnises' }
   | { motif: 'travailFini'; travail: { id: string } }
   | { motif: 'equipeComplete'; travail: { id: string }; places: number }
   | { motif: 'posteRefuseDeServir'; poste: PosteDuLieu }

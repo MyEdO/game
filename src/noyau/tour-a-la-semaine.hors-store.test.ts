@@ -42,7 +42,7 @@ import { applyEffects } from './effets/effets';
 import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
-import { tomberLesRuines } from './developpement';
+import { tomberLesRuines } from './ruines';
 
 /** Les semaines de travail d'affilée du premier test : plus que le plafond d'Activités d'un interlude (CRB 048 l.5). */
 const SEMAINES = 5;

@@ -83,7 +83,7 @@ export const PART_DES_CLES = {
   screen: 'partie', scene: 'partie', mode: 'partie', partyWiped: 'partie', facing: 'partie', localIntent: 'partie', dispelCarrierId: 'partie', refus: 'partie',
   creation: 'partie', partyPos: 'partie', lightLevel: 'partie', net: 'partie', battle: 'partie', site: 'partie',
   dialogue: 'partie', merchant: 'partie', tavernGames: 'partie', port: 'partie', landMarket: 'partie',
-  medic: 'partie', interlude: 'partie', massBattle: 'partie', serieSubie: 'partie', pnjsHeberges: 'partie', critiquesSuspendus: 'partie',
+  medic: 'partie', interlude: 'partie', entreDeuxAventures: 'partie', massBattle: 'partie', serieSubie: 'partie', pnjsHeberges: 'partie', critiquesSuspendus: 'partie',
   cargoRaid: 'partie', document: 'partie', previousScene: 'partie', enSceneDepuis: 'partie',
   travelPlan: 'partie', travelRecap: 'partie', cadenceDeVoyage: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
   expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', dissipationsDHorloge: 'partie', suspendedCascades: 'partie', sequence: 'partie',

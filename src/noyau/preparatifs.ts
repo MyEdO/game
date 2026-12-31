@@ -25,6 +25,7 @@ import type { VoyageursDuTrajet } from './compagnies';
 import {
   lignee,
   regionDe,
+  routeEnMer,
   routeSansEtape,
   type MapRoute,
 } from './worldMap';
@@ -203,7 +204,7 @@ const pourLesActivites = (voyageurs: readonly Combatant[], profils: readonly Pro
   });
 
 /** Les préparatifs des `voyageurs` qui suivent le `trajet`, tronçon après tronçon, ceux de survie d'abord ; une route à
- *  auberges nourrit et loge, et sans le voyage par Étapes, ou sur une route sans Étape,
+ *  auberges nourrit et loge, une route de mer loge à bord (MDG 15 l.9), et sans le voyage par Étapes, ou sur une route sans Étape,
  *  seuls les vivres et les Bandages se lisent. PUR. */
 export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, trajet: readonly Troncon[]): Preparatif[] {
   const cat = catalogueDu(s);
@@ -216,10 +217,11 @@ export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyag
   const parEtapes = trajet.filter(({ route }) => !routeSansEtape(s.worldMap, route.id));
   const tous = [...new Set(parEtapes.map(profilDe))];
   const parEtapesDehors = parEtapes.filter(({ route }) => !route.inns);
+  const nuits = parEtapesDehors.filter(({ route }) => !routeEnMer(route, cat)).reduce((n, troncon) => n + troncon.jours, 0) > 1;
   const saisons = [...new Map(parEtapesDehors.map(({ route }) => saisonDeLaRoute(s, route.id, cat)).map((saison) => [saison.id, saison])).values()];
   return [
     ...survie,
-    ...contreLeTemps(membres, saisons, parEtapesDehors.reduce((n, troncon) => n + troncon.jours, 0) > 1, cat),
+    ...contreLeTemps(membres, saisons, nuits, cat),
     ...reunirLesCartes(parEtapes.flatMap((troncon) => cartesDeLaRoute(s, membres, troncon.route.id, profilDe(troncon)))),
     ...pourSOrienter(membres, tous, cat),
     ...pourLesActivites(membres, tous, cat),

@@ -35,7 +35,7 @@ const OTTO = nomme(GOBELIN, 'Otto le Borgne');
 const LIEU = 'foret';
 const scenes = plateauxDesProjets(lireLesPaquets()).flatMap((p) => p.plateaux.map((x) => x.scene));
 /** Trois plateaux de trois tailles. */
-const plateaux = ['ruines', 'plateau-auberge', 'cote-arche-des-fougeres'].map((id) => scenes.find((s) => s.id === id)!);
+const plateaux = ['ruines', 'plateau-auberge', 'plateau-route'].map((id) => scenes.find((s) => s.id === id)!);
 const vide = () => rencontreNeuve('Essai');
 const surLePlateau = (scene: Scene): RencontreGardee => ({ nom: 'Essai', scene, combat: null });
 

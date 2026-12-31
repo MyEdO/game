@@ -175,6 +175,7 @@ import { creaturesDeLaRecolte, refusDeDepecer } from './effets/butin';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers, vueDuMarche } from './carriers';
 import { carrierFreeEnc, nomDeLaCargaison, type CargoLot } from '../engine/cargo';
+import { niveauQuiSuit } from './worldMap';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import {
   afficheDuDepart,
@@ -410,8 +411,8 @@ const cibleDuCatalogue = <T>(axe: 'objet' | 'traitPsychologique' | 'discipline',
 const rituelCompose = (def: ActivityDef, c: CompositionDActivite, cat: Catalogue): SpellData | undefined =>
   (def.resolver === 'ritualFocus' && c.cibles.spellId !== undefined ? entreeDe('spells', c.cibles.spellId, cat) : undefined);
 
-/** Ce que coûte une valeur : des PX, un prix, ou une Faveur due. */
-export type CoutDeLaValeur = { px: number } | { prix: Money } | { faveur: FavorLevel };
+/** Ce que coûte une valeur : des PX, un prix, une Faveur due, ou des points d'Encombrement de la marchandise nommée. */
+export type CoutDeLaValeur = { px: number } | { prix: Money } | { faveur: FavorLevel } | { fret: { nom: string; enc: number } };
 /** Une cible de l'Activité composée dont une valeur peut coûter : ce que coûte chacune. */
 interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T, cat: Catalogue) => CoutDeLaValeur | null }
 const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
@@ -459,11 +460,15 @@ const SPECIALISATION: CibleDeLaComposition<string> = {
   lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'ouvrage à spécialiser').label,
 };
-/** Les structures que bâtit l'Activité (`sortesABatir`). Lustria 88 l.39-41 */
-const BATIMENT: CibleDeLaComposition<string> = {
+/** Les structures que bâtit l'Activité (`sortesABatir`), chacune au fret que prend son premier niveau. Lustria 88 l.39-41 */
+const BATIMENT = aCout<string>({
   lue: (d) => sortesABatir(d).length > 0, liste: (_h, def) => sortesABatir(def), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('lieuxServices', id, cat), id, 'structure à bâtir').label,
-};
+  cout: (id, cat) => {
+    const pris = niveauQuiSuit({}, entreeDe('lieuxServices', id, cat)?.niveaux)?.price.objets?.flatMap((o) => ('cargo' in o ? [o] : []))[0];
+    return pris ? { fret: { nom: nomDeLaCargaison(pris.cargo.id, cat), enc: pris.enc } } : null;
+  },
+});
 /** Les sortes de Contact qu'établit l'Activité (`contactsAEtablir`). DSLF 050 l.7-9 */
 const CONTACT = aCout<string>({
   lue: (d) => contactsAEtablir(d).length > 0, liste: (_h, def) => contactsAEtablir(def), valeur: (id) => id,
@@ -1135,7 +1140,7 @@ const coutDeLaPratique = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros)
 
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  activite: coutsDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid), ...coutsDe(POTION)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: coutDeLaPratique,
+  activite: coutsDesActivites, batiment: coutsDe(BATIMENT), talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid), ...coutsDe(POTION)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: coutDeLaPratique,
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée

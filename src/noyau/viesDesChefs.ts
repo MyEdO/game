@@ -36,11 +36,11 @@ export type RefDeChef = ChefDuLieu | { readonly compagnie: IdDeCompagnie };
 export const chefsLoyaux = (s: Partial<CatalogueDeLaPartie>): boolean => regle('loyaute-des-chefs', catalogueDu(s));
 
 /** Le chef de la compagnie `c`, son capitaine si elle est franche, sinon celui qui mène ses lieutenants (`meneurParmi`), sinon son premier membre vivant ; nul ne vient d'une autre ; `undefined` : un joueur la mène, ou elle n'a pas de vie à elle : sans faction, garde d'un lieu,
- *  cachée, équipe d'un héros, expédition, réponse à un grief. PUR. */
+ *  cachée, équipe d'un héros, expédition, réponse à un grief, prétendant à un lieu. PUR. */
 export function chefDeLaCompagnie(c: Compagnie): Combatant | undefined {
   const { pilotage } = c;
   if (c.franche) return c.reserve.find((m) => m.heros.id === c.franche!.capitaine && !m.heros.dead)?.heros;
-  if (!pilotage || c.faction === undefined || c.garde || c.cachee || pilotage.equipe || pilotage.expedition || pilotage.grief) return undefined;
+  if (!pilotage || c.faction === undefined || c.garde || c.cachee || pilotage.equipe || pilotage.expedition || pilotage.grief || pilotage.pretention) return undefined;
   const membres = c.reserve.map((m) => m.heros).filter((h) => h.gages?.detacheDe === undefined);
   return (c.lieutenants && meneurParmi(membres, c.lieutenants)) ?? membres.find((h) => !h.dead);
 }

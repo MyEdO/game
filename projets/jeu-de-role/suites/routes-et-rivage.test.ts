@@ -23,10 +23,11 @@ const BORD = Array.from({ length: POINTS_DU_BORD }, (_, i) => {
 /** La terre de la mer `mer` : ses contours, et le contraire de son prédicat. */
 const terreDe = (mer: MerDuDecor): Pick<MerDuDecor, 'contours' | 'dans'> => ({ contours: mer.contours, dans: (p) => !mer.dans(p) });
 
-/** Les routes de `carte` tracées dans chacun de ses cadres décorés (le monde, chaque ville à plan), telles que le plan les
+/** Les routes de `livree`, tous ses lieux dévoilés (`MapPlace.when`), tracées dans chacun de ses cadres décorés (le monde, chaque ville à plan), telles que le plan les
  *  trace (`planDepuis`, sorties au bord comprises) : la route, le cadre, si elle est de mer, si l'un de ses bouts est une
  *  sortie (`LieuDuPlan.sortie`), ses deux bouts et son tracé au cadre (`CADRE`), et la mer de ce cadre (`merDuDecor`). */
-function routesTracees(carte: WorldMap) {
+function routesTracees(livree: WorldMap) {
+  const carte = { ...livree, places: livree.places.map(({ when: _devoile, ...p }) => p) };
   const banc = ouvrirLeBanc();
   banc.setState({ worldMap: carte });
   const cadres = [null, ...(carte.regions ?? []).filter((r) => r.plan).map((r) => r.id)];

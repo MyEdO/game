@@ -75,6 +75,7 @@ import { lieuxDits } from './rumeurs';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 import { paysDuLieu } from './paysDuLieu';
+import { ravitaillementApporte } from './recoltes';
 import { forceDuCamp } from './blocs';
 import type { CampDeLaRencontre } from '../engine/relations';
 import { entiteInterlocutrice } from './dialogue';
@@ -300,7 +301,7 @@ export const prixDeLEtape = (s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessio
 export const bourseDeLaCompagnie = (s: EtatDesRangs, id: IdDeCompagnie): Money => bourseDeLaCotisation(s, { compagnie: id });
 
 /** L'or de la partie, en sous de cuivre : les bourses des héros placés (`herosPlaces`), les Bourses portées par une
- *  possession et posées au sol (`objetsAuSol`), les dépôts (`bank`), les mises des expéditions financées (`pendingOrders`,
+ *  possession et posées au sol (`objetsAuSol`), les dépôts (`bank`), les mises des expéditions financées qu'aucune compagnie ne tient (`pendingOrders`,
  *  en couronnes d'or) et ce que les héros ont investi dans les Entreprises (`investi`), leur dette exclue. PUR.
  *  MyEdO/game#7016 */
 export function orDeLaPartie(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'possessions' | 'objetsAuSol' | 'bank' | 'pendingOrders' | 'entreprises'>): number {
@@ -308,7 +309,7 @@ export function orDeLaPartie(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | '
   return toBrass(totalDesBourses(herosPlaces(s)))
     + bourses.reduce((n, i) => n + (i.money ? toBrass(i.money) : 0), 0)
     + s.bank.reduce((n, d) => n + d.brass, 0)
-    + s.pendingOrders.reduce((n, o) => n + (o.genre === 'expedition' ? toBrass(toMoney({ gold: o.mise })) : 0), 0)
+    + s.pendingOrders.reduce((n, o) => n + (o.genre === 'expedition' && !o.suivi ? toBrass(toMoney({ gold: o.mise })) : 0), 0)
     + Object.values(s.entreprises).reduce((n, e) => n + Object.values(e.investi).reduce((m, v) => m + v, 0), 0);
 }
 
@@ -323,7 +324,7 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'jauges' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'rumeurs' | 'objectives' | 'profilsDeCompagnie'>> & Partial<Pick<EtatObserve, 'tourDeCampagne'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'jauges' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'ruinesAnnoncees' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'rumeurs' | 'objectives' | 'profilsDeCompagnie'>> & Partial<Pick<EtatObserve, 'tourDeCampagne'>> & Partial<CatalogueDeLaPartie>;
 
 /** Le trajet par la route `route` de la carte `carte`, tel que le lisent les Conditions et les Tests (`TrajetEnLecture`). PUR. */
 export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: string): TrajetEnLecture {
@@ -376,7 +377,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     evaluee,
     worldMap: complet.worldMap, compagnies: s.compagnies.map((c) => ({ ...c, gardienne: gardeSonLieu(s.profilsDeCompagnie, c) })), tenants: s.tenants ?? {}, ententes: s.ententes ?? {}, reputations: s.reputations ?? {}, accords: s.accords ?? [], cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
-    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, pays: (lieu) => paysDuLieu(s, lieu), enInterlude: !!s.interlude,
+    ravitaillementApporte: ravitaillementApporte(s), mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, ruinesAnnoncees: s.ruinesAnnoncees ?? {}, jungle: s.jungle ?? {}, pays: (lieu) => paysDuLieu(s, lieu), enInterlude: !!s.interlude,
     rangeesTirees: Object.values(s.interlude?.perHero ?? {}).flatMap(({ evenement: e }) => (e ? [evenementDuJet(e.tableId, e.roll, cat).id] : [])),
     contenanceAFlot: position ? contenanceAFlot(complet, position.lieu, cat) : 0,
     faveurs: s.favors ?? [],

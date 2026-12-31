@@ -57,6 +57,7 @@ import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
 import { idDeRegionSchema, refDeLieuSchema } from '../lieu';
+import { LIEUX_DU_PROJET } from '../route';
 import { listeSansCle } from '../liste-sans-cle';
 import { verrouSchema } from '../arete';
 import { marquerProduit } from '../interne/produits';
@@ -79,7 +80,7 @@ import {
   sorteDAcquisSchema,
   uneSeuleEcheance,
 } from '../modsDuPorteur';
-import { posteDuLieuSchema } from '../effectif';
+import { nombreDHommesSchema, posteDuLieuSchema } from '../effectif';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, HORS_DU_VOYAGE, SANS_CONVALESCENCE } from '../sousListes';
 import {
   enversDuPassifDArmeSchema,
@@ -1196,9 +1197,9 @@ export const DECLARATIONS_D_OPS = {
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
-  /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu où se tient la compagnie du porteur
+  /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu `lieu` ; absent, celui où se tient la compagnie du porteur
    *  (`EtatDeJeu.fretDesLieux`, `noyau/etatsDesLieux.ts`) ; refusée sans position. Lustria 86 l.40 ; Lustria 88 l.15-19 */
-  apporterDuFret: nommerChamps(z.strictObject({ op: z.literal('apporterDuFret'), cargo: ref('cargo'), enc: formuleSansTirageSchema }), { op: { label: "opération" }, cargo: { label: "marchandise" }, enc: { label: "Encombrement", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  apporterDuFret: nommerChamps(z.strictObject({ op: z.literal('apporterDuFret'), cargo: ref('cargo'), enc: formuleSansTirageSchema, lieu: ref(LIEUX_DU_PROJET).optional() }), { op: { label: "opération" }, cargo: { label: "marchandise" }, enc: { label: "Encombrement", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, lieu: { label: "lieu", texte: { regime: "technique" } } }),
   /** `echangerDuRavitaillement` — `n` (signé, non nul : un import, une vente) ajouté à l'échange de ravitaillement du lieu
    *  où se tient la compagnie du porteur (`EtatDeJeu.ravitaillementEchange`, `noyau/etatsDesLieux.ts`) ; refusée sans position.
    *  Lustria 86 l.37, l.40 */
@@ -1219,7 +1220,7 @@ export const DECLARATIONS_D_OPS = {
   /** `sinistreDesCoques` — chaque coque à quai au lieu de la compagnie du porteur (le navire de campagne en escale, les navires possédés au
    *  lieu) est détruite sur un d100 ≤ `chance`. Lustria 87 l.35 */
   sinistreDesCoques: nommerChamps(z.strictObject({ op: z.literal('sinistreDesCoques'), chance: z.number().int().min(1).max(100) }), { op: { label: "opération" }, chance: { label: "chance (%)" } }),
-  /** `annoncerLaRuine` — la ruine du lieu de la compagnie du porteur, qui tombe à l'ouverture du prochain interlude (`EtatDeJeu.ruinesAnnoncees`).
+  /** `annoncerLaRuine` — la ruine du lieu de la compagnie du porteur, qui tombe à l'ouverture de la période suivante (`EtatDeJeu.ruinesAnnoncees`).
    *  Lustria 87 l.15 */
   annoncerLaRuine: nommerChamps(z.strictObject({ op: z.literal('annoncerLaRuine') }), { op: { label: "opération" } }),
   /** `bloquerLePort` — le blocus du lieu de la compagnie du porteur (`EtatDeJeu.blocus`). Lustria 87 l.75 */
@@ -1241,8 +1242,10 @@ export const DECLARATIONS_D_OPS = {
   tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), chance: z.number().int().min(1).max(99).optional(), table: ref('table', undefined, 'tiree').optional(), target: enumNomme({ heros: 'le héros visé', autreHeros: 'un autre héros, tiré au dé' }).optional(), mod: z.number().int().optional(), drAjoute: enumNomme({ negatif: 'l’ampleur d’un DR négatif' }).optional() }).refine((o) => o.table || o.target, { path: ['table'], message: 'tirageCommun : sans `table`, `cible` nomme le héros dont la table des Événements se tire.' }), { op: { label: "opération" }, chance: { label: "chance (%)", hint: "Absente : à coup sûr" }, table: { label: "table", hint: "Absente : la table des Événements du héros visé", texte: { regime: "technique" } }, target: { label: "cible" }, mod: { label: "modificateur du dé" }, drAjoute: { label: "DR ajouté au dé" } }),
   /** Ops du MONDE de la tenue (`OPS_DE_LA_TENUE`, `engine/famillesDOps.ts`) : jouées sur la carte et les attitudes de l'état
    *  (`noyau/tenueFlow.ts`). MSRC 40 l.180 ; #5473 */
-  changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
+  changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, sorte: ref('serviceDeLieu').optional(), tenant: tenantDesigneSchema.nullable() }).refine((o) => !(o.sorte && o.lieu.etablissement), { path: ['sorte'], message: 'changerDeTenant : l’établissement se désigne par lui-même ou par sa sorte, l’un ou l’autre.' }), { op: { label: "opération" }, lieu: { label: "lieu" }, sorte: { label: "ses établissements bâtis de cette sorte", hint: "Absente : le lieu, ou l’établissement désigné" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
+  /** `count` hommes du profil `profil` rejoignent le poste `poste` du lieu `lieu` (`MapPlace.effectif`), ou l'équipe que ce poste met au travail `travail`. MyEdO/game#7672 */
+  peuplerLeLieu: nommerChamps(z.strictObject({ op: z.literal('peuplerLeLieu'), lieu: ref(LIEUX_DU_PROJET), poste: posteDuLieuSchema, profil: ref('creature'), count: nombreDHommesSchema, travail: ref('travail').optional() }), { op: { label: "opération" }, lieu: { label: "lieu" }, poste: { label: "poste" }, profil: { label: "profil" }, count: { label: "nombre" }, travail: { label: "au travail" } }),
   poserAttitude: nommerChamps(z.strictObject({ op: z.literal('poserAttitude'), faction: ref('faction'), relation: relationSchema }), { op: { label: "opération" }, faction: { label: "faction" }, relation: { label: "relation" } }),
   /** La faction de la compagnie `compagnie` (absente : la compagnie du groupe) ; `null` : elle quitte la sienne. #5474 ;
    *  #5753 */

@@ -58,6 +58,7 @@ import type { Cloture } from './pendings/cloture';
 import type { CommandeDOuvrage, ObjetEnJeu, PorteurDuFlow } from './pendings/dialogue';
 import { choiceStep } from './rollSeam';
 import { ouvrirLesNaissancesPuis } from './naissances';
+import { confierLaMise } from './expeditionFinancee';
 import { porteurDeLExecutant } from './creation/engagement';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import {
@@ -168,7 +169,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
   if (o.op === 'financerUneExpedition') {
-    financerUneExpedition(set, o, heroIds);
+    financerUneExpedition(get, set, o, heroIds);
     return [];
   }
   if (o.op === 'retarderLOuvrage' || o.op === 'recommencerLOuvrage') {
@@ -226,10 +227,13 @@ export function mettreEnAttente(set: Set, ...commandes: Jeu['pendingOrders']): v
 }
 
 /** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant
- *  (`pendingOrders`), sa mise figée par la composition de l'Activité. Lustria 88 l.76-78 */
-function financerUneExpedition(set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): void {
+ *  (`pendingOrders`), sa mise figée par la composition de l'Activité, confiée à la compagnie qui la cherche (`confierLaMise`). Lustria 88 l.76-78 */
+function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): void {
   const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
-  mettreEnAttente(set, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise })));
+  for (const heroId of heroIds) {
+    const suivi = confierLaMise(get, set, mise);
+    mettreEnAttente(set, { genre: 'expedition', heroId, table: o.table.id, mise, ...(suivi && { suivi }) });
+  }
 }
 
 /** L'id de l'artisan au rôle `role` de la commande de l'ouvrage `objet`. */

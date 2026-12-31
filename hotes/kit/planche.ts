@@ -101,7 +101,7 @@ const mesure = (libelle: string, valeur: string, part: number) => ligne({ libell
 const comptoir: Registre = {
   entree: 'etablissements', carte: false,
   domaines: [{
-    id: 'comptoir', nom: 'Le comptoir', colonie: true, ici: true,
+    id: 'comptoir', nom: 'Le comptoir', colonie: { ravitaillement: 1, stocks: [], paliers: [], menaces: [] }, ici: true,
     faits: [{ libelle: 'Commerce', valeur: 'Ouvert' }, { libelle: 'Bois', valeur: '10 Enc.' }],
     etablissements: [
       { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', icone: 'scenario/port', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },

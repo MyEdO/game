@@ -17,6 +17,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { activityById, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import { bourseBrass } from '../engine/bourse';
+import { croissanceDuLieu } from '../engine/croissances';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
@@ -292,7 +293,8 @@ export function activitesDuSite(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuD
  *  Lustria 85 l.27-51 */
 function enScene(s: EtatDeFouille, grief: GriefDeLObjet): boolean {
   const poursuite = activityById(grief.poursuite, catalogueDu(s))?.poursuite;
-  if (poursuite?.croissance) return lieuDuGroupe(s)?.croissance?.id === poursuite.croissance.id;
+  const ici = poursuite?.croissance && lieuDuGroupe(s);
+  if (poursuite?.croissance) return ici !== undefined && croissanceDuLieu(ici, catalogueDu(s))?.id === poursuite.croissance.id;
   if (!s.site) return false;
   return poursuite?.expedition ? grief.parti === true : s.site.lieu === grief.site;
 }

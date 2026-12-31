@@ -92,6 +92,13 @@ describe('le bilan de la semaine', () => {
     expect(bande).toEqual([{ nom: 'Odo, impayé, quitte sa compagnie.', mal: true }]);
   });
 
+  it('l’Événement tiré pour un membre se lit à sa carte, avec l’occupation qu’il lui ôte (MyEdO/game#7026)', () => {
+    const [rangee] = collectionDuCatalogue('effectTables', catalogueDuBanc()).flatMap((table) => table.entries);
+    const tire = (heros: string) => ({ sorte: 'donnee', cible: { category: 'effectTableRows', id: rangee.id }, detail: { nature: 'evenementDuHeros', nom, heros } }) as unknown as EntreeDuJournal;
+    const { meneurs, hommes } = bilan([tire('mira'), tire('un-autre'), fait({ genre: 'activites', cible: 'mira', camp: 'groupe', valeur: -1 })]);
+    expect([...meneurs, ...hommes].map((c) => c.lignes)).toEqual([[`Événement : ${rangee.label}`, 'Occupations en moins : 1']]);
+  });
+
   it('un quartier perdu nomme qui le prend, un quartier repris qui le perd', () => {
     const adverse = { id: 'la-guilde', nom: 'Guilde des marchands' };
     const { bande, ailleurs } = bilan([], (nous) => [
@@ -104,6 +111,22 @@ describe('le bilan de la semaine', () => {
       expect.objectContaining({ nom: 'Le pont Neuf', valeur: 'à vous, repris à Guilde des marchands' }),
     ]);
     expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);
+  });
+
+  it('des rivaux levés pour prendre un lieu de la bande sont une menace, pour prendre celui d’une autre une nouvelle (Lustria 86 l.100)', () => {
+    const adverse = { id: 'la-guilde', nom: 'Guilde des marchands' };
+    const { bande, ailleurs } = bilan([], (nous) => [nous, adverse].map((tenante, i) => ({ genre: 'levee', compagnie: { id: `rapaces-${i}`, nom: 'Les rapaces' }, lieu: { id: 'le-port', nom: 'Le port' }, pretention: { lieu: TOUR, tenante } })));
+    const dite = { nom: 'Les rapaces', valeur: 'en route pour prendre La tour de l’Horloge' };
+    expect([bande, ailleurs]).toEqual([[expect.objectContaining({ ...dite, mal: true })], [expect.not.objectContaining({ mal: true })]]);
+    expect(ailleurs[0]).toMatchObject(dite);
+  });
+
+  it('une colonie dit son fret, un total par marchandise, et ce qui s’y est bâti (Lustria 86 l.40)', () => {
+    const alaColonie = (category: string, id: string, detail: object) => ({ sorte: 'donnee', cible: { category, id }, detail: { lieu: 'La Baie', ...detail } }) as unknown as EntreeDuJournal;
+    const [marchandise] = collectionDuCatalogue('cargoes', catalogueDuBanc()), [service] = collectionDuCatalogue('lieuxServices', catalogueDuBanc());
+    const bois = (enc: number) => alaColonie('cargoes', marchandise.id, { nature: 'fretApporte', enc });
+    expect(bilan([bois(10), alaColonie('lieuxServices', service.id, { nature: 'etablissementBati' }), bois(20)]).quartiers)
+      .toEqual([{ nom: 'La Baie', lignes: [`+30 ${marchandise.label}`, `bâti : ${service.label}`] }]);
   });
 
   it('chaque ligne des comptes nomme sa cause', () => {

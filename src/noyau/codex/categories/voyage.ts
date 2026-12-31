@@ -328,7 +328,9 @@ export const CATEGORIES_VOYAGE = {
     label: 'codex.fiche.batailleDeMasseTravaux', group: 'tables', cluster: 'codex.fiche.batailleDeMasse',
     build: (_bibliotheque, cat) => collectionDuCatalogue('massBattleTravaux', cat).map((w) => depuisEnveloppe(w, {
       meta: facts(
-        fact(tr('codex.fiche.journeesDeTravail'), w.journees), fact(tr('codex.fiche.brasParJour'), w.parJour ?? null), fact(tr('codex.fiche.puissanceAuSiege'), avecSigne(w.puissance)),
+        fact(tr('codex.fiche.journeesDeTravail'), w.journees), fact(tr('codex.fiche.brasParJour'), w.parJour ?? null), fact(tr('codex.fiche.puissanceAuSiege'), w.puissance === undefined ? null : avecSigne(w.puissance)),
+        fact(tr('codex.fiche.recolte'), w.recolte?.cargo ? `${w.recolte.cargo.enc} ${refLabelAuCatalogue('cargoes', w.recolte.cargo.cargo, undefined, cat)}` : null),
+        fact(tr('codex.fiche.ravitaillementRecolte'), w.recolte?.ravitaillement ? avecSigne(w.recolte.ravitaillement) : null),
         fact(tr('codex.fiche.mecontentement'), w.mecontente ? entreeDe('jauges', w.mecontente.jauge.id, cat)?.facteurs.find((f) => f.id === w.mecontente!.facteur.id)?.label ?? null : null),
       ),
     }, cat)),

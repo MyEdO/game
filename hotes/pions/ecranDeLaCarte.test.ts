@@ -208,7 +208,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
     const domaines = [['bourg', 'Le Bourg'], ['gue', 'Le Gué']].map(([id, nom]) => ({
-      id, nom, colonie: false, ici: false, faits: [],
+      id, nom, colonie: null, ici: false, faits: [],
       etablissements: [{ id: `${id}-auberge`, nom: `L'auberge de ${nom}`, sorte: 'Auberge', entreprise: false, faits: [] }],
     }));
     const panneaux = [
@@ -244,7 +244,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('la liste de gauche tait les sorties du plan ; un lieu qu’elles atteignent garde ses gestes, et celui d’un autre plan n’offre pas d’y centrer la carte (#7320)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
-    const domaines = ['bourg', 'port', 'ailleurs'].map((id) => ({ id, nom: id, colonie: false, ici: false, faits: [], etablissements: [{ id: `${id}-quai`, nom: `Quai ${id}`, sorte: 'Quai', entreprise: false, faits: [] }] }));
+    const domaines = ['bourg', 'port', 'ailleurs'].map((id) => ({ id, nom: id, colonie: null, ici: false, faits: [], etablissements: [{ id: `${id}-quai`, nom: `Quai ${id}`, sorte: 'Quai', entreprise: false, faits: [] }] }));
     const panneaux = [
       { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const, joueur: true }, aGauche: true as const },
       { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },
@@ -279,5 +279,21 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     const [suivie, inconnue] = [hauteur('colonne'), hauteur('partie')];
     mesures.forEach((m) => m.mockRestore());
     expect([Number.parseInt(suivie, 10) > 0 && Number.parseInt(suivie, 10) < 720, inconnue]).toEqual([true, '']);
+  });
+
+  it('la carte se rapproche de la compagnie suivie quand elle part, au cran où le reste de sa route tient ; tenue à un lieu, elle garde l’ensemble (#7026)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    let part: number | null = null;
+    const placer = (ou: (typeof MONDE)['compagnies'][number]['ou']) => ('marche' in ou && part !== null ? { marche: { ...ou.marche, part } } : { lieu: 'bourg' });
+    const monde = () => ({ ...MONDE, compagnies: MONDE.compagnies.map((c) => (c.id === 'colonne' ? { ...c, ou: placer(c.ou) } : c)) });
+    const ecran = ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: monde() }), VIE_DE_LA_PAGE, 'colonne');
+    const cran = () => Number(autre.querySelector<SVGElement>('.carte-du-monde')!.dataset.niveau);
+    const tenue = cran();
+    part = 0.95;
+    ecran.redessiner();
+    const enMarche = cran();
+    autre.remove();
+    expect([tenue, enMarche > 0]).toEqual([0, true]);
   });
 });

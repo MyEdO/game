@@ -53,7 +53,7 @@ export function registreDesDomaines({ domaines, entree, joueur, lieuxAExplorer, 
     return `<section class="fiche-de-la-carte" data-primitive="registreDesDomaines" data-fiche-domaine><div class="gestes">${retour}${carte}${explorer}${jouer}</div>${detail}</section>`;
   }
   const lieux = entree === 'lieux';
-  const actifs = domaines.reduce((n, lieu) => n + (lieux ? Number(lieu.colonie) : lieu.etablissements.filter((e) => e.entreprise).length), 0);
+  const actifs = domaines.reduce((n, lieu) => n + (lieux ? Number(!!lieu.colonie) : lieu.etablissements.filter((e) => e.entreprise).length), 0);
   const titre = lieux ? 'Lieux' : 'Établissements';
   const lignes = domaines.flatMap((lieu) => lieux
     ? [rang(lieu.nom, [lieu.colonie ? 'Colonie' : 'Lieu', lieu.ici ? 'Ici' : '', lieu.etablissements.length + (lieu.etablissements.length === 1 ? ' établissement' : ' établissements')].filter(Boolean).join(' · '), ouvrir(lieu.id))]

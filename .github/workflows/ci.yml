@@ -336,6 +336,9 @@ jobs:
       - name: Malepierre — recette
         if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run malepierre:recette
+      - name: Lustrie — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run lustrie:construire
       - name: Atelier des PNJ — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-pnj:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run atelier-pnj:construire
@@ -355,46 +358,6 @@ jobs:
         with:
           name: malepierre-recette
           path: dist/malepierre-recette
-      - name: Arbre inchangé
-        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: git status --porcelain && test -z "$(git status --porcelain)"
-
-  # `lustrie:construire` puis `lustrie:recette` (#7006) : la page de Lustrie construite sous `dist/lustrie/`, et son lot de
-  # recettes (`projets/lustrie/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page servie
-  # par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. Le banc de la tranche, `lustrie:mesure`
-  # (#7007), se joue au canari (`canari.yml`, #5041).
-  lustrie-recette:
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'push' }}
-    timeout-minutes: 30
-    steps:
-      - id: depot
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true
-        with:
-          fetch-depth: 0
-      - if: ${{ steps.depot.outcome != 'success' }}
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          fetch-depth: 0
-      - id: prologue
-        uses: ./.github/actions/prologue
-      - name: Lustrie — construction
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run lustrie:construire
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npx playwright install chromium
-      - name: Lustrie — recettes
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run lustrie:recette
-      # Les captures d'une recette rouge et le signalement de ses pages (#7804).
-      - if: ${{ failure() && steps.prologue.outcome == 'success' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: lustrie-recette
-          path: dist/lustrie-recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"

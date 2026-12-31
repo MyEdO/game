@@ -772,6 +772,7 @@ function texteDuTour(f: FaitDuTour): string {
         : dire('tour.journal.dissolutionEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom });
     case 'levee':
       return f.grief ? dire('tour.journal.leveePourUnGrief', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, objet: f.grief.objet.nom })
+        : f.pretention ? dire('tour.journal.leveePourUnLieu', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, place: f.pretention.lieu.nom })
         : dire('tour.journal.levee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'cloture': return dire('tour.journal.cloture', { numero: f.numero });
     case 'objectif-rempli': {
@@ -1124,7 +1125,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'integrite': return t(`integrite.${detail.issue}`, { risque: detail.risque, jet: detail.jet, score: detail.score, total: detail.jet + detail.score, palier: detail.palier });
     case 'degagement': return t(detail.reussi ? 'integrite.degage' : 'integrite.enseveli', { dr: detail.dr, cible: detail.cible });
     case 'occupantEnMain': return t('op.occupantEnMain', { bruit: detail.bruit, objet: libelle() });
-    case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
+    case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle(), lieu: detail.lieu });
     case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
     case 'etablissementDetruit': return t('eff.destructions.detruit', { sorte: libelle(), lieu: detail.lieu });
     case 'ravitaillementEnPlus': return t('eff.ravitaillementEnPlus', { sorte: libelle(), lieu: detail.lieu });
