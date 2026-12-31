@@ -2022,7 +2022,7 @@
      "id": "decor-2",
      "kind": "prop",
      "decor": {
-      "id": "etendard"
+      "id": "banniere-d-altdorf"
      },
      "pos": {
       "x": 8,
@@ -2033,7 +2033,7 @@
      "id": "decor-3",
      "kind": "prop",
      "decor": {
-      "id": "etendard"
+      "id": "banniere-d-altdorf"
      },
      "pos": {
       "x": 11,
@@ -2044,7 +2044,7 @@
      "id": "decor-4",
      "kind": "prop",
      "decor": {
-      "id": "etendard"
+      "id": "banniere-d-altdorf"
      },
      "pos": {
       "x": 16,
@@ -2055,7 +2055,7 @@
      "id": "decor-5",
      "kind": "prop",
      "decor": {
-      "id": "etendard"
+      "id": "banniere-d-altdorf"
      },
      "pos": {
       "x": 19,
@@ -2370,6 +2370,39 @@
      "pos": {
       "x": 17,
       "y": 13
+     }
+    },
+    {
+     "id": "decor-34",
+     "kind": "prop",
+     "decor": {
+      "id": "cible-d-archerie"
+     },
+     "pos": {
+      "x": 5,
+      "y": 10
+     }
+    },
+    {
+     "id": "decor-35",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-d-altdorf"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "decor-36",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
      }
     },
     {
@@ -4122,7 +4155,7 @@
      "id": "decor-0",
      "kind": "prop",
      "decor": {
-      "id": "etendard"
+      "id": "banniere-d-altdorf"
      },
      "pos": {
       "x": 7,
@@ -4133,7 +4166,7 @@
      "id": "decor-1",
      "kind": "prop",
      "decor": {
-      "id": "etendard"
+      "id": "banniere-d-altdorf"
      },
      "pos": {
       "x": 7,
@@ -4492,6 +4525,39 @@
      "pos": {
       "x": 5,
       "y": 15
+     }
+    },
+    {
+     "id": "decor-34",
+     "kind": "prop",
+     "decor": {
+      "id": "cible-d-archerie"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "id": "decor-35",
+     "kind": "prop",
+     "decor": {
+      "id": "cible-d-archerie"
+     },
+     "pos": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    {
+     "id": "decor-36",
+     "kind": "prop",
+     "decor": {
+      "id": "cible-d-archerie"
+     },
+     "pos": {
+      "x": 14,
+      "y": 8
      }
     },
     {
@@ -6773,6 +6839,52 @@
       "x": 12,
       "y": 15
      }
+    },
+    {
+     "id": "decor-39",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 12,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-40",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 9,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-41",
+     "kind": "prop",
+     "decor": {
+      "id": "poule"
+     },
+     "pos": {
+      "x": 16,
+      "y": 6
+     }
+    },
+    {
+     "id": "decor-42",
+     "kind": "prop",
+     "decor": {
+      "id": "poule"
+     },
+     "pos": {
+      "x": 17,
+      "y": 7
+     },
+     "facing": "E"
     },
     {
      "id": "heroStart-0",
@@ -9121,7 +9233,7 @@
      "id": "decor-17",
      "kind": "prop",
      "decor": {
-      "id": "cuve-brasserie"
+      "id": "cuve-de-tanneur"
      },
      "pos": {
       "x": 5,
@@ -9132,7 +9244,7 @@
      "id": "decor-18",
      "kind": "prop",
      "decor": {
-      "id": "cuve-brasserie"
+      "id": "cuve-de-tanneur"
      },
      "pos": {
       "x": 7,
@@ -9143,7 +9255,7 @@
      "id": "decor-19",
      "kind": "prop",
      "decor": {
-      "id": "cuve-brasserie"
+      "id": "cuve-de-tanneur"
      },
      "pos": {
       "x": 6,
@@ -9176,7 +9288,7 @@
      "id": "decor-22",
      "kind": "prop",
      "decor": {
-      "id": "paravent"
+      "id": "cadre-a-peau"
      },
      "pos": {
       "x": 4,
@@ -9324,6 +9436,61 @@
      "pos": {
       "x": 11,
       "y": 10
+     }
+    },
+    {
+     "id": "decor-36",
+     "kind": "prop",
+     "decor": {
+      "id": "cadre-a-peau"
+     },
+     "pos": {
+      "x": 7,
+      "y": 14
+     }
+    },
+    {
+     "id": "decor-37",
+     "kind": "prop",
+     "decor": {
+      "id": "cadre-a-peau"
+     },
+     "pos": {
+      "x": 4,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-38",
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-bois-d-oeuvre"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "decor-39",
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-bois-d-oeuvre"
+     },
+     "pos": {
+      "x": 5,
+      "y": 11
+     }
+    },
+    {
+     "id": "decor-40",
+     "kind": "prop",
+     "decor": {
+      "id": "meule-de-remouleur"
+     },
+     "pos": {
+      "x": 17,
+      "y": 7
      }
     },
     {
@@ -11475,6 +11642,74 @@
      },
      "pos": {
       "x": 21,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-68",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "pos": {
+      "x": 17,
+      "y": 11
+     }
+    },
+    {
+     "id": "decor-69",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "pos": {
+      "x": 18,
+      "y": 11
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-70",
+     "kind": "prop",
+     "decor": {
+      "id": "treuil-a-sacs"
+     },
+     "pos": {
+      "x": 18,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-71",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-sur-pied"
+     },
+     "pos": {
+      "x": 4,
+      "y": 7
+     }
+    },
+    {
+     "id": "decor-72",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-73",
+     "kind": "prop",
+     "decor": {
+      "id": "oie"
+     },
+     "pos": {
+      "x": 6,
       "y": 12
      }
     },
@@ -14698,6 +14933,28 @@
      }
     },
     {
+     "id": "decor-37",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 13,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-38",
+     "kind": "prop",
+     "decor": {
+      "id": "corbeaux"
+     },
+     "pos": {
+      "x": 12,
+      "y": 16
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
@@ -16702,6 +16959,176 @@
      }
     },
     {
+     "id": "decor-32",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 5,
+      "y": 7
+     }
+    },
+    {
+     "id": "decor-33",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 7,
+      "y": 8
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-34",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 5,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-35",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 9,
+      "y": 7
+     }
+    },
+    {
+     "id": "decor-36",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 14,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-37",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 17,
+      "y": 8
+     }
+    },
+    {
+     "id": "decor-38",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 18,
+      "y": 9
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-39",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 14,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-40",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 6,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-41",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 9,
+      "y": 15
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-42",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 5,
+      "y": 14
+     }
+    },
+    {
+     "id": "decor-43",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 13,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-44",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 15,
+      "y": 15
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-45",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 17,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-46",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 11,
+      "y": 11
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
@@ -16728,469 +17155,547 @@
      "x": 4,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 7,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 4,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 3,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 9,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 13,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 15,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 18,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 6,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 13,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 15,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 18,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 10,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 9,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 9,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 4,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 4,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 7,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 3,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 12,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 13,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 15,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 18,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 13,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 15,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 18,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 12,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 12,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
@@ -17811,6 +18316,38 @@
      "y": 16,
      "side": "E",
      "appearance": "mur-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 10,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 7,
+     "y": 12,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 16,
+     "y": 10,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 16,
+     "y": 12,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
     }
    ],
    "architecture": [
@@ -20462,6 +20999,28 @@
      }
     },
     {
+     "id": "decor-37",
+     "kind": "prop",
+     "decor": {
+      "id": "meule-de-remouleur"
+     },
+     "pos": {
+      "x": 17,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-38",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-sur-pied"
+     },
+     "pos": {
+      "x": 18,
+      "y": 8
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
@@ -22914,6 +23473,84 @@
      },
      "pos": {
       "x": 13,
+      "y": 17
+     }
+    },
+    {
+     "id": "decor-47",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-sur-pied"
+     },
+     "pos": {
+      "x": 16,
+      "y": 17
+     }
+    },
+    {
+     "id": "decor-48",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-d-altdorf"
+     },
+     "pos": {
+      "x": 11,
+      "y": 10
+     }
+    },
+    {
+     "id": "decor-49",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-d-altdorf"
+     },
+     "pos": {
+      "x": 17,
+      "y": 10
+     }
+    },
+    {
+     "id": "decor-50",
+     "kind": "prop",
+     "decor": {
+      "id": "poule"
+     },
+     "pos": {
+      "x": 9,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-51",
+     "kind": "prop",
+     "decor": {
+      "id": "poule"
+     },
+     "pos": {
+      "x": 10,
+      "y": 13
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-52",
+     "kind": "prop",
+     "decor": {
+      "id": "corbeaux"
+     },
+     "pos": {
+      "x": 13,
+      "y": 11
+     }
+    },
+    {
+     "id": "decor-53",
+     "kind": "prop",
+     "decor": {
+      "id": "voiture-de-maitre"
+     },
+     "pos": {
+      "x": 10,
       "y": 17
      }
     },
@@ -25383,6 +26020,61 @@
      "pos": {
       "x": 10,
       "y": 17
+     }
+    },
+    {
+     "id": "decor-50",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "pos": {
+      "x": 15,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-51",
+     "kind": "prop",
+     "decor": {
+      "id": "treuil-a-sacs"
+     },
+     "pos": {
+      "x": 16,
+      "y": 9
+     }
+    },
+    {
+     "id": "decor-52",
+     "kind": "prop",
+     "decor": {
+      "id": "voiture-de-maitre"
+     },
+     "pos": {
+      "x": 11,
+      "y": 6
+     }
+    },
+    {
+     "id": "decor-53",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-sur-pied"
+     },
+     "pos": {
+      "x": 16,
+      "y": 17
+     }
+    },
+    {
+     "id": "decor-54",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 19,
+      "y": 14
      }
     },
     {
@@ -28844,6 +29536,39 @@
      }
     },
     {
+     "id": "decor-61",
+     "kind": "prop",
+     "decor": {
+      "id": "voiture-de-maitre"
+     },
+     "pos": {
+      "x": 10,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-62",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-sur-pied"
+     },
+     "pos": {
+      "x": 18,
+      "y": 16
+     }
+    },
+    {
+     "id": "decor-63",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 16,
+      "y": 15
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
@@ -29091,181 +29816,211 @@
      "x": 5,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 6,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 7,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 8,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 9,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 10,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 11,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 16,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 17,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 18,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 19,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 20,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 21,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 13,
      "side": "N",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 5,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 6,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 7,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 8,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 9,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 10,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 11,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 4,
      "y": 12,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 5,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 6,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 7,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 8,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 9,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 10,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 11,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 22,
      "y": 12,
      "side": "E",
-     "appearance": "mur-en-pierres-seches"
+     "appearance": "mur-en-pierres-seches",
+     "structure": "mur-en-pierres-seches"
     },
     {
      "x": 0,
@@ -30031,6 +30786,22 @@
      "side": "E",
      "appearance": "mur-enduit",
      "window": true
+    },
+    {
+     "x": 13,
+     "y": 13,
+     "side": "N",
+     "door": true,
+     "appearance": "portail-de-fer-bas",
+     "structure": "herse"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "side": "N",
+     "door": true,
+     "appearance": "portail-de-fer-bas",
+     "structure": "herse"
     }
    ],
    "architecture": [
@@ -31992,6 +32763,234 @@
      }
     },
     {
+     "id": "decor-42",
+     "kind": "prop",
+     "decor": {
+      "id": "boeuf"
+     },
+     "pos": {
+      "x": 8,
+      "y": 5
+     }
+    },
+    {
+     "id": "decor-43",
+     "kind": "prop",
+     "decor": {
+      "id": "vache"
+     },
+     "pos": {
+      "x": 7,
+      "y": 7
+     }
+    },
+    {
+     "id": "decor-44",
+     "kind": "prop",
+     "decor": {
+      "id": "vache"
+     },
+     "pos": {
+      "x": 6,
+      "y": 8
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-45",
+     "kind": "prop",
+     "decor": {
+      "id": "cheval"
+     },
+     "pos": {
+      "x": 14,
+      "y": 7
+     }
+    },
+    {
+     "id": "decor-46",
+     "kind": "prop",
+     "decor": {
+      "id": "cheval"
+     },
+     "pos": {
+      "x": 13,
+      "y": 8
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-47",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 7,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-48",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 9,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-49",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 10,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-50",
+     "kind": "prop",
+     "decor": {
+      "id": "cochon"
+     },
+     "pos": {
+      "x": 7,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-51",
+     "kind": "prop",
+     "decor": {
+      "id": "mouton"
+     },
+     "pos": {
+      "x": 18,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-52",
+     "kind": "prop",
+     "decor": {
+      "id": "mouton"
+     },
+     "pos": {
+      "x": 20,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-53",
+     "kind": "prop",
+     "decor": {
+      "id": "mouton"
+     },
+     "pos": {
+      "x": 18,
+      "y": 15
+     }
+    },
+    {
+     "id": "decor-54",
+     "kind": "prop",
+     "decor": {
+      "id": "mouton"
+     },
+     "pos": {
+      "x": 19,
+      "y": 12
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-55",
+     "kind": "prop",
+     "decor": {
+      "id": "oie"
+     },
+     "pos": {
+      "x": 24,
+      "y": 8
+     }
+    },
+    {
+     "id": "decor-56",
+     "kind": "prop",
+     "decor": {
+      "id": "oie"
+     },
+     "pos": {
+      "x": 25,
+      "y": 8
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-57",
+     "kind": "prop",
+     "decor": {
+      "id": "mouton"
+     },
+     "pos": {
+      "x": 12,
+      "y": 19
+     }
+    },
+    {
+     "id": "decor-58",
+     "kind": "prop",
+     "decor": {
+      "id": "mouton"
+     },
+     "pos": {
+      "x": 15,
+      "y": 20
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-59",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 22,
+      "y": 4
+     }
+    },
+    {
+     "id": "decor-60",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 17,
+      "y": 4
+     },
+     "facing": "E"
+    },
+    {
+     "id": "decor-61",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-sur-pied"
+     },
+     "pos": {
+      "x": 10,
+      "y": 18
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
@@ -32287,643 +33286,750 @@
      "x": 6,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 7,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 5,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 5,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 11,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 13,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 11,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 5,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 5,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 7,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 7,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 12,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 12,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 20,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 21,
      "y": 12,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 18,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 19,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 20,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 21,
      "y": 16,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 12,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 21,
      "y": 12,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 21,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 21,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 21,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 18,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 13,
      "y": 18,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 15,
      "y": 18,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 18,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 18,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 12,
      "y": 21,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 13,
      "y": 21,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 14,
      "y": 21,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 15,
      "y": 21,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 16,
      "y": 21,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 21,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 11,
      "y": 18,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 11,
      "y": 19,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 11,
      "y": 20,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 18,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 19,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
      "y": 20,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 24,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 25,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 5,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 24,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 25,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 9,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 23,
      "y": 5,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 23,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 23,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 5,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 6,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 7,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 8,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 24,
      "y": 13,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 25,
      "y": 13,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 13,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 24,
      "y": 17,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 25,
      "y": 17,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 17,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 23,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 23,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 23,
      "y": 16,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 13,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 14,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 15,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 26,
      "y": 16,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 4,
@@ -33037,6 +34143,62 @@
      "y": 20,
      "side": "E",
      "appearance": "mur-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 9,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 9,
+     "y": 12,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 13,
+     "y": 9,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 14,
+     "y": 18,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 18,
+     "y": 12,
+     "side": "N",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 23,
+     "y": 6,
+     "side": "E",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
+    },
+    {
+     "x": 23,
+     "y": 15,
+     "side": "E",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
     }
    ],
    "architecture": [
@@ -34757,7 +35919,7 @@
      "id": "decor-28",
      "kind": "prop",
      "decor": {
-      "id": "tombe"
+      "id": "stele-au-corbeau"
      },
      "pos": {
       "x": 11,
@@ -34856,7 +36018,7 @@
      "id": "decor-37",
      "kind": "prop",
      "decor": {
-      "id": "tombe"
+      "id": "stele-au-corbeau"
      },
      "pos": {
       "x": 18,
@@ -35103,6 +36265,50 @@
      "pos": {
       "x": 18,
       "y": 13
+     }
+    },
+    {
+     "id": "decor-60",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-au-corbeau"
+     },
+     "pos": {
+      "x": 18,
+      "y": 16
+     }
+    },
+    {
+     "id": "decor-61",
+     "kind": "prop",
+     "decor": {
+      "id": "corbeaux"
+     },
+     "pos": {
+      "x": 16,
+      "y": 17
+     }
+    },
+    {
+     "id": "decor-62",
+     "kind": "prop",
+     "decor": {
+      "id": "corbeaux"
+     },
+     "pos": {
+      "x": 5,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-63",
+     "kind": "prop",
+     "decor": {
+      "id": "autel-de-morr"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
      }
     },
     {
@@ -35951,6 +37157,22 @@
      "y": 15,
      "side": "E",
      "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 13,
+     "y": 20,
+     "side": "N",
+     "door": true,
+     "appearance": "portail-de-fer-bas",
+     "structure": "herse"
+    },
+    {
+     "x": 14,
+     "y": 20,
+     "side": "N",
+     "door": true,
+     "appearance": "portail-de-fer-bas",
+     "structure": "herse"
     }
    ],
    "architecture": [
@@ -37486,6 +38708,40 @@
      }
     },
     {
+     "id": "decor-51",
+     "kind": "prop",
+     "decor": {
+      "id": "ours"
+     },
+     "pos": {
+      "x": 14,
+      "y": 13
+     }
+    },
+    {
+     "id": "decor-52",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 10,
+      "y": 1
+     }
+    },
+    {
+     "id": "decor-53",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     },
+     "facing": "E"
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
@@ -38330,103 +39586,120 @@
      "x": 5,
      "y": 0,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 0,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 7,
      "y": 0,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 0,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 0,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 0,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 5,
      "y": 3,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 6,
      "y": 3,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 7,
      "y": 3,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 8,
      "y": 3,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 9,
      "y": 3,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 3,
      "side": "N",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 4,
      "y": 0,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 4,
      "y": 1,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 4,
      "y": 2,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 0,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 10,
      "y": 2,
      "side": "E",
-     "appearance": "cloture-en-clayonnage"
+     "appearance": "cloture-en-clayonnage",
+     "structure": "cloture-en-clayonnage"
     },
     {
      "x": 17,
@@ -38526,6 +39799,14 @@
      "y": 2,
      "side": "E",
      "appearance": "mur-en-bois"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "side": "E",
+     "door": true,
+     "appearance": "portillon",
+     "structure": "cloture-en-clayonnage"
     }
    ],
    "architecture": [
@@ -39892,6 +41173,39 @@
      "pos": {
       "x": 11,
       "y": 6
+     }
+    },
+    {
+     "id": "decor-44",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne-sur-pied"
+     },
+     "pos": {
+      "x": 13,
+      "y": 12
+     }
+    },
+    {
+     "id": "decor-45",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 9,
+      "y": 10
+     }
+    },
+    {
+     "id": "decor-46",
+     "kind": "prop",
+     "decor": {
+      "id": "voiture-de-maitre"
+     },
+     "pos": {
+      "x": 20,
+      "y": 10
      }
     },
     {
