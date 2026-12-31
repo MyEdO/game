@@ -34,7 +34,7 @@ const servant = (id: string, x: number, ct: number): Combatant => combattantDeTe
 /** Une baliste au sol (Recharge 3), déchargée, servie par `chef` puis l'équipage, dans l'ordre `order`, `chef` au tour,
  *  face à un adversaire qui garde le combat ouvert. */
 function setup(cts: { chef: number; s1: number; s2: number } = { chef: 70, s1: 40, s2: 40 }, order = ['chef', 's1', 's2', 'emplacement']) {
-  const poste = hydratePoste({ engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 4 }, crewIds: [], loaded: false, reloadProgress: 0 }, idsDeTest('it'));
+  const poste = { ...hydratePoste({ engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 4 }, loaded: false, reloadProgress: 0 }, idsDeTest('it')), crewIds: [] };
   const chef = servant('chef', 5, cts.chef);
   const s1 = servant('s1', 6, cts.s1);
   const s2 = servant('s2', 4, cts.s2);

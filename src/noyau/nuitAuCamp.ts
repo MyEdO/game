@@ -1,6 +1,5 @@
 /** La nuit au camp : le Test des campeurs, la cueillette et l’Exposition de la nuit. LDB 09 l.552 ; LDB 18 l.324-332 ; CRB 030 l.25, l.31 */
 import type { Combatant } from '../engine/types';
-import { porteurParId } from './monde/combatants';
 import type { IdDeCompagnie } from './designations';
 import { touchActors } from './combatOrParty';
 import { peutTenter, testValue } from '../engine/skills';
@@ -8,10 +7,11 @@ import { COND, poserLEtat } from '../engine/conditions';
 import { type Applique } from '../engine/faits';
 import { applyOps } from '../engine/ops';
 import { activityById } from '../engine/activities';
+import { aCampeParActivite } from './campDuTrajet';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { mettreALAbri, abritesParLaTente, abritesDeLExposition, type ExposureSeverity, sansMaterielDeCamp } from '../engine/exposure';
 import { type CascadeApplier } from './cascade';
-import { nightBands, exposureWaveBand } from './nightBands';
+import { campeursVivants, exposureWaveBand, nightBands } from './nightBands';
 import { idDansLaSequence, monoStep, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { aCourtDeVivres, donnerLesRations, nourrirParLeFourrage, vivresAssuresParmi } from '../engine/provisions';
@@ -30,12 +30,6 @@ import { garanti } from '../lib/garanti';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 export const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
-
-/** Les campeurs vivants d'ids `ids`, relus dans l'état courant ; ni qui attend son Destin (`attendSonDestin`). */
-export const campeursVivants = (get: Get, ids: readonly string[]): Combatant[] => ids.flatMap((id) => {
-  const h = porteurParId(get(), id);
-  return h && !h.dead && !attendSonDestin(get(), h) ? [h] : [];
-});
 
 /** Bande d'Exposition dehors, au camp ou en attendant, à l'adresse `id` (la route par défaut). LDB 18 l.324-332, CRB 037 l.55 */
 export function buildExposureBand(
@@ -129,10 +123,12 @@ export function etapesDuCamp(campeurs: Combatant[], camp: CampDeCompagnie, cat: 
 const cueilleursDuJour = (get: Get, campeurs: readonly Combatant[]): string[] => campeurs.map((h) => h.id).filter((id) =>
   trajetDEtape(get(), voyageursDuHeros(get(), id))?.stage?.results.some((r) => r.actorId === id && activityById(r.activityId, get().catalogue)?.fourrage));
 
-/** Le camp des `campeurs` de la compagnie `compagnie`, à l'aube du jour `day` (`etapesDuCamp`), sous le temps de son lieu
- *  (`meteoDuLieu`). `expose` : leur Exposition suit. LDB 09 l.552 ; CRB 030 l.31 ; MyEdO/game#5859 */
-export function etapesDuCampDe(get: Get, compagnie: IdDeCompagnie, campeurs: Combatant[], day: number, expose?: true): BuiltCascadeStep[] {
+/** Le camp des `presents` de la compagnie `compagnie`, à l'aube du jour `day` (`etapesDuCamp`), sous le temps de son lieu
+ *  (`meteoDuLieu`), sans ceux dont une Activité a joué ce camp (`aCampeParActivite`). `expose` : leur Exposition suit. DSLF 119 l.33 ; LDB 09 l.552 ; CRB 030 l.31 ; MyEdO/game#5859 */
+export function etapesDuCampDe(get: Get, compagnie: IdDeCompagnie, presents: Combatant[], day: number, expose?: true): BuiltCascadeStep[] {
   const { catalogue } = get();
+  const campeurs = presents.filter((h) => !aCampeParActivite(get(), h.id, day));
+  if (!campeurs.length) return [];
   return etapesDuCamp(campeurs, { day, rudesse: severiteDExposition(meteoDuLieu(get(), compagnie), catalogue), cueilleurs: cueilleursDuJour(get, campeurs),
     milieux: [...milieuxDuTest(get(), campeurs[0].id, SURVIE)], expose, ...(compagnie !== get().compagnieDuGroupe && { surLePays: true }) }, catalogue);
 }
@@ -183,7 +179,7 @@ export const pourvoirAuCamp: CascadeApplier = (get, set, step, hero) => {
   const insert: BuiltCascadeStep[] = [];
   if (step.result.success && !hero.dead) {
     const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
-    for (const h of [hero, ...autres].slice(0, forageYield(step.result, 'recherche', catalogue))) {
+    for (const h of [hero, ...autres].slice(0, forageYield(step.result, { fourrage: 'recherche' }, catalogue))) {
       pourvus.push(h.id);
       applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t(cueillette ? 'step.cueillette' : 'step.campement') }));
       if (auCoucher && !cueillette) applique.push(...mettreALAbri(h, catalogue));

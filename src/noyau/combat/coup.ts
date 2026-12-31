@@ -78,7 +78,7 @@ import { placeCombatant, placerLeCouple, terrainSousLeCorps } from '../monde/spa
 import { corpsQuiRecule, mountMovement, mountOf, desengagerLeCouple } from '../mount';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { refreshAllDefendedPsych, clearPsychOf, PSY } from '../../engine/psychology';
-import { pushAway } from '../monde/path';
+import { pushAway } from '../monde/projection';
 import type { Pt } from '../monde/path';
 import { porteeEnCases } from '../../engine/grid';
 import { bus, EVT } from '../bus';

@@ -483,6 +483,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
+    case 'testEtenduEnRoute': return { op: 'testEtenduEnRoute', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: { kind: 'sequence', etapes: [] } };
+    case 'enfoncerEnRoute': return { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 3, doorB: 10, reussite: { kind: 'sequence', etapes: [] } };
+    case 'cederUneBete': return { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [] } };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {

@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { pullToward, pushAway, tileKey, walkNeighbors, type Pt } from './path';
+import { tileKey, walkNeighbors, type Pt } from './path';
+import { pullToward, pushAway } from './projection';
 import { emptyScene, type Scene } from './scene';
 
 const libre = { blocked: new Set<string>() };

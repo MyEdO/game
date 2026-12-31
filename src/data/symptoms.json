@@ -126,7 +126,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -271,7 +272,8 @@
             "id": "blessure-purulente"
           }
         },
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -431,7 +433,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -640,7 +643,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1081,7 +1085,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1181,7 +1186,8 @@
           }
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1318,7 +1324,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1514,7 +1521,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1607,7 +1615,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1737,7 +1746,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1831,7 +1841,8 @@
           "contagious": true
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1890,7 +1901,8 @@
         "visibleLocations": null,
         "capabilities": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -2254,7 +2266,68 @@
       "book": "rat-cornu-compagnon",
       "page": 26,
       "note": "LRCC 17 l.118-120"
-    }
+    },
+    "passiveParOrgane": {
+      "yeux": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "vue"
+        }
+      ],
+      "nez": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "odorat"
+        }
+      ],
+      "oreilles": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "ouie"
+        }
+      ],
+      "bouche": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "langue"
+            }
+          ]
+        }
+      ]
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 188,
+        "note": "Lustria 79 l.146-158",
+        "quote": "Perception Tests that rely on sight suffer a –3 SL penalty."
+      }
+    ]
   },
   {
     "id": "desorientation-lustria",

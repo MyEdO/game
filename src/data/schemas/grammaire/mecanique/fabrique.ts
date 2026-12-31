@@ -696,8 +696,8 @@ const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies
 
 /** La cible d'une feuille d'une famille qui admet les ops de navire ou les attaques subies : une op de navire, jouée en
  *  place par `appliquerAuNavire`, n'y est admise qu'à `on: 'navire'`, et une jauge s'y joue sur son porteur, celle d'une
- *  table référencée étant d'un personnage (`tables.json`) ; `attaquesSubies` y est seule (#1508) et vise une
- *  cible unique. MDG 79 l.65 ; #5663 */
+ *  table référencée étant d'un personnage (`tables.json`) ; `aLaVictoireEnRoute` et `attaquesSubies` y sont seules (#1508), et
+ *  `attaquesSubies` vise une cible unique. MDG 79 l.65 ; #5663 */
 export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<{ on?: unknown; ops: readonly unknown[] }> => raffinementDeCatalogue((lire) => {
   const catalogue = lire.catalogueLu('jauge', 'table');
   return (feuille, ctx) => {
@@ -720,6 +720,7 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
     if (regimes.opsDuNavire === 'admis')
       for (const chemin of differeesDeRangeeInertes(ops, feuille.on === 'navire'))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: '« delayed » d’une rangée ne se programme que dans une table du navire, sous une feuille « on: navire ».' });
+    if (ops.length > 1 && ops.some((o) => o.op === 'aLaVictoireEnRoute')) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« aLaVictoireEnRoute » est seule dans sa feuille : la bande qu’elle attend s’écrit en Effet précédent.' });
     if (regimes.attaquesSubies !== 'admis' || !ops.some((o) => estNomDAttaquesSubies(o.op))) return;
     if (ops.length > 1) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« attaquesSubies » est seule dans sa feuille : ce qui la suit s’écrit en Effet suivant.' });
     if (!CIBLES_UNIQUES.includes(feuille.on)) ctx.addIssue({ code: 'custom', path: ['on'], message: '« attaquesSubies » vise une cible unique : « on: heros » ou « on: membreAuHasard ».' });

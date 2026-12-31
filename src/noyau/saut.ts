@@ -15,9 +15,18 @@ import { echelleDe } from '../geometry/grid';
 import type { BattleState } from './etat';
 import { arriveeOccupee, moveEnv } from './monde/combatGeometry';
 import { corpsDuCouple } from './monde/combatants';
-import { auContact, footprintN, footprintTiles } from './monde/footprint';
+import {
+  auContact,
+  footprintTiles,
+} from './monde/footprint';
 import { planJump, rattrapeurDuSaut, type JumpPlan } from './monde/jumpMove';
-import { atterrissagesDeSaut, traverseeDuSaut, type Pt } from './monde/path';
+import {
+  atterrissagesDeSaut,
+  traverseeDuSaut,
+  type Pt,
+  coteEn,
+} from './monde/path';
+import { poseEn } from './monde/poseDuCorps';
 import type { Scene } from './monde/scene';
 import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusEnVol } from './mount';
 import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeMarcher, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
@@ -50,19 +59,19 @@ export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combata
   const echelle = echelleDe(scene);
   const mouvement = mouvementDeSaut(corps, cat);
   const jump = porteesDuSaut(mouvement, echelle, cat).max;
-  const foot = footprintN(corps, cat);
+  const env = { ...moveEnv(scene, battle, corps, cat), traverse: traverseeDuSaut(corps, cat), blocked: new Set<string>(), jump }, { foot, footSerre } = env;
   const appuiAdmissible = (appui: Pt) => !arriveeOccupee(scene, battle, corps, appui, cat);
-  const sauteur = { foot, tombants: corpsDuCouple(battle, c).map((k) => k.id), appuiAdmissible };
+  const sauteur = { foot, footSerre, tombants: corpsDuCouple(battle, c).map((k) => k.id), appuiAdmissible };
   const def = entreeDe('actions', 'saut', cat);
-  return atterrissagesDeSaut(scene, c.pos, { ...moveEnv(scene, battle, corps, cat), traverse: traverseeDuSaut(corps, cat), blocked: new Set(), jump }, cat).flatMap((arrivee): SautDuTour[] => {
+  return atterrissagesDeSaut(scene, c.pos, env, cat).flatMap((arrivee): SautDuTour[] => {
     // CRB 032 l.21
     const aPortee = battle.combatants.filter((x) => campOf(x) === campOf(c) && x.pos && !isOutOfAction(x, cat) && !sauteur.tombants.includes(x.id)
-      && [arrivee, c.pos!].some((p) => auContact(scene, x, { ...corps, pos: p }, cat)));
+      && [arrivee, c.pos!].some((p) => auContact(scene, x, poseEn(scene, corps, p, cat), cat)));
     const plan = planJump(scene, c.pos!, arrivee, mouvement, elanDuSaut(battle, c, arrivee), cat, sauteur, rattrapeurDuSaut(aPortee, cat));
     if (plan.kind === 'none') return [];
     const cases = chebyshev(arrivee, c.pos!);
     const prendLAction = plan.kind === 'test' && !!def && coutDeLAction(def, c) === 'action';
-    const refus: RaisonDuRefus | null = !footprintTiles(arrivee, foot).every((p) => appuiAdmissible({ ...p, z: arrivee.z })) ? { motif: 'arriveeOccupee', qui: nomDe(c) }
+    const refus: RaisonDuRefus | null = !footprintTiles(arrivee, coteEn(scene, arrivee, env, cat)).every((p) => appuiAdmissible({ ...p, z: arrivee.z })) ? { motif: 'arriveeOccupee', qui: nomDe(c) }
       : cases > movementRemaining(battle, c, echelle, cat, fuitSonAdversaire(battle, c, arrivee, echelle)) ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout: cases, geste: 'franchirLeGouffre' }
         : prendLAction ? refusDuTestDeSaut(battle, c, cat) : null;
     return [{ arrivee, cases, plan, prendLAction, refus }];

@@ -130,7 +130,7 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
     try {
       base.partie.etat().entrerAuSite();
       draineCascade(base.partie.etat);
-      expect(Object.values(RANGEES)).toContain(base.partie.etat().site?.rangee);
+      expect(Object.values(RANGEES)).toContain(siteEnVue(base.partie.etat())?.rangee.id);
     } finally {
       base.partie.fermer();
     }

@@ -18,7 +18,6 @@ import { regleDElanJoue } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
-import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refusDeFocalisation } from './refusDeFocalisation';
 import type { BattleState, Jeu } from './etat';
@@ -202,7 +201,7 @@ import {
   objetsUtilisables,
 } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
-import { type Weapon } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 import { pushSlot } from './siegePush';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { difficultyText } from './difficultyText';

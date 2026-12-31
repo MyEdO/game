@@ -19,6 +19,7 @@ import type { BattleState } from '../etat';
 import { applyCast } from './resolutionDuSort';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
+import { applyEffects } from '../effets/effets';
 import { draineCascade } from '../cascade.testkit';
 import { emptyScene } from '../monde/scene';
 import { findSpellById } from '../../data';
@@ -233,5 +234,21 @@ describe.each(['4e', '5e'] as const)('la cible du rebond, cœur %s (LDB 47 l.338
       return rebonds()[0];
     };
     expect([premier(['loin', 'allie', 'ennemi']), premier(['loin', 'ennemi', 'allie'])]).toEqual(['allie', 'ennemi']);
+  });
+});
+
+describe('LDB 47 l.338 — un Projectile garanti rebondit comme le Sort lancé (MyEdO/game#5727)', () => {
+  it('une file de mourants tombe jusqu’au Bonus de Force Mentale de rebonds, par le jet comme sans lui', () => {
+    const tombes = (lancer: (mage: Combatant, cible: Combatant) => void): [string[], string[]] => {
+      const mage = mk('groupe', 'mage');
+      const file = [2, 3, 4, 5, 6].map((x) => mourant(`c${x}`, x));
+      setBattle([mage, ...file]);
+      lancer(mage, file[0]);
+      draineCascade(banc.getState);
+      return [rebonds(), file.filter((c) => c.wounds.current === 0).map((c) => c.id)];
+    };
+    const attendu = [['c3', 'c4', 'c5'], ['c2', 'c3', 'c4', 'c5']];
+    expect(tombes((mage, cible) => lancerLaChaine(mage, cible))).toEqual(attendu);
+    expect(tombes((mage, cible) => { applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: mage.id } }, spell: { id: 'attaques-en-chaine' }, target: { kind: 'entite', entityId: { id: cible.id } }, mode: 'forcerLaReussite' }]); })).toEqual(attendu);
   });
 });

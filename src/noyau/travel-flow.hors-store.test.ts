@@ -28,7 +28,7 @@ import type { BatchParticipant } from './pendings/cascade';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
-import { prevoirLaMeteo } from './travelFlow';
+import { prevoirLaMeteo } from './meteoPrevue';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';

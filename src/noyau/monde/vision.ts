@@ -556,7 +556,7 @@ export function computeVisible(
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
   const plafonds = new Map(viewers.map((v) => [v, porteeDuVoile(v.voile ?? SANS_VOILE, echelleDe(scene))]));
-  const cotes = new Map(viewers.map((v) => [v, footprintN(v.pos, cat)]));
+  const cotes = new Map(viewers.map((v) => [v, footprintN({ ...v.pos, pos: v.pos }, cat)]));
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
   const couches = Array.from({ length: Math.max(maxZ, ...viewers.map((v) => v.z ?? 0)) + 1 }, (_, zr) => ({ sols: layerTiles(scene, zr), vues: new Uint8Array(w * h) }));

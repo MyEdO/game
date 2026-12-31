@@ -5,12 +5,13 @@
  * le plateau anime, à qui appartient le cap d'entrée de scène ? UN SEUL id, celui de `meneurDuMonde`
  * (`src/noyau/monde/combatants.ts`). Les REPLIS de l'élection vivent en `combatants.test.ts`.
  */
+import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene, type WallClimb } from './monde/scene';
-import { seatPoseOf, type SeatOccupant } from './monde/seating';
+import { seatPoseOf } from './monde/seating';
 import { CAP_GROUPE, capDuGroupe, meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { sceneLightSources } from './visionState';
 import { bus, EVT } from './bus';
@@ -29,7 +30,7 @@ const TABLE = 'table-ronde-4-tabourets';
 const PROP = 'table-1';
 /** Table en (5,5) au cap N : abord nord déclaré en (5,4). */
 const ABORD_NORD = { x: 5, y: 4 };
-const MENEUR: SeatOccupant = { kind: 'groupe', rang: 1 };
+const MENEUR: ActeurDeScene = { kind: 'groupe', rang: 1 };
 
 const hero = (id: string, wounds: number, talents: { talentId: string; times: number }[] = []): Combatant =>
   combattantDeTest({

@@ -198,6 +198,17 @@
             "id": "rester-aux-aguets"
           }
         }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "chercher-de-l-eau-en-pleine-nature"
+          }
+        }
       }
     ],
     "maison": "Une forêt qu’aucun livre ne dit claire prend la rangée « Deep forest » de la table des terrains."
@@ -407,6 +418,17 @@
             "id": "rester-aux-aguets"
           }
         }
+      },
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "chercher-de-l-eau-en-pleine-nature"
+          }
+        }
       }
     ]
   },
@@ -568,6 +590,17 @@
           "kind": "testDActivite",
           "activite": {
             "id": "rester-aux-aguets"
+          }
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "activite": {
+            "id": "chercher-de-l-eau-en-pleine-nature"
           }
         }
       }

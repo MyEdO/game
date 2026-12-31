@@ -29,6 +29,11 @@ export function eauxOuvertes(sols: Iterable<string>, cat: Catalogue): { terrains
   return nage && terrains.size ? { terrains, cout: nage.coutDuPas } : undefined;
 }
 
+/** Les eaux qu'ouvre la nage à `c`, hors des `sols` qui lui sont ouverts (`eauxOuvertes`) : qui sait nager entre dans l'eau, qui y est
+ *  en sort. LDB 09 l.372 ; CRB 032 l.47 */
+export const eauxOuvertesA = (c: Combatant, sols: Iterable<string>, cat: Catalogue): ReturnType<typeof eauxOuvertes> =>
+  (saitNager(c, cat) || c.dansLEau ? eauxOuvertes(sols, cat) : undefined);
+
 /** Sur le terrain `terrain`, `c` nage-t-il ou se noie-t-il de lui-même : une eau profonde qui n'est pas son élément, ni en l'air,
  *  ni en selle, ni à bord ? LDB 09 l.372 ; CRB 032 l.47 */
 export const estEauProfonde = (c: Combatant, terrain: string, cat: Catalogue): boolean =>

@@ -8,7 +8,8 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
-import { groupeDeScenario, idDuHerosDeScenario, type RoleDeScenario } from './_heros';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
+import { groupeDeScenario, type RoleDeScenario } from './_heros';
 import { renforcerCompetence, type TestScenario } from './_shared';
 
 type Station = NonNullable<Combatant['station']>;
@@ -52,8 +53,8 @@ const champ = (cat: Catalogue): Scene => buildScene({
   heroStart: NOTRE_TANK,
   startMessage: { texte: 'Un tank volé barre le champ, des soldats devant lui. Faites monter la pression, avancez, puis tirez au triple canon droit devant et au lance-vapeur de tous côtés. Chaque geste dépense des Points de Vapeur.' },
   entities: [
-    { id: 'notre-tank', kind: 'personnage', vehicule: { id: 'tank-a-vapeur-au-triple-canon' }, pos: NOTRE_TANK, facing: 'E', label: 'Notre tank', crewIds: POSTES.map((p) => idDuHerosDeScenario(p.role)) },
-    { id: 'tank-adverse', kind: 'personnage', vehicule: { id: 'tank-a-vapeur-au-canon-a-vapeur' }, pos: LEUR_TANK, facing: 'O', label: 'Tank volé', crewIds: MECANICIENS.map((m) => m.id) },
+    { id: 'notre-tank', kind: 'personnage', vehicule: { id: 'tank-a-vapeur-au-triple-canon' }, pos: NOTRE_TANK, facing: 'E', label: 'Notre tank', equipage: emplacementsDuGroupe(...POSTES.map((_, i) => i + 1)) },
+    { id: 'tank-adverse', kind: 'personnage', vehicule: { id: 'tank-a-vapeur-au-canon-a-vapeur' }, pos: LEUR_TANK, facing: 'O', label: 'Tank volé', equipage: personnagesDeScene(...MECANICIENS.map((m) => m.id)) },
     ...MECANICIENS,
     ...FANTASSINS,
   ],

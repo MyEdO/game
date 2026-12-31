@@ -190,6 +190,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'jaugeSurete', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'jaugeSurete', jauge: { id: 'points-de-vapeur' }, amount: -1 }], attendus: () => unique({ op: 'jaugeSurete', jauge: { id: 'points-de-vapeur' }, amount: -1 }, { rounds: 3 }) },
   { nom: 'reserveDeChance', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reserveDeChance', partage: 'commune' }], attendus: () => unique({ op: 'reserveDeChance', partage: 'commune' }, { rounds: 3 }) },
   { nom: 'gainMultiplie du soin', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', soin: true, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', soin: true, facteur: 2 }, { rounds: 3 }) },
+  { nom: 'gainMultiplie des Blessures d’un État', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', blessuresDe: { id: 'en-flammes' }, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', blessuresDe: { id: 'en-flammes' }, facteur: 2 }, { rounds: 3 }) },
   { nom: 'fuiteSansRiposte', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'fuiteSansRiposte' }], attendus: () => unique({ op: 'fuiteSansRiposte' }, { rounds: 3 }) },
   { nom: 'disponibiliteAuTroc', ctx: { defaultUntilTime: 60 }, ops: [{ op: 'disponibiliteAuTroc', crans: 1 }], attendus: () => unique({ op: 'disponibiliteAuTroc', crans: 1 }, { minutes: 60 }) },
   { nom: 'reportDesBlessures', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reportDesBlessures' }], attendus: () => unique({ op: 'reportDesBlessures' }, { rounds: 3 }) },

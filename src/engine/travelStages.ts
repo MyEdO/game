@@ -16,6 +16,7 @@ import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
 import type { z } from 'zod';
 import type { quantiteDuTestSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import { isDoubleRoll } from './tests';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Une saison de météo (`weather.json › saisons[]`), que tire une Étape ou que nomme le calendrier. */
@@ -108,27 +109,33 @@ export function weatherLightningNervous(w: Weather, cat: Catalogue = catalogueDu
 /** LDB 09 l.560-562 */
 export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 
-/** Le rendement de la méthode `methode`, à la fiche `trouver-de-la-nourriture` sous `cat`. LDB 09 l.560-562 ;
- *  CRB 030 l.25, l.27 */
-const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
-  garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+/** Ce qui fourrage : sa méthode, et le rendement qu'il porte en propre (`ActivityDef.rendement`). DSLF 118 l.7, l.15 */
+export type Fourrage = { fourrage: ForageMethod } & Pick<EntreeDuDataset<'activities'>, 'rendement' | 'facteurAuCritique'>;
 
 /** La quantité `q` qu'accorde le Test `test`, nulle sans réussite. LDB 09 l.560-562 ; CRB 030 l.25, l.31 */
 export const quantiteDuTest = ({ success, sl }: { success: boolean; sl: number }, { aLaReussite, parDR }: z.infer<typeof quantiteDuTestSchema>): number =>
   success ? aLaReussite + slBonus({ issue: issueDeMarge(sl) }, parDR) : 0;
 
-/** Les personnes que nourrit le Test `test` par la méthode `methode` (`rendementDuFourrage`). LDB 09 l.560-562 ;
- *  CRB 030 l.25, l.27 */
-export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
-  return quantiteDuTest(test, rendementDuFourrage(methode, cat));
+/** Le rendement du fourrage `f` : le sien, sinon celui de sa méthode à la fiche `trouver-de-la-nourriture` sous `cat`.
+ *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 118 l.7, l.15 */
+const rendementDuFourrage = ({ fourrage: methode, rendement }: Fourrage, cat: Catalogue) =>
+  rendement ?? garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+
+/** Les personnes que nourrit le Test `test` du fourrage `f` (`rendementDuFourrage`), autant de fois à la réussite critique que le dit
+ *  `facteurAuCritique`.
+ *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 119 l.47 */
+export function forageYield(test: { success: boolean; sl: number; roll?: number }, f: Fourrage, cat: Catalogue): number {
+  const fois = test.roll !== undefined && isDoubleRoll(test.roll) ? f.facteurAuCritique ?? 1 : 1;
+  return fois * quantiteDuTest(test, rendementDuFourrage(f, cat));
 }
 
-/** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que
+/** Ce que rapporte au chasseur un Test réussi du fourrage `f`, au DR du Test : le `gibier` visé, autant de bêtes que
  *  le rendement (`rendementDuFourrage`) nourrit ses jours, une au moins ; sans lui, le rendement en rations.
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
-export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
-  const { aLaReussite: count, parDR } = rendementDuFourrage(methode, cat);
+export function priseDeChasse(f: Fourrage, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
+  const { aLaReussite: count, parDR } = rendementDuFourrage(f, cat);
   if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR, provenance: 'nature' };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   return { op: 'giveTrapping', objet: { id: gibier }, count, parDR, parTranche: jours };
 }
+

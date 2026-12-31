@@ -61,7 +61,7 @@ import { reglesDEmpoignade } from '../../data/schemas/catalogue/documentsDeComba
 import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import type { Echelle } from '../../geometry/grid';
-import { positionPosee } from '../monde/spawn';
+import { poseEn } from '../monde/poseDuCorps';
 import {
   corpsQuiForce,
   mouvementDeMarche,
@@ -515,14 +515,14 @@ export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueD
   return [entreeDeFait(foe, { genre: 'localisation', cible: foe.id, camp: campOf(foe), valeur: lieu }, { entite: GRAPPLE_SOURCE }), ...faits];
 }
 
-/** Case ATTEIGNABLE d'où `mover`, posé là (`positionPosee`), est au contact de `target` (`auContact`) sans la recouvrir et
+/** Case ATTEIGNABLE d'où `mover`, posé là (`poseEn`), est au contact de `target` (`auContact`) sans la recouvrir et
  *  qui coûte le moins de Mouvement (point d'arrivée d'une Charge). */
 export function bestAdjacentReachable(reach: Map<string, number>, scene: Scene | null, mover: Combatant, target: Combatant, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   let best: Pt | null = null;
   let bestD = Infinity;
   for (const k of reach.keys()) {
     const t = tileFromKey(k);
-    const pose = { ...mover, pos: positionPosee(scene, t, cat) };
+    const pose = poseEn(scene, mover, t, cat);
     if (!auContact(scene, pose, target, cat) || distanceAuSol(scene, pose, { ...target, pos: target.pos! }, cat) === 0) continue;
     const d = reach.get(k)!;
     if (d < bestD) {
@@ -687,7 +687,7 @@ export function aiApproachPlan(
   const enemy = input.enemy;
   const adversaires = adversairesDe(input);
   const atContact = (a: EnemyAction): a is Extract<EnemyAction, { kind: 'deplacement' }> =>
-    a.kind === 'deplacement' && distanceDeContact(input.scene, { ...enemy, pos: positionPosee(input.scene, a.to) }, adversaires.find((h) => h.id === a.thenTargetId) ?? adversaires[0], cat) <= meleeReachTiles(enemy.weapons, echelleDe(input.scene));
+    a.kind === 'deplacement' && distanceDeContact(input.scene, poseEn(input.scene, enemy, a.to, cat), adversaires.find((h) => h.id === a.thenTargetId) ?? adversaires[0], cat) <= meleeReachTiles(enemy.weapons, echelleDe(input.scene));
   const none = { plan: action, allure: 'marche' as const, auContact: atContact(action) };
   if ((action.kind !== 'deplacement' && !(action.kind === 'fin' && input.env.enElan)) || input.movement <= 0) return none;
   if (!enemy.weapons.some((w) => w.type === 'melee')) return none;

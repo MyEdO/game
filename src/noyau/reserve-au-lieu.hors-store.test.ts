@@ -648,7 +648,7 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     }
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(herosDe(banc, 'malade').diseases![0].phase, 'les symptômes se sont déclarés').toBe('active');
-    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: 'malade', camp: 'groupe', id: 'infection-mineure', issue: 'declaree', valeur: 1 });
+    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: 'malade', camp: 'neutre', id: 'infection-mineure', issue: 'declaree', valeur: 1 });
     expect(surfaceTientLaMain(banc.getState())).toBe(false);
   });
 });

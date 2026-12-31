@@ -3,6 +3,7 @@
  * gestes du noyau sur les véhicules livrés et sur un second de fixture. EDOC 044 l.103, EDOC 047 l.5, l.17-21 ; SWC 05 l.49 ;
  * AA 77 l.5 ; MDG 68 l.47 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -150,13 +151,13 @@ interface Attelage { id: string; x: number; y: number; type?: string; gens: Scen
 /** Un véhicule, ses gens et ses deux bêtes. */
 const attelage = ({ id, x, y, type = 'patache-de-test', gens }: Attelage): SceneEntity[] => {
   const betes = [1, 2].map((n): SceneEntity => ({ id: `${id}-b${n}`, kind: 'personnage', creature: { id: 'cheval-de-trait' }, label: `${id}-b${n}`, pos: { x, y }, station: { id: 'attelage' } }));
-  return [{ id, kind: 'personnage', vehicule: { id: type }, pos: { x, y }, facing: 'E', crewIds: [...gens, ...betes].map((e) => e.id) }, ...gens, ...betes];
+  return [{ id, kind: 'personnage', vehicule: { id: type }, pos: { x, y }, facing: 'E', equipage: personnagesDeScene(...([...gens, ...betes].map((e) => e.id))) }, ...gens, ...betes];
 };
 /** Le combat lancé par le geste du jeu : `siens` du groupe, `adverses` en face, le héros à pied en (3, 10) ou à bord. */
 function lancer({ siens = [], adverses = [homme('adversaire', 38, 22)], station }: { siens?: SceneEntity[]; adverses?: SceneEntity[]; station?: string }): void {
   const h: Combatant = { ...heroDuDuel(), ...(station ? { station } : {}) };
   banc.setState({ party: [h] });
-  const enScene = station ? siens.map((e) => (e.id === 'char' && 'crewIds' in e ? { ...e, crewIds: [...e.crewIds ?? [], h.id] } : e)) : siens;
+  const enScene = station ? siens.map((e) => (e.id === 'char' ? { ...e, equipage: [...e.equipage ?? [], ...emplacementsDuGroupe(1)] } : e)) : siens;
   const personnages = (l: SceneEntity[], allie: boolean) => l.map((e) => ({ entityId: { id: e.id }, ...(allie ? { camp: 'groupe' as const } : {}) }));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [...enScene, ...adverses],

@@ -36,8 +36,9 @@ import { placerLeCouple } from '../monde/spawn';
 import { mountOf } from '../mount';
 import { trajetSubi } from '../monde/lineOfSight';
 import { bordQuiSepare } from '../monde/shipPostes';
-import { pushAway, sensDepuis } from '../monde/path';
+import { pushAway, sensDepuis } from '../monde/projection';
 import type { Pt } from '../monde/path';
+import { poseEn } from '../monde/poseDuCorps';
 import { distanceEntre } from '../../engine/grid';
 import type { DiceSpec } from '../../engine/dice';
 import { bus, EVT } from '../bus';
@@ -131,7 +132,7 @@ export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre:
     const sortie = sens.flatMap((s) => {
       for (let n = 1; ; n++) {
         const r = pushAway(scene, s, depart, n, env, cat);
-        if (!zoneCovers(zone, { ...corps, pos: r.dest }, scene, cat)) return [r.dest];
+        if (!zoneCovers(zone, poseEn(scene, corps, r.dest, cat, corps.altitude), scene, cat)) return [r.dest];
         if (r.heurte) return [];
       }
     })[0];

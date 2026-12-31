@@ -13,6 +13,7 @@ import type { AttackOption } from './combatManeuvers';
 import type { IdDeCompetence, IdDeCondition } from './designations';
 import type { StationAPrendre } from './stationABord';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { itemLabel } from '../engine/items/don';
 import { nomDe } from '../engine/nom';
 import { SANS_TEST } from '../engine/sortsDuPnj';
@@ -121,10 +122,11 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'sorts-en-action-gratuite': porteurDeSort,
   /** Un Sort que le porteur lance sans Test (`incanterLeSort`). EDOC 084 l.36 */
   'sorts-sans-test': declarerPorteur(['spellId', 'itemUid'], (c) => { const { id, label } = c as { id: string; label: string }; return { porteurId: id, args: { spellId: id, itemUid: SANS_TEST }, label }; }),
-  /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 21 l.418 */
+  /** Un parchemin du porteur et un Sort qu'il porte (`incanterLeSort`). ADE II 21 l.418 ; LRCC 21 l.334 */
   parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
-    const { item, sort } = c as ParcheminPorte;
-    return { porteurId: item.uid, args: { spellId: sort, itemUid: item.uid }, label: itemLabel(item, cat) };
+    const { item, sort, recueil } = c as ParcheminPorte;
+    const label = itemLabel(item, cat);
+    return { porteurId: recueil ? `${item.uid}/${sort}` : item.uid, args: { spellId: sort, itemUid: item.uid }, label: recueil ? t('objet.sortDeLObjet', { objet: label, sort: refLabel('spells', { id: sort }, undefined, cat) }) : label };
   }),
   /** Une rune et l'objet posé où elle se frappe (`incanterLeSort`). DPG 34 l.441-443 */
   'runes-a-frapper': declarerPorteur(['spellId', 'itemUid'], (c, cat) => {

@@ -33,9 +33,10 @@ import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { inBattleId } from './monde/combatants';
 import { corpsEnPlace, occupied, placesEnCercles } from './monde/combatGeometry';
-import { auContact, footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
+import { auContact, coteEntier, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { tileFromKey, tileKey, type Pt } from './monde/path';
+import { poseEn } from './monde/poseDuCorps';
 import type { Scene } from './monde/scene';
 import { tientSonCamp } from './objectifDeBataille';
 import { placerLeCouple } from './monde/spawn';
@@ -132,7 +133,7 @@ export function peutQuitterLePlateau(s: ReturnType<Get>, mover: Combatant, foe: 
     || battle.combatants.some((c) => c.id !== mover.id && tientSonCamp(s, c, campOf(mover), cat))) return false;
   const corps = mountOf(battle, mover) ?? mover;
   const reste = movementRemaining(battle, mover, echelleDe(scene));
-  return [...casesDeLaFuite(scene, battle, mover, foe, cat)].some(([k, cout]) => cout < reste && surUneIssue(scene, { ...corps, pos: tileFromKey(k) }, cat));
+  return [...casesDeLaFuite(scene, battle, mover, foe, cat)].some(([k, cout]) => cout < reste && surUneIssue(scene, poseEn(scene, corps, tileFromKey(k), cat), cat));
 }
 
 /** Pose `c`, et sa monture sous lui, à la case libre la plus proche de `centre`, `centre` même quand elle est libre ; au
@@ -142,7 +143,7 @@ export function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, cen
   const place = (): Pt | undefined => {
     if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, corps.altitude, (o) => o !== c && o !== corps, cat), cat)[0];
     const prises = occupied(scene, battle, corps.id, cat);
-    const libre = footprintTiles(centre, footprintN(corps, cat)).every((t) => !prises.has(tileKey(t.x, t.y, centre.z ?? 0)));
+    const libre = footprintTiles(centre, coteEntier(corps, cat)).every((t) => !prises.has(tileKey(t.x, t.y, centre.z ?? 0)));
     return libre ? centre : freeTilesNear(scene, battle, centre, 1, corps, cat)[0];
   };
   const pos = place();

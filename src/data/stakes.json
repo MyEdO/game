@@ -7351,6 +7351,57 @@
     }
   },
   {
+    "id": "etape-activites-en-pleine-nature",
+    "type": "stakes",
+    "label": "Activités de l’Étape",
+    "cascade": "voyage",
+    "template": "Chaque Activité dit ce que valent sa réussite et son échec.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.3 ; DSLF 119 l.29"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-double-journee",
+    "type": "stakes",
+    "label": "Une Activité en route et une au camp",
+    "cascade": "voyage",
+    "template": "Réussi : la double journée ne coûte rien. Échec : le Personnage reçoit un État Exténué.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 122,
+      "note": "DSLF 116 l.7"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-guet-extenue",
+    "type": "stakes",
+    "label": "Rester éveillé",
+    "cascade": "voyage",
+    "template": "Réussi : le guetteur reste éveillé. Échec : il s’endort, et le guet est raté.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.55"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
     "id": "pleine-nature-peripetie",
     "type": "stakes",
     "label": "Rencontre en pleine nature — le dé",
@@ -7569,6 +7620,295 @@
       "book": "deft-steps-light-fingers",
       "page": 121,
       "note": "DSLF 114 l.63-75"
+    }
+  },
+  {
+    "id": "etape-rencontre-tumulus",
+    "type": "stakes",
+    "label": "Un tertre — le reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : c’est un tumulus, une ancienne sépulture. Échec : rien ne dit ce qu’il cache.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.19"
+    }
+  },
+  {
+    "id": "etape-rencontre-ruine-sorciere",
+    "type": "stakes",
+    "label": "Repaire d’une Sorcière — la rassurer",
+    "cascade": "voyage",
+    "template": "Réussi : elle laisse le groupe repartir. Échec : elle se défend.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.22"
+    }
+  },
+  {
+    "id": "etape-rencontre-ruine-comptoir",
+    "type": "stakes",
+    "label": "Comptoir abandonné — le fouiller",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : 1d10 couronnes de pièces et de babioles.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.23"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-enfouie",
+    "type": "stakes",
+    "label": "Entrée enfouie — la trouver",
+    "cascade": "voyage",
+    "template": "Un seul la trouve : le groupe entre. Échec : le tombeau reste caché.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.68"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-chene",
+    "type": "stakes",
+    "label": "Porte de chêne — la crocheter",
+    "cascade": "voyage",
+    "template": "4 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.69"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-chene-serrure",
+    "type": "stakes",
+    "label": "Porte de chêne bien fermée — la crocheter",
+    "cascade": "voyage",
+    "template": "5 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.70"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-grille",
+    "type": "stakes",
+    "label": "Grille de fer — la crocheter",
+    "cascade": "voyage",
+    "template": "4 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.71"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-grille-serrure",
+    "type": "stakes",
+    "label": "Grille de fer bien fermée — la crocheter",
+    "cascade": "voyage",
+    "template": "5 DR cumulés : la serrure cède et le groupe entre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.72"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-dalle",
+    "type": "stakes",
+    "label": "Une dalle de pierre — la déplacer",
+    "cascade": "voyage",
+    "template": "10 DR cumulés : le groupe entre. Maladresse : 1 État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.73-74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombe-dalle-lourde",
+    "type": "stakes",
+    "label": "Une lourde dalle de pierre — la déplacer",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : le groupe entre. Maladresse : 1 État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.75"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-moisissure-spores",
+    "type": "stakes",
+    "label": "Moisissure jaune — respirer ses spores",
+    "cascade": "voyage",
+    "template": "Chacun perd 1 Blessure. Échec : 1 État Aveuglé, et 1 de plus par DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-noye",
+    "type": "stakes",
+    "label": "Chambre noyée — y plonger",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : le trésor est à portée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.70"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-eboulement",
+    "type": "stakes",
+    "label": "Éboulement — voir la dalle piégée",
+    "cascade": "voyage",
+    "template": "Le premier qui échoue reçoit 1d10 Dégâts à la Tête, moins son Armure et son Endurance.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.73"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-moisissure",
+    "type": "stakes",
+    "label": "Moisissure jaune — la reconnaître",
+    "cascade": "voyage",
+    "template": "Un seul la reconnaît : le groupe peut la contourner. Échec : il la dérange.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-moisissure-contourner",
+    "type": "stakes",
+    "label": "Moisissure jaune — la contourner",
+    "cascade": "voyage",
+    "template": "Tous réussissent : elle reste au repos. Un échec : elle lâche ses spores.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.74"
+    }
+  },
+  {
+    "id": "etape-rencontre-tombeau-dedale",
+    "type": "stakes",
+    "label": "Dédale — trouver la chambre",
+    "cascade": "voyage",
+    "template": "20 DR cumulés : le groupe atteint la chambre. Maladresse : il revient à l’entrée et recommence.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.75"
+    }
+  },
+  {
+    "id": "etape-rencontre-cuisine-infect",
+    "type": "stakes",
+    "label": "Repas infect — l’avaler",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage mange. Échec : il gaspille une ration.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 119 l.16"
     }
   },
   {

@@ -18,6 +18,7 @@ export const objets = {
   'objet.entame': '{objet} ({reste} doses sur {doses})',
   'objet.prepare': '{objet}, préparé à DR {dr}',
   'objet.ebauche': '{objet}, à achever',
+  'objet.sortDeLObjet': '{objet} ({sort})',
   'cargo.chargeNominale': 'Charge nominale',
   // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──
   'out.bargainTitreAchat': 'Marchander l’achat',

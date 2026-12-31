@@ -47,6 +47,8 @@ export interface CarteOuverte {
   m: EcranDeLaCarte;
   vue: VueDeLaCarte;
   choix: Choix;
+  /** La compagnie que l'écran suit. */
+  readonly suivie: string | undefined;
   /** Le panneau de gauche : ouvert, et ce que sa recherche filtre. */
   readonly gauche: { ouvert: boolean; filtre: string };
   /** Le dessin posé de chaque couche de la carte, et celui de ce qui se pose dessus. */

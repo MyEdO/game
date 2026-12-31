@@ -1224,6 +1224,52 @@
             "effet": "rien de trouvé, et un État Exténué."
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "118",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hunt-or-fish-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "7ba85d334c5ccf86"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 125,
+          "note": "DSLF 118 l.15-19"
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 2 personnes par DR — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          }
+        ],
+        "rendement": {
+          "aLaReussite": 0,
+          "parDR": {
+            "every": 1,
+            "amount": 2
+          }
+        }
       }
     ],
     "maison": "Difficulté Intermédiaire : LDB 09 l.558 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Bêtes de chasse (DSLF 126 l.61, DSLF 127 l.43) : toute bête possédée, présente avec la compagnie et en état d’agir, qu’un Trait dit dressée à la chasse aide au Test comme un Soutien, sous le même plafond que les héros et sans Augmentation exigée ; au petit gibier et à un gibier de chair, ni au poisson ni au piégeage ; Dressé (Dompté) seul ne suffit pas. En voyage, chacune aide un seul chasseur par Étape, son maître s’il chasse, sinon le premier dont le plafond n’est pas atteint, sans tenir de poste. Valeurs maison révisables."
@@ -1335,6 +1381,59 @@
             "effet": "rien de trouvé, et un État Exténué."
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "119",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trap-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "f5bf96cd6b9b71b8"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 127,
+          "note": "DSLF 119 l.45-49"
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne par DR — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "palier",
+            "titre": "Réussite critique",
+            "effet": "le double."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          }
+        ],
+        "maison": "DSLF 119 l.47 : « A Critical Success could result in double that » se joue toujours. La Maladresse qui attire un prédateur ne se joue que hors des routes. Valeurs maison révisables.",
+        "rendement": {
+          "aLaReussite": 0,
+          "parDR": {
+            "every": 1,
+            "amount": 1
+          }
+        },
+        "facteurAuCritique": 2
       }
     ],
     "maison": "Difficulté Intermédiaire : LDB 09 l.558 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 119 l.47 (« Challenging (+0) Set Trap »). Sous le cœur 5e, le Piégeage est toujours admis, ce que CRB 030 l.27 laisse au MJ, et le piège se lit sur le héros qui piège. Valeur maison révisable."
@@ -1429,6 +1528,87 @@
             "effet": "rien de trouvé, et un État Exténué."
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "118",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "forage-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ced89870935d037d"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 125,
+          "note": "DSLF 118 l.5-7"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire"
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "failExtenue": false,
+        "issues": [
+          {
+            "on": "maladresse",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empoisonne"
+                },
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "maison": "DSLF 118 l.7 : une Maladresse « could mean » une nourriture gâtée ou vénéneuse ; elle ne rapporte rien, et qui l’a cueillie, et goûtée, est Empoisonné. L’Activité de cuisine qui écarte la Courante galopante n’est pas jouée (#5966).",
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne par DR — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          },
+          {
+            "genre": "echecCritique",
+            "titre": "Maladresse",
+            "effet": "rien de trouvé, et un État Empoisonné."
+          }
+        ],
+        "rendement": {
+          "aLaReussite": 0,
+          "parDR": {
+            "every": 1,
+            "amount": 1
+          }
+        }
       }
     ],
     "maison": "Difficulté Intermédiaire : LDB 09 l.558 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Valeur maison révisable."
@@ -1532,7 +1712,57 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "119",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "watch-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f0b0f0be6afe0b35"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 127,
+          "note": "DSLF 119 l.53-55"
+        },
+        "tests": [
+          {
+            "characteristic": "force-mentale",
+            "difficulty": "accessible"
+          }
+        ],
+        "testSiEtat": {
+          "id": "extenue"
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "le groupe ne peut pas être surpris pendant cette Étape."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "le guetteur Exténué s’endort."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "porter-la-cargaison",
@@ -1764,7 +1994,85 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "118",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "map-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "8408feee491a31df"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 126,
+          "note": "DSLF 118 l.55-57"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "metier",
+              "spec": "cartographe"
+            },
+            "difficulty": "accessible"
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "dessin"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "extended": {
+          "reussiteParEtape": true,
+          "acheve": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "carte"
+              }
+            }
+          ],
+          "valeurParEtape": {
+            "silver": 3
+          },
+          "soin": {
+            "drMin": 1,
+            "facteur": 2,
+            "qualities": [
+              "raffine"
+            ]
+          }
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "etendu",
+            "titre": "Test à chaque Étape",
+            "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet. Elle vaut 3 pistoles d’argent par Étape, le double si chaque Test a au moins 1 DR."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "la carte n’avance pas."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "pratiquer-competence",
@@ -1972,7 +2280,15 @@
     "fermeeParLEtat": {
       "id": "extenue"
     },
-    "stageOutcome": "countsAsRest"
+    "stageOutcome": "countsAsRest",
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 127,
+        "note": "DSLF 119 l.39-41",
+        "quote": "Sometimes it can be prudent to simply not travel for a day"
+      }
+    ]
   },
   {
     "id": "monter-camp",
@@ -2028,7 +2344,70 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "119",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "make-camp-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "290cf675c961059e"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 127,
+          "note": "DSLF 119 l.31-35"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "stageOutcome": "suppressExposure",
+        "issues": [
+          {
+            "on": "reussite",
+            "palier": "stupefiant",
+            "stageOutcome": "campReposant"
+          }
+        ],
+        "recuperationAuCamp": "intermediaire",
+        "maison": "DSLF 119 l.33 : le « Critical Success » est la Réussite Stupéfiante. DSLF 119 l.35 : le sommeil d’un camp raté « is not restful », pour tous : il n’abrite personne de l’Exposition et n’allège aucun Test de récupération, et l’État Exténué d’EDOC 053 l.7 va à qui l’a monté ; le défaut que le MJ invente sur une Maladresse n’est pas joué.",
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "le groupe est à l’abri de l’Exposition pour l’Étape."
+          },
+          {
+            "genre": "palier",
+            "titre": "Réussite Stupéfiante",
+            "effet": "de plus, qui dort dehors récupère à la Difficulté Accessible (+20) au lieu d’Intermédiaire (+0)."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "un État Exténué."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "revenus",
@@ -12983,21 +13362,7 @@
     },
     "icon": "navigation/campagne",
     "contexts": [
-      "voyage"
-    ],
-    "tests": [
-      {
-        "skill": {
-          "id": "survie-en-exterieur"
-        },
-        "difficulty": "intermediaire"
-      },
-      {
-        "skill": {
-          "id": "recherche"
-        },
-        "difficulty": "intermediaire"
-      }
+      "depart"
     ],
     "stake": [
       {
@@ -13007,15 +13372,115 @@
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "flow": {
+      "kind": "si",
+      "condition": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "carte"
+            },
+            "portee": "compagnie",
+            "duTrajet": true
+          },
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "journal"
+            },
+            "portee": "compagnie",
+            "duTrajet": true
+          },
+          {
+            "kind": "skill",
+            "id": "savoir",
+            "advances": 1,
+            "duTrajet": true
+          }
+        ]
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "ou": [
+            {
+              "skill": {
+                "id": "recherche"
+              },
+              "difficulty": "intermediaire"
+            }
+          ],
+          "difficulty": "intermediaire",
+          "chacun": "pourSoi"
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "voyage-planifie",
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "voyage-planifie"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "pourLaProchaineAventure": "jusquALaFin"
+              },
+              {
+                "op": "freeReroll",
+                "count": {
+                  "dr": true
+                },
+                "enVoyage": true,
+                "tables": [
+                  "rencontres-en-pays-decouvert",
+                  "rencontres-en-montagne",
+                  "rencontres-en-foret-profonde",
+                  "rencontres-en-marais"
+                ],
+                "effet": "voyage-planifie",
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "DSLF 115 l.30 veut des cartes ou des journaux du voyage, ou un voyageur aguerri qui a suivi la route : une carte ou un journal du trajet, ou le Savoir acquis d’une région qu’il traverse. L’Activité se joue d’office au départ, sans coûter de temps."
   },
   {
     "id": "hate",
     "type": "activities",
-    "label": "Hâte",
+    "label": "Se hâter",
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "118",
@@ -13051,19 +13516,40 @@
       {
         "genre": "regle",
         "titre": "",
-        "effet": "La distance de l’étape double."
+        "effet": "Si tous les voyageurs se hâtent, l’Étape couvre le double de distance : une Étape de moins."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "l’Activité de camp commence avec un État Exténué."
+        "effet": "un État Exténué."
+      },
+      {
+        "genre": "regle",
+        "titre": "La route",
+        "effet": "nul ne navigue en se hâtant : quelqu’un navigue le soir, au camp, ou le groupe se perd."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "failExtenue": true,
+    "stageOutcome": "pasDouble",
+    "issues": [
+      {
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": -1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Une Étape où un seul ne se hâte pas ne double rien."
   },
   {
     "id": "naviguer",
@@ -13100,33 +13586,191 @@
         "difficulty": "intermediaire"
       }
     ],
+    "jumelage": "route",
     "stake": [
       {
         "genre": "palier",
         "titre": "+3 DR ou plus",
-        "effet": "une étape de moins."
+        "effet": "un raccourci : une Étape de moins."
       },
       {
         "genre": "palier",
         "titre": "+0 à +2",
-        "effet": "l’étape est franchie."
+        "effet": "l’Étape est franchie."
       },
       {
         "genre": "palier",
         "titre": "−0 à −2",
-        "effet": "une étape de plus et un Événement de voyage."
+        "effet": "une Étape de plus, et un événement du terrain à l’Étape suivante."
       },
       {
         "genre": "palier",
         "titre": "−3 ou moins",
-        "effet": "perdu, une étape de plus, un Événement de voyage, et −3 DR aux Navigations suivantes."
+        "effet": "de plus, le groupe est égaré : −3 DR pour Naviguer jusqu’à la prochaine réussite."
+      },
+      {
+        "genre": "regle",
+        "titre": "Personne à la boussole",
+        "effet": "le pire de ces résultats, jugé au soir, après le camp."
+      },
+      {
+        "genre": "regle",
+        "titre": "En route et au camp",
+        "effet": "+1 DR à qui a navigué en route et reprend au camp : ce second jet compte à la place du premier."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "stageOutcome": "routeTrouvee",
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "egare-hors-des-routes"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "egare-hors-des-routes"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "on": "reussite",
+        "drMin": 3,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": -1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "drMin": -2,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": 1
+              },
+              {
+                "op": "evenementDu"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "drMax": -3,
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "etapes",
+                    "n": 1
+                  },
+                  {
+                    "op": "evenementDu"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "effetDurable",
+                "id": "egare-hors-des-routes"
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "effetsDeclenches",
+                      "effet": "egare-hors-des-routes",
+                      "effects": [
+                        {
+                          "trigger": "onFinDuVoyage",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "effet": "egare-hors-des-routes"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ],
+                      "pourLaProchaineAventure": "jusquALaFin"
+                    },
+                    {
+                      "op": "effetDurable",
+                      "effet": "egare-hors-des-routes",
+                      "sansEcheance": true,
+                      "passive": [
+                        {
+                          "op": "testMod",
+                          "amount": -3,
+                          "unite": "dr",
+                          "when": {
+                            "kind": "testDActivite",
+                            "activite": {
+                              "id": "naviguer"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "DSLF 118 l.23 veut un navigateur à chaque Étape « in order to avoid becoming lost » sans dire ce que coûte son absence : la dernière ligne de sa table, camp compris. DSLF 118 l.27 ne dit pas ce que devient le jet de route de qui navigue encore le soir : celui du camp le remplace. L’égarement finit avec le voyage."
   },
   {
     "id": "eclairer",
@@ -13163,6 +13807,7 @@
         "difficulty": "intermediaire"
       }
     ],
+    "jumelage": "alentours",
     "stake": [
       {
         "genre": "reussite",
@@ -13171,58 +13816,795 @@
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "route-eclairee",
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "route-eclairee"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "durationHours": 36
+              },
+              {
+                "op": "effetDurable",
+                "effet": "route-eclairee",
+                "durationHours": 36
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "DSLF 118 l.61 ne dit pas combien de temps vaut l’avertissement : un jour et demi, l’Étape de l’éclaireur et la suivante, ou la première rencontre défavorable, et jamais au-delà du voyage. Il finit aussi avec elle quand aucun autre chemin ne l’évite."
   },
   {
-    "id": "suivre-une-piste",
+    "id": "cueillir-en-pleine-nature",
     "type": "activities",
-    "label": "Suivre une piste",
+    "label": "Cueillir",
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "118",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "track-endeavour",
+          "sec": "forage-endeavour",
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "ce4fccb85f0832ed"
+          "sum": "ced89870935d037d"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.7"
+    },
+    "icon": "action/consommer",
+    "contexts": [
+      "voyage"
+    ],
+    "tientLieuDe": {
+      "id": "approvisionnement"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "savoir",
+          "spec": "herbes"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "issues": [
+      {
+        "on": "maladresse",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "recherche",
+    "rendement": {
+      "aLaReussite": 0,
+      "parDR": {
+        "every": 1,
+        "amount": 1
+      }
+    },
+    "jumelage": "alentours",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 1 personne par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "une mauvaise cueillette : un État Empoisonné."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Une Maladresse n’empoisonne que celui qui cueille, qui goûte sa récolte. Sécheresse : EDOC 052 l.23."
+  },
+  {
+    "id": "chasser-en-pleine-nature",
+    "type": "activities",
+    "label": "Chasser ou pêcher",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hunt-or-fish-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a93b7758247290b3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.15"
+    },
+    "icon": "action/tirer",
+    "contexts": [
+      "voyage"
+    ],
+    "tientLieuDe": {
+      "id": "chasser-et-pecher"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "weatherMod": {
+      "sec": -10
+    },
+    "resolver": "forage",
+    "fourrage": "chasse",
+    "rendement": {
+      "aLaReussite": 0,
+      "parDR": {
+        "every": 1,
+        "amount": 2
+      }
+    },
+    "jumelage": "alentours",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de quoi nourrir 2 personnes par DR — autant de rations, chacune à qui en porte le moins."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien de trouvé."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-court"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-long"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-elfique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "arc-d-empathie-sanglante"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "lance-de-fortune"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-lance"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "canne-a-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "filet-de-peche"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "hamecon"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un arc, une lance, une canne à pêche, un filet de pêche ou des hameçons pour chasser ou pêcher.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "maison": "L’arme ou l’engin de pêche exigé : LDB 09 l.560. Sécheresse : EDOC 052 l.23."
+  },
+  {
+    "id": "cartographier-en-pleine-nature",
+    "type": "activities",
+    "label": "Cartographier le trajet",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "map-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "323de7f3ca8cfe50"
         }
       ]
     },
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 126,
-      "note": "DSLF 118 l.65"
+      "note": "DSLF 118 l.55"
     },
-    "icon": "action/viser",
+    "icon": "expedition/cartographie",
     "contexts": [
       "voyage"
     ],
+    "tientLieuDe": {
+      "id": "etablir-cartes"
+    },
     "tests": [
       {
         "skill": {
-          "id": "pistage"
+          "id": "metier",
+          "spec": "cartographe"
         },
         "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "art",
+          "spec": "dessin"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "jumelage": "route",
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "etape-cartographiee",
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "etape-cartographiee"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "durationHours": 36
+              },
+              {
+                "op": "effetDurable",
+                "effet": "etape-cartographiee",
+                "durationHours": 36,
+                "passive": [
+                  {
+                    "op": "testMod",
+                    "amount": 1,
+                    "unite": "dr",
+                    "when": {
+                      "kind": "testDActivite",
+                      "activite": {
+                        "id": "naviguer"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "extended": {
+      "reussiteParEtape": true,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "carte"
+          }
+        }
+      ],
+      "valeurParEtape": {
+        "silver": 3
+      },
+      "soin": {
+        "drMin": 1,
+        "facteur": 2,
+        "qualities": [
+          "raffine"
+        ]
+      }
+    },
+    "stageOutcome": "mapMade",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test à chaque Étape",
+        "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet. Elle vaut 3 pistoles d’argent par Étape, le double si chaque Test a au moins 1 DR."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "+1 DR à qui navigue à l’Étape suivante."
+      },
+      {
+        "genre": "regle",
+        "titre": "En route et au camp",
+        "effet": "+1 DR à qui a cartographié en route et reprend au camp : ce second jet compte à la place du premier."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le bonus à la Navigation de l’Étape suivante se prend au soir, après le camp, et dure un jour et demi : l’Étape est un jour. Une Étape cartographiée en route et au camp ne compte qu’une fois. La carte dont chaque Test a au moins 1 DR porte l’Atout Raffiné : c’est elle, la carte de qualité de DSLF 118 l.38. Ni la réputation du cartographe ni ce qu’elle ajoute au prix (DSLF 118 l.57) ne sont jouées."
+  },
+  {
+    "id": "camper-en-pleine-nature",
+    "type": "activities",
+    "label": "Camper",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-camp-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "290cf675c961059e"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.33 ; DSLF 111 l.33 ; DSLF 117 l.14"
+    },
+    "icon": "repos/campement",
+    "contexts": [
+      "voyage"
+    ],
+    "tientLieuDe": {
+      "id": "monter-camp"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "difficulteSousUneTente": "accessible",
+    "stageOutcome": "campMonte",
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "guerisonDuJour",
+                "difficulty": "intermediaire"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "critique",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "guerisonDuJour",
+                "difficulty": "accessible"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "guerisonDuJour",
+                "difficulty": "complexe"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "guerisonDuJour",
+                    "difficulty": "complexe"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "defauts-du-camp"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ],
     "stake": [
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le groupe suit la piste de sa proie, qui peut s’y opposer par la Discrétion (Rurale) si elle se sait suivie."
+        "effet": "la nuit abrite du froid et de la chaleur ; le Test de Résistance pour guérir est Intermédiaire (+0)."
+      },
+      {
+        "genre": "palier",
+        "titre": "Réussite critique",
+        "effet": "de plus, il est Accessible (+20)."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la nuit n’abrite de rien ; le Test de Résistance pour guérir est Complexe (−10)."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "de plus, un défaut grave : un objet perdu, ou des bêtes en chasse."
+      },
+      {
+        "genre": "regle",
+        "titre": "Personne ne campe",
+        "effet": "comme un échec."
+      },
+      {
+        "genre": "regle",
+        "titre": "Sous une tente",
+        "effet": "le Test est Accessible (+20)."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "maison": "DSLF 117 l.14 parle de « penalties to Tests made to Heal overnight » sans les chiffrer : un cran de plus que la nuit d’un camp réussi, Complexe (−10). De plusieurs campeurs, la meilleure issue vaut seule. DSLF 119 l.35 laisse le défaut d’une Maladresse au MJ : la table « Défauts du camp »."
+  },
+  {
+    "id": "veiller-en-pleine-nature",
+    "type": "activities",
+    "label": "Monter la garde",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "watch-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f0b0f0be6afe0b35"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.53-55"
+    },
+    "icon": "action/viser",
+    "contexts": [
+      "voyage"
+    ],
+    "tientLieuDe": {
+      "id": "rester-aux-aguets"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "epreuveSousLEtat": {
+      "etat": {
+        "id": "extenue"
+      },
+      "test": {
+        "characteristic": "force-mentale",
+        "difficulty": "accessible"
+      }
+    },
+    "stageOutcome": "noSurprise",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "ni ce qui vient au camp, ni ce qui attend à l’Étape suivante ne surprend le groupe."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne voit rien venir."
+      },
+      {
+        "genre": "regle",
+        "titre": "Exténué",
+        "effet": "le guetteur réussit d’abord un Test de Force Mentale Accessible (+20), ou s’endort."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre n’imprime pas de Test de veille : Perception Intermédiaire (+0). DSLF 119 l.55 fait du guet une Activité de plus, qui ajoute un État Exténué : il compte ici pour l’Activité de camp, au prix de la double journée."
+  },
+  {
+    "id": "recuperer-en-pleine-nature",
+    "type": "activities",
+    "label": "Récupérer",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperate-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9788fdd9f4aea804"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.39-41"
+    },
+    "icon": "repos/lit",
+    "contexts": [
+      "voyage"
+    ],
+    "stageOutcome": "reposAuCamp",
+    "maison": "Le jour de repos vaut pour tout le groupe, une seule fois quel que soit le nombre de ceux qui récupèrent. Le livre dit « get rid of any Fatigued Conditions » : tous leurs États Exténué partent au matin qui suit, sauf si le jour leur en donne un."
+  },
+  {
+    "id": "chercher-de-l-eau-en-pleine-nature",
+    "type": "activities",
+    "label": "Chercher de l’eau",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "118",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "water-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cc44bc634bb95134"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 118 l.69"
+    },
+    "icon": "objet/tonneau",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "jumelage": "alentours",
+    "weatherMod": {
+      "sec": -10
+    },
+    "reussite": [
+      {
+        "op": "vivresAssures",
+        "eauSeule": true,
+        "durationDays": 1
+      }
+    ],
+    "issues": [
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "activite",
+                "kind": "chercher-de-l-eau-en-pleine-nature"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "flux-sanglant"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "tout le groupe a de l’eau pour 1 jour."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "pas d’eau."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "une eau souillée : Test de Perception Intermédiaire, ou tout le groupe risque le Flux sanglant."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "DSLF 118 l.69 remplit les réserves de toute l’expédition sans dire pour combien de temps : un jour, celui de l’Étape. Le temps sec y pèse comme à l’Approvisionnement, −10 : EDOC 052 l.23 le doit à l’eau plus difficile à trouver."
   },
   {
     "id": "cuisiner",
@@ -13266,28 +14648,126 @@
         "difficulty": "intermediaire"
       }
     ],
+    "stageOutcome": "repasCuit",
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "poserLEtatDeLObjet",
+                "etat": {
+                  "id": "sain"
+                },
+                "cibleObjet": {
+                  "dans": "possessions",
+                  "nature": "cru",
+                  "count": "tous"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "vivresGates",
+                "parDR": {
+                  "every": 1,
+                  "amount": 1,
+                  "enCasDEchec": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "vivresGates",
+                    "parDR": {
+                      "every": 1,
+                      "amount": 1,
+                      "enCasDEchec": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "echecs-critiques-en-cuisine"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
     "stake": [
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "un repas, sans risque de Courante galopante."
+        "effet": "tout le cru que portent les voyageurs est cuit : il se mange sans risque de Courante galopante."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "un jour-personne de nourriture perdu par DR négatif."
+        "effet": "une ration perdue par DR négatif, les crues d’abord."
       },
       {
         "genre": "echecCritique",
-        "titre": "Échec critique",
-        "effet": "la table des échecs critiques en cuisine."
+        "titre": "Maladresse",
+        "effet": "de plus, un jet sur la table des échecs critiques en cuisine."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "ration"
+      },
+      "natureDObjet": "cru",
+      "portee": "compagnie"
+    },
+    "refus": {
+      "texte": "Rien à cuire : aucun voyageur ne porte de nourriture crue.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 126
+      }
+    },
+    "maison": "Un seul repas par soir cuit tout le cru des voyageurs : de plusieurs cuisiniers, la meilleure issue vaut seule. D’office, nul ne cuisine sous 30 de cible. La perte prend les rations crues d’abord, puis les autres à qui en porte le plus."
   },
   {
     "id": "tenir-un-journal",
@@ -13316,10 +14796,182 @@
     "contexts": [
       "voyage"
     ],
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "tests": [
+      {
+        "skill": {
+          "id": "art",
+          "spec": "ecriture"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "langue"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "extended": {
+      "parTrajet": true,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "journal"
+          }
+        }
+      ],
+      "valeurParEtape": {
+        "silver": 3
+      },
+      "soin": {
+        "drMin": 1,
+        "facteur": 2,
+        "qualities": [
+          "raffine"
+        ]
+      },
+      "defauts": [
+        "bacle"
+      ]
+    },
+    "stageOutcome": "mapMade",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Un seul Test",
+        "effet": "il se joue une fois par trajet ; le journal s’achève au soir de la dernière Étape."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un journal du trajet, qui sert de carte à qui le refait. Il vaut 3 pistoles d’argent par Étape, le double avec au moins 1 DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le journal est plein d’erreurs : il trompe qui s’y fie."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "talent",
+      "id": "lire-ecrire"
+    },
+    "refus": {
+      "texte": "Il faut savoir lire et écrire pour tenir un journal.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 127
+      }
+    },
+    "maison": "DSLF 119 l.27 ne chiffre pas le Test de Langue : Intermédiaire (+0). Le journal vaut et guide comme la carte du trajet (DSLF 118 l.35-39, l.57), au DR de son seul Test ; manqué, il porte un Défaut. Valeurs maison révisables."
+  },
+  {
+    "id": "pieger-en-pleine-nature",
+    "type": "activities",
+    "label": "Piéger autour du camp",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trap-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f5d92ac93058e49a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.43-49"
+    },
+    "icon": "scenario/piege",
+    "contexts": [
+      "voyage"
+    ],
+    "tientLieuDe": {
+      "id": "pieger"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "piegeage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "issues": [
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "betes-en-chasse"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "resolver": "forage",
+    "fourrage": "piegeage",
+    "rendement": {
+      "aLaReussite": 0,
+      "parDR": {
+        "every": 1,
+        "amount": 1
+      }
+    },
+    "facteurAuCritique": 2,
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "au matin, de quoi nourrir 1 personne par DR : du cru, à cuire."
+      },
+      {
+        "genre": "palier",
+        "titre": "Réussite critique",
+        "effet": "le double."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien dans les pièges."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "un grand prédateur attiré au camp."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "piege-a-animaux"
+      }
+    },
+    "refus": {
+      "texte": "Il faut un piège à animal pour piéger le gibier.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "maison": "DSLF 119 l.47 : « could result in double that » et « may result » se jouent toujours. Le prédateur se tire à la table « Bêtes en chasse », et vient le soir même. Le piège à animal exigé : LDB 09 l.560."
   },
   {
     "id": "deforestation",

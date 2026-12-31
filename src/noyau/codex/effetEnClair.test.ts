@@ -19,5 +19,9 @@ describe('l’effet d’une entrée en clair (MyEdO/game#7875)', () => {
     expect(effetEnClair(test(), cat)).toBe('Si le jet de Résistance échoue, gagne Sonné.');
     expect(effetEnClair(test('difficile'), cat)).toMatch(/^Si le jet de Résistance Difficile .*échoue, gagne Sonné\.$/);
   });
+  it('une rangée de table dit ce que sa conséquence entraîne', () => {
+    const consequence = { kind: 'effet' as const, effet: { type: 'ops' as const, ops: [{ op: 'condition' as const, id: { id: 'sonne' } }] } };
+    expect(effetEnClair({ ops: [], consequence }, cat)).toBe('Gagne Sonné.');
+  });
   it('un nœud sans mécanique ne dit rien', () => expect(effetEnClair({}, cat)).toBe(''));
 });

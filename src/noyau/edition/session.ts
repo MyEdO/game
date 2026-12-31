@@ -31,7 +31,7 @@ import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
 import type { CampDeLaRencontre } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
-import type { SeatOccupant } from '../monde/seating';
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
 import { refusDeLaPorteDuProjet, type GesteDePorte } from '../persistance/refusDeLaPorte';
 import {
@@ -481,7 +481,7 @@ export interface PatchDEntite {
   objet?: IntentionDObjet;
   /** Le parcours de carrière entier ; sans carrière, il est retiré. */
   parcours?: ParcoursDeCarriere;
-  crewIds?: string[];
+  equipage?: ActeurDeScene[];
   couvre?: string[] | null;
 }
 
@@ -493,7 +493,7 @@ export const BORNES_DE_LA_TROUPE = { min: 2, max: 30 } as const;
 export interface PatchDePoste {
   engin?: string;
   arc?: FireArc | null;
-  servants?: string[];
+  servants?: ActeurDeScene[];
 }
 
 /** Ce que l'inspecteur écrit sur l'appartenance du personnage sélectionné à la rencontre `rencontre` (`null` : une
@@ -626,7 +626,7 @@ export type GesteDEdition =
   | { geste: 'arete'; patch?: PatchDArete; brouillon?: BrouillonDArete | null }
   | { geste: 'entite'; patch: PatchDEntite }
   | { geste: 'poste'; patch: PatchDePoste }
-  | { geste: 'place'; place: string; occupant: SeatOccupant | null }
+  | { geste: 'place'; place: string; occupant: ActeurDeScene | null }
   | { geste: 'membre'; patch: PatchDeMembre }
   | { geste: 'zone'; patch: PatchDeZone }
   | { geste: 'selectionner'; porteur: { sorte: SorteDePorteur; id: string } }
@@ -1132,7 +1132,7 @@ function ecrireSurLaSelection<T>(s: SessionDEdition, scene: Scene, lire: (sc: Sc
  *  sans action, un parcours sans carrière, et un inventaire, un équipage ou des entrées couvertes vides (`sansVide`) ;
  *  l'inventaire après l'intention sur un objet (`inventaireApres`). */
 function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: TrappingResolver, cat: Catalogue): Partial<SceneEntity> {
-  const { ref, z, light, assise, objet, parcours, crewIds, couvre, ...reste } = patch;
+  const { ref, z, light, assise, objet, parcours, equipage, couvre, ...reste } = patch;
   const avecCarrieres = parcours && Object.keys(parcours.carrieres).length ? parcours : undefined;
   const usable = { ...ent.usable, assise: assise || undefined };
   return {
@@ -1148,7 +1148,7 @@ function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: 
       dotationsDeCarriere: avecCarrieres?.dotationsDeCarriere,
     }),
     ...(objet === undefined ? {} : { inventaire: sansVide(inventaireApres(ent.inventaire ?? {}, objet, resolveTrapping, cat)) }),
-    ...(crewIds === undefined ? {} : { crewIds: sansVide(crewIds) }),
+    ...(equipage === undefined ? {} : { equipage: sansVide(equipage) }),
     ...(couvre === undefined ? {} : { couvre: sansVide(couvre) }),
   };
 }

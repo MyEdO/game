@@ -2,6 +2,7 @@
  * L'altitude d'un appareil et de son équipage au combat : portée, contact, aires, bord, scène et voyage.
  * LDB 85 l.437 ; LDB 13 l.114 ; LDB 15 l.12 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -98,7 +99,7 @@ const HUMAIN = { type: 'statblock' as const, label: 'Aérostier', char: { initia
 const corps = (id: string, x: number, y: number, plus: Partial<SceneEntity> = {}): SceneEntity =>
   ({ id, kind: 'personnage', statblock: HUMAIN, label: id, pos: { x, y }, ...plus }) as SceneEntity;
 const ballon = (altitude?: number, type = 'ballon-de-guerre'): SceneEntity =>
-  ({ id: 'ballon', kind: 'personnage', vehicule: { id: type }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', crewIds: ['p', 'q'], ...(altitude === undefined ? {} : { altitude }) }) as SceneEntity;
+  ({ id: 'ballon', kind: 'personnage', vehicule: { id: type }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', equipage: personnagesDeScene('p', 'q'), ...(altitude === undefined ? {} : { altitude }) }) as SceneEntity;
 const AU_PONT = { station: { id: 'pont' } } as Partial<SceneEntity>;
 /** Le combat du groupe contre un appareil `type` à `altitude`, `p` à sa station, `q` de l'équipage sans station déclarée, `s` au sol à côté. */
 function lancer(altitude?: number, camp?: 'groupe', membre: object = {}, avantLeCombat = () => {}, type?: string): Combatant {

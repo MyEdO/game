@@ -420,7 +420,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
 });
 
 /** La chaîne X-Y de `carteDuChemin`, à la base de 6 h de route par jour et au plafond de 10 de marche forcée du jeu. */
-const carteDeBase = (km: number): WorldMap => ({ ...carteDuChemin(km), params: {} });
+const carteDeBase = (km: number): WorldMap => ({ ...carteDuChemin(km), params: { perilDie: 0 } });
 
 /** Le rapport `rapport` d'une rencontre qui n'écrit rien au journal : `rapportDeLaRencontre` lit la partie du monde
  *  comme si elle était la dérivée, dont il recopierait le journal. */

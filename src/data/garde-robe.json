@@ -8325,7 +8325,9 @@
     "kind": "tenue",
     "carrieres": [
       "pretre",
-      "pretre-5e"
+      "pretre-5e",
+      "pretre-de-ranald",
+      "pretre-de-taal"
     ],
     "couleurs": {
       "vet1": {
@@ -8754,7 +8756,8 @@
     "kind": "tenue",
     "carrieres": [
       "nonne",
-      "nonne-5e"
+      "nonne-5e",
+      "nonne-du-cerf-blanc"
     ],
     "couleurs": {
       "vet1": {
@@ -8874,7 +8877,10 @@
     "kind": "tenue",
     "carrieres": [
       "voleur",
-      "voleur-5e"
+      "voleur-5e",
+      "vide-gousset",
+      "monte-en-l-air",
+      "detourneur-de-fonds"
     ],
     "couleurs": {
       "vet1": {
@@ -11587,7 +11593,8 @@
     "kind": "tenue",
     "carrieres": [
       "sorcier-de-village",
-      "sorcier-de-village-5e"
+      "sorcier-de-village-5e",
+      "guerisseur-d-animaux"
     ],
     "couleurs": {
       "vet1": {

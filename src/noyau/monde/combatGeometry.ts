@@ -4,7 +4,7 @@
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
-import { eauxOuvertes, saitNager } from '../../engine/nage';
+import { eauxOuvertesA } from '../../engine/nage';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isVehicle } from '../../engine/coque';
 import { garanti } from '../../lib/garanti';
@@ -18,6 +18,8 @@ import {
   auContact,
   distanceAuSol,
   EN_DECA_M,
+  coteEntier,
+  coteSerre,
   footprintTiles,
   footprintN,
   occupiesTile,
@@ -196,7 +198,7 @@ const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): bo
 
 /** Ceux que `mover` traverse sans pouvoir s'y arrêter (`cannotStopOn`). */
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
-  footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
+  coteEntier(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
 
 /** Le combattant a-t-il à `altitude` (absente ou 0 : au sol) un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre
  *  (`estSuspendu`) ne porte ? LDB 85 l.437 */
@@ -263,7 +265,7 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
 
 /**
  * Contraintes de déplacement de `mover` assemblées en UN point (le seul) : transit (`occupied`),
- * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
+ * empreinte (`coteEntier`, `coteSerre`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
  * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
  * (`sautsDuTour`, `noyau/saut.ts`).
@@ -274,8 +276,7 @@ export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combata
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`, et les eaux où il nage (`nage`). Omis si aucun.
   const sols = solsOuvertsA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat);
-  // Qui sait nager entre dans l'eau, qui y est en sort. LDB 09 l.372 ; CRB 032 l.47
-  const nage = saitNager(mover, cat) || mover.dansLEau ? eauxOuvertes(sols, cat) : undefined;
+  const nage = eauxOuvertesA(mover, sols, cat);
   const swim = [...sols, ...nage?.terrains ?? []];
   const terrainsFermes = terrainsFermesA(mover, cat);
   const traverse = traverseeDe(mover, false, cat), elan = traverseeDe(mover, true, cat);
@@ -283,7 +284,7 @@ export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combata
     corpsEnPlace(libre, battle.combatants, mover.altitude, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
-    blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
+    blocked: occupied(scene, battle, mover, cat), foot: coteEntier(mover, cat), footSerre: coteSerre(mover, sceneMetresPerTile(scene), cat), noStop: cannotStopOn(scene, battle, mover, cat),
     ...(terrainsFermes ? { terrainsFermes } : {}),
     ...(scene && rayonM !== null ? {
       corps: [...corpsDe(scene, barreA(mover, cat)), ...corpsDesBarrieres(scene, battle, mover, cat)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),

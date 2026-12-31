@@ -45,7 +45,7 @@ import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods, porteLOp } from './trauma';
 import { contexteDeNaissanceDObjet } from './items/naissance';
-import { isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
+import { deLaNatureVisee, isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
 import { itemFromGive } from './items/don';
 import { recevoirLObjet } from './items/reception';
 import type { FabriqueDId } from './fabriqueDId';
@@ -318,16 +318,23 @@ export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
  *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.860, l.911 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
-/** Le sac du héros : ses objets `isRation` (`uids` : ceux-là seuls), unité par unité, dans l'ordre de l'inventaire. LDB 66 l.20 */
-export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[]): GardeManger {
+/** La ration `it` se mange-t-elle crue (`deLaNatureVisee`) ? DSLF 119 l.9 */
+export const estRationCrue = (it: ItemInstance, cat: Catalogue): boolean =>
+  isRation(it, cat) && deLaNatureVisee(it, 'cru', cat);
+
+/** Le sac du héros : ses objets `isRation` (`uids` : ceux-là seuls), unité par unité, dans l'ordre de l'inventaire ; sous `auCru`, les
+ *  crues (`estRationCrue`) après les autres, et `auCru` appelé quand le repas en prend. LDB 66 l.20 ; DSLF 117 l.13 */
+export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uids?: readonly string[], auCru?: () => void): GardeManger {
   return (besoin, a) => {
     let reste = besoin;
-    const prises = (c.items ?? []).filter((i) => isRation(i, cat) && (!uids || uids.includes(i.uid))).flatMap((it) => {
+    const rations = (c.items ?? []).filter((i) => isRation(i, cat) && (!uids || uids.includes(i.uid)));
+    const prises = (auCru ? rations.sort((a, b) => Number(estRationCrue(a, cat)) - Number(estRationCrue(b, cat))) : rations).flatMap((it) => {
       const n = Math.min(reste, unitesDeLObjet(it));
       reste -= n;
       return n ? [{ it, n }] : [];
     });
     if (reste) return null;
+    if (auCru && prises.some(({ it }) => estRationCrue(it, cat))) auCru();
     const vivres = new Set(prises.map(({ it }) => it.trappingId));
     const [seul] = vivres;
     retirerLesUnites(c, Object.fromEntries(prises.map(({ it, n }) => [it.uid, n])), a, { entite: { kind: 'regle', id: 'faim-et-soif' } }, cat);

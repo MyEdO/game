@@ -25,7 +25,7 @@ describe('breche-au-canon — la batterie sous le catalogue reçu', () => {
   it('chaque affût a l’équipe du canon de ce catalogue, et ses servants la Projectiles de son Groupe', () => {
     const enemies = spec(CAT).encounters!.flatMap((e) => e.enemies ?? []);
     const affuts = enemies.filter((e) => e.engin?.id === 'canon-grand');
-    expect(affuts.map((a) => a.postes?.[0]?.crewIds?.length)).toEqual([2, 2, 2]);
+    expect(affuts.map((a) => a.postes?.[0]?.servants?.length)).toEqual([2, 2, 2]);
     const servants = enemies.filter((e) => e.creature?.id === 'wolfgard-hohmann');
     expect(servants).toHaveLength(6);
     for (const s of servants) expect(s.skills).toEqual([{ id: 'projectiles', spec: GROUPE, value: 40 }]);
