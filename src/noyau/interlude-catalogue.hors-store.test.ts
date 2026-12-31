@@ -15,7 +15,7 @@ import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { poserBattleRng } from './battleRng';
-import { draineCascade } from './cascade.testkit';
+import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { ACTIVITIES } from '../data';
 import { learnableSpells } from '../engine/grimoire';
 import { spells } from '../data';
@@ -37,6 +37,7 @@ import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
@@ -105,7 +106,10 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     if (verdict == null && def.flow) {
       expect(s.interlude!.perHero[heroId].left, 'l’entrée d’offre prise dépense son temps').toBe(left - coutDeLActivite(s, heroId, def));
       if (testConfie(def.flow)?.test.secret) expect([testOuvert(s), s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
-      else if (activityRolls(def)) expect(testOuvert(s)?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
+      else if (activityRolls(def)) {
+        avanceJusquAuGenre(banc.getState, TEST_DE_SCENE);
+        expect(testOuvert(banc.getState())?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
+      }
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);
       expect(activiteOuverte(s)?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);

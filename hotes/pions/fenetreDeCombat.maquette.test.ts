@@ -26,9 +26,10 @@ const DESSINS: DessinsDeLHote = {
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
 
-/** Les pièces de la fenêtre `jet`, chacune à sa place la plus proche : `<place> <classe>`. */
+/** Les pièces de la fenêtre `jet`, chacune à sa place la plus proche : `<place> <classe>` ; une carte à sa place au tiers
+ *  (`reglage`) est la carte de la maquette. */
 const pieces = (jet: Element): Set<string> => new Set([...jet.querySelectorAll('[class]')].flatMap((e) => {
-  const place = e.closest('[data-place]')?.getAttribute('data-place')?.replace(/-\d+$/, '') ?? '';
+  const place = e.closest('[data-place]')?.getAttribute('data-place')?.replace(/-\d+$/, '').replace(/^fenetre\/reglage-tiers$/, 'fenetre/reglage-carte') ?? '';
   return [place, ...[...e.classList].map((c) => `${place} ${c}`)];
 }));
 const titreDe = (jet: Element) => jet.querySelector('.ruban')!.textContent!;
