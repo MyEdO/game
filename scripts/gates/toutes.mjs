@@ -162,7 +162,7 @@ export const ECRIT_LU = {
         'node_modules/ est gitignoré et reste hors des clés de contenu, mais les gates natives lisent ce SDK',
     },
     lit: [
-      '.claude/', '.codex/', '.github/workflows/', 'docs/', 'patches/', 'public/', 'scripts/', 'server/', ...DOSSIERS_DES_ZONES, 'Source/',
+      '.claude/', '.codex/', '.github/', 'docs/', 'patches/', 'public/', 'scripts/', 'server/', ...DOSSIERS_DES_ZONES, 'Source/',
       'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
       'vitest.config.ts', '.mcp.json',
     ],

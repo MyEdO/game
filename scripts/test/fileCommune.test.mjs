@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { envDeDepotForge } from '../guards/lib/depotGabarit.mjs'
 import { VARIABLE_JETON, VARIABLE_SERVICE, ouvrirLaFile, paquetsDe } from './fileCommune.mjs'
-import { VARIABLE_PARTIE } from './partition.mjs'
+import { FICHIER_RENDU, VARIABLE_PARTIE } from './partition.mjs'
 
 const SUITE = Array.from({ length: 50 }, (_, n) => `t${n}.test.ts`)
 
@@ -60,7 +60,7 @@ async function jouer(racine, i, service, essai = 1, dejaVerts = []) {
   p.stdout.on('data', (d) => { sortie += d })
   p.stderr.on('data', (d) => { sortie += d })
   const code = await new Promise((fin) => p.on('close', fin))
-  return { code, sortie, rendus: [...sortie.matchAll(/^ [✓❯] (\S+\.test\.ts) /gm)].map(([, f]) => f) }
+  return { code, sortie, rendus: sortie.split('\n').flatMap((ligne) => FICHIER_RENDU.exec(ligne)?.[2] ?? []) }
 }
 
 test('paquetsDe : deux minutes au plus par paquet, dans l’ordre, un fichier plus long seul au sien', () => {
