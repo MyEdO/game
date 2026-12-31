@@ -12,7 +12,7 @@ import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
 import { estTenueParUnSiege, tenuParUnHumain } from '../sieges';
-import { deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
+import { rencontresDuJour } from '../rencontresDeVoyage';
 import { designeLaRoute, designeLeLieu, enVille, type MapRoute } from '../worldMap';
 import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
 import { fatigueSesVoyageurs, marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
@@ -266,18 +266,16 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
-/** La route où le trajet `tr` de la compagnie `id`, qu'un joueur commande ou tient (`tenuParUnHumain`), rencontre les périls de la
- *  pleine nature (`rencontresEnPleineNature`) ; `undefined` ailleurs, et pour une compagnie que l'IA pilote (`Compagnie.pilotage`), valeur maison du tour. PUR. DSLF 113 l.5 */
-function routeEnPleineNature(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, tr: TrajetDuTour): MapRoute | undefined {
-  const route = s.worldMap?.routes.find((r) => r.id === tr.route);
-  return route && (!compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id)) && rencontresEnPleineNature(s.worldMap, route, tr.contourne, catalogueDu(s)) ? route : undefined;
-}
+/** Les jours de marche de la compagnie `id` ont-ils leurs rencontres (`rencontresDuJour`) : un joueur la commande ou la tient
+ *  (`tenuParUnHumain`) ; aucune pour une compagnie que l'IA pilote seule (`Compagnie.pilotage`), valeur maison du tour. PUR.
+ *  LDB 51 l.208 ; DSLF 113 l.5 ; MyEdO/game#7135 */
+const joueSesRencontresDuJour = (s: Jeu, id: IdDeCompagnie): boolean => !compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id);
 
 /** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, dans un
- *  mode qui fatigue (`fatigueSesVoyageurs`) ou en pleine nature (`routeEnPleineNature`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
+ *  mode qui fatigue (`fatigueSesVoyageurs`) ou à rencontres du jour (`joueSesRencontresDuJour`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
 function tranchesAJuger(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
   const tr = s.tourDeCampagne!.trajets[id];
-  if (!tr || (!fatigueSesVoyageurs(tr.mode, catalogueDu(s)) && !routeEnPleineNature(s, id, tr))) return [];
+  if (!tr || (!fatigueSesVoyageurs(tr.mode, catalogueDu(s)) && !joueSesRencontresDuJour(s, id))) return [];
   return tranchesFinissantEntre(tr, debut, fin).filter((x) => x.rang >= tr.tranchesJugees);
 }
 
@@ -285,7 +283,7 @@ function tranchesAJuger(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie
  *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
  *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche (`marcheursDe`), la Fatigue d'Encombrement
  *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
- *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; en pleine nature (`routeEnPleineNature`), chaque tranche, quel que soit le mode, ouvre son dé de rencontre (`deEnPleineNature`, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
+ *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; chaque tranche d'une compagnie à rencontres du jour (`joueSesRencontresDuJour`), quel que soit le mode, ouvre les siennes (`rencontresDuJour`, LDB 51 l.208, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
  *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; CRB 085 l.51 ; plan § 3.17 */
 export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
@@ -293,10 +291,10 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   if (!tranches.length) return;
   const base = baseHoursPerDay(s.worldMap);
   const trajet = s.tourDeCampagne!.trajets[id]!;
-  const sauvage = routeEnPleineNature(s, id, trajet);
+  const route = joueSesRencontresDuJour(s, id) ? s.worldMap?.routes.find((r) => r.id === trajet.route) : undefined;
   for (const { heures } of tranches) {
-    const peril = sauvage && deEnPleineNature(get, { compagnie: id }, sauvage, idDansLaSequence(get, 'route-peripetie', 'test'));
-    if (peril) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: [peril] });
+    const rencontres = route ? rencontresDuJour(get, { compagnie: id }, route, idDansLaSequence(get, 'route-peripetie', 'test')) : [];
+    if (rencontres.length) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: rencontres });
     const { catalogue } = get();
     if (!fatigueSesVoyageurs(trajet.mode, catalogue)) continue;
     const membres = marcheursDe(get(), { compagnie: id });

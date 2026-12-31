@@ -4,11 +4,11 @@ import { Combatant, Weapon, type CoverClass } from '../../../engine/types';
 import type { Scene } from '../scene';
 import { echelleDe } from '../../../geometry/grid';
 import { parUnitesDeCode } from '../../../lib/ordre.mjs';
-import { positionPosee } from '../spawn';
+import { poseEn } from '../poseDuCorps';
 import { franchissementsDeLaScene, type Franchissement } from '../../aretes';
 import { approcheUtile, distancesDeTirVers, manhattan, placesAPortee, pointDeCase, Pt, tileKey, tileFromKey, type MoveEnv } from '../path';
 import { casesDansLaPortee, distanceEntre } from '../../../engine/grid';
-import { type Corps, corpsDe, distanceDeContact, rayonDuCorps, pointsDuCorps } from '../footprint';
+import { corpsDe, distanceDeContact, rayonDuCorps, pointsDuCorps } from '../footprint';
 import { casesTenues } from '../combatGeometry';
 import type { CorpsEnPlace } from '../espaceDeLaScene';
 import { portesAOuvrir, sceneAuxPortesOuvertes } from '../roomPortals';
@@ -73,7 +73,7 @@ const environDe = (ia: Tour, lire: NonNullable<Tour['input']['environDuCoup']>, 
   const k = `${cible.id}|${cleCase(place)}`;
   const vu = deLArme.get(k);
   if (vu !== undefined) return vu;
-  const v = lire(place === ia.enemy.pos ? ia.enemy : { ...ia.enemy, pos: positionPosee(ia.scene, place, ia.cat, ia.enemy.altitude) }, cible, arme);
+  const v = lire(place === ia.enemy.pos ? ia.enemy : poseEn(ia.scene, ia.enemy, place, ia.cat, ia.enemy.altitude), cible, arme);
   deLArme.set(k, v);
   return v;
 };
@@ -124,13 +124,13 @@ export const capacitesSurSoi = (ia: Tour, refEnemy: Combatant | null): { action:
   const valeur = valeurDeLaManoeuvre(def, ia.enemy, [ia.enemy], { ...evaluationDe(ia, refEnemy), arrivee: ia.input.arriveesDesManoeuvres?.[def.id] });
   return valeur > 0 ? [{ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, valeur }] : [];
 });
-// Au contact depuis la case candidate `a`, l'ennemi posé là (`positionPosee`), mesuré par `distanceDeContact`.
+// Au contact depuis la case candidate `a`, l'ennemi posé là (`poseEn`), mesuré par `distanceDeContact`.
 // Mémoïsé par décision (`MemoDeLaDecision.contacts`).
 export const withinMelee = (ia: Arsenal, a: Pt, h: Combatant): boolean => {
   const k = `${cleCase(a)}|${h.id}`;
   const vu = ia.memo.contacts.get(k);
   if (vu !== undefined) return vu;
-  const v = distanceDeContact(ia.scene, { ...ia.corps, pos: positionPosee(ia.scene, a) }, corpsVise(ia, h), ia.cat) <= ia.mr;
+  const v = distanceDeContact(ia.scene, poseEn(ia.scene, ia.corps, a, ia.cat), corpsVise(ia, h), ia.cat) <= ia.mr;
   ia.memo.contacts.set(k, v);
   return v;
 };
@@ -144,7 +144,7 @@ export const visible = (ia: Arsenal, h: Combatant): boolean => cibleDegagee(ia.s
 export const fpDist = (ia: Arsenal, h: Combatant) => distanceDe(ia, ia.pos, h);
 /** La distance de combat (`distanceDeCombat`) de l'acteur posé en `place` au corps qui porte `h`. LDB 15 l.12 */
 export const distanceDe = (ia: Arsenal, place: Pt, h: Combatant): number =>
-  distanceDeCombat(ia.scene, place === ia.pos ? ia.corps : { ...ia.corps, pos: positionPosee(ia.scene, place, ia.cat, ia.corps.altitude) }, corpsVise(ia, h), ia.cat, ia.voile);
+  distanceDeCombat(ia.scene, place === ia.pos ? ia.corps : poseEn(ia.scene, ia.corps, place, ia.cat, ia.corps.altitude), corpsVise(ia, h), ia.cat, ia.voile);
 // La portée du sort, à la distance que mesure le lancer (`castTargetBlock`). LDB 47 ; LDB 85 l.437
 export const aPorteeDuSort = (ia: Arsenal, sp: CastableSpell, h: Combatant): boolean =>
   sp.range == null || (sp.data.range?.kind === 'touch' ? distanceDeContact : distanceDeCombat)(ia.scene, ia.enemy, h, ia.cat) <= sp.range;
@@ -279,17 +279,16 @@ export const couvertDuTireur = (ia: Marche, h: Combatant, to: Pt): CoverClass =>
   if (vu !== undefined) return vu;
   const regard = (sansStructure: boolean) => ia.los.cover(pointDeVueDe(h, h.pos!), pointDeVueDe(ia.enemy, to), sansStructure);
   const los = regard(false);
-  const v = los.blocked ? los.cover : couvertContreLeTir(ia.scene, regard, h, corpsDe(h)!, corpsEn(ia, to), { ...ia.enemy, pos: to }, ia.combattants, ia.cat);
+  const v = los.blocked ? los.cover : couvertContreLeTir(ia.scene, regard, h, corpsDe(h)!, poseEn(ia.scene, ia.corps, to, ia.cat, ia.corps.altitude), poseEn(ia.scene, ia.enemy, to, ia.cat, ia.enemy.altitude), ia.combattants, ia.cat);
   ia.memo.couverts.set(k, v);
   return v;
 };
-const corpsEn = (ia: Marche, to: Pt): Corps => ({ pos: to, size: ia.corps.size, footprint: ia.corps.footprint });
 // Les Blessures espérées du coup d'`arme` d'un héros sur l'acteur posé en `to`, au couvert qu'il y trouve : contre un tir, ou
 // contre qui l'y frappe sans bouger. Il ne dépend de la case que par ce couvert et la distance de tir `dist`. Mémoïsé par
 // décision (`MemoDeLaDecision.degatsSubis`).
 export const coupSubi = (ia: Marche, { h, monture }: Marche['heroThreatWeapons'][number], arme: Weapon, to: Pt, dist: number, nue?: true): number => {
   const auTir = arme.type === 'distance';
-  const couvert = auTir ? couvertDuTireur(ia, h, to) : withinMelee(ia, to, h) ? couvertContreLeCoup(ia.scene, h, corpsDe(corpsVise(ia, h))!, corpsEn(ia, to), ia.enemy, ia.combattants, ia.cat) : 'none';
+  const couvert = auTir ? couvertDuTireur(ia, h, to) : withinMelee(ia, to, h) ? couvertContreLeCoup(ia.scene, h, corpsDe(corpsVise(ia, h))!, poseEn(ia.scene, ia.corps, to, ia.cat, ia.corps.altitude), ia.enemy, ia.combattants, ia.cat) : 'none';
   const cle = `${h.id}|${auTir ? `distance|${dist}` : 'melee'}|${couvert}${nue ? '|nue' : ''}`;
   const vu = ia.memo.degatsSubis.get(cle);
   if (vu !== undefined) return vu;

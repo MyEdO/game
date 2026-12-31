@@ -105,7 +105,7 @@ const quiPart = (s: Jeu): VoyageursDuTrajet => (s.tourDeCampagne ? { compagnie: 
 /** Le tronçon de la route `route` depuis `depuis` en `mode`, à son devis (`devisDeTrajet`) ; aucun sans plan. */
 function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: Conduite = {}): TronconPaye[] {
   const { plan, passage, peages, etapes } = devisDeTrajet(s, quiPart(s), route, depuis, mode, opts);
-  return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes }] : [];
+  return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, billet: passage?.billet, peages, etapes }] : [];
 }
 
 /** Le départ en préparation, lu sur la carte : sa première route, le lieu qu'elle quitte, celui où le départ mène, par le

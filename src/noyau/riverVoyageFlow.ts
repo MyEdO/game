@@ -617,7 +617,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
 
 /** Les péripéties d'auteur de la route, puis les rencontres du jour, comme à terre. LDB 51 l.208 ; CRB 076 l.183 */
 const rencontresDuFleuve = (get: Get, route: MapRoute): BuiltCascadeStep[] =>
-  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDuJour(get, route, 'fleuve-rencontre')];
+  [...buildAuthorPerilSteps(get, route, PERIL_DIFFERE), ...rencontresDuJour(get, 'groupe', route, 'fleuve-rencontre')];
 
 /** Les rangs des écluses de `route` que le trajet `plan` atteint `km` plus loin sans les avoir franchies : elles
  *  jalonnent la route à intervalles égaux. Valeur maison, le livre laisse leur place libre. MSRC 23 l.9 */

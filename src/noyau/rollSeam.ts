@@ -2139,10 +2139,11 @@ export interface IncantationSpec extends Pick<DisplayBase, 'id' | 'label' | 'ico
   groupOwner?: true;
 }
 
-/** CONSTRUCTEUR d'étape d'incantation : son jet vit sous sa charge (`etapeDIncantation.ts`), jamais dans l'étape. */
+/** CONSTRUCTEUR d'étape d'incantation : son jet vit sous sa charge (`etapeDIncantation.ts`), jamais dans l'étape ; ce qui l'a
+ *  ouverte attend sa fin (`differeLaSuite`). */
 export function incantationStep(spec: IncantationSpec): BuiltCascadeStep {
   return {
-    ...displayStep({ id: spec.id, kind: 'incantation', label: spec.label, icon: spec.icon, actorId: spec.actorId, meta: { incantation: spec.incantation } }),
+    ...displayStep({ id: spec.id, kind: 'incantation', label: spec.label, icon: spec.icon, actorId: spec.actorId, meta: { incantation: spec.incantation, differeLaSuite: true } }),
     ...(spec.groupOwner ? { groupOwner: true } : {}),
     ...champsDuJeuDeGroupe(spec),
   };

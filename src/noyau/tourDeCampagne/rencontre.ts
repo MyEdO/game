@@ -29,8 +29,7 @@ import { garanti } from '../../lib/garanti';
 import { detrousser, prendreLaCargaison } from '../embuscade';
 import { biensTenus } from '../developpement';
 import { refusDuTermeDeBareme } from '../../engine/modeleDeProgression';
-import { siteIci } from '../sites';
-import type { EtatDuSite } from '../sites';
+import { siteConnu, type SiteConnu } from '../sites';
 import { surfaceTientLaMain } from '../modalArbiter';
 import type { ScheduledEffect } from '../pendings/echeances';
 import { t } from '../../i18n';
@@ -57,8 +56,7 @@ import { refusSansTour } from './ordres';
 /** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
  *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu qui manque aux scènes de la partie ou ne porte pas la
  *  rencontre du réglage à ancre `adversaire`, une route hors mer (`routeEnMer`) sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
- *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082) ou qui porte un billet d'auteur à
- *  `suite` non vide, qu'une compagnie, partie route par route, ne tient pas (MyEdO/game#5894), une levée d'une
+ *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas ou dont elle n'engage pas une recrue
  *  (`refusDuProfil`, MyEdO/game#5215), ou d'un rythme ou d'un plafond non entier ou nul
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
@@ -114,7 +112,6 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     const doc = sceneDe(scene);
     if (!doc) return { motif: 'plateauDeRouteAbsent', route: route.id, scene };
     if (!porte(doc, rencontre)) return { motif: 'routeSansRencontre', route: route.id, scene, rencontre };
-    if (Object.values(route.billets ?? {}).some((b) => b?.suite?.length)) return { motif: 'billetASuite', route: route.id };
   }
   const refusDeLEnceinte = (label: string, scene: string): RaisonDuRefus | null => {
     const enceinte = sceneDe(scene);
@@ -162,7 +159,7 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   introductions?: readonly string[];
   /** Les drapeaux de la partie. MyEdO/game#6358 */
   drapeaux: Jeu['flags'];
-} | { site: EtatDuSite });
+} | { site: SiteConnu });
 
 /** Les compagnies de l'affaire `r` : celles de ses camps, ou la compagnie en visite. */
 export const compagniesDe = (r: RencontreDuTour): IdDeCompagnie[] => ('visite' in r ? [r.visite] : r.camps.flat());
@@ -249,7 +246,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
 }
 
 /** Ce que lit le rapport d'une affaire de sa partie dérivée. */
-type PartieDeLAffaire = Parameters<typeof bandeRendue>[0] & Pick<Jeu, 'tourDeCampagne' | 'journal' | 'site' | 'sitesVisites' | 'worldMap' | 'tenants'>;
+type PartieDeLAffaire = Parameters<typeof bandeRendue>[0] & Pick<Jeu, 'tourDeCampagne' | 'journal' | 'sitesVisites' | 'worldMap' | 'tenants'>;
 
 /** Ce que rend au monde la compagnie du groupe d'une partie dérivée (`bandeRendue`), hors ses possessions et ses détenus :
  *  les unes se jugent avec les membres du rapport, les autres sont restés au monde. PUR. */
@@ -275,8 +272,8 @@ const estDuGroupeRendu = (partie: PartieDeLAffaire, effet: ScheduledEffect): boo
 /** Le rapport de l'affaire jouée dans la partie dérivée `partie` (`partieDeLaRencontre`) : d'une rencontre, d'issue
  *  `issue` au camp du groupe, celle de chaque camp telle que le combat l'a posée (`RencontreDuTour.issues`), sinon lue de la sienne (`issuesFaceAFace`), où elle se tient et son tour, les compagnies de ses camps, le groupe engagé quand la compagnie du groupe en
  *  est, les possessions de leurs membres (`membresDe`) et son journal (MyEdO/game#5221) ; d'une visite, sans issue, son
- *  lieu et son tour, le groupe engagé, ses possessions, son journal, et le site tel qu'elle le laisse : ouvert, sinon
- *  connu à son lieu (`siteIci`, `sitesVisites`) (MyEdO/game#7015). PUR. */
+ *  lieu et son tour, le groupe engagé, ses possessions, son journal, et ce que son lieu garde
+ *  du site (`siteConnu`) (MyEdO/game#7015). PUR. */
 export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue: IssuesDuTour[number]): Extract<RapportDeRencontre, { issues: unknown }>;
 export function rapportDeLaRencontre(partie: PartieDeLAffaire): RapportDeRencontre;
 export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue?: IssuesDuTour[number]): RapportDeRencontre {
@@ -284,8 +281,7 @@ export function rapportDeLaRencontre(partie: PartieDeLAffaire, issue?: IssuesDuT
   const rencontre = garanti(tour.rencontres[0], tour.numero, 'rencontre de la partie dérivée');
   if (issue === undefined) {
     const { lieu } = garanti('visite' in rencontre ? rencontre : undefined, tour.numero, 'visite de la partie dérivée');
-    const ici = garanti(siteIci(partie, placeById(garanti(partie.worldMap, 'worldMap', 'carte de la visite'), lieu.lieu)), lieu.lieu, 'site de la visite');
-    const site = partie.site ?? { lieu: ici.lieu.id, rangee: garanti(ici.rangee, lieu.lieu, 'rangée du site de la visite'), surPiste: ici.surPiste, closes: ici.closes };
+    const site = garanti(siteConnu(partie, placeById(garanti(partie.worldMap, 'worldMap', 'carte de la visite'), lieu.lieu)), lieu.lieu, 'site de la visite');
     const party = effectifDeLaCompagnie(partie, partie.compagnieDuGroupe);
     const gens = [...party, ...partie.detenus.map((d) => d.heros)];
     return {
@@ -356,8 +352,7 @@ export function auGroupeDuMonde<R extends RapportDeRencontre>(s: Jeu, rapport: R
 
 /** Refus de `rendreLaRencontre`, appel de l'hôte (`Partie.rendreLaRencontre`) : aucun tour déclaré, en combat, sous une
  *  fenêtre autre que l'écran du lieu qui tient la main (`surfaceTientLaMain`), aucune affaire en attente, un rapport d'un
- *  autre endroit, d'un autre tour ou d'une autre sorte (rencontre ou visite) que la première, ou d'un autre site que celui
- *  de la visite ; pour une visite, un groupe engagé rendu (`RapportDeRencontre.party`) qui porte un autre que les
+ *  autre endroit, d'un autre tour ou d'une autre sorte (rencontre ou visite) que la première ; pour une visite, un groupe engagé rendu (`RapportDeRencontre.party`) qui porte un autre que les
  *  membres de sa compagnie au monde (MyEdO/game#7015) ; pour une rencontre, d'autres compagnies que les siennes,
  *  une compagnie dont la réserve rendue porte un autre que ses membres (un membre passé d'une compagnie à l'autre ou
  *  en double compris), un groupe engagé rendu qui porte un autre que celui du monde quand la compagnie du groupe en
@@ -373,7 +368,7 @@ export function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): R
   const ids = compagniesDe(rencontre);
   if (rapport.bande && !ids.includes(rapport.bande.compagnieDuGroupe)) return { motif: 'autresCompagnies' };
   if ('visite' in rencontre) {
-    if (!('site' in rapport) || rapport.site.lieu !== rencontre.lieu.lieu) return { motif: 'autreRencontre' };
+    if (!('site' in rapport)) return { motif: 'autreRencontre' };
     const rendus = [...rapport.party, ...gardes(rapport)].map((h) => h.id);
     if (!rendTous(rapport, effectifDeLaCompagnie(s, rencontre.visite), rendus)) return { motif: 'autresMembres' };
     return rapport.possessions.every((p) => rendus.includes(p.ownerId)) ? null : { motif: 'autrePossession' };

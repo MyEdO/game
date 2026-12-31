@@ -1768,7 +1768,9 @@ export type AuthoredShipPoste = import('zod').z.input<typeof import('../data/sch
  *  avec l'arme HYDRATÉE (`item`, base résolue de `engin.id` au spawn par `hydratePoste`). Au spawn, le chef
  *  de pièce (`crewIds[0]`) la SERT via `Combatant.mannedPoste`. La LOGIQUE (arc, placement, support) vit en
  *  `noyau/monde/shipPostes.ts` ; ce TYPE pur vit ici pour que `Combatant` le porte sans dépendance engine→state. */
-export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'munitions' | 'selectedAmmo'> {
+export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'munitions' | 'selectedAmmo' | 'servants'> {
+  /** Les ids de ses servants en jeu, le chef de pièce en tête. */
+  crewIds?: string[];
   /** L'arme HYDRATÉE (instance complète, profil d’engin via `trappingId`). Re-résolue à chaque spawn
    *  depuis la réf, cf. `hydratePoste`. */
   item: ItemInstance;
@@ -2268,9 +2270,10 @@ export interface Combatant {
   /** Réserve de Focalisation : Sort focalisé et DR cumulé, lus par `reserveDeFocalisation`. LDB 46 l.133 ; VDM 10 l.131.
    *  `roundsLeft` : franchissements de Round que vit la réserve aboutie, posé par `roundsDeReserveAboutie`,
    *  décrémenté par `tickDurations` ; présent = Focalisation achevée. LDB 46 l.133, l.139, l.147
+   *  `tenue` : la réserve d'un Vent, focalisée hors combat depuis le dernier Round passé (`reserveSansBorne`). VDM 10 l.139-141 ; CRB 070 l.59
    *  `composant` : le composant du Sort focalisé, engagé par `appliquerLaFocalisation`. LDB 46 l.112-116 ; CRB 070 l.41-45
    *  `domaine` : le Domaine où le Sort est focalisé (`domaineDuLancement`). HEPG 35 l.29. `canal` : le Vent ouvert par lequel il l’est (`canauxOuverts`). EDOC 104 l.25 */
-  focus?: { spell: string; dr: number; roundsLeft?: number; composant?: true; domaine?: string; canal?: string };
+  focus?: { spell: string; dr: number; roundsLeft?: number; tenue?: true; composant?: true; domaine?: string; canal?: string };
   /** Le traitement que ce soigneur mène avec l'objet `objet` sur le patient `patientId` : `faits` Rounds, le dernier au Round
    *  `round`. LDB 67 l.13 ; CRB 091 l.9 */
   traitement?: { patientId: string; objet: string; faits: number; round: number };
@@ -2584,8 +2587,9 @@ export interface Combatant {
   /** Case occupée. `z` = étage (cf. `SceneEntity.z` / `path.ts:Pt`) ; ABSENT = sol (z=0). `h` = hauteur
    *  RÉELLE de la surface sous le combattant, en MÈTRES (relief, `scene.heightAt`) — STAMPÉE au spawn et
    *  RAFRAÎCHIE à chaque déplacement (`placeCombatant`), pour que la distance de combat (composante
-   *  verticale métrique) et le −10 « en contrebas » restent justes après tout mouvement. Absent = 0 m. */
-  pos?: { x: number; y: number; z?: number; h?: number };
+   *  verticale métrique) et le −10 « en contrebas » restent justes après tout mouvement. Absent = 0 m. `cote` = côté des
+   *  cases qu'il occupe là où il se serre, stampé de même (`serreEn`). Absent = son empreinte entière. */
+  pos?: { x: number; y: number; z?: number; h?: number; cote?: number };
   /** Hauteur de vol du corps au-dessus du sol, en PIEDS ; absente ou 0 = au sol. Portée par un véhicule et par chacun de
    *  ses occupants, écrite par `poserLAltitude`, jamais versée dans `pos.h`. LDB 85 l.437 */
   altitude?: number;

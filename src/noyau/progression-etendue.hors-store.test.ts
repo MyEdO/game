@@ -110,7 +110,7 @@ const servant = (id: string): Combatant =>
 describe('Poste servi à effectif COMPLET — la cible appliquée est celle annoncée (MDG 58 l.13-27)', () => {
   it('canon Recharge 6, Arme d’équipe 3, trois servants : cible 6 ; 4 DR + DR 2 → la pièce est chargée', () => {
     const crew = ['g1', 'g2', 'g3'];
-    const poste = hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord', munitions: { 'boulet-et-poudre': 4 }, crewIds: crew, loaded: false, reloadProgress: 4 }, 'canon');
+    const poste = { ...hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord', munitions: { 'boulet-et-poudre': 4 }, loaded: false, reloadProgress: 4 }, 'canon'), crewIds: crew };
     const ship = combattantDeTest({ id: 'ship', label: 'Frégate', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
       crewIds: crew, postes: [poste], pos: { x: 5, y: 5 }, conditions: [], weapons: [unarmedWeapon()] });
     const servants = crew.map(servant);

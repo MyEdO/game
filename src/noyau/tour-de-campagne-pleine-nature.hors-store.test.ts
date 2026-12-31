@@ -1,7 +1,8 @@
 /**
- * LES ÉVÉNEMENTS DE LA PLEINE NATURE AU TOUR DE CAMPAGNE (MyEdO/game#5701) : chaque tranche de marche hors des routes d'une
- * compagnie qu'un joueur tient ouvre le dé de son profil ; le jour perdu allonge son trajet, la bande qui l'attaque se bat
- * sur sa route puis quitte la partie. DSLF 113 l.5, l.18, l.27
+ * LES RENCONTRES DU JOUR AU TOUR DE CAMPAGNE (MyEdO/game#5701, MyEdO/game#7135) : chaque tranche de marche d'une compagnie
+ * qu'un joueur tient ouvre celles de son jour, en pleine nature ou sur la route ; le jour perdu allonge son trajet, la bande
+ * qui l'attaque, nommée ou tirée des dangers de la route (MyEdO/game#7134), se bat sur sa route puis quitte la partie.
+ * LDB 51 l.208, l.221 ; DSLF 113 l.5, l.18, l.27
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -12,12 +13,14 @@ import { DESTRIER, X, XY, Y, avecLesMouvements, carteDuChemin, lancerSur, parXY,
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { PartieAuGroupe } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
+import { ouvrirLaRencontre } from '../hote/tour';
 import { apresLEmbuscade, partieDeLaRencontre, rapportDeLaRencontre } from './tourDeCampagne/rencontre';
 import type { RencontreDuTour } from './tourDeCampagne/etat';
 import { JEU_D_UN_JOUR, faitsDuTour, ordonnerAuSiege, poser } from './tourDeCampagne.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
 import { initialNet } from './etat';
+import { dangersDeLaRoute } from './bandeDeRencontre';
 import { partFaite } from '../engine/travel';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -28,8 +31,8 @@ poserLaBibliothequeDuTour();
 const VIDE = catalogueDeTest({});
 const table = (id: string) => idDeFixtureSousCatalogue('table', id, undefined, VIDE);
 const profil = (id: string) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE);
-const [BETES, RETARD] = [table('betes-de-fixture'), table('retard-de-fixture')];
-const [AUX_BETES, AU_RETARD] = [profil('profil-aux-betes'), profil('profil-au-retard')];
+const [BETES, RETARD, ATTAQUE] = [table('betes-de-fixture'), table('retard-de-fixture'), table('attaque-de-fixture')];
+const [AUX_BETES, AU_RETARD, RETARD_DU_JOUR, ATTAQUE_DU_JOUR] = [profil('profil-aux-betes'), profil('profil-au-retard'), profil('profil-du-retard-du-jour'), profil('profil-de-l-attaque-du-jour')];
 const source = { book: 'deft-steps-light-fingers', page: 116 };
 const maison = { maison: 'Banc de la pleine nature au tour.' };
 const surLeGroupe = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [op] } });
@@ -39,7 +42,8 @@ beforeAll(() => {
   remplacerLaBibliotheque({
     ...biblio,
     'tables.json': [...BIBLIOTHEQUE['tables.json'] as readonly unknown[], ...([
-      [BETES, { op: 'embuscadeDeRoute', surpris: false, bande: [{ id: DESTRIER, count: 1 }, { id: DESTRIER, count: 1, gabarits: [{ id: 'bete-territoriale' }] }] }], [RETARD, { op: 'jourDeRetard' }],
+      [BETES, { op: 'embuscadeDeRoute', surpris: true, bande: [{ id: DESTRIER, count: 1 }, { id: DESTRIER, count: 1, gabarits: [{ id: 'bete-territoriale' }] }] }], [RETARD, { op: 'jourDeRetard' }],
+      [ATTAQUE, { op: 'embuscadeDeRoute', surpris: false }],
     ] as const).map(([id, op]) => ({
       type: 'tables', kind: 'tiree', id, label: id, source, die: { n: 1, sides: 10 }, nature: 'rencontre', stake: { key: { dataset: 'voyage', kind: 'rencontre-du-jour' } },
       entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 10, ops: [], consequence: surLeGroupe(op) }],
@@ -47,15 +51,18 @@ beforeAll(() => {
     'profils-de-voyage.json': [...BIBLIOTHEQUE['profils-de-voyage.json'] as readonly unknown[], ...([[AUX_BETES, BETES], [AU_RETARD, RETARD]] as const).map(([id, t]) => ({
       type: 'profils-de-voyage', id, label: id, source, saisons: ['printemps'], modificateurs: [], kmParEtape: { rule: 'voyage-etapes-km-par-etape' }, etapesMax: 4,
       agresseurs: { id: 'agresseurs-des-routes' }, milieuxDesRoutes: ['route'], enPleineNature: { cadence: { die: { n: 1, sides: 10 }, seuil: 1 }, tables: [t] },
+    })), ...([[RETARD_DU_JOUR, RETARD], [ATTAQUE_DU_JOUR, ATTAQUE]] as const).map(([id, t]) => ({
+      type: 'profils-de-voyage', id, label: id, source, saisons: ['printemps'], modificateurs: [], kmParEtape: { rule: 'voyage-etapes-km-par-etape' }, etapesMax: 4,
+      agresseurs: { id: 'agresseurs-des-routes' }, milieuxDesRoutes: ['route'], tablesDuJour: [{ table: { id: t }, tirages: 1 }],
     }))],
   } as never);
 });
 
 /** Une compagnie de la Guilde, et une `seconde` à sa suite, tenues par un joueur ou par l'IA, elle seule à `'ia'`, en marche de X à Y à 4 km/h sur 40 km de lande sous le profil `p`. */
-function enMarche(p: string, { horsPiste = true, pilotee = false, actif = true, seconde = false }: { horsPiste?: boolean; pilotee?: boolean; actif?: boolean; seconde?: boolean | 'ia' } = {}): { r: PartieAuGroupe; id: string } {
+function enMarche(p: string, { horsPiste = true, pilotee = false, actif = true, seconde = false, params }: { horsPiste?: boolean; pilotee?: boolean; actif?: boolean; seconde?: boolean | 'ia'; params?: WorldMap['params'] } = {}): { r: PartieAuGroupe; id: string } {
   const chemin = carteDuChemin(40);
   const carte = {
-    ...chemin, regions: [{ id: 'lande', label: 'Lande', profilDeVoyage: { id: p }, provenanceDuProfilDeVoyage: maison }],
+    ...chemin, ...(params ? { params } : {}), regions: [{ id: 'lande', label: 'Lande', profilDeVoyage: { id: p }, provenanceDuProfilDeVoyage: maison }],
     routes: chemin.routes.map((x) => ({ ...x, region: { id: 'lande' }, ...(horsPiste ? { horsPiste: true } : {}) })),
   } as never as WorldMap;
   const o = lancerSur(carte, JEU_D_UN_JOUR, { 'voyage-en-pleine-nature': actif });
@@ -72,9 +79,17 @@ function aLaTable(r: PartieAuGroupe, ids: readonly string[]): void {
   ids.forEach((id, i) => r.partie.etat().affecterLaCompagnieAuSiege(id, i + 1));
 }
 const trajet = (r: PartieAuGroupe, id: string) => r.partie.etat().tourDeCampagne!.trajets[id]!;
+/** Le camp surpris à l'ouverture du combat de la rencontre qui attend, dans sa partie dérivée. */
+function surpriseDuCombat(r: PartieAuGroupe): string | undefined {
+  const derivee = ouvrirLaRencontre(r, JEU_D_UN_JOUR as never);
+  try {
+    const s = derivee.partie.etat();
+    return s.pendingCascade?.ouvertureDuCombat?.surprise?.surpris ?? s.scene!.encounters.find((e) => e.surprise)?.surprise;
+  } finally { derivee.partie.fermer(); }
+}
 /** L'arrivée du trajet, le tour joué jusqu'à sa clôture, et la part de route qu'il a faite alors. */
-function apresLeTour(options: Parameters<typeof enMarche>[1]): [number, number] {
-  const { r, id } = enMarche(AU_RETARD, options);
+function apresLeTour(options: Parameters<typeof enMarche>[1], p: string = AU_RETARD): [number, number] {
+  const { r, id } = enMarche(p, options);
   try {
     resoudreAuSiege(r);
     draineLeTour(r);
@@ -102,8 +117,56 @@ describe('le dé de la pleine nature au tour', () => {
     } finally { r.partie.fermer(); }
   });
 
-  it.each([['sur une route tracée', { horsPiste: false }], ['pour une compagnie que l’IA pilote', { pilotee: true }]])('ne tombe pas %s', (_, options) => {
+  it.each([['sur une route tracée', { horsPiste: false, params: { perilDie: 0 } }], ['pour une compagnie que l’IA pilote', { pilotee: true }]])('ne tombe pas %s', (_, options) => {
     expect(apresLeTour(options)).toEqual(apresLeTour({ ...options, actif: false }));
+  });
+});
+
+describe('les rencontres du jour sur la route au tour (LDB 51 l.208, MyEdO/game#7135)', () => {
+  const surRoute = { horsPiste: false };
+
+  it('à la fin d’une tranche de marche sur une route, le jour perdu recule l’arrivée d’un jour ; la compagnie que l’IA pilote n’en a pas', () => {
+    const [arrivee, part] = apresLeTour({ ...surRoute, pilotee: true }, RETARD_DU_JOUR);
+    expect(apresLeTour(surRoute, RETARD_DU_JOUR)).toEqual([arrivee + 1440, part]);
+  });
+
+  it('sans table à son profil, elle tire le dé du jour, que la carte éteint', () => {
+    const des = (params?: WorldMap['params']) => {
+      const { r } = enMarche(AU_RETARD, { ...surRoute, params });
+      try {
+        resoudreAuSiege(r);
+        draineLeTour(r);
+        return r.partie.etat().journal.filter((e) => e.sorte === 'donnee' && e.detail?.nature === 'rencontreDuJour').length;
+      } finally { r.partie.fermer(); }
+    };
+    expect([des(), des({ perilDie: 0 })]).toEqual([1, 0]);
+  });
+
+  it('l’attaque sans bande nommée tire la sienne des dangers de la route (LDB 51 l.221, MyEdO/game#7134)', () => {
+    const { r, id } = enMarche(ATTAQUE_DU_JOUR, { ...surRoute, params: { valeurDesRencontres: 3400, provenanceDeLaValeurDesRencontres: maison } });
+    try {
+      aLaTable(r, [id]);
+      resoudreAuSiege(r);
+      draineLeTour(r);
+      const s = r.partie.etat();
+      const [assaillants] = s.compagnies.filter((c) => c.garde);
+      expect(s.tourDeCampagne!.rencontres).toEqual([expect.objectContaining({ route: XY, camps: [[id], [assaillants.id]] })]);
+      expect(surpriseDuCombat(r)).toBeUndefined();
+      const profils = assaillants.reserve.flatMap(({ heros }) => heros.creatureId ?? []);
+      const dangers = garanti(dangersDeLaRoute(s.worldMap!, { id: XY }, s.catalogue), XY, 'dangers').candidats.map((c) => c.profil);
+      expect(profils.length).toBeGreaterThan(0);
+      expect(dangers).toEqual(expect.arrayContaining(profils));
+    } finally { r.partie.fermer(); }
+  });
+
+  it('sur une carte qui ne dit pas ce qu’on y rencontre, l’attaque reste sans suite et le journal le dit', () => {
+    const { r } = enMarche(ATTAQUE_DU_JOUR, surRoute);
+    try {
+      resoudreAuSiege(r);
+      draineLeTour(r);
+      const s = r.partie.etat();
+      expect([s.journal.flatMap((e) => (e.sorte === 'sansObjet' ? [e.raison] : [])), s.compagnies.filter((c) => c.garde)]).toEqual([[{ op: 'embuscadeDeRoute' }], []]);
+    } finally { r.partie.fermer(); }
   });
 });
 
@@ -153,7 +216,8 @@ describe('la bande qui attaque au tour', () => {
       const s = r.partie.etat();
       const [assaillants] = s.compagnies.filter((c) => c.garde);
       expect([assaillants.position, assaillants.reserve.map(({ heros }) => [heros.creatureId, !!heros.traits?.some((x) => x.id === 'territorial')])]).toEqual([null, [[DESTRIER, true], [DESTRIER, false]]]);
-      expect(s.tourDeCampagne!.rencontres).toEqual([expect.objectContaining({ route: XY, camps: [[id], [assaillants.id]] })]);
+      expect(s.tourDeCampagne!.rencontres).toEqual([expect.objectContaining({ route: XY, camps: [[id], [assaillants.id]], surpris: true })]);
+      expect(surpriseDuCombat(r), 'la compagnie tombe dans l’embuscade (LDB 13 l.53)').toBe('groupe');
       const save = snapshotSave(s, '2026-12-03T00:00:00.000Z');
       expect(typeof lireSave(JSON.stringify(save), null, s.catalogue), 'la sauvegarde se relit').toBe('object');
       expect(partieDeLaRencontre(save).tirage).toBeDefined();

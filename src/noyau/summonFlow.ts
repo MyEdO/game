@@ -21,7 +21,7 @@ import type { ScheduledRespawn } from './pendings/echeances';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import type { Scene, SceneEntity } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
-import { auContact, footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
+import { auContact, coteEntier, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { actorIn, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import { membreParId } from './compagnies';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -94,17 +94,17 @@ export type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number; naissance?: true });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
- *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
+ *  case de l'empreinte de `pose` (`coteEntier`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
  *  depuis `center`), à l'altitude de `pose`, parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
  *  des empreintes déjà rendues. Le premier anneau est celui des voisines de `center`, ou `center` même (`premierAnneau` 0). Au déplacement libre, `placesEnCercles`. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
-export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0] & Pick<Combatant, 'altitude'>, cat: Catalogue, dans?: ReadonlySet<string>, premierAnneau = 1): Pt[] {
+export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof coteEntier>[0] & Pick<Combatant, 'altitude'>, cat: Catalogue, dans?: ReadonlySet<string>, premierAnneau = 1): Pt[] {
   if (scene.deplacement === 'libre') {
     const corps = corpsEnPlace(scene, battle.combatants, pose.altitude, () => true, cat);
     return placesEnCercles(scene, center, Array.from({ length: n }, () => rayonDuCorps(pose, sceneMetresPerTile(scene), cat)), corps, cat);
   }
   const blocked = occupied(scene, battle, '__summon-placement__', cat, pose.altitude); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
-  const cote = footprintN(pose, cat);
+  const cote = coteEntier(pose, cat);
   const debout = tientDebout(scene, center, blocked, cat);
   const out: Pt[] = [];
   for (let r = premierAnneau; r <= 8 && out.length < n; r++)
