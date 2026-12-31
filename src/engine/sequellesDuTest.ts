@@ -7,11 +7,12 @@ import type { PairedSense } from './ops/contexte';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { piedDuTest, sansEsquive } from './jambes';
+import { sequellesAgissantes } from './suspension';
 import { passivePartLine, passiveMods } from './trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 function sequelle(c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined {
-  return c.traumas?.find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
+  return sequellesAgissantes(c).find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
 }
 
 const ficheDeSequelle = (t: Trauma) => t.traumaId ? { category: 'traumas', id: t.traumaId } : undefined;

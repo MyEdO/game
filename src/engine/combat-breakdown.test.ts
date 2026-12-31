@@ -8,7 +8,6 @@ import {
   rangeBandName,
   belowMinRangeBand,
   attackModifiers,
-  psychDRAdjust,
   hydrateAttackTR,
   resolveStrayRangedHit,
   defenseModifiers,
@@ -25,6 +24,7 @@ import {
   type ModLine,
   type RollBreakdown,
 } from './combat';
+import { psychDRAdjust } from './psych/drDuCoup';
 import { evaluateTest, hydrateTR, bumpSL, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import { makeRNG, d100 } from './dice';
 import { desEnSuite, desDe } from './dice.testkit';

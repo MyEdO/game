@@ -4,7 +4,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sceneFearSources, openScriptedPsych } from './encounterPsychFlow';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { createHero } from '../engine/character';

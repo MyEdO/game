@@ -169,8 +169,11 @@ Les Eberhauer sont ce qu’on pourrait appeler une famille magique : Erina ne co
 Commencez avec 3d10 pistoles d’argent en plus par secret choisi.
 
 - Erina a besoin de prouver sa valeur, et la vie d’aventurier l’attire. Elle affronte le danger avec courage, voire avec imprudence.
+
 - Erina considère peut-être Janna comme sa plus grande rivale, mais elle adore sa sœur et prendra toujours sa défense si elle est attaquée ou critiquée.
+
 - Erina se voit comme une dame du monde ; elle est familière avec le culte d’Ulric, en phase avec ses racines nordistes, mais elle a beaucoup d’amis à Altdorf. Elle estime avoir une influence modératrice entre les tendances fanatiques des sigmarites et des ulricains.
+
 - Erina a vu des skavens de ses propres yeux : elle est consternée par les idiots qui continuent de nier leur existence. Prenez le Trait Psychologique *Préjugé* (Ceux qui nient l’existence des skavens).
 
 ### CORRUPTION ET MUTATION
@@ -369,9 +372,13 @@ Depuis, Golthog a beaucoup appris et a voyagé dans presque tout l’Empire. Il 
 Commencez avec 1d10 pistoles d’argent en plus par secret choisi.
 
 - Golthog a entendu parler des Blitztruppen de Baumann après avoir tué et mangé un de ses sergents : un regrettable incident. Golthog serait heureux de laisser le passé derrière lui, mais les mercenaires voient sans doute les choses autrement.
+
 - Golthog et ses camarades ont quitté la montagne en disgrâce. Une maladie débilitante a frappé les tribus Rhinox, et on a accusé Golthog d’en être la cause (il a accidentellement profané un monument dédié à la Grosse Panse).
+
 - Golthog a quitté les Dévoreurs d’Arglak, un groupe de mercenaires uniquement composé d’ogres qui opèrent dans le Middenland. Golthog a été forcé d’abandonner le groupe après avoir mangé le cuisinier halfling préféré de la bande.
+
 - Avant de quitter la montagne, Golthog a brièvement découvert le culte de la Grosse Panse auprès de Skrag le Désosseur. Ajoutez Savoir (La Grosse Panse) à la liste de Compétences de Golthog. Le sommeil de l’ogre est encore perturbé par des songes envoyés par le dieu de la gloutonnerie. Il se réveille parfois au beau milieu de la nuit, dévoré par une faim insatiable.
+
 - Golthog croit fermement qu’on est ce que l’on mange. Et Golthog aimerait être un sorcier.
 
 ### CORRUPTION ET MUTATION

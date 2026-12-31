@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { isPsychImmune, clearPsychOf, refreshAllDefendedPsych } from '../engine/psychology';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import {
   traumaCharPenalties,
   echelleDeMouvement,

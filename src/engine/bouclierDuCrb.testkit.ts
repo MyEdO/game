@@ -17,12 +17,12 @@ export const qualiteDeFixture = (id: string, capabilities: object, variante?: ob
 }) as const;
 
 /** Protectrice au 4e, Shield au 5e. */
-export const QUALITE_SHIELD_FX = qualiteDeFixture(SHIELD_FX, { parryAP: true }, { subType: 'armure', capabilities: { paDeBouclier: true } });
+export const QUALITE_SHIELD_FX = qualiteDeFixture(SHIELD_FX, { parryAP: true }, { subType: 'armure', capabilities: { paDeBouclier: true, drDuBouclier: 1 } });
 
 /** CRB 087 l.38 */
 export const HAST_FX = { id: 'hast-de-fixture', type: 'weaponGroups', label: 'Hast de fixture', kind: 'weapon', combat: 'melee', source: CRB } as const;
 export const QUALITE_SANGLE_FX = qualiteDeFixture(SHIELD_FX, { parryAP: true }, {
-  subType: 'armure', capabilities: { paDeBouclier: true, sangle: { groupe: { id: HAST_FX.id }, targe: { id: 'targe' } } },
+  subType: 'armure', capabilities: { paDeBouclier: true, drDuBouclier: 1, sangle: { groupe: { id: HAST_FX.id }, targe: { id: 'targe' } } },
 });
 
 /** Porte-Bouclier au 4e, Shieldsman au 5e. */

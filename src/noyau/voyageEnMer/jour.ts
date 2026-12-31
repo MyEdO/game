@@ -119,7 +119,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   // 7. Infestation de la cale : Test étendu d'EXTERMINATION (MDG 73 l.43-49), à la difficulté de l'op `infestation`.
   const infestation = get().vessel?.infestation;
   if (infestation) {
-    const st = buildVoyageCrewStep(get, infestation.crewTestType, 'equipage-extermination', { difficulty: infestation.difficulty, extendedDrTarget: infestation.drCible });
+    const st = buildVoyageCrewStep(get, infestation.crewTestType, 'equipage-extermination', { difficulty: infestation.difficulty, extendedDrTarget: infestation.drCible, extendedDrDone: infestation.progres });
     pousseSi(out, st);
   }
   // 9a. Coque endommagée → Test d'équipage d'ENTRETIEN (remplace le Métier à −2 DR, MDG 73 l.61-69), à la Difficulté

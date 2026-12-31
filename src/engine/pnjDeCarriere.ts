@@ -35,12 +35,14 @@ import { contexteDeNaissanceDObjet } from './items/naissance';
 import { resoudreLesDotations } from './items/dotations';
 import {
   dotationsDuPnj,
+  dotationsEcartees,
   emplacementsDeDotation,
   resolveTrappingChoices,
   valeursDeLEmplacement,
   type ChoixDeDotation,
   type PorteurDArme,
 } from './trappingChoices';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { totalDuDe, type FluxDeDes, type SourceDeDes } from './dice';
 import { actorStatus } from './social';
 import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
@@ -129,6 +131,13 @@ export function choixCompletes(dotations: Parameters<typeof emplacementsDeDotati
     if (v !== undefined) complets[e.adresse] = v;
   }
   return complets;
+}
+
+/** Les dotations que la fiche de `porteur` lui donne, ses emplacements au choix tranchés sur `flux`, et celles des branches
+ *  écartées. LDB 85 l.33 */
+export function dotationsDeLaFiche(dotations: readonly TrappingRef[], porteur: PorteurDArme, flux: FluxDeDes, cat: Catalogue): Record<'prises' | 'ecartees', TrappingRef[]> {
+  const choix = choixCompletes(dotations, {}, porteur, flux, cat);
+  return { prises: resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), ecartees: dotationsEcartees(dotations, choix, cat) };
 }
 
 /** Le refus du parcours `p` du porteur `porteur`, `undefined` s'il est admis : une carrière à un Niveau

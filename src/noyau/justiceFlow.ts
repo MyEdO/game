@@ -46,10 +46,10 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { toucherLaRancon } from './captifs';
 import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
+import { lieuxParDistance } from './mesureDesRoutes';
 import {
   designeLeLieu,
   placeById,
-  lieuxParDistance,
 } from './worldMap';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de

@@ -52,7 +52,7 @@ export const REGLE_DU_SITE = 'regle-fixture-defenses';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
 const ADRESSE = adresseDeTest(SOURCE.book);
-const PERCEPTION = [{ skill: { id: 'perception' }, difficulty: 'complexe' }] as const;
+const PERCEPTION = { skill: { id: 'perception' }, difficulty: 'complexe' } as const;
 const ENJEU = { stake: 'Une trouvaille.', stakeForm: 'descripteur' } as const;
 const donne = (id: string) => ({ op: 'giveTrapping', objet: { id } }) as const;
 
@@ -61,14 +61,14 @@ const activite = (id: string, champs: Partial<ActivityDef>): ActivityDef => ({
 } as ActivityDef);
 
 const ACTIVITES: ActivityDef[] = [
-  activite(FOUILLES.defense, { ...ENJEU, tests: [...PERCEPTION], defense: 1, failExtenue: true } as Partial<ActivityDef>),
-  activite(FOUILLES.poursuite, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.or] }, failExtenue: true } as Partial<ActivityDef>),
-  activite(FOUILLES.expedition, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.plaque], expedition: true } } as Partial<ActivityDef>),
-  activite(FOUILLES.assaut, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
+  activite(FOUILLES.defense, { ...ENJEU, test: PERCEPTION, defense: 1, failExtenue: true } as Partial<ActivityDef>),
+  activite(FOUILLES.poursuite, { ...ENJEU, test: PERCEPTION, poursuite: { prises: [OBJETS.or] }, failExtenue: true } as Partial<ActivityDef>),
+  activite(FOUILLES.expedition, { ...ENJEU, test: PERCEPTION, poursuite: { prises: [OBJETS.plaque], expedition: true } } as Partial<ActivityDef>),
+  activite(FOUILLES.assaut, { ...ENJEU, test: PERCEPTION, poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
   activite(FOUILLES.sansTest, { reussite: [donne(OBJETS.or), donne(OBJETS.stele), donne(OBJETS.plaque)] }),
-  activite(FOUILLES.aTest, { ...ENJEU, tests: [...PERCEPTION], jours: 1, reussite: [donne(OBJETS.or)], issues: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
-  activite(FOUILLES.aTestRepetable, { ...ENJEU, tests: [...PERCEPTION], jours: 1, reussite: [donne(OBJETS.or)] } as Partial<ActivityDef>),
-  activite(FOUILLES.dePiste, { ...ENJEU, tests: [...PERCEPTION], reussite: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
+  activite(FOUILLES.aTest, { ...ENJEU, test: PERCEPTION, jours: 1, reussite: [donne(OBJETS.or)], issues: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
+  activite(FOUILLES.aTestRepetable, { ...ENJEU, test: PERCEPTION, jours: 1, reussite: [donne(OBJETS.or)] } as Partial<ActivityDef>),
+  activite(FOUILLES.dePiste, { ...ENJEU, test: PERCEPTION, reussite: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
 ];
 
 const objet = (id: string, consequence: string) => ({

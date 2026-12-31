@@ -38,7 +38,7 @@ const DE_LA_SUITE = catalogueAvec({
   'qualities.json': [rune(SIMPLE, 'forme-de-lame', { dr: 10 }, true), rune(REINE, 'forme-de-lame', { dr: 20, majeure: true }), rune(DE_PLATES, 'forme-de-plates', { dr: 12 }), rune(INCONNUE, 'forme-de-lame', { dr: 8 })],
   'activities.json': [{
     id: GRAVER, type: 'activities', label: 'Graver', icon: 'objet/divers', contexts: ['interlude'], source, desc: 'Activité de fixture.',
-    tests: [{ skill: { id: GRAVURE }, difficulty: 'intermediaire' }],
+    test: { skill: { id: GRAVURE }, difficulty: 'intermediaire' },
     ouvrage: { cote: 'rune', difficulties: { ordinaire: 'intermediaire', majeure: 'difficile' }, outilsDe: { id: 'metier', spec: 'forgeron' } },
     issues: [{ consequence: {
       kind: 'si', condition: { kind: 'ouvrageSansDefaut' },

@@ -50,6 +50,8 @@ import { choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, sourceAu
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { secondeLecture } from './testCombine';
+import { entrepris, sansLesGardes } from './gardesDuTest';
+import { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 
 type Intriguer = Extract<Effect, { type: 'intriguer' }>;
 type CleDObjectif = Pick<Objective, 'id' | 'porteur'>;
@@ -221,9 +223,9 @@ function lignesDe(s: Etat, { o, etat, methode }: IntrigueLue, tactique: string, 
   return lignesDeLaTactique(etat, methode, tactique, heros, (etat.cadres ?? []).filter((c) => evalCondition(c.when, cc, catalogueDu(s))));
 }
 
-/** Les voies d'un acte par tactique : une par Test de tactique, ses lignes selon le jeteur. HEPG 51 l.81-99 */
-const voiesDe = (s: Etat, lue: IntrigueLue): VoieDuTest[] => lue.methode.tactiques.flatMap(({ id, tests }) => tests.map((test): VoieDuTest => ({
-  test,
+/** Les voies d'un acte par tactique : une par voie du Test de chaque tactique, ses lignes selon le jeteur. HEPG 51 l.81-99 */
+const voiesDe = (s: Etat, lue: IntrigueLue): VoieDuTest[] => lue.methode.tactiques.flatMap(({ id, test: duGeste }) => voiesDuTestDeFlux(duGeste).map(({ difficulty, ...test }): VoieDuTest => ({
+  test, difficulty,
   surLeDR: (actor) => lignesDe(s, lue, id, actor.id).map(({ contrecoup: pct, ...ligne }) => (pct ? { ...ligne, label: t('intrigue.levierAuContrecoup', { label: ligne.label, pct }) } : ligne)),
 })));
 
@@ -239,7 +241,7 @@ function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
   const { second, ...test } = acte.test ?? {};
   const membres = jeu.heros === undefined ? intrigantsDe(s, lue, jeu.porteur) : [intrigantDe(s, jeu.heros)].filter((h) => h !== undefined);
   const refuser = (): EntreeDuJournal[] => {
-    const refus = entreeDeRefus(refusPersonneNePeutTenter((acte.test ? test : lue.methode.tactiques[0].tests[0]) as TestDesigne));
+    const refus = entreeDeRefus(refusPersonneNePeutTenter((acte.test ? test : lue.methode.tactiques[0].test) as TestDesigne));
     s.ecrireAuJournal(refus);
     return [refus];
   };
@@ -285,7 +287,7 @@ function lireLeJet(get: Get, set: Set, jeu: ActeEnJeu, heros: string, teste: Tes
   if (!lue) return [];
   const cle = teste && cleDuTeste(teste);
   const tactique = acteDe(lue.methode, jeu.acte).parTactique
-    ? garanti(lue.methode.tactiques.find((x) => x.tests.some((test) => cleDuTeste(test as TestDesigne) === cle)), cle ?? jeu.acte, 'tactique du Test joué').id : undefined;
+    ? garanti(lue.methode.tactiques.find((x) => voiesDuTestDeFlux(x.test).some((voie) => cleDuTeste(voie as TestDesigne) === cle)), cle ?? jeu.acte, 'tactique du Test joué').id : undefined;
   const contrecoups = tactique === undefined ? [] : lignesDe(s, lue, tactique, heros).flatMap(({ label, dr, contrecoup: pct }) => (pct ? [{ label: dataLabel(label), dr, pct }] : []));
   return tirerLesContrecoups(get, set, { ...jeu, heros, ...(tactique === undefined ? {} : { tactique }), jet, contrecoups });
 }
@@ -518,13 +520,14 @@ export const TABLES = {
       return [...(lue ? dire(get, t('intrigue.rival.manque', { cible: nomDe(cibleDe(s, lue)) })) : []), ...jouerLesRivaux(get, set, jeu)];
     }),
     /** Opposé, il se juge avec la cible (`cibleDIntrigue`). */
-    [ACTE]: poursuivre((get, set, jeu, step) => {
+    [ACTE]: entrepris(poursuivre((get, set, jeu, step) => {
       const lue = garanti(intrigueDe(get(), jeu.objectif), jeu.objectif.id, 'intrigue ouverte');
       if (acteDe(lue.methode, jeu.acte).opposition) return [];
       const r = issueEntiere(step);
       return r ? lireLeJet(get, set, jeu, garanti(step.actorId, step.id, 'intrigant'), step.teste as TestDesigne | undefined, { sl: estJete(r) ? r.sl : 0, reussi: r.success }) : [];
-    }),
-    [CIBLE]: poursuivre((get, set, jeu, step, { steps, index }) => {
+    })),
+    [CIBLE]: poursuivre((get, set, jeu, step, ctx) => {
+      const { steps, index } = sansLesGardes(ctx, get().catalogue);
       const menee = garanti(steps[index - 1], step.id, 'Test de l’intrigant');
       const { winner, netSL } = issueOpposee(menee, step, get().catalogue);
       const reussi = winner === 'attaquant';

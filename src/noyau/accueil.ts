@@ -5,6 +5,8 @@ import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { refLabel, sourceRefLabel } from '../data/schemas/catalogue/libelles';
 import type { RaisonDuRefus } from '../engine/journal';
 import { catalogueDu } from '../engine/catalogueDu';
+import { conditionGating } from '../engine/conditions';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { evalCondition } from '../engine/flowCore';
 import { groupesDe } from '../engine/groups';
 import { nomDe } from '../engine/nom';
@@ -16,7 +18,7 @@ import { oublie } from '../engine/engagement';
 import { psychologieQuiInterdit } from '../engine/skills';
 import { identitesDEmprunt } from '../engine/social';
 import { effectiveTalents } from '../engine/talentsPossedes';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { ccDuTesteur, conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { entiteInterlocutrice, sceneDeLInterlocuteur } from './dialogue';
 import type { EtatDeJeu, Jeu } from './etat';
@@ -82,18 +84,29 @@ export function visiteursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, lieu: Plac
 /** Ce que lit le verdict d'un personnage de la scène sur les héros présents. */
 export type EtatDesRapports = EtatDesConditions & Omit<EtatDesFichesDePnj, 'scene'>;
 
-/** Les héros vivants du groupe avec qui le personnage `pnj` de la scène refuse d'interagir, chacun sous la Psychologie qui
- *  l'interdit (`psychologieQuiInterdit`), hors ceux qu'il a oubliés. PUR. LDB 21 l.39 */
-export const haisDuPnj = (s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, pnj: Combatant): { heros: Combatant; psychologie: string }[] =>
-  s.party.filter((h) => !h.dead).flatMap((heros) => {
+/** Ce qui fait que tous évitent `heros` (`GatingDeStatut.interlocuteurs`) ; `undefined` : rien. PUR. VDM 78 l.117 */
+export const evitePour = (heros: Combatant, cat: Catalogue): NomDeDonnee | undefined => conditionGating(heros, cat).evite;
+
+/** Pourquoi `qui` refuse chacun de `heros`, morts exceptés : tous l'évitent (`evitePour`) ; `null` : un au moins peut l'aborder. PUR. VDM 78 l.117 */
+export function refusDesEvites(heros: readonly Combatant[], qui: NomDeDonnee, cat: Catalogue): RaisonDuRefus | null {
+  const [premier, ...autres] = heros.filter((h) => !h.dead).map((h) => evitePour(h, cat));
+  return premier && autres.every(Boolean) ? { motif: 'refuseDInteragir', qui, source: premier } : null;
+}
+
+/** Les héros vivants du groupe avec qui le personnage `pnj` de la scène refuse d'interagir, chacun sous ce qui le fait éviter de tous (`evitePour`), ou
+ *  sous la Psychologie qui l'interdit (`psychologieQuiInterdit`), hors ceux qu'il a oubliés. PUR. LDB 21 l.39 ; VDM 78 l.117 */
+export const haisDuPnj = (s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, pnj: Combatant): { heros: Combatant; cause: { source?: NomDeDonnee; psychologie?: { id: string } } }[] =>
+  s.party.filter((h) => !h.dead).flatMap((heros): ReturnType<typeof haisDuPnj> => {
+    const source = evitePour(heros, catalogueDu(s));
+    if (source) return [{ heros, cause: { source } }];
     const psychologie = oublie(pnj, heros.id) ? undefined : psychologieQuiInterdit(pnj, sourceCombattant(heros), catalogueDu(s));
-    return psychologie === undefined ? [] : [{ heros, psychologie }];
+    return psychologie === undefined ? [] : [{ heros, cause: { psychologie: { id: psychologie } } }];
   });
 
-/** Ceux de `heros` avec qui le personnage `pnj` ne refuse pas d'interagir (`haisDuPnj`). LDB 21 l.39 */
+/** Ceux de `heros` avec qui le personnage `pnj` ne refuse pas d'interagir (`haisDuPnj`), et que nul n'évite (`evitePour`). LDB 21 l.39 ; VDM 78 l.117 */
 export function sansLesHais(s: Parameters<typeof haisDuPnj>[0], pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
   const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
-  return heros.filter((h) => !hais.has(h.id));
+  return heros.filter((h) => !hais.has(h.id) && !evitePour(h, catalogueDu(s)));
 }
 
 /** Pourquoi le personnage `entityId` ne parle ni ne commerce : il refuse d'interagir avec chaque héros présent
@@ -102,7 +115,7 @@ export function refusDInteragir(s: EtatDesRapports & { scene: Jeu['scene'] }, en
   const pnj = ficheDuPnjDeScene(s, entityId, accueilDuGroupe(s));
   const hais = pnj ? haisDuPnj(s, pnj) : [];
   return pnj && hais.length && hais.length === s.party.filter((h) => !h.dead).length
-    ? { motif: 'refuseDInteragir', qui: nomDe(pnj), psychologie: { id: hais[0].psychologie } } : null;
+    ? { motif: 'refuseDInteragir', qui: nomDe(pnj), ...hais[0].cause } : null;
 }
 
 /** La fiche de l'interlocuteur du dialogue (`entiteInterlocutrice`), lue dans la scène d'où il parle (`sceneDeLInterlocuteur`),

@@ -240,7 +240,7 @@ describe('#1765 — Tir rapide sans siège : la sauvegarde de la cible passe ava
     g().fenetreValider('debutDuRound');
     expect(defenseEnCours(g()), 'aucune fenêtre de défense : le tir est instantané').toBeNull();
     expect(g().battle!.log.filter((l) => l.kind === 'tir' || (l.kind === 'information' && l.actorId)).map((l) => l.actorId),
-      'le tir d’E1 payé, la sauvegarde de H1, le tir porté, puis E2').toEqual(['e1', 'h1', 'e1', 'e2', 'h2', 'e2']);
+      'le tir d’E1 payé, la sauvegarde de H1 et les deux dés de sa Blessure critique, le tir porté, puis E2').toEqual(['e1', 'h1', 'h1', 'h1', 'e1', 'e2', 'h2', 'e2']);
     expect([tirsDe('e1'), tirsDe('e2')], 'chacun UNE fois').toEqual([1, 1]);
     expect(g().pendingCascade, 'aucune étape orpheline').toBeNull();
     expect(g().battle!.order[g().battle!.turn], 'le Round s’ouvre').toBe('h1');

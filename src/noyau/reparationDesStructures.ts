@@ -12,6 +12,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { accueilDuMonde, pushStep } from './cascade';
+import { jouerFlowEntier } from './effets/marche';
 import type { Get, Set } from './flowTypes';
 import { usurerLesStructures } from './monde/scene';
 import { structuresDressees } from './monde/structuresDeLaScene';
@@ -55,7 +56,7 @@ export const TABLES = {
     heuresDeReparation: (get, set, etape) => {
       const { structure, travaux: { blessures } } = chantierDe(get, etape);
       const minutes = garanti(etape.de?.result, etape.id, 'dé des heures de travail').total * 60;
-      get().avancerLeTemps(minutes);
+      jouerFlowEntier(get().avancerLeTemps(minutes));
       const de = etape.meta?.reussie && dieStep({
         id: idDansLaSequence(get, 'blessures-de-structure'), kind: 'blessuresDeStructure', icon: 'voyage/reparer', actorId: etape.actorId, label: t('step.blessuresDeStructure', { structure: nomDe(structure) }),
         spec: blessures.dice, meta: { structureAReparer: structure.id },

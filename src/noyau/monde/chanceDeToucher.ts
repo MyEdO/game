@@ -16,7 +16,6 @@ import {
   combatValue,
   attackModifiers,
   combineMods,
-  psychDRAdjust,
   woundsFromHit,
   type AttackModOpts,
   partDeTailleDuCoup,
@@ -31,6 +30,7 @@ import {
   armeALaBandeDuTir,
   belowMinRangeBand,
 } from '../../engine/combat';
+import { psychDRAdjust } from '../../engine/psych/drDuCoup';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { loadRegister } from '../../engine/weaponLoad';
 import { drDeLExplosion, estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';

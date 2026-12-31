@@ -14,7 +14,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openEncounterPsych } from './encounterPsychFlow';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { refreshDefendedPsych, refreshAllDefendedPsych, fearSourceFor, targetCausedTrigger, psychBranchOps, sourceCombattant } from '../engine/psychology';
 import { applyOps } from '../engine/ops';
 import { createHero } from '../engine/character';

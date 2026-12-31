@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import {
   ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur,
 } from '../engine/psychology';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { applyOps } from '../engine/ops';
 import { socialPsychMod } from '../engine/skills';
 import { encounterPsych } from '../engine/encounterPsych';

@@ -150,13 +150,11 @@
       {
         "id": "subornation",
         "label": "Subornation",
-        "tests": [
-          {
-            "skill": {
-              "id": "subornation"
-            }
+        "test": {
+          "skill": {
+            "id": "subornation"
           }
-        ],
+        },
         "sansLevier": -1,
         "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
         "descRef": {
@@ -177,13 +175,11 @@
       {
         "id": "charme",
         "label": "Charme",
-        "tests": [
-          {
-            "skill": {
-              "id": "charme"
-            }
+        "test": {
+          "skill": {
+            "id": "charme"
           }
-        ],
+        },
         "descRef": {
           "book": "guide-des-hauts-elfes",
           "ch": "51",
@@ -202,20 +198,20 @@
       {
         "id": "divertissement",
         "label": "Divertissement",
-        "tests": [
-          {
-            "skill": {
-              "id": "divertissement",
-              "spec": "comedie"
-            }
+        "test": {
+          "skill": {
+            "id": "divertissement",
+            "spec": "comedie"
           },
-          {
-            "skill": {
-              "id": "divertissement",
-              "spec": "narration"
+          "ou": [
+            {
+              "skill": {
+                "id": "divertissement",
+                "spec": "narration"
+              }
             }
-          }
-        ],
+          ]
+        },
         "sansLevier": -1,
         "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
         "descRef": {
@@ -236,13 +232,11 @@
       {
         "id": "ragot",
         "label": "Ragot",
-        "tests": [
-          {
-            "skill": {
-              "id": "ragot"
-            }
+        "test": {
+          "skill": {
+            "id": "ragot"
           }
-        ],
+        },
         "sansLevier": -1,
         "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
         "descRef": {
@@ -263,14 +257,12 @@
       {
         "id": "intimidation",
         "label": "Intimidation",
-        "tests": [
-          {
-            "skill": {
-              "id": "intimidation"
-            },
-            "characteristic": "sociabilite"
-          }
-        ],
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "characteristic": "sociabilite"
+        },
         "sansLevier": -1,
         "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
         "descRef": {
@@ -291,13 +283,11 @@
       {
         "id": "commandement",
         "label": "Commandement",
-        "tests": [
-          {
-            "skill": {
-              "id": "commandement"
-            }
+        "test": {
+          "skill": {
+            "id": "commandement"
           }
-        ],
+        },
         "sansLevier": -1,
         "maison": "−1 DR tant qu’aucun levier n’est connu (HEPG 51 l.99, pénalité laissée au MJ).",
         "descRef": {

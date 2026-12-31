@@ -19,11 +19,20 @@ import { ligneDeDefense } from './combat/apercu';
 import { detailDesChances, type RollLineParts } from './ligneDeJet';
 import { faitsAuJet } from './combat/critique';
 import { difficultyText } from './difficultyText';
-import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
-import { combatSubstitute } from '../engine/skillCombatApps';
+import {
+  DEFENSE_LABEL,
+  coupAApplique,
+  coupAuJet,
+  defenseRenoncable,
+  testeSubstitue,
+  type DefenseMode,
+  type ModeDeDefenseArmee,
+  type SujetSubstitue,
+} from '../engine/combat';
+import { libelleDuTeste } from './rollSeam';
+import { caracteristiquesDeDefense, combatSubstitute } from '../engine/skillCombatApps';
 import { seuilDeReussite } from '../engine/tests';
 import { isUnarmed } from '../engine/items/arme';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { libelleDuReglage } from './libelles';
 import { defenseGagneeEnMelee } from './combat/coup';
@@ -35,7 +44,6 @@ import type { ReactionDeBouclier } from './pendings/test';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
   EntreeDuCoup,
   RaisonDuRefus,
@@ -61,8 +69,8 @@ export interface FenetreDeDefense {
   test: string;
   jete: boolean;
   /** Les défenses dans une Compétence substituée : l'imposée (feinte, pilote d'une coque), ou celles qui s'offrent à la place de
-   *  Corps à corps (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour l'imposée. */
-  substituees: { valeur: IdDeDefenseSubstituee; competence: RefDesignee; libelle: string; gate: ReturnType<typeof combatSubstitute>[number]['gate'] | null }[];
+   *  Corps à corps (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour l'imposée et pour une Caractéristique (VDM 67 l.19). */
+  substituees: { valeur: IdDeDefenseSubstituee; competence: SujetSubstitue; libelle: string; gate: ReturnType<typeof combatSubstitute>[number]['gate'] | null }[];
   /** Les armes de mêlée qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
   armesDeParade: Weapon[];
   parade: Weapon;
@@ -101,8 +109,8 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262 ; EDOC 047 l.5 ; DPG 28 l.23 ; EW 19 l.116
   const substituts = imposee ? (pd.competenceSubstituee ? [{ competence: pd.competenceSubstituee, gate: null }] : [])
     : pd.weapon.type === 'melee' && ouvert('parade')
-      ? combatSubstitute(defenseur, attaquant, 'defense', cat, vehiculeDeBord(s.battle?.combatants ?? [], defenseur, cat)).filter(({ gate }) => gate !== 'sensible' || !!s.battle).map(({ skillId, gate }) => ({ competence: { id: skillId }, gate })) : [];
-  const enCompetence = (competence: RefDesignee) => ({ valeur: `substituee:${competence.id}` as const, competence, libelle: refLabel('skills', competence, undefined, cat) });
+      ? combatSubstitute(defenseur, attaquant, 'defense', cat, vehiculeDeBord(s.battle?.combatants ?? [], defenseur, cat)).filter(({ gate }) => gate !== 'sensible' || !!s.battle).map(({ skillId, gate }) => ({ competence: { id: skillId } as SujetSubstitue, gate: gate as typeof gate | null })).concat(caracteristiquesDeDefense(defenseur, attaquant, cat).map(({ characteristic }) => ({ competence: { characteristic }, gate: null }))) : [];
+  const enCompetence = (competence: SujetSubstitue) => ({ valeur: `substituee:${competence.id ?? competence.characteristic}` as const, competence, libelle: libelleDuTeste(testeSubstitue(competence), cat) });
   const substituees = substituts.map(({ competence, gate }) => ({ ...enCompetence(competence), gate }));
   const armesDeParade = defenseur.weapons.filter((w) => w.type === 'melee' && !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);

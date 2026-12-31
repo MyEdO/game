@@ -7,7 +7,7 @@ import { openRoundStartPsych } from './combat/psychologie';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { cibleEnVue, ciblesDePulsion, psychBranchOps, sousPeur } from '../engine/psychology';
 import { groupesDe } from '../engine/groups';
 import { itemFromTrappingById } from '../engine/items/gabarit';

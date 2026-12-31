@@ -65,7 +65,7 @@ MATERIAUX = {
     "autel": {**PIERRE, **MARBRE, "cire": ("corps", "cire"), "sang": ("accent", "sang-repandu"),
               "meche": ("accent", "ombre")},
     "sarcophage": {**PIERRE, **MARBRE},
-    "tombe": {**PIERRE, "terre": ("corps", "terre-battue")},
+    "tombe": {**PIERRE, "terre": ("corps", "terreau"), "herbe": ("vegetal", "feuillage")},
     "colonne-brisee": {**PIERRE, **MARBRE},
     "colonne": {**PIERRE, **MARBRE},
     "arcade": PIERRE,
@@ -76,12 +76,12 @@ MATERIAUX = {
                             "ombre": ("accent", "ombre")},
 }
 
-BUDGET_TRIANGLES = {"puits": 5200, "fontaine": 3600, "abreuvoir": 1500, "autel": 2800, "sarcophage": 1700, "tombe": 1300,
+BUDGET_TRIANGLES = {"puits": 5200, "fontaine": 3600, "abreuvoir": 1500, "autel": 2800, "sarcophage": 1700, "tombe": 8000,
                     "colonne-brisee": 2200, "colonne": 2100, "arcade": 5600, "portail-de-tombeau": 2300, "calvaire": 400,
                     "borne-milliaire": 700, "chevalement-de-mine": 4500}
 
 ANGLE_LISSE = {"pierre": 30, "marbre": 35, "bois": 40, "ardoise": 30, "fer": 40, "corde": 50, "ombre": 30, "eau": 30,
-               "sang": 40, "cire": 35, "meche": 40, "terre": 60}
+               "sang": 40, "cire": 35, "meche": 40, "terre": 60, "herbe": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : une pierre taillée garde ses
 arêtes, une pièce tournée et un tertre sont ronds."""
 
@@ -262,11 +262,8 @@ TOMBE = {
                 (0.32, 0.99), (0.0, 1.0), (-0.32, 0.99), (-0.58, 0.96), (-0.74, 0.90), (-0.83, 0.82), (-0.84, 0.75),
                 (-1.0, 0.74)),
     "largeur": 0.97, "corps": 0.78, "arete": 0.08, "cartouche": (0.78, 0.16, 0.92),
-    # Tertre : côtés, exposant de son ovale, jeu de son bord, ses anneaux (part de la hauteur, part des demi-côtés),
-    # son sommet (part de la hauteur).
-    "tertre_forme": {"cotes": 36, "exposant": 2.4, "jeu": 0.05,
-                     "anneaux": ((0.0, 0.98), (0.22, 0.95), (0.45, 0.88), (0.66, 0.76), (0.82, 0.60), (0.93, 0.40), (0.99, 0.18)),
-                     "sommet": 1.0},
+    # Dalle versée (degrés, vers l'avant, sur le côté) ; hauteur de la terre (part de sa boîte, que l'herbe comble) ; touffes d'herbe du tertre (`geometrie.tertre`).
+    "penche": (4.5, -3.0), "terre": 0.6, "touffes": 70,
 }
 
 # Colonne brisée : rangs du socle, de la base, du fût, de sa cassure, du tambour tombé et de l'éclat dans la recette.

@@ -73,7 +73,7 @@ export {
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
-export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
+export { seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';
 export { activiteDeMecenat } from './verdictsDInterlude/offre';
@@ -237,7 +237,7 @@ export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
-export { voiesDuTestDeFlux } from './effets/testDuFlux';
+export { voiesDuTestAuChoix, voiesDuTestDeFlux } from '../engine/voiesDuTest';
 export { TIME_COST } from '../engine/timeCost';
 export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
 export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';
@@ -734,6 +734,10 @@ export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
 export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
+export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
+export { decorsHorsDesMurs } from './edition/decorsHorsDesMurs';
+export { mettreLesToitsDeNiveau } from './edition/toitsDeNiveau';
+export { garnirLesPlaces } from './edition/placesDuTrace';
 export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
 export { rangerLesMeubles } from './edition/rangementDuTrace';
@@ -1291,6 +1295,7 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
+export { kmDuTrace } from './mesureDesRoutes';
 export {
   CADRE,
   carteEcrite,

@@ -17,7 +17,7 @@ import { deDeCombat, jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { projeter } from '../../hote/projection';
 import { testScene } from '../../scenes/test-fixture';
 import { isFrenzied } from '../../engine/psychology';
-import { psychDRAdjust } from '../../engine/combat';
+import { psychDRAdjust } from '../../engine/psych/drDuCoup';
 import { engage } from '../../engine/engagement';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { setRule, resetRule } from '../../engine/policy';

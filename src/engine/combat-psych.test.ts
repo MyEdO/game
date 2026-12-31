@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { psychDRAdjust } from './combat';
+import { psychDRAdjust } from './psych/drDuCoup';
 import { refreshDefendedPsych } from './psychology';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';

@@ -7892,7 +7892,8 @@
     },
     "grantGroups": [
       "mort-vivant",
-      "morts-vivants-etheres"
+      "morts-vivants-etheres",
+      "esprit-mineur"
     ],
     "milieux": [
       "cimetiere",
@@ -17727,6 +17728,10 @@
     "appearance": {
       "species": "rat-ogre"
     },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+    },
     "grantGroups": [
       "skaven",
       "monstres"
@@ -23712,12 +23717,6 @@
       "book": "middenheim",
       "page": 115
     },
-    "alsoIn": [
-      {
-        "book": "vents-de-la-magie",
-        "page": 176
-      }
-    ],
     "appearance": {
       "species": "predateur-sanglant"
     },
@@ -37405,6 +37404,12 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "descendre-en-cendres"
+      },
+      {
+        "id": "don-du-feu"
       }
     ],
     "optionals": [],
@@ -37418,7 +37423,8 @@
     "talents": [],
     "trappings": [],
     "spells": [
-      "armure-aethyrique"
+      "armure-aethyrique",
+      "blizzard-ardent-d-ygethmor"
     ],
     "descRef": {
       "book": "vents-de-la-magie",
@@ -37523,6 +37529,18 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "devoreur-de-vie"
+      },
+      {
+        "id": "brouillard-d-amethyste"
+      },
+      {
+        "id": "sablier-de-shyish"
+      },
+      {
+        "id": "silencieux"
       }
     ],
     "optionals": [],
@@ -37567,6 +37585,109 @@
       }
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
+  },
+  {
+    "id": "elementaire-incarne-de-la-bete",
+    "type": "creatures",
+    "label": "Élémentaire incarné de la Bête",
+    "titre": "Élémentaire incarné",
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 56,
+      "capacite-de-tir": null,
+      "force": 75,
+      "endurance": 62,
+      "initiative": 45,
+      "agilite": 49,
+      "dexterite": 15,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 104
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "cornes",
+        "value": 10
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "immunite",
+        "arg": "ghur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "terreur",
+        "value": 3
+      },
+      {
+        "id": "hurlement-de-la-bete-indomptable"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-bete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "57de985911734322"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 176
+    },
+    "appearance": {
+      "species": "predateur-sanglant"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 173,
+        "note": "VDM 80 l.5"
+      }
+    },
+    "sansRecolte": "Corps d’essence de Ghur, qui se défait avec l’élémentaire."
   },
   {
     "id": "fabrique-par-magie",
@@ -37707,6 +37828,116 @@
       "maison": "Créature fabriquée par un rituel de son lanceur de sorts : jamais rencontrée au hasard."
     },
     "sansRecolte": "Objet animé par la magie, sans chair ni organe."
+  },
+  {
+    "id": "elementaire-mineur",
+    "type": "creatures",
+    "label": "Élémentaire mineur",
+    "titre": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": null,
+      "force": 25,
+      "endurance": 25,
+      "initiative": 10,
+      "agilite": 30,
+      "dexterite": 10,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 6
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "brutal"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "coriace"
+      },
+      {
+        "id": "cornes",
+        "value": {
+          "sum": [
+            {
+              "bonusOf": "force"
+            },
+            3
+          ]
+        }
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "grand"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "se-cabrer"
+      },
+      {
+        "id": "vol",
+        "value": 20
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 28,
+      "note": "VDM 12 l.86-103"
+    },
+    "appearance": {
+      "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un rituel : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Un esprit de magie : il ne laisse rien.",
+    "grantGroups": [
+      "esprit-mineur"
+    ],
+    "maison": "Profil du Fabriqué ramené à la Taille Petite (LDB 85 l.340) ; cette Taille imposée ne change pas le NI. Valeurs maison révisables. #6925"
   },
   {
     "id": "familier-de-combat",
@@ -96999,6 +97230,10 @@
     "appearance": {
       "species": "horreur-de-la-couvee"
     },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+    },
     "grantGroups": [
       "skaven",
       "monstres"
@@ -97105,6 +97340,10 @@
     },
     "appearance": {
       "species": "abomination-de-malefosse"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -97462,6 +97701,10 @@
     },
     "appearance": {
       "species": "demon-de-choc"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -98625,7 +98868,10 @@
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
-    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe.",
+    "grantGroups": [
+      "esprit-mineur"
+    ]
   },
   {
     "id": "scarabees-geants",
@@ -101828,7 +102074,8 @@
       "species": "demon"
     },
     "grantGroups": [
-      "demon"
+      "demon",
+      "esprit-mineur"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
@@ -127576,6 +127823,10 @@
     "appearance": {
       "species": "engloutisseur"
     },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre difforme et redouté, comme la Vouivre (ZI 46 l.120)."
+    },
     "grantGroups": [
       "ogre",
       "monstres"
@@ -127839,6 +128090,11 @@
         "note": "LSS 55 l.5"
       }
     },
+    "proies": [
+      "nain",
+      "humain",
+      "skaven"
+    ],
     "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   },

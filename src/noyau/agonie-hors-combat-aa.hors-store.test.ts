@@ -25,7 +25,7 @@ function saigne(pions = 1): Combatant {
   return c;
 }
 const horsCombat = (c: Combatant): void => banc.setState({ party: [c, combattantDeTest({ id: 'autre', camp: 'groupe' })], battle: null });
-const avancer = (rounds: number): void => g().avancerLeTemps(rounds * TIME_COST.combatRound);
+const avancer = (rounds: number): void => { g().avancerLeTemps(rounds * TIME_COST.combatRound); };
 /** Les Tests de perte de sang joués à `d100`. */
 const resister = (d100: number): number => draineCascade(g, 60, ({ de }) => (de ? undefined : d100)).filter((k) => k === 'hemorragieInconscient').length;
 

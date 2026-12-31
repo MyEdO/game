@@ -11,7 +11,8 @@ import type { TravelMode } from '../engine/travel';
 import type { Combatant } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
-import { otherEnd, placeById, villeDuLieu, type MapRoute } from './worldMap';
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { otherEnd, placeById, villeDuLieu, type MapRoute, type WorldMap } from './worldMap';
 
 const milieu = (min = 0, max = min): number => (min + max) / 2;
 
@@ -23,10 +24,10 @@ function jambesDe(marcheurs: readonly Combatant[], possessions: Jeu['possessions
 
 /** Les postes de péage de la route `route` : un tous les espacements moyens de sa sorte (`MapRoute.peage`), plus ses
  *  écluses ; sans espacement, ses seules écluses. Valeur maison entre les bornes du livre. EDOC 059 l.7 ; MSRC 23 l.13 ; MSR 40 l.5 */
-function postesDeLaRoute(route: MapRoute, cat: Catalogue): number {
+function postesDeLaRoute(carte: WorldMap | null, route: MapRoute, cat: Catalogue): number {
   const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
   if (!poste) return 0;
-  const enChemin = poste.espacementKmMin === undefined ? 0 : Math.round(route.km / milieu(poste.espacementKmMin, poste.espacementKmMax));
+  const enChemin = poste.espacementKmMin === undefined ? 0 : Math.round(kmDeLaRoute(carte, route) / milieu(poste.espacementKmMin, poste.espacementKmMax));
   return enChemin + (route.ecluses ?? 0);
 }
 
@@ -55,7 +56,7 @@ export function peagesDuTrajet(
     return octroi && !(faction !== undefined && tenant && 'faction' in tenant && tenant.faction.id === faction) ? [entreeDe('reseauRoutier', octroi.id, cat)] : [];
   });
   return {
-    postes: Math.ceil(parPoste * postesDeLaRoute(route, cat)),
+    postes: Math.ceil(parPoste * postesDeLaRoute(s.worldMap, route, cat)),
     octrois: Math.ceil(octrois.reduce((n, o) => n + milieu(o?.tarifBrassMin, o?.tarifBrassMax) * jambes, 0)),
   };
 }

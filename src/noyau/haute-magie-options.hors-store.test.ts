@@ -11,10 +11,11 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { paPortes } from '../engine/armourBypass';
 import type { Combatant, Weapon } from '../engine/types';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
-import { draineCascade, type PoseDe } from './cascade.testkit';
+import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resolveAttack, resolveDualSecond } from './combat/resolution';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
@@ -33,8 +34,10 @@ const FORMES = sortEnCombat('formes', feuilleDOps('target', car('force', 10)), s
   option('agile', 0, { remplace: true, effects: feuilleDOps('target', car('agilite', 10)) }),
   option('tout', 3, { remplace: true, effects: feuilleDOps('target', car('force', 5), car('agilite', 5)) }),
   option('vif', 1, { effects: feuilleDOps('target', car('initiative', 10)) })));
-const SOUS_TEST = sortEnCombat('sous-test', enSequence({ kind: 'si', condition: { kind: 'effetDurable', id: 'distrait' }, alors: feuilleDOps('target', etat('sonne')), sinon: feuilleDOps('target', etat('aveugle')) }),
-  surincantation(option('avant', 2, { epreuve: { test: TEST, effects: feuilleDOps('target', { op: 'effetDurable', effet: 'distrait', durationRounds: 1 }) } })));
+const sousEpreuve = (nom: string, test: object) => sortEnCombat(nom, enSequence({ kind: 'si', condition: { kind: 'effetDurable', id: 'distrait' }, alors: feuilleDOps('target', etat('sonne')), sinon: feuilleDOps('target', etat('aveugle')) }),
+  surincantation(option('avant', 2, { epreuve: { test, effects: feuilleDOps('target', { op: 'effetDurable', effet: 'distrait', durationRounds: 1 }) } })));
+const SOUS_TEST = sousEpreuve('sous-test', TEST);
+const SOUS_COMPETENCE = sousEpreuve('sous-competence', { skill: { id: 'athletisme' }, difficulty: 'intermediaire' });
 const COMMUN = sortEnCombat('commun', feuilleDOps('target', { op: 'charMod', characteristic: 'force', mod: { tire: 'don', de: { dice: { n: 3, sides: 10 } } } }), RONDE);
 const MALEFICE = sortEnCombat('malefice-gene', feuilleDOps('target', { op: 'grantTrait', trait: { id: 'ethere' } }), { domain: { id: 'dhar' } });
 const FAVEUR = sortEnCombat('faveur-genee', feuilleDOps('target', car('force', 10)), { domain: { id: 'feu' } });
@@ -61,7 +64,7 @@ const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'effetsDecle
 const FAILLE = sortEnCombat('faille', feuilleDOps('caster', { op: 'zone', shape: 'disc', radiusM: 4, perRound: feuilleDOps('target', { op: 'phenomene', pose: { id: 'faille-du-warp', dr: 3 }, durationRounds: 1 }) }), { target: { kind: 'self' }, range: { kind: 'self' } });
 const PROTECTIONS = ['une', 'deux'].map((n, i) => sortEnCombat(`protection-${n}`, feuilleDOps('target', car('endurance', 10 * (i + 1))), { protection: true }));
 const INOFFENSIF = sortEnCombat('inoffensif', feuilleDOps('target', car('force', 1)));
-const SORTS = [FORMES, SOUS_TEST, COMMUN, MALEFICE, FAVEUR, SUSPEND, SUSPEND_LE_MAUDIT, ESSAI, RELEVE, BRAISE, DEMONTE, DETRUIT, TRAIT, AURA, PANIQUE, FAILLE, ...PROTECTIONS];
+const SORTS = [FORMES, SOUS_TEST, SOUS_COMPETENCE, COMMUN, MALEFICE, FAVEUR, SUSPEND, SUSPEND_LE_MAUDIT, ESSAI, RELEVE, BRAISE, DEMONTE, DETRUIT, TRAIT, AURA, PANIQUE, FAILLE, ...PROTECTIONS];
 
 const combat = (...[cible, autres]: Parameters<typeof ouvrirLeCombatDeSorts> extends [unknown, ...infer R] ? R : never) => ouvrirLeCombatDeSorts(SORTS, cible, autres);
 const objet = (id: string) => itemFromTrappingById(id, idsDeTest)!;
@@ -82,6 +85,23 @@ describe('Options de Surincantation', () => {
     const { banc, acteur } = combat();
     incanterEnCombat(banc, SOUS_TEST, { options: ['avant'], poser: (e) => (e.kind === 'epreuveDOption' ? de : undefined) });
     expect([stacks(acteur('cible'), 'sonne'), stacks(acteur('cible'), 'aveugle')]).toEqual([sonne, aveugle]);
+  });
+
+  /** MUTATION : `epreuveDOption` rendu à son applier nu (`combat/registre.ts`) : rouge. */
+  it.each([[5, 1, 0], [97, 0, 1]])('hors combat aux Vapeurs, le Calme de l’option au dé %i : son Test réussi vaut ou non (VDM 75 l.211)', (calme, sonne, aveugle) => {
+    const { banc } = combat();
+    const jeu = banc.getState;
+    const h = { ...jeu().party[0], activeEffects: [{ label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
+      testDAgir: { test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } }] } as unknown as Combatant;
+    banc.setState({ battle: null, mode: 'exploration', party: [h] });
+    jeu().incanterLeSort(h.id, SOUS_COMPETENCE.id, h.id);
+    jeterLIncantation(jeu());
+    jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+    jeu().jetRegler('cascade', 'optionsDeSurincantation', [`spells:${SOUS_COMPETENCE.id}:avant`], idDeLIncantation(jeu()));
+    let calmes = 0;
+    const jouees = draineEtapes(jeu, 20, (e) => (e.teste?.skill?.id === 'calme' && calmes++ ? calme : 1), (e) => (e.meta?.incantation ? undefined : e.options?.[0].key));
+    expect(jouees.filter((e) => e.kind === 'epreuveDOption')).toHaveLength(2);
+    expect([calmes, stacks(jeu().party[0], 'sonne'), stacks(jeu().party[0], 'aveugle')]).toEqual([2, sonne, aveugle]);
   });
 
   it('un même dé vaut pour toutes les cibles de la Zone (HEPG 42 l.165)', () => {

@@ -85,7 +85,7 @@ const livreDesBetes = (): LivreDeTest => {
       ...(livre['activities.json'] ?? []).filter((a) => a.resolver !== 'dressageAnimal'),
       {
         id: ACTIVITE, type: 'activities', label: 'Dressage de test', icon: 'action/commander', contexts: ['interlude'], source: SOURCE, desc: 'Un dressage.',
-        tests: [{ skill: { id: 'dressage' }, difficulty: 'accessible' }], resolver: 'dressageAnimal',
+        test: { skill: { id: 'dressage' }, difficulty: 'accessible' }, resolver: 'dressageAnimal',
         voiesParGroupe: [{ groupe: { id: DOUEES }, discipline: { id: APPRIVOISE }, skill: EMPRISE.skill, talent: { id: OFFICE }, mature: 'complexe' }],
         stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'ton animal apprend.' }], stakeForm: 'descripteur',
       },
