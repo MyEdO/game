@@ -7,6 +7,7 @@
  */
 import { Combatant } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { isEngin } from '../engine/structures';
 import { EN_DECA_M } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
@@ -84,9 +85,9 @@ export function validTargets(get: () => Jeu): Combatant[] {
   const active = cursorActor(get);
   if (!active?.pos) return [];
   const mode = currentTargetingMode(get);
-  const cands = mode.candidates
+  const cands = surFichesFigees(battle.combatants, () => (mode.candidates
     ? mode.candidates(get, active)
-    : battle.combatants.filter((c) => c.id !== active.id && c.pos && !isOutOfAction(c) && hoverTargeting(get, active, c).kind === 'ok');
+    : battle.combatants.filter((c) => c.id !== active.id && c.pos && !isOutOfAction(c) && hoverTargeting(get, active, c).kind === 'ok')));
   return [...cands].sort((a, b) => distanceDeCombat(get().scene, active, a) - distanceDeCombat(get().scene, active, b));
 }
 

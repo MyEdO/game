@@ -34,7 +34,7 @@ import { candidatsDeLEtape } from './rollSeam';
 import { nomDuSiege, worldSeat } from './sieges';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { versionDesDatasets } from '../data/versionDataset';
+import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { patchDeLEquipement } from './monde/carrier';
 import { avecActivite } from '../engine/activiteMer.testkit';
@@ -128,11 +128,11 @@ export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_T
 /** Le jeu des tests (`JEU_DE_TEST`) sous le cœur de règles 5e (`coeurDeLaPartie`). #6161 */
 export const JEU_DE_TEST_5E = Object.freeze({ ...JEU_DE_TEST, composition: { regles: {}, coeur: '5e' as const } });
 
-/** Le catalogue composé de chaque composition à la version courante des datasets (`versionDesDatasets`) : les bancs d'un
+/** Le catalogue composé de chaque composition à la version courante des documents (`versionDeLaBibliotheque`) : les bancs d'un
  *  même contenu le partagent, et avec lui ce que le noyau retient par catalogue. #8108 */
 const composes = { version: -1, parComposition: new Map<string, Catalogue>() };
 function catalogueCompose(composition: Composition): Catalogue {
-  const version = versionDesDatasets(), cle = JSON.stringify(composition);
+  const version = versionDeLaBibliotheque(), cle = JSON.stringify(composition);
   if (composes.version !== version) { composes.parComposition.clear(); composes.version = version; }
   const retenu = composes.parComposition.get(cle) ?? composer(BIBLIOTHEQUE, composition);
   composes.parComposition.set(cle, retenu);

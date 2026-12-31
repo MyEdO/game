@@ -44,6 +44,7 @@ import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema 
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
+import { parId } from '../lib/memoParIdentite';
 import { noeudDe } from '../engine/factions';
 import { compagnieDeLaPlace, compagnieParId, employeurDuGroupe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
@@ -411,7 +412,7 @@ export const refusDuNoeud = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): Ra
   (noeudDe(s.worldMap, ref) ? null : { motif: 'lieuInconnu', id: ref.etablissement ?? ref.lieu });
 
 export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
-  return map.places.find((p) => p.id === id);
+  return parId(map.places, id);
 }
 
 /** Le nom du lieu `id` de la carte `map`, son absence nommée sans carte ni lieu (`libelleOuAbsence`). */
@@ -571,9 +572,9 @@ export function estEnMer(s: Parameters<typeof ouSeTient>[0] & Partial<Pick<EtatD
  *  l.89 ; LDB 22 l.64 ; MyEdO/game#5490 */
 export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): Region | undefined {
   if (!carte || !ou) return undefined;
-  const noeud = 'lieu' in ou ? placeById(carte, ou.lieu) : carte.routes.find((r) => r.id === ou.route);
+  const noeud = 'lieu' in ou ? placeById(carte, ou.lieu) : parId(carte.routes, ou.route);
   const id = noeud?.region?.id;
-  return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
+  return id === undefined || !carte.regions ? undefined : parId(carte.regions, id);
 }
 
 /** La région à plan la plus proche du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune
