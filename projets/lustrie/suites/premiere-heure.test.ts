@@ -34,8 +34,8 @@ function aller(j: JoueurDeSkeggi, lieu: NonNullable<typeof PAQUET.worldMap>['pla
   return scene;
 }
 
-/** La page de Skeggi où la première origine est choisie, devant les personnages ; `touche` presse une touche, `presser` clique. */
-function devantLesHeros() {
+/** La page de Skeggi où l'origine `origine` est choisie, sinon la première, devant les personnages ; `touche` presse une touche, `presser` clique. */
+function devantLesHeros(origine?: string) {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -47,13 +47,14 @@ function devantLesHeros() {
   };
   presser('[data-id="jouer"]');
   expect(page.querySelector('[data-origine]'), 'les origines d’abord').toBeTruthy();
+  if (origine) presser(`[data-origine="${origine}"]`);
   touche('Enter');
   return { page, touche, presser };
 }
 
-/** La page de Skeggi où commence la première origine, avec le héros prêt `id`. */
+/** La page de Skeggi où commence la première origine ouverte au héros prêt `id`, avec lui. */
 function pageDuHeros(id: string) {
-  const { page, touche, presser } = devantLesHeros();
+  const { page, touche, presser } = devantLesHeros(avec(id, (j) => j.origines().find((x) => !j.devantLOrigine(x.id).refus)!.id));
   presser(`[data-pret="${id}"]:not([aria-disabled])`);
   touche('Enter');
   return { page, touche };
@@ -78,7 +79,11 @@ describe('la première heure à Skeggi', () => {
       expect(refus.every((r) => r === null || r.length > 0), `${id} : fermée, elle dit pourquoi`).toBe(true);
       expect(vues.map((v) => v[k].pret), `${id} : dite avant qu’il entre comme après`).toEqual(refus);
     }
-    for (const [k, v] of vues.entries()) expect(v.filter((x) => !x.refus).length, `${PRETS[k].nom} a le choix`).toBeGreaterThan(1);
+    for (const [k, v] of vues.entries()) {
+      const ouvertes = v.filter((x) => !x.refus).map((x) => x.id);
+      const aLuiSeul = ouvertes.some((id) => vues.every((w, n) => n === k || w.find((x) => x.id === id)!.refus !== null));
+      expect(ouvertes.length > 1 || aLuiSeul, `${PRETS[k].nom} a le choix, ou l’origine de son peuple`).toBe(true);
+    }
   }, 120_000);
 
   it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : chaque origine ouverte commence en scène, un objectif en tête qui mène à quelqu’un', (_, id) => {

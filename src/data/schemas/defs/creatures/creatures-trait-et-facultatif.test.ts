@@ -1,6 +1,7 @@
 /** #5962 ; #6006 — un Trait (id, argument, valeur, fourchette) se range au profil OU en Facultatif, jamais aux deux. LDB 76 l.44-45 */
 import { describe, expect, it } from 'vitest';
 import { schema } from './creatures';
+import { schema as schemaDesTraits } from './traits';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 import { idDeFixture } from '../../../idDeFixture.testkit';
@@ -75,4 +76,17 @@ describe('creatures.json — les raffinements jugent chaque forme jouée, celle 
     expect(fautes(armure, [], { ...cotte, ...variante({ traits: [] }) })).toEqual([expect.stringMatching(/^0\.variants\.0\.trappings .*Trait Armure/)]);
     expect(fautes(armure, [], { ...cotte, ...variante({}) })).toEqual([]);
   });
+});
+
+describe('traits.json — un Trait porté ne prête ni Trait ni Indice (#8116)', () => {
+  const passif = (op: object) => {
+    const trait = { id: idDeFixture('trait', 'trait-preteur-8116'), type: 'traits', label: 'Trait de fixture', desc: 'Trait de fixture.', source: { book: 'livre-de-base', page: 1 }, passive: [op] };
+    const r = parserSousCatalogue(schemaDesTraits, [trait], catalogueDuProcessus());
+    return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
+  };
+  it.each([
+    ['prêter un Trait', { op: 'grantTrait', trait: { id: 'furtif' } }, ['0.passive.0']],
+    ['hausser un Indice', { op: 'indiceMod', trait: { id: 'armure' }, amount: 1 }, ['0.passive.0']],
+    ['hausser une Caractéristique', { op: 'charMod', characteristic: 'agilite', mod: 5 }, []],
+  ])('%s', (_, op, refus) => expect(passif(op)).toEqual(refus));
 });

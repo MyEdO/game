@@ -55,7 +55,7 @@ describe('les ports du sud', () => {
     for (let semaine = 0; semaine < 2; semaine++) drainerCeQuiArrete(j.o, () => partie.jouerLeTour(j.o));
     j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
     expect(sabineVend(), 'deux semaines plus tard').toBe(false);
-  }, 3), 90_000);
+  }, 4), 90_000);
 
   it('Torgeir vend un knarr : deux aventuriers le chargent au quai de la Playa, y prennent les lances d’Aldegonde, livrent et vendent à Port Reaver, sans passage à payer (MyEdO/game#8024)', () => {
     let x = verserAuGroupe(rechargerAvec(leGroupeALaTour(2), (data) => avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: { lieu: 'playa' as never } }))), 200);

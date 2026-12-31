@@ -11,6 +11,7 @@ import { pratiquer } from '../../../src/noyau/interlude.testkit';
 import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { flowFromEffects, lireSave } from '../../../src/noyau';
+import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { CATALOGUE, partie } from '../skeggi';
@@ -157,9 +158,10 @@ describe('la Concession', () => {
       r.allerA(TEMPLE);
       r.parler('temple-du-fleuve-place', 'xoloq', 'r1');
       expect(reponses(r).includes('r1'), 'rendre se propose à qui a de quoi').toBe(reponse === 'r1');
-      if (reponse === 'r5') r.s().party[0].characteristics.sociabilite = leve ? 95 : 1;
-      r.repondre(reponse);
-      draineCascade(r.s, 20, () => (leve ? 5 : 95));
+      lesDesA(1, leve ? 5 : 95, () => {
+        r.repondre(reponse);
+        draineCascade(r.s, 20);
+      });
       r.clore();
       expect(r.s().ruinesAnnoncees[ICI] ?? false).toBe(!leve);
       if (leve) return;

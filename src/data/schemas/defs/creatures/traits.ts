@@ -305,8 +305,7 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', critiquesDeCoque: 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
-    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp)
-      .refine((ops) => !ops.some((o) => o.op === 'grantTrait' || o.op === 'indiceMod'), { message: 'un Trait porté ne prête ni Trait ni Indice : l’op se joue où il s’accorde (`rangees[].ops`, `confereTrait`)' }).optional(),
+    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp).optional(),
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),
@@ -409,6 +408,10 @@ const doc = document(
         provenancesExigees(v, ctx);
         if (v.value !== undefined && v.specsSource === 'sizes') {
           ctx.addIssue({ code: 'custom', path: ['value'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
+        }
+        const conferes = ((v.passive ?? []) as { op: string }[]).findIndex((o) => o.op === 'grantTrait' || o.op === 'indiceMod');
+        if (conferes >= 0) {
+          ctx.addIssue({ code: 'custom', path: ['passive', conferes], message: 'Un Trait porté ne prête ni Trait ni Indice : l’op se joue où il s’accorde (`rangees[].ops`, `confereTrait`).' });
         }
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {

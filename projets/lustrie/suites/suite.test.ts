@@ -14,7 +14,7 @@ import { demarrer } from '../skeggi-page';
 const [PREMIER, SECOND] = partie.prets;
 const CONCESSION = idDeLieuSchema.parse('la-concession');
 
-/** La page où commence la première origine avec le premier héros prêt, sa partie et ce qu'elle garde ; `mourir` tue le groupe après ce qu'il obtient (`obtenu`). */
+/** La page où commence la première origine avec le premier héros prêt, sa partie et ce qu'elle garde ; `mourir` tue le groupe après ce qu'il obtient (`obtenu`) ; `prets` les personnages prêts que la première origine offre, `auDepart` ceux d'une partie neuve. */
 function enJeu() {
   const ouvertes: PartieAuGroupe[] = [], ouvrir = partie.ouvrir;
   vi.spyOn(partie, 'ouvrir').mockImplementation((...args) => {
@@ -38,7 +38,14 @@ function enJeu() {
     presser('[data-commencer]');
     expect(page.querySelector('.gs-lieu h1'), 'son histoire commence').toBeTruthy();
   };
+  const prets = () => {
+    presser('[data-origine-dite]:not([data-origine-dite=""])');
+    const offerts = [...page.querySelectorAll<HTMLElement>('[data-pret]')].map((b) => b.dataset.pret);
+    presser('[data-origine-dite=""]');
+    return offerts;
+  };
   presser('[data-id="jouer"]');
+  const auDepart = prets();
   prendre(PREMIER.id);
   const monde = ouvertes[ouvertes.length - 1];
   const mourir = (...obtenu: Effect[]) => {
@@ -47,7 +54,7 @@ function enJeu() {
     presser('[data-jeu*="accepter"]');
     for (let i = 0; i < 5 && !page.querySelector('.gs-recit'); i++) touche('Enter');
   };
-  return { page, presser, prendre, mourir, touche, s: monde.partie.etat };
+  return { page, presser, prendre, prets, auDepart, mourir, touche, s: monde.partie.etat };
 }
 const TENIR: Effect = { type: 'ops', on: 'groupe', ops: [{ op: 'changerDeTenant', lieu: { lieu: { id: CONCESSION } }, tenant: { compagnie: 'groupe' } }] };
 
@@ -70,14 +77,9 @@ describe('la suite d’une partie de Skeggi', () => {
   });
 
   it('le mort est nommé, et ne s’offre plus parmi les personnages prêts, ni ceux qui sont morts avant lui', () => {
-    const { page, presser, prendre, mourir } = enJeu();
-    const prets = () => {
-      presser('[data-origine-dite]:not([data-origine-dite=""])');
-      const offerts = [...page.querySelectorAll<HTMLElement>('[data-pret]')].map((b) => b.dataset.pret);
-      presser('[data-origine-dite=""]');
-      return offerts;
-    };
-    const vivants = partie.prets.map((p) => p.id);
+    const { page, presser, prendre, prets, auDepart, mourir } = enJeu();
+    const vivants = [...auDepart];
+    expect(vivants.slice(0, 2)).toEqual([PREMIER.id, SECOND.id]);
     for (const mort of [PREMIER, SECOND]) {
       mourir();
       expect(page.querySelector('.gs-recit')!.textContent).toContain(t('ecran.suite.mort', { nom: fixtureText(mort.nom) }));

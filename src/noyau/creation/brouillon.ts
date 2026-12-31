@@ -120,7 +120,6 @@ import {
   type EspeceDuModele,
 } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
-import { nomDe } from '../../engine/nom';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation, refCouvre } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
@@ -1247,12 +1246,12 @@ export function withSortChoisi(d: CreatorDraft, id: string, cat: Catalogue = cat
   return sortsChoisis.includes(id) ? { ...d, sortsChoisis } : d;
 }
 
-/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
+/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon `d` (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
  *  l'étape et par son offre. LDB 10 l.18 ; CRB 021 l.394 */
-export function refusDuTalentVise(probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
+export function refusDuTalentVise(d: CreatorDraft, probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
   const raison = refusDeLaPrise(probe, talent, cat);
   if (!raison) return null;
-  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: nomDe(probe), quoi: { talent }, raison };
+  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: dataLabel(garanti(draftSpecies(d, cat), d.speciesId, 'espèce du brouillon').label), quoi: { talent }, raison };
 }
 
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
@@ -1269,7 +1268,7 @@ export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalo
     case 'sansSpec': return { motif: 'talentCarriereSansSpec', talent: d.careerTalent };
     case 'nonCouvert': return { motif: 'talentCarriereNonCouvert', talent: d.careerTalent };
   }
-  return refusDuTalentVise(probeHero(d, false, undefined, cat), d.careerTalent, cat);
+  return refusDuTalentVise(d, probeHero(d, false, undefined, cat), d.careerTalent, cat);
 }
 
 /** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker
