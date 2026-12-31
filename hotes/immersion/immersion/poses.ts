@@ -16,7 +16,21 @@ import {
 } from '../../../src/noyau/index';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
 import type { Servis, SurfaceDeKit } from './contrat';
-import { Box3, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, type MeshStandardMaterial, type Object3D, Quaternion, Vector3 } from 'three';
+import {
+  Box3,
+  type BufferGeometry,
+  Color,
+  Euler,
+  Group,
+  InstancedMesh,
+  type Material,
+  Matrix4,
+  Mesh,
+  type MeshStandardMaterial,
+  type Object3D,
+  Quaternion,
+  Vector3,
+} from 'three';
 import { poseDUneCoque, posesDesVehicules, type VehiculePose } from '../vehicules';
 import { imagesDuKit, matiereDuKit, METRES_PAR_MOTIF, salir, texturesServies } from '../matieres';
 import { voirDePres } from '../matiereDePres';
@@ -34,17 +48,12 @@ import { dessinsDuDecor } from '../dessinsDuDecor';
 /** La coque d'un véhicule seule, son origine à l'origine. */
 export async function coqueSeule(definition: string, cat: JeuDuNoyau['catalogue'], servis: Servis, lire: ReturnType<typeof texturesServies>) {
   const coque = new Group();
-  await instancier(coque, [await poseDUneCoque(definition, cat, servis)], servis.fichiers, lire);
+  coque.add(...(await instancier([await poseDUneCoque(definition, cat, servis)], servis.fichiers, lire)).instances.map(({ maillage }) => maillage));
   return coque;
 }
 
 export async function chargerLaFlotte(poses: readonly VehiculePose[], signal: AbortSignal | undefined, cat: JeuDuNoyau['catalogue'], servis: Servis, lire: ReturnType<typeof texturesServies>) {
-  const flotte = new Group();
-  await instancier(flotte, await posesDesVehicules(poses, signal, cat, servis), servis.fichiers, lire);
-  flotte.traverse((o) => {
-    if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
-  });
-  return flotte;
+  return (await instancier(await posesDesVehicules(poses, signal, cat, servis), servis.fichiers, lire)).instances;
 }
 
 export interface GroupeDePoses {
@@ -148,9 +157,9 @@ export async function aretesPosees(aretes: readonly AreteDessinee[], mpc: number
 }
 
 /** Un maillage instancié par primitive du GLB, et ceux qui sont sous un toit. Seul un nœud extrait d'un kit perd sa pose d'auteur. */
-export async function instancier(monde: Group, groupes: GroupeDePoses[], fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
+export async function instancier(groupes: GroupeDePoses[], fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
   const produit = new Matrix4();
-  const refletantes: MeshStandardMaterial[] = [], instances: { maillage: InstancedMesh; abrite: boolean }[] = [];
+  const refletantes: MeshStandardMaterial[] = [], instances: { maillage: InstancedMesh<BufferGeometry, Material>; abrite: boolean }[] = [];
   await Promise.all(groupes.map(async (g) => {
     const { piece, refletantes: siennes } = await peindre(g, fichiers, lire);
     refletantes.push(...siennes);
@@ -161,12 +170,11 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
     piece.updateMatrixWorld(true);
     piece.traverseVisible((o) => {
       if (!(o instanceof Mesh)) return;
-      const maillage = new InstancedMesh(o.geometry, o.material, g.poses.length);
+      const maillage = new InstancedMesh(o.geometry, o.material as Material, g.poses.length);
       maillage.name = g.noeud;
       if (g.vehicules) maillage.userData.vehicules = g.vehicules;
       maillage.userData.tourne = estTournant(o);
       g.poses.forEach((m, i) => maillage.setMatrixAt(i, produit.multiplyMatrices(m, o.matrixWorld)));
-      monde.add(maillage);
       instances.push({ maillage, abrite: g.abrite === true });
     });
   }));
@@ -178,12 +186,10 @@ export async function meubleACharger(prop: string, vieilli: boolean, cat: JeuDuN
   const source = sourceDuDecor(prop, cat);
   const { decors } = await decorsPoses([{ cle: prop, prop, entId: prop, ...(source && { luminaire: true }), ancre: { x: 0, y: 0 }, case: { x: 0, y: 0, z: 0 }, piedM: 0, cap: 'N' }], cat, saison, 1, servis, () => 'toit', source ? [source] : [], () => vieilli);
   const foyers = decors.flatMap(({ racine, couleurDuFeu }) => [...couleurDuFeu ? foyersPoses(foyersDuModele(racine), [new Matrix4()], true, couleurDuFeu) : [], ...vapeursPosees(racine, [new Matrix4()], true)]);
-  const { instances } = await instancier(new Group(), decors.map((d) => ({ ...d, poses: [new Matrix4()] })), servis.fichiers, lire);
+  const { instances } = await instancier(decors.map((d) => ({ ...d, poses: [new Matrix4()] })), servis.fichiers, lire);
   return { foyers, source, maillages: await Promise.all(instances.map(async ({ maillage }) => {
     const place = new Matrix4();
     maillage.getMatrixAt(0, place);
-    maillage.castShadow = maillage.receiveShadow = true;
-    maillage.removeFromParent();
     return { place, dessins: await dessinsDuDecor(maillage, atmosphere, true) };
   })) };
 }
@@ -226,13 +232,15 @@ async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu,
       const liquide = LIQUIDES.has(surface?.matiere), couleur = surface && !liquide ? palette[surface.palette] : undefined;
       const peinte = surface ? await matiereDuKit(base, couleur, imagesDuKit(surface.matiere, couleur !== undefined, fichiers), lire) : base.clone();
       if (!emissifs.has(m)) voirDePres(peinte, surface?.matiere, auFil ? METRES_PAR_MOTIF : 1, auFil);
-      if ((surface?.palette === 'vitre' && !liquide) || surface?.palette === 'metal') refletantes.push(peinte);
-      else if (peinte.roughness < MIROIR) {
+      const miroir = (surface?.palette === 'vitre' && !liquide) || surface?.palette === 'metal';
+      if (!miroir && peinte.roughness < MIROIR) {
         peinte.envMapIntensity = abrite ? 0.03 : 0.3;
         // Sous un toit, la lumière des murs blanchirait un liquide lisse.
         if (abrite && liquide) peinte.roughness = 0.5;
-        refletantes.push(peinte);
+        peinte.userData.miroir = true;
       }
+      if (miroir) peinte.userData.miroir = true;
+      if (peinte.userData.miroir) refletantes.push(peinte);
       if (vieilli && !emissifs.has(m)) {
         peinte.color.multiply(VIEILLI);
         salir(peinte);
