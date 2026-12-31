@@ -565,6 +565,8 @@ Table : MSRC 40 l.276-295
 
 #### Marchandises › Prix de base des denrées de Tilée
 
+Agrumes, olives et poisson salé peuvent remplacer les vivres, et la pierre le métal, là où un bien est disponible. (AA 22 l.88)
+
 | CO pour 10 Enc | Print. | Été | Aut. | Hiver |
 |---|---|---|---|---|
 | Agrumes | 3 | 1 | 0,5 | 1 |
@@ -572,7 +574,7 @@ Table : MSRC 40 l.276-295
 | Pierre | 5 | 5 | 5 | 5 |
 | Poisson salé | 0,5 | 0,3 | 0,5 | 1 |
 
-Agrumes, olives et poisson salé peuvent remplacer les vivres, et la pierre le métal, là où un bien est disponible. (AA 22 l.88, AA 22 l.92-97)
+(AA 22 l.92-97)
 
 #### Marchandises › Vin et eau-de-vie
 
