@@ -389,6 +389,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ],
   consommableSansObjet: [{ qui: HILDA, objet: DAGUE, sansObjet: { op: 'augmentWeapon' } }],
   preparationRequise: [{ prerequis: 'planned' }, { prerequis: 'scouted' }],
+  combattantsSansPlace: [{ qui: [HILDA, MULE] }],
   postedCannot: [{ qui: [HILDA, MULE], action: CALFATAGE }],
   bourseDuHerosInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   piedATerreRequis: [{ action: { id: 'pied-a-terre' } }],

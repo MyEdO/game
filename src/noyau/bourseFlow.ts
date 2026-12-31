@@ -258,14 +258,18 @@ export function resoudreLePrix(s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix
  *  `preneurId` quand il est donné, sinon le meneur du monde (`meneurDuMonde`). MyEdO/game#5468 */
 export const prixHorsChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix, preneurId?: string): PrixResolu => resoudreLePrix(s, prix, preneurId ?? meneurDuMonde(s)?.id);
 
+/** La compagnie qui paie la cotisation `cotisation`, celle du premier héros qu'elle nomme (`porteurDuFlow`) ; absente, celle du groupe. */
+const compagnieQuiPaie = (s: EtatDesCompagniesEtPlaces, cotisation: Cotisation | undefined): IdDeCompagnie | undefined =>
+  (typeof cotisation !== 'object' ? undefined : 'compagnie' in cotisation ? cotisation.compagnie : porteurDuFlow(s, idsNommes(cotisation)[0])?.compagnie);
+
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
- *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
+ *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu de la compagnie qui paie (`compagnieQuiPaie`) ne tient pas
  *  (`refusDuFret`) ; `null` s'il se paie. */
 export function refusDuPrix(s: Jeu & EtatDuFret, prix: PrixResolu): RaisonDuRefus | null {
   const porteurs = porteursDeLaCotisation(s, prix.cotisation, 'objets');
   const refus = porteurs.length ? refusDuMontant(s, prix.montant, prix.cotisation) : { motif: 'prixSansPayeur' as const };
   if (refus) return refus;
-  return prix.objets.map((o) => refusDesObjets(s, porteurs, o)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
+  return prix.objets.map((o) => refusDesObjets(s, porteurs, o)).find((r) => r !== null) ?? refusDuFret(s, prix.fret, compagnieQuiPaie(s, prix.cotisation));
 }
 
 /** Paie le prix résolu, son montant, ses objets (le journal dit le fait d'argent et de possession de chaque payeur, sous
@@ -276,7 +280,7 @@ export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: Source
   const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
   if (debits) get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, source));
   for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation, 'objets'), o, source));
-  return prendreLeFret(get, set, prix.fret);
+  return prendreLeFret(get, set, prix.fret, compagnieQuiPaie(get(), prix.cotisation));
 }
 
 /** Ce que l'étape d'un nœud `choix` porte de son prix, sérialisable. */

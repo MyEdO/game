@@ -12,6 +12,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { porteurParId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/advantagePool';
+import { frappeEnRetourDue } from './combat/oups';
 import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
@@ -149,7 +150,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const auJet = res && coupAApplique(res, grapple, cible);
   const coup = auJet ? coupAuJet(cible, auJet, pd.weapon, attaquant, cat) : null;
   const differe = pd.suite.mode === 'pilotee' ? avantageDiffere(pd.suite.pa) : !!pd.suite.coup.deferAttackerAdvantage;
-  const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, cible, grapple, differe) : [];
+  const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, cible, grapple, differe, frappeEnRetourDue(s, attaquant, cible, { weapon: pd.weapon, res, suite: { riposte: pd.riposte, reaction: pd.shieldReaction } })) : [];
   const ligne = res || pd.renonce ? null : ligneDu(pd.mode);
   const choisie = pd.mode === 'substituee'
     ? enCompetence(garanti(pd.competenceSubstituee, defenseur.id, 'Compétence substituée'))

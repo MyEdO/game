@@ -233,7 +233,7 @@ describe('une scène construite', () => {
   it('au second abordage, sa scène de même id ne garde ni les morts ni les blessés du premier', () => {
     banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
     s().lancerLaScene(AILLEURS);
-    const abordage = () => s().entrerDansLaScene(sceneDesPnj('abordage-generique'));
+    const abordage = () => s().entrerDansLaScene(sceneDesPnj('abordage'));
     abordage();
     const blesse = fiche(RECRUE);
     blesse.wounds.current = 1;

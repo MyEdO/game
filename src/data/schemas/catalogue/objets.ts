@@ -30,18 +30,18 @@ export function qualityInstance(q: QualiteDObjetRef): QualityInstance {
 /** Qualité d'OBJET magique : `capabilities.objetMagique`. ADE II 21 l.212 ; VDM 78 l.13 */
 const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.objetMagique === true;
 
+/** Les qualités de `polarite` et de `subType` qu'aucune magie ne confère (`estQualiteMagique`). LDB 60 l.9-62 ; LDB 62 ; VDM 78 l.11-13 */
+export const qualitesSansMagie = (cat: Catalogue, polarite: QualityData['polarite'], subType: QualityData['subType']): QualityData[] =>
+  collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === polarite && q.subType === subType && !estQualiteMagique(q));
+
 /** LDB 60 l.9-32 ; VDM 78 l.11-13 */
-export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
-  collectionDuCatalogue('qualities', cat)
-    .filter((q) => q.polarite === 'atout' && q.subType === 'objet' && !estQualiteMagique(q))
-    .map((q) => q.id),
-);
+export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['id'][] => qualitesSansMagie(cat, 'atout', 'objet').map((q) => q.id));
 
 /** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les Atouts de Fabrication (`fabricationAtouts`) et
  *  les Défauts d'Objet de la donnée (`qualities.json`). LDB 60 l.9-62, LDB 23 l.76 */
 export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
   atouts: fabricationAtouts(cat),
-  defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet' && !estQualiteMagique(q)).map((q) => q.id),
+  defauts: qualitesSansMagie(cat, 'defaut', 'objet').map((q) => q.id),
 }));
 
 /** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`, hors des runes naines

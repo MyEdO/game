@@ -67,15 +67,24 @@ describe('fin de rencontre — l’éjection ne survit pas au combat (LDB 17 l.3
   it('le joueur dont le héros a quitté la rencontre est ATTENDU à la nuit de repos (quorum)', () => {
     combatAvecEjecte();
     finalizeBattle(banc.getState, banc.setState);
+    banc.setState((s) => ({ battle: { ...s.battle!, over: { groupe: 'victoire' } } }));
     expect(siegesRequis(banc.getState()), 'le siège du héros éjecté n’est plus attendu').toEqual([0, 1]);
     expect(quorumAtteint(banc.getState(), { 0: true }), 'la nuit part sans l’accord du siège 1').toBe(false);
     expect(quorumAtteint(banc.getState(), { 0: true, 1: true })).toBe(true);
+  });
+
+  it('mort ou sorti EN COMBAT, sa copie du groupe encore debout, un héros ne retient plus son siège (MyEdO/game#4879)', () => {
+    combatAvecEjecte();
+    expect(siegesRequis(banc.getState())).toEqual([0]);
+    Object.assign(banc.getState().battle!.combatants[1], { outOfRencontre: false, dead: true });
+    expect([partyHero('h2').dead ?? false, siegesRequis(banc.getState())]).toEqual([false, [0]]);
   });
 
   it('un héros MORT ne retient pas la nuit (le quorum n’attend que les héros en jeu)', () => {
     combatAvecEjecte();
     banc.getState().battle!.combatants[1].dead = true;
     finalizeBattle(banc.getState, banc.setState);
+    banc.setState((s) => ({ battle: { ...s.battle!, over: { groupe: 'victoire' } } }));
     expect(siegesRequis(banc.getState())).toEqual([0]);
   });
 });

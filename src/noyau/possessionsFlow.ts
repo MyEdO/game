@@ -23,6 +23,8 @@ import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingC
 import type { Get, Set } from './flowTypes';
 import { betesAdmises, betesAttelees, resteSurPlace, vehiculesDeRoute, type VehiculePossede } from './attelage';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire, partyLandPossessions } from './carriers';
+import type { IdDeCompagnie } from './designations';
+import { lieuDuFret } from './etatsDesLieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
@@ -501,9 +503,9 @@ export function creerActionsDesPossessions(get: Get, set: Set) {
  *  `cleDeDe(i, 'coque')`, posé dans `des`) ≤ `chance` (`perdreLeNavireDeCampagne` ; une Possession navire avec ce qu'elle
  *  embarque, `detruireLaPossession`) ; ou la demande du premier dé manquant. Sans position, rien. Lustria 87 l.35 ; #6877 */
 export function sinistrerLesCoques(
-  get: Get, set: Set, chance: number, des: ReadonlyMap<string, number> | undefined, source: SourceDuFait | undefined,
+  get: Get, set: Set, chance: number, des: ReadonlyMap<string, number> | undefined, source: SourceDuFait | undefined, compagnie?: IdDeCompagnie,
 ): EntreeDuJournal[] | DemandeDe {
-  const lieu = positionDuGroupe(get())?.lieu;
+  const lieu = lieuDuFret(get(), compagnie);
   if (lieu === undefined) return [];
   const cat = catalogueDu(get());
   const coques = coquesAQuai(get(), lieu).map((c) => ({ c, nom: 'vessel' in c ? nomDuNavire(c.vessel, cat) : dataLabel(possessionLabel(c.possession, cat)) }));

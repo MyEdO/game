@@ -43,6 +43,7 @@ import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { apercoit, demasquer } from '../../engine/perception';
 import { bandeDe, campOf, relationBetween } from '../../engine/relations';
+import { assautDuCamp } from '../blocs';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
 import { weaponWithAmmo, loadedAmmo, munitionDuCoup, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
@@ -315,7 +316,7 @@ export function banRangedActive(battle: BattleState | null | undefined): boolean
  *  de l'IA. Rien n'est dérivé d'un autre champ, ni de `victoryCondition`, ni de la présence d'une structure dans la
  *  scène. MyEdO/game#7566 */
 export function assiege(battle: BattleState, c: Combatant): boolean {
-  return battle.siege !== undefined && bandeDe(c) === battle.siege;
+  return battle.siege !== undefined && assautDuCamp(battle, battle.siege, bandeDe(c));
 }
 
 function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: Combatant[], cat: Catalogue): boolean {

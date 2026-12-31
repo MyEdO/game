@@ -2105,6 +2105,16 @@ export function renvoyerLesHeros(
   return null;
 }
 
+/** La possession `p` de `partant` passée à `heritier`, l'armure qu'elle porte restée faite pour son propriétaire d'avant ; `null` : liée à
+ *  son maître (`estLieeAuMaitre`), elle ne survit pas à son départ. PUR. ADE3 22 l.11 ; ADE3 70 l.49 ; AA 70 l.21 */
+export function leguerLaPossession(p: Possession, partant: Combatant, heritier: string, cat: Catalogue): Possession | null {
+  if (estLieeAuMaitre(p, cat) && !(partant.dead && partageLaVie(p, cat))) return null;
+  const leguee = estLieeAuMaitre(p, cat) ? sansLeLienDeVie(p, cat) : p;
+  const fidele = p.nature === 'bete' && 'id' in p.ref && entreeDe('creatures', p.ref.id, cat)?.dompteurSeul
+    && traitsDeDressage(profilDeLaBete(p, cat).traits.map((x) => x.id), cat).length > 0;
+  return { ...leguee, ...(fidele ? { dompteurId: p.dompteurId ?? partant.id } : {}), ownerId: heritier, items: p.items.map((i) => quitterSonPorteur(i, partant, cat)) };
+}
+
 /** Le renvoi des héros des `places` de la compagnie `compagnie` : bourses et possessions à ses vivants (`renvoyerLeHeros`,
  *  `renvoyerLesHeros`), sauf celles d'un franc-tireur et de qui tient sa bourse (`tientSaBourse`), qu'il emporte ; hérite qui porte le pot (`porteursDuPot`). MyEdO/game#5215 ; MyEdO/game#7875 */
 function patchDuRenvoi(
@@ -2132,17 +2142,10 @@ function patchDuRenvoi(
     ...retrait,
     // La compagnie du groupe qui perd son dernier vivant se refonde : sa richesse de départ lui est due à nouveau. MyEdO/game#5202
     ...(doyen || compagnie !== s.compagnieDuGroupe ? {} : { compagnies: avecLaCompagnie(retrait.compagnies, compagnie, ({ richesseVersee: _, ...c }) => c) }),
-    // L'armure que porte la possession léguée reste faite pour son propriétaire d'avant. ADE3 22 l.11
     possessions: s.possessions.flatMap((p) => {
       if (francs.has(p.ownerId)) return [];
       const partant = doyen && places.find((place) => place.heros.id === p.ownerId)?.heros;
-      if (!partant) return [p];
-      if (estLieeAuMaitre(p, s.catalogue) && !(partant.dead && partageLaVie(p, s.catalogue))) return [];
-      const leguee = estLieeAuMaitre(p, s.catalogue) ? sansLeLienDeVie(p, s.catalogue) : p;
-      // AA 70 l.21
-      const fidele = p.nature === 'bete' && 'id' in p.ref && entreeDe('creatures', p.ref.id, s.catalogue)?.dompteurSeul
-        && traitsDeDressage(profilDeLaBete(p, s.catalogue).traits.map((x) => x.id), s.catalogue).length > 0;
-      return [{ ...leguee, ...(fidele ? { dompteurId: p.dompteurId ?? partant.id } : {}), ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) }];
+      return partant ? leguerLaPossession(p, partant, doyen.id, s.catalogue) ?? [] : [p];
     }),
   };
 }

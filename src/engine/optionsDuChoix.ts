@@ -7,6 +7,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { specLabel } from '../data/schemas/catalogue/libelles';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { qualitesSansMagie } from '../data/schemas/catalogue/objets';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { garanti } from '../lib/garanti';
@@ -76,10 +77,10 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
         && (!source.avec || hasQuality(i, source.avec.id, cat)) && (!source.sans || !hasQuality(i, source.sans.id, cat)))
         .map((i) => ({ id: i.uid, label: itemLabel(i, cat) }));
     }
-    case 'atouts': return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'atout' && q.subType === source.subType);
+    case 'atouts': return qualitesSansMagie(cat, 'atout', source.subType);
     case 'defauts': {
       const portes = defautsPortes(cible, source, cat);
-      return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === source.subType && portes.has(q.id));
+      return qualitesSansMagie(cat, 'defaut', source.subType).filter((q) => portes.has(q.id));
     }
     case 'competences': return collectionDuCatalogue('skills', cat).filter((s) => pratique(cible, s.id, cat));
     case 'rangees': return rangeesProposees(source, cible, cat);

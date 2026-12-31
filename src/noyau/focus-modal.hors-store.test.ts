@@ -15,6 +15,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { buildAiInput } from './combat/vueIA';
+import { isImportantEvent } from './combatLog';
 
 /** Sort d'Arcane de la fixture, à NI 7. */
 const SORT = 'sort-a-focaliser-de-la-fixture';
@@ -105,6 +106,9 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.131-135)', () => {
     avanceEtapeCascade(banc.getState);
     expect(focusDe(H.id)?.spell).toBe(SORT);
     expect(banc.getState().battle!.acted).toBe(true);
+    const fort = banc.getState().battle!.log.filter((e) => e.kind === 'focalisation');
+    expect(fort.length, 'la conséquence est un temps fort (MyEdO/game#6824)').toBeGreaterThan(0);
+    expect(fort.every((e) => isImportantEvent(e, CAT))).toBe(true);
   });
 
   it('l’ennemi dont l’IA focalise ouvre l’étape, la joue sans siège, et son tour se poursuit (LDB 46 l.131-135)', () => {

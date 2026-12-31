@@ -22,6 +22,7 @@ import { magieDeLaScene } from './monde/registreDesScenes';
 import { lieuxALaRonde } from './milieuxDeLaCarte';
 import { cadreDe, lieuDuGroupe, noeudsDuCadre, nomDuLieu } from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { acteursEnJeu } from './monde/combatants';
 
 /** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `radiusM`. TT 11 l.444 */
 function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
@@ -127,7 +128,7 @@ function siteDeLActivite(etat: Pick<Jeu, 'interlude'> & { readonly catalogue?: C
 export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos' | 'gameTime'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {
   const magie = sceneDuLieu(etat)?.magie, declare = magie ?? siteDeLActivite(etat, lanceur) ?? {}, saturationLevelId = magie && palierDuLieu(magie, etat.gameTime, catalogueDu(etat));
   const lieu = declare.phenomena ? { ...declare, ...(saturationLevelId === undefined ? {} : { saturationLevelId }), phenomena: declare.phenomena.filter((o) => phenomeneEnCours(o, etat.gameTime) && dansSonRayon(etat, o, lanceur)) } : declare;
-  const presents = etat.battle?.combatants ?? etat.party;
+  const presents = acteursEnJeu(etat);
   const effets = [
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),
     ...presents.flatMap((c) => effetsAgissants(c).filter((e) => e.phenomene?.auLieu)),

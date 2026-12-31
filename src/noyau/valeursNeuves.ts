@@ -464,7 +464,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
     case 'detruireLObjet': return { op: 'detruireLObjet', vise: 'armeVisee' };
     case 'disarm': return { op: 'disarm' };
-    case 'handGate': return { op: 'handGate' };
+    case 'handGate': return { op: 'handGate', tantQue: { id: '' } };
     case 'senseLoss': return { op: 'senseLoss', sense: 'vue' };
     case 'loseTurn': return { op: 'loseTurn' };
     case 'removeShipPoste': return { op: 'removeShipPoste', familles: ['canon'] };

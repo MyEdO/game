@@ -115,8 +115,8 @@ export const OPS_DE_LA_SCENE = {
     target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), passive: [{ op: 'concevoir' }], ...(source ? { source } : {}), ...traceDuLancement(ctx) }];
     sortie.push(...(ctx.onConception?.(target) ?? []));
   },
-  poserLEtatDuLieu: (o, { ctx, sujets, sortie }) => {
-    sortie.push(...(ctx.onEtatDuLieu?.(o, Math.max(0, formuleDuCtx(o.duration.n, sujets, ctx))) ?? []));
+  poserLEtatDuLieu: (o, { target, ctx, sujets, sortie }) => {
+    sortie.push(...(ctx.onEtatDuLieu?.(o, Math.max(0, formuleDuCtx(o.duration.n, sujets, ctx)), target) ?? []));
   },
   reveler: (o, { target, ctx, cat, sujets, source, sortie }) => {
     const { quoi } = o;

@@ -487,10 +487,8 @@ export function deitySkills(dieu: string | undefined, cat: Catalogue = catalogue
   return dieu ? garanti(entreeDe('gods', dieu, cat), dieu, 'dieu').associatedSkills : [];
 }
 
-/** VERROU de Péché du culte (MDG 53 l.5 : « Stromfels retire à un suivant la capacité d'utiliser le
- *  Talent *Invocation* s'il possède au moins deux Points de Péché et celle d'utiliser le Talent *Béni*
- *  s'il possède au moins cinq Points de Péché ») — GÉNÉRIQUE : lit `GodData.sinLocks` du culte du
- *  prêtre (par famille de la Prière tentée). Renvoie le seuil franchi (message de refus), sinon null. */
+/** Le verrou de Péché que le culte du prêtre `c` met à la famille de la Prière `spell` (`GodData.sinLocks`), son seuil franchi ;
+ *  `null` sans lui. MDG 53 l.5 */
 export function prayerSinLock(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): { famille: 'beni' | 'invocation'; threshold: number; cult: string } | null {
   const fam = spell.famille;
   if (fam !== 'beni' && fam !== 'invocation') return null;

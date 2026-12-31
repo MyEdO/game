@@ -6572,6 +6572,35 @@
     }
   },
   {
+    "id": "vomi-de-saumure",
+    "type": "traits",
+    "label": "Vomi de saumure",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mutation-du-chaos-buveur-de-saumure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0845ba4110f89c0c"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 55
+    },
+    "grantsManeuvers": [
+      {
+        "id": "vomi-de-saumure"
+      }
+    ],
+    "attaque": true
+  },
+  {
     "id": "marque-de-tzeentch",
     "type": "traits",
     "label": "Marque de Tzeentch",

@@ -45,6 +45,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['regard-petrifiant', 'attaque-Action (creatureAttacks.ts + combat/)'],
   ['vomissement', 'attaque de zone (creatureAttacks.ts + combat/)'],
   ['vomi-bileux', 'attaque de zone (creatureAttacks.ts + combat/)'],
+  ['vomi-de-saumure', 'attaque de zone (creatureAttacks.ts + combat/)'],
   ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combat/)'],
   ['sablier-brise', 'marqueur lu par la condition `ouverte` du Sablier de Shyish (`maneuvers.json`) ; VDM 80 l.59'],
   ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combat/)'],

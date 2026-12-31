@@ -140,9 +140,10 @@ describe('Le choix se fait au lancer, une fois', () => {
     expect(ficheDuPorteur(banc.getState(), 'c')?.talents.map((x) => x.libelle)).toEqual(['Sans peur (Gorthag)']);
   });
 
-  it('Forge de Chamon : chaque Atout d’objet, et les seuls Défauts que l’arme tenue porte', () => {
+  /** MUTATION : `estQualiteMagique` ôtée de `qualitesSansMagie` (`schemas/catalogue/objets.ts`) : rouge. */
+  it('Forge de Chamon : chaque Atout de Fabrication, jamais un enchantement ni une rune, et les seuls Défauts que l’arme tenue porte (LDB 60 l.9-32)', () => {
     const { lancer, jouer, qui } = auCombat(armer());
-    const atouts = collectionDuCatalogue('qualities', CAT).filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => `atout/${q.id}`);
+    const atouts = ['atout/leger', 'atout/pratique', 'atout/raffine', 'atout/solide'];
     expect(lancer('forge-de-chamon', 'c').map((o) => o.id)).toEqual(atouts);
     jouer('forge-de-chamon', 'c', 'atout/pratique');
     expect(qui('c').weapons?.[0].qualities?.map((q) => q.id)).toContain('pratique');

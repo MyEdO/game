@@ -1,11 +1,9 @@
 import type { PorteeDeCotisation } from '../../data/schemas/grammaire/mecanique/valeursDOp';
-import type { Jeu, PosteDuBord } from '../etat';
-import type { Get, Set as SetFn } from '../flowTypes';
+import type { Jeu } from '../etat';
 import type { Combatant } from '../../engine/types';
 import { estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { posteDuMembre, shipboardSouls } from '../shipCrew';
-import type { PorteurABord } from '../shipCrew';
+import { shipboardSouls, tousLesGensDuBord, type MembreEmbarque } from '../registresDuBord';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { membresDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
@@ -13,7 +11,7 @@ import type { EffectOp } from '../../engine/flowCore';
 import { referentDeScene } from '../navireOps';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
-import { equipageABord } from './equipage';
+import { garanti } from '../../lib/garanti';
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
 export const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
@@ -55,9 +53,9 @@ export function amesDuBord(s: Jeu, heros: readonly Combatant[]): number {
   return heros.length + crew + troupe;
 }
 
-/** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
- *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 79 l.65, l.69 ; MDG 72 l.11 */
-export function membreTire(get: Get, set: SetFn, face: number, heros: readonly Combatant[]): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
+/** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou l'un des gens du bord
+ *  (`tousLesGensDuBord`). MDG 79 l.65, l.69 ; MDG 72 l.11 */
+export function membreTire(s: Jeu, face: number, heros: readonly Combatant[]): { heros: Combatant } | { membre: MembreEmbarque } {
   return face <= heros.length ? { heros: heros[face - 1] }
-    : { equipage: equipageABord(get, set), poste: posteDuMembre(get(), face - 1 - heros.length) };
+    : { membre: garanti(tousLesGensDuBord(s)[face - 1 - heros.length], face, 'membre du bord tiré') };
 }

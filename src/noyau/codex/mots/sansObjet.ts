@@ -151,7 +151,6 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'bourseIntacte': return t('if.noPurseEvent');
     case 'etatPendantLEtape': return t('sansObjet.etatPendantLEtape', { name, etat: refLabel('etats', r.etat, undefined, cat), activite: r.activite });
     case 'sansRumeurNeuve': return t('sansObjet.sansRumeurNeuve', { name });
-    case 'marinSansFiche': return t('sansObjet.marinSansFiche', { name });
     case 'chuteSansDegat': return t('fall.jumpSafe', { name });
     case 'evenementDePortEcarte': return r.cause === 'relacheRefusee' ? t('sv.relacheRefusee', { label: name }) : t('sv.portTropGrand', { label: name, taille: r.tailleMax });
   }
