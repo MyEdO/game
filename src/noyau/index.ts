@@ -1028,7 +1028,7 @@ export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue,
 export type { AfficheEnVue } from './recrutement';
 export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
-export { coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
+export { coutDeReparation, estUneRarete, objetsAReparer, prixDAchat } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
@@ -1047,7 +1047,6 @@ export {
   tenusALInterieur,
   servicesDuLieu,
 } from './lieuFlow';
-export { estUneRarete } from './merchantFlow';
 export { offresDuLot } from './etalLotFlow';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
 export { arriveLieutenant, chefDeBande, lieutenantsDe, porteursDuPot, rangsDeLaBande, sansCommandement, type RangDuMembre } from './lieutenants';
