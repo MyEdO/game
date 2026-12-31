@@ -106,9 +106,10 @@ test('plafond de charge : une borne canonique conserve les demandes inférieures
 })
 
 
-test('plafond mono : min(4, cœurs − 1), plancher 1 — la CI 4 vCPU sert 3 workers', () => {
-  assert.equal(maxWorkersMono(4), 3)
-  assert.deepEqual(bornesWorkers([], 4), ['--maxWorkers=3'])
+test('plafond mono : quatre workers dès quatre cœurs, un cœur gardé au lanceur en deçà, plancher 1', () => {
+  assert.equal(maxWorkersMono(4), 4)
+  assert.deepEqual(bornesWorkers([], 4), ['--maxWorkers=4'])
+  assert.equal(maxWorkersMono(3), 2)
   assert.equal(maxWorkersMono(5), 4)
   assert.equal(maxWorkersMono(16), 4)
   assert.equal(maxWorkersMono(2), 1)
