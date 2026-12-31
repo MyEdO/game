@@ -181,6 +181,10 @@ describe('la fenêtre où un dé se joue', () => {
     const enBulle = document.querySelector<HTMLElement>('.gs-issue')!.dataset.bulle!.includes(compte);
     expect([document.querySelector('.gs-jet')!.textContent!.includes(compte), enBulle, dit('.gs-puces')]).toEqual([enPhrase, !enPhrase, 'Blessures −5']);
   });
+  it.each([['une frappe', { id: 'jet' }, [ligne('cible', 'Cible : Ratichon')], true], ['une Défense', { id: 'defense/jet' }, [ligne('cible', 'Cible : Anna')], false], ['un Test de Résistance', { id: 'jet' }, [], false]])('%s : le jet se dit celui d’un coup porté, ou non', (_quoi, leJet, lignesDuCoup, auCoup) => {
+    auDe(leJet, { 'fenetre.corps': [jet(leJet), ...lignesDuCoup] });
+    expect(document.querySelector('.gs-jet')!.classList.contains('au-coup')).toBe(auCoup);
+  });
   it('plusieurs au même Test : l’origine et les issues une fois, une ligne chacun avec sa Chance, un seul geste pour tous les dés', () => {
     const rangees = [jet({ id: 'jets/0/0', reserves: [] }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', reserves: [{ id: 'chance', libelle: 'Chance', valeur: '2' }] as never })];
     const sien = bouton('jetInfluencer/avantage/r', 'Avantage', 'jetInfluencer', ['cascadeEnBande', 'r']), tous = bouton('jetLancer@cascadeEnBande*', 'Tout lancer', 'jetLancer', ['cascadeEnBande'], { focus: true });

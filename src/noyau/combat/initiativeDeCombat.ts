@@ -19,6 +19,7 @@ import { touchActors } from '../combatOrParty';
 import { aSonTour, comparerLesRangs, initiativeDue } from '../combatSetup';
 import { isMerScene } from '../monde/scene';
 import { batailleEnCours } from '../objectifDeBataille';
+import { siegeDuCombattant } from '../sieges';
 import { rentrerDansLOrdre } from './tour';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
 import { estJete, resolveOpposed } from '../../engine/tests';
@@ -130,7 +131,7 @@ export function ouvrirLeDepartage(get: Get, set: SetFn, suite: SuiteDeLInitiativ
   const depart = premierDepartage(groupes, 0, renforts);
   if (!depart) return false;
   const en5e = coeurDeLaPartie(get().catalogue) === '5e';
-  const step = en5e ? etapeOpposee(get, depart) : bandeDAgilite(get, groupes, 0, renforts);
+  const step = en5e ? etapeDAffrontement(get, depart) : bandeDAgilite(get, groupes, 0, renforts);
   return !!step && jouerSousSaSuite(get, set, [step], t('step.departageDInitiative'), suite);
 }
 
@@ -182,6 +183,23 @@ function etapeOpposee(get: Get, d: Departage): BuiltCascadeStep | undefined {
   });
 }
 
+/** Le choix de `vainqueur` : agir avant ou après `vaincu`. CRB 033 l.29 */
+const etapeAvantOuApres = (get: Get, d: Departage, vainqueur: string, vaincu: string): BuiltCascadeStep | undefined => choiceStep({
+  id: `${AVANT_OU_APRES}-${d.rang}`, kind: AVANT_OU_APRES, icon: ICONE, actorId: vainqueur,
+  label: t('step.initiativeAvantApres', { autre: nomDe(enCombat(get, vaincu)) }),
+  options: [{ key: 'avant', label: t('opt.agirAvant') }, { key: 'apres', label: t('opt.agirApres') }],
+  defaultChoice: 'avant',
+  meta: { ...d, vainqueur, differeLaSuite: true },
+});
+
+/** L'affrontement du premier entrant et du membre placé au rang `membre` : un même siège mène les deux, quel que soit le
+ *  vainqueur il choisit, et le Test est sans objet. CRB 033 l.29 */
+function etapeDAffrontement(get: Get, d: Departage): BuiltCascadeStep | undefined {
+  const [membre, entrant] = [d.places[d.membre], d.attente[0]];
+  const siege = siegeDuCombattant(get(), enCombat(get, membre));
+  return siege !== null && siege === siegeDuCombattant(get(), enCombat(get, entrant)) ? etapeAvantOuApres(get, d, membre, entrant) : etapeOpposee(get, d);
+}
+
 /** Le départage `d` dont l'entrant est placé au rang `at` de `places`. M2 de #6968 */
 const place = (d: Departage, at: number): Departage =>
   ({ ...d, places: [...d.places.slice(0, at), d.attente[0], ...d.places.slice(at)], attente: d.attente.slice(1), membre: 0 });
@@ -189,10 +207,10 @@ const place = (d: Departage, at: number): Departage =>
 /** La suite d'un départage dont l'entrant vient d'être placé : l'entrant suivant, sinon le classement du groupe posé dans
  *  l'ordre et le groupe suivant. M2 de #6968 */
 function suiteDuDepartage(get: Get, set: SetFn, d: Departage): BuiltCascadeStep | undefined {
-  if (d.attente.length) return etapeOpposee(get, { ...d, rang: d.rang + 1 });
+  if (d.attente.length) return etapeDAffrontement(get, { ...d, rang: d.rang + 1 });
   poserLeClassement(get, set, d.places);
   const suivant = premierDepartage(groupesAEgalite(get, d.suivants), d.rang + 1, d.renforts);
-  return suivant && etapeOpposee(get, suivant);
+  return suivant && etapeDAffrontement(get, suivant);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -251,14 +269,7 @@ export const TABLES = {
         return rejoue ? { insert: [rejoue] } : undefined;
       }
       const [vainqueur, vaincu] = ordre > 0 ? [deLEntrant.id, duMembre.id] : [duMembre.id, deLEntrant.id];
-      const autre = enCombat(get, vaincu);
-      const choix = choiceStep({
-        id: `${AVANT_OU_APRES}-${d.rang}`, kind: AVANT_OU_APRES, icon: ICONE, actorId: vainqueur,
-        label: t('step.initiativeAvantApres', { autre: nomDe(autre) }),
-        options: [{ key: 'avant', label: t('opt.agirAvant') }, { key: 'apres', label: t('opt.agirApres') }],
-        defaultChoice: 'avant',
-        meta: { ...d, vainqueur, differeLaSuite: true },
-      });
+      const choix = etapeAvantOuApres(get, d, vainqueur, vaincu);
       return choix ? { insert: [choix] } : undefined;
     },
     /** L'entrant passe devant le membre affronté, ou affronte le membre suivant, ou se place après le dernier.
@@ -269,7 +280,7 @@ export const TABLES = {
       const suite = entrantAvant
         ? suiteDuDepartage(get, set, place(d, d.membre))
         : d.membre + 1 < d.places.length
-          ? etapeOpposee(get, { ...d, membre: d.membre + 1, rang: d.rang + 1 })
+          ? etapeDAffrontement(get, { ...d, membre: d.membre + 1, rang: d.rang + 1 })
           : suiteDuDepartage(get, set, place(d, d.places.length));
       return suite ? { insert: [suite] } : undefined;
     },

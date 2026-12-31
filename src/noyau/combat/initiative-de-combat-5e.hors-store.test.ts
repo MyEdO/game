@@ -159,6 +159,12 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     expect({ demande: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ demande: false, ordre: ['h', 'b', 'a'] });
   });
 
+  it('deux combattants d’un même joueur à égalité : il choisit, sans Test', () => {
+    const des = ouvrirLaPhase([pnj('a', 40, { camp: 'groupe' }), pnj('b', 40, { camp: 'groupe' }), pnj('x', 10)], [5, 5, 1]);
+    const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
+    expect({ jets: des.d100(), jouees: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ jets: 0, jouees: true, ordre: ['b', 'a', 'x'] });
+  });
+
   it('une égalité entre deux adversaires se départage sans ouvrir de fenêtre au joueur (MyEdO/game#7540)', () => {
     ouvrirLaPhase([pnj('h', 90, { camp: 'groupe' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
     const jouees = draineEtapes(g);
