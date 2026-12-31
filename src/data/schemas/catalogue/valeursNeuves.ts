@@ -48,7 +48,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'etat': return cond.kind === 'etat' ? cond : { kind: 'etat', etat: '' };
     case 'compare': return cond.kind === 'compare' ? cond : { kind: 'compare', subject: { who: ACTEUR, field: 'woundsCurrent' }, op: '>=', value: 1 };
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
-    case 'maladresse': case 'double': return { kind };
+    case 'maladresse': case 'double': case 'issueReussie': return { kind };
     case 'incantationCritique': return { kind: 'incantationCritique' };
     case 'touches': return cond.kind === 'touches' ? cond : { kind: 'touches', op: '>=', value: 1 };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
@@ -136,6 +136,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     }
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
     case 'forceDuCamp': return cond.kind === kind ? cond : { kind, camp: 'ennemis', atOrBelowPercent: 50 };
+    case 'deDuTest': return cond.kind === kind ? cond : { kind, value: 1 };
+    case 'faitDeBataille': return cond.kind === kind ? cond : { kind, fait: 'combatWon' };
     case 'lieuTenu': return cond.kind === kind ? cond : { kind, camp: 'groupe', zone: { id: '' }, rounds: 1 };
     case 'surLesEaux': return cond.kind === kind ? cond : { kind };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };

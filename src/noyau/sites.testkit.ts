@@ -5,6 +5,7 @@
  * les ruines à site, à 4 km à pied.
  * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
+import { doffice, EXTENUE, resolution, si } from '../engine/resolution.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -12,6 +13,7 @@ import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { rangeesDesSites, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import { rangee } from '../data/schemas/defs/lieux/sites';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ActivityDef } from '../engine/activities';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -54,21 +56,23 @@ const SOURCE = { book: 'lustria', page: 208 } as const;
 const ADRESSE = adresseDeTest(SOURCE.book);
 const PERCEPTION = { skill: { id: 'perception' }, difficulty: 'complexe' } as const;
 const ENJEU = { stake: 'Une trouvaille.', stakeForm: 'descripteur' } as const;
-const donne = (id: string) => ({ op: 'giveTrapping', objet: { id } }) as const;
+const donne = (...ids: string[]): GameOp[] => ids.map((id) => ({ op: 'giveTrapping', objet: { id } }) as GameOp);
+/** Ce que donne la fouille sans Test. */
+const TROUVAILLES = donne(OBJETS.or, OBJETS.stele, OBJETS.plaque);
 
 const activite = (id: string, champs: Partial<ActivityDef>): ActivityDef => ({
   id, type: 'activities', label: id, icon: 'interface/rechercher', contexts: [], source: SOURCE, rule: { id: REGLE_DU_SITE, type: 'regle' }, ...champs,
 } as ActivityDef);
 
 const ACTIVITES: ActivityDef[] = [
-  activite(FOUILLES.defense, { ...ENJEU, test: PERCEPTION, defense: 1, failExtenue: true } as Partial<ActivityDef>),
-  activite(FOUILLES.poursuite, { ...ENJEU, test: PERCEPTION, poursuite: { prises: [OBJETS.or] }, failExtenue: true } as Partial<ActivityDef>),
-  activite(FOUILLES.expedition, { ...ENJEU, test: PERCEPTION, poursuite: { prises: [OBJETS.plaque], expedition: true } } as Partial<ActivityDef>),
-  activite(FOUILLES.assaut, { ...ENJEU, test: PERCEPTION, poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
-  activite(FOUILLES.sansTest, { reussite: [donne(OBJETS.or), donne(OBJETS.stele), donne(OBJETS.plaque)] }),
-  activite(FOUILLES.aTest, { ...ENJEU, test: PERCEPTION, jours: 1, reussite: [donne(OBJETS.or)], issues: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
-  activite(FOUILLES.aTestRepetable, { ...ENJEU, test: PERCEPTION, jours: 1, reussite: [donne(OBJETS.or)] } as Partial<ActivityDef>),
-  activite(FOUILLES.dePiste, { ...ENJEU, test: PERCEPTION, reussite: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
+  activite(FOUILLES.defense, { ...ENJEU, resolution: resolution(PERCEPTION, [], [[EXTENUE]]), defense: 1 }),
+  activite(FOUILLES.poursuite, { ...ENJEU, resolution: resolution(PERCEPTION, [], [[EXTENUE]]), poursuite: { prises: [OBJETS.or] } } as Partial<ActivityDef>),
+  activite(FOUILLES.expedition, { ...ENJEU, resolution: resolution(PERCEPTION), poursuite: { prises: [OBJETS.plaque], expedition: true } } as Partial<ActivityDef>),
+  activite(FOUILLES.assaut, { ...ENJEU, resolution: resolution(PERCEPTION), poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
+  activite(FOUILLES.sansTest, { resolution: doffice(TROUVAILLES) }),
+  activite(FOUILLES.aTest, { ...ENJEU, jours: 1, resolution: resolution(PERCEPTION, [donne(OBJETS.or), si({ kind: 'deDuTest', value: 1 }, donne(OBJETS.stele))]) } as Partial<ActivityDef>),
+  activite(FOUILLES.aTestRepetable, { ...ENJEU, jours: 1, resolution: resolution(PERCEPTION, [donne(OBJETS.or)]) } as Partial<ActivityDef>),
+  activite(FOUILLES.dePiste, { ...ENJEU, resolution: resolution(PERCEPTION, [[{ op: 'money', montant: { brass: 12 } }]]) } as Partial<ActivityDef>),
 ];
 
 const objet = (id: string, consequence: string) => ({
@@ -91,6 +95,12 @@ export function poserLesRangees(suivant: (rangees: RangeeDeSite[]) => readonly u
     id: TABLE_DES_RUINES, type: 'sites', label: 'Ruines de fixture', source: SOURCE, borneHauteOuverte: true, die: { n: 1, sides: 100 },
     entries: rangeesDeFixture(suivant(rangeesDesSites(catalogueDuProcessus()).map((r) => r.rangee))),
   }]);
+}
+
+/** Pose, sur la fouille sans Test, une trouvaille qui expose en plus à la Corruption, pour les tests du fichier. */
+export function poserLaTrouvailleQuiCorrompt(): void {
+  poserLeDataset('activities', (livre) => livre.map((a) => ((a.id as string) === FOUILLES.sansTest
+    ? { ...a, ...ENJEU, resolution: doffice(TROUVAILLES, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }]) } as typeof a : a)));
 }
 
 /** Pose les règles que désignent les Activités de la table des sites de fixture, ses Activités, ses objets et leurs

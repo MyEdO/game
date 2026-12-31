@@ -5,7 +5,8 @@
  * groupe et une compagnie du tour y passent par les mêmes fonctions. EDOC 054 l.16 ; DSLF 116 l.5-7 ; DSLF 117 l.13-16 ; DSLF 119 l.7-55
  */
 import { activityById, type ActivityDef, type TravelActivityResult } from '../engine/activities';
-import { aggregateActivityOutcomes, fourrageDe, pireConsequence, guidesInferes, issueDuBilan } from '../engine/postesDEtape';
+import { aggregateActivityOutcomes, bilanDeLActivite, fourrageDe, guidesInferes } from '../engine/postesDEtape';
+import { issueAnnoncee, pireIssue } from '../engine/resolutionDActivite';
 import { aubeApresNuits, dayIndex } from '../engine/clock';
 import { difficulteDeContraction } from '../engine/disease';
 import { expositionDue } from '../engine/expositionDeMaladie';
@@ -160,10 +161,8 @@ function acquisDeLaVeille(s: JeuAuCatalogue): { flow: Flow; label: ActivityDef['
   const camp = aggregateActivityOutcomes(juges).retenus.campMonte;
   const carte = carteDuCamp(s, plan, juges);
   const de = (r: Pick<TravelActivityResult, 'actorId'> | undefined) => (r && porteurParId(s, r.actorId)) ?? referentDesVoyageurs(s, 'groupe');
-  const nuits = activitesDuCamp(s, plan, stage.weather).filter((def) => def.stageOutcome === 'campMonte').flatMap((def) => {
-    const pire = pireConsequence(def);
-    return (camp?.success ? camp.consequences ?? [] : pire ? [pire] : []).map((flow) => ({ flow, label: def.label, porteur: de(camp) }));
-  });
+  const nuits = activitesDuCamp(s, plan, stage.weather).filter((def) => issueAnnoncee(def, s.catalogue).etape === 'campMonte')
+    .flatMap((def) => (camp?.success ? camp.consequences ?? [] : pireIssue(def, s.catalogue).suites).map((flow) => ({ flow, label: def.label, porteur: de(camp) })));
   const cartes = carte ? (carte.consequences ?? []).map((flow) => ({ flow, label: garanti(activityById(carte.activityId, s.catalogue), carte.activityId, 'Activité de la carte').label, porteur: de(carte) })) : [];
   return [...nuits, ...cartes];
 }
@@ -210,7 +209,7 @@ type MomentDuSupplement = 'supplement' | 'camp';
 
 /** Les Activités offertes aux `voyageurs` au `moment` de l'Étape `stage` du trajet `plan`. EDOC 054 l.16 ; DSLF 116 l.5 */
 const activitesEnPlus = (s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, moment: MomentDuSupplement, plan: TrajetDEtape, stage: StageContext, prises: readonly string[] = []): ActivityDef[] =>
-  (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, voyageurs, plan, stage.weather, s.catalogue).filter((def) => !issueDuBilan(def)));
+  (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, voyageurs, plan, stage.weather, s.catalogue).filter((def) => !bilanDeLActivite(def, s.catalogue)));
 
 /** L'Activité que nomme la clé d'option `choix` (`cleDuPoste`). */
 const activiteDuChoix = (choix: string): string => choix.split(':')[0];
@@ -416,7 +415,7 @@ export const TABLES = {
       const manques = (step.participants ?? []).filter((p) => !p.result?.success).map((p) => p.id);
       const rates = manques.map((id): TravelActivityResult => {
         const def = garanti(activityById(activiteDuChoix(choix[heros.indexOf(id)]), get().catalogue), id, 'Activité éprouvée');
-        return { activityId: def.id, actorId: id, sl: 0, success: false, ops: [], extenue: false, stageOutcome: def.stageOutcome };
+        return { activityId: def.id, actorId: id, sl: 0, success: false, ops: [], auNavire: [], stageOutcome: issueAnnoncee(def, get().catalogue).etape };
       });
       ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, results: [...e.stage.results, ...rates] } } : e));
       return { insert: bandeSupplementaire(get, moment, voyageurs, heros, choix.map((c, k) => (manques.includes(heros[k]) ? RENONCER : c))) };

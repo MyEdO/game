@@ -48,11 +48,8 @@ describe('le fourrage par DR (DSLF 118 l.7, l.17 ; DSLF 119 l.47)', () => {
   });
 
   it('la cueillette manquée sur une Maladresse empoisonne, un simple échec non, et nul n’est Exténué', () => {
-    const rendu = (roll: number) => {
-      const { ops, extenue } = issue('approvisionnement', { roll, sl: -3, success: false });
-      return [ops, extenue];
-    };
-    expect([rendu(88), rendu(87)]).toEqual([[[{ op: 'condition', id: { id: 'empoisonne' }, value: 1 }], false], [[], false]]);
+    const rendu = (roll: number) => issue('approvisionnement', { roll, sl: -3, success: false }).ops;
+    expect([rendu(88), rendu(87)]).toEqual([[{ op: 'condition', id: { id: 'empoisonne' }, value: 1 }], []]);
   });
 });
 

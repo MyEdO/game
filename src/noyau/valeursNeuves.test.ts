@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
@@ -52,11 +53,11 @@ const CAT = catalogueDeTest({
   },
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' },
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }),
     poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, count: 1 }], source,
   }, {
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, fourrage: 'chasse', source,
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }), fourrage: 'chasse', source,
   }],
   'stations.json': [{ id: 'station-de-l-atelier', type: 'stations', label: 'Station de l’atelier', desc: 'Station de test.', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],

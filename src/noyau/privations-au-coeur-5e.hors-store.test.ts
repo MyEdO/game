@@ -1,4 +1,5 @@
 /** CRB 037 l.63-67 et CRB 038 l.210, LDB 18 l.336-340 */
+import { resolution } from '../engine/resolution.testkit';
 import { garanti } from '../lib/garanti';
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -129,7 +130,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.137 ; CRB 021 l.620)', () => {
   /** EDOC 053 l.19 ; LDB 09 l.558 */
   const FOURRAGE = {
     id: 'fourrage-de-test', type: 'activities', label: 'Fourrage de test', icon: 'action/consommer', contexts: ['voyage'],
-    source: { book: 'livre-de-base', page: 131 }, test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, fourrage: 'recherche',
+    source: { book: 'livre-de-base', page: 131 }, resolution: resolution({ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }), fourrage: 'recherche',
   } satisfies NonNullable<LivreDeTest['activities.json']>[number];
   const sous = (coeur: '4e' | '5e') => composer({
     ...livreDuBanc, 'talents.json': [BROUET], 'activities.json': [...(livreDuBanc['activities.json'] ?? []), FOURRAGE],

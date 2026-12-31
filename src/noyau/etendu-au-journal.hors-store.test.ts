@@ -6,6 +6,7 @@
  * LDB 21 l.25 ; LDB 10 l.182 ; CRB 038 l.142, l.192 ; LDB 46 l.131-139, l.163 ; VDM 10 l.145 ; LDB 23 l.76, l.100 ;
  * MDG 80 l.11-23 ; MDG 67 l.27, l.69, l.74-78, MDG 70 l.66 ; MDG 73 l.45 ; EDOC 053 l.35
  */
+import { etape as issueDEtape, resolution } from '../engine/resolution.testkit';
 import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -482,8 +483,8 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
       'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
       'activities.json': [...fond['activities.json'], {
         id: CARTES, type: 'activities', label: 'Cartes de test', icon: 'navigation/campagne', contexts: ['voyage'], source: LIVRE_DE_LA_CARTE.carte.source,
-        test: { skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' },
-        extended: { drPerStage: 2, ...(acheve ? { acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] } : {}) }, stageOutcome: 'mapMade',
+        resolution: resolution({ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' }, [issueDEtape('mapMade')], [issueDEtape('mapMade')]),
+        extended: { drPerStage: 2, ...(acheve ? { acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] } : {}) },
       }],
       'profils-de-voyage.json': fond['profils-de-voyage.json'].map((p) => ({ ...p, activites: undefined })),
     }));

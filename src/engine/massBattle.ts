@@ -3,6 +3,7 @@
  * PUR et piloté par la donnée : les tables de bataille vivent dans `mass-battle.json`, les préparations et les Scènes sont
  * des `ActivityDef` (contextes 'bataille' et 'bataille-round') d'`activities.json`.
  */
+import { feuillesDeLaResolution } from './resolutionDActivite';
 import type { Equipe } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -172,7 +173,7 @@ export function scenesSansRencontre(ids: readonly string[], rencontres: MassBatt
   // Lue par l'id d'une Activité, une chaîne : la table des rencontres s'élargit à ses clés.
   const designees: Partial<Record<string, { id: string }>> = rencontres ?? {};
   const vues = new Set(ids);
-  for (const id of vues) for (const issue of entreeDe('activities', id, cat)?.issues ?? []) for (const imposee of issue.chains ?? []) vues.add(imposee);
+  for (const id of vues) for (const { effet } of feuillesDeLaResolution(entreeDe('activities', id, cat)?.resolution)) if (effet.type === 'enchainerLesScenes') for (const imposee of effet.scenes) vues.add(imposee);
   return [...vues].filter((id) => {
     const scene = entreeDe('activities', id, cat);
     return scene !== undefined && estUneSceneDeCombat(scene) && !designees[id];

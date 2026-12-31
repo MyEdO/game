@@ -1,3 +1,4 @@
+import { feuillesDeLaResolution } from '../engine/resolutionDActivite';
 import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -134,7 +135,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     // la paire producteur ⇄ consommateur se mesure, elle n'est pas recopiée à la main.
     const crediteurs = ['reperage', 'infiltration']
       .map((id) => activityById(id)!)
-      .filter((d) => (d.issues ?? []).some((b) => (b.battle ?? []).some((o) => o.target === plan.testModFrom)));
+      .filter((d) => feuillesDeLaResolution(d.resolution).some(({ effet }) => effet.type === 'peserSurLaBataille' && effet.target === plan.testModFrom));
     expect(crediteurs.map((d) => d.id)).toEqual(['reperage', 'infiltration']);
   });
 

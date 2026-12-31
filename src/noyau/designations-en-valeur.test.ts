@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testOuvert } from './testDeScene.testkit';
 import { expect, it } from 'vitest';
@@ -76,12 +77,13 @@ it('lit et nomme les disciplines de dressage marquées dans le catalogue de la p
 
 it('lit les activités en mer et filtre les choix en escale selon le catalogue de la partie', () => {
   type ActiviteDeTest = NonNullable<LivreDeTest['activities.json']>[number];
+  const ENJEU = { stake: 'Enjeu du Test.', stakeForm: 'descripteur' } as const;
   const cartographie: ActiviteDeTest = {
-    id: 'cartographie', type: 'activities', label: 'Cartographie A', contexts: ['mer'], resolver: 'seaChart',
+    id: 'cartographie', type: 'activities', label: 'Cartographie A', contexts: ['mer'], resolution: resolution({ characteristic: 'dexterite', difficulty: 'complexe' }, [{ type: 'cartographierLaMer' }]), ...ENJEU,
     icon: 'navigation/campagne', source: { book: 'mer-des-griffes', page: 130 },
   };
   const entretien: ActiviteDeTest = {
-    id: 'entretien-du-navire', type: 'activities', label: 'Entretien du navire', contexts: ['mer'], resolver: 'shipMaintenance',
+    id: 'entretien-du-navire', type: 'activities', label: 'Entretien du navire', contexts: ['mer'], resolution: resolution({ characteristic: 'dexterite', difficulty: 'intermediaire' }, [{ type: 'entretenirLeNavire' }]), ...ENJEU,
     icon: 'voyage/reparer', source: { book: 'mer-des-griffes', page: 134 },
   };
   const etat = ouvrirLeBanc().getState();
@@ -194,7 +196,7 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
   const epreuve: NonNullable<LivreDeTest['activities.json']>[number] = {
     id, label: 'Épreuve du premier livre', type: 'activities', icon: 'navigation/activite',
     contexts: ['bataille-round'], sceneKind: 'test', source: { book: 'archives-de-l-empire-2', page: 149 },
-    test: { characteristic: 'endurance', difficulty: 'intermediaire' },
+    resolution: resolution({ characteristic: 'endurance', difficulty: 'intermediaire' }),
   };
   const combat = { ...epreuve, label: 'Combat du second livre', sceneKind: 'combat' } as const;
   const massBattle: MassBattleState = {

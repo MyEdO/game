@@ -541,25 +541,27 @@ jouées par Round dans `massBattleFlow`), de voyage (7, postes tenus pendant un 
 son propre temps (le Round, l'étape, la journée de fouille), choisis à chaque pas de cette boucle, et non des choses
 qu'on va chercher à un endroit. Elles restent `ActivityDef` dans `activities.json`, sous leur `contexts`.
 
-**Les postes passent aussi au Flow (#5483, choix de Clément du 2026-12-31, cité au ticket).** À faire ; l'état mesuré
-de départ : un poste applique ses ops à son héros, puis sa boucle lit
-l'issue avec celles des autres, ou l'écrit dans un état que le Flow ne connaît pas (l'Étape, l'armée, le site) :
+**Les postes passent aussi au Flow (#5483, choix de Clément du 2026-12-31, cité au ticket).** Une Activité tenue par une boucle
+porte sa **`resolution`** (`src/data/schemas/grammaire/resolutionDActivite.ts`) : un Flow dont la racine est son Test, et les
+branches ce qu'il donne ; sans Test, la branche est donnée d'office. Un poste applique ses ops à son héros, puis sa boucle lit
+l'issue avec celles des autres, ou l'écrit dans un état que le Flow du monde ne connaît pas. Elle le dit par des feuilles
+qu'elle seule joue, hors de l'union `Effect`, et que `issueDActivite` (`src/engine/resolutionDActivite.ts`) lui range :
 
-| Boucle | Entrées | Ce qu'elle fait de l'issue |
+| Boucle | Ses feuilles | Ce qu'elle fait de l'issue |
 |---|---|---|
-| Voyage, l'Étape | 34, dont 4 de convoi et 7 fermées | `aggregateActivityOutcomes` (`src/engine/activities.ts`) réunit les portes de groupe, les DR de camp, les cartes et les revers de 0 à N titulaires (EDOC 053 l.5) ; `bilanDeLEtape` (`src/noyau/travelPostes.ts`) cumule les fourrages ; le convoi compte ses bras (`src/noyau/convoi.ts`) |
-| Bataille | 26 : 6 préparations, une Activité chacune, et 20 Scènes, au Round | les bandes `battle` s'ajoutent à la Puissance et aux Tests d'une armée, selon les touches et les morts du Round (`applyBattleBands`, `src/noyau/massBattleFlow.ts`) |
-| Mer, la semaine | 4 | l'issue lit ou écrit le navire, l'équipage, la cale ou la bourse (`src/noyau/seaActivities.ts`) |
-| Site, la journée | 24 | l'issue libère la voie, clôt la fouille à sa trouvaille et marque les objets pris d'un grief (`src/noyau/sites.ts`) |
+| Voyage, l'Étape | `compterALEtape` | `aggregateActivityOutcomes` (`src/engine/activities.ts`) réunit les portes de groupe, les DR de camp, les cartes et les revers de 0 à N titulaires (EDOC 053 l.5) ; `bilanDeLEtape` (`src/noyau/travelPostes.ts`) cumule les fourrages ; le convoi compte ses bras (`src/noyau/convoi.ts`) |
+| Bataille, le Round | `peserSurLaBataille`, `enchainerLesScenes` | la Puissance et les Tests d'une armée, selon les touches et les morts du Round, et les Scènes imposées au suivant (`peserLIssue`, `src/noyau/massBattleFlow.ts`) |
+| Mer, la semaine | `commerceDOpportunite`, `cartographierLaMer`, `entrainerLEquipage`, `entretenirLeNavire` | le navire, l'équipage, la cale ou la bourse (`src/noyau/seaActivities.ts`) |
+| Site, la journée | aucune : ses trouvailles sont des ops | l'issue libère la voie, clôt la fouille et marque les objets pris d'un grief (`src/noyau/sites.ts`) |
+| Ouvrage à deux auteurs | `surLesCreateurs` | chacun des créateurs subit ses ops (ADE II 21 l.115) |
 
-Ce qui manque au Flow pour les dire : une Condition sur le d100 lu (`jet`, deux fouilles de site), un Effet par issue que
-la boucle réunit (l'Étape, l'armée, le navire, le site), et l'opposition des 16 défenses et poursuites de site. `palier` a
-son égal (`slThreshold`). Les resolvers restants sont ceux des quatre postes de mer. `produit-fini` est la table d'issues
-d'un ouvrage, sans poste ; ses `consequence` sont déjà des Flows.
+Trois Conditions lisent le jet et la Scène : `issueReussie`, `deDuTest` (le d100 lu, deux fouilles de site) et `faitDeBataille`.
+La grammaire refuse une feuille ou une Condition de boucle hors des séquences et des `si` jugés au jet (`horsDeSaBoucle`).
+Les 16 défenses et poursuites de site gardent leurs champs `defense` et `poursuite`, que lit `src/noyau/sites.ts`.
 
 **Une Activité à cheval [D11].** `recueillir-informations` a pour `contexts` `["voyage","auberge"]` : c'est le poste
 canonique du voyage (`travelPostes.ts:75`) et le geste d'auberge (`innFlow.ts:33`). Sa définition reste au poste,
-avec `failExtenue` et `stageOutcome` ; l'offre d'auberge le joue (son flow ouvre le Test du poste, comme `innFlow`
+dans sa `resolution` ; l'offre d'auberge le joue (son flow ouvre le Test du poste, comme `innFlow`
 aujourd'hui). Son temps à l'auberge est la règle optionnelle `auberge-recueillir-informations-minutes`
 (`src/data/reglesOptionnelles.json:993`), que `temps` lit (§ 7.4). Les 55 autres entrées migrent.
 
@@ -696,7 +698,7 @@ la colle au ticket avant de migrer.
 | `faveurDue` (1) | une op dans la branche `reussite` : la Faveur que le preneur doit à l'expert (CRB 048 l.92) **[D4]** |
 | `sousLEffet` (1) | `when` : une Condition sur l'effet durable du preneur ; la levée reste l'op `leverLEffetDurable` de sa branche **[D4]** |
 | `worldRolls` (1, `mendier`) | un dé de monde dans le flow, après le nœud `test` : son pourcentage (une règle optionnelle) et ses ops gardées par Condition **[D4]** |
-| `failExtenue`, `stageOutcome` (1, `recueillir-informations`) | restent au poste, que l'offre d'auberge joue (§ 7.3) **[D4, D11]** |
+| l'Exténué d'un échec et l'issue d'Étape (1, `recueillir-informations`) | restent au poste, dans sa `resolution`, que l'offre d'auberge joue (§ 7.3) **[D4, D11]** |
 | `compteCommeRevenus` (2), `recettes`, `materiauxDeConstruction`, `difficulteDeConstruction`, `commandeDeConstruction` (2) | entrées à resolver : paramètres de l'Effet de leur famille, vérifiés à son lot |
 
 ### 7.6 Lots de l'offre

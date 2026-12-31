@@ -26,6 +26,7 @@ import { assertNever, deFormule, humanizeFormula, montantEnMonnaie, plural } fro
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
 import { humanizeCondition, repartitionDite } from './conditions';
 import { humanizeOp } from '../humanize';
+import { type FlowADire, estDeBoucle, feuilleDeBoucleDite } from './feuilleDeBoucle';
 import type { Formula } from '../../../engine/ops/formules';
 import { donneDuTalentSchema } from '../../../data/schemas/defs/personnages/talents';
 import { testDeFouleSchema } from '../../../data/schemas/grammaire/sort';
@@ -41,7 +42,7 @@ export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLe
 
 /** Les options d'un `choix` qui se disent : la dernière se tait quand elle ne joue rien (renoncer) ; celle qui propose les
  *  entrées d'une source se dit « au choix », sans les effets que l'entrée remplit. Lecture PARTAGÉE par tous les lecteurs. */
-export const optionsDites = <O extends { label: string; parmi?: unknown; flow?: Flow }>(options: readonly O[]): readonly O[] =>
+export const optionsDites = <O extends { label: string; parmi?: unknown; flow?: FlowADire }>(options: readonly O[]): readonly O[] =>
   (optionDOffice(options).flow ? options : options.slice(0, -1)).map((o) => (o.parmi
     ? { ...o, label: t('opt.parmi', { option: o.label, entree: t('codex.flow.choix.parmi') }), ...(o.flow ? { flow: avecLArgument(o.flow, {}) } : {}) } : o));
 
@@ -148,7 +149,7 @@ export const adversairesAuChoixDits = ({ count: nombre, range: portee, engages, 
   [t(autourDeLaCible ? 'codex.flow.auChoix.autourDeLaCible' : 'codex.flow.auChoix', { n: humanizeFormula(nombre, cat) }), engages ? t('codex.flow.auChoix.engages') : '', portee === undefined ? '' : t(autourDeLaCible ? 'codex.flow.auChoix.portee.autourDeLaCible' : 'codex.flow.auChoix.portee', { n: humanizeFormula(portee, cat) }), enVue ? t('codex.flow.auChoix.enVue') : ''].join('');
 
 /** Un Flow absent, ou une `sequence` sans étape, qui n'a rien à dire. */
-export const flowMuet = (f: Flow | undefined): boolean => !f || (f.kind === 'sequence' && f.etapes.length === 0);
+export const flowMuet = (f: FlowADire | undefined): boolean => !f || (f.kind === 'sequence' && f.etapes.length === 0);
 
 /** La garde `flow` des commandements du dieu `dieu` (celui du lanceur, sans lui), le Test qu'elle demande et ce que son échec
  *  coûte. LDB 41 l.76 ; CRB 066 l.77 */
@@ -163,12 +164,12 @@ export function gardeDite(flow: Flow, dieu: string | null, cat: Catalogue): stri
 
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les kinds de Flow (never en default). SOURCE UNIQUE joueur. */
-export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
+export function humanizeFlow(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
   switch (f.kind) {
     case 'effet': {
       const e = f.effet;
       if (e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
-      return libelleEffet(e.type);
+      return estDeBoucle(e) ? feuilleDeBoucleDite(e, cat) : libelleEffet(e.type);
     }
     case 'sequence': return f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {
@@ -244,7 +245,7 @@ export function humanizeDonneDuTest(test: EntreeDuDataset<'talents'>['test'] | u
 }
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
-export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
+export function humanizeFlowSentence(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
   return accorder(enTete(humanizeFlow(f, etats, cat)));
 }
 

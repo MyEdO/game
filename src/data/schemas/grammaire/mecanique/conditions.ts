@@ -11,6 +11,7 @@ import {
   factureSchema,
   palierDuJetSchema,
   campSchema,
+  faitDeBatailleSchema,
 } from '../valeurs/enums';
 import { echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeurs/recolte';
 import { objetDonneSchema } from '../valeurs/objets';
@@ -394,6 +395,12 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     // VDM 49 l.29
     variante('Le Test est un double', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('double') }), { kind: { label: "type" } }), 'conditionDe', 'condition.double')),
+    // ADE II 21 l.110
+    variante('Le Test est réussi', reservee('issueReussie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('issueReussie') }), { kind: { label: "type" } }), 'conditionDe', 'condition.issueReussie'))),
+    // Lustria 85 l.29, l.33
+    variante('Le dé du Test', reservee('deDuTest', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('deDuTest'), value: z.number().int().min(1).max(100) }), { kind: { label: "type" }, value: { label: "résultat du d100" } }), 'conditionDe', 'condition.deDuTest'))),
+    // ADE II 29 l.99, l.108, l.116
+    variante('Fait de la Scène de bataille', reservee('faitDeBataille', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('faitDeBataille'), fait: faitDeBatailleSchema }), { kind: { label: "type" }, fait: { label: "fait" } }), 'conditionDe', 'condition.faitDeBataille'))),
     variante('Incantation Critique', reservee('incantationCritique', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('incantationCritique') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.incantationCritique'))),
     // ADE3 64 l.21
     variante('Cibles atteintes par le Sort', reservee('touches', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('touches'), op: compareOpSchema, value: z.number().int().min(0) }), { kind: { label: "type" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.touches'))),

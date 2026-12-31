@@ -48,6 +48,7 @@ import {
   factureSchema,
   ouvrageSchema,
   campSchema,
+  faitDeBatailleSchema,
 } from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { libelleDElan } from '../../../engine/elan';
@@ -279,6 +280,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     }
     case 'roundDeCombat': return t(neg ? 'codex.c.roundDeCombat.non' : 'codex.c.roundDeCombat');
     case 'forceDuCamp': return t(neg ? 'codex.c.forceDuCamp.non' : 'codex.c.forceDuCamp', { camp: libelleDeValeur(campSchema, c.camp), n: c.atOrBelowPercent });
+    case 'issueReussie': return t(neg ? 'codex.c.issueReussie.non' : 'codex.c.issueReussie');
+    case 'deDuTest': return t(neg ? 'codex.c.deDuTest.non' : 'codex.c.deDuTest', { n: c.value });
+    case 'faitDeBataille': return t(neg ? 'codex.c.faitDeBataille.non' : 'codex.c.faitDeBataille', { fait: libelleDeValeur(faitDeBatailleSchema, c.fait) });
     case 'lieuTenu': return t(neg ? 'codex.c.lieuTenu.non' : 'codex.c.lieuTenu', { camp: libelleDeValeur(campSchema, c.camp), zone: c.zone.id, n: c.rounds });
     case 'surLesEaux': return t(neg ? 'codex.c.surLesEaux.non' : 'codex.c.surLesEaux', { eaux: c.voie ? t('codex.c.surLesEaux.voie', { voie: refLabel('voiesDeDeplacement', c.voie, undefined, cat).toLowerCase() }) : t('codex.c.surLesEaux.toutes'), connues: c.connues ? t('codex.c.surLesEaux.connues') : '' });
     case 'nearestFoe': return t('codex.c.nearestFoe', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });

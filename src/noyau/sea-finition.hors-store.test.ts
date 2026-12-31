@@ -238,7 +238,7 @@ describe('#29 Activités en mer (MDG 80 l.3-43)', () => {
   it('Commerce d’opportunité sans Enc libre : l’Activité se refuse ; Entretien sans navire : refusé', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'plein', cargoId: 'bois-mer', enc: 100000, basePriceGold: 1 }] } });
     expect(seaActivityBlocked(get(), activityById('commerce-opportunite')!)).toEqual({ motif: 'navireSansEncLibre' });
-    expect(seaActivityBlocked({ ...get(), vessel: null }, { ...activityById('commerce-opportunite')!, resolver: 'shipMaintenance' })).toEqual({ motif: 'entretienSansNavire' });
+    expect(seaActivityBlocked({ ...get(), vessel: null }, activityById('entretien-du-navire')!)).toEqual({ motif: 'entretienSansNavire' });
   });
 
   it('Commerce d’opportunité sans mise : le récit du jour le dit, aucun Test étendu, aucune dépense', () => {

@@ -15,6 +15,7 @@ import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { activityById, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { issueAnnoncee } from '../engine/resolutionDActivite';
 import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import { bourseBrass } from '../engine/bourse';
 import { croissanceDuLieu } from '../engine/croissances';
@@ -624,7 +625,7 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 }
 
 /** L'Exposition à la Corruption que la réussite de l'Activité `def` coûte à qui la joue. LDB 19 l.29 */
-const expositionDe = (def: ActivityDef) => def.reussite?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
+const expositionDe = (def: ActivityDef, cat: Catalogue) => issueAnnoncee(def, cat).ops.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
 
 /** Ce qui expose à la Corruption dans la fouille du lieu `lieu` par la compagnie `compagnie` : l'objet, et ses chances sur cent de tomber dessus sans bataille puis
  *  victorieuse (`ReglageDuTour.fouille`) ; `null` : rien. PUR. Lustria 84 l.11 ; MyEdO/game#5215 */
@@ -635,7 +636,7 @@ export function perilDeLaFouille(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, c
   const rangees = tableOuverte(table.entries), faces = facesDuDe(deDeLaTableTiree(table)), mod = decalageDuDeDeSite(s, compagnie, table, lieu);
   const perils = rangees.map((r) => r.fouilles.flatMap((id) => {
     const def = activityById(id, s.catalogue);
-    return def && expositionDe(def) ? def.reussite!.flatMap((o) => (o.op === 'giveTrapping' && o.objet && 'id' in o.objet ? [o.objet.id as Id<'trapping'>] : [])) : [];
+    return def && expositionDe(def, s.catalogue) ? issueAnnoncee(def, s.catalogue).ops.flatMap((o) => (o.op === 'giveTrapping' && o.objet && 'id' in o.objet ? [o.objet.id as Id<'trapping'>] : [])) : [];
   }));
   const objet = perils.flat()[0];
   if (!objet) return null;
@@ -650,9 +651,9 @@ export function perilDeLaFouille(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, c
  *  Test `test` qu'elle lui coûte (`testDExposition`). PUR. LDB 19 l.29 ; valeur maison MyEdO/game#7875 */
 function parResistance(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, def: ActivityDef) {
   const cat = catalogueDu(s);
-  const exposition = expositionDe(def);
+  const exposition = expositionDe(def, cat);
   const { test } = testDExposition((exposition?.op === 'corruptionExposure' && exposition.nature) || 'physique', undefined, cat);
-  return membresDebout(s, compagnie).filter((hero) => seTenteAuSite(def, cibleAtteinte(hero, def, cat)))
+  return membresDebout(s, compagnie).filter((hero) => seTenteAuSite(def, cibleAtteinte(hero, def, cat), cat))
     .map((hero) => ({ hero, test, valeur: testValue(hero, test, undefined, cat) })).sort((a, b) => b.valeur - a.valeur);
 }
 
@@ -663,7 +664,7 @@ const LAISSER = 'laisser', UN_AUTRE = 'autre';
 function demanderQuiRamasse(get: Get, set: Set, compagnie: IdDeCompagnie, def: ActivityDef, etat: EtatDuSite, tous: boolean): void {
   const s = get(), cat = s.catalogue;
   const membres = parResistance(s, compagnie, def);
-  const objets = def.reussite?.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0) ?? 0;
+  const objets = issueAnnoncee(def, cat).ops.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0);
   const plusieurs = objets > 1;
   const { desc } = garanti(rangeeDeSite(etat.rangee, cat), etat.rangee, 'rangée du site de la question');
   const lieu = designeLeLieu(s.worldMap, garanti(etat.lieu, compagnie, 'lieu du site de la question')).nom;
@@ -690,12 +691,12 @@ function demanderQuiRamasse(get: Get, set: Set, compagnie: IdDeCompagnie, def: A
  *  fin de la visite (`finirLaVisite`) quand nul ne peut s'y risquer (`seTenteAuSite`). MyEdO/game#7014, MyEdO/game#7616 */
 function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, defs: readonly ActivityDef[], etat: EtatDuSite): void {
   const { catalogue } = get();
-  const risquee = defs.find(expositionDe);
+  const risquee = defs.find((def) => expositionDe(def, catalogue));
   const envoye = risquee && parResistance(get(), compagnie, risquee)[0];
   if (envoye) return tenuParUnHumain(get(), envoye.hero.id) ? demanderQuiRamasse(get, set, compagnie, risquee, etat, false) : tenterLaFouille(get, set, envoye.hero, risquee, etat);
   const tentatives = defs.flatMap((def) => membresDebout(get(), compagnie).flatMap((hero) => {
     const cible = cibleAtteinte(hero, def, catalogue);
-    return seTenteAuSite(def, cible) ? [{ hero, def, cible }] : [];
+    return seTenteAuSite(def, cible, catalogue) ? [{ hero, def, cible }] : [];
   }));
   const meilleure = maxBy(tentatives, ({ cible }) => cible)?.item;
   if (meilleure) tenterLaFouille(get, set, meilleure.hero, meilleure.def, etat);

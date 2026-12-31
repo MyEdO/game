@@ -185,6 +185,16 @@ export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec
 /** Le palier d'un jet (`palierDuJet`, `engine/tests.ts`) : celui qui ouvre une bande, ou que donne l'op `issueDuTest`. */
 export const palierDuJetSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
 
+/** Un fait de la Scène de bataille dont l'issue se lit. ADE II 29 l.99, l.108, l.116 */
+export const faitDeBatailleSchema = enumNomme({
+  generalDown: 'Général ennemi tombé',
+  intervention: 'Un autre PJ a frappé',
+  noIntervention: 'Aucune intervention',
+  combatWon: 'Combat gagné',
+  combatLost: 'Combat perdu',
+});
+export type FaitDeBataille = (typeof faitDeBatailleSchema.options)[number];
+
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 93 l.60-62). */
 export const amateurSchema = enumNomme({
   amateurDArt: 'amateur d’art',

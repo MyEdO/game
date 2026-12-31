@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { testDeclare } from '../engine/resolutionDActivite';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { fileURLToPath } from 'node:url';
 import { skills, talents, careerLevels, species, stars, optionsDeCreation, specPoolOf, specEntryId } from './index';
@@ -138,14 +139,14 @@ describe('#1600 — spécialisations de Compétence au parse des Talents et des 
 
   it('Établir des cartes désigne Art (Dessin) par son id de catalogue', () => {
     const [cartes] = jugerSousCatalogue(catalogueDuProcessus(), () => activitiesSchema.parse([versDisque(activitiesJson.find((a) => a.id === 'etablir-cartes'))]));
-    const index = cartes.test!.ou!.findIndex((t) => t.skill?.id === 'art');
-    expect(cartes.test!.ou![index]?.skill).toEqual({ id: 'art', spec: 'dessin' });
+    const index = testDeclare(cartes)!.ou!.findIndex((t) => t.skill?.id === 'art');
+    expect(testDeclare(cartes)!.ou![index]?.skill).toEqual({ id: 'art', spec: 'dessin' });
 
     const activite = structuredClone(cartes);
-    activite.test!.ou![index].skill!.spec = 'Dessin';
+    testDeclare(activite)!.ou![index].skill!.spec = 'Dessin';
     expect(parserSousCatalogue(activitiesSchema, [activite], catalogueDuProcessus()).error?.issues).toEqual([
       expect.objectContaining({
-        path: [0, 'test', 'ou', index, 'skill', 'spec'],
+        path: [0, 'resolution', 'test', 'ou', index, 'skill', 'spec'],
         message: expect.stringMatching(/absente des spécialisations de « art » au catalogue/),
       }),
     ]);

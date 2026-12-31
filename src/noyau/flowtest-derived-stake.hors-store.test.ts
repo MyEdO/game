@@ -39,7 +39,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER, VOIES_DU_KIT } from './noeudsDeTest.testkit';
-import { findTrappingById, resolveStake, findById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
+import { activityStakeRef, findTrappingById, resolveStake, findById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import {
   ACTIVITIES,
   rangeesNommees,
@@ -138,10 +138,11 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   ],
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
-  // passe tel quel à `conclureLaPrise`. La `consequence` d'une bande, elle, porte l'enjeu authoré (DSLF 118 l.69).
+  // passe tel quel à `conclureLaPrise`. Le Test d'une `resolution` a l'enjeu de l'Activité (`activityStakeRef`) ; un second, sous une de ses branches, porte l'enjeu authoré (DSLF 118 l.69).
   'activities.json': () => ACTIVITIES.flatMap((a) => [...[a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
     .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined, undefined, { voies: VOIES_DU_KIT })).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
-    ...(a.issues ?? []).flatMap((i) => noeudsTestDe(i.consequence)).map((n) => ({ entryId: a.id, stake: n.test.stake }))]),
+    ...[a, ...(a.variants ?? [])].flatMap(({ resolution }) => (resolution?.kind === 'test' ? [{ entryId: a.rule?.id ?? a.id, stake: activityStakeRef(a.id) },
+      ...[resolution.reussite, resolution.echec].flatMap((branche) => noeudsTestDe(branche as Flow)).map((n) => ({ entryId: a.id, stake: n.test.stake }))] : []))]),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
   // Celui qu'arme un effet durable de la prise (HEPG 49 l.45) s'enjeue à la règle qu'il nomme.
   'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc()))

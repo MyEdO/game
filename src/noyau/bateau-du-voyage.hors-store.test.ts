@@ -6,6 +6,8 @@
  * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) ; bateaux, tables et profil de voyage de fixture.
  */
 import { describe, expect, it } from 'vitest';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { resolution } from '../engine/resolution.testkit';
 import type { Possession } from '../engine/possession';
 import type { Condition } from '../engine/flowCore';
 import { evalCondition } from '../engine/flowCore';
@@ -69,8 +71,8 @@ const profil = (id: string, tableDuFleuve: string, activites: readonly string[] 
   ],
 });
 
-const reparation = (id: string, repare: 'coque' | 'avaries', ...reussite: object[]) => ({
-  id, type: 'activities', label: id, icon: 'voyage/reparer', contexts: ['voyage'], source, test: { characteristic: 'force', difficulty: 'intermediaire' }, repare, reussite,
+const reparation = (id: string, repare: 'coque' | 'avaries', ...reussite: GameOp[]) => ({
+  id, type: 'activities', label: id, icon: 'voyage/reparer', contexts: ['voyage'], source, resolution: resolution({ characteristic: 'force', difficulty: 'intermediaire' }, [{ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: reussite } }]), repare,
 });
 
 const COUP = { op: 'wounds', amount: 40, ignoreTB: true, ignoreAP: true, min: 1 };

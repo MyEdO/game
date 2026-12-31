@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 import { lancerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from '../engine/ops';
@@ -43,7 +44,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
 import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
-import * as activites from '../engine/activities';
+import * as resolutions from '../engine/resolutionDActivite';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
@@ -51,7 +52,7 @@ import { redigerLEntree } from '../hote/journal';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
-import { catalogueDeBataille, effet, reussite, scene, sceneId, source, testDe, type Activite } from './batailleDeMasse.testkit';
+import { auFait, catalogueDeBataille, effet, scene, sceneId, source, testDe, type Activite } from './batailleDeMasse.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeBataille }); });
@@ -491,7 +492,7 @@ describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux comp
     const e = etape()!;
     const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
     const double = garanti([11, 22, 33, 44, 55, 66, 77, 88].find((d) => (ou === 'entre' ? d > bas && d <= haut : d > haut)), ou, 'double de fixture');
-    const espion = vi.spyOn(activites, 'matchBattleOutcomes');
+    const espion = vi.spyOn(resolutions, 'issueDActivite');
     jeter(double);
     const { issue } = garanti(espion.mock.calls[0], ou, 'bandes lues')[1];
     espion.mockRestore();
@@ -566,8 +567,8 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
       'activities.json': [
         ...livre['activities.json']!,
         scene(id, 'Survol du banc', 'test', {
-          test: { characteristic: 'initiative', difficulty: 'intermediaire' }, generalDownOn: 'stupefying',
-          issues: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
+          generalDownOn: 'stupefying',
+          resolution: resolution({ characteristic: 'initiative', difficulty: 'intermediaire' }, [auFait('generalDown', effet('might', -15, 'ennemi'))]),
         }),
       ],
     });
@@ -606,8 +607,7 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
     const livre = livreDe(origine);
     const catalogue = catalogueDeTest({ ...livre, 'activities.json': [
       ...livre['activities.json']!,
-      { ...survol, id: idSurvol, issues: survol.issues!.map((bande) => bande.chains
-        ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
+      { ...survol, id: idSurvol, resolution: JSON.parse(JSON.stringify(survol.resolution).split(JSON.stringify([charge.id])).join(JSON.stringify([idCharge]))) },
       { ...charge, id: idCharge, label: nomCharge },
     ] });
     expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toEqual({ motif: 'sceneHorsSituation' });
@@ -1565,7 +1565,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 29 l.200-213)
     const facteur: Facteur = { id: EVENT.id, min: 1, max: 10, label: 'Facteur du banc', desc: 'Il pèse.', source, ...autres, ...(fin ? { fin: { scene: { id: sceneId('lever-le-facteur') }, ...fin } } : {}) };
     banc.recomposer(catalogueDeTest({
       ...livre,
-      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { test: testDe('corps-a-corps'), ...champs })],
+      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { resolution: resolution(testDe('corps-a-corps')), ...champs })],
       'mass-battle.json': { ...table, hazards: { die: { n: 1, sides: 10 }, entries: [facteur] } },
       'stakes.json': [...livre['stakes.json']!, ...['bataille-fin-de-round', 'bataille-troupe'].map((id) => ({
         id, type: 'stakes' as const, label: id, cascade: 'combat' as const, template: 'Subir le facteur du banc.', form: 'descripteur' as const, source, entryCategory: 'massBattleHazards' as const,

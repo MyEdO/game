@@ -3,10 +3,12 @@ import activitesDuCatalogue from '../data/activities.json';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import {
-  activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite, testCombine,
+  activityById, activitiesFor, battleOutcomeAmount, faitsDeLaScene, testsDeLActivite, testCombine,
   type ActivityDef, type BattleResolution,
 } from './activities';
+import { issueDActivite, testDeclare } from './resolutionDActivite';
 import { issueDeTest } from './issueDeTest';
+import { ECHEC_SANS_JET } from './tests';
 import { issue } from './tests.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -16,29 +18,33 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 function testRes(success: boolean, sl: number, generalDown = false): BattleResolution {
   return { issue: issueDeTest({ roll: 42, target: 50, ...issue(sl, success) }, { requis: 0 }, catalogueDuProcessus()), roll: 42, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
+/** L'issue d'un combat, sans jet. */
+const verdict = (gagne: boolean) => issueDeTest(ECHEC_SANS_JET, { gagne, net: 0 }, catalogueDuProcessus());
 /** Résolution de COMBAT victorieuse (touches/kills, général tombé, intervention si > 1 frappeur). */
 function combatWin(hits: number, kills: number, hitters: number): BattleResolution {
-  return { issue: { reussi: true, sl: 0 }, roll: null, hits, kills, generalDown: true, intervention: hitters > 1, combat: true };
+  return { issue: verdict(true), roll: null, hits, kills, generalDown: true, intervention: hitters > 1, combat: true };
 }
 /** Résolution de COMBAT perdue. */
 function combatLoss(hits: number, hitters: number): BattleResolution {
-  return { issue: { reussi: false, sl: 0 }, roll: null, hits, kills: 0, generalDown: false, intervention: hitters > 1, combat: true };
+  return { issue: verdict(false), roll: null, hits, kills: 0, generalDown: false, intervention: hitters > 1, combat: true };
 }
+
+/** L'issue de l'Activité `def` à la résolution `r`, et ce qu'elle pèse sur la bataille. */
+const issueDe = (def: ActivityDef, r: BattleResolution) => issueDActivite(def, { issue: r.issue, roll: r.roll, faits: faitsDeLaScene(r) });
+const pese = (def: ActivityDef, r: BattleResolution) => issueDe(def, r).bataille;
 
 /** Somme des deltas de Puissance (`might`/`startMight`) appliqués par une résolution, agrégée par camp. */
 function deltas(def: ActivityDef, res: BattleResolution): { side: string; amount: number }[] {
   const out: { side: string; amount: number }[] = [];
-  for (const b of matchBattleOutcomes(def, res)) {
-    for (const o of b.battle ?? []) {
-      const amount = battleOutcomeAmount(o, res);
-      if (amount !== 0) out.push({ side: (o.side ?? (o.target === 'might' ? 'ennemi' : 'allie')), amount });
-    }
+  for (const o of pese(def, res)) {
+    const amount = battleOutcomeAmount(o, res);
+    if (amount !== 0) out.push({ side: (o.side ?? (o.target === 'might' ? 'ennemi' : 'allie')), amount });
   }
   return out;
 }
 /** Enchaînements imposés par une résolution. */
 function chains(def: ActivityDef, res: BattleResolution): string[] {
-  return matchBattleOutcomes(def, res).flatMap((b) => b.chains ?? []);
+  return issueDe(def, res).scenes;
 }
 const total = (ds: { amount: number }[]) => ds.reduce((s, d) => s + d.amount, 0);
 
@@ -54,9 +60,9 @@ describe('Activités de préparation de bataille (ADE II 28 l.23-54) — donnée
     expect(plan.assisted).toBe(true);
     expect(plan.grantsFlag).toBe('planned');
     // Succès (DR < 6) : +10 permanent (ADE II 28 l.25).
-    expect(matchBattleOutcomes(plan, testRes(true, 2)).flatMap((b) => b.battle!)).toEqual([{ target: 'allyTestMod', echelle: 'fixed', amount: 10 }]);
+    expect(pese(plan, testRes(true, 2))).toEqual([{ type: 'peserSurLaBataille', target: 'allyTestMod', echelle: 'fixed', amount: 10 }]);
     // Succès Stupéfiant (DR ≥ 6) : +20 (ADE II 28 l.33).
-    expect(matchBattleOutcomes(plan, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ target: 'allyTestMod', echelle: 'fixed', amount: 20 }]);
+    expect(pese(plan, testRes(true, 6))).toEqual([{ type: 'peserSurLaBataille', target: 'allyTestMod', echelle: 'fixed', amount: 20 }]);
   });
 
   it('Infiltration (ADE II 28 l.19) : combiné Discrétion+Perception, ou Divertissement (Interprétation)+Perception, requiert la Planification ; Succès = +20 à la Planification', () => {
@@ -65,39 +71,39 @@ describe('Activités de préparation de bataille (ADE II 28 l.23-54) — donnée
     expect(testCombine(inf)).toEqual({ test: { skill: { id: 'perception' } }, difficulty: 'intermediaire' });
     expect(inf.requires).toEqual(['planned']);
     // RAW ADE II 28 l.19 : « En cas de Succès, le Personnage obtient un bonus de +20 à l'Activité Planification. »
-    expect(matchBattleOutcomes(inf, testRes(true, 1)).flatMap((b) => b.battle!)).toEqual([{ target: 'planningBonus', echelle: 'fixed', amount: 20 }]);
+    expect(pese(inf, testRes(true, 1))).toEqual([{ type: 'peserSurLaBataille', target: 'planningBonus', echelle: 'fixed', amount: 20 }]);
   });
 
   it('Repérage (ADE II 28 l.44-46) : combiné Chevaucher+Perception, octroie scouted ; Succès +10 à la Planification', () => {
     const rep = activityById('reperage')!;
     expect([testsDeLActivite(rep), testCombine(rep)?.test]).toEqual([[{ skill: { id: 'chevaucher' } }], { skill: { id: 'perception' } }]);
     expect(rep.grantsFlag).toBe('scouted');
-    expect(matchBattleOutcomes(rep, testRes(true, 1)).flatMap((b) => b.battle!)).toEqual([{ target: 'planningBonus', echelle: 'fixed', amount: 10 }]);
+    expect(pese(rep, testRes(true, 1))).toEqual([{ type: 'peserSurLaBataille', target: 'planningBonus', echelle: 'fixed', amount: 10 }]);
   });
 
   it('Sabotage (ADE II 28 l.48-50) : requiert le Repérage ; ennemi −5 (Succès) / −10 (Stupéfiant) de départ', () => {
     const sab = activityById('sabotage')!;
     expect(sab.requires).toEqual(['scouted']);
-    expect(matchBattleOutcomes(sab, testRes(true, 2)).flatMap((b) => b.battle!)).toEqual([{ side: 'ennemi', target: 'startMight', echelle: 'fixed', amount: -5 }]);
-    expect(matchBattleOutcomes(sab, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ side: 'ennemi', target: 'startMight', echelle: 'fixed', amount: -10 }]);
+    expect(pese(sab, testRes(true, 2))).toEqual([{ type: 'peserSurLaBataille', side: 'ennemi', target: 'startMight', echelle: 'fixed', amount: -5 }]);
+    expect(pese(sab, testRes(true, 6))).toEqual([{ type: 'peserSurLaBataille', side: 'ennemi', target: 'startMight', echelle: 'fixed', amount: -10 }]);
   });
 
   it('Rassembler des forces (ADE II 28 l.38-40) : +5 (Succès) / +10 (Stupéfiant) / −10 (Éch. Stupéfiant) de départ allié', () => {
     const ras = activityById('rassembler-des-forces')!;
     expect(testsDeLActivite(ras).map(({ skill }) => skill?.id)).toEqual(['commandement', 'charme', 'intimidation']);
-    expect(matchBattleOutcomes(ras, testRes(true, 2)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: 5 }]);
-    expect(matchBattleOutcomes(ras, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: 10 }]);
+    expect(pese(ras, testRes(true, 2))).toEqual([{ type: 'peserSurLaBataille', side: 'allie', target: 'startMight', echelle: 'fixed', amount: 5 }]);
+    expect(pese(ras, testRes(true, 6))).toEqual([{ type: 'peserSurLaBataille', side: 'allie', target: 'startMight', echelle: 'fixed', amount: 10 }]);
     // Échec Stupéfiant (DR ≤ −6) : −10 (mutinerie/désertion, ADE II 28 l.40).
-    expect(matchBattleOutcomes(ras, testRes(false, -6)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: -10 }]);
+    expect(pese(ras, testRes(false, -6))).toEqual([{ type: 'peserSurLaBataille', side: 'allie', target: 'startMight', echelle: 'fixed', amount: -10 }]);
     // Échec ordinaire : aucun effet.
-    expect(matchBattleOutcomes(ras, testRes(false, -2)).flatMap((b) => b.battle ?? [])).toEqual([]);
+    expect(pese(ras, testRes(false, -2))).toEqual([]);
   });
 });
 
 describe('références des enchaînements de bataille', () => {
   const doc = versDisque(activitesDuCatalogue);
   const enchainement = (cible: string) => doc.map((a) => a.id === 'compte-a-rebours'
-    ? { ...a, issues: [{ on: 'echec', chains: [cible] }] }
+    ? { ...a, resolution: { ...(a.resolution as object), echec: { kind: 'effet', effet: { type: 'enchainerLesScenes', scenes: [cible] } } } }
     : a);
 
   it('un enchaînement désigne une Scène de Round au parse', () => {
@@ -105,7 +111,7 @@ describe('références des enchaînements de bataille', () => {
     for (const id of ['activite-inconnue-1615', 'planification']) {
       const r = parserSousCatalogue(activitesSchema, enchainement(id), catalogueDuProcessus());
       expect(r.error?.issues).toEqual([
-        expect.objectContaining({ path: [expect.any(Number), 'issues', 0, 'chains', 0], message: expect.stringContaining(id) }),
+        expect.objectContaining({ path: [expect.any(Number), 'resolution', 'echec', 'effet', 'scenes', 0], message: expect.stringContaining(id) }),
       ]);
     }
   });
@@ -197,22 +203,16 @@ describe('Scènes cinématiques de bataille (ADE II 29 l.28-116) — données RA
   it('Rassemblement (ADE II 29 l.13) : sceneKind rally, Test de Résistance — sa résolution passe par le genre de Scène', () => {
     const r = activityById('rassemblement')!;
     expect(r.sceneKind).toBe('rally');
-    expect(r.test).toEqual({ skill: { id: 'resistance' }, difficulty: 'intermediaire' });
-    // Son étape `bataille-rassemblement` (`massBattleFlow.TABLES`) le résout : aucune bande d'issue, aucun résolveur.
-    expect(r.issues ?? []).toEqual([]);
-    expect(r.resolver).toBeUndefined();
+    expect(testDeclare(r)).toEqual({ skill: { id: 'resistance' }, difficulty: 'intermediaire' });
+    // Son étape `bataille-rassemblement` (`massBattleFlow.TABLES`) le résout : ses branches ne donnent rien.
+    expect([pese(r, testRes(true, 6)), pese(r, testRes(false, -6))]).toEqual([[], []]);
   });
 });
 
-describe('Conditions de bataille (battleCondMet)', () => {
-  it('generalDown / intervention / combatWon / combatLost', () => {
-    expect(battleCondMet(undefined, testRes(true, 0))).toBe(true);
-    expect(battleCondMet('generalDown', testRes(true, 6, true))).toBe(true);
-    expect(battleCondMet('generalDown', testRes(true, 3))).toBe(false);
-    expect(battleCondMet('intervention', combatWin(3, 1, 2))).toBe(true);
-    expect(battleCondMet('noIntervention', combatWin(3, 1, 1))).toBe(true);
-    expect(battleCondMet('combatWon', combatWin(3, 1, 1))).toBe(true);
-    expect(battleCondMet('combatLost', combatLoss(2, 1))).toBe(true);
-    expect(battleCondMet('combatWon', combatLoss(2, 1))).toBe(false);
+describe('Les faits d’une Scène de bataille (`faitsDeLaScene`)', () => {
+  it('général tombé, intervention, combat gagné ou perdu', () => {
+    expect(faitsDeLaScene(testRes(true, 6, true))).toEqual(['generalDown', 'noIntervention']);
+    expect(faitsDeLaScene(combatWin(3, 1, 2))).toEqual(['generalDown', 'intervention', 'combatWon']);
+    expect(faitsDeLaScene(combatLoss(2, 1))).toEqual(['noIntervention', 'combatLost']);
   });
 });

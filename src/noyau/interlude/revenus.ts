@@ -8,6 +8,7 @@ import { garanti } from '../../lib/garanti';
 import { accueilDuMonde, ouvrirAuSlotLibre, pushStep } from '../cascade';
 import { touchActors } from '../combatOrParty';
 import { runFlow } from '../effets/effets';
+import { jouerDesOps } from '../effets/ops';
 import { sourceDuHeros } from '../entreprises';
 import { prendreLeGain } from '../gainDesRevenus';
 import { jouerLesSuitesDuGain } from '../gainsDEntreprise';
@@ -27,10 +28,12 @@ import { actorStatus, regagnerUnStanding } from '../../engine/social';
 import { campOf } from '../../engine/relations';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { Combatant } from '../../engine/types';
+import type { Combatant, EffectSource } from '../../engine/types';
+import type { ActivityDef } from '../../engine/activities';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import { entreeSansObjet, reussiteSansObjet } from '../../engine/ops/sansObjet';
 import type { Get, Set } from '../flowTypes';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
-import { jouerLesOpsDIssue } from './resolution';
 
 /** Retrait d'un dépôt de Mécénat (ACE 93 l.57-65) : le dépôt est SOLDÉ, le rendu suit la bande du Test
  *  d'Évaluation (« profit de 20 % » / investissement / moitié / perte). */
@@ -68,6 +71,17 @@ export function regagnerUnStandingAuxRevenus(h: Combatant, cat: Catalogue): Entr
     : [];
 }
 
+/** Joue sur `h` les ops d'issue `ops` de l'Activité `def` sous l'issue `issue` : une issue sans objet se DIT (`applyOps` la tait),
+ *  le reste suit le chemin d'une feuille (`jouerDesOps`). Rend les lignes du journal. ACE 93 l.15 */
+function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, issue: IssueDeTest): EntreeDuJournal[] {
+  const source: EffectSource = { kind: 'activite', id: def.id };
+  const lines: EntreeDuJournal[] = [];
+  const sansObjet = reussiteSansObjet(h, ops, { issue, source });
+  if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
+  lines.push(...jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue, catalogue: get().catalogue }));
+  return lines;
+}
+
 /** Les Revenus de `h` (`gagnerLesRevenus`) : ils maintiennent le rang (`didRevenus`), rendent un Standing perdu aux devoirs du
  *  rang, lèvent l'interdit d'une autre ville (`Combatant.revenusInterditsAux`) et le tirage qui ne pesait que sur eux
  *  (`sansLeTirageDesRevenus`), et acquièrent les Activités que la période leur fait valoir. LDB 23 l.189-191 ; CRB 048 l.19 ;
@@ -80,7 +94,7 @@ function prendreLesRevenus(get: Get, set: Set, h: Combatant, pct: number, prise:
   if (h.revenusInterditsAux && lieuDuGroupe(get())) h.revenusInterditsAux = interditsIci(get(), h);
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
     const comptee = garanti(activityById(id, cat), id, 'Activité comptée aux Revenus');
-    lignes.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, issueDeMarge(0)));
+    lignes.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee), comptee, issueDeMarge(0)));
   }
   noterALInterlude(get, set, h.id, ({ modificateurs }) => ({ didRevenus: true, ...(modificateurs ? { modificateurs: sansLeTirageDesRevenus(modificateurs, h, cat) } : {}) }));
   return lignes;

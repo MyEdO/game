@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { resolution } from '../engine/resolution.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from './schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from '../noyau/monde/sceneCatalogue.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -25,7 +26,7 @@ const CAT = catalogueDeTest({
   }],
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, source,
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }), source,
   }],
   'contacts.json': [{
     id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },
