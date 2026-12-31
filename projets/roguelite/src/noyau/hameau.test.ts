@@ -41,9 +41,9 @@ describe('le comptoir du hameau (op `money` au groupe, `prix` du service)', () =
     expect(aCredit(groupe(), 100).map(sous)).toEqual([34, 33, 33]);
   });
 
-  it('un prix couvert se tire des bourses avant le service ; un prix que le groupe ne couvre pas refuse le service sans débiter personne', () => {
+  it('un prix couvert se tire par tête des bourses avant le service ; un prix que le groupe ne couvre pas refuse le service sans débiter personne', () => {
     const riches = aCredit(groupe(), 300);
-    expect(auComptoir(riches, EMPTY_FLOW, service(150)).groupe.map(sous)).toEqual([0, 50, 100]);
+    expect(auComptoir(riches, EMPTY_FLOW, service(150)).groupe.map(sous)).toEqual([50, 50, 50]);
     const refuse = auComptoir(riches, EMPTY_FLOW, service(301));
     expect(refuse.groupe.map(sous)).toEqual([100, 100, 100]);
     expect(refuse.journal).toContain(humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(301) }));

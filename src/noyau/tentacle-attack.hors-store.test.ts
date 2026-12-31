@@ -19,6 +19,7 @@ import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import { sourceDeLaGraine } from './rollSeam';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { draineCascade } from './cascade.testkit';
 import { lancerLAttaque } from './attaque.testkit';
 
 let banc: Banc;
@@ -82,7 +83,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     return { H, E };
   }
 
-  it('frappe gratuite : modale standard, Action préservée, 1/tour, Empêtré sur Dégâts', () => {
+  it('frappe gratuite : modale standard, Action préservée, 1/tour, Empêtré sur Dégâts quand le joueur entame l’Empoignade', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     H.characteristics['capacite-de-combat'] = 95;
@@ -105,6 +106,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     lancerLAttaque(banc.getState());
     expect(attaqueEnCours(banc.getState())?.result).toBeTruthy();
     banc.getState().jetValider('cascade');
+    draineCascade(banc.getState, 200, undefined, () => 'oui');
     const st = banc.getState();
     const e2 = st.battle!.combatants.find((c) => c.id === E.id)!;
     const h2 = st.battle!.combatants.find((c) => c.id === H.id)!;

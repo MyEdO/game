@@ -488,13 +488,16 @@ export function payWithAllocation(
 /** DÉPENSE DE GROUPE (péage, gages, cargaison), miroir DÉBIT de `distributeCredit` : TOUT ou RIEN sur le total de la cotisation,
  *  débitée ATOMIQUEMENT (`payWithAllocation`) aux parts des bénéficiaires, ceux qui ne peuvent pas payer la leur couverts par
  *  les autres (`debitsDesPorteurs`). Sans bénéficiaires, elle revient au seul héros que nomme la cotisation, sinon par tête à ses
- *  héros vivants (`perHead`). Renvoie l'allocation débitée, `null` sur refus. */
+ *  héros vivants (`perHead`), et une compagnie autre que celle du groupe la paie de son pot, dans l'ordre de ses
+ *  porteurs. Renvoie l'allocation débitée, `null` sur refus. */
 export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, cotisation?: Cotisation): Record<string, Money> | null {
   const porteurs = payeursDeLaCotisation(get(), cotisation);
   if (!bourseCouvre(porteurs, cost)) return null;
   const nomme = typeof cotisation === 'object' && 'heros' in cotisation && typeof cotisation.heros === 'string' ? cotisation.heros : undefined;
   const beneficiaires = depense.beneficiaires ?? (nomme === undefined ? perHead(porteurs.filter((h) => !h.dead), cost) : soloPayer(nomme, cost));
-  const debits = debitsDesPorteurs(porteurs, toBrass(cost), {}, beneficiaires);
+  const duGroupe = new Set(membresDeLaCompagnieDuGroupe(get()).map((h) => h.id));
+  const parTete = !!depense.beneficiaires || nomme !== undefined || porteurs.some((h) => duGroupe.has(h.id));
+  const debits = debitsDesPorteurs(porteurs, toBrass(cost), {}, parTete ? beneficiaires : {});
   return payWithAllocation(get, set, { debits, motif: depense.motif, beneficiaires }) ? debits : null;
 }
 

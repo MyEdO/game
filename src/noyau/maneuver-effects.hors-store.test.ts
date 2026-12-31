@@ -54,10 +54,10 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
     expect(aTerre(peer)).toBeUndefined();
   });
 
-  it('Tentacules : à la touche causant des Dégâts → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
+  it('Tentacules : à la touche causant des Dégâts, l’IA entame l’Empoignade → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const kraken = mk({ id: 'k', traits: [{ id: 'tentacules', value: 6 }] });
     const foe = mk({ id: 'f' });
-    applyFreeAttackEffects(get, banc.setState, kraken, foe, 'tentacules', hit);
+    applyFreeAttackEffects(banc.getState, banc.setState, kraken, foe, 'tentacules', hit);
     expect(empetre(foe)?.value).toBe(1);
     expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(kraken.characteristics.force);
   });

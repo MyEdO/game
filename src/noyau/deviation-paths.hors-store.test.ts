@@ -17,6 +17,9 @@ import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { resolveDeviation } from './combat/suiteDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
@@ -123,8 +126,10 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   });
 
   it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.275)', () => {
-    const t = mk('groupe', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never,
-      activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 6 }, effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] }] as never });
+    const t = mk('groupe', 'T', { armour: uniformArmour(4) });
+    applyOps(t, [{ op: 'condition', id: { id: COND.inconscient }, carried: true },
+      { op: 'effetsDeclenches', effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] }] as GameOp[],
+    { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 6, source: { kind: 'sort', id: 'sommeil' }, label: 'Sommeil', catalogue: catalogueDuBanc() });
     setBattle([mage('ennemis', 'e-mage'), t]);
     castMissile(live('e-mage'), t, missileSpell({ bypass: 'all' }), { critical: true });
     const tiree = tirerLaSeverite(banc.getState);

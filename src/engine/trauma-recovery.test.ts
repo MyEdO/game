@@ -12,6 +12,7 @@ import {
   amputationWoundDesc,
   avecSequelles,
   plaieDAmputation,
+  traumaFicheById,
 } from './trauma';
 import { traumaAvecConvalescence } from './trauma';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
@@ -185,15 +186,14 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(hasSurgeryTrauma(c)).toBe(false);
   });
 
-  it('parité #365 : prose migrée en donnée (traumas.json), byte-identique à l’ancien code en dur', () => {
-    // Séquelle de fracture mal ressoudée (LDB 18 l.200) — desc lue depuis la fiche.
+  it('la prose d’une séquelle et d’une amputation est celle de leur fiche (LDB 18 l.200, l.237)', () => {
     const membre = C({});
     applyFractureEnd(membre, false, 'mineur', 'jambeG', cat);
-    expect(membre.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests d’Agilité pour une blessure au Bras, à la Jambe ou au Torse.');
+    expect(membre.traumas![0].desc).toBe(traumaFicheById('fracture-mal-ressoudee-membre', cat).desc);
+    expect(membre.traumas![0].desc).toContain('Sur un échec, vous subirez une pénalité permanente de -5 à tous vos Tests d\'Agilité');
     const tete = C({});
     applyFractureEnd(tete, false, 'majeur', 'tete', cat);
-    expect(tete.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests de Langue s’il s’agit d’une blessure à la tête mal guérie.');
-    // Plaie chirurgicale d'amputation (LDB 18 l.237).
+    expect(tete.traumas![0].desc).toBe(traumaFicheById('fracture-mal-ressoudee-tete', cat).desc);
     expect(amputationWoundDesc(cat)).toBe('Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.');
   });
 
