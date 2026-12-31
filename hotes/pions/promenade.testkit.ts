@@ -1,4 +1,5 @@
 /** Le groupe d'une campagne en promenade dans sa ville, joué à sa partie joueur : seule la ville en 3D est doublée. MyEdO/game#7254 */
+import { ouvrirAuDepartRetenu } from '../../src/hote/departsRetenus.testkit';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
@@ -15,7 +16,7 @@ export const PLACE = { x: 700, z: 700, hautM: 3.4, lacet: 90, tangage: 0 };
 export function promenerLeGroupe(jeu: PartieDeCampagne, contenu: JeuQuiRelitSesSauvegardes, visites: ReadonlyMap<string, Visite>, label: string, stockage = stockageEnMemoire()) {
   let ouverte: PartieAuGroupe;
   const campagne = {
-    ...jeu, ouvrir: (...entrees: Parameters<PartieDeCampagne['ouvrir']>) => (ouverte = jeu.ouvrir(...entrees)),
+    ...jeu, ouvrir: (...entrees: Parameters<PartieDeCampagne['ouvrir']>) => (ouverte = ouvrirAuDepartRetenu(jeu)(...entrees)),
     recharger: (...entrees: Parameters<PartieDeCampagne['recharger']>) => (ouverte = jeu.recharger(...entrees)),
   };
   const section = document.createElement('section');
