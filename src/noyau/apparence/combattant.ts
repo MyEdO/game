@@ -24,6 +24,7 @@ import { piecesDeLObjet, tenueDeLaCarriere } from '../../data/schemas/catalogue/
 import type { CorpsId } from '../../data/schemas/defs/apparence/garde-robe';
 import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
+import { sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { maniementDeLaForme } from '../../engine/items/maniement';
 import type { Maniement } from '../../data/schemas/grammaire/valeurs/enums';
@@ -262,7 +263,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   ];
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);
-  const sex = c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.sex ?? 'M'; // #3253
+  const sex = sexeDuPorteur(c, cat) ?? 'M'; // #3253
   const { build, stature } = apparenceDAuteur(c, cat);
   const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
   const offreUnCimier = portees.some(({ cle }) => cle.champ === 'piece' && dessinDeLaPiece(cle, cat).points?.cimier !== undefined);

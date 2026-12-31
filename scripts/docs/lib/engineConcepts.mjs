@@ -26,6 +26,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/competencesTenues.ts', 'Les Compétences que tient un combattant sous une forme qui remplace la sienne'],
   ['src/engine/etatsAAuteur.generated.ts', 'États à auteur : dérivés des effets des États (généré)'],
   ['src/engine/etatsHorsDeCombat.ts', 'États qui mettent hors de combat'],
+  ['src/engine/sommeil.ts', 'Sommeil et réveil'],
   ['src/engine/manoeuvreDuCoup.ts', "Manœuvre déclarée sur un coup d'arme : octroi, paliers de DR"],
   ['src/engine/modeleDeProgression.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
   ['src/engine/casesDeCarriere.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],

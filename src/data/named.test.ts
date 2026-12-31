@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { isNamed, type CreatureData } from './index';
 import { idDeFixture } from './idDeFixture.testkit';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { planDeLEspece } from './schemas/catalogue/planDeBestiaire';
 
 /** Fabrique un `CreatureData` synthétique minimal — seul `named` est lu par `isNamed`,
  *  le reste est rempli avec des valeurs neutres puis surchargé par `over`. */
@@ -21,5 +24,15 @@ describe('isNamed — source UNIQUE de la nommé-ité (jamais via `title`)', () 
   });
   it('champ `named` absent → false (générique par défaut)', () => {
     expect(isNamed(creature({}))).toBe(false);
+  });
+});
+
+describe('creatures.json : le sexe d’un individu nommé (#1895)', () => {
+  it('est écrit sur la fiche de chaque nommé que dessine une race de rendu', () => {
+    const cat = catalogueDuProcessus();
+    const dessines = collectionDuCatalogue('creatures', cat)
+      .filter((c) => isNamed(c) && (c.appearance?.rendu ?? planDeLEspece(c.appearance?.species, cat)?.race) !== undefined);
+    expect(dessines).not.toEqual([]);
+    expect(dessines.filter((c) => c.appearance?.sex === undefined).map((c) => c.id)).toEqual([]);
   });
 });

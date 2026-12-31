@@ -25,6 +25,7 @@ import { groupesDe } from '../groups';
 import { entreeSansObjet } from './sansObjet';
 import { durationFromCtx, dureePortee, sansDuree, sourceDuCtx } from './contexte';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { choixDeLArg } from '../../data/schemas/grammaire/reference';
 import type { ActiveEffect } from '../types';
 import type { JoueursDOps } from './application';
 
@@ -71,7 +72,7 @@ export const OPS_DES_MALADIES = {
   exposeDisease: (o, { target, ctx, cat, malSansPrise }) => {
     // SILENCIEUX : l'exposition se résout au bilan de fin de combat, hors combat par `ouvrirLesContagions`, ou à minuit
     // quand la maladie s'expose au jour (`testsDeFinDeJour`).
-    if (malSansPrise()) return;
+    if (malSansPrise() || choixDeLArg(o.disease.id)) return;
     target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, exposeeParSaSource(o, ctx.caster, cat), ctx.caster && ctx.caster.id !== target.id ? { groupes: groupesDe(ctx.caster, cat), traits: (ctx.caster.traits ?? []).map((tr) => tr.id) } : undefined);
   },
   contractDisease: (o, { target, ctx, cat, sortie, subiDeMagie, malSansPrise, absorber }) => {

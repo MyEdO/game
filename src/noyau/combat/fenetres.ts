@@ -430,8 +430,7 @@ function reglagesDeLIncantation(get: Get, set: Set) {
     jetsDeTable: (n) => {
       const pc = incantationEnCours(get());
       if (!pc || !pc.result?.cast) return;
-      const max = pc.overcast?.duration ?? 0;
-      reglerLIncantation(set, { chosenTableRolls: Math.max(0, Math.min(n, max)) });
+      reglerLIncantation(set, surincantationRejugee(get(), { ...pc, chosenTableRolls: Math.max(0, n) }));
     },
     surincantationPortee: surincantation('range'),
     surincantationZone: surincantation('zone'),

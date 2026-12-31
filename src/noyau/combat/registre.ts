@@ -1039,7 +1039,7 @@ export const TABLES = {
       const target = porteurParId(s, p.targetId);
       if (!target) return step;
       const { location, overkill, origine, ctx, ...coup } = p;
-      const crit = resolveCritique(jeuDeCritique(!!ctx.critTwice, s.catalogue), target, location, { overkill, severite: ctx.severite, forcedRoll: rolled.roll }, s.catalogue);
+      const crit = resolveCritique(jeuDeCritique(!!ctx.critTwice, s.catalogue), target, location, { overkill, severite: ctx.severite, origine, forcedRoll: rolled.roll }, s.catalogue);
       const reveal = previewCritEntry(target, crit, origine, ctx);
       const dev: PendingDeviation = coup.mode === 'self'
         ? { ...coup, location, overkill, origine, ctx, crit, reveal, resumeAfter: true }

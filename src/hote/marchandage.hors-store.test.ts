@@ -1,6 +1,7 @@
 /** Les deux états de la fenêtre du Marchandage, sur les devis et les jets du jeu (#6674). */
 import { testValue } from '../engine/skills';
 import { t } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 import { ouvrirMarchandage } from '../noyau/merchantFlow';
@@ -107,6 +108,7 @@ it('vente au port : à 7 DR de défaite, seuil de 6, le Négociateur adverse ret
   poserLeDeDuMarchandeur(get, deDuMarchandeur(etape, -7, { groupe: Number(etape.meta?.drDuVendeur ?? 0) }));
   const apres = lire(get());
   expect(apres.lignes.find(l => l.id.endsWith('/issue'))?.texte).toBe('Marchandage perdu');
+  expect(apres.lignes.find(l => l.id.endsWith('/drNet'))?.texte).toBe(t('ecran.drNet', { dr: avecSigne(-7) }));
   expect(apres.lignes.filter(l => l.prix)).toHaveLength(1);
   expect(prixEnVue(get)[0].valeur).toBe(-30);
 });

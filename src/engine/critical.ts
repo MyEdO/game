@@ -179,10 +179,10 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
   crb: { severite: severiteParBlessure, aZero: 'critiquesSeules' },
 };
 
-/** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
- *  RM 48 l.183, l.381 */
-export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue): number =>
-  opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
+/** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`)
+ *  d'une Blessure critique d'`origine`. RM 48 l.183, l.381 ; VDM 57 l.17 */
+export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue, origine?: OrigineCritique): number =>
+  opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => (o.coupCritique && !estUnCoupCritique(origine) ? n : n + o.amount), REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
 
 /** LDB 41 l.170 ; AA 41 l.5 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
@@ -418,6 +418,8 @@ export interface ModulationDuCritique {
   overkill?: number;
   /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.56 */
   severite?: number;
+  /** D'où naît la Blessure critique, que lit `severiteSubie`. VDM 57 l.17 */
+  origine?: OrigineCritique;
 }
 
 /** La rangée que le mode de touche `mode` désigne dans la table `table`. CRB 021 l.191 */
@@ -442,14 +444,14 @@ export function resolveCritique(
   jeu: JeuDeCritique,
   target: Combatant,
   location: HitLocation,
-  { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree }: TirageDuCritique & ModulationDuCritique,
+  { overkill = 0, severite = 0, origine, forcedRoll, modeDeTouche, entree }: TirageDuCritique & ModulationDuCritique,
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
   const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree !== undefined ? garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques') : undefined;
-  const roll = nommee ? nommee.min : Math.max(1, (forcedRoll ?? 0) + severiteDuPorteur(jeu, target, overkill, cat) + severite);
+  const roll = nommee ? nommee.min : Math.max(1, (forcedRoll ?? 0) + severiteDuPorteur(jeu, target, overkill, cat, origine) + severite);
   const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const membreAleatoire = entry.membreAleatoire && brasPresents(target, cat).length ? entry.membreAleatoire : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160

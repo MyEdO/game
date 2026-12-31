@@ -37,7 +37,8 @@ import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalo
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { drDesEffets, drPassifs, hasCondition, inattaquable, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { drDesEffets, drPassifs, hasCondition, inattaquable, poserLEtat, retirerLesPions, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { isSpellActive } from '../engine/dispel';
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -245,6 +246,26 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(3);
     evenement(b, 'e', 'onAttacked', { victim: lu(b, 'mage') });
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(0);
+  });
+  it('Flamme fascinante : l’attaque n’ôte que ses propres Sonné ; elle finit avec le dernier, un autre Sonné ne la retient pas (VDM 63 l.164)', () => {
+    const hypnotise = () => {
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), loin()], { entities: [prop('t', 'torche-plantee', 12)] });
+      lancer(b, 'flamme-fascinante', { sur: ['e'], de: RATE });
+      poserLEtat(lu(b, 'e'), 'sonne', 1, cat(b));
+      return b;
+    };
+    const vu = (b: Banc) => [stacks(lu(b, 'e'), 'sonne'), isSpellActive('flamme-fascinante', 'mage', [lu(b, 'e')], [], cat(b))];
+    const attaque = hypnotise();
+    expect(vu(attaque)).toEqual([4, true]);
+    evenement(attaque, 'e', 'onAttacked', { victim: lu(attaque, 'mage') });
+    expect(vu(attaque)).toEqual([1, false]);
+    const remis = hypnotise();
+    retirerLesPions(lu(remis, 'e'), (p) => p.source?.id === 'flamme-fascinante' && p.rang > 1, [], cat(remis));
+    evenement(remis, 'e', 'onRoundEnd');
+    expect(vu(remis)).toEqual([2, true]);
+    retirerLesPions(lu(remis, 'e'), (p) => p.source?.id === 'flamme-fascinante', [], cat(remis));
+    evenement(remis, 'e', 'onRoundEnd');
+    expect([vu(remis), lu(remis, 'e').activeEffects ?? []]).toEqual([[1, false], []]);
   });
   const fascine = (feu: string | undefined, plus: Partial<Combatant> = {}, facing: Record<string, Dir8> = {}) => {
     const b = ouvrir('4e', [mage(plus), pion('e', 'ennemis', 9)], feu ? { entities: [prop('f', feu, 12)] } : {});

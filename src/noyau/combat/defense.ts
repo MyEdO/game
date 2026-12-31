@@ -71,6 +71,7 @@ import { crowdEligible, engagesDuTirDansLaMelee, attackWeaponOf } from './arme';
 import { ligneDeDefense } from './apercu';
 import { defenseSubOf, etapeDeLaDefense, parryWeaponOf, testeDeLaDefense } from './oppositionDuCoup';
 import { etapeEnAttente, reposerLaCourante } from '../cascade';
+import { chargeDuCoup } from '../etapeDAttaque';
 
 /**
  * UN COUP EST-IL EN COURS ? (#1852) — l'attaque ou la défense qu'une étape joue (`etapeEnAttente`), lue par la couture des
@@ -157,7 +158,8 @@ export const libelleDeLaDefense = (p: Pick<DefenseDue, 'mode' | 'competenceSubst
   (p.mode === 'substituee' ? libelleDuTeste(testeSubstitue(garanti(p.competenceSubstituee, p.defenderId, 'Compétence substituée')), cat) : DEFENSE_LABEL[p.mode]);
 
 /** L'étape qui joue la défense `due` : le Test de sa réaction, ou, sans dé à jeter (renoncement, coup que rien n'oppose), le
- *  coup à valider. Le journal dit le jet avec le coup (`jetAuCoup`). LDB 13 l.118, l.123 ; CRB 036 l.187 */
+ *  coup à valider ; son enjeu, celui de la manœuvre que joue le coup (`chargeDuCoup`), sinon celui de la défense. Le journal dit le
+ *  jet avec le coup (`jetAuCoup`). LDB 13 l.118, l.123 ; CRB 036 l.187 */
 function etapeDeDefense(get: Get, due: DefenseDue, id = idDansLaSequence(get, 'defense-jet', 'combat')): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
@@ -165,9 +167,11 @@ function etapeDeDefense(get: Get, due: DefenseDue, id = idDansLaSequence(get, 'd
   if (due.renonce || due.sansOpposition) return displayStep({ ...commun, actorId: due.defenderId });
   const actor = garanti(porteurParId(s, due.defenderId), due.defenderId, 'défenseur');
   const [parryWeapon, sub] = [parryWeaponOf(actor, due, cat), defenseSubOf(s, actor, due)];
+  const { attackerId, defenderId: targetId, location, suite } = due;
+  const { stake = stakeRef('flux', 'defense-opposee', undefined, cat) } = chargeDuCoup(suite.mode === 'pilotee' ? suite.pa : { attackerId, targetId, location, result: null, suite: suite.coup }, cat);
   const defCompo = composeAttack(defenseTargetMods(actor, due.mode, due.defenseEnv, parryWeapon, due.weapon, cat, sub), cat);
   return monoStep({
-    ...commun, meta: { ...commun.meta, defense: { ...due, defCompo } }, actor, enDefense: true, ...(due.mode === 'parade' ? { arme: parryWeapon } : {}), difficulty: 'intermediaire', rollLabel: libelleDeLaDefense(due, cat), stake: stakeRef('flux', 'defense-opposee', undefined, cat),
+    ...commun, meta: { ...commun.meta, defense: { ...due, defCompo } }, actor, enDefense: true, ...(due.mode === 'parade' ? { arme: parryWeapon } : {}), difficulty: 'intermediaire', rollLabel: libelleDeLaDefense(due, cat), stake,
     montee: ligneDeDefense(actor, { mode: due.mode, parryWeapon, vsWeapon: due.weapon, defenseEnv: due.defenseEnv, sub }, cat),
     teste: testeDeLaDefense(actor, due, cat),
   }, cat);
@@ -339,7 +343,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
   const defenseur = weapon.type === 'melee' ? quiDefend(get(), attacker, target) ?? target : target;
   const base = {
     attackerId: attacker.id, defenderId: target.id, weapon, location: pa.localisationAuPalier ?? pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue),
-    env, withhold: pa.withhold, defenseEnv: pa.defenseEnv,
+    env, defenseEnv: pa.defenseEnv,
     ...(dmgProxy ? { dmgProxy } : {}),
     ...(pa.result.critLocation ? { critLocation: pa.result.critLocation } : {}),
     suite: { mode: 'pilotee' as const, pa },

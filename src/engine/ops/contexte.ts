@@ -271,7 +271,7 @@ export interface OpsCtx {
   /** DR du surplus alloués à l'option du Sort (`AllocationDeSurincantation.option`), lus par `de: 'option'` ; 0 sans allocation.
    *  LDB 47 l.17 ; LDB 42 l.13 */
   drDOption?: number;
-  /** PAS de Surincantation alloués à l'axe Durée (`AllocationDeSurincantation.duration`) — alimente
+  /** PAS de +2 DR de Surincantation alloués à l'axe Durée, quel que soit le coût du pas (`ctxDuLancer`) — alimente
    *  `rollTable.extraRollsPerStep` (LDB 47 l.13-17, EDOC 100 l.5, EDOC 103 l.9-15). */
   overcastDurationSteps?: number;
   /** DR alloués à la colonne « Dégât en plus », versés au Projectile que le Flow émet (`missileOvercastDamageBonus`). VDM 10 l.198 */

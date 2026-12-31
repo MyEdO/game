@@ -197,6 +197,11 @@ export function overcastDurationParts(source: OvercastSource, steps: number, cat
   return source === 'blessing' ? { mult: 1, bonusRounds: BLESSING_STEP * steps } : { mult: 1 + steps, bonusRounds: 0 };
 }
 
+/** Les jets supplémentaires sur le Tableau du sort que donnent `steps` pas alloués à la Durée : un pour chaque +2 DR.
+ *  EDOC 103 l.15 */
+export const jetsSurLeTableauPermis = (source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number =>
+  Math.floor(steps * overcastStepCost(source, cat) / 2);
+
 /** Portée EFFECTIVE (mètres) après `steps` pas de Portée. Arcane/Miracle : base × (1 + pas), ou base + `initiale` × pas
  *  quand une option a changé la base (`valeurSurincantee`) ;
  *  Bénédiction : base + 6 m × pas (FIXE — étend même une portée Contact, 0 m, LDB 41 l.27). */

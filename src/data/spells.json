@@ -4937,9 +4937,7 @@
                 "id": {
                   "id": "inconscient"
                 },
-                "durationRounds": {
-                  "bonusOf": "force-mentale"
-                },
+                "carried": true,
                 "onlyIfCondition": {
                   "id": "a-terre"
                 }
@@ -5026,9 +5024,7 @@
                     "id": {
                       "id": "inconscient"
                     },
-                    "durationRounds": {
-                      "bonusOf": "force-mentale"
-                    },
+                    "carried": true,
                     "onlyIfCondition": {
                       "id": "a-terre"
                     }
@@ -5846,7 +5842,7 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
                 "op": "arrowWard"
@@ -6343,7 +6339,7 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
                 "op": "domeWard",
@@ -24339,9 +24335,7 @@
                             "id": {
                               "id": "inconscient"
                             },
-                            "durationRounds": {
-                              "bonusOf": "force-mentale"
-                            }
+                            "carried": true
                           }
                         ]
                       }
@@ -33859,9 +33853,7 @@
                 "id": {
                   "id": "inconscient"
                 },
-                "durationHours": {
-                  "bonusOf": "sociabilite"
-                }
+                "carried": true
               },
               {
                 "op": "deathWard"
@@ -34033,9 +34025,7 @@
                     "id": {
                       "id": "inconscient"
                     },
-                    "durationHours": {
-                      "bonusOf": "sociabilite"
-                    }
+                    "carried": true
                   },
                   {
                     "op": "deathWard"
@@ -38437,6 +38427,7 @@
                             "id": {
                               "id": "inconscient"
                             },
+                            "carried": true,
                             "jusquALAube": true
                           },
                           {
@@ -38452,6 +38443,12 @@
                                     "type": "ops",
                                     "on": "target",
                                     "ops": [
+                                      {
+                                        "op": "removeCondition",
+                                        "id": {
+                                          "id": "inconscient"
+                                        }
+                                      },
                                       {
                                         "op": "leverLEffetDurable",
                                         "spell": {
@@ -38513,6 +38510,7 @@
                           "id": {
                             "id": "inconscient"
                           },
+                          "carried": true,
                           "jusquALAube": true
                         },
                         {
@@ -38528,6 +38526,12 @@
                                   "type": "ops",
                                   "on": "target",
                                   "ops": [
+                                    {
+                                      "op": "removeCondition",
+                                      "id": {
+                                        "id": "inconscient"
+                                      }
+                                    },
                                     {
                                       "op": "leverLEffetDurable",
                                       "spell": {
@@ -56724,7 +56728,8 @@
               },
               {
                 "op": "severiteSubie",
-                "amount": -10
+                "amount": -10,
+                "coupCritique": true
               }
             ]
           }
@@ -60901,19 +60906,43 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "removeCondition",
-                          "id": {
-                            "id": "sonne"
-                          },
-                          "all": true
-                        },
-                        {
                           "op": "leverLEffetDurable",
                           "spell": {
                             "id": "flamme-fascinante"
                           }
                         }
                       ]
+                    }
+                  }
+                },
+                {
+                  "trigger": "onRoundEnd",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "parCeSort",
+                        "etat": {
+                          "id": "sonne"
+                        }
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "flamme-fascinante"
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 }
@@ -86727,9 +86756,7 @@
                   "id": {
                     "id": "inconscient"
                   },
-                  "durationRounds": {
-                    "bonusOf": "force-mentale"
-                  },
+                  "carried": true,
                   "onlyIfCondition": {
                     "id": "a-terre"
                   }

@@ -143,7 +143,7 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
     expect(jet()).toBe(33);
   });
 
-  /** MUTATION : `withhold: pa.withhold` ôté de la fenêtre de défense (`openDefenseWindow`, `noyau/combat/`) — rouge. */
+  /** MUTATION : `attaquantADeclare` sourd à `withhold` (`noyau/combat/oppositionDuCoup.ts`) — rouge. */
   it('coup retenu, 33, la cible se défend : il reste retenu, la 2ᵉ frappe vaut le jet inversé (LDB 18 l.30)', () => {
     premiereFrappe({ roll: 33, retenu: true, cible: { conditions: [] } });
     for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState);

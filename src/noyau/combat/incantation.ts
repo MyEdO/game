@@ -77,7 +77,7 @@ import {
 } from '../../engine/magic';
 import type { MagieDuTest, FormeDeZdE, CastResult, CritChoice, MissileResult, SpellLike, SortNomme } from '../../engine/magic';
 import type { OvercastAxis } from '../../engine/overcast';
-import { cransDOption, drRestantsDeSurincantation, SANS_SURINCANTATION } from '../../engine/overcast';
+import { cransDOption, drRestantsDeSurincantation, jetsSurLeTableauPermis, overcastSourceOf, SANS_SURINCANTATION } from '../../engine/overcast';
 import { groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesAuPlus } from '../../engine/optionsDuLancement';
 import type { GroupeDuLancement, OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { ObjetVise } from '../../engine/items/usure';
@@ -1107,7 +1107,7 @@ export function sortsDissipables(s: JeuAvecCatalogue): DispellableSpell[] {
 }
 
 /** L'allocation de `pc` après un geste, ramenée à ce que son Sort permet : un axe fermé ou un cran perdu rend ses DR, les
- *  cibles supplémentaires restent éligibles et dans la capacité, les jets sur le Tableau dans les pas de Durée.
+ *  cibles supplémentaires restent éligibles et dans la capacité, les jets sur le Tableau dans ceux que la Durée permet.
  *  LDB 47 l.15-31 ; EDOC 103 l.15 */
 export function surincantationRejugee(s: JeuAvecCatalogue, pc: IncantationEnCours): IncantationEnCours {
   const cat = catalogueDu(s);
@@ -1127,7 +1127,7 @@ export function surincantationRejugee(s: JeuAvecCatalogue, pc: IncantationEnCour
     ...pc,
     ...(overcast ? { overcast } : {}),
     ...(pc.extraTargetIds ? { extraTargetIds: pc.extraTargetIds.filter((id) => eligibles.includes(id)).slice(0, capaciteDeCibles(spell, overcast?.targets ?? 0, caster, cat)) } : {}),
-    ...(pc.chosenTableRolls != null ? { chosenTableRolls: Math.min(pc.chosenTableRolls, overcast?.duration ?? 0) } : {}),
+    ...(pc.chosenTableRolls != null ? { chosenTableRolls: Math.min(pc.chosenTableRolls, jetsSurLeTableauPermis(overcastSourceOf(spell), overcast?.duration ?? 0, cat)) } : {}),
   };
 }
 

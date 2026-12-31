@@ -929,8 +929,7 @@ export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Ca
   const teste = choisie ? designeGaranti(defenseTestOf(tgt, choisie.mode, undefined, choisie.competenceSubstituee, cat), tgt.id) : { characteristic: 'initiative' as const };
   if (cannotDefend(tgt, cat) || !peutLancerLeTest(tgt, teste)) return null;
   if (!choisie) {
-    const valeur = effectiveChar(tgt, 'initiative', cat);
-    return { teste, valeur, base: valeur, libelle: CHAR_LABELS.initiative };
+    return { teste, valeur: testValue(tgt, teste, undefined, cat), base: effectiveChar(tgt, 'initiative', cat), libelle: CHAR_LABELS.initiative };
   }
   const { mode } = choisie, sub = substitutionDe(tgt, choisie, cat);
   return { teste, valeur: defenseValue(tgt, mode, undefined, sub, cat), base: defenseBaseValue(tgt, mode, undefined, sub, cat), libelle: sub?.label ?? DEFENSE_LABEL[mode === 'substituee' ? 'parade' : mode] };

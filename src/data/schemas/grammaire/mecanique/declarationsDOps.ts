@@ -2017,9 +2017,9 @@ export const DECLARATIONS_D_OPS = {
   traitSuspendu: nommerChamps(z.strictObject({ op: z.literal('traitSuspendu'), trait: ref('trait') }),
     { op: { label: 'opération' }, trait: { label: 'Trait', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } } }),
   /** `severiteSubie` — passif : ce que le porteur ajoute au Tableau des Critiques qu'il subit (`severiteDuPorteur`,
-   *  `engine/critical.ts`). RM 48 l.183, l.381 */
-  severiteSubie: nommerChamps(z.strictObject({ op: z.literal('severiteSubie'), amount: z.number().int() }),
-    { op: { label: 'opération' }, amount: { label: 'ajout au Tableau des Critiques' } }),
+   *  `engine/critical.ts`) ; `coupCritique` : d'un Coup Critique seul (`estUnCoupCritique`). RM 48 l.183, l.381 ; VDM 57 l.17 */
+  severiteSubie: nommerChamps(z.strictObject({ op: z.literal('severiteSubie'), amount: z.number().int(), coupCritique: z.literal(true).optional() }),
+    { op: { label: 'opération' }, amount: { label: 'ajout au Tableau des Critiques' }, coupCritique: { label: 'sur un Coup Critique seul' } }),
   /** `issueDuTest` — passif : ce que devient l'issue du Test de sa portée, son dé inchangé (`issuesDuTest`,
    *  `engine/conditions.ts`) : une réussite au DR `plancher` au moins, ou le palier que prennent sa réussite et son échec.
    *  LDB 43 l.162, l.204 ; VDM 57 l.125 ; DSLF 019 l.53 ; `rate` : il échoue d'office, VDM 78 l.35 ; `diseases` : ses seuls Tests de Contraction de ces maladies, dont une

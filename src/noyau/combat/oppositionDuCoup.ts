@@ -91,8 +91,8 @@ function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: Defens
   // LDB 18 l.53 ; AA 45 l.11 ; ADE3 27 l.15
   const tirage = { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender) };
   return p.weapon.type === 'distance'
-    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, !!p.withhold, binome, cat, p.defCompo)
-    : finishMelee(attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, !!(p.withhold || s.battle?.coupsRetenus), sub, p.atkCompo, binome, cat, p.defCompo);
+    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, attaquantADeclare(p, 'withhold'), binome, cat, p.defCompo)
+    : finishMelee(attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, attaquantADeclare(p, 'withhold') || !!s.battle?.coupsRetenus, sub, p.atkCompo, binome, cat, p.defCompo);
 }
 
 /** Le coup de l'attaque figée de `p` contre `defender` qui renonce à s'opposer (`attaqueSansOpposition`), de bout portant
@@ -100,7 +100,7 @@ function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: Defens
 export function coupSansOpposition(s: LectureDuCoup, attacker: Combatant, defender: Combatant, p: DefenseDue): AttackResult {
   const cat = catalogueDu(s);
   const portee = porteeDuCoup(s, attacker, defender, p, p.weapon, cat);
-  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!(p.withhold || s.battle?.coupsRetenus), p.atkCompo, p.dmgProxy);
+  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, attaquantADeclare(p, 'withhold') || !!s.battle?.coupsRetenus, p.atkCompo, p.dmgProxy);
 }
 
 /** Le coup de l'attaque figée de `p` contre `defender`, qu'aucune défense n'oppose : le jet tel qu'il est tombé. LDB 14 l.40 ;
@@ -108,7 +108,7 @@ export function coupSansOpposition(s: LectureDuCoup, attacker: Combatant, defend
 export function coupNonOppose(s: LectureDuCoup, attacker: Combatant, defender: Combatant, p: DefenseDue): AttackResult {
   const cat = catalogueDu(s);
   const portee = porteeDuCoup(s, attacker, defender, p, p.weapon, cat);
-  const res = rederivePassiveAttack(attacker, defender, p.weapon, p.atk, p.weapon.type === 'distance' ? 'distance' : 'melee', { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
+  const res = rederivePassiveAttack(attacker, defender, p.weapon, p.atk, p.weapon.type === 'distance' ? 'distance' : 'melee', { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, attaquantADeclare(p, 'withhold'), p.atkCompo, p.dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat) ? { ...res, autoKill: true } : res;
 }
 
@@ -116,8 +116,9 @@ export function coupNonOppose(s: LectureDuCoup, attacker: Combatant, defender: C
 export const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaquant: Combatant, cible: Combatant, p: Pick<AttaqueDue, 'distanceTiles'>, arme: Weapon, cat: Catalogue): PorteeDuCoup =>
   arme.type !== 'distance' ? 'melee' : porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat), sceneMetresPerTile(s.scene), attaquant, cible, cat, reglesIgnorees(attaquant, arme, cat));
 
-/** L'attaquant a-t-il dépensé « Je ne faillirai pas ! » sur l'attaque figée de `p` ? Seule l'attaque pilotée le porte. LDB 17 l.68 */
-const attaquantForce = (p: Pick<DefenseDue, 'suite'>): boolean => p.suite.mode === 'pilotee' && !!p.suite.pa.forcee;
+/** L'attaque figée de `p` porte-t-elle `champ` : « Je ne faillirai pas ! » dépensée (`forcee`), ou les coups retenus (`withhold`) ? Seule
+ *  l'attaque pilotée les porte. LDB 17 l.68 ; AA 45 l.37-39 */
+const attaquantADeclare = (p: Pick<DefenseDue, 'suite'>, champ: 'forcee' | 'withhold'): boolean => p.suite.mode === 'pilotee' && !!p.suite.pa[champ];
 
 /** Plancher de DR du dé forcé en Test OPPOSÉ. Garantie ACTIVE (LDB 17 l.68 : « S'il s'agit d'un Test
  *  opposé, vous l'emportez avec au moins DR +1 ») → DR de l'opposant + 1, au minimum 1 : c'est la
@@ -130,14 +131,14 @@ export function plancherOpposeForce(opponentSL: number, cancelled: boolean): num
 /** Le plancher de DR du jet de défense que son porteur force : à emporter contre l'attaque figée, nul quand l'attaquant l'a forcée
  *  aussi (#1000). LDB 17 l.68 */
 export const plancherDeLaDefense = (p: DefenseDue): number =>
-  plancherOpposeForce(p.atk.sl + sommeDesDRComptes(p.atk, p.atkCompo?.modsDR), attaquantForce(p));
+  plancherOpposeForce(p.atk.sl + sommeDesDRComptes(p.atk, p.atkCompo?.modsDR), attaquantADeclare(p, 'forcee'));
 
 /** Le jet d'attaque figé qui fait face à la défense `p` : son porteur, ce qui ferme déjà sa relance, et la défense due une fois ce
  *  jet rejeté (`rejeter`). LDB 48 l.195 ; LDB 12 l.40 */
 export function attaqueEnFace(s: Partie, p: DefenseDue): { porteur: string; fermeture: 'jetImpose' | 'dejaRelance' | null; rejeter: () => DefenseDue | null } {
   return {
     porteur: p.attackerId,
-    fermeture: attaquantForce(p) ? 'jetImpose' : p.suite.mode === 'pilotee' && p.suite.pa.rerolled ? 'dejaRelance' : null,
+    fermeture: attaquantADeclare(p, 'forcee') ? 'jetImpose' : p.suite.mode === 'pilotee' && p.suite.pa.rerolled ? 'dejaRelance' : null,
     rejeter: () => {
       const [attaquant, cible] = [porteurParId(s, p.attackerId), cibleDeLaDefense(s, p)];
       if (!attaquant || !cible) return null;

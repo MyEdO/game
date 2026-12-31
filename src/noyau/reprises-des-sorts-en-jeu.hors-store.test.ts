@@ -306,10 +306,9 @@ describe('ce qui réveille en jeu (LDB 47 l.275)', () => {
     { hit: false, attackerRoll: 80, netSL: 0, damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
 
   it.each([['être poussé', pousser, false], ['un tir de poudre voisin', tirer('pistolet'), false], ['un tir d’arc voisin', tirer('arc'), true]])('%s', (_, deranger, dortEncore) => {
-    Object.assign(lu('h1'), {
-      conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
-      activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 3 }, effects: [EN_SURSAUT] }],
-    });
+    applyOps(lu('h1'), [{ op: 'condition', id: { id: 'inconscient' }, carried: true }, { op: 'effetsDeclenches', effects: [EN_SURSAUT] }] as GameOp[],
+      { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, source: { kind: 'sort', id: 'sommeil-de-fixture' }, label: 'Sommeil', catalogue: s().catalogue });
+    expect(lu('h1').conditions.some((c) => c.id === 'inconscient')).toBe(true);
     deranger();
     expect(lu('h1').conditions.some((c) => c.id === 'inconscient')).toBe(dortEncore);
   });

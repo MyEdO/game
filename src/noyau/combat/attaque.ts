@@ -173,12 +173,12 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
 export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: PlayerText, icon?: IconId): void {
   // Une chaîne d'attaques (gratuite, volée) rejoint la séquence déjà ouverte : l'id se distingue par le compteur de la
   // séquence d'accueil (#1852).
-  openSequence(get, set, { title, icon, purpose: 'combat', steps: [etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId, pa)] });
+  openSequence(get, set, { title, icon, purpose: 'combat', steps: [{ ...etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId), ...chargeDuCoup(pa, get().catalogue) }] });
 }
 
-/** L'étape d'attaque `id` de `acteurId`, qui joue `coup` ; sans lui, l'offre de frappe suivante. */
-const etapeDAttaque = (id: string, acteurId: string, coup?: AttaqueDue): BuiltCascadeStep =>
-  displayStep({ id, kind: 'jetDAttaque', label: tr('jet.attaque'), actorId: acteurId, annulable: {}, ...(coup ? { meta: chargeDuCoup(coup) } : {}) });
+/** L'étape d'attaque `id` de `acteurId`, sans attaque due : l'offre de frappe suivante. */
+const etapeDAttaque = (id: string, acteurId: string): BuiltCascadeStep =>
+  displayStep({ id, kind: 'jetDAttaque', label: tr('jet.attaque'), actorId: acteurId, annulable: {} });
 
 /** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
  *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.

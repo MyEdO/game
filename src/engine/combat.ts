@@ -2516,9 +2516,10 @@ export const coupSansDefense = (attaquant: Combatant, cible: Combatant): EntreeD
   ({ sorte: 'coup', issue: { genre: 'sansDefense', attaquant: nomDe(attaquant), cible: nomDe(cible) } });
 
 /** L'entrée de la touche d'un Projectile magique au jet d'incantation : sa Localisation, ses Dégâts, ses Blessures, la
- *  marque Critique de l'incantation. LDB 46 l.30 ; LDB 18 l.53 */
-export function coupDuProjectile(m: { issue: ToucheDuCoup; location?: HitLocation; damage?: number; woundsLost?: number; isCritical?: boolean }): EntreeDuCoup {
-  return entreeDuCoup(m, { ...(m.location ? { lieu: m.location } : {}), relance: false, critique: !!m.isCritical, degats: m.damage ?? 0, blessures: m.woundsLost ?? 0 });
+ *  marque Critique de l'incantation, ou sa nouvelle Localisation à tirer. LDB 46 l.30 ; LDB 18 l.53, l.55 */
+export function coupDuProjectile(m: { issue: ToucheDuCoup; location?: HitLocation; critLocation?: NouvelleLocalisation; damage?: number; woundsLost?: number; isCritical?: boolean }): EntreeDuCoup {
+  const aTirer = m.critLocation === 'aTirer';
+  return entreeDuCoup(m, { ...(m.location && !aTirer ? { lieu: m.location } : {}), relance: aTirer && 'aTirer', critique: !!m.isCritical, degats: m.damage ?? 0, blessures: m.woundsLost ?? 0 });
 }
 
 /** L'entrée de journal d'un coup APPLIQUÉ : Localisation, Blessures et Blessures critiques infligées (`critiques`)

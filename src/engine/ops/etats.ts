@@ -28,7 +28,9 @@ import {
   hasCondition,
   pionsPortes,
   porteUnPionDe,
+  porteursDeLEtat,
   poserLEtat,
+  removeActiveEffects,
   retirerLEtat,
   retirerLesPions,
 } from '../conditions';
@@ -174,7 +176,10 @@ export const OPS_DES_ETATS = {
     const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
     if (v !== 'tous' && v <= 0) return;
     const portes = pionsPortes(target, id);
-    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
+    const siens = porteursDeLEtat(target, id, sourceDuCtx(ctx)); // LDB 47 l.275
+    const suites: Applique = [];
+    if (siens.length) removeActiveEffects(target, (e) => siens.includes(e), suites, cat);
+    absorber(siens.length ? suites : retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
     const retires = portes - pionsPortes(target, id);
     if (o.devient && retires > 0) absorber(applyOps(target, [{ op: 'condition', id: o.devient, value: retires }], imbrique()));
   },

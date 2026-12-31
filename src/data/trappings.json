@@ -3899,6 +3899,7 @@
       ]
     },
     "price": null,
+    "maison": "Au cœur 4e, le Zoo impérial ne donne ni Encombrement ni Disponibilité à cette arme (ZI 13 l.49-55) : Encombrement posé sur le repère Filet lesté, Enc 1 (AA 57 l.23) ; Disponibilité Commune, celle du filet au cœur 5e (CRB 086 l.183). Valeurs maison révisables.",
     "source": {
       "book": "zoo-imperial",
       "page": 29
@@ -18510,6 +18511,7 @@
                     "id": {
                       "id": "inconscient"
                     },
+                    "carried": true,
                     "durationHours": 4
                   },
                   {
@@ -18648,6 +18650,7 @@
                           "id": {
                             "id": "inconscient"
                           },
+                          "carried": true,
                           "durationHours": 2
                         },
                         {
