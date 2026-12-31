@@ -117,7 +117,7 @@ export function traceDesPartis(s: Jeu & CatalogueDeLaPartie, partis: readonly Co
   const ids = new Set(partis.map((h) => h.id));
   const reste = ({ porteur }: Pick<Objective, 'porteur'>): boolean => !porteur || ('compagnie' in porteur ? porteur.compagnie !== compagnie : !ids.has(porteur.heros));
   return {
-    personnagesTenus: [...s.personnagesTenus, ...nommesPlaces(partis.filter((h) => h.dead), s.catalogue)],
+    personnagesTenus: [...s.personnagesTenus, ...nommesPlaces(partis.filter((h) => h.dead), s.catalogue), ...partis.flatMap((h) => (h.dead && h.personnage ? [h.personnage] : []))],
     objectives: s.objectives.filter(reste), objectifsSoldes: s.objectifsSoldes.filter(reste), etapesFranchies: s.etapesFranchies.filter(reste),
   };
 }

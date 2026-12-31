@@ -301,7 +301,7 @@ export const prixDeLEtape = (s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessio
 export const bourseDeLaCompagnie = (s: EtatDesRangs, id: IdDeCompagnie): Money => bourseDeLaCotisation(s, { compagnie: id });
 
 /** L'or de la partie, en sous de cuivre : les bourses des héros placés (`herosPlaces`), les Bourses portées par une
- *  possession et posées au sol (`objetsAuSol`), les dépôts (`bank`), les mises des expéditions financées (`pendingOrders`,
+ *  possession et posées au sol (`objetsAuSol`), les dépôts (`bank`), les mises des expéditions financées qu'aucune compagnie ne tient (`pendingOrders`,
  *  en couronnes d'or) et ce que les héros ont investi dans les Entreprises (`investi`), leur dette exclue. PUR.
  *  MyEdO/game#7016 */
 export function orDeLaPartie(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'possessions' | 'objetsAuSol' | 'bank' | 'pendingOrders' | 'entreprises'>): number {
@@ -309,7 +309,7 @@ export function orDeLaPartie(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | '
   return toBrass(totalDesBourses(herosPlaces(s)))
     + bourses.reduce((n, i) => n + (i.money ? toBrass(i.money) : 0), 0)
     + s.bank.reduce((n, d) => n + d.brass, 0)
-    + s.pendingOrders.reduce((n, o) => n + (o.genre === 'expedition' ? toBrass(toMoney({ gold: o.mise })) : 0), 0)
+    + s.pendingOrders.reduce((n, o) => n + (o.genre === 'expedition' && !o.suivi ? toBrass(toMoney({ gold: o.mise })) : 0), 0)
     + Object.values(s.entreprises).reduce((n, e) => n + Object.values(e.investi).reduce((m, v) => m + v, 0), 0);
 }
 

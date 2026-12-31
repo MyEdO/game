@@ -15,6 +15,8 @@ import { LIGUE } from '../engine/factionsDeTest.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
+import { garanti } from '../lib/garanti';
 import { auSiege } from './geste.testkit';
 
 sousLesFactionsDeTest();
@@ -68,6 +70,32 @@ describe('le lieu à tenir en scène', () => {
       expect(voies(bois).map((b) => [b.libelle, b.prix, b.exige])).toEqual([['Abattre la forêt', '+10', 'Bois · 96 journées à faire'], ['Chasser pour la colonie', '+1', 'Ravitaillement · 12 hommes à plein temps']]);
       expect(dits(bois)).toContain('10 Bois dans 2 jours');
       expect(dits(page(o, { service: 'travaux', voie: 'chasse', hommes: 25 }, colonie))).toContain('Ravitaillement +2');
+    });
+  });
+
+  it('leur poste vidé par un travail, les hommes passent de celui-ci à un autre', () => {
+    const o = tenue(guet(3, garnison(48)), deJours(1), 0);
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const colonie: Jeu = {
+        ...s, postesDesLieux: { [A]: { travaux: { abattage: { journees: 0, equipe: { garnison: [{ id: SOLDAT, count: 48 }] } } } } },
+        worldMap: { ...s.worldMap!, places: s.worldMap!.places.map(({ assaut: _, ...p }) => (p.id === A ? { ...p, croissance: { id: 'colonie' as never }, effectif: { garnison: [] } } : p)) },
+      };
+      const chasse = page(o, { service: 'travaux', voie: 'chasse', hommes: 24 }, colonie);
+      expect(dits(chasse)).toContain('Ravitaillement +2');
+      const affecter = garanti(voies(chasse).find((b) => b.id === 'chasse'), 'chasse', 'travail offert');
+      expect(affecter.jeu).toMatchObject({ args: [groupeDe(o), { nombre: 24, de: { travail: 'abattage' }, vers: { travail: 'chasse' } }] });
+    });
+  });
+
+  it('les structures pareilles se comptent sur une ligne, l’inoccupée à part', () => {
+    const o = tenue(guet(1, garnison(10)), deJours(1), 0);
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const ferme = (id: string) => ({ id: etablissementDeTest(id), kind: { id: 'ferme' as never }, niveau: 1 });
+      const colonie: Jeu = { ...s, worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A ? { ...p, croissance: { id: 'colonie' as never }, services: ['ferme', 'ferme-2', 'ferme-3'].map(ferme) } : p)) } };
+      const { feuille } = page(o, {}, colonie);
+      expect(feuille.blocs!.filter((b) => b.id.startsWith('etablissement/'))).toEqual([expect.objectContaining({ id: 'etablissement/ferme', libelle: 'Ferme ×3' })]);
     });
   });
 

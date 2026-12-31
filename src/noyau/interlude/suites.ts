@@ -132,7 +132,7 @@ export function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenem
   for (const x of suites) pushStep(set, etapeDeLaSuite(hero, x.rangee), INTERLUDE_PURPOSE);
   pousserLEvenementSuivant(get, set);
   return [
-    entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom: nomDe(hero) }),
+    entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom: nomDe(hero), heros: hero.id }),
     ...rangee,
   ];
 }

@@ -110,6 +110,9 @@ describe('Les préparatifs d’un trajet (MyEdO/game#5602)', () => {
     reglerLaPartie('voyage-attraper-froid', false);
     expect(de(preparatifs(2), 'vetement'), 'une température que sa règle ferme ne demande rien').toEqual([]);
     expect([de(preparatifs(2), 'abri').length, de(preparatifs(1), 'abri').length], 'l’abri du camp, dès une nuit dehors (LDB 09 l.552)').toEqual([1, 0]);
+    const terre = carte();
+    banc.setState({ worldMap: { ...terre, routes: terre.routes.map((r) => ({ ...r, voie: { id: 'maritime' } })) } });
+    expect(de(preparatifs(2), 'abri'), 'en mer, chacun dort à bord (MDG 15 l.9)').toEqual([]);
   });
 
   it('la carte du trajet, une fois pour les routes d’une même région, tenue par celle de la région', () => {

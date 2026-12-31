@@ -313,7 +313,7 @@ const cliquerLOrigine = (seance: Seance, cible: Element): boolean => {
     seance.origineDite = dite !== '';
     if (seance.enComposition) seance.enComposition = { ...seance.enComposition, ouvert: false };
     const tenue = seance.o.partie.etat().party.length > 0 && !seance.joueur.devantLOrigine(seance.origine!).refus;
-    const premier = seance.origineDite && !tenue && seance.campagne.prets.find((p) => !seance.joueur.devantLOrigine(seance.origine!, p).refus);
+    const premier = seance.origineDite && !tenue && seance.joueur.personnagesPrets().find((p) => !seance.joueur.devantLOrigine(seance.origine!, p).refus);
     if (premier) prendreLePret(seance, premier.id);
     else rendre(seance);
     return true;

@@ -349,7 +349,7 @@ export const TABLES = {
       if (!rolled || !hero || !step.table) return;
       const evenement = { tableId: step.table.tableId, roll: rolled.roll };
       const inverse = inversionOfferte(get(), hero.id, evenement.tableId, evenement.roll);
-      const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse);
+      const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse, get().catalogue);
       return choix ? { insert: [choix] } : { applique: finishInterludeEvent(get, set, hero, evenement) };
     },
     /** Le héros garde son jet ou l'inverse ; inversé, nul autre ne l'inversera cet interlude. Lustria 86 l.100 */

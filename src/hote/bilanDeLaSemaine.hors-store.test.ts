@@ -92,6 +92,13 @@ describe('le bilan de la semaine', () => {
     expect(bande).toEqual([{ nom: 'Odo, impayé, quitte sa compagnie.', mal: true }]);
   });
 
+  it('l’Événement tiré pour un membre se lit à sa carte, avec l’occupation qu’il lui ôte (MyEdO/game#7026)', () => {
+    const [rangee] = collectionDuCatalogue('effectTables', catalogueDuBanc()).flatMap((table) => table.entries);
+    const tire = (heros: string) => ({ sorte: 'donnee', cible: { category: 'effectTableRows', id: rangee.id }, detail: { nature: 'evenementDuHeros', nom, heros } }) as unknown as EntreeDuJournal;
+    const { meneurs, hommes } = bilan([tire('mira'), tire('un-autre'), fait({ genre: 'activites', cible: 'mira', camp: 'groupe', valeur: -1 })]);
+    expect([...meneurs, ...hommes].map((c) => c.lignes)).toEqual([[`Événement : ${rangee.label}`, 'Occupations en moins : 1']]);
+  });
+
   it('un quartier perdu nomme qui le prend, un quartier repris qui le perd', () => {
     const adverse = { id: 'la-guilde', nom: 'Guilde des marchands' };
     const { bande, ailleurs } = bilan([], (nous) => [

@@ -124407,6 +124407,10 @@
      "pos": {
       "x": 18,
       "y": 8
+     },
+     "label": "L’étal aux vivres",
+     "etablissement": {
+      "id": "etal-aux-vivres"
      }
     },
     {
@@ -127312,6 +127316,426 @@
      "pos": {
       "x": 16,
       "y": 8
+     }
+    },
+    {
+     "id": "ferme-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 22,
+      "y": 4
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme"
+     }
+    },
+    {
+     "id": "ferme-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 23,
+      "y": 4
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme"
+     }
+    },
+    {
+     "id": "ferme-decor-3",
+     "kind": "prop",
+     "pos": {
+      "x": 22,
+      "y": 5
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme"
+     }
+    },
+    {
+     "id": "ferme-decor-4",
+     "kind": "prop",
+     "pos": {
+      "x": 23,
+      "y": 5
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme"
+     }
+    },
+    {
+     "id": "ferme-2-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 22,
+      "y": 7
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme-2"
+     }
+    },
+    {
+     "id": "ferme-2-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 23,
+      "y": 7
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme-2"
+     }
+    },
+    {
+     "id": "ferme-2-decor-3",
+     "kind": "prop",
+     "pos": {
+      "x": 23,
+      "y": 6
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme-2"
+     }
+    },
+    {
+     "id": "ferme-2-decor-4",
+     "kind": "prop",
+     "pos": {
+      "x": 22,
+      "y": 8
+     },
+     "decor": {
+      "id": "rang-de-choux"
+     },
+     "batiAvec": {
+      "id": "ferme-2"
+     }
+    },
+    {
+     "id": "ferme-3-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 3,
+      "y": 5
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme-3"
+     }
+    },
+    {
+     "id": "ferme-3-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 4,
+      "y": 5
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme-3"
+     }
+    },
+    {
+     "id": "ferme-3-decor-3",
+     "kind": "prop",
+     "pos": {
+      "x": 3,
+      "y": 6
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme-3"
+     }
+    },
+    {
+     "id": "ferme-3-decor-4",
+     "kind": "prop",
+     "pos": {
+      "x": 4,
+      "y": 6
+     },
+     "decor": {
+      "id": "rang-de-choux"
+     },
+     "batiAvec": {
+      "id": "ferme-3"
+     }
+    },
+    {
+     "id": "ferme-4-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 3,
+      "y": 7
+     },
+     "decor": {
+      "id": "mais"
+     },
+     "batiAvec": {
+      "id": "ferme-4"
+     }
+    },
+    {
+     "id": "ferme-4-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 4,
+      "y": 7
+     },
+     "decor": {
+      "id": "rang-de-choux"
+     },
+     "batiAvec": {
+      "id": "ferme-4"
+     }
+    },
+    {
+     "id": "ferme-4-decor-3",
+     "kind": "prop",
+     "pos": {
+      "x": 4,
+      "y": 8
+     },
+     "decor": {
+      "id": "rang-de-choux"
+     },
+     "batiAvec": {
+      "id": "ferme-4"
+     }
+    },
+    {
+     "id": "ferme-4-decor-4",
+     "kind": "prop",
+     "pos": {
+      "x": 3,
+      "y": 10
+     },
+     "decor": {
+      "id": "rang-de-choux"
+     },
+     "batiAvec": {
+      "id": "ferme-4"
+     }
+    },
+    {
+     "id": "port-de-colonie-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 9,
+      "y": 14
+     },
+     "decor": {
+      "id": "grue-de-quai"
+     },
+     "batiAvec": {
+      "id": "port-de-colonie"
+     }
+    },
+    {
+     "id": "port-de-colonie-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 15,
+      "y": 18
+     },
+     "decor": {
+      "id": "drakkar"
+     },
+     "batiAvec": {
+      "id": "port-de-colonie"
+     }
+    },
+    {
+     "id": "port-de-colonie-decor-3",
+     "kind": "prop",
+     "pos": {
+      "x": 12,
+      "y": 13
+     },
+     "decor": {
+      "id": "caisse"
+     },
+     "batiAvec": {
+      "id": "port-de-colonie"
+     }
+    },
+    {
+     "id": "lieu-de-divertissement-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 15,
+      "y": 7
+     },
+     "decor": {
+      "id": "etal-pavillon"
+     },
+     "batiAvec": {
+      "id": "lieu-de-divertissement"
+     }
+    },
+    {
+     "id": "lieu-de-divertissement-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 17,
+      "y": 8
+     },
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "batiAvec": {
+      "id": "lieu-de-divertissement"
+     }
+    },
+    {
+     "id": "lieu-de-divertissement-2-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 8,
+      "y": 9
+     },
+     "decor": {
+      "id": "grande-tablee"
+     },
+     "batiAvec": {
+      "id": "lieu-de-divertissement-2"
+     }
+    },
+    {
+     "id": "capitole-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 8,
+      "y": 6
+     },
+     "decor": {
+      "id": "maison-longue-sur-pilotis"
+     },
+     "batiAvec": {
+      "id": "capitole"
+     }
+    },
+    {
+     "id": "monument-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 10,
+      "y": 5
+     },
+     "decor": {
+      "id": "statue"
+     },
+     "batiAvec": {
+      "id": "monument"
+     }
+    },
+    {
+     "id": "monument-2-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 5,
+      "y": 4
+     },
+     "decor": {
+      "id": "statue"
+     },
+     "batiAvec": {
+      "id": "monument-2"
+     }
+    },
+    {
+     "id": "fortification-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 20,
+      "y": 9
+     },
+     "decor": {
+      "id": "palissade"
+     },
+     "batiAvec": {
+      "id": "fortification"
+     }
+    },
+    {
+     "id": "fortification-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 20,
+      "y": 10
+     },
+     "decor": {
+      "id": "palissade"
+     },
+     "batiAvec": {
+      "id": "fortification"
+     }
+    },
+    {
+     "id": "fortification-decor-3",
+     "kind": "prop",
+     "pos": {
+      "x": 20,
+      "y": 11
+     },
+     "decor": {
+      "id": "palissade"
+     },
+     "batiAvec": {
+      "id": "fortification"
+     }
+    },
+    {
+     "id": "fortification-2-decor-1",
+     "kind": "prop",
+     "pos": {
+      "x": 5,
+      "y": 3
+     },
+     "decor": {
+      "id": "palissade"
+     },
+     "batiAvec": {
+      "id": "fortification-2"
+     }
+    },
+    {
+     "id": "fortification-2-decor-2",
+     "kind": "prop",
+     "pos": {
+      "x": 6,
+      "y": 3
+     },
+     "decor": {
+      "id": "palissade"
+     },
+     "batiAvec": {
+      "id": "fortification-2"
      }
     },
     {
@@ -134265,6 +134689,13 @@
       "scene": {
        "id": "la-brasserie-commune"
       }
+     },
+     {
+      "id": "etal-aux-vivres",
+      "kind": {
+       "id": "fournitures-d-expedition"
+      },
+      "label": "L’étal aux vivres"
      }
     ],
     "region": {

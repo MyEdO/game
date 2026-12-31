@@ -280,6 +280,11 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   const aUnPatron = () => etat().successionDuPatron !== null;
   /** L'état devant lequel se lisent les origines : celui de la partie, ou du monde dont elle compose la suite, sans la mémoire des morts. */
   const devantLesOrigines = () => (lancement.reprise || !lancement.monde ? etat() : { ...lancement.monde, party: etat().party, flags: {} });
+  /** Les personnages prêts de la campagne, hors ceux qui sont morts dans le monde dont la partie compose la suite. MyEdO/game#7026 */
+  const personnagesPrets = (): readonly HerosPret[] => {
+    const morts = new Set(lancement.reprise || !lancement.monde ? [] : [...lancement.monde.personnagesTenus, ...lancement.monde.party.flatMap((h) => (h.dead ? h.personnage ?? [] : []))]);
+    return campagne.prets.filter((p) => !morts.has(p.id));
+  };
   let prets: ChefPret[] | undefined;
   let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
   const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) =>
@@ -402,10 +407,11 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     },
     sauvegardable: () => sauvegardable(etat()),
     entrer,
+    personnagesPrets,
     /** Met à la tête du groupe le héros prêt `id` de la campagne, à la place de qui s'y tenait. MyEdO/game#7827 */
     prendre(id: string, panneau: PanneauDeLHote) {
       const pret = campagne.prets.find((p) => p.id === id)!;
-      return menerPar(brouillonAuxChoix(pret, etat().suiteDesBrouillons.graine, campagne.prets.indexOf(pret) + 1, etat().catalogue), panneau);
+      return menerPar({ ...brouillonAuxChoix(pret, etat().suiteDesBrouillons.graine, campagne.prets.indexOf(pret) + 1, etat().catalogue), personnage: pret.id }, panneau);
     },
     /** Le personnage que le joueur compose, que l'origine `origine` admet, parti de l'Espèce et de la Carrière du héros prêt
      *  `depuis`. */
@@ -433,7 +439,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     quiEstPret: (p: HerosPret) => [individuDeLEspece(p.espece, etat().catalogue), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),
     origines(): OrigineAChoisir[] {
       const s = devantLesOrigines();
-      const devant = campagne.prets.map((p) => ({ nom: p.nom, origines: originesDuGroupe(s, { species: p.espece, career: p.carriere }) }));
+      const devant = personnagesPrets().map((p) => ({ nom: p.nom, origines: originesDuGroupe(s, { species: p.espece, career: p.carriere }) }));
       return originesDuGroupe(s).map(({ origine }, k) => ({
         id: origine.id, titre: origine.titre, sousTitre: origine.sousTitre?.texte ?? '', desc: origine.desc ?? '',
         reserve: origine.refus?.texte ?? null, prets: devant.filter((p) => !p.origines[k].refus).map((p) => p.nom),

@@ -4,13 +4,15 @@
 import { describe, expect, it } from 'vitest';
 import { garanti } from '../../../src/lib/garanti';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
+import { evenementDuJet } from '../../../src/noyau/verdictsDInterlude/tirage';
+import { t } from '../../../src/i18n';
 import { trajetsDepuis } from '../../../src/noyau/carteEnVue';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
 import { visiblePlaces } from '../../../src/noyau/worldMap';
-import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { flowFromEffects, lireSave } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
+import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
 import { griefDeLOr } from './skeggi.testkit';
 import {
@@ -26,9 +28,11 @@ import {
   bourse,
   fonder,
   lieu,
+  nourrir,
   nous,
   reponses,
   tenue,
+  unTour,
   type Raconte,
 } from './concession.testkit';
 
@@ -41,11 +45,10 @@ function ouvrirLaSemaine(r: Raconte): void {
   expect(r.s().interlude, 'l’interlude s’ouvre').not.toBeNull();
 }
 
-/** Les tours passent au lieu jusqu'à la fin de la période ouverte à la minute `ouverte`. */
+/** Les tours passent au lieu, le groupe soigné et nourri, jusqu'à la fin de la période ouverte à la minute `ouverte`. */
 function finirLaPeriode(r: Raconte, ouverte: number): void {
-  r.j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
-  while (r.s().gameTime < ouverte + 3 * SEMAINE) drainerCeQuiArrete(r.j.o, () => partie.jouerLeTour(r.j.o));
-  r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
+  while (r.s().gameTime < ouverte + 3 * SEMAINE) unTour(r, drainerCeQuiArrete);
+  nourrir(r);
 }
 
 /** Une semaine d'interlude où le meneur pratique `activite`. */
@@ -137,8 +140,10 @@ describe('la Concession', () => {
     const avancer = () => page.avancer(() => {}, null);
     expect(() => { while (!avancer()) draineCascade(r.s, 60, poseSansEffet); }).toThrow();
     expect([page.lancee(), r.s().interlude!.perHero[id].left], 'le meneur garde son Activité').toEqual([false, 1]);
-    const [meneur] = page.enVue([id]).meneurs;
+    const { meneurs: [meneur], alertes } = page.enVue([id]);
     expect(meneur.mission?.id).not.toBe('construction');
+    const { evenement } = r.s().interlude!.perHero[id];
+    expect(alertes[0], 'la page dit ce qui est survenu').toBe(t('ecran.bilan.evenement', { nom: evenementDuJet(evenement!.tableId, evenement!.roll).label }));
     page.fermer();
   }), 60_000);
 

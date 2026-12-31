@@ -110,8 +110,8 @@ const suivreLaSemaine = (seance: Seance): boolean => {
   if (!seance.semaine && etat(seance).interlude && !seance.visite) ouvrirLaSemaine(seance);
   if (!seance.semaine?.page.lancee() || !seance.semaine.page.avancer((c) => poserLeCoup(seance, c), seance.panneau)) return false;
   seance.semaine = null;
-  // Une semaine de repos se lit avant les journées qui la suivent.
-  seance.bilanDu = !aLaSemaine(seance);
+  // Une semaine passée sur place se lit avant les jours qui la suivent.
+  seance.bilanDu = auJourLeJour(seance) || !aLaSemaine(seance);
   if (seance.bilanDu) return false;
   if (seance.tableEnLigne) ordonner(seance, seance.tableEnLigne);
   else if (etat(seance).reglageDuTour?.depuisLeCamp) calculer(seance, () => jouerLeTour(seance));

@@ -4,7 +4,7 @@
  *  croix et rouvert, l'annonce prise par « Prendre », le lieu qui dit l'objectif inscrit au carnet et l'y ouvre, puis le carnet rouvert
  *  par sa pastille ; la route au tour, la compagnie rejointe et quittée. MyEdO/game#7024 ; MyEdO/game#7025 */
 import { texteDe } from '../../../src/lib/insecables.testkit';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { argentEnMots, fromBrass } from '../../../src/engine/money';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
@@ -112,6 +112,26 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(bilan, 'la course d’un instant jusqu’à la Playa n’est pas un voyage').not.toContain(t('ecran.depart.duree', { jours: 8 }));
     clic('[data-bilan-lu]');
     expect($('.gs-lieu h1')!.textContent, 'le groupe, resté sur place, revient à sa scène').toBe(lieu);
+  }), 120000);
+
+  it('une semaine passée sur place : l’occupation choisie reste en vue, et le bilan se lit avant de rendre la scène (MyEdO/game#7026)', () => aLaTour(({ $, clic }) => {
+    const lieu = $('.gs-lieu h1')!.textContent;
+    const vues: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { vues.push(texteDe(this)!); };
+    onTestFinished(() => { delete (Element.prototype as Partial<Element>).scrollIntoView; });
+    clic('[data-ouvrir="carte"]');
+    clic('[data-interlude]');
+    clic('.gs-semaine .gs-corps .gs-ligne:not(.tenu, [aria-disabled="true"])');
+    const tenue = texteDe($('.gs-semaine .gs-corps .gs-ligne.tenu'))!;
+    expect(vues, 'la page y revient').toContain(tenue);
+    clic('[data-semaine-passer]');
+    for (let i = 0; i < 80 && !$('[data-bilan-lu]'); i++) {
+      const geste = ['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer', 'jetRegler', 'fenetreChoisir', 'cascadeChoisir'].map((v) => `.joueur-de-campagne [data-jeu*="${v}"]:not([aria-disabled="true"], :disabled)`).find((sel) => $(sel));
+      expect(geste ?? $('[data-moment-lu]'), 'chaque fenêtre de la semaine offre son geste').toBeTruthy();
+      clic(geste ?? '[data-moment-lu]');
+    }
+    clic('[data-bilan-lu]');
+    expect($('.gs-lieu h1')!.textContent, 'la scène rendue').toBe(lieu);
   }), 120000);
 
   /** Le groupe à la tour, un objectif d'essai par titre de `titres`, chacun à suivre s'il le choisit, puis le dialogue d'Elsabeth ouvert. */

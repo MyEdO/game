@@ -280,4 +280,20 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     mesures.forEach((m) => m.mockRestore());
     expect([Number.parseInt(suivie, 10) > 0 && Number.parseInt(suivie, 10) < 720, inconnue]).toEqual([true, '']);
   });
+
+  it('la carte se rapproche de la compagnie suivie quand elle part, au cran où le reste de sa route tient ; tenue à un lieu, elle garde l’ensemble (#7026)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    let part: number | null = null;
+    const placer = (ou: (typeof MONDE)['compagnies'][number]['ou']) => ('marche' in ou && part !== null ? { marche: { ...ou.marche, part } } : { lieu: 'bourg' });
+    const monde = () => ({ ...MONDE, compagnies: MONDE.compagnies.map((c) => (c.id === 'colonne' ? { ...c, ou: placer(c.ou) } : c)) });
+    const ecran = ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: monde() }), VIE_DE_LA_PAGE, 'colonne');
+    const cran = () => Number(autre.querySelector<SVGElement>('.carte-du-monde')!.dataset.niveau);
+    const tenue = cran();
+    part = 0.95;
+    ecran.redessiner();
+    const enMarche = cran();
+    autre.remove();
+    expect([tenue, enMarche > 0]).toEqual([0, true]);
+  });
 });

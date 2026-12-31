@@ -220,8 +220,8 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const posee = (v: Parameters<typeof seance.afficher>[0]) => { seance.barre.replaceChildren(); seance.route.hidden = true; seance.afficher(v); };
   const carnet = { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"', fermee: vue['carnet.titre'].length ? null : 'Rien au journal pour le moment.' };
   if (!commencee(seance)) {
-    const { prets } = seance.campagne;
-    if (!prets.length || s.creation || seance.panneau) return false;
+    const prets = seance.joueur.personnagesPrets();
+    if (!seance.campagne.prets.length || s.creation || seance.panneau) return false;
     const toutes = seance.joueur.origines();
     const choisie = toutes.find((x) => x.id === seance.origine) ?? toutes[0];
     posee({ type: 'repos', refus: null });

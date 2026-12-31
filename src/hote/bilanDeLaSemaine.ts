@@ -128,6 +128,8 @@ function vecuDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<C
   const occupations = entrees.flatMap((e) => (e.sorte === 'geste' && e.acteur?.id === id && e.geste.verbe === 'accepterLOffre' && !e.geste.lieu ? [e.geste.offre] : []));
   const appris = entrees.flatMap((e) => (e.sorte === 'nouvelles' && e.acteur.id === id ? (e.faits.length ? e.faits.map((f) => t('ecran.bilan.appris', { nouvelle: raconter(f) })) : [t('ecran.bilan.rienAppris')])
     : e.sorte === 'narration' && e.acteur?.id === id ? [e.texte] : []));
+  const evenements = entrees.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'evenementDuHeros' && e.detail.heros === id ? [t('ecran.bilan.evenement', { nom: libelleDeLaCible(e.cible) })] : []));
+  const activites = siens.reduce((n, { fait }) => n + (fait.genre === 'activites' ? fait.valeur : 0), 0);
   const acquis = [
     ...siens.flatMap(({ fait }) => (fait.genre === 'acquis' ? [fait.acquis] : [])),
     ...entrees.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'plans-suivis' ? e.fait.progres.flatMap((p) => (p.heros.id === id ? p.acquis : [])) : [])),
@@ -150,6 +152,7 @@ function vecuDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<C
   });
   const px = siens.reduce((n, { fait }) => n + (fait.genre === 'px' && fait.valeur > 0 ? fait.valeur : 0), 0);
   return { px, lignes: [
+    ...evenements, ...(activites ? [t(activites < 0 ? 'ecran.bilan.occupationsEnMoins' : 'ecran.bilan.occupationsEnPlus', { n: Math.abs(activites) })] : []),
     ...occupations, ...new Set(effets), ...appris,
     ...(acquis.length ? [t('ecran.bilan.progres', { quoi: comptes(acquis.map(nomDeLAcquis)) })] : []),
     ...(recus ? [t('ecran.bilan.recu', { quoi: recus })] : []), ...perdus,

@@ -46,6 +46,9 @@ import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../eng
 import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import { garanti } from '../lib/garanti';
+import { isWalkable } from './monde/scene';
+import { premiereCaseEnAnneaux } from './monde/combatGeometry';
+import { scenePourLesBatis } from './monde/registreDesScenes';
 import { changerDEffectif, gensDus } from './personnel';
 import { t } from '../i18n';
 
@@ -148,6 +151,19 @@ export function noterLeCout(get: Get, set: Set, ref: RefDeLieu, brass: number): 
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => ({ ...noeud, dernierCout: brass })));
 }
 
+/** Écrit la carte où un établissement se bâtit ou se détruit (`ecrireLaCarte`) : la scène jouée le montre aussitôt
+ *  (`scenePourLesBatis`), et le groupe que ses murs couvrent s'en écarte d'un pas. MyEdO/game#7026 */
+export function ecrireLesBatis(get: Get, set: Set, ecrire: Parameters<typeof ecrireLaCarte>[2], entraine?: Parameters<typeof ecrireLaCarte>[3]): void {
+  const { scene, worldMap: avant, partyPos } = get();
+  ecrireLaCarte(get, set, ecrire, entraine);
+  if (!scene || get().battle) return;
+  const apres = scenePourLesBatis(scene, avant, get().worldMap, catalogueDu(get()));
+  if (apres === scene) return;
+  const { z } = partyPos, libre = (x: number, y: number) => isWalkable(apres, x, y, z, undefined, catalogueDu(get()));
+  const ecart = libre(partyPos.x, partyPos.y) ? undefined : premiereCaseEnAnneaux(partyPos, 1, Math.max(apres.dimensions.w, apres.dimensions.h), libre);
+  set({ scene: apres, ...(ecart && { partyPos: { ...partyPos, ...ecart } }) });
+}
+
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
  *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux, jugé pour une Entreprise sur ses seuls
  *  `fondateurs` ; `null` : elle se bâtit. Son coût se juge à part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 ;
@@ -175,7 +191,7 @@ export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], niv
   const entree = garanti(entreeDe('lieuxServices', sorte, catalogueDu(s)), sorte, 'sorte à bâtir');
   const { price: cout } = garanti(entree.niveaux?.[niveau - 1], `${sorte} ${niveau}`, 'niveau bâti');
   const tenant: Tenant = entree.bienDeHeros ? { heros: { id: garanti(batisseur, sorte, 'héros qui bâtit son bien') } } : { compagnie: { id: s.compagnieDuGroupe } };
-  ecrireLaCarte(get, set, (carte) => ('heros' in tenant ? carteQuittee(majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), tenant.heros.id, sorte) : majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf))), {
+  ecrireLesBatis(get, set, (carte) => ('heros' in tenant ? carteQuittee(majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf)), tenant.heros.id, sorte) : majLieu(carte, lieu.id, etablissementAjoute(lieu, neuf))), {
     tenants: { ...s.tenants, [cleDuNoeud(ref)]: tenant },
     entreprises: entreprisesInvesties(s, ref, cout, entreprise),
   });
@@ -187,7 +203,7 @@ export function batirAuLieu(get: Get, set: Set, lieu: IdDeLieu, sorte: PlaceServ
   const cat = catalogueDu(get());
   const place = garanti(placeById(get().worldMap!, lieu), lieu, 'lieu à bâtir');
   const neuf: PlaceService = { ...etablissementNeuf(place, sorte, cat), ...(entreeDe('lieuxServices', sorte, cat)?.niveaux ? { niveau: 1 } : {}) };
-  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu, etablissementAjoute(place, neuf)));
+  ecrireLesBatis(get, set, (carte) => majLieu(carte, lieu, etablissementAjoute(place, neuf)));
 }
 
 /** Au lieu du groupe, le premier établissement bâti des `sortes` de l'op `o`, dans l'ordre de bâtisse, dont le niveau
@@ -263,7 +279,7 @@ export function detruireLesEtablissements(get: Get, set: Set, lieu: IdDeLieu, id
   const detruits = (place.services ?? []).filter((sv) => ids.includes(sv.id));
   if (!detruits.length) return [];
   const cles = new Set(detruits.map((sv) => cleDuNoeud({ lieu, etablissement: sv.id })));
-  ecrireLaCarte(get, set, (c) => detruits.reduce((m, sv) => majLieu(m, lieu, etablissementDetruit(placeById(m, lieu)!, sv.id)), c), {
+  ecrireLesBatis(get, set, (c) => detruits.reduce((m, sv) => majLieu(m, lieu, etablissementDetruit(placeById(m, lieu)!, sv.id)), c), {
     tenants: Object.fromEntries(Object.entries(get().tenants).filter(([cle]) => !cles.has(cle))),
     entreprises: Object.fromEntries(Object.entries(get().entreprises).filter(([cle]) => !cles.has(cle))),
   });

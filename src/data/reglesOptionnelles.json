@@ -3919,6 +3919,20 @@
     "maison": "Lustria 87 l.15 fait tomber la ruine au hasard des Événements, sans regarder ce que le groupe a pris. Le tirage et sa chance de 10 % sont une adaptation, MyEdO/game#7026."
   },
   {
+    "id": "expedition-suivie",
+    "type": "reglesOptionnelles",
+    "label": "Expédition financée suivie",
+    "citation": "Lustria 88 l.78-87",
+    "maison": "Lustria 88 l.78 fait jouer l’expédition financée hors champ, son issue tirée sur 1d100. La confier à une compagnie qui joue dans le monde, et lui faire rendre ce que sa bourse a gagné jusqu’à un multiple de la mise, est une adaptation ; le multiple proposé, 10, est celui du Jackpot, MyEdO/game#7026.",
+    "group": "Entre deux aventures",
+    "kind": "param",
+    "default": 0,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "hint": "Une expédition financée est confiée à une compagnie du monde sur le départ : rentrée, elle rend à qui l’a financée ce que sa bourse a gagné, jusqu’à ce multiple de la mise ; perdue, elle ne rend rien. 0 : l’issue se tire sur la table du livre, comme lorsqu’aucune compagnie n’est sur le départ. 10 est la valeur maison proposée."
+  },
+  {
     "id": "chaudiere-manquee",
     "type": "reglesOptionnelles",
     "label": "Chaudière : Test manqué",

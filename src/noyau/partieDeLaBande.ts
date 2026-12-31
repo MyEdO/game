@@ -476,7 +476,7 @@ function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
   const place = garanti(placeById(garanti(chez.worldMap, 'worldMap', 'carte de la partie rendue'), lieu), lieu, 'lieu de la bande');
   const auteurs = garanti(s.campaignDoc, 'campaignDoc', 'campagne du tour').scenes.filter((x) => lieuDeLaScene(carte, x.id)?.id === lieu);
   const scenes = new Set(auteurs.map((x) => x.id));
-  const instances = instancesALaSortie(chez.sceneInstances, releaseHeroSeats(chez.scene), s.catalogue);
+  const instances = instancesALaSortie(chez.sceneInstances, releaseHeroSeats(chez.scene), s.worldMap, s.catalogue);
   const entites = new Set([...auteurs.flatMap((x): readonly SceneEntity[] => x.entities), ...[s.sceneInstances, instances].flatMap((i) => [...scenes].flatMap((id) => i[id]?.entitesChangees ?? []))].map((e) => e.id));
   const echoppes = new Set((place.services ?? []).map((sv) => placeServiceMerchantId({ lieu, etablissement: sv.id })));
   const rendre = <V,>(auMonde: Record<string, V>, rendues: Record<string, V>, sienne: (cle: string) => boolean): Record<string, V> =>

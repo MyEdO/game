@@ -126,14 +126,16 @@ function travaux(s: Partie, place: MapPlace, siennes: readonly TroupeEnVue[], { 
   const ouverts = catalogue.filter((x) => x.reste > 0);
   const choisi = ouverts.find((x) => x.id === travail) ?? ouverts.find((x) => x.auTravail > 0) ?? ouverts[0];
   const auPoste = troupesDe(place.effectif).find((t) => t.poste === homme.poste && t.id === homme.id)?.nombre ?? 0;
+  /** D'où viennent les hommes du travail `x` : leur poste, ou, vide, l'autre travail qui en occupe le plus. */
+  const releve = (x: typeof catalogue[number]) => [...catalogue].sort((a, b) => b.auTravail - a.auTravail).find((autre) => !auPoste && autre !== x && autre.auTravail > 0);
   const affecter = (x: typeof catalogue[number], cible: number): GesteFermable => {
-    const ecart = cible - x.auTravail;
-    const poste = { lieu: place.id, poste: homme.poste }, chantier = { ...poste, travail: x.id as Id<'travail'> };
-    const [de, vers] = ecart < 0 ? [chantier, poste] : [poste, chantier];
+    const ecart = cible - x.auTravail, quitte = releve(x);
+    const poste = { lieu: place.id, poste: homme.poste }, auTravail = (id: string) => ({ ...poste, travail: id as Id<'travail'> }), chantier = auTravail(x.id);
+    const [de, vers] = ecart < 0 ? [chantier, poste] : [quitte ? auTravail(quitte.id) : poste, chantier];
     const a: Affectation = { profil: homme.id, nombre: Math.abs(ecart), de, vers };
     return geste('affecterDesHommes', [s.compagnieDuGroupe, a], refusDAffecter(s, s.compagnieDuGroupe, a));
   };
-  const max = choisi ? Math.max(choisi.auTravail, Math.min(choisi.auTravail + auPoste, (choisi.parJour ?? Infinity) - (choisi.equipe - choisi.auTravail))) : 0;
+  const max = choisi ? Math.max(choisi.auTravail, Math.min(choisi.auTravail + (releve(choisi)?.auTravail ?? auPoste), (choisi.parJour ?? Infinity) - (choisi.equipe - choisi.auTravail))) : 0;
   const cible = choisi ? Math.min(hommes ?? Math.max(1, choisi.auTravail), max) : 0;
   const ecart = choisi ? cible - choisi.auTravail : 0;
   const equipe = choisi ? Math.min(choisi.equipe + ecart, choisi.parJour ?? Infinity) : 0;

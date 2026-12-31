@@ -56,6 +56,7 @@ import { entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon, entreeDeRefus
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../../engine/journal';
 import { perdreLesConcoctions, etapesDeLaCommande, recevoirLOuvrage } from './ouvrages';
 import { etapeDeLEffetDiffere } from './activiteConfiee';
+import { estASolder, solderLExpedition } from '../expeditionFinancee';
 import { etapeDeLExpedition, etapeSuivante, regionalDe, regionalStep } from './tirages';
 import type { InterludeHeroState } from './etat';
 import { budgetDActivites, activitesPassives, INTERLUDE_PURPOSE } from './budget';
@@ -138,6 +139,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     commande && livraisons.push(...etapesDeLaCommande(heroId, objet, commande.artisans, sourceAuxFaces(new Map(Object.entries(commande.faces))).des, cat));
   const unitesLivrees: { hero: Combatant; unit: UniteVendue; source: SourceDuFait }[] = [];
   const differes: CascadeStep[] = [];
+  const suivies: [Combatant, Parameters<typeof solderLExpedition>[3]][] = [];
   for (const [rang, o] of (get().pendingOrders ?? []).entries()) {
     const hero = party.find((h) => h.id === o.heroId);
     if (o.genre === 'differe') { // MyEdO/game#7489
@@ -157,7 +159,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       continue;
     }
     if (o.genre === 'expedition') {
-      if (periode) enAttente.push(o); // Lustria 88 l.78
+      if (periode || (o.suivi && !estASolder(get(), o.suivi))) enAttente.push(o); // Lustria 88 l.78 ; MyEdO/game#7026
+      else if (hero && o.suivi) suivies.push([hero, { mise: o.mise, suivi: o.suivi }]);
       else if (hero) expeditions.push(etapeDeLExpedition(hero, o));
       continue;
     }
@@ -187,6 +190,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const { ouverte: _, perHero: __, ...deLaPeriode } = structuredClone(get().entreDeuxAventures!);
   set({ interlude: { semaines: w, phase: 'tirage', perHero, ...deLaPeriode, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: enAttente, screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
   for (const o of solderLesCommandes(get, set, aSolder)) if (o.genre === 'ouvrage' && estEchu(o)) achever(o);
+  for (const [hero, o] of suivies) lines.push(...solderLExpedition(get, set, hero, o));
   lines.push(...jouerLesSejours(get, set));
   for (const l of lines) get().ecrireAuJournal(l);
   // Le dé d'Événement de CHAQUE héros est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun

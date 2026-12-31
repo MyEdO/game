@@ -267,7 +267,10 @@ export function recitEnScene(etat: Jeu & { catalogue?: Catalogue }): RecitEnScen
 function aneantiEnScene(etat: Jeu, recit: RecitEnScene): RecitEnScene {
   const suites = ([[true, 'ecran.suite.reprendre'], [false, 'ecran.suite.deRien']] as const)
     .flatMap(([reprendre, nom]) => (refusDePrendreLaSuite(etat, reprendre) ? [] : [bouton(`suite/${reprendre}`, t(nom), { heritier: reprendre })]));
-  return suites.length ? { ...recit, suite: [...recit.suite, t('ecran.suite.perte')], geste: [...recit.geste, ...suites] } : recit;
+  if (!suites.length) return recit;
+  const [mort, ...autres] = etat.party;
+  const page = autres.length ? recit : { ...recit, titre: t('ecran.suite.mort', { nom: garanti(nomEnVue(etat, mort.id), mort.id, 'héros mort') }), suite: [] };
+  return { ...page, suite: [...page.suite, t('ecran.suite.perte')], geste: [...recit.geste, ...suites] };
 }
 
 /** La fin de la campagne en scène : ce que sa fenêtre en dit, ses morts au visage ; puis, close, la page qui rend le menu ; `null` hors

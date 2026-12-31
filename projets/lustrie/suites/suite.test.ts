@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { t } from '../../../src/i18n';
+import { fixtureText } from '../../../src/i18n/fixtureText';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { compagnieParId, flowFromEffects, idDeLieuSchema, lieuDuGroupe } from '../../../src/noyau';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
@@ -66,6 +67,25 @@ describe('la suite d’une partie de Skeggi', () => {
     prendre(SECOND.id);
     expect(s().party.map((h) => h.label)).toEqual([SECOND.nom]);
     expect([s().compagnieDuGroupe, s().tenants[CONCESSION], s().gameTime - minute < 60 * 24]).toEqual([compagnieDuGroupe, { compagnie: { id: compagnieDuGroupe } }, true]);
+  });
+
+  it('le mort est nommé, et ne s’offre plus parmi les personnages prêts, ni ceux qui sont morts avant lui', () => {
+    const { page, presser, prendre, mourir } = enJeu();
+    const prets = () => {
+      presser('[data-origine-dite]:not([data-origine-dite=""])');
+      const offerts = [...page.querySelectorAll<HTMLElement>('[data-pret]')].map((b) => b.dataset.pret);
+      presser('[data-origine-dite=""]');
+      return offerts;
+    };
+    const vivants = partie.prets.map((p) => p.id);
+    for (const mort of [PREMIER, SECOND]) {
+      mourir();
+      expect(page.querySelector('.gs-recit')!.textContent).toContain(t('ecran.suite.mort', { nom: fixtureText(mort.nom) }));
+      presser('[data-jeu*="heritier"][data-jeu*="false"]');
+      vivants.shift();
+      expect(prets()).toEqual(vivants);
+      if (mort === PREMIER) prendre(SECOND.id);
+    }
   });
 
   it('un autre repart de rien, d’où il veut ; ce que tenait le mort n’est plus à personne', () => {

@@ -94,7 +94,7 @@ describe('C10 — l’Événement tiré pour un héros se désigne par sa rangé
     const journal = capterLesEntrees(banc);
     draineCascade(banc.getState);
     expect(journal, 'la rangée du héros, puis le dénouement de groupe').toEqual([
-      entreeDeDonnee({ category: 'effectTableRows', id: VIEIL_AMI }, { nature: 'evenementDuHeros', nom: nomDe(h0) }),
+      entreeDeDonnee({ category: 'effectTableRows', id: VIEIL_AMI }, { nature: 'evenementDuHeros', nom: nomDe(h0), heros: h0.id }),
       expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'bourseIntacte' } }),
     ]);
   });

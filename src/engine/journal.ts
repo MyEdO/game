@@ -285,8 +285,8 @@ export type DetailDeDonnee =
   | { nature: 'modDeGain'; mod: number }
   /** La rangée de la Maladresse de `nom` (`cible` : oups), à son `jet`, son `libelle`. LDB 14 l.21-34 ; CRB 036 l.102-113 */
   | { nature: 'maladresse'; nom: PlayerText; jet: number; libelle: PlayerText }
-  /** La rangée d'Événement tirée pour le héros `nom`. LDB 22 l.5 */
-  | { nature: 'evenementDuHeros'; nom: PlayerText }
+  /** La rangée d'Événement tirée pour `nom`, qui est le héros `heros`, ou un Contact ou un service. LDB 22 l.5 */
+  | { nature: 'evenementDuHeros'; nom: PlayerText; heros?: string }
   /** Le facteur environnemental d'une bataille de masse : il tombe (sans `suite`), relève `puissance` morts à l'ennemi, finit au
    *  bout de `rounds` Rounds de bataille, pèse sur le seul ennemi, ou finit, l'ennemi perdant la `puissance` qu'il
    *  lui avait donnée. ADE II 29 l.200-213 */

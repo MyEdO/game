@@ -556,6 +556,13 @@ export function ouSeTient(
   return route === undefined ? undefined : { route };
 }
 
+/** La compagnie `compagnie` est-elle en mer : sur une route de mer, à bord du navire qui la porte, le sien ou celui où elle paie sa place. MDG 15 l.9 */
+export function estEnMer(s: Parameters<typeof ouSeTient>[0] & Partial<Pick<EtatDeJeu, 'worldMap'>>, compagnie: IdDeCompagnie, cat: Catalogue): boolean {
+  const ou = ouSeTient(s, compagnie);
+  const route = ou && !('lieu' in ou) && s.worldMap?.routes.find((r) => r.id === ou.route);
+  return !!route && routeEnMer(route, cat);
+}
+
 /** La région la plus interne où se tient `ou` sur la carte `carte` : celle de son lieu ou de sa route. CRB 046 l.5,
  *  l.89 ; LDB 22 l.64 ; MyEdO/game#5490 */
 export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): Region | undefined {

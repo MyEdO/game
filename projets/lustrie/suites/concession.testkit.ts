@@ -30,6 +30,22 @@ export const nous = ({ s }: Raconte) => ({ compagnie: { id: s().compagnieDuGroup
 export const auBois = ({ s }: Raconte) => (s().postesDesLieux[ICI]?.travaux?.abattage?.equipe?.milice ?? []).reduce((n, l) => n + l.count, 0);
 export const reponses = ({ s }: Raconte) => enScene(s())!.conversation!.reponses.map((x) => x.id);
 
+/** Le groupe soigné et reposé, dix jours de vivres au sac. */
+export function nourrir({ s, ops }: Raconte): void {
+  for (const h of s().party) h.wounds = { ...h.wounds, current: h.wounds.max };
+  ops({ op: 'cureDisease', count: 9 }, { op: 'removeCondition', id: { id: 'extenue' as never }, all: true }, ...Array.from({ length: 10 }, () => ({ op: 'giveTrapping' as const, objet: { id: 'ration' as never } })));
+}
+
+/** Le tour passe à la Concession, le groupe soigné et nourri, ce qui l'arrête joué par `drainer` ; rend ses faits. */
+export function unTour(r: Raconte, drainer: (o: Raconte['j']['o'], jouer: () => void) => void) {
+  const vus = r.s().faitsDuTour.length;
+  nourrir(r);
+  r.j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
+  drainer(r.j.o, () => partie.jouerLeTour(r.j.o));
+  r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
+  return r.s().faitsDuTour.slice(vus).map(({ fait }) => fait);
+}
+
 /** Le groupe paie à Griet ce qui manque aux familles, puis la quitte. */
 export function fonder(r: Raconte): void {
   r.parler('swamp-town-place', 'griet', 'r3', 'r1');
