@@ -10,8 +10,8 @@ const ouvragesDeMetier = {
   groupes: refs('weaponGroup', { min: 1 }),
 };
 const LIBELLES_DES_OUVRAGES = { metiers: { label: 'Métiers' }, groupes: { label: 'Groupes d’objets' } } as const;
-/** CRB 021 l.149 */
-export const concoctionSchema = nommerChamps(z.strictObject(ouvragesDeMetier), LIBELLES_DES_OUVRAGES);
+/** CRB 021 l.149 ; VDM 75 l.312 */
+export const concoctionSchema = nommerChamps(z.strictObject({ ...ouvragesDeMetier, groupes: ouvragesDeMetier.groupes.optional(), dureUnInterlude: z.literal(true).optional() }), { ...LIBELLES_DES_OUVRAGES, groupes: { label: 'Groupes d’objets', hint: 'Absent : tout ouvrage de ces Métiers' }, dureUnInterlude: { label: 'Perdu au prochain interlude', hint: 'Absent : l’ouvrage se garde' } });
 /** CRB 021 l.482 */
 export const dosesEnPlusSchema = nommerChamps(z.strictObject({ ...ouvragesDeMetier, doses: z.number().int().min(1) }),
   { ...LIBELLES_DES_OUVRAGES, doses: { label: 'Doses en plus' } });

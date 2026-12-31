@@ -267,7 +267,9 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
       expect(get().travelPlan!.river).toMatchObject({ windForce: vent.force, windDir: vent.direction, daysAfloat: 0 });
       expect(des.mock.calls).toEqual([[1, 10], [1, 10]]);
       des.mockClear().mockImplementation(aucunDe.int);
-      expect(get().journal).toEqual([entreeDeDonnee({ category: 'riverNavigation', id: 'river-navigation' }, { nature: 'ventDuFleuve', force: vent.force, direction: vent.direction })]);
+      expect(get().journal).toEqual([
+        ...([['step.ciel.vent', 5], ['step.windDirection', 1]] as const).map(([cle, de]) => ({ sorte: 'de', nom: null, libelle: t(cle), roll: de, total: de })),
+        entreeDeDonnee({ category: 'riverNavigation', id: 'river-navigation' }, { nature: 'ventDuFleuve', force: vent.force, direction: vent.direction })]);
       const cascade = get().pendingCascade!;
       expect(cascade.purpose).toBe('travelDay');
       const nav = cascade.participants[cascade.cursor];

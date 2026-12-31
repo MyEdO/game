@@ -127,6 +127,8 @@ Total 4
 
 Si Erich pouvait passer sa vie entière sans jamais remettre un pied à la campagne, il accepterait sans hésiter. Pour ce beau jeune homme élégant à la sensibilité d'artiste, une cité comme Altdorf offre bien plus de perspectives que le plus spectaculaire des panoramas dans les montagnes. Malgré tout, il compte bien profiter au mieux de la situation, d'autant que cette expédition est l'occasion de découvrir toute une foule de sujets intéressants pour ses œuvres. Pendant ses études d'illustrateur, Erich a été fasciné par les animaux représentés dans les bestiaires publiés de temps à autre à Altdorf. Il pensait tout naturellement que ces croquis étaient fidèles à la réalité. Mais après avoir vu certaines de ces créatures de ses propres yeux, il commence à se demander si les artistes qu'il admirait tant avaient déjà observé les bêtes qu'ils prétendaient dépeindre !
 
+#### HISTORIQUE
+
 Fils d'un riche marchand de Tahme, Erich n'a jamais manqué de rien dans la vie, sauf peut-être d'inspiration et d'un remède à l'ennui. C'était un négociant médiocre, mais ses dons d'artiste étaient indéniables. Son père lui a ordonné d'accompagner l'expédition du Zoo Impérial, en partie parce qu'elle est financée par sa famille et qu'il souhaite garder un œil sur la façon dont son argent est dépensé, mais surtout car il espère que cette aventure sera l'occasion pour son fils de se forger le caractère et de découvrir le monde. Erich n'a accepté qu'à condition que certaines de ses illustrations figurent dans le livre final... Et aussi parce que son père a menacé de le déshériter s'il refusait.
 
 Tête
@@ -147,11 +149,15 @@ Bouclier
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-- **Grand secret :** vous êtes un pacifiste convaincu et vous détestez toute forme de violence. Vous essayez toujours d'éviter les combats, que ce soit par de belles pa- roles ou une bourse bien remplie. En cas de confrontation, vous allez vous dé- fendre et protéger les innocents à proximité, sans jamais attaquer. Vous appartenez à un ordre ranaldien du nom de la Confrérie. Vous haïssez les
-- marchands cupides. Vous essayez toujours de déjouer leurs projets, de préférence
-- de manière humiliante. • Si l'alcool et les autres stimulants ne représentent pas un problème particulier, il vous est tout simplement impossible de résister à l'appel des confiseries. Si vous ne
-- pouvez pas en acheter, vous allez tenter d'en voler. Vos pigments de peinture favoris sont tous enrichis par un additif bien spécifique : le sang de halfling. Vous devez en ajouter régulièrement de petites quantités pour
-- éviter que le matériel ne devienne inutilisable. Vous avez fui Tahme après avoir été accusé d'un crime assez grave pour que des chasseurs de primes soient à vos trousses. Qu'avez-vous donc fait à ce marchand ? HISTORIQUE Ou peut-être êtes-vous innocent ?
+- **Grand secret :** vous êtes un pacifiste convaincu et vous détestez toute forme de violence. Vous essayez toujours d'éviter les combats, que ce soit par de belles paroles ou une bourse bien remplie. En cas de confrontation, vous allez vous défendre et protéger les innocents à proximité, sans jamais attaquer.
+
+- Vous appartenez à un ordre ranaldien du nom de la Confrérie. Vous haïssez les marchands cupides. Vous essayez toujours de déjouer leurs projets, de préférence de manière humiliante.
+
+- Si l'alcool et les autres stimulants ne représentent pas un problème particulier, il vous est tout simplement impossible de résister à l'appel des confiseries. Si vous ne pouvez pas en acheter, vous allez tenter d'en voler.
+
+- Vos pigments de peinture favoris sont tous enrichis par un additif bien spécifique : le sang de halfling. Vous devez en ajouter régulièrement de petites quantités pour éviter que le matériel ne devienne inutilisable.
+
+- Vous avez fui Tahme après avoir été accusé d'un crime assez grave pour que des chasseurs de primes soient à vos trousses. Qu'avez-vous donc fait à ce marchand ? Ou peut-être êtes-vous innocent ?
 
 NOTES
 
@@ -305,11 +311,15 @@ Jorunn est originaire de la forteresse naine de Karak Ziflin, dans les Montagnes
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-- **Grand secret :** vous cachez une terrible maladie. Une partie de votre corps s'est transformée en pierre. D'abord de petite taille, cette excroissance s'étend peu à peu
-- et on trouve des traces de structures cristallines dans votre sang. Vous profitez régulièrement des sigmarites les plus pieux, car vous savez que leur
-- religion leur impose de vous aider. Vous détestez les brutes de toutes sortes et vous nourrissez une haine toute par- ticulière pour les répurgateurs. Vous cherchez à leur nuire par tous les moyens
-- possibles. Malgré toutes vos belles paroles, vous n'avez aucune hésitation à vendre des poi- sons mortels à des clients louches, pourvu qu'ils paient bien. Contrairement à la plupart des nains, vous adorez les chevaux... Ils ont très bon
-- goût. Vous faites en sorte d'acquérir et de consommer régulièrement de la viande de cheval et vous êtes prête à tout pour assouvir ce besoin.
+- **Grand secret :** vous cachez une terrible maladie. Une partie de votre corps s'est transformée en pierre. D'abord de petite taille, cette excroissance s'étend peu à peu et on trouve des traces de structures cristallines dans votre sang.
+
+- Vous profitez régulièrement des sigmarites les plus pieux, car vous savez que leur religion leur impose de vous aider.
+
+- Vous détestez les brutes de toutes sortes et vous nourrissez une haine toute particulière pour les répurgateurs. Vous cherchez à leur nuire par tous les moyens possibles.
+
+- Malgré toutes vos belles paroles, vous n'avez aucune hésitation à vendre des poisons mortels à des clients louches, pourvu qu'ils paient bien.
+
+- Contrairement à la plupart des nains, vous adorez les chevaux... Ils ont très bon goût. Vous faites en sorte d'acquérir et de consommer régulièrement de la viande de cheval et vous êtes prête à tout pour assouvir ce besoin.
 
 #### NOTES
 
@@ -451,11 +461,15 @@ Bouclier
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-- **Grand secret :** vous n'avez fait part de votre théorie à personne, mais vous pensez que ce monde est définitivement condamné. Cette perspective vous emplit d'une
-- angoisse parfois insoutenable. Vous obtenez le Symptôme *Malaise* pendant 1d10 heures à chaque échec à un Test dérivé de votre Force Mentale. Vous prenez toujours le temps d'apprécier de belles œuvres d'art, et vous n'hésite- rez pas à vous infiltrer dans un musée fermé ou le palais d'un noble pour satisfaire
-- ce désir. • Vous respectez Kurnous, mais vous vénérez aussi Anath Raema, la déesse elfe de la chasse sauvage. Vous sacrifiez une proie glorieuse sur trois à la grande chasseresse
-- au cours d'un rituel sanglant. Les rapaces sont votre animal fétiche et vous refusez qu'on leur fasse du mal en votre présence. Vous méprisez les fauconniers et vous cherchez toujours à libérer leurs oiseaux.
-- La crédulité des hommes est irrésistible. Vous mentez systématiquement et ou- vertement aux humains que vous ne connaissez pas, même si cela risque de se retourner ensuite contre vous.
+- **Grand secret :** vous n'avez fait part de votre théorie à personne, mais vous pensez que ce monde est définitivement condamné. Cette perspective vous emplit d'une angoisse parfois insoutenable. Vous obtenez le Symptôme *Malaise* pendant 1d10 heures à chaque échec à un Test dérivé de votre Force Mentale.
+
+- Vous prenez toujours le temps d'apprécier de belles œuvres d'art, et vous n'hésiterez pas à vous infiltrer dans un musée fermé ou le palais d'un noble pour satisfaire ce désir.
+
+- Vous respectez Kurnous, mais vous vénérez aussi Anath Raema, la déesse elfe de la chasse sauvage. Vous sacrifiez une proie glorieuse sur trois à la grande chasseresse au cours d'un rituel sanglant.
+
+- Les rapaces sont votre animal fétiche et vous refusez qu'on leur fasse du mal en votre présence. Vous méprisez les fauconniers et vous cherchez toujours à libérer leurs oiseaux.
+
+- La crédulité des hommes est irrésistible. Vous mentez systématiquement et ouvertement aux humains que vous ne connaissez pas, même si cela risque de se retourner ensuite contre vous.
 
 NOTES
 
@@ -617,10 +631,15 @@ Tête
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-- **Grand secret :** vous n'êtes pas la personne que vous prétendez être. Vous cachez votre passé d'héritier d'une maison noble de l'Averland. Votre véritable nom est le
-- baron Tobias Ulster von Loningbruck. Vous êtes athée (les prêtres ne sont que des sorciers bercés d'illusions). Vous avez commis de terribles choses pour survivre dans les Principautés Fronta- lières. Vous recevez +4 Corruption. Il n'y a pas de vice illicite que vous ne seriez pas prêt à essayer. Vous devez faire un
-- Test de **Calme Intermédiaire (+0)** pour éviter de goûter à un nouveau qui vous
-- est proposé. Vous avez un faible pour les vieux soldats brisés par la vie et les mercenaires qui traversent une mauvaise passe. Vous faites tout ce qui est en votre pouvoir pour les aider.
+- **Grand secret :** vous n'êtes pas la personne que vous prétendez être. Vous cachez votre passé d'héritier d'une maison noble de l'Averland. Votre véritable nom est le baron Tobias Ulster von Loningbruck.
+
+- Vous êtes athée (les prêtres ne sont que des sorciers bercés d'illusions).
+
+- Vous avez commis de terribles choses pour survivre dans les Principautés Frontalières. Vous recevez +4 Corruption.
+
+- Il n'y a pas de vice illicite que vous ne seriez pas prêt à essayer. Vous devez faire un Test de **Calme Intermédiaire (+0)** pour éviter de goûter à un nouveau qui vous est proposé.
+
+- Vous avez un faible pour les vieux soldats brisés par la vie et les mercenaires qui traversent une mauvaise passe. Vous faites tout ce qui est en votre pouvoir pour les aider.
 
 NOTES
 
@@ -755,7 +774,15 @@ Vasya est né dans un petit village situé dans une région désolée de l'Oster
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-**Grand secret :** une femme voilée apparaît régulièrement dans vos rêves. Elle su- surre le récit de vos exploits à venir, et certains événements qu'elle avait prédits se sont déjà réalisés. Vous êtes persuadé qu'il s'agit d'une divinité, mais vous ne savez pas laquelle et cela vous terrifie. Vous n'êtes pas fier de tous vos combats de gladiateur. Les plus sordides d'entre eux continuent de vous hanter. Vous recevez +3 Corruption. Les cicatrices dans votre dos vous démangent en permanence. Vous subissez une pénalité de -10 à l'Initiative jusqu'à ce que vous ayez infligé des Blessures pendant un combat. Après cela, vous perdez la pénalité pour le reste de la journée et vous gagnez un bonus de +5 à l'Initiative. Vous ne supportez pas de voir des enfants maltraités. Vous intervenez systémati- quement, sans vous soucier des conséquences. Vous vous faites un plaisir de combattre tout ce qui saigne, mais les morts, c'est une autre affaire... Vous subissez une pénalité de -10 pour les Tests de Calme provoqués par des morts-vivants.
+- **Grand secret :** une femme voilée apparaît régulièrement dans vos rêves. Elle susurre le récit de vos exploits à venir, et certains événements qu'elle avait prédits se sont déjà réalisés. Vous êtes persuadé qu'il s'agit d'une divinité, mais vous ne savez pas laquelle et cela vous terrifie.
+
+- Vous n'êtes pas fier de tous vos combats de gladiateur. Les plus sordides d'entre eux continuent de vous hanter. Vous recevez +3 Corruption.
+
+- Les cicatrices dans votre dos vous démangent en permanence. Vous subissez une pénalité de -10 à l'Initiative jusqu'à ce que vous ayez infligé des Blessures pendant un combat. Après cela, vous perdez la pénalité pour le reste de la journée et vous gagnez un bonus de +5 à l'Initiative.
+
+- Vous ne supportez pas de voir des enfants maltraités. Vous intervenez systématiquement, sans vous soucier des conséquences.
+
+- Vous vous faites un plaisir de combattre tout ce qui saigne, mais les morts, c'est une autre affaire... Vous subissez une pénalité de -10 pour les Tests de Calme provoqués par des morts-vivants.
 
 #### NOTES
 
@@ -892,10 +919,14 @@ Kistiane est la fille d'une famille prospère d'Altdorf qui a découvert avec ch
 
 Votre grand secret est indissociable de votre Personnage, mais vous pouvez en choisir d'autres. Vous commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.
 
-- **Grand secret :** la noblesse a été une source de problèmes sans fin pour votre fa- mille. Vous faites de votre mieux pour le cacher, mais la vérité est que vous ne
-- supportez plus cette classe sociale. Vous avez Animosité (Nobles). Vous vénérez ouvertement un ancien avatar de Rhya, et vous êtes absolument
-- persuadée que Sigmar n'est pas un dieu. Vous craignez d'utiliser de la magie destructrice, pas parce qu'elle vous paraît ré- pugnante ou immorale, mais parce que lorsque vous en faites, vous trouvez cela merveilleux.
+- **Grand secret :** la noblesse a été une source de problèmes sans fin pour votre famille. Vous faites de votre mieux pour le cacher, mais la vérité est que vous ne supportez plus cette classe sociale. Vous avez Animosité (Nobles).
+
+- Vous vénérez ouvertement un ancien avatar de Rhya, et vous êtes absolument persuadée que Sigmar n'est pas un dieu.
+
+- Vous craignez d'utiliser de la magie destructrice, pas parce qu'elle vous paraît répugnante ou immorale, mais parce que lorsque vous en faites, vous trouvez cela merveilleux.
+
 - Vous compatissez avec les malheurs des mutants dans l'Empire, et vous tentez de les aider discrètement à condition qu'ils ne vénèrent pas les Puissances de la Ruine.
+
 - Vous désirez apprendre le secret de l'invocation d'une bête des marais, mais le Collège de Jade est avare en informations sur ce sujet. Avec une telle créature, vous pourriez prendre votre revanche sur nombre de détracteurs à Altdorf.
 
 | NOTES |

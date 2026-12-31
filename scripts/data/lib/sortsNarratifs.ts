@@ -1,10 +1,9 @@
 /**
  * MESURE des sorts NARRATIFS — ceux que `spellSupportOf` (`src/engine/spellspec.ts`) classe
  * `narratif` —, et des ops `narrative` qui PARAPHRASENT leur `desc`. Module PUR, consommé par le
- * recensement (`scripts/qc/spell-support-census.mts`), par la garde (`src/data/spell-narratifs.test.ts`,
- * qui refuse toute paraphrase) et par la régénération du stock des sorts narratifs (`regenerations`).
+ * recensement (`scripts/qc/spell-support-census.mts`) et par la garde (`src/data/spell-narratifs.test.ts`),
+ * qui refuse tout sort narratif et toute paraphrase.
  */
-import { fileURLToPath } from 'node:url';
 import { spells, type SpellData } from '../../../src/data/index';
 import { opsDuSort, spellSupportOf } from '../../../src/engine/spellspec';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
@@ -12,16 +11,12 @@ import { resoudreProse } from '../../source/resoudre.mjs';
 import { aligner, unitesDuTexte } from '../../../src/data/schemas/source/decoupe';
 import type { LecteurDeLivres } from '../../source/lieux.mjs';
 import type { Site } from '../../guards/lib/stock.mjs';
-import { DECROISSANT, type RegenerationDeStock } from '../../guards/lib/stockDeSites.mjs';
 
-/** Dataset qui DÉCLARE les sorts — le `fichier` de chaque entrée du stock. */
-export const FICHIER_DES_SORTS = 'src/data/spells.json';
+/** Le dataset qui déclare les sorts : le `fichier` de chaque site. */
+const FICHIER_DES_SORTS = 'src/data/spells.json';
 
 /** Les sorts narratifs, dans l'ordre de `spells.json`. */
 export const sortsNarratifs = () => spells.filter((s) => spellSupportOf(s) === 'narratif');
-
-/** Les sorts narratifs en SITES (`{ fichier, ref }`, `src/lib/stock.d.mts`) : `ref` = l'id. */
-export const sitesNarratifs = (): Site[] => sortsNarratifs().map((s) => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));
 
 /** `text` d'une op `narrative` réduit à ce qui doit se lire dans la `desc` : blancs ramenés à une
  *  espace, préfixe de journal `« <label> : »` retiré (il nomme le sort, il ne cite pas la `desc`). */
@@ -52,15 +47,3 @@ export const sitesNarratifsParaphrases = (corpus: readonly SpellData[] = spells,
     .filter((o) => o.op === 'narrative' && !aligner(unitesDuTexte(corpsNarratif(o.texte, s.label)), prose))
     .map(() => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));
 }));
-
-/** La RÉGÉNÉRATION de `spellNarratifStock.mjs`, sur des sites (par défaut, la mesure du dépôt). Commande :
- *  `npx tsx scripts/guards/lib/regenStock.mts scripts/data/lib/sortsNarratifs.ts [--check]`. */
-export const regenerations = (narratifs: readonly Site[] = sitesNarratifs()): RegenerationDeStock[] => [{
-  chemin: fileURLToPath(new URL('../../guards/lib/spellNarratifStock.mjs', import.meta.url)),
-  politique: DECROISSANT,
-  collections: [{
-    nom: 'SPELL_NARRATIF_STOCK',
-    sites: narratifs,
-    motif: "Un sort neuf se MÉCANISE (`effects` qui applique ses effets), il ne s'entérine pas ici.",
-  }],
-}];

@@ -34,6 +34,8 @@ import { simpleTriggeredTestStep, withDerivedStake } from './combat/triggeredTes
 import { combatConditionCtx } from './combat/flowEval';
 import { effectSourcesOf } from './triggeredEffects';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
@@ -62,6 +64,7 @@ import { miscastRowSource } from '../engine/miscast';
 import { epreuveDesOccupants } from './combat/critiqueDeStructure';
 import { coupALaMontee, coupDeRangee, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps } from '../engine/ops';
+import { regleDuBrassage } from '../engine/brassage';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { flowDUsage } from '../engine/consumables';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -72,6 +75,17 @@ import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemIns
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const catalogueNaval = catalogueDuBanc();
+
+/** Chaque table que tire une potion bue qui a tourné, celles de ses rangées comprises, et une potion qui la tire. VDM 75 l.78-221 */
+const TABLES_DE_LA_BOISSON = new Map<string, string>();
+for (const { id, fabrication } of trappings) {
+  if (!fabrication?.brassage) continue;
+  const aVoir = [regleDuBrassage(catalogueDuProcessus()).deterioration[fabrication.brassage.instabilite].id as string];
+  for (const table of aVoir) if (!TABLES_DE_LA_BOISSON.has(table)) {
+    TABLES_DE_LA_BOISSON.set(table, id);
+    aVoir.push(...tablesTireesPar(findEffectTableById(table)?.entries));
+  }
+}
 
 /**
  * Familles dont l'ENJEU est POSÉ PAR LE PRODUCTEUR moteur (patron `miscast.mkTest`) — ni une exemption
@@ -101,7 +115,8 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   })),
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`). Celui qu'arme
-  // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171). Le coup aux gens d'un véhicule
+  // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171) ; celui d'une Marque
+  // arcanique, à sa rangée, que son porteur garde (VDM 10 l.239). Le coup aux gens d'un véhicule
   // accidenté (`victimes`, EDOC 044 l.93) s'enjeue à sa rangée par `coupDeRangee` ; le prix d'une séquelle de monte (`siForcee.price`,
   // EDOC 043 l.24), à l'enjeu authoré que `payerLePrixDuJour` (`journeeEnSelle.ts`) passe tel quel à `routeTriggeredTest`.
   'tables.json': () => [
@@ -109,9 +124,17 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
       ...(victimes ?? []).flatMap((v) => (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'effectTableRows', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : [])),
       ...noeudsTestDe(mount?.siForcee?.price).map((n) => ({ entryId: id, stake: n.test.stake })),
     ]),
-    ...rangeesNommees().flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+    ...rangeesNommees().filter(({ table }) => !TABLES_DE_LA_BOISSON.has(table.id)).flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
     ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
+    ...collectionDuCatalogue('domains', catalogueDuProcessus()).flatMap((d) => (d.tables?.arcaneMark ? findEffectTableById(d.tables.arcaneMark)?.entries ?? [] : [])).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[])
+      .map((n) => ({ entryId: r.id!, stake: withDerivedStake(n.test, { kind: 'rangee', id: r.id! }).stake }))),
+    // La table que tire un Trait se joue au Trait, source de sa suite (`detournerLeSort.puis`). VDM 96 l.101-112
+    ...collectionDuCatalogue('traits', catalogueDuProcessus()).flatMap((trait) => tablesTireesPar(trait).flatMap((id) => testsSous(findEffectTableById(id)?.entries))
+      .map((test) => ({ entryId: trait.id, stake: withDerivedStake(test, { kind: 'trait', id: trait.id }).stake }))),
+    // Une rangée de détérioration se joue à la potion bue, source de ses suites (`runConsumable`). VDM 75 l.78-221
+    ...[...TABLES_DE_LA_BOISSON].flatMap(([table, potion]) => testsSous(findEffectTableById(table)?.entries)
+      .map((test) => ({ entryId: potion, stake: withDerivedStake(test, { kind: 'objet', id: potion }).stake }))),
   ],
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
@@ -163,6 +186,14 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
       .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))))),
 };
 
+/** Le Test de chaque nœud `test` sous `o`, à toute profondeur. */
+function testsSous(o: unknown): Extract<Flow, { kind: 'test' }>['test'][] {
+  if (Array.isArray(o)) return o.flatMap(testsSous);
+  if (!o || typeof o !== 'object') return [];
+  const n = o as Extract<Flow, { kind: 'test' }>;
+  return [...(n.kind === 'test' ? [n.test] : []), ...Object.values(o).flatMap(testsSous)];
+}
+
 /** Un Type de Souffle tel que son fichier l'écrit : ses Flows, à l'ancre et à chaque variante. */
 interface TypeDeSouffleLu {
   effects?: Flow;
@@ -191,9 +222,9 @@ const testsArmesPar = (f: Flow | undefined): NoeudTest[] =>
 /** Les nœuds `test` d'un Flow, et ceux qu'il arme pour plus tard. */
 const testsJouesPar = (f: Flow | undefined): NoeudTest[] => [...noeudsTestDe(f), ...testsArmesPar(f)];
 
-/** Les nœuds `test` des effets déclenchés que `ops` arment. */
+/** Les nœuds `test` des effets déclenchés et des gestes que `ops` posent. */
 const testsDesOps = (ops: readonly GameOp[]): NoeudTest[] =>
-  ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : []));
+  ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : o.op === 'gesteOffert' ? noeudsTestDe(o.flow) : []));
 
 /** Les ids des tables que tire une op `rollTable` sous `o`. */
 function tablesTireesPar(o: unknown): string[] {
@@ -277,7 +308,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 }
 
 /** Un lieu nu : aucun fait n'y tient. */
-const LIEU_NU = { monde: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, gameTime: 0, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ seul: false, eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
+const LIEU_NU = { monde: undefined, compagnie: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, gameTime: 0, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ seul: false, eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], dansLaBrume: false, saturation: undefined, enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', camp: 'groupe',

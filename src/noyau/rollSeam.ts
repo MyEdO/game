@@ -22,7 +22,6 @@ import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
-import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
@@ -126,7 +125,6 @@ import {
   cibleDuTest,
   cibleMesuree,
   ligneSansJet,
-  probabiliteDeReussite,
   refusSansJet,
   reverseRoll,
   type CeQueTeste,
@@ -151,6 +149,7 @@ import { battleRng } from './battleRng';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { MenaceId } from '../engine/menace';
 import { conditionsTenues } from './soldeDuJet';
+import { voieLaPlusSure } from '../engine/voiesDuTest';
 
 /** Agrégation d'un jet multi (porte/contresort/équipage) — SEULE variation de la famille multi.
  *  Canonique dans `pendings/cascade.ts` (`CascadeAggregate`, ré-exportée ici pour compat des call-sites du
@@ -726,8 +725,7 @@ export interface LigneDuGroupe {
  *  Soutien, et le proposé (`acteur`, sa fiche) ; `null` si personne ne peut tenter. Toute désignation du jeteur d'un
  *  Test du groupe en part. Un Test à plusieurs voies se jette sur une seule : les candidats de chaque voie qu'au moins
  *  un membre peut tenter (`voies`, par `cleDuTeste`), celles que l'imposé peut tenter s'il en est, et la voie retenue
- *  (`voie`), la plus sûre pour son proposé (`probabiliteDeReussite`, chaque voie à sa Difficulté), puis celle de plus
- *  forte chance, dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
+ *  (`voie`), la plus sûre pour son proposé (`voieLaPlusSure`, chaque voie à sa Difficulté), dont sont le proposé et les candidats ; l'imposé qui n'en peut tenter
  *  aucune subit le Test sur la seule voie retenue.
  *  LDB 12 l.187-200 ; LDB 12 l.195 ; EDOC 050 l.9 */
 export function candidatsDuTest(
@@ -744,16 +742,10 @@ export function candidatsDuTest(
       const cle = jeu && cleDuTeste(garanti(jeu.propose.teste, 'voie', 'sujet de la voie du Test'));
       if (jeu && cle !== null && !parVoie.has(cle)) parVoie.set(cle, jeu);
     }
-    const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
-      garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
-    const reussiteDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
-      const cible = cibleDe(propose);
-      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuSujet(ligne, cat) };
-      const modulation = modulationDeLaFiche(acteur, jet, cible, cat, { whenHolds: ligne.whenHolds });
-      return modulation ? probabiliteDeReussite(cible, undefined, cat, modulation) : 0;
-    };
-    const parChance = [...parVoie].sort(([, a], [, b]) => chanceDuPropose(b) - chanceDuPropose(a));
-    const retenue = maxBy(parChance, ([, jeu]) => reussiteDuPropose(jeu))?.item;
+    const retenue = voieLaPlusSure([...parVoie], ([, { propose, acteur, candidats }]) => ({
+      acteur, cible: cibleDe(propose), chance: garanti(candidats.find((c) => c.id === acteur.id), acteur.id, 'proposé du Test').chance,
+      jet: { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuSujet(ligne, cat) }, partie: { whenHolds: ligne.whenHolds },
+    }), cat);
     if (!retenue) return null;
     const [voie, jeu] = retenue;
     const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));
@@ -1021,7 +1013,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
  *  chaque contributeur vit dans la modale (flux `cascadeEnBande`) ou, en surface I, dans
  *  `cascade.rollBatchParticipants` (`runCascadeImmediate`). L'AGRÉGAT (`step.aggregate` + `step.meta`
  *  NEUTRE : `aggregateFlatDR`/`aggregateCapTo`/`aggregateOpposeSl`) est calculé GÉNÉRIQUEMENT par
- *  `cascade.aggregateBatchStep` à la VALIDATION — ce constructeur ne lance AUCUN dé lui-même : chaque
+ *  `agregatDeBande.aggregateBatchStep` à la VALIDATION — ce constructeur ne lance AUCUN dé lui-même : chaque
  *  contributeur reste influençable individuellement avant l'agrégat (écart 2 de la Ronde 0). */
 function buildBatchStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: CascadeStepMeta): CascadeStep {
   const participants = 'participants' in req.side ? req.side.participants : [];

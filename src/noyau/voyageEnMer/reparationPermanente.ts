@@ -28,6 +28,7 @@ import { refusAQuai } from '../portFlow';
 import { openSequence, idDansLaSequence } from '../rollSeam';
 import { startCascade } from '../cascade';
 import type { CascadeApplier } from '../cascade';
+import { jouerFlowEntier } from '../effets/marche';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
@@ -255,7 +256,7 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
     ? ecrireLeRegistre(get, set, uid, (cles) => (repareLesCritiques ? [] : [...cles]), devis.rafistolees - (n - rendues) || undefined) : [];
   const levee = permanente ? leverLaReparationTemporaire(get, set, source) : [];
   const travaux = 'minutes' in duree ? [passerLesTravaux(get, minutesDeLaReparation(s, step, duree.minutes, s.catalogue))] : [];
-  if (step.kind === DUREE_DE_REPARATION_PERMANENTE) get().avancerLeTemps(minutesDeLaReparation(s, step, garanti(step.de?.result, step.id, 'dé des heures').total * 60, s.catalogue));
+  if (step.kind === DUREE_DE_REPARATION_PERMANENTE) jouerFlowEntier(get().avancerLeTemps(minutesDeLaReparation(s, step, garanti(step.de?.result, step.id, 'dé des heures').total * 60, s.catalogue)));
   const refus = permanente ? [] : [entreeDeRefus(devis.missing > 0
     ? { motif: 'bourseInsuffisante', cout: toMoney({ gold: devis.tarif }) } : { motif: 'aucuneBlessureARestaurer' })];
   return { applique: [...refus, ...soin, ...critiques, ...levee, ...faitsDuMouvement(get(), debits, -1, source), ...travaux] };

@@ -10,6 +10,8 @@ import { previewAttack } from './combat/apercu';
 import { hydratePoste } from '../engine/items/postes';
 import { applyOps } from '../engine/ops';
 import { seedBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import type { Combatant, ShipPoste } from '../engine/types';
@@ -140,6 +142,26 @@ describe('(C) aiderLEquipe — Test de Commandement réussi pose le commandant d
     const chiefAfter = banc.getState().battle!.combatants.find((c) => c.id === 'chief')!;
     applyOps(chiefAfter, [{ op: 'teamCommander', commanderId: 'cmd' }], { auteurId: null, idNeuf: idsDeTest });
     expect(chiefAfter.commandePar).toEqual(['cmd']);
+  });
+});
+
+describe('(C bis) une voix que le bruit du combat couvre (VDM 43 l.23)', () => {
+  it('seul le chef de pièce qui l’entend passe sous ses ordres', () => {
+    const diriger = (murmure: boolean, d100: number) => {
+      banc = ouvrirLeBanc();
+      const commander = mkCommander('cmd', { x: 9, y: 6 }, { sociabilite: 90 });
+      if (murmure) applyOps(commander, [{ op: 'porteeDeVoix', facteur: 0.9, dansLeBruit: { skill: { id: 'perception' }, sense: 'ouie', difficulty: 'accessible' }, durationRounds: 5 } as never], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
+      const all = [mkEmplacement(mkPoste('baliste', ['chief', 's1'])), commander, mkChief('chief', { x: 7, y: 6 })];
+      applyShipPostes(all);
+      banc.setState({
+        battle: { combatants: all, order: all.map((c) => c.id), turn: 1, round: 1, acted: false, action: null, log: [], movementUsed: 0 } as never,
+        party: [commander, all[2]], facing: {}, scene: null as never, pendingCascade: null,
+      });
+      lesDesA(1, d100, () => banc.getState().aiderLEquipe());
+      draineCascade(banc.getState, 20, () => 1);
+      return banc.getState().battle!.combatants.find((c) => c.id === 'chief')!.commandePar ?? [];
+    };
+    expect([diriger(false, 100), diriger(true, 1), diriger(true, 100)]).toEqual([['cmd'], ['cmd'], []]);
   });
 });
 

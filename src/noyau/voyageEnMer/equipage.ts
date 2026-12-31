@@ -67,7 +67,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
     ...(opts.contexte ? { contexte: opts.contexte } : {}),
     meta: { ...meta, ...(modsDR.length ? { aggregateDRMods: modsDR } : {}) },
   }, rows.map((r) => ({ ...r, interactive: true })));
-  return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget } : st;
+  return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget, extendedDrDone: opts.extendedDrDone } : st;
 }
 
 /** Qui tient les rôles du Test d'équipage `testTypeId` à bord du navire du trajet. MDG 72 l.5, l.34-38 */
@@ -79,7 +79,7 @@ export function titulairesDuTest(get: Get, testTypeId: string, sense?: PairedSen
 }
 
 /** Options d'une étape de Test d'équipage (`etapeDEquipage`). */
-export type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; surLeDR?: readonly LigneDeDR[]; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest; extendedDrTarget?: number };
+export type CrewStepOpts = { sense?: PairedSense; distanceVueM?: number; surLeDR?: readonly LigneDeDR[]; difficulty?: Difficulty; icon?: IconId; contexte?: ContexteDeTest; extendedDrTarget?: number; extendedDrDone?: number };
 
 /** Test d'équipage d'une étape de voyage dont le `kind` est l'id de son enjeu : ce que CE jet change, jamais
  *  la règle-cadre du remplacement par un Test d'équipage (MDG 73 l.9). */

@@ -13,3 +13,10 @@ it('un champ paresseux se copie à plat avec les autres', () => {
   champParesseux(vue, 'total', () => 3);
   expect({ ...vue }).toEqual({ id: 'x', total: 3 });
 });
+
+it('une copie des descripteurs construit et fige son champ chez elle', () => {
+  const vue = {} as { objets: number[] };
+  champParesseux(vue, 'objets', () => [1]);
+  const copie = Object.defineProperties({} as typeof vue, Object.getOwnPropertyDescriptors(vue));
+  expect([copie.objets, copie.objets === copie.objets, vue.objets]).toEqual([[1], true, [1]]);
+});

@@ -54,6 +54,7 @@ import { PSY, difficulteDEntreeEnFrenesie } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu } from '../meteoDuLieu';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
+import { sortLu } from './surincantation';
 import { moveReachFor, enCourant, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { bus, EVT } from '../bus';
@@ -180,7 +181,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
       return projectiles.skill ? [{ test: projectiles }, { test: { characteristic: 'capacite-de-tir' } }] : [{ test: projectiles }];
     },
     ligne: { surLaCible: [arme, ...(munition ? [munition] : [])].flatMap((objet) => lignesDeRechargeDeLObjet(objet, cat)) },
-    extendedDrTarget: indice,
+    extendedDrTarget: indice, extendedDrDone: reloadProgressOf(porteur, arme),
     meta: { porteur: porteur.id, arme: arme.uid ?? '', source: entiteDAction(piece ? 'rechargement-piece' : 'rechargement') },
     annulable: {},
   }, cat);
@@ -296,11 +297,11 @@ export function jetNaturelDeFocalisation(
   };
 }
 
-/** Le Sort que focalise l'étape `step`, au Domaine et par le Vent où elle le focalise (`meta.domaine`, `meta.canal`).
- *  HEPG 35 l.29 ; EDOC 104 l.25 */
-export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
-  const sort = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
-  const { domaine, canal } = step.meta ?? {};
+/** Le Sort que focalise l'étape `step`, au Domaine et par le Vent où elle le focalise (`meta.domaine`, `meta.canal`),
+ *  tel que `lanceur` lit son Rituel (`meta.rituel`, `sortLu`). HEPG 35 l.29 ; EDOC 104 l.25 ; VDM 12 l.11 */
+export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, lanceur: Combatant, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
+  const { domaine, canal, rituel, sort: id } = step.meta ?? {};
+  const imprime = garanti(entreeDe('spells', String(id), cat), String(id), 'Sort focalisé'), sort = rituel ? sortLu(lanceur, imprime, rituel, cat) : imprime;
   return { ...sort, ...(domaine ? { domain: { id: String(domaine) } as SpellData['domain'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
 }
 
@@ -308,7 +309,7 @@ export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catal
 export function critiqueDeLaFocalisation(s: Jeu, step: Pick<CascadeStep, 'id' | 'actorId' | 'meta'> & { result: CascadeRoll }, cat: Catalogue): Pick<FocusResult, 'isCritical' | 'isFumble'> {
   const caster = garanti(actorIn(s, step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
   const { roll, success } = step.result;
-  return critiqueEtMaladresseDeFocalisation({ roll, success, isDouble: isDoubleRoll(roll) }, auVentDuLieu(caster, sortDeLaFocalisation(step, cat), magieDuLieu(s, caster), cat), seaMagicContext(s).atSea, cat);
+  return critiqueEtMaladresseDeFocalisation({ roll, success, isDouble: isDoubleRoll(roll) }, auVentDuLieu(caster, sortDeLaFocalisation(step, caster, cat), magieDuLieu(s, caster), cat), seaMagicContext(s).atSea, cat);
 }
 
 // Le pilote ne survit pas à la fermeture de l’étape. Au rejeu, retrouver celui du porteur
