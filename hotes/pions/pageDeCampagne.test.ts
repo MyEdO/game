@@ -106,7 +106,7 @@ describe('une visite de la ville en 3D (MyEdO/game#7254)', () => {
     const ouvrirLaPage = () => {
       const page = document.createElement('main');
       document.body.replaceChildren(page);
-      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url, survol: { accueil, vues: ['pont'] }, seuleEntree: 'visiter' })(page, null, () => 1);
+      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url, survol: { accueil, arrivee: accueil, vues: ['pont'] }, seuleEntree: 'visiter' })(page, null, () => 1);
       return page;
     };
     const entrees = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('.accueil-de-campagne [data-id]')].map((b) => b.dataset.id);

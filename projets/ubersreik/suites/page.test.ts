@@ -54,6 +54,7 @@ vi.stubGlobal('Worker', FilDeTest);
 const paix = guerreOuverte();
 afterAll(() => {
   vi.unstubAllGlobals();
+  history.replaceState(null, '', location.pathname);
   paix();
 });
 

@@ -206,7 +206,8 @@ interface Campagne {
   /** Le jeu dont ses campagnes partagent les personnages du joueur ; absent, elle n'en garde aucun. */
   roster?: RosterDuJeu['jeu'];
   visites?: ReadonlyMap<string, Visite>;
-  survol?: { accueil: Visite; vues: readonly string[] };
+  /** La visite de la ville : `accueil` sous ses panoramas `vues`, `arrivee` où « Visiter en 3D » pose le visiteur à pied. */
+  survol?: { accueil: Visite; arrivee: Visite; vues: readonly string[] };
   /** L'entrée que l'écran titre montre seule ; l'adresse en `?jeu` lui rend toutes les siennes. MyEdO/game#7254 */
   seuleEntree?: EntreeDeLAccueil;
 }
@@ -378,9 +379,10 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   /** Le monde observé, repris de sa sauvegarde `save`. */
   const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, de: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
   /** La ville visitée en 3D depuis l'écran titre, à pied ou au panorama du lien ; son retour rend l'écran titre. MyEdO/game#7254 */
-  const visiterDepuisLeTitre = ({ accueil }: NonNullable<typeof survol>) => {
+  const visiterDepuisLeTitre = ({ accueil, arrivee }: NonNullable<typeof survol>) => {
+    const panorama = panoramaDuLien();
     quitterLeTitre();
-    visiter({ ...accueil, panorama: panoramaDuLien() }, () => {
+    visiter(panorama ? { ...accueil, panorama } : arrivee, () => {
       seuil.hidden = false;
       titrer();
       seuil.querySelector<HTMLElement>('[data-id="visiter"]')?.focus();

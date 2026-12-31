@@ -75,6 +75,7 @@ describe('la carte du duché', () => {
       sortie()!.click();
       expect([lieux(), sortie()], 'le duché').toEqual([new Set([...DU_DUCHE.map((p) => p.id), VILLE.id]), null]);
     } finally {
+      history.replaceState(null, '', location.pathname);
       page.remove();
     }
   }, 120_000);
