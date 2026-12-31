@@ -216,12 +216,6 @@
     "bloque": "passage de lore (DSLF 129 l.3-25, DSLF 130 l.3-27), aucune règle mécanique — vérifié au Source le 2026-12-22"
   },
   {
-    "id": "4e/chasse#chasser-comme-activite-hunting-as-endeavour",
-    "type": "raw.manifest",
-    "label": "Chasser comme Activité (Hunting as Endeavour)",
-    "bloque": "Le rendement suit LDB 09 l.561 par EDOC 053 l.19 : la VF prime sur DSLF 118 l.15."
-  },
-  {
     "id": "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
     "type": "raw.manifest",
     "label": "Chiens de chasse et leurs dressages (Hounds)",

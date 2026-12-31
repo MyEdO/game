@@ -1,3 +1,4 @@
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -31,7 +32,7 @@ function makeScene(): Scene {
       enemies: [
         {
           engin: { id: 'belier-ade2' }, pos: HULL_POS, facing: HEADING, camp: 'groupe',
-          postes: [{ engin: { id: 'belier-ade2' }, crewIds: [IDS[1], IDS[2]] }],
+          postes: [{ engin: { id: 'belier-ade2' }, servants: personnagesDeScene(IDS[1], IDS[2]) }],
         },
         { creature: { id: 'brute' }, pos: HULL_POS, camp: 'groupe', ai: true }, // SANS position propre (== coque)
         { creature: { id: 'brute' }, pos: AUTHORED_POS, camp: 'groupe', ai: true }, // position AUTHORÉE distincte
@@ -53,7 +54,7 @@ describe('autoFormCrews — câblage au spawn (#210 résidu)', () => {
     const hull = b.combatants.find((c) => c.id === IDS[0])!;
     const auto = b.combatants.find((c) => c.id === IDS[1])!;
     expect(auto.pos).not.toEqual(hull.pos);
-    const slots = crewFormationSlots(hull, { crewIds: [IDS[1], IDS[2]] }, { heading: HEADING });
+    const slots = crewFormationSlots(hull, {}, { heading: HEADING });
     expect(slots.some((p) => p.x === auto.pos!.x && p.y === auto.pos!.y)).toBe(true);
   });
 

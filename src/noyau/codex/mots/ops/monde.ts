@@ -25,7 +25,7 @@ export const MOTS_DU_MONDE = {
   lotsIllicites: (o) => t(`codex.op.lotsIllicites.${o.devenir}`),
   jungleQuiAvance: (o) => t('codex.op.jungleQuiAvance', { n: o.deforestations, s: plural(o.deforestations, '', 's') }),
   defricher: () => t('codex.op.defricher'),
-  tirageCommun: (o, cat) => (o.chance === undefined ? '' : t('codex.op.parChance', { chance: o.chance, ops: '' })) + t(o.target === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.target}`, { table: o.table ? refLabel('effectTables', o.table, undefined, cat) : t('codex.op.tirageCommun.evenements') }),
+  tirageCommun: (o, cat) => (o.chance === undefined ? '' : t('codex.op.parChance', { chance: o.chance, ops: '' })) + t(o.target === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.target}`, { table: o.table ? t('codex.op.tirageCommun.table', { table: refLabel('effectTables', o.table, undefined, cat) }) : t('codex.op.tirageCommun.evenements') }),
   delit: (o) => !o.gravite ? t('codex.op.delit.prison') : t(`codex.op.delit${o.contrebande ? '.contrebande' : ''}${o.flagrant ? '.flagrant' : ''}`, { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() }),
   delitSolde: (o) => t(`codex.op.delitSolde.${o.issue}`),
   horsLaLoi: () => t('codex.op.horsLaLoi'),

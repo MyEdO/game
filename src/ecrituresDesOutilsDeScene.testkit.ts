@@ -4,6 +4,7 @@ import { gesteDuFormulaire } from './hote/editeur/gestes';
 import { zonesDeLEditeur } from './hote/editeur/vues';
 import type { Bouton } from './hote/elements';
 import { editer, sceneEditee, type Segment, type SessionDEdition } from './noyau/index';
+import { personnagesDeScene } from './noyau/monde/acteurDeScene';
 import { auChemin, estObjet } from './lib/objet.mjs';
 
 type EcritureDOutil = ReturnType<typeof consigner> & {
@@ -41,17 +42,17 @@ function consigner(s: SessionDEdition, suite: SessionDEdition, chemin: Segment[]
   return { avant, apres, chemin, valeur, saisie };
 }
 
-/** Le bouton d'une liste d'id ajoute exactement l'id qu'il nomme après les entrées déjà là. */
-function ajout(s: SessionDEdition, bouton: Bouton, chemin: Segment[], presser: OutilsDuBanc['presser'], out: EcritureDOutil[]): SessionDEdition {
-  const id = bouton.id.slice(bouton.id.lastIndexOf('/') + 1);
+/** Le bouton d'une liste ajoute exactement l'élément qu'il nomme, son id ou ce qu'en fait `element`, après les entrées déjà là. */
+function ajout(s: SessionDEdition, bouton: Bouton, chemin: Segment[], presser: OutilsDuBanc['presser'], out: EcritureDOutil[], element: (id: string) => unknown = (id) => id): SessionDEdition {
+  const neuf = element(bouton.id.slice(bouton.id.lastIndexOf('/') + 1));
   const ancienne = auChemin(sceneEditee(s), chemin);
   const liste = Array.isArray(ancienne) ? ancienne : [];
   const suite = presser(s, bouton.id);
-  const nouvelle = [...liste, id];
+  const nouvelle = [...liste, neuf];
   const conteneur = consigner(s, suite, chemin, nouvelle);
   const position = [...chemin, liste.length];
   const mouvement = { geste: 'inserer' as const, chemin: position };
-  out.push({ ...conteneur, mouvement }, { ...consigner(s, suite, position, id), mouvement });
+  out.push({ ...conteneur, mouvement }, { ...consigner(s, suite, position, neuf), mouvement });
   return suite;
 }
 
@@ -161,7 +162,7 @@ function personnage(depart: SessionDEdition, outils: OutilsDuBanc, out: Ecriture
   const id = sceneEditee(pnj).entities[rang].id;
   const b = choix(navire, 'equipage').find((v) => v.id === `equipage/${id}`);
   if (!b) throw new Error('le personnage est absent des choix d’équipage');
-  ajout(navire, b, [...cheminNavire, 'crewIds'], presser, out);
+  ajout(navire, b, [...cheminNavire, 'equipage'], presser, out, (acteur) => personnagesDeScene(acteur)[0]);
 }
 
 /** Le PNJ que tire un générateur, puis le dé que relance chacune de ses étapes, écrits au tirage du personnage. */

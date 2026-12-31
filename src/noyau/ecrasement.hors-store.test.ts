@@ -2,6 +2,7 @@
  * L'écrasement d'un aéronef : quand il tombe, sa coque, ceux qu'il porte et ceux qu'il couvre, en bataille et en voyage.
  * EER 014 l.109-111 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresPosees } from '../engine/characteristics';
@@ -40,7 +41,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
 function lancer(altitude: number, { allie = false, avant = () => {}, membre = {} }: { allie?: boolean; avant?: () => void; membre?: object } = {}): Combatant {
   const pont = { station: { id: 'pont' } } as Partial<SceneEntity>;
   const entites = [
-    { id: 'ballon', kind: 'personnage', vehicule: { id: 'ballon-de-guerre' }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', crewIds: ['p', 'q'], altitude } as SceneEntity,
+    { id: 'ballon', kind: 'personnage', vehicule: { id: 'ballon-de-guerre' }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', equipage: personnagesDeScene('p', 'q'), altitude } as SceneEntity,
     corps('p', 5, 5, pont), corps('q', 5, 5, pont), corps('dessous', 6, 6), corps('s', 14, 12),
   ];
   const hero = heroDuDuel();

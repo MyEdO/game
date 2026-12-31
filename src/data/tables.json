@@ -66679,13 +66679,14 @@
             }
           ]
         },
-        "maison": "Un détour de deux étapes prend deux jours. Le livre ne chiffre pas l’ouvrage qui l’évite : Test de Savoir (Ingénierie) ou de Métier (Charpentier) Complexe (−10) d’un seul Personnage"
+        "maison": "Un détour de deux étapes prend deux jours. Le livre ne chiffre pas l’ouvrage qui l’évite : Test de Savoir (Ingénierie) ou de Métier (Charpentier) Complexe (−10) d’un seul Personnage",
+        "defavorable": "subie"
       },
       {
         "min": 2,
         "max": 2,
         "id": "nature-tumulus",
-        "label": "Tumulus",
+        "label": "Un tertre et ses pierres levées",
         "descRef": {
           "book": "deft-steps-light-fingers",
           "ch": "113",
@@ -66700,7 +66701,77 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "histoire"
+                },
+                "difficulty": "facile",
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "savoir"
+                    },
+                    "duTrajet": true
+                  }
+                ],
+                "chacun": "unSuffit",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-tumulus",
+                    "entryId": "nature-tumulus",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Un tertre cerné de pierres levées se dresse à l’écart de votre route. L’explorer ?",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "L’explorer",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "tirageCommun",
+                          "table": {
+                            "id": "entrees-de-tombeau"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Passer au large"
+                }
+              ]
+            }
+          ]
+        },
+        "maison": "L’aborder ou passer au large est au choix du joueur"
       },
       {
         "min": 3,
@@ -66721,7 +66792,37 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une pierre levée se dresse devant vous. Vous en approcher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "S’en approcher",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "monolithes"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer au large"
+            }
+          ]
+        },
+        "maison": "L’aborder ou passer au large est au choix du joueur"
       },
       {
         "min": 4,
@@ -66742,7 +66843,37 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des ruines affleurent sous les ronces. Les explorer ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les explorer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "ruines-en-pleine-nature"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer au large"
+            }
+          ]
+        },
+        "maison": "L’aborder ou passer au large est au choix du joueur"
       },
       {
         "min": 5,
@@ -66800,7 +66931,8 @@
               ]
             }
           }
-        }
+        },
+        "defavorable": "subie"
       },
       {
         "min": 6,
@@ -66885,7 +67017,8 @@
             }
           }
         },
-        "maison": "Tout objet qui n’est pas de métal tombe en morceaux, verre et pierre compris"
+        "maison": "Tout objet qui n’est pas de métal tombe en morceaux, verre et pierre compris",
+        "defavorable": "subie"
       },
       {
         "min": 7,
@@ -67034,7 +67167,8 @@
             }
           }
         },
-        "maison": "Les bêtes suivent le groupe : un Test de Survie en extérieur Intermédiaire (+0) d’un seul Personnage les sème ; manqué, elles l’attaquent, là où le livre ne les donne que contre un traînard ou une bête égarée"
+        "maison": "Les bêtes suivent le groupe : un Test de Survie en extérieur Intermédiaire (+0) d’un seul Personnage les sème ; manqué, elles l’attaquent, là où le livre ne les donne que contre un traînard ou une bête égarée",
+        "defavorable": "evitable"
       },
       {
         "min": 10,
@@ -67071,7 +67205,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },
@@ -67159,7 +67294,8 @@
             ]
           }
         },
-        "maison": "Le livre ne dit pas quand se refait le Test qui en guérit : une fois par heure"
+        "maison": "Le livre ne dit pas quand se refait le Test qui en guérit : une fois par heure",
+        "defavorable": "subie"
       },
       {
         "min": 7,
@@ -67253,7 +67389,8 @@
             }
           ]
         },
-        "maison": "Un détour de deux étapes prend deux jours. Les bêtes passent avec leur maître, sans Test"
+        "maison": "Un détour de deux étapes prend deux jours. Les bêtes passent avec leur maître, sans Test",
+        "defavorable": "subie"
       },
       {
         "min": 8,
@@ -67294,7 +67431,8 @@
             ]
           }
         },
-        "maison": "Le temps du jour est le Blizzard de L’Ennemi dans l’ombre — Compagnon"
+        "maison": "Le temps du jour est le Blizzard de L’Ennemi dans l’ombre — Compagnon",
+        "defavorable": "subie"
       },
       {
         "min": 9,
@@ -67383,7 +67521,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },
@@ -67568,7 +67707,8 @@
             ]
           }
         },
-        "maison": "La traversée de 3d10 mètres prend deux Rounds : deux Tests d’Esquive"
+        "maison": "La traversée de 3d10 mètres prend deux Rounds : deux Tests d’Esquive",
+        "defavorable": "evitable"
       },
       {
         "min": 7,
@@ -67712,7 +67852,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       },
       {
         "min": 9,
@@ -67774,7 +67915,8 @@
             ]
           }
         },
-        "maison": "La grande araignée est une Mangeuse d’hommes de la Drakwald ; toutes se battent à mort, comme une bête Territoriale"
+        "maison": "La grande araignée est une Mangeuse d’hommes de la Drakwald ; toutes se battent à mort, comme une bête Territoriale",
+        "defavorable": "evitable"
       },
       {
         "min": 10,
@@ -67811,7 +67953,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },
@@ -67912,7 +68055,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "subie"
       },
       {
         "min": 7,
@@ -67996,7 +68140,8 @@
             }
           ]
         },
-        "maison": "Un détour de deux étapes prend deux jours. La suffocation d’une Maladresse dure un Round : 1 Blessure (LDB 18 l.344). Les bêtes passent avec leur maître, et nul n’aide un compagnon"
+        "maison": "Un détour de deux étapes prend deux jours. La suffocation d’une Maladresse dure un Round : 1 Blessure (LDB 18 l.344). Les bêtes passent avec leur maître, et nul n’aide un compagnon",
+        "defavorable": "subie"
       },
       {
         "min": 8,
@@ -68094,7 +68239,8 @@
             }
           ]
         },
-        "maison": "La poche de 2d10 mètres se traverse en deux Tours : deux Tests ; ses effets passent en dix minutes ; nul n’y reste évanoui au point d’en mourir"
+        "maison": "La poche de 2d10 mètres se traverse en deux Tours : deux Tests ; ses effets passent en dix minutes ; nul n’y reste évanoui au point d’en mourir",
+        "defavorable": "evitable"
       },
       {
         "min": 9,
@@ -68183,7 +68329,8 @@
               }
             ]
           }
-        }
+        },
+        "defavorable": "evitable"
       }
     ]
   },
@@ -69471,6 +69618,256 @@
     ]
   },
   {
+    "id": "defauts-du-camp",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Défauts du camp",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.35"
+    },
+    "maison": "Le livre laisse le défaut au MJ : un objet perdu ou des bêtes en chasse, à chance égale",
+    "die": {
+      "n": 1,
+      "sides": 2
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "camp-objet-perdu",
+        "label": "Un objet perdu",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "objetPerdu",
+                "tirage": "auHasard"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "camp-terrain-de-chasse",
+        "label": "Un terrain de chasse",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "betes-en-chasse"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "echecs-critiques-en-cuisine",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Échecs critiques en cuisine",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 119 l.13"
+    },
+    "maison": "Qui ne peut avaler un repas infect gaspille une ration. Un repas gâté ou brûlé perd tout le cru du groupe, ce que la marmite contenait ; les rations de route restent dans les sacs. La fumée noire attire l’événement du lendemain. Valeurs maison révisables",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "cuisine-infect",
+        "label": "Infect",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-cuisine-infect",
+                "entryId": "cuisine-infect",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "vivresGates",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "id": "cuisine-gate",
+        "label": "Gâté",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "vivresGates",
+                "toutLeCru": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 7,
+        "id": "cuisine-brule",
+        "label": "Brûlé",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "vivresGates",
+                "toutLeCru": true
+              },
+              {
+                "op": "evenementDu"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "cuisine-intoxication",
+        "label": "Intoxication alimentaire",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empoisonne"
+                },
+                "value": 0,
+                "valueParDR": {
+                  "every": 1,
+                  "amount": 1,
+                  "enCasDEchec": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "cuisine-flux-sanglant",
+        "label": "Flux sanglant",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "flux-sanglant"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "cuisine-courante-galopante",
+        "label": "Courante galopante",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "courante-galopante"
+                },
+                "difficultyShift": -1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "antre-de-bete",
     "type": "tables",
     "kind": "tiree",
@@ -70003,6 +70400,4471 @@
                 "table": {
                   "id": "atouts-d-arme-magique"
                 }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ruines-en-pleine-nature",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Une ruine en pleine nature",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.21-35"
+    },
+    "die": {
+      "n": 2,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 2,
+        "max": 2,
+        "id": "ruine-sorciere",
+        "label": "Le repaire d’une Sorcière",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Features",
+              "sum": "3d7fed67ee323ada"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-ruine-sorciere",
+                "entryId": "ruine-sorciere",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "embuscadeDeRoute",
+                  "surpris": false,
+                  "bande": [
+                    {
+                      "id": "envouteuse",
+                      "count": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Le livre ne chiffre pas la diplomatie qui l’apaise : Test de Charme Intermédiaire (+0), manqué, elle se défend. Ses pouvoirs, que le livre laisse au MJ sauf un minimum, sont ceux de l’Envoûteuse"
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "ruine-comptoir",
+        "label": "Un comptoir abandonné",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Features",
+              "sum": "34b1430d0ebb9e24"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testEtenduEnRoute",
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "intermediaire",
+                "label": "Fouiller le comptoir",
+                "drCible": 15,
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-ruine-comptoir",
+                    "entryId": "ruine-comptoir",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "facteur": 240
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "id": "ruine-pionniers",
+        "label": "Un avant-poste de pionniers",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "4–5",
+              "col": "Features",
+              "sum": "fd5ff4dec312d465"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Ces gens froids laissent passer : ni combat ni gain"
+      },
+      {
+        "min": 6,
+        "max": 7,
+        "id": "ruine-snotlings",
+        "label": "Un nid de Snotlings",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "6–7",
+              "col": "Features",
+              "sum": "90300dbf441fecb8"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des Snotlings se cachent dans les ruines. Fouiller leur tanière ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Fouiller la tanière",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "embuscadeDeRoute",
+                          "surpris": false,
+                          "bande": [
+                            {
+                              "id": "snotling",
+                              "count": {
+                                "dice": {
+                                  "n": 2,
+                                  "sides": 10
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "aLaVictoireEnRoute",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "heros",
+                              "ops": [
+                                {
+                                  "op": "money",
+                                  "montant": {
+                                    "brass": {
+                                      "times": {
+                                        "of": {
+                                          "dice": {
+                                            "n": 5,
+                                            "sides": 10
+                                          }
+                                        },
+                                        "facteur": 12
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Les laisser"
+            }
+          ]
+        },
+        "maison": "Qui passe son chemin campe hors de leur portée"
+      },
+      {
+        "min": 8,
+        "max": 14,
+        "id": "ruine-gravats",
+        "label": "Des gravats",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "8–14",
+              "col": "Features",
+              "sum": "d568c9fdca3180a0"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 15,
+        "max": 16,
+        "id": "ruine-debout",
+        "label": "Un bâtiment debout",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "15–16",
+              "col": "Features",
+              "sum": "3c5929c501b25c2a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 5,
+                "unite": "dr",
+                "when": {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "monter-camp"
+                  }
+                },
+                "durationDays": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 17,
+        "max": 18,
+        "id": "ruine-bandits",
+        "label": "Un camp de bandits",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "17–18",
+              "col": "Features",
+              "sum": "cce54ea3fff2d0a0"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "embuscadeDeRoute",
+                    "surpris": false,
+                    "bande": [
+                      {
+                        "id": "hors-la-loi-dslf",
+                        "count": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 3,
+                            "plus": 5
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "tirageCommun",
+                                "table": {
+                                  "id": "butin-d-un-tombeau"
+                                },
+                                "target": "heros"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "tirageCommun",
+                                "table": {
+                                  "id": "butin-d-un-tombeau"
+                                },
+                                "target": "heros"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 19,
+        "max": 19,
+        "id": "ruine-trolls",
+        "label": "Des Trolls",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "19",
+              "col": "Features",
+              "sum": "3c4cacf8ff47d411"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "trolls-des-ruines"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 20,
+        "max": 20,
+        "id": "ruine-mage",
+        "label": "La tour d’un mage",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ruin-table",
+              "secOcc": 1,
+              "row": "20",
+              "col": "Features",
+              "sum": "0d362f4004327af5"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Le mage et ce qu’il demande sont laissés au MJ : ni combat ni gain"
+      }
+    ]
+  },
+  {
+    "id": "trolls-des-ruines",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les Trolls des ruines",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.29"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "trolls-chez-eux",
+        "label": "Trois Trolls",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "cederUneBete",
+                "taille": "moyenne",
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "embuscadeDeRoute",
+                            "surpris": false,
+                            "bande": [
+                              {
+                                "id": "troll",
+                                "count": 3
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "aLaVictoireEnRoute",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "heros",
+                                    "ops": [
+                                      {
+                                        "op": "tirageCommun",
+                                        "table": {
+                                          "id": "butin-d-un-tombeau"
+                                        },
+                                        "target": "heros"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "heros",
+                                    "ops": [
+                                      {
+                                        "op": "tirageCommun",
+                                        "table": {
+                                          "id": "butin-d-un-tombeau"
+                                        },
+                                        "target": "heros"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "id": "trolls-affames",
+        "label": "Trois Trolls affamés",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "embuscadeDeRoute",
+                    "surpris": false,
+                    "bande": [
+                      {
+                        "id": "troll",
+                        "count": 3,
+                        "gabarits": [
+                          {
+                            "id": "bete-affamee"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "tirageCommun",
+                                "table": {
+                                  "id": "butin-d-un-tombeau"
+                                },
+                                "target": "heros"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "tirageCommun",
+                                "table": {
+                                  "id": "butin-d-un-tombeau"
+                                },
+                                "target": "heros"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 6,
+        "max": 7,
+        "id": "trolls-a-mort",
+        "label": "Trois Trolls prêts à mourir",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "embuscadeDeRoute",
+                    "surpris": false,
+                    "bande": [
+                      {
+                        "id": "troll",
+                        "count": 3,
+                        "gabarits": [
+                          {
+                            "id": "bete-territoriale"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "tirageCommun",
+                                "table": {
+                                  "id": "butin-d-un-tombeau"
+                                },
+                                "target": "heros"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "tirageCommun",
+                                "table": {
+                                  "id": "butin-d-un-tombeau"
+                                },
+                                "target": "heros"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "id": "trolls-sortis",
+        "label": "Les Trolls sont sortis",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "retour-des-trolls"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "trolls-partis",
+        "label": "Les Trolls sont partis",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "butin-d-un-tombeau"
+                    },
+                    "target": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "retour-des-trolls",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le retour des Trolls",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 119,
+      "note": "DSLF 114 l.29"
+    },
+    "maison": "Le livre donne 3 % de chances de retour par Round : la fouille en prend cinq, d’où 14 %",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 14,
+        "id": "trolls-retour",
+        "label": "Les Trolls reviennent",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "troll",
+                    "count": 3
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 15,
+        "max": 100,
+        "id": "trolls-absents",
+        "label": "Les Trolls ne reviennent pas",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "monolithes",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Un monolithe",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 120,
+      "note": "DSLF 114 l.55-61"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "monolithe-borne",
+        "label": "Une simple borne",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "1–3",
+              "col": "Features",
+              "sum": "e56eef644e585c01"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "id": "monolithe-herde",
+        "label": "Une Pierre des Hardes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "4–5",
+              "col": "Features",
+              "sum": "332b408271559d31"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": 1,
+                    "unite": "dr",
+                    "contexte": "incantation",
+                    "domains": [
+                      "dhar"
+                    ],
+                    "durationMinutes": 60
+                  },
+                  {
+                    "op": "testMod",
+                    "amount": 1,
+                    "unite": "dr",
+                    "skills": [
+                      {
+                        "id": "focalisation",
+                        "spec": "dhar"
+                      }
+                    ],
+                    "durationMinutes": 60
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "chaosMagic": true,
+                    "bonus": 1,
+                    "durationHours": 1
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "chaosMagic": true,
+                    "bonus": 1,
+                    "durationHours": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "niveau": "mineure",
+                    "nature": "spirituelle"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "visiteurs-de-la-harde"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "maison": "Le groupe se tient près de la pierre une heure"
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "monolithe-ogham",
+        "label": "Un cercle d’Oghams",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Features",
+              "table": "monolith table#1",
+              "sum": "9d80d7744d104b4d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "vie",
+                  "magie-naturelle"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "vie"
+                  }
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation"
+                  }
+                ],
+                "when": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "magie-des-arcanes",
+                    "spec": "magie-naturelle"
+                  }
+                },
+                "durationMinutes": 60
+              }
+            ]
+          }
+        },
+        "maison": "Le groupe se tient près de la pierre une heure"
+      },
+      {
+        "min": 7,
+        "max": 8,
+        "id": "monolithe-elfique",
+        "label": "Une pierre de garde elfique",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "7–8",
+              "col": "Features",
+              "sum": "62a44654d24802f7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "pierre-de-garde-elfique"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "monolithe-tombe",
+        "label": "Une stèle funéraire",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Features",
+              "table": "monolith table#1",
+              "sum": "f794375f97534744"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "entrees-de-tombeau"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "monolithe-totem",
+        "label": "Un totem orc",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Features",
+              "table": "monolith table#1",
+              "sum": "25c3ccbdcc202d1e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "visiteurs-du-totem"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "pierre-de-garde-elfique",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La magie d’une pierre de garde",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 120,
+      "note": "DSLF 114 l.59"
+    },
+    "maison": "Le groupe se tient près de la pierre une heure",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "pierre-lumiere",
+        "label": "Le Domaine de la Lumière",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "lumiere"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "lumiere"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "pierre-metal",
+        "label": "Le Domaine du Métal",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "metal"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "metal"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "pierre-vie",
+        "label": "Le Domaine de la Vie",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "vie"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "vie"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "pierre-cieux",
+        "label": "Le Domaine des Cieux",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "cieux"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "cieux"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "pierre-ombres",
+        "label": "Le Domaine des Ombres",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "ombres"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "ombres"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "pierre-mort",
+        "label": "Le Domaine de la Mort",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "mort"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "mort"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "pierre-feu",
+        "label": "Le Domaine du Feu",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "feu"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "feu"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "pierre-bete",
+        "label": "Le Domaine des Bêtes",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "incantation",
+                "domains": [
+                  "bete"
+                ],
+                "durationMinutes": 60
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "bete"
+                  }
+                ],
+                "durationMinutes": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "pierre-double",
+        "label": "Deux Domaines",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "pierre-de-garde-elfique"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "pierre-de-garde-elfique"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "pierre-triple",
+        "label": "Trois Domaines",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "pierre-de-garde-elfique"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "pierre-de-garde-elfique"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "pierre-de-garde-elfique"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "visiteurs-de-la-harde",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le soir à la Pierre des Hardes",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 120,
+      "note": "DSLF 114 l.57"
+    },
+    "maison": "La bande se partage à parts égales entre les deux peuples",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 10,
+        "id": "harde-visiteurs",
+        "label": "Des Hommes-bêtes",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "chamane-brey",
+                    "count": 1
+                  },
+                  {
+                    "id": "gor",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 5
+                      }
+                    }
+                  },
+                  {
+                    "id": "ungor",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 5
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 11,
+        "max": 100,
+        "id": "harde-deserte",
+        "label": "La nuit reste calme",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "visiteurs-du-totem",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Le soir au totem",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 120,
+      "note": "DSLF 114 l.61"
+    },
+    "maison": "La bande se partage à parts égales entre les deux peuples ; le chamane qui la mène est un Orc sauvage",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 10,
+        "id": "totem-visiteurs",
+        "label": "Des Orcs et des Gobelins",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "orc",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 5
+                      }
+                    }
+                  },
+                  {
+                    "id": "gobelin",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 5
+                      }
+                    }
+                  },
+                  {
+                    "id": "chamane-orc-sauvage",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 11,
+        "max": 100,
+        "id": "totem-deserte",
+        "label": "La nuit reste calme",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "entrees-de-tombeau",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "L’entrée d’un tombeau antique",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.66-75"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "tombe-ouverte",
+        "label": "Une entrée ouverte",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Entrance",
+              "sum": "db1d75f53ea9f476"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "particularites-de-tombeau"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "tombe-enfouie",
+        "label": "Une entrée enfouie",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Bandits",
+              "col": "Entrance",
+              "sum": "d2c387bf9d418e3a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "difficile",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-tombe-enfouie",
+                "entryId": "tombe-enfouie",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "particularites-de-tombeau"
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "tombe-chene",
+        "label": "Une porte de chêne renforcé",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Tomb Robbers",
+              "col": "Entrance",
+              "sum": "86c26b820bd46c85"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une porte de chêne renforcé ferme le tombeau. Comment l’ouvrir ?",
+          "options": [
+            {
+              "id": "crocheter",
+              "label": "Crocheter la serrure",
+              "when": {
+                "kind": "skill",
+                "id": "crochetage",
+                "advances": 1
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testEtenduEnRoute",
+                      "skill": {
+                        "id": "crochetage"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Crocheter la serrure du tombeau",
+                      "drCible": 4,
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-tombe-chene",
+                          "entryId": "tombe-chene",
+                          "entryCategory": "effectTableRows"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "oui",
+              "label": "L’enfoncer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "enfoncerEnRoute",
+                      "label": "Une porte de chêne renforcé",
+                      "doorBE": 5,
+                      "doorB": 20,
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Renoncer"
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas la Difficulté de la serrure : Intermédiaire (+0)"
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "tombe-chene-serrure",
+        "label": "Une porte de chêne bien fermée",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Necromancer",
+              "col": "Entrance",
+              "sum": "e03a9131a887c5a6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une porte de chêne renforcé ferme le tombeau. Comment l’ouvrir ?",
+          "options": [
+            {
+              "id": "crocheter",
+              "label": "Crocheter la serrure",
+              "when": {
+                "kind": "skill",
+                "id": "crochetage",
+                "advances": 1
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testEtenduEnRoute",
+                      "skill": {
+                        "id": "crochetage"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Crocheter la serrure du tombeau",
+                      "drCible": 5,
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-tombe-chene-serrure",
+                          "entryId": "tombe-chene-serrure",
+                          "entryCategory": "effectTableRows"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "oui",
+              "label": "L’enfoncer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "enfoncerEnRoute",
+                      "label": "Une porte de chêne renforcé",
+                      "doorBE": 5,
+                      "doorB": 20,
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Renoncer"
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas la Difficulté de la serrure : Intermédiaire (+0)"
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "tombe-grille",
+        "label": "Une grille de fer forgé",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Giant Rats A family of six Giant Rats make their home within the tomb and will attack any intruders.",
+              "col": "Entrance",
+              "sum": "f9dad12f4311aa5c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une grille de fer forgé ferme le tombeau. Comment l’ouvrir ?",
+          "options": [
+            {
+              "id": "crocheter",
+              "label": "Crocheter la serrure",
+              "when": {
+                "kind": "skill",
+                "id": "crochetage",
+                "advances": 1
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testEtenduEnRoute",
+                      "skill": {
+                        "id": "crochetage"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Crocheter la serrure du tombeau",
+                      "drCible": 4,
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-tombe-grille",
+                          "entryId": "tombe-grille",
+                          "entryCategory": "effectTableRows"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "oui",
+              "label": "L’enfoncer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "enfoncerEnRoute",
+                      "label": "Une grille de fer forgé",
+                      "doorBE": 6,
+                      "doorB": 25,
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Renoncer"
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas la Difficulté de la serrure : Intermédiaire (+0)"
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "tombe-grille-serrure",
+        "label": "Une grille de fer bien fermée",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Rusted swords and armour of historical interest, but no real value.",
+              "col": "Entrance",
+              "sum": "17e4ceb0e709969b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une grille de fer forgé ferme le tombeau. Comment l’ouvrir ?",
+          "options": [
+            {
+              "id": "crocheter",
+              "label": "Crocheter la serrure",
+              "when": {
+                "kind": "skill",
+                "id": "crochetage",
+                "advances": 1
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testEtenduEnRoute",
+                      "skill": {
+                        "id": "crochetage"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Crocheter la serrure du tombeau",
+                      "drCible": 5,
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-tombe-grille-serrure",
+                          "entryId": "tombe-grille-serrure",
+                          "entryCategory": "effectTableRows"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "oui",
+              "label": "L’enfoncer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "enfoncerEnRoute",
+                      "label": "Une grille de fer forgé",
+                      "doorBE": 6,
+                      "doorB": 25,
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Renoncer"
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas la Difficulté de la serrure : Intermédiaire (+0)"
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "id": "tombe-dalle",
+        "label": "Une dalle de pierre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "D10 Skeletons",
+              "col": "Entrance",
+              "sum": "37443d7f3de70a04"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une dalle de pierre ferme le tombeau. La déplacer ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "La déplacer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testEtenduEnRoute",
+                      "characteristic": "force",
+                      "difficulty": "difficile",
+                      "label": "Déplacer la dalle",
+                      "drCible": 10,
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-tombe-dalle",
+                          "entryId": "tombe-dalle",
+                          "entryCategory": "effectTableRows"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "maladresse": {
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Renoncer"
+            }
+          ]
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "tombe-dalle-lourde",
+        "label": "Une lourde dalle de pierre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "D10 Skeletons and a Cairn Wraith",
+              "col": "Entrance",
+              "sum": "8fc788f035ef230d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une lourde dalle de pierre ferme le tombeau. La déplacer ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "La déplacer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testEtenduEnRoute",
+                      "characteristic": "force",
+                      "difficulty": "tresDifficile",
+                      "label": "Déplacer la dalle",
+                      "drCible": 15,
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-tombe-dalle-lourde",
+                          "entryId": "tombe-dalle-lourde",
+                          "entryCategory": "effectTableRows"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "particularites-de-tombeau"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "maladresse": {
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Renoncer"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "particularites-de-tombeau",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "L’intérieur d’un tombeau antique",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.66-75"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "tombeau-nu",
+        "label": "Rien de particulier",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-de-tombeau"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "butin-d-un-tombeau"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "maison": "Le livre n’écrit que « None » dans la case (DSLF 114 l.66-67)"
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "tombeau-sans-morr",
+        "label": "Abandonné de Morr",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Doorway Buried Requires Hard (-20) Perception Test to locate.",
+              "col": "Features",
+              "sum": "9ac248a51b9a5d72"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-sans-repos"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "butin-d-un-tombeau"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "tombeau-sarcophage",
+        "label": "Un sarcophage",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Reinforced Oak Door Pick Lock: 4 SL Toughness: 50 Wounds: 20",
+              "col": "Features",
+              "sum": "a932218d83217a06"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-de-tombeau"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "butin-d-un-tombeau"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "tombeau-noye",
+        "label": "Une chambre noyée",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Reinforced Oak Door Pick Lock: 5 SL Toughness: 50 Wounds: 20",
+              "col": "Features",
+              "sum": "8bee7ae31a78c320"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-de-tombeau"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "testEtenduEnRoute",
+                    "skill": {
+                      "id": "natation"
+                    },
+                    "difficulty": "difficile",
+                    "label": "Plonger dans la chambre noyée",
+                    "drCible": 15,
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-tombeau-noye",
+                        "entryId": "tombeau-noye",
+                        "entryCategory": "effectTableRows"
+                      }
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "aLaVictoireEnRoute",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "tirageCommun",
+                                    "table": {
+                                      "id": "butin-d-un-tombeau"
+                                    },
+                                    "target": "heros"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "tombeau-rats",
+        "label": "Une famille de rats géants",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Wrought Iron Gate Pick Lock: 4 SL Toughness: 60 Wounds: 25",
+              "col": "Features",
+              "sum": "1d3e56b0d23630ff"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "embuscadeDeRoute",
+                    "surpris": false,
+                    "bande": [
+                      {
+                        "id": "rat-geant",
+                        "count": 6
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-de-tombeau"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "butin-d-un-tombeau"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "tombeau-glacial",
+        "label": "Un air glacial",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Wrought Iron Gate Pick Lock: 5 SL Toughness: 60 Wounds: 25",
+              "col": "Features",
+              "sum": "3a9afad67f59d3f1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "testDExposition",
+                    "temperature": {
+                      "id": "glaciale"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-de-tombeau"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "butin-d-un-tombeau"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "tombeau-eboulement",
+        "label": "Un éboulement piégé",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "D10 Skeletons",
+              "col": "Features",
+              "sum": "77fb2742f5b8bf05"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "intermediaire",
+                "chacun": "premierEchec",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-tombeau-eboulement",
+                    "entryId": "tombeau-eboulement",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "localisation": "tete",
+                      "ignoreTB": false,
+                      "ignoreAP": false
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-de-tombeau"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "butin-d-un-tombeau"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "tombeau-moisissure",
+        "label": "De la moisissure jaune",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "D10 Skeletons and a Banshee",
+              "col": "Features",
+              "sum": "d8842f8d32686ef6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "plantes"
+                },
+                "difficulty": "accessible",
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "savoir",
+                      "spec": "herbes"
+                    },
+                    "difficulty": "intermediaire"
+                  }
+                ],
+                "chacun": "unSuffit",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-tombeau-moisissure",
+                    "entryId": "tombeau-moisissure",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "souterrains"
+                  },
+                  "difficulty": "accessible",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-tombeau-moisissure-contourner",
+                      "entryId": "tombeau-moisissure",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "accessible",
+                    "chacun": "pourSoi",
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-tombeau-moisissure-spores",
+                        "entryId": "tombeau-moisissure",
+                        "entryCategory": "effectTableRows"
+                      }
+                    }
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 1,
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 1,
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "aveugle"
+                          },
+                          "value": 1,
+                          "valueParDR": {
+                            "every": 1,
+                            "amount": 1,
+                            "enCasDEchec": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "echec": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "accessible",
+                  "chacun": "pourSoi",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-tombeau-moisissure-spores",
+                      "entryId": "tombeau-moisissure",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 1,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 1,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "aveugle"
+                        },
+                        "value": 1,
+                        "valueParDR": {
+                          "every": 1,
+                          "amount": 1,
+                          "enCasDEchec": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "occupants-de-tombeau"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "aLaVictoireEnRoute",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "butin-d-un-tombeau"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "maison": "Le groupe sort du nuage au bout d’un Round : 1 Blessure. Le livre écrit « Easy (+20) » : le modificateur imprimé vaut, Accessible (+20)"
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "tombeau-dedale",
+        "label": "Des couloirs en dédale",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Heavy Stone Covering Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition.",
+              "col": "Features",
+              "sum": "b2c4c83c6d6232bf"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testEtenduEnRoute",
+                "skill": {
+                  "id": "orientation"
+                },
+                "difficulty": "intermediaire",
+                "label": "Trouver la chambre funéraire",
+                "drCible": 20,
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-tombeau-dedale",
+                    "entryId": "tombeau-dedale",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "occupants-de-tombeau"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "aLaVictoireEnRoute",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "tirageCommun",
+                                    "table": {
+                                      "id": "butin-d-un-tombeau"
+                                    },
+                                    "target": "heros"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "maladresse": {
+                  "ops": [],
+                  "remetAZero": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "occupants-de-tombeau",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les occupants d’un tombeau antique",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.66-75"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "occupant-personne",
+        "label": "Personne",
+        "ops": [],
+        "maison": "Le livre n’écrit que « None » dans la case (DSLF 114 l.66)"
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "occupant-gobelins",
+        "label": "Des Gobelins",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Inhabitants",
+              "sum": "eac3344f365169be"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "gobelin",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "occupant-bandits",
+        "label": "Des bandits",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Doorway Buried Requires Hard (-20) Perception Test to locate.",
+              "col": "Inhabitants",
+              "sum": "36a8a26105f23b04"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "hors-la-loi-dslf",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 3,
+                        "plus": 5
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre ne les compte pas : six à huit, comme au camp de bandits de la table des ruines"
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "occupant-pilleurs",
+        "label": "Des pilleurs de tombes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Reinforced Oak Door Pick Lock: 4 SL Toughness: 50 Wounds: 20",
+              "col": "Inhabitants",
+              "sum": "adda22313d570e7a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "pilleur-de-tombes",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 3,
+                        "plus": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre ne les compte pas : trois à cinq. Le livre laisse au MJ leur accueil : qui entre est attaqué"
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "occupant-necromancien",
+        "label": "Un Nécromancien",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Reinforced Oak Door Pick Lock: 5 SL Toughness: 50 Wounds: 20",
+              "col": "Inhabitants",
+              "sum": "f7e9d5c1febbbecc"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "necromancien",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre laisse au MJ son accueil : qui entre est attaqué"
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "occupant-fantome",
+        "label": "Un Fantôme",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Wrought Iron Gate Pick Lock: 4 SL Toughness: 60 Wounds: 25",
+              "col": "Inhabitants",
+              "sum": "9df88ffaa556eae1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "fantome",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "occupant-spectre",
+        "label": "Un Spectre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Wrought Iron Gate Pick Lock: 4 SL Toughness: 60 Wounds: 25",
+              "col": "Inhabitants",
+              "sum": "9df88ffaa556eae1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "spectre",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "occupant-squelettes",
+        "label": "Des Squelettes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "A bulky item such as a marble statue or golden ornament, worth 3D10 GC, but with 4 Enc.",
+              "col": "Inhabitants",
+              "sum": "c7164fdf76c17cae"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "squelette",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "occupant-banshee",
+        "label": "Des Squelettes et une Banshee",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "A collection of weapons including 4 spears, 4 swords, and 4 shields. The items are of archaic design and well preserved, with the Fine Quality.",
+              "col": "Inhabitants",
+              "sum": "2f9f611ddfcbcd58"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "squelette",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  },
+                  {
+                    "id": "banshee",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "occupant-spectre-de-cairn",
+        "label": "Des Squelettes et un Spectre de cairn",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Heavy Stone Covering Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition.",
+              "col": "Inhabitants",
+              "sum": "bcf1b9ed7456a016"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "squelette",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  },
+                  {
+                    "id": "spectre-de-cairn",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "occupants-sans-repos",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les occupants d’un tombeau abandonné de Morr",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.66-75"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "sans-repos-personne",
+        "label": "Personne",
+        "ops": [],
+        "maison": "Le livre n’écrit que « None » dans la case (DSLF 114 l.66)"
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "sans-repos-gobelins",
+        "label": "Des Gobelins",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Inhabitants",
+              "sum": "eac3344f365169be"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "gobelin",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "sans-repos-bandits",
+        "label": "Des bandits",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Doorway Buried Requires Hard (-20) Perception Test to locate.",
+              "col": "Inhabitants",
+              "sum": "36a8a26105f23b04"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "hors-la-loi-dslf",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 3,
+                        "plus": 5
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre ne les compte pas : six à huit, comme au camp de bandits de la table des ruines"
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "sans-repos-pilleurs",
+        "label": "Des pilleurs de tombes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Reinforced Oak Door Pick Lock: 4 SL Toughness: 50 Wounds: 20",
+              "col": "Inhabitants",
+              "sum": "adda22313d570e7a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "pilleur-de-tombes",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 3,
+                        "plus": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre ne les compte pas : trois à cinq. Le livre laisse au MJ leur accueil : qui entre est attaqué"
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "sans-repos-necromancien",
+        "label": "Un Nécromancien",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Reinforced Oak Door Pick Lock: 5 SL Toughness: 50 Wounds: 20",
+              "col": "Inhabitants",
+              "sum": "f7e9d5c1febbbecc"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "necromancien",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre laisse au MJ son accueil : qui entre est attaqué"
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "sans-repos-fantome",
+        "label": "Un Fantôme",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Wrought Iron Gate Pick Lock: 4 SL Toughness: 60 Wounds: 25",
+              "col": "Inhabitants",
+              "sum": "9df88ffaa556eae1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "fantome",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "mort-sans-repos"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "sans-repos-spectre",
+        "label": "Un Spectre",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Wrought Iron Gate Pick Lock: 4 SL Toughness: 60 Wounds: 25",
+              "col": "Inhabitants",
+              "sum": "9df88ffaa556eae1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "spectre",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "mort-sans-repos"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "sans-repos-squelettes",
+        "label": "Des Squelettes",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "A bulky item such as a marble statue or golden ornament, worth 3D10 GC, but with 4 Enc.",
+              "col": "Inhabitants",
+              "sum": "c7164fdf76c17cae"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "squelette",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "gabarits": [
+                      {
+                        "id": "mort-sans-repos"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "sans-repos-banshee",
+        "label": "Des Squelettes et une Banshee",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "A collection of weapons including 4 spears, 4 swords, and 4 shields. The items are of archaic design and well preserved, with the Fine Quality.",
+              "col": "Inhabitants",
+              "sum": "2f9f611ddfcbcd58"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "squelette",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "gabarits": [
+                      {
+                        "id": "mort-sans-repos"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "banshee",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "mort-sans-repos"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "sans-repos-spectre-de-cairn",
+        "label": "Des Squelettes et un Spectre de cairn",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "114",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "ancient-tombs",
+              "secOcc": 1,
+              "row": "Heavy Stone Covering Requires Extended Very Hard (-30) Strength Test to a total of 15 SL to move. Fumbles during the Test result in a Fatigued Condition.",
+              "col": "Inhabitants",
+              "sum": "bcf1b9ed7456a016"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "squelette",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "gabarits": [
+                      {
+                        "id": "mort-sans-repos"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "spectre-de-cairn",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "mort-sans-repos"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -73462,7 +78324,7 @@
                           "id": "calme"
                         },
                         "adversaire": {
-                          "id": "technomage-lrc"
+                          "id": "technomage"
                         }
                       },
                       "stake": {
@@ -74081,7 +78943,7 @@
                           "id": "calme"
                         },
                         "adversaire": {
-                          "id": "cultiste-du-croc-jaune-lrc"
+                          "id": "cultiste-du-croc-jaune"
                         }
                       },
                       "stake": {
@@ -74435,7 +79297,7 @@
                 "surpris": false,
                 "bande": [
                   {
-                    "id": "cultiste-du-croc-jaune-lrc",
+                    "id": "cultiste-du-croc-jaune",
                     "count": 4
                   }
                 ]
@@ -74461,7 +79323,7 @@
                 "surpris": false,
                 "bande": [
                   {
-                    "id": "technomage-lrc",
+                    "id": "technomage",
                     "count": 1,
                     "gabarits": [
                       {
@@ -74495,7 +79357,7 @@
                 "surpris": false,
                 "bande": [
                   {
-                    "id": "technomage-lrc",
+                    "id": "technomage",
                     "count": 1,
                     "gabarits": [
                       {

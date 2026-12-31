@@ -33,7 +33,7 @@ import type { Applique, DureeDuFait, FaitDObjet } from '../faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { campOf } from '../relations';
 import { recomputeLoadout, ajouterLesArmesSansObjet, armesAlterees, mainsNuesDe, estUneVraieArme } from './armesDuPorteur';
-import { unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
+import { deLaNatureVisee, unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
 import { avantagesDuModele } from './mecanisme';
 import { objetTenu, gabaritDObjet } from './gabarit';
 import { wornArmourPoints } from './armure';
@@ -411,13 +411,6 @@ export interface ObjetVise {
   lieu: 'tenu' | 'surLui' | 'sac' | 'auSol' | 'decor';
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
-
-/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, un vêtement, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ?
- *  DSLF 079 l.25 ; LRCC 23 l.399 */
-export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'subType'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean {
-  if (visee === 'alimentOuVetement' && it.subType === 'vetements-et-accessoires') return true;
-  return !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'liquide' ? visee : 'aliment'] && (visee !== 'sauvage' || !!it.sauvage);
-}
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
  *  LDB 47 l.236 ; VDM 33 l.96, l.177 */

@@ -288371,6 +288371,9 @@
     }
    }
   ],
+  "params": {
+   "perilDie": 0
+  },
   "routes": [
    {
     "id": "porte-ouest--baraquements",

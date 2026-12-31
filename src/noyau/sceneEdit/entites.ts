@@ -7,11 +7,12 @@
  * vit hors du store. Les lectures (outil, sélection, picking, emprise du pinceau) vivent dans
  * `./sceneEditLecture`. NE JAMAIS importer `../ui/` ni `../gameIso/` ici.
  */
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import type { EncounterDef, EncounterMember, Scene, SceneEntity } from '../monde/scene';
 import { sansLesEntites } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { assignSeat, pruneSeatAssignments, releaseSeat, seatIsOccupiable, seatPoseOf, seatSlotsOf } from '../monde/seating';
-import type { SeatAssignmentResult, SeatAssignments, SeatOccupant } from '../monde/seating';
+import type { SeatAssignmentResult, SeatAssignments } from '../monde/seating';
 import { champ } from '../edition/formulaire';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 import { estUneCoqueNavale } from '../monde/coqueDeCampagne';
@@ -71,7 +72,7 @@ export function propRefPatch(ref: string, avant: Pick<SceneEntity, 'usable' | 'f
   return { decor: { id: ref }, ...cap };
 }
 
-/** Patche les champs de HAUT NIVEAU d'une entité (facing/label/crewIds/upgrades/light/statblock/foot…), chacun posé par
+/** Patche les champs de HAUT NIVEAU d'une entité (facing/label/equipage/upgrades/light/statblock/foot…), chacun posé par
  *  `champs` : une clé portée à `undefined` le retire. No-op si l'entité est absente. Écriture mécanique privée au
  *  module : la porte publique est `editEntity`, qui la compose avec le seam d'assise. */
 function patchEntity(scene: Scene, id: string, patch: Partial<SceneEntity>): Scene {
@@ -150,7 +151,7 @@ export function seatOccupant(
   scene: Scene,
   propId: string,
   slotId: string,
-  occupant: SeatOccupant,
+  occupant: ActeurDeScene,
   partySize: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): SeatAssignmentResult {
@@ -161,7 +162,7 @@ export function seatOccupant(
 /** Le geste d'AUTHORING d'une place : `occupant` assis à la place `slotId` du meuble `propId`, son tenant et l'ancienne
  *  place de `occupant` libérés dans la même écriture ; `null` libère la place. Une place vide qu'on vide rend la scène
  *  telle quelle. */
-export function assoirALaPlace(scene: Scene, propId: string, slotId: string, occupant: SeatOccupant | null, cat: Catalogue = catalogueDuProcessus()): { ok: true; scene: Scene } | Extract<SeatAssignmentResult, { ok: false }> {
+export function assoirALaPlace(scene: Scene, propId: string, slotId: string, occupant: ActeurDeScene | null, cat: Catalogue = catalogueDuProcessus()): { ok: true; scene: Scene } | Extract<SeatAssignmentResult, { ok: false }> {
   const tenant = scene.seatAssignments?.[propId]?.[slotId];
   const liberee = tenant ? releaseSeat(scene, tenant) : scene;
   if (!occupant) return { ok: true, scene: tenant ? normaliseAssises(liberee, GROUPE_A_L_AUTHORING, cat) : scene };
@@ -216,7 +217,7 @@ export function removeEntity(scene: Scene, id: string, cat: Catalogue = catalogu
  *  attablés quand c'est le MEUBLE qui bouge, et lève les places devenues inoccupables). */
 export function moveEntityTo(scene: Scene, id: string, to: Pt, cat: Catalogue = catalogueDuProcessus()): Scene {
   const deplacee = emporterLesObjets(scene, { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { ...e.pos, x: to.x, y: to.y } } : e)) }, id, cat);
-  const occupant: SeatOccupant = { kind: 'entite', entityId: { id } };
+  const occupant: ActeurDeScene = { kind: 'entite', entityId: { id } };
   const pose = seatPoseOf(scene, occupant, cat);
   const quitte = !!pose && (pose.approach.x !== to.x || pose.approach.y !== to.y);
   return normaliserLaPose(quitte ? releaseSeat(deplacee, occupant) : deplacee, cat);

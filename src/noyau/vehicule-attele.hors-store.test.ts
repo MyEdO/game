@@ -2,6 +2,7 @@
  * Un véhicule attelé avance en combat : sa conduite, ses gens et ses bêtes, ce qui l'arrête, qui a un tour. Joué par les
  * gestes du noyau sur la diligence livrée et sur un second véhicule de fixture. SWC 05 l.31-43, l.101-111, l.139-141, l.157-161 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -99,15 +100,15 @@ const homme = (id: string, x: number, y: number, station?: string): SceneEntity 
 const bete = (id: string, creature = 'cheval-de-trait', station = 'attelage'): SceneEntity =>
   ({ id, kind: 'personnage', creature: { id: creature }, label: id, pos: { x: 5, y: 10 }, station: { id: station } }) as unknown as SceneEntity;
 const BETES = ['b1', 'b2', 'b3', 'b4'];
-const voiture = (equipage: string[], type = 'diligence', ameliorations: string[] = []): SceneEntity =>
-  ({ id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: equipage, upgrades: ameliorations.map((id) => ({ id })) }) as SceneEntity;
+const voiture = (equipage: SceneEntity['equipage'], type = 'diligence', ameliorations: string[] = []): SceneEntity =>
+  ({ id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage, upgrades: ameliorations.map((id) => ({ id })) }) as SceneEntity;
 
 interface Mise { conducteur?: 'heros' | 'cocher'; betes?: SceneEntity[]; type?: string; allies?: boolean; autres?: SceneEntity[]; plus?: object; station?: string; ameliorations?: string[]; frappeur?: boolean }
 /** Le combat lancé par le geste du jeu : la voiture, ses bêtes, son conducteur (le héros, ou `cocher` que l'IA joue). */
 function lancer({ conducteur = 'heros', betes = BETES.map((id) => bete(id)), type = 'diligence', allies = true, autres = [], plus = {}, station = 'conduite', ameliorations = [], frappeur = false }: Mise = {}): void {
   const h: Combatant = { ...heroDuDuel(), ...(conducteur === 'heros' ? { station } : {}) };
   banc.setState({ party: [h, ...(frappeur ? [{ ...heroDuDuel(), id: 'frappeur', label: 'Frappeur' }] : [])] });
-  const siens = [voiture([conducteur === 'heros' ? h.id : 'cocher', ...betes.map((b) => b.id)], type, ameliorations), ...betes, ...(conducteur === 'cocher' ? [homme('cocher', 5, 10, station)] : [])];
+  const siens = [voiture([...(conducteur === 'heros' ? emplacementsDuGroupe(1) : personnagesDeScene('cocher')), ...personnagesDeScene(...betes.map((b) => b.id))], type, ameliorations), ...betes, ...(conducteur === 'cocher' ? [homme('cocher', 5, 10, station)] : [])];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [...siens, homme('adversaire', 38, 22), ...autres],
     encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, ...(allies ? { camp: 'groupe' as const } : {}) })), { entityId: { id: 'adversaire' } }, ...autres.filter((e) => e.kind === 'personnage').map((e) => ({ entityId: { id: e.id } }))] }],
