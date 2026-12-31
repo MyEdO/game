@@ -27,7 +27,7 @@ import {
   type ResolvedPlaceService,
   routeEnMer,
 } from './worldMap';
-import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { documentsDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
 import { condCtx, prixHorsChoix } from './bourseFlow';
@@ -277,7 +277,7 @@ function rangeesVues({ tirage }: PlaceService, cat: Catalogue): RangeeVue[] {
   if (!gen || gen.sortie.genre !== 'etablissement') return [];
   const vues = new Set<string>(gen.sortie.vues);
   return rangeesDuTirage(gen, tirage, (etape) => vues.has(etape), cat).map(({ etape, cible, libelle }) => ({
-    etape: etape.id, libelle: etape.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, bibliothequeDe(cat), cat)?.desc ?? null,
+    etape: etape.id, libelle: etape.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, documentsDe(cat), cat)?.desc ?? null,
   }));
 }
 

@@ -118,7 +118,7 @@ import {
   isPrayerFamily,
   mauxDe,
 } from '../noyau/index';
-import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { documentsDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -409,7 +409,7 @@ export function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
       default: return [];
     }
   };
-  return (codexLookupById('careerLevels', id, bibliothequeDe(cat), cat)?.sections ?? [])
+  return (codexLookupById('careerLevels', id, documentsDe(cat), cat)?.sections ?? [])
     .map((s, k) => entite(`apport/${k}`, s.title, s.rows.flatMap((r, i) => enPuce(r, `${k}/${i}`))));
 }
 
@@ -1429,7 +1429,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
       simple('ajuster'),
     ] : []),
   ];
-  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, bibliothequeDe(cat), cat) : undefined;
+  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, documentsDe(cat), cat) : undefined;
   return [{
     ...entite(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),
     page: entite(p.uid, p.libelle, [
