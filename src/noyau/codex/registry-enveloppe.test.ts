@@ -63,6 +63,7 @@ const CLES: Record<string, string> = {
   "riverNavigation": 'c36032d40e3c6576',
   "landCargo": 'c36032d40e3c6576',
   "lieuxServices": 'b7b11ae953f97048',
+  "merchants": 'bffa89ce70568233',
   "grapple": 'be7be9a901f0f010',
   "imparfaites": '73266016a0d1fdd2',
   "imparfaiteRows": '5dfb90ebe01e267e',
@@ -230,6 +231,7 @@ const FORME: Record<string, string> = {
   "riverNavigation": 'id label meta sections source',
   "landCargo": 'id label meta sections source',
   "lieuxServices": 'id label maison sections source',
+  "merchants": 'id label maison meta sections source',
   "grapple": 'id label sections source',
   "imparfaites": 'id label meta sections source sub',
   "imparfaiteRows": 'desc group id label maison meta sections source sub',
@@ -408,7 +410,6 @@ const MUETS: Record<string, number> = {};
 const PARTIELS: string[] = [
   // Les statuts tirés (#7473) : la fiche unique de la contrebande les expose, une autre catégorie porte l'id de l'un d'eux.
   "contrebande.json#1",
-  "merchants.json#0",
   "river-navigation.json#0",
   "sea-perils.json#0",
   "sea-perils.json#1",

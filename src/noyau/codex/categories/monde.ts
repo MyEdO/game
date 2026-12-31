@@ -9,7 +9,7 @@ import {
   testSkillLabel as testSkillLabelAuCatalogue,
 } from '../../../data/schemas/catalogue/libelles';
 import { type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissement, consecrationSchema } from '../../../data/schemas/grammaire/etablissement';
-import { t as tr } from '../../../i18n';
+import { pluriel, t as tr } from '../../../i18n';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { formatMoney, fromBrass, libelleDuStatut } from '../../../engine/money';
 import { humanizeCondition } from '../mots/conditions';
@@ -43,6 +43,7 @@ import {
   priceLabel,
   regleChips,
   reverseSections,
+  sectionARubriques,
   sectionDesReparations,
   sections,
   signedFact,
@@ -62,11 +63,14 @@ import { harvestProfileFor } from '../../recolteDeLaCreature';
 import { costPerEnc } from '../../../engine/harvest';
 import { type TraitList, isOptionalNote } from '../../../engine/statEntry';
 import { competencesLuesSous } from '../../../data/schemas/catalogue/ids';
-import { harvestDangerSchema, harvestRaritySchema } from '../../../data/schemas/grammaire/valeurs/recolte';
+import { harvestDangerSchema, harvestRaritySchema, trappingCategorieSchema } from '../../../data/schemas/grammaire/valeurs/recolte';
 import { garanti } from '../../../lib/garanti';
 import { attitudeSchema } from '../../../data/schemas/grammaire/faction';
 import { procedureDeVoieSchema } from '../../../data/schemas/defs/voyage/voies-de-deplacement';
 import { effectsSection, passiveSection } from '../describe';
+import { metierDAcheteurSchema, qualitesMinimalesSchema, uniteAchetableSchema } from '../../../data/schemas/grammaire/offreDuMarchand';
+import { file as fichierMarchands } from '../../../data/schemas/defs/commerce/merchants';
+import { rangeesDeQualites } from './equipement';
 import { file as fichierLieuxServices } from '../../../data/schemas/defs/lieux/lieux-services';
 import { file as fichierProfilsDeVoyage } from '../../../data/schemas/defs/voyage/profils-de-voyage';
 import { sectionsDesFlows } from '../flowsDesChamps';
@@ -624,6 +628,7 @@ export const CATEGORIES_MONDE = {
     // `docs/plans/2026-12-01-lieu-unique.md` § 3.3
     build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
       sections: () => sections(
+        chips(tr('codex.genre.merchants'), e.merchantArchetype ? [idRefRow('merchants', e.merchantArchetype.id, undefined, undefined, cat)] : []),
         chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),
         e.rafistoleur ? { title: tr('codex.fiche.rafistoleur'), rows: [{ t: 'kv', k: testSkillLabelAuCatalogue(e.rafistoleur, cat) ?? '', v: tr('codex.fiche.rafistoleur.dit', { artisan: e.rafistoleur.artisan, tarif: e.rafistoleur.tarif }) } satisfies CodexRow] } : undefined,
         e.niveaux ? {
@@ -633,6 +638,48 @@ export const CATEGORIES_MONDE = {
         ...sectionsDesFlows(fichierLieuxServices, e, ['offres', 'evenements'], cat),
       ),
     }, cat)),
+  },
+  merchants: {
+    label: 'codex.fiche.merchants', genre: 'codex.genre.merchants', group: 'monde',
+    build: (bibliotheque, cat) => {
+      const meta = metaPourFichier(fichierMarchands);
+      const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
+      const sauf = (cle: string) => libelleDuChamp(cle, { noeud: qualitesMinimalesSchema, niveau: 'profondeur' }, cat);
+      const categories = (ids: readonly z.output<typeof trappingCategorieSchema>[] = []) => ids.map((c): CodexRow => ({ t: 'chip', label: libelleDeValeur(trappingCategorieSchema, c) }));
+      const groupes = (ids: readonly string[] = []) => ids.map((id) => idRefRow('weaponGroups', id, undefined, undefined, cat));
+      const objets = (ids: readonly string[] = []) => ids.map((id) => idRefRow('trappings', id, undefined, undefined, cat));
+      const partDuPrix = (part: number | undefined) => part === undefined ? null : tr('codex.fiche.pctDuPrixDeBase', { pct: Math.round(part * 100) });
+      return collectionDuCatalogue('merchants', cat).map((m) => depuisEnveloppe(m, {
+        meta: facts(
+          fact(nom('resaleRate'), partDuPrix(m.resaleRate)),
+          fact(nom('buyMarkup'), partDuPrix(m.buyMarkup)),
+          fact(nom('bargainSkill'), m.bargainSkill),
+          fact(nom('restockDays'), m.restockDays === undefined ? null : tr('op.frag.jours', { n: m.restockDays, s: pluriel(m.restockDays) })),
+        ),
+        sections: () => sections(
+          m.rayon ? chips(nom('rayon'), objets(m.rayon)) : chips(nom('categorie'), [...categories(m.categorie.categories), ...groupes(m.categorie.subTypes)]),
+          chips(nom('curated'), objets(m.curated)),
+          chips(nom('unitKinds'), (m.unitKinds ?? []).map((u) => ({ t: 'chip', label: libelleDeValeur(uniteAchetableSchema, u) }))),
+          m.qualitesMinimales && sectionARubriques(nom('qualitesMinimales'), [
+            { label: '', de: [chips('', rangeesDeQualites(m.qualitesMinimales.qualities, cat))] },
+            { label: sauf('saufCategories'), de: [chips('', categories(m.qualitesMinimales.saufCategories))] },
+            { label: sauf('saufSubTypes'), de: [chips('', groupes(m.qualitesMinimales.saufSubTypes))] },
+            { label: sauf('saufObjets'), de: [chips('', objets(m.qualitesMinimales.saufObjets))] },
+          ]),
+          chips(nom('tarifs'), (m.tarifs ?? []).map(({ objet, price: prix, availability: dispo }): CodexRow => {
+            const label = refLabelAuCatalogue('trappings', objet, undefined, cat);
+            return { t: 'ref', category: 'trappings', id: objet.id, label, show: label, badge: join(priceLabel(prix), libelleDeValeur(availabilitySchema, dispo)) };
+          })),
+          chips(nom('exclus'), objets(m.exclus)),
+          m.acheteur && {
+            title: nom('acheteur'), layout: 'chips', ...(m.acheteur.exclusif ? { note: tr('codex.fiche.acheteurExclusif') } : {}),
+            rows: m.acheteur.metiers.map((metier) => ({ t: 'chip', label: libelleDeValeur(metierDAcheteurSchema, metier) })),
+          },
+          chips(nom('licencesDeGuilde'), objets((m.licencesDeGuilde ?? []).map(({ id }) => id))),
+          ...reverseSections('merchants', m.id, bibliotheque, cat),
+        ),
+      }, cat));
+    },
   },
   navalPorts: {
     label: 'codex.fiche.portsIndexDeLaMerDes', genre: 'codex.genre.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 78-81',

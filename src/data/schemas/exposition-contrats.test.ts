@@ -32,9 +32,7 @@ const jsonSurDisque = () => listerDossier(DATA_DIR).filter((f) => f.endsWith('.j
  * ticket, et cette liste ne fait que DÉCROÎTRE. Un exempt à texte libre serait une amnistie sans
  * cliquet ; une entrée sans exempt réel en face est une entrée à retirer.
  */
-const DETTES_EXEMPT: Record<string, string> = {
-  'merchants.json': '#747 (2026-08-29)',
-};
+const DETTES_EXEMPT: Record<string, string> = {};
 
 describe('exposition Codex — contrats de la dérivation (#1472)', () => {
   it('(a) ancre filesystem : chaque src/data/*.json est déclaré par un def, et chaque def pointe un fichier présent', () => {

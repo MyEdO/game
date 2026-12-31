@@ -89,15 +89,8 @@ const doc = document(
     },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'dette',
-        raison:
-          'exposition Codex des archétypes de marchand DUE, non faite — lot UI séparé : le document ne se lit aujourd’hui qu’à l’étal',
-        ticket: '#747',
-      },
-    },
-    edit: { none: 'aucune catégorie du Codex ne l’édite — le stock se règle en Scène, l’archétype reste app-owned', dataset: 'merchants' },
+    codex: { keys: ['merchants'] },
+    edit: { dataset: 'merchants' },
   },
 );
 
