@@ -650,7 +650,7 @@ describe('Voyage par Étapes (EDOC 050, règle optionnelle)', () => {
     expect(exposed).toBe(true);
   });
 
-  it('saison froide + Exposition RATÉE : la maladie contractée en route se DÉCLARE à la Phase d’arrivée (EDOC 052 l.45, EDOC 055 l.13)', () => {
+  it('saison froide + Exposition RATÉE : la maladie contractée en route se DÉCLARE à la Phase d’arrivée (EDOC 052 l.43, EDOC 055 l.13)', () => {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
     banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
@@ -673,7 +673,7 @@ describe('Voyage par Étapes (EDOC 050, règle optionnelle)', () => {
     expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: banc.getState().party[0].id, camp: 'groupe', id: MALADIE_DE_TEST.id, issue: 'declaree', valeur: 1 });
   });
 
-  it('ré-exposition d’un héros déjà malade : la durée de la maladie est PROLONGÉE de 1d10 jours (EDOC 052 l.75)', () => {
+  it('ré-exposition d’un héros déjà malade : la durée de la maladie est PROLONGÉE de 1d10 jours (EDOC 052 l.73)', () => {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
     banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));

@@ -1,6 +1,6 @@
 /**
  * Le sujet d'un terme de Formule : `surLaCible` lit la cible de l'op, le terme nu lit le lanceur ; `corruption` et
- * `paPortes` sont des termes du référent. #6215 ; ISS 09 l.49 ; AU2 05 l.205 ; Lustria 53 l.73
+ * `paPortes` sont des termes du référent. #6215 ; ISS 09 l.49 ; AU2 05 l.203 ; Lustria 53 l.73
  */
 import { describe, it, expect } from 'vitest';
 import { formulaExpectation, type Formula } from './ops/formules';

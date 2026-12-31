@@ -183,12 +183,12 @@ const objetsDuRituel = (lanceur: Combatant, sort: SpellData, cat: Catalogue) => 
 const objetPerdu = (lanceur: Combatant, sort: SpellData, { objet }: RituelEnCours, cat: Catalogue): boolean =>
   objet !== undefined && !objetsDuRituel(lanceur, sort, cat).some((o) => o.uid === objet);
 
-/** Le Trait dont le Rituel `sort` lie la bête qu'il vise (op `lierLaBete`). ADE3 70 l.23 */
+/** Le Trait dont le Rituel `sort` lie la bête qu'il vise (op `lierLaBete`). ADE3 70 l.21 */
 const traitDuLien = (sort: SpellData): string | undefined =>
   spellOps(sort.effects, 'target').flatMap((o) => (o.op === 'lierLaBete' ? [o.trait.id] : []))[0];
 
 /** Les bêtes de `lanceur` du Groupe que vise le Rituel `sort`, là où il se tient, chacune avec ce qui la lui refuse.
- *  ADE3 70 l.7, l.17 */
+ *  ADE3 70 l.7, l.15 */
 export function betesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData): { bete: Possession & { nature: 'bete' }; refus?: RaisonDuRefus }[] {
   const cat = catalogueDu(s);
   const appris = sort.ritual?.beteEnHarmonie?.id;
@@ -207,7 +207,7 @@ export function betesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
 }
 
 /** La cible du Rituel `sort` de `lanceur` : le héros `cibleId`, ou `lanceur` ; quand il vise une bête, la bête `cibleId`, ou la
- *  seule que rien ne refuse. ADE3 70 l.17 */
+ *  seule que rien ne refuse. ADE3 70 l.15 */
 export function cibleDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, cibleId?: string): { cible: Combatant } | { refus: RaisonDuRefus } {
   if (!sort.ritual?.beteEnHarmonie) {
     const cible = cibleId === undefined || cibleId === lanceur.id ? lanceur : s.party.find((c) => c.id === cibleId);
@@ -248,7 +248,7 @@ function niModsDesChoix(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: S
 
 /** Les modificateurs du NI du Rituel `sort` de `lanceur` : ceux de ses `choix` (`niModsDesChoix`) ; entre deux aventures,
  *  celui de l'Activité ; ceux que donne le lieu (`ritual.niMods`) ; puis, par bête vivante qui lui est liée, où qu'elle soit, celui que le Rituel déclare
- *  (`niParBeteLiee`). VDM 12 l.141-181, l.370, VDM 13 l.13 ; ADE3 70 l.23 */
+ *  (`niParBeteLiee`). VDM 12 l.141-181, l.370, VDM 13 l.13 ; ADE3 70 l.21 */
 export function niModsDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, entreDeuxAventures = false, choix: ChoixDuNi = {}): CastingNumberMod[] {
   const parBete = sort.ritual?.niParBeteLiee;
   const lien = traitDuLien(sort);

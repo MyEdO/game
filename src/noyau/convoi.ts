@@ -56,7 +56,7 @@ export function ballotsDe(membres: readonly Combatant[], livraisons: readonly Li
 }
 
 /** Les lots de vrac que la compagnie `id` transporte : par terre (`landBulkCarriers`), et `aFlot`, en cale (`bulkCarriers`).
- *  PUR. MSRC 40 l.140 */
+ *  PUR. MSRC 40 l.138 */
 export const lotsDe = (s: Jeu, id: IdDeCompagnie, cat: Catalogue, aFlot = false): CargoLot[] =>
   (aFlot ? bulkCarriers : landBulkCarriers)(vueDeLaCompagnie(s, id), cat).flatMap((c) => c.cargo);
 

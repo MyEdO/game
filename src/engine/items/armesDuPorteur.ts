@@ -465,7 +465,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   c.encumbrance = totalEncumbrance(c, cat);
 }
 
-/** AA 04 l.7, l.11 ; AA 48 l.55 */
+/** AA 04 l.7, l.11 ; AA 48 l.53 */
 export function armementDuPorteurVariable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const set = activeLoadout(c);
   return (c.items ?? []).some((it) => {
@@ -484,7 +484,7 @@ function avecLesTraitsConferes(c: Combatant, cat: Catalogue): Combatant {
   return c;
 }
 
-/** Rejoue les mains du set sans recréer les instances que le porteur détient. AA 04 l.7, l.11 ; AA 48 l.55 */
+/** Rejoue les mains du set sans recréer les instances que le porteur détient. AA 04 l.7, l.11 ; AA 48 l.53 */
 export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if (!armementDuPorteurVariable(c, cat)) return c;
   const calcul = { ...c, loadouts: c.loadouts?.map((set) => ({ ...set })) };

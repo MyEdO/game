@@ -22993,7 +22993,7 @@
               "secOcc": 1,
               "b0": 3,
               "b1": 3,
-              "sum": "af0293f633a65fb9"
+              "sum": "b0a46ac21bb32671"
             }
           ]
         },
@@ -70423,7 +70423,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.429"
+      "note": "LRCC 23 l.427"
     },
     "alsoIn": [
       {
@@ -70606,7 +70606,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 49,
-      "note": "LRCC 23 l.485"
+      "note": "LRCC 23 l.483"
     },
     "alsoIn": [
       {
@@ -70685,7 +70685,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 49,
-      "note": "LRCC 23 l.467"
+      "note": "LRCC 23 l.465"
     },
     "alsoIn": [
       {
@@ -71529,7 +71529,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.411"
+      "note": "LRCC 23 l.409"
     },
     "alsoIn": [
       {
@@ -71616,7 +71616,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.385"
+      "note": "LRCC 23 l.383"
     },
     "alsoIn": [
       {
@@ -72872,7 +72872,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.441"
+      "note": "LRCC 23 l.439"
     }
   },
   {
@@ -74041,7 +74041,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.375"
+      "note": "LRCC 23 l.373"
     }
   },
   {
@@ -74110,7 +74110,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.399"
+      "note": "LRCC 23 l.397"
     },
     "maison": "Le vêtement souillé expose qui le porte une fois par jour. Valeur maison révisable.",
     "cibleObjet": {
@@ -74219,7 +74219,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 49,
-      "note": "LRCC 23 l.449"
+      "note": "LRCC 23 l.447"
     },
     "maison": "Une étoile qui change de mains perd son imprégnation. Valeur maison révisable."
   },
@@ -74322,7 +74322,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 49,
-      "note": "LRCC 23 l.457"
+      "note": "LRCC 23 l.455"
     },
     "maison": "Se figer coûte le Mouvement du Tour ; le bonus se perd au premier pas. Valeur maison révisable."
   },
@@ -74396,7 +74396,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 49,
-      "note": "LRCC 23 l.477"
+      "note": "LRCC 23 l.475"
     }
   },
   {
@@ -74529,7 +74529,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 49,
-      "note": "LRCC 23 l.497"
+      "note": "LRCC 23 l.495"
     },
     "maison": "Le tourbillon court ses 10 mètres, ou reste en place. Valeur maison révisable."
   },
@@ -74617,7 +74617,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 49,
-      "note": "LRCC 23 l.507-509"
+      "note": "LRCC 23 l.505-507"
     },
     "maison": "L’acide détruit tout ce que portait le mort. Valeur maison révisable."
   },
@@ -84959,7 +84959,7 @@
       "dans": "possessions",
       "sol": true
     },
-    "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 052 l.35). « Un grand bateau fluvial » se lit à l’emprise de la grande barge (25 m). Le bateau préservé ne perd ni coque ni voiles aux périls du voyage, abordage de la rive compris. Valeurs maison révisables (#6255)."
+    "maison": "L’objet préservé échappe au temps qu’il fait : la pluie diluvienne ne gâte pas sa poudre (EDOC 052 l.33). « Un grand bateau fluvial » se lit à l’emprise de la grande barge (25 m). Le bateau préservé ne perd ni coque ni voiles aux périls du voyage, abordage de la rive compris. Valeurs maison révisables (#6255)."
   },
   {
     "id": "suspendre-la-mort",
@@ -85736,7 +85736,7 @@
         ]
       }
     ],
-    "maison": "Valeur maison : le rayon se choisit par tranches de 100 mètres, la première comprise, jusqu’au Bonus de Force Mentale ; tout mort que rien n’a sanctifié compte pour fraîchement décédé, le livre n’en chiffrant pas le délai (AU2 05 l.205)."
+    "maison": "Valeur maison : le rayon se choisit par tranches de 100 mètres, la première comprise, jusqu’au Bonus de Force Mentale ; tout mort que rien n’a sanctifié compte pour fraîchement décédé, le livre n’en chiffrant pas le délai (AU2 05 l.203)."
   },
   {
     "id": "excretions-incontrolables",
@@ -97312,7 +97312,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 80,
-          "note": "ADE3 70 l.23"
+          "note": "ADE3 70 l.21"
         }
       }
     }

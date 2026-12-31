@@ -289,8 +289,8 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['artillery-misfire.json', artilleryMisfire],
     ['jauges.json', jauges, [String(jauges.findIndex((j) => 'paliers' in j)), 'paliers']],
     ['driving-mishap.json', drivingMishap],
-    // Deux tables de tirage distinctes : la qualité SECRÈTE du vin (MSRC 40 l.95) et les rumeurs
-    // commerciales (MSRC 40 l.275) — la seconde ne serait jamais atteinte sans descente.
+    // Deux tables de tirage distinctes : la qualité SECRÈTE du vin (MSRC 40 l.93) et les rumeurs
+    // commerciales (MSRC 40 l.273) — la seconde ne serait jamais atteinte sans descente.
     ['land-cargo.json', versDisque(landCargo), ['qualiteDuVin']],
     ['land-cargo.json', versDisque(landCargo), ['rumeurs']],
     ['mass-battle.json', massBattle, ['hazards', 'entries']],
@@ -538,7 +538,7 @@ describe('vehicles.json › ship.traits — foyer disjoint du bestiaire (#1463 L
  *  - un TROU (une bande commence après la fin de la précédente) — le lookup replierait en silence ;
  *  - un CHEVAUCHEMENT (deux bandes couvrent la même valeur) — la seconde devient inatteignable ;
  *  - la dernière bande MARITIME plafonnée alors que MDG 81 l.76 écrit « 4 ou plus » ;
- *  - la dernière bande TERRESTRE ouverte alors que MSRC 40 l.146-152 n'écrit aucun « ou plus ».
+ *  - la dernière bande TERRESTRE ouverte alors que MSRC 40 l.144-150 n'écrit aucun « ou plus ».
  */
 describe('prix d’offre — les bandes couvrent leur domaine d’un seul tenant (#1463 L-gram-3)', () => {
   /** Remplace la N-ième bande d'un `vente.<cle>` par une version modifiée (copie, jamais l'arbre). */
@@ -582,7 +582,7 @@ describe('prix d’offre — les bandes couvrent leur domaine d’un seul tenant
     expect(ouverte).toContain('Règles de vente › Mise à prix selon la Richesse 5 › Maximum');
     expect(pathsRefuses('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 4, { max: null }))).toContain('vente.offreParRichesse.4.max');
 
-    // Le domaine s'arrête à 5 (MSRC 40 l.51-59) : une bande qui déborde n'a aucun indice à couvrir.
+    // Le domaine s'arrête à 5 (MSRC 40 l.49-57) : une bande qui déborde n'a aucun indice à couvrir.
     const deborde = validateDataset('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 4, { max: 6 }), catalogueDuProcessus());
     expect(deborde, 'la table déborde l’échelle des indices imprimés').not.toBeNull();
     expect(deborde).toContain("s'arrête à 6 au lieu de 5");

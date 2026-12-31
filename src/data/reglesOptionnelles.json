@@ -361,7 +361,7 @@
     "id": "combat-aa-armement",
     "type": "reglesOptionnelles",
     "label": "Profils d’armes et de munitions (Aux Armes)",
-    "citation": "AA 48 l.53-67",
+    "citation": "AA 48 l.51-65",
     "source": {
       "book": "aux-armes",
       "page": 89
@@ -391,7 +391,7 @@
     "id": "profils-du-rat-cornu",
     "type": "reglesOptionnelles",
     "label": "Profils du Rat Cornu",
-    "citation": "ZI 44 l.55-67 ; LRCC 21 l.247-288 ; LRCC 62 l.58-70 ; LRCC 93 l.27-34 ; LRC 008 l.23-136",
+    "citation": "ZI 44 l.53-65 ; LRCC 21 l.247-288 ; LRCC 62 l.58-70 ; LRCC 93 l.27-34 ; LRC 008 l.23-136",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38
@@ -1586,7 +1586,7 @@
     "id": "remplacement-des-morts-pct",
     "type": "reglesOptionnelles",
     "label": "Relève des morts d’un lieu (%)",
-    "citation": "MSRC 40 l.269",
+    "citation": "MSRC 40 l.267",
     "maison": "Les livres comptent les hommes d’un lieu sans dire comment il remplace ses morts. Chaque semaine, chaque poste retrouve cette part de ses hommes au complet, un au moins, pris sur sa milice où elle est comptée.",
     "group": "Combat",
     "kind": "param",
@@ -1614,7 +1614,7 @@
     "id": "entrainement-pct",
     "type": "reglesOptionnelles",
     "label": "Recrues formées par semaine (%)",
-    "citation": "MSRC 40 l.271",
+    "citation": "MSRC 40 l.269",
     "maison": "Le livre distingue des troupes peu, moyennement et correctement entraînées, sans dire en combien de temps. Chaque semaine, une garnison ou un Guet dont le chef est là forme cette part de ses hommes, un au moins, parmi ses recrues. Une milice ne s’aguerrit qu’au combat.",
     "group": "Combat",
     "kind": "param",
@@ -3124,7 +3124,7 @@
     "id": "voyage-attraper-froid",
     "type": "reglesOptionnelles",
     "label": "Attraper froid",
-    "citation": "EDOC 052 l.43",
+    "citation": "EDOC 052 l.41",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33
@@ -3399,8 +3399,8 @@
     "id": "fenetre-suspension",
     "type": "reglesOptionnelles",
     "label": "Coût de la suspension à une croisée avant de sauter",
-    "citation": "EDO 09 l.153",
-    "maison": "EDO 09 l.153 ne nomme que l’avance prise par le fuyard. Se suspendre avant de sauter est assimilé à une descente facile de la hauteur épargnée (LDB 15 l.55 et l.57). Décision du 4 octobre 2026.",
+    "citation": "EDO 09 l.151",
+    "maison": "EDO 09 l.151 ne nomme que l’avance prise par le fuyard. Se suspendre avant de sauter est assimilé à une descente facile de la hauteur épargnée (LDB 15 l.55 et l.57). Décision du 4 octobre 2026.",
     "group": "Combat",
     "kind": "mode",
     "default": "descente-facile",
@@ -3430,8 +3430,8 @@
     "id": "chute-tombant-non-debout",
     "type": "reglesOptionnelles",
     "label": "Sauter avec un compagnon à terre",
-    "citation": "EDO 09 l.153",
-    "maison": "EDO 09 l.153 fait suivre le sauteur par « tout Personnage souhaitant le suivre » et LDB 15 l.82 laisse à chacun le choix de tenter son Test. Pour un compagnon vivant qui n’est pas debout, le saut est refusé par défaut. L’autre réglage laisse ce compagnon tomber de toute la hauteur, sans Test. Décision du 4 octobre 2026.",
+    "citation": "EDO 09 l.151",
+    "maison": "EDO 09 l.151 fait suivre le sauteur par « tout Personnage souhaitant le suivre » et LDB 15 l.82 laisse à chacun le choix de tenter son Test. Pour un compagnon vivant qui n’est pas debout, le saut est refusé par défaut. L’autre réglage laisse ce compagnon tomber de toute la hauteur, sans Test. Décision du 4 octobre 2026.",
     "group": "Tests",
     "kind": "mode",
     "default": "refus",
@@ -4062,7 +4062,7 @@
     "id": "betes-d-ulthuan-swc",
     "type": "reglesOptionnelles",
     "label": "Profils des bêtes d’Ulthuan (Cothique)",
-    "citation": "SWC 06 l.13-37 ; SWC 03 l.841-849",
+    "citation": "SWC 06 l.13-37 ; SWC 03 l.839-847",
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 81

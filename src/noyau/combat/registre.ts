@@ -1011,7 +1011,7 @@ export const TABLES = {
       set(touchActors(get()));
       return {};
     },
-    /** ADE3 70 l.49 : la bête qui survit à son maître dépense un Point de Destin, sort de la rencontre et quitte le groupe. */
+    /** ADE3 70 l.47 : la bête qui survit à son maître dépense un Point de Destin, sort de la rencontre et quitte le groupe. */
     destinDeLaSurvivante: (get, set, step, bete) => {
       if (!bete || bete.dead || step.chosen !== 'esprit') return;
       const depense = varierLIndice(bete, 'fate', -1, get().catalogue);

@@ -72,7 +72,7 @@ describe('Scénario Commerce fluvial — carte fidèle à l’Index géographiqu
     expect(scen.category).toBe('marche');
     const places = scenConstruit.worldMap!.places;
     const place = (id: string) => places.find((p) => p.id === `p-${id}`)!;
-    // Indices recopiés de l'Index (MSRC 40 l.182 Altdorf, MSRC 40 l.221 Kemperbad, MSRC 40 l.215 Grünburg, MSRC 40 l.231 Ubersreik).
+    // Indices recopiés de l'Index (MSRC 40 l.180 Altdorf, MSRC 40 l.219 Kemperbad, MSRC 40 l.213 Grünburg, MSRC 40 l.229 Ubersreik).
     expect(place('altdorf')).toMatchObject({ taille: 4, richesse: 5, market: { produits: ['commerce-terre'] } });
     expect(place('kemperbad')).toMatchObject({ taille: 3, richesse: 4, market: { wineBonusEchelons: 2 } });
     expect(place('grunburg')).toMatchObject({ taille: 3, richesse: 2, market: { produits: ['commerce-terre'] } });
@@ -80,7 +80,7 @@ describe('Scénario Commerce fluvial — carte fidèle à l’Index géographiqu
     // Chaque Lieu de la carte a un marché (LandMarketProfile) et est relié par barge.
     expect(places.every((p) => p.market)).toBe(true);
     expect(scenConstruit.worldMap!.routes.every((r) => r.modes.includes('barge-fluviale'))).toBe(true);
-    // Les Hameaux (Taille 1) restent hors carte mais dans les données (MSRC 40 l.136).
+    // Les Hameaux (Taille 1) restent hors carte mais dans les données (MSRC 40 l.134).
     expect(REIK_INDEX.some((e) => e.taille === 1)).toBe(true);
     expect(places.some((p) => p.id === 'p-furtild')).toBe(false);
   });
@@ -112,7 +112,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
   beforeEach(launch);
 
   it('achète une cargaison à Grünburg, descend le Reik avec la cargaison en cale et la revend plus cher à Altdorf', () => {
-    // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, MSRC 40 l.128).
+    // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, MSRC 40 l.126).
     distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 });
     expect(get().scene?.id).toBe('quai-grunburg');
 
@@ -130,7 +130,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     const buyEnc = Math.min(carrierFreeEnc(primaryCargoCarrier(get())!), offer.enc);
     const purseBeforeBuy = toBrass(partyMoneyTotal(get));
     acheterAuMarche(get, 'marcheDeTerre', carrierId, offer.cargoId, buyEnc);
-    draineCascadeDifferee(get, () => banc.reprendreTout()); // le Marchandage de la halle (MSRC 40 l.124)
+    draineCascadeDifferee(get, () => banc.reprendreTout()); // le Marchandage de la halle (MSRC 40 l.122)
     const spent = purseBeforeBuy - toBrass(partyMoneyTotal(get));
     expect(spent).toBeGreaterThan(0);
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1);
@@ -144,7 +144,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf'); // arrivé à la capitale
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1); // cargaison PERSISTÉE pendant le voyage
 
-    // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, MSRC 40 l.152) ──
+    // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, MSRC 40 l.150) ──
     seedBattleRng(3);
     get().ouvrirLeMarche();
     get().jetValider('cascade');

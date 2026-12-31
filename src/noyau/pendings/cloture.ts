@@ -88,7 +88,7 @@ export type Cloture =
    *  se tenait. ADE II 29 l.15 ; MyEdO/game#7672 */
   | ({ verbe: 'suivreLaBataille' } & SuiteDeBataille & BatailleRendue)
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne/pistes.ts`).
-   *  EDOC 052 l.43 ; EDOC 055 l.11 ; MyEdO/game#7127 */
+   *  EDOC 052 l.41 ; EDOC 055 l.11 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** Les affaires suivantes du tour après la fouille du vainqueur d'une rencontre de lieu, puis ses bras de fer et sa
    *  clôture (`tourDeCampagne/bataille.ts`). MyEdO/game#5274 */
@@ -151,7 +151,7 @@ export type Cloture =
    *  MDG 79 l.81-84, l.96-98 ; #7589 */
   | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
     op: Extract<GameOp, { op: 'attaquesSubies' }>; restantes: number; apresSuite?: Suite; faces: FacesDeNaissance }
-  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 47 l.157 ; #7589 */
+  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 47 l.155 ; #7589 */
   | { verbe: 'poserLesInvoques'; invocateur: string; invocation: Extract<GameOp, { op: 'summon' }> | Omit<Extract<GameOp, { op: 'summon' }>, 'op'>; opts: import('../summonFlow').SummonOpts; ids: readonly string[]; dejaDit?: true; faces: FacesDeNaissance }
   /** Le Test opposé du nœud `noeud`, que font les `heros`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
   | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; heros: readonly string[]; rival: string; faces: FacesDeNaissance }

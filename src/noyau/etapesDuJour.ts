@@ -1,6 +1,6 @@
 /**
  * Les ÉTAPES de voyage qu'un jour ouvre ou clôt : la Météo de chacune, ses postes, son camp et sa fin, pour le groupe comme pour une compagnie
- * du tour. EDOC 048 l.9, EDOC 052 l.5, l.43 ; DSLF 116 l.5 ; MyEdO/game#7127
+ * du tour. EDOC 048 l.9, EDOC 052 l.5, l.41 ; DSLF 116 l.5 ; MyEdO/game#7127
  */
 import { quitterLAbriDeLEtape } from '../engine/exposure';
 import { garanti } from '../lib/garanti';
@@ -107,7 +107,7 @@ function etapeDOrientation(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascade
 }
 
 /** La fin de l'Étape de rang `index` du trajet des `voyageurs` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son
- *  applier insère les jets d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 052 l.43 */
+ *  applier insère les jets d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 052 l.41 */
 const etapeDeFinDEtape = (get: Get, voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep =>
   coutureStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), meta: metaDeLEtape(get, voyageurs, index, kmFin) });
 
@@ -125,7 +125,7 @@ function kmDuGroupeAuSoir(get: Get): number {
 /**
  * La première Étape EDOC que le trajet des `voyageurs`, `kmFin` km parcourus, ouvre ou clôt (EDOC 048 l.9) : au départ, le
  * Test qui change le nombre d'Étapes (EDOC 050 l.9) puis la Météo de la première (EDOC 052 l.5), sinon la fin de l'Étape en cours si la
- * suivante s'ouvre ou si l'arrivée la clôt (EDOC 052 l.43). La suite se chaîne pas à pas, chaque ouverture construite quand on
+ * suivante s'ouvre ou si l'arrivée la clôt (EDOC 052 l.41). La suite se chaîne pas à pas, chaque ouverture construite quand on
  * l'atteint : l'applier de la Météo de k insère la fin de k si elle est due, celui de la fin de k la Météo de k+1. Un
  * jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : celle de l'Étape en cours tient
  * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte. MyEdO/game#7127
@@ -192,7 +192,7 @@ export const TABLES = {
       const fin = etapeDeFinDEtape(get, voyageurs, index, kmFin);
       return { insert: [...ouvrirLeCamp(get, set, voyageurs), { ...fin, meta: { ...fin.meta, auSoir: true } }] };
     },
-    /** EDOC 048 l.9, EDOC 052 l.43, EDOC 053 l.15 ; Lustria 83 l.72 */
+    /** EDOC 048 l.9, EDOC 052 l.41, EDOC 053 l.15 ; Lustria 83 l.72 */
     [ETAPE_FIN_KIND]: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');

@@ -420,7 +420,7 @@ function dansLaForme(t: PartDeZone, p: Pt, marge = 0): boolean {
 
 /** La case `c` est-elle dans la ligne `ligne` partie d'`origine` vers `visee` ? Le centre de la case est à au plus une
  *  demi-largeur plus une demi-case de l'axe, devant l'origine, et à au plus `longueur` cases de Chebyshev d'elle : la
- *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.381 */
+ *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.379 */
 export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeDeZdE, { kind: 'ligne' }>): boolean {
   const axe = surLAxe(c, origine, visee);
   return !!axe && axe.distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && axe.projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;

@@ -1,6 +1,6 @@
 /**
  * La colonne de Disponibilité d'un marchand se dérive du lieu où il se tient (#4277 lot C) : LDB 59 l.25-34 ;
- * MSRC 40 l.43-49.
+ * MSRC 40 l.41-47.
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

@@ -34,7 +34,7 @@ export const faceDAreteSchema = enumNomme({
   'les-deux': 'Les deux faces',
 });
 
-/** Porte SECRÈTE (`WallSeg.secret`) — `EDO 58 l.241`, `LDB 09 l.397`. */
+/** Porte SECRÈTE (`WallSeg.secret`) — `EDO 58 l.239`, `LDB 09 l.397`. */
 export const wallSecretSchema = nommerChamps(z.strictObject({
   /** Difficulté du Test de Perception qui la découvre — `LDB 12 l.137`, fixée par l'auteur (règle 7). */
   difficulty: difficultySchema,
@@ -97,10 +97,10 @@ export const wallSegSchema = nommerChamps(z.strictObject({
   /** Hauteur d'ALLÈGE (m) de l'arête franchissable — `LDB 15 l.55` ; arbitrage #700 (2026-10-04). Exigée par
    *  `crossable`, et l'exige. Lue par `noyau/fallMove.ts`. */
   allege: z.number().min(0).optional(),
-  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée — `EDO 09 l.153`. Exige `crossable`.
+  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée — `EDO 09 l.151`. Exige `crossable`.
    *  Offerte par `noyau/fallMove.ts` seulement sous la hauteur géométrique du saut. */
   suspendu: z.number().positive().optional(),
-  /** Porte SECRÈTE — `EDO 58 l.241`. Exige `door` ET `closed`. Masquée tant que non révélée
+  /** Porte SECRÈTE — `EDO 58 l.239`. Exige `door` ET `closed`. Masquée tant que non révélée
    *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/scene.ts`). */
   secret: wallSecretSchema.optional(),
   /** Exige `door` ET `closed`. Mis tant qu'aucun drapeau ne les défait (`verrousMis`, `noyau/monde/scene.ts`). */

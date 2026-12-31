@@ -1364,7 +1364,7 @@ function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation'; besoin
   return t(textes.tombe, { name });
 }
 
-/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.75 */
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.73 */
 function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   switch (f.issue) {
@@ -1375,7 +1375,7 @@ function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: st
   }
 }
 
-/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.75 ; LDB 41 l.84 ; LDB 20 l.194 */
+/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.73 ; LDB 41 l.84 ; LDB 20 l.194 */
 function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   if (f.valeur > 0) return t('dz.persists', { name, disease, days: f.valeur });

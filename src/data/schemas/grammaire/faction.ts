@@ -37,7 +37,7 @@ export const accueilSchema = nommerChamps(
   { groupes: { label: 'Groupes accueillis' }, exceptions: { label: 'Exceptions' }, maison: { label: 'Arbitrage maison' } },
 );
 
-/** Le tenant qu'un auteur écrit sur un lieu ou un établissement : une faction du catalogue. MSRC 40 l.180 ; MDG 81 l.169 */
+/** Le tenant qu'un auteur écrit sur un lieu ou un établissement : une faction du catalogue. MSRC 40 l.178 ; MDG 81 l.169 */
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });
 export type TenantDAuteur = z.output<typeof tenantDeFactionSchema>;
 

@@ -1,7 +1,7 @@
 /**
  * BRACONNER SUR LES TERRES D'UN SEIGNEUR (MyEdO/game#7466) : une chasse d'interlude dont chaque prise est un délit ; la ronde se
  * tire après chaque Test tant que le chasseur en répond, pris il ne chasse plus, rentré sans être vu son délit s'éteint.
- * DSLF 122 l.9-11 ; DSLF 131 l.81-85 ; DSLF 132 l.87
+ * DSLF 122 l.9-11 ; DSLF 131 l.79-83 ; DSLF 132 l.87
  *
  * Activités, gibier, rendement, milieux, tables et carte DÉCLARÉS par la suite : Hameau (prairie), où nul gibier noble ne vit,
  * et ses deux tables à la forme des tables livrées.

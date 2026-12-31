@@ -70,7 +70,7 @@ function jourDePneumonie(c: Combatant, success: boolean): Applique {
   return log;
 }
 
-/** Un fiévreux dont la Fièvre est passée (Grave) par le chemin RAW (EDOC 052 l.57, échec du Test). */
+/** Un fiévreux dont la Fièvre est passée (Grave) par le chemin RAW (EDOC 052 l.55, échec du Test). */
 function pneumoniqueGrave(over: Partial<Combatant> = {}): { c: Combatant; log: Applique } {
   const c = hero({ diseases: [maladieAuxDes('pneumonie-de-test', seq([5, 5, 5]))!], ...over });
   const log = jourDePneumonie(c, false);

@@ -162,7 +162,7 @@ export const TYPES = {
   forceDeVent: { espace: 'weather.json#vents', catalogue: 'forces de vent' },
   // EDOC 052 l.7-14 : le temps qu'il fait en un lieu (`Scene.meteo`).
   weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
-  // MDG 63 l.43-65 ; EDOC 052 l.43 : la température d'un ciel et d'une condition de météo.
+  // MDG 63 l.43-65 ; EDOC 052 l.41 : la température d'un ciel et d'une condition de météo.
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 052 l.7-14 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
   saisonDeMeteo: { espace: 'weather.json#saisons', catalogue: 'saisons de météo' },

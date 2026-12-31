@@ -1,7 +1,7 @@
 /**
  * CE QUE CHERCHE UNE COMPAGNIE DE L'IA (MyEdO/game#7781) : elle ne prend que qui répond à un de ses besoins et n'est pas de
  * ses ennemis ; elle cherche d'abord chez elle ; une faction à Signes secrets ne se fait entendre que de qui les lit ; le
- * groupe qui s'est dit prêt à partir reçoit sa proposition. Carte et factions CONSTRUITES. LDB 09 l.496-514 ; EDO 09 l.127-141
+ * groupe qui s'est dit prêt à partir reçoit sa proposition. Carte et factions CONSTRUITES. LDB 09 l.496-514 ; EDO 09 l.125-139
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { resoudreLeTour } from '../bancDeLExpedition.testkit';

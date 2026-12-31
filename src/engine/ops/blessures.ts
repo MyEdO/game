@@ -118,7 +118,7 @@ export const OPS_DE_BLESSURES = {
     // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
     const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
     const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
-    const ap = Math.max(0, paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0)); // HEPG 09 l.82-85
+    const ap = Math.max(0, paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0)); // HEPG 09 l.80-83
     // LDB 10 l.552 ; LDB 43 l.121 ; CRB 021 l.316
     const miracle = !ctx.miracleCompte && estUnMiracle(ctx.sourceSpellId, cat) ? ctx.sourceSpellId : undefined;
     const infliges = raw > 0 && miracle && ctx.caster && ctx.caster.id !== touche.id ? raw + bonusDeMiracle(ctx.caster, 'degatsDeMiracle', cat) : raw;

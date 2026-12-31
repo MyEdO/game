@@ -30,7 +30,7 @@ import { PASSE } from './laissezPasser.testkit';
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
  * le nuage (rayon 2 m, 1d10 Rounds, masque la vue) naît du jet — sur la victime touchée, au point d'arrivée de la
  * Dispersion sur un raté (LDB 14 l.140). La Bombe (LDB 62 l.79) reste inchangée. Dégâts « – » : Lasso (LDB 62 l.76),
- * Mortier (AA 78 l.58) ; Boulet des fanatiques : +10 (ZI 13 l.47).
+ * Mortier (AA 78 l.56) ; Boulet des fanatiques : +10 (ZI 13 l.47).
  */
 
 const FUMEE = 'fumee-du-test';
@@ -184,7 +184,7 @@ describe('Bombe (LDB 62 l.79) — inchangée', () => {
   });
 });
 
-describe('Dégâts « – » (LDB 62 l.76 ; AA 78 l.58) et Boulet (ZI 13 l.47)', () => {
+describe('Dégâts « – » (LDB 62 l.76 ; AA 78 l.56) et Boulet (ZI 13 l.47)', () => {
   it('Lasso : touche sans Dégâts, Empêtré posé', () => {
     const w = arme(LIEN);
     expect(damageString(w.damage)).toBe('–');

@@ -123,7 +123,7 @@ export function formatDiseaseTime(time: DureeDeMaladie): string {
 }
 
 /** Un temps que la porte doit encore tirer : l'incubation ou la Durée de la maladie, ou ce qui l'allonge. LDB 20 l.10-14,
- *  l.200 ; EDOC 052 l.45 */
+ *  l.200 ; EDOC 052 l.43 */
 export interface TempsDu { sur: 'incubation' | 'duree' | 'allonge'; temps: DiseaseTime }
 
 /** Le Point de Destin que le porteur peut dépenser avant de contracter la maladie (`repondreParLeDestin`). LRCC 65 l.84 */
@@ -311,7 +311,7 @@ const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[]
   persistanceDe(symptoms, cat)?.inst.difficulty ?? entreeDe('maladies', id, cat)?.endTestDifficulty;
 
 /** Ce que l'op `contractDisease` dit de la maladie qu'elle donne : son incubation et sa Durée, absentes celles de la
- *  maladie, et si elle la contracte. LDB 20 l.27, l.194 ; EDOC 052 l.45 */
+ *  maladie, et si elle la contracte. LDB 20 l.27, l.194 ; EDOC 052 l.43 */
 type Contraction = Pick<Extract<GameOp, { op: 'contractDisease' }>, 'incubation' | 'duration' | 'apresUnTest' | 'contraction'>;
 type TempsDeLaContraction = Pick<Contraction, 'incubation' | 'duration' | 'apresUnTest'>;
 
@@ -573,7 +573,7 @@ function applyOnFailInline(
 }
 
 /** Issue d'un changement d'échelon de sévérité : `bouge` (l'échelon vient de bouger), `deja` (le symptôme est porté à
- *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 052 l.57-61 ;
+ *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 052 l.55-59 ;
  *  LDB 20 l.153 */
 export type IssueAggravation = 'bouge' | 'deja' | 'absent';
 
@@ -590,7 +590,7 @@ function instanceVisee(c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom'
   return maladie && inst && { inst, origine: { maladie } };
 }
 
-/** EDOC 052 l.57 ; CRB 039 l.147 */
+/** EDOC 052 l.55 ; CRB 039 l.147 */
 export function aggravateDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
 ): IssueAggravation {
@@ -634,7 +634,7 @@ export function revenirParPalier(c: Combatant, symptomId: string, rounds: number
   }
 }
 
-/** EDOC 052 l.59-61 ; CRB 039 l.153 */
+/** EDOC 052 l.57-59 ; CRB 039 l.153 */
 export function grantDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }> & { disease: NonNullable<Extract<GameOp, { op: 'grantSymptom' }>['disease']> }, source: SourceDuFait | undefined,
 ): Applique {
@@ -755,7 +755,7 @@ export function contagiousDiseases(c: PorteurDeMaladies, cat: Catalogue = catalo
 
 /** Contraction par `c` de la maladie `name` (`contracter`) ou, déjà porteur, ré-exposition, que prolonge
  *  `reExposition.prolonge` et qui la déclare si elle est instantanée (`declarerSurLeChamp`) ; `contraction: false` ne contracte rien et prolonge la maladie portée de `duration`, sinon
- *  de `reExposition.prolonge`. Mute `c.diseases`. EDOC 052 l.45, l.75 ; LDB 20 l.194 */
+ *  de `reExposition.prolonge`. Mute `c.diseases`. EDOC 052 l.43, l.73 ; LDB 20 l.194 */
 export function contractDiseaseOnce(
   c: PorteurDeMaladies,
   name: string,
@@ -772,7 +772,7 @@ export function contractDiseaseOnce(
   return contracter(c, name, ouvrir, contraction ?? {}, cat);
 }
 
-/** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 052 l.45 ; LDB 20 l.194 */
+/** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 052 l.43 ; LDB 20 l.194 */
 function allonger(p: PorteurDeMaladies, dz: Disease, temps: DiseaseTime, ouvrir: OuvreurDeTemps, cat: Catalogue): Applique {
   const attendDeja = !!dz.tempsDus?.length;
   const minutes = inscrireLeTemps(dz, { sur: 'allonge', temps }, p, cat);
@@ -1070,7 +1070,7 @@ export function vivreLesMaladies(
 
 /** Le cycle du jour à `minuit`, une fois, de chaque maladie de `p` déclarée à cette minute : ses Tests quotidiens, sa mue, puis le
  *  soin du jour si `p` est `soigne`. Ce qu'il fait contracter naît à `minuit`. Mute `p`, rend le journal. LDB 20 l.139, l.206 ;
- *  EDOC 052 l.75 ; LDB 09 l.265 ; CRB 039 l.201 */
+ *  EDOC 052 l.73 ; LDB 09 l.265 ; CRB 039 l.201 */
 export function journeeDesMaladies(
   p: PorteurDeMaladies, minuit: number, soigne: boolean, ouvrir: OuvreurDeTemps, fiche: CycleDeFiche | undefined, cat: Catalogue,
 ): EntreeDuJournal[] {
@@ -1083,7 +1083,7 @@ export function journeeDesMaladies(
 }
 
 /** Le temps de `depuis` à `jusqua` vécu par les maladies d'un porteur sans fiche, le cycle de chaque minuit atteint compris,
- *  `auMinuit` joué avant lui. Mute `p`, rend le journal. LDB 20 l.10-14 ; EDOC 052 l.75 ; MDG 75 l.7, l.31 */
+ *  `auMinuit` joué avant lui. Mute `p`, rend le journal. LDB 20 l.10-14 ; EDOC 052 l.73 ; MDG 75 l.7, l.31 */
 export function avancerLesMaladies(
   p: PorteurDeMaladies, depuis: number, jusqua: number, ouvrir: OuvreurDeTemps, cat: Catalogue, auMinuit?: () => void,
 ): EntreeDuJournal[] {
@@ -1103,7 +1103,7 @@ export function avancerLesMaladies(
 
 /** Le temps `sur` de la maladie `maladieId` de `p`, tombé à `total` à la porte : compté, puis, si aucun autre n'est dû, la
  *  maladie vit ce qui l'attendait (`rejouerLAttente`), sinon le suivant s'ouvre. Rien si `p` ne la porte plus ou ne doit plus ce
- *  temps. Mute `p`, rend le journal. LDB 20 l.10-14, l.194 ; EDOC 052 l.45 */
+ *  temps. Mute `p`, rend le journal. LDB 20 l.10-14, l.194 ; EDOC 052 l.43 */
 export function poserLeTemps(
   p: PorteurDeMaladies, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, fiche: CycleDeFiche | undefined, cat: Catalogue,
 ): EntreeDuJournal[] {
@@ -1217,11 +1217,11 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
     minuitDuCycle = minuit;
     dz.activeDaysElapsed = (dz.activeDaysElapsed ?? 0) + 1; // MSRC 55 l.27, l.76
     fiche?.journeeActive(dz, minuit, contractOnce, log, du);
-    // EDOC 052 l.75
+    // EDOC 052 l.73
     const mut = dz.phase === 'active' ? entreeDe('maladies', dz.id, cat)?.mutation : undefined;
     if (mut && dz.activeDaysElapsed > mut.afterDays) {
       const cause = contractionSansObjet(p, mut.into, cat, true)?.cause;
-      log.push(entreeDeMaladie(p, dz.id, cause && cause !== 'porteur' ? { issue: 'guerie', valeur: -1 } : { issue: 'muee', valeur: 1, vers: mut.into })); // EDOC 052 l.75 ; LDB 20 l.123
+      log.push(entreeDeMaladie(p, dz.id, cause && cause !== 'porteur' ? { issue: 'guerie', valeur: -1 } : { issue: 'muee', valeur: 1, vers: mut.into })); // EDOC 052 l.73 ; LDB 20 l.123
       contractOnce(mut.into, { incubation: 'instant' });
       return false;
     }
@@ -1349,7 +1349,7 @@ export function cycleDeFiche(
           meta: { diseaseName: dz.id, symptom: de.inst.symptom, be: bonusDEndurance(), localisation: dz.localisation },
         });
       }
-      // EDOC 052 l.57-61 ; #674
+      // EDOC 052 l.55-59 ; #674
       const daily = dz.phase === 'active' ? structuredClone(entreeDe('maladies', dz.id, cat)?.dailyTest) : undefined; // #2097
       if (daily && !symptomSuppressed(c, daily.symptom)) {
         const difficulty = daily.test.test.difficulty;

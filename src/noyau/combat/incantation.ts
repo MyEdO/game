@@ -864,7 +864,7 @@ export function placingZoneOf(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades
         rangeTiles: spell && caster ? porteeDeLaVisee(forme, spell, caster, pc.overcast?.range ?? 0, echelleDe(s.scene), cat) : null,
       };
     }
-    // Pilonnage INDIRECT (AA 78 l.35/37 ; DPG 27 l.38, l.54) : l'ancre est le servant (`casterId`).
+    // Pilonnage INDIRECT (AA 78 l.33/35 ; DPG 27 l.38, l.54) : l'ancre est le servant (`casterId`).
     case 'siege': return { source: 'siege', aVue: false, label: 'Pilonnage', casterId: zp.aim.gunnerId, forme: { kind: 'disque', rayon: zp.aim.radius }, rangeTiles: zp.aim.rangeTiles };
     case undefined: return null;
     default: return zp satisfies never;

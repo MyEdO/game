@@ -30207,7 +30207,7 @@
             }
           ]
         },
-        "maison": "CRB 076 l.162 ne dit pas ce que vaut la halte : qui est voué à un dieu et s’y recueille perd un Point de Péché, comme à l’autel de SYL 09 l.75 ; l’offrande nourrit un héros, pour un Point de Péché. Valeurs maison révisables."
+        "maison": "CRB 076 l.162 ne dit pas ce que vaut la halte : qui est voué à un dieu et s’y recueille perd un Point de Péché, comme à l’autel de SYL 09 l.73 ; l’offrande nourrit un héros, pour un Point de Péché. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -46434,7 +46434,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 139,
-      "note": "DSLF 131 l.81-85"
+      "note": "DSLF 131 l.79-83"
     },
     "die": {
       "n": 1,
@@ -64130,7 +64130,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64151,7 +64151,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64237,7 +64237,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64258,7 +64258,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64279,7 +64279,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64845,7 +64845,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64866,7 +64866,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -71848,7 +71848,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.65-76"
+      "note": "SYL 09 l.63-74"
     },
     "die": {
       "n": 1,
@@ -71951,7 +71951,7 @@
             }
           ]
         },
-        "maison": "SYL 09 l.67 ne dit pas ce qui a tué le loup : un Test de Pistage ou de Survie en extérieur Intermédiaire (+0) l’apprend, une rumeur ; l’échec épuise le groupe en vain, un État Exténué chacun. Valeurs maison révisables."
+        "maison": "SYL 09 l.65 ne dit pas ce qui a tué le loup : un Test de Pistage ou de Survie en extérieur Intermédiaire (+0) l’apprend, une rumeur ; l’échec épuise le groupe en vain, un État Exténué chacun. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -72006,7 +72006,7 @@
             "etapes": []
           }
         },
-        "maison": "SYL 09 l.68 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
+        "maison": "SYL 09 l.66 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 3,
@@ -72040,7 +72040,7 @@
             ]
           }
         },
-        "maison": "SYL 09 l.69 : les nouvelles de la route sont l’une des rumeurs qui courent. Valeur maison révisable."
+        "maison": "SYL 09 l.67 : les nouvelles de la route sont l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 4,
@@ -72240,7 +72240,7 @@
             }
           }
         },
-        "maison": "SYL 09 l.72 : le carrosse et ses six chevaliers ne s’arrêtent pas ; qui rate son Test d’Esquive Accessible (+20) est renversé, 1d10 Blessures. Valeurs maison révisables."
+        "maison": "SYL 09 l.70 : le carrosse et ses six chevaliers ne s’arrêtent pas ; qui rate son Test d’Esquive Accessible (+20) est renversé, 1d10 Blessures. Valeurs maison révisables."
       },
       {
         "min": 7,
@@ -72297,7 +72297,7 @@
             "etapes": []
           }
         },
-        "maison": "SYL 09 l.73 ne chiffre pas la Difficulté du Test de Savoir (Sylvanie) : Intermédiaire (+0) ; qui comprend le rite sait ce que ces villageois redoutent, une rumeur. Valeurs maison révisables."
+        "maison": "SYL 09 l.71 ne chiffre pas la Difficulté du Test de Savoir (Sylvanie) : Intermédiaire (+0) ; qui comprend le rite sait ce que ces villageois redoutent, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -72366,7 +72366,7 @@
             }
           ]
         },
-        "maison": "SYL 09 l.74 : ces mutants craignent tout le monde ; un Test de Charme Complexe (-10) leur fait dire ce qui les attire à Drakenhof, une rumeur. Valeurs maison révisables."
+        "maison": "SYL 09 l.72 : ces mutants craignent tout le monde ; un Test de Charme Complexe (-10) leur fait dire ce qui les attire à Drakenhof, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -72498,7 +72498,7 @@
             }
           ]
         },
-        "maison": "SYL 09 l.76 : une pistole les renvoie ; les écarter demande un Test d’Intimidation ou de Charme Intermédiaire (+0), sinon la faim l’emporte, et 1d3+1 d’entre eux, déjà goules, attaquent. Valeurs maison révisables."
+        "maison": "SYL 09 l.74 : une pistole les renvoie ; les écarter demande un Test d’Intimidation ou de Charme Intermédiaire (+0), sinon la faim l’emporte, et 1d3+1 d’entre eux, déjà goules, attaquent. Valeurs maison révisables."
       }
     ]
   },
@@ -72510,7 +72510,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.75"
+      "note": "SYL 09 l.73"
     },
     "entries": [
       {
@@ -72708,7 +72708,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.144"
+      "note": "SYL 09 l.142"
     },
     "die": {
       "n": 1,
@@ -72791,7 +72791,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.134-145"
+      "note": "SYL 09 l.132-143"
     },
     "die": {
       "n": 1,
@@ -73053,7 +73053,7 @@
             ]
           }
         },
-        "maison": "SYL 09 l.141 laisse le choix du monstre : la pieuvre des tourbières, que le livre nomme en premier. Valeur maison révisable."
+        "maison": "SYL 09 l.139 laisse le choix du monstre : la pieuvre des tourbières, que le livre nomme en premier. Valeur maison révisable."
       },
       {
         "min": 7,
@@ -73128,7 +73128,7 @@
             }
           }
         },
-        "maison": "SYL 09 l.142 : convaincre deux équipages méfiants demande un Test de Charme ou d’Intimidation Intermédiaire (+0) ; l’échec confirme l’embuscade qu’ils redoutaient, et 1d3+3 bateliers attaquent. Valeurs maison révisables."
+        "maison": "SYL 09 l.140 : convaincre deux équipages méfiants demande un Test de Charme ou d’Intimidation Intermédiaire (+0) ; l’échec confirme l’embuscade qu’ils redoutaient, et 1d3+3 bateliers attaquent. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -74754,7 +74754,7 @@
             }
           ]
         },
-        "maison": "SYL 11 l.44 : le prêtre de Bylorak indique le village voisin, un repas et un État Exténué de moins pour chacun ; qui est voué à un dieu et fait la paix avec celui des marais au sanctuaire y perd un Point de Péché, comme à l’autel de SYL 09 l.75. Valeurs maison révisables."
+        "maison": "SYL 11 l.44 : le prêtre de Bylorak indique le village voisin, un repas et un État Exténué de moins pour chacun ; qui est voué à un dieu et fait la paix avec celui des marais au sanctuaire y perd un Point de Péché, comme à l’autel de SYL 09 l.73. Valeurs maison révisables."
       }
     ]
   },
@@ -83023,7 +83023,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 36,
-      "note": "HEPG 09 l.139-150"
+      "note": "HEPG 09 l.137-148"
     },
     "entries": [
       {

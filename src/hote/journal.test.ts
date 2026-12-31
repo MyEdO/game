@@ -1117,7 +1117,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
   });
 });
 
-describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.166-172, l.194 ; EDOC 052 l.75)', () => {
+describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.166-172, l.194 ; EDOC 052 l.73)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const disease = 'Infection de test';
   const vers = 'Purulence de test';

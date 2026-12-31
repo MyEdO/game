@@ -25,7 +25,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * PILONNAGE INDIRECT (« Viser une CASE ») — AA 78 l.35-37 / ADE II : une pièce à TIR INDIRECT (mortier,
+ * PILONNAGE INDIRECT (« Viser une CASE ») — AA 78 l.33-35 / ADE II : une pièce à TIR INDIRECT (mortier,
  * catapulte — « arc élevé », `desc` AA : « projeter des explosifs par-dessus les murs ») vise un POINT au
  * sol (pas forcément un combattant) ; son Atout Explosion/Tir de zone frappe alors qui se trouve dans le
  * rayon AUTOUR de cette case. RÉUTILISE le résolveur d'aire UNIQUE `resolveWeaponArea` (partagé avec le tir

@@ -88,7 +88,7 @@ const TRAVERSEE = 'boulet-traverse-une-file';
 export const GENRES_D_ETAPE = [SOUFFLE, 'esquiveDuJet'] as const;
 
 /** Un tir à juger ou à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
- *  INDIRECT (« viser une case », AA 78 l.35/37 : mortier/catapulte à arc élevé visent un POINT au sol). */
+ *  INDIRECT (« viser une case », AA 78 l.33/35 : mortier/catapulte à arc élevé visent un POINT au sol). */
 export interface TirEnAire {
   attacker: Combatant;
   /** Cible primaire — celle qui a encaissé la touche directe (tir individuel/bordée), EXCLUE de l'aire.

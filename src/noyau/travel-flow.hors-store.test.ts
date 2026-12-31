@@ -220,7 +220,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     expect(meteo.table!.mod ?? 0).toBe(0);
   });
 
-  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 052 l.17-21)', () => {
+  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 052 l.17)', () => {
     seedBattleRng(1);
     const carte: WorldMap = {
       ...map({ km: 12, perilDie: 0, region: { id: regionDeTest('fief') } }),
@@ -742,7 +742,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// #341, #7490 : l'épreuve de traversée d'un temps (Neige EDOC 052 l.39, Blizzard EDOC 052 l.80) à l'ouverture de l'Étape, distincte de
+// #341, #7490 : l'épreuve de traversée d'un temps (Neige EDOC 052 l.37, Blizzard EDOC 052 l.78) à l'ouverture de l'Étape, distincte de
 // l'Exposition de fin d'Étape ; et le détail des modificateurs sur les rangées de bande d'Activité.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’Étape', () => {
@@ -758,7 +758,7 @@ describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’�
     const step = ouvrirLEpreuve('neige');
     expect(step.participants?.map((p) => p.id)).toEqual(['h1', 'h2']);
     const enjeu = step.stake!;
-    expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (EDOC 052 l.39)
+    expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (EDOC 052 l.37)
     const p0 = step.participants![0];
     expect(p0.target).toBe(Math.min(99, p0.base! + 20));
     expect(p0.difficulty).toBe('accessible');
@@ -797,7 +797,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
     expect(cartoPart.teste).toEqual({ skill: { id: 'metier', spec: 'cartographe' } });
     expect(outPart.mods?.filter((m) => m.ref?.category === 'weatherConditions').map((m) => m.value)).toEqual([-20]); // Plein air -20 (EDOC 053 l.15)
-    expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 052 l.35, carac Dex
+    expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 052 l.33, carac Dex
   });
 
   /** #1153 L2bis (sonde du juge B3) : la rangée batch monte sa ligne par le MONTEUR — un `mods` posé
@@ -1405,7 +1405,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   /** Les rangées du nœud telles qu'elles se valident, jets compris. */
   let rangeesDuNoeud: readonly BatchParticipant[] = [];
   /** Le nœud au slot, le jour en pile derrière sa Rencontre, devant `reste` : la seule fin d'Étape le jour de l'arrivée,
-   *  rien un jour sans arrivée, où l'Étape tient (EDOC 048 l.9, EDOC 052 l.43) ; joué jusqu'à sa clôture, le jour se dénoue. */
+   *  rien un jour sans arrivée, où l'Étape tient (EDOC 048 l.9, EDOC 052 l.41) ; joué jusqu'à sa clôture, le jour se dénoue. */
   const jouerLeNoeud = (cas: string, etape: string, reste: readonly string[]) => {
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `le nœud tient le slot (${cas}, ${etat()})`).toBe(etape);
     const jour = get().suspendedCascades.map((c) => [c.purpose, c.participants.slice(c.cursor).map((st) => st.kind)]);
@@ -1685,7 +1685,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     expect(meteos.map((m) => m.reste), 'le modificateur est servi une fois : effacé par la Météo qui le lit').toEqual([undefined, undefined, undefined]);
   });
 
-  it('le modificateur s’ajoute au décalage de la région de la route : −20 puis +20, borné à la table (EDOC 052 l.17-21, EDOC 054 l.51)', () => {
+  it('le modificateur s’ajoute au décalage de la région de la route : −20 puis +20, borné à la table (EDOC 052 l.17, EDOC 054 l.51)', () => {
     partir(200, {
       ...map({ km: 200, perilDie: 0, region: { id: regionDeTest('sud') } }),
       regions: [{ id: regionDeTest('sud'), label: 'Sud', decalageMeteo: -20, provenanceDuDecalage: { maison: 'fixture' } }],
@@ -1906,7 +1906,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       expect(bande.rangees, 'Bert pratique sa Compétence').toEqual([['b', 'pratiquer-competence:pistage']]);
     });
 
-    for (const [choix, attendues] of [['renoncer', ['a', 'b']], ['plein-air', []]] as const) it(`Activité supplémentaire « ${choix} » sous la Pluie : les Expositions de fin d’Étape le lisent ; EDOC 052 l.43, EDOC 053 l.15`, () => {
+    for (const [choix, attendues] of [['renoncer', ['a', 'b']], ['plein-air', []]] as const) it(`Activité supplémentaire « ${choix} » sous la Pluie : les Expositions de fin d’Étape le lisent ; EDOC 052 l.41, EDOC 053 l.15`, () => {
       reglerLaPartie('voyage-attraper-froid', true);
       onTestFinished(() => retablirLaPartie('voyage-attraper-froid'));
       partir([
@@ -2630,7 +2630,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       expect(expositions(), 'Beau temps : aucun Test d’Exposition').toEqual([]);
     });
 
-    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, hors de l’abri, à la Difficulté nue de la Pluie ; EDOC 052 l.43', () => {
+    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, hors de l’abri, à la Difficulté nue de la Pluie ; EDOC 052 l.41', () => {
       reglerLaPartie('voyage-attraper-froid', true);
       jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], orders);
       expect(expositions()).toEqual([['a', 'intermediaire']]);
@@ -2661,7 +2661,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     expect(expositions()).toEqual([]);
   });
 
-  describe('le chercheur rate son Test d’Exposition sous la Pluie, en saison froide : le rhume suit l’option « Attraper froid » ; EDOC 052 l.45', () => {
+  describe('le chercheur rate son Test d’Exposition sous la Pluie, en saison froide : le rhume suit l’option « Attraper froid » ; EDOC 052 l.43', () => {
     beforeEach(() => { setCadence('manuel'); setDesFixes(true); });
     afterEach(() => resetDesFixes());
     /** Le dé du Test d'Exposition tombe à 100 ; tout autre dé suit le jet. */

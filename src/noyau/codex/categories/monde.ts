@@ -125,7 +125,7 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
     ...(n.apporte?.entretien ? [tr('codex.fiche.entretienDuNiveau')] : []),
   ].join(' · ');
 }
-/** Des hommes d'armes et leur qualité. MSRC 40 l.269-274 */
+/** Des hommes d'armes et leur qualité. MSRC 40 l.267-272 */
 const troupeEnClair = (t: z.output<typeof troupeSchema>): string => `${t.effectif} (${libelleDeValeur(troupeSchema.shape.qualite, t.qualite)})`;
 
 /** Ce que le Spécial `sp` d'un jeu de taverne change pour qui possède son Talent. NADJ 55 l.9 ; NADJ 60 l.19 ; NADJ 62 l.9 */

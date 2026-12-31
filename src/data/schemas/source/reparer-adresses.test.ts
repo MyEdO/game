@@ -238,6 +238,16 @@ describe('réparation d’adresse — un défaut d’extraction corrigé à la m
     });
   });
 
+  it('RETOUCHÉE : deux paragraphes recollés en un ; l’adresse couvre le paragraphe réuni', () => {
+    const reunis = [{ id: 'terreur', label: 'Terreur', descRef: adresse([findRuns(V1, normText(`${P1}\n\n${P2}`))]) }];
+    surCorrection(CHAPITRE_V1.replace(`${P1}\n\n${P2}`, `${P1} ${P2}`), (jouer, racine) => {
+      expect(jouer().cassees.map((c) => [c.id, c.verdict])).toEqual([['terreur', 'RETOUCHÉE']]);
+      const applique = jouer(true);
+      expect([applique.ecrits, applique.echecs, applique.restantes]).toEqual([1, [], []]);
+      expect(texteRendu(racine, 'terreur')).toBe(`${P1} ${P2}`);
+    }, reunis);
+  });
+
   it('deux entrées qui partagent une adresse se recalent ensemble', () => {
     const jumelles = ['terreur', 'terreur-5e'].map((id) => ({ id, label: id, descRef: REF_BLOCS }));
     surCorrection(CHAPITRE_DEPLACE, (jouer, racine) => {

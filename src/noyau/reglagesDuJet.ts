@@ -68,7 +68,7 @@ export interface ReglagesDuJet {
     localisationDuCritique: HitLocation;
     /** `null` : l'arme par défaut du loadout actif. */
     arme: IdDArme | null;
-    /** AA 48 l.59-67 */
+    /** AA 48 l.57-65 */
     atoutOptionnel: IdDAtoutOptionnel;
     /** LDB 10 l.763-769 */
     deuxArmes: boolean;

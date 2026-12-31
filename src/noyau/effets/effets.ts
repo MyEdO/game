@@ -510,7 +510,7 @@ export function refusDOuvrirLeFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: 
 }
 
 /** Joue `flow` sous le héros `referent`, pour toute sa compagnie, dans la séquence en cours, `plus` : l'Activité qui le joue et l'issue du Test dont il est la suite ; le refus d'ouvrir s'écrit à
- *  l'étape. Sans `referent`, rien ne se joue. EDOC 050 l.9, EDOC 052 l.39 ; ADE II 29 l.206-207 */
+ *  l'étape. Sans `referent`, rien ne se joue. EDOC 050 l.9, EDOC 052 l.37 ; ADE II 29 l.206-207 */
 export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combatant | undefined, flow: Flow, label: string, { issue, ...plus }: Pick<PorteurDuFlow, 'activite' | 'activiteDuTest'> & { issue?: IssueDeTest } = {}): { applique: Applique } {
   if (!referent) return { applique: [] };
   const refus = refusDOuvrirLeFlow(get(), flow, referent.id);

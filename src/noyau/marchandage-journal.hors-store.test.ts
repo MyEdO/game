@@ -1,7 +1,7 @@
 /**
  * Le Marchandage au journal (#4574) : sa validation écrit ce que son étape annonçait (`prixDuMarchandage`), le prix et la
- * méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 40 l.124 ; MDG 81 l.29 ;
- * EDO 09 l.67
+ * méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 40 l.122 ; MDG 81 l.29 ;
+ * EDO 09 l.65
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -184,7 +184,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
   });
 });
 
-describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son argent (MSRC 40 l.130-156)', () => {
+describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son argent (MSRC 40 l.128-154)', () => {
   /** MUTATION : créditer sans allocation, aucun argent (`decisionDeVenteALaHalle`, landMarketFlow.ts). I-L6.1 (#6869) */
   it('C10-b — vente à la halle : le chargement sorti du convoi, puis l’argent de chaque héros crédité par tête', () => {
     const H = marchandeur(45);
@@ -226,7 +226,7 @@ const MARCHES = [
   },
 ] as const;
 
-describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix que le Marchandage a fait (MSRC 40 l.124 ; MDG 81 l.29)', () => {
+describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix que le Marchandage a fait (MSRC 40 l.122 ; MDG 81 l.29)', () => {
   for (const marche of MARCHES) {
     it(`${marche.nom} : Marchandage perdu, la bourse un écu sous le prix plein — exactement un fait de prix, +10 % à l’achat`, () => {
       marche.poser(marchandeur(45));
@@ -258,7 +258,7 @@ function auDepartDuBillet(groupe: Combatant[]): void {
   get().chargerLeProjet({ scenes: projet.scenes, entryId: depart.id, worldMap: projet.worldMap, projet });
 }
 
-describe('Billet marchandé — son prix n’a qu’une voix, le paiement du passage (EDO 09 l.67)', () => {
+describe('Billet marchandé — son prix n’a qu’une voix, le paiement du passage (EDO 09 l.65)', () => {
   it('la validation n’écrit aucun prix ; le départ paie le billet marchandé, dit une fois', () => {
     const H = marchandeur();
     auDepartDuBillet([H]);

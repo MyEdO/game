@@ -175,7 +175,7 @@ describe('#1007 — sonde du juge : les 6 divergences mesurées (BFM 4 / BE 3 / 
   });
 });
 
-describe('Bâton de nightelm (HEPG 09 l.184)', () => {
+describe('Bâton de nightelm (HEPG 09 l.182)', () => {
   const porteur = (over: Partial<Combatant> = {}) => mk({ id: 't', items: [itemFromTrappingById('baton-de-nightelm', idsDeTest)!], ...over });
   const contre = (c: Combatant, sort: Parameters<typeof spellDRModFor>[3]) => spellDRModFor(c, undefined, undefined, sort);
 

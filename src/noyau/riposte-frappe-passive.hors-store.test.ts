@@ -195,7 +195,7 @@ const blessures = (w: Weapon, dr = 4, roll = 12): number =>
   resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, {}).woundsLost!;
 
 describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () => {
-  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 48 l.59-67, AA 57 l.33)', () => {
+  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 48 l.57-65, AA 57 l.33)', () => {
     setRule('combat-aa-armement', true);
     onTestFinished(() => resetRule('combat-aa-armement'));
     const hache = weaponFromItem(itemFromTrappingById('hache-d-armes', idsDeTest)!, 'main');

@@ -530,7 +530,7 @@ describe('Le reste', () => {
     expect([nu[0], nu[1] > 0, doue[1] === 2 * doue[0] && doue[0] > 0]).toEqual([0, true, true]);
   });
   const filtre = (b: Banc) => (sort(b, 'invitation-de-vanhel-a-la-danse-macabre').target as { affects: Condition }).affects;
-  it.each(['squelette', 'zombie'] as const)('Invitation de Vanhel : chaque mort, et lui seul, se relève, %s, au camp du lanceur, corrompu d’un point par 100 mètres (AU2 05 l.205)', (id) => {
+  it.each(['squelette', 'zombie'] as const)('Invitation de Vanhel : chaque mort, et lui seul, se relève, %s, au camp du lanceur, corrompu d’un point par 100 mètres (AU2 05 l.203)', (id) => {
     const mort = (x: string, ou: number, plus: object = {}) => pion(x, 'ennemis', ou, { dead: true, deces: { genre: 'maladie' }, groups: ['vivant'], wounds: { ...blessuresDeBase(10), current: 0 }, ...plus } as never);
     const joue = (tranches: number) => {
       const b = ouvrir('4e', [mage(), mort('a', 8), mort('b', 12), loin()]);

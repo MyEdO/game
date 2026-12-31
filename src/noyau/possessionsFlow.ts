@@ -162,7 +162,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  // ADE3 70 l.49 ; VDM 83 l.15 ; MyEdO/game#7465
+  // ADE3 70 l.47 ; VDM 83 l.15 ; MyEdO/game#7465
   abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
@@ -454,7 +454,7 @@ export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: stri
 }
 
 /** La bête `uid` perd le Trait appris `traitId` ; celui que l'harmonie apprend (`harmonie` du Trait) la remet à son premier
- *  jour. ADE3 70 l.7, l.19 */
+ *  jour. ADE3 70 l.7, l.17 */
 export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: string): void {
   const parHarmonie = entreeDe('traits', traitId, get().catalogue)?.harmonie !== undefined;
   set((s) => ({

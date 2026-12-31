@@ -1,4 +1,4 @@
-/** Les quinze préparations du Zoo impérial, jouées par le noyau. ZI 47 l.93-271 ; LDB 62 l.103 */
+/** Les quinze préparations du Zoo impérial, jouées par le noyau. ZI 47 l.93-269 ; LDB 62 l.103 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -85,7 +85,7 @@ describe('Remède de Lurek (ZI 47 l.103)', () => {
   });
 });
 
-describe('Camouflarbre (ZI 47 l.146-150)', () => {
+describe('Camouflarbre (ZI 47 l.144-148)', () => {
   const discretion = (banc: Banc) => (lu(banc).activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'testMod' ? [o.amount] : [])));
   it('tout le corps : +40 et la dose entière', () => {
     const banc = enPaix(['camouflarbre']);
@@ -100,7 +100,7 @@ describe('Camouflarbre (ZI 47 l.146-150)', () => {
   });
 });
 
-describe('Dernier souffle (ZI 47 l.157)', () => {
+describe('Dernier souffle (ZI 47 l.155)', () => {
   const chose = (voie: string) => {
     const banc = auCombat(['dernier-souffle']);
     prendre(banc, 'dernier-souffle-0', 1, { voie: () => voie });
@@ -119,7 +119,7 @@ describe('Dernier souffle (ZI 47 l.157)', () => {
   });
 });
 
-describe('Esprit clair (ZI 47 l.164-166)', () => {
+describe('Esprit clair (ZI 47 l.162-164)', () => {
   it('donne À sang-froid et garde l’État Surpris à son premier retrait', () => {
     const banc = enPaix(['esprit-clair']);
     prendre(banc, 'esprit-clair-0');
@@ -133,7 +133,7 @@ describe('Esprit clair (ZI 47 l.164-166)', () => {
   });
 });
 
-describe('Feu de Carroburg (ZI 47 l.177)', () => {
+describe('Feu de Carroburg (ZI 47 l.175)', () => {
   const souffle = entreeDe('maneuvers', 'souffle', cat)!;
   it('le souffle offert ne coûte aucun Avantage, puis l’effet tombe et la Résistance ratée enflamme', () => {
     for (const [jet, flammes] of [[96, { 'en-flammes': 1 }], [1, {}]] as const) {
@@ -166,14 +166,14 @@ describe('les flasques qui se lancent', () => {
     const e = lu(lancer('bombe-incendiaire'), 'e');
     expect([etats(e)['en-flammes'], verrou(e)]).toEqual([3, false]);
   });
-  it('le feu liquide aussi, que rien n’éteint pendant 3 Rounds (ZI 47 l.187)', () => {
+  it('le feu liquide aussi, que rien n’éteint pendant 3 Rounds (ZI 47 l.185)', () => {
     const e = lu(lancer('feu-liquide'), 'e');
     expect([etats(e)['en-flammes'], verrou(e), e.activeEffects!.find((a) => a.etatRetenu)!.duration]).toEqual([3, true, { scale: 'rounds', left: 3 }]);
   });
   it('l’acide de troll blesse de 9 (ZI 47 l.126-128)', () => expect(lu(lancer('acide-de-troll'), 'e').wounds.current).toBeLessThan(20));
 });
 
-describe('Fléau de la sorcière (ZI 47 l.198-200)', () => {
+describe('Fléau de la sorcière (ZI 47 l.196-198)', () => {
   it('chaque dose de plus ajoute 1 à l’Indice et une heure à toutes', () => {
     const banc = enPaix(['fleau-de-la-sorciere', 'fleau-de-la-sorciere', 'fleau-de-la-sorciere']);
     const mesure = () => [trait(banc, 'resistance-a-la-magie')?.value, [...new Set(minutesRestantes(lu(banc)))]];
@@ -192,7 +192,7 @@ describe('Fléau de la sorcière (ZI 47 l.198-200)', () => {
   });
 });
 
-describe('Furie du preyton (ZI 47 l.205)', () => {
+describe('Furie du preyton (ZI 47 l.203)', () => {
   const furieux = (banc: Banc) => (lu(banc).psychState ?? []).some((p) => p.type === 'frenesie');
   it.each([['4e', cat], ['5e', catalogueDuJeu5e()]] as const)('en %s, rien ne calme la Frénésie avant 1d10 Rounds, puis elle Exténue', (_coeur, catalogue) => {
     const banc = auCombat(['furie-du-preyton'], {}, catalogue);
@@ -205,7 +205,7 @@ describe('Furie du preyton (ZI 47 l.205)', () => {
   });
 });
 
-describe('Liqueur de serpent du prophète (ZI 47 l.211)', () => {
+describe('Liqueur de serpent du prophète (ZI 47 l.209)', () => {
   const requete = { skill: { id: 'calme' } } as const;
   it('réussie, un point de Chance inverse un Test raté pendant une heure ; sans Chance, rien', () => {
     const banc = enPaix(['liqueur-de-serpent-du-prophete'], { fortune: 2 } as never);
@@ -221,7 +221,7 @@ describe('Liqueur de serpent du prophète (ZI 47 l.211)', () => {
   });
 });
 
-describe('Malveillance (ZI 47 l.219)', () => {
+describe('Malveillance (ZI 47 l.217)', () => {
   it('réussie, Sang corrosif 3+DR Rounds ; ratée, deux Empoisonné', () => {
     const [reussie, ratee] = [1, 96].map((jet) => { const banc = auCombat(['malveillance']); prendre(banc, 'malveillance-0', jet); return banc; });
     const duree = lu(reussie).activeEffects!.find((e) => e.grantedTrait)!.duration as { left: number };
@@ -238,7 +238,7 @@ describe('Malveillance (ZI 47 l.219)', () => {
   });
 });
 
-describe('Razorflamme (ZI 47 l.252-254)', () => {
+describe('Razorflamme (ZI 47 l.250-252)', () => {
   const magique = (banc: Banc) => lu(banc).weapons[0].qualities!.some((q) => q.id === 'magique');
   /** Le héros hors combat, `arme` en main et la razorflamme au sac. */
   const tenant = (arme: string): Banc => {
@@ -264,7 +264,7 @@ describe('Razorflamme (ZI 47 l.252-254)', () => {
   });
 });
 
-describe('Sang-douleur (ZI 47 l.260-262)', () => {
+describe('Sang-douleur (ZI 47 l.258-260)', () => {
   it.each(['potion', 'cru'] as const)('sous forme %s, Insensible à la douleur une heure', (forme) => {
     const banc = enPaix(['sang-douleur']);
     prendre(banc, 'sang-douleur-0', 1, { forme });
@@ -272,7 +272,7 @@ describe('Sang-douleur (ZI 47 l.260-262)', () => {
   });
 });
 
-describe('Sang de la mer (ZI 47 l.271)', () => {
+describe('Sang de la mer (ZI 47 l.269)', () => {
   it('3 Empoisonné, le Bonus d’Endurance en Blessures, et la Régénération tant que le poison dure', () => {
     const banc = auCombat(['sang-de-la-mer'], { wounds: blessuresDeBase(20, 5) });
     prendre(banc, 'sang-de-la-mer-0');

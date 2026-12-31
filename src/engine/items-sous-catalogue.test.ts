@@ -116,7 +116,7 @@ const ARME = 'arme-privee-a-profils';
 const ARMEMENT_AA = 'combat-aa-armement';
 const registre = catalogueDeTest({
   'reglesOptionnelles.json': [
-    { id: ARMEMENT_AA, type: 'reglesOptionnelles', label: 'Armement de test', group: 'Combat', kind: 'flag', default: false, citation: 'AA 48 l.53-67', source: SOURCE_REVISEE },
+    { id: ARMEMENT_AA, type: 'reglesOptionnelles', label: 'Armement de test', group: 'Combat', kind: 'flag', default: false, citation: 'AA 48 l.51-65', source: SOURCE_REVISEE },
   ],
   'qualities.json': ['imprimee-a', 'imprimee-b', 'revisee-a', 'revisee-b'].map<NonNullable<LivreDeTest['qualities.json']>[number]>((id) => ({
     id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de la fixture.', source: SOURCE,

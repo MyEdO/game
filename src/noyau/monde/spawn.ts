@@ -871,7 +871,7 @@ function equiperDeLInventaire(
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);
-    // ZI 44 l.55.
+    // ZI 44 l.53.
     const panoplie = c.loadouts?.find((set) => set.main === armeDEquipe.uid);
     if (panoplie) loadoutSetActive(c, panoplie.id);
   }

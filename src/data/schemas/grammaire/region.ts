@@ -15,9 +15,9 @@ import { LIEUX_DE_LA_CARTE, provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from
 import { etendueDeRegionSchema } from './etablissement';
 import { exigerLesProvenances } from './document';
 
-/** Le décalage du jet de météo d'étape d'une région. EDOC 052 l.17-21 */
+/** Le décalage du jet de météo d'étape d'une région. EDOC 052 l.17 */
 export const decalageMeteoSchema = z.int().refine((v) => v === 0 || (Math.abs(v) >= 10 && Math.abs(v) <= 30),
-  { error: 'le décalage de météo vaut 0, ou de +10 à +30 au nord, ou de −30 à −10 au sud (EDOC 052 l.17-21).' });
+  { error: 'le décalage de météo vaut 0, ou de +10 à +30 au nord, ou de −30 à −10 au sud (EDOC 052 l.17).' });
 
 /** Les valeurs de scénario d'une région, chacune avec sa provenance exigée (doctrine #1993). */
 const provenancesExigees = exigerLesProvenances([

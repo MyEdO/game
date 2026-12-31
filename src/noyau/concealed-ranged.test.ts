@@ -13,7 +13,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 
 /**
  * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : la pénombre (LDB 14 l.75), le temps
- * (EDOC 052 l.31, l.35, l.80 ; LDB 14 l.76) et la visibilité (MDG 63 l.74-83), sommés sous le plafond (LDB 14 l.93).
+ * (EDOC 052 l.29, l.33, l.78 ; LDB 14 l.76) et la visibilité (MDG 63 l.74-83), sommés sous le plafond (LDB 14 l.93).
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
@@ -62,7 +62,7 @@ describe('Exemple RAW LDB 14 l.93 — « le Test devient simplement Très Diffic
   });
 });
 
-describe('Temps du lieu au tir et en mêlée (EDOC 052 l.31, l.35, l.80 ; LDB 14 l.76)', () => {
+describe('Temps du lieu au tir et en mêlée (EDOC 052 l.29, l.33, l.78 ; LDB 14 l.76)', () => {
   it('une scène de pluie sous un jour de pluie diluvienne ne compte qu’UN temps au tir : celui du jour', () => {
     const { env } = envDe({ scene: scene({ meteo: { temps: { id: 'pluie' } } }), travelPlan: voyageSous('pluie-diluvienne') });
     expect(negatives(env)).toEqual([[refDeRegle('tir-sous-la-pluie-diluvienne'), ligneDeValeur('tir-sous-la-pluie-diluvienne', 'pluie-diluvienne', undefined, CAT)!.value]]);
@@ -70,7 +70,7 @@ describe('Temps du lieu au tir et en mêlée (EDOC 052 l.31, l.35, l.80 ; LDB 14
   it('pluie authorée hors voyage → son modificateur de tir', () => {
     expect(negatives(envDe({ scene: scene({ meteo: { temps: { id: 'pluie' } } }) }).env)).toEqual([[refDeRegle('tir-sous-la-pluie'), ligneDeValeur('tir-sous-la-pluie', 'pluie', undefined, CAT)!.value]]);
   });
-  it('pluie diluvienne : aucune ligne en mêlée (EDOC 052 l.35 ne règle que le tir)', () => {
+  it('pluie diluvienne : aucune ligne en mêlée (EDOC 052 l.33 ne règle que le tir)', () => {
     expect(negatives(envDe({ scene: scene({ meteo: { temps: { id: 'pluie-diluvienne' } } }), weapon: sword }).env)).toEqual([]);
   });
   it('blizzard : tir impossible (l.127), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {

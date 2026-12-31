@@ -920,7 +920,7 @@ export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; la
 
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
  *  (`rayonDuDisque`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
- *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.381 */
+ *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.379 */
 export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): Extract<FormeDeZdE, { kind: 'ligne' }> =>
   ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
 
@@ -972,7 +972,7 @@ export function formeDeLaZdE(
 
 /** Portée de la visée d'une ZdE en cases, en Chebyshev depuis le lanceur, après `pasDePortee` pas de Surincantation de
  *  Portée : la longueur d'une ligne, dont la visée ne donne que la direction, Portée « Vous » comprise ; sinon la Portée
- *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+ *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.379 */
 export function porteeDeLaVisee(
   forme: FormeDeZdE | null, spell: Pick<SortDeContact, 'range' | 'famille' | 'contactALaMain'> & AuxValeursInitiales, caster: Combatant, pasDePortee: number, echelle: Echelle,
   cat: Catalogue = catalogueDuProcessus(),
@@ -1686,7 +1686,7 @@ export interface SortSubi { domain?: { id: string }; famille?: SpellLike['famill
 
 type OpDeResistance = Extract<GameOp, { op: 'incomingSpellDRMod' }>;
 
-/** Les `domaines` et `familles` d'`incomingSpellDRMod` couvrent-ils le Sort subi ? Sans eux, tout Sort. HEPG 09 l.184 */
+/** Les `domaines` et `familles` d'`incomingSpellDRMod` couvrent-ils le Sort subi ? Sans eux, tout Sort. HEPG 09 l.182 */
 function viseLeSort({ domains: domaines, familles }: OpDeResistance, sort: SortSubi | undefined): boolean {
   if (!domaines && !familles) return true;
   return !!domaines?.some((id) => id === sort?.domain?.id) || (sort?.famille !== undefined && !!familles?.some((f) => f === sort.famille));
@@ -1695,7 +1695,7 @@ function viseLeSort({ domains: domaines, familles }: OpDeResistance, sort: SortS
 /** L'op affaiblit-elle le Sort `sort` contre sa cible, plutôt qu'à son Test (`auTest`) ? */
 const affaiblitContreLaCible = (op: OpDeResistance, sort: SortSubi | undefined): boolean => !op.auTest && viseLeSort(op, sort);
 
-/** Le modificateur de DR le plus fort parmi les objets qui servent `c`. HEPG 09 l.184 */
+/** Le modificateur de DR le plus fort parmi les objets qui servent `c`. HEPG 09 l.182 */
 function objetSpellDRMod(c: Combatant, cat: Catalogue, sort: SortSubi | undefined): number {
   return (c.items ?? []).filter((it) => sertAuPorteur(c, it, cat)).flatMap(passifsDeLaFiche).reduce((fort, op) =>
     (op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(op, sort) ? Math.min(fort, valeurSansTirage(op.amount, c, cat)) : fort), 0);
@@ -1799,11 +1799,11 @@ export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired' | 'resistance'
 export interface PorteeDuSort extends Pick<CastResult, 'cast' | 'sl' | 'niRequired' | 'resistance' | 'sansTest' | 'puissanceTotale'> {
   zoneTalentMod: number;
   cibles: readonly string[];
-  /** Le Sort, au Domaine où il est lancé. HEPG 09 l.184 */
+  /** Le Sort, au Domaine où il est lancé. HEPG 09 l.182 */
   subi: SortSubi;
 }
 
-/** La portée du lancement du Sort `subi` sur `cibles`. LDB 10 l.1022 ; HEPG 09 l.184 */
+/** La portée du lancement du Sort `subi` sur `cibles`. LDB 10 l.1022 ; HEPG 09 l.182 */
 export const porteeDuLancement = ({ cast, sl, niRequired, resistance, sansTest, puissanceTotale }: CastResult, cibles: readonly Combatant[], cat: Catalogue, subi: SortSubi): PorteeDuSort =>
   ({ cast, sl, niRequired, resistance, sansTest, puissanceTotale, zoneTalentMod: zoneTalentSpellDRMod(cibles, cat, subi), cibles: cibles.map((t) => t.id), subi });
 
@@ -2102,7 +2102,7 @@ export function blessuresDuProjectile(caster: Combatant, target: Combatant, spel
   const tb = spellDmg?.ignoreBE ? 0 : bonusContreLesDegats(target, cat, source);
   const { types } = source;
   const ignores = Math.max(domainMissileMods(target, subi, loc, totalAP, cat).apIgnored, bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat));
-  const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - ignores) }, types, cat); // HEPG 09 l.82-85
+  const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - ignores) }, types, cat); // HEPG 09 l.80-83
   const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), source, cat);
   return sansBlessure || incomingDamageNullified(target, source, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degats - (tb + ap)), cat, spell.id);
 }

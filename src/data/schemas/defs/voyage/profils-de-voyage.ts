@@ -62,7 +62,7 @@ const doc = document(
     saisons: refs('saisonDeMeteo', { min: 1 }),
     /** Celles de `saisons` où l'on part en expédition ; absent : toutes (`enSaison`, `src/noyau/tourDeCampagne/conduite.ts`). Lustria 83 l.21 */
     saisonsPropices: refs('saisonDeMeteo', { min: 1 }).optional(),
-    /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 052 l.17-21 */
+    /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 052 l.17 */
     decalageDeLatitude: z.literal(true).optional(),
     /** Les journées d'une Étape s'y résument (`etapeResumee`, `src/noyau/worldMap.ts`) : aucun Test de camp la nuit, un Test
      *  de Faim à la fin de l'Étape, un fourrage qui nourrit pour l'Étape. Lustria 83 l.17, l.76, l.119 */
@@ -81,7 +81,7 @@ const doc = document(
     // EDOC 054 l.3-7 ; Lustria 83 l.108, l.131 ; LSS 37
     tablesDEtape: refs('table', { min: 1, sousListe: 'rencontre' }).optional(),
     /** Les tables que tire chaque jour, au lieu du dé de péril du modèle : la première dont le lieu est celui du jour.
-     *  SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 */
+     *  SYL 09 l.51-53, l.128 ; SYL 10 l.25 ; SYL 11 l.29 */
     tablesDuJour: z.array(tableDuJourSchema).min(1).optional(),
     /** Le voyage hors des routes, sous la règle optionnelle `voyage-en-pleine-nature` (`profilDuTrajet`, `src/noyau/voyageursDuTrajet.ts`).
      *  DSLF 108 ; DSLF 113 ; DSLF 118 */

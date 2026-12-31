@@ -298,11 +298,11 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     vendreALaHalle(get, set, lot.uid);
     expect(get().pendingCascade, 'le siège du monde tient la fenêtre : elle s’ouvre même sans option de pose').toBeTruthy();
     lancer(); // 1ʳᵉ tentative : le dé se LANCE (aucune pose), c'est le geste sans option
-    lancer(); // la 1ʳᵉ ayant raté sous cette graine, « Proposer la moitié » (MSRC 40 l.142) : aucun dé
+    lancer(); // la 1ʳᵉ ayant raté sous cette graine, « Proposer la moitié » (MSRC 40 l.140) : aucun dé
     lancer(); // 2ᵉ tentative (moitié du lot)
-    lancer(); // la conclusion à la Mise à prix, « Marchander » (MSRC 40 l.154) : aucun dé, le marchand figé à l'ouverture
+    lancer(); // la conclusion à la Mise à prix, « Marchander » (MSRC 40 l.152) : aucun dé, le marchand figé à l'ouverture
     lancer(); // le Marchandage, son jet de marchandeur lancé contre celui du marchand
-    lancer(); // la conclusion, « Conclure » (MSRC 40 l.154) : aucun dé
+    lancer(); // la conclusion, « Conclure » (MSRC 40 l.152) : aucun dé
     expect(get().pendingCascade).toBeNull();
     const faits = faitsDe(get().journal);
     expect(faits.flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : [])), 'la vente a bien eu lieu, sur la moitié du lot').toEqual([-20]);
@@ -316,7 +316,7 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
   });
 });
 
-describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC 40 l.142, parité portFlow)', () => {
+describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC 40 l.140, parité portFlow)', () => {
   beforeEach(() => { setDesFixes(true); });
 
   it('le dé d’acheteur OUVRE une étape de MONDE (plus aucune résolution muette au journal)', () => {
@@ -343,7 +343,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : []))).toEqual([-40]); // le lot ENTIER part
   });
 
-  it('1ʳᵉ ratée → 2ᵉ tentative sur la MOITIÉ du lot, à la MÊME Demande (MSRC 40 l.142 verbatim)', () => {
+  it('1ʳᵉ ratée → 2ᵉ tentative sur la MOITIÉ du lot, à la MÊME Demande (MSRC 40 l.140 verbatim)', () => {
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99); // > 70 → pas d'acheteur pour tout le lot
@@ -470,7 +470,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
 
 /**
  * Un pourcentage RAW n'est pas un Test. Le RAW écrit « Lancez un d100 : si le résultat est inférieur
- * ou égal au chiffre final, un acheteur est trouvé » (MSRC 40 l.142) et « Lancez 1d100 et si le
+ * ou égal au chiffre final, un acheteur est trouvé » (MSRC 40 l.140) et « Lancez 1d100 et si le
  * résultat est inférieur ou égal au nombre visé » (MDG 81 l.55) — quand il veut un Test, il écrit
  * « Test de Ragot Complexe (–10) » trois lignes plus haut, sur la même page.
  *

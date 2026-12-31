@@ -202,7 +202,7 @@ export function pnjAuPreset(
   return preset && spawnEnemy({ presetCreature: preset.creature, presetId }, id, { x: 0, y: 0 }, des, { appearance: preset.apparence, resolveTrapping }, cat);
 }
 
-/** Le vendeur de billets du preset `presetId` du narratif, sur sa fiche. EDO 09 l.67 */
+/** Le vendeur de billets du preset `presetId` du narratif, sur sa fiche. EDO 09 l.65 */
 export const vendeurAuPreset = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, presetId: string): Combatant | undefined =>
   pnjAuPreset(presetId, `vendeur-${presetId}`, presetDuNarratif(s.campaignNarratif), sourceSansDe, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue);
 

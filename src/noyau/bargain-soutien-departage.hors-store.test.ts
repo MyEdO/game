@@ -132,7 +132,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
   });
 });
 
-// ── Marché TERRESTRE (MSRC 40 l.124-128 / l.130-156) : même départage ───────────────────────────
+// ── Marché TERRESTRE (MSRC 40 l.122-126 / l.128-154) : même départage ───────────────────────────
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>
@@ -167,7 +167,7 @@ function setupLand(nue: number): Combatant {
  *  configuration où le critère de départage se voit. */
 const NUE_TERRESTRE = 40;
 
-describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 40 l.124 ; LDB 12 l.160)', () => {
+describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 40 l.122 ; LDB 12 l.160)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   it('ACHAT, DR égal : Compétence NUE sous celle du marchand → surcoût, alors que la valeur SOUTENUE la dépasse', () => {
@@ -193,7 +193,7 @@ describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 40
   });
 });
 
-// ── Marchand AMBULANT et billet (LDB 59 l.43 ; EDO 09 l.67) : l'étape de Marchandage de la cascade ─────────────
+// ── Marchand AMBULANT et billet (LDB 59 l.43 ; EDO 09 l.65) : l'étape de Marchandage de la cascade ─────────────
 
 /** L'armurier ambulant (Marchandage 45) ouvert sur un groupe donné. */
 function setupAmbulant(party: Combatant[]): void {
@@ -298,7 +298,7 @@ describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus for
     expect(etape()).toMatchObject({ actorId: aldric.id, base: 45, target: 55, support: { ids: [greta.id], bonus: 10 } });
   });
 
-  it('« Refuser le marché » consomme la tentative : le billet garde son prix plein, sans rabais (EDO 09 l.67 ; CRB 028 l.182)', () => {
+  it('« Refuser le marché » consomme la tentative : le billet garde son prix plein, sans rabais (EDO 09 l.65 ; CRB 028 l.182)', () => {
     const { etape } = aldricEtGreta();
     jeterLeMarchandage(get, 5);
     get().jetRegler('cascade', 'issue', 'refuser', etape().id);

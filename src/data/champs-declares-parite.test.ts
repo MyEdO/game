@@ -36,7 +36,7 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
     expect(armes.map((t) => `${t.id}:${t.specsSource}`)).toEqual(expect.arrayContaining(['a-distance:weaponsRanged', 'arme:weaponsMelee']));
   });
 
-  it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure et À distance (LDB 85 l.9, l.33, l.39 ; #6003), Familier lié (ADE3 70 l.47), Familier créé (VDM 83 l.155) et les trois Traits « Sans… » de son Rituel (VDM 12 l.168-170), les techniques de la danse de l’épée, les Dons de Khaine et leurs marques (HEPG 30 ; TOS 29 ; #7492), l’étreinte des Mains de Karkora (VDM 27 l.230), les cinq Traits que posent des Sorts des Vents (#6255), les deux manœuvres gagnées à l’interlude (AA 85 l.9-18, l.28-30), les Pointes de la Peau hérissée (EDOC 084 l.70), et le Sablier brisé de l’élémentaire incarné de la Mort (VDM 80 l.59-61)', () => {
+  it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure et À distance (LDB 85 l.9, l.33, l.39 ; #6003), Familier lié (ADE3 70 l.45), Familier créé (VDM 83 l.155) et les trois Traits « Sans… » de son Rituel (VDM 12 l.168-170), les techniques de la danse de l’épée, les Dons de Khaine et leurs marques (HEPG 30 ; TOS 29 ; #7492), l’étreinte des Mains de Karkora (VDM 27 l.230), les cinq Traits que posent des Sorts des Vents (#6255), les deux manœuvres gagnées à l’interlude (AA 85 l.9-18, l.28-30), les Pointes de la Peau hérissée (EDOC 084 l.70), et le Sablier brisé de l’élémentaire incarné de la Mort (VDM 80 l.59-61)', () => {
     expect(traits.filter((t) => t.horsDeLaCreation).map((t) => t.id).sort()).toEqual([
       'a-distance', 'arme', 'armure', 'familier-cree', 'familier-lie', 'sans-bras', 'sans-odorat', 'sans-parole',
       'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
@@ -191,7 +191,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   });
 
   it('CARGAISONS — `tradeHub` : le marqueur « Commerce » de CHAQUE voie, et les deux commerces le lisent', () => {
-    // MSRC 40 l.23-27, MDG 81 l.15
+    // MSRC 40 l.21-25, MDG 81 l.15
     const cat = catalogueDuProcessus();
     const marqueurs = (voie: string, hub: boolean) =>
       collectionDuCatalogue('cargoes', cat).filter((e) => e.voie === voie && !isEchangeable(e) && isTradeHubEntry(e) === hub).map((e) => e.id);

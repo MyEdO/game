@@ -1,5 +1,5 @@
 /** Les moyens d'ouvrir une porte ou un contenant tenu fermé par ses verrous (`verrousMis`) : sa clé, la rune que son graveur y a mise, le crochetage, la Dextérité d'un
- *  non spécialiste, la force. PUR. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 79 l.72, EDO 80 l.3-17 ; DPG 34 l.301 */
+ *  non spécialiste, la force. PUR. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 79 l.70, EDO 80 l.3-17 ; DPG 34 l.301 */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { unitesDuTrapping } from '../../engine/items/inventaire';
 import { testDeRegle, type TestNomme } from '../../engine/reglesChiffrees';

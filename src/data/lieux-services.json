@@ -1130,7 +1130,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 132,
-        "note": "EDO 75 l.353"
+        "note": "EDO 75 l.351"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -1159,7 +1159,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 134,
-        "note": "EDO 75 l.403"
+        "note": "EDO 75 l.399"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -1207,7 +1207,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 133,
-        "note": "EDO 75 l.364 ; MCLB 24 l.97"
+        "note": "EDO 75 l.360 ; MCLB 24 l.97"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11393,7 +11393,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 75,
-      "note": "MSRC 40 l.211"
+      "note": "MSRC 40 l.209"
     },
     "construction": {
       "price": {
@@ -11413,7 +11413,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 40 l.211"
+        "note": "MSRC 40 l.209"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11759,7 +11759,7 @@
     "source": {
       "book": "mort-sur-le-reik",
       "page": 33,
-      "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.196"
+      "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.194"
     },
     "construction": {
       "price": {
@@ -11776,7 +11776,7 @@
       "source": {
         "book": "mort-sur-le-reik",
         "page": 33,
-        "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.196"
+        "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.194"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11852,7 +11852,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 137,
-      "note": "EDO 75 l.464 ; ACE 24 l.3"
+      "note": "EDO 75 l.458 ; ACE 24 l.3"
     },
     "construction": {
       "price": {
@@ -11869,7 +11869,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 137,
-        "note": "EDO 75 l.464 ; ACE 24 l.3"
+        "note": "EDO 75 l.458 ; ACE 24 l.3"
       },
       "maison": "Le livre n’en donne ni le prix ni l’effet à un siège : valeurs d’adaptation."
     }

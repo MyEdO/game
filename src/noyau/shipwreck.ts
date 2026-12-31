@@ -118,7 +118,7 @@ function sombrerAvecLeNavire(get: Get, set: Set): Applique {
 
 /** Les possessions qui accompagnent `proprietaires` sombrent avec le navire, leurs bêtes noyées : chacune quand le sort de son
  *  propriétaire est joué, pour qu'un lien de vie n'éprouve que les vivants ; celles qui le tiraient (`tireLaCoque`) n'étaient pas à
- *  son bord. MDG 70 l.23 ; ADE3 70 l.49 ; TOS 24 l.9 ; #6877 */
+ *  son bord. MDG 70 l.23 ; ADE3 70 l.47 ; TOS 24 l.9 ; #6877 */
 function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string[]): Applique {
   return get().possessions.filter((p) => !p.destroyed && p.location.kind === 'avec-son-proprietaire'
     && EMBARK_CHILD_NATURES.has(p.nature) && proprietaires.includes(p.ownerId)

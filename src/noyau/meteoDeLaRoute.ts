@@ -16,7 +16,7 @@ import {
 
 /** Le décalage du jet de météo d'étape sur la route `route` : celui de sa région la plus interne qui en déclare un, 0
  *  sans, ou quand le profil de voyage de la route (`profilDeVoyageDeLaRoute`) n'admet pas le décalage de latitude.
- *  EDOC 052 l.17-21 */
+ *  EDOC 052 l.17 */
 function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue): number {
   if (!profilDeVoyageDeLaRoute(carte, route, cat).decalageDeLatitude) return 0;
   return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
@@ -43,7 +43,7 @@ export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMa
 }
 
 /** Le décalage du dé de l'axe `axe` de la table `table` sur la route `route` : les siens (`decalages`), sinon celui de la région
- *  (`decalageMeteoDeLaRoute`). EDOC 052 l.17-21 ; MDG 63 l.5-7 */
+ *  (`decalageMeteoDeLaRoute`). EDOC 052 l.17 ; MDG 63 l.5-7 */
 export function decalageDuCielDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMap' | 'gameTime'>, route: string, { decalages }: SaisonDeMeteo, axe: AxeDuCiel, cat: Catalogue): number {
   if (!decalages) return decalageMeteoDeLaRoute(worldMap, route, cat);
   return decalages.saison[currentSeason(gameTime, cat)] + (merChaudeSurLaRoute(worldMap, route) ? decalages.merChaude[axe] ?? 0 : 0);

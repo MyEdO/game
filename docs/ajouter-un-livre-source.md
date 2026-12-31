@@ -39,6 +39,7 @@ registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennen
 | rendre les tirets longs perdus | `node scripts/raw/sonde-titres.mjs <clé> --formes T --json <t.json>`, puis `node scripts/raw/reparer-titres.mjs <clé> --sites <t.json> --apply` ; sonde à relancer après chaque passage | § 2 |
 | rendre les traits d'union perdus, ôter les espaces de trop | `node scripts/raw/reparer-typographie.mjs <clé> [--apply]` | § 0 |
 | retirer le code des puces (`- 0 Texte`) | `node scripts/raw/reparer-puces.mjs <clé> [--jeton <c>] [--apply]` | « Gardes » |
+| réunir les phrases coupées en deux paragraphes | `node scripts/raw/reparer-paragraphes.mjs <clé> [--sites <fichier.md:ligne>] [--apply]` | « Gardes » |
 | retirer les colonnes et rangées vides des tables | `node scripts/raw/reparer-tables-vides.mjs <clé> [--apply]` | § 7 |
 | remettre en table les profils à plat | `node scripts/raw/reparer-profils.mjs <clé> [--apply]` | § 0 |
 | écrire les schémas de progression | `node scripts/raw/reparer-schemas-de-progression.mjs <clé> [--releve <json>] [--apply]` | § 0 |
@@ -91,6 +92,7 @@ LDB compris ; la garde imprime le compte de dossiers hors format à chaque exéc
 | Titre de niveau de carrière | `#### **<Nom> – <Métal> <N>**`, ou `#### h **…**` quand l'extraction porte le glyphe ; le livre qui en porte a un `niveauDeSection` inférieur à 4 | tout dossier suivi : `titre-de-niveau`, rouge nommé, sans stock |
 | Tête de carrière | un titre au nom de la carrière, seul sur sa ligne (`# **ARCHER**`), ses races en paragraphe dessous | toute carrière de la donnée : `sansTitre` de `scripts/data/check-progression-schemas.mjs`, rouge nommé, sans stock |
 | Corps de texte | aucune marque de titre sur l'étiquette d'un champ de carrière (`**Possessions :**`), ni, hors VO, sur la suite d'une phrase, ouverte en minuscule (les dates `c.` et `v.` d'une chronologie exceptées) | tout dossier suivi : `corps-en-titre`, rouge nommé, sans stock |
+| Paragraphe | une phrase tient en un seul paragraphe : jamais une ligne sans ponctuation finale, une ligne vide, puis sa suite en minuscule | tout dossier suivi : `paragraphe-coupe`, rouge nommé, exemption au site (`scripts/guards/lib/paragraphesExemptions.mjs`) pour ce que le livre imprime ainsi |
 | Trait d'union verbe-pronom | aucun pronom soudé à son verbe (`rappelezvous`) ni détaché d'une espace (`rappelez- vous`) ; la portée du prédicat (`scripts/guards/lib/imperatifSoude.mjs`) écarte les mots du livre, sans exemption | tout dossier FR : `imperatif-soude`, rouge nommé, sans stock |
 | Mot composé | une seule graphie par mot composé dans un dossier, sa majoritaire (`luimême` → `lui-même`, `sac-rée` → `sacrée`), celle du corpus quand le dossier ne l'écrit que soudée (`passetemps` → `passe-temps`) ; une forme que le PDF imprime s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_COMPOSE`) | livre au registre, hors VO, à `pdf` : `compose-soude`, rouge nommé, sans stock |
 | Espace de ponctuation | aucune espace perdue avant `? ! ; : »`, après `«`, ni après `:` et `;` (prédicat de `scripts/guards/lib/typographie.mjs`) ; une forme que le PDF imprime collée s'exempte AU SITE dans `scripts/guards/lib/typographieExemptions.mjs` (`EXEMPTIONS_ESPACE`) | livre au registre, hors VO, à `pdf` : `espace-ponctuation`, rouge nommé, sans stock |
@@ -1084,6 +1086,11 @@ En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancra
   site passe par `corriger-livre.mjs` (§ 7). Une adresse dont le passage perd une puce est dite `PERDUE` par
   `reparer-adresses` : son empreinte se recalcule par une migration datée
   (`scripts/migrations/2026-12-23-7590-empreintes-sans-puce.mjs`).
+- `paragraphe-coupe` (`npm run raw:check-source-format`) — une phrase que l'extraction a laissée en deux paragraphes,
+  le plus souvent au tournant d'une page. **La réparation** : `node scripts/raw/reparer-paragraphes.mjs <clé>`, puis
+  `--apply`. Elle réunit ce que le PDF montre à la suite, et nomme le reste (`À RELIRE`), qui s'admet au site
+  (`--sites <fichier.md:ligne>`). L'ancre de page passe au bloc suivant, ou reste au tournant dans la phrase si ce bloc
+  a déjà la sienne. Un autre bloc glissé entre les deux moitiés (titre, encadré) échappe à la garde : `corriger-livre.mjs`.
 - `node scripts/raw/check-renvois.mjs` (#1393) — les renvois « page N » du texte, résolus en ADRESSE
   par `src/data/schemas/source/renvoi.ts` (niveaux `table`, `section-adjacente`, `section-englobante` — aucun
   titre dans la clause, un seul titre du folio la CONTIENT —, `section-phrase`, `page`,

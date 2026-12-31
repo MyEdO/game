@@ -1,6 +1,6 @@
 /**
  * La Cible d'une ZdE en ligne au parse d'un Sort : `ligne-longueur` porte sa largeur, et elle seule ; une ligne part
- * du lanceur, sans `anchor`. LRCC 23 l.191, l.195, l.381
+ * du lanceur, sans `anchor`. LRCC 23 l.191, l.195, l.379
  */
 import { describe, expect, it } from 'vitest';
 import { entree as sortSchema } from './spells';

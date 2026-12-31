@@ -868,7 +868,7 @@ function heurterLePeril(
   ];
 }
 
-/** Le d100 du monde qui dit si le péril `peril`, heurté, échoue le bateau. MSRC 31 l.23 ; SYL 09 l.138 */
+/** Le d100 du monde qui dit si le péril `peril`, heurté, échoue le bateau. MSRC 31 l.23 ; SYL 09 l.136 */
 const chanceDEchouage = (idPrefix: string, peril: RiverPerilDef, cible: number): BuiltCascadeStep =>
   desDuMonde(`${idPrefix}-${CHANCE_D_ECHOUAGE}`, CHANCE_D_ECHOUAGE, stepDetail(dataLabel(peril.label), t('step.echouage')), cible);
 
@@ -1034,7 +1034,7 @@ function etapeDeRenflouage(get: Get, idPrefix: string): BuiltCascadeStep | undef
   }, catalogue);
 }
 
-/** Le bateau S'ÉCHOUE : ses Dégâts de coque, l'État échoué, puis le Test de Force qui le renfloue. MSRC 29 l.53-55 ; SYL 09 l.139 */
+/** Le bateau S'ÉCHOUE : ses Dégâts de coque, l'État échoué, puis le Test de Force qui le renfloue. MSRC 29 l.53-55 ; SYL 09 l.137 */
 function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJournal[]): BuiltCascadeStep[] {
   const source = { libelle: t('fleuve.sourceEchouage') };
   j.push(...damageVesselHull(get, set, get().travelPlan!.vehicle!, echouageDamage(get().catalogue), { label: source.libelle }));
@@ -1158,14 +1158,14 @@ function choixAuBarrage(get: Get, idPrefix: string, { rang, ...barrage }: Barrag
   });
 }
 
-/** Les DR que la Manœuvre du bateau `coque` donne à qui le barre, nommés ; aucun sans elle. SYL 09 l.138 */
+/** Les DR que la Manœuvre du bateau `coque` donne à qui le barre, nommés ; aucun sans elle. SYL 09 l.136 */
 function manoeuvreDuBateau(coque: Combatant, cat: Catalogue): LigneDeDR[] {
   const dr = entreeDe('vehicles', coque.creatureId, cat)?.manoeuvre ?? 0;
   return dr ? [{ label: t('fleuve.manoeuvreDuBateau'), famille: 'jet', dr, ref: { category: 'vehicles', id: garanti(coque.creatureId, coque.id, 'modèle du bateau') } }] : [];
 }
 
 /** Le péril `peril` survenu à l'étape `step` : son Test d'évitement, les dés de son barrage, ce qu'il fait subir, ou l'œil du
- *  timonier. MSRC 31 l.3-33, MSRC 32 l.3-17 ; SYL 09 l.137-139 */
+ *  timonier. MSRC 31 l.3-33, MSRC 32 l.3-17 ; SYL 09 l.135-137 */
 function perilSurvenu(get: Get, set: Set, peril: RiverPerilDef, step: Pick<CascadeStep, 'id' | 'meta'>): { applique?: Applique; insert?: BuiltCascadeStep[] } {
   const { travelPlan, catalogue } = get();
   if (peril.kind === 'navigation') {
@@ -1203,7 +1203,7 @@ function perilSurvenu(get: Get, set: Set, peril: RiverPerilDef, step: Pick<Casca
   return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
 }
 
-/** Le bateau de la descente en cours subit le péril `perilId`, survenu hors des périls de sa route. SYL 09 l.137-139 */
+/** Le bateau de la descente en cours subit le péril `perilId`, survenu hors des périls de sa route. SYL 09 l.135-137 */
 export function subirLePeril(get: Get, set: Set, perilId: string): EntreeDuJournal[] {
   const peril = garanti(findRiverPeril(perilId, get().catalogue), perilId, 'péril fluvial');
   const { applique = [], insert = [] } = perilSurvenu(get, set, peril, { id: idDansLaSequence(get, `fleuve-${perilId}`, accueilDuMonde(get())) });

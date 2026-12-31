@@ -40,7 +40,7 @@ export interface MarchandageEnVue {
 }
 
 // Le billet se marchande AVANT de choisir la classe et les passagers. Montrer les tarifs de chaque
-// classe, jamais un total pour une composition encore inconnue. EDO 09 l.67
+// classe, jamais un total pour une composition encore inconnue. EDO 09 l.65
 function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undefined, negotiator: boolean, cat: Catalogue) {
   const { routeId, vehicule, depuis } = step.meta ?? {};
   const route = s.worldMap?.routes.find((r) => r.id === routeId);

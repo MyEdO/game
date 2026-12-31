@@ -310,7 +310,7 @@ export const valeurFR = (fichier: string, champ: string, valeur: string): string
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche ;
- *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.43 ; Lustria 83 l.40 */
+ *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.41 ; Lustria 83 l.40 */
 export const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
   t.difficulty && t.exposure
     ? tr(t.aLOuverture ? 'codex.fiche.testALOuverture' : 'codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })

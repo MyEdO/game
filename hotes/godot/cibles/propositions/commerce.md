@@ -48,9 +48,9 @@ bandeau de jet opposé est celui du combat.
   estimation, les bourses du groupe au pied de la page par `rangeeDeBourses(…)` (entreprise commune, #3004 : la part
   de chaque héros réglable et le total), « Conclure l'achat » (`src/noyau/marcheEnVue.ts:50-88`, `src/hote/ecran/`).
 - Billet de rumeur cloué : « Vivres, Bois se vendraient le double à Eilhart. »
-- RAW : disponibilité (Taille + Richesse) × 10 MSRC 40 l.25 ; taille de cargaison l.37 ; prix de base l.84-89 (laine,
-  printemps) ; vin et Évaluation MSRC 40 l.93-102 ; lot partagé +10 %, pas moins de 10 Enc l.128 ; rumeur l.176 ; Kemperbad
-  MSRC 40 l.221 ; Eilhart l.211. Formule : `src/noyau/cargaison.ts:72-85`.
+- RAW : disponibilité (Taille + Richesse) × 10 MSRC 40 l.23 ; taille de cargaison l.35 ; prix de base l.82-87 (laine,
+  printemps) ; vin et Évaluation MSRC 40 l.91-100 ; lot partagé +10 %, pas moins de 10 Enc l.126 ; rumeur l.174 ; Kemperbad
+  MSRC 40 l.219 ; Eilhart l.209. Formule : `src/noyau/cargaison.ts:72-85`.
 - À valider : les offres en cartouches sur les négociants plutôt qu'en lignes d'un pupitre (la cible écrite du 13 dit
   « une ligne par denrée ») ; le rail des services du lieu gardé ouvert à gauche pendant le commerce ; les porteurs
   dessinés dans la scène et choisis sur la page ; la page de droite pour composer l'achat ; le billet de rumeur cloué
@@ -66,9 +66,9 @@ bandeau de jet opposé est celui du combat.
   (Laine 25 Enc), mule vide ; les négociants ne montrent plus que leur enseigne.
 - Page « Le lot » : prix de base, mise à prix à Kemperbad (+5 %), trois voies : Vendre (acheteur sur 60 ou moins,
   puis Marchandage), Brader (moitié du prix de base), Déplacer (vers la mule).
-- RAW : acheteur Taille × 10, +30 en place de Commerce, moitié du lot sinon MSRC 40 l.142 ; mise à prix l.146-152 et
-  exemple MSRC 40 l.170 ; brader à la moitié l.156. Code : `src/noyau/landMarketFlow.ts`, `src/noyau/cargaison.ts:72-85`.
-- La table de mise à prix (MSRC 40 l.146-152) et son exemple (l.170) ne donnent pas le même indice de richesse ;
+- RAW : acheteur Taille × 10, +30 en place de Commerce, moitié du lot sinon MSRC 40 l.140 ; mise à prix l.144-150 et
+  exemple MSRC 40 l.168 ; brader à la moitié l.154. Code : `src/noyau/landMarketFlow.ts`, `src/noyau/cargaison.ts:72-85`.
+- La table de mise à prix (MSRC 40 l.144-150) et son exemple (l.168) ne donnent pas le même indice de richesse ;
   l'image suit l'exemple (+5 %).
 - À valider : la vente lue sur les porteurs (un lot se choisit sur sa charrette) plutôt que dans une liste de
   cargaison ; les trois voies du lot en cartes, la voie choisie armée ; le nombre visé de l'acheteur dit en clair
@@ -79,8 +79,8 @@ bandeau de jet opposé est celui du combat.
   (seuil masqué « ? », `RollMask`, `src/engine/combat.ts`), « Test opposé », les enjeux (Gagné −10 %, Succès Stupéfiant −20 %,
   Perdu +10 %, Négociateur 10 % de plus), les réserves, « Lancer », « Résilience », « Annuler ». Le cartouche du négociant et la page du chargement restent lisibles au-dessus.
 - RAW : Marchandage, « augmenter ou diminuer le prix de 10 % », jusqu'à 20 % sur Succès Stupéfiant (+6) ou avec
-  Négociateur LDB 59 l.43, MSRC 40 l.124 ; le marchand qui gagne monte le prix (`variationDuNegoce`, `src/engine/bargain.ts`) ;
-  marchand 2d10+30 MSRC 40 l.126. Code : `src/engine/bargain.ts:15-29`, `src/noyau/merchantFlow.ts:236`, `:861`.
+  Négociateur LDB 59 l.43, MSRC 40 l.122 ; le marchand qui gagne monte le prix (`variationDuNegoce`, `src/engine/bargain.ts`) ;
+  marchand 2d10+30 MSRC 40 l.124. Code : `src/engine/bargain.ts:15-29`, `src/noyau/merchantFlow.ts:236`, `:861`.
 - À valider : le centre est celui de tout jet avant le dé (`combat.md`, grille d'avant le dé) : le lot et
   l'estimation au sous-titre, « Test opposé » en grande ligne, les quatre enjeux en cartes 1-4, le négociant à droite.
 - À valider : tombé, le prix conclu reste visible dans la valeur de la conséquence prix (« −10 % », l'ancien prix
@@ -95,7 +95,7 @@ bandeau de jet opposé est celui du combat.
 - Les parts des bourses suivent le prix marchandé. Suites : les réserves, « Conclure », « Relancer » et « Résilience »
   fermées sur une réussite, « Chance : +1 DR », « Pacte », « Refuser le marché » (`src/noyau/merchantFlow.ts:1024`,
   `:667-676`).
-- RAW : LDB 59 l.43 ; MSRC 40 l.124, l.154 ; MDG 81 l.78.
+- RAW : LDB 59 l.43 ; MSRC 40 l.122, l.152 ; MDG 81 l.78.
 - Code de la cargaison : le Marchandage est facultatif. À l'achat, une étape de choix « Marchander » / « Acheter à
   <prix> » (`etapeDAchat`) ; à la vente, l'étape de conclusion « Conclure à <prix> » / « Marchander » / « Refuser le
   marché » s'ouvre au prix proposé, puis, après le jet, « Conclure à <prix> » / « Refuser le marché »

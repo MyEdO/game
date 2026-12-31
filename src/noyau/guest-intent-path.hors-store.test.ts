@@ -292,7 +292,7 @@ describe('#3311 — chaque verbe de jet, joué par un siège, suit la possession
 
   /** L'étape courante de la séquence. */
   const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
-  /** Chute volontaire du groupe en exploration (LDB 15 l.82 ; EDO 09 l.153), `h1` à l'hôte, `h2` au siège 1 : falaise de
+  /** Chute volontaire du groupe en exploration (LDB 15 l.82 ; EDO 09 l.151), `h1` à l'hôte, `h2` au siège 1 : falaise de
    *  4 m de (2,0) à (2,1). `h1` déclare « tenter » ; la main est à la déclaration de `h2`. */
   function chuteAuxDeuxSieges(): void {
     setup();

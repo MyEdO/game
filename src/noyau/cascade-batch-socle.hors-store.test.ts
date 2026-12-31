@@ -208,7 +208,7 @@ const WIN = (target: number) => ({ roll: 1, target, sl: drFixe(2), success: verd
 const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } };
 
 describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la Psychologie', () => {
-  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 052 l.39/80) : la rangée ratée déclenche les Crampes de SON porteur', () => {
+  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 052 l.37/78) : la rangée ratée déclenche les Crampes de SON porteur', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });

@@ -256,7 +256,7 @@ function subirLObstacle(get: Get, set: Set, id: string, ops: readonly GameOp[], 
   ];
 }
 
-/** Le Test imposé au seul `actor`, sous le temps qu'il subit (`cielSubiPar`), sa `ligne` jointe. EDOC 052 l.35 */
+/** Le Test imposé au seul `actor`, sous le temps qu'il subit (`cielSubiPar`), sa `ligne` jointe. EDOC 052 l.33 */
 const testDe = <L extends object>(get: Get, actor: Combatant, ligne?: L) =>
   ({ groupe: groupeDUnSeul(actor), ligne: { ciel: (h: Combatant) => cielSubiPar(get(), h.id), ...ligne } });
 

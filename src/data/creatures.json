@@ -12849,7 +12849,7 @@
     "source": {
       "book": "rat-cornu",
       "page": 24,
-      "note": "LRC 019 l.97-99 ; LRC 008 l.5, l.23-33"
+      "note": "LRC 019 l.95-97 ; LRC 008 l.5, l.23-33"
     },
     "appearance": {
       "species": "skaven",
@@ -12866,7 +12866,7 @@
       "source": {
         "book": "rat-cornu",
         "page": 24,
-        "note": "LRC 019 l.99"
+        "note": "LRC 019 l.97"
       }
     },
     "trappings": [
@@ -17299,7 +17299,7 @@
     "source": {
       "book": "rat-cornu",
       "page": 148,
-      "note": "LRC 094 l.287-301"
+      "note": "LRC 094 l.285-299"
     },
     "appearance": {
       "species": "rat-ogre"
@@ -20460,9 +20460,9 @@
       "source": {
         "book": "zoo-imperial",
         "page": 68,
-        "note": "ZI 33 l.15-17"
+        "note": "ZI 33 l.15-15"
       },
-      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 33 l.31)."
+      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 33 l.29)."
     }
   },
   {
@@ -23399,7 +23399,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 93,
-        "note": "ZI 44 l.43"
+        "note": "ZI 44 l.41"
       },
       "maison": "La tombe lue en cimetière."
     }
@@ -116843,7 +116843,7 @@
         "source": {
           "book": "sea-wardens-of-cothique",
           "page": 47,
-          "note": "SWC 03 l.841"
+          "note": "SWC 03 l.839"
         },
         "descRef": {
           "book": "sea-wardens-of-cothique",
@@ -117485,7 +117485,7 @@
     "source": {
       "book": "lustria",
       "page": 67,
-      "note": "Lustria 30 l.27"
+      "note": "Lustria 30 l.25"
     },
     "descRef": {
       "book": "lustria",
@@ -128497,7 +128497,7 @@
       "source": {
         "book": "sea-wardens-of-cothique",
         "page": 30,
-        "note": "SWC 03 l.372"
+        "note": "SWC 03 l.370"
       }
     },
     "char": {
@@ -128517,7 +128517,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.372"
+      "note": "SWC 03 l.370"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -128737,7 +128737,7 @@
       "source": {
         "book": "sea-wardens-of-cothique",
         "page": 30,
-        "note": "SWC 03 l.372"
+        "note": "SWC 03 l.370"
       }
     },
     "char": {
@@ -128757,7 +128757,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.372"
+      "note": "SWC 03 l.370"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",

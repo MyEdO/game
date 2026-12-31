@@ -97,7 +97,7 @@ const FACES_PAR_SUJET = 100;
 
 /** Le héros `auteur` rapporte une rumeur à sa compagnie `porteur`, née au lieu `neeA` (absent : en chemin) : un sujet qu'elle
  *  ne connaît pas (`sujetsInconnus`), tiré en secret par le dé du monde ou par le siège MJ (`deEnSilence`) ; sans aucun,
- *  une rumeur de prix (`entendreUneRumeurDePrix`). EDOC 053 l.23-27 ; LDB 23 l.201 ; MSRC 40 l.176 */
+ *  une rumeur de prix (`entendreUneRumeurDePrix`). EDOC 053 l.23-27 ; LDB 23 l.201 ; MSRC 40 l.174 */
 export function entendreUneRumeur(get: Get, set: Set, { auteur, porteur }: Oreille, neeA?: IdDeLieu): Applique {
   const sujets = sujetsInconnus(get(), porteur, neeA);
   if (!sujets.length) return entendreUneRumeurDePrix(get, set, { auteur, porteur }, neeA ?? null);

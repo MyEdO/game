@@ -115,13 +115,13 @@ export interface MapPlace extends ChampsDAmarrage {
    *  par `resolvePortRef`, `parseProject`) ; le type reste NON-partiel car tout consommateur aval lit
    *  `place.port` APRÈS résolution (jamais la forme sparse brute). */
   port?: PortSansReference | (PortProfile & { navalPort: { id: string } });
-  /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 40 l.43-49 ; absente : le lieu n'est pas une agglomération. */
+  /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 40 l.41-47 ; absente : le lieu n'est pas une agglomération. */
   taille?: number;
-  /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 40 l.51-59. */
+  /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 40 l.49-57. */
   richesse?: number;
-  /** Ceux que l'impôt du lieu frappe (`recettes`, `noyau/villes.ts`). MSRC 40 l.178-263 */
+  /** Ceux que l'impôt du lieu frappe (`recettes`, `noyau/villes.ts`). MSRC 40 l.176-261 */
   habitants?: number;
-  /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 40 l.178-271) — présent = ce Lieu
+  /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 40 l.176-269) — présent = ce Lieu
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
    *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
@@ -174,7 +174,7 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Le Guet compté du lieu : sa faction, et combien d'hommes le mettent au complet (`presenceDuGuet`). MyEdO/game#7672 */
   guet?: z.output<typeof mapPlaceSchema>['guet'];
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
-   *  MSRC 40 l.269-274 ; MyEdO/game#7672 */
+   *  MSRC 40 l.267-272 ; MyEdO/game#7672 */
   effectif?: EffectifDuLieu;
   /** Le chef de départ de chaque poste du lieu (`chefDuPoste`, `noyau/garde.ts`) ; absent à un poste : il n'en a jamais.
    *  MyEdO/game#7672 */
@@ -240,12 +240,12 @@ export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): 
 /** La route `route` se fait-elle par la mer (`procedureDeLaVoie`), sa distance en milles (`distanceDeRoute`) ? */
 export const routeEnMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue): boolean => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
 
-/** Billet d'auteur d'un passage payant (EDO 09 l.67) : un forfait par place, payé une fois, d'avance,
+/** Billet d'auteur d'un passage payant (EDO 09 l.65) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
 export type RouteBillet = z.output<typeof routeBilletSchema>;
 
 /** Clé d'un billet : sa première route, son véhicule et son lieu de départ — un billet se marchande
- *  UNE fois (EDO 09 l.67). */
+ *  UNE fois (EDO 09 l.65). */
 export function cleDeBillet(routeId: string, vehicule: string, depuis: string): string {
   return `${routeId}|${vehicule}|${depuis}`;
 }
@@ -461,7 +461,7 @@ export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
   return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
 }
 
-/** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 40 l.43-49 : sa Taille écrite (`tailleEcrite`) relevée par les
+/** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 40 l.41-47 : sa Taille écrite (`tailleEcrite`) relevée par les
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
 
@@ -476,7 +476,7 @@ export function atteintLaColonne(place: MapPlace, ctx: ConditionCtx, seuil: Sett
 export const villeQuiCommerce = (place: MapPlace, ctx: ConditionCtx, cat: Catalogue): boolean =>
   commerceDuLieu(place, ctx) && atteintLaColonne(place, ctx, 'ville', cat);
 
-/** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 40 l.51-59 : sa Richesse écrite (`richesseEcrite`) relevée par les
+/** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 40 l.49-57 : sa Richesse écrite (`richesseEcrite`) relevée par les
  *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
 export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
   const enPaix = valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));

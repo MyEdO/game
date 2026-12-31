@@ -182,7 +182,7 @@ export type DetailDeDonnee =
   | { nature: 'prophetieDeDestinee'; prediction: string }
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise' | 'disciplinePerdue'; animal: PlayerText }
-  /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-23 */
+  /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-21 */
   | { nature: 'beteLiee'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
   /** Un familier (`cible` : creatures) que crée `maitre`, aux Caractéristiques tirées. VDM 83 l.61-65 */
   | { nature: 'familierCree'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
@@ -834,7 +834,7 @@ export type RaisonDuRefus =
   | { motif: 'capacitesAuMaximum' | 'runesAuMaximum' | 'runesMajeuresAuMaximum'; max: number }
   | { motif: 'dejaMagique' | 'proprieteInconnue' }
   | { motif: 'sansRancuneDeSang'; qui: NomDeDonnee; qualite: { id: string } }
-  /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.186 */
+  /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.184 */
   | { motif: 'matiereManquante'; qui: NomDeDonnee; objet: { id: string }; matiere: { id: string } }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
       | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'rune' | 'vise' | 'sens' | 'identite' | 'arme' | 'cible' }
@@ -955,7 +955,7 @@ export type RaisonDuRefus =
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'domaineNonPratique'; qui: NomDeDonnee; domaine: { id: string } }
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
-  /** ZI 47 l.149 */
+  /** ZI 47 l.147 */
   | { motif: 'dosesInsuffisantes'; objet: NomDeDonnee; restent: number; demande: number }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
@@ -1205,7 +1205,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  rompu sous `echoue` ; `objet` ce qu'il vise et `porteur` qui le mène, tels que le groupe les connaît à sa naissance.
  *  LDB 12 l.174 ; CRB 076 l.111-113 ; `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 ; `qualiteJugee` : la qualité qu'un évaluateur
- *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 40 l.93 ;
+ *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 40 l.91 ;
  *  `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
@@ -1317,7 +1317,7 @@ export type SujetDeRumeur = { site: Designe } | { garnison: Designe; hommes: num
 export type Piste =
   /** revealClue, discreditClue */
   | { genre: 'indice'; issue: 'revele' | 'precise' | 'reactive' | 'ecarte'; indice: Designe }
-  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 40 l.176 ; Salzenmund 71 l.98-113 */
+  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 40 l.174 ; Salzenmund 71 l.98-113 */
   | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe; milieu?: 'demande' | 'offre' }
   /** La rumeur qui voyage que le groupe apprend, née au lieu `neeA`, absent : en chemin. EDOC 053 l.23-27 ; MyEdO/game#7128 */
   | { genre: 'oui-dire'; sujet: SujetDeRumeur; neeA?: Designe }

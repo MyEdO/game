@@ -1,7 +1,7 @@
 /**
  * Le câblage d'une Zone d'Effet en LIGNE, du lancer à la pose (`castZoneSpell` → `castCommitZone`) : la ligne s'ancre
  * toujours sur un point, Portée « Vous » comprise, et la visée en donne la direction ; la pose touche les cases de la
- * ligne (`casesDeLaZdE`), et une visée au-delà de sa longueur est refusée. LRCC 23 l.191, l.381 ; LDB 47 l.28
+ * ligne (`casesDeLaZdE`), et une visée au-delà de sa longueur est refusée. LRCC 23 l.191, l.379 ; LDB 47 l.28
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';

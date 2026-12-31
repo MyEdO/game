@@ -168,13 +168,13 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   munitionOrdinaire: munitionOrdinaireSchema.optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
-  /** AA 62 l.50, AA 64 l.5 ; AA 78 l.17, l.63-86 ; MDG 57 l.45-59 ; ADE II 12 l.67 */
+  /** AA 62 l.50, AA 64 l.5 ; AA 78 l.17, l.61-84 ; MDG 57 l.45-59 ; ADE II 12 l.67 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
   reach: reachSchema.nullable().optional(),
   range: weaponRangeSpecSchema.nullable().optional(),
   damage: weaponDamageSpecSchema.nullable().optional(),
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
-  /** AA 48 l.57-67 ; Lustria 38 l.13 */
+  /** AA 48 l.55-65 ; Lustria 38 l.13 */
   qualitesAuChoix: z.array(idDe('quality')).min(1).optional(),
   /** DPG 25 l.56, l.62 */
   removedQualities: refs('quality', { min: 1 }).optional(),
@@ -233,7 +233,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations' | 'incidentDeTir'>>)[];
 };
 
-/** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 48 l.57-67 */
+/** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 48 l.55-65 */
 export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix, degatsSansAtout }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
   const imprimees = new Set<string>(qualities.map((q) => q.id));
   const vues = new Set<string>();
@@ -301,7 +301,7 @@ const doc = document(
     /** Groupe d'objet (`WeaponGroupData`) : Groupe d'arme (Base/Escrime…), famille de munition
      *  (Arc/Poudre noire…), type d'armure (Plate/Mailles…) ou catégorie d'inventaire. */
     subType: ref('weaponGroup').nullable(),
-    /** ZI 44 l.55 */
+    /** ZI 44 l.53 */
     bouclierDEquipe: ref('trapping').optional(),
     /** LDB 62 l.28 */
     unarmed: z.literal(true).optional(),
@@ -320,7 +320,7 @@ const doc = document(
     enMetal: ref('trapping').optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
-    /** ZI 44 l.61 */
+    /** ZI 44 l.59 */
     passifDArme: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
     ...apparenceDObjetSchema.shape,
     /** #3086 D6(c), #3116 */
@@ -376,9 +376,9 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 53 l.19 */
     reutilisable: z.literal(true).optional(),
-    /** HEPG 09 l.152 */
+    /** HEPG 09 l.150 */
     doses: z.number().int().min(2).optional(),
-    /** ZI 47 l.149 */
+    /** ZI 47 l.147 */
     dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),

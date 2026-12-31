@@ -1,4 +1,4 @@
-/** MDG 81 l.96-110 ; MSRC 40 l.67-76 */
+/** MDG 81 l.96-110 ; MSRC 40 l.65-74 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, rangeeDeTable } from '../../grammaire/valeurs/plages';

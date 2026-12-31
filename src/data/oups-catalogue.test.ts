@@ -19,7 +19,7 @@ describe('incidentDeTir (LDB 14 l.19, l.34)', () => {
   });
 });
 
-/** LDB 14 l.34 ; LDB 62 l.176 ; AA 78 l.17, l.21, l.31 ; ADE II 29 l.161 ; #4345 */
+/** LDB 14 l.34 ; LDB 62 l.176 ; AA 78 l.17, l.21, l.29 ; ADE II 29 l.161 ; #4345 */
 describe('armeAPoudre (LDB 14 l.34 ; #4345)', () => {
   it.each(['pistolet', 'arquebuse', 'arquebus-a-repetition', 'bombe'])('%s : arme à poudre', (id) => {
     expect(armeAPoudre(armeDeTest(id), catalogueDuProcessus())).toBe(true);

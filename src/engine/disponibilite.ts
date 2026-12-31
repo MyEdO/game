@@ -33,7 +33,7 @@ export function disponibiliteEnSaison(av: Availability, saisons: readonly Season
   return AVAILABILITIES[AVAILABILITIES.indexOf(av) + 1] ?? null;
 }
 
-/** LDB 59 l.25-34 ; MSRC 40 l.43-49 */
+/** LDB 59 l.25-34 ; MSRC 40 l.41-47 */
 export function colonneDeLaTaille(taille: number, cat: Catalogue = catalogueDuProcessus()): Settlement {
   const { colonneParTaille } = cat['disponibilite.json'];
   return garanti(colonneParTaille[String(taille)], taille, 'Taille de lieu');

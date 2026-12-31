@@ -142,7 +142,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
   });
 
-  // LRCC 23 l.191, l.381 : la ligne part du lanceur, la visée en donne la direction.
+  // LRCC 23 l.191, l.379 : la ligne part du lanceur, la visée en donne la direction.
   describe('ZdE en ligne : la visée garde la direction qui couvre le plus', () => {
     const ligne = castable({ id: 'ligne', shape: { area: { kind: 'ligne', largeur: 1, longueur: 4 } }, range: 4, data: spellData({ id: idDeFixture('spell', 'ligne'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
 

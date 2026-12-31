@@ -574,7 +574,7 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 const designeSchema = z.strictObject({ id: z.string(), nom: z.string() });
 
 /** Une rumeur (`noyau/rumeurs.ts`) à la frontière de la save : son porteur, et la compagnie dont elle parle, jugés par leur
- *  forme seule, comme l'auteur d'un grief. MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7128 */
+ *  forme seule, comme l'auteur d'un grief. MSRC 40 l.174 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 const rumeurSchema = z.discriminatedUnion('genre', [
   z.strictObject({
     genre: z.literal('prix'), porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(),
@@ -587,7 +587,7 @@ const rumeurSchema = z.discriminatedUnion('genre', [
 
 /** Les rumeurs de `data` (`EtatDeJeu.rumeurs`) sont-elles refusées : par leur porte (`rumeurSchema`), entendues après le jour
  *  de la save, un Lieu hors de la carte de l'état, un site qui n'en est pas un, une garnison d'un lieu qui ne compte pas ses hommes ; pour celles de prix, un bien que le catalogue ne porte pas (`cargoes`), une rangée absente de sa table
- *  (`rangeeDeRumeur`) ou muette dans son sens (`biensDeLaRumeur`) ? MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7128 */
+ *  (`rangeeDeRumeur`) ou muette dans son sens (`biensDeLaRumeur`) ? MSRC 40 l.174 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 function rumeursRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const lues = z.array(rumeurSchema).safeParse(data.rumeurs);
   const enTable = ({ rangee, table, sens }: Extract<z.output<typeof rumeurSchema>, { genre: 'prix' }>) => {

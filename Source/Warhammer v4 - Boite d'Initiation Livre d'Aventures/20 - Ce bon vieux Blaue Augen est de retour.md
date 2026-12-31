@@ -8,9 +8,7 @@ Les problèmes ont commencé lorsque le maire Helmut Holt a décidé d'organiser
 
 # **Hantise ?**
 
-Le temps que les Personnages se rendent à Leche, les phénomènes ont déjà cessé, ne laissant derrière eux qu'une piste froide. À Flechtben, c'est tout autre chose. Là, les habitants ont beaucoup à raconter sur Blaue Augen, des histoires enjolivées de ses exploits lors de la libération de la ville des malfaisants Arschloch, le dépeignant souvent comme le dieu Ranald de retour, ou même Sigmar réincarné ! Beaucoup d'entre eux pensent que l'esprit de Blaue Augen « survit »
-
-dans une vieille tour abandonnée dans la Reikwald au nord, où ils laissent des offrandes en guise de remerciements à leur puissant héros.
+Le temps que les Personnages se rendent à Leche, les phénomènes ont déjà cessé, ne laissant derrière eux qu'une piste froide. À Flechtben, c'est tout autre chose. Là, les habitants ont beaucoup à raconter sur Blaue Augen, des histoires enjolivées de ses exploits lors de la libération de la ville des malfaisants Arschloch, le dépeignant souvent comme le dieu Ranald de retour, ou même Sigmar réincarné ! Beaucoup d'entre eux pensent que l'esprit de Blaue Augen « survit » dans une vieille tour abandonnée dans la Reikwald au nord, où ils laissent des offrandes en guise de remerciements à leur puissant héros.
 
 S'ils s'y rendent, ils constateront que le monument est en ruine. Toutefois, des traces d'un passage et d'une activité récents subsistent : les restes d'un feu, une latrine à fosse relativement fraîche, d'étranges marques de brûlure, et une sacoche remplie d'une poudre bleue. Il y a aussi beaucoup de sang. Mais pas de corps.
 

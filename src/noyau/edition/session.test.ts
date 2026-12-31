@@ -2110,7 +2110,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa taille, de 1 à 4, et l’écriture s’annule', () => {
-    // MSRC 40 l.43-49
+    // MSRC 40 l.41-47
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['taille'], 3));
     expect([carte(ecrit).places[0].taille, ecrit.historique.passe.length]).toEqual([3, s.historique.passe.length + 1]);
@@ -2128,7 +2128,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa richesse, de 1 à 5, et l’écriture s’annule ; un marché la garde ; posée sous un port, la validation la refuse', () => {
-    // MSRC 40 l.51-59
+    // MSRC 40 l.49-57
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['richesse'], 5));
     expect([carte(ecrit).places[0].richesse, ecrit.historique.passe.length]).toEqual([5, s.historique.passe.length + 1]);

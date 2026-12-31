@@ -260,7 +260,7 @@ export type BattleClickOpts = OptionsDuClic & { skipMountChoice?: boolean; wardC
 // ───────────────────────────────────────────────────────────────────────────
 
 /** Les pièces de `ship` qui tirent au bord `side` (`piecesQuiTirent`) et dont la vue atteint `target` : celle de leur chef
- *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 052 l.31, l.35 */
+ *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 052 l.29, l.33 */
 function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], target: Combatant): ShipPoste[] {
   const { battle } = get();
   const cat = catalogueDu(get());

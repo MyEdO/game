@@ -184,7 +184,7 @@ export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voya
 }
 
 /** La table que le profil de voyage de la route `route` tire chaque jour (`tablesDuJour`) : la première dont le lieu est
- *  l'un des milieux du jour, la rivière, ceux du site hors-piste, ceux de toute route sinon. SYL 09 l.51-55, l.130 ;
+ *  l'un des milieux du jour, la rivière, ceux du site hors-piste, ceux de toute route sinon. SYL 09 l.51-53, l.128 ;
  *  SYL 10 l.25 ; SYL 11 l.29 */
 export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue): { table: TableDeRencontre; tirages: number; sansMarcher?: number } | undefined {
   const { tablesDuJour = [], milieuxDesRoutes } = profilDeVoyageDeLaRoute(carte, route.id, cat);

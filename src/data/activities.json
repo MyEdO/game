@@ -1215,7 +1215,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 131,
-      "note": "LDB 09 l.560-562 ; EDOC 052 l.23, EDOC 053 l.7"
+      "note": "LDB 09 l.560-562 ; EDOC 052 l.21, EDOC 053 l.7"
     },
     "icon": "action/tirer",
     "contexts": [
@@ -1480,7 +1480,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 131,
-      "note": "LDB 09 l.560-562 ; EDOC 052 l.23, EDOC 053 l.7"
+      "note": "LDB 09 l.560-562 ; EDOC 052 l.21, EDOC 053 l.7"
     },
     "icon": "scenario/piege",
     "contexts": [
@@ -1632,7 +1632,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34,
-      "note": "EDOC 053 l.19 ; EDOC 052 l.23, EDOC 053 l.7"
+      "note": "EDOC 053 l.19 ; EDOC 052 l.21, EDOC 053 l.7"
     },
     "test": {
       "skill": {
@@ -9450,7 +9450,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 141,
-      "note": "DSLF 132 l.87 ; DSLF 131 l.81-85 ; DSLF 122 l.9-11 ; DSLF 121 l.17"
+      "note": "DSLF 132 l.87 ; DSLF 131 l.79-83 ; DSLF 122 l.9-11 ; DSLF 121 l.17"
     },
     "descRef": {
       "book": "deft-steps-light-fingers",
@@ -9490,7 +9490,7 @@
     "refus": {
       "texte": "Aucun Guet ne veille en ce lieu : là où la loi ne va pas, nul seigneur ne garde ses bois."
     },
-    "maison": "Le livre dit le braconnage, sa tolérance et ses peines sans en faire une Activité : elle suit celle de la chasse entre deux aventures (DSLF 121 l.17), même coût, mêmes trois Tests au plus, même équipement, mêmes aides. Les terres d’un seigneur sont giboyeuses : elles offrent partout le petit gibier et le gibier noble (petit cerf, grand cerf, sanglier : DSLF 122 l.11 ; MSRC 36 l.107), celui-ci plus facile d’un cran. Une prise de petit gibier est un délit Mineur (DSLF 122 l.9), une prise noble un délit Grave (DSLF 122 l.11). La ronde du garde-chasse se tire après chaque Test tant que le chasseur répond d’un délit : il peut rentrer avant le suivant (DSLF 131 l.85). Pris, il perd les Tests restants et garde ses prises : un délit Grave se paie à la peine du braconnier, un délit Mineur ne coûte que d’être chassé des terres ; un noble est relâché. Rentré sans avoir été vu, le délit s’éteint. Qui répond déjà d’un délit ne braconne pas. Valeurs maison révisables."
+    "maison": "Le livre dit le braconnage, sa tolérance et ses peines sans en faire une Activité : elle suit celle de la chasse entre deux aventures (DSLF 121 l.17), même coût, mêmes trois Tests au plus, même équipement, mêmes aides. Les terres d’un seigneur sont giboyeuses : elles offrent partout le petit gibier et le gibier noble (petit cerf, grand cerf, sanglier : DSLF 122 l.11 ; MSRC 36 l.107), celui-ci plus facile d’un cran. Une prise de petit gibier est un délit Mineur (DSLF 122 l.9), une prise noble un délit Grave (DSLF 122 l.11). La ronde du garde-chasse se tire après chaque Test tant que le chasseur répond d’un délit : il peut rentrer avant le suivant (DSLF 131 l.83). Pris, il perd les Tests restants et garde ses prises : un délit Grave se paie à la peine du braconnier, un délit Mineur ne coûte que d’être chassé des terres ; un noble est relâché. Rentré sans avoir été vu, le délit s’éteint. Qui répond déjà d’un délit ne braconne pas. Valeurs maison révisables."
   },
   {
     "id": "alchimie-ordinaire",
@@ -13904,7 +13904,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Une Maladresse n’empoisonne que celui qui cueille, qui goûte sa récolte. Sécheresse : EDOC 052 l.23."
+    "maison": "Une Maladresse n’empoisonne que celui qui cueille, qui goûte sa récolte. Sécheresse : EDOC 052 l.21."
   },
   {
     "id": "chasser-en-pleine-nature",
@@ -14046,7 +14046,7 @@
         "page": 131
       }
     },
-    "maison": "L’arme ou l’engin de pêche exigé : LDB 09 l.560. Sécheresse : EDOC 052 l.23."
+    "maison": "L’arme ou l’engin de pêche exigé : LDB 09 l.560. Sécheresse : EDOC 052 l.21."
   },
   {
     "id": "cartographier-en-pleine-nature",
@@ -14549,7 +14549,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "DSLF 118 l.69 remplit les réserves de toute l’expédition sans dire pour combien de temps : un jour, celui de l’Étape. Le temps sec y pèse comme à l’Approvisionnement, −10 : EDOC 052 l.23 le doit à l’eau plus difficile à trouver."
+    "maison": "DSLF 118 l.69 remplit les réserves de toute l’expédition sans dire pour combien de temps : un jour, celui de l’Étape. Le temps sec y pèse comme à l’Approvisionnement, −10 : EDOC 052 l.21 le doit à l’eau plus difficile à trouver."
   },
   {
     "id": "cuisiner",
@@ -21960,7 +21960,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 46,
-      "note": "HEPG 16 l.26 ; HEPG 09 l.188"
+      "note": "HEPG 16 l.26 ; HEPG 09 l.186"
     },
     "flow": {
       "kind": "effet",

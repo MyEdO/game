@@ -1,7 +1,7 @@
 /**
  * #7465 — à 4 mètres au plus, chaque familier qui a le Talent Assistant animal soutient son maître lié sur les Tests que
  * nomme l'op `assistance`, Compétence sue ou non : un aidant du Soutien, nommé, retirable, sous le plafond, qui paie son
- * Action. ADE3 71 l.11 ; ADE3 70 l.27 ; LDB 12 l.189-198
+ * Action. ADE3 71 l.11 ; ADE3 70 l.25 ; LDB 12 l.189-198
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';

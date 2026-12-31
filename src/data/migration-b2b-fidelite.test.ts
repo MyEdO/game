@@ -10,7 +10,7 @@
  *     (`kind`/`test`/`reussite`/`echec`), sa `reussite` est la séquence vide, sa `echec` est la feuille
  *     `{type:'ops', on:'target'}` et son `test` ne porte que `difficulty` PLUS les ids de ce qui est
  *     testé (`skill` XOR `characteristic`), AUTHORÉS après coup (#1657 B3-3 : `LDB 20 l.139/l.206`
- *     Résistance, `MSRC 55 l.27` Endurance, `EDOC 052 l.57` Résistance). Une forme que ni la
+ *     Résistance, `MSRC 55 l.27` Endurance, `EDOC 052 l.55` Résistance). Une forme que ni la
  *     migration ni cet authoring n'auraient pu produire (branche peuplée, `si` imbriqué, 3ᵉ clé de
  *     jet) rougit ICI, même si personne ne rejoue le script.
  *

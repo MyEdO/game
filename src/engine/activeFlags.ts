@@ -3,7 +3,7 @@
  * « par identité » qui n'altèrent pas une caractéristique mais ouvrent un droit :
  *  - `freeReroll` : une relance gratuite, d'un Test des seules `competencesDeRelance` s'il y en a, après un échec
  *    seulement si `relanceSurEchecSeulement` (LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101), consommée au point de
- *    relance des flux de jet (`noyau/fluxDeJet`) sauf `regimeDeRelance.cadence` (HEPG 09 l.158) ;
+ *    relance des flux de jet (`noyau/fluxDeJet`) sauf `regimeDeRelance.cadence` (HEPG 09 l.156) ;
  *  - `ignoreStatePenalties` : « ne subit aucune pénalité causée par les États »
  *    (Endurance de l'anachorète, LDB 42) ;
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
@@ -41,7 +41,7 @@ export const relanceDeTable = (c: Combatant, tableId: string): ActiveEffect | un
 
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
  *  relancé, le Trait Psychologique (id) auquel il résiste, le Domaine (id) du Sort dont il sert le lancer, et son contexte. PDTC 35 l.13 ; EDOC 104 l.90 ;
- *  LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
+ *  LDB 12 l.40 ; HEPG 09 l.156 ; HEPG 40 */
 export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean; readonly contexte?: ContexteDeTest }
 
 /** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, le jet
@@ -49,7 +49,7 @@ export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }
  *  `relanceSurEchecSeulement` pour un Test réussi comme raté ; borné aux attaques, il lit celle qui manque comme un échec ;
  *  à cadence, il ne relance pas un Test déjà relancé ni deux fois au même Round ; à `cout`, il ne relance pas le Test qui le paie. D'abord celui qui se rouvre à chaque Test
  *  sans rien coûter, puis le plus étroit, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une
- *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 ; EDOC 104 l.90 */
+ *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.156 ; HEPG 40 ; EDOC 104 l.90 */
 export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}): ActiveEffect | undefined {
   const valent = effetsAgissants(c).filter((e) => {
     const regime = e.regimeDeRelance;

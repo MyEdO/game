@@ -3,7 +3,7 @@
  * `tour-adverse`, `journal-ouvert`, `fiche-au-clic`, `cible-survolee`, `meuble-*`, `cible-montee`, `visee-de-siege`).
  * Actions : ids de `src/data/actions.json` ; États : LDB 16 ; À Terre : LDB 15 l.45-49, LDB 16 l.35 ; Viser : LDB 14 ;
  * Recharger : LDB 62 ; pièce : LDB 13 l.106, MDG 39 l.44-46 ; cavalier ou monture : LDB 14 l.178 ; tir indirect :
- * AA 78 l.35, l.37.
+ * AA 78 l.33, l.35.
  */
 import {
   actifDuTour,

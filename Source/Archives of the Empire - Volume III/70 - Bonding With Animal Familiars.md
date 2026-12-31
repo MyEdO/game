@@ -10,9 +10,7 @@ After the *Animal Training* Endeavour has been completed, the caster and animal 
 
 **CN:** 30 **Type:** Any Lore **Learning XP:** 150
 
-**Ingredients:** You must have a magically gifted animal to
-
-become your Power Familiar. **Conditions:** The animal familiar must already have been broken or befriended (an *Animal Training* Endeavour) and attuned to your spirit (at least 1 week).
+**Ingredients:** You must have a magically gifted animal to become your Power Familiar. **Conditions:** The animal familiar must already have been broken or befriended (an *Animal Training* Endeavour) and attuned to your spirit (at least 1 week).
 
 **Sacrifices:** Animal familiars do not require a sacrifice during spirit-bonding. However, you might suffer trauma if your familiar is killed (see **Corruption & Death**, page 81).
 

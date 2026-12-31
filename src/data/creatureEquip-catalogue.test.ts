@@ -179,7 +179,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     expect([w.type, w.reach, w.qualities, w.damage]).toEqual(['melee', 'Moyenne', [], { plusBF: false, flat: 12, bfInclus: true }]);
   });
 
-  it('le technomage tire au pistolet +9 (20) sans Dangereuse (ZI 44 l.67, l.83, l.85)', () => {
+  it('le technomage tire au pistolet +9 (20) sans Dangereuse (ZI 44 l.65, l.81, l.83)', () => {
     const c = spawnEnemy({ ref: 'technomage-du-clan-skryre' }, 'technomage', undefined, sourceDeLaGraine);
     const distance = c.weapons.filter((a) => a.type === 'distance');
     expect(distance).toHaveLength(2);
@@ -192,7 +192,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     expect(dangerousNine(weaponFromTrait(t({ id: 'a-distance', arg: 'pistolet-a-malepierre', value: 9 }), undefined, undefined, catalogueDuProcessus())!, 91, false, catalogueDuProcessus())).toBe(true);
   });
 
-  it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 44 l.59, l.99-103)', () => {
+  it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 44 l.57, l.97-101)', () => {
     const c = spawnEnemy({ ref: 'prototype-du-clan-skryre' }, 'prototype', undefined, sourceDeLaGraine);
     const canon = c.weapons.find((a) => a.trappingId === 'canon-ratling')!;
     expect(canon).toMatchObject({ damage: { plusBF: false, flat: 11 }, range: 40, onHitEffects: [expect.any(Object)] });

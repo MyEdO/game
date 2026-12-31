@@ -148,7 +148,7 @@ persistance — chaque combat spawn une coque fraîche.
   `factionDuGroupe` réserve une offre au groupe d'une faction.
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
   ses sous-régions (`dansLaRegion`).
-- `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 052 l.17-21) décale le jet de météo d'étape des
+- `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 052 l.17) décale le jet de météo d'étape des
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
   la trace. `merChaude` (MDG 63 l.7) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
@@ -326,7 +326,7 @@ L'état narratif d'une partie se partitionne par la FORME de ce que le récit re
 - **Issue exclusive nommée → état ÉNUMÉRÉ** (registre `narratif.etats`, forme `enum`, ses `valeurs`
   déclarées, id stable + libellé) : l'Effet `{ type: 'poserEtat', etat, valeur }` le pose, la Condition
   `{ kind: 'etat', etat, value }` le compare (sans `value` : « est défini »). Aucun paquet livré n'en
-  déclare encore (l'issue de Phillipe, EDO 09 l.158-165 : à venir, #685).
+  déclare encore (l'issue de Phillipe, EDO 09 l.156-163 : à venir, #685).
 - **Un héros → RÉFÉRENCE** (registre `narratif.etats`, forme `heros`) : l'Effet
   `{ type: 'designerHeros', etat, invite? }` ouvre la désignation d'un héros VIVANT par le joueur (modale
   `designationHeros`, décision de groupe, non annulable ; `invite` = la prose affichée, `adapteDe` pour

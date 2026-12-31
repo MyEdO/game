@@ -259,7 +259,7 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
   });
 });
 
-describe('ignoreAnimosity nomme ses psychologies (palliatif viridescent, HEPG 09 l.154-160)', () => {
+describe('ignoreAnimosity nomme ses psychologies (palliatif viridescent, HEPG 09 l.152-158)', () => {
   it('tait la Haine et la Frénésie qu’il nomme, l’Animosité qu’il ne nomme pas reste', () => {
     const c = combattantDeTest({
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }, { type: 'haine', cible: ciblePsy.groupe('skaven') }, { type: 'frenesie' }],

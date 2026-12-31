@@ -1,7 +1,7 @@
 /**
  * LE VOYAGE PAR ÉTAPES (EDOC 048 l.9) : le nombre d'Étapes se fixe au départ du trajet (EDOC 050 l.5, l.7), puis chaque
  * Étape se joue une fois sur sa part du trajet — Météo (EDOC 052 l.5), Activités (EDOC 053 l.5) et Rencontre à son ouverture, Exposition
- * à sa fin (EDOC 052 l.43) — quel que soit le nombre de jours de marche (LDB 51 l.193-195), qui restent ceux du Livre de base avec
+ * à sa fin (EDOC 052 l.41) — quel que soit le nombre de jours de marche (LDB 51 l.193-195), qui restent ceux du Livre de base avec
  * leurs péripéties (LDB 51 l.208).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -256,7 +256,7 @@ let log: TravelRecapDay[] = [];
 
 const compte = (jouees: readonly { kind: string }[], kind: string) => jouees.filter((j) => j.kind === kind).length;
 
-describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 048 l.9, EDOC 052 l.5, l.43, EDOC 053 l.5', () => {
+describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 048 l.9, EDOC 052 l.5, l.41, EDOC 053 l.5', () => {
   it('120 km en trois Étapes, à pied : Météo, Activités et Rencontre à l’ouverture de chacune, Exposition à sa fin, péripéties chaque jour', () => {
     poser({ ...enEtapes(3), perilDie: 8 });
     const jouees = relever();
@@ -296,7 +296,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 048 l.9, E
     ]);
   });
 
-  it('120 km en trois Étapes, Hilda en Plein air : chaque jour porte la Météo et le Plein air de son Étape ; EDOC 052 l.5, l.43, EDOC 053 l.15', () => {
+  it('120 km en trois Étapes, Hilda en Plein air : chaque jour porte la Météo et le Plein air de son Étape ; EDOC 052 l.5, l.41, EDOC 053 l.15', () => {
     poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, temps: { id: 'pluie' } }, { min: 51, max: null, temps: { id: 'beau' } }] });
     banc.setState({ party: [{ ...hilda(), travelRole: { activityId: 'plein-air' } }] });
     setDesFixes(true);
@@ -312,7 +312,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 048 l.9, E
     expect(new Set(log.map((d) => etapeDuJour(d.kmTo))), 'prémisse : un jour au moins par Étape').toEqual(new Set([0, 1, 2]));
   });
 
-  it('sans aucune Activité de voyage, chaque Étape finit et fait tenter son Exposition ; EDOC 052 l.43', () => {
+  it('sans aucune Activité de voyage, chaque Étape finit et fait tenter son Exposition ; EDOC 052 l.41', () => {
     poser(enEtapes(3), true, { sansActivite: true });
     banc.setState({ party: [{ ...hilda(), travelRole: undefined }] });
     const jouees = relever();
@@ -436,7 +436,7 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
   });
 });
 
-describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 052 l.5, l.17-21, l.45 ; Lustria 83 l.21, l.25', () => {
+describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 052 l.5, l.17, l.43 ; Lustria 83 l.21, l.25', () => {
   /** 8 h, le jour `day` du mois `mois` de l'année de la campagne. */
   const le = (mois: string, day: number) => fromDate({ annee: toDate(campaignStart()).annee, mois, jour: day, heure: 8, minute: 0 });
   /** L'étape de Météo de la première Étape, ouverte au départ. */
@@ -454,7 +454,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     });
   }
 
-  /** La région mère de la route au nord, au décalage de +20. EDOC 052 l.17-21 */
+  /** La région mère de la route au nord, au décalage de +20. EDOC 052 l.17 */
   const auNord = () => {
     const carte = garanti(get().worldMap, 'carte', 'carte du banc');
     banc.setState({ worldMap: { ...carte, regions: carte.regions?.map((r) => (r.id === REGION_MERE ? { ...r, decalageMeteo: 20, provenanceDuDecalage: { maison: 'Banc des Étapes.' } } : r)) } });
@@ -470,7 +470,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
 
   /** Le dé du Test d'Exposition de fin d'Étape tombe à 100 ; tout autre dé suit le jet. */
   const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
-  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps, froide, et son Exposition ratée contracte la maladie ; EDOC 052 l.5, l.45', () => {
+  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps, froide, et son Exposition ratée contracte la maladie ; EDOC 052 l.5, l.43', () => {
     const { debut } = CALENDRIER_DE_FIXTURE.ete;
     poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
     reglerLaPartie('voyage-heure-de-depart', false);

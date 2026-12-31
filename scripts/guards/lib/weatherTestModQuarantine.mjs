@@ -1,4 +1,4 @@
-// QUARANTAINE d'import du CANAL de la météo (EDOC 052 l.35, #341 ; MDG 63 l.26, #1936 ; #6655). Les étages
+// QUARANTAINE d'import du CANAL de la météo (EDOC 052 l.33, #341 ; MDG 63 l.26, #1936 ; #6655). Les étages
 // propriétaires de son LECTEUR vivent dans deux couches (`src/engine`, `src/noyau`) qu'aucun dossier
 // `interne/` ne regroupe (#2724) : seuls ces étages l'importent.
 // Module ESM pur (node nu).

@@ -805,10 +805,10 @@ export interface Compagnie {
    *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.860 */
   readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
   /** Absent : aucun billet en main. Le billet payé dont il reste des tronçons, consommé au départ de chacun, sans débit
-   *  (`prendreLePassage`, `noyau/billetFlow.ts`). EDO 09 l.67 ; MyEdO/game#6406 */
+   *  (`prendreLePassage`, `noyau/billetFlow.ts`). EDO 09 l.65 ; MyEdO/game#6406 */
   readonly billet?: import('./billetFlow').BilletEnMain;
   /** Absent : aucun billet marchandé. L'issue du Marchandage de chaque billet, par `cleDeBillet` : un Test par billet.
-   *  EDO 09 l.67 ; MyEdO/game#6406 */
+   *  EDO 09 l.65 ; MyEdO/game#6406 */
   readonly marchandagesDeBillet?: Readonly<Record<string, import('../engine/bargain').BargainOutcome>>;
   /** Absente : celle d'une partie neuve, et toujours sur la compagnie du groupe, dont la mémoire est celle de la partie. Reprise
    *  à sa sortie du groupe comme ses drapeaux (`flags`). MyEdO/game#5325 */
@@ -1174,9 +1174,9 @@ export interface EtatDeJeu {
    *  sort à chaque entrée (`entrerDansLaScene`). Même portée que `sceneInstances`. #7589 */
   scenesNees: string[];
   /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
-   *  (`crochetsDeCorruption`). ADE3 70 l.47 */
+   *  (`crochetsDeCorruption`). ADE3 70 l.45 */
   expositionsDesLies: ExpositionDUnLie[];
-  /** Pilonnage INDIRECT en cours (« viser une case », AA 78 l.35-37) : pièce indirecte servie en attente du
+  /** Pilonnage INDIRECT en cours (« viser une case », AA 78 l.33-35) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
   pendingZoneADeplacer: PendingZoneADeplacer | null;
@@ -1418,7 +1418,7 @@ export interface EtatDeJeu {
    *  commerce (offres d'achat générées à l'escale). `null` = fermé. */
   port: import('./portFlow').PortState | null;
   /** Ce que chaque compagnie a entendu dire (`noyau/rumeurs.ts`), chaque rumeur chez son porteur : celles de prix
-   *  (MSRC 40 l.176), gagnées au marché, à l'auberge et en route, qui ne valent qu'à la vente de leur compagnie au Lieu désigné ;
+   *  (MSRC 40 l.174), gagnées au marché, à l'auberge et en route, qui ne valent qu'à la vente de leur compagnie au Lieu désigné ;
    *  celles de site et de détenteur, qui passent d'une compagnie à une autre. Celles de la compagnie du groupe se relisent au
    *  carnet (`carnetEnVue`). MyEdO/game#7023 ; MyEdO/game#7128 */
   rumeurs: import('./rumeurs').Rumeur[];
@@ -1428,7 +1428,7 @@ export interface EtatDeJeu {
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 40 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */
   landMarket: import('./landMarketFlow').LandMarketState | null;
-  /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 40 l.25 */
+  /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 40 l.23 */
   etalsDuJour: import('./etalLotFlow').EtalDuJour[];
   /** MDG 80 l.5 */
   pendingSeaActivities: import('./seaActivities').PendingSeaActivities | null;

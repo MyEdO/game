@@ -197,7 +197,7 @@ export function crediterLAuteur(get: Get, set: SetFn, bascule: 'horsDeCombat' | 
  *  `onMortDuMaitre` ; celles qui ne sont que de lui (`estLieeAuMaitre`) sans survivre à sa mort (`partageLaVie`) quittent la
  *  rencontre et disparaissent, où qu'elles soient ; puis chaque survivant lié (`partageLaVie`) reçoit son Trauma, sauf d'une
  *  mort par maladie (`deces`), et une bête qui garde un Point de Destin choisit de vivre en esprit de la nature. Rend les
- *  entrées par acteur. ADE3 70 l.49 ; VDM 83 l.15 */
+ *  entrées par acteur. ADE3 70 l.47 ; VDM 83 l.15 */
 export function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const cat = get().catalogue;
   const estUneBete = !!possessionEnJeu(get(), c.id);
@@ -932,7 +932,7 @@ export function viseeDuCoup(battle: BattleState | null, cible: Combatant, res: P
 /** Ceux qu'un coup de `attaquant` à l'arme `arme` peut atteindre : `cible`, ou tout le tas où il tire (`dansLeTas`), et, d'un
  *  tir, ceux que l'aire de l'arme prend autour de chacun, ou de la case `center` d'un pilonnage, dont `cible` n'est que le
  *  repère. Lu par la porte d'infraction et la Conscience ; la résolution lit la même aire (`resolveWeaponArea`).
- *  LDB 40 l.29-31 ; LDB 14 l.104 ; LDB 62 l.252 ; AA 49 l.17 ; AA 78 l.35 */
+ *  LDB 40 l.29-31 ; LDB 14 l.104 ; LDB 62 l.252 ; AA 49 l.17 ; AA 78 l.33 */
 export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant, arme: Weapon, { dansLeTas, center, emplacement }: Pick<AttaqueDue, 'dansLeTas' | 'center' | 'emplacement'> = {}): Combatant[] {
   const s = get();
   const { battle } = s;

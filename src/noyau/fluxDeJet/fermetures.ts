@@ -60,7 +60,7 @@ export interface RollActorView {
   /** Un Test relancé ne se relance plus : la règle de cadre `relance`, offerte à l'édition de la partie. LDB 12 l.40 */
   relanceUnique: boolean;
   /** Relance GRATUITE armée, après un échec ou une réussite seulement si sa source la restreint (`freeRerollAvailable`).
-   *  LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.158 ; TT 11 l.96 */
+   *  LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.156 ; TT 11 l.96 */
   freeReroll?: Pick<RelanceOfferte, 'apres'>;
   /** Aucun point de Chance à ce Test (`chanceInterdite`, CRB 047 l.77). */
   chanceInterdite: boolean;
@@ -110,7 +110,7 @@ export function voyageDuJet(s: JeuLu, id: string | null | undefined, jet: Pick<J
 }
 
 /** Relance GRATUITE du jet `jet` de l'acteur, qu'elle soit armée sur lui ou offerte au jet : après quelle issue elle vaut,
- *  les deux sans `apres`. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.158 ; TT 11 l.96 */
+ *  les deux sans `apres`. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.156 ; TT 11 l.96 */
 export function freeRerollAvailable(actor: Combatant | null | undefined, jet: JetLuParLaRelance | null | undefined): RollActorView['freeReroll'] {
   const vaut = (echec: boolean): boolean => (!!actor && !!relanceDuJet(actor, jet, echec)) || relanceVautApres(jet?.relanceOfferte, echec);
   const [echec, reussite] = [vaut(true), vaut(false)];

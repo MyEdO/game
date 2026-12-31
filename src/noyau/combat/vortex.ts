@@ -303,7 +303,7 @@ const occupantsDe = (get: Get, { tiles, altitude, vortex }: Pick<BattleZone, 'ti
   occupants(get().scene, get().battle?.combatants ?? [], { centre: { ...vortex.centre, altitude }, cases: tiles }, get().catalogue);
 
 /** Ceux que la zone `zone`, sans Tableau de mouvements, rejoint au bout de `trajet`, ou, si elle balaie, croise en chemin, et qu'elle ne
- *  couvrait pas. Lustria 53 l.113 ; LRCC 23 l.497 */
+ *  couvrait pas. Lustria 53 l.113 ; LRCC 23 l.495 */
 function rejointsPar(get: Get, zone: ZoneVortex, trajet: readonly Pt[]): Combatant[] {
   const { scene, catalogue: cat } = get(), { rayon, mouvement: { dirige } } = zone.vortex, centre = trajet[trajet.length - 1];
   const dedans = occupantsDe(get, zone);

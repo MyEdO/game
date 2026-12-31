@@ -68,8 +68,8 @@ describe('woundsFromHit — Inoffensive (LDB 62 l.325)', () => {
   });
 });
 
-/** L'Armure draconique de la donnée réelle. HEPG 09 l.80-85 */
-describe('Armure draconique (HEPG 09 l.80-85)', () => {
+/** L'Armure draconique de la donnée réelle. HEPG 09 l.78-83 */
+describe('Armure draconique (HEPG 09 l.78-83)', () => {
   const porteur = (...pieces: string[]): Combatant => {
     const c = blesseDeTest(40, { ...target(0), items: pieces.map((id) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: true })) });
     recomputeLoadout(c);

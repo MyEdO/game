@@ -918,7 +918,7 @@ export const OUVERTS_DU_CHOIX = {
       liste: (h, def, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).traitsPsy,
       valeur: (x) => x.cle, libelle: (x, cat) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat),
     }),
-    // LDB 23 l.128 ; ADE3 70 l.17 ; VDM 13 l.19
+    // LDB 23 l.128 ; ADE3 70 l.15 ; VDM 13 l.19
     animal: (s, pid, cat) => {
       const lu = composee(s, pid, duCatalogue, cat);
       const rituel = lu && rituelCompose(lu.def, lu.c, cat);
@@ -1057,7 +1057,7 @@ export const OUVERTS_DU_CHOIX = {
       ];
     }),
   },
-  // MDG 81 l.13-92, MSRC 40 l.126-156
+  // MDG 81 l.13-92, MSRC 40 l.124-154
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
   preparatifs: {

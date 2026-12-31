@@ -169,7 +169,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
   });
 });
 
-describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 40 l.124-128, l.154 ; MDG 81 l.29, l.78 ; LDB 59 l.43)', () => {
+describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 40 l.122-126, l.152 ; MDG 81 l.29, l.78 ; LDB 59 l.43)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
   const auPort = (meneur: Combatant): void => auPortDeTest(get, set, [meneur]);
   const aLaHalle = (meneur: Combatant): void => aLaHalleDeTest(get, set, [meneur]);

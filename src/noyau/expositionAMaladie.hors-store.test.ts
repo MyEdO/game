@@ -48,7 +48,7 @@ it.each([
   { phase: 'active', minutesLeft: 55, segments: [30, 40], attendus: [1, 1], allonge: 60 },
   { phase: 'incubation', minutesLeft: 20, segments: [10, 20], attendus: [0, 1] },
   { phase: 'incubation', minutesLeft: 20, segments: [10, 20], attendus: [0, 1], allonge: 60 },
-])('garde l’heure d’une phase $phase que ses pas d’horloge découpent, sa Durée allongée de $allonge (LDB 20 l.12-13 ; EDOC 052 l.45)', ({ phase, minutesLeft, segments, attendus, allonge = 0 }) => {
+])('garde l’heure d’une phase $phase que ses pas d’horloge découpent, sa Durée allongée de $allonge (LDB 20 l.12-13 ; EDOC 052 l.43)', ({ phase, minutesLeft, segments, attendus, allonge = 0 }) => {
   const banc = ouvrirLeBanc();
   const maladie = {
     ...contractDisease(maladieId, { incubation: enJours(phase === 'incubation' ? 1 : 0), duration: enJours(1) })!,

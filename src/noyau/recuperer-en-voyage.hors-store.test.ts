@@ -1,7 +1,7 @@
 /**
  * RÉCUPÉRER et RECUEILLIR DES INFORMATIONS en voyage (EDOC 053 l.27, l.50) : l'Étape de celui qui prend soin de lui compte
  * pour une journée de repos dans la guérison de ses Blessures (LDB 18 l.294 ; CRB 038 l.13), sauf s'il a souffert d'un État
- * Exténué pendant elle ; celui qui recueille des informations apprend une rumeur de marché (MSRC 40 l.176), gardée par sa
+ * Exténué pendant elle ; celui qui recueille des informations apprend une rumeur de marché (MSRC 40 l.174), gardée par sa
  * compagnie.
  */
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
@@ -158,7 +158,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
   });
 });
 
-describe('Recueillir des informations en route apprend une rumeur de marché (EDOC 053 l.27 ; MSRC 40 l.176)', () => {
+describe('Recueillir des informations en route apprend une rumeur de marché (EDOC 053 l.27 ; MSRC 40 l.174)', () => {
   const bavard = () => combattantDeTest({ id: 'h', label: 'Bavard', camp: 'groupe', skills: [{ id: 'ragot', characteristic: 'sociabilite', advances: 20 }] });
 
   it('sur un succès, la compagnie garde la rumeur, sa piste au journal', () => {

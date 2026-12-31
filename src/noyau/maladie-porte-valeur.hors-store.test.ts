@@ -11,7 +11,7 @@ import { enJours, auxDes, maladieAuxDes, tickDisease, MALADIES_DE_TEST } from '.
  *  (i)   le Test de cycle du VER DE CARIE (MSRC 55 l.27 : « Test d'Endurance Accessible (+20) chaque
  *        jour ») est une ÉTAPE influençable dont la valeur est celle de la porte — Endurance NUE,
  *        États comptés (LDB 16 l.90) et passif du ver (MSRC 55 l.23) ;
- *  (ii)  le `dailyTest` de la PNEUMONIE (EDOC 052 l.57 : « Test de Résistance Intermédiaire (+0) »)
+ *  (ii)  le `dailyTest` de la PNEUMONIE (EDOC 052 l.55 : « Test de Résistance Intermédiaire (+0) »)
  *        teste la COMPÉTENCE Résistance, pas l'Endurance — la donnée le NOMME, la porte le calcule ;
  *  (iii) le sommeil MULTI-JOURS (`sleepParty` — clôture d'interlude, triche de recette) monte les MÊMES
  *        étapes et les résout d'office par les appliers, au lieu de rouler dans le moteur sans trace ;
@@ -117,7 +117,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(r.target).not.toBe(clampTarget(cibleDuTest(40 + 12 + modificateurDeDifficulte('accessible', '4e'))).target);
   });
 
-  it('pneumonie (EDOC 052 l.57) : le `dailyTest` teste la COMPÉTENCE Résistance, valeur de la porte', () => {
+  it('pneumonie (EDOC 052 l.55) : le `dailyTest` teste la COMPÉTENCE Résistance, valeur de la porte', () => {
     const h = rendMalade('h1', 'pneumonie-de-test', 0);
 
     const steps = dort();
@@ -150,7 +150,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     banc.getState().jetValider('cascade');
 
     const fievre = banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptom === 'fievre');
-    expect(fievre?.gravite, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 052 l.57-61)').toBe('grave');
+    expect(fievre?.gravite, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 052 l.55-59)').toBe('grave');
   });
 
   it('sommeil MULTI-JOURS : chaque Test quotidien ouvre sa fenêtre, à la cible de la porte', () => {

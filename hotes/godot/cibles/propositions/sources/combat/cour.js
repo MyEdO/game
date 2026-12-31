@@ -96,7 +96,7 @@ const poserSurLeChamp = () => document.querySelectorAll('#ui [data-sur]').forEac
 // Partagé avec la page de rendu, chargée avant ce script.
 Object.assign(globalThis, { poserSurLeChamp });
 const GOBELIN = VAR === 'seconde' ? [11, 9] : VAR === 'montee' ? MONTURE : [12, -1];
-/* AA 78 l.35, l.37 : la case que le curseur survole, centre de l'aire du tir indirect */
+/* AA 78 l.33, l.35 : la case que le curseur survole, centre de l'aire du tir indirect */
 const IMPACT = [14, 6];
 const SUJET = BERTA_JOUE ? BERTA : HEROS;
 const CIBLES = FIN || est('round', 'determination', 'retirer', 'siege') ? [] : est('seconde', 'tirRapide') ? [ORC, GOBELIN] : VAR === 'montee' ? [GOBELIN] : SURVOL || ETAT === 'jet' ? [ORC] : [];

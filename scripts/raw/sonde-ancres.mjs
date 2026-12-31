@@ -10,21 +10,16 @@
 // Usage : node scripts/raw/sonde-ancres.mjs <clé du livre> [--apply] ; après `--apply`, § 7 de
 // `docs/ajouter-un-livre-source.md`. Idempotent. Sortie 1 s'il reste un écart.
 import { writeFileSync } from 'node:fs'
-import { estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { estLigneDeTable, estSeparateur } from '../../src/data/schemas/source/decoupe.ts'
 import { livreExtraitDe, pdfRequisDe } from './_lib.mjs'
 import { pagesEnLignes } from './anchor-fill.mjs'
 import { cheminDe, lireDossier } from './check-source-format.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
+import { lettresDe, lettresDesPages } from './lib/lettres.mjs'
 
 const LETTRES = 60
 const LETTRES_MIN = 25
 const ANCRE = /<span id="page-(\d+)-\d+"[^>]*><\/span>/
-
-/** Les lettres et chiffres d'un texte, sans accent ni casse ni balise. PURE. */
-const lettresDe = (t) => stripSpans(t).replace(/\]\([^)]*\)/g, '').normalize('NFKD').toLowerCase().replaceAll('œ', 'oe').replaceAll('æ', 'ae').replace(/[^\p{L}\p{N}]/gu, '')
-
-/** Le texte cherchable de chaque page : `Map<K, lettres>`. PURE. @param {Map<number, { texte: string }[]>} pagesL */
-export const lettresDesPages = (pagesL) => new Map([...pagesL].map(([k, ls]) => [k, lettresDe(ls.map((l) => l.texte).join('\n'))]))
 
 /** Les pages (K) où une ligne du `.md` est imprimée ; `[]` si elle est trop courte. PURE. */
 function pagesDe(ligne, pages) {

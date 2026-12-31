@@ -761,7 +761,7 @@ export function metiersDeLOuvrage(t: FormesDeLObjet | undefined, cat: Catalogue)
   return voies.length ? voies : entreeDe('weaponGroups', groupeDeLArme(t, cat), cat)?.metiers?.map((metier) => ({ metier }));
 }
 
-/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.186), aux seuls états `etats` quand il en exige. ZI 47 l.15-33, ZI 48 l.9 */
+/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.184), aux seuls états `etats` quand il en exige. ZI 47 l.15-33, ZI 48 l.9 */
 export type ComposantEssentiel = OrigineDeLaMatiere & { unites: number; etats?: readonly EtatDeRecolte[] };
 
 /** Les composants que fournit qui commande l'ouvrage `t` ; une préparation s'achète toute faite. ZI 48 l.9 */

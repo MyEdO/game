@@ -144,7 +144,7 @@ export type IdDeHerosPlace = string;
 export type IdDeCompagnie = string;
 /** Un profil de compagnie que le jeu déclare (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5214 */
 export type IdDeProfil = string;
-/** La cible d'un Sort incanté : un combattant, une bête ou un serviteur qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.17 */
+/** La cible d'un Sort incanté : un combattant, une bête ou un serviteur qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.15 */
 export type IdDeCibleDeSort = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
@@ -310,7 +310,7 @@ export type IdDeChantier = string;
 /** Une option d'un ouvrage à DR fixe du catalogue (`activities.json › ouvrage.options`), par son groupe et son id
  *  (`cleDeLOption`). LSS 42 l.17-41, l.50-73 */
 export type IdDOptionDOuvrage = string;
-/** AA 48 l.59-67 */
+/** AA 48 l.57-65 */
 export type IdDAtoutOptionnel = string;
 /** Une défense dans une Compétence substituée (`FenetreDeDefense.substituees`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
 export type IdDeDefenseSubstituee = `substituee:${string}`;

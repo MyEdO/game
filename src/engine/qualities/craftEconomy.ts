@@ -29,7 +29,7 @@ export function craftDefautCount(c: QualityCarrier | undefined, cat: Catalogue =
 export const factureDe = (c: QualityCarrier | undefined, cat: Catalogue): Facture =>
   (craftDefautCount(c, cat) > 0 ? 'defectueuse' : craftAtoutCount(c, cat) > 0 ? 'soignee' : 'ordinaire');
 
-/** LDB 60 l.11, l.42 ; HEPG 09 l.76, l.89 */
+/** LDB 60 l.11, l.42 ; HEPG 09 l.74, l.87 */
 export function craftPriceFactor(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return qualitesDeLObjet(c, cat).reduce((f, r) => f * (r.caps?.facteurDePrix ?? 1), 1) * 2 ** craftAtoutCount(c, cat) * 0.5 ** craftDefautCount(c, cat);
 }
@@ -43,10 +43,10 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
-/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 48 l.11-19 ; HEPG 09 l.186 */
+/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 48 l.11-19 ; HEPG 09 l.184 */
 export type OrigineDeLaMatiere = { creatures: Id<'creature'>[]; objet?: undefined } | { objet: { id: Id<'trapping'> }; creatures?: undefined };
 
-/** Les DR nommés que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.186 */
+/** Les DR nommés que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.184 */
 export const drDesMatieres = (qualites: readonly string[], cat: Catalogue): LigneDeDR[] =>
   qualites.flatMap((id) => {
     const qualite = entreeDe('qualities', id, cat);
@@ -84,7 +84,7 @@ export function shiftAvailability(
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
 }
 
-/** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 21 l.341, l.345 ; HEPG 09 l.68-89 */
+/** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 21 l.341, l.345 ; HEPG 09 l.66-87 */
 export const saitForger = (groupes: readonly string[], qualites: readonly { id: string }[], cat: Catalogue): boolean =>
   qualites.every(({ id }) => entreeDe('qualities', id, cat)?.forgeeParGroupes?.some((g) => groupMatch(g, groupes, cat)) ?? true);
 

@@ -122,7 +122,7 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
   });
 });
 
-/** AA 04 l.7, l.11 ; AA 48 l.55, AA 59 l.40, AA 62 l.35 ; LDB 62 l.97, l.114, l.121 */
+/** AA 04 l.7, l.11 ; AA 48 l.53, AA 59 l.40, AA 62 l.35 ; LDB 62 l.97, l.114, l.121 */
 const ARMEMENT_AA = 'combat-aa-armement';
 
 describe('L’armement du groupe suit l’option Aux Armes', () => {

@@ -396,7 +396,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(lignes.join()).not.toContain('sans effet');
   });
 
-  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.59-67)', () => {
+  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.57-65)', () => {
     const cat = jeu(coeur);
     const hache = arme('hache-d-armes', cat);
     const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost! > 0]; };

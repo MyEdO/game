@@ -60,7 +60,7 @@ import { constatDuBordSchema } from '../../../data/schemas/grammaire/moralDuBord
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 
 
-/** Ce qu'un degré du ciel ajoute aux Tests, une ligne par rangée de ses `mods`. EDOC 052 l.35 ; MDG 63 l.28-41 */
+/** Ce qu'un degré du ciel ajoute aux Tests, une ligne par rangée de ses `mods`. EDOC 052 l.33 ; MDG 63 l.28-41 */
 const faitsDesMods = (mods: EntreeDuDataset<'precipitations'>['mods'], cat: Catalogue) => (mods ?? []).map(({ skills, physiques, mod }) =>
   fact(skills ? skills.map((s) => refLabelAuCatalogue('skills', s, undefined, cat)).join(', ') : tr(physiques ? 'codex.fiche.testsPhysiques' : 'codex.fiche.autresTests'), avecSigne(mod)));
 
@@ -102,7 +102,7 @@ function waterModifiersSection(mods: Catalogue[typeof fichierExposition]['modifi
 }
 
 
-/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 81 l.31 et MSRC 40 l.126. */
+/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 81 l.31 et MSRC 40 l.124. */
 const competenceDuMarchand = (c: { d10: number; plus: number }): string => `${c.d10}d10 + ${c.plus}`;
 
 export const CATEGORIES_VOYAGE = {

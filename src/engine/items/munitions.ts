@@ -80,7 +80,7 @@ export function libelleMunitionRequise(
   return ammoFamilyLabel(resolveTrapping, arme.subType, typeof munitions === 'string' ? arme.defaultAmmo : munitions[0], cat);
 }
 
-/** LDB 62 l.127-129 ; AA 78 l.17, l.63-86 ; #4360 */
+/** LDB 62 l.127-129 ; AA 78 l.17, l.61-84 ; #4360 */
 const munitionsReservees = memoParIdentite((cat: Catalogue) =>
   new Set<string>([...collectionDuCatalogue('trappings', cat), ...collectionDuCatalogue('siegeEngines', cat)]
     .flatMap((arme) => arme.munitions ?? [])),
@@ -230,7 +230,7 @@ export function loadWeapon(
 }
 
 /** La Recharge atteinte de `weapon` de `c` : un tir de plus au chargeur d'une Salve, le plein de toute autre (`loadWeapon`).
- *  Mute en place. AA 78 l.61 ; DPG 24 l.17 ; EW 19 l.34 */
+ *  Mute en place. AA 78 l.59 ; DPG 24 l.17 ; EW 19 l.34 */
 export function acheverLaRecharge(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   const restants = weaponLoaded(c, weapon) ? loadRegister(c, weapon).chambered ?? 0 : 0;
   loadWeapon(resolveTrapping, c, weapon, undefined, cat);
@@ -323,7 +323,7 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
 }
 
 /** Arme à distance « augmentée » par la munition tirée : Dégâts combinés (flats additionnés, BF si l'un
- *  l'utilise ; arme à Dégâts « – » : ceux de la munition, AA 78 l.58) et Atouts fusionnés (ex. Empaleuse
+ *  l'utilise ; arme à Dégâts « – » : ceux de la munition, AA 78 l.56) et Atouts fusionnés (ex. Empaleuse
  *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration`, 1 au moins (`majoration` si l'arme ne
  *  l'a pas, rien d'une négative : VDM 21 l.95) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. Les retraits de la munition (`removedQualities`) s'ajoutent à ceux de

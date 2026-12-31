@@ -7754,7 +7754,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.399"
+      "note": "LRCC 23 l.397"
     },
     "maison": "Une exposition par jour, passée la première minute. Valeur maison révisable.",
     "effects": [
@@ -9930,7 +9930,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.68-76"
+      "note": "HEPG 09 l.66-74"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -9965,7 +9965,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 35,
-      "note": "HEPG 09 l.78-89, l.68"
+      "note": "HEPG 09 l.76-87, l.66"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -14276,8 +14276,8 @@
           "kind": "blocs",
           "sec": "axe-of-grimnir",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
+          "b0": 1,
+          "b1": 1,
           "sum": "e58497506106deff"
         }
       ]
@@ -14285,7 +14285,7 @@
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 7,
-      "note": "LSS 05 l.61"
+      "note": "LSS 05 l.59"
     },
     "capabilities": {
       "objetMagique": true
@@ -14655,7 +14655,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.186"
+      "note": "HEPG 09 l.184"
     },
     "confere": [
       {
@@ -14673,7 +14673,7 @@
       },
       "dr": -4
     },
-    "maison": "Un bâton par ouvrage, quel que soit l’Encombrement de l’arme : le livre n’en dit pas la quantité (HEPG 09 l.186)."
+    "maison": "Un bâton par ouvrage, quel que soit l’Encombrement de l’arme : le livre n’en dit pas la quantité (HEPG 09 l.184)."
   },
   {
     "id": "arachneenne",

@@ -1,7 +1,7 @@
 /**
  * LES INFORMATIONS D'UNE AUBERGE : le Test de Ragot de l'Activité `recueillir-informations`, que le groupe tente par l'offre
  * de son établissement (`recueillirLesRumeurs`), et que tentent à la clôture du tour les compagnies de l'IA qui explorent
- * (`allerAuxNouvelles`, MyEdO/game#7128). EDOC 053 l.7, l.23-27 ; MSRC 40 l.176
+ * (`allerAuxNouvelles`, MyEdO/game#7128). EDOC 053 l.7, l.23-27 ; MSRC 40 l.174
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';

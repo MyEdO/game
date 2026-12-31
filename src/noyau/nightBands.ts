@@ -275,7 +275,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
  * dispense et la Difficulté ; la pénalité sans manteau du froid ne cède qu'à l'équipement qui chiffre déjà la pièce
  * manquante en crans. Un héros sous protection magique ne jette pas : sa ligne de journal sort dans `applique`. La bande
  * est re-mintée avec son `meta` de vague (#1262).
- * LDB 18 l.324-332 ; LDB 65 l.44 ; MDG 63 l.26 ; EDOC 052 l.43
+ * LDB 18 l.324-332 ; LDB 65 l.44 ; MDG 63 l.26 ; EDOC 052 l.41
  */
 export function exposureWaveBand(
   heros: readonly Combatant[],

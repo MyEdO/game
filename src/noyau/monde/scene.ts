@@ -185,7 +185,7 @@ export interface SceneEntity {
    *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.82` — « Elle jouera une partie de
    *  L'Impératrice écarlate avec quiconque lui propose, la mise de départ étant d'1 pistole par
    *  partie. » Un jeu, une mise de départ : c'est exactement ce que ces deux champs portent.
-   *  `EDO 09 l.125` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
+   *  `EDO 09 l.123` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
    *  considère comme une perte de temps de jouer pour moins de 2/- »).
    *
    *  `id` = id d'une entrée de `tavernGames.json`, résolu au parse (`ref('tavernGame')`). `stakeBrass` = mise de DÉPART en sous de
@@ -942,13 +942,13 @@ export function poserLesFeux<S extends Pick<Scene, 'flags'>>(scene: S, ids: read
 }
 
 /** Clé de flag de RÉVÉLATION d'une porte secrète (`scene.flags`) — présent & `true` = révélée.
- *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.241`. */
+ *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.239`. */
 export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_${x}_${y}_${side}_${z}`;
 }
 
 /** Clé de flag de TENTATIVE de découverte d'une porte secrète (`scene.flags`) — présent & `true` = le
- *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 58 l.241`. */
+ *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 58 l.239`. */
 export function secretTenteKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_tente_${x}_${y}_${side}_${z}`;
 }
@@ -966,7 +966,7 @@ export function porteAuteur(seg: WallSeg): boolean {
 }
 
 /** Porte SECRÈTE authorée — lecture du DOCUMENT : sa définition (`wallSecretSchema`), ou undefined.
- *  Seul lecteur de `WallSeg.secret`. `EDO 58 l.241`. */
+ *  Seul lecteur de `WallSeg.secret`. `EDO 58 l.239`. */
 export function secretAuteur(seg: WallSeg): WallSecret | undefined {
   return seg.secret;
 }

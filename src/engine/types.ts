@@ -156,7 +156,7 @@ export const BODY_SHAPE_LOC_LABELS: Record<BodyShape, Partial<Record<HitLocation
   apode: {}, // n'expose que Tête / Bras / Corps
   vehicule: {}, // localisations data-driven (coque/gréement/…)
   structure: {}, // structure de siège (porte/mur/tour, ADE II 29) — pas de Tableau de Localisation propre
-  engin: {}, // engin de siège (affût servi, AA 78 l.3-59) — INERTE, jamais de Localisation (isInanimate)
+  engin: {}, // engin de siège (affût servi, AA 78 l.3-57) — INERTE, jamais de Localisation (isInanimate)
   objet: {}, // objet noté BE et B (EDO 80 l.13), jamais de Localisation (isInanimate)
   army: {}, // armée abstraite (Combat de masse, ADE II 26-29) : porte-Puissance inerte (wounds), jamais rendue ni localisée
 };
@@ -300,7 +300,7 @@ export type { ArmourBypass };
  *  `damageString` ; remplace la chaîne « +BF+4 » re-parsée par regex au runtime. */
 export type WeaponDamageSpec =
   | { literal: string }
-  /** Dégâts « – » imprimés : une touche sans prise (`SansPrise` 'sans-degats'). LDB 62 l.76 ; AA 78 l.58 ; #4202. */
+  /** Dégâts « – » imprimés : une touche sans prise (`SansPrise` 'sans-degats'). LDB 62 l.76 ; AA 78 l.56 ; #4202. */
   | { aucun: true }
   | { plusBF: boolean; flat: number; bare?: true; bfInclus?: true; talentsInclus?: number };
 
@@ -392,7 +392,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — ex. `{plusBF:true,flat:4}` (« +BF+4 »). */
   damage: WeaponDamageSpec;
   qualities: QualityInstance[];
-  /** AA 48 l.59-67 ; ADE I 41 l.80 */
+  /** AA 48 l.57-65 ; ADE I 41 l.80 */
   atoutOptionnel?: string;
   /** Une touche de l'arme est un Coup Critique à la Localisation qu'elle vise, sans pénalité de visée. DPG 34 l.437 */
   critiqueChoisi?: true;
@@ -416,7 +416,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
    *  Spécialisation de combat (`combatValue`), la famille de munition (`ammoFamily`). */
   subType?: string;
   /** Groupe de Projectiles qui OPÈRE une arme de siège (`WeaponGroupData.id` : arbalete/catapulte/ingenierie/
-   *  poudre-noire, AA 78 l.44-59) quand `subType` porte la catégorie de catalogue (« armes-de-siege »).
+   *  poudre-noire, AA 78 l.42-57) quand `subType` porte la catégorie de catalogue (« armes-de-siege »).
    *  Résolu par `acceptableSpecs` (`groupeDeLArme`) → Spé de tir du chef ET décompte d'équipage
    *  (servants à la bonne Projectiles, AA 79 l.5). Absent = `subType` EST le Groupe (armes normales). */
   weaponGroup?: string;
@@ -438,7 +438,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
    *  engine/qualities/dispatch). VDM 33 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
   passive?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Passifs d'ARME portés en DONNÉE par le catalogue (`TrappingData.passifDArme`), lus au MÊME point
-   *  (`weaponPassiveOps`). ZI 44 l.61 */
+   *  (`weaponPassiveOps`). ZI 44 l.59 */
   passifDArme?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Qualités NEUTRALISÉES sur cette arme par id (altération `augmentWeapon.removeQualities`) — retirées
    *  APRÈS la fusion des qualités de FAMILLE (`resolveQualities`), qui sont sur le même plan RAW. */
@@ -569,7 +569,7 @@ export interface WeaponEnchant {
   suppressEnchants?: boolean;
   /** Son premier Dégât détruit l'objet. VDM 33 l.179 */
   fragile?: true;
-  /** Il ne dure que l'effet qui le tient (`ActiveEffect.enchantRef`) : l'arme passée à un autre le perd (`recevoirLObjet`). LRCC 23 l.449 */
+  /** Il ne dure que l'effet qui le tient (`ActiveEffect.enchantRef`) : l'arme passée à un autre le perd (`recevoirLObjet`). LRCC 23 l.447 */
   passager?: true;
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 33 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
@@ -979,7 +979,7 @@ export interface ActiveEffect {
    *  purge d'horloge) pour un effet dont le SORT source porte `plus:true`, levé par `resolvePlusExtension`. Absent =
    *  pas d'offre en cours. LDB 47 l.309 ; LRCC 23 l.107 */
   awaitingExtension?: true;
-  /** L'op d'un Sort l'a posé pour une durée à elle : le « + » du Sort ne le prolonge pas. LRCC 23 l.497 ; LDB 47 l.309 */
+  /** L'op d'un Sort l'a posé pour une durée à elle : le « + » du Sort ne le prolonge pas. LRCC 23 l.495 ; LDB 47 l.309 */
   dureePropre?: true;
   /** CRANS d'atténuation d'Influence corruptrice conférés par cet effet (op `corruptionExposure`
    *  `easeSteps` — VDM 33 Bouclier en acier doré : « réduit de 2 crans une Influence corruptrice »).
@@ -1020,7 +1020,7 @@ export interface ActiveEffect {
    *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 45 l.25 ; VDM 57 l.148-154 */
   retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
   /** La manœuvre que le porteur joue une fois sans dépenser d'Avantage, et le Flow qui la suit (op `manoeuvreOfferte`), lus
-   *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 47 l.177 */
+   *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 47 l.175 */
   manoeuvreOfferte?: { manoeuvre: string; flow: import('./flowCore').Flow };
   /** Le Test que le porteur passe avant tout geste qui trahit un commandement de `dieu` (op `gardeDesCommandements`), lu par
    *  `gardesDesCommandements`. LDB 41 l.76 ; CRB 066 l.77 */
@@ -1088,7 +1088,7 @@ export interface ActiveEffect {
   /** Les séquelles (`Trauma.uid`) que l'effet porte, retirées avec lui (`leverLesSequellesPassageres`). RM 48 l.405 ; CRB 070 l.198 */
   sequelles?: string[];
   /** Le combattant `de` que le porteur n'attaque plus (op `detourneDeLAuteur`), et celui `vers` qui il s'est reporté quand
-   *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné, `manoeuvre` : la seule dont il ne le vise plus. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 ; ZI 47 l.219 */
+   *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné, `manoeuvre` : la seule dont il ne le vise plus. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 ; ZI 47 l.217 */
   detournement?: { de: string; vers?: string; averti?: true; manoeuvre?: string; permises?: number };
   /** L'adversaire que l'invocateur désigne au porteur (op `tourImpose` `designee`). LDB 49 l.85 */
   cibleDesignee?: string;
@@ -1155,7 +1155,7 @@ export interface ActiveEffect {
   aPorteeDeBras?: { x: number; y: number; z?: number };
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
-  /** La relance gratuite (`freeReroll`) ne vaut qu'au Test qui résiste à l'un de ces Traits Psychologiques (ids). HEPG 09 l.158 */
+  /** La relance gratuite (`freeReroll`) ne vaut qu'au Test qui résiste à l'un de ces Traits Psychologiques (ids). HEPG 09 l.156 */
   psychologiesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.116 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
@@ -1214,7 +1214,7 @@ export interface ActiveEffect {
   retraitParDetermination?: string;
   /** Le porteur ne prononce aucun mot (op `sansVoix`), lu par `sansVoix` (engine/voix). ZI 49 l.43 */
   sansVoix?: true;
-  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 47 l.187, ZI 49 l.109 */
+  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 47 l.185, ZI 49 l.109 */
   etatRetenu?: string;
   /** Instance NATIVE d'un État qu'une dépense de réserve a retirée (`EtatData.revientSiSaCauseTient`), reposée telle
    *  quelle à l'échéance de l'effet si son verrou tient encore (`raisonVerrouEtat`, `removeActiveEffects`) ; un acte de
@@ -1247,7 +1247,7 @@ export interface ActiveEffect {
   castWard?: { radiusM: number; mod: number; sorts?: readonly string[] };
   /** Ce que l'op `phenomene` pose ou neutralise, lu par `magieDuLieu`. HEPG 42 l.51-53, l.71, l.81 */
   phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; fluxSansMaitre?: true; auLieu?: true };
-  /** Aura de combat posée par l'op `aura` (LRCC 23 l.411), projetée par `aurasDuCombat` comme celle d'un Trait. */
+  /** Aura de combat posée par l'op `aura` (LRCC 23 l.409), projetée par `aurasDuCombat` comme celle d'un Trait. */
   aura?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'aura' }>, 'op'>;
   /** Le porteur SUFFOQUE (Noyade et Suffocation, LDB 18 l.344 — Ombres étrangleuses,
    *  Transmutation de Chamon) : −1 PB/Round, 0 PB → Inconscient, mort après BE Rounds. */
@@ -1258,7 +1258,7 @@ export interface ActiveEffect {
    *  `dailyFoodUpkeep` saute la consommation de ration et l'aggravation tant que l'effet dure. */
   noHunger?: boolean;
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.478) : ignore Préjugés et Animosités
-   *  existants tant que l'effet dure ; une liste nomme d'autres psychologies. HEPG 09 l.154-160 */
+   *  existants tant que l'effet dure ; une liste nomme d'autres psychologies. HEPG 09 l.152-158 */
   ignoreAnimosity?: true | string[];
   /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.473) et la
    *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance ; les échecs qu'une boisson à
@@ -1625,7 +1625,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   usagesDePouvoir?: Record<string, number[]>;
   /** CET exemplaire a donné ses Points de Chance depuis le début de la séance (`synchroniserLaChanceDesObjets`). DPG 34 l.207 */
   chanceDonnee?: boolean;
-  /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.152 */
+  /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.150 */
   dosesPrises?: number;
   /** Les effets durables que porte CET exemplaire (`effetDurable.objet`, `objetVise`). TOS 20 l.9 ; VDM 12 l.340 */
   effetsDurables?: EffetDurableId[];
@@ -2564,7 +2564,7 @@ export interface Combatant {
    *  à ses Dégâts pour l'effet du mode (`modificateursDeTouche`). LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.592 */
   modeDeTouche?: ModeDeTouche;
   /** Les passifs qu'un AUTRE porteur projette sur ce combattant (`passifsProjetesSuivis`, `noyau/transitionDuJeu.ts`) : ceux
-   *  des AURAS à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; DPG 34 l.265), et ceux que les paliers des jauges
+   *  des AURAS à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.409 ; ADE3 71 l.15 ; DPG 34 l.265), et ceux que les paliers des jauges
    *  du navire donnent au rôle qu'il tient à bord (`passifsDesRolesABord` ; MDG 74 l.56-71), et ceux de la coque qui le porte (`passifsDesCoques` ; DPG 29 l.66). Lu par `combatTestPenaltyParts` (pool des auras,
    *  LDB 85 l.262), par `drPassifs` (`testMod` en DR) et par `skillDRBonus`/`charDRBonusOf`, ses Talents octroyés par
    *  `effectiveTalents`, par `passiveMods` pour ceux qui ont un `kind` (Qualité, Talent), et ses Traits prêtés posés par `synchroniserLesTraitsConferes`. Ses propres `tantQue` tenus y
@@ -2657,7 +2657,7 @@ export interface Combatant {
   /** Le pointage raté de l'arme `arme` (`uid`) : ce qu'il retire à son prochain tir. DPG 27 l.133 */
   pointage?: { arme: string; mod: number };
   /** Le ciel que subit ce combattant (`meteoDuLieu`), posé à l'ouverture du combat (`estamperLeCiel`) : la source des lignes de météo
-   *  de ses Tests (`lignesDuCiel`). EDOC 052 l.35 ; MDG 63 l.26 */
+   *  de ses Tests (`lignesDuCiel`). EDOC 052 l.33 ; MDG 63 l.26 */
   ciel?: import('./ciel').Ciel;
   /** Adversaires avec qui ce combattant est Engagé en mêlée (LDB 13 l.169-171).
    *  Relationnel et symétrique ; purgé par paire en fin de Round si aucune attaque échangée. */

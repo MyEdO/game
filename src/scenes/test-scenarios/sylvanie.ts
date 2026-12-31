@@ -1,6 +1,6 @@
 /**
  * « Voyage en Sylvanie » : le profil de voyage de la Sylvanie et ses quatre tables du jour, un trajet par lieu (route,
- * fleuve, forêt, marais), les Masques enchantés et les pièges de gobelins. SYL 09 l.49-145 ; SYL 10 l.25-40 ;
+ * fleuve, forêt, marais), les Masques enchantés et les pièges de gobelins. SYL 09 l.49-143 ; SYL 10 l.25-40 ;
  * SYL 11 l.29-45 ; Salzenmund 24 l.23-29 ; Salzenmund 67 l.63-91
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
@@ -63,7 +63,7 @@ const construireEmbuscade = (id: string, label: string, cat: Catalogue, berge?: 
 }, cat);
 const embuscade = (id: string) => ({ ambush: { scene: { id: `test-sylvanie-${id}` }, encounter: 'bande' } });
 
-// SYL 09 l.49-55 ; SYL 10 l.25 ; SYL 11 l.29
+// SYL 09 l.49-53 ; SYL 10 l.25 ; SYL 11 l.29
 const PROFIL = { profilDeVoyage: { id: 'sylvanie' as const }, provenanceDuProfilDeVoyage: { source: { book: 'sylvania', page: 20 } } };
 const milieux = <M extends 'foret' | 'marais'>(milieu: M, page: number) => ({ milieux: [milieu], provenanceDesMilieux: { source: { book: 'sylvania', page } } });
 

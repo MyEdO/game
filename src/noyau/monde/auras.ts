@@ -2,7 +2,7 @@
  * AURAS : les `passive` d'une aura (Trait, Talent, effet actif, passif, Qualité d'un objet porté ou posé au sol) projetés sur chaque
  * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Sauf `porteurCompris`, le porteur
  * n'est pas touché ; l'émetteur, entité (`PassiveMod.src`, #2097) et combattant (`PassiveMod.de`), voyage avec chaque op projetée.
- * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 83 l.110 ; DPG 21 l.91, l.117 ; DPG 26 l.43 ; DPG 34 l.265, l.407
+ * LDB 85 l.262 ; LRCC 23 l.409 ; ADE3 71 l.15 ; VDM 83 l.110 ; DPG 21 l.91, l.117 ; DPG 26 l.43 ; DPG 34 l.265, l.407
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -119,7 +119,7 @@ const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unkno
  *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
  *  propriétaire et ses bêtes liées sont ensemble ; l'op `porteeDuLien` du maître porte l'aura jusqu'à lui, sans son Assistance (HEPG 47 l.127). Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
  *  plusieurs objets à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet
- *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 83 l.110 ; DPG 33 l.19 ; DPG 34 l.265 */
+ *  pour le camp des héros. ADE3 70 l.25 ; ADE3 71 l.15 ; VDM 83 l.110 ; DPG 33 l.19 ; DPG 34 l.265 */
 export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> =>
   surFichesFigees(combatants, () => projeterLesAuras(scene, combatants, possessions, poses, cat));
 

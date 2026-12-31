@@ -297,7 +297,7 @@ proches ; Extrême → −Indice Dégâts.
   canon vers chaque flanc.
 - **Servants** (`EER 066 l.100`) : groupe d'armes Ingénierie, **Projectiles (Ingénierie) de 55**.
 - **Code** : `canon-petit-eer` et `pierrier-eer` (`src/data/siege-engines.json`). Prix, Disponibilité et munitions, que le livre
-  n'imprime pas, sont ceux des pièces d'*Aux Armes* (`AA 78 l.55`, `l.59`), valeur maison. L'armement de bord se pose en scène.
+  n'imprime pas, sont ceux des pièces d'*Aux Armes* (`AA 78 l.53`, `l.57`), valeur maison. L'armement de bord se pose en scène.
 
 **Sources RAW.** `MDG 57 l.37-43` (pièces) · `l.45-59` (munitions) · `MDG 58 l.31-37` (Tir de zone) · `EER 066 l.91-100`
 (pièces du *Carroburg*).

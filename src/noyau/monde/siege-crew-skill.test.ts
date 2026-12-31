@@ -16,7 +16,7 @@ import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest
  *
  * RAW vérifié :
  *  - AA 79 l.5 : « Tous les membres de cette équipe doivent posséder la Compétence Projectiles APPROPRIÉE. »
- *    Groupe requis = en-tête de la table des armes de siège (AA 78 l.21-40) : Baliste = Arbalète ;
+ *    Groupe requis = en-tête de la table des armes de siège (AA 78 l.21-38) : Baliste = Arbalète ;
  *    Catapultes = Catapulte ; Batterie tonnerre / Canons à répétition = Ingénierie ; Canons / Mortier = Poudre noire.
  *  - AA 78 l.13 : Projectiles (Ingénierie) qualifie pour TOUTE arme à Poudre noire (qualifiant universel).
  *  - AA 79 l.26 (Exemple 1) : baliste (groupe Arbalète) servie par Arbalète 38 + Arc 55 → l'Arc ne compte PAS

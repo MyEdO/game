@@ -148,11 +148,11 @@ export interface LieuQuiCroit {
 /** Une croissance du catalogue. */
 export type Croissance = EntreeDuDataset<'croissances'>;
 
-/** La Taille que l'auteur écrit sur le lieu `place`, MSRC 40 l.43-49 : celle de son port résolu, sinon la sienne ;
+/** La Taille que l'auteur écrit sur le lieu `place`, MSRC 40 l.41-47 : celle de son port résolu, sinon la sienne ;
  *  `undefined` hors agglomération. SEULE lecture de la valeur écrite. */
 export const tailleEcrite = (place: Pick<LieuQuiCroit, 'port' | 'taille'>): number | undefined => place.port?.taille ?? place.taille;
 
-/** La Richesse que l'auteur écrit sur le lieu `place`, MSRC 40 l.51-59 : celle de son port résolu, sinon la sienne. SEULE
+/** La Richesse que l'auteur écrit sur le lieu `place`, MSRC 40 l.49-57 : celle de son port résolu, sinon la sienne. SEULE
  *  lecture de la valeur écrite. */
 export const richesseEcrite = (place: Pick<LieuQuiCroit, 'port' | 'richesse'>): number | undefined => place.port?.richesse ?? place.richesse;
 

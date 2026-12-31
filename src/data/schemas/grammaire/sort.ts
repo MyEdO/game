@@ -57,7 +57,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: z.literal('area'),
     /** La dimension que `metres` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
      *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `metres` = largeur et longueur = portée
-     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
+     *  effective (LRCC 23 l.379) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
     span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
     metres: formuleSansTirageSchema,
     /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */

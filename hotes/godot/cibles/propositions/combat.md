@@ -365,7 +365,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   servante, « Pilonnage », la consigne du jeu (« Cliquez la case où poser la zone. ») et « Annuler » ; sur le champ,
   l'aire du tir suit la case survolée, son centre plus marqué.
 - Verbes : la case, `cliquerLaCase` ; « Annuler », `fenetreFermer('viseeDeSiege')`.
-- Réfs : AA 78 l.35, l.37 (catapulte, mortier : tir indirect) ; `src/noyau/combat/fenetres.ts`, `src/noyau/combat/gestes/attaque.ts` (`poserLePointDImpact`),
+- Réfs : AA 78 l.33, l.35 (catapulte, mortier : tir indirect) ; `src/noyau/combat/fenetres.ts`, `src/noyau/combat/gestes/attaque.ts` (`poserLePointDImpact`),
   `src/noyau/modalArbiter.ts:340`, `src/noyau/combat/` ; `fenetre.viseeDeSiege`, `consigne.poseDeLaZone`,
   `verbe.viseeDeSiege.fermer` (`src/i18n/messages/fr/`).
 - À valider : le gabarit de `seconde-frappe` (consigne et un geste de sortie, aucune plaque pleine) ; aire d'une case

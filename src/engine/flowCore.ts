@@ -254,7 +254,7 @@ export interface ActorView {
   objets?: Combatant['items'];
   /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 37 l.22 */
   objetsPortes?: Combatant['items'];
-  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.231 */
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.229 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 39 l.150 ; EDOC 104 l.102 */
   sorts?: string[];
@@ -460,7 +460,7 @@ export interface ConditionCtx {
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
    *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte des voyageurs (`StageContext`, posée par `conditionCtxDe`),
    *  dont la saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`, et les issues celles que ses Activités ont
-   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.45, EDOC 053 l.31 ; Lustria 83 l.72 ;
+   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.43, EDOC 053 l.31 ; Lustria 83 l.72 ;
    *  LSS 36 l.21 ; MyEdO/game#6498 */
   enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[]; activites: readonly string[]; derniere: boolean }; betes?: Readonly<Record<string, readonly string[]>> };
   /** Le bateau du groupe en route (`stageCount`), ou de la compagnie, en route ou à quai (`conditionCtxDe`) ; lu par la Condition

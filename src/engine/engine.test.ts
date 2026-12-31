@@ -700,7 +700,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
     expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unite: 'hours' }, faible, 0, 0)).toBe(60);
   });
 
-  it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.459-467)', () => {
+  it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.457-465)', () => {
     const c = caster({ 'force-mentale': 45 }); // BFM 4
     expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] }, unite: 'minutes' }, c, 0, 3)).toBe(7);
   });

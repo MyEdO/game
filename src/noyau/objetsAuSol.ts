@@ -146,7 +146,7 @@ export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLache
 }
 
 /** `c` lâche au sol, à sa case, le bouclier du binôme qu'il tient (`bouclierDuBinome`), et le journal le dit.
- *  ZI 44 l.55 ; #4202 */
+ *  ZI 44 l.53 ; #4202 */
 export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void {
   const jeu = get();
   const bouclier = jeu.battle ? bouclierDuBinome(jeu.scene, jeu.battle.combatants, c) : undefined;

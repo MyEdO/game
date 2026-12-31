@@ -551,7 +551,7 @@ const TABLES_DE_LA_NUIT = {
 const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
 
 /** Le Test de marche forcée du marcheur `h` (`testDeRegle`) sous le `ciel` qu'il subit (`cielSubiPar`), étape de
- *  nuit. LDB 51 l.195 ; EDOC 052 l.35 */
+ *  nuit. LDB 51 l.195 ; EDOC 052 l.33 */
 export function etapeDeMarcheForcee(h: Combatant, ciel: Ciel | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
@@ -1611,7 +1611,7 @@ export const TABLES = {
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
     'maladie-test-quotidien': bandeDeNuit((get, set, _band, row, hero) => {
       // Le Test d'un symptôme (`onTick`) ou de la maladie (`DiseaseDef.dailyTest`), ses ops d'échec en `meta.opsEchec`.
-      // LDB 20 l.139 ; EDOC 052 l.57-61
+      // LDB 20 l.139 ; EDOC 052 l.55-59
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le

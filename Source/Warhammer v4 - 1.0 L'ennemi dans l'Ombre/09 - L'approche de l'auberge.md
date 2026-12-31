@@ -20,11 +20,9 @@ La salle de bar de l'auberge est un endroit lumineux et agréable. Dès qu'ils o
 
 Avant que les Personnages puissent faire quoi que ce soit, Gustav, l'expansif propriétaire, s'approche d'eux en se dandinant. Il sourit chaleureusement et les accueille par un flot de paroles : « *Bonsoir ! Bienvenue à la Diligence. Prenez un siège. Tiens, celui-là près du feu, vous serez bien au chaud. Voulez-vous à manger et à boire ? Oui ? Bien sûr, à boire d'abord. Quel idiot je fais.* » Pendant que Gustav continue son monologue, Noiraud se pavane sur sa poutre au-dessus du bar, imitant presque à la perfection le discours de Gustav, mais en mélangeant les mots : « *Bienvenue à la chaise ? Asseyez-vous près de l'idiot ? Voulez-vous boire des chevaux ?* »
 
-Dès qu'ils sont installés à la table, les Personnages se rendent compte que Phillipe Descartes les observe attentivement. Lorsqu'il se sent repéré, il se replonge dans la contemplation
+Dès qu'ils sont installés à la table, les Personnages se rendent compte que Phillipe Descartes les observe attentivement. Lorsqu'il se sent repéré, il se replonge dans la contemplation de son verre. Les autres clients ne se préoccupent pas des aventuriers : dame Isolde picore délicatement dans son assiette, pendant que sa servante a le regard perdu dans le vague, et que Marie, son garde du corps, boit son vin d'un air maussade. Ernst Heidlemann est absorbé par sa lecture, et y consacrera toute la soirée. Quant aux cochers, Gunnar et Hultz, ils sont trop occupés à s'enivrer, profitant de l'occasion de passer un bon moment avant de devoir reprendre la route le lendemain matin.
 
-<span id="page-14-0" data-folio="14"></span>de son verre. Les autres clients ne se préoccupent pas des aventuriers : dame Isolde picore délicatement dans son assiette, pendant que sa servante a le regard perdu dans le vague, et que Marie, son garde du corps, boit son vin d'un air maussade. Ernst Heidlemann est absorbé par sa lecture, et y consacrera toute la soirée. Quant aux cochers, Gunnar et Hultz, ils sont trop occupés à s'enivrer, profitant de l'occasion de passer un bon moment avant de devoir reprendre la route le lendemain matin.
-
-#### **Hébergement**
+#### <span id="page-14-0" data-folio="14"></span>**Hébergement**
 
 Quatre des chambres sont occupées par les passagers de la diligence. Dame Isolde et sa servante Janna en partagent une, tandis que sa garde du corps, Marie, dort dans celle d'à côté. Philippe, le joueur, et Ernst, l'étudiant, louent une chambre chacun. Ce qui en laisse deux à disposition des Personnages, à moins qu'ils ne préfèrent rester dans la salle commune avec les deux cochers.
 

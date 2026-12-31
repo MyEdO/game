@@ -3,7 +3,7 @@
  * frappés par `idDeFixtureSousCatalogue`, chacun tirant la météo d'Étape des quatre saisons du calendrier hors les deux
  * saisons :
  * - l'Empire, par défaut : groupe lent (Mouvement ≤ 3) + la règle `voyage-etapes-groupe-lent`, puis tous en selle à
- *   Mouvement ≥ 6 : moitié (EDOC 050 l.7) ; le décalage de latitude de la région (EDOC 052 l.17-21) ;
+ *   Mouvement ≥ 6 : moitié (EDOC 050 l.7) ; le décalage de latitude de la région (EDOC 052 l.17) ;
  * - la jungle : groupe lent + 1, puis Mouvement ≥ 6 : − 1 (la forme de Lustria 83 l.15) ;
  * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre ;
  * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire

@@ -210,19 +210,19 @@
     "id": "4e/elfes#tor-koruali-intrigue-et-facteurs-de-pression",
     "type": "raw.manifest",
     "label": "Tor Koruali : intrigue et facteurs de pression",
-    "bloque": "contenu de scénario (les leviers de sept nobles nommés, SWC 03 l.308-366) : ils entrent avec l’adaptation de Tor Koruali, aux intrigues de ses objectifs, aucune règle à implémenter"
+    "bloque": "contenu de scénario (les leviers de sept nobles nommés, SWC 03 l.306-364) : ils entrent avec l’adaptation de Tor Koruali, aux intrigues de ses objectifs, aucune règle à implémenter"
   },
   {
     "id": "4e/elfes#armes-nommees-des-princes-de-cothique",
     "type": "raw.manifest",
     "label": "Armes nommées des princes de Cothique",
-    "bloque": "contenu de scénario (quatre armes de PNJ nommés, SWC 03 l.272-276, l.631-635, l.767-769, l.791-793) : elles entrent avec l’adaptation de leur ville, aucune règle à implémenter"
+    "bloque": "contenu de scénario (quatre armes de PNJ nommés, SWC 03 l.270-274, l.629-633, l.765-767, l.789-791) : elles entrent avec l’adaptation de leur ville, aucune règle à implémenter"
   },
   {
     "id": "4e/elfes#vin-de-mirk-et-poisson-des-reves",
     "type": "raw.manifest",
     "label": "Vin de mirk et poisson des rêves",
-    "bloque": "contenu de scénario (un vin et une sauce servis dans deux maisons de Tor Koruali, SWC 03 l.924, l.1464) : ils entrent avec l’adaptation de la ville"
+    "bloque": "contenu de scénario (un vin et une sauce servis dans deux maisons de Tor Koruali, SWC 03 l.922, l.1462) : ils entrent avec l’adaptation de la ville"
   },
   {
     "id": "4e/elfes#peste-debilitante-crippling-plague",
@@ -264,7 +264,7 @@
     "id": "5e/elfes-noirs#epine-de-verre-agents-et-espions",
     "type": "raw.manifest",
     "label": "Épine de Verre : agents et espions",
-    "bloque": "contenu de scénario (PNJ nommés et homme de main, TOS 33 l.104-248) : ils entrent avec l’adaptation du lieu, aucune règle à implémenter"
+    "bloque": "contenu de scénario (PNJ nommés et homme de main, TOS 33 l.102-246) : ils entrent avec l’adaptation du lieu, aucune règle à implémenter"
   },
   {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",

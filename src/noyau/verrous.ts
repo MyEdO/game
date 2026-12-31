@@ -1,4 +1,4 @@
-/** Jouer un moyen d'ouverture (`moyensDOuverture`) sur une porte ou un contenant que ses verrous tiennent fermé. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 79 l.72, EDO 80 l.3-17 */
+/** Jouer un moyen d'ouverture (`moyensDOuverture`) sur une porte ou un contenant que ses verrous tiennent fermé. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 79 l.70, EDO 80 l.3-17 */
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';

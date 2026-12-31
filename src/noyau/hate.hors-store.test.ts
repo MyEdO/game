@@ -1,5 +1,5 @@
 /**
- * Hâte (`poudre-d-escampette`), LRCC 23 l.467 : le Mouvement monte du Bonus de Force Mentale, plus un
+ * Hâte (`poudre-d-escampette`), LRCC 23 l.465 : le Mouvement monte du Bonus de Force Mentale, plus un
  * point par +2 DR alloués à l'option du Sort (LDB 47 l.17). Lancé du catalogue par `applyCast`, l'appel de la confirmation d'incantation.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -50,7 +50,7 @@ function mouvementApresHate(sl: number, drDOption: number): number {
   return effectiveMovement(banc.getState().battle!.combatants[0]);
 }
 
-describe('Hâte — Mouvement + BFM, +1 par +2 DR (LRCC 23 l.467)', () => {
+describe('Hâte — Mouvement + BFM, +1 par +2 DR (LRCC 23 l.465)', () => {
   it.each([[4, 0, 7], [8, 0, 7], [8, 2, 8], [8, 4, 9]])('DR %i contre NI 4, %i DR alloués : Mouvement %i', (sl, drDOption, attendu) => {
     expect(mouvementApresHate(sl, drDOption)).toBe(attendu);
   });

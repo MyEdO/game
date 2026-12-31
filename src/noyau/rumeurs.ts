@@ -29,7 +29,7 @@ export interface RumeurDeDetenteur extends Voyageuse { genre: 'detenteur'; objet
 /** On dit que `hommes` hommes en armes gardent le lieu `lieu`, au jour `jour`. `vue` : son porteur les a comptés. MyEdO/game#7710 */
 export interface RumeurDeGarnison extends Voyageuse { genre: 'garnison'; lieu: IdDeLieu; hommes: number; vue?: true }
 
-/** Une rumeur qui passe d'une compagnie à une autre ; celle de prix ne le fait pas. MSRC 40 l.176 */
+/** Une rumeur qui passe d'une compagnie à une autre ; celle de prix ne le fait pas. MSRC 40 l.174 */
 export type RumeurQuiVoyage = RumeurDeSite | RumeurDeDetenteur | RumeurDeGarnison;
 export type Rumeur = RumeurDePrix | RumeurQuiVoyage;
 
@@ -44,7 +44,7 @@ function yVa(s: EtatDesRumeurs, id: IdDeCompagnie, lieu: IdDeLieu): boolean {
   return [c?.position?.lieu, c?.pilotage?.expedition?.site, s.tourDeCampagne?.trajets[id]?.vers.lieu, id === s.compagnieDuGroupe ? s.travelPlan?.toPlaceId : undefined].includes(lieu);
 }
 
-/** La rumeur `r` a-t-elle encore cours : de prix, toujours (MSRC 40 l.176) ; de site, vue de son porteur ou tant qu'il y va
+/** La rumeur `r` a-t-elle encore cours : de prix, toujours (MSRC 40 l.174) ; de site, vue de son porteur ou tant qu'il y va
  *  (`yVa`) ; toute autre, avant la fin de sa durée (`DUREES`), sans fin règle éteinte. PUR. */
 export function aCours(s: EtatDesRumeurs, r: Rumeur): boolean {
   if (r.genre === 'prix' || (r.genre === 'site' && (r.vue || yVa(s, r.porteur, r.lieu)))) return true;

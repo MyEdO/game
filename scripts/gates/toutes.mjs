@@ -783,7 +783,9 @@ export const ECRIT_LU = {
         'scripts/raw/reparer-typographie.mjs) — le banc appelle ses fonctions PURES, `refusDe` et la CLI sans `--apply`, sur une racine ' +
         'JETABLE d’os.tmpdir() ; `sonde-ancres.test.mjs` IMPORTE la sonde des ancres de page (#5461), dont l’unique ' +
         '`writeFileSync` vit dans `main()`, derrière sa porte `import.meta.main` ET `--apply` — le banc n’appelle que ' +
-        'ses fonctions PURES sur des textes en mémoire',
+        'ses fonctions PURES sur des textes en mémoire ; `reparer-paragraphes.test.mjs` IMPORTE la réparation des ' +
+        'paragraphes coupés (#5395), dont l’unique `writeFileSync` vit derrière la même porte — son banc n’appelle ' +
+        'que ses fonctions PURES sur des textes en mémoire',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',

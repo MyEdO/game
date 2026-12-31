@@ -333,7 +333,7 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
     .filter(({ id }) => TELLURIQUES.has(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène arcanique').kind)).map(({ id }) => ({ phenomene: id, ...pres(lieu) })));
 }
 
-/** La Taille à partir de laquelle un lieu est une ville. MSRC 40 l.43-49 */
+/** La Taille à partir de laquelle un lieu est une ville. MSRC 40 l.41-47 */
 const TAILLE_D_UNE_VILLE = 3;
 /** Ce qui conduit ou borne une ligne de force : elle, sa jonction, la pierre levée. VDM 39 l.263 */
 const TELLURIQUES: ReadonlySet<string> = new Set(['ligne-de-force', 'nexus', 'pierre-gardienne']);

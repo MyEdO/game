@@ -55,7 +55,7 @@ import type { DevisDeTrajet } from './travelFlow';
 export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): Combatant[] =>
   (voyageurs === 'groupe' ? s.party : effectifDesVoyageurs(s, voyageurs).filter((h) => !isOutOfAction(h, catalogueDu(s))));
 
-/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.43 ;
+/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.41 ;
  *  EDOC 055 l.13 */
 export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'etapesDeMarche' | 'evenementDu' | 'extendedProgress' | 'moindreDR' | 'auteurs' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
 
@@ -355,6 +355,6 @@ export const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: 
   index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilPasse(seuilDEtape(plan, index + 1), kmFin);
 
 /** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
- *  la dernière ? EDOC 048 l.9, EDOC 052 l.43 */
+ *  la dernière ? EDOC 048 l.9, EDOC 052 l.41 */
 export const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
   etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);

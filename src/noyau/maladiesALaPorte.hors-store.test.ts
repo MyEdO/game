@@ -1,6 +1,6 @@
 /**
  * Les dés d'une maladie à la porte : leur fenêtre, leur siège et la suite qui les attend. LDB 20 l.10-14, l.194 ;
- * EDOC 052 l.45 ; EDOC 055 l.13 ; #6539
+ * EDOC 052 l.43 ; EDOC 055 l.13 ; #6539
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

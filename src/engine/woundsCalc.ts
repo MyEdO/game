@@ -99,7 +99,7 @@ export function woundsFromHit(
     for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon, paMagiquesDuCoup));
   }
   if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
-  if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85
+  if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.80-83
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.325 ; CRB 086 l.304
   const blessures = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && n > 0 ? n * op.facteur + (op.plus ?? 0) : n),
     Math.max(minWounds, totalDamage - (tb + effAP))); // ADE II 21 l.243 ; LSS 09 l.45

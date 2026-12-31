@@ -32,7 +32,7 @@ const survenir = (check: CascadeStep, avant: CascadeStep[] = [], lire = get) => 
 
 /**
  * Les PÉRILS qu'une table de voyage tire (`perilDuBateau`) : celui que le bateau subit sans Test, son échouage ou un État de
- * sa coque, et celui dont l'échec blesse des DR perdus. SYL 09 l.137-139
+ * sa coque, et celui dont l'échec blesse des DR perdus. SYL 09 l.135-137
  */
 describe('les périls subis d’une table du jour', () => {
   const source = { book: 'sylvania', page: 23 };
@@ -62,7 +62,7 @@ describe('les périls subis d’une table du jour', () => {
     return garanti(buildRiverDayCascade(get, set, reik()).steps.find((s) => s.kind === 'fleuveTestDePeril'), perilId, 'péril');
   }
 
-  it('un État de la coque se pose sans Test, ralentit la descente et pénalise la barre (SYL 09 l.137)', () => {
+  it('un État de la coque se pose sans Test, ralentit la descente et pénalise la barre (SYL 09 l.135)', () => {
     const chance = devant(ALGUES);
     const coque = () => get().travelPlan!.vehicle!;
     const avant = vitesseDeDescente(reik(), 'barge-fluviale', coque(), get().catalogue);
@@ -83,13 +83,13 @@ describe('les périls subis d’une table du jour', () => {
     expect([vitesse(reik()), vitesse(posee)]).toEqual([sienne / 2, sienne / 2]);
   });
 
-  it('l’échouage subi blesse la coque et ouvre le renflouage (SYL 09 l.139)', () => {
+  it('l’échouage subi blesse la coque et ouvre le renflouage (SYL 09 l.137)', () => {
     const chance = devant(HAUT_FOND);
     expect(survenir(chance).ouvertes.map((s) => s.kind)).toEqual(['fleuveEchouageForce']);
     expect(hasCondition(get().travelPlan!.vehicle!, 'echoue', get().catalogue)).toBe(true);
   });
 
-  it.each([[-1, 13], [-4, 16], [2, 12]])('la collision ratée à %i DR inflige %i Dégâts, moins le BE de la coque : ses DR perdus s’ajoutent, la Manœuvre du bateau est à la barre (SYL 09 l.138)', (sl, degats) => {
+  it.each([[-1, 13], [-4, 16], [2, 12]])('la collision ratée à %i DR inflige %i Dégâts, moins le BE de la coque : ses DR perdus s’ajoutent, la Manœuvre du bateau est à la barre (SYL 09 l.136)', (sl, degats) => {
     const evitement = garanti(survenir(devant(ECUEIL)).ouvertes[0], ECUEIL, 'évitement');
     expect(evitement.difficulty).toBe('complexe');
     expect(evitement.modsDR).toContainEqual(expect.objectContaining({ dr: 2 }));
@@ -107,7 +107,7 @@ describe('les périls subis d’une table du jour', () => {
     applyEffects(get, set, [{ type: 'ops', on: 'groupe', ops: [{ op: 'perilDuBateau', peril: { id: perilId } }] }]);
   };
 
-  it('l’op `perilDuBateau` fait survenir son péril dans la descente, séquence close (SYL 09 l.137-139)', () => {
+  it('l’op `perilDuBateau` fait survenir son péril dans la descente, séquence close (SYL 09 l.135-137)', () => {
     subir(ALGUES);
     expect(hasCondition(get().travelPlan!.vehicle!, ALOURDI, get().catalogue)).toBe(true);
     expect(get().pendingCascade).toBeNull();
@@ -127,7 +127,7 @@ describe('les périls subis d’une table du jour', () => {
     expect([dues(4), dues()]).toEqual([4, baseHoursPerDay(get().worldMap!)]);
   });
 
-  it('le navire du groupe garde l’État de sa coque jusqu’à un lieu où l’amarrer (SYL 09 l.137)', () => {
+  it('le navire du groupe garde l’État de sa coque jusqu’à un lieu où l’amarrer (SYL 09 l.135)', () => {
     devant(ALGUES);
     set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest() } });
     const partir = () => set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), reik(), 'barge-fluviale')! });

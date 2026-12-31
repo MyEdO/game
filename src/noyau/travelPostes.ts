@@ -11,7 +11,7 @@
  *    RAW à la VALIDATION de chaque étape — un poste réussi/raté (ops/Exténué/issue de portée Étape), puis
  *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`etapesDuJour`) qui INSÈRE les jets
  *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (`campDuTrajet`).
- *    EDOC 052 l.43, EDOC 053 l.5, l.7, EDOC 054 l.16
+ *    EDOC 052 l.41, EDOC 053 l.5, l.7, EDOC 054 l.16
  */
 import { maxBy } from '../engine/pick';
 import {
@@ -230,7 +230,7 @@ function weatherModOf(def: ActivityDef, weather: Weather): number {
 }
 
 /** Mods CIRCONSTANCIELS d'une rangée BATCH d'Activité (SOURCE UNIQUE avec le mono) : Météo
- *  (`weatherMod`, EDOC 053 l.15/19) + « Tests physiques » de la pluie diluvienne (EDOC 052 l.35). La DIFFICULTÉ n'y est
+ *  (`weatherMod`, EDOC 053 l.15/19) + « Tests physiques » de la pluie diluvienne (EDOC 052 l.33). La DIFFICULTÉ n'y est
  *  PAS (#1072) : elle voyage en donnée de LIGNE (`RollParticipant.difficulty`), rendue en texte + valeur
  *  par `RollLine`. `undefined` si aucun mod (rien à détailler). */
 function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Catalogue): ModLine[] | undefined {
@@ -278,7 +278,7 @@ export function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, 
 
 /**
  * Ouvre l'Étape de rang `index` (EDOC 048-054) du trajet des `voyageurs` : pose l'Étape en cours (`StageContext`), que sa fin
- * lit avec ou sans poste (EDOC 052 l.43 ; LSS 37 l.5), clôt l'Étape de repos de la précédente (`etapeDeRepos`) et son abri
+ * lit avec ou sans poste (EDOC 052 l.41 ; LSS 37 l.5), clôt l'Étape de repos de la précédente (`etapeDeRepos`) et son abri
  * (`quitterLAbriDeLEtape`), puis construit la bande des postes (`bandeDePostes`), chaque
  * héros à son `posteDuMoment`, et le pas d'agrégation
  * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre, suite du temps), avec ou sans poste tenu. Sa fin vient à l'ouverture de la
@@ -366,7 +366,7 @@ export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: re
     const def = activityById(posting.activityId, cat);
     if (!def) return [];
     const wMod = weatherModOf(def, weather);
-    // EDOC 052 l.35
+    // EDOC 052 l.33
     const duTemps = (test: TestDesigne): ModLine[] => {
       const pMod = lignesDuCiel({ temps: subi }, { ck: effectiveSkillCharKey(hero, test, undefined, cat) }, cat).reduce((n, l) => n + l.value, 0);
       return stageActivityMods(weather, wMod, pMod, cat) ?? [];
@@ -485,7 +485,7 @@ function applyPoste(
 }
 
 /** L'épreuve de traversée du temps `weather` (`WeatherCondition.epreuve`) à l'ouverture de l'Étape de rang `index`,
- *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
+ *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 052 l.37, l.78 ; LSS 35 l.65, l.75-77 */
 export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, weather: Weather, index: number): BuiltCascadeStep[] {
   const { epreuve, label } = degreDuCiel('temps', weather, cat);
   return epreuve
@@ -497,7 +497,7 @@ type RefTemperature = NonNullable<ReturnType<typeof degreDuCiel<'temps'>>['tempe
 
 /** Le Test d'EXPOSITION des `heros` sous la `temperature`, à l'adresse `id`, l'abri du groupe fourni ou non (`abri`, `null` hors
  *  d'une Étape) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
- *  EDOC 052 l.43 ; LDB 18 l.324-332 */
+ *  EDOC 052 l.41 ; LDB 18 l.324-332 */
 function expositionDeLEtape(
   heros: readonly Combatant[], temperature: RefTemperature | undefined, abri: boolean | null, id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
@@ -510,7 +510,7 @@ function expositionDeLEtape(
 }
 
 /** Le Test d'EXPOSITION de l'Étape des `voyageurs` au `moment` où sa température le place (`aLOuverture`), pour leurs héros
- *  vivants, sous leur Tente s'ils en ont une, sous la règle optionnelle de la température. EDOC 052 l.43 ; Lustria 83 l.40 */
+ *  vivants, sous leur Tente s'ils en ont une, sous la règle optionnelle de la température. EDOC 052 l.41 ; Lustria 83 l.40 */
 export function buildExposureSteps(
   state: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, stage: StageContext, moment: 'ouverture' | 'fin',
 ): ReturnType<typeof exposureWaveBand> {
@@ -525,7 +525,7 @@ export function buildExposureSteps(
 
 /** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
  *  abri : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape ; ou sous la température `duLieu` où ils
- *  entrent, hors de toute Étape. EDOC 052 l.43, EDOC 053 l.15, EDOC 054 l.54 ; DSLF 114 l.72 */
+ *  entrent, hors de toute Étape. EDOC 052 l.41, EDOC 053 l.15, EDOC 054 l.54 ; DSLF 114 l.72 */
 export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[], duLieu?: RefTemperature): [] {
   const { catalogue: cat } = get();
   const stage = duLieu ? undefined : garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
@@ -834,7 +834,7 @@ export const TABLES = {
       set(touchActors(get()));
       return {};
     }),
-    /** EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
+    /** EDOC 052 l.37, l.78 ; LSS 35 l.65, l.75-77 */
     etapeEpreuve: (get, set, step) => {
       const temps = garanti(step.meta?.temps, step.id, 'temps de l’Étape') as Weather;
       const { epreuve, label } = degreDuCiel('temps', temps, get().catalogue);

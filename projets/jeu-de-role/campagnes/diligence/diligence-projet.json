@@ -5226,15 +5226,15 @@
    },
    {
     "entree": "EDO-01#d11",
-    "motif": "Aucun procès ne se tient : il demanderait un mois à Altdorf, et la scène dit pourquoi l’on y renonce (EDO 09 l.161). Sans condamnation, le livre ne prévoit pas de vengeance (EDO 09 l.163)."
+    "motif": "Aucun procès ne se tient : il demanderait un mois à Altdorf, et la scène dit pourquoi l’on y renonce (EDO 09 l.159). Sans condamnation, le livre ne prévoit pas de vengeance (EDO 09 l.161)."
    },
    {
     "entree": "EDO-01#mj11",
-    "motif": "Aucun procès ne se tient : il demanderait un mois à Altdorf, et la scène dit pourquoi l’on y renonce (EDO 09 l.161). Sans condamnation, le livre ne prévoit pas de vengeance (EDO 09 l.163)."
+    "motif": "Aucun procès ne se tient : il demanderait un mois à Altdorf, et la scène dit pourquoi l’on y renonce (EDO 09 l.159). Sans condamnation, le livre ne prévoit pas de vengeance (EDO 09 l.161)."
    },
    {
     "entree": "EDO-01#renc8",
-    "motif": "Aucun procès ne se tient : il demanderait un mois à Altdorf, et la scène dit pourquoi l’on y renonce (EDO 09 l.161). Sans condamnation, le livre ne prévoit pas de vengeance (EDO 09 l.163)."
+    "motif": "Aucun procès ne se tient : il demanderait un mois à Altdorf, et la scène dit pourquoi l’on y renonce (EDO 09 l.159). Sans condamnation, le livre ne prévoit pas de vengeance (EDO 09 l.161)."
    },
    {
     "entree": "EDO-01#d26",
@@ -18173,7 +18173,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 13,
-        "note": "EDO 09 l.13 · l.140"
+        "note": "EDO 09 l.13 · l.138"
        },
        "choix": [
         {
@@ -18225,7 +18225,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.49 · l.126 · l.19"
+        "note": "EDO 09 l.47 · l.124 · l.19"
        },
        "choix": [
         {
@@ -18240,7 +18240,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.102"
+        "note": "EDO 09 l.100"
        },
        "choix": [
         {
@@ -18315,7 +18315,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.100-101"
+        "note": "EDO 09 l.98-99"
        },
        "choix": [
         {
@@ -18387,7 +18387,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 13,
-        "note": "EDO 09 l.19 · l.95"
+        "note": "EDO 09 l.19 · l.93"
        },
        "speakerId": {
         "id": "gustav"
@@ -18738,7 +18738,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.43"
+        "note": "EDO 09 l.41"
        },
        "choix": [
         {
@@ -19117,7 +19117,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 13,
-        "note": "EDO 09 l.13 · l.140"
+        "note": "EDO 09 l.13 · l.138"
        },
        "choix": [
         {
@@ -19160,7 +19160,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.43"
+        "note": "EDO 09 l.41"
        },
        "choix": [
         {
@@ -19178,7 +19178,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.84-85"
+        "note": "EDO 09 l.82-83"
        },
        "choix": [
         {
@@ -19203,7 +19203,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.89-90"
+        "note": "EDO 09 l.87-88"
        },
        "choix": [
         {
@@ -19228,7 +19228,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.81-82"
+        "note": "EDO 09 l.79-80"
        },
        "choix": [
         {
@@ -19253,7 +19253,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.87-88"
+        "note": "EDO 09 l.85-86"
        },
        "choix": [
         {
@@ -19278,7 +19278,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.97"
+        "note": "EDO 09 l.95"
        },
        "choix": [
         {
@@ -19303,7 +19303,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.79"
+        "note": "EDO 09 l.77"
        },
        "choix": [
         {
@@ -19321,7 +19321,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.45"
+        "note": "EDO 09 l.43"
        },
        "choix": [
         {
@@ -19420,7 +19420,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.61 · l.399"
+        "note": "EDO 09 l.59 · l.397"
        },
        "choix": [
         {
@@ -19479,7 +19479,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.113"
+        "note": "EDO 09 l.111"
        },
        "choix": [
         {
@@ -19544,7 +19544,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.113"
+        "note": "EDO 09 l.111"
        },
        "choix": [
         {
@@ -19586,7 +19586,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.71 · l.186"
+        "note": "EDO 09 l.69 · l.184"
        },
        "choix": [
         {
@@ -19608,7 +19608,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 22,
-        "note": "EDO 09 l.109 · l.468"
+        "note": "EDO 09 l.107 · l.466"
        },
        "choix": [
         {
@@ -19673,7 +19673,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.109"
+        "note": "EDO 09 l.107"
        },
        "choix": [
         {
@@ -19722,7 +19722,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.65"
+        "note": "EDO 09 l.63"
        },
        "choix": [
         {
@@ -19779,7 +19779,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.67"
+        "note": "EDO 09 l.65"
        },
        "choix": [
         {
@@ -19804,7 +19804,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.67"
+        "note": "EDO 09 l.65"
        },
        "choix": [
         {
@@ -19854,7 +19854,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.95-96"
+        "note": "EDO 09 l.93-94"
        },
        "choix": [
         {
@@ -19879,7 +19879,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.91-93"
+        "note": "EDO 09 l.89-91"
        },
        "choix": [
         {
@@ -19904,7 +19904,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.83"
+        "note": "EDO 09 l.81"
        },
        "choix": [
         {
@@ -19922,7 +19922,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.98-99"
+        "note": "EDO 09 l.96-97"
        },
        "choix": [
         {
@@ -19947,7 +19947,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.104-105"
+        "note": "EDO 09 l.102-103"
        },
        "choix": [
         {
@@ -19972,7 +19972,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.86"
+        "note": "EDO 09 l.84"
        },
        "choix": [
         {
@@ -20232,7 +20232,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.123 · l.517"
+        "note": "EDO 09 l.121 · l.515"
        },
        "choix": [
         {
@@ -20284,7 +20284,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.103 · l.182-183"
+        "note": "EDO 09 l.101 · l.180-181"
        },
        "choix": [
         {
@@ -20328,7 +20328,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.125"
+        "note": "EDO 09 l.123"
        },
        "choix": [
         {
@@ -20362,7 +20362,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.125"
+        "note": "EDO 09 l.123"
        },
        "choix": [
         {
@@ -20514,7 +20514,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.123"
+        "note": "EDO 09 l.121"
        },
        "choix": [
         {
@@ -20529,7 +20529,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.123 · l.202"
+        "note": "EDO 09 l.121 · l.200"
        },
        "choix": [
         {
@@ -20571,7 +20571,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.125"
+        "note": "EDO 09 l.123"
        },
        "choix": [
         {
@@ -20726,7 +20726,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.143"
+        "note": "EDO 09 l.141"
        },
        "choix": [
         {
@@ -20753,7 +20753,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.125"
+        "note": "EDO 09 l.123"
        },
        "choix": [
         {
@@ -20909,7 +20909,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.143"
+        "note": "EDO 09 l.141"
        },
        "choix": [
         {
@@ -20932,7 +20932,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.143"
+        "note": "EDO 09 l.141"
        },
        "choix": [
         {
@@ -20958,7 +20958,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.143"
+        "note": "EDO 09 l.141"
        },
        "choix": [
         {
@@ -21027,7 +21027,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.143"
+        "note": "EDO 09 l.141"
        },
        "choix": [
         {
@@ -21042,7 +21042,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.145"
+        "note": "EDO 09 l.143"
        },
        "choix": [
         {
@@ -21191,7 +21191,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.145"
+        "note": "EDO 09 l.143"
        },
        "choix": [
         {
@@ -21232,7 +21232,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.145"
+        "note": "EDO 09 l.143"
        },
        "choix": [
         {
@@ -21374,7 +21374,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.145"
+        "note": "EDO 09 l.143"
        },
        "choix": [
         {
@@ -21516,7 +21516,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.149"
+        "note": "EDO 09 l.147"
        },
        "speakerId": {
         "id": "gustav"
@@ -21613,7 +21613,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 16,
-        "note": "EDO 09 l.149"
+        "note": "EDO 09 l.147"
        },
        "choix": [
         {
@@ -21631,7 +21631,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.151"
+        "note": "EDO 09 l.149"
        },
        "choix": [
         {
@@ -21831,7 +21831,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.155"
+        "note": "EDO 09 l.153"
        },
        "choix": [
         {
@@ -21874,7 +21874,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.149 · l.229"
+        "note": "EDO 09 l.147 · l.227"
        },
        "choix": [
         {
@@ -22161,7 +22161,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.149 · l.229"
+        "note": "EDO 09 l.147 · l.227"
        },
        "choix": [
         {
@@ -22459,7 +22459,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.155"
+        "note": "EDO 09 l.153"
        },
        "choix": [
         {
@@ -22482,7 +22482,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.153 · l.237"
+        "note": "EDO 09 l.151 · l.235"
        },
        "choix": [
         {
@@ -22621,7 +22621,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.163"
+        "note": "EDO 09 l.161"
        },
        "choix": [
         {
@@ -22636,7 +22636,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.163"
+        "note": "EDO 09 l.161"
        },
        "choix": [
         {
@@ -22651,7 +22651,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.159"
+        "note": "EDO 09 l.157"
        },
        "choix": [
         {
@@ -22682,7 +22682,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.161"
+        "note": "EDO 09 l.159"
        },
        "choix": [
         {
@@ -22714,7 +22714,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 17,
-        "note": "EDO 09 l.159 · l.239"
+        "note": "EDO 09 l.157 · l.237"
        },
        "choix": [
         {
@@ -23564,7 +23564,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.67"
+        "note": "EDO 09 l.65"
        },
        "choix": [
         {
@@ -23659,7 +23659,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.67"
+        "note": "EDO 09 l.65"
        },
        "choix": [
         {
@@ -23698,7 +23698,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.67"
+        "note": "EDO 09 l.65"
        },
        "choix": [
         {
@@ -54006,7 +54006,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 14,
-        "note": "EDO 09 l.84"
+        "note": "EDO 09 l.82"
        },
        "choix": [
         {
@@ -54028,7 +54028,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.95"
+        "note": "EDO 09 l.93"
        },
        "choix": [
         {
@@ -54050,7 +54050,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.104"
+        "note": "EDO 09 l.102"
        },
        "choix": [
         {
@@ -54072,7 +54072,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 15,
-        "note": "EDO 09 l.100"
+        "note": "EDO 09 l.98"
        },
        "choix": [
         {
@@ -67935,7 +67935,7 @@
     "adapteDe": {
      "book": "ennemi-dans-l-ombre",
      "page": 28,
-     "note": "EDO 17 l.5 · EDO 09 l.67"
+     "note": "EDO 17 l.5 · EDO 09 l.65"
     },
     "when": {
      "kind": "flag",
@@ -68027,7 +68027,7 @@
       "source": {
        "book": "ennemi-dans-l-ombre",
        "page": 14,
-       "note": "EDO 09 l.67"
+       "note": "EDO 09 l.65"
       }
      }
     },
@@ -68169,7 +68169,7 @@
       "maison": "15 km/h en diligence, valeur d'adaptation (LDB 51 l.178, EDO 07 l.7, LDB 51 l.195)"
      },
      "km": {
-      "maison": "75 − 40 km (EDO 09 l.67)"
+      "maison": "75 − 40 km (EDO 09 l.65)"
      }
     },
     "inns": true,

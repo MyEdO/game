@@ -305,7 +305,7 @@ const DISPATCH = new Set<string>([
   // Bénéfices de l'interlude (AA 85 l.9-18, l.28-30) : `grantsManeuvers`, une manœuvre déclarée à la fenêtre d'attaque
   // (`manoeuvresAccordees`, `engine/manoeuvreDuCoup.ts`).
   'tir-parfait-de-fanmaris', 'defense-de-leitdorf',
-  // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
+  // Familier lié (ADE3 70 l.45, l.47 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
   // `corruptionPartagee`, `lienAuMaitre` et `lienDeVie` (`partageLaCorruption`, `estLieeAuMaitre`, `partageLaVie`,
   // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
   'familier-lie',

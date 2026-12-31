@@ -119,7 +119,7 @@ import { locationLabel } from '../engine/types';
 import { localisationTiree } from './tablesDeLocalisation';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
- *  `difficulty` quand la source en imprime une (ZI 44 l.59). SEULE construction du Test, pour tout producteur
+ *  `difficulty` quand la source en imprime une (ZI 44 l.57). SEULE construction du Test, pour tout producteur
  *  (scène, interlude, fin de combat, op `corruptionExposure`). */
 export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { nature: NatureDInfluence; test: TestNomme } {
   const test = testDeRegle('influences-corruptrices', nature, cat);
@@ -166,7 +166,7 @@ function jouerLaBande(get: Get, set: Set, etape: BuiltCascadeStep | undefined, s
  * L'exposition d'un porteur éligible ouvre son étape, qui tombe sur place sans siège qui l'attende.
  * L'exposition d'un maître ou de sa bête liée s'ouvre aussi chez l'autre (`liesParLaCorruption`), au niveau de la source ;
  * chacun n'a que son propre abri (`exposerSousAbri`).
- * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.47
+ * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.45
  */
 export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 'onCorruption' | 'onCorruptionExposure'>> {
   return {
@@ -267,7 +267,7 @@ function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: Exposition
 
 /** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
  *  `c`, ou les bêtes liées du héros `c` (`partageLaCorruption`), en combat comme hors combat, où qu'elles soient (distance
- *  maison). Jamais les autres bêtes d'un même maître. ADE3 70 l.47 */
+ *  maison). Jamais les autres bêtes d'un même maître. ADE3 70 l.45 */
 export function liesParLaCorruption(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant[] {
   const cat = catalogueDu(s);
   return autresDuLien(s, c, (p) => partageLaCorruption(p, cat)).filter((lie) => recoitLaCorruption(lie, cat));
@@ -275,7 +275,7 @@ export function liesParLaCorruption(s: Jeu & Partial<CatalogueDeLaPartie>, c: Co
 
 /** Compte l'Exposition de `cible` à `source` et rend les ids, parmi elle et ses `lies`, qui lui doivent un Test : à une même
  *  source au même instant (Round en combat, minute sinon), chacun en joue autant que l'a subie le plus exposé de son
- *  lien. ADE3 70 l.47 */
+ *  lien. ADE3 70 l.45 */
 function testsDusParLesLies(get: Get, set: Set, cible: Combatant, lies: readonly Combatant[], source: SourceDExposition): string[] {
   const { battle, gameTime, expositionsDesLies } = get();
   const moment = battle ? `round:${battle.round}` : `minute:${gameTime}`;
@@ -645,7 +645,7 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   if (get().battle) get().ecrireAuJournal([...lines]);
   emitCombatEvent('onMutation', { get, set, battle: get().battle, self: hero, sink: (entree) => lines.push(entree), triggerCtx: { cause } });
 
-  // LDB 19 l.87-89 ; ADE3 70 l.47
+  // LDB 19 l.87-89 ; ADE3 70 l.45
   const bete = possessionEnJeu(get(), hero.id);
   if (mutationLimitExceeded(hero, cat) && (bete || placeDuHeros(get(), hero.id))) {
     hero.damned = true;

@@ -970,7 +970,7 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   jouerLInspecteur(presser(presser(d, 'document/scene'), 'document/carte'), out, ['valeur/decor/']);
 }
 
-/** Un décalage de météo admis, au nord. EDOC 052 l.17-21 */
+/** Un décalage de météo admis, au nord. EDOC 052 l.17 */
 const DECALAGE_AU_NORD = 10;
 
 /** Les écritures des régions de la carte du monde de la session `s`, dans des coins du plan sans lieu ni décor : une

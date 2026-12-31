@@ -77,7 +77,7 @@ export type GardeDeTest = Pick<TestDAgir, 'test'> & { porteur: string; label: st
 export type ReactionDeBouclier = 'degats' | 'repousser';
 
 /** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
- *  (EDO 09 l.67), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue ; `compagnie` : celle qui prend le billet, `vendeur` : le preset de qui le vend. */
+ *  (EDO 09 l.65), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue ; `compagnie` : celle qui prend le billet, `vendeur` : le preset de qui le vend. */
 export type ContrepartieDeMarchandage = { titre: PlayerText } & (
   | { kind: 'marchand'; mode: ModeDeMarche }
   | { kind: 'billet'; compagnie: IdDeCompagnie; routeId: string; vehicule: string; depuis: string; vendeur?: string }

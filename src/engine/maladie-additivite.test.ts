@@ -1,5 +1,5 @@
 /** Une maladie vit chaque minute une fois, et son cycle chaque minuit une fois, quel que soit le découpage du temps.
- *  LDB 20 l.10-14, l.139, l.194, l.206 ; EDOC 052 l.75 ; EDOC 055 l.13 ; MDG 75 l.31 ; #7270 */
+ *  LDB 20 l.10-14, l.139, l.194, l.206 ; EDOC 052 l.73 ; EDOC 055 l.13 ; MDG 75 l.31 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -55,7 +55,7 @@ describe('l’état produit ne dépend pas du découpage du pas', () => {
     expect(etat).toMatchObject([{ phase: 'active', minutesLeft: 3590, infectedMinutes: 1470, activeDaysElapsed: 1 }]);
   });
 
-  it('la mue tombe à son minuit et la fille vit la suite (EDOC 052 l.75)', () => {
+  it('la mue tombe à son minuit et la fille vit la suite (EDOC 052 l.73)', () => {
     const mues = [[4000], [2000, 2000], [2159, 1, 1840], Array.from({ length: 400 }, () => 10)];
     const etat = memeEtat(parDecoupage(mues, (pas) => {
       const p = equipage(SOUCHE);

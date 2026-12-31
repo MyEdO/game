@@ -157,7 +157,7 @@ describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/
   });
 });
 
-// EDO 16 l.17 (le sosie : une RÉFÉRENCE à un héros) ; EDO 09 l.163 (l'issue de Phillipe : un ÉNUMÉRÉ).
+// EDO 16 l.17 (le sosie : une RÉFÉRENCE à un héros) ; EDO 09 l.161 (l'issue de Phillipe : un ÉNUMÉRÉ).
 describe('evalCondition — états de campagne (#2539 : Condition `etat`, sélecteur `who: {etat}`)', () => {
   const [sosie, autre] = groupe({ id: 'h-sosie', species: REIK, career: 'soldat', skills: [{ id: 'calme', advances: 5 }] }, { id: 'h-autre', species: 'nains', career: 'artisan' });
   const ctx = (etats: Record<string, string>, party: Combatant[] = [sosie, autre]) =>

@@ -49,9 +49,9 @@ export const CORPS_A_CORPS: Competence = {
   specsSource: 'weaponGroupsMelee', source: { book: 'livre-de-base', page: 121 },
 };
 
-/** La règle optionnelle des profils d'armes d'Aux Armes. AA 48 l.53-67 */
+/** La règle optionnelle des profils d'armes d'Aux Armes. AA 48 l.51-65 */
 export const REGLE_AA_ARMEMENT: Regle = {
-  type: 'reglesOptionnelles', id: 'combat-aa-armement', label: 'Profils d’armes (Aux Armes)', citation: 'AA 48 l.53-67',
+  type: 'reglesOptionnelles', id: 'combat-aa-armement', label: 'Profils d’armes (Aux Armes)', citation: 'AA 48 l.51-65',
   group: 'Combat', kind: 'flag', default: false,
 };
 

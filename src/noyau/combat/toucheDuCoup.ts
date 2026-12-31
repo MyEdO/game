@@ -471,7 +471,7 @@ function appliquerLaTouche(
 
 /** PILONNAGE INDIRECT de la case `centre` par la pièce de `attacker`, le jet `res` porté contre `repere`, l'ennemi le plus
  *  proche de l'impact : l'aire touche sans touche directe ni Critique, le tir se dépense, et sa Maladresse se joue en
- *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 78 l.35, l.37 ; LDB 62 l.252 ;
+ *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 78 l.33, l.35 ; LDB 62 l.252 ;
  *  LDB 14 l.19 ; DPG 27 l.115-117 */
 export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, repere: Combatant, weapon: Weapon, res: AttackResult, centre: Pt): void {
   const cat = get().catalogue;

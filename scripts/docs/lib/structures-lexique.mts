@@ -541,7 +541,7 @@ export const CONCEPTS: readonly Concept[] = [
   // Porte : `palierSchema` (`src/data/schemas/grammaire/valeurs/plages.ts`), lu par `findTierEntry`
   // (`src/engine/tables.ts`). #1666. Noyau MESURÉ sur les 2 racines (2026-11-06) : `seuil` ne vit que sous
   // `surincantation.entries[]`, `calendarPhases[]`, `regles[].rangees[]`, `weaponGroups[]` (palier de PA d'un
-  // Groupe d'armure) et `billets.*.marchandage.paliers[]` (EDO 09 l.67).
+  // Groupe d'armure) et `billets.*.marchandage.paliers[]` (EDO 09 l.65).
   {
     id: 'palier',
     label: 'palier d’une table à seuils (seuil)',
@@ -554,7 +554,7 @@ export const CONCEPTS: readonly Concept[] = [
     exigeCandidatureStructurelle: true,
   },
   // Porte : `marchandageDeBilletSchema` (`src/data/schemas/grammaire/route.ts`) ; `presetId` est
-  // une RÉFÉRENCE NARRATIVE (`CLES_REFERENCE_SCOPEE`). EDO 09 l.67.
+  // une RÉFÉRENCE NARRATIVE (`CLES_REFERENCE_SCOPEE`). EDO 09 l.65.
   {
     id: 'marchandage-de-billet',
     label: 'marchandage d’un billet (vendeur + paliers)',
@@ -567,7 +567,7 @@ export const CONCEPTS: readonly Concept[] = [
   // Porte : `formeDEtatSchema` (`src/data/schemas/defs-scenes/narratif.ts`), union discriminée sur `kind`
   // dont chaque branche est une ligne de `FORMES_D_ETAT` (`formes-d-etat.ts`). SITE : `forme` des documents
   // de projet (`narratif.etats[]`), MESURÉ sur les 2 racines (2026-10-16). `kind` est un noyau d'ENVELOPPE
-  // (`condition`) : `CLES_DE_VALEUR` l'écarte. EDO 16 l.17 ; EDO 09 l.163.
+  // (`condition`) : `CLES_DE_VALEUR` l'écarte. EDO 16 l.17 ; EDO 09 l.161.
   {
     id: 'forme-d-etat',
     label: 'forme d’un état de campagne (`heros` | `enum`)',
@@ -617,7 +617,7 @@ export const CONCEPTS: readonly Concept[] = [
     ],
   },
   // Porte : `routeBilletSchema` (`src/data/schemas/grammaire/route.ts`), reconnu à sa POSE : `price` est la clé de
-  // tout service payant (MyEdO/game#5468). EDO 09 l.67.
+  // tout service payant (MyEdO/game#5468). EDO 09 l.65.
   {
     id: 'billet-de-route',
     label: 'billet d’auteur d’une route (`RouteBillet`)',

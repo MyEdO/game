@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ecartsDAncre, lettresDesPages, remonterLesAncres } from './sonde-ancres.mjs'
+import { lettresDesPages } from './lib/lettres.mjs'
+import { ecartsDAncre, remonterLesAncres } from './sonde-ancres.mjs'
 
 const ancre = (k) => `<span id="page-${k}-0" data-folio="${k - 1}"></span>`
 const PAGE_4 = ['Le garde dort debout devant la porte de la ville basse.', 'Il ronfle si fort que les badauds se retournent.']

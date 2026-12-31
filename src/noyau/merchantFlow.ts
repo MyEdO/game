@@ -250,7 +250,7 @@ import { entrepris } from './gardesDuTest';
 /** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
 type LigneDeStock = { id: IdDArticle; qty: number };
 
-/** Ce qu'un marchand change à la fiche des objets qu'il vend. HEPG 09 l.5, l.103-120 */
+/** Ce qu'un marchand change à la fiche des objets qu'il vend. HEPG 09 l.5, l.101-118 */
 export type OffreDuMarchand = Pick<NonNullable<SceneEntity['merchant']>, 'qualitesMinimales' | 'tarifs'>;
 
 /** Les conditions de vente en vigueur : la surcharge de l'entité `ent`, sinon l'archétype `arch`. */
@@ -271,7 +271,7 @@ const qualitesDeLOffre = (t: TrappingData | undefined, offre: OffreDuMarchand | 
 };
 
 /** La fiche ou l'entrée de catalogue `f` de l'article `cle` sous l'offre `offre` : son tarif propre et ses qualités
- *  minimales. HEPG 09 l.5, l.103-120 */
+ *  minimales. HEPG 09 l.5, l.101-118 */
 export function sousLOffre<F extends { price: Partial<Money> | 'ND' | null; availability: Availability | 'ND' | null; qualities?: QualityRef[] }>(
   cle: IdDArticle, f: F, offre: OffreDuMarchand | undefined, cat: Catalogue,
 ): F {
@@ -295,7 +295,7 @@ export interface MerchantState {
   settlement: Settlement;
   resaleRate: number;
   buyMarkup?: number;
-  /** Les conditions de vente du marchand, de son archétype ou de sa surcharge de scène. HEPG 09 l.5, l.103-120 */
+  /** Les conditions de vente du marchand, de son archétype ou de sa surcharge de scène. HEPG 09 l.5, l.101-118 */
   offre?: OffreDuMarchand;
   /** Bande d'ambiance de l'écran (id du registre des fonds de l'hôte) — provient de la donnée du service
    *  de lieu qui ouvre la visite (`lieux-services.json`, ex. `forge` pour le forgeron, #369) ; absente
@@ -522,7 +522,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.814). 0 sans
- *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.124 ; MDG 81 l.29). */
+ *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.122 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
   return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
@@ -2001,7 +2001,7 @@ function difficulteDuMarchandage(s: EtatDeLEtal, mode: ModeDeMarche | undefined)
 
 /** Le jet de l'opposant, puis l'étape de Marchandage (`etapeDeMarchandage`) des négociateurs, soutenus par le groupe, ou entre eux ailleurs que chez lui, porte
  *  UNIQUE des deux contreparties (marchand, billet). La fiche du marchand ou du vendeur lui vaut ses Psychologies envers celui qui marchande
- *  (`OpposedFreeze.selonLeJeteur`). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 09 l.67 ; LDB 21 l.19, l.39 */
+ *  (`OpposedFreeze.selonLeJeteur`). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 09 l.65 ; LDB 21 l.19, l.39 */
 function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociateurs }: ContextesDeLot['marchandage'], tirer: TirerAuLot): RenduDuLot {
   const cat = s.catalogue;
   const { titre, ...c } = contrepartie;
@@ -2069,7 +2069,7 @@ export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = ca
 }
 
 /** L'application du Marchandage jeté `step` : son issue figée sur sa contrepartie, les prix de la visite du marchand et
- *  sa méfiance, ou le billet de sa compagnie (`Compagnie.marchandagesDeBillet`, EDO 09 l.67), et ce que `prixDuMarchandage` écrit. « Refuser le
+ *  sa méfiance, ou le billet de sa compagnie (`Compagnie.marchandagesDeBillet`, EDO 09 l.65), et ce que `prixDuMarchandage` écrit. « Refuser le
  *  marché » (`step.chosen`) consomme le Marchandage : le billet garde son prix sans rabais, l'échoppe refuse le marché
  *  de ce côté (`refuserLeMarche`). LDB 59 l.43 ; CRB 028 l.182 */
 function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique {

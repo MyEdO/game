@@ -605,9 +605,9 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 | Clair | plus de 350 ans | Magie noire −3 | Endurance et Initiative −2 ; Sociabilité −1 |
 | Clair | plus de 870 ans | Magie noire −4 | Endurance, Initiative et Sociabilité −3 ; Capacité de Combat, Capacité de Tir et Force −2 |
 
-**Éclat de pierre gardienne** (700 CO, Enc 0, Rare, `HEPG 09 l.174`) :
+**Éclat de pierre gardienne** (700 CO, Enc 0, Rare, `HEPG 09 l.172`) :
 
-> « A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — `HEPG 09 l.188`
+> « A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — `HEPG 09 l.186`
 
 **Jeu sans meneur** (valeurs maison, `src/data/jauges.json`) : chaque conduite se note et toutes jouent ensemble, d'un pas chacune, à la fin du mois ou à l'ouverture de l'interlude. Le joueur choisit l'excès, l'abstinence et la méditation comme des Activités ; une scène note la cruauté, la bonté et le sanctuaire. « Dark Magic » couvre le Dhar, la Nécromancie et la Démonologie.
 

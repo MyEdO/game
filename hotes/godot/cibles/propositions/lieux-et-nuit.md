@@ -23,7 +23,7 @@ rail de services à gauche et panneau de parchemin à droite forment le gabarit 
 - Campement : Survie en extérieur LDB 09 l.552 (abri et nourriture, +1 Personnage par DR, échec Résistance ou
   Exténué, Échec Stupéfiant au MJ) ; tente LDB 74 l.62 ; sac de couchage +20 au froid LDB 74 l.60.
 - Récupération LDB 18 l.294 ; Exténué LDB 16 l.92, l.101 (durée au MJ), LDB 61 l.48 ; Guérison LDB 09 l.256-269 ;
-  faim et soif LDB 18 l.336-340, EDOC 051 l.5 ; Exposition LDB 18 l.326-332, EDOC 052 l.43, EDOC 053 l.13-15 ; marche forcée
+  faim et soif LDB 18 l.336-340, EDOC 051 l.5 ; Exposition LDB 18 l.326-332, EDOC 052 l.41, EDOC 053 l.13-15 ; marche forcée
   LDB 51 l.195 ; péripéties LDB 51 l.208-221.
 - Activités d'Étape, une par Personnage « autour d'un feu de camp » : EDOC 053 l.5-54.
 - Mer : MDG 61 l.72, MDG 78 l.75, MDG 79 l.26-30, MDG 80 l.5, l.41-43. Fleuve : MSRC 28 l.5.
@@ -52,20 +52,20 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
   (« les invités qui dorment dans des chambres communes doivent se méfier des voleurs », LDB 66 l.26) et 10 % de
   Courante galopante (« Consommer des aliments et des boissons de piètre qualité comporte un risque de 10 %
   d'exposition à la *Courante galopante* », LDB 66 l.5) ; les quatre en chambre commune, 11 sc chacun.
-- Normale, La Fin du Voyage (« une vaste auberge respectable », EDO 75 l.423) : chambre commune 10 sc, chambre privée
+- Normale, La Fin du Voyage (« une vaste auberge respectable », EDO 75 l.419) : chambre commune 10 sc, chambre privée
   10/– (2 lits), grande chambre 20/– (4 lits), repas 1/–, écurie 10 sc par cheval ; avis des voleurs. Qui dort où : les
   quatre portraits dans la grande chambre, « 4 sur 4 » ; tarif par personne (#3004), la part de chacun (6/–) sous son
   nom, réglable, et le total ; « Passer la nuit ». Postes de soirée : boire (bière, la pinte 3 sc), écouter les
   rumeurs, jouer, se faire soigner (le barbier de la maison), dormir.
 - Grande, une auberge de la Dreieckeplatz (« plusieurs auberges et tavernes haut de gamme […] Les prix sont élevés en
-  conséquence (le double de ceux indiqués […] page 302) », EDO 75 l.207) : chambre privée 1 CO, grande chambre 2 CO,
+  conséquence (le double de ceux indiqués […] page 302) », EDO 75 l.205) : chambre privée 1 CO, grande chambre 2 CO,
   repas 2/– ; boire le vin, 10 sc la bouteille ; les quatre en grande chambre, 12/– chacun.
 - À valider : une seule activité de soirée par héros (transposition de l'Étape, aucun RAW) ; « Boire » demande une
   offre au noyau (M12 de l'audit ; la règle d'ivresse existe, LDB 09 l.473) ; l'écurie n'est pas une offre du noyau
   (`PRIX_DU_LIVRE` ne la connaît pas) ; l'offre de l'hôte à gauche, alors que les jeux montrent le rail des services de
   la maison ; les offres de chaque maison sont une donnée d'adaptation (la piètre sans chambre ni écurie, sur le modèle
   de l'asile de nuit d'ACE 23 l.56, qui ne vend que la chambre commune et le repas ; la grande sans chambre commune) ;
-  à la Dreieckeplatz, EDO 75 l.207 double tous les prix, LDB 66 l.5 les seules chambres et repas : le vin reste au prix
+  à la Dreieckeplatz, EDO 75 l.205 double tous les prix, LDB 66 l.5 les seules chambres et repas : le vin reste au prix
   du livre ; le barbier n'est qu'à la Fin du Voyage ; tenancier et maître d'hôtel anonymes, leurs répliques sont des
   exemples ; un avis par risque, sans pictogramme propre ; le ruban de l'hôte, « La nuit et le repas », libellé neuf
   repris du service `nuit` du rail de la même maison.

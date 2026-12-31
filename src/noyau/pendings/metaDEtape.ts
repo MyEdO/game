@@ -74,7 +74,7 @@ export interface CascadeStepMeta {
   sansAction?: true;
   /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
   cleDuDe?: string;
-  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.410 */
+  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.408 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
   /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 74 l.13 */
@@ -99,16 +99,16 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`effets/suites.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
-  /** La saison d'Étape (`weather.json › saisons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 052 l.5, l.45 */
+  /** La saison d'Étape (`weather.json › saisons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 052 l.5, l.43 */
   saison?: SaisonDeMeteo['id'];
-  /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 052 l.39 */
+  /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 052 l.37 */
   temps?: Weather;
   /** Le ciel que subissent les testeurs d'une bande d'Exposition en vagues (`nextExposureWave`). MDG 63 l.26 */
   ciel?: Ciel;
   /** Le facteur environnemental de la bataille que joue l'étape. ADE II 29 l.206-207 */
   alea?: string;
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
-   *  suite (`appliquerLEchecDExposition`). EDOC 052 l.43, l.45 ; LDB 18 l.326 */
+   *  suite (`appliquerLEchecDExposition`). EDOC 052 l.41, l.43 ; LDB 18 l.326 */
   temperature?: Id<'temperature'>;
   /** Le Rituel dont l'étape pose un choix (`rituelFlow.ts`). VDM 10 l.129-141 */
   rituel?: RituelEnCours;
@@ -280,7 +280,7 @@ export interface CascadeStepMeta {
   /** Ce que le Test raté de la garde ferme à son auteur, par clé (`cleDuConsentement`). LDB 41 l.76 */
   gestesFermes?: string[];
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 70 l.23), le Lieu d'une rumeur commerciale
-   *  (MSRC 40 l.176). */
+   *  (MSRC 40 l.174). */
   lieu?: IdDeLieu;
   /** Le héros dont l'étape avance ou achève l'artefact, et l'uid de cet ouvrage (`Combatant.ouvrages`). ADE II 21 l.94-104 */
   ouvrageDe?: string;
@@ -359,7 +359,7 @@ export interface CascadeStepMeta {
    *  jusqu'à la bande des jeteurs. LDB 46 l.159, l.165 */
   contreSort?: readonly DeclarationDeContreSort[];
   /** La chute volontaire que la chaîne des déclarations transmet jusqu'à la bande des tombants qui tentent le Test.
-   *  LDB 15 l.82 ; EDO 09 l.153 */
+   *  LDB 15 l.82 ; EDO 09 l.151 */
   chute?: ChuteVolontaire;
   /** L'ascension que le groupe tente hors combat, chacun à son Test. LDB 15 l.57 ; MyEdO/game#2217 */
   escaladeDuGroupe?: EscaladeEnAttente;
@@ -391,7 +391,7 @@ export interface CascadeStepMeta {
   possessionATirer?: Flow;
   /** Les Revenus dont l'étape `gainDesRevenus` tire le dé. LDB 08 l.105-120 */
   revenusATirer?: import('../gainDesRevenus').GainATirer;
-  /** La rumeur dont les étapes `rumeurLieu` et `rumeurRangee` tirent le lieu et la rangée. MSRC 40 l.176 */
+  /** La rumeur dont les étapes `rumeurLieu` et `rumeurRangee` tirent le lieu et la rangée. MSRC 40 l.174 */
   rumeurATirer?: import('../rumeursDeCommerce').RumeurATirer;
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */

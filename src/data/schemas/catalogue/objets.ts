@@ -133,7 +133,7 @@ export function groupeLuSous(id: string, cat: Catalogue): string {
 /** Une référence de Groupe : l'id d'un objet du moteur, ou la référence `{ id }` d'une entrée de catalogue. */
 type RefDeGroupe = string | { readonly id: string };
 
-/** Le Groupe d'une arme sous `cat` (`groupeLuSous`) : celui qui la régit (`weaponGroup`), sinon son `subType`. AA 78 l.44-59 */
+/** Le Groupe d'une arme sous `cat` (`groupeLuSous`) : celui qui la régit (`weaponGroup`), sinon son `subType`. AA 78 l.42-57 */
 export function groupeDeLArme(arme: { readonly weaponGroup?: RefDeGroupe | null; readonly subType?: RefDeGroupe | null }, cat: Catalogue): string | undefined {
   const ref = arme.weaponGroup ?? arme.subType;
   return ref == null ? undefined : groupeLuSous(typeof ref === 'string' ? ref : ref.id, cat);

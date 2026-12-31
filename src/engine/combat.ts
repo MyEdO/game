@@ -312,7 +312,7 @@ function penaliteEviteeEnOpposition(c: Combatant, weapon: Weapon, ctx: ContexteD
 function acceptableSpecs(c: Combatant, weapon: Weapon, ctx: ContexteDuTest): SpecAcceptance[] {
   const maniement = maniementRetenu(c, weapon, weapon.hands, ctx.cat, penaliteEviteeEnOpposition(c, weapon, ctx));
   if (maniement) return [{ spec: maniement.groupe, maniement }];
-  const gid = groupeDeLArme(weapon, ctx.cat); // id de Groupe d'arme (`WeaponGroupData.id`). AA 78 l.44-59 ; AA 79 l.5
+  const gid = groupeDeLArme(weapon, ctx.cat); // id de Groupe d'arme (`WeaponGroupData.id`). AA 78 l.42-57 ; AA 79 l.5
   return gid ? [{ spec: gid }] : [];
 }
 
@@ -719,7 +719,7 @@ export interface RollBreakdown extends JetPose {
 }
 
 /** Ce qui ôte au coup toute prise sur sa cible : MDG 68 l.41, l.49 ; ADE II 29 l.187, l.191 ; LDB 85 l.98, l.278 ; LDB 47 l.356 ;
- *  LDB 85 l.134 ; LDB 85 l.174, CRB 115 l.142 ; LDB 14 l.157 ; LDB 62 l.76, AA 78 l.58, #4202 ; CRB 025 l.25, #6166 ; VDM 69 l.50. */
+ *  LDB 85 l.134 ; LDB 85 l.174, CRB 115 l.142 ; LDB 14 l.157 ; LDB 62 l.76, AA 78 l.56, #4202 ; CRB 025 l.25, #6166 ; VDM 69 l.50. */
 export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'immunite' | 'empoignade' | 'sans-degats' | 'destin' | 'renvoi';
 
 /** La nouvelle Localisation d'un coup : à tirer à la porte des jets, ou connue. LDB 18 l.53 ; AA 45 l.11 ; LDB 17 l.68 */
@@ -1232,7 +1232,7 @@ export function attackModifiers(
   // AA 55 l.15 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
   if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }, cat));
   const tested = combatSkillPick(attacker, opts.kind, weapon, { cat }); // LDB 62 l.178
-  out.mods.push(...lignesDuCiel(attacker.ciel, { ck: opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', skill: tested.skill }, cat)); // EDOC 052 l.35 ; MDG 63 l.26
+  out.mods.push(...lignesDuCiel(attacker.ciel, { ck: opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', skill: tested.skill }, cat)); // EDOC 052 l.33 ; MDG 63 l.26
   // DR du maniement hors de la Spé du Groupe. CRB 086 l.114 ; CRB 086 l.118
   const groupe = groupeDeLArme(weapon, cat);
   if (tested.consequence?.dr && groupe) out.modsDR.push({ label: libelleDe('weaponGroups', groupe, cat), dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
@@ -1385,7 +1385,7 @@ export function defenseModifiers(
     if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
   if (mode !== 'substituee' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.769
-  out.mods.push(...lignesDuCiel(defender.ciel, { ck: defenseTestChar(mode), skill: defenseTestSkill(mode) }, cat)); // EDOC 052 l.35 ; MDG 63 l.26
+  out.mods.push(...lignesDuCiel(defender.ciel, { ck: defenseTestChar(mode), skill: defenseTestSkill(mode) }, cat)); // EDOC 052 l.33 ; MDG 63 l.26
   return out;
 }
 
@@ -1401,7 +1401,7 @@ function testDArmeOuDeCorpsACorps(b: Pick<RollBreakdown, 'mode'>): boolean {
 }
 
 /** Caractéristique RÉELLE d'un mode de défense (Parade = Test de CC, Esquive = Agilité) — pour le canal météo
- *  « Tests physiques » (EDOC 052 l.35). Une Compétence substituée n'en désigne aucune : `null`. */
+ *  « Tests physiques » (EDOC 052 l.33). Une Compétence substituée n'en désigne aucune : `null`. */
 function defenseTestChar(mode: DefenseMode): CharKey | null {
   return mode === 'parade' ? 'capacite-de-combat' : mode === 'esquive' ? 'agilite' : null;
 }
@@ -1454,7 +1454,7 @@ export function baseTestModLines(c: Combatant, ck: CharKey | undefined = undefin
 }
 
 /** Les lignes de `baseTestModLines` hors des États, qu'un canal de valeur qui les compte déjà (`RollLineCombat` `test`) ne
- *  porte pas : Avantage, météo, Précipitations. LDB 14 l.213 ; EDOC 052 l.35 ; MDG 63 l.26 */
+ *  porte pas : Avantage, météo, Précipitations. LDB 14 l.213 ; EDOC 052 l.33 ; MDG 63 l.26 */
 export function lignesDuRound(c: Combatant, ck: CharKey | undefined, skill: RefDesignee | undefined, cat: Catalogue): ModLine[] {
   const elan = advantageModLine(c, cat, avantageCompteAuTest(c, { skill: skill?.id }, cat));
   return [...(elan ? [elan] : []), ...lignesDuCiel(c.ciel, { ck, skill }, cat)];
@@ -1490,7 +1490,7 @@ export interface AttackOptions {
    *  bonus SUPPLÉMENTAIRE d'Assourdi (+10, LDB 16 l.29) dans `meleeAttackerBonus`. Absent = de face. */
   flankRear?: boolean;
   /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceQuiCompte`,
-   *  `bouclierQuiCompte`). ZI 44 l.55 */
+   *  `bouclierQuiCompte`). ZI 44 l.53 */
   bouclierDuBinome?: Weapon;
 }
 
@@ -1712,7 +1712,7 @@ export function finishMelee(
   withhold = false, // LDB 18 l.30 ; AA 45 l.37, l.39
   sub: SubstitutionJetee | undefined = undefined, // la Compétence substituée, et qui la jette
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par la résolution d'origine (#1153 L4) ; absente = composée ici
-  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.55
+  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.53
   cat: Catalogue = catalogueDuProcessus(),
   compoDefense: AttackComposition | undefined = undefined, // la même, du jet du défenseur
 ): AttackResult {
@@ -1832,7 +1832,7 @@ function combineOpposed(
     };
   }
   const critical = atk.isDouble && atkBd.success;
-  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.55
+  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.53
   const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
   const protectrice = defenseMode === 'parade' && !bouclierNul ? protectriceQuiCompte(parryWeapon, opts.bouclierDuBinome, weapon.type, cat) : undefined;
   const bouclier = defenseMode === 'substituee' || bouclierNul ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, weapon.type, cat);
@@ -2062,7 +2062,7 @@ export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr:
  * est un Test de Projectiles non opposé). Trois exceptions, indépendantes (le défenseur choisit parmi
  * les modes obtenus) :
  *  - Parade : bouclier/arme **Protectrice 2+**, projectile en Ligne de Vue (LDB 62 l.294), ou bouclier du binôme
- *    `bouclierDuBinome` Protectrice 2+ (ZI 44 l.55) ;
+ *    `bouclierDuBinome` Protectrice 2+ (ZI 44 l.53) ;
  *  - Parade : tireur **Engagé** avec sa cible (tir au contact) → « n'importe quelle Corps à corps » (LDB 14 l.44) ;
  *  - Esquive : tir à **Bout Portant** (LDB 14 l.40), ou bouclier qui compte (`bouclierQuiCompte`) de 2 PA ou plus, à
  *    toute portée (CRB 087 l.36).
@@ -2086,7 +2086,7 @@ export function rangedDefenseModes(
   if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return los && (defender.weapons ?? []).some((w) => pareToutTir(w, cat)) ? ['parade'] : []; // CRB 086 l.212 ; HEPG 30 l.51
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (LDB 14 l.44) : toute Corps à corps
-  else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (LDB 62 l.294) ; ZI 44 l.55
+  else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (LDB 62 l.294) ; ZI 44 l.53
   if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, attacker, defender, cat, reglesIgnorees(attacker, weapon, cat)) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (LDB 14 l.40)
   if ((bouclierQuiCompte(defender, bouclierDuBinome, weapon.type, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
@@ -2225,7 +2225,7 @@ export function finishRanged(
   metresPerTile: number,
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par le jet d'origine (#1153 L4) ; absente = composée ici
   withhold = false, // LDB 18 l.30 ; AA 45 l.37
-  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.55
+  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.53
   cat: Catalogue = catalogueDuProcessus(),
   compoDefense: AttackComposition | undefined = undefined, // la même, du jet du défenseur
 ): AttackResult {
@@ -2683,7 +2683,7 @@ function applyHit(
   const paExterne: PaExterne[] = [...(paDOpposition ? [paDOpposition] : []), ...(sureShot ? [{ montant: -sureShot }] : [])];
   // Coque bloquée (MDG 68) : petites armes (l.605) / case « – » du tableau des Tailles (l.614) →
   // AUCUNE Blessure ni Critique de navire ; sinon plancher 0 pour une coque (un coup faible ricoche).
-  // LDB 62 l.76 ; AA 78 l.58 ; #4202.
+  // LDB 62 l.76 ; AA 78 l.56 ; #4202.
   const sansDegats = 'aucun' in weapon.damage;
   const sansPrise: SansPrise | undefined = hullBlocked ? 'coque-bloquee'
     : immunite ? 'immunite'

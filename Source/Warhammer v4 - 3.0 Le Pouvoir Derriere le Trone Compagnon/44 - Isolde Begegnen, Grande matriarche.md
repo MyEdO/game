@@ -86,11 +86,9 @@ Même si elle dédaigne la politique, Isolde Begegnen possède un bon réseau de
 
 **Emmanuelle Schlagen, Favorite :** Schlagen la considère comme naïve et se méfie des personnes qui se donnent des airs d'idéalistes. Elle croit que Katarina confie d'importants secrets à Isolde, ce qui est faux, mais entièrement plausible.
 
-**Les Dames de la cour :** Kirsten Jung est une adepte de Shallya et est par conséquent attentive aux conseils et à l'accompagnement spirituel que prodigue la prêtresse. Les 
+**Les Dames de la cour :** Kirsten Jung est une adepte de Shallya et est par conséquent attentive aux conseils et à l'accompagnement spirituel que prodigue la prêtresse. Les autres Dames de la cour ne fréquentent pas Begegnen et ne s'y intéressent même pas ; Natasha la trouve pathétique.
 
-<span id="page-75-0" data-folio="73"></span>autres Dames de la cour ne fréquentent pas Begegnen et ne s'y intéressent même pas ; Natasha la trouve pathétique.
-
-**Siegfried Prunkvoll, Chevalier Éternel :** il respecte le culte de Shallya, mais n'y voit pas vraiment d'intérêt, estimant qu'il s'agit d'une *« religion de bonnes femmes ».*
+<span id="page-75-0" data-folio="73"></span>**Siegfried Prunkvoll, Chevalier Éternel :** il respecte le culte de Shallya, mais n'y voit pas vraiment d'intérêt, estimant qu'il s'agit d'une *« religion de bonnes femmes ».*
 
 **Allavandrel Fanmaris, Grand Veneur :** ne la fréquente pas.
 

@@ -321,7 +321,7 @@ describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halt
 describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI, une journée NEUVE part', () => {
   afterEach(() => { retablirLaPartie('voyage-allures'); });
 
-  /** Les premières étapes de la journée ouverte, jusqu'à sa première Météo d'Étape comprise. EDOC 048 l.9, EDOC 052 l.5, l.43 */
+  /** Les premières étapes de la journée ouverte, jusqu'à sa première Météo d'Étape comprise. EDOC 048 l.9, EDOC 052 l.5, l.41 */
   const ouvertureDEtape = (): string[] => {
     const genres = (get().pendingCascade?.participants ?? []).map((st) => st.kind);
     return genres.slice(0, genres.indexOf('etape-meteo') + 1);
@@ -404,7 +404,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
 
 describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 053 l.15)', () => {
   /** Deux Étapes sur 40 km : le premier jour (24 km) passe le seuil de la seconde, et clôt la première avant la halte, chaque
-   *  Météo d'Étape posée sur la pluie diluvienne. EDOC 048 l.9, EDOC 052 l.43 */
+   *  Météo d'Étape posée sur la pluie diluvienne. EDOC 048 l.9, EDOC 052 l.41 */
   function journeeSousLAverse(issue: number): string[] {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
@@ -429,7 +429,7 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     expect(draineEtapes(get, 60, () => 100).map((e) => e.kind)).not.toContain('exposition-nocturne');
   });
 
-  it('test opposé, échec : les deux Expositions se jouent (LDB 18 l.326, EDOC 052 l.43)', () => {
+  it('test opposé, échec : les deux Expositions se jouent (LDB 18 l.326, EDOC 052 l.41)', () => {
     const jour = journeeSousLAverse(100);
     expect(jour).toContain('etapeExposition');
     expect(get().travelPlan!.log![0].pleinAir).toBeUndefined();

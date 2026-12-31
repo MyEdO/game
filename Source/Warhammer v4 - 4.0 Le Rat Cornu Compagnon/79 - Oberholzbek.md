@@ -4,11 +4,9 @@
 
 Le village minier accueille 36 habitants adultes, dont la plupart travaillent en tant que mineurs. Ce chapitre ne contient pas de carte du village, car elle n'est pas nécessaire au jeu. Le village ne comprend pas de bâtiment particulièrement remarquable et les maisons sont toutes modestes. Il y a une taverne avec une salle commune avec une petite écurie qui s'appelle Le Poteau de mine, et une forge qui fait office de magasin général. Il n'y a ni prêtre ni milice dans le village.
 
-Lukas Schultz tient Le Poteau de mine avec l'aide de sa barmaid, Gretchen ; tous deux sont plutôt bourrus, mais honnêtes. Josef Hartmann, le forgeron, est un homme à tout 
+Lukas Schultz tient Le Poteau de mine avec l'aide de sa barmaid, Gretchen ; tous deux sont plutôt bourrus, mais honnêtes. Josef Hartmann, le forgeron, est un homme à tout faire : il peut travailler le fer (et fabriquer des objets simples pour l'exploitation minière), ferrer un cheval, construire un chariot pour la foire, etc. Johann et lui s'occupent de l'entretien de la mine, avec l'aide de Kurt et Axel. Wilhelm Koch et Martina Kurtz sont des villageois un peu particuliers et sont détaillés ci-dessous.
 
-<span id="page-100-0" data-folio="97"></span>faire : il peut travailler le fer (et fabriquer des objets simples pour l'exploitation minière), ferrer un cheval, construire un chariot pour la foire, etc. Johann et lui s'occupent de l'entretien de la mine, avec l'aide de Kurt et Axel. Wilhelm Koch et Martina Kurtz sont des villageois un peu particuliers et sont détaillés ci-dessous.
-
-# **Enquête au village**
+# <span id="page-100-0" data-folio="97"></span>**Enquête au village**
 
 Si les Personnages n'essaient pas d'interroger les villageois, faites-les attendre un peu le temps que Johann aille chercher l'équipement dont ils pourraient avoir besoin pour explorer la mine. Pendant qu'ils patientent, des habitants anxieux bombardent les Personnages de questions et leur présentent certaines des informations données ci-dessous.
 

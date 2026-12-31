@@ -4,7 +4,7 @@
  * (`corruptionFlow.crochetsDeCorruption`) sont installés aux portes qui tiennent l'état ; ce banc les joue
  * par le dispatch réel des armes du catalogue (`emitCombatEvent`, le MÊME appel que `combat/`), par la
  * porte d'une feuille (`applyLeafOps`) et par la reprise d'un contexte porté (`ctxRepris`).
- * Armes : ZI 44 l.67 (pistolet à malepierre) ; ZI 44 l.59 (canon ratling) ; ZI 44 l.63 (lance-maleflamme) ;
+ * Armes : ZI 44 l.65 (pistolet à malepierre) ; ZI 44 l.57 (canon ratling) ; ZI 44 l.61 (lance-maleflamme) ;
  * LRCC 21 l.19 (Atout Malepierre).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -138,7 +138,7 @@ describe('Exposition : le chemin direct et la reprise d’un contexte porté pos
   });
 });
 
-describe('Exposition à la Difficulté imprimée par la source (ZI 44 l.59, l.63)', () => {
+describe('Exposition à la Difficulté imprimée par la source (ZI 44 l.57, l.61)', () => {
   it('héros blessé par un canon ratling : le Test de Corruption Mineure s’ouvre Accessible (+20)', () => {
     const { H, E } = setup();
     frapper('onHit', E, H, arme('canon-ratling'));

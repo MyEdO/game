@@ -85,7 +85,7 @@ registre, où qu'elles soient. Il offre aussi le Destin d'une mort en suspens (`
 `fateSaveOrDie`) : une fenêtre pour un héros qu'un humain tient, la dépense d'office sinon ; jusqu'à ce choix, le porteur ne vit
 ni Round, ni nuit, ni jour (`attendSonDestin`), et la fin de partie attend (`checkPartyWiped`). LDB 17 l.29-32
 
-**Lien de vie (ADE3 70 l.49).** Après l'`onDeath` d'un propriétaire, `eprouverLeLien` (`src/noyau/combat/critique.ts`) émet
+**Lien de vie (ADE3 70 l.47).** Après l'`onDeath` d'un propriétaire, `eprouverLeLien` (`src/noyau/combat/critique.ts`) émet
 `onMortDuMaitre` sur ses bêtes ; l'`onDeath` d'une bête atteint son propriétaire par la cible `maitre`. Les deux lisent
 l'autre bout du lien par `autresDuLien` (`src/noyau/monde/combatants.ts`), en rencontre ou non. Le Trait qui porte
 `capabilities.lienDeVie` y ajoute le Trauma du survivant, sauf d'une mort par maladie (`Combatant.deces`), et, pour la

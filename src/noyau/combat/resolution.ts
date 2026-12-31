@@ -238,7 +238,7 @@ type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center'
  * « Tirer dans le tas » qui touche, l'un du groupe ; l'échange perdu par la seule ligne du tir dans la mêlée
  * (`toucheSansLaLigne`), l'un des engagés de la cible autre que le tireur. La touche est acquise et ses Dégâts recalculés sur
  * la victime ; une source d'Avantage n'a jamais fait manquer un tir. Le pilonnage d'une case y détone : aucun dé ne choisit.
- * LDB 14 l.104, l.114 ; LDB 17 l.24 ; CRB 036 l.203 ; AA 78 l.35 ; AA 85 l.13 ; DPG 27 l.115
+ * LDB 14 l.104, l.114 ; LDB 17 l.24 ; CRB 036 l.203 ; AA 78 l.33 ; AA 85 l.13 ; DPG 27 l.115
  */
 export function tirAuHasard(
   s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult,

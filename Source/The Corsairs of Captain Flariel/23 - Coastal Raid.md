@@ -10,9 +10,7 @@ Captain Flariel chooses targets carefully. The Dark Elves will not attack a vill
 
 The Reavers delay their assault to savour the terror of the Humans within. The corsairs and sailors surround the walls, with Rakaria, Corvian, and Flariel roughly equally distant from one another around the perimeter. Anyone attempting to leave will be killed or captured. Anyone attempting to enter meets a more horrific fate … at daybreak, a cart crashes into the village driven by the few remaining wretched survivors of a group who attempted to break out of the village a few days earlier. With each passing hour, the Dark Elves engineer more terrifying spectacles to intimidate the villagers into surrender.
 
-Characters can help the villagers in several ways. If they want to
-
-attempt a military response (from within or outside the village), they could muster the scrappy militia and organise retaliation against the less numerous but more adept Dark Elves. (GMs with access to **Archives of the Empire Volume II** may make use of the Mass Combat rules to run a battle against them.) However, there are more cunning options…
+Characters can help the villagers in several ways. If they want to attempt a military response (from within or outside the village), they could muster the scrappy militia and organise retaliation against the less numerous but more adept Dark Elves. (GMs with access to **Archives of the Empire Volume II** may make use of the Mass Combat rules to run a battle against them.) However, there are more cunning options…
 
 Captain Flariel's insistence on drawing out the siege enrages Corvian and several of the sailors, who hunger for slaughter. If they can find a means to destroy Flariel, they will try. Rakaria joined the raid, though as time drags on, she loses interest and may return to the ship or use the opportunity to kill Corvian.
 

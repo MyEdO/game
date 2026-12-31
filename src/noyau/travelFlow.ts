@@ -359,7 +359,7 @@ export interface TravelPlan {
   /** État AÉRIEN du trajet (voie de procédure `air`). EER 014 l.7-45 */
   air?: import('./airVoyageFlow').AirVoyageState;
   /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
-   *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 048 l.9, EDOC 052 l.43 */
+   *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 048 l.9, EDOC 052 l.41 */
   stage?: StageContext;
   /** CONTEXTE TRANSITOIRE du JOUR terrestre EN COURS (posé par `buildTravelDayCascade`, lu et effacé par
    *  `continueTravelDayAfterCascade`) : ce que la clôture de la cascade `travelDay` relit pour enchaîner
@@ -523,7 +523,7 @@ export interface DevisDeTrajet {
   etapes?: number;
   /** Ses Étapes de marche, sans arrondi, là où une Étape est une marche (`TravelPlan.etapesDeMarche`). DSLF 108 l.5 */
   etapesDeMarche?: number;
-  /** Passage payant (EDO 09 l.67 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
+  /** Passage payant (EDO 09 l.65 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
    *  billet en main, la classe, le prix du groupe et sa couverture par les bourses ; `billet` : celui qui leur reste en main une fois
    *  partis. `null` : pas de passage. */
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean; billet?: BilletEnMain } | null;

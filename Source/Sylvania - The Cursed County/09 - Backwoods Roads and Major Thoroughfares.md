@@ -50,9 +50,7 @@ As dusk nears and the Characters have wandered from the road, the thick fog rece
 
 When the Characters are travelling by road, roll on the Sylvania
 
-Road Events Table for each day they are travelling on foot. If
-
-travelling by coach or horse, roll twice instead.
+Road Events Table for each day they are travelling on foot. If travelling by coach or horse, roll twice instead.
 
 #### **THE HUNGRY GUEST**
 

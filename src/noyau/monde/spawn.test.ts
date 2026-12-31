@@ -335,7 +335,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(paDuCombattant(c)).toEqual({ tete: 2, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 });
   });
 
-  it('ZI 44 l.55 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
+  it('ZI 44 l.53 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
     const c = spawnEnemy({ ref: 'technomage' }, 'technomage', undefined, sourceDeLaGraine, undefined, cat);
     const jezail = c.items?.find((it) => it.trappingId === 'jezail-a-malepierre');
     const malelame = c.items?.find((it) => it.trappingId === 'malelame-a-une-main');

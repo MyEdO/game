@@ -1,4 +1,4 @@
-/** `moveMod` scindé : formule et échelle par DR sur le canal exécuté, nombre résolu sur le canal passif. LRCC 23 l.467 */
+/** `moveMod` scindé : formule et échelle par DR sur le canal exécuté, nombre résolu sur le canal passif. LRCC 23 l.465 */
 import { describe, it, expect } from 'vitest';
 import { gameOpSchema, passifsDe } from './mecanique/opsRecursives';
 

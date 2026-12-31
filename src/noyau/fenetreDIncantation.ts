@@ -143,7 +143,7 @@ export interface FenetreDIncantation {
   ni: number | null;
   surSoi: boolean;
   /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, une ligne
-   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.379 */
   zone: { forme: { kind: 'disque'; cote: number } | Exclude<FormeDeZdE, { kind: 'disque' }>; aPoser: boolean } | null;
   jete: boolean;
   /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 21 l.457, l.463 */

@@ -85,8 +85,8 @@ const LIVRE: Required<TableDuCoeur> = {
     enorme: { mod: 40, ref: 'LDB 14 l.116-129' },
     monstrueuse: { mod: 60, ref: 'LDB 14 l.116-129' },
   },
-  'tir-sous-la-pluie': { pluie: { mod: -10, ref: 'EDOC 052 l.31' } },
-  'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -20, ref: 'EDOC 052 l.35' } },
+  'tir-sous-la-pluie': { pluie: { mod: -10, ref: 'EDOC 052 l.29' } },
+  'tir-sous-la-pluie-diluvienne': { 'pluie-diluvienne': { mod: -20, ref: 'EDOC 052 l.33' } },
   'tirer-dans-les-vapeurs': { 'vapeurs-persistantes': { mod: -20, ref: 'Lustria 83 l.48' } },
   'attaquer-sous-les-averses': { averses: { mod: -10, ref: 'Lustria 83 l.52' } },
   'combat-monte': {

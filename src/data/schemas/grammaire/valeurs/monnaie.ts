@@ -37,12 +37,12 @@ export type NatureDeMention = z.infer<typeof natureDeMentionSchema>;
 export const moneyPartialSchema = nommerChamps(moneySchema.partial(), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } });
 
 /**
- * PRIX DE BASE d'une cargaison par SAISON (MDG 81 l.114-126, MSRC 40 l.78-88) : le résolveur y lit la
+ * PRIX DE BASE d'une cargaison par SAISON (MDG 81 l.114-126, MSRC 40 l.76-86) : le résolveur y lit la
  * colonne de la saison courante.
  */
 export const prixSaisonnierSchema = parSaison(z.number());
 
-/** La Compétence tirée d'un marchand de cargaisons : ses dés à dix faces et leur ajout. MSRC 40 l.89-103 ; MDG 81 l.3-128 */
+/** La Compétence tirée d'un marchand de cargaisons : ses dés à dix faces et leur ajout. MSRC 40 l.87-101 ; MDG 81 l.3-128 */
 export const competenceDuMarchandSchema = nommerChamps(z.strictObject({ d10: z.number(), plus: z.number() }), { d10: { label: 'Dés à dix faces' }, plus: { label: 'Ajout' } });
 
 /** Ce qui multiplie la Disponibilité d'une cargaison chez un marchand. */
@@ -54,7 +54,7 @@ export const pctDeLOffreSchema = z.number();
 /** Les deux réglages communs à la vente d'une cargaison, par terre et par mer. */
 export const champsDeVenteDeCargaison = { bonusDeCommerce: z.number(), pctDeBradage: z.number() };
 
-/** UNITÉ du prix de base du livre d'une voie : l'Encombrement que couvre un prix (MSRC 40 l.89, MDG 81 l.128),
+/** UNITÉ du prix de base du livre d'une voie : l'Encombrement que couvre un prix (MSRC 40 l.87, MDG 81 l.128),
  *  lue par `prixParPointDEnc` (`src/engine/cargo.ts`). */
 export const prixDuLivreSchema = nommerChamps(z.strictObject({ encParPrix: z.number().positive(), source: sourceRefSchema }), {
   encParPrix: { label: 'Encombrement couvert par un prix' },

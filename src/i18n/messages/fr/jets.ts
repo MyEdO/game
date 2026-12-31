@@ -305,6 +305,10 @@ export const jets = {
   'jet.attaque': 'Attaque',
   'jet.test': 'Test',
   'jet.testEtendu': 'Test étendu',
+  // Ce qu'un membre apporte au Test de groupe : sa cible s'il le jette seul, l'aide qu'il donne au jeteur retenu.
+  'jet.participant.cible': '≤ {cible}',
+  'jet.participant.soutien': 'Soutien {bonus}',
+  'jet.participant.avantage': 'Soutien, Avantage',
   // L'unité d'un score sans unité déclarée : une séquence de Tests compte des DR (`uniteDeScore`).
   'jet.uniteDR': 'DR',
   'jet.compteDR': '{n} DR',

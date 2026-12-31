@@ -1,4 +1,4 @@
-/** Les effets que porte un exemplaire, et ceux qu'un usage laisse. TOS 20 l.9 ; TOS 21 l.7, l.23 ; HEPG 09 l.139-160, l.186 */
+/** Les effets que porte un exemplaire, et ceux qu'un usage laisse. TOS 20 l.9 ; TOS 21 l.7, l.23 ; HEPG 09 l.137-158, l.184 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -249,7 +249,7 @@ describe('un sens perdu en entier (TOS 21 l.23 ; CRB 038 l.264-268)', () => {
   });
 });
 
-describe('les doses d’une fiole (HEPG 09 l.152)', () => {
+describe('les doses d’une fiole (HEPG 09 l.150)', () => {
   const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'flacon-de-fixture', label: 'Flacon', doses: 3, consumableDuration: { heures: 1 }, consumable: ops({ op: 'diseaseTestMod', amount: 10 }) }] });
   it.each([['extrait-de-racine-soleil', 10], ['flacon-de-fixture', 3]])('%s : la fiole sert %i fois, dit ce qui reste et le vaut', (id, n) => {
     const banc = banc5e([objet(id, 'f', { qty: 2 }, cat)], {}, cat);
@@ -265,7 +265,7 @@ describe('les doses d’une fiole (HEPG 09 l.152)', () => {
   });
 });
 
-describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () => {
+describe('la table d’ivresse que nomme une boisson (HEPG 09 l.137-148)', () => {
   const cat = avec({
     'tables.json': [{ id: 'ivresse-de-fixture', type: 'tables', kind: 'tiree', label: 'Ivresse', die: { n: 1, sides: 6 }, source: SOURCE, entries: [{ id: 'gaiete', min: 1, max: 6, label: 'Gaieté', ops: [{ op: 'skillMod', skill: { id: 'charme' }, mod: 10 }] }] }],
     'trappings.json': [{ ...FICHE, id: 'hydromel-de-fixture', label: 'Hydromel', consumable: ops({ op: 'intoxicate', ivre: true, durationHours: 1, table: { id: 'ivresse-de-fixture' } }) }],
@@ -296,7 +296,7 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
   });
 });
 
-describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () => {
+describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.156)', () => {
   const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { heures: 1 }, consumable: ops({ op: 'freeReroll', psychTypes: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
   const CALME = { skill: { id: 'calme' } } as typeof TESTE_DE_TEST;
   const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingCascade: cascadeDuTest({
@@ -318,7 +318,7 @@ describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () 
     expect(ouverte(banc), 'déjà relancé').toBe(false);
   });
 
-  it.each([-1, 1])('le palliatif ramène à l’équilibre un yenlui à %i (HEPG 09 l.157)', (score) => {
+  it.each([-1, 1])('le palliatif ramène à l’équilibre un yenlui à %i (HEPG 09 l.155)', (score) => {
     const catalogue = catalogueDuBanc({ yenlui: true });
     const banc = banc5e([objet('palliatif-viridescent', 'p', {}, catalogue)], { groups: ['elfe'] }, catalogue);
     const [elfe] = banc.getState().party;
@@ -328,14 +328,14 @@ describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () 
   });
 });
 
-it.each([[true, false], [false, true]])('sous palliatif %s, le breuvage de sorcière met en Frénésie : %s (HEPG 09 l.156)', (palliatif, frenesie) => {
+it.each([[true, false], [false, true]])('sous palliatif %s, le breuvage de sorcière met en Frénésie : %s (HEPG 09 l.154)', (palliatif, frenesie) => {
   const banc = banc5e([objet('palliatif-viridescent', 'p'), objet('breuvage-de-sorciere', 'b')], { groups: ['elfe'] });
   if (palliatif) user(banc, 'p');
   user(banc, 'b');
   expect(isFrenzied(banc.getState().party[0])).toBe(frenesie);
 });
 
-describe('la matière tirée d’un objet (HEPG 09 l.186)', () => {
+describe('la matière tirée d’un objet (HEPG 09 l.184)', () => {
   const BOIS = 'bois-du-bosquet-eternel';
   const BATON = 'baton-du-bosquet-eternel';
   const FER = 'fer-de-fixture';

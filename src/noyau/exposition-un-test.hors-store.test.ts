@@ -2,7 +2,7 @@
  * Un Test d'Exposition, quelle que soit sa route : la nuit lit volet et Difficulté de la température du temps du lieu,
  * le rang d'un échec se lit des effets d'Exposition persistés du héros, la protection magique dispense du Test, le
  * manteau manquant est la même ligne nommée, et l'équipement qui protège d'une température se lit sur son entrée.
- * LDB 18 l.324-332 ; LDB 65 l.44 ; EDOC 052 l.43, l.45
+ * LDB 18 l.324-332 ; LDB 65 l.44 ; EDOC 052 l.41, l.43
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -200,7 +200,7 @@ describe('l’échec de chaleur joue sa suite, la possession lourde gardée ou n
   });
 });
 
-describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la maladie de la suite, elle prolonge celle qui court. EDOC 052 l.45, l.75', () => {
+describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la maladie de la suite, elle prolonge celle qui court. EDOC 052 l.43, l.73', () => {
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
   /** Sous les temps de la suite météo, l'option « Attraper froid » allumée, au premier jour de jeu dont la saison du
    *  calendrier est `froide` ou non ; aucun trajet en cours. */
@@ -336,7 +336,7 @@ const etapeSous = (temps: Weather, index = 0, season: StageContext['season'] = '
   ({ index, weather: temps, season, livingIds: get().party.map((h) => h.id), results: [], relevesDuCamp: [], ravitailles: {} });
 
 /** La fin de l'Étape `stage` : le Test d'Exposition qu'elle monte, joué dans une séquence, chaque rangée au d100 `d100`.
- *  Rend la bande montée. EDOC 052 l.43 */
+ *  Rend la bande montée. EDOC 052 l.41 */
 function finDEtape(stage: StageContext, d100: number): CascadeStep[] {
   const { bande, applique } = buildExposureSteps(get(), 'groupe', stage, 'fin');
   if (applique.length) get().ecrireAuJournal(applique);
@@ -352,7 +352,7 @@ const sansManteauSur = (rangee: NonNullable<CascadeStep['participants']>[number]
 /** Les rangées de la bande, porteur et Difficulté. */
 const rangees = (bande: CascadeStep[]) => bande.flatMap((b) => b.participants!.map((r) => [r.id, r.difficulty]));
 
-describe('l’équipement qui protège d’une température, en donnée de son entrée, lu par la fabrique héros par héros. EDOC 052 l.43 ; LDB 65 l.44', () => {
+describe('l’équipement qui protège d’une température, en donnée de son entrée, lu par la fabrique héros par héros. EDOC 052 l.41 ; LDB 65 l.44', () => {
   beforeEach(() => { banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue)); reglerLaPartie('voyage-attraper-froid', true); });
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
 
@@ -407,7 +407,7 @@ describe('l’équipement qui protège d’une température, en donnée de son e
   });
 });
 
-describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de la suite se contracte sous une Étape froide, pas sous une Étape chaude ni hors Étape. EDOC 052 l.45', () => {
+describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de la suite se contracte sous une Étape froide, pas sous une Étape chaude ni hors Étape. EDOC 052 l.43', () => {
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
   /** Le premier jour de jeu dont la saison du calendrier n'est PAS froide, et une saison du calendrier `froide` ou non. */
   const jourChaud = () => { let j = 0; while (entreeDe('weather', currentSeason(j * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide) j++; return j * MINUTES_PER_DAY + 8 * 60; };

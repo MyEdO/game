@@ -100,7 +100,7 @@ const doc = document(
     allegeDuPourtour: z.number().min(0).optional(),
     /** MSRC 39 l.65 */
     navTestMod: z.number().optional(),
-    /** SWC 03 l.1146 */
+    /** SWC 03 l.1144 */
     capacityPct: z.number().optional(),
     /** MDG 56 l.170 */
     ouvreLeMot: motOuvrableSchema.optional(),

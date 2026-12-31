@@ -548,7 +548,7 @@ export const fallSchema = nommerChamps(z.strictObject({
 export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), niveau: z.number() }), { type: { label: "type"  }, niveau: { label: "niveau" } });
 
 /** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), et/ou RÉVÈLE
- *  une porte secrète (`setDoorRevealed`, `EDO 58 l.241`) — `revealed` s'applique AVANT `open` —, et/ou
+ *  une porte secrète (`setDoorRevealed`, `EDO 58 l.239`) — `revealed` s'applique AVANT `open` —, et/ou
  *  pose la marque de TENTATIVE de sa découverte (`attempted`, `setDoorTentee` ; arbitrage #700,
  *  2026-09-29). Une porte fermée bloque vue ET passage. Pour un levier/piège/scripted authored. */
 export const setDoorSchema = nommerChamps(z.strictObject({

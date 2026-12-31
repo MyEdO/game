@@ -1,7 +1,7 @@
 /**
  * LES DÉS D'UNE MALADIE À LA PORTE : l'incubation, la Durée et ce qui l'allonge, une étape par temps dû
  * (`engine/disease.TempsDu`), l'épreuve que certaines maladies tirent avant leur Test, et le d100 d'un vivre qui lasse.
- * LDB 20 l.10-14, l.194 ; EDOC 052 l.45 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
+ * LDB 20 l.10-14, l.194 ; EDOC 052 l.43 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
  */
 import type { Ciel } from '../engine/ciel';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';

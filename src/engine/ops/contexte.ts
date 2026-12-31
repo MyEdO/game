@@ -110,7 +110,7 @@ export interface PerteHorsCoup {
 }
 
 /** La source d'une Exposition corruptrice : son niveau avant tout abri de la cible, l'entité et l'auteur de l'op qui
- *  l'impose, la Puissance du Chaos dont elle vient. ADE3 70 l.47 ; HEPG 48 l.29 */
+ *  l'impose, la Puissance du Chaos dont elle vient. ADE3 70 l.45 ; HEPG 48 l.29 */
 export interface SourceDExposition {
   niveau: ExposureLevel;
   /** Les Points en plus que coûte un échec. Salzenmund 24 l.28 */

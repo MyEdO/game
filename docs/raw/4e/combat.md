@@ -2162,7 +2162,7 @@ Un combat dure jusqu'à ce qu'un des groupes fuie ou soit vaincu (`LDB 13 l.19`)
 
 Règles de **Déplacement** (LDB 15) régissant l'escalade verticale, le saut horizontal et la chute. Toutes les distances du livre sont exprimées en **mètres** ; le livre recommande une grille à **2 m par case** (`LDB 15 l.12`), le jeu convertit en cases à l'échelle de la scène (`metresPerTile`).
 
-COLLISION — LDB 15 l.82 : « Pour chaque DR, considérez que vous tombez de 1m de moins » ; EDO 09 l.151 : « il diminue la hauteur de sa chute d'un total égal à 1+DR ». APPLICATION du livre de règles, qui définit la chute (LDB 15 l.80-84) ; précision utilisateur (#700 c.5984760399). `fallFromTest` (`src/engine/movement.ts`) suit LDB 15 l.82.
+COLLISION — LDB 15 l.82 : « Pour chaque DR, considérez que vous tombez de 1m de moins » ; EDO 09 l.149 : « il diminue la hauteur de sa chute d'un total égal à 1+DR ». APPLICATION du livre de règles, qui définit la chute (LDB 15 l.80-84) ; précision utilisateur (#700 c.5984760399). `fallFromTest` (`src/engine/movement.ts`) suit LDB 15 l.82.
 
 ### Escalade
 
@@ -3010,7 +3010,7 @@ Le chirurgien est le porteur du Talent Chirurgie ([talents.md § Chirurgie](tale
 
 **Aux Armes (AA) — Atouts Optionnels.** Certaines armes peuvent **choisir** entre plusieurs Atouts avant le jet d'attaque. Exemple canonique : le **marteau de guerre** est toujours *Déséquilibrée*, mais celui qui le manie choisit d'utiliser *Assommante* (face contondante) **ou** *Perforante* (face pointue) — jamais les deux à la fois.
 
-> « Ce choix doit être effectué **avant** tout jet effectué pour déterminer le Succès de l'attaque. Si pour une raison quelconque, le Joueur ne choisit pas quel Atout employer, l'attaque applique le **premier** des Atouts optionnels (*Assommante* dans le cas du marteau de guerre). » — `AA 48 l.67`
+> « Ce choix doit être effectué **avant** tout jet effectué pour déterminer le Succès de l'attaque. Si pour une raison quelconque, le Joueur ne choisit pas quel Atout employer, l'attaque applique le **premier** des Atouts optionnels (*Assommante* dans le cas du marteau de guerre). » — `AA 48 l.65`
 
 **Aux Armes (AA) — Nouveaux Atouts/Défauts** (non dans la liste LDB) :
 - **Déséquilibrée** (Défaut) : « Quand cette arme est utilisée pour s'opposer à une attaque, elle subit une pénalité de **-1 DR** sur cette attaque. »
@@ -3102,7 +3102,7 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - `LDB 62 l.215-305` — Atouts d'arme : À Enroulement, À Poudre noire, À Répétition (Indice), Assommante, Défensive, Perturbante, Dévastatrice, Empaleuse (+ retrait de projectile l.248), Explosion (Indice), Immobilisante, Piège-Lame, Pistolet, Pointue, Précise, Protectrice (Indice), Incassable, Percutante, Perforante, Rapide.
 - `LDB 62 l.303-305` — Atout Taille (endommage de 1 PA une pièce d'armure/bouclier frappé tout en blessant).
 - `LDB 62 l.307-333` — Défauts d'arme : Dangereuse, Épuisante, Imprécise, Inoffensive, Lente, Recharge (Indice).
-- `AA 48 l.57-66` — Atouts Optionnels (choix avant le jet ; ex. marteau de guerre Assommante/Perforante ; défaut → premier Atout listé).
+- `AA 48 l.55-64` — Atouts Optionnels (choix avant le jet ; ex. marteau de guerre Assommante/Perforante ; défaut → premier Atout listé).
 - `AA 49 l.3-19` — nouveaux Atouts/Défauts : Déséquilibrée, Déstabilisante, Taillade (XA), Tir de zone (Indice), Salve (Indice).
 - `AA 50 l.3-13` — Atout Protectrice modifié (PA en opposition CC/Corps à Corps ; Protectrice 2+ pare les projectiles, exemple Uri).
 - `ADE II 12 l.11-60` — armes ogres comme exemples d'Atouts (Défensive, Protectrice 1, Dévastatrice, Empaleuse, Percutante, Perforante, Pistolet, Recharge, Dangereuse, Explosion 3, Immobilisante de l'arbalète de siège).
@@ -5487,7 +5487,7 @@ Le **Tableau des Armes de Base** d'*Aux Armes* utilise ces nouveaux Atouts. Extr
 **Sources RAW** :
 - `AA 42 l.4-10` — Mises à jour de l'État *Hémorragique* : 1 Blessure/Round modificateurs ignorés ; −10 contre Blessure purulente/Infection mineure/Infection du sang ; plancher à 0 Blessure ; Test de Résistance Intermédiaire (+0) en fin de Tour sous peine d'*Inconscient* ; mort 10 %/État si Inconscient+Hémorragique (3 États → mort sur 1-30, double = coagulation −1 État) ; retrait via Guérison Accessible (+20) (+1/DR) ou guérison de PB (1 État/PB guéri).
 - `AA 42 l.11` — « Une fois tous les États *Hémorragique* retirés, gagnez un État *Exténué*. »
-- `AA 48 l.57-66` — Atouts Optionnels : règle de choix avant le jet de touche, défaut = premier Atout listé (exemple du marteau de guerre).
+- `AA 48 l.55-64` — Atouts Optionnels : règle de choix avant le jet de touche, défaut = premier Atout listé (exemple du marteau de guerre).
 - `AA 49 l.3-5` — *Déséquilibrée* : −1 DR quand l'arme oppose une attaque.
 - `AA 49 l.7-9` — *Déstabilisante* : sur touche, 2 Avantages + Test opposé Force/Athlétisme → *À Terre* (chute de 2 m si monté).
 - `AA 49 l.11` — *Taillade (XA)* : *Hémorragique* sur Critique, +1 *Hémorragique* par X Avantages dépensés.
@@ -6210,7 +6210,7 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 - **Baliste :** Projectiles (Arbalète). Sans cette Compétence, la Capacité de Tir suffit, mais la baliste perd ses Atouts et garde ses Défauts. (AA 78 l.9, AA 78 l.15)
 - **Catapulte :** Projectiles (Catapulte), et rien d'autre. (AA 78 l.11)
 - **Canon, mortier, pierrier :** Projectiles (Poudre noire), ou Projectiles (Ingénierie) sans pénalité. (AA 78 l.9, AA 78 l.13)
-- **Batterie tonnerre de feu, canons à répétition :** Projectiles (Ingénierie). (AA 78 l.50-53)
+- **Batterie tonnerre de feu, canons à répétition :** Projectiles (Ingénierie). (AA 78 l.48-51)
 
 **Chaque arme a ses munitions.** Un canon ne tire pas des balles d'arquebuse, ni une baliste des carreaux d'arbalète. (AA 78 l.17)
 
@@ -6231,10 +6231,10 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 | Mortier | = | = | = | = | = | = |
 | Pierrier | = | = | = | = | = | = |
 
-(AA 78 l.43-59)
+(AA 78 l.41-57)
 
-- **†** : la Recharge ne rend qu'**un point de Salve** à la fois. Une batterie vide demande 9 fois Recharge 6 pour être pleine. (AA 78 l.61)
-- **Canon à répétition :** à chaque tir, Test de Résistance Accessible (+20), ou 1 Blessure par DR négatif. Sur un Échec Stupéfiant, un Coup Critique à l'épaule, tiré sur la table du bras. (AA 78 l.29)
+- **†** : la Recharge ne rend qu'**un point de Salve** à la fois. Une batterie vide demande 9 fois Recharge 6 pour être pleine. (AA 78 l.59)
+- **Canon à répétition :** à chaque tir, Test de Résistance Accessible (+20), ou 1 Blessure par DR négatif. Sur un Échec Stupéfiant, un Coup Critique à l'épaule, tiré sur la table du bras. (AA 78 l.27)
 - **Un boulet de canon** rebondit : si les cibles sont en ligne, le MJ peut lui en faire toucher plusieurs. (AA 78 l.23)
 
 #### Armes de siège › Munitions de siège
@@ -6254,9 +6254,9 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 | Balles de pierrier et poudre, 1 tir | 2/2, Commune | Dégâts +1, Empaleuse, Perforante, Tir de zone 3 |
 | Petites munitions de pierrier et poudre, 1 tir | 2/2, Commune | Tir de zone 6 |
 
-(AA 78 l.65-90)
+(AA 78 l.63-88)
 
-**Encombrement :** 1 pour un missile, un boulet, une balle de feu d'enfer ou un rocher, 0 pour le reste. (AA 78 l.65-86)
+**Encombrement :** 1 pour un missile, un boulet, une balle de feu d'enfer ou un rocher, 0 pour le reste. (AA 78 l.63-84)
 
 #### Armes de siège › Servir à plusieurs
 
@@ -6443,7 +6443,7 @@ Catégorie d'armes vaste et diverse, conçue contre des **formations de troupes 
 
 **Munitions :** les armes de siège doivent utiliser des **munitions spéciales** dédiées — un canon ne tire pas de balle d'arquebuse, une baliste ne tire pas de carreau d'arbalète. `AA 78 l.17`
 
-**Canon à répétition (recul) :** chaque tir, le tireur fait un Test de **Résistance Accessible (+20)** et subit **1 Blessure par Degré d'échec** (l'arme s'enfonce dans son épaule) ; sur un **Échec Stupéfiant**, il subit un Coup Critique à l'épaule (table Blessures Critiques au bras, ajustée). Une balle + sa charge de poudre est consommée à chaque tir d'une salve. `AA 78 l.29` `AA 78 l.31`
+**Canon à répétition (recul) :** chaque tir, le tireur fait un Test de **Résistance Accessible (+20)** et subit **1 Blessure par Degré d'échec** (l'arme s'enfonce dans son épaule) ; sur un **Échec Stupéfiant**, il subit un Coup Critique à l'épaule (table Blessures Critiques au bras, ajustée). Une balle + sa charge de poudre est consommée à chaque tir d'une salve. `AA 78 l.27` `AA 78 l.29`
 
 - **Briser une pièce posée au sol** (règle maison) : aucun livre ne donne d'Endurance ni de Blessures à une arme de siège. Chacune prend celles du véhicule de bois de son Encombrement, que nomme sa fiche ; les plus petites, celles d'une Charrette à bras. On la frappe comme un véhicule à l'arrêt, sans Blessure Critique. À 0 Blessure, elle est détruite et ses servants la lâchent ; abîmée sans être détruite, elle se remet en état après le combat. (AA 76 l.22-25)
 
@@ -6468,9 +6468,9 @@ Catégorie d'armes vaste et diverse, conçue contre des **formations de troupes 
 | Mortier | 50 CO | 50 | Exotique | 100 | – | Recharge 4, Arme d'équipe 3 |
 | Pierrier | 20 CO | 5 | Rare | 30 | +14 | Dangereuse, Recharge 4 |
 
-\* **Recharger une arme à Atout *Salve* est laborieux** : l'Indice de Recharge ne recharge pas l'arme entièrement, il augmente de **1** l'Indice de *Salve* à chaque fois qu'il est atteint. Ex. : une batterie tonnerre de feu vide est à *Salve* 0 et nécessite Recharge 6 pour atteindre *Salve* 1, soit **9 × Recharge 6** pour la recharger entièrement à *Salve* 9. `AA 78 l.41-62`
+\* **Recharger une arme à Atout *Salve* est laborieux** : l'Indice de Recharge ne recharge pas l'arme entièrement, il augmente de **1** l'Indice de *Salve* à chaque fois qu'il est atteint. Ex. : une batterie tonnerre de feu vide est à *Salve* 0 et nécessite Recharge 6 pour atteindre *Salve* 1, soit **9 × Recharge 6** pour la recharger entièrement à *Salve* 9. `AA 78 l.39-60`
 
-> Note d'édition : le tableau source affiche les dernières lignes (canons à poudre noire, mortier, pierrier) avec un artefact de mise en page « … — p. N ». Pour les **canons et le mortier**, ce « — p. N » accole le Défaut **Recharge** à sa valeur de la colonne précédente (Recharge 4/6/8/4) puis donne l'**Indice d'Arme d'équipe** N (2/3/4/3) : « Arme d'équipe — p. 2 » = Recharge 4 + Arme d'équipe 2. Pour le **Pierrier** (arme à une seule personne, **sans** Atout *Arme d'équipe*), c'est le « **Dangereuse, Recharge — p. 4** » : le « — p. 4 » qui suit Recharge en est l'**Indice**, soit **Recharge 4**. L'entrée précédente avait par erreur calqué le Pierrier sur les canons et laissé « Recharge — » sans valeur — corrigé ici en **Recharge 4**. `AA 78 l.57-60`
+> Note d'édition : le tableau source affiche les dernières lignes (canons à poudre noire, mortier, pierrier) avec un artefact de mise en page « … — p. N ». Pour les **canons et le mortier**, ce « — p. N » accole le Défaut **Recharge** à sa valeur de la colonne précédente (Recharge 4/6/8/4) puis donne l'**Indice d'Arme d'équipe** N (2/3/4/3) : « Arme d'équipe — p. 2 » = Recharge 4 + Arme d'équipe 2. Pour le **Pierrier** (arme à une seule personne, **sans** Atout *Arme d'équipe*), c'est le « **Dangereuse, Recharge — p. 4** » : le « — p. 4 » qui suit Recharge en est l'**Indice**, soit **Recharge 4**. L'entrée précédente avait par erreur calqué le Pierrier sur les canons et laissé « Recharge — » sans valeur — corrigé ici en **Recharge 4**. `AA 78 l.55-58`
 
 #### Tableau des Munitions de Siège
 
@@ -6490,10 +6490,10 @@ Catégorie d'armes vaste et diverse, conçue contre des **formations de troupes 
 | **PIERRIER** — Balles et poudre (pour 1 tir) | 2/2 | 0 | Commune | Comme l'arme | +1 | Empaleuse, Perforante, Tir de zone 3 |
 | **PIERRIER** — Petites munitions et poudre (pour 1 tir) | 2/2 | 0 | Commune | Comme l'arme | – | Tir de zone 6 |
 
-\* **Carcasse d'animal** : Dégâts +4 à tous ceux dans la zone d'*Explosion 3*. De plus, toutes les cibles dans la zone d'*Explosion 20* doivent réussir un Test de **Résistance Très Facile (+60)** sous peine de subir une **Blessure Purulente** (Livre de Règles p.186). `AA 78 l.88`
-\*\* **Bombe incendiaire** : n'inflige pas de Dégâts ; confère à toutes les cibles affectées **DR +1 États *En flammes***. `AA 78 l.88`
+\* **Carcasse d'animal** : Dégâts +4 à tous ceux dans la zone d'*Explosion 3*. De plus, toutes les cibles dans la zone d'*Explosion 20* doivent réussir un Test de **Résistance Très Facile (+60)** sous peine de subir une **Blessure Purulente** (Livre de Règles p.186). `AA 78 l.86`
+\*\* **Bombe incendiaire** : n'inflige pas de Dégâts ; confère à toutes les cibles affectées **DR +1 États *En flammes***. `AA 78 l.86`
 
-`AA 78 l.63-86`
+`AA 78 l.61-84`
 
 ### 3. Défaut d'arme : *Arme d'équipe*
 
@@ -6548,10 +6548,10 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 - `AA 77 l.21-35` — Critiques sur Structure (double + ≥25 % Blessures retirées ; tout coup à 0 Blessure ; Effondrement au seul « 96 ou plus », lectures S1/S2 de #1595 c.6219992594) + Tableau des Blessures Critiques sur une Structure (Ébréchée → Effondrement).
 - `AA 77 l.38-41` — Réparation : Métier (Charpentier/Maçon) Accessible (+20) hors combat (1d10 h / 1d10 Blessures), Très Difficile (−30) en combat (20 DR) ; Guérison sans effet.
 - `AA 78 l.3-17` — Règles générales des Armes de Siège : groupes d'armes requis, baliste via Projectiles (Arbalète) sans Atouts, munitions spéciales obligatoires.
-- `AA 78 l.19-39` — Descriptions des armes de siège (baliste, batterie tonnerre de feu, canons, canon à répétition + recul Résistance Accessible/Critique épaule, catapulte, mortier, canon feu d'enfer, pierrier).
-- `AA 78 l.41-62` — Tableau des Armes de Siège (stats complètes + note de rechargement des armes à Salve).
-- `AA 78 l.57-60` — Artefact de mise en page « — p. N » des canons/mortier/pierrier : N = Indice d'Arme d'équipe (canons) ; pour le Pierrier (sans Arme d'équipe), le « — p. 4 » qualifie Recharge = **Recharge 4**.
-- `AA 78 l.63-89` — Tableau des Munitions de Siège + notes carcasse d'animal (Blessure Purulente) et bombe incendiaire (DR +1 *En flammes*).
+- `AA 78 l.19-37` — Descriptions des armes de siège (baliste, batterie tonnerre de feu, canons, canon à répétition + recul Résistance Accessible/Critique épaule, catapulte, mortier, canon feu d'enfer, pierrier).
+- `AA 78 l.39-60` — Tableau des Armes de Siège (stats complètes + note de rechargement des armes à Salve).
+- `AA 78 l.55-58` — Artefact de mise en page « — p. N » des canons/mortier/pierrier : N = Indice d'Arme d'équipe (canons) ; pour le Pierrier (sans Arme d'équipe), le « — p. 4 » qualifie Recharge = **Recharge 4**.
+- `AA 78 l.61-87` — Tableau des Munitions de Siège + notes carcasse d'animal (Blessure Purulente) et bombe incendiaire (DR +1 *En flammes*).
 - `AA 79 l.3-24` — Défaut *Arme d'équipe* : équipe/nomination, table des pénalités d'équipe incomplète, cumul, doublon de Défaut (−10), Soutien au rechargement, Incident affecte toute l'équipe.
 - `AA 79 l.29-50` — Atout *Salve* : Indice/rechargement, tirs multiples −10 cumulatif/Round, et Tableau des Incidents de Tir d'Artillerie par Salve (d10).
 
@@ -6561,7 +6561,7 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 
 > « les pénalités infligées par un sous-nombre de l'équipe Arme sont cumulatives... une arme dotée d'd'équipe 4, mais qui n'est maniée que par une seule personne voit son temps de recharge doublé et reçoit les Défauts Imprécise et Dangereuse. » — `AA 79 l.18`
 
-> « Pierrier | 20 CO | 5 | Rare | 30 | +14 | Dangereuse, Recharge 4 » — `AA 78 l.59` (Recharge 4, le Pierrier n'ayant pas d'Atout *Arme d'équipe*)
+> « Pierrier | 20 CO | 5 | Rare | 30 | +14 | Dangereuse, Recharge 4 » — `AA 78 l.57` (Recharge 4, le Pierrier n'ayant pas d'Atout *Arme d'équipe*)
 
 **Voir aussi** : AA : Qualités et Défauts d'armes (Imprécise, Dangereuse, Recharge, Salve, Tir de zone, Explosion, Empaleuse, Perforante, Percutante, Dévastatrice, Pointue, Pointe d'arme) ; LDB 13 : Combat (Tir ciblé, DR, doubles/Critiques) ; LDB 18 : Traumatisme (Localisations, Blessures Critiques au bras) ; LDB 16 : États (*Surpris*, *À Terre*, *En flammes*) ; LDB 14 : Taille (catégories, modificateurs de Taille de cible) ; ADE II : Combat de masse (grandes batailles).
 
@@ -8316,7 +8316,7 @@ Un Talent (Maxi 1) et dix techniques des Maîtres des épées de Hoeth, jouées 
 
 > « If your SL reaches the target number (the SL listed in the individual technique description), you succeed and perform the technique as explained in its description. If you fail, you lose all Advantage. On an Astounding Failure, you must also roll on the **Oops! Table** » — `HEPG 30 l.17`
 
-**Le Test** (`HEPG 30 l.15-21`) : Corps à corps (Deux mains) Intermédiaire (+0), yenlui Équilibré ou Clair ; Très Difficile (−30), yenlui Sombre. **L'arme** : la grande épée de Hoeth, 2 000 CO, Enc 2, Unique, allonge Longue, +BF+6, Dévastatrice, Solide 3, Raffiné 3, Taille (`HEPG 09 l.40-46`).
+**Le Test** (`HEPG 30 l.15-21`) : Corps à corps (Deux mains) Intermédiaire (+0), yenlui Équilibré ou Clair ; Très Difficile (−30), yenlui Sombre. **L'arme** : la grande épée de Hoeth, 2 000 CO, Enc 2, Unique, allonge Longue, +BF+6, Dévastatrice, Solide 3, Raffiné 3, Taille (`HEPG 09 l.40-44`).
 
 | Technique | DR | Effet | Source |
 |---|---|---|---|
@@ -8344,7 +8344,7 @@ Un Talent (Maxi 1) et dix techniques des Maîtres des épées de Hoeth, jouées 
 - `HEPG 30 l.3-7` — la voie de l'épée, les colonies recluses
 - `HEPG 30 l.9-21` — Talent, Test, yenlui
 - `HEPG 30 l.23-77` — les dix techniques
-- `HEPG 09 l.3-14, l.40-46` — la grande épée de Hoeth
+- `HEPG 09 l.3-14, l.40-44` — la grande épée de Hoeth
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombathepg-danse-de-l-epee)
 
@@ -9266,15 +9266,15 @@ Mécanique et état du code, règle par règle : [`tank-a-vapeur.md`](tank-a-vap
 
 ## Armes à plusieurs effets — AA 47-64
 
-**Source :** AA 48 l.59-67, AA 53 l.23, AA 56 l.5, AA 57 l.5, AA 57 l.46, AA 59 l.7
+**Source :** AA 48 l.57-65, AA 53 l.23, AA 56 l.5, AA 57 l.5, AA 57 l.46, AA 59 l.7
 
 ### Règle
 
 #### Au corps à corps › Choisir ce que fait ton arme
 
-**Si ses Atouts sont séparés par « ou »**, dis lequel tu prends avant de lancer les dés. Sans choix de ta part, c'est le premier. (AA 48 l.67)
+**Si ses Atouts sont séparés par « ou »**, dis lequel tu prends avant de lancer les dés. Sans choix de ta part, c'est le premier. (AA 48 l.65)
 
-Un marteau de guerre, *Déséquilibrée, Assommante ou Perforante* : il est toujours *Déséquilibré*, et tu frappes de la tête plate ou de la pointe. (AA 48 l.65)
+Un marteau de guerre, *Déséquilibrée, Assommante ou Perforante* : il est toujours *Déséquilibré*, et tu frappes de la tête plate ou de la pointe. (AA 48 l.63)
 
 #### Au corps à corps › Lances, fléaux et armes de parade
 
@@ -9286,15 +9286,15 @@ Un marteau de guerre, *Déséquilibrée, Assommante ou Perforante* : il est touj
 
 ### Preuves
 
-> « Certaines armes ont un effet très différent selon la manière dont elles sont maniées. Par exemple, un marteau de guerre a généralement une face de tête contondante (ce qui lui permet d'utiliser l'Atout *Assommante*) et une autre face de tête pointue (ce qui lui permet d'utiliser l'Atout *Perforante*). Ces deux Atouts ne peuvent pas être employés simultanément, car celui qui tient l'arme essaie de frapper soit avec une face, soit avec l'autre. » — AA 48 l.59
+> « Certaines armes ont un effet très différent selon la manière dont elles sont maniées. Par exemple, un marteau de guerre a généralement une face de tête contondante (ce qui lui permet d'utiliser l'Atout *Assommante*) et une autre face de tête pointue (ce qui lui permet d'utiliser l'Atout *Perforante*). Ces deux Atouts ne peuvent pas être employés simultanément, car celui qui tient l'arme essaie de frapper soit avec une face, soit avec l'autre. » — AA 48 l.57
 
-> « Les armes de ce type énumèrent leurs Atouts de manière particulière. Les Atouts qui s'appliquent systématiquement à l'arme sont indiqués en premier, puis viennent les Atouts optionnels entre lesquels le Personnage doit choisir. Les Atouts du marteau de guerre sont donc les suivants : » — AA 48 l.61
+> « Les armes de ce type énumèrent leurs Atouts de manière particulière. Les Atouts qui s'appliquent systématiquement à l'arme sont indiqués en premier, puis viennent les Atouts optionnels entre lesquels le Personnage doit choisir. Les Atouts du marteau de guerre sont donc les suivants : » — AA 48 l.59
 
-> « *Déséquilibrée*, *Assommante* ou *Perforante* » — AA 48 l.63
+> « *Déséquilibrée*, *Assommante* ou *Perforante* » — AA 48 l.61
 
-> « Cela signifie que l'arme est toujours *Déséquilibrée*, mais que celui qui la manie peut choisir d'utiliser *Assommante* ou *Perforante*. » — AA 48 l.65
+> « Cela signifie que l'arme est toujours *Déséquilibrée*, mais que celui qui la manie peut choisir d'utiliser *Assommante* ou *Perforante*. » — AA 48 l.63
 
-> « Ce choix doit être effectué avant tout jet effectué pour déterminer le Succès de l'attaque. Si pour une raison quelconque, le Joueur ne choisit pas quel Atout employer, l'attaque applique le premier des Atouts optionnels (*Assommante* dans le cas du marteau de guerre). » — AA 48 l.67
+> « Ce choix doit être effectué avant tout jet effectué pour déterminer le Succès de l'attaque. Si pour une raison quelconque, le Joueur ne choisit pas quel Atout employer, l'attaque applique le premier des Atouts optionnels (*Assommante* dans le cas du marteau de guerre). » — AA 48 l.65
 
 > « \* Les lances de cavalerie et les demi-lances de cavalerie sont considérées comme des armes improvisées si vous les utilisez lors d'un Round où vous n'avez pas Chargé. » — AA 53 l.23
 

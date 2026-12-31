@@ -902,7 +902,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 ### « État Assommé »
 
-Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 18 l.37`, `ZI 23 l.53`, `ZI 44 l.61`, `ZI 53 l.142/166`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
+Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 18 l.37`, `ZI 23 l.53`, `ZI 44 l.59`, `ZI 53 l.142/166`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
 
 Interprétation probable : traduction alternative de l'anglais *Stunned* = **Sonné** (État officiel). À traiter comme Sonné si ce trait est importé dans le jeu. Ne pas créer d'état « Assommé » distinct.
 

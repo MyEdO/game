@@ -5,7 +5,7 @@
  * Le RAW authore ce cas deux fois, et c'est un PNJ NOMMÉ qui propose la partie, jamais une abstraction :
  *  · `NADJ 14 l.82` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
  *    la mise de départ étant d'1 pistole par partie. »
- *  · `EDO 09 l.123` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
+ *  · `EDO 09 l.121` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
  *    dans l'Empire, pour passer le temps. »
  *
  * CE QUE CES TESTS VERROUILLENT : la valeur de Test de l'adversaire est DÉRIVÉE de sa fiche par les

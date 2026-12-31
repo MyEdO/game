@@ -68,6 +68,11 @@
 // marque de titre sur l'étiquette d'un champ de carrière (`**Possessions :**`), et hors VO sur une ligne ouverte en
 // minuscule, est un ROUGE NOMMÉ, sans stock. Prédicat : `lib/corps-en-titre.mjs`.
 //
+// PARAGRAPHE COUPÉ (famille `paragraphe-coupe`, #5395) : sur tous les `.md` de tout dossier suivi, une phrase laissée en
+// deux paragraphes est un ROUGE NOMMÉ, sans stock — le geste est `node scripts/raw/reparer-paragraphes.mjs <id>`. Prédicat :
+// `lib/paragraphes.mjs`. Une ligne que le livre imprime ainsi (courrier déchiré, encart qui reprend au milieu d'une phrase)
+// est exemptée AU SITE (`scripts/guards/lib/paragraphesExemptions.mjs`).
+//
 // TRAIT D'UNION VERBE-PRONOM (famille `imperatif-soude`, #1595) : sur tous les `.md` de tout dossier FR,
 // un pronom soudé à son verbe ou détaché d'une espace est un ROUGE NOMMÉ, sans stock — le geste est
 // de rendre le trait d'union au `.md`, puis `npm run raw:reanchor`. Le prédicat est dans
@@ -130,7 +135,9 @@ import { mobilierDuDossier } from './lib/mobilier.mjs'
 import { exempter, exemptionsFausses } from '../guards/lib/exemptionsAuSite.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
 import { corpsEnTitre } from './lib/corps-en-titre.mjs'
+import { coupuresDeParagraphe } from './lib/paragraphes.mjs'
 import { MARQUE, rupturesDeCycle, titresDeNiveau } from './lib/titres-de-niveau.mjs'
+import { EXEMPTIONS_PARAGRAPHE } from '../guards/lib/paragraphesExemptions.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
 import { sitesComposeSoude, sitesEspaceDeTrop, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
@@ -441,6 +448,7 @@ export const ROUGES = [
     entete: (n) => `TITRES DE NIVEAU DE CARRIÈRE — ${n} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id> pour la forme, node scripts/raw/reparer-schemas-de-progression.mjs <id> pour le glyphe) :`,
   },
   { famille: 'corps-en-titre', entete: (n) => `CORPS EN TITRE — ${n} ligne(s) (geste : ôter la marque ou rendre la ligne à sa phrase par node scripts/raw/corriger-livre.mjs <id>, puis npm run raw:reanchor) :` },
+  { famille: 'paragraphe-coupe', entete: (n) => `PARAGRAPHE COUPÉ — ${n} coupure(s) (geste : node scripts/raw/reparer-paragraphes.mjs <id> --apply, puis npm run raw:reanchor -- --apply) :` },
   { famille: 'imperatif-soude', entete: (n) => `TRAIT D'UNION VERBE-PRONOM — ${n} site(s) (geste : rendre le trait d'union au .md, puis npm run raw:reanchor) :` },
   { famille: 'compose-soude', entete: (n) => `MOT COMPOSÉ — ${n} graphie(s) hors majoritaire (geste : ${GESTE_TYPOGRAPHIE}) :` },
   { famille: 'espace-ponctuation', entete: (n) => `ESPACE DE PONCTUATION — ${n} espace(s) perdue(s) (geste : ${GESTE_TYPOGRAPHIE}) :` },
@@ -448,7 +456,7 @@ export const ROUGES = [
 ]
 
 /** Les exemptions AU SITE (`exemptionsAuSite.mjs`) de chaque famille rouge qui en porte, par famille. */
-export const EXEMPTIONS = { mobilier: EXEMPTIONS_MOBILIER, 'compose-soude': EXEMPTIONS_COMPOSE, 'espace-ponctuation': EXEMPTIONS_ESPACE, 'espace-de-trop': EXEMPTIONS_DE_TROP }
+export const EXEMPTIONS = { mobilier: EXEMPTIONS_MOBILIER, 'compose-soude': EXEMPTIONS_COMPOSE, 'espace-ponctuation': EXEMPTIONS_ESPACE, 'espace-de-trop': EXEMPTIONS_DE_TROP, 'paragraphe-coupe': EXEMPTIONS_PARAGRAPHE }
 
 /** Le livre servi est-il jugé par les familles typographiques ? Au registre, hors VO, à `pdf` : la preuve d'une
  *  exemption se lit au PDF. PUR. */
@@ -474,6 +482,15 @@ const espacesDuDossier = (sitesDe, dir, fichiers, exemptions) =>
     return exempter(sitesDe(texte).map((s) => ({ ...s, fichier, classe: `c.${s.colonne}` })), fichier, texte, exemptions)
   })
 
+/** Les sites PARAGRAPHE COUPÉ d'un dossier, `exempter` posé : l'ancre d'une exemption désigne la 1re moitié. PUR. */
+const paragraphesCoupesDuDossier = (dir, fichiers, exemptions) =>
+  fichiers.flatMap(({ nom, texte }) => {
+    const fichier = `${dir}/${nom}`
+    const lignes = texte.split('\n')
+    const sites = coupuresDeParagraphe(lignes).map((i) => ({ ligne: i + 1, fichier, classe: 'suivie de', jeton: lignes[i + 2].slice(0, 40), texte: lignes[i] }))
+    return exempter(sites, fichier, texte, exemptions)
+  })
+
 /**
  * La MESURE d'UN dossier, PURE sur ses textes : `dir` est le chemin POSIX du dossier relatif au dépôt, `fichiers` les
  * `{ fichier, texte }` de ses `.md`. La configuration du livre servi (liste de découpe, `sansFolio`, onglets, gabarit de
@@ -493,7 +510,7 @@ export function mesureDuDossier(dir, lus, exemptions = EXEMPTIONS, registre = RE
   const livre = livreDuDossier(dir, registre)
   const liste = listeDuDossier(dir, registre)
   const ici = (famille) => exemptions[famille].filter((e) => dansLeDossier(e, dir))
-  const [mobilier, compose, espace, deTrop] = ['mobilier', 'compose-soude', 'espace-ponctuation', 'espace-de-trop'].map(ici)
+  const [mobilier, compose, espace, deTrop, paragraphe] = ['mobilier', 'compose-soude', 'espace-ponctuation', 'espace-de-trop', 'paragraphe-coupe'].map(ici)
   const typographique = estTypographique(livre)
   const nommes = (famille, sites) => sites.map((s) => ({ famille, ...s }))
   return [
@@ -503,6 +520,7 @@ export function mesureDuDossier(dir, lus, exemptions = EXEMPTIONS, registre = RE
     ...nommes('titre-soude', livre && livresATitres().includes(livre.id) ? titresSoudesDuDossier(dir, texteDe, decoupeDe(livre.id)) : []),
     ...nommes('titre-de-niveau', titresDeNiveauDuDossier(dir, fichiers, niveauDeSectionDe(livre?.abbr))),
     ...nommes('corps-en-titre', fichiers.flatMap(({ nom, texte }) => corpsEnTitre(texte, { vo: livre?.langue === 'VO' }).map((s) => ({ fichier: `${dir}/${nom}`, ref: `l.${s.ligne} ${s.classe} : ${s.texte.trim().slice(0, 60)}` })))),
+    ...nommes('paragraphe-coupe', rougesAuSite(paragraphesCoupesDuDossier(dir, fichiers, paragraphe), paragraphe)),
     ...nommes('imperatif-soude', livre?.langue === 'VO' ? [] : fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
     ...nommes('compose-soude', rougesAuSite(typographique ? composesSoudesDuDossier(dir, fichiers, compose, corpus) : [], compose)),
     ...nommes('espace-ponctuation', rougesAuSite(typographique ? espacesDuDossier(sitesEspacePonctuation, dir, fichiers, espace) : [], espace)),

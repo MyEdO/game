@@ -146,7 +146,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
     expect(contractionDue(equipage, 'verole-de-test', catalogue)).toBe(false);
   });
 
-  it('le Rhume commun mue en Pneumonie au même jour en pas d’une journée ou d’une heure (EDOC 052 l.75)', () => {
+  it('le Rhume commun mue en Pneumonie au même jour en pas d’une journée ou d’une heure (EDOC 052 l.73)', () => {
     const apres = (pas: number) => {
       const equipage: PorteurDeMaladies = {
         id: 'equipage', label: fixtureText('L’équipage'), camp: 'groupe',

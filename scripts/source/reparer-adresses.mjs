@@ -19,9 +19,9 @@
  * Cinq verdicts, et cinq seulement ; `--apply` n'écrit que les deux premiers :
  *   RECALÉE        un seul emplacement rend le texte d'origine, et l'adresse neuve le re-rend À
  *                  L'OCTET ;
- *   RETOUCHÉE      le texte d'origine n'est plus là, mais l'adresse, à sa place, rend le même aux seuls
- *                  espaces et traits d'union près : une correction typographique du `Source/`. Son
- *                  empreinte se pose sur le texte corrigé ;
+ *   RETOUCHÉE      l'adresse, à sa place ou relocalisée, rend le texte d'origine aux seuls espaces, sauts de
+ *                  paragraphe et traits d'union près : une correction typographique du `Source/`, un
+ *                  paragraphe recollé. Son empreinte se pose sur le texte corrigé ;
  *   AMBIGUË        le texte d'origine apparaît à N ≥ 2 emplacements, listés : c'est à l'humain de
  *                  trancher (ou d'étendre les bornes du passage cité) ;
  *   PERDUE         le texte d'origine n'est plus nulle part : le passage a été supprimé ou réécrit,
@@ -89,8 +89,10 @@ function emplacementsDe(chapitre, frag, cible) {
   }
 }
 
-/** Un texte sans ses espaces ni ses traits d'union : ce qu'une correction typographique ne change pas. */
-const sansTypographie = (md) => normText(md).replace(/[\s-]/g, '')
+/** Un texte sans ses espaces, ses sauts ni ses traits d'union : ce qu'une correction typographique ne change pas. */
+const sansBlancs = (md) => md.replace(/[\s-]/g, '')
+/** `sansBlancs`, l'habillage Markdown ôté. */
+const sansTypographie = (md) => sansBlancs(normText(md))
 
 /** Le fragment scellé à SA place dans le chapitre courant si son texte n'y diffère de l'origine `md` que par la
  *  typographie (`sansTypographie`), `null` sinon. */
@@ -155,14 +157,15 @@ function relocaliser(courant, origine, ref, depuis) {
   if (estErreur(rendu)) {
     return { verdict: 'IRRÉCUPÉRABLE', raison: `l'adresse proposée (${ouDeLAdresse(nouvelle)}) ne résout pas : ${rendu.error} — ${rendu.detail}` }
   }
-  const forme = verdict === 'RETOUCHÉE' ? sansTypographie : (md) => md
+  if (rendu.md === attendu.md) return { verdict, nouvelle, proposition: ouDeLAdresse(nouvelle) }
+  const forme = verdict === 'RETOUCHÉE' ? sansTypographie : sansBlancs
   if (forme(rendu.md) !== forme(attendu.md)) {
     return {
       verdict: 'IRRÉCUPÉRABLE',
       raison: `l'adresse proposée rend un AUTRE texte que l'original (${attendu.md.length} car. attendus, ${rendu.md.length} rendus)`,
     }
   }
-  return { verdict, nouvelle, proposition: ouDeLAdresse(nouvelle) }
+  return { verdict: 'RETOUCHÉE', nouvelle, proposition: ouDeLAdresse(nouvelle) }
 }
 
 /**

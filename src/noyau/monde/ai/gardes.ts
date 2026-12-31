@@ -85,7 +85,7 @@ export function fuiteImposee(ia: Moyens): DecisionDeLIA | null {
 }
 /** Le repli d'un blessé libre de tout engagement : le Bestial sous la moitié de ses Blessures (LDB 85 l.59), sauf Territorial,
  *  puis celui de la doctrine (`retreatBelow`, latitude de moteur, aucune règle ne la porte), qu'un Bestial et le bouclier d'un
- *  binôme (ZI 44 l.55) n'ont pas. L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84 */
+ *  binôme (ZI 44 l.53) n'ont pas. L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84 */
 export function repliDuBlesse(ia: Moyens): DecisionDeLIA | null {
   const { enemy, cat } = ia;
   if (ia.frenzied || engage(ia)) return null;

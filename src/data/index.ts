@@ -498,7 +498,7 @@ const STAKE_ENTRY_POOLS = {
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 050 l.9
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
   // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
-  // EDOC 052 l.39 ; LSS 35 l.65 ; Lustria 83 l.56
+  // EDOC 052 l.37 ; LSS 35 l.65 ; Lustria 83 l.56
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
@@ -838,7 +838,7 @@ import { rangeesNommees } from './effectTables';
 /** Résout une Mutation (entité) par son `id` STABLE — lookup DONNÉE sans cycle (le résolveur de tirage
  *  `mutationById` de `data/mutations` importe le moteur → réservé au runtime de corruption). */
 export const findMutationById = (id: string): MutationData | undefined => entreeDe('mutations', id, catalogueDuProcessus());
-/** AA 78 l.41-59 ; ADE II 29 l.126-138. */
+/** AA 78 l.39-57 ; ADE II 29 l.126-138. */
 export const siegeEngines = () => catalogueDesEngins;
 
 /** AA 04 l.7, l.11 */
@@ -1089,7 +1089,7 @@ export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonths
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
 export const calendarWeekdays = datasetDe<typeof calendarWeekdaysDef>(calendarWeekdaysJson);
 export const calendarPhases = datasetDe<typeof calendarPhasesDef>(calendarPhasesJson);
-/** La météo, terre et mer : ses tables et les degrés de chaque axe du ciel. EDOC 052 l.5-45 ; MDG 63 l.3-140 */
+/** La météo, terre et mer : ses tables et les degrés de chaque axe du ciel. EDOC 052 l.5-43 ; MDG 63 l.3-140 */
 const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** Une table par saison ou par lieu, `entries` = plages de son dé `die` → les axes qu'elle tire (`src/noyau/tirageDuCiel.ts`). */
 export const weather = weatherData.saisons;
@@ -1113,7 +1113,7 @@ export const precipitations = weatherData.precipitations;
 export const visibilites = weatherData.visibilites;
 /** MDG 63 l.85-122 */
 export const vents = weatherData.vents;
-/** Caractéristiques réputées « physiques » (liste MAISON, EDOC 052 l.35 non chiffrée), lues à l'appel. */
+/** Caractéristiques réputées « physiques » (liste MAISON, EDOC 052 l.33 non chiffrée), lues à l'appel. */
 export const weatherPhysicalTestChars = (): CharKey[] => weatherData.physicalTestChars;
 /** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 06 l.280-469 ;
  *  les jets d'Âge et de Taille vivent dans le document de chaque race (`races.json`). */
@@ -1276,7 +1276,7 @@ export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof esp
  *  natures (`affinerDataset` de `schemas/defs/sante/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 81 l.96-110 ;
- *  MSRC 40 l.67-76) — app-owned éditable au Codex (`setDataset`), même référence. */
+ *  MSRC 40 l.65-74) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
 /** Les tables de sites à fouiller (`sites.json`, Lustria 84 l.21-51), app-owned éditables au Codex (`setDataset`), même
  *  référence. */

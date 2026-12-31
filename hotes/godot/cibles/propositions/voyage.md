@@ -89,7 +89,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   Gabarit `escale` du kit (`hotes/kit/escale.ts`).
 - Une seule entrée pour la diligence (audit §7) : la plaque du mode, sous « Partir » ; le cartouche « Lignes du
   Rochet » et son « Prendre un billet » sont retirés (le billet se paie au départ, `src/noyau/billetFlow.ts:1-9`).
-  Sous le départ, ce que la diligence coûte : le billet de La Diligence s'arrête aux Sept Rayons (EDO 09 l.67, `suite`
+  Sous le départ, ce que la diligence coûte : le billet de La Diligence s'arrête aux Sept Rayons (EDO 09 l.65, `suite`
   du billet de `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`), la place vers Altdorf se paie donc au tarif du livre,
   115 km à l'extérieur à –/1 par kilomètre (LDB 51 l.184, `billetImplicite`, `src/engine/travel.ts:170`) : 9/– 7 sc.
   Un seul départ : les routes de l'étape sont à sens unique (`from`, `src/noyau/worldMap.ts:176`), aucun retour vers

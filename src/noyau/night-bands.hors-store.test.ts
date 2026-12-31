@@ -326,7 +326,7 @@ describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état cou
 
 /**
  * Le Test d'Exposition naît d'une seule fabrique, `exposureWaveBand`, quelle que soit sa route : aucun fichier hors d'elle
- * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.324-332 ; EDOC 052 l.43
+ * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.324-332 ; EDOC 052 l.41
  */
 describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', () => {
   it('les routes de mer, de nuit, d’effet de scène et d’Étape appellent la fabrique, et elle seule monte l’étape', () => {

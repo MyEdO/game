@@ -106,7 +106,7 @@ const PNEUMONIE = idDeMaladie('pneumonie-de-test');
 const surLeMalade = <const O>(op: O) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [op] } });
 
 /** La maladie de fixture que contracte un échec d'Exposition des températures de fixture : incubation et prolongation
- *  à la ré-exposition de 1d10, que nulle donnée livrée ne porte. EDOC 052 l.45, l.75 */
+ *  à la ré-exposition de 1d10, que nulle donnée livrée ne porte. EDOC 052 l.43, l.73 */
 export const MALADIE_DE_TEST = {
   id: idDeMaladie('rhume-de-test'), type: 'maladies', label: 'Rhume de test', desc: 'Maladie de fixture.', source: { book: 'livre-de-base', page: 186 },
   contractDifficulty: 'intermediaire',

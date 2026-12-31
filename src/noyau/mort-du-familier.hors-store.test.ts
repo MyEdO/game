@@ -1,7 +1,7 @@
 /**
  * #7465 — la mort d'un familier éprouve son maître, celle du maître éprouve son familier : un Test de Calme, des Blessures
  * sans Endurance ni Armure sur un échec, un Trauma sauf d'une maladie, une fois par mort et où que soient l'un et l'autre.
- * Joué par le balayage des morts (`constaterLesMisesHorsDeCombat`), par le voyage, le naufrage, l'interlude et par les verbes du groupe. ADE3 70 l.49
+ * Joué par le balayage des morts (`constaterLesMisesHorsDeCombat`), par le voyage, le naufrage, l'interlude et par les verbes du groupe. ADE3 70 l.47
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { rangeesNommees } from '../data/effectTables';
@@ -98,7 +98,7 @@ const jouer = (reussi: boolean, choisir: ChoisitCle = PREMIER) => {
 };
 const devenirEsprit: ChoisitCle = (e) => (e.kind === 'destinDeLaSurvivante' ? 'esprit' : PREMIER(e));
 
-describe('la mort du familier éprouve son maître (ADE3 70 l.49)', () => {
+describe('la mort du familier éprouve son maître (ADE3 70 l.47)', () => {
   it.each([
     ['hors combat', { enCombat: false }, {}],
     ['en combat', { enCombat: true }, {}],
@@ -204,7 +204,7 @@ describe('la mort du familier éprouve son maître (ADE3 70 l.49)', () => {
   });
 });
 
-describe('la cause de la mort (ADE3 70 l.49)', () => {
+describe('la cause de la mort (ADE3 70 l.47)', () => {
   const sansDestin = (bete: Bete, plus: Bete['corps'] = {}): Bete => ({ ...bete, corps: { ...bete.corps, fate: 0, ...plus } });
 
   it.each([['la bête', 'pos-a'], ['le maître', 'maitre']] as const)('%s meurt de maladie : le Test de Calme reste dû à l’autre, sans Trauma', (_cas, qui) => {
@@ -302,7 +302,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
   });
 });
 
-describe('la mort du maître éprouve son familier (ADE3 70 l.49)', () => {
+describe('la mort du maître éprouve son familier (ADE3 70 l.47)', () => {
   it.each([
     ['hors combat', { enCombat: false }, {}],
     ['en combat', { enCombat: true }, {}],
@@ -351,7 +351,7 @@ describe('la mort du maître éprouve son familier (ADE3 70 l.49)', () => {
   });
 });
 
-describe('la survivante (ADE3 70 l.49)', () => {
+describe('la survivante (ADE3 70 l.47)', () => {
   const avecDestin = (maitre: Combatant, fate: number, plus: Partial<Bete> = {}) => {
     const nee = familier(maitre.id, plus);
     return { ...nee, corps: { ...nee.corps, fate } } as Bete;

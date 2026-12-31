@@ -134,7 +134,7 @@ describe('Pluie toxique (LRCC 23 l.347-349)', () => {
   });
 });
 
-describe('Tourbillon noir et plaie suintante (LRCC 23 l.335, l.497)', () => {
+describe('Tourbillon noir et plaie suintante (LRCC 23 l.335, l.495)', () => {
   it('la cendre aveugle à demi qui rate son Test', () => {
     const { acteur } = apres('tourbillon-noir', { poser: RATER });
     expect(aLEffet(acteur('cible'), 'yeux-pleins-de-cendres')).toBe(true);
@@ -159,7 +159,7 @@ describe('Tourbillon noir et plaie suintante (LRCC 23 l.335, l.497)', () => {
   });
 });
 
-describe('Étoiles imprégnées de malepierre (LRCC 23 l.449)', () => {
+describe('Étoiles imprégnées de malepierre (LRCC 23 l.447)', () => {
   const etoile = () => garanti(itemFromTrappingById('etoiles-dechirantes', idsDeTest), 'etoile', 'étoile de lancer');
   const couteau = () => garanti(itemFromTrappingById('couteau-de-lancer', idsDeTest), 'couteau', 'couteau de lancer');
   const armer = (n: number): SurchargeDeCombattant => { const items = [couteau(), ...Array.from({ length: n }, etoile), couteau()]; return { items, equippedWeaponUids: [items[0].uid] } as never; };
@@ -179,7 +179,7 @@ describe('Étoiles imprégnées de malepierre (LRCC 23 l.449)', () => {
   });
 });
 
-describe('Putréfaction et voile de contagion (LRCC 23 l.375, l.399)', () => {
+describe('Putréfaction et voile de contagion (LRCC 23 l.373, l.397)', () => {
   const objet = (id: string) => garanti(itemFromTrappingById(id, idsDeTest), id, 'objet');
 
   it('toute la nourriture se gâte, et rien d’autre', () => {
@@ -203,7 +203,7 @@ describe('Putréfaction et voile de contagion (LRCC 23 l.375, l.399)', () => {
   });
 });
 
-describe('Fourrure assassine, passage flottant et trépas invisible (LRCC 23 l.457-509)', () => {
+describe('Fourrure assassine, passage flottant et trépas invisible (LRCC 23 l.455-507)', () => {
   it('se figer donne 40 en Discrétion, perdus au premier pas', () => {
     const { banc, acteur } = apres('fourrure-assassine', { vise: 'lanceur' });
     banc.actions.jouerLeGesteOffert('lanceur', 'spells/fourrure-assassine');

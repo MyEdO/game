@@ -302,7 +302,7 @@ export function patchDesGriefs(
 }
 
 /** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresSousLesRegles`) lorsqu'une règle d'équipement
- *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.55 ;
+ *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.53 ;
  *  #4208 */
 export function patchDeLEquipement(
   s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>,

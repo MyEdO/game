@@ -98,10 +98,10 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** Rubrique **Conséquences** (`VDM 12 l.33`) VERBATIM. */
   consequences: z.string().optional(),
   /** Le Rituel vise une bête de son lanceur, en harmonie avec lui : celle que déclare l'`harmonie` de ce Trait (son Groupe,
-   *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.15 */
+   *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.13 */
   beteEnHarmonie: ref('trait').optional(),
   /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
-   *  (`lierLaBete`). ADE3 70 l.23 */
+   *  (`lierLaBete`). ADE3 70 l.21 */
   niParBeteLiee: castingNumberModSchema.optional(),
   /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 12 l.181, l.370 */
   niMods: z.array(niSousConditionSchema(conditionDeLancementSchema)).min(1).optional(),

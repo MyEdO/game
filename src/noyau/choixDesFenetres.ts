@@ -309,7 +309,7 @@ export interface ChoixDesFenetres {
     engager: IdDeCandidat;
     /** Les gages que l'affiche offre, en sous de cuivre par semaine. MyEdO/game#5602 */
     paie: number;
-    /** L'affiche posée, ou retirée. EDO 09 l.127-141 ; MyEdO/game#5602 */
+    /** L'affiche posée, ou retirée. EDO 09 l.125-139 ; MyEdO/game#5602 */
     epingler: boolean;
   };
   port: ChoixDuMarche;
@@ -344,7 +344,7 @@ export interface ChoixDesFenetres {
   };
 }
 
-/** Les choix d'un marché de cargaison (MDG 81 l.13-92, MSRC 40 l.126-156) : l'achat en composition (`cargaison.ts`),
+/** Les choix d'un marché de cargaison (MDG 81 l.13-92, MSRC 40 l.124-154) : l'achat en composition (`cargaison.ts`),
  *  sa conclusion, la vente et le bradage d'un lot. */
 export interface ChoixDuMarche {
   /** L'offre dont l'achat se compose. */

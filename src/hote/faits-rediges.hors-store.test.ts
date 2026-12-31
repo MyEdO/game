@@ -86,7 +86,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 1, reste: 22 } }, 'Cobaye : la Guérison raccourcit de 1 jour la convalescence de Déchirure musculaire (Mineure) (Bras gauche), reste 22.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'diagnostiquee', reste: 40 } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) demande encore 40 jours avant de pouvoir réutiliser ce membre.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } }, 'Cobaye : le traitement de Déchirure musculaire (Mineure) (Bras gauche) échoue, le mal suivra son cours.'],
-  // EDOC 052 l.57
+  // EDOC 052 l.55
   [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: idDeMaladie('pneumonie-de-test') }, symptom: { id: 'fievre' }, gravite: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
   // LDB 18 l.303-309 ; AA 46 l.57
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
@@ -104,7 +104,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   // LDB 14 l.177 ; AA 69 l.19
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: 1 }, 'Cobaye enfourche Destrier.'],
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: -1 }, 'Cobaye quitte sa monture (Destrier).'],
-  // EDOC 052 l.75 ; LDB 20 l.194
+  // EDOC 052 l.73 ; LDB 20 l.194
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: 4 }, 'Cobaye : Rhume de test persiste (+4 jours).'],
   // MSRC 10 l.91
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: -2 }, 'Cobaye : la durée de « Rhume de test » est réduite de 2 jours.'],

@@ -162,11 +162,11 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   coupManqueRattrape: z.int().min(2).max(10).optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
-  /** HEPG 09 l.74 */
+  /** HEPG 09 l.72 */
   encTransporteMin: z.number().int().min(0).optional(),
-  /** HEPG 09 l.76, l.89 */
+  /** HEPG 09 l.74, l.87 */
   facteurDePrix: z.number().positive().optional(),
-  /** HEPG 09 l.80-85 */
+  /** HEPG 09 l.78-83 */
   resisteAuxDegats: refs('damageType', { min: 1 }).optional(),
   /** LDB 60 l.62 ; LDB 61 l.38-39 */
   fatigueDuVoyageDoublee: z.boolean().optional(),

@@ -47,6 +47,14 @@ describe('réglage des participants à la fenêtre', () => {
     expect(lue()).toEqual([['h1', ['cascade', 'participants', ['h2'], idDuTest(banc.getState())], true, null], ['h2', ['cascade', 'participants', ['h1'], idDuTest(banc.getState())], true, null]]);
   });
 
+  it('chaque participant dit sa cible seul et le Soutien qu’il donne au jeteur ; un autre jeteur retenu change qui soutient', () => {
+    const apports = () => rangee().valeurs.map((b: Bouton) => b.detail);
+    const [h1] = rangee().valeurs;
+    expect(apports()).toEqual(['≤ 55', '≤ 35 · Soutien +10']);
+    (banc.getState().jetRegler as (...a: unknown[]) => void)(...(h1.jeu as Appel).args);
+    expect(apports()).toEqual(['≤ 55', '≤ 35']);
+  });
+
   it('le clic joue la liste de sa valeur ; celle qui rajoute un membre n’est plus pressée', () => {
     const [h1] = rangee().valeurs;
     (banc.getState().jetRegler as (...a: unknown[]) => void)(...(h1.jeu as Appel).args);

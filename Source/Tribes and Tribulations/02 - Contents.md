@@ -68,9 +68,7 @@ Personalities of the Stone Snakes ..............58
 
 VI X [THE WOLFBOYZ OF OGLAH](#page-61-0)  [KHAN](#page-61-0)
 
-A band of Hobgoblin scouts for hire, with a
-
-pronounced reputation for treachery.
+A band of Hobgoblin scouts for hire, with a pronounced reputation for treachery.
 
 [The Wolfboyz of Oglah Khan](#page-61-0) ...................62 Olde Weirde's Incunabulum......................64
 

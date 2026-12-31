@@ -1120,7 +1120,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.328/332 — Test d'Exposition, celui-là même que l'étape terrestre de fin d'Étape convoque (EDOC 052 l.43)"
+      "note": "LDB 18 l.328/332 — Test d'Exposition, celui-là même que l'étape terrestre de fin d'Étape convoque (EDOC 052 l.41)"
     },
     "variants": [
       {
@@ -3564,7 +3564,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 40 l.21-25 (disponibilité en deux temps)"
+      "note": "MSRC 40 l.19-23 (disponibilité en deux temps)"
     },
     "rule": {
       "id": "disponibilite-des-biens",
@@ -5379,7 +5379,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 74,
-      "note": "MSRC 40 l.176"
+      "note": "MSRC 40 l.174"
     }
   },
   {
@@ -5396,7 +5396,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.93"
+      "note": "MSRC 40 l.91"
     }
   },
   {
@@ -5667,7 +5667,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 73,
-      "note": "MSRC 40 l.124"
+      "note": "MSRC 40 l.122"
     }
   },
   {
@@ -5684,7 +5684,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 74,
-      "note": "MSRC 40 l.154"
+      "note": "MSRC 40 l.152"
     }
   },
   {
@@ -6364,7 +6364,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.71"
+      "note": "SYL 09 l.69"
     }
   },
   {
@@ -6381,7 +6381,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.143"
+      "note": "SYL 09 l.141"
     }
   },
   {
@@ -6466,7 +6466,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.145"
+      "note": "SYL 09 l.143"
     }
   },
   {
@@ -6806,7 +6806,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.68"
+      "note": "SYL 09 l.66"
     }
   },
   {
@@ -7095,7 +7095,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.67"
+      "note": "SYL 09 l.65"
     }
   },
   {
@@ -7112,7 +7112,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.72"
+      "note": "SYL 09 l.70"
     }
   },
   {
@@ -7129,7 +7129,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.73"
+      "note": "SYL 09 l.71"
     }
   },
   {
@@ -7146,7 +7146,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.74"
+      "note": "SYL 09 l.72"
     }
   },
   {
@@ -7163,7 +7163,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.76"
+      "note": "SYL 09 l.74"
     }
   },
   {
@@ -7180,7 +7180,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.142"
+      "note": "SYL 09 l.140"
     }
   },
   {

@@ -199,7 +199,7 @@ export interface GainPare extends SuiteDeCorruption { n: number; mutation?: Id<'
 
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
- *  chaque tombant avec sa déclaration, absente tant qu'il n'a pas déclaré. LDB 15 l.82 ; EDO 09 l.153 */
+ *  chaque tombant avec sa déclaration, absente tant qu'il n'a pas déclaré. LDB 15 l.82 ; EDO 09 l.151 */
 export interface ChuteVolontaire {
   to: Pt;
   metres: number;

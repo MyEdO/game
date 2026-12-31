@@ -25,8 +25,8 @@ import { rayonDuCorps } from './monde/footprint';
 
 /**
  * FRANCHISSEMENT d'une arête par un GESTE — planificateur UNIQUE de la chute VOLONTAIRE « à dessein »
- * (LDB 15 l.82) et de l'arête franchissable, croisée ou Structure (`WallSeg.crossable`, #700 ; EDO 09 l.151 ;
- * MSRC 39 l.107), dont la hauteur de suspension (`WallSeg.suspendu`, EDO 09 l.153). Répond :
+ * (LDB 15 l.82) et de l'arête franchissable, croisée ou Structure (`WallSeg.crossable`, #700 ; EDO 09 l.149 ;
+ * MSRC 39 l.107), dont la hauteur de suspension (`WallSeg.suspendu`, EDO 09 l.151). Répond :
  * « où atterrit-on, et de quelle hauteur tombe-t-on, quand on quitte volontairement une surface ? »
  * L'atterrissage vient de `surfaceDAtterrissage` (toutes couches) ; `gradeBetween` tranche : `cliff`
  * descendant → `fall` ; pas `flat`/`ramp` à travers une arête franchissable → `enjamber`
@@ -41,7 +41,7 @@ export type RefusFranchissement =
   | 'muree' // l'arête barre le pas et n'est pas franchissable
   | 'marche'; // pas ordinaire sans arête franchissable : la marche, pas un geste
 
-/** `fall` : `suspendu` = hauteur de chute de qui SE SUSPEND d'abord (EDO 09 l.153), présente
+/** `fall` : `suspendu` = hauteur de chute de qui SE SUSPEND d'abord (EDO 09 l.151), présente
  *  seulement sous `metres` ; `allege` = le saut passe par une arête franchissable, d'allège `allege` m. */
 export type PlanFranchissement =
   | { kind: 'none'; raison: RefusFranchissement }
@@ -155,7 +155,7 @@ export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, echelle: Eche
 
 /** Mouvement (cases) que coûte à un tombant, en combat, le geste de chute : le pas, l’allège de l’arête
  *  franchie (`WallSeg.allege`, LDB 15 l.55), la hauteur descendue s'il se suspend (maison
- *  `fenetre-suspension`, LDB 15 l.55, LDB 15 l.57, EDO 09 l.153). */
+ *  `fenetre-suspension`, LDB 15 l.55, LDB 15 l.57, EDO 09 l.151). */
 export function mouvementDeLaChute(
   p: { metres: number; suspendu?: number; allege?: number },
   suspendre: boolean,
@@ -168,7 +168,7 @@ export function mouvementDeLaChute(
   return 1 + allege + descente;
 }
 
-/** Hauteur de chute RETENUE pour CE tombant (LDB 15 l.82 ; EDO 09 l.153) — la SEULE lecture de la hauteur d'une
+/** Hauteur de chute RETENUE pour CE tombant (LDB 15 l.82 ; EDO 09 l.151) — la SEULE lecture de la hauteur d'une
  *  chute volontaire, lue par son règlement (`gesteDArete.reglerLaChute`) et par l'enjeu de sa bande. */
 export function metresRetenus(p: Pick<ChuteVolontaire, 'metres' | 'suspendu'>, tombant: ChuteVolontaire['tombants'][number]): number {
   if (!tombant.suspendre) return p.metres;

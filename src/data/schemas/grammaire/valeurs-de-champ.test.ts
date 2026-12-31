@@ -113,7 +113,7 @@ const NOMMES = [
   'auChoix|auHasard|versLePlusProche|lanceur|auChoixAChaqueFois|courant',
   // `franchissementDeZoneSchema` : le sens où l'on franchit le bord d'une zone. LDB 49 l.31
   'entree|sortie|bord',
-  // `castingKindSchema` : les familles de sorts d'un sort, d'un Trait et d'une Résistance à la Magie. HEPG 09 l.184 ; DPG 34 l.441-443
+  // `castingKindSchema` : les familles de sorts d'un sort, d'un Trait et d'une Résistance à la Magie. HEPG 09 l.182 ; DPG 34 l.441-443
   'mineure|arcane|invocation|beni|chaos|runique',
   // `lesionEnConvalescenceSchema` : les lésions dont l'op `convalescenceAbregee` raccourcit la convalescence. MSRC 10 l.23
   'fracture|dechirure|luxation',
@@ -321,7 +321,7 @@ const NOMMES = [
   'radius|diameter',
   // `capabilities.piegeALame` d'une qualité (#6968) : ce que fait le choix de piéger une lame (LDB 62 l.278, CRB 086 l.272).
   'opposeDeForce|arrachement', 'ordinaire|majeure', 'or|argent|laiton|cuivre|etain|plomb|fer|acier|gromril|ithilmar|obsinite|malepierre|diamant|rubis|saphir|opale|jade|jais|ambre|obsidienne',
-  // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
+  // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.379).
   'radius|diameter|ligne-largeur|ligne-longueur',
   // `parRoundDes` d'une zone (#5924) : au Round de sa pose, ou au suivant (LRCC 21 l.179 ; LRCC 23 l.347).
   'pose|roundSuivant',
@@ -415,7 +415,7 @@ const NOMMES = [
   'village|ville|cite',
   // `formeDeTeteSchema` (#4413) : les formes de la tête d'un preset et d'une Mutation.
   'visage_inverse|nez_fort|arcades_marquees|joues_creuses|visage_long',
-  // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 40 l.43-49, #4277).
+  // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 40 l.41-47, #4277).
   '1|2|3|4',
   // `capabilities.incidentDeTir` d’une Qualité : les jets qui causent son Incident de Tir (DPG 25 l.64 ; DPG 27 l.58 ; ADE I 41 l.99).
   'doublePair|doubleZero|chaqueTir|auLoin',

@@ -65,7 +65,7 @@ const malade = (): Combatant => {
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     diseases: [maladieAuxDes('pneumonie-de-test', seq([5, 5, 5]))!],
   });
-  // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 052 l.57.
+  // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 052 l.55.
   const dz = c.diseases![0];
   dz.symptoms = dz.symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, gravite: 'grave' as const } : s));
   vivreUnJour(c, auxDes(seq([])), () => {});

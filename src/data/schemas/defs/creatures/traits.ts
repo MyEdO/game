@@ -35,11 +35,11 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBE: z.boolean().optional(),
   /** ADE3 68 l.9, l.35 */
   bonusWoundsBFM: z.boolean().optional(),
-  /** ADE3 70 l.47 */
+  /** ADE3 70 l.45 */
   corruptionPartagee: z.boolean().optional(),
-  /** ADE3 70 l.27, l.49 ; VDM 83 l.15 ; MyEdO/game#7465 */
+  /** ADE3 70 l.25, l.47 ; VDM 83 l.15 ; MyEdO/game#7465 */
   lienAuMaitre: z.boolean().optional(),
-  /** ADE3 70 l.49 ; MyEdO/game#7465 */
+  /** ADE3 70 l.47 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
   /** VDM 57 l.197 */
   pasDeGainDElan: z.boolean().optional(),

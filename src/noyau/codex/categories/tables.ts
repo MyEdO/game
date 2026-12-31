@@ -94,7 +94,7 @@ import { type TableauDeCouleur, deDuTableauDeCouleur, documentDuTableau } from '
 
 
 /** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
- *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 052 l.43 */
+ *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 052 l.41 */
 const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): string | null => {
   const e = t.equipement;
   if (!e) return null;

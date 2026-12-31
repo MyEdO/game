@@ -768,7 +768,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
 }
 
 /** Les marchandises que brûlent les propulsions du navire, leur prix de la saison en CO par point d'Enc ; celle dont le
- *  prix se tire aux dés n'a de prix qu'à l'étal. EER 014 l.43 ; MSRC 40 l.78-89 */
+ *  prix se tire aux dés n'a de prix qu'à l'étal. EER 014 l.43 ; MSRC 40 l.76-87 */
 function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): { id: Id<'cargo'>; prixGold: number }[] {
   const saison = currentSeason(s.gameTime, cat);
   const brulees = propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat)

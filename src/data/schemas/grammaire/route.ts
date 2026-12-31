@@ -1,7 +1,7 @@
 import { metaDesChamps, nommerChamps } from './meta';
 /**
  * BILLETS et PROVENANCES d'une route de la carte du monde (`worldMap.routes[]`, `defs-scenes/worldmap.ts`) :
- * les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`, #3012). EDO 09 l.67 ; #2533.
+ * les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`, #3012). EDO 09 l.65 ; #2533.
  */
 import { z } from 'zod';
 import { enumNomme } from './valeurs/enums';
@@ -52,7 +52,7 @@ export const marchandageDeBilletSchema = nommerChamps(z.strictObject({
   paliers: z.array(palierDeBilletSchema).optional(),
 }), { presetId: { label: "vendeur (preset PNJ)" , texte: { regime: "technique"} }, paliers: { label: "paliers" } });
 
-/** `RouteBillet` (`noyau/worldMap.ts`) — billet d'auteur d'un passage payant (`EDO 09 l.67`). La
+/** `RouteBillet` (`noyau/worldMap.ts`) — billet d'auteur d'un passage payant (`EDO 09 l.65`). La
  *  contiguïté de `suite` se valide à la carte (`worldMapSchema`), les classes et `depuis` à la route. */
 export const routeBilletSchema = nommerChamps(z.strictObject({
   price: prixParClasseSchema,

@@ -22,8 +22,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * « La fenêtre sur les écuries » : la croisée d'étage (EDO 09 l.151-153) et la porte secrète du bureau
- * (EDO 58 l.241) se lisent sur la Scène PRODUITE par `buildScene`, par les coutures du moteur.
+ * « La fenêtre sur les écuries » : la croisée d'étage (EDO 09 l.149-151) et la porte secrète du bureau
+ * (EDO 58 l.239) se lisent sur la Scène PRODUITE par `buildScene`, par les coutures du moteur.
  */
 describe('Scénario « La fenêtre sur les écuries »', () => {
   const scene = scenario.construire(idsDeTest, CAT).scene;
@@ -35,7 +35,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
     expect(validateScene([scene]).filter((w) => w.level === 'error')).toEqual([]);
   });
 
-  it('la cachette, close par la seule porte secrète, est atteignable pour l’auteur (EDO 58 l.241)', () => {
+  it('la cachette, close par la seule porte secrète, est atteignable pour l’auteur (EDO 58 l.239)', () => {
     const inatteignables = (sc: typeof scene) => validateScene([sc]).filter((w) => w.message.includes('inatteignable, à pied')).map((w) => w.message);
     expect(inatteignables(scene)).toEqual([]);
     // Opposé : la même arête en mur nu, la cachette est réellement close — signalée.

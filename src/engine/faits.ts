@@ -554,7 +554,7 @@ export type IssueDeMaladie =
   | { issue: 'resiste'; valeur: 1 }
   /** CRB 039 l.153 */
   | { issue: 'incisee'; valeur: -1; symptome: string }
-  /** LDB 20 l.194 ; EDOC 052 l.75 */
+  /** LDB 20 l.194 ; EDOC 052 l.73 */
   | { issue: 'aggravee' | 'muee'; valeur: 1; vers: string };
 
 /** Une maladie et son issue. LDB 20 l.10-14 */
@@ -585,7 +585,7 @@ export interface FaitDeMonture extends FaitSurUneCible {
   valeur: 1 | -1;
 }
 
-/** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 052 l.75 ;
+/** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 052 l.73 ;
  *  LDB 41 l.84 ; MSRC 10 l.91, l.141 ; LDB 20 l.194 */
 export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
   genre: 'dureeDeMaladie';

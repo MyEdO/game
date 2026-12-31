@@ -24,10 +24,10 @@ export function blessesDUneLigne(blessures: readonly number[] | undefined, nombr
   return restent.length ? { blessures: restent } : {};
 }
 
-/** Les saisons où une milice prend les armes : hors des semailles et des moissons. Valeur maison. MSRC 40 l.269 */
+/** Les saisons où une milice prend les armes : hors des semailles et des moissons. Valeur maison. MSRC 40 l.267 */
 const SAISONS_DE_LA_MILICE: readonly Season[] = ['ete', 'hiver'];
 
-/** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 40 l.269 */
+/** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 40 l.267 */
 export const effectifEnArmes = (e: EffectifDuLieu, saison: Season): EffectifDuLieu =>
   (SAISONS_DE_LA_MILICE.includes(saison) ? e : { ...e, milice: [] });
 

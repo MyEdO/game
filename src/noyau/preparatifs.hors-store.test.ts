@@ -1,6 +1,6 @@
 /**
  * Les préparatifs d'un trajet (`preparatifsDuTrajet`), sur des objets, un profil et un temps de fixture.
- * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; MyEdO/game#5602
+ * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-41, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; MyEdO/game#5602
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

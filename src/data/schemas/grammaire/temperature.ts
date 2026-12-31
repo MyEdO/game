@@ -15,7 +15,7 @@ import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
 
 /** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capabilities`), l'abri
  *  que la route fournit (`abri`), la dispense quand rien ne manque et les crans de Difficulté qu'ajoute chaque pièce
- *  manquante. EDOC 052 l.43 ; LDB 65 l.44 */
+ *  manquante. EDOC 052 l.41 ; LDB 65 l.44 */
 const equipementSchema = nommerChamps(z.strictObject({
   capabilities: z.array(capaciteDObjetSchema),
   abri: z.boolean(),
@@ -33,7 +33,7 @@ const equipementSchema = nommerChamps(z.strictObject({
   cransParPieceManquante: { label: 'Crans de Difficulté par pièce manquante' },
 });
 
-/** MDG 63 l.43-65 ; EDOC 052 l.43, l.45, l.75 ; LDB 18 l.326 ; LDB 65 l.44 */
+/** MDG 63 l.43-65 ; EDOC 052 l.41, l.43, l.73 ; LDB 18 l.326 ; LDB 65 l.44 */
 export const temperatureSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),

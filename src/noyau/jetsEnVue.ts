@@ -433,7 +433,7 @@ export interface DetailDeSequelle {
 }
 
 /**
- * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 052 l.75
+ * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 052 l.73
  */
 export interface DetailDeMaladie {
   /** L'id de la maladie (`maladies.json`). */
@@ -444,7 +444,7 @@ export interface DetailDeMaladie {
   echecs?: number;
   /** La Localisation perdue à la Gangrène. LDB 20 l.170 */
   perdue?: true;
-  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.194 ; EDOC 052 l.75 */
+  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.194 ; EDOC 052 l.73 */
   vers?: string;
 }
 

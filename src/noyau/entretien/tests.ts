@@ -61,7 +61,7 @@ export type DeferredUpkeepTest = {
   base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
 });
 
-/** Le ciel que subit en route le voyageur `heroId` (`cielSubiPar`), aucun hors d'un trajet. EDOC 052 l.35 ; Lustria 83 l.56 */
+/** Le ciel que subit en route le voyageur `heroId` (`cielSubiPar`), aucun hors d'un trajet. EDOC 052 l.33 ; Lustria 83 l.56 */
 const cielDuVoyageur = (s: Jeu, heroId: string): Ciel | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? cielSubiPar(s, heroId) : undefined);
 
 /** Le Test d'entretien `spec` du héros `h` au jour `d` sous le `ciel` qu'il subit (`cielDuVoyageur`), prêt à devenir
