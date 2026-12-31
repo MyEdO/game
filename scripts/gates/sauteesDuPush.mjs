@@ -3,7 +3,8 @@
 // d'où sa place après l'installation, et hors du classement (`classerPush.mjs`), qui la précède. Il écrit
 // `sautees= <nom> <nom> … ` : chaque step qui saute avec une gate teste `conditionDeSaut` ; un diff illisible ne
 // saute rien. Sur un commit de file dont l'arbre est celui de la tête de la PR, les gates que cette tête a jouées, son essai
-// compris, y sont aussi (`teteDeMemeArbre`, `gatesDeLaTete`, `essayesDe`, #5041). Il écrit aussi `zone=<projet>` (`zoneDuPush`, #5037 L2), vide hors d'un diff d'un seul projet, et
+// compris, y sont aussi (`teteDeMemeArbre`, `gatesDeLaTete`, `essayesDe`, #5041) ; à l'essai (`workflow_dispatch`), celles que
+// le push de la même tête joue (`gatesDejaJouees`). Il écrit aussi `zone=<projet>` (`zoneDuPush`, #5037 L2), vide hors d'un diff d'un seul projet, et
 // `ecartes=<essai> …` (`essaisEcartes`, #5041), les essais longs que la suite ne joue pas. Le diff
 // est celui du dépôt du `cwd` ; les gates, celles du `ci.yml` de ce dépôt-ci.
 import { env, exit, stderr, stdout } from 'node:process'
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { jobsDeLaDerniereCourse } from '../guards/lib/coursesCi.mjs'
 import { GitIndisponible, refusDeGit } from '../guards/lib/gitPorte.mjs'
 import { appelGhRunner } from '../guards/lib/ticketsGh.mjs'
-import { classerPush, gatesDeLaTete, gatesSautees, teteDeMemeArbre, zoneDuPush } from './classerPush.mjs'
+import { classerPush, gatesDejaJouees, gatesSautees, teteDeMemeArbre, zoneDuPush } from './classerPush.mjs'
 import { gatesDeCi } from './gatesDeCi.mjs'
 import { ECRIT_LU } from './toutes.mjs'
 import { essaisEcartes } from '../test/essaisEcartes.mjs'
@@ -30,7 +31,7 @@ try {
   const { fichiers, mods } = classerPush(push)
   const tete = teteDeMemeArbre(push)
   const essayes = tete === null ? new Set() : essayesDe(tete)
-  const sautees = [...new Set([...gatesSautees(fichiers, { gates: gatesDeCi({ cwd }), ecritLu: ECRIT_LU, mods }), ...(tete === null ? [] : gatesDeLaTete({ cwd }, essayes))])]
+  const sautees = [...new Set([...gatesSautees(fichiers, { gates: gatesDeCi({ cwd }), ecritLu: ECRIT_LU, mods }), ...gatesDejaJouees({ evenement: env.GITHUB_EVENT_NAME, tete, essayes }, { cwd })])]
   const zone = zoneDuPush(fichiers, { ecritLu: ECRIT_LU, mods }) ?? ''
   const ecartes = essaisEcartes(fichiers)
   stdout.write(`sautees= ${sautees.join(' ')} \nzone=${zone}\necartes=${ecartes.join(' ')}\n`)

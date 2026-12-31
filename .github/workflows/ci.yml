@@ -37,6 +37,7 @@ on:
 #
 # L'ESSAI (`workflow_dispatch`, #5041) : `gh api -X POST repos/MyEdO/game/actions/workflows/ci.yml/dispatches -f ref=<branche>` joue sur la tête d'une branche tous les
 # jobs de file sauf `suite`, que `suite.yml` joue sur la PR, et `branche`, dont un check sauté masquerait le rouge du push.
+# Les gates que `branche` joue au push de la même tête y sont sautées (`gatesDejaJouees`, scripts/gates/classerPush.mjs).
 # Un lot s'y prouve pendant que sa suite tourne, au lieu de se faire éjecter de la file. Sa course a son propre groupe :
 # elle n'annule pas celle du push.
 #
@@ -543,7 +544,7 @@ jobs:
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - name: Rejeu des migrations (idempotence de la donnée)
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' migrations:replay ') && steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run migrations:replay
       # `+1 entrée → aucun rouge` (#1812) : un compte d'entrées gelé dans une migration DÉJÀ JOUÉE
       # ferait payer un recalage à chaque donnée ajoutée. La porte fabrique l'ajout sur un export

@@ -77,7 +77,7 @@ export const TOLERANCE_M = 0.05;
 const PORTEE_DU_PASSAGE_M = 0.35;
 /** La hauteur libre qu'une volée garde sous le plancher qu'elle perce. */
 export const HAUTEUR_DE_TETE_M = EYE_H + 0.15;
-/** L'épaisseur (m) d'un plancher et de ses solives. */
+/** L'épaisseur (m) d'un plancher et de ses solives, où s'arrêtent les murs d'une cave couverte. */
 export const PLANCHER_M = 0.15;
 /** Le plus court segment (m) d'un trajet qui porte une marche. */
 const GIRON_MINIMAL_M = 0.2;
@@ -372,7 +372,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       }
     }
     // Les pièces : leurs bords communs, et ceux qui ne donnent sur aucune autre.
-    const cave = niveau < 0, voisines = cave ? caves : plancher.pieces;
+    const cave = niveau < 0, voisines = cave ? caves : plancher.pieces, tete = cave && !plancher.aCiel ? plafond - PLANCHER_M : plafond;
     const chez = (p: Point) => voisines.find((q) => dansLeContour(p, q.contour))?.id;
     const dedans = emprise ? contourRecule(contour, RETOUR_DE_POSE_M).map((boucle) => boucle.map(({ debut }): Point => debut)) : [];
     for (const { a, b: q, gauche, droite, horsBornes } of bordsPartages(voisines.map((p) => p.contour), chez, dedans)) {
@@ -389,7 +389,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       if (estUneFosse(plancher) && !(gauche && droite)) parois.push(gardeCorps(a, q, RUE.sol));
       const { matiere, epaisseurM } = limite?.forme === 'cloison' || limite?.forme === 'arcade' ? limite : cave && !(gauche && droite) ? MUR_DE_CAVE : parDefaut;
       if (limite?.forme === 'gardeCorps') parois.push(gardeCorps(a, q, sol + Math.max(g, d)));
-      else for (const pan of pansSousLePlafond(a, q, niveau, plafond)) parois.push({ nature: 'cloison', ...pan, epaisseur: epaisseurM, bas: niveau > 0 ? sol + Math.min(g, d) : sol, baies: limite?.forme === 'arcade' ? traveesDArcade(distance(pan.a, pan.b), pan.haut - sol, limite) : [], matiere });
+      else for (const pan of pansSousLePlafond(a, q, niveau, tete)) parois.push({ nature: 'cloison', ...pan, epaisseur: epaisseurM, bas: niveau > 0 ? sol + Math.min(g, d) : sol, baies: limite?.forme === 'arcade' ? traveesDArcade(distance(pan.a, pan.b), pan.haut - sol, limite) : [], matiere });
     }
     // Un garde-corps borde ce d'où l'on tombe : un trou, ou le bord d'une pièce du dehors en étage.
     const murs = [...parois];

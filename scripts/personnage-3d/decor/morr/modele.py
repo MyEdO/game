@@ -3,7 +3,7 @@
 import math
 
 import geometrie
-from gestes import Gestes
+from gestes import Gestes, P
 from marbre import drapee, piedestal
 
 TOUR = 2 * math.pi
@@ -29,12 +29,9 @@ def cierge(g, x, f, z, h, r=.024):
     g.t("laiton", x, f, z, [(0, r * 1.9), (.01, r * 2.1), (.022, r), (.05, r * .9), (.06, r * 1.7), (.07, r * 1.7)], 11); g.t("cire", x, f, z + .06, [(0, r * 1.05), (h, r), (h + .008, r * .45)], 9); g.flamme(x, f, z + .066 + h, .048)
 
 
-def tertre(g, f0, f1, l, h, graine):
-    """La terre bombée d'une tombe, de `f0` à `f1`, large de deux `l`, haute de `h`, ses mottes."""
-    n = 14; g.fus("terreau", [(0, f0 + (f1 - f0) * k / n, 0) for k in range(n + 1)],
-                  [(l * math.sin(math.pi * (.06 + .88 * k / n)) ** .4 * (1 + .03 * math.sin(graine * 3 + 1.3 * k)), h * math.sin(math.pi * (.06 + .88 * k / n)) ** .5 * (1 + .06 * math.sin(graine + .9 * k))) for k in range(n + 1)], 24)
-    for k in range(9):
-        a, r = graine + 2.4 * k, .06 + .02 * (k % 3); g.t("terreau", l * .82 * math.cos(a), (f0 + f1) / 2 + (f1 - f0) * .42 * math.sin(a), h * .15, [(-r * .5, r * .8), (0, r), (r * .5, r * .5)], 7)
+def tertre(g, f0, f1, l, h):
+    """La terre fraîche d'une tombe, de `f0` à `f1`, large de deux `l`, haute de `h`, l'herbe qui la reprend par le pied."""
+    geometrie.tertre(g.m["terreau"], g.m["vegetal"], P(0, (f0 + f1) / 2, 0), l, (f1 - f0) / 2, h, 34, g.a, ("terreau", "vegetal"))
 
 
 def linceul(g, x, f, z, long, sens, tourne, r=1.):
@@ -166,8 +163,8 @@ def stele_au_corbeau(g):
     g.plaque("granit", [au(x, z, .148) for x, z in ((-.25, .66), (.25, .66), (.23, .75), (-.23, .75))], (0, 1, 0), .04, .006)
     g.plaque("granit", [au(x, z, .148) for x, z in ((-.24, .24), (.24, .24), (.24, .29), (-.24, .29))], (0, 1, 0), .03, .006)
     corbeau(g, .02, F - p * h + .075, .15 + h - .032)
-    tertre(g, -.5, .95, .38, .17, .4)
-    for k, (x, f) in enumerate(((-.1, .1), (.06, .22), (.0, -.05))): rose(g, (x - .16, f + .2, .16), (x + .1, f - .08, .2), .05, 2, .9 * k)
+    tertre(g, -.5, .95, .4, .2)
+    for k, (x, f) in enumerate(((-.1, .1), (.06, .22), (.0, -.05))): rose(g, (x - .16, f + .2, .22), (x + .1, f - .08, .27), .05, 2, .9 * k)
 
 
 def pleureuse_de_morr(g):
@@ -184,7 +181,7 @@ def tombe_au_portique(g):
     g.fus("grise", [(-.36, -.62, .74), (-.1, -.615, .765), (.12, -.62, .775), (.35, -.61, .8)], [(.026, .034), (.031, .039), (.032, .038), (.025, .033)], 7)
     for s in (-1, 1): g.fus("jute", [(s * .2, -.625, .74 + .02 * s), (s * .2, -.625, .8 + .02 * s)], [(.05, .052)] * 2, 9)
     n = 6; g.nappe("pourpre", [[(-.09 + .19 * i / n + .02 * math.sin(3 * k), -.565 + .02 * math.cos(1.7 * i + k) - .012 * k, .79 - .11 * k - (.05 if k == 3 and i % 2 else 0)) for i in range(n + 1)] for k in range(4)], (0, -.005, 0))
-    tertre(g, -.5, .95, .36, .16, 1.7)
+    tertre(g, -.5, .95, .38, .19)
     for k in range(12):
         a = TOUR * k / 12 + .2; r = .06 + .022 * ((k * 5) % 3)
         g.t("granit", .43 * math.cos(a), .22 + .76 * math.sin(a), 0, [(0, r * 1.05), (r * .6, r), (r * 1.1, r * .55)], 7)

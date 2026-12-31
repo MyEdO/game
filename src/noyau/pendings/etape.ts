@@ -1,5 +1,6 @@
 import type { Ciel } from '../../engine/ciel';
 import type { AttaqueDue } from './attaque';
+import type { ChocDeNavires } from '../../engine/collision';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
@@ -94,6 +95,7 @@ export interface CascadeStepMeta {
     | ActeReconnu
     | boolean
     | ChargeDeChoc
+    | ChocDeNavires
     | import('../recolte').Chasse
     | ChuteVolontaire
     | CibleARenommer
@@ -261,6 +263,8 @@ export interface CascadeStepMeta {
   vortex?: EtapeDeVortex;
   /** La zone du tourbillon où est le navire `hullId`. MDG 67 l.55-78 */
   zoneId?: string;
+  /** Le choc de deux navires où une barre manœuvre. MDG 66 l.37-40 */
+  choc?: ChocDeNavires;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.165 */

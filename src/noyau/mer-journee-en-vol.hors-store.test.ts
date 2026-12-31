@@ -1,5 +1,6 @@
 /** La journée de mer suspendue sur une bande ou une décision, puis reprise. */
 import { rangeeDeVoyage } from '../engine/travelTables';
+import { sansReperage } from '../engine/seaPerils.testkit';
 import { enJours } from '../engine/maladie.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
@@ -8,6 +9,7 @@ import { setDataset } from '../data/overrides';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { runSeaDay } from './voyageEnMer/journee';
 import type { SeaVoyageState } from './voyageEnMer/etat';
+import { patchSea } from './voyageEnMer/journal';
 import { poseDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { setDesFixes } from '../engine/fixedDie';
@@ -229,6 +231,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(get().pendingCascade, 'la cascade se draine').toBeNull();
     return { vues, etapes };
   };
+  /** Le navire au rythme forcé, réussi : il sème son Poursuivant, qui ne l'aborde pas. */
+  const semerLePoursuivant = () => patchSea(get, set, { paceToday: 'reussite', forcePace: 12 });
   /** Une journée comptée, une seule, dénouée sur la halte. */
   const uneJourneeComptee = (cas: string) => {
     expect(get().travelPlan!.sea!.daysAtSea, `une journée comptée (${cas})`).toBe(1);
@@ -351,11 +355,11 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(ouverte('merPiratesSommation'), `prémisse (${cadence}) : l’applier de la table ouvre la sommation`).toBe(true);
       expect(etapeAuSlot(), `la sommation tient le slot (${cadence})`).toBe('merPiratesSommation');
       expect(pile(), `le jour attend sous la sommation (${cadence})`).toEqual(['travelDay']);
+      semerLePoursuivant();
       jouerLEvenement(cadence, undefined, fuir);
-      expect(get().travelPlan!.sea!.crisis?.kind, `prémisse (${cadence}) : « fuir » pose la Poursuite`).toBe('poursuite');
       jusquAuSlotLibre(undefined, fuir);
       expect(ouverturesDePoursuite(), `la Poursuite ouverte une fois (${cadence})`).toBe(1);
-      expect(get().travelPlan!.log![0]!.lines!.filter((l) => estMancheEnMer(l.entree)), `la manche de Poursuite se compose dans le jour de la sommation (${cadence})`).toHaveLength(1);
+      expect(get().travelPlan!.log![0]!.lines!.filter((l) => estMancheEnMer(l.entree)), `les manches de la Poursuite se composent dans le jour de la sommation (${cadence})`).not.toHaveLength(0);
       uneJourneeComptee(cadence);
     }
   });
@@ -517,6 +521,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       jourDuMontage(graine, cadence, { forcedEventId: 'cogue-pirate' });
       expect(etapeAuSlot(), `la sommation tient le slot (${cas})`).toBe('merPiratesSommation');
       expect(pile(), `le jour attend sous la sommation (${cas})`).toEqual(['travelDay']);
+      semerLePoursuivant();
       const { etapes } = jusquAuSlotLibre(undefined, fuir);
       expect(etapes.filter((k) => k === 'merPiratesSommation'), `une seule sommation (${cas})`).toHaveLength(1);
       expect(racontes('cogue-pirate'), `la Cogue pirate racontée une fois (${cas})`).toHaveLength(1);
@@ -970,6 +975,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(accostage(), `le même dénouement que le témoin (${cadence})`).toEqual(ACCOSTAGE);
     });
     for (const cadence of CADENCES) it(`${cadence} : Collision soudaine à un mille du port, l’échouage empêche d’accoster ce jour`, () => {
+      banc.recomposer(sansReperage(get().catalogue));
       jourAvantLePort(cadence, 'collision-soudaine');
       jusquAuSlotLibre();
       const plan = get().travelPlan!;

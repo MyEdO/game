@@ -1,16 +1,20 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { openRoundStartPsych } from './combat/psychologie';
+import { collectRoundEndPsych, openRoundStartPsych } from './combat/psychologie';
+import { delierLeHorsDeCombat } from './combat/coup';
+import { cloreLaReprise } from './combat/finDeCombat';
+import { runCombatHooks } from './combatHooks';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { openScriptedPsych } from './encounterPsychFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { faitsDe } from '../engine/faits';
+import { ciblePsy } from '../engine/psych/ciblage';
 import { nomDe } from '../engine/nom';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { BatchParticipant } from './pendings/cascade';
-import { jete } from '../engine/tests.testkit';
+import { drFixe, jete, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { setCadence, type Cadence } from '../engine/cadence';
 
@@ -163,4 +167,55 @@ describe('rangée qu’aucune fenêtre ne montre : son jet au journal de combat,
       ]);
     });
   }
+});
+
+describe('La Peur entamée à la rencontre se reprend au combat ouvert dans la même scène (LDB 21 l.25)', () => {
+  it('au DR cumulé où le Test de rencontre l’a laissée', () => {
+    const sc = testScene();
+    const source = sc.entities.find((e) => e.kind === 'personnage')!.id;
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    h.psychTraits = [{ type: 'phobie', cible: ciblePsy.individu(source), indice: 3 }];
+    banc.setState({ party: [h] });
+    g().lancerLaScene(sc);
+    const pc = g().pendingCascade!;
+    const [bande] = pc.participants;
+    expect(bande.psychologieDeRencontre).toMatchObject({ kind: 'peur', sourceId: source, indice: 3 });
+    banc.setState({ pendingCascade: { ...pc, participants: [{ ...bande, participants: bande.participants!.map((r) => ({ ...r, result: { roll: 12, target: r.target, sl: drFixe(1), success: verdictFixe(true) } })) }] } });
+    g().jetValider('cascade');
+    g().lancerLeCombat('enc-mutants');
+    g().fenetreValider('debutDuRound');
+    const H = lu(h.id);
+    expect(H.psychState).toEqual([expect.objectContaining({ type: 'peur', sourceId: source, calmeDR: 1, surmontee: false })]);
+    expect(collectRoundEndPsych(g, H, 1).filter((d) => d.kind === 'peur' && d.sourceId === source)).toEqual([expect.objectContaining({ indice: 3, prevDR: 1 })]);
+  });
+});
+
+describe('La source hors de combat : la sortie de la Peur se dit au journal (LDB 21 l.25)', () => {
+  const sousLaPeur = () => {
+    const ids = combat((h, e) => { h.psychState = [{ type: 'peur', sourceId: e.id, indice: 3, calmeDR: 0 }]; });
+    lu(ids.E).dead = true;
+    return ids;
+  };
+  const dits = (l0: number) => faitsDe(g().battle!.log.slice(l0).map((l) => l.entree)).filter((f) => f.genre === 'psychologie');
+
+  it('à la clôture d’une reprise, une seule fois', () => {
+    const { H, E } = sousLaPeur();
+    const l0 = g().battle!.log.length;
+    cloreLaReprise(g, banc.setState, lu(E), [], H);
+    expect(dits(l0)).toEqual([psy(H, 'peur', -1)]);
+    expect(delierLeHorsDeCombat(g, lu(E))).toEqual([]);
+  });
+
+  it('au coup : `delierLeHorsDeCombat` la rend à l’appelant', () => {
+    const { H, E } = sousLaPeur();
+    expect(faitsDe(delierLeHorsDeCombat(g, lu(E)))).toEqual([psy(H, 'peur', -1)]);
+  });
+
+  it('au balayage de fin de Round, rangée à son porteur', () => {
+    const { H } = sousLaPeur();
+    const versees: [EntreeDuJournal, string | undefined][] = [];
+    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: (e: EntreeDuJournal, c?: Combatant) => { versees.push([e, c?.id]); } } as never);
+    const psys = versees.filter(([e]) => e.sorte === 'fait' && e.fait.genre === 'psychologie');
+    expect(psys).toEqual([[expect.objectContaining({ fait: psy(H, 'peur', -1) }), H]]);
+  });
 });
