@@ -597,6 +597,7 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 | **CQF** | Ce qui frappe | Yevgeni Dostal (`CQF 07 l.59-70`), les morts du fleuve (`CQF 08 l.118-165`), Meinard Links et ses pirates (`CQF 09 l.78-125`) |
 | **CSTF** | Ce sont tes funérailles | Les gens du Jardin de Morr (`CSTF 11 l.7-358`), le Doktor (`CSTF 11 l.362-371`), le moment où il se relève (`CSTF 09 l.109-115`), ce qu’il en reste (`CSTF 10 l.5-19`) |
 | **EDSH** | L’enfer déferle sur Hallt | Goswin (`EDSH 05 l.36-49`), le cavalier et Anfer (`EDSH 05 l.67-97`), Markolf et Elva (`EDSH 06 l.60-97`), Anselm (`EDSH 08 l.67-84`), Diomira, Chassevermine, Ewald et le rejeton (`EDSH 09 l.35-85`) |
+| **AU2** | Aventures à Ubersreik II | « Colis mortel » : Fritz (`AU2 05 l.17-30`), Gele (`AU2 05 l.66-77`), Rojas et Leidtragende (`AU2 05 l.137-161`), les pendus et les gardes squelettes (`AU2 05 l.171-187`), Sir Galleran (`AU2 05 l.223-232`), Hugo (`AU2 05 l.240-249`) |
 | **ADE I/II** | Archives de l'Empire | Créatures supplémentaires, Ogres (ADE II) |
 
 > **Ces chapitres NE sont PAS transcrits dans ce fichier.** Le présent document couvre le **système** ; le catalogue des statblocs individuels est dans `src/data/creatures.json` (source app-owned, éditée dans le Compendium).

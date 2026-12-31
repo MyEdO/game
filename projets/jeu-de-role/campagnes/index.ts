@@ -5,6 +5,7 @@ import areneProjet from './arene/arene-projet.json';
 import loupEtSaumureProjet from './loup-et-saumure/loup-et-saumure-projet.json';
 import bargeDuSelProjet from './barge-du-sel/barge-du-sel-projet.json';
 import ceSontTesFuneraillesProjet from './ce-sont-tes-funerailles/ce-sont-tes-funerailles-projet.json';
+import colisMortelProjet from './colis-mortel/colis-mortel-projet.json';
 import diligenceProjet from './diligence/diligence-projet.json';
 import ceQuiFrappeProjet from './ce-qui-frappe/ce-qui-frappe-projet.json';
 import lEnferDeferleSurHalltProjet from './l-enfer-deferle-sur-hallt/l-enfer-deferle-sur-hallt-projet.json';
@@ -29,6 +30,9 @@ export const ceSontTesFuneraillesCampaign: BuiltinCampaign = campagneDuPaquet(ce
 /** « L'enfer déferle sur Hallt », aventure de deux nuits : la grand-route, la ville, la ferme, le moulin et ce qu'il cache. #5922 */
 export const lEnferDeferleSurHalltCampaign: BuiltinCampaign = campagneDuPaquet(lEnferDeferleSurHalltProjet, 'l-enfer-deferle-sur-hallt-projet.json');
 
+/** « Colis mortel », aventure de deux nuits à Ubersreik : un paquet mal adressé, un bateau, une chapelle. #5922 */
+export const colisMortelCampaign: BuiltinCampaign = campagneDuPaquet(colisMortelProjet, 'colis-mortel-projet.json');
+
 /** Les campagnes du jeu, dans l'ordre de la bibliothèque et de « Ouvrir » de l'éditeur (#367). Ajouter une campagne =
  *  un item ICI, jamais un chemin parallèle. */
 export const campagnes: readonly BuiltinCampaign[] = [
@@ -40,4 +44,5 @@ export const campagnes: readonly BuiltinCampaign[] = [
   ceQuiFrappeCampaign,
   ceSontTesFuneraillesCampaign,
   lEnferDeferleSurHalltCampaign,
+  colisMortelCampaign,
 ];

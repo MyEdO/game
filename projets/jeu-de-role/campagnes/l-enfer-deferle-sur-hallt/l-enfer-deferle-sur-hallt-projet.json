@@ -19720,7 +19720,7 @@
      "id": "eds-fermiere",
      "kind": "personnage",
      "pos": {
-      "x": 24,
+      "x": 25,
       "y": 22
      },
      "facing": "S",
@@ -19809,8 +19809,7 @@
      },
      "combat": {
       "hiddenUntilCombat": true
-     },
-     "label": "Quelqu’un qu’on avait enterré"
+     }
     },
     {
      "id": "eds-hallt-mort-2",
@@ -19825,8 +19824,7 @@
      },
      "combat": {
       "hiddenUntilCombat": true
-     },
-     "label": "Quelqu’un qu’on avait enterré"
+     }
     },
     {
      "id": "eds-hallt-demon",
@@ -19841,8 +19839,7 @@
      },
      "combat": {
       "hiddenUntilCombat": true
-     },
-     "label": "Une chose bleue qui rit"
+     }
     },
     {
      "id": "eds-moutons",
@@ -23415,7 +23412,7 @@
        "choix": [
         {
          "id": "jouer",
-         "label": "Lancer un anneau.",
+         "label": "Tenter sa chance à l’anneau.",
          "when": {
           "kind": "flag",
           "expr": "!eds-nuit"
@@ -45088,8 +45085,8 @@
      "id": "eds-chassevermine",
      "kind": "personnage",
      "pos": {
-      "x": 22,
-      "y": 16
+      "x": 18,
+      "y": 17
      },
      "facing": "S",
      "presetId": "eds-chassevermine",
@@ -45832,8 +45829,8 @@
                "id": "eds-chassevermine"
               },
               "to": {
-               "x": 22,
-               "y": 16
+               "x": 18,
+               "y": 17
               }
              }
             },
@@ -46087,8 +46084,8 @@
                  "id": "eds-chassevermine"
                 },
                 "to": {
-                 "x": 22,
-                 "y": 16
+                 "x": 18,
+                 "y": 17
                 }
                }
               },
@@ -46499,8 +46496,8 @@
                  "id": "eds-chassevermine"
                 },
                 "to": {
-                 "x": 22,
-                 "y": 16
+                 "x": 18,
+                 "y": 17
                 }
                }
               },
@@ -46564,8 +46561,8 @@
                "id": "eds-chassevermine"
               },
               "to": {
-               "x": 22,
-               "y": 16
+               "x": 18,
+               "y": 17
               }
              }
             },
