@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
-/** La Richesse d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 13 l.52-60 */
+/** La Richesse d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 40 l.51-59 */
 
 const MARCHE: MarcheDAuteur = { produits: ['vivres'] };
 const PORT: PortProfile = { taille: 2, richesse: 5, production: ['commerce-mer'], surplus: { 'bois-mer': 1 }, demande: { 'bois-mer': 1 } };
@@ -28,18 +28,18 @@ function marcheAuLieu(place: MapPlace) {
 /** Les chemins des refus que le schéma du lieu oppose à `place`. */
 const refus = (place: unknown) => (parserSousCatalogue(mapPlaceSchema, place, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
 
-describe('Richesse du lieu (MSRC 13 l.52-60)', () => {
-  it('Dorchen, Taille 2 et Richesse 2 sans port : son marché reçoit l’une et l’autre (MSRC 13 l.26, l.38)', () => {
+describe('Richesse du lieu (MSRC 40 l.51-59)', () => {
+  it('Dorchen, Taille 2 et Richesse 2 sans port : son marché reçoit l’une et l’autre (MSRC 40 l.25, l.37)', () => {
     const market = marcheAuLieu(lieu({ taille: 2, richesse: 2, market: MARCHE }))!;
     expect([market.richesse, availabilityPct(market), rollCargoQuantity(market, auxDes(desEnSuite([36]))).enc]).toEqual([2, 40, 160]);
   });
 
-  it('la Mise à prix suit la Richesse du lieu, une ligne par indice (MSRC 13 l.150-156)', () => {
+  it('la Mise à prix suit la Richesse du lieu, une ligne par indice (MSRC 40 l.146-152)', () => {
     const offres = [1, 2, 3, 4, 5].map((richesse) => sellOfferPct(marcheAuLieu(lieu({ taille: 2, richesse, market: MARCHE }))!));
     expect(new Set(offres).size).toBe(5);
   });
 
-  it('un lieu à port tient sa Richesse de son port, que lisent le marché et le commerce maritime (MDG 15 l.324, l.377)', () => {
+  it('un lieu à port tient sa Richesse de son port, que lisent le marché et le commerce maritime (MDG 81 l.19, l.71)', () => {
     const place = lieu({ port: PORT, market: MARCHE });
     const market = marcheAuLieu(place)!;
     expect([richesseEcrite(place), market.richesse, availabilityPct(market)]).toEqual([5, 5, 70]);

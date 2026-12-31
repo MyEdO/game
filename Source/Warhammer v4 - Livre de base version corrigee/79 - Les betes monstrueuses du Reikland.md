@@ -98,9 +98,7 @@ Le griffon le plus célèbre du Reikland est sans doute Griffe-de-Mort. Install�
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 6 | 50 | –  | 50 | 50 | 45 | 60 | –   | 20  | 40 | –   | 76 |
 
-**Traits :** Arme +9, Armure 1, Bestial, Morsure +9, Taille (Énorme), Vision
-
-nocturne, Vol 80
+**Traits :** Arme +9, Armure 1, Bestial, Morsure +9, Taille (Énorme), Vision nocturne, Vol 80
 
 **Facultatif :** Dressé (Dompté, Garde, Guerre, Magie, Monture)
 
@@ -206,9 +204,7 @@ Les squigs sont de grandes créatures fongoïdes, en général de forme ronde, q
 
 **Traits :** Arme +9, Bestial, Bond, Infecté, Vision nocturne
 
-**Facultatif :** Amphibie, Cornes, Frénésie, Infravision, Rage, Souffle (acide ou
-
-gaz), Taille (Minuscule-Énorme)
+**Facultatif :** Amphibie, Cornes, Frénésie, Infravision, Rage, Souffle (acide ou gaz), Taille (Minuscule-Énorme)
 
 # <span id="page-325-0" data-folio="324"></span>**Troll**
 

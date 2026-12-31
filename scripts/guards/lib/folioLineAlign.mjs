@@ -31,7 +31,7 @@ import { estObjet } from '../../../src/lib/objet.mjs'
 /** FORME d'un sigle de livre dans une citation : lettres puis lettres ou chiffres (`LDB`, `AU1`, `ADE3`), suivi
  *  éventuellement d'un tome romain (`ADE II`). Forme seule, aucun registre : le livre se juge à part (`abbrOf`). */
 export const SIGLE_DE_CITATION = '[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9]*(?:\\s+I{1,3})?'
-/** Citation à la ligne : `LDB 12 l.28`, `ADE II 09 l.3`, `AA 07 l.1-185`, `ADE3 33 l.31`… Le numéro de chapitre y
+/** Citation à la ligne : `LDB 12 l.28`, `ADE II 30 l.3`, `AA 46 l.3-113`, `ADE3 33 l.31`… Le numéro de chapitre y
  *  est de LARGEUR QUELCONQUE, comme dans `refRe` (`scripts/raw/_lib.mjs`). */
 const citationRe = () => new RegExp(`(?<![A-Za-zÀ-ÿ0-9])(${SIGLE_DE_CITATION})\\s+(\\d+)\\s+l\\.(\\d+)`, 'g')
 
@@ -52,7 +52,7 @@ export function parseLineCitation(cite) {
 }
 
 /** Les réfs à la ligne d'une `note` d'item `alsoIn[]`, une par segment séparé de `;` qui en est une
- *  (« MDG 16 l.517 ; MDG 16 l.535 » → deux réfs). PUR. @param {unknown} note @returns {string[]} */
+ *  (« MDG 95 l.44 ; MDG 95 l.62 » → deux réfs). PUR. @param {unknown} note @returns {string[]} */
 export function refsALaLigne(note) {
   if (typeof note !== 'string') return []
   return note.split(';').map((r) => r.trim()).filter((r) => parseLineCitation(r))
@@ -184,11 +184,11 @@ function visiter(data, voir) {
 
 /** La source `{book, page}` d'un nœud, ou `null`. */
 const sourceDe = ({ source: s }) => (estObjet(s) && typeof s.book === 'string' && typeof s.page === 'number' ? s : null)
-/** La citation d'un nœud sourcé : `source.note`, à défaut le champ `ref` frère, ou `null`. */
-const citationDe = (node) => [node.source.note, node.ref].find((c) => typeof c === 'string') ?? null
+/** La citation d'un nœud sourcé : `source.note`, à défaut le champ `citation` frère, ou `null`. */
+const citationDe = (node) => [node.source.note, node.citation].find((c) => typeof c === 'string') ?? null
 
 /** Toute entrée d'un dataset qui porte À LA FOIS `source:{book,page}` et une citation
- *  (`source.note` ou le champ `ref` frère), et une citation par réf à la ligne de chaque item
+ *  (`source.note` ou le champ `citation` frère), et une citation par réf à la ligne de chaque item
  *  `alsoIn[i]` à `{book, page}`, d'id `<id>.alsoIn[i]` ; une sous-entrée sans id, `<id de l'ancêtre>.<clé>`. PUR (aucun disque) — `data` est le JSON
  *  déjà parsé.
  *  @param {unknown} data @param {string} file
@@ -209,11 +209,9 @@ export function citedEntries(data, file) {
   return out
 }
 
-/** `texte` cite-t-il une ligne du livre `abbr`, par son sigle ou par le dossier d'un de ses autres volumes, qui le porte
- *  (`WH4_FR_BI_Livre_Ubersreik 03 l.164`) ? PUR. @param {unknown} texte @param {string} abbr */
+/** `texte` cite-t-il une ligne du livre `abbr`, par son sigle ? PUR. @param {unknown} texte @param {string} abbr */
 export const citeSonLivre = (texte, abbr) =>
   citationsALaLigne(texte).some((c) => c.abbr.toUpperCase() === abbr.toUpperCase())
-  || (typeof texte === 'string' && new RegExp(`_${abbr}_\\S+ \\d+ l\\.\\d+`).test(texte))
 
 /**
  * Les entrées sourcées d'un livre EXTRAIT (`abbrOf` non nul) dont rien ne prouve la page : ni citation à la ligne de ce

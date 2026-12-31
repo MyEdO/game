@@ -217,7 +217,7 @@ describe('#5698 — une table référencée ne se tire que d’un conteneur qui 
   });
 });
 
-describe('EDOC 13 l.443 — la rangée en ligne d’un `rollTable` joue l’op à crochet que joue son conteneur', () => {
+describe('EDOC 104 l.52 — la rangée en ligne d’un `rollTable` joue l’op à crochet que joue son conteneur', () => {
   const enLigne = (o: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [o] }] });
   const TIRENT = TOUS.filter((c) => CONTENEURS[c](enLigne(JOUEE)));
 
@@ -325,14 +325,14 @@ describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone com
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it('l’échéance d’horloge attend son dé : la chute y est admise, la zone y manque de crochet', () => {
-    expect(fautes(effets, declenche([OPS_A_DE.chute], 'onHorloge'))).toEqual([]);
-    expect(fautes(effets, declenche([OPS_A_DE.zone], 'onHorloge'))).toEqual([
-      '0.trigger op à crochet au déclencheur « onHorloge » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.',
+  it.each(['onHorloge', 'onOwnTestFailed'])('%s attend son dé : la chute y est admise, la zone y manque de crochet', (trigger) => {
+    expect(fautes(effets, declenche([OPS_A_DE.chute], trigger))).toEqual([]);
+    expect(fautes(effets, declenche([OPS_A_DE.zone], trigger))).toEqual([
+      `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.`,
     ]);
   });
 
-  it.each(cas(['onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it.each(cas(['onWake', 'onAgression']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
       `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.`,
     ]);
@@ -576,6 +576,15 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
     expect(avec(2)).not.toContainEqual(expect.stringContaining('à dé'));
     expect(avec(DE)).toContainEqual(refus);
     expect(avec(DE)).toContainEqual(expect.stringContaining('op « heal » à dé : elle se joue ici sans ouvrir de dé à la porte.'));
+  });
+
+  it('la sortie d’un État ne forge aucun objet, et seule une pose y dure un temps d’horloge (#5101)', () => {
+    const sortie = (...aLaSortie: object[]) => fautes(etatsSchema, [{ ...etatsJson[0], aLaSortie }]);
+    const pose = { op: 'condition', id: { id: 'extenue' }, value: 3 };
+    const [objet, horloge] = [expect.stringContaining('la sortie d’un État ne crée aucun objet'), expect.stringContaining('seule la pose d’un État dure un temps d’horloge')];
+    for (const op of [pose, { ...pose, durationMinutes: 5 }, { op: 'wounds', amount: 1 }]) expect(sortie(op)).toEqual(sortie());
+    for (const op of [{ op: 'giveTrapping', objet: { id: 'dague' } }, { op: 'perRound', ops: [{ op: 'money', montant: { brass: 1 } }] }]) expect(sortie(op)).toContainEqual(objet);
+    for (const op of [{ ...pose, durationHours: 1, carried: true }, { ...pose, jusquALAube: true }]) expect(sortie(op)).toContainEqual(horloge);
   });
 
   it.each(['grantTrait', 'domeWard'])('%s : le Trait qu’elle accorde, ou qu’il confère, porte un Indice écrit, jamais une fourchette', (op) => {

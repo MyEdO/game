@@ -1,6 +1,6 @@
 /**
  * Un véhicule sous la surface, sans code qui le nomme : plonger, avancer, remonter, qui l'atteint, sa coque sous la pression, sa
- * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 13 l.649 ; MDG 16 l.17 ; #7491
+ * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 69 l.15 ; MDG 82 l.17 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -313,7 +313,7 @@ describe('en mer, par pas de dix minutes (DPG 30 l.107-119)', () => {
     const depart = get().travelPlan!.kmDone;
     plongerEnMer(['plonger', 'rester', 'remonter']);
     expect([heure(), air(trajet()), air(get().vessel!), trajet().altitude, ...perdues()]).toEqual([20, 40, 40, undefined, 0, 0]);
-    expect(get().travelPlan!.kmDone - depart).toBeCloseTo((millesDeCroisiere(2, CAT) * 20) / MINUTES_PER_DAY, 6);
+    expect(get().travelPlan!.kmDone - depart).toBeCloseTo((millesDeCroisiere(2, true, CAT) * 20) / MINUTES_PER_DAY, 6);
   });
 
   it('une heure d’air, puis la minute de trop ; trois heures de surface la rendent', () => {

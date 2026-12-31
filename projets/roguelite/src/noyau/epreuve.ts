@@ -36,7 +36,7 @@ export type IssueDEpreuve = { groupe: Combatant[]; journal: string[] }
 const DUREE = TIME_COST.combatRound;
 
 /** Le Test de l'épreuve jeté par le seul `testeur`, sans Soutien ; sur la `voie` choisie parmi celles du Test
- *  (`voiesDuTestDeFlux`), sinon sur la meilleure qu'il peut tenter. EDOC 08 l.27 ; LDB 12 l.195 */
+ *  (`voiesDuTestDeFlux`), sinon sur la meilleure qu'il peut tenter. EDOC 050 l.9 ; LDB 12 l.195 */
 export function jouerLEpreuveDans(o: PartieAuGroupe, testeur: string, epreuve: Epreuve, voie?: SujetDuJet): IssueDEpreuve {
   const test = voie ? { ...epreuve.flux.test, ...voie, ou: undefined } : epreuve.flux.test;
   const jouee: Epreuve = { ...epreuve, flux: { ...epreuve.flux, test: { ...test, testeur, noSupport: true } } };
@@ -91,7 +91,7 @@ export function partiesDuTest(flux: FluxDEpreuve, cat: Catalogue): { competence:
   };
 }
 
-/** Les voies du Test de l'épreuve (`voiesDuTestDeFlux`) que `heros` peut tenter. LDB 09 l.30 ; EDOC 08 l.27 */
+/** Les voies du Test de l'épreuve (`voiesDuTestDeFlux`) que `heros` peut tenter. LDB 09 l.30 ; EDOC 050 l.9 */
 export const voiesTentables = (heros: Combatant, flux: FluxDEpreuve): SujetDuJet[] =>
   voiesDuTestDeFlux(flux.test, []).filter((v) => peutTenter(heros, v));
 

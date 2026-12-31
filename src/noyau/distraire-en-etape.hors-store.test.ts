@@ -1,5 +1,5 @@
 /**
- * Distraire, étape de la cascade (LDB 10 l.362, l.364 ; CRB 021 l.199) : le Test du meneur, opposé au Test `contre` de
+ * Distraire, étape de la cascade (LDB 10 l.360, l.362 ; CRB 021 l.199) : le Test du meneur, opposé au Test `contre` de
  * l'adversaire figé à la construction de l'étape, que le meneur doit remporter (LDB 12 l.160) ; la conséquence
  * (`onDistraction`) et le coût que dit le `coutAction` de l'action. Le Talent et l'action sont des fixtures du catalogue.
  */
@@ -82,7 +82,7 @@ function distraire(adverse: number, meneur: number, foeId?: string): void {
   banc.getState().jetValider('cascade');
 }
 
-describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () => {
+describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () => {
   it('l’étape : Tests du Talent en voies, opposée au Calme figé de l’adversaire, que le meneur doit remporter', () => {
     duel(ennemi('e', 3));
     deDeCombat(30);
@@ -174,7 +174,7 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
     expect(etape('distraire')?.meta?.opposed).toMatchObject({ attackerId: 'e2' });
   });
 
-  it('l’IA distrait par le verbe du joueur : l’adversaire armé qui a de l’Avantage est distrait (LDB 10 l.364)', () => {
+  it('l’IA distrait par le verbe du joueur : l’adversaire armé qui a de l’Avantage est distrait (LDB 10 l.362)', () => {
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }] as never;
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, weapons: arme, advantage: elanFixe(2), characteristics: { ...CARS, 'force-mentale': 10 } });
     const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, weapons: arme, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, agilite: 70 } });

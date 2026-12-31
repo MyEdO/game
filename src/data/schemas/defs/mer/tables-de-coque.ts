@@ -1,5 +1,5 @@
 /** Schéma de `tables-de-coque.json` — où un coup porte sur une coque, et ce qui vaut pour tous ses Critiques :
- *  MDG 13 l.569-599, l.654-666, l.676-686 ; MSRC 07 l.48-74 ; EER 014 l.49-115 ; DPG 28 l.25. */
+ *  MDG 68 l.7-37, MDG 70 l.5-17, l.27-37 ; MSRC 29 l.7-31 ; EER 014 l.49-115 ; DPG 28 l.25. */
 import { z } from 'zod';
 import { critiqueSurBlessuresSchema } from '../../grammaire/critiqueSurBlessures';
 import { document } from '../../grammaire/document';
@@ -9,6 +9,7 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
 import { entreeDe } from '../../catalogue/catalogue';
+import { critiquesDeLaTable } from '../../catalogue/shipCriticals';
 import { feuDeCoqueSchema, souffleDeCoqueSchema, reparationsDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../../grammaire/localisation';
 
 export const file = 'tables-de-coque.json';
@@ -19,27 +20,27 @@ const doc = document(
   famille,
   {
     tirage: tirageDeCoqueSchema.optional(),
-    /** MDG 13 l.582, l.700 ; MSRC 07 l.70, l.101 */
+    /** MDG 68 l.20, MDG 70 l.51 ; MSRC 29 l.27, l.57 */
     parDefaut: ref('localisationDeCoque').optional(),
-    /** MDG 13 l.654 ; MSRC 07 l.74 ; EDOC 07 l.334 ; EER 014 l.62 */
+    /** MDG 70 l.5 ; MSRC 29 l.31 ; EDOC 047 l.25 ; EER 014 l.62 */
     critiqueAZero: enumNomme({ toutCoup: 'Tout coup à 0 Blessure', depassement: 'Le coup qui dépasse les Blessures restantes' }),
     /** EW 19 l.124 */
     critiqueSurBlessures: critiqueSurBlessuresSchema.optional(),
     /** EW 19 l.122 */
     etatAZero: ref('etat').optional(),
-    /** MDG 13 l.601-635 ; DPG 28 l.23 */
+    /** MDG 68 l.39-72 ; DPG 28 l.23 */
     comparaisonDesTailles: z.literal(true).optional(),
     /** DPG 28 l.23 ; EW 19 l.116 */
     drDuDefenseurImmobile: z.number().int().negative().optional(),
-    /** MDG 13 l.588-599 ; EER 014 l.68-105 */
+    /** MDG 68 l.26-37 ; EER 014 l.68-105 */
     feu: feuDeCoqueSchema.optional(),
     /** EER 014 l.115 ; DPG 28 l.25 */
     reparations: reparationsDeCoqueSchema.optional(),
     /** EER 014 l.85-93 */
     souffle: souffleDeCoqueSchema.optional(),
-    /** MDG 13 l.662-666 */
+    /** MDG 70 l.13-17 */
     shrapnelHit: executeesDe().optional(),
-    /** MDG 13 l.676-686 */
+    /** MDG 70 l.27-37 */
     tablesDeChute: tablesDeChuteSchema.optional(),
   },
   {
@@ -74,10 +75,14 @@ const doc = document(
       const ecarts = ecartsDeCouverture<{ min: number; max: number }>(tirage.entries, 1, 100, (r) => `la rangée ${r.min}-${r.max}`);
       if (ecarts.length) ctx.addIssue({ code: 'custom', path: ['tirage', 'entries'], message: `${file} › ${id} : les rangées ne couvrent pas le d100 d'un seul tenant — ${ecarts.join(' ; ')}.` });
     }), (lire) => {
-      const cat = lire.catalogueLu('localisationDeCoque');
+      const cat = lire.catalogueLu('localisationDeCoque', 'critiques-de-coque.json');
       return (v, ctx) => {
-        const { id, parDefaut } = v as { id: string; parDefaut?: { id: string } };
+        const { id, parDefaut, tirage } = v as { id: string; parDefaut?: { id: string }; tirage?: z.output<typeof tirageDeCoqueSchema> };
         if (entreeDe('localisationsDeCoque', parDefaut?.id, cat())?.frappeEquipage) ctx.addIssue({ code: 'custom', path: ['parDefaut'], message: `${id} : la localisation par défaut frappe l’équipage` });
+        const sansCritique = (localisation: string) => !entreeDe('localisationsDeCoque', localisation, cat())?.frappeEquipage && !critiquesDeLaTable(id, localisation, cat())
+          && !(parDefaut && critiquesDeLaTable(id, parDefaut.id, cat())?.document.entries.some((r) => r.siVise?.some((s) => s.localisation.id === localisation)));
+        const tirees = [...(parDefaut ? [parDefaut] : []), ...(tirage?.entries ?? []).flatMap((r) => Object.values(r).filter((x) => typeof x === 'object'))];
+        for (const localisation of new Set(tirees.map((l) => l.id).filter(sansCritique))) ctx.addIssue({ code: 'custom', path: ['tirage'], message: `${file} › ${id} : aucun Critique de « ${localisation} » pour cette table (critiques-de-coque.json)` });
       };
     }),
   },

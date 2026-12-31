@@ -1,0 +1,10 @@
+*Pages PDF 95*
+
+### <span id="page-94-0" data-folio="93"></span>**LE CEREVIS**
+
+Nommé d'après les petits chapeaux circulaires portés par les étudiants de l'université de Nuln, le Cerevis est un jeu à boire populaire parmi les étudiants, qui se joue avec des cartes. Les règles exigent de décrire de façon absurde toute carte jouée, en se référant généralement aux cours récents, aux professeurs les moins appréciés ou à la politique locale. Ainsi, en jouant une carte de Duchesse, le joueur peut dire « C'est le professeur Dullich, et ses conférences ennuyeuses ! » et, si un adversaire arrive à vaincre la Duchesse avec un sept de marteaux, il peut annoncer « Dullich, trop intelligente pour son propre bien, est martelée pour hérésie ! »
+
+Ajoutant à la confusion générale, tout dans le jeu porte un nom différent : les cartes sont des « canons », les as sont des « oblats », les deux sont des « comètes », les trois sont des « brouettes », et ainsi de suite ; les joueurs qui utilisent les noms normaux pour les cartes doivent immédiatement avaler une grosse gorgée de bière en guise de gage. Les perdants de chaque tour dessinent à la craie des chouettes sur la table à côté d'eux ; chaque chouette est effacé lorsque le joueur boit une demi-chope de bière. Comme les parties de Cerevis peuvent envoyer même les buveurs les plus chevronnés rouler sous la table, de nombreuses universités et collèges ont interdit le jeu… ce qui n'a fait qu'en accroître la popularité.
+
+**Jeu :** à chaque tour de Cerevis, chaque joueur effectue un Test combiné d'**Initiative** et de **Pari Accessible (+20)**. Le joueur qui a obtenu le moins de DR à son Test de **Pari** perd le tour, et doit marquer une chouette. En cas d'échec du Test d'Initiative, le joueur utilise accidentellement le nom correct d'une des cartes et doit prendre une grosse gorgée. Pour chaque 3 Tests d'Initiative auxquels vous échouez et pour chaque 2 chouettes que vous effacez, faites un Test de **Résistance à l'alcool Intermédiaire (+0)**. Les résultats de ce Test et son impact se trouvent sur le Tableau Ivre dans le Livre de Règles page 129.
+

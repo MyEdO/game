@@ -204,7 +204,7 @@ type NiveauCite = { id: string; carriere: { id: string }; niveau: number; skills
 /** Les entrées de la ligne des Compétences (`**Skills:**`, `**Skills**:`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
  *  ou qu'elle est, en liste (« - Athletics, … », DSLF 080 l.19) ; la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
  *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
- *  hors parenthèses, une entrée « (Deux au choix) » valant ses deux emplacements (VDM 13 l.575) ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
+ *  hors parenthèses, une entrée « (Deux au choix) » valant ses deux emplacements (VDM 83 l.216) ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
 function competencesDuSource(lignes: readonly string[], ligne: number): string[] | null {
   const ENTETE = /^\s*(?:\*\*(Compétences|Skills)\s*(?::\s*\*\*|\*\*\s*:)|\*\*At Tier 1 \([^)]*\) they choose from the following Skills:\*\*)/;
   const LISTE = /^- /;

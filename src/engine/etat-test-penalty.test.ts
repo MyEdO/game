@@ -47,13 +47,13 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
   const acteur = mk();
   poserLEtat(acteur, id, 2, avec, { auteur: 's' });
   expect(acteur.conditions).toEqual([{ id, value: 1, sourceId: 's' }]);
-  expect(conditionGating(acteur, avec)).toEqual({ noAction: 'Gel du témoin', cannotDefend: true, sansCouvertDeStructure: true, movement: 'crawl', rampe: true, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set(), gratuitesPerdues: false });
+  expect(conditionGating(acteur, avec)).toEqual({ noAction: 'Gel du témoin', cannotDefend: true, sansCouvertDeStructure: true, movement: 'crawl', rampe: true, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set(), gratuitesPerdues: false, elanIntransmissible: undefined, armuresInterdites: [], indesarmable: false });
   expect(conditionSeverity(id, avec)).toBe(42);
   expect(isOutOfAction(acteur, avec)).toBe(false);
   const lignes = [{ label: 'Gel du témoin', value: -17, famille: 'jet', ref: { category: 'etats', id } }];
   expect(combatTestPenaltyParts(acteur, { skill: { id: 'athletisme' } }, avec)).toEqual(lignes);
   expect(testStatePenalty(acteur, { id: 'athletisme' }, {}, avec)).toBe(-17);
-  expect(conditionGating(acteur, sans)).toEqual({ noAction: undefined, cannotDefend: false, sansCouvertDeStructure: false, movement: 'half', rampe: false, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set(), gratuitesPerdues: false });
+  expect(conditionGating(acteur, sans)).toEqual({ noAction: undefined, cannotDefend: false, sansCouvertDeStructure: false, movement: 'half', rampe: false, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set(), gratuitesPerdues: false, elanIntransmissible: undefined, armuresInterdites: [], indesarmable: false });
   expect(combatTestPenaltyParts(acteur, { skill: { id: 'athletisme' } }, sans)).toEqual([]);
   expect(testStatePenalty(acteur, { id: 'athletisme' }, {}, sans)).toBe(0);
   expect(combatTestPenaltyParts(acteur, { skill: { id: 'athletisme' } }, avec)).toEqual(lignes);
@@ -250,9 +250,9 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
   });
 });
 
-describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
+describe('pools distincts, sommés entre eux (LDB 14 l.93)', () => {
   const effet = (id: string, kind: 'sort' | 'objet', testMod: number) => ({ label: id, bonus: 0, duration: { scale: 'rounds', left: 3 }, source: { kind, id }, testMod });
-  it('testMod global de Sorts : la pire pénalité seule (LDB 46 l.119)', () => {
+  it('testMod global de Sorts : la pire pénalité seule (LDB 46 l.122)', () => {
     const c = mk(); c.activeEffects = [effet('s1', 'sort', -10), effet('s2', 'sort', -20)] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-20);
     expect(testStatePenalty(c, { id: 'charme' }, {}, cat)).toBe(-20);

@@ -3,8 +3,8 @@ import { partDuConvoiSchema } from '../../grammaire/convoi';
 import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cibleDesignee';
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
- * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
- * ADE II 8 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
+ * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 053, MDG 15,
+ * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  *
@@ -73,7 +73,7 @@ const activityContextSchema = enumNomme({
 });
 
 const preparationDeBatailleSchema = enumNomme({ planned: 'Planification réussie', scouted: 'Repérage réussi' });
-/** Nature d'une Scène de Round de Bataille de masse (ADE II 8). */
+/** Nature d'une Scène de Round de Bataille de masse (ADE II 29). */
 export const sceneKindSchema = enumNomme({
   test: 'Test',
   combat: 'Combat',
@@ -91,9 +91,9 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
     /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
     service: ref('serviceDeLieu').optional(),
-    /** LDB 23 l.215, l.240 ; CRB 048 l.129, l.210 */
+    /** LDB 23 l.213, l.238 ; CRB 048 l.129, l.210 */
     designe: z.array(natureDeCibleSchema).min(1).optional(),
-    /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
+    /** Tests AU CHOIX (LDB 23 l.207 ; AA 85 l.48), chacun avec sa Difficulté. */
     tests: z.array(testFixeSchema).min(1).optional(),
     /** Difficulté du Test dont la donnée ne nomme pas le sujet (`freeSkill`, résolveur qui le dérive
      *  du héros) ; une option porte la sienne dans son `test`. */
@@ -108,7 +108,7 @@ const doc = document(
       .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
     { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" }, prixParEtape: { label: 'prix de l’objet achevé, par Étape' } }).optional(),
     ouvrage: ouvrageDActiviteSchema.optional(),
-    /** MDG 15 l.295 */
+    /** MDG 80 l.33 */
     prixParMarin: moneyPartialSchema.optional(),
     camp: campDEtapeSchema.optional(),
     failExtenue: z.boolean().optional(),
@@ -118,7 +118,7 @@ const doc = document(
     recuperationAuCamp: difficultySchema.optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
-    /** LDB 09 l.562-564 */
+    /** LDB 09 l.560-562 */
     fourrage: methodeDeFourrageSchema.optional(),
     /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
     voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
@@ -137,7 +137,7 @@ const doc = document(
     /** L'expert que l'Activité d'interlude exige de connaître (`Combatant.expertConnu`) : `requis`, toujours ;
      *  `pourAvancee`, pour une Compétence avancée. CRB 048 l.80, l.216 ; CRB 046 l.21 */
     expert: enumNomme({ requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
-    /** L'expert connu (`Combatant.expertConnu`) se consulte sans dépenser d'Activité. LDB 23 l.126 */
+    /** L'expert connu (`Combatant.expertConnu`) se consulte sans dépenser d'Activité. LDB 23 l.124 */
     consultationLibre: z.literal(true).optional(),
     /** L'Activité à `flow` ne le joue qu'avec le dernier des héros du groupe à qui elle est ouverte à la prendre cet interlude.
      *  LSS 42 l.116 */
@@ -154,17 +154,17 @@ const doc = document(
     fermeeParLEtat: ref('etat').optional(),
     /** Ce qu'une personne de ce poste couvre d'une cargaison (`besoinsDeLaCargaison`, `noyau/convoi.ts`). LDB 75 l.17-23 */
     convoi: partDuConvoiSchema.optional(),
-    // ── Bataille de masse (ADE II 8) ──
+    // ── Bataille de masse (ADE II 26-29) ──
     assisted: z.boolean().optional(),
     requires: z.array(preparationDeBatailleSchema).optional(),
-    /** Seul qui porte une arme à lame (`bladed`) peut la tenter. ADE II 08 l.318 */
+    /** Seul qui porte une arme à lame (`bladed`) peut la tenter. ADE II 29 l.209 */
     lame: z.literal(true).optional(),
     grantsFlag: z.string().optional(),
     /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
-     *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 8 l.75/100). */
+     *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 28 l.19/44). */
     testModFrom: z.enum(['allyTestMod', 'firstRoundBonus', 'planningBonus']).optional(),
     /** Difficulté DÉRIVÉE d'un écart de mesure d'armée (miroir de `ActivityDef.difficultyFrom`) —
-     *  Discours inspirant : écart de Puissance arrondi à la dizaine (ADE II 8 l.71). */
+     *  Discours inspirant : écart de Puissance arrondi à la dizaine (ADE II 28 l.15). */
     difficultyFrom: nommerChamps(z.strictObject({
       gap: z.enum(['armyMight']),
       roundTo: z.number().optional(),
@@ -207,7 +207,7 @@ const doc = document(
     /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
     pasApresLaBanque: z.literal(true).optional(),
     evasion: evasionSchema.optional(),
-    /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 04 l.291 */
+    /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 21 l.289 */
     armeAuChoix: z.literal(true).optional(),
     // ── OFFRE (`grammaire/offre.ts`) — l'entrée d'offre est jouée par son Flow, porté par le héros qui la prend.
     flow: sceneFlowSchema.optional(),
@@ -384,10 +384,10 @@ const doc = document(
           if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['issues', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
         }));
         if (a.freeSkill && a.contexts.includes('mer')) {
-          ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 15 l.265-299)` });
+          ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 80 l.3-37)` });
         }
         if (a.failExtenue && a.contexts.includes('mer')) {
-          ctx.addIssue({ code: 'custom', path: ['failExtenue'], message: `${a.id} : une Activité de contexte mer ne déclare pas « Échec inflige Exténué » — l’Exténué d’échec est celui des Activités de voyage (EDOC 8 l.133), absent des Activités en mer (MDG 15 l.265-299)` });
+          ctx.addIssue({ code: 'custom', path: ['failExtenue'], message: `${a.id} : une Activité de contexte mer ne déclare pas « Échec inflige Exténué » — l’Exténué d’échec est celui des Activités de voyage (EDOC 053 l.7), absent des Activités en mer (MDG 80 l.3-37)` });
         }
         const garde = v as { defense?: number; poursuite?: unknown; adversaires?: unknown };
         if (garde.adversaires && !garde.defense && !garde.poursuite) {

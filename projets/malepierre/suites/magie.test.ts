@@ -1,5 +1,5 @@
 /** La magie de Mordheim (MyEdO/game#7891) : qui lance des sorts dans les bandes, et dans une bataille jouée ; ce que les filons de malepierre et les lieux
- *  du Chaos donnent à la magie noire. EDOC 13 l.211-223 ; Lustria 78 l.51-100 */
+ *  du Chaos donnent à la magie noire. EDOC 098 l.42-54 ; Lustria 78 l.51-100 */
 import { describe, expect, it } from 'vitest';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -118,9 +118,9 @@ describe('en bataille jouée', () => {
 
   it.each<[Bande, string[], number]>([
     ['culte-des-possedes', ['sorcier-du-chaos'], 5],
-    ['clan-eshin', ['sorcier-eshin'], 13],
+    ['clan-eshin', ['sorcier-eshin'], 2],
     ['morts-vivants', ['necromancien'], 2],
-    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 14],
+    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 11],
   ])('contre %s : %j', (bande, lanceurs, graine) => {
     expect([...lanceursAuCombat(graine, bande)]).toEqual(expect.arrayContaining(lanceurs));
   }, 60_000);

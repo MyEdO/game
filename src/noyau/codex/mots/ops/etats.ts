@@ -30,7 +30,7 @@ export const MOTS_DES_ETATS = {
   gainFocus: (o, cat) => t('codex.op.gainFocus', { n: humanizeFormula(o.amount, cat) }),
   topUpAdvantage: (o, cat) => libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat),
   frappeEnDernier: (o, cat) => t('codex.op.frappeEnDernier', { etat: stateItal(o.tantQue.id, cat), dr: avecSigne(o.drAdverse) }),
-  forbidFlee: () => t('codex.op.interditDeFuir'),
+  forbidFlee: (o) => t(o.volontaire ? 'codex.op.interditDeFuir.volontaire' : 'codex.op.interditDeFuir'),
   ignoreStatePenalties: (o, cat) => {
     if (o.pensees) return t('codex.op.ignorerLesMalusDEtat.pensees');
     if (o.jauges) return t('codex.op.ignorerLesMalusDEtat.jauges', { noms: o.jauges.map((id) => refLabel('jauges', { id }, undefined, cat)).join(', ') });

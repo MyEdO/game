@@ -23,7 +23,7 @@ it.each([
   { debutIncubee: 15, nombre: 1 },
   { debutIncubee: 20, nombre: 1 },
   { debutIncubee: 21, nombre: 2 },
-])('unit ou sépare les contacts pour une éclosion à la minute $debutIncubee (LDB 20 l.12-13, l.206)', ({ debutIncubee, nombre }) => {
+])('unit ou sépare les contacts pour une éclosion à la minute $debutIncubee (LDB 20 l.12-13, l.200)', ({ debutIncubee, nombre }) => {
   const banc = ouvrirLeBanc();
   const declaree = { ...contractDisease(maladieId, { incubation: 'instant', duration: enJours(1) })!, minutesLeft: 20 };
   const incubee = {
@@ -45,7 +45,7 @@ it.each([
   { phase: 'active', minutesLeft: 55, segments: [30, 40], attendus: [1, 1], allonge: 60 },
   { phase: 'incubation', minutesLeft: 20, segments: [10, 20], attendus: [0, 1] },
   { phase: 'incubation', minutesLeft: 20, segments: [10, 20], attendus: [0, 1], allonge: 60 },
-])('garde l’heure d’une phase $phase que ses pas d’horloge découpent, sa Durée allongée de $allonge (LDB 20 l.12-13 ; EDOC 08 l.92)', ({ phase, minutesLeft, segments, attendus, allonge = 0 }) => {
+])('garde l’heure d’une phase $phase que ses pas d’horloge découpent, sa Durée allongée de $allonge (LDB 20 l.12-13 ; EDOC 052 l.45)', ({ phase, minutesLeft, segments, attendus, allonge = 0 }) => {
   const banc = ouvrirLeBanc();
   const maladie = {
     ...contractDisease(maladieId, { incubation: enJours(phase === 'incubation' ? 1 : 0), duration: enJours(1) })!,
@@ -63,7 +63,7 @@ it.each([
   expect(nombres).toEqual(attendus);
 });
 
-it('expose à chaque heure tant qu’elle court jusqu’au traitement (LDB 20 l.13, l.206 ; MSR 08 l.74)', () => {
+it('expose à chaque heure tant qu’elle court jusqu’au traitement (LDB 20 l.13, l.200 ; MSR 53 l.23)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease('poux', { incubation: 'instant' })!, symptoms: contractDisease(maladieId)!.symptoms };
   const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
@@ -90,7 +90,7 @@ it('ouvre une nouvelle heure après une séparation réelle malgré une phase in
 });
 
 it.each([{ segments: [1550] }, { segments: [50, 1500] }, { segments: [50, 20, 1480] }])(
-  'conserve les 24 heures contagieuses avec le vrai décompte collectif, découpage $segments (LDB 20 l.12-13, l.206)',
+  'conserve les 24 heures contagieuses avec le vrai décompte collectif, découpage $segments (LDB 20 l.12-13, l.200)',
   ({ segments }) => {
     const banc = ouvrirLeBanc();
     const maladie = { ...contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(1) })!, minutesLeft: 30 };
@@ -105,7 +105,7 @@ it.each([{ segments: [1550] }, { segments: [50, 1500] }, { segments: [50, 20, 14
   },
 );
 
-it('démarre la durée à l’arrivée pour une incubation différée (EDOC 09 l.21)', () => {
+it('démarre la durée à l’arrivée pour une incubation différée (EDOC 055 l.13)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(1) })!, minutesLeft: 30 };
   const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
@@ -133,7 +133,7 @@ it('part de la déclaration observée quand la phase bascule sans temps d’infe
   expect(heures(dus)).toBe(24);
 });
 
-it('attend l’heure d’éclosion, le minuit franchi compris (LDB 20 l.12, l.206)', () => {
+it('attend l’heure d’éclosion, le minuit franchi compris (LDB 20 l.12, l.200)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease(maladieId, { incubation: enJours(1), duration: enJours(8) })!, minutesLeft: 1380 };
   const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };

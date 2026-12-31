@@ -1,5 +1,5 @@
-import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** AA 10 l.13/116 */
+import { nommerChamps, metaDesChamps, variante } from '../../grammaire/meta';
+/** AA 76 l.7, AA 77 l.24 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { coupAuxOccupantsSchema } from '../../grammaire/coupAuxOccupants';
@@ -14,14 +14,12 @@ export const rangee = nommerChamps(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string(),
   label: z.string(),
-  /** Blessures supplémentaires de la Structure (0 = Triviale ; null = détruite). */
-  blessures: z.number().nullable(),
-  trivial: z.boolean().optional(),
-  destroyed: z.boolean().optional(),
+  /** La case Blessures du tableau. AA 77 l.24-35 */
+  blessures: z.union([variante('Blessures de plus', z.int().positive()), variante('Triviale', z.literal('triviale')), variante('Structure détruite', z.literal('detruite'))]),
   victimes: z.array(coupAuxOccupantsSchema).min(1).optional(),
-  /** AA 10 l.122, l.126 */
+  /** AA 77 l.30, l.34 */
   couvertPerdu: enumNomme({ unCran: 'Un cran', tout: 'Tout' }).optional(),
-  /** La Limite d'Encombrement tombe de moitié : la pièce qui la dépasse chute, hors service. AA 10 l.125 */
+  /** La Limite d'Encombrement tombe de moitié : la pièce qui la dépasse chute, hors service. AA 77 l.33 */
   limiteReduite: z.literal(true).optional(),
   note: z.string(),
 }), {
@@ -29,8 +27,6 @@ export const rangee = nommerChamps(z.strictObject({
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   blessures: { label: 'Blessures' },
-  trivial: { label: 'Trivial' },
-  destroyed: { label: 'Détruit' },
   victimes: { label: 'Personnages atteints' },
   couvertPerdu: { label: 'Couvert perdu' },
   limiteReduite: { label: 'Limite d’Encombrement réduite de moitié' },
@@ -48,7 +44,7 @@ const doc = document(
   {
     rangee,
     deDeTirage: true,
-    // AA 10 l.116-127.
+    // AA 77 l.24-35.
     affinerEntree: couvertureDeclareeDuDe(file, () => 'ouverte'),
   },
 );

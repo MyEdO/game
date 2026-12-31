@@ -30,8 +30,8 @@ type DocumentDuMoral = NonNullable<LivreDeTest['crew-morale.json']>;
 const documentDeMoral = {
   id: 'crew-morale', type: 'crew-morale', label: 'Moral du témoin', jauge: { id: JAUGE }, paies,
   circonstances: [
-    { fait: 'maladie', facteur: { id: 'maladie-du-temoin' } },
-    { fait: 'manqueDeBras', facteur: { id: 'bras-du-temoin' } },
+    { constatDuBord: 'maladie', facteur: { id: 'maladie-du-temoin' } },
+    { constatDuBord: 'manqueDeBras', facteur: { id: 'bras-du-temoin' } },
   ],
 } as unknown as DocumentDuMoral;
 
@@ -43,15 +43,15 @@ const catalogueDeMoral = (document: Partial<DocumentDuMoral> = {}, regles: Livre
   'crew-morale.json': { ...documentDeMoral, ...document },
   'reglesOptionnelles.json': [
     { type: 'reglesOptionnelles', id: 'equipage-zero-dr-succes', label: 'Succès d’équipage à zéro', group: 'Voyage',
-      ref: 'MDG 14 l.13', kind: 'flag', default: false },
+      citation: 'MDG 72 l.9', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'mer-moral-maladie-contagieuse-a-bord', label: 'Maladie contagieuse à bord', group: 'Voyage',
-      ref: 'MDG 14 l.172', kind: 'flag', default: true },
+      citation: 'MDG 74 l.42', kind: 'flag', default: true },
   ],
   regles,
 });
 const cat = catalogueDeMoral();
 
-describe('le Moral d’équipage — la jauge que `crew-morale.json` désigne (MDG 14 l.141)', () => {
+describe('le Moral d’équipage — la jauge que `crew-morale.json` désigne (MDG 74 l.11)', () => {
   it('un équipage neuf en vaut la base ; un navire, son score', () => {
     expect(scoreDuMoral(undefined, cat)).toBe(75);
     expect(scoreDuMoral({ [JAUGE]: { score: 40 }, autre: { score: 9 } }, cat)).toBe(40);
@@ -91,7 +91,7 @@ describe('Choix de paie du Conseil de bord (#229) — `paies` EN DONNÉE (crew-m
   });
 });
 
-describe('#4243 — `maladieFaitRage` : maladie déclarée du collectif, hors règle des Personnages (MDG 14 l.172)', () => {
+describe('#4243 — `maladieFaitRage` : maladie déclarée du collectif, hors règle des Personnages (MDG 74 l.42)', () => {
   const collectif = (phase: 'incubation' | 'active'): PorteurDeMaladies => ({
     id: 'equipage', label: fixtureText("l'équipage"), camp: 'groupe', diseases: [{ id: 'scorbut', symptoms: [], phase, minutesLeft: 1, durationMinutes: 1 }],
   });
@@ -107,7 +107,7 @@ describe('#4243 — `maladieFaitRage` : maladie déclarée du collectif, hors r�
   });
 });
 
-it('le succès à zéro DR suit le catalogue passé (MDG 14 l.13)', () => {
+it('le succès à zéro DR suit le catalogue passé (MDG 72 l.9)', () => {
   const b = catalogueDeMoral({}, { 'equipage-zero-dr-succes': true });
   expect([cat, b, cat].map((courant) => crewTestSuccess(0, courant))).toEqual([false, true, false]);
 });

@@ -1,12 +1,12 @@
 """Données du Temple de Shallya (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
 de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.245-248 : la fresque du dôme (`fresque-de-shallya`), le lieu de prière (`autel-de-shallya`,
+D'après BIU 13 l.43-47 : la fresque du dôme (`fresque-de-shallya`), le lieu de prière (`autel-de-shallya`,
 `statue-de-shallya`, `vasque-des-larmes`), les alcôves à rideaux (`alcove-a-rideaux`) et le style classique de la façade
 (`portail-de-shallya`, `colonne-de-shallya`, `banniere-au-lys`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.245-248",)
+REFERENCES = ("BIU 13 l.43-47",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

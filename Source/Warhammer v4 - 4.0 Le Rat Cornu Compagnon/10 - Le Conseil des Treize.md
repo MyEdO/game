@@ -36,7 +36,7 @@ De son côté, le Seigneur Ronj Creuse-les-Terriers du clan Mors a rebondi sur l
 
 | Pour                                                                  | Contre                | Absent                |
 |-----------------------------------------------------------------------|-----------------------|-----------------------|
-| Grand Prophète<br>Kritislik<br>Seigneur de meute<br>Verminkin du clan |                       |                       |
+| Grand Prophète Kritislik<br>Seigneur de meute Verminkin du clan       |                       |                       |
 | Moulder                                                               | Seigneur technomage   |                       |
 | Archiprêtre de la                                                     | Morskittar du clan    |                       |
 | Peste Nurglitch VII                                                   | Skryre                |                       |

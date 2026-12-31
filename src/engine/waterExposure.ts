@@ -3,12 +3,12 @@ import { garanti } from '../lib/garanti';
 import type { Combatant } from './types';
 import type { WaterExposureMode, WaterExposureModifier } from '../data';
 
-/** MSRC 16 l.13/25/37/49-57 */
+/** MSRC 54 l.5/17/29/41-55 */
 export function waterExposureDe(cat: Catalogue) {
   return garanti(cat['water-exposure.json'], 'water-exposure.json', 'exposition hydrique');
 }
 
-/** MSRC 16 l.57 */
+/** MSRC 54 l.55 */
 export function isWounded(c: Combatant): boolean {
   return c.wounds.current < c.wounds.max;
 }
@@ -28,7 +28,7 @@ function autoTimes(c: Combatant, m: WaterExposureModifier): number {
   }
 }
 
-/** MSRC 16 l.13/37 */
+/** MSRC 54 l.5/29 */
 export function autoExposureMods(c: Combatant, mode: WaterExposureMode, cat: Catalogue): { label: string; mod: number }[] {
   const out: { label: string; mod: number }[] = [];
   for (const m of waterExposureDe(cat).modificateurs) {
@@ -39,12 +39,12 @@ export function autoExposureMods(c: Combatant, mode: WaterExposureMode, cat: Cat
   return out;
 }
 
-/** MSRC 16 l.25 */
+/** MSRC 54 l.17 */
 export function sourceExposureMod(sourceId: string | undefined, cat: Catalogue): { label: string; mod: number } | null {
   const m = waterExposureDe(cat).modificateurs.find((x) => x.table === 'source-d-eau' && x.id === sourceId);
   return m ? { label: m.label, mod: m.mod } : null;
 }
 
-/** La maladie `maladie` tirée par `c` se retire-t-elle ? MSRC 16 l.57 */
+/** La maladie `maladie` tirée par `c` se retire-t-elle ? MSRC 54 l.55 */
 export const seRetire = (c: Combatant, maladie: string, cat: Catalogue): boolean =>
   !isWounded(c) && !!waterExposureDe(cat).diseases.entries.find((e) => e.disease === maladie)?.rerollUnlessWounded;

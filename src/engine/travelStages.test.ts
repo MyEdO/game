@@ -33,19 +33,19 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
     id: 'voyage-etapes-supplementaires', type: 'reglesOptionnelles', label: 'Bonus du témoin',
-    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'flag', default: false, maison: 'Témoin',
+    citation: 'EDOC 050 l.22', group: 'Voyage', kind: 'flag', default: false, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-supplementaires-nombre', type: 'reglesOptionnelles', label: 'Nombre du bonus du témoin',
-    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 2, min: 2, max: 4, maison: 'Témoin',
+    citation: 'EDOC 050 l.22', group: 'Voyage', kind: 'param', default: 2, min: 2, max: 4, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-groupe-lent', type: 'reglesOptionnelles', label: 'Groupe lent du témoin',
-    ref: 'EDOC 08 l.25', group: 'Voyage', kind: 'param', default: 1, min: 1, max: 2, maison: 'Témoin',
+    citation: 'EDOC 050 l.7', group: 'Voyage', kind: 'param', default: 1, min: 1, max: 2, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-km-par-etape', type: 'reglesOptionnelles', label: 'Kilomètres par Étape du témoin',
-    ref: 'EDOC 08 l.40', group: 'Voyage', kind: 'param', default: 50, min: 10, max: 200, maison: 'Témoin',
+    citation: 'EDOC 050 l.22', group: 'Voyage', kind: 'param', default: 50, min: 10, max: 200, maison: 'Témoin',
   },
 ];
 
@@ -177,7 +177,7 @@ describe('ce qu’un temps ajoute aux Tests de contraction, et ses heures (Lustr
   });
 });
 
-describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
+describe('stageCount : la base du trajet (EDOC 050 l.5, l.22)', () => {
   it('la route fixe sa base, quelle que soit sa distance', () => {
     expect(etapes({ km: 10, etapes: 3 }, undefined, catA)).toBe(3);
     expect(etapes({ km: 900, etapes: 2 }, undefined, catA)).toBe(2);
@@ -188,7 +188,7 @@ describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
     expect(etapes({ km: 51 }, undefined, catA)).toBe(2);
     expect(etapes({ km: 150 }, undefined, catA)).toBe(3);
   });
-  it('sans base de route : au plus 4 Étapes, quelle que soit la distance (EDOC 8 l.40 « entre 2 et 4 étapes »)', () => {
+  it('sans base de route : au plus 4 Étapes, quelle que soit la distance (EDOC 050 l.22 « entre 2 et 4 étapes »)', () => {
     expect(etapes({ km: 151 }, undefined, catA)).toBe(4);
     expect(etapes({ km: 1000 }, undefined, catA)).toBe(4);
   });
@@ -197,7 +197,7 @@ describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
     expect(etapes({ km: 41 }, undefined, catB)).toBe(5); // ceil(41 / 20) = 3, + 2
     expect(etapes({ km: 10, etapes: 1 }, undefined, catB)).toBe(3);
   });
-  it('les Étapes supplémentaires ne s’ajoutent qu’actives, à leur nombre (EDOC 8 l.40 « de 2 ou plus »)', () => {
+  it('les Étapes supplémentaires ne s’ajoutent qu’actives, à leur nombre (EDOC 050 l.22 « de 2 ou plus »)', () => {
     expect(etapes({ km: 10, etapes: 1 }, undefined, catBAvec(false, 3))).toBe(1);
     expect(etapes({ km: 10, etapes: 1 }, undefined, catBAvec(true, 3))).toBe(4);
   });
@@ -206,7 +206,7 @@ describe('stageCount : la base du trajet (EDOC 8 l.23, l.40)', () => {
 const aPied = (mouvementMin: number): GroupeEnRoute => ({ mouvementMin, enSelle: false });
 const enSelle = (mouvementMin: number): GroupeEnRoute => ({ mouvementMin, enSelle: true });
 
-describe('stageCount : les modificateurs du profil de voyage (EDOC 8 l.25 ; Lustria 83 l.15)', () => {
+describe('stageCount : les modificateurs du profil de voyage (EDOC 050 l.7 ; Lustria 83 l.15)', () => {
   it('Mouvement ≤ 3, à pied ou en selle : le profil ajoute la règle `voyage-etapes-groupe-lent`, et la règle changée change le total', () => {
     expect(etapes({ km: 0, etapes: 3 }, aPied(3), catA)).toBe(4);
     expect(etapes({ km: 0, etapes: 3 }, enSelle(3), catA)).toBe(4);
@@ -242,7 +242,7 @@ describe('stageCount : les modificateurs du profil de voyage (EDOC 8 l.25 ; Lust
   });
 });
 
-describe('les Conditions du groupe en route (EDOC 8 l.25 ; contrat de `ConditionCtx.enRoute`)', () => {
+describe('les Conditions du groupe en route (EDOC 050 l.7 ; contrat de `ConditionCtx.enRoute`)', () => {
   const lent: Condition = { kind: 'mouvementDuGroupe', op: '<=', value: 3 };
   const selle: Condition = { kind: 'groupeEnSelle' };
   const sous = (c: Condition, groupe?: GroupeEnRoute) => evalCondition(c, { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) }, catA);
@@ -278,14 +278,14 @@ const sousLesTemperatures = (() => {
   });
 })();
 
-describe('severiteDExposition (LDB 18 l.328) — la sévérité se dérive de la cadence de Test de la température du temps', () => {
+describe('severiteDExposition (LDB 18 l.326) — la sévérité se dérive de la cadence de Test de la température du temps', () => {
   it('4 h → difficile, 2 h → extrême, sans cadence ou sans température → clément', () => {
     const temps: Weather[] = ['pluie', 'blizzard', 'sec', 'beau'];
     expect(temps.map((w) => severiteDExposition({ temps: w }, sousLesTemperatures))).toEqual(['difficile', 'extreme', 'clement', 'clement']);
   });
 });
 
-/** La règle du fourrage de fixture : les rendements du livre de base, et la variante du cœur 5e. LDB 09 l.562-564 ; CRB 030 l.25 */
+/** La règle du fourrage de fixture : les rendements du livre de base, et la variante du cœur 5e. LDB 09 l.560-562 ; CRB 030 l.25 */
 const sousLeFourrage = (coeur: '4e' | '5e'): Catalogue => {
   const fixture = { book: 'livre-du-fourrage', page: 1 };
   const parLeCrb = { aLaReussite: 1, parDR: { every: 1, amount: 1, apresLePremier: true as const } };
@@ -301,7 +301,7 @@ const sousLeFourrage = (coeur: '4e' | '5e'): Catalogue => {
   });
 };
 
-describe('forageYield : les personnes nourries par méthode, sous chaque cœur (LDB 09 l.562-564 ; CRB 030 l.25)', () => {
+describe('forageYield : les personnes nourries par méthode, sous chaque cœur (LDB 09 l.560-562 ; CRB 030 l.25)', () => {
   const DRS = [-2, 0, 1, 2, 4];
   const TABLEAU = {
     '4e': { recherche: [1, 1, 2, 3, 5], chasse: [2, 2, 4, 6, 10], piegeage: [2, 2, 4, 6, 10] },

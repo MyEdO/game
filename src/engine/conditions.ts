@@ -2,6 +2,7 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
+import { NARRATIVE_MARKERS } from './marqueursNarratifs';
 import { solderLesCritiques } from './suiviDesCritiques';
 import {
   elanDe,
@@ -43,6 +44,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
   type Entrave,
+  type HitLocation,
   type Weapon,
 } from './types';
 import {
@@ -57,6 +59,18 @@ import {
 import type { Status } from './money';
 import { conditionLockCtx } from './actorView';
 import { tickPenitence, tickRound, tickTurn, type Duration } from './duration';
+import {
+  attendSaDate,
+  aUneDuree,
+  aUneDureeDHorloge,
+  daterLInstance,
+  dureeDeLInstance,
+  echeanceDuPion,
+  garderLaPlusLongue,
+  pionLieEchu,
+  type DureeDeLaPose,
+  type PionLie,
+} from './dureeDesEtats';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue,
@@ -169,6 +183,7 @@ import { cappedHealAmount } from './healing';
 // cycle runtime (structures→capabilities→disease→conditions) : appelés à la lecture d'un combattant, jamais à l'init
 import {
   isInanimate,
+  isEngin,
   isObjet,
 } from './structures';
 import { etatsSansEffetSurLAttaque, featureLevel } from './combatFeatures/dispatch';
@@ -216,13 +231,6 @@ export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcess
   etatExige(id, cat);
   return entreeDe('etats', id, cat)?.nonCumulable === true;
 }
-
-/** Marqueurs NARRATIFS hors LDB 16 (PAS des États `etats.json`, cf. `data-wellformed.test`) : Pétrifié
- *  (LDB 85), sans entrée catalogue — REGISTRE UNIQUE de l'exception (libellé, sévérité, icone) : le
- *  résolveur `etatConnu` et la référence d'État d'une op (`refDEtatSchema`, `data/schemas/grammaire/mecanique/valeursDOp.ts`) le COMPOSENT, aucun n'en garde de copie. */
-export const NARRATIVE_MARKERS: readonly { id: string; label: string; gravite: number; icon: IconId }[] = [
-  { id: 'petrifie', label: 'Pétrifié', gravite: 95, icon: 'etat/petrifie' },
-];
 
 /** État RÉSOLU par son id STABLE : catalogue VIVANT (`etats.json`) ∪ marqueurs narratifs
  *  (`NARRATIVE_MARKERS`), `undefined` hors des deux. SOURCE UNIQUE du jeu d'ids d'État connus : le
@@ -300,7 +308,7 @@ export function poserLaReactionPsychologique(fn: ReactionPsychologique | undefin
 export const annoncerLEtatPsychologique: ReactionPsychologique = (c, type) => onEtatPsychologique?.(c, type);
 
 /** Le pendant de `onConditionGained` pour les Blessures, au nombre de `perdues` et de ces Types de Dégâts, que `c` perd par `loseWounds`.
- *  LDB 46 l.144 ; LDB 85 l.310 ; CRB 070 l.65 ; CRB 115 l.23, l.74 */
+ *  LDB 46 l.147 ; LDB 85 l.310 ; CRB 070 l.65 ; CRB 115 l.23, l.74 */
 let onWoundsLost: ((c: Combatant, perdues: number, types: readonly string[]) => void) | undefined;
 /** Pose le hook `onWoundsLost` et REND le précédent (patron `setConditionGainedHook`). */
 export function setWoundsLostHook(fn: typeof onWoundsLost): typeof onWoundsLost {
@@ -326,19 +334,19 @@ export function sansReactionAuxEtats<T>(fn: () => T): T {
 /** Un pion de plus par DR. LDB 16 l.66, l.76, l.84, l.107, l.127 */
 const UN_PAR_DR: PerSL = { every: 1, amount: 1 };
 
-/** Resserre de `force` l'étreinte de l'État `etat` de `c` : la Force qu'il faut vaincre pour s'en libérer. AA 10 l.398 */
+/** Resserre de `force` l'étreinte de l'État `etat` de `c` : la Force qu'il faut vaincre pour s'en libérer. AA 83 l.90 */
 export function resserrerLEtreinte(c: Combatant, etat: string, force: number): void {
   for (const pion of inscriptible(c).conditions.find((x) => x.id === etat)?.pionsLies ?? [])
     if (pion.entrave) pion.entrave = { ...pion.entrave, escapeStrength: (pion.entrave.escapeStrength ?? 0) + force };
 }
 
-/** Le cavalier `c`, que l'État `etat` retient, s'est accroché à sa monture. AA 09 l.134 */
+/** Le cavalier `c`, que l'État `etat` retient, s'est accroché à sa monture. AA 69 l.29 */
 export function tenirEnSelle(c: Combatant, etat: string): void {
   for (const e of inscriptible(c).conditions) if (e.id === etat) e.tenuEnSelle = true;
 }
 
 /** Pions retirés par un Test réussi au DR `dr`, `aLaReussite` plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ;
- *  aucun sur un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 ; MDG 13 l.674 */
+ *  aucun sur un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 ; MDG 70 l.25 */
 export function recoveredStacks(dr: number, stacks: number, success: boolean, parDR: PerSL = UN_PAR_DR, aLaReussite = 1): number {
   if (!success || stacks <= 0) return 0;
   return Math.min(stacks, aLaReussite + slBonus({ issue: issueDeMarge(dr) }, parDR));
@@ -405,20 +413,16 @@ export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, '
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
   /** L'objet, la règle, le sort ou la Prière qui pose, avec son `lancer`, ou l'objet de l'État qui pose (`poserLEtat`, de la `source` du fait).
-   *  CRB 040 l.5-7 ; CRB 042 l.135 ; EDOC 13 l.443 ; LSS 38 l.15 ; LDB 46 l.160 */
+   *  CRB 040 l.5-7 ; CRB 042 l.135 ; EDOC 104 l.52 ; LSS 38 l.15 ; LDB 46 l.163 */
   source?: EffectSource;
-  /** Un Sort, un objet magique ou une créature magique pose (`sourceMagique`, `engine/ops/passifs.ts`). VDM 13 l.514 ; LDB 85 l.134 */
+  /** Un Sort, un objet magique ou une créature magique pose (`sourceMagique`, `engine/ops/passifs.ts`). VDM 83 l.155 ; LDB 85 l.134 */
   magique?: true;
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;
 };
-/** La durée d'une pose, que son fait porte. */
-export type DureeDeLaPose = { roundsLeft: number } | { depuis: number; minutes: number } | { finDeRencontre: true };
 /** Ce que dit une pose au-delà de son État et de son compte. */
 export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait };
 
-/** La durée `d` d'une pose, à l'échéance que porte l'instance (`untilTime`). */
-const dureeDeLInstance = (d: DureeDeLaPose | undefined) => (d && 'depuis' in d ? { untilTime: d.depuis + d.minutes } : d);
 /** La durée `d` d'une pose, telle que son fait la dit. */
 const dureeDuFait = (d: DureeDeLaPose): DureeDuFait =>
   ('roundsLeft' in d ? { rounds: d.roundsLeft } : 'minutes' in d ? { minutes: d.minutes } : { rencontre: true });
@@ -459,7 +463,7 @@ function poserEtatSansBascule(
     ...(pose.source && { source: pose.source }),
   };
   const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat, sourceId) : null; // CRB 042 l.7
-  // EDOC 08 l.176
+  // EDOC 053 l.50
   if (gagne && id === COND.extenue && c.etapeDeRepos && c.etapeDeRepos.au === undefined) delete c.etapeDeRepos;
   if (aLaPose || gagne) onConditionGained?.(c, id, faits);
   return perteALaPose ?? perteAuGain;
@@ -467,7 +471,7 @@ function poserEtatSansBascule(
 
 /** Les `value` pions de l'État `id` que gagne `c`, un de moins à chaque gain qu'une de ses capacités réduit (`gainReduit`),
  *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`) ; aucun d'un État
- *  qu'il évite toujours. CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; DPG 34 l.201 ; RM 48 l.380 */
+ *  qu'il évite toujours. CRB 021 l.332, l.624 ; ADE II 21 l.483, l.501 ; DPG 34 l.201 ; RM 48 l.380 */
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
   if (value <= 0) return value;
   if (eviteToujours(c, { quoi: 'etat', id }, cat)) return 0;
@@ -493,29 +497,9 @@ const compteDepuis = (portant: string, id: string, cat: Catalogue): boolean =>
     return !!porte && (porte.kind === 'all' ? porte.of : [porte]).some((c) => c.kind === 'compare' && 'etat' in c.subject && c.subject.etat === id);
   });
 
-/** L'échéance que la durée `d` donne à chacun des pions qu'elle pose, `undefined` sans Rounds ni horloge. LDB 18 l.74 ; CRB 038 l.117 */
-const echeanceDuPion = (d: DureeDeLaPose | undefined): Pick<PionLie, 'jusquA' | 'roundsLeft'> | undefined =>
-  (!d || 'finDeRencontre' in d ? undefined : 'depuis' in d ? { jusquA: d.depuis + d.minutes } : { roundsLeft: d.roundsLeft });
-
 /** Le verrou que `pose` met sur chacun de ses pions, `undefined` sans verrou. CRB 038 l.114, l.170, l.172 */
 const verrouDuPion = ({ lockedUntil, unlockBy, deverrouillerSeulement }: PoseDEtat): Pick<PionLie, 'lockedUntil' | 'unlockBy' | 'deverrouillerSeulement'> | undefined =>
   (lockedUntil || unlockBy ? { ...(lockedUntil && { lockedUntil }), ...(unlockBy && { unlockBy, ...(deverrouillerSeulement && { deverrouillerSeulement }) }) } : undefined);
-
-/** L'instance `inst`, reposée pour `duree`, dure la plus longue des deux : sans durée, puis l'horloge, puis la rencontre, puis les Rounds.
- *  LDB 16 l.115 */
-function garderLaPlusLongue(inst: ConditionInstance, duree: ReturnType<typeof dureeDeLInstance>): void {
-  const { roundsLeft, untilTime, finDeRencontre } = inst;
-  if (roundsLeft == null && untilTime == null && !finDeRencontre) return;
-  delete inst.roundsLeft;
-  delete inst.untilTime;
-  delete inst.finDeRencontre;
-  if (!duree) return;
-  const horloges = [untilTime, 'untilTime' in duree ? duree.untilTime : undefined].filter((x) => x != null);
-  const rounds = [roundsLeft, 'roundsLeft' in duree ? duree.roundsLeft : undefined].filter((x) => x != null);
-  if (horloges.length) inst.untilTime = Math.max(...horloges);
-  else if (finDeRencontre || 'finDeRencontre' in duree) inst.finDeRencontre = true;
-  else inst.roundsLeft = Math.max(...rounds);
-}
 
 /** L'entrave que la pose de `sourceId` donne à ses pions, `undefined` si elle n'oppose rien. LDB 16 l.66 */
 function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, struggleDamage }: PoseDEtat, sourceId: string | null): Entrave | undefined {
@@ -627,7 +611,7 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
   const passage = passifsRecus(c).find((m) => m.op.op === 'etatTenace' && m.op.verrou && m.op.etat.id === inst.id)?.src;
   if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
-  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 13 l.971
+  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 49 l.109
   const type = entreeDe('etats', inst.id, cat);
   if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
@@ -644,7 +628,7 @@ export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = cata
 }
 
 /** Blessures que la dépense d'un point de Détermination REND en retirant cet État (`EtatData.resolveHeals`,
- *  LDB 17 l.61) — EFFECTIVES : même plafond que le soin lui-même (`cappedHealAmount`, LDB 62 l.250). */
+ *  LDB 17 l.61) — EFFECTIVES : même plafond que le soin lui-même (`cappedHealAmount`, LDB 62 l.248). */
 export function soinDeDetermination(c: Combatant, conditionId: string, cat: Catalogue): number {
   exigerUnEtatCompte(conditionId, cat);
   return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0, cat);
@@ -655,7 +639,7 @@ const acteQuiLeve = (inst: ConditionInstance): import('./types').ConditionUnlock
   inst.unlockBy ?? (inst.finDeRencontre ? 'medicalAid' : undefined);
 
 /** Un acte `act` LÈVE-t-il un verrou d'État `unlockBy` (LDB 18) ? Le soin magique compte AUSSI comme Aide
- *  Médicale (LDB 18 l.311) → `magic` lève `medicalAid` ET `magic` ; sinon l'acte ne lève que son homonyme
+ *  Médicale (LDB 18 l.309) → `magic` lève `medicalAid` ET `magic` ; sinon l'acte ne lève que son homonyme
  *  (Aide Médicale ne lève pas un verrou de Chirurgie ; la Chirurgie ne lève pas un verrou magique). */
 function actLifts(unlockBy: import('./types').ConditionUnlock, act: import('./types').ConditionUnlock): boolean {
   return unlockBy === act || (act === 'magic' && unlockBy === 'medicalAid');
@@ -681,7 +665,7 @@ export function releaseConditionLocks(
   const choisi = critiqueId !== undefined ? critiqueId : (act === 'surgery'
     ? c.conditions.flatMap((inst) => inst.pionsLies ?? []).find((p) => p.unlockBy === act && p.critiqueId)?.critiqueId : undefined);
   for (const inst of [...inscriptible(c).conditions]) {
-    // « cannot be removed until » débloque (l.114), « only ... through » retire le seul pion visé (l.170+172).
+    // « cannot be removed until » débloque (l.115), « only ... through » retire le seul pion visé (l.170+172).
     const vises = inst.pionsLies?.filter((p) => p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi));
     if (vises?.length) {
       const retraits = new Set(vises.filter((p) => !p.deverrouillerSeulement));
@@ -695,7 +679,7 @@ export function releaseConditionLocks(
     delete inst.finDeRencontre;
     const avant = inst.value;
     const consequences: Applique = [];
-    retireEtat(c, inst.id, avant, 'natifs', consequences, cat); // LDB 18 l.53, l.308-311
+    retireEtat(c, inst.id, avant, 'natifs', consequences, cat); // LDB 18 l.53, l.306-309
     const apres = c.conditions.find((x) => x.id === inst.id)?.value ?? 0;
     sortie.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: apres - avant, verrouLeve: true }));
     sortie.push(...consequences);
@@ -720,14 +704,14 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  * RETRAIT d'État — `porSaSource` réservé à la réconciliation des États DÉRIVÉS : elle EST la source du
  * pion marqué, elle seule peut donc l'emporter. Tout autre retrait (sommeil, soin, Détermination,
  * dissipation) s'arrête à la part NATIVE du pion : un État qu'un fait passif toujours vivant porte ne
- * se retire pas à la main (`LDB 20 l.188` ; le fait le reposerait de toute façon à la réconciliation).
+ * se retire pas à la main (`LDB 20 l.182` ; le fait le reposerait de toute façon à la réconciliation).
  * Le VERROU (LDB 18) ne protège que des retraits NATIFS : un pion part avec sa source, verrouillé ou
  * non (#1695) — sinon il survivrait au fait qui le porte.
  *
  * Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
  * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`) ; au repos (`parLeRepos`), sans ceux qui portent
  * leur propre échéance, et aucun d'un État qu'un passif projeté rend tenace (op `etatTenace`), sauf `eprouve`, son
- * Test réussi. LSS 36 l.9 ; MDG 11 l.205
+ * Test réussi. LSS 36 l.9 ; MDG 53 l.62
  */
 export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus(), parLeRepos = false, eprouve = false): number {
   etatExige(name, cat);
@@ -737,19 +721,18 @@ export function pionsRetirables(c: Combatant, name: string, parSaSource = false,
   return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat, parLeRepos));
 }
 
-type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
 const aSaSuite = ({ rang: _rang, source: _source, magique: _magique, blesse: _blesse, regenerable: _regenerable, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
 
-/** Les exceptions que chaque Trait oppose aux Dégâts d'un État (`etatSansDegats`), par id de Trait. VDM 13 l.510 */
+/** Les exceptions que chaque Trait oppose aux Dégâts d'un État (`etatSansDegats`), par id de Trait. VDM 83 l.151 */
 const exceptionsDesTraits = memoParIdentite((cat: Catalogue) => {
   const parTrait = new Map<string, NonNullable<NonNullable<EntreeDuDataset<'traits'>['capabilities']>['etatSansDegats']>>();
   for (const { id, capabilities } of collectionDuCatalogue('traits', cat)) if (capabilities?.etatSansDegats) parTrait.set(id, capabilities.etatSansDegats);
   return parTrait;
 });
 
-/** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 13 l.510 */
+/** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 83 l.151 */
 export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c.traits ?? [])
   .flatMap((x) => exceptionsDesTraits(cat).get(x.id) ?? [])
   .find((x) => x.etat.id === id && effectiveTalents(c, cat).some((y) => y.talentId === x.talent.id));
@@ -757,7 +740,7 @@ export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c
 /** Les pions de l'État `id` de `c` qui lui infligent leurs Dégâts : aucun sous l'Immunité à leur Type
  *  (`degatsDeLEtatIgnores`) ; les seuls marqués `blesse` sous une exception (`exceptionDeLEtat`), les seuls `magique` quand
  *  il ne subit que les attaques magiques ; sinon tous. Lu par le déclenchement des effets d'État, l'op `wounds` d'un État,
- *  l'entretien hors combat et l'IA. LDB 85 l.134, l.174 ; VDM 13 l.510 */
+ *  l'entretien hors combat et l'IA. LDB 85 l.134, l.174 ; VDM 83 l.151 */
 export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): number {
   const inst = c.conditions?.find((x) => x.id === id);
   if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
@@ -768,7 +751,7 @@ export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): numb
   return epargne || nullifie ? inst.pionsLies?.filter((p) => (!epargne || p.blesse) && (!nullifie || p.magique)).length ?? 0 : inst.value ?? 1;
 }
 
-/** Deux provenances sont-elles la même, préparation et lanceur compris ? MSRC 04 l.77-93 ; EDOC 13 l.443 */
+/** Deux provenances sont-elles la même, préparation et lanceur compris ? MSRC 09 l.7-23 ; EDOC 104 l.52 */
 const memeProvenance = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
   !!a && !!b && a.kind === b.kind && a.id === b.id && a.preparation === b.preparation && a.lancer?.parId === b.lancer?.parId;
 
@@ -803,7 +786,7 @@ function ajouterLePion(inst: ConditionInstance): PionLie {
 }
 
 /** Le pion d'un État non cumulable n'est dû à sa `source` que s'il l'a posé seul : une autre cause qui le
- *  `partage`, ou le même Sort d'un autre lanceur, le garde. LDB 16 l.115 ; CRB 040 l.7 ; LDB 46 l.119 */
+ *  `partage`, ou le même Sort d'un autre lanceur, le garde. LDB 16 l.115 ; CRB 040 l.7 ; LDB 46 l.122 */
 function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean, regenerable?: string): void {
   const lien = inst.pionsLies?.find((p) => p.rang === 1);
   if (partage && lien?.regenerable !== regenerable) delete lien?.regenerable;
@@ -816,7 +799,7 @@ function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefi
 /** Le pion `p` résiste-t-il à un retrait ? Une échéance tient seule un pion de Blessure critique, et tout pion au repos.
  *  CRB 038 l.111-117 ; CRB 028 l.214 ; CRB 042 l.93-95 */
 function protege(p: PionLie, c: Combatant, cat: Catalogue, parLeRepos: boolean): boolean {
-  return (p.jusquA != null && (parLeRepos || p.critiqueId != null)) || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
+  return (aUneDureeDHorloge(p) && (parLeRepos || p.critiqueId != null)) || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
 }
 
 function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue, parLeRepos = false): number {
@@ -875,7 +858,7 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
 }
 
 /** Retire de `c` les pions liés que `vise` désigne dans leur État, sans toucher leurs voisins, chaque retrait dit par son fait,
- *  `tous` quand l'État sort tout entier. CRB 038 l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
+ *  `tous` quand l'État sort tout entier. CRB 038 l.117+155 ; LDB 62 l.256 ; CRB 086 l.238 */
 export function retirerLesPions(c: Combatant, vise: (p: PionLie, inst: ConditionInstance) => boolean, journal: Applique, cat: Catalogue): void {
   for (const inst of [...c.conditions]) {
     const vises = new Set(inst.pionsLies?.filter((p) => vise(p, inst)));
@@ -892,13 +875,17 @@ export function retirerLesPionsRegeneres(c: Combatant, occurrence: string, journ
   retirerLesPions(c, (p) => p.regenerable === occurrence, journal, cat);
 }
 
-/** L'arme d'uid `uid` tient-elle un pion d'un des `combattants` ? LDB 62 l.258 ; CRB 086 l.238 */
+/** L'arme d'uid `uid` tient-elle un pion d'un des `combattants` ? LDB 62 l.256 ; CRB 086 l.238 */
 export function armeTientUnPion(combattants: readonly Combatant[], uid: string): boolean {
   return combattants.some((c) => c.conditions.some((x) => x.pionsLies?.some((p) => p.armeQuiEntrave === uid)));
 }
 
-/** Un pion lié dont l'échéance d'horloge est atteinte à la minute `a`. */
-export const pionLieEchu = (a: number) => (p: PionLie): boolean => p.jusquA != null && p.jusquA <= a;
+/** Date à la minute `depuis` les durées d'horloge que `c` a reçues sans l'heure (`minutesADater`) ; rend s'il en portait une. */
+export function daterLesDurees(c: Combatant, depuis: number): boolean {
+  if (!c.conditions.some(attendSaDate)) return false;
+  for (const x of inscriptible(c).conditions) daterLInstance(x, depuis);
+  return true;
+}
 
 /** Retire les pions dont l’échéance individuelle est atteinte à la minute donnée. */
 export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat: Catalogue = catalogueDuProcessus()): void {
@@ -912,7 +899,7 @@ type PorteeDuRetrait = 'natifs' | 'parLeRepos' | 'parLeReposEprouve' | 'verrouCo
 
 const auRepos = (portee: PorteeDuRetrait): boolean => portee === 'parLeRepos' || portee === 'parLeReposEprouve';
 
-function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue, ctx?: OpsCtx): void {
+function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
   const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat, auRepos(portee), portee === 'parLeReposEprouve'));
   if (!existing) return;
@@ -926,29 +913,34 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
     const sansSonEtat = (e: ActiveEffect) => e.tantQueEtat === name && !e.flowAtExpiry;
     if (c.activeEffects?.some(sansSonEtat)) c.activeEffects = c.activeEffects.filter((e) => !sansSonEtat(e)); // CRB 070 l.448
     const sansSuite = portee === 'parSaSource' && existing.derivedFrom?.sansSuite;
-    sortirEtats(c, [name], avant, () => !sansSuite, a, cat, ctx);
+    sortirEtats(c, [name], avant, () => !sansSuite, a, cat);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
-  // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
+  // est GUÉRIE (LDB 18 l.302) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
   a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
-/** Les ops que joue la sortie de `id` sur un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
- *  la pose dont l'`unlessCondition` est portée. #4993 */
+/** Les ops que joue la sortie de `id` sur un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, dont chaque
+ *  pose juge sur `portes` son `unlessCondition`. #4993 */
 function opsDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue): GameOp[] {
-  return (entreeDe('etats', id, cat)?.aLaSortie ?? []).filter((o) => !(o.op === 'condition' && o.unlessCondition && portes.has(o.unlessCondition.id)));
+  const ops: readonly GameOp[] = entreeDe('etats', id, cat)?.aLaSortie ?? [];
+  return ops.flatMap((o): GameOp[] => {
+    if (o.op !== 'condition' || !o.unlessCondition) return [o];
+    const { unlessCondition, ...pose } = o;
+    return portes.has(unlessCondition.id) ? [] : [pose];
+  });
 }
 
-/** Aucun objet ne naît d'une sortie jouée hors de tout contexte d'op. */
-const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : une op qui crée un objet exige le contexte de son retrait'); };
+/** Aucun objet ne naît d'une sortie d'État : le schéma d'`EtatData.aLaSortie` refuse l'op qui en forge un (`estOpQuiForge`). #5101 */
+const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : aucune op n’y crée d’objet'); };
 
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
  *  conséquence que chacun déclare (`opsDeSortie`) est jouée (`applyOps`), ses faits émis dans `a`, hors la pose que `garde`
- *  refuse au porteur ; `ctx` : l'op qui retire et son heure, sans laquelle une pose reste sans échéance.
- *  LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11 ; TT 04 l.221. */
-function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue, ctx?: OpsCtx): void {
+ *  refuse au porteur ; la durée d'horloge d'une pose attend la prochaine avance (`daterLesDurees`).
+ *  LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11 ; TT 04 l.221. */
+function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
   for (const id of ids) {
-    // Main ensanglantée (AA 07 l.117) : les gates de main (op `handGate`) durent « tant que vous êtes sous
+    // Main ensanglantée (AA 46 l.49) : les gates de main (op `handGate`) durent « tant que vous êtes sous
     // l'effet de cet État ».
     if (id === COND.hemorragique) {
       delete c.handGates;
@@ -956,13 +948,8 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
     }
     if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
     for (const op of opsDeSortie(id, portesAvant, cat)) {
-      if (op.op === 'condition') {
-        if (!garde({ id: op.id.id, value: 1 })) continue;
-        if (ctx?.now === undefined) { a.push(...poserLEtat(c, op.id.id, 1, cat, { auteur: null, ...(etatReserveALaMagie(c, id, cat) && { pose: { magique: true } }) })); continue; }
-      }
-      a.push(...applyOps(c, [op], {
-        idNeuf: ctx?.idNeuf ?? SANS_FABRIQUE, resolveTrapping: ctx?.resolveTrapping, now: ctx?.now, auteurId: null, source: { kind: 'etat', id }, catalogue: cat,
-      }));
+      if (op.op === 'condition' && !garde({ id: op.id.id, value: 1 })) continue;
+      a.push(...applyOps(c, [op], { idNeuf: SANS_FABRIQUE, auteurId: null, source: { kind: 'etat', id }, catalogue: cat }));
     }
   }
 }
@@ -986,12 +973,12 @@ export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boo
   return [...faits.map((f) => entreeDeFait(c, { ...f, tous: true })), ...suites];
 }
 
-/** Un Trait de `c` réserve-t-il l'État `id` aux sources magiques (`etatsDeSourceMagique`) ? VDM 13 l.514 */
+/** Un Trait de `c` réserve-t-il l'État `id` aux sources magiques (`etatsDeSourceMagique`) ? VDM 83 l.155 */
 export const etatReserveALaMagie = (c: Combatant, id: string, cat: Catalogue): boolean =>
   (c.traits ?? []).some((x) => entreeDe('traits', x.id, cat)?.capabilities?.etatsDeSourceMagique?.some((e) => e === id));
 
 /** `entite` est-elle un mal que `c` ne porte que de magie : une maladie, un symptôme, un État réservé
- *  (`etatReserveALaMagie`) ? Ses suites en viennent aussi. VDM 13 l.514, l.518 */
+ *  (`etatReserveALaMagie`) ? Ses suites en viennent aussi. VDM 83 l.155, l.159 */
 export const suiteDUnMalMagique = (c: Combatant, entite: EffectSource | undefined, cat: Catalogue): boolean =>
   entite?.kind === 'maladie' || entite?.kind === 'symptome' || (entite?.kind === 'etat' && etatReserveALaMagie(c, entite.id, cat));
 
@@ -1006,7 +993,7 @@ export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
 }
 
 /** `c` est-il immunisé à l'État `id` : un objet, qui n'en subit aucun (`isObjet`), une op `conditionWard` de ses ops passives (`opsPassivesDe`), ou une armure complète qui résiste
- *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.571, l.685 ; AA 06 l.519 */
+ *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.80 ; EERC 008 l.41 ; ZI 47 l.137, l.247 ; AA 40 l.57 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
   return isObjet(c) || etatEcarteParLArmure(c, id, undefined, cat) || opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
 }
@@ -1014,7 +1001,7 @@ export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolea
 /** La pose de `n` pions de `id` sur `c` : son fait, l'élan que la pose fait perdre, puis ses suites, à la `source` de
  *  `m` ; sur un porteur immunisé (`immuniseALEtat`) ou qui réserve l'État à la magie (`etatReserveALaMagie`), rien que la
  *  raison du refus (`entreeDeSansObjet`). Un État qui peut mettre hors de combat (`ETATS_A_AUTEUR`), ou lu d'une donnée,
- *  nomme son auteur. #5347 ; LDB 16 l.7 ; CRB 042 l.55 ; VDM 13 l.514 ; #7465 */
+ *  nomme son auteur. #5347 ; LDB 16 l.7 ; CRB 042 l.55 ; VDM 83 l.155 ; #7465 */
 export function poserLEtat<N extends string>(
   c: Combatant, id: N, n: number, cat: Catalogue,
   ...[m]: [N] extends [EtatSansAuteur<N>] ? [m?: ModalitesDePose] : [m: ModalitesDePose & { auteur: string | null }]
@@ -1038,11 +1025,10 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
 /** Le retrait de `n` pions de l'État `id` de `c`, ou de tous (`'tous'`), à la `portee` du retrait : son fait, à la
  *  `source` qui le cause, puis les suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. Le premier
  *  retrait d'un État au retrait différé (`retraitDiffere`) n'ôte rien et consomme le différé. Les États de `c` déclarés
- *  retirés avec `id` (`EtatData.retireAvec`) partent tout entiers au même geste, que `c` porte `id` ou non. `ctx` : le contexte
- *  de l'op qui retire, que joue la sortie (`aLaSortie`).
+ *  retirés avec `id` (`EtatData.retireAvec`) partent tout entiers au même geste, que `c` porte `id` ou non.
  *  CRB 115 l.62 ; CRB 042 l.33 ; EER 084 l.77-85 */
 export function retirerLEtat(
-  c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs', ctx?: OpsCtx,
+  c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs',
 ): Applique {
   const avec = c.conditions.filter((x) => entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)).map((x) => x.id);
   const vises = [id, ...avec].filter((vise) => {
@@ -1055,7 +1041,7 @@ export function retirerLEtat(
   const faits = faitsDesPoses(c, vises, () => {
     for (const vise of vises) {
       const pions = ote(vise);
-      retireEtat(c, vise, pions === 'tous' ? pionsPortes(c, vise) : pions, portee, suites, cat, ctx);
+      retireEtat(c, vise, pions === 'tous' ? pionsPortes(c, vise) : pions, portee, suites, cat);
     }
   });
   return [...faits.map((f) => entreeDeFait(c, ote(f.id) === 'tous' && !porteEtat(c, f.id) ? { ...f, tous: true } : f, source)), ...suites];
@@ -1079,7 +1065,7 @@ export function hasCondition(c: PorteurDEtats, name: string, cat: Catalogue = ca
 
 /** Pions de l'État `name` POSÉS par la réconciliation d'un canal passif (`ConditionInstance.derivedFrom`).
  *  Lu par les sites qui doivent laisser ces pions-là en place (le sommeil ne dissipe pas un Exténué que
- *  le Malaise porte, LDB 20 l.188 : « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie »). */
+ *  le Malaise porte, LDB 20 l.182 : « dont vous ne pourrez vous défaire qu'une fois votre maladie guérie »). */
 export function derivedStacks(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): number {
   exigerUnEtatCompte(name, cat);
   return c.conditions.find((x) => x.id === name)?.derivedFrom?.stacks ?? 0;
@@ -1118,7 +1104,7 @@ export function fenetreDetermination(c: Combatant, conditionId: string, now: num
  * RAISON pour laquelle un Point de Détermination ne peut RIEN sur cet État — `undefined` = la dépense est ouverte.
  * Consommée par le store ET par l'UI (l'affordance porte sa raison au survol). Le verrou de l'État
  * (`raisonVerrouEtat`), sauf dépense `verrouCompris`, puis la fenêtre `'none'` du retrait (`fenetreDuRetrait`). LDB 17 l.61 ;
- * LDB 16 l.117 ; LDB 20 l.188 ; CRB 042 l.33, l.137
+ * LDB 16 l.117 ; LDB 20 l.182 ; CRB 042 l.33, l.137
  */
 export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const inst = c.conditions.find((x) => x.id === conditionId);
@@ -1172,7 +1158,7 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * comblé par le cœur de la pose et du retrait (`poserEtat`, `retireEtat`) — jamais par une pose en aveugle.
  *
  * Ce que la réconciliation NE touche PAS : les pions NON marqués (un Inconscient de KO à 0 PB,
- * LDB 16 l.113, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.170 — la fièvre qui redescend n'emporte que
+ * LDB 16 l.113, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.164 — la fièvre qui redescend n'emporte que
  * le sien). Un pion VERROUILLÉ (LDB 18) ne lui résiste PAS : le verrou arrête les retraits natifs, pas
  * la source qui l'a posé (#1695).
  *
@@ -1262,15 +1248,15 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
   return sortie;
 }
 
-/** `c` dort : son Inconscient porte une durée (`roundsLeft`/`untilTime`) et il a des Blessures. Lu par le réveil à
- *  l'attaque. LDB 47 l.269 ; LDB 72 l.18 */
+/** `c` dort : son Inconscient porte une durée (`aUneDuree`) et il a des Blessures. Lu par le réveil à
+ *  l'attaque. LDB 47 l.267 ; LDB 72 l.18 */
 export function isMagicallyAsleep(c: Combatant): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
+  return !!inc && aUneDuree(inc) && c.wounds.current > 0;
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace' | 'attaque'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
 type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string; readonly spec?: string }[]; psychTypes?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
@@ -1280,7 +1266,7 @@ type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' 
  *  à `menace`, et aux membres de l'un des Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte
  *  `psych`), porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif ; celui que borne `siVise` se
  *  lit au Contre-sort seul (`drContreLeSortQuiVise`).
- *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; HEPG 30 l.57 ; MSRC 04 l.128 ; RM 48 l.183 */
+ *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; HEPG 30 l.57 ; MSRC 10 l.35 ; RM 48 l.183 */
 export function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
   return !portee.siVise && (portee.skills == null || portee.skills.some((r) => ctx.skill !== undefined && refCouvre(r, ctx.skill)))
     && (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
@@ -1295,7 +1281,7 @@ export function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest,
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
   porteeDuTestMod({ skills: e.testModSkills, contexte: e.testModContexte, saufContexte: e.testModSaufContexte, siVise: e.testModSiVise, menace: e.testModMenace as MenaceId | undefined, psychTypes: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
-/** Les DR que `c` ajoute à son Contre-sort quand le Sort contré le vise (`testMod.siVise`), de ses passifs et de ses effets. VDM 05 l.269 */
+/** Les DR que `c` ajoute à son Contre-sort quand le Sort contré le vise (`testMod.siVise`), de ses passifs et de ses effets. VDM 33 l.39 */
 export const drContreLeSortQuiVise = (c: Combatant, cat: Catalogue): LigneDeDR[] => [
   ...effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModSiVise ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: cibleEnVue(effectRef(e)) }] : [])),
   ...passifsAvecLesTraits(c, cat).flatMap((m) => {
@@ -1312,7 +1298,7 @@ const viseLaCaracDuTest = (e: ActiveEffect, ctx: EtatTestCtx, cat: Catalogue): b
 /** Les modificateurs de DR que les effets hors d'une main (`testModDR`) et les passifs de `c` hors du
  *  pool des États (`testMod { unite: 'dr' }`) donnent au Test `ctx`, retenus ensemble sous leurs pools (`retenirParPool`),
  *  puis rendus à leur voie : ceux d'un pool et ceux d'un seul usage passent par celle des effets, que la ligne du jet
- *  compose avant son dé, seule à connaître l'autre partie et seule à garder ce que ce dé éteint. LDB 46 l.119 ; LDB 40 l.19 */
+ *  compose avant son dé, seule à connaître l'autre partie et seule à garder ce que ce dé éteint. LDB 46 l.122 ; LDB 40 l.19 */
 function drRetenus(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[], surReussite = false): Record<'effets' | 'passifs', LigneDeDR[]> {
   const retenus = retenirParPool([
     ...effetsAgissants(c).flatMap((e) => (!surReussite && e.testModDR && e.testModHand == null && viseLaCaracDuTest(e, ctx, cat) && effetDuTest(e, ctx, cat)
@@ -1328,12 +1314,12 @@ function drRetenus(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () =
 }
 
 /** Les passifs de `mods` qui donnent un DR au Test `ctx` fait parmi les `milieux`, hors du pool des États : ceux de toute
- *  issue, ou de la seule réussite (`surReussite`). LDB 46 l.119 ; ADE3 34 l.55 */
+ *  issue, ou de la seule réussite (`surReussite`). LDB 46 l.122 ; ADE3 34 l.55 */
 const drDeCesPassifs = (c: Combatant, mods: readonly PassiveMod[], ctx: EtatTestCtx, milieux: () => readonly string[], cat: Catalogue, surReussite = false): PassiveMod[] => mods.filter((m) =>
   m.op.op === 'testMod' && m.op.unite === 'dr' && !!m.op.surReussite === surReussite && m.kind !== 'etat' && etatScopeApplies(c, m.op, ctx, cat) && dansSonTerrain(m.op, milieux, cat));
 
 /** Les modificateurs de DR des effets actifs hors d'une main (`testModDR`) au Test `ctx`, bornés comme
- *  les `testMod` globaux (`effetDuTest`), les Sorts sous leur pool (`drRetenus`). LDB 46 l.119 ; CRB 070 l.51 ; CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
+ *  les `testMod` globaux (`effetDuTest`), les Sorts sous leur pool (`drRetenus`). LDB 46 l.122 ; CRB 070 l.51 ; CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
 export const drDesEffets = (c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] => drRetenus(c, ctx, cat, () => []).effets;
 
 /** Le `testMod` GLOBAL porté par UN effet actif — CRITÈRE UNIQUE. EXCLUT les mods char-QUALIFIÉS
@@ -1343,9 +1329,9 @@ function effectGlobalTestMod(e: ActiveEffect): number {
 }
 
 /** Lignes des `testMod` GLOBAUX d'effets actifs, et de ceux du corps, de l'équipement, des maladies et des passifs d'effet
- *  (`passiveGlobalTestParts`), chacun borné à ses Tests (`effetDuTest`, `etatScopeApplies`) et au nom de son émetteur : les Sorts entre eux (LDB 46 l.119) et une même
- *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
- *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 ; MSRC 16 l.146 ; ADE II 02 l.750 ; ADE II 04 l.483 */
+ *  (`passiveGlobalTestParts`), chacun borné à ses Tests (`effetDuTest`, `etatScopeApplies`) et au nom de son émetteur : les Sorts entre eux (LDB 46 l.122) et une même
+ *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.93).
+ *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 ; MSRC 56 l.9 ; ADE II 12 l.108 ; ADE II 21 l.481 */
 function lignesGlobalesDeTest(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
   const lignes: (ModLine & { pool?: string; lancement?: string })[] = effetsAgissants(c).filter((e) => effetDuTest(e, ctx, cat))
     .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: cibleEnVue(effectRef(e)), pool: effectPool(e, cat), lancement: e.lancement }));
@@ -1365,7 +1351,7 @@ function etatTestMods(c: Combatant, cat: Catalogue): { op: Extract<OpPassive, { 
 }
 
 /** Nombre d'États dont les pénalités de Test sont IGNORÉES (op `ignoreStatePenalties{count}` — « Les dames
- *  de L'Anguille », MDG 09 l.244 : « peut ignorer un État », UN seul au choix). Σ des effets actifs porteurs. */
+ *  de L'Anguille », MDG 41 l.93 : « peut ignorer un État », UN seul au choix). Σ des effets actifs porteurs. */
 function ignoredStatesCount(c: Combatant): number {
   return effetsAgissants(c).reduce((s, e) => s + (e.ignoreStatesCount ?? 0), 0);
 }
@@ -1397,7 +1383,7 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
 type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testMod' }>['unite']>, 'avantage' | 'cran'>;
 
 /** Les gagnants du pool des États au Test `ctx`, un par unité, les N États ignorés retirés de chaque unité
- *  (`dropWorst`, MDG 09 l.244), ceux qu'il ignore à ce Test (HEPG 46 l.72) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
+ *  (`dropWorst`, MDG 41 l.93), ceux qu'il ignore à ce Test (HEPG 46 l.72) ; rien sous `ignoreStatePenalties` (LDB 42). LDB 16 l.11, l.13 ; CRB 042 l.11, l.13 */
 function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Partial<Record<UniteDuPool, PoolCandidate>> {
   if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
@@ -1456,7 +1442,7 @@ function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États (`testMod { unite: 'dr' }` : objet porté, Trait,
  *  mutation, séquelle, maladie, effet durable, passif projeté par un autre porteur) donnent au Test `ctx` fait parmi les
  *  `milieux`, un par passif, au nom de ce qui l'octroie, dans son terrain s'il en a un (`dansSonTerrain`). Ils cumulent, sauf
- *  les Sorts (`drRetenus`) et les auras de Trait (`lignesDAura`). LDB 46 l.119 ; CRB 071 l.507 ; CRB 074 l.39 ; CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ;
+ *  les Sorts (`drRetenus`) et les auras de Trait (`lignesDAura`). LDB 46 l.122 ; CRB 071 l.507 ; CRB 074 l.39 ; CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ;
  *  CRB 115 l.11, l.96, l.292 ; `surReussite` : ceux de la seule réussite, Sorts compris. ADE3 34 l.55 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => [], surReussite = false): LigneDeDR[] {
   const projetes = drDeCesPassifs(c, c.passifsProjetes ?? [], ctx, milieux, cat, surReussite).filter((m) => !m.kind && !estAuraDeTrait(m)).map((m) => {
@@ -1490,7 +1476,7 @@ function apresLesCrans(atteinte: Difficulty, crans: number, jusqua: Difficulty |
 
 /** Les crans de Difficulté que les passifs de `c` (`testMod { unite: 'cran' }`, négatif = plus dur) ajoutent au Test `ctx`
  *  de Difficulté `difficulty`, un par passif, au nom de ce qui l'octroie : ce que l'échelon atteint (`easeDifficulty`) pèse
- *  de plus que le précédent dans la colonne du cœur. ADE II 04 l.160 ; LDB 12 l.92-94 ; CRB 024 l.67-75 */
+ *  de plus que le précédent dans la colonne du cœur. ADE II 21 l.160 ; LDB 12 l.92-94 ; CRB 024 l.67-75 */
 export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficulty, cat: Catalogue): (ModLine | LigneDeDR)[] {
   const coeur = coeurDeLaPartie(cat);
   let atteinte = difficulty;
@@ -1557,7 +1543,7 @@ export { effectRef } from './types';
  *  2. le POOL des passifs projetés (`lignesDAura`) : aura de trait (LDB 85 l.262, « une seule fois »), passage
  *     étroit (LSS 38 l.23) : la pire pénalité et le meilleur bonus ;
  *  3. les `testMod` globaux d'effet actif et de passif (`lignesGlobalesDeTest`) : une ligne PAR émetteur.
- * Les familles se SOMMENT entre elles (LDB 14 l.95).
+ * Les familles se SOMMENT entre elles (LDB 14 l.93).
  */
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   // Auras de combat (`passifsProjetes`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
@@ -1596,17 +1582,17 @@ export interface EtatTestCtx { skill?: RefDesignee; sense?: PairedSense; disease
   vsCulte?: string;
   /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
   psychGroups?: readonly string[];
-  /** L'id de l'autre partie du Test, son Statut et le monde, que lit une Condition `testMod.when`. VDM 08 l.548 ; ADE3 34 l.55 */
+  /** L'id de l'autre partie du Test, son Statut et le monde, que lit une Condition `testMod.when`. VDM 51 l.310 ; ADE3 34 l.55 */
   autrePartie?: string;
   vsStatus?: Status;
   /** La Compétence du Test auquel il s'oppose (`JetDeTest.competenceAdverse`). DSLF 024 l.27 */
   competenceAdverse?: string;
   monde?: ConditionCtx['monde'];
-  /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
+  /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1012-1016 */
   menace?: MenaceId;
   /** L'Activité dont il est le Test (`CadreDuTest.activite`). DSLF 117 l.20 */
   activite?: ActiviteDuTest;
-  /** L'État que la réussite du Test retire (`avecLeContexteDEtat`). LDB 48 l.353 */
+  /** L'État que la réussite du Test retire (`avecLeContexteDEtat`). LDB 48 l.351 */
   etat?: string;
   /** Le `testMod` d'usage `auChoix` que le porteur joue à ce Test ; tout autre s'y tait. PDTC 27 l.363 */
   joue?: GameOp }
@@ -1618,7 +1604,7 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 }
 
 /** La Caractéristique du Test `ctx` : celle qu'il nomme, sinon celle de sa Compétence. */
-const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill?.id, cat)?.characteristic;
+export const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill?.id, cat)?.characteristic;
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
  *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Déplacement (LDB 16 l.35, l.64). Contexte et Trait Psychologique
@@ -1667,7 +1653,7 @@ const issueDe = ({ plancher, reussite, echec }: Extract<GameOp, { op: 'issueDuTe
 
 /** Les issues que les passifs de `c` donnent à son jet `jet` (`issueDuTest`), hors celles qu'il choisit de jouer
  *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade ; `monde` : celui où il
- *  se jette, que lit leur Condition. LDB 43 l.162, l.204 ; VDM 09 l.361 */
+ *  se jette, que lit leur Condition. LDB 43 l.162, l.204 ; VDM 57 l.125 */
 export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, empoigne = false, monde?: () => ConditionCtx['monde']): LigneDeSource[] {
   const ctx = contexteDuJetDe(c, jet, cat, monde);
   if (!ctx) return [];
@@ -1678,7 +1664,7 @@ export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat:
   });
 }
 
-/** Le Test `jet` de `c` se jette-t-il deux fois, le moins bon dé gardé (op `deuxJets`). VDM 07 l.422 */
+/** Le Test `jet` de `c` se jette-t-il deux fois, le moins bon dé gardé (op `deuxJets`). VDM 45 l.187 */
 export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): boolean {
   const ctx = contexteDuJetDe(c, jet, cat);
   return !!ctx && passifsAvecLesTraits(c, cat).some(({ op }) => op.op === 'deuxJets' && porteeAtteinte(c, op, ctx, cat));
@@ -1686,7 +1672,7 @@ export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat
 
 /** Le meilleur passif d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, et la source qui l'y porte, de ce
  *  que le jet gagne avec un `testMod`, les Sorts sous leur pool, ou, faute d'un tel gain, de l'issue que donne un
- *  `issueDuTest` ; `null` sans l'un ni l'autre. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21, l.53 ; LDB 46 l.119 */
+ *  `issueDuTest` ; `null` sans l'un ni l'autre. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21, l.53 ; LDB 46 l.122 */
 export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue): { effet: ActiveEffect; source: LigneDeSource } | null {
   const ctx = contexteDuJetDe(c, jet, cat);
   if (!ctx) return null;
@@ -1710,7 +1696,7 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
 }
 
 /** Les effets de `cible` dont un `incomingAttackMod` ne sert qu'à la prochaine attaque qui la vise, et que celle de
- *  `attaquant` éteint, sous l'environnement `milieu` de la Scène. VDM 07 l.439 */
+ *  `attaquant` éteint, sous l'environnement `milieu` de la Scène. VDM 45 l.204 */
 export function prochainesAttaquesConsommees(cible: Combatant, attaquant: Combatant | null, mode: 'melee' | 'distance', milieu: EnvironnementDeScene | undefined, cat: Catalogue): ActiveEffect[] {
   return effetsAgissants(cible).filter((e) => e.passive?.some((o) => o.op === 'incomingAttackMod' && o.usage === 'prochain' && (o.mode === 'all' || o.mode === mode)
     && (!o.environments || (!!milieu && o.environments.includes(milieu))) && !(o.saufAttaquant && attaquant && hasCondition(attaquant, o.saufAttaquant.id, cat))));
@@ -1771,7 +1757,7 @@ export function testStatePenalty(c: Combatant, skill: RefDesignee | undefined = 
 
 /**
  * Avantage(s) GAGNÉ(s) par l'assaillant qui attaque `target` à la portée `attaque` — lu en DONNÉES (`passive`
- * `incomingAdvantage`, kind `etat`). LDB 14 l.204 ; LDB 16 l.13, l.125.
+ * `incomingAdvantage`, kind `etat`). LDB 14 l.202 ; LDB 16 l.13, l.125.
  * Non-cumul : le MEILLEUR seul. ≠ bonus de TOUCHE (`incomingAttackLines`).
  */
 export function incomingAdvantage(target: Combatant, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus()): number {
@@ -1797,16 +1783,18 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   noAction: NomDeDonnee | undefined; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; rampe: boolean;
   interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];
   augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean; ambitions: ReadonlySet<string>;
-  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean; armureInterdite: NomDeDonnee | undefined;
+  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean; armuresInterdites: readonly { lieux?: readonly HitLocation[]; source: NomDeDonnee }[];
+  indesarmable: boolean;
 } {
   let noAction: NomDeDonnee | undefined; let rampe = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Map<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>();
   const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
   let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
-  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false; let armureInterdite: NomDeDonnee | undefined;
-  const apply = (g: GatingDeStatut | undefined, nom: string): void => {
+  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false; let indesarmable = false;
+  const armuresInterdites: { lieux?: readonly HitLocation[]; source: NomDeDonnee }[] = [];
+  const apply = (g: GatingDeStatut | undefined, nom: () => string): void => {
     if (!g) return;
-    const source = dataLabel(nom);
+    const source = dataLabel(nom());
     if (g.action === 'none') noAction ??= source;
     if (g.movement === 'crawl') rampe = true;
     if (g.cannotDefend && cannotDefend !== true) cannotDefend = g.cannotDefend === true || [...(cannotDefend || []), ...g.cannotDefend];
@@ -1820,16 +1808,17 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     for (const id of g.ambitions ?? []) ambitions.add(id);
     if (g.elan) elanIntransmissible ??= source;
     if (g.gratuites) gratuitesPerdues = true;
-    if (g.armure) armureInterdite ??= source;
+    if (g.armure) armuresInterdites.push({ ...(g.armure === 'interdite' ? {} : { lieux: g.armure }), source });
+    if (g.desarmement) indesarmable = true;
   };
-  for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
-  for (const p of afflictionsDe(c, cat)) if (isPsychAfflictionActive(p, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
-  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.sauf ? { ...m.op.gating, interdit: undefined } : m.op.gating, passivePartLine(m, 0, cat).label);
-  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues, armureInterdite };
+  for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, () => libelleDeRef('etats', { id: cond.id }, undefined, cat));
+  for (const p of afflictionsDe(c, cat)) if (isPsychAfflictionActive(p, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, () => libelleDeRef('psychologies', { id: p.type }, undefined, cat));
+  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.sauf ? { ...m.op.gating, interdit: undefined } : m.op.gating, () => passivePartLine(m, 0, cat).label);
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues, armuresInterdites, indesarmable };
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
- *  l'impose. AA 06 l.531 ; PDTC 27 l.15 ; VDM 08 l.345-346 */
+ *  l'impose. AA 40 l.69 ; PDTC 27 l.15 ; VDM 51 l.107-108 */
 export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined; sort: string | undefined }[] {
   return passifsSubis(c, cat).flatMap((m) => {
     if (m.op.op !== 'tourImpose') return [];
@@ -1860,7 +1849,7 @@ export function cannotDefend(c: Combatant, cat: Catalogue, competence?: RefDesig
   return typeof interdit === 'boolean' ? interdit : !!competence && interdit.some((r) => refCouvre(r, competence));
 }
 
-/** Le porteur perd le couvert de Structure, au tir comme au corps à corps : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 10 l.23 */
+/** Le porteur perd le couvert de Structure, au tir comme au corps à corps : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 76 l.15 */
 export function sansCouvertDeStructure(c: Combatant, cat: Catalogue): boolean {
   return conditionGating(c, cat).sansCouvertDeStructure;
 }
@@ -1904,14 +1893,14 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
 const suffocations = (c: Combatant): ActiveEffect[] => (c.activeEffects ?? []).filter((e) => e.suffocates);
 
 /** Le Round de `c` est-il déjà compté par la suffocation qu'il a reçue à la fin du précédent (`suffoquerDesLaPose`), sans autre qui
- *  l'étouffe ? VDM 09 l.300 */
+ *  l'étouffe ? VDM 57 l.64 */
 function roundDeSuffocationCompte(c: Combatant, cat: Catalogue): boolean {
   const comptees = suffocations(c).filter(({ duration }) => duration.scale === 'rounds' && duration.left <= 0);
   return comptees.length > 0 && !manqueDAir({ ...c, activeEffects: c.activeEffects!.filter((e) => !comptees.includes(e)) }, cat);
 }
 
 /** Joue `poser`, qui frappe les `corps` après le décompte du Round : la suffocation qu'ils y reçoivent compte ce Round pour son
- *  premier, et le joue s'ils respiraient encore ; qui n'en reçoit plus reprend son souffle. Rend leur journal. VDM 09 l.300 ; LDB 18 l.344-346 */
+ *  premier, et le joue s'ils respiraient encore ; qui n'en reçoit plus reprend son souffle. Rend leur journal. VDM 57 l.64 ; LDB 18 l.342-344 */
 export function suffoquerDesLaPose(corps: readonly Combatant[], cat: Catalogue, poser: () => void): { c: Combatant; journal: EntreeDuJournal[] }[] {
   const avant = corps.map((c) => ({ c, privees: suffocations(c), etouffe: manqueDAir(c, cat) }));
   poser();
@@ -1975,7 +1964,7 @@ export function endOfRound(
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
   // en données — etats.json hemorragique `effects: onRoundEnd → wounds {stacks:'self'}` (défaut : ignore
   // BE+PA), moins les pions que ses capacités ignorent (`pionsIgnores`), joué par fireConditionEffects.
-  // LDB 16 l.105 ; AA 07 l.7 ; CRB 042 l.55
+  // LDB 16 l.105 ; AA 42 l.7 ; CRB 042 l.55
   // Empoisonné : dégâts par-round (« 1 PB/pion, en ignorant les modificateurs ») MIGRÉS en DONNÉES —
   // `etats.json` empoisonne `effects: onRoundEnd → wounds {stacks:'self'}` (le défaut de `wounds` ignore
   // BE+PA), joués par `fireConditionEffects` au hook order-10. Le Test de Résistance qui élimine l'État
@@ -1998,7 +1987,7 @@ export function endOfRound(
       auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpell: e.spell, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId, regenerable: e.regenerable, ...crochets,
     }).forEach((l) => log.push(l));
   }
-  // LDB 18 l.344-346 ; CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
+  // LDB 18 l.342-344 ; CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
   if (!c.outOfRencontre && !roundDeSuffocationCompte(c, cat)) log.push(...suffocationTick(c, cat));
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
   // qu'avant (fin d'`endOfRound`, après les ops récurrentes). RNG-free.
@@ -2014,9 +2003,9 @@ export function effetActif(c: Pick<Combatant, 'activeEffects'>, effectId: string
 /** Retire d'un combattant les ActiveEffect satisfaisant `pred`, en RÉVERSANT proprement leurs octrois
  *  (traits/ressources/armes accordés, Traits psy suspendus) — EXACTEMENT comme l'expiration naturelle.
  *  SOURCE UNIQUE du retrait d'effets actifs : expiration en Rounds (`tickDurations`), horloge, et
- *  DISSIPATION (LDB 46 l.158-162, `engine/dispel`). Renvoie les effets retirés (pour le journal). La fin d'un symptôme
+ *  DISSIPATION (LDB 46 l.161-165, `engine/dispel`). Renvoie les effets retirés (pour le journal). La fin d'un symptôme
  *  octroyé à Test de fin (`aLaFin`) va à `finsDeSymptome`, comme à la guérison d'une maladie.
- *  Un effet retiré emporte les États qu'il PORTAIT (`ActiveEffect.passive`, #1695, LDB 48 l.495) : la
+ *  Un effet retiré emporte les États qu'il PORTAIT (`ActiveEffect.passive`, #1695, LDB 48 l.493) : la
  *  réconciliation clôt donc CE point unique, jamais chaque appelant. `recueil` reçoit ce qu'elle dit,
  *  lignes et faits, que l'appelant verse à son journal. */
 export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boolean, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): ActiveEffect[] {
@@ -2037,7 +2026,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   changerLesAfflictions(c, removed.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'psychDevient' ? [{ de: o.vers.id, vers: o.de.id }] : []))), cat); // RM 48 l.19
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
-  // LDB 20 l.163 ; CRB 039 l.197
+  // LDB 20 l.157 ; CRB 039 l.197
   const fins = removed.flatMap(({ grantedSymptom: g, source }) => (g && entreeDe('symptoms', g.symptom, cat)?.aLaFin ? [{ source: source ?? { kind: 'symptome' as const, id: g.symptom }, symptome: g.symptom }] : []));
   if (fins.length) c.finsDeSymptome = [...(c.finsDeSymptome ?? []), ...fins];
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
@@ -2069,7 +2058,7 @@ function amorcerLaMortParCritiques(c: Combatant, cat: Catalogue): void {
 
 /** Échéance des effets actifs de `c` : un effet échu (`echu`) dont le Sort source porte le « + » est GELÉ
  *  (`awaitingExtension`), les autres sont retirés (`removeActiveEffects`). Seule règle d'échéance, partagée par le
- *  décompte en Rounds (`tickDurations`) et la purge d'horloge. LDB 47 l.311 ; LRCC 23 l.107 */
+ *  décompte en Rounds (`tickDurations`) et la purge d'horloge. LDB 47 l.309 ; LRCC 23 l.107 */
 export function echoirLesEffets(
   c: Combatant, echu: (e: ActiveEffect) => boolean, recueil: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): { echus: ActiveEffect[]; geles: ActiveEffect[] } {
@@ -2085,7 +2074,7 @@ export const echuAHorloge = (a: number) => (e: ActiveEffect): boolean => e.durat
 
 /** Pose sur `c` les effets actifs `effets` d'un état sauvegardé, avec l'état qu'ils accordent et que seul l'effet
  *  reconstruit : Traits (`grantedTrait`, uid gardé), Traits psy accordés et suspendus, armes naturelles, Blessures
- *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.93 ; CRB 070 l.27 ; #6159 */
+ *  réconciliées. Réciproque de `removeActiveEffects`. LDB 46 l.96 ; CRB 070 l.27 ; #6159 */
 export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffect[], cat: Catalogue = catalogueDuProcessus()): void {
   c.activeEffects = structuredClone([...effets]);
   for (const e of c.activeEffects) delete e.indiceMod?.ecarts;
@@ -2105,7 +2094,7 @@ export function poseDeterminationCanceller(c: Combatant, duration: Duration, lab
   applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, a, cat);
 }
 
-/** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.311) ? Lookup
+/** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.309) ? Lookup
  *  PUR par `spell.spellId`/`sourceSpellId` (posés à l'incantation, cf. `OpsCtx.sourceSpell`/`sourceSpellId`).
  *  Sans sort source (effet non-magique) ou sort introuvable/sans marqueur → false. */
 export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -2115,7 +2104,7 @@ export function spellDurationPlusSource(e: ActiveEffect, cat: Catalogue = catalo
   return (d?.kind === 'rounds' || d?.kind === 'clock') && d.plus !== undefined;
 }
 
-/** Offre de prolongation d'UN Sort (LDB 47 l.311) : tous les effets GELÉS (`awaitingExtension`) qu'il a posés
+/** Offre de prolongation d'UN Sort (LDB 47 l.309) : tous les effets GELÉS (`awaitingExtension`) qu'il a posés
  *  sur ce porteur. Un Sort = (sort, lanceur), l'identité de `isFromSpell` ; `casterId` absent = effet sans
  *  `spell` (Prière), keyé par son seul `sourceSpellId`. */
 export interface ProlongationEnAttente {
@@ -2131,12 +2120,12 @@ function duSortDe(e: ActiveEffect, o: ProlongationEnAttente): boolean {
 }
 
 /** L'offre `o` est-elle due à la minute `a` : un effet gelé en Rounds l'est dès son gel, un effet d'horloge à son
- *  échéance (`echuAHorloge`). LDB 47 l.311 ; LRCC 23 l.107 */
+ *  échéance (`echuAHorloge`). LDB 47 l.309 ; LRCC 23 l.107 */
 export function prolongationDue(o: ProlongationEnAttente, a: number): boolean {
   return o.effets.some((e) => e.duration.scale !== 'clock' || echuAHorloge(a)(e));
 }
 
-/** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.311) — requête PURE
+/** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.309) — requête PURE
  *  pour le state layer (collecte de cascade héros / résolution PNJ). */
 export function pendingPlusExtensions(c: Combatant): ProlongationEnAttente[] {
   const offres: { sourceSpellId: string; casterId?: string; label: string; effets: ActiveEffect[] }[] = [];
@@ -2158,13 +2147,13 @@ export interface RetraitDEffets {
 }
 
 /** La fin de l'effet `e` que `c` ne porte plus : un effet actif ou un contrecoup d'incantation, et si la source de `e`
- *  tient encore `c` par un autre effet. MSRC 04 l.211 */
+ *  tient encore `c` par un autre effet. MSRC 10 l.113 */
 export function finDEffet(c: Combatant, e: Pick<ActiveEffect, 'label' | 'source' | 'sourceSpellId'>): EntreeDuJournal {
   const demeure = c.activeEffects?.some((x) => x !== e && memeSource(effectRef(x), effectRef(e)));
   return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: -1, ...(demeure ? { demeure } : {}) });
 }
 
-/** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test
+/** Résout l'offre de prolongation (LDB 47 l.309) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test
  *  réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
  *  que `removeActiveEffects` — traits/armes/ressources accordés repris). Fonction PARTAGÉE par la
  *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
@@ -2232,9 +2221,9 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const e of c.activeEffects) if (e.regimeDeRelance?.jouee) e.regimeDeRelance = { ...e.regimeDeRelance, jouee: undefined };
     // HEPG 42 l.111
     for (const e of c.activeEffects) if (e.degatsParRound) e.effects = e.effects?.map((x) => ({ ...x, flow: reecrireLesOps(x.flow, (o) => (o.op === 'wounds' ? { ...o, amount: { sum: [o.amount, e.degatsParRound!] } } : o)) }));
-    // AA 08 l.236
+    // AA 55 l.15
     for (const e of c.activeEffects) if (e.tantQue && e.duration.scale === 'rounds' && e.duration.left <= 0 && causeDure(c, e.tantQue)) e.duration = { scale: 'rounds', left: 1 };
-    // LDB 47 l.311 ; LRCC 23 l.107
+    // LDB 47 l.309 ; LRCC 23 l.107
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     echus = echoirLesEffets(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0, porte, cat).echus;
     for (const e of echus) log.push(finDEffet(c, e));
@@ -2252,7 +2241,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const x of inscriptible(c).conditions) if (x.roundsLeft != null && ecoule.etat(x)) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     differerReveilDuDormeur(c, echu, cat);
-    // EDOC 07 l.280, l.284
+    // EDOC 044 l.99, l.103
     for (const { id } of c.conditions.filter(echu)) {
       const etat = entreeDe('etats', id, cat);
       if (etat?.aLEcheance) echus.push({ label: etat.label, bonus: 0, duration: { scale: 'rounds', left: 0 }, source: { kind: 'etat', id }, flowAtExpiry: etat.aLEcheance });
@@ -2266,7 +2255,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const p of done) log.push(finDEffet(c, p));
     c.castPenalties = c.castPenalties.filter((p) => !(p.roundsLeft != null && p.roundsLeft <= 0));
   }
-  // Réserve de Focalisation aboutie (`roundsDeReserveAboutie`). LDB 46 l.130, l.136
+  // Réserve de Focalisation aboutie (`roundsDeReserveAboutie`). LDB 46 l.133, l.139
   if (!suspendu && c.focus?.roundsLeft != null) {
     if (c.focus.roundsLeft > 1) c.focus.roundsLeft -= 1;
     else {
@@ -2275,7 +2264,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     }
   }
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de
-  // Détermination de LDB 20 l.170 se referme ici, et l'État repart. Point d'appel de la frontière de
+  // Détermination de LDB 20 l.164 se referme ici, et l'État repart. Point d'appel de la frontière de
   // Round (`endOfRound` chaîne ici) ET de toute expiration en Rounds — jamais une copie de la logique.
   log.push(...syncDerivedConditions(c, cat));
   return { journal: log, echus };
@@ -2310,13 +2299,13 @@ function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalo
   else constaterDeces(c, { genre: 'hemorragie' }, auteur, sortie, cat);
 }
 
-/** Un dé d'agonie (`deDAgonie`) attend `c` à la fin du Round. AA 07 l.7 ; LDB 16 l.105 ; #2915 */
+/** Un dé d'agonie (`deDAgonie`) attend `c` à la fin du Round. AA 42 l.7 ; LDB 16 l.105 ; #2915 */
 export function saigneAuRound(c: Readonly<Combatant>): boolean {
   return !c.dead && !c.outOfRencontre && !tempsSuspendu(c) && pionsPortes(c, COND.hemorragique) > 0 && porteEtat(c, COND.inconscient);
 }
 
 /** Le dé que l'agonie de `c` lui doit à la fin du Round, et le `seuil` jusqu'où il tue ; `undefined` s'il n'en doit aucun,
- *  sa mort immédiate comprise. LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55 */
+ *  sa mort immédiate comprise. LDB 16 l.105 ; AA 42 l.7 ; ISS 14 l.31 ; CRB 042 l.55 */
 export function deDAgonie(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): { spec: DiceSpec; seuil: number } | undefined {
   if (!saigneAuRound(c) || hemorragieImmediate(c, cat)) return undefined;
   const n = pionsPortes(c, COND.hemorragique);
@@ -2325,7 +2314,7 @@ export function deDAgonie(c: Readonly<Combatant>, cat: Catalogue = catalogueDuPr
 }
 
 /** Le dé d'agonie de `c` tombé à `de` contre `seuil` (`deDAgonie`) : la mort qu'il décide, laissée à l'appelant, sinon la
- *  coagulation ou la mort suspendue, qu'il applique et dit. LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55 */
+ *  coagulation ou la mort suspendue, qu'il applique et dit. LDB 16 l.105 ; AA 42 l.7 ; ISS 14 l.31 ; CRB 042 l.55 */
 export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Catalogue = catalogueDuProcessus()): { mort: boolean; applique: Applique } {
   const { regime } = regimeDesBlessures(cat);
   const coagulation = regime === 'crb' ? de === DE_DIX.sides : isDoubleRoll(de);
@@ -2340,32 +2329,34 @@ export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Ca
   };
 }
 
-/** LDB 18 l.42-46 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; MDG 13 l.654 ; MSRC 07 l.74 ; EDOC 07 l.334. */
+/** LDB 18 l.42-46 ; AA 45 l.43-45 ; CRB 038 l.96-98 ; MDG 70 l.5 ; MSRC 29 l.31 ; EDOC 047 l.25. */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isInanimate(c)) return false;
-  if (estUnHeros(c) ? c.important !== false : campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 07 l.67 ; MyEdO/game#5979
+  if (estUnHeros(c) ? c.important !== false : campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 45 l.45 ; MyEdO/game#5979
   const mode = regle('combat-mort-subite', cat);
   if (mode === 'off') return false;
   const { regime } = regimeDesBlessures(cat);
-  // AA 07 l.67 écarte le porteur des figurants. CRB 038 l.98 l'exclut même en mode « tous ».
+  // AA 45 l.45 écarte le porteur des figurants. CRB 038 l.98 l'exclut même en mode « tous ».
   const protegeParTalent = regime === 'crb' || (regime === 'aa' && mode === 'figurants');
   if (protegeParTalent && featureLevel(c, 'exclutMortSubite', cat) > 0) return false;
   return mode === 'tous' || regime === 'aa' || !c.important; // LDB 18 l.46
 }
 
-/** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 07 l.65). En
+/** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 45 l.43). En
  *  `ldb`, la sortie passe par le dépassement (LDB 18 l.46), qui pose l'Inconscient. */
 export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!c.wounds && c.wounds.current <= 0 && regimeDesBlessures(cat).regime === 'aa' && usesSuddenDeath(c, cat);
 }
 
 /** Terrassé : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B brisé à 0
- *  Blessure (EDO 11 l.89-95), ou objet INERTE détruit, que nulle Blessure n'abat, ou
+ *  Blessure (EDO 80 l.11-17), ou engin de siège à 0 Blessure (#1595), ou autre objet INERTE détruit, que nulle Blessure n'abat, ou
  *  créature dont un Trait porte `horsDeCombatAZero` à 0 Blessure (LDB 85 l.98 ; CRB 115 l.88, l.362). Un héros à 0 PB reste actif (À Terre) — pas
- *  terrassé (LDB 18 l.15). Une Structure ou une coque à 0 reste en jeu (AA 10 l.114, MDG 13 l.654, MSRC 07 l.74). */
+ *  terrassé (LDB 18 l.15). Une Structure ou une coque à 0 reste en jeu (AA 77 l.22, MDG 70 l.5, MSRC 29 l.31). */
 export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (c.dead || c.inert) return c.dead === true;
-  if (isVehicle(c)) return ETATS_HORS_DE_COMBAT.vehicule.some((id) => porteEtat(c, id)); // MDG 13 l.672 ; EER 014 l.109
+  if (c.dead) return true;
+  if (isVehicle(c)) return ETATS_HORS_DE_COMBAT.vehicule.some((id) => porteEtat(c, id)); // MDG 70 l.23 ; EER 014 l.109
+  if (isEngin(c)) return c.wounds.current <= 0;
+  if (c.inert) return false;
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
     || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362
@@ -2376,11 +2367,11 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return c.outOfRencontre === true || !!c.mortEnSuspens || estTerrasse(c, cat);
 }
 
-/** Nulle attaque ne peut prendre `c` pour cible : un Trait le dit, ou son temps est suspendu. VDM 09 l.433 ; ADE3 47 l.57 */
+/** Nulle attaque ne peut prendre `c` pour cible : un Trait le dit, ou son temps est suspendu. VDM 57 l.197 ; ADE3 47 l.57 */
 export const inattaquable = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c);
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
- *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 09 l.433 */
+ *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.197 */
 export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), pulsion: readonly Pick<Combatant, 'id'>[] = []): boolean {
   return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !inattaquable(cible, cat)
     && apercoit(x, cible, cat, 'adversaire');
@@ -2388,7 +2379,7 @@ export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalo
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`) ou à 0 Blessure, `auteur` en est
  *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas, et `source`, à 0 Blessure, en est la
- *  cause (`reduitAZero`). #5347 ; #5578 ; EDOC 13 l.443 */
+ *  cause (`reduitAZero`). #5347 ; #5578 ; EDOC 104 l.52 */
 export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus(), { cause, source }: { cause?: 'maladresseDeSoin'; source?: EffectSource } = {}): T {
   const avant = isOutOfAction(c, cat);
   const pb = c.wounds?.current;
@@ -2396,7 +2387,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
   if (pb != null && c.wounds.current < pb) delete c.soinJusqua; // LDB 43 l.20
   // CRB 038 l.31. Toute perte effective expose une fois dans la journée, même sans Critique.
   if (pb != null && c.wounds.current < pb && !isInanimate(c) && plaiesOuvertesActives(cat)
-    && !traitCapability(c.traits, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 13 l.518
+    && !traitCapability(c.traits, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 83 l.159
   // CRB 038 l.17. Les coups et les pertes hors attaque passent tous par la bascule.
   // Une scène ou un combat sans perte ne rend pas un jet déjà consommé.
   if (!cause && pb != null && c.wounds.current < pb && !c.perteDePBDansLaRencontre && regimeDesBlessures(cat).regime === 'crb') {
@@ -2434,14 +2425,14 @@ export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteu
 /** `c` a-t-il quitté la rencontre debout : en fuyant, ou à la poursuite de qui fuyait ? LDB 15 l.88-94 ; CRB 032 l.79-126 */
 export const partiDebout = (c: Pick<Combatant, 'exitReason'>): boolean => c.exitReason === 'fuite' || c.exitReason === 'poursuite';
 
-/** `c` est-il hors du jeu pour un temps (op `retirerDuJeu`) ? VDM 09 l.382 */
+/** `c` est-il hors du jeu pour un temps (op `retirerDuJeu`) ? VDM 57 l.146 */
 export const absentDuMonde = (c: Pick<Combatant, 'exitReason'>): boolean => c.exitReason === 'horsDuMonde';
 
-/** `c`, hors du jeu, y revient-il en Rounds ou à la fin d'un tour : la rencontre l'attend. VDM 09 l.384-390 */
+/** `c`, hors du jeu, y revient-il en Rounds ou à la fin d'un tour : la rencontre l'attend. VDM 57 l.148-154 */
 export const reviendraDansLaRencontre = (c: Pick<Combatant, 'exitReason' | 'activeEffects'>): boolean =>
   absentDuMonde(c) && !!c.activeEffects?.some((e) => e.retireDuJeu && (e.duration.scale === 'rounds' || e.duration.scale === 'tours'));
 
-/** Le retour dans la rencontre de qui en était sorti vivant (`sortirDeLaRencontre`). MDG 13 l.672 ; LDB 15 l.94 */
+/** Le retour dans la rencontre de qui en était sorti vivant (`sortirDeLaRencontre`). MDG 70 l.23 ; LDB 15 l.94 */
 export function rentrerDansLaRencontre(c: Combatant): void {
   c.outOfRencontre = false;
   c.exitReason = undefined;
@@ -2453,7 +2444,7 @@ export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProc
   return bonus(effectiveChar(c, 'endurance', cat));
 }
 
-/** Condition de mort lente : LDB 18 l.34, l.346 */
+/** Condition de mort lente : LDB 18 l.34, l.344 */
 export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (c.dead || c.outOfRencontre || hasActiveFlag(c, 'mortSuspendue')) return false; // ISS 14 l.31
   if (c.suffocationCountdown != null && c.suffocationCountdown <= 0) return true;
@@ -2461,11 +2452,11 @@ export function inDeathCondition(c: Combatant, cat: Catalogue = catalogueDuProce
   return !!c.criticalWounds && aaDeathByCriticalCount(porteEtat(c, COND.inconscient), c.wounds.current, c.criticalWounds, limiteDeCritiques(c, cat));
 }
 
-/** La cause d'une mort lente (`inDeathCondition`). LDB 18 l.34, l.346 */
+/** La cause d'une mort lente (`inDeathCondition`). LDB 18 l.34, l.344 */
 export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre: 'agonie' | 'suffocation' }> =>
   (c.suffocationCountdown != null && c.suffocationCountdown <= 0 ? { genre: 'suffocation' } : { genre: 'agonie' });
 
-/** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.654 ; EW 19 l.122. */
+/** LDB 18 l.15 ; LDB 16 l.105 ; AA 42 l.5 ; AA 77 l.22 ; MDG 70 l.5 ; EW 19 l.122. */
 export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus(), source?: EffectSource): void {
   if (c.wounds.current > 0) return;
   if (isInanimate(c)) {
@@ -2503,14 +2494,14 @@ function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: () => v
 export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   if (!inc || isConditionLocked(inc, c, cat)) return;
-  if ((inc.roundsLeft != null || inc.untilTime != null) && regimeDesBlessures(cat).regime === 'crb') return;
+  if (aUneDuree(inc) && regimeDesBlessures(cat).regime === 'crb') return;
   a.push(...retirerLEtat(c, COND.inconscient, inc.value, cat, source));
 }
 
-/** Verrou de l'Inconscient d'un porteur d'Hémorragique : LDB 16 l.105 ; AA 07 l.7. */
+/** Verrou de l'Inconscient d'un porteur d'Hémorragique : LDB 16 l.105 ; AA 42 l.7. */
 const VERROU_DU_SAIGNEMENT: ConditionLocks = { lockedUntil: { kind: 'compare', subject: { who: 'target', etat: COND.hemorragique }, op: '==', value: 0 } };
 
-/** LDB 16 l.105 ; AA 07 l.5, l.7. */
+/** LDB 16 l.105 ; AA 42 l.5, l.7. */
 export function poserInconscientDeSaignement(c: Combatant, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): Applique {
   const crb = regimeDesBlessures(cat).regime === 'crb';
   if (crb && porteEtat(c, COND.inconscient)) return [];
@@ -2530,7 +2521,7 @@ export function oterLesBlessures(c: Combatant, n: number, auteur: string | null,
   return perdues;
 }
 
-/** Perte de Blessures : LDB 18 l.13, l.15 ; LDB 14 l.219 ; AA 11 l.44. Rend les PB réellement perdus et émet dans `a`,
+/** Perte de Blessures : LDB 18 l.13, l.15 ; LDB 14 l.217 ; AA 84 l.43. Rend les PB réellement perdus et émet dans `a`,
  *  dans l'ordre, le fait de Blessures de la perte réelle, celui de l'Avantage perdu, puis ceux des États posés à 0 PB.
  *  `mitigation` : ce que la perte a déduit ; `null` pour un coup d'arme, qui l'a déjà compté. `types` : ceux de ses Dégâts. Rien ne
  *  blesse, même par magie, qui nullifie tout sans exception (`incomingDamageNullified`). */
@@ -2538,10 +2529,10 @@ export function loseWounds(
   c: Combatant, amount: number, auteur: string | null, a: Applique, mitigation: MitigationDesBlessures | null,
   cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin', source?: SourceDuFait, types: readonly string[] = [],
 ): number {
-  if (amount <= 0 || c.wounds.current <= 0 || incomingDamageNullified(c, undefined, cat)) return 0; // VDM 11 l.509
+  if (amount <= 0 || c.wounds.current <= 0 || incomingDamageNullified(c, undefined, cat)) return 0; // VDM 69 l.271
   const perdues = oterLesBlessures(c, amount, auteur, types, cat, { cause, source: source?.entite });
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
-  const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat, auteur) : null; // LDB 14 l.219 ; CRB 037 l.17
+  const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat, auteur) : null; // LDB 14 l.217 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat, source?.entite);
   onWoundsLost?.(c, perdues, types);
@@ -2573,9 +2564,9 @@ export function inconscientAuSeuil(c: Readonly<Combatant>, avant: number, apres:
   return apres > limite && (avant <= limite || !porteEtat(c, COND.inconscient));
 }
 
-/** Upkeep de mort à la fin de `rounds` Rounds, émis dans `a` : LDB 18 l.15 ; LDB 16 l.115 ; MDG 13 l.654, l.672. */
+/** Upkeep de mort à la fin de `rounds` Rounds, émis dans `a` : LDB 18 l.15 ; LDB 16 l.115 ; MDG 70 l.5, l.23. */
 export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus(), rounds = 1): void {
-  if (c.dead || c.outOfRencontre || isInanimate(c) || tempsSuspendu(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.654, l.672
+  if (c.dead || c.outOfRencontre || isInanimate(c) || tempsSuspendu(c)) return; // #1595 c.6219992594 (S1) ; MDG 70 l.5, l.23
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     // CRB 038 l.9 et l.92

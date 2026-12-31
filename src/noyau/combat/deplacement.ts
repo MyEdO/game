@@ -6,7 +6,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
 import type { Combatant } from '../../engine/types';
-import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
@@ -121,7 +121,7 @@ export function activeHeroAttacker(get: Get): Combatant | null {
   return active && controlsCombatant(get(), active) && !!active.pos && active.weapons.length > 0 ? active : null;
 }
 
-/** Ligne de Vue d'un SORT (LDB 46 l.121 : « sauf indication contraire, vous devez toujours être
+/** Ligne de Vue d'un SORT (LDB 46 l.124 : « sauf indication contraire, vous devez toujours être
  *  capable de voir – par exemple, avoir en Ligne de vue – votre cible ») : BINAIRE — un Sort n'est
  *  pas un tir, aucune règle ne lui applique de malus de couvert → seul `.blocked` compte.
  *  Occupants ignorés (une créature ne bloque pas la vue, elle ne donne que du couvert — hors sorts). */
@@ -129,7 +129,7 @@ export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, to
   const { scene, battle } = get();
   if (!scene || !from.pos) return false;
   const cat = catalogueDu(get());
-  return !zonesVues(get(), from, true).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
+  return !zonesVues(get(), from, true).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle, scene }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
 }
 
 /** Rien de `cible` n'est-il dans la Ligne de Vue du corps de `from` (`pointVise`) ? */
@@ -144,7 +144,7 @@ const viseParUneZone = (s: JeuAvecCatalogue, from: Combatant, cible: Combatant):
   zonesVues(s, from, true).some((z) => casesCouvrent(z.tiles, cible, s.scene, catalogueDu(s)));
 
 /** `castSightBlocked` vers le point que `from` vise sur `cible`, par tous ses yeux (`yeuxDe`), bord fermé compris (`bordQuiSepare`), l'arme
- *  `arme` en main, ou vers une pièce que sa rune cache à ses ennemis (`pieceInvisible`). LDB 46 l.121 ; DPG 34 l.425 */
+ *  `arme` en main, ou vers une pièce que sa rune cache à ses ennemis (`pieceInvisible`). LDB 46 l.124 ; DPG 34 l.425 */
 export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combatant, arme?: string): boolean {
   const { battle } = get(), cat = catalogueDu(get());
   if (battle && motifDeSeparation(battle.combatants, from, cible, cat, arme)) return true;
@@ -152,7 +152,7 @@ export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combata
 }
 
 /** Ce que `lanceur` ne voit pas de `cible`, sa Ligne de Vue mise à part : il ne l'aperçoit pas (`apercoit`), ou sa case est au
- *  noir pour lui (`eclairagePourLePorteur`). LDB 46 l.121 */
+ *  noir pour lui (`eclairagePourLePorteur`). LDB 46 l.124 */
 export function sortSansVoirSaCible(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant): boolean {
   const cat = catalogueDu(s);
   return yeuxDe(s, lanceur, cat).every((x) => !apercoit(x, cible, cat)
@@ -299,7 +299,7 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
 }
 
-/** Ennemis SANS Ligne de Vue depuis le héros actif pour un SORT (LDB 46 l.121) — même grisage
+/** Ennemis SANS Ligne de Vue depuis le héros actif pour un SORT (LDB 46 l.124) — même grisage
  *  que le tir, mais indépendant de l'arme portée (mode incantation). */
 export function castOutOfSightTargetIds(get: Get): Set<string> {
   const battle = get().battle;
@@ -316,7 +316,7 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
 }
 
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode
- *  « Avantage de groupe » (AA 11 l.37 ; AA 13 l.74), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.591).
+ *  « Avantage de groupe » (AA 84 l.36 ; AA 86 l.71), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.589).
  *  LDB 15 l.47 ; CRB 035 l.47 */
 export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): FaitDAvantage | null {
   const foes = adversairesEngages({ active: mover, battle: get().battle! });
@@ -354,7 +354,7 @@ export function casesDuMouvement(scene: Scene, battle: BattleState, c: Combatant
   return enFuyant > libre ? porteeFiltree(reach, (k) => reach.get(k)! <= libre || fuitSonAdversaire(battle, c, tileFromKey(k), echelle)) : reach;
 }
 
-/** Les cases où la Fuite mène `mover` loin de `foe` (`metresDeFuite`). LDB 15 l.68 ; LDB 14 l.179 ; CRB 035 l.55 */
+/** Les cases où la Fuite mène `mover` loin de `foe` (`metresDeFuite`). LDB 15 l.68 ; LDB 14 l.177 ; CRB 035 l.55 */
 export function casesDeLaFuite(scene: Scene, battle: BattleState, mover: Combatant, foe: Combatant, cat: Catalogue): Map<string, number> {
   const geom = mountOf(battle, mover) ?? mover;
   return geom.pos && foe.pos
@@ -402,7 +402,7 @@ export const disparuDeLaRencontre = (c: Combatant): boolean => c.dead === true |
 /** L'attaque accordée `op` peut-elle viser `c` ? Celle qui va au vivant le plus proche frappe aussi qui gît hors de combat. TOS 21 l.25 */
 export const aPorteeDeFrappe = (c: Combatant, op: ReturnType<typeof opDeLaFrappe>, cat: Catalogue): boolean => (op?.versLePlusProche ? !disparuDeLaRencontre(c) : !isOutOfAction(c, cat));
 
-/** `c` fuit-il sans rien donner à ses adversaires (op `fuiteSansRiposte`) ? AA 06 l.507 */
+/** `c` fuit-il sans rien donner à ses adversaires (op `fuiteSansRiposte`) ? AA 40 l.45 */
 export const fuitSansRiposte = (c: Combatant, cat: Catalogue): boolean => opsDuPorteur(c, 'fuiteSansRiposte', cat).length > 0;
 
 /** Qui tient l'objet que désigne l'effet posé par le lancer de `impose` (`ActiveEffect.objetUid`) ; `undefined` sans lui. PDTC 27 l.15 */
@@ -438,14 +438,14 @@ export function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue):
 }
 
 /** Le Corps à corps « brut » (`testDeCombatBrut`) de `foe`, figé pour le Test opposé d'un Désengagement ou d'Au contact.
- *  LDB 15 l.49 ; LDB 62 l.176 */
+ *  LDB 15 l.49 ; LDB 62 l.174 */
 export function corpsACorpsFige(s: Parameters<typeof conditionsTenues>[0] & CatalogueDeLaPartie, foe: Combatant): { test: TestDesigne; aT: TestResult } {
   const { teste, ligne } = testDeCombatBrut(foe, 'melee', foe.weapons[0], s.catalogue);
   return { test: teste, aT: rollFrozenOpposedAttacker(foe, teste, 'intermediaire', conditionsTenues(s), s.catalogue, ligne) };
 }
 
 /** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` : le jet de `foe` figé à la construction
- *  (`corpsACorpsFige`), que `mover` doit remporter. LDB 62 l.176 ; LDB 12 l.160 ; LDB 14 l.215 */
+ *  (`corpsACorpsFige`), que `mover` doit remporter. LDB 62 l.174 ; LDB 12 l.160 ; LDB 14 l.213 */
 function etapeDAuContact(get: Get, passe: LaissezPasser, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   return monoStep({
@@ -457,21 +457,21 @@ function etapeDAuContact(get: Get, passe: LaissezPasser, mover: Combatant, foe: 
   }, cat);
 }
 
-/** Ouvre l'étape d'Au contact de `mover` contre `foe` (`etapeDAuContact`). LDB 62 l.176 */
+/** Ouvre l'étape d'Au contact de `mover` contre `foe` (`etapeDAuContact`). LDB 62 l.174 */
 export function startAuContact(get: Get, set: SetFn, passe: LaissezPasser, mover: Combatant, foe: Combatant): void {
   const step = etapeDAuContact(get, passe, mover, foe);
   if (step) ouvrirLEtape(get, set, step, tr('fenetre.auContact'));
 }
 
-/** Ancrage de regle des effets d'Empoignade (LDB 14 l.159-161) — entree `empoignade` de `regles.json`. */
+/** Ancrage de regle des effets d'Empoignade (LDB 14 l.157-159) — entree `empoignade` de `regles.json`. */
 export const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
 
-/** La Force « brute » de `c` au Test opposé d'Empoignade, à la valeur de sa Caractéristique. LDB 14 l.161 ; LDB 16 l.64 */
+/** La Force « brute » de `c` au Test opposé d'Empoignade, à la valeur de sa Caractéristique. LDB 14 l.159 ; LDB 16 l.64 */
 const ligneDeForceBrute = (c: Combatant, etat: EtatTestCtx, cat: Catalogue) =>
   ({ valeur: effectiveChar(c, 'force', cat), valeurEtrangere: true as const, surLaCible: baseTestModLines(c, 'force', etat, cat) });
 
 /** L'étape du Test opposé de Force d'Empoignade de `actor` contre `foe` : le jet de `foe` figé à la construction
- *  (`rollFrozenOpposedAttacker`), que `actor` doit remporter ; `membre`, la gratuite de Tentacule qui le paie. LDB 14 l.161 ;
+ *  (`rollFrozenOpposedAttacker`), que `actor` doit remporter ; `membre`, la gratuite de Tentacule qui le paie. LDB 14 l.159 ;
  *  LDB 12 l.160 ; LDB 16 l.64 ; LDB 85 l.405 */
 export function etapeDEmpoignade(get: Get, passe: LaissezPasser, actor: Combatant, foe: Combatant, membre: string | undefined): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
@@ -487,7 +487,7 @@ export function etapeDEmpoignade(get: Get, passe: LaissezPasser, actor: Combatan
 }
 
 /** Le choix d'ouverture de `actor` qui peut briser l'Empoignade avec `foe` (`voie`) : le Test, refusé faute de son prix
- *  (`refusDuPrixDeLEmpoignade`), ou briser ; par défaut la voie, briser quand le Test est refusé. LDB 14 l.161 ; LDB 85 l.405 */
+ *  (`refusDuPrixDeLEmpoignade`), ou briser ; par défaut la voie, briser quand le Test est refusé. LDB 14 l.159 ; LDB 85 l.405 */
 export function ouvertureDEmpoignade(get: Get, passe: LaissezPasser, actor: Combatant, foe: Combatant, membre: string | undefined, voie: 'briser' | 'tester'): BuiltCascadeStep | undefined {
   const refus = refusDuPrixDeLEmpoignade(get().scene, get().battle!, actor, foe, membre, get().catalogue);
   return choiceStep({
@@ -499,12 +499,12 @@ export function ouvertureDEmpoignade(get: Get, passe: LaissezPasser, actor: Comb
   });
 }
 
-/** Une victoire d'Empoignade (LDB 14 l.161) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
+/** Une victoire d'Empoignade (LDB 14 l.159) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
  *  `degats`/`empetrer` frappent l'adversaire — et rend ses faits, la Localisation des `degats` en tête. `issue` = celle du Test gagné (→ `ctx.issue`) ;
- *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.161). MUTE actor/foe ; ne touche NI
+ *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.159). MUTE actor/foe ; ne touche NI
  *  `battle` NI `pending`, que son appelant pose. */
 export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, issue: IssueDeTest, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(), crochets: Pick<OpsCtx, 'onPerteHorsCoup' | 'onLacher' | 'martyrDe'> = {}): Applique {
-  const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.163
+  const lieu = localisationTouchee(reverseRoll(forceRoll), foe, cat); // LDB 14 l.161
   const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], {
     ...crochets, idNeuf, caster: actor, auteurId: actor.id, issue, source: GRAPPLE_SOURCE, catalogue: cat,
     location: lieu, weapon: { ...unarmedWeapon(undefined, cat), bypass: 'all' }, jet: { roll: forceRoll, critical: false },
@@ -562,7 +562,7 @@ function briseFleeFilter(get: Get<JeuAvecCatalogue>, scene: Scene, battle: Battl
 }
 
 /** Où la monture Brisée de `cavalier`, qui partage son tour (`sansTourPropre`), l'emporte avec le Mouvement qui lui reste : hors de vue de
- *  l'adversaire si elle le peut, sinon au plus loin de lui, Engagée ou non ; aucune case quand rien ne vaut mieux que la sienne. AA 09 l.63 */
+ *  l'adversaire si elle le peut, sinon au plus loin de lui, Engagée ou non ; aucune case quand rien ne vaut mieux que la sienne. AA 67 l.48 */
 export function caseDeLaMontureEmportee(get: Get<JeuAvecCatalogue>, cavalier: Combatant): Pt | undefined {
   const { battle, scene } = get(), cat = catalogueDu(get());
   const monture = battle && mountOf(battle, cavalier);
@@ -725,11 +725,11 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   });
 }
 
-/** L'allégeance de `c` lui laisse-t-elle refuser un ordre ? VDM 08 l.548 ; DSLF 022 l.13 */
+/** L'allégeance de `c` lui laisse-t-elle refuser un ordre ? VDM 51 l.310 ; DSLF 022 l.13 */
 export const estPrudent = (c: Combatant): boolean => !!effetAgissant(c, 'allegeance')?.allegeance?.prudent;
 
 /** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou, devant tout
- *  `danger`, d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 08 l.548 ; DSLF 022 l.13 */
+ *  `danger`, d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 51 l.310 ; DSLF 022 l.13 */
 export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: { saut: true } | { chemin: readonly Pt[] } | { cible: Combatant }): RaisonDuRefus | null {
   if (!estPrudent(c)) return null;
   const s = get(), cat = catalogueDu(s);
@@ -759,7 +759,7 @@ export function retenuParLaPeur(
   const step = monoStep({
     id: idDansLaSequence(get, APPROCHE_KIND), kind: APPROCHE_KIND, label: tr('fenetre.approche'), actor: active,
     ligne: { test: { ...test, contexte: 'psych', psych: PSY.peur, psychGroups: groupesDesSources({ battle, sources }, craintes.map((s) => s.id), cat) } }, difficulty: test.difficulty,
-    contexte: 'psych', // ADE II 09 l.33
+    contexte: 'psych', // ADE II 34 l.11
     stake: stakeRef('flux', 'approche-test', undefined, cat),
     meta: { source: { kind: 'psychologie', id: PSY.peur }, sourcePsy: feared.id, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
     annulable: {},
@@ -776,7 +776,7 @@ export type AttackPlan =
   | { kind: 'bloque'; reason: RaisonDuRefus };
 
 /** Les cibles qu'un projectile de la volée peut toucher, la principale d'abord : elle, puis les adversaires du tireur à
- *  `radiusM` d'elle et dans sa Ligne de vue. ADE II 04 l.287 */
+ *  `radiusM` d'elle et dans sa Ligne de vue. ADE II 21 l.285 */
 export function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, radiusM: number): Combatant[] {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !attacker.pos || !principale.pos) return [];

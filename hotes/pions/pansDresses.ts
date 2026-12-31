@@ -2,6 +2,7 @@
  * LES PANS DRESSÉS DU PLATEAU (#5200) : ce qui se dresse entre deux points de l'écran, au ton de son flanc, la paroi qu'on escalade et le montant d'un plancher compris.
  */
 import { HAUTEUR_D_ARETE } from '../../src/geometry/iso';
+import { hash32 } from '../../src/lib/hash';
 import { hasard, melange } from '../kit/peinture';
 
 /** Le trait qui cerne chaque face du plateau et de ses décors. */
@@ -17,6 +18,14 @@ export const TONS: Record<Ton, (couleur: string) => string> = {
   clair: (c) => melange(c, '#000000', OMBRE_DU_FLANC.clair),
   ombre: (c) => melange(c, '#000000', OMBRE_DU_FLANC.ombre),
 };
+
+/** Une définition `<balise>` du plateau, de contenu `contenu` (ses attributs, puis « > » et son corps) : son id et son
+ *  élément. L'id se tire de tout ce contenu, puisque deux plateaux d'une même page (le fond d'un lieu sous l'écran de
+ *  combat) partagent l'espace des ids : deux définitions de même id y sont identiques. */
+export function definition(genre: string, balise: string, contenu: string): [id: string, element: string] {
+  const id = `plateau-${genre}-${hash32(genre, contenu).toString(36)}`;
+  return [id, `<${balise} id="${id}"${contenu}</${balise}>`];
+}
 
 export const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;
 

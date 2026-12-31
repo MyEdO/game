@@ -74,7 +74,7 @@ function combat(traits: Combatant['traits'], over: Partial<Combatant> = {}): Com
   return relu('t');
 }
 
-describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à ses touches (TT 10 l.153 ; ZI 03 l.75, l.77)', () => {
+describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à ses touches (TT 10 l.153 ; ZI 15 l.19)', () => {
   const vomir = (traits: Combatant['traits']) => {
     const troll = combat(traits);
     const def = attaqueDeCle(troll.traits!, 'vomissement', CAT)!.def;

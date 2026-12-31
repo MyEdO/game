@@ -143,7 +143,7 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: 'completes',
     // `psychImmune` : sous-liste marquée de `traits.json › capabilities.psychType`.
-    espace: { marqueurs: ['psychImmune'] },
+    espace: { marqueurs: ['psychImmune', 'targets'] },
   },
 );
 

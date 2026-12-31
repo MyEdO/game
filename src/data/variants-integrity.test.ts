@@ -28,6 +28,7 @@ import * as miscastDef from './schemas/defs/magie/miscast';
 import * as reglesDef from './schemas/defs/regles/regles';
 import * as qualitiesDef from './schemas/defs/objets/qualities';
 import * as etatsDef from './schemas/defs/combat/etats';
+import * as mutationsDef from './schemas/defs/sante/mutations';
 import * as optionsDef from './schemas/defs/regles/reglesOptionnelles';
 import * as psychologyDef from './schemas/defs/sante/psychology';
 import * as skillsDef from './schemas/defs/personnages/skills';
@@ -100,6 +101,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [characteristicsDef.file, [...characteristicsDef.cles]],
   [maladiesDef.file, [...maladiesDef.cles]],
   [symptomsDef.file, [...symptomsDef.cles]],
+  [mutationsDef.file, [...mutationsDef.cles]],
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
   [domainsDef.file, [...domainsDef.cles]],
@@ -268,7 +270,7 @@ function maxiLinesOf(chapitres: { texte: string }[]): Map<string, string> {
   for (const { texte } of chapitres) {
     let current: string | null = null;
     for (const line of texte.split('\n')) {
-      const head = /^#{3,4} \*\*(.+?)\*\*\s*$/.exec(line);
+      const head = /^#{3,4} (?:<span [^>]*><\/span>)?\*\*(.+?)\*\*\s*$/.exec(line);
       if (head) { current = head[1].toLocaleLowerCase('fr'); continue; } // le label est de l'AFFICHAGE : la casse ne porte rien
       const maxi = /^\*\*Maxi :\*\*\s*(.+?)\s*$/.exec(line);
       if (maxi && current) { out.set(current, maxi[1]); current = null; }
@@ -343,6 +345,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [characteristicsDef.file, characteristicsDef.VARIANT_RESOLVED_FIELDS],
   [maladiesDef.file, maladiesDef.VARIANT_RESOLVED_FIELDS],
   [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
+  [mutationsDef.file, mutationsDef.VARIANT_RESOLVED_FIELDS],
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
   [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],

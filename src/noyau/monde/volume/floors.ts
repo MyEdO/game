@@ -5,7 +5,7 @@
  * de terrain, et les VÉRITÉS DE SCÈNE (visible/surplomb/fantôme/surplomb plein). PUR et
  * projection-agnostique : géométrie en unités de GRILLE + MÈTRES (`GP`), aucune notion de caméra.
  */
-import { Scene, tileAt, tileCollapsed, wallEnds, type ArchitectureBody, type CellSide, type SceneDuVolume } from '../scene';
+import { Scene, structureIsDown, tileAt, tileCollapsed, wallEnds, type ArchitectureBody, type CellSide, type SceneDuVolume } from '../scene';
 import { METRES_PER_LEVEL } from '../relief';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { estAbsent, terrainBuilt, terrainMatiere, terrainPriority, terrainSolidHeightM, terrainWalkable } from '../terrain';
@@ -171,7 +171,7 @@ function aUneCase(c: { x: number; y: number }, [a, b]: readonly [{ x: number; y:
 /** MONTANTS des tabliers de la couche z (#3732), par case qui les porte (`x,y`). Un TABLIER est une case de surplomb
  *  (`overhangSupportZ`) qui n'est pas le toit d'un bloc plein (`capsSolid` : la masse le porte, aucun montant dans le
  *  tunnel d'une porte) ; une RIVE, une suite droite de ses arêtes donnant sur le vide. Un coin de rive est PORTÉ par un
- *  mur de la couche du dessous à une case au plus (façade sous le bord, encorbellement), par une case de la couche qui
+ *  mur debout de la couche du dessous à une case au plus (façade sous le bord, encorbellement), par une case de la couche qui
  *  n'est pas un tablier (sa paroi descend pleine) ou par un sol inférieur qui touche ce coin et monte jusqu'au dessous de
  *  la dalle (bloc plein, culée de pont). Chaque rive reçoit un montant à chacune de ses extrémités que rien ne porte, sauf
  *  dans un angle rentrant, que la dalle reprend au-delà (une trémie), puis un montant intermédiaire là où deux appuis
@@ -194,7 +194,7 @@ export function montantsDeLaCouche(scene: SceneDuVolume, z: number, cat: Catalog
     const [dx, dy] = NEIGHBOURS[side];
     return tabliers.has(`${x},${y}`) && estAbsent(tileAt(scene, x + dx, y + dy, z, cat), cat);
   };
-  const murs = (scene.walls ?? []).filter((m) => (m.z ?? 0) === z - 1).map(wallEnds);
+  const murs = (scene.walls ?? []).filter((m) => (m.z ?? 0) === z - 1 && !structureIsDown(scene, m)).map(wallEnds);
   const dessous = scene.layers.filter((l) => l.z < z).map((l) => l.z);
   const autour = (c: { x: number; y: number }): [number, number][] =>
     [[c.x - 0.5, c.y - 0.5], [c.x + 0.5, c.y - 0.5], [c.x - 0.5, c.y + 0.5], [c.x + 0.5, c.y + 0.5]];

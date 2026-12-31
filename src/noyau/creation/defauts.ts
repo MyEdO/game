@@ -93,7 +93,7 @@ function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   return premiere ? withCareer(d, premiere.id) : d;
 }
 
-/** Les Caractéristiques : les dix 2d10 tirés (LDB 05 l.337), les Augmentations de carrière réparties, le Destin. */
+/** Les Caractéristiques : les dix 2d10 tirés (LDB 06 l.21), les Augmentations de carrière réparties, le Destin. */
 function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (!draftSpecies(d, cat)) return d;
   if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) {
@@ -125,7 +125,7 @@ const aSpecialiser = (d: CreatorDraft, cible: 'talentDeCarriere' | AdresseDeCrea
 const octroiSansUtilisation = (d: CreatorDraft, famille: FamilleDAdresse, cat: Catalogue) =>
   utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, famille) && !d.specChoices[u.adresse])?.adresse;
 
-/** Le signe : le tirage accepté (ADE II 03 l.36), puis l'utilisation de chaque Talent qu'il octroie. ADE II 03 l.53 */
+/** Le signe : le tirage accepté (ADE II 18 l.9), puis l'utilisation de chaque Talent qu'il octroie. ADE II 18 l.26 */
 function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (!d.star) return { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
   const octroi = octroiSansUtilisation(d, 'signe', cat);
@@ -158,7 +158,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   const octroi = octroiSansUtilisation(cur, 'espece', cat);
   if (octroi) return aSpecialiser(cur, octroi);
 
-  // Les Talents tirés, puis l'utilisation de chacun. LDB 05 l.484 ; LDB 10 l.17
+  // Les Talents tirés, puis l'utilisation de chacun. LDB 06 l.168 ; LDB 10 l.17
   if (tiragesDeTalentAFaire(cur, cat).length) return { brouillon: cur, tirage: garanti(tirageOffert(cur, 'skills.talents', 'tirerLesTalents', cat), d.seed, 'tirage des Talents offert') };
   const [sansUtilisation] = tiragesSansUtilisation(cur, cat);
   if (sansUtilisation) return aSpecialiser(cur, sansUtilisation.adresse);
@@ -195,8 +195,8 @@ function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRem
   return ilManqueUnDe(d, 1, cat) ? { brouillon: d, tirage: tirerLaBourse() } : d;
 }
 
-/** Le nom : tiré à la banque de la race (LDB 05 l.590-633 ; ADE II 02 l.327) ; « Aventurier » sans banque. Puis la prédiction de
- *  sa mort, quand son Talent l'ouvre. LDB 10 l.315 ; CRB 021 l.203 */
+/** Le nom : tiré à la banque de la race (LDB 06 l.274-317 ; ADE II 08 l.226) ; « Aventurier » sans banque. Puis la prédiction de
+ *  sa mort, quand son Talent l'ouvre. LDB 10 l.313 ; CRB 021 l.203 */
 function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (d.label.trim()) {
     const tirage = tirageOffert(d, 'details', 'tirerLaDestinee', cat);

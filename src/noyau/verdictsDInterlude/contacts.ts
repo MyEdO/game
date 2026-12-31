@@ -33,7 +33,7 @@ export const coutDuContact = (sorte: IdDeSorteDeContact, cat: Catalogue): number
   return statusBudgetBrass(statut.tier, statut.standing);
 };
 
-/** Les identités qui s'empruntent sous `cat` : les Niveaux des Carrières offertes (`carriereOfferte`). DSLF 040 l.29 ; LDB 10 l.570 */
+/** Les identités qui s'empruntent sous `cat` : les Niveaux des Carrières offertes (`carriereOfferte`). DSLF 040 l.29 ; LDB 10 l.568 */
 export const identitesAEmprunter = (cat: Catalogue): NiveauDeCarriere[] =>
   collectionDuCatalogue('careers', cat).filter((c) => carriereOfferte(c, cat)).flatMap((c) => levelsForCareer(c.id, cat));
 

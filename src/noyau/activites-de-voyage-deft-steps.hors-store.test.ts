@@ -41,7 +41,7 @@ describe('le fourrage par DR (DSLF 118 l.7, l.17 ; DSLF 119 l.47)', () => {
     expect(['approvisionnement', 'pieger', 'chasser-et-pecher'].map(rendement)).toEqual([[0, 1, 3], [0, 1, 3], [0, 2, 6]]);
   });
 
-  it('la jungle de Lustrie et le campement gardent le rendement du livre de base (Lustria 83 l.76 ; LDB 09 l.554)', () => {
+  it('la jungle de Lustrie et le campement gardent le rendement du livre de base (Lustria 83 l.76 ; LDB 09 l.552)', () => {
     expect(['fourrager-en-jungle', 'pieger-en-jungle', 'chasser-en-jungle'].map(rendement)).toEqual([[1, 2, 4], [2, 4, 8], [2, 4, 8]]);
     expect([0, 1, 3].map((sl) => forageYield({ success: true, sl }, 'recherche', DSLF))).toEqual([1, 2, 4]);
   });
@@ -100,7 +100,7 @@ describe('le camp (DSLF 119 l.33)', () => {
     expect(recuperationAuCamp([], DSLF)).toBe('intermediaire');
   });
 
-  it('sans la règle, dormir dehors ne change pas le Test de récupération (LDB 18 l.296)', () => {
+  it('sans la règle, dormir dehors ne change pas le Test de récupération (LDB 18 l.294)', () => {
     expect(recuperationAuCamp([], EDOC)).toBeUndefined();
     const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     expect([testDeRecuperation(c, 1).difficulty, testDeRecuperation(c, 1, 'intermediaire').difficulty]).toEqual(['accessible', 'intermediaire']);

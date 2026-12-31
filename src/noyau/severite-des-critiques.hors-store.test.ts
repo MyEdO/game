@@ -1,6 +1,6 @@
 /**
  * Ce qu'un coup ajoute au Tableau des Critiques (`severiteDesCritiques`) : l'arme altérée par *Morsure du loup*, le Projectile
- * magique *Broyeur d'os*. PDTC 35 l.59 ; ADE II 02 ; HEPG 30 l.45 ; #7492
+ * magique *Broyeur d'os*. PDTC 35 l.57 ; ADE II 07-16 ; HEPG 30 l.45 ; #7492
  */
 import { beforeEach, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

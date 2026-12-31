@@ -28,7 +28,7 @@ function compter(ids: readonly string[], face: (id: string) => number, jauge = J
   return { etat, issues };
 }
 
-describe('le compte d’un facteur (MDG 15 l.85)', () => {
+describe('le compte d’un facteur (MDG 79 l.7)', () => {
   it('petit, moyen puis grand sacrifice : le grand seul', () => {
     const { etat, issues } = compter(['petit', 'moyen', 'grand'], () => 4);
     expect(issues).toEqual([5, 4, 4]);
@@ -59,7 +59,7 @@ describe('le compte d’un facteur (MDG 15 l.85)', () => {
   });
 });
 
-/** La jauge du banc, recalculée chaque semaine sur trois paliers à bouts ouverts. MDG 14 l.143, l.187-202 */
+/** La jauge du banc, recalculée chaque semaine sur trois paliers à bouts ouverts. MDG 74 l.13, l.56-71 */
 const palier = (id: string, min: number | null, max: number | null, bonus: number) =>
   ({ id, label: id, desc: id, min, max, ...(bonus ? { passive: [{ op: 'skillDRBonus', crewTestType: 'tous', bonus }] } : {}), source });
 const { once: _uneFoisDuBanc, ...sansUneFois } = JAUGE;
@@ -67,7 +67,7 @@ const CADENCEE = { ...sansUneFois, cadence: { semaines: 1 }, paliers: [palier('h
 const facteurDuBanc = (id: string) => CADENCEE.facteurs.find((f) => f.id === id)!;
 const SEMAINE = minutesParSemaine();
 
-describe('les paliers d’une jauge (MDG 14 l.187-202)', () => {
+describe('les paliers d’une jauge (MDG 74 l.56-71)', () => {
   const cat = catalogueDeTest({ 'jauges.json': [CADENCEE as never] });
 
   it('le palier se lit au score courant, bornes incluses, bouts ouverts', () => {
@@ -94,7 +94,7 @@ describe('les paliers d’une jauge (MDG 14 l.187-202)', () => {
   });
 });
 
-describe('le recalcul périodique d’une jauge (MDG 14 l.143)', () => {
+describe('le recalcul périodique d’une jauge (MDG 74 l.13)', () => {
   it('un facteur compté se note sans rien tirer, une fois', () => {
     const refus = () => { throw new Error('dé lancé'); };
     const { etat, ...compte } = compterLeFacteur({ score: 3 }, CADENCEE, facteurDuBanc('faute'), refus);

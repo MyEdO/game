@@ -1,8 +1,8 @@
 /**
  * Activités « Entre deux aventures » — calculs PURS.
- *  - Artisanat : LDB 23 l.74-102
- *  - Apprentissage particulier : LDB 23 l.66-72
- *  - Opérations bancaires : LDB 23 l.164-176
+ *  - Artisanat : LDB 23 l.72-100
+ *  - Apprentissage particulier : LDB 23 l.64-70
+ *  - Opérations bancaires : LDB 23 l.162-174
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
 import { degreDuCiel } from './ciel';
@@ -102,41 +102,41 @@ import { parLibelle } from '../lib/ordre.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // CATALOGUE d'ACTIVITÉS data-driven (`src/data/activities.json`) — FOYER UNIQUE des Activités, tous
-// contextes confondus : « Entre deux aventures » (LDB 23), « Activités de voyage » (EDOC 8),
-// « Activités en mer » (MDG 15). Remplace l'énumération en dur (union `kind` + `switch`).
+// contextes confondus : « Entre deux aventures » (LDB 23), « Activités de voyage » (EDOC 053),
+// « Activités en mer » (MDG 80). Remplace l'énumération en dur (union `kind` + `switch`).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Contexte où une Activité est proposable. `bataille` = Activité de PRÉPARATION avant la bataille de
- *  masse (ADE II 8 l.71-110 : Discours/Planification/Infiltration/Repérage/Sabotage/Rassembler des
- *  forces) ; `bataille-round` = Scène cinématique d'un Round de bataille (l.137-225 : Charge/Motivation/
- *  Ligne de mire/Survol/Duel/Tenez votre position/… + Rassemblement l.122) ; `auberge` = Activité jouée
+ *  masse (ADE II 28 l.15-54 : Discours/Planification/Infiltration/Repérage/Sabotage/Rassembler des
+ *  forces) ; `bataille-round` = Scène cinématique d'un Round de bataille (ADE II 29 l.28-116 : Charge/Motivation/
+ *  Ligne de mire/Survol/Duel/Tenez votre position/… + Rassemblement ADE II 29 l.13) ; `auberge` = Activité jouée
  *  HORS voyage, au comptoir d'une auberge du hub de ville (#352 : `recueillir-informations` s'y ouvre
  *  à la demande, un jet indépendant d'une Étape). */
 export type ActivityContext = 'interlude' | 'voyage' | 'mer' | 'bataille' | 'bataille-round' | 'auberge' | 'convoi';
 
-/** Cible d'une issue d'Activité/Scène de bataille (ADE II 8) qui porte sur l'ARMÉE, non sur le héros
+/** Cible d'une issue d'Activité/Scène de bataille (ADE II 26-29) qui porte sur l'ARMÉE, non sur le héros
  *  acteur : `might` = delta de Puissance COURANTE (heal/wounds sur le Combattant-armée, plafonné au
- *  départ, l.135) ; `startMight` = delta de Puissance de DÉPART (`wounds.max`, Rassembler l.96 / Sabotage
- *  l.106 : renfort/affaiblissement avant la bataille) ; `allyTestMod` = modificateur PERMANENT aux Tests
- *  de Puissance alliés (Planification +10/+20, l.81) ; `firstRoundBonus` = bonus au Test de Puissance du
- *  1er Round seul (Discours, l.71) ; `planningBonus` = bonus au Test de Planification à venir
- *  (Repérage/Infiltration, l.75/100). L'échelle suit `echelle` : `fixed` (plat) ; `perDR`×DR (Motivation
- *  l.151) ; `perHit`×touches / `perKill`×ennemis neutralisés (Charge/Pluie de flèches, l.139/145). */
+ *  départ, ADE II 29 l.26) ; `startMight` = delta de Puissance de DÉPART (`wounds.max`, Rassembler ADE II 28 l.40 / Sabotage
+ *  ADE II 28 l.50 : renfort/affaiblissement avant la bataille) ; `allyTestMod` = modificateur PERMANENT aux Tests
+ *  de Puissance alliés (Planification +10/+20, ADE II 28 l.25) ; `firstRoundBonus` = bonus au Test de Puissance du
+ *  1er Round seul (Discours, ADE II 28 l.15) ; `planningBonus` = bonus au Test de Planification à venir
+ *  (Repérage/Infiltration, ADE II 28 l.19/44). L'échelle suit `echelle` : `fixed` (plat) ; `perDR`×DR (Motivation
+ *  ADE II 29 l.42) ; `perHit`×touches / `perKill`×ennemis neutralisés (Charge/Pluie de flèches, ADE II 29 l.30/36). */
 export type BattleOutcomeTarget = 'might' | 'startMight' | 'allyTestMod' | 'firstRoundBonus' | 'planningBonus';
 /** Cibles d'issue qui sont des RÉSERVOIRS de modificateur de Test, donc CONSOMMABLES par le Test d'une
  *  Activité qui les déclare en `testModFrom` (les deltas de Puissance, eux, ne se dépensent pas). */
 export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'firstRoundBonus' | 'planningBonus'>;
-/** Une préparation qu'une Activité de bataille exige réussie. ADE II 8 l.73, l.104 */
+/** Une préparation qu'une Activité de bataille exige réussie. ADE II 28 l.17, l.48 */
 export type PrerequisDeBataille = NonNullable<ActivityDef['requires']>[number];
 /** MESURE d'armée dont l'ÉCART (allié − ennemi) peut porter une difficulté dérivée (`difficultyFrom`).
- *  `armyMight` = Puissance courante des deux armées (ADE II 8 l.71). Une mesure de plus s'ajoute ici et
+ *  `armyMight` = Puissance courante des deux armées (ADE II 28 l.15). Une mesure de plus s'ajoute ici et
  *  dans son résolveur, jamais un mot-clef par Activité. */
 export type BattleMeasure = 'armyMight';
 export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
- *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
- *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180, `abri` Lustria 83 l.72, `rencontreInversee`
+ *  `suppressExposure` EDOC 053 l.15, `gatherInfo` l.27, `noSurprise` l.31, `mapMade` l.35,
+ *  `reverseToken` EDOC 053 l.46, `countsAsRest` l.50, `campCare` l.54, `abri` Lustria 83 l.72, `rencontreInversee`
  *  Lustria 83 l.80, `campReposant` DSLF 119 l.33. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
@@ -162,7 +162,7 @@ export type ActivityResolver =
   | 'evasion'
   // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
   | 'amende'
-  // Voyage (EDOC 8) · Mer (MDG)
+  // Voyage (EDOC 048-054) · Mer (MDG)
   | 'forage' | 'seaChart' | 'opportunityTrade' | 'crewTraining' | 'shipMaintenance';
 
 /** Familles de flux qui POSSÈDENT des résolveurs — un propriétaire = un dispatch, un seul. Un
@@ -177,7 +177,7 @@ export type ResolverOwner = 'interlude' | 'mer' | 'voyage';
  *    dans le dispatch) ;
  *  - `mer` → `src/noyau/seaActivities.ts` (+ `SeaActivitiesModal`) ; `voyage` → `travelPostes.ts`.
  * La bataille de masse n'est PAS une famille : ses Scènes se résolvent par `sceneKind`
- * (appliers des genres d'étape de `massBattleFlow.TABLES`), le Rassemblement par `rallyHealAmount` (ADE II 8 l.122).
+ * (appliers des genres d'étape de `massBattleFlow.TABLES`), le Rassemblement par `rallyHealAmount` (ADE II 29 l.13).
  * Table TOTALE (`satisfies Record<ActivityResolver, …>`) : un résolveur ajouté sans propriétaire
  * ne compile pas.
  */
@@ -203,7 +203,7 @@ export type ResolverOf<O extends ResolverOwner> =
  *  `RESOLVER_OWNER`, jamais une seconde liste à tenir à jour. */
 export const ACTIVITY_RESOLVERS: readonly ActivityResolver[] = Object.keys(RESOLVER_OWNER) as ActivityResolver[];
 
-/** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 12 l.31-65) :
+/** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 93 l.31-65) :
  *  bornes de DR INCLUSIVES ; `on` distingue ±0 (« +0 à +1 » = succès / « −0 à −1 » = échec, comme les
  *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;
  *  `resolver` = logique bespoke nommée (cf. dispatch d'interlude) ; `payoutPct` = rendu monétaire en pour cent :
@@ -216,7 +216,7 @@ export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
 /** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
- *  déclare, sinon celles de l'échec. ACE 12 l.15. Une bande sans `on`
+ *  déclare, sinon celles de l'échec. ACE 93 l.15. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une issue sans dé (`EchecSansJet`, Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(
@@ -232,10 +232,10 @@ export function matchOutcomes(
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 
-/** Résolution d'une Scène/Activité de BATAILLE (ADE II 8) : issue du Test/Combat + compteurs qui
+/** Résolution d'une Scène/Activité de BATAILLE (ADE II 26-29) : issue du Test/Combat + compteurs qui
  *  alimentent les échelles (`perHit`/`perKill`/`perDR`) et les conditions (`when`). `hits`/`kills` =
- *  touches portées / ennemis neutralisés d'une Scène de COMBAT (l.139/145) ; `generalDown` = le
- *  capitaine/général ennemi est tombé (l.208/217) ; `intervention` = un AUTRE PJ a frappé (Duel l.225) ;
+ *  touches portées / ennemis neutralisés d'une Scène de COMBAT (ADE II 29 l.30/36) ; `generalDown` = le
+ *  capitaine/général ennemi est tombé (ADE II 29 l.99/108) ; `intervention` = un AUTRE PJ a frappé (Duel ADE II 29 l.116) ;
  *  `combat` = la résolution vient d'une Scène de COMBAT tactique (distingue `combatWon`/`combatLost`). */
 export interface BattleResolution {
   /** L'issue du Test ; sans Test simple (Scène de COMBAT, tenue opposée), un verdict et un DR, sans Maladresse à dire. */
@@ -308,7 +308,7 @@ export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[]
   return (def.tests ?? []).map(designeDe);
 }
 
-/** Les voies d'une Activité au Test combiné (`ActivityDef.combined`) : chacun de ses Tests au choix `tests`, avec le dernier, que toutes lisent. PUR. ADE II 08 l.75 ; LDB 12 l.202-206 */
+/** Les voies d'une Activité au Test combiné (`ActivityDef.combined`) : chacun de ses Tests au choix `tests`, avec le dernier, que toutes lisent. PUR. ADE II 28 l.19 ; LDB 12 l.202-206 */
 export function voiesCombinees<T>(tests: readonly T[]): (readonly [T, T])[] {
   const commun = tests[tests.length - 1];
   return commun === undefined ? [] : tests.slice(0, -1).map((test) => [test, commun] as const);
@@ -341,8 +341,8 @@ export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 're
   return !!r && SKILL_DERIVING_RESOLVERS.has(r) && def.difficulty !== undefined;
 }
 
-/** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 8 l.219`,
- *  Planification l.75) — SOURCE UNIQUE, partagée par le CALCUL de la cible (`massBattleFlow`,
+/** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 29 l.110`,
+ *  Planification ADE II 28 l.19) — SOURCE UNIQUE, partagée par le CALCUL de la cible (`massBattleFlow`,
  *  `rollFlowSpecs`) et par son RENDU : trois littéraux du même fait
  *  divergeaient sinon. Aucun mod ⇒ aucune ligne (jamais un « Modificateur +0 » inventé). PURE. */
 export function activityModLines(mod: number | undefined, modLabel: string | undefined): ModLine[] {
@@ -398,7 +398,7 @@ export function sansMalusDeClasse(def: ActivityDef): ActivityDef {
 }
 
 /** Plafond des revenus d'une semaine par Statut (« le maximum de vos revenus standards », Réputation
- *  LDB 23 l.228-234) : la grille de `gainDeStatut` à ses bornes hautes, sans tirage. PURE. */
+ *  LDB 23 l.226-232) : la grille de `gainDeStatut` à ses bornes hautes, sans tirage. PURE. */
 export function statusIncomeMax(tier: StatusTier, standing: number): Money {
   const { de, unite } = gainDeStatut(tier, standing);
   return fromBrass(toBrass(enPieces(unite, de.n * de.sides + (de.plus ?? 0))));
@@ -413,7 +413,7 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
 }
 
 /** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune ;
- *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 ;
+ *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 053 l.5 ; LSS 36 l.7, l.39 ;
  *  Lustria 83 l.60, l.68 */
 export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
   const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
@@ -422,7 +422,7 @@ export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activi
 }
 
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
- *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 8 l.131. */
+ *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 053 l.5. */
 export interface TravelActivityResult {
   activityId: string;
   /** Héros qui tient le poste (toujours l'acteur désigné). */
@@ -437,7 +437,7 @@ export interface TravelActivityResult {
   ops: GameOp[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
-  /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 8 l.133). */
+  /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 053 l.7). */
   extenue: boolean;
   /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, à la méthode `ActivityDef.fourrage`). */
   resolver?: ActivityResolver;
@@ -453,9 +453,9 @@ export interface TravelActivityResult {
 }
 
 /** VOIE d'un Test d'Activité : ce que le Test désigne (Compétence ou Caractéristique), sa Difficulté
- *  PROPRE (`tests[].difficulty`, AA 12 l.45-49), les modificateurs que son sujet seul reçoit (`surLaCible`), et sa valeur
- *  quand le Test la pose hors `testValue` (valeur de combat de l'arme visée, ACE 12 l.21 ; Focalisation,
- *  VDM 02 l.129) — même contrat que la `valeur` posée d'une ligne de jet (`rollLine`). */
+ *  PROPRE (`tests[].difficulty`, AA 85 l.44-48), les modificateurs que son sujet seul reçoit (`surLaCible`), et sa valeur
+ *  quand le Test la pose hors `testValue` (valeur de combat de l'arme visée, ACE 93 l.21 ; Focalisation,
+ *  VDM 10 l.129) — même contrat que la `valeur` posée d'une ligne de jet (`rollLine`). */
 export interface VoieDActivite extends Pick<VoieDuTest, 'valeur' | 'surLaCible'> { test: TestDesigne; difficulty?: Difficulty }
 
 /** SPEC influençable d'une Activité tenue par un acteur sur une voie, SANS lancer le dé — PRÉ-JET UNIQUE des
@@ -503,7 +503,7 @@ interface OptionsDActivite {
 /** La spec de l'Activité `def` tenue par `actor` sur chacune des voies qu'il peut tenter, celle de la meilleure CIBLE d'abord
  *  (premier maximum), les autres dans l'ordre de la donnée ; la première voie et son refus nommé quand il n'en tente aucune
  *  (LDB 09 l.30 ; LDB 16 l.113). Vide : une Activité à compétence LIBRE sans
- *  compétence choisie n'est PAS TENUE, ni Test, ni issue, ni Exténué (EDOC 8 l.133). PUR. LDB 12 l.195 */
+ *  compétence choisie n'est PAS TENUE, ni Test, ni issue, ni Exténué (EDOC 053 l.7). PUR. LDB 12 l.195 */
 export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: OptionsDActivite = {}, cat: Catalogue = catalogueDuProcessus()): TravelActivitySpec[] {
   const drTarget = def.extended && opts.stages != null ? (def.extended.drPerStage ?? 1) * opts.stages : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return [];
@@ -548,13 +548,13 @@ export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | 
   return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
 }
 
-/** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 8 l.172) ? PUR. */
+/** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 053 l.46) ? PUR. */
 function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {
   return (def.freeSkill ?? []).some((r) => refCouvre(r, ref));
 }
 
 /** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence,
- *  EDOC 8 l.172), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
+ *  EDOC 053 l.46), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */
@@ -616,15 +616,15 @@ export function applyTravelActivityResult(
 
 // ── Postes d'une Étape : héros → 1 Activité (jamais deux) ; un poste a 0..N titulaires ──────────
 
-/** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
+/** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 053 l.5) :
  *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri, camp reposant) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
- *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185) ;
+ *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 053 l.35 ; LDB 12 l.170-185) ;
  *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80). */
 export type StageOutcomeAgg = 'gate' | 'spend' | 'extended' | 'revers';
 
 /** Mode d'agrégation de chaque issue d'Activité ; `null` : l'issue revient à chaque titulaire, à la résolution de son
- *  poste. EDOC 08 l.153, l.172, l.176 */
+ *  poste. EDOC 053 l.27, l.46, l.50 */
 export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   suppressExposure: 'gate',
   noSurprise: 'gate',
@@ -696,7 +696,7 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
   return { gates: [...gates], aRepartir, etendus };
 }
 
-/** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 08 l.157 ; LSS 36 l.21 */
+/** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 053 l.31 ; LSS 36 l.21 */
 export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
 
 /** L'une des Activités aux issues `results` a trouvé un abri aux voyageurs de l'Étape. PUR. Lustria 83 l.72 */
@@ -737,14 +737,14 @@ function epuisePourDeBon(def: ActivityDef, cat: Catalogue): boolean {
 
 /** Rôle de marche INFÉRÉ d'un héros, ses vivres couvrant la route : sa `meilleureActivite`, aucune quand son échec l'épuise
  *  pour de bon (`epuisePourDeBon`) et que sa cible est sous `CIBLE_DU_ROLE_EPUISANT`. Défaut quand le joueur n'a pas épinglé
- *  de `travelRole`. EDOC 8 l.131 ; Lustria 83 l.66-68. PUR. */
+ *  de `travelRole`. EDOC 053 l.5 ; Lustria 83 l.66-68. PUR. */
 export function defaultTravelRole(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): string | null {
   const m = meilleureActivite(hero, activites, cat);
   const renonce = m && epuisePourDeBon(m.option, cat) && cibleAtteinte(hero, m.option, cat) < CIBLE_DU_ROLE_EPUISANT;
   return m && !renonce ? m.option.id : null;
 }
 
-/** Les bouches que nourrit la réussite de l'Activité `def` au premier DR qui en nourrit ; 0 hors d'un fourrage. PUR. LDB 09 l.562-564 ; DSLF 118 l.7 */
+/** Les bouches que nourrit la réussite de l'Activité `def` au premier DR qui en nourrit ; 0 hors d'un fourrage. PUR. LDB 09 l.560-562 ; DSLF 118 l.7 */
 const bouchesNourries = (def: Pick<ActivityDef, 'fourrage' | 'rule'> | undefined, cat: Catalogue): number =>
   (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat, def.rule?.id) || forageYield({ success: true, sl: 1 }, def.fourrage, cat, def.rule?.id) : 0);
 
@@ -781,7 +781,7 @@ function fourrageursInferes(heros: readonly Combatant[], activites: readonly Act
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
- *  sa liste (`competenceOfferte`, EDOC 8 l.172) — sinon ni Test, ni issue. SOURCE UNIQUE du prédicat, lue
+ *  sa liste (`competenceOfferte`, EDOC 053 l.46) — sinon ni Test, ni issue. SOURCE UNIQUE du prédicat, lue
  *  par `travelActivitySpec` et `postingTenu`. PUR. */
 function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesignee | undefined): boolean {
   return !def.freeSkill || (!!freeSkill && competenceOfferte(def, freeSkill));
@@ -832,7 +832,7 @@ type DemandeAuTuteur = { talent: number } | { entrainement: Pick<EntrainementOpt
 const VALEUR_DU_TUTEUR = 'tuteur';
 
 /** Le prix du tuteur de `hero` pour `demande`, en sous de cuivre, payé par le héros : une valeur liée que son dé définit,
- *  tirée à la porte. LDB 23 l.72, l.136 ; CRB 048 l.216, l.226 */
+ *  tirée à la porte. LDB 23 l.70, l.134 ; CRB 048 l.216, l.226 */
 export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
   const { apprentissage, entrainement } = modeleDe(hero);
   const de: Formula = 'talent' in demande
@@ -846,7 +846,7 @@ export function prixDuTuteur(hero: Combatant, demande: DemandeAuTuteur): Prix {
   return { montant: { brass: { tire: VALEUR_DU_TUTEUR, de } }, payeur: 'heros' };
 }
 
-/** Tranches de `parTranche` PX d'un Talent à `xpCost` PX (`null` : une seule). LDB 23 l.72 ; CRB 048 l.226 */
+/** Tranches de `parTranche` PX d'un Talent à `xpCost` PX (`null` : une seule). LDB 23 l.70 ; CRB 048 l.226 */
 const tranchesDuTuteur = (parTranche: number | null, xpCost: number): number => (parTranche === null ? 1 : Math.max(1, Math.ceil(xpCost / parTranche)));
 
 export type EntrainementOption = EntrainementCommun & (
@@ -856,7 +856,7 @@ export type EntrainementOption = EntrainementCommun & (
 interface EntrainementCommun {
   label: string;
   /** Compétence Avancée, que le tuteur fait payer davantage (`prixDuTuteur`) — toujours false pour une
-   *  Caractéristique. LDB 23 l.136 ; CRB 048 l.216 */
+   *  Caractéristique. LDB 23 l.134 ; CRB 048 l.216 */
   advanced: boolean;
   /** Augmentations déjà acquises (0 si la Compétence n'est pas encore connue). */
   advances: number;
@@ -878,7 +878,7 @@ export const libelleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>,
 /** Options d'Entraînement : Compétences et Caractéristiques HORS carrière seulement — celles DE carrière s'achètent
  *  par l'Avancement normal (`buySkillAdvance`/`buyCharAdvance`), sans tuteur à payer ; une Compétence à
  *  Spécialisations liste UNE option par spec ; une Augmentation que `coutDeLAugmentation` ne chiffre pas n'est pas offerte.
- *  LDB 09 l.42 ; LDB 23 l.132-136 ; CRB 048 l.216 */
+ *  LDB 09 l.42 ; LDB 23 l.130-134 ; CRB 048 l.216 */
 export function entrainementOptions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): EntrainementOption[] {
   const { skillSlots: sSlots, careerChars, designations } = contexteDeCarriere(hero, hero.career ?? '', hero.careerLevel ?? 1, cat);
   /** Le chiffrage et le tuteur de l'option hors carrière `cible` déjà acquise `advances` points, ou rien sans
@@ -909,30 +909,30 @@ export function entrainementOptions(hero: Combatant, cat: Catalogue = catalogueD
   return [...chars, ...skillOptions.sort((a, b) => parLibelle(a.label, b.label))];
 }
 
-/** Les trois dépôts d'une Opération bancaire (LDB 23 l.168-170). */
+/** Les trois dépôts d'une Opération bancaire (LDB 23 l.166-168). */
 export type GenreDeDepot = 'investir' | 'planque' | 'mecenat';
 /** Les dépôts tenus en banque ou en planque, que le retrait peut perdre. */
 type DepotRetirable = Exclude<GenreDeDepot, 'mecenat'>;
 
-/** Seuil de perte d'un dépôt au retrait : l'Indice borné à 1-10 pour un investissement (LDB 23 l.168),
- *  10 pour une planque (LDB 23 l.170), sauf `rate` positionné (MDG 15 l.291 : 50 pour la Planque liée à
+/** Seuil de perte d'un dépôt au retrait : l'Indice borné à 1-10 pour un investissement (LDB 23 l.166),
+ *  10 pour une planque (LDB 23 l.168), sauf `rate` positionné (MDG 80 l.29 : 50 pour la Planque liée à
  *  une Carte marine). */
 export function seuilDePerteBancaire(kind: DepotRetirable, rate: number): number {
   if (kind === 'investir') return Math.max(1, Math.min(10, rate));
   return rate > 0 ? rate : 10;
 }
 
-/** Retrait bancaire (LDB 23 l.168-170) : `roll` = le 1d100 du retrait, perdu à `seuilDePerteBancaire` ou moins. */
+/** Retrait bancaire (LDB 23 l.166-168) : `roll` = le 1d100 du retrait, perdu à `seuilDePerteBancaire` ou moins. */
 export function bankWithdrawOutcome(kind: DepotRetirable, rate: number, roll: number): 'perdu' | 'recu' {
   return roll <= seuilDePerteBancaire(kind, rate) ? 'perdu' : 'recu';
 }
 
-/** Pourcentage d'intérêts d'un dépôt `kind` à l'Indice `rate`. LDB 23 l.168, l.170 */
+/** Pourcentage d'intérêts d'un dépôt `kind` à l'Indice `rate`. LDB 23 l.166, l.168 */
 export function tauxDInteretBancaire(kind: DepotRetirable, rate: number): number {
   return kind === 'planque' ? 0 : Math.max(1, Math.min(10, rate));
 }
 
-/** Somme d'un dépôt récupéré avec ses intérêts (`tauxDInteretBancaire`). LDB 23 l.168, l.170 */
+/** Somme d'un dépôt récupéré avec ses intérêts (`tauxDInteretBancaire`). LDB 23 l.166, l.168 */
 export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: number): number {
   return amountBrass + Math.floor((amountBrass * tauxDInteretBancaire(kind, rate)) / 100);
 }
@@ -941,42 +941,42 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 //    du libellé exact). Tout reste cité ; les arbitrages « jeu sans MJ » sont documentés. ──────
 
 /** Les Compétences (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`), dans l'ordre de sa fiche.
- *  LDB 23 l.76 ; CRB 048 l.100 */
+ *  LDB 23 l.74 ; CRB 048 l.100 */
 export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance[] {
   return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
 type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType' | 'weaponGroup'>;
-/** Une forme de préparation (`regles.json`, `preparations`), et l'un de ses Métiers. ZI 13 l.442-467 */
+/** Une forme de préparation (`regles.json`, `preparations`), et l'un de ses Métiers. ZI 47 l.11-35 */
 type FormeDePreparation = NonNullable<NonNullable<EntreeDuDataset<'regles'>['preparations']>['potion']>;
 type VoieDePreparation = NonNullable<FormeDePreparation['voies']>[number];
 
-/** Ce que la règle dit de la forme `forme`, `undefined` hors de sa table. ZI 13 l.442-467 */
+/** Ce que la règle dit de la forme `forme`, `undefined` hors de sa table. ZI 47 l.11-35 */
 export const formeDePreparation = (forme: PreparationId, cat: Catalogue): FormeDePreparation | undefined =>
   garanti(entreeDe('regles', 'preparation-alchimique', cat)?.preparations, 'preparation-alchimique', 'formes des préparations')[forme];
 
-/** Les formes que déclare l'objet `t`, aux règles de chacune. ZI 13 l.442-467 */
+/** Les formes que déclare l'objet `t`, aux règles de chacune. ZI 47 l.11-35 */
 const formesDeLObjet = (t: FormesDeLObjet, cat: Catalogue): FormeDePreparation[] =>
   [...(t.preparation ? [t.preparation] : []), ...(t.preparations ?? []).map((p) => p.id)].flatMap((id) => formeDePreparation(id, cat) ?? []);
 
 /** Les Métiers qui font l'ouvrage `t` et le modificateur de leur Test : ceux de ses formes de préparation, sinon ceux de son
- *  Groupe ; `undefined` : tout Métier. LDB 23 l.76 ; ZI 13 l.446, l.456, l.467 */
+ *  Groupe ; `undefined` : tout Métier. LDB 23 l.74 ; ZI 47 l.15, l.25, l.35 */
 export function metiersDeLOuvrage(t: FormesDeLObjet | undefined, cat: Catalogue): VoieDePreparation[] | undefined {
   if (!t) return undefined;
   const voies = formesDeLObjet(t, cat).flatMap((f) => f.voies ?? []).filter((v) => !v.subType || v.subType.id === t.subType?.id);
   return voies.length ? voies : entreeDe('weaponGroups', groupeDeLArme(t, cat), cat)?.metiers?.map((metier) => ({ metier }));
 }
 
-/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.186), aux seuls états `etats` quand il en exige. ZI 13 l.446-465, l.760 */
+/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.186), aux seuls états `etats` quand il en exige. ZI 47 l.15-33, ZI 48 l.9 */
 export type ComposantEssentiel = OrigineDeLaMatiere & { unites: number; etats?: readonly EtatDeRecolte[] };
 
-/** Les composants que fournit qui commande l'ouvrage `t` ; une préparation s'achète toute faite. ZI 13 l.760 */
+/** Les composants que fournit qui commande l'ouvrage `t` ; une préparation s'achète toute faite. ZI 48 l.9 */
 export const composantsACommander = (t: Pick<TrappingData, 'fabrication' | 'preparation'>): ComposantEssentiel[] =>
   (t.preparation || !t.fabrication?.composant ? [] : [{ ...t.fabrication.composant, etats: ETATS_UTILISABLES }]);
-/** Les états d'une pièce qui sert encore à un ouvrage. ZI 13 l.387-397 */
+/** Les états d'une pièce qui sert encore à un ouvrage. ZI 46 l.123-133 */
 const ETATS_UTILISABLES: readonly EtatDeRecolte[] = conservationSchema.options;
 
-/** Les matières de l'ouvrage `t` parmi ses Qualités visées (`matieresEmployees`). ZI 13 l.762-772, l.807-817 */
+/** Les matières de l'ouvrage `t` parmi ses Qualités visées (`matieresEmployees`). ZI 48 l.11-21, l.55-65 */
 function matieresDeLOuvrage(t: ObjetDOuvrage, visees: readonly string[], cat: Catalogue) {
   const retenues = new Set<string>(matieresDeLObjet(t, cat));
   const ajoutees = visees.filter((id) => retenues.has(id) || !entreeDe('qualities', id, cat)?.matiere).map((id) => ({ id }));
@@ -984,7 +984,7 @@ function matieresDeLOuvrage(t: ObjetDOuvrage, visees: readonly string[], cat: Ca
 }
 type ObjetDOuvrage = Pick<TrappingData, 'id' | 'categorie' | 'subType' | 'weaponGroup' | 'matiere' | 'enc' | 'qualities'>;
 
-/** Les composants qu'exige l'ouvrage `t` aux Qualités `visees` : celui de sa fiche, puis ses matières. ZI 13 l.760-772, l.807-817 */
+/** Les composants qu'exige l'ouvrage `t` aux Qualités `visees` : celui de sa fiche, puis ses matières. ZI 48 l.9-21, l.55-65 */
 export function composantsDeLOuvrage(t: ObjetDOuvrage & FormesDeLObjet & Pick<TrappingData, 'fabrication'>, visees: readonly string[], cat: Catalogue): ComposantEssentiel[] {
   const formes = formesDeLObjet(t, cat);
   const etats = formes.length ? ETATS_UTILISABLES.filter((e) => e !== 'perdu' && formes.some((f) => f.jours[e] !== undefined)) : ETATS_UTILISABLES;
@@ -995,7 +995,7 @@ export function composantsDeLOuvrage(t: ObjetDOuvrage & FormesDeLObjet & Pick<Tr
 }
 
 /** Les unités des pièces de `h` que consomment les `composants` d'un ouvrage, ou le premier dont il ne porte pas assez.
- *  SEULE lecture des composants dans un sac. ZI 13 l.760 */
+ *  SEULE lecture des composants dans un sac. ZI 48 l.9 */
 export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composants: readonly ComposantEssentiel[], cat: Catalogue): { prises: Record<string, number> } | { manque: ComposantEssentiel } {
   const prises: Record<string, number> = {};
   for (const composant of composants) {
@@ -1008,7 +1008,7 @@ export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composan
 }
 
 /** Les crans dont l'objet `it` allège le Savoir (Magie) d'une séance : ceux de sa fiche, ou ceux de la rareté de récolte
- *  d'une pièce de créature ; `undefined` : il n'y sert pas. ADE II 04 l.98 ; ZI 13 l.286 ; HEPG 45 l.169 */
+ *  d'une pièce de créature ; `undefined` : il n'y sert pas. ADE II 21 l.98 ; ZI 46 l.36 ; HEPG 45 l.169 */
 export function cransDeLIngredient(it: ItemInstance, cat: Catalogue): number | undefined {
   const { crans, parSeance } = creationDArtefact(cat).ingredient;
   if (it.destroyed || unitesDeLObjet(it) < parSeance) return undefined;
@@ -1020,12 +1020,12 @@ export function cransDeLIngredient(it: ItemInstance, cat: Catalogue): number | u
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
 const listedBrass = (p: TrappingData['price']): number => toBrass(priceToMoney(p));
 
-/** Ce que coûtent les matériaux d'un ouvrage au prix `brass`, en sous de cuivre. LDB 23 l.76 ; CRB 048 l.100 */
+/** Ce que coûtent les matériaux d'un ouvrage au prix `brass`, en sous de cuivre. LDB 23 l.74 ; CRB 048 l.100 */
 const partDuPrix = (brass: number, cat: Catalogue): number => Math.floor((brass * baremeDArtisanat(cat).partDuPrix) / 100);
 
 /** Dérivation Artisanat d'un équipement : gamme de prix, Disponibilité jouable et matériaux
- *  (« un quart du prix de l'équipement », LDB 23 l.76), au prix de la version de Taille où il naît (facteur `facteurDePrix`,
- *  ADE II 02 l.748), et les Atouts de Fabrication que porte la fiche (`atouts`, LDB 23 l.95). `null` = objet NON FABRICABLE : sans
+ *  (« un quart du prix de l'équipement », LDB 23 l.74), au prix de la version de Taille où il naît (facteur `facteurDePrix`,
+ *  ADE II 12 l.106), et les Atouts de Fabrication que porte la fiche (`atouts`, LDB 23 l.93). `null` = objet NON FABRICABLE : sans
  *  Disponibilité, le barème (`baremeDArtisanat`) n'a pas de Difficulté à donner et le RAW ne fournit aucune classe de
  *  repli (LDB 59 l.15, `isTradable`) — l'appelant refuse en le disant, il ne devine pas. */
 export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'> & Partial<Pick<TrappingData, 'qualities'>>, facteurDePrix = 1, cat: Catalogue = catalogueDuProcessus()): {
@@ -1044,16 +1044,16 @@ export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'> & Pa
   };
 }
 
-/** Les valeurs de la création d'un artefact (fiche `creation-d-artefact`). ADE II 04 l.92-115 */
+/** Les valeurs de la création d'un artefact (fiche `creation-d-artefact`). ADE II 21 l.92-115 */
 export const creationDArtefact = (cat: Catalogue = catalogueDuProcessus()) =>
   garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
 
 /** Ce que désigne un ouvrage d'Artisanat : son objet, ses Atouts et Défauts, le Sort qu'il porte, et ses
- *  matériaux `offerts` ou non. LDB 23 l.76-95 ; ADE3 11 l.19 */
+ *  matériaux `offerts` ou non. LDB 23 l.74-93 ; ADE3 11 l.19 */
 export interface OuvrageVise { atouts: readonly string[]; defauts: readonly string[]; sort?: string; offerts?: boolean }
 
 /** Les Atouts `atouts` font-ils de l'ouvrage `t` un artefact : il en est un par sa fiche, ou par une capacité magique ?
- *  ADE II 04 l.25-36, l.92-94 */
+ *  ADE II 21 l.25-36, l.92-94 */
 export const estUnArtefact = (t: Pick<TrappingData, 'artefact'> | undefined, atouts: readonly string[], cat: Catalogue): boolean =>
   !!t?.artefact || capacitesMagiques(cat).some((q) => atouts.includes(q));
 
@@ -1092,14 +1092,14 @@ export function ouvrageAmeliore(ouvrage: OuvrageEnCours, o: OpDeLOuvrage): Ouvra
   };
 }
 
-/** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 04 l.400 */
+/** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 21 l.398 */
 export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';
 
-/** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 04 l.468 */
+/** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 21 l.466 */
 export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'creaturesVisees';
 
 /** L'objet que rend la création de l'ouvrage `ref` par ou pour `h` : l'objet du catalogue, et d'un artefact les unités qu'elle
- *  produit, celles de sa fiche ou de son genre. ADE II 04 l.28, l.497 */
+ *  produit, celles de sa fiche ou de son genre. ADE II 21 l.28, l.495 */
 export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: never }>, h: Combatant, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance | null {
   const objet = itemFromTrappingRef(ref, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat);
   const t = entreeDe('trappings', ref.id, cat);
@@ -1113,7 +1113,7 @@ export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: n
  *  d'objet, et le prix d'une matière s'ajoute au sien.
  *  Un prix, une Disponibilité que sa fiche n'imprime pas sont ceux de son objet ordinaire (`fabrication.modele`) ; les DR d'un artefact, ceux de sa fiche d'abord.
  *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
- *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 13 l.807-817, l.854, l.883 */
+ *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.74-93 ; ADE II 21 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 48 l.55-65, l.101, ZI 49 l.23 */
 export function ouvrageDArtisanat(
   t: ObjetDOuvrage & Partial<Pick<TrappingData, 'qualities'>> & Pick<TrappingData, 'price' | 'availability' | 'shield' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture' | 'fabrication'>, { atouts, defauts, sort, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
@@ -1166,11 +1166,11 @@ export interface CraftOption {
   difficulty: Difficulty;
 }
 
-/** Catalogue d'Artisanat : « créer de l'équipement du Chapitre 11 » (LDB 23 l.76) = tout
+/** Catalogue d'Artisanat : « créer de l'équipement du Chapitre 11 » (LDB 23 l.74) = tout
  *  équipement de la base à prix chiffré ET dans le commerce ordinaire (`craftSpecOf` → null sinon) ;
  *  les Métiers de chacun : `metiersDeLOuvrage`. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
  *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés, ses matériaux `offerts`
- *  ou non (`ouvrageDArtisanat`). ADE II 02 l.748 ; ADE II 04 l.94 ; ADE3 11 l.19 */
+ *  ou non (`ouvrageDArtisanat`). ADE II 12 l.106 ; ADE II 21 l.94 ; ADE3 11 l.19 */
 export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: Omit<OuvrageVise, 'offerts'> = { atouts: [], defauts: [] }, offerts: (id: string) => boolean = () => false): CraftOption[] {
   return trappingsEnVente(cat)
     .filter((t) => t.artefact || listedBrass(t.price) > 0)
@@ -1195,7 +1195,7 @@ export interface LearnOption {
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
  *  s'achètent par l'Avancement), ni vendus par une liste (`talentsVendusParListe`), ni fermés au héros (`refusDeLaPrise`), ni d'un secret du métier (`secretFerme`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni source de magie à spécialisation (`combat.castingKind`) ; un Talent à spécialisation en compte une option par spécialisation du pool.
- *  LDB 23 l.68 ; CRB 048 l.224 */
+ *  LDB 23 l.66 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
   const apprendre = learnOptionWith(hero, cat);
   return collectionDuCatalogue('talents', cat).flatMap((t) => specsAApprendre(t, cat).flatMap((spec) => apprendre(t, spec) ?? [])).sort((a, b) => parLibelle(a.label, b.label));
@@ -1213,7 +1213,7 @@ export function learnOptionOf(hero: Combatant, cle: string, cat: Catalogue = cat
 }
 
 /** Les spécialisations du Talent `t` que l'Apprentissage enseigne, `undefined` d'un Talent qui n'en a pas ; aucune d'une
- *  source de magie à spécialisation (`combat.castingKind`). LDB 23 l.68 ; LDB 46 l.177 */
+ *  source de magie à spécialisation (`combat.castingKind`). LDB 23 l.66 ; LDB 46 l.180 */
 export function specsAApprendre(t: EntreeDuDataset<'talents'>, cat: Catalogue): (string | undefined)[] {
   const specs = poolDeSpecs(t, cat);
   return !specs.length ? [undefined] : t.combat?.castingKind ? [] : specs;
@@ -1249,16 +1249,16 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
 /** Ce qui interdit « Passer commande » sur un équipement, ou `null` s'il est commandable. Porte
  *  d'entrée = la MARCHANDISE CHIFFRÉE que le commerce ordinaire ne tient pas : l'Activité sert à
  *  « acquérir des objets peu communs ou hautement spécialisés qui ne sont jamais simplement “en
- *  stock” dans les boutiques de l'Empire » (LDB 23 l.180).
+ *  stock” dans les boutiques de l'Empire » (LDB 23 l.178).
  *  - `'hors-commerce'` : un objet qui ne se vend pas (`horsCommerce`, HEPG 09 l.17-21) ;
  *  - `'sans-prix'` : rien à payer à la commande, donc rien à commander (« Les licences de Guilde ne
  *    s'achètent pas », LDB 68 l.25), prix qui n'est qu'une revente (`valeurDeRevente`) compris ;
  *  - `'stock-ordinaire'` : Commune/Limitée/Rare — celles-là se tiennent en stock (LDB 59 l.17-19),
- *    elles passent par le marchand, sauf l'ouvrage dont qui commande fournit le composant (`composantsACommander`, ZI 13 l.760).
+ *    elles passent par le marchand, sauf l'ouvrage dont qui commande fournit le composant (`composantsACommander`, ZI 48 l.9).
  *  Restent donc les Exotiques (« seulement disponibles si le MJ le dit, ou si vous passez commande »,
  *  LDB 59 l.21) ET les objets chiffrés hors des quatre classes, que `isTradable` exclut justement du
  *  stock ordinaire — cas imprimé : le bâton enchanté, qui « nécessite l'Activité Passer commande et
- *  coûte 15 CO » (VDM 12 l.42) sans porter de Disponibilité. */
+ *  coûte 15 CO » (VDM 73 l.5) sans porter de Disponibilité. */
 export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'valeurDeRevente' | 'fabrication' | 'preparation' | 'horsCommerce'>): 'hors-commerce' | 'sans-prix' | 'stock-ordinaire' | null {
   if (t.horsCommerce) return 'hors-commerce';
   if (t.valeurDeRevente || listedBrass(t.price) <= 0) return 'sans-prix';
@@ -1268,7 +1268,7 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 
 /** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`), sous l'une de ses clés
  *  (`clesDeLObjet`), ou une unité vendue, bête, véhicule, navire ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce.
- *  LDB 23 l.178-184 ; VDM 12 l.42 ; ADE3 69 l.13 */
+ *  LDB 23 l.176-182 ; VDM 73 l.5 ; ADE3 69 l.13 */
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation' | 'horsCommerce' | 'qualities'> | undefined {
   const objet = findTrappingEnVente(parseRefKey(cle).id, cat);
   const entree = catalogEntryOf(cle, cat);
@@ -1276,7 +1276,7 @@ export function articleACommander(cle: string, cat: Catalogue = catalogueDuProce
   return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability, qualities: [] };
 }
 
-/** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
+/** Catalogue de « Passer commande » (LDB 23 l.176-182), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
  *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
 export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
   return [...trappingsEnVente(cat).flatMap((t) => clesDeLObjet(t, cat)), ...uniteAchetableSchema.options.flatMap((kind) => unitIdsOfKind(kind, cat))]

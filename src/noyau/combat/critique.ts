@@ -1,4 +1,5 @@
 import { critiqueDUneTete } from '../../engine/tetesMultiples';
+import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import type { CritiqueSuspendu, Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -144,7 +145,7 @@ import { crowdEligible, attackWeaponOf, gardeDuCritique } from './arme';
  *  (LDB 17 l.29) ; sinon finalise la mort. `avantLeCoup` = le porteur tel qu'avant le coup létal, pris avant
  *  ses Blessures et ses Critiques (`instantaneAvantLeCoup`), que « Comment ça a pu rater ? » restaure (LDB 17 l.32).
  *  `foe` : l'auteur du coup direct, d'où se lisent les Cibles d'une Animosité si le Destin est dépensé
- *  (`ciblesDAnimositeAcquise`, ADE II 09 l.15) ; absent pour la mort lente ; `source` : le sort lancé qui frappe. Le fait de la mort est émis dans `a`. */
+ *  (`ciblesDAnimositeAcquise`, ADE II 32 l.5) ; absent pour la mort lente ; `source` : le sort lancé qui frappe. Le fait de la mort est émis dans `a`. */
 export function finalizeHeroDeath(get: Get, set: SetFn, hero: Combatant, avantLeCoup: Combatant, a: Applique, foe?: Combatant, source?: EffectSource): void {
   const cause = { genre: 'coup', ...(foe ? { assaillantId: foe.id } : {}), ...(source ? { source } : {}) } as const;
   if ((hero.fate ?? 0) > 0) {
@@ -176,7 +177,7 @@ export function marquerLeCoup(cible: Combatant, auteur: Combatant, arme: Weapon)
 
 /** Le gain d'Avantage de l'auteur à la mise hors de combat de `c` (`gainDeLaVictoire`), non à la mort de qui l'était déjà ; puis `onKill` sur `auteurId` s'il est debout et adversaire de `c`, qui note la victime (`misHorsDeCombat`), ses lignes
  *  sous l'auteur en tête de `parActeur` ; le type d'attaque est celui du coup d'arme de l'auteur (`dernierCoup`), absent d'une
- *  autre cause. LDB 14 l.207 ; LDB 85 l.17 ; #5347 */
+ *  autre cause. LDB 14 l.205 ; LDB 85 l.17 ; #5347 */
 export function crediterLAuteur(get: Get, set: SetFn, bascule: 'horsDeCombat' | 'mort', c: Combatant, auteurId: string | null | undefined, parActeur: { actorId: string; lines: EntreeDuJournal[] }[]): void {
   const auteur = auteurId ? porteurParId(get(), auteurId) : undefined;
   if (!auteur || isOutOfAction(auteur, get().catalogue) || !effectivelyHostile(auteur, c)) return;
@@ -191,7 +192,7 @@ export function crediterLAuteur(get: Get, set: SetFn, bascule: 'horsDeCombat' | 
  *  `onMortDuMaitre` ; celles qui ne sont que de lui (`estLieeAuMaitre`) sans survivre à sa mort (`partageLaVie`) quittent la
  *  rencontre et disparaissent, où qu'elles soient ; puis chaque survivant lié (`partageLaVie`) reçoit son Trauma, sauf d'une
  *  mort par maladie (`deces`), et une bête qui garde un Point de Destin choisit de vivre en esprit de la nature. Rend les
- *  entrées par acteur. ADE3 70 l.49 ; VDM 13 l.374 */
+ *  entrées par acteur. ADE3 70 l.49 ; VDM 83 l.15 */
 export function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const cat = get().catalogue;
   const estUneBete = !!possessionEnJeu(get(), c.id);
@@ -236,12 +237,12 @@ export function auteurEnVictime(get: Get, id: string | null | undefined): Partia
 export const CRIT_TABLE_IDS: Record<CritTableKey, string> = {
   tete: 'criticals-tete', bras: 'criticals-bras', corps: 'criticals-corps', jambe: 'criticals-jambe',
 };
-/** LDB 18 l.53 ; CRB 038 l.45-53 ; AA 07 l.36 ; #974 */
+/** LDB 18 l.53 ; CRB 038 l.45-53 ; AA 45 l.15 ; #974 */
 export function tableDeSeverite(jeu: JeuDeCritique, key: CritTableKey, cat: Catalogue): string {
   return jeu === 'ldb' ? CRIT_TABLE_IDS[key] : critiqueDoc(jeu, key, cat).id;
 }
 
-/** LDB 18 l.17+53 ; LDB 41 l.170 ; CRB 038 l.45-53 ; AA 07 l.36 */
+/** LDB 18 l.17+53 ; LDB 41 l.170 ; CRB 038 l.45-53 ; AA 45 l.15 */
 export function critSeverityDecl(
   target: Combatant, location: HitLocation, overkill: number, twice: boolean | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), severite = 0,
 ): CascadeTableDecl {
@@ -252,19 +253,19 @@ export function critSeverityDecl(
     ...(hasActiveFlag(target, 'critiqueFatal') ? { forcedRoll: DE_DU_CRITIQUE_FATAL } : {}),
   };
 }
-/** VDM 07 l.368 */
+/** VDM 45 l.133 */
 const DE_DU_CRITIQUE_FATAL = 100;
 
 /** L'étape de sévérité `etape` d'une Blessure critique que `inflige` porte : doublée par la porte de garde sous
  *  `garde` (`gardeDuCritique`), au choix de l'invocateur qu'elle nomme s'il est en jeu, imposée au plus bas sous `auPlusBas`, son second jet inversé du premier sous
- *  `inversible`. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 ; ADE II 04 l.248 */
+ *  `inversible`. LDB 41 l.170 ; AA 86 l.57 ; CRB 086 l.304 ; ADE II 21 l.246 */
 function etapeDeSeverite(get: Get, etape: TableSpec, inflige: string, garde: GardeDeSeverite | undefined): BuiltCascadeStep | undefined {
   if (!garde || etape.table.forcedRoll !== undefined) return tableStep(etape);
   const choisit = garde.choisit && porteurParId(get(), garde.choisit) ? garde.choisit : inflige;
   return gardeDeDeuxJets(get, etape, choisit, { impose: garde.mode === 'auPlusBas' ? plusBas : undefined, inverse: garde.mode === 'inversible' });
 }
 
-/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 10 l.397 */
+/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.89 */
 export function critiqueDesigne(target: Combatant, location: HitLocation, designe: { modeDeTouche: ModeDeTouche } | { entree: string }, cat: Catalogue): CriticalResolved {
   const jeu = 'entree' in designe ? garanti(findCritEntrySuffered(designe.entree, cat), designe.entree, 'Blessure critique nommée').jeu : jeuDeCritique(false, cat);
   return resolveCritique(jeu, target, location, designe, cat);
@@ -272,7 +273,7 @@ export function critiqueDesigne(target: Combatant, location: HitLocation, design
 
 /** Issue d'une Blessure critique appliquée : `letale` (le caller finalise via `finalizeHeroDeath`),
  *  `subie`, `reportee` — sa file s'ouvre à la porte, et joue son après (`critiqueDeNavire.ts`) —, ou `aucune` —
- *  personne n'encaisse de Blessure critique (EDOC 07 l.334 ; #4202). */
+ *  personne n'encaisse de Blessure critique (EDOC 047 l.25 ; #4202). */
 export type IssueDuCritique = 'letale' | 'subie' | 'reportee' | 'aucune';
 
 /** Les faits des Blessures critiques que la reprise d'une fenêtre de Déviation applique sous la révélation déjà montrée
@@ -345,7 +346,7 @@ function applyOpsDuCritique(cible: Combatant, ops: GameOp[], auteur: string | nu
 }
 
 /** Ce que le coup de `ctx` est pour sa `cible` : magique ou non (`vientDeMagie`), par son arme, son Sort ou son auteur, et les Types
- *  de ses Dégâts. Rend ces champs du contexte des ops de sa Blessure critique. VDM 13 l.514 ; LDB 85 l.298 ; CRB 115 l.202 */
+ *  de ses Dégâts. Rend ces champs du contexte des ops de sa Blessure critique. VDM 83 l.155 ; LDB 85 l.298 ; CRB 115 l.202 */
 type NatureDuCoup = Pick<OpsCtx, 'magique' | 'typesDesDegats'>;
 export function natureDuCoup(s: Jeu & Partial<CatalogueDeLaPartie>, ctx: Pick<DeviationCtx, 'attackerId' | 'weaponObj' | 'sourceSpellId' | 'coup' | 'typesDesDegats'> | undefined, cible: Combatant): NatureDuCoup {
   const cat = catalogueDu(s);
@@ -365,7 +366,7 @@ const sequellesDuCoup = (neuves: CriticalResolved['traumas'], { typesDesDegats =
   (estDeFeu(typesDesDegats, cat) ? neuves.map((t) => ({ ...t, deFeu: true })) : regenerable ? neuves.map((t) => ({ ...t, regenerable })) : neuves);
 
 /** Les ops d'une Blessure critique qui s'appliquent d'emblée, et celles qui attendent les dés de la porte : de la première qui en
- *  demande un, ou du désarmement dont la retenue dure autant que les effets de la liste (AA 08 l.236), à la dernière. Au membre
+ *  demande un, ou du désarmement dont la retenue dure autant que les effets de la liste (AA 55 l.15), à la dernière. Au membre
  *  tiré (CRB 038 l.160), toutes l'attendent. */
 function partagerLesOpsDuCritique(cible: Combatant, ops: GameOp[], ctx: OpsCtx): { immediates: GameOp[]; auxDes: GameOp[] } {
   const demandes = (liste: GameOp[]) => demandesDeDes(liste, cible, { ...ctx }).length > 0;
@@ -383,7 +384,7 @@ function faitsSansDe(cible: Combatant, crit: CriticalResolved, jeu: JeuDeCritiqu
   return { faits, borne: auxDes.length > 0 };
 }
 
-/** Les Dégâts de `coup` avant absorption, ceux de la cible qui les reçoit réellement. CRB 038 l.166 ; EDOC 07 l.347 */
+/** Les Dégâts de `coup` avant absorption, ceux de la cible qui les reçoit réellement. CRB 038 l.166 ; EDOC 047 l.38 */
 export function degatsRecus(coup: CoupSuspendu): number {
   const touche = coup.mode === 'sansJet' ? coup.sansJet : coup;
   if (touche.mode === 'melee' && !toucheAvecPrise(touche.res)) return 0;
@@ -397,7 +398,7 @@ export function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: Attack
     && !!cible.traumas?.some((t) => t.location === lieu && t.reouvertureSur === 'degats');
 }
 
-/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 13 l.443 ; VDM 10 l.517 */
+/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 104 l.52 ; VDM 63 l.267 */
 export const sourceDuLancer = (parId: string, spell: SortJoue, dr: number, drDOption = 0): EffectSource =>
   ({ kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id, lancer: { parId, dr, ...(drDOption ? { drDOption } : {}) } });
 
@@ -408,7 +409,7 @@ export function sortDuCoup(coup: CoupSuspendu): EffectSource | undefined {
 }
 
 /** LES BLESSURES DU COUP sur `cible`, avant ses Blessures critiques : LDB 13 l.161 ; puis la réouverture d'une plaie
- *  critique (LDB 18 ; AA 07). Rend la pose d'Hémorragique de la rechute. Partagé par l'encaissement et la prévision
+ *  critique (LDB 18 ; AA 42-46). Rend la pose d'Hémorragique de la rechute. Partagé par l'encaissement et la prévision
  *  d'une fenêtre de Blessure critique (`faitsPrevusDuCritique`), qui le joue sur une copie. */
 export function preEncaisser(cible: Combatant, lieu: HitLocation, blessures: number, coup: CoupSuspendu, auteur: string | null, { magique, typesDesDegats }: NatureDuCoup, cat: Catalogue): Applique {
   oterLesBlessures(cible, blessures, auteur, typesDesDegats ?? [], cat, { source: sortDuCoup(coup) });
@@ -447,10 +448,10 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
   const ctx = { now: s.gameTime, catalogue: cat, ...nature };
   const localisation: FaitApplique = { genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur: lieu };
   for (const crit of avant) {
-    poserLesSequelles(cible, sequellesDuCoup(crit.traumas, nature, cat));
+    poserLesSequelles(cible, sequellesDuCoup(crit.traumas, nature, cat), cat);
     if (faitsSansDe(cible, crit, jeu, ctx, rechuteDuCritique(plaies, crit)).borne) return [localisation];
   }
-  const sequelles = faitsDe(poserLesSequelles(cible, sequellesDuCoup(dev.crit.traumas, nature, cat)));
+  const sequelles = faitsDe(poserLesSequelles(cible, sequellesDuCoup(dev.crit.traumas, nature, cat), cat));
   return dev.crit.critique.mortelle ? [localisation, ...sequelles] : [localisation, ...sequelles, ...faitsSansDe(cible, dev.crit, jeu, ctx, rechuteDuCritique(plaies, dev.crit)).faits];
 }
 
@@ -498,7 +499,7 @@ export function applyCriticalToTarget(
 ): IssueDuCritique {
   const { ctx, prerolled, suppressReveal, get, origine } = opts;
   const { catalogue: cat } = get();
-  // Aiguillage par porteur : `porteurDeCritique` (AA 10 l.114 ; MDG 13 l.654 ; EDOC 07 l.334).
+  // Aiguillage par porteur : `porteurDeCritique` (AA 77 l.22 ; MDG 70 l.5 ; EDOC 047 l.25).
   const porteur = porteurDeCritique(target);
   if (porteur === 'structure') {
     ouvrirLeCritiqueDeStructure(get, set, target, overkill, {
@@ -520,7 +521,7 @@ export function applyCriticalToTarget(
     const emplacement = ctx?.coup?.mode === 'melee' ? ctx.coup.res.emplacement : ctx?.coup?.mode === 'projectile' ? ctx.coup.touche.mres.emplacement : ctx?.emplacement;
     const table = tableDeLaCoque(target, cat);
     if (!emplacement && !table?.tirage && !table?.parDefaut) {
-      log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'sansTable' })); // EDOC 07 l.334
+      log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'sansTable' })); // EDOC 047 l.25
       return 'aucune';
     }
     const auteur = ctx?.attackerId === undefined ? undefined : actorIn(get(), ctx.attackerId);
@@ -538,13 +539,13 @@ export function applyCriticalToTarget(
   }
   const tire = critiqueDUneTete(target, prerolled ?? critiqueDesigne(target, location, { entree: garanti(ctx?.entree, target.id, 'Blessure critique tombée ou nommée') }, cat), cat);
   const crit = ctx?.sansFracture ? { ...tire, traumas: tire.traumas.filter((s) => s.kind !== 'fracture') } : tire;
-  consumeActiveFlag(target, 'critiqueFatal'); // VDM 07 l.368
-  // AA 07 l.79
+  consumeActiveFlag(target, 'critiqueFatal'); // VDM 45 l.133
+  // AA 46 l.13
   const jeu = jeuDuCritique(crit, cat);
   const aaTrivial = critiqueTriviale(jeu, crit.critique.localisation, crit.roll, cat);
   const critiqueId = ouvrirLeCritique(target, crit.critique.rangee.id, jeu);
   if (!critiqueId && !aaTrivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1;
-  if (rencontreEngagee(get())) target.tookCriticalThisFight = true; // LDB 20 l.90
+  if (rencontreEngagee(get())) target.tookCriticalThisFight = true; // LDB 20 l.86
   // Historique d'occurrence PAR ID D'ENTRÉE (LDB 18 l.71) : appendé après résolution — persiste à vie (jamais
   // réinitialisé au combat). `resolveCritique` l'a LU avant (`onRepeat` sur une 2e occurrence).
   target.critEntriesSuffered = [...(target.critEntriesSuffered ?? []), crit.critique.rangee.id];
@@ -557,7 +558,7 @@ export function applyCriticalToTarget(
   const nature = natureDuCoup(get(), ctx, target);
   const occurrence = critiqueId ?? `${crit.critique.rangee.id}#${target.critEntriesSuffered.length - 1}`;
   const duCritique = estDeFeu(nature.typesDesDegats ?? [], cat) ? {} : { regenerable: occurrence };
-  const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), critiqueId);
+  const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), cat, critiqueId);
   // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
   // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
   // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
@@ -861,7 +862,7 @@ export function emettreLeCritique(get: Get, set: SetFn, { subie, origine, cibleI
 }
 
 /** L'Avantage du coup de `attacker` sur `target`, pris à `avantLeCoup`, à sa phase `phase` : appliqué, et confié au coup, qui le
- *  défait s'il est évité. LDB 13 l.123 ; LDB 14 l.219 ; LDB 17 l.32 */
+ *  défait s'il est évité. LDB 13 l.123 ; LDB 14 l.217 ; LDB 17 l.32 */
 export function jouerLAvantageDuCoup(
   get: Get, set: SetFn, phase: 'touche' | 'apresCoup', attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, differe: boolean, avantLeCoup: Combatant,
 ): AvantageDuCoup {
@@ -879,7 +880,7 @@ function confierLAvantage(get: Get, set: SetFn, avantLeCoup: Combatant, faits: r
   if (faits.length || premier !== undefined) confierAuCoup(get, set, avantLeCoup, { genre: 'avantage', faits, touche, ...(premier !== undefined ? { gagnant: premier } : {}) });
 }
 
-/** Les deux armes de `attacker` ont touché : l'Avantage du coup de la seconde, `res`. LDB 10 l.773 ; LDB 13 l.123 ; CRB 037 l.11 */
+/** Les deux armes de `attacker` ont touché : l'Avantage du coup de la seconde, `res`. LDB 10 l.769 ; LDB 13 l.123 ; CRB 037 l.11 */
 export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant, weapon: Weapon, res: AttackResult, avantLeCoup: Combatant): void {
   if (res.advantageTo !== 'attaquant') return;
   const gagnait = !!attacker.gainedAdvThisRound;
@@ -891,7 +892,7 @@ export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant,
 /** Une ligne de l'effet d'un coup, et le combattant dont elle part au journal. */
 export interface LigneDuCoup { entree: EntreeDuJournal; de: string }
 
-/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 08 l.243 */
+/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 29 l.134 */
 export function emettreLaToucheSansJet(get: Get, set: SetFn, { attackerId, targetId, weapon, location, jet, issue, blessures }: Extract<EffetDuCoup, { genre: 'toucheSansJet' }>): LigneDuCoup[] {
   const { battle, catalogue: cat } = get();
   const attacker = porteurParId(get(), attackerId);
@@ -917,7 +918,7 @@ export function relierDAvantLeCoup(get: Get, porteur: Combatant, avantLeCoup: Co
 /** Les effets d'un coup que sa victime déclenche encore dans la mêlée, avant que sa mise hors de combat ne l'en délie. */
 export const AVANT_DE_DELIER: ReadonlySet<EffetDuCoup['genre']> = new Set(['critique', 'perte']);
 
-/** Celui à qui le coup `res`, encaissé par `cible`, s'en prenait : la visée d'un tir dévié, sinon `cible`. LDB 14 l.116 ; LDB 40 l.29 */
+/** Celui à qui le coup `res`, encaissé par `cible`, s'en prenait : la visée d'un tir dévié, sinon `cible`. LDB 14 l.114 ; LDB 40 l.29 */
 export function viseeDuCoup(battle: BattleState | null, cible: Combatant, res: Pick<AttackResult, 'echangeVise' | 'incidents'>): Combatant {
   const visee = echangeDevie(res)?.cibleId;
   return (visee !== undefined && inBattleId(battle, visee)) || cible;
@@ -926,7 +927,7 @@ export function viseeDuCoup(battle: BattleState | null, cible: Combatant, res: P
 /** Ceux qu'un coup de `attaquant` à l'arme `arme` peut atteindre : `cible`, ou tout le tas où il tire (`dansLeTas`), et, d'un
  *  tir, ceux que l'aire de l'arme prend autour de chacun, ou de la case `center` d'un pilonnage, dont `cible` n'est que le
  *  repère. Lu par la porte d'infraction et la Conscience ; la résolution lit la même aire (`resolveWeaponArea`).
- *  LDB 40 l.29-31 ; LDB 14 l.106 ; LDB 62 l.254 ; AA 08 l.93 ; AA 10 l.169 */
+ *  LDB 40 l.29-31 ; LDB 14 l.104 ; LDB 62 l.252 ; AA 49 l.17 ; AA 78 l.35 */
 export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant, cible: Combatant, arme: Weapon, { dansLeTas, center, emplacement }: Pick<AttaqueDue, 'dansLeTas' | 'center' | 'emplacement'> = {}): Combatant[] {
   const s = get();
   const { battle } = s;
@@ -934,7 +935,7 @@ export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant,
   if (!battle || arme.type !== 'distance') return [cible];
   const munition = loadedAmmo(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat);
   const aire = (primaire: Combatant | undefined): Combatant[] => victimesDeLAire(get, {
-    attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat), center,
+    attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat, voileDuLieu(s, attaquant)), center,
     ...(primaire === cible && emplacement ? { emplacement: emplacement.id } : {}), ...(munition ? { munition } : {}),
   }, battleAreaTargets(get));
   const directs = dansLeTas ? [cible, ...crowdEligible(s.scene, battle, attaquant, cible, cat)] : [cible];
@@ -953,7 +954,7 @@ export function atteintsDeLAttaque(get: Get, pa: AttaqueDue): Combatant[] {
   const attaquant = inBattleId(battle, pa.attackerId);
   const cible = inBattleId(battle, pa.targetId);
   if (!battle || !attaquant || !cible) return [];
-  const atteints = atteintsDuCoup(get, attaquant, cible, attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat), pa);
+  const atteints = atteintsDuCoup(get, attaquant, cible, attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat, voileDuLieu(get(), attaquant)), pa);
   return pa.tourbillon ? [...atteints, ...autresDuTourbillon(battle, attaquant, cible, cat)] : atteints;
 }
 
@@ -974,7 +975,7 @@ export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner:
   return Math.max(0, ...resolveQualities(eff, cat).filter((r) => r.caps?.explosion || r.caps?.areaFire).map((r) => blastRadiusTiles(r, echelleDe(scene))));
 }
 
-/** POUSSE le Test de `porteur` qui amortit le coup de `suite`. VDM 11 l.288 */
+/** POUSSE le Test de `porteur` qui amortit le coup de `suite`. VDM 69 l.50 */
 export function pousserLeTestDAmorti(get: Get, set: SetFn, porteur: Combatant, op: AmortiParTest, suite: PendingAmorti['suite']): void {
   const { difficulty, ...test } = op.test;
   const cat = get().catalogue;
@@ -984,17 +985,17 @@ export function pousserLeTestDAmorti(get: Get, set: SetFn, porteur: Combatant, o
   }), cat);
 }
 
-/** Le coup d'arme que porte la `suite` d'un Test d'amorti, porté ou sans jet propre. VDM 11 l.288 */
+/** Le coup d'arme que porte la `suite` d'un Test d'amorti, porté ou sans jet propre. VDM 69 l.50 */
 export const coupDeLAmorti = (suite: PendingAmorti['suite']): { attackerId: string | null; weapon: Weapon; res: AttackResult } => (suite.mode === 'sansJet' ? suite.sansJet : suite);
 
-/** La `suite` d'un Test d'amorti, sa touche devenue `res`. VDM 11 l.288 */
+/** La `suite` d'un Test d'amorti, sa touche devenue `res`. VDM 69 l.50 */
 export const avecLaTouche = (suite: PendingAmorti['suite'], res: AttackResult): PendingAmorti['suite'] =>
   (suite.mode === 'sansJet' ? { ...suite, sansJet: { ...suite.sansJet, res } } : { ...suite, res });
 
-/** Le rayon où se renvoie un tir, en mètres. VDM 11 l.288 */
+/** Le rayon où se renvoie un tir, en mètres. VDM 69 l.50 */
 const RAYON_DU_RENVOI_M = 2;
 
-/** Les corps que peut toucher le coup que `porteur` renvoie : l'assaillant au corps à corps, ceux des 2 m au tir. VDM 11 l.288 */
+/** Les corps que peut toucher le coup que `porteur` renvoie : l'assaillant au corps à corps, ceux des 2 m au tir. VDM 69 l.50 */
 export function corpsDuRenvoi(s: Jeu, porteur: Combatant, assaillant: Combatant, weapon: Weapon): Combatant[] {
   if (weapon.type !== 'distance') return [assaillant];
   return porteur.pos ? combatantsWithinRadius(s.scene, porteur.pos, porteur.altitude, porteeEnCases(RAYON_DU_RENVOI_M, echelleDe(s.scene)), s.battle?.combatants ?? [], (c) => c.id !== porteur.id && !c.dead) : [];
@@ -1030,7 +1031,7 @@ const projectileDuCoup = (coup: CoupSuspendu): SpellLike | undefined => {
 
 /** Ce que le coup d'`auteur` ajoute au jet d'une Blessure critique d'origine `origine` à `lieu` : son Projectile magique,
  *  sinon les Qualités de son arme `arme` (`severiteDesCritiquesDe`), et les capacités de l'auteur sur un Coup Critique
- *  seul. ADE II 04 l.147 ; HEPG 30 l.45 ; DPG 21 l.109 */
+ *  seul. ADE II 21 l.147 ; HEPG 30 l.45 ; DPG 21 l.109 */
 export const severiteDuCritique = (auteur: Combatant | undefined, coup: CoupSuspendu | undefined, arme: Weapon | undefined, origine: OrigineCritique, lieu: HitLocation, cat: Catalogue): number =>
   ((coup && projectileDuCoup(coup))?.severiteDesCritiques ?? severiteDesCritiquesDe(arme, lieu, cat))
   + (auteur && arme && estUnCoupCritique(origine) ? severiteEnPlus(auteur, arme, cat) : 0);
@@ -1064,7 +1065,7 @@ export function planifierLesCritiques(get: Get, set: SetFn, p: PlanDesCritiques 
   return null; // suspendu — la résolution part de l'applier 'deviation'
 }
 
-/** Le coup `coup` doit-il encore tirer sa nouvelle Localisation ? LDB 18 l.53 ; AA 07 l.32 */
+/** Le coup `coup` doit-il encore tirer sa nouvelle Localisation ? LDB 18 l.53 ; AA 45 l.11 */
 function coupATirer(coup: CoupSuspendu): boolean {
   const touche = coup.mode === 'sansJet' ? coup.sansJet : coup;
   return localisationATirer(touche.mode === 'melee' ? touche.res : { hit: !!touche.touche.mres.hit, critLocation: touche.touche.critLocation });
@@ -1076,7 +1077,7 @@ export function toucheLocalisee<T extends CoupDeTouche>(touche: T, critLocation:
 }
 
 /** Pousse le tirage de la nouvelle Localisation de `porteur` sur la table de sa forme, à l'étape `kind` dont l'applier
- *  reprend ce que `meta` a suspendu. Rend l'id de l'étape. LDB 18 l.53 ; AA 07 l.32 ; CRB 038 l.51 */
+ *  reprend ce que `meta` a suspendu. Rend l'id de l'étape. LDB 18 l.53 ; AA 45 l.11 ; CRB 038 l.51 */
 export function pousserLaNouvelleLocalisation(
   get: Get, set: SetFn, porteur: Combatant, kind: 'localisationDuCoup' | 'localisationDuCritiqueSansTouche' | 'localisationDeCritique',
   meta: CascadeStep['meta'], tableId = tableDeLocalisation(porteur.bodyShape ?? 'humanoide', get().catalogue),
@@ -1122,7 +1123,7 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
 }
 
 /** L'Atout Taille du coup de `auteur` entame l'armure de `cible` à `lieu`, d'un PA et de ceux que ses capacités ajoutent
- *  (`degatsDArmureEnPlus`) : le fait de la dernière pièce entamée. LDB 62 l.307 ; DPG 21 l.71 */
+ *  (`degatsDArmureEnPlus`) : le fait de la dernière pièce entamée. LDB 62 l.305 ; DPG 21 l.71 */
 export function entamerLArmure(res: AttackResult, arme: Weapon, auteur: Combatant, cible: Combatant, lieu: HitLocation, cat: Catalogue): FaitDObjet | null {
   const profil = res.retenu ? profilDuCoup(arme, true, cat) : arme;
   if (!toucheAvecPrise(res) || !qualiteACapacite(profil, 'damagesArmour', cat)) return null;
@@ -1143,7 +1144,7 @@ export const opposantDuCoup = ({ battle }: Pick<Jeu, 'battle'>, cible: Combatant
  * son Avantage (`avantagesAuJet`). Une Déviation qu'un humain tranche borne la touche à sa Localisation ; un dé de
  * sauvegarde ou une nouvelle Localisation à tirer, ou un Destin à trancher, la borne aussi, avec l'Avantage de la touche seul ;
  * rien tant que la Localisation à tirer décide de la touche (`toucheATrancher`). Une mort automatique perd les Blessures
- * courantes. PUR. LDB 13 l.161 ; LDB 14 l.159 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.307 ;
+ * courantes. PUR. LDB 13 l.161 ; LDB 14 l.157 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.305 ;
  * LDB 63 l.30, l.32 ; LDB 85 l.98, l.278 ; LDB 43 l.107.
  */
 export function faitsAuJet(
@@ -1233,13 +1234,13 @@ export function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu:
   log.push({ sorte: 'critique', critique: crit.critique }, ...applyOps(porteur, immediates, ctx));
   if (crit.critique.mortelle) return;
   const avant = new Set(porteur.activeEffects);
-  log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx)));
+  log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx), cat));
   attribuerLesEffetsPoses(porteur, avant, ctx);
   if (porteur.items?.length) recomputeLoadout(porteur, cat);
   if (auxDes.length) ouvrirLesDes(get, set, porteur, auxDes, ctx);
   if (crit.testFlow) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, rounds)), ctx);
 }
 
-/** Le souffle `s` de `attacker` sur la case `centre`. LDB 62 l.254 */
+/** Le souffle `s` de `attacker` sur la case `centre`. LDB 62 l.252 */
 export const exploser = (get: Get, set: SetFn, attacker: Combatant, s: SouffleAuPoint, centre: Pt): EntreeDuJournal[] => resolveWeaponArea(get, set,
   { passe: s.passe, attacker, weapon: s.arme, damage: s.degats, jet: s.jet, issue: s.issue, location: s.lieu, distanceTiles: s.distanceTiles, center: centre, ...(s.margin === undefined ? {} : { margin: s.margin }) }, battleAreaTargets(get)).lines;

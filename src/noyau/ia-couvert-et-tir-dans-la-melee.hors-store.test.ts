@@ -1,6 +1,6 @@
 /**
  * L'estimation de l'IA lit le coup comme sa résolution (`attackEnv`) : le couvert de la cible, au tir et au contact (#4211),
- * et le tir égaré dans la mêlée, qui risque les siens (#4906). LDB 14 l.72, l.86, l.112-116 ; AA 10 l.23, l.48
+ * et le tir égaré dans la mêlée, qui risque les siens (#4906). LDB 14 l.72, l.86, l.110-114 ; AA 76 l.15, l.39
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';

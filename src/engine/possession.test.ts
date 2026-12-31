@@ -51,7 +51,7 @@ const cat = catalogueDeTest({
     { id: BARGE, type: 'vehicles', label: 'Barge de test', voies: [{ voie: { id: 'fluvial' } }], manoeuvre: 0, ship: { crew: 4, longueurM: 20, capacity: 300, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source },
   ],
   'siege-engines.json': [{
-    id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },
+    id: ENGIN, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },
     enc: 30, availability: 'limitee', price: { gold: 40, silver: 0, brass: 0 }, qualities: [], source,
   }],
   'incidents-monture.json': {
@@ -113,7 +113,7 @@ describe('possessionCapacity — source par nature (§4.2/§5)', () => {
     expect(possessionCapacity(p, cat)).toBe(25);
   });
 
-  it('navire : Contenance de la coque (MDG 12)', () => {
+  it('navire : Contenance de la coque (MDG 54-58)', () => {
     const p: Possession = {
       uid: 'pos-3', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'navire',
       vehicleId: BARGE, jauges: moralDeTest({ score: 0 }),
@@ -126,7 +126,7 @@ describe('possessionCapacity — source par nature (§4.2/§5)', () => {
   });
 });
 
-describe('possessionRideable — EDOC 07 l.157-161 (Incidents de monte)', () => {
+describe('possessionRideable — EDOC 043 l.22-26 (Incidents de monte)', () => {
   it('bête vivante, sans incident : montable', () => {
     expect(possessionRideable(bete(), cat)).toBe(true);
   });
@@ -197,7 +197,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
     expect(possessionTotalEnc(charrette, registry, cat)).toBe(27);
   });
 
-  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.27-35) + cargo (4) + items (1) = 11', () => {
+  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 54 l.27-35) + cargo (4) + items (1) = 11', () => {
     expect(possessionTotalEnc(muleChargee, registry, cat)).toBe(11);
   });
 
@@ -207,7 +207,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
   });
 });
 
-describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l.27-35)', () => {
+describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 54 l.27-35)', () => {
   /** Une bête à fiche d'auteur, seule, sans charge : son total est son poids propre. */
   const enc = (custom: Partial<CustomStatblock>): number => {
     const bete: Possession = {
@@ -300,7 +300,7 @@ describe('objetsSurElle — ce qu’une bête a sur elle, et son chargement (#62
     expect(objetsSurElle({ uid, ownerId, location, items, ref, nature: 'serviteur' }, cat)).toEqual(items);
   });
 
-  it('ce qui est né avec elle ne compte pas dans sa charge, tout le reste si (MDG 12 l.37)', () => {
+  it('ce qui est né avec elle ne compte pas dans sa charge, tout le reste si (MDG 54 l.37)', () => {
     const sansNee = { ...portee, items: portee.items.filter((i) => i.uid !== 'nee') };
     expect(possessionLoadEnc(portee, [portee], cat)).toBe(possessionLoadEnc(sansNee, [sansNee], cat));
     expect(possessionLoadEnc(portee, [portee], cat)).toBeGreaterThan(0);
@@ -338,7 +338,7 @@ describe('canEmbark — bornes de chaîne par nature (§5)', () => {
   });
 });
 
-describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-11-23 (Taille #4804, Dressé (Monture) #4816)', () => {
+describe('accepteUnCavalier — LDB 85 l.112 ; AA 67 l.9 ; arbitrages du 2026-11-23 (Taille #4804, Dressé (Monture) #4816)', () => {
   const cavalier = (size: SizeCategory, chevaucher?: { spec: string; advances: number }) => {
     const skills: SkillInstance[] = chevaucher ? [{ id: 'chevaucher', spec: chevaucher.spec, characteristic: 'agilite', advances: chevaucher.advances }] : [];
     return combattantDeTest({ size, skills });
@@ -357,7 +357,7 @@ describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-1
     expect(accepteUnCavalier(monture('monture-moyenne'), cavalier('grande'), cat)).toBe(false);
     expect(accepteUnCavalier(monture('monture-grande'), cavalier('grande'), cat)).toBe(true);
   });
-  it('une monture léguée par son dompteur n’accepte que lui (AA 09 l.157)', () => {
+  it('une monture léguée par son dompteur n’accepte que lui (AA 70 l.21)', () => {
     const leguee = { ...monture('monture-moyenne'), dompteurId: 'dompteur' };
     expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'heritier' }, cat)).toBe(false);
     expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'dompteur' }, cat)).toBe(true);

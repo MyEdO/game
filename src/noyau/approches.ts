@@ -1,7 +1,7 @@
 /**
  * APPROCHER UNE PLACE (MyEdO/game#7710) : une compagnie y envoie son meilleur éclaireur en compter les hommes (`reperer`, l'Activité `reperage`), ou
  * y gagner un complice (`infiltrer`, l'Activité `infiltration`), en secret. Le complice la renseigne (`gardesSues`), puis sert une fois, à l'assaut.
- * Règle optionnelle `renseignement`. ADE II 08 l.67-106
+ * Règle optionnelle `renseignement`. ADE II 28 l.11-50
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -40,9 +40,9 @@ export const APPROCHES = ['reperer', 'infiltrer'] as const;
 export type Approche = (typeof APPROCHES)[number];
 const ACTIVITES = { reperer: 'reperage', infiltrer: 'infiltration' } as const satisfies Record<Approche, string>;
 
-/** Les crans que coûte à l'infiltré une place où nul homme n'est de sa Race. Valeur maison. ADE II 08 l.77 */
+/** Les crans que coûte à l'infiltré une place où nul homme n'est de sa Race. Valeur maison. ADE II 28 l.21 */
 const CRANS_D_UNE_AUTRE_RACE = 2;
-/** Le DR où un Repérage raté met les éclaireurs ennemis sur ses traces, et celui où il ne rapporte rien à temps. Le second, valeur maison. ADE II 08 l.102 */
+/** Le DR où un Repérage raté met les éclaireurs ennemis sur ses traces, et celui où il ne rapporte rien à temps. Le second, valeur maison. ADE II 28 l.46 */
 export const DR_DE_LA_POURSUITE = -6;
 const DR_SANS_NOUVELLE = -4;
 /** Sur cent, la chance par semaine qu'un lieu découvre un complice : gardé par un Guet, ou sans. Valeur maison. */
@@ -56,7 +56,7 @@ export function seApproche(s: EnJeu, c: Compagnie, lieu: IdDeLieu): boolean {
 }
 
 /** Celui de la compagnie `id` qui approche ainsi un lieu : le membre debout dont la moins bonne des deux lectures est la meilleure, à la voie de l'Activité où il y excelle ;
- *  `undefined` : personne ne peut tenter les deux Tests. PUR. ADE II 08 l.75, l.102 ; LDB 12 l.202-206 */
+ *  `undefined` : personne ne peut tenter les deux Tests. PUR. ADE II 28 l.19, l.46 ; LDB 12 l.202-206 */
 function eclaireurDe(s: EnJeu, id: IdDeCompagnie, approche: Approche): { heros: Combatant; voie: readonly [TestDesigne, TestDesigne] } | undefined {
   const cat = catalogueDu(s);
   const voies = voiesCombinees(testsDeLActivite(garanti(entreeDe('activities', ACTIVITES[approche], cat), ACTIVITES[approche], 'activité')));
@@ -65,7 +65,7 @@ function eclaireurDe(s: EnJeu, id: IdDeCompagnie, approche: Approche): { heros: 
     .reduce<ReturnType<typeof eclaireurDe>>((a, b) => (a && valeur(a.heros, a.voie) >= valeur(b.heros, b.voie) ? a : b), undefined);
 }
 
-/** Ce qui empêche la compagnie `c` d'approcher ainsi le lieu `lieu` : elle l'a tenté ce mois-ci, ou personne n'y saurait ; `null` : rien. PUR. ADE II 08 l.67 */
+/** Ce qui empêche la compagnie `c` d'approcher ainsi le lieu `lieu` : elle l'a tenté ce mois-ci, ou personne n'y saurait ; `null` : rien. PUR. ADE II 28 l.11 */
 export function refusDApprocher(s: EnJeu, c: Compagnie, approche: Approche, lieu: IdDeLieu): RaisonDuRefus | null {
   const derniere = c.approches?.[lieu]?.[approche];
   if (derniere !== undefined && !echeancesFranchies(derniere, s.gameTime, { mois: 1 }, derniere, catalogueDu(s)).length) {
@@ -81,7 +81,7 @@ const raceDe = (c: Combatant, cat: Catalogue) => entreeDe('species', c.species, 
 export const enSecret = (acteur: Combatant, test: TestDesigne, difficulte: Difficulty, cat: Catalogue): TestSecret =>
   ({ jet: { porteur: acteur.id, teste: test }, cible: cibleDe(effectiveTarget(acteur, test, difficulte, undefined, cat)), base: skillBaseValue(acteur, test, cat) });
 
-/** `heros` sème-t-il ses poursuivants `hommes` : son Test opposé de Discrétion contre la meilleure de leurs Perceptions ; sans personne, oui. ADE II 08 l.77, l.102 */
+/** `heros` sème-t-il ses poursuivants `hommes` : son Test opposé de Discrétion contre la meilleure de leurs Perceptions ; sans personne, oui. ADE II 28 l.21, l.46 */
 export function semeLesHommes(s: EnJeu, heros: Combatant, hommes: readonly Combatant[]): boolean {
   const cat = catalogueDu(s);
   const [discretion, perception]: TestDesigne[] = [{ skill: { id: 'discretion' } }, { skill: { id: 'perception' } }];
@@ -95,7 +95,7 @@ function guetteursDuLieu(s: EnJeu, lieu: IdDeLieu): Combatant[] {
   return garde ? hommesEnNombre({ compagnies: [garde] }, [garde.id], catalogueDu(s)).map(({ homme }) => homme) : [];
 }
 
-/** Le nombre que rapporte un éclaireur trompé d'une garnison de `hommes` hommes : l'une des `PARTS_DU_MENSONGE`, jamais le vrai. ADE II 08 l.102 */
+/** Le nombre que rapporte un éclaireur trompé d'une garnison de `hommes` hommes : l'une des `PARTS_DU_MENSONGE`, jamais le vrai. ADE II 28 l.46 */
 function fauxNombre(hommes: number): number {
   const faux = Math.round(hommes * PARTS_DU_MENSONGE[deSansFenetre({ n: 1, sides: PARTS_DU_MENSONGE.length }) - 1]);
   return faux === hommes ? hommes + 1 : faux;
@@ -108,7 +108,7 @@ function direLApproche(get: Get, id: IdDeCompagnie, lieu: IdDeLieu, dit: Approch
 }
 
 /** La compagnie `id` approche ainsi le lieu `lieu`, au terme du tour : le Test combiné secret de son éclaireur (`eclaireurDe`), et sa suite. Un Repérage lui rapporte un nombre, vrai ou
- *  non sans qu'elle le sache ; une Infiltration, un complice. Le joueur en lit le compte rendu, l'IA n'en dit rien. ADE II 08 l.75-77, l.102 */
+ *  non sans qu'elle le sache ; une Infiltration, un complice. Le joueur en lit le compte rendu, l'IA n'en dit rien. ADE II 28 l.19-21, l.46 */
 function approcher(get: Get, set: Ecrire, id: IdDeCompagnie, approche: Approche, lieu: IdDeLieu): void {
   const s: EnJeu = get();
   const cat = catalogueDu(s);

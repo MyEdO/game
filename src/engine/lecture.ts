@@ -1,7 +1,7 @@
 /**
  * Le Sort que porte un objet (`TrappingData.lecture`) : le Test que le lecteur d'un parchemin y joue, ou aucun à l'anneau,
- * et ce que son usage lui fait. ADE II 04 l.418-424, l.465-467 ; VDM 12 l.61-69. Et son écriture en cours de partie
- * (`TrappingData.ecriture`) : VDM 12 l.71-79
+ * et ce que son usage lui fait. ADE II 21 l.416-422, l.463-465 ; VDM 74 l.9-17. Et son écriture en cours de partie
+ * (`TrappingData.ecriture`) : VDM 74 l.19-27
  */
 import type { Combatant, Difficulty, ItemInstance } from './types';
 import type { Condition, Flow } from './flowCore';
@@ -31,10 +31,11 @@ type Position = NonNullable<Combatant['pos']>;
 
 /** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
  *  leur Test (parchemin), ou `sansTest` (anneau de sort), avec l'Incantation Imparfaite que coûte chaque usage ; ou l'objet posé à la
- *  case `pos` où il frappe une rune, d'un Test de `skill`. ADE II 04 l.420, l.465 ; SHP 06 l.23 ; DPG 34 l.441-443 */
-export type LectureDeSort = { uid: string; langue: string; difficulty: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulty: Difficulty; pos: Position };
+ *  case `pos` où il frappe une rune, d'un Test de `skill` ; ou, sans objet, ce que lui coûte celui qu'un effet lui ouvre sans Test
+ *  (`sortSansTest`). ADE II 21 l.418, l.463 ; SHP 06 l.23 ; DPG 34 l.441-443 ; EDOC 084 l.36 */
+export type LectureDeSort = { uid?: undefined; sansTest: true; imparfaite: 'mineure'; fortune: number } | { uid: string; langue: string; difficulty: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulty: Difficulty; pos: Position };
 
-/** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 04 l.467 */
+/** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 21 l.465 */
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
   (t?.lecture && 'spell' in t.lecture ? t.lecture.spell?.id : undefined);
 
@@ -61,12 +62,12 @@ export const parcheminsDe = (c: Pick<Combatant, 'items'>, resoudre: TrappingReso
     return p ? p.sorts.map((sort) => ({ item, sort, ...(p.recueil ? { recueil: p.recueil } : {}) })) : [];
   });
 
-/** Les parchemins de `c` que le groupe connaît (`modeleSu`), donc leur Sort. ADE II 04 l.41 */
+/** Les parchemins de `c` que le groupe connaît (`modeleSu`), donc leur Sort. ADE II 21 l.41 */
 export const parcheminsSus = (c: Pick<Combatant, 'items'>, resoudre: TrappingResolver): ParcheminPorte[] =>
   parcheminsDe(c, resoudre).filter(({ item }) => modeleSu(item) !== undefined);
 
 /** La lecture par `c` du Sort `sort` sur `item` à l'heure `maintenant`, ou ce qui la refuse, `tient` jugeant la condition de
- *  l'usage. ADE II 04 l.420, l.465-467 ; VDM 12 l.63-65 ; LDB 10 l.651 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 */
+ *  l'usage. ADE II 21 l.418, l.463-465 ; VDM 74 l.11-13 ; LDB 10 l.649 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 */
 export function lectureDe(
   c: Combatant, item: ItemInstance, sort: string, maintenant: number, tient: (condition: Condition) => boolean, resoudre: TrappingResolver, cat: Catalogue,
 ): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
@@ -107,15 +108,15 @@ export function frappeDe(c: Combatant, objet: ItemInstance, pos: Position, sort:
   return metier === undefined ? { lecture: { uid: objet.uid, skill: { ...skill }, difficulty: difficulte, pos: { ...pos } } } : { refus: { motif: 'sansOutils', qui: nomDe(c), metier: { id: 'metier', spec: metier } } };
 }
 
-/** Ce que l'usage réussi du parchemin `item` fait à son lecteur, `undefined` sans effet. ADE II 04 l.418 ; VDM 12 l.61 */
+/** Ce que l'usage réussi du parchemin `item` fait à son lecteur, `undefined` sans effet. ADE II 21 l.416 ; VDM 74 l.9 */
 export function effetsDeLaLecture(item: ItemInstance, resoudre: TrappingResolver, cat: Catalogue): Flow | undefined {
   const fiche = ficheDObjetPorte(item, resoudre);
   const effets = fiche?.lecture && 'effects' in fiche.lecture ? fiche.lecture.effects : undefined;
   return effets && avecLArgument(effets, argumentDeLObjet(item, fiche, cat));
 }
 
-/** Les Sorts que `c` peut lier à un objet : ceux qu'il connaît ou lit à son grimoire, hors des Rituels. VDM 12 l.75 ;
- *  ADE II 04 l.400 */
+/** Les Sorts que `c` peut lier à un objet : ceux qu'il connaît ou lit à son grimoire, hors des Rituels. VDM 74 l.23 ;
+ *  ADE II 21 l.398 */
 export function sortsLiables(c: Combatant, cat: Catalogue): EntreeDuDataset<'spells'>[] {
   const connus = new Set(sortsConnus(c, cat));
   return collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual && (connus.has(s.id) || canCastFromGrimoire(c, s, cat)));
@@ -125,7 +126,7 @@ export function sortsLiables(c: Combatant, cat: Catalogue): EntreeDuDataset<'spe
 export const refusDeLier = (c: Combatant, sort: string, cat: Catalogue): RaisonDuRefus | null =>
   (sortsLiables(c, cat).some((s) => s.id === sort) ? null : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } });
 
-/** Ce qui s'écrit sur le support vierge `item` : l'objet du catalogue et son écriture ; `null` si rien ne s'y écrit. VDM 12 l.76 */
+/** Ce qui s'écrit sur le support vierge `item` : l'objet du catalogue et son écriture ; `null` si rien ne s'y écrit. VDM 74 l.24 */
 export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>, cat: Catalogue): { ecrit: EntreeDuDataset<'trappings'>; ecriture: NonNullable<TrappingData['ecriture']> } | null {
   if (!item.trappingId || item.destroyed) return null;
   for (const ecrit of collectionDuCatalogue('trappings', cat)) {
@@ -134,7 +135,7 @@ export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>
   return null;
 }
 
-/** Le refus d'écrire par `c` ce que porte `ecriture`, et, `sort` nommé, d'y lier ce Sort ; ou `null`. VDM 12 l.75-78 */
+/** Le refus d'écrire par `c` ce que porte `ecriture`, et, `sort` nommé, d'y lier ce Sort ; ou `null`. VDM 74 l.23-26 */
 export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
   if (!hasTalent(c, talent.id, cat)) return { motif: 'talentManquant', qui: nomDe(c), talent };
   if (!c.items?.some((i) => i.trappingId === outil.id && !i.destroyed)) return { motif: 'outilManquant', qui: nomDe(c), objet: outil };
@@ -143,7 +144,7 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
 }
 
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
- *  jamais un Rituel. ADE II 04 l.402 */
+ *  jamais un Rituel. ADE II 21 l.400 */
 export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domain'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
   const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.famille === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
     && (tire.domain ? s.domain?.id === tire.domain.id : s.famille !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
@@ -154,7 +155,7 @@ export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domain'>, ni
 
 /** Le Sort de `tire`, `lancer` rendant la face de chaque jet : le premier donne sa famille et son Domaine, quand `tire` ne les
  *  nomme pas ; le second, le Niveau d'Incantation au plus ; le dernier choisit parmi les Sorts à ce Niveau. Rien tant qu'un
- *  jet n'est pas tombé. ADE II 04 l.402-416, l.465 */
+ *  jet n'est pas tombé. ADE II 21 l.400-414, l.463 */
 export function tirerLeSort(tire: SortTire, lancer: (champ: 'famille' | 'niveau' | 'sort', de: DiceSpec) => number | undefined, cat: Catalogue): string | undefined {
   const { id } = tire.table;
   const rangee = (champ: 'famille' | 'niveau'): SortTireDeRangee | undefined => {

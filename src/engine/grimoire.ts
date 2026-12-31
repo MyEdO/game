@@ -1,8 +1,8 @@
 /**
  * Grimoire : apprentissage et mémorisation des sorts. Le prix de chaque Sort est la donnée du Talent qui l'ouvre
- * (`combat.apprentissage`). LDB 10 l.105-109, l.625, l.681-723 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
+ * (`combat.apprentissage`). LDB 10 l.105-109, l.623, l.679-719 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
  *
- * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
+ * Objet grimoire (LDB 46 l.98-100, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
  * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
  */
 import { Combatant, type ItemInstance } from './types';
@@ -42,7 +42,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 type Apprentissage = NonNullable<NonNullable<EntreeDuDataset<'talents'>['combat']>['apprentissage']>;
 
-/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.681-687, l.715 */
+/** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.679-685, l.711 */
 export type NombreOuBonus = Apprentissage['offerts'];
 
 export interface CasterTalent {
@@ -57,7 +57,7 @@ export interface CasterTalent {
   seulDomaine?: true;
   /** Ce que coûtent ses Sorts ; absent : rien. */
   apprentissage?: Apprentissage;
-  /** Le nombre de Sorts offerts que son acquisition a fixé (`TalentInstance.sortsOfferts`). LDB 10 l.715 */
+  /** Le nombre de Sorts offerts que son acquisition a fixé (`TalentInstance.sortsOfferts`). LDB 10 l.711 */
   sortsOfferts?: number;
   /** Les seuls Sorts que ses Carrières lui laissent de ce Talent (`sortsDuTalentBorne`) ; absent : tous. */
   sortsAdmis?: readonly string[];
@@ -178,7 +178,7 @@ export function knownCount(connus: readonly string[], famille: CasterTalent['kin
 
 /** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, que le Domaine liste (`extraSpells`), ou retenu
  *  sous lui (`domainesRetenus`), sous le premier Domaine où il se lance sans inscription ; hors de ceux que compte un des
- *  Domaines `anterieurs`. LDB 46 l.177 ; VDM 02 l.190 ; LRCC 23 l.105 ; LDB 47 l.309 ; HEPG 35 l.25-27 */
+ *  Domaines `anterieurs`. LDB 46 l.180 ; VDM 10 l.190 ; LRCC 23 l.105 ; LDB 47 l.307 ; HEPG 35 l.25-27 */
 export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus(), anterieurs: readonly string[] = []): number {
   const sous = (id: string, domaine: string): boolean => {
     if (entreeDe('domains', domaine, cat)?.extraSpells?.some((x) => x === id)) return true;
@@ -192,10 +192,10 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
 
 /**
  * Domaines ADMIS par une entrée d'Arcane — LISTE, jamais un Domaine unique. Un Rituel imprime sa
- * rubrique **Type** (`VDM 02 l.381` : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
+ * rubrique **Type** (`VDM 12 l.23` : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
  * listés ne peut pas y prendre part »), qui admet de UN à HUIT Domaines ; un Sort ordinaire admet son
- * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 15 l.408). `null` = aucune
- * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.309), ou Rituel ouvert à tout Domaine (liste vide).
+ * `domainId` et les Domaines qui le listent (`extraSpells`, LRCC 23 l.105, VDM 98 l.39). `null` = aucune
+ * restriction : Sort d'Arcane commun (`commun`, LDB 47 l.307), ou Rituel ouvert à tout Domaine (liste vide).
  * Liste vide = aucun Domaine ne l'ouvre. Un Sort à plusieurs Vents admet chacun des siens (`vents`), qu'il exige
  * ensemble (`canaliseSesVents`). MyEdO/game#5868 ; HEPG 37 l.5
  */
@@ -208,7 +208,7 @@ export function arcaneDomainsOf(spell: SpellData, cat: Catalogue = catalogueDuPr
   return spell.domain ? [spell.domain.id, ...listants] : listants;
 }
 
-/** Le sort est-il un Sort d'Arcanes du Chaos : de la Magie du Chaos, d'aucun Dieu Sombre (`gods.json`). EDOC 13 l.264-266 */
+/** Le sort est-il un Sort d'Arcanes du Chaos : de la Magie du Chaos, d'aucun Dieu Sombre (`gods.json`). EDOC 103 l.3-5 */
 function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
   return spell.famille === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
@@ -219,7 +219,7 @@ function prieresAuChoixDe(t: Pick<CasterTalent, 'kind' | 'spec'>, cat: Catalogue
   return (t.kind === 'beni' || t.kind === 'invocation') && t.spec ? entreeDe('gods', t.spec, cat)?.prieresAuChoix : undefined;
 }
 
-/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; VDM 02 l.381, l.499 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 ; ADE3 53 l.13-15 */
+/** LDB 10 ; LDB 46 l.12-14 ; EDOC 102 l.5 ; VDM 12 l.23, l.139 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 ; ADE3 53 l.13-15 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine' | 'apprentissage' | 'sortsAdmis'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (t.sortsAdmis && !t.sortsAdmis.includes(spell.id)) return false;
   const fam = familyOf(spell);
@@ -245,7 +245,7 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine
 export const sortDeLEdition = (spell: SpellData, cat: Catalogue): boolean =>
   entreeDeLEdition(spell, collectionDuCatalogue('spells', cat), coeurDeLaPartie(cat), cat);
 
-/** Les Sorts de n'importe quel Domaine que l'édition offre, Rituels et sort de l'effet `source` exceptés. EDOC 13 l.416 */
+/** Les Sorts de n'importe quel Domaine que l'édition offre, Rituels et sort de l'effet `source` exceptés. EDOC 104 l.25 */
 export const sortsDeToutDomaine = (source: string | undefined, cat: Catalogue): SpellData[] =>
   collectionDuCatalogue('spells', cat).filter((s) => (s.famille === 'arcane' || s.famille === 'chaos') && s.cn !== null && !s.isRitual && s.id !== source && sortDeLEdition(s, cat));
 
@@ -268,7 +268,7 @@ export function sortAccessible(groupes: readonly string[], spell: SpellData, cat
 /** La Compétence Focalisation que `c` teste pour le Domaine `domaine` : l'une de celles qui le canalisent
  *  (`canauxDuDomaine`), à défaut celle d'un Domaine qui réunit son Vent (`plafondDeFocalisation`), toute Focalisation sans
  *  Domaine ; à défaut d'une Focalisation imprimée, celle que donne une op `competenceDeBase` (`competencesDeBase`).
- *  LDB 09 l.44 ; LDB 46 l.130 ; LDB 50 l.43 ; CRB 115 l.280 ; HEPG 38 l.11 */
+ *  LDB 09 l.44 ; LDB 46 l.133 ; LDB 50 l.43 ; CRB 115 l.280 ; HEPG 38 l.11 */
 export function focalisationDuDomaine(c: Combatant, domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const parmi = (specs: readonly string[] | undefined): RefDesignee | undefined => {
     const canalise = (s: RefDesignee) => (specs ?? [s.spec]).some((spec) => refCouvre(s, { id: 'focalisation', spec }));
@@ -296,8 +296,8 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
 
 /**
  * Les Domaines où `c` peut lancer `spell`, parmi ceux qu'il pratique : un Sort qu'un Domaine liste (`arcaneDomainsOf`) est
- * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 15 l.408), son `domainId` d'abord ; un Sort d'Arcane commun se
- * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.309, HEPG 35 l.27-29) ; un Sort à plusieurs
+ * un sort de CE Domaine à tous égards (LRCC 23 l.105, VDM 98 l.39), son `domainId` d'abord ; un Sort d'Arcane commun se
+ * lance dans ceux où il est retenu, dans tous sans inscription (LDB 47 l.307, HEPG 35 l.27-29) ; un Sort à plusieurs
  * Vents, dans l'un des siens (HEPG 37 l.11). Aucun pour un Rituel, qui garde le sien. MyEdO/game#5888
  */
 export function domainesDuLancement(c: Combatant, spell: Pick<SortAuDomaine, 'id'>, cat: Catalogue = catalogueDuProcessus()): string[] {
@@ -327,13 +327,13 @@ export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Cata
 /** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine ; `auDomaineDuLancement`, son NI. */
 type SortAuDomaine = { id?: string; domain?: { id: string }; cn?: number | null };
 
-/** Les parts que deux lanceurs unissent dans `spell`, vides d'un Sort qu'un seul lance. VDM 15 l.406 */
+/** Les parts que deux lanceurs unissent dans `spell`, vides d'un Sort qu'un seul lance. VDM 98 l.37 */
 export const partsDuSort = (spell: SortAuDomaine, cat: Catalogue): NonNullable<SpellData['parts']> => entreeDe('spells', spell.id, cat)?.parts ?? [];
 
-/** `spell` se lance-t-il : il a un NI imprimé, ou une part à NI par Domaine (`partsDuSort`). LDB 46 l.20 ; VDM 15 l.406 */
+/** `spell` se lance-t-il : il a un NI imprimé, ou une part à NI par Domaine (`partsDuSort`). LDB 46 l.20 ; VDM 98 l.37 */
 export const aUnNi = (spell: SortAuDomaine, cat: Catalogue): boolean => spell.cn != null || partsDuSort(spell, cat).length > 0;
 
-/** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), au NI de sa part d'un Sort uni (`partsDuSort`). VDM 15 l.406 */
+/** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), au NI de sa part d'un Sort uni (`partsDuSort`). VDM 98 l.37 */
 export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spell: S, cat: Catalogue = catalogueDuProcessus()): S {
   const id = domaineDuLancement(c, spell, cat);
   const part = spell.cn === null ? partsDuSort(spell, cat).find((p) => p.id === id) : undefined;
@@ -341,10 +341,10 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
 }
 
 /** Un Sort payé est-il une prise de plus du Talent `t` (`unePrise`) ? Un Rituel ne coûte que ses PX imprimés.
- *  LDB 10 l.707-709 ; VDM 02 l.381-383 */
+ *  LDB 10 l.703-705 ; VDM 12 l.23-25 */
 export const vautUnePrise = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): boolean => t.apprentissage?.unePrise === true && !spell.ritual;
 
-/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.707-709 ; CRB 021 l.119 */
+/** Les Points de Corruption que vaut l'apprentissage de `spell` par le Talent `t`. LDB 10 l.703-705 ; CRB 021 l.119 */
 export const corruptionDuSort = (t: Pick<CasterTalent, 'apprentissage'>, spell: SpellData): number => spell.ritual ? 0 : t.apprentissage?.corruption ?? 0;
 
 /**
@@ -389,8 +389,8 @@ function talentDuSort(c: Combatant, talents: readonly CasterTalent[], spell: Spe
 }
 
 /** Les sorts connus de `c`, hors Rituels, que le Talent `talent` lui ouvre ; la Magie du Chaos ne compte que ceux qu'aucun
- *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.707-709 ;
- *  VDM 02 l.381-383 ; CRB 021 l.35 ; HEPG 35 l.27 */
+ *  autre Talent n'ouvre ; un sort retenu sous des Domaines (`domainesRetenus`) est du Talent de chacun. LDB 10 l.703-705 ;
+ *  VDM 12 l.23-25 ; CRB 021 l.35 ; HEPG 35 l.27 */
 export function sortsDuTalent(c: Combatant, talent: Pick<CasterTalent, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const talents = casterTalents(c, cat);
   const ordonnes = [...talents.filter((t) => t.kind !== 'chaos'), ...talents.filter((t) => t.kind === 'chaos')];
@@ -417,7 +417,7 @@ export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalo
 }
 
 /** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`echec`, séquence vide quand le
- *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
+ *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 12 l.33-35 */
 export function rituelJouable(spell: SpellData): boolean {
   return spell.ritual !== undefined && spell.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }
@@ -426,7 +426,7 @@ export function rituelJouable(spell: SpellData): boolean {
 export type RitualReduced = NonNullable<NonNullable<SpellData['ritual']>['reduced']>;
 
 /**
- * DIFFICULTÉ RÉDUITE d'un Rituel pour CE lanceur (`VDM 02 l.398` : « **NI :** 50 (25) », `l.400` :
+ * DIFFICULTÉ RÉDUITE d'un Rituel pour CE lanceur (`VDM 12 l.40` : « **NI :** 50 (25) », `l.42` :
  * « **PX d'apprentissage :** 200 (100) » ; la rubrique **Type** du même Rituel nomme qui en
  * bénéficie). La clause vise les Domaines que le LANCEUR pratique — ses Talents, jamais le Domaine
  * du Rituel. `null` si le Rituel n'imprime pas de parenthèses ou si le lanceur n'y a pas droit.
@@ -449,7 +449,7 @@ export interface ApprentissageDuSort { domaine?: string; maitre?: MaitreDesSorts
 
 /** Verdict d'apprentissage de `spell` par `c`, sous `domaine` ou, absent, sous le premier où il peut le retenir
  *  (`domainesOuRetenir`) (LDB 46 l.14-20, LDB 10, #2312 ; HEPG 35 l.27) ; l'élève d'une espèce à `sortsDuMaitre`
- *  n'apprend que de son `maitre`, ou rien quand elle est à zéro. VDM 13 l.284, l.290 */
+ *  n'apprend que de son `maitre`, ou rien quand elle est à zéro. VDM 82 l.104, l.110 */
 export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'horsDuMaitre' | 'eligible';
 
 export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), { domaine, maitre }: ApprentissageDuSort = {}): VerdictApprentissage {
@@ -461,13 +461,13 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
   return 'eligible';
 }
 
-/** Un nombre du barème d'un Talent pour `c` : le sien, ou le Bonus de la Caractéristique de son profil. LDB 10 l.681-687, l.715 */
+/** Un nombre du barème d'un Talent pour `c` : le sien, ou le Bonus de la Caractéristique de son profil. LDB 10 l.679-685, l.711 */
 const nombreDuBareme = (c: Combatant, n: NombreOuBonus, cat: Catalogue): number =>
   (typeof n === 'number' ? n : bonus(caracDeProfil(c, n.bonusOf, cat)));
 
 /** Le nombre de sorts que le Talent `t` donne à `c` au choix : celui de son culte (`prieresAuChoixDe`), sinon celui que son
  *  acquisition a fixé (`fixerLesSortsOfferts`) ou que chiffre son barème (`apprentissage.offerts`), à chaque prise s'ils en valent une ; `undefined` s'il n'en offre aucun. ADE3 53 l.13-15 ;
- *  LDB 10 l.625, l.705-709, l.715 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
+ *  LDB 10 l.623, l.701-705, l.711 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
 export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const auChoix = prieresAuChoixDe(t, cat);
   if (auChoix) return t.kind === 'beni' ? auChoix.beni : auChoix.invocation;
@@ -475,7 +475,7 @@ export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = 
   return bareme?.offerts ? (t.sortsOfferts ?? nombreDuBareme(c, bareme.offerts, cat)) * (bareme.unePrise ? t.niveau : 1) : undefined;
 }
 
-/** Fixe sur l'instance du Talent `ref` que `c` vient d'acquérir le nombre de Sorts qu'un Bonus lui offre. LDB 10 l.715 */
+/** Fixe sur l'instance du Talent `ref` que `c` vient d'acquérir le nombre de Sorts qu'un Bonus lui offre. LDB 10 l.711 */
 export function fixerLesSortsOfferts(c: Combatant, ref: RefDesignee, cat: Catalogue): void {
   const offerts = entreeDe('talents', ref.id, cat)?.combat?.apprentissage?.offerts;
   if (offerts === undefined || typeof offerts === 'number') return;
@@ -483,7 +483,7 @@ export function fixerLesSortsOfferts(c: Combatant, ref: RefDesignee, cat: Catalo
 }
 
 /** Le nombre de sorts, Rituels compris, que `c` tient de son `maitre` : un par Niveau de Carrière de celui-ci, au plus
- *  `SpeciesData.sortsDuMaitre` ; `null` pour une espèce sans cette borne. VDM 13 l.284 */
+ *  `SpeciesData.sortsDuMaitre` ; `null` pour une espèce sans cette borne. VDM 82 l.104 */
 export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDesSorts | undefined, cat: Catalogue = catalogueDuProcessus()): number | null {
   const max = entreeDe('species', c.species, cat)?.sortsDuMaitre;
   return max === undefined ? null : Math.min(max, maitre?.careerLevel ?? 1);
@@ -498,8 +498,8 @@ export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catal
 
 /** Le prix en PX de `spell` pour `c`, sous `domaine` s'il s'y retient, quand il connaît déjà les sorts `connus` (`sortsRetenus`),
  *  dans l'ordre d'achat : celui qu'un Rituel imprime, rien sous ce que le Talent offre (`offertsDuTalent`), sinon le
- *  barème du Talent (`combat.apprentissage`) ; rien sans barème ; `null` sans Talent (`eligibleTalent`). VDM 02 l.383 ;
- *  LDB 10 l.625, l.681-687, l.705-709, l.715 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 ; ADE3 53 l.13-15 */
+ *  barème du Talent (`combat.apprentissage`) ; rien sans barème ; `null` sans Talent (`eligibleTalent`). VDM 12 l.25 ;
+ *  LDB 10 l.623, l.679-685, l.701-705, l.711 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; HEPG 35 l.27 ; ADE3 53 l.13-15 */
 export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue = catalogueDuProcessus(), domaine?: string): number | null {
   const avecLesConnus: Combatant = { ...c, spells: [...new Set(connus)] };
   const talent = eligibleTalent(avecLesConnus, spell, cat, domaine);
@@ -532,17 +532,17 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Les grimoires lisibles du paquetage de `c` : capacité par objet `isGrimoire`, non gatée sur le port. LDB 47 l.19-21 */
 const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 
-/** Le grimoire du paquetage de `c` qui contient le Sort `sortId`. LDB 47 l.19-21 ; VDM 12 l.643-651 */
+/** Le grimoire du paquetage de `c` qui contient le Sort `sortId`. LDB 47 l.19-21 ; VDM 76 l.21-29 */
 export const carriedGrimoire = (c: Combatant, sortId: string): ItemInstance | undefined => grimoiresPortes(c).find((i) => i.sortsEcrits?.includes(sortId));
 
-/** Le nombre de Sorts qu'un grimoire contient. VDM 12 l.643 */
+/** Le nombre de Sorts qu'un grimoire contient. VDM 76 l.21 */
 const SORTS_D_UN_GRIMOIRE = 4;
 
-/** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel. VDM 02 l.23 */
+/** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel. VDM 10 l.23 */
 const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectionDuCatalogue('spells', cat)
   .filter((sp) => sp.famille === 'arcane' && !sp.ritual && sp.cn != null && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
 
-/** Les jets qui écrivent un grimoire. VDM 12 l.643-651 */
+/** Les jets qui écrivent un grimoire. VDM 76 l.21-29 */
 export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | `ecrit${number}`;
 
 /** La face du jet `champ` au dé `de`, `undefined` tant qu'il n'est pas tombé. */
@@ -554,7 +554,7 @@ function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerD
   return rang === undefined ? undefined : liste[rang - 1];
 }
 
-/** Quatre Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 02 l.23 ; VDM 12 l.643 */
+/** Quatre Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21 */
 function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
   const reste = sortsDeGrimoire(domaine, cat);
   const ecrits: string[] = [];
@@ -568,7 +568,7 @@ function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): 
 }
 
 /** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon quatre Sorts d'un Domaine à
- *  Vent ; `undefined` tant qu'un jet manque. VDM 12 l.643-651 ; VDM 02 l.23 */
+ *  Vent ; `undefined` tant qu'un jet manque. VDM 76 l.21-29 ; VDM 10 l.23 */
 function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
   const rituels = collectionDuCatalogue('spells', cat).filter((sp) => sp.ritual && sp.cn != null).map((sp) => sp.id);
   const jet = lancer('grimoire', { n: 1, sides: 100 });
@@ -589,7 +589,7 @@ const sortsImprimes = ({ trappingId }: Pick<ItemInstance, 'trappingId'>, cat: Ca
 
 /** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés,
  *  ou des Sorts de sa fiche (`sortsImprimes`).
- *  VDM 12 l.643-651 */
+ *  VDM 76 l.21-29 */
 export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
   if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
   const sortsEcrits = sortsImprimes(objet, cat) ?? contenuDeGrimoire(lancer, cat);
@@ -601,7 +601,7 @@ export const jetsDeLIdentite = (identite: string): LancerDuGrimoire => (champ, {
 
 /** Écrit chaque grimoire vierge que `c` tient de sa dotation, que fixe l'identité de l'objet : des Sorts de son Domaine
  *  d'Arcane, celui de son auteur. Qui est du groupe, sans Domaine, le garde vierge jusqu'à son Talent ; un autre porteur tient celui
- *  d'un inconnu (`contenuDeGrimoire`). Mute `c`. VDM 02 l.23, l.367-369 ; LDB 47 l.21-23 */
+ *  d'un inconnu (`contenuDeGrimoire`). Mute `c`. VDM 10 l.23, VDM 12 l.9-11 ; LDB 47 l.21-23 */
 export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const vierges = grimoiresPortes(c).filter((i) => !i.sortsEcrits);
   if (!vierges.length) return;
@@ -615,7 +615,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
 
 /** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
  *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`) ou qu'il a oubliés (`sortsOublies`), qu'un de ses Talents ouvre (`talentOuvre`).
- *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.642-650 ; CRB 070 l.123 */
+ *  LDB 46 l.98-100 ; LDB 47 l.19-21 ; VDM 76 l.20-28 ; CRB 070 l.123 */
 function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
   const ecrits = new Set(grimoiresPortes(c).flatMap((i) => i.sortsEcrits ?? []));
   if (!ecrits.size) return () => false;
@@ -638,15 +638,15 @@ export function sortsDuGrimoire(c: Combatant, cat: Catalogue = catalogueDuProces
 }
 
 /** Ce qui empêche `c` de tenir le grimoire où il lit `spell` (`canCastFromGrimoire`), `null` d'un sort qu'il n'y lit
- *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe. LDB 47 l.21 ; `VDM 12 l.648` ;
- *  CRB 070 l.123 ; LDB 18 l.263 */
+ *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe. LDB 47 l.21 ; `VDM 76 l.26` ;
+ *  CRB 070 l.123 ; LDB 18 l.261 */
 export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const set = enCombat ? activeLoadout(c) : null;
   if (!set?.main && !set?.secondaire && deuxMainsUtilisables(c, cat)) return null;
   return !canCastFromGrimoire(c, spell, cat) ? null : { motif: 'grimoireMainsPrises', qui: nomDe(c), sort: { id: spell.id } };
 }
 
-/** NI d'un Rituel accompli entre deux aventures. VDM 02 l.777 */
+/** NI d'un Rituel accompli entre deux aventures. VDM 13 l.13 */
 export const ACTIVITE_NI_MODS: CastingNumberMod[] = [
   {
     divide: 2,

@@ -100,6 +100,7 @@ import { nomDe } from '../../engine/nom';
 import { regimeDuSort, useSpellComponent } from './gratuites';
 import { payerLUsage, runConsumable } from '../consumableFlow';
 import { effetsDeLaLecture } from '../../engine/lecture';
+import { depenserLaChance } from '../corruptionFlow';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { cibleBrute, evaluateTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -169,7 +170,7 @@ type ResultatDuJet = CastResult & Partial<MissileResult>;
 type Lancement = ReturnType<typeof ouvrirLeLancement>;
 
 /** Résout le lancement de `sort` par `caster` sur `designees`, au jet `res`, en combat comme hors combat : ce qu'il paie, ce
- *  qu'il fait à ses cibles, ce qu'il coûte au lanceur, puis ce qui le suit. LDB 46 ; VDM 02 ; CRB 070 */
+ *  qu'il fait à ses cibles, ce qu'il coûte au lanceur, puis ce qui le suit. LDB 46 ; VDM 10-13 ; CRB 070 */
 export function applyCast(
   get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, designees: readonly Combatant[], sort: SortJoue, res: ResultatDuJet, missile: boolean, critChoice?: CritChoice, reglages: ReglagesDuLancement = {},
 ): void {
@@ -195,7 +196,7 @@ export function applyCast(
   cloreLeLancement(l, suitesAvant);
 }
 
-/** Ce dont le plus fort de deux lanceurs donne la Durée d'un Sort uni. VDM 15 l.410 */
+/** Ce dont le plus fort de deux lanceurs donne la Durée d'un Sort uni. VDM 98 l.41 */
 const BONUS_DE_DUREE = { bonusOf: 'force-mentale' } as const;
 
 /** Ouvre le lancement : il consomme l'Action gratuite, la réserve de Focalisation et la surprise, puis arrête ses cibles, son DR et sa
@@ -213,24 +214,24 @@ function ouvrirLeLancement(
   };
   const perdu = reglages.libre ? campSpend(get, caster, 1) : null; // CRB 021 l.728
   const { battle } = get();
-  // LDB 46 l.28-32, l.156 ; VDM 02 l.52-56
+  // LDB 46 l.28-32, l.159 ; VDM 10 l.52-56
   const critique = incantationCritique(jete, spell, cat);
   const effetCritique = critique && !jete.dispelled ? critChoice : undefined;
   if (jete.cast) rappelerParLIncantation(get, set, spell.id, caster.id);
-  if ((jete.cast || effetCritique === 'puissance') && spellIsOffensive(spell, cat)) for (const cible of ciblesDuLancer) { // LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16
+  if ((jete.cast || effetCritique === 'puissance') && spellIsOffensive(spell, cat)) for (const cible of ciblesDuLancer) { // LDB 46 l.31 ; VDM 10 l.55 ; CRB 070 l.16
     surprendreParLInvisible(get, caster, cible);
     leverParLaTrahison(get, set, caster, cible);
   }
   const armesTenues = new Set(caster.weapons.map((w) => w.uid));
   const reserveServie = reserveDeFocalisation(caster, spell, magieDuLieu(get(), caster), cat, rituel?.niMods) > 0;
-  const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.111-113
+  const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.114-116
   const contrecoups = contrecoupsDuSort(caster, spell, 'incantation', cat); // avant que la réserve ne se vide
-  // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.132 ; VDM 02 l.133 ; CRB 070 l.59
+  // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.135 ; VDM 10 l.133 ; CRB 070 l.59
   if (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat)) caster.focus = undefined;
   const uni = partsDuSort(spell, cat).length > 0;
   const autre = autrePart(get(), caster, spell, cat);
   const targets = uni && !autre ? [] : ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
-  const parLaDuree = autre && valeurSansTirage(BONUS_DE_DUREE, autre, cat) > valeurSansTirage(BONUS_DE_DUREE, caster, cat) ? autre : caster; // VDM 15 l.410
+  const parLaDuree = autre && valeurSansTirage(BONUS_DE_DUREE, autre, cat) > valeurSansTirage(BONUS_DE_DUREE, caster, cat) ? autre : caster; // VDM 98 l.41
   const [ancre] = targets;
   const contactDe = (t: Combatant): ContactDuSort | undefined => reglages.contacts?.[t.id];
   const possibles = new Map(targets.map((t) => [t.id, objetsQueViseLeSort(get(), caster, t, spell, { issue: issueDeMarge(jete.sl), drDIncantation: jete.sl, drDOption })]));
@@ -250,16 +251,16 @@ function ouvrirLeLancement(
   const zoneSteps = reglages.overcastZoneSteps ?? 0;
   // Un Sort qui agit après sa pose n'affecte personne avant elle (`toucherLesCouverts`). CRB 115 l.174 ; CRB 021 l.394
   const voisins = spell.voisins ? hebergerLesCibles(get, set, voisinsDeLaZone(get, caster, spell, centreDirect ?? pose?.centre, targets, zoneSteps)) : [];
-  // Le Talent se lit sur les cibles du lancement, le Trait sur chacune. LDB 85 l.302 ; LDB 10 l.1026 ; #1007
+  // Le Talent se lit sur les cibles du lancement, le Trait sur chacune. LDB 85 l.302 ; LDB 10 l.1022 ; #1007
   const resistance = sousLaResistance(jete, agitApresSaPose(spell) ? [] : [...targets, ...voisins], spell, cat);
   let res = resistance.res;
   if (res !== jete && premiere) res = evaluer(premiere, res);
   const marge = margeSurLeNi(res); // avant la Puissance totale, qui lève le NI
-  // L'allocation des Dégâts suit le jet, déjà figé. VDM 02 l.198
+  // L'allocation des Dégâts suit le jet, déjà figé. VDM 10 l.198
   if (premiere && res.cast && (overcastDamageSteps > 0 || degatsDOption > 0 || lieuDe(premiere) || premiere !== ancre || spell.initiales)) res = evaluer(premiere, res);
   const puissanceTotale = effetCritique === 'puissance' && !res.cast;
   if (effetCritique === 'puissance') {
-    const pleine = applyFullPower(res); // LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16
+    const pleine = applyFullPower(res); // LDB 46 l.31 ; VDM 10 l.55 ; CRB 070 l.16
     res = premiere ? evaluer(premiere, pleine) : pleine;
   }
   const portee = porteeDuLancement(res, targets, cat, { domain: auDomaineDuLancement(caster, spell, cat).domain, famille: spell.famille });
@@ -272,7 +273,7 @@ function ouvrirLeLancement(
   const aire = aireDuSort(get, caster, spell, pose?.centre ?? centreDirect, zoneSteps);
   const sourceSpell = sourceDuSort(get(), spell, caster, zoneSteps, cat);
   const dureeAllongee = () => dureeDuLancer(get, parLaDuree, spell, res.sl, Math.max(1, reglages.durationMult ?? 1), Math.max(0, reglages.durationBonusRounds ?? 0));
-  const overcastDurationSteps = Math.max(0, reglages.overcastDurationSteps ?? 0); // EDOC 13 l.270-276
+  const overcastDurationSteps = Math.max(0, reglages.overcastDurationSteps ?? 0); // EDOC 103 l.9-15
   const lancer = (): LancerDuSort => ({
     casterId: caster.id, spell, res, margeSurLeNi: marge, critWound: effetCritique === 'critique', // LDB 46 l.30
     duree: dureeAllongee(),
@@ -287,7 +288,7 @@ function ouvrirLeLancement(
     /** Le Sort est lancé, et nul Contre-sort ne l'a défait. */
     porte: res.cast && !res.dispelled,
     renonce: pose === null,
-    /** La part que l'autre lanceur a lancée, ou celle-ci qui l'attend. VDM 15 l.406 */
+    /** La part que l'autre lanceur a lancée, ou celle-ci qui l'attend. VDM 98 l.37 */
     autre, partSeule: uni && !autre,
     isSort: !castInfoIsPrayer(spell) && !estUneRune(spell),
     zoneMod: (t: Combatant): number => modDeZoneContre(portee, t, cat),
@@ -337,15 +338,16 @@ function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, 
   }
 }
 
-/** Le lanceur emploie son composant, la malepierre qu'il porte et le parchemin qu'il lit ; rend `true` quand un composant a servi.
- *  LDB 46 l.111, l.113, l.173 ; ADE II 04 l.418-424, l.465 ; VDM 02 l.163-165 ; VDM 12 l.61-69 */
+/** Le lanceur emploie son composant, la malepierre qu'il porte, le parchemin qu'il lit et la Chance que coûte un Sort sans Test ; rend `true` quand un composant a servi.
+ *  EDOC 084 l.36 ; LDB 46 l.114, l.116, l.176 ; ADE II 21 l.416-422, l.463 ; VDM 10 l.163-165 ; VDM 74 l.9-17 */
 function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, lignes }: Lancement): boolean {
   const composant = isSort && (spell.lecture !== undefined || composantEngage || useSpellComponent(caster, spell.id, lignes, cat, get()));
   if (isSort) faimALIncantation(get, set, caster, spell, composant, lignes);
   const malepierre = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, res.malepierreConsumed, cat);
   if (malepierre && !maitriseLaMalepierre(caster, cat)) runConsumable(get, set, caster, malepierre);
-  const parchemin = spell.lecture && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
+  if (spell.lecture && 'fortune' in spell.lecture) depenserLaChance(caster, get, set, (depense) => depense(), spell.lecture.fortune);
+  const parchemin = spell.lecture?.uid !== undefined && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
   if (parchemin) {
     const { perdu, suites } = payerLUsage(get, set, caster, parchemin, undefined, spell.id);
     lignes.push(...perdu, ...suites);
@@ -362,7 +364,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
   const reussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success;
   const absorbee = critique ? sourceDeLaCapacite(caster, 'castNoMiscastOnDouble', cat) : undefined;
   if (absorbee) lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: absorbee }));
-  // LDB 46 l.28, l.85, l.132 ; SHP 06 l.23
+  // LDB 46 l.28, l.88, l.135 ; SHP 06 l.23
   const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, cat);
   const propre = isSort && (imposee || (critique && !absorbee) || res.isFumble || echecApresFocalisation) ? 'mineure' : null;
   const divinite = diviniteDeLaPriere(caster, spell.id, cat);
@@ -383,7 +385,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
 }
 
 /** Le Domaine d'un Sort lancé : ce qu'il coûte au profanateur, et l'Avantage d'une cible que le même Domaine a déjà visée ce Round.
- *  LDB 46 l.123-125 ; LRCC 23 l.105 ; LDB 47 l.309 ; VDM 02 l.126 */
+ *  LDB 46 l.126-128 ; LRCC 23 l.105 ; LDB 47 l.307 ; VDM 10 l.126 */
 function signerLeDomaine({ get, cat, caster, spell, res, battle, isSort, ancre, targets, contactDe, lignes }: Lancement): void {
   const domaine = auDomaineDuLancement(caster, spell, cat).domain?.id;
   if (!res.cast || !domaine) return;
@@ -431,7 +433,7 @@ function frapperAuProjectile(l: Lancement, t: Combatant, touche: ToucheDeProject
   return appliquee;
 }
 
-/** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.252 ; CRB 071 l.207 */
+/** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.250 ; CRB 071 l.207 */
 function toucherLesVoisins({ get, set, caster, porte, spell, voisins, centreDirect, reglages, lignes }: Lancement, toucher: (t: Combatant, sort: SortJoue) => void): void {
   if (!porte || !spell.voisins) return;
   lignes.push(...detruireLesHordesVoisines(get, set, caster, spell, centreDirect ?? reglages.pose?.centre, reglages.overcastZoneSteps ?? 0));
@@ -439,7 +441,7 @@ function toucherLesVoisins({ get, set, caster, porte, spell, voisins, centreDire
   for (const t of voisins) toucher(t, sort);
 }
 
-/** Le Projectile frappe sa cible, puis celles de la Surincantation au même jet, les voisines, et rebondit. LDB 46 l.101 ; LDB 47 l.28-31, l.340 ;
+/** Le Projectile frappe sa cible, puis celles de la Surincantation au même jet, les voisines, et rebondit. LDB 46 l.104 ; LDB 47 l.28-31, l.338 ;
  *  CRB 070 l.467 */
 function toucherAuProjectile(l: Lancement): void {
   const { get, set, cat, caster, res, targets, ancre, frappees, zoneMod, contactDe, objetDe } = l;
@@ -464,7 +466,7 @@ function toucherAuProjectile(l: Lancement): void {
   poserSaZone(l);
 }
 
-/** Le rebond que déclare un Projectile en chaîne parti de `premiere` ; aucun hors du combat. LDB 47 l.340 ; CRB 070 l.467 */
+/** Le rebond que déclare un Projectile en chaîne parti de `premiere` ; aucun hors du combat. LDB 47 l.338 ; CRB 070 l.467 */
 function rebondDeclare({ get, cat, caster, spell, res, battle, targets, drDOption }: Lancement, premiere: Combatant): RebondDeChaine | undefined {
   const op = opDeChaine(spell);
   if (!op || !res.cast || !battle || !caster.pos) return undefined;
@@ -497,7 +499,7 @@ function toucherSansProjectile(l: Lancement): void {
   bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: ancre.id, result: res, kind: 'spell', projectile: false, spell: spell.id, ...domaineDe(spell), defense: 'aucune' });
 }
 
-/** Le Souffle qu'un Sort donne à son lanceur, sur `ancre` et son cône. LDB 46 l.101 ; LDB 47 l.509 ; LDB 51 l.17 */
+/** Le Souffle qu'un Sort donne à son lanceur, sur `ancre` et son cône. LDB 46 l.104 ; LDB 47 l.505 ; LDB 51 l.17 */
 function soufflerDuSort({ get, set, passe, cat, caster, spell, res, battle, portee, marge, sourceSpell, drDOption, overcastDamageSteps, dureeAllongee, lignes }: Lancement, souffle: NonNullable<SortJoue['breathAttack']>, ancre: Combatant): void {
   if (!battle || !caster.pos) {
     lignes.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));
@@ -528,7 +530,7 @@ function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupe
 }
 
 /** Le Sort raté joue son Flow d'échec, sauf celui d'un Rituel, qui le joue quand il finit (`poursuivreLeRituel`) ; le Sort qui ne se
- *  subit qu'une fois par Domaine marque ses cibles. LDB 43 l.91 ; EDOC 13 l.519 ; VDM 02 l.391 */
+ *  subit qu'une fois par Domaine marque ses cibles. LDB 43 l.91 ; EDOC 104 l.128 ; VDM 12 l.33 */
 function jouerLEchec({ get, set, cat, caster, spell, res, reglages, critique, drDOption, sourceSpell, targets, contactDe, porte, lignes }: Lancement): void {
   if (spell.echec && !res.cast && !res.dispelled && !reglages.rituel) {
     const passe: PasseDuLancer = { sl: res.sl, maladresse: res.isFumble, critique, drDOption, duree: dureeDuLancer(get, caster, spell, res.sl), centreDeZone: reglages.pose?.centre, casesDeZone: reglages.pose?.cases, ...(sourceSpell ? { sourceSpell } : {}) };
@@ -550,7 +552,7 @@ function conclureLInscriptionLancee({ cat, caster, res, lignes }: Lancement, { i
 }
 
 /** Ce que le Sort lancé fait à son lanceur, une fois par lancement : l'attribut de son Domaine, ce que ses Traits en tirent, et ses
- *  propres effets `on: 'caster'`, sauf s'il n'a touché personne. LDB 46 l.105 ; LRCC 23 l.105 ; CRB 070 l.35 ; CRB 071 l.507 */
+ *  propres effets `on: 'caster'`, sauf s'il n'a touché personne. LDB 46 l.108 ; LRCC 23 l.105 ; CRB 070 l.35 ; CRB 071 l.507 */
 function agirSurLeLanceur(l: Lancement): void {
   const { get, set, cat, caster, spell, res, battle, marge, infligees, sourceSpell, critique, drDOption, overcastDurationSteps, dureeAllongee, reglages, targets, lignes } = l;
   if (!res.cast) return;
@@ -591,7 +593,7 @@ function provoquerLesCibles({ get, set, passe, cat, caster, spell, porte, reglag
 }
 
 /** Les événements du lancement résolu, réussi ou non, ce qu'il a coûté au lanceur et à ses aidants, puis sa sortie : l'Action et le
- *  journal, et la reprise d'un Rituel échoué. LDB 46 ; TOS 27 l.19 ; TT 11 l.108 ; VDM 02 l.391 */
+ *  journal, et la reprise d'un Rituel échoué. LDB 46 ; TOS 27 l.19 ; TT 11 l.108 ; VDM 12 l.33 */
 function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, battle, porte, ancre, reglages, perdu, lignes }: Lancement, suitesAvant: number): void {
   const { rituel, libre, aidants } = reglages;
   const sink = (entree: EntreeDuJournal): void => { lignes.push(entree); };

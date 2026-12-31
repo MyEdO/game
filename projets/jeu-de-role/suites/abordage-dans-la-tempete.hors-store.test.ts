@@ -11,7 +11,7 @@ import { garanti } from '../../../src/lib/garanti';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { campagnes } from '../campagnes';
 
-describe('l’abordage d’Olg se livre sous la météo de mer de sa scène (#6383, MDG 13 l.162-247)', () => {
+describe('l’abordage d’Olg se livre sous la météo de mer de sa scène (#6383, MDG 63 l.3-87)', () => {
   it('hors de tout jour de mer, le combat a ses quatre axes, leurs effets et leur rendu', () => {
     const { getState: s } = ouvrirLeBanc({ desFixes: true });
     s().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));

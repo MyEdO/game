@@ -32,13 +32,13 @@ const doc = document(
     fumee: z.boolean().optional(),
     /** CRB 070 l.453 ; CRB 115 l.48 */
     suffocation: z.literal(true).optional(),
-    /** EDOC 13 l.237 */
+    /** EDOC 100 l.12 */
     types: z.array(ref('breathType')).optional(),
-    /** LDB 85 l.174, l.326-328 ; VDM 10 l.152 */
+    /** LDB 85 l.174, l.326-328 ; VDM 61 l.25 */
     typeDeDegats: ref('damageType').optional(),
     /** EERC 024 l.33 */
     testDesDegats: noeudTest(flowSchema, { difficulteRequise: true }).optional(),
-    /** LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.35-37 */
+    /** LDB 51 l.17 ; ZI 14 l.27 ; EERC 024 l.35-37 */
     effects: flowSchema.optional(),
     rendu: ref('rendu'),
   },

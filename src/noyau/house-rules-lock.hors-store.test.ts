@@ -82,7 +82,7 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
     resolveRoundBoundary(banc.getState, banc.setState);
     const after = banc.getState().battle!;
     expect(after.advantagePools).toBeUndefined(); // aucune réserve née à zéro
-    expect(after.combatants.find((c) => c.id === hero.id)!.advantage).toBe(3); // décroissance LDB 14 l.219, pas un écrasement
+    expect(after.combatants.find((c) => c.id === hero.id)!.advantage).toBe(3); // décroissance LDB 14 l.217, pas un écrasement
     expect(after.combatants.find((c) => c.id === foe.id)!.advantage).toBe(1);
   });
 });
@@ -109,7 +109,7 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)!.advantage).toBe(0);
   });
 
-  it('la domination de fin de Round se dit au journal de combat (AA 11 l.44 ; #6839)', () => {
+  it('la domination de fin de Round se dit au journal de combat (AA 84 l.43 ; #6839)', () => {
     const battle = startFixtureCombat();
     reglerLaPartie('combat-aa-avantage-groupe', true);
     battle.combatants.filter((c) => c.camp === 'groupe').slice(1).forEach((c) => { c.outOfRencontre = true; });
@@ -122,7 +122,7 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
   });
 });
 
-/** AA 02 l.17, l.21 ; AA 08 l.65, l.377, l.466 ; LDB 62 l.97, l.116, l.123 */
+/** AA 04 l.7, l.11 ; AA 48 l.55, AA 59 l.40, AA 62 l.35 ; LDB 62 l.97, l.114, l.121 */
 const ARMEMENT_AA = 'combat-aa-armement';
 
 describe('L’armement du groupe suit l’option Aux Armes', () => {

@@ -1,7 +1,7 @@
 /**
  * LES ACTIVITÉS CRIMINELLES D'INTERLUDE (MyEdO/game#7628) : acheter et vendre au marché noir, miser au tripot et y laisser une
  * dette, faire monter ou descendre un Statut par la rumeur, s'établir sous une identité d'emprunt. Les entrées se lisent dans
- * la donnée par leur FORME (l'op qu'elles jouent), jamais par leur id. DSLF 040 l.9-37 ; LDB 10 l.564-570
+ * la donnée par leur FORME (l'op qu'elles jouent), jamais par leur id. DSLF 040 l.9-37 ; LDB 10 l.562-568
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

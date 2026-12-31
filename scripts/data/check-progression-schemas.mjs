@@ -62,6 +62,10 @@ for (const e of a.folioEcarts) {
   console.error(`FOLIO ${e.career} (${e.book}) : careers.json déclare p.${e.declare}, la table est au folio ${e.imprime}`)
   ko++
 }
+for (const s of a.sansTitre) {
+  console.error(`SANS TITRE ${s.career} : ${s.book} ch.${s.ch} l.${s.ligne}, sa prose n'est sous aucun titre à son nom — titres ${JSON.stringify(s.titres)}`)
+  ko++
+}
 for (const v of a.violations) {
   console.error(`DÉSACCORD ${formatViolation(v)}`)
   ko++

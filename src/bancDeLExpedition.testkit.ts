@@ -33,7 +33,7 @@ import type { Scene } from './noyau/monde/scene';
 import type { Ambition, ClotureBlock } from './data/schemas/defs-scenes/narratif';
 
 const source = { book: 'archives-de-l-empire-2', page: 82 };
-/** ADE II 08 l.28-34 : la force égale, et la supérieure à deux contre un, que le Round ne décide pas d'avance (l.47). */
+/** ADE II 27 l.14-20 : la force égale, et la supérieure à deux contre un, que le Round ne décide pas d'avance (l.33). */
 const BATAILLE = {
   id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
   puissanceDeBase: 50, provenanceDeLaBase: { source },

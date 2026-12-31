@@ -45,7 +45,7 @@ it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne r
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.166)', () => {
+it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.164)', () => {
   const o = ouvrir(9);
   const { passer, agir } = pilote(o);
   try {
@@ -123,7 +123,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
     const halte = cycle(o);
     expect(halte.commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeTruthy();
     expect(halte.commandes.some((c) => c.id.startsWith('inventaire/') && !c.refus)).toBe(true);
-    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.170
+    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.164
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'cureDisease', count: 9 }] }]) });
     for (let nuit = 0; nuit < 5 && cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus; nuit++) {
       choisir('ouvrirLeRepos');
@@ -273,17 +273,18 @@ it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-/** Les trois chantiers bâtis à la première semaine, le domaine à ses deux paliers. */
-function batitLesTroisChantiers(o: PartieDeLHote): boolean {
+/** Quatre chantiers bâtis à la première semaine, le domaine à ses deux paliers ; les deux Fermes ravitaillent les deux autres
+ *  (Lustria 86 l.30). */
+function batitLesQuatreChantiers(o: PartieDeLHote): boolean {
   const { passer, agir } = pilote(o);
   passer();
   agir(o.partie.jouerLeFlowDeScene({
-    label: 'Livraison de bois pour les trois chantiers',
-    flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'apporterDuFret', cargo: { id: 'bois-mer' }, enc: 200 }] }]),
+    label: 'Livraison de bois pour les quatre chantiers',
+    flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'apporterDuFret', cargo: { id: 'bois-mer' }, enc: 300 }] }]),
   }));
   agir(ouvrirLInterlude(o));
   passer(() => o.partie.etat().interlude?.phase === 'activities');
-  for (const [i, batiment] of ['ferme', 'monument', 'lieu-de-divertissement'].entries()) {
+  for (const [i, batiment] of ['ferme', 'ferme', 'monument', 'lieu-de-divertissement'].entries()) {
     expect(cycle(o).issue).toBeNull();
     const id = o.partie.etat().party[i]!.id;
     const choisir = (axe: string, valeur: string | boolean) =>
@@ -298,7 +299,7 @@ function batitLesTroisChantiers(o: PartieDeLHote): boolean {
 }
 
 it('établit la colonie quand les constructions franchissent les deux paliers', () => {
-  const { o } = premierePartie(batitLesTroisChantiers);
+  const { o } = premierePartie(batitLesQuatreChantiers);
   const { passer, agir } = pilote(o);
   try {
     expect(cycle(o).issue).toBe('victoire');
@@ -373,7 +374,7 @@ function auMarcheDuBois(o: PartieDeLHote): boolean {
   return achatDuBois(o) !== undefined;
 }
 
-it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
+it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 40)', () => {
   const { o } = premierePartie(auMarcheDuBois);
   const { zones, passer, agir, decider } = pilote(o);
   const etat = o.partie.etat;

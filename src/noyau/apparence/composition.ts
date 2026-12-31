@@ -5,6 +5,7 @@
  * `cataloguesDeComposition` rend les choix de chacun de ses champs, tirés des marques du schéma (feuilles `idDe`,
  * `optionsDuNoeud`), et ses axes (`AXES`) ; `lireComposition` la valide, seule validation d'une composition.
  */
+import { garanti } from '../../lib/garanti';
 import { z } from 'zod';
 import type { HitLocation } from '../../engine/types';
 import { type FormesDeTete } from '../../data/schemas/grammaire/valeurs/objets';
@@ -27,7 +28,7 @@ import type { CouleurNommee } from '../../data/schemas/materials.types';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { noeudDuChamp, validateDocument } from '../../data/schemas/validate';
 import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { ensembleDe, piecesDeLObjet, tenueParDefaut } from '../../data/schemas/catalogue/garde-robe';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -153,7 +154,7 @@ const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport
     const id = variantes?.[piece]?.id ?? piece;
     const racine = pieceRacine(id, cat)?.id ?? id;
     const point = emplacementDePiece(piece, cat);
-    return { cle: { champ: 'piece', id, ...(racine === id ? {} : { racine }) }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
+    return { cle: { champ: 'piece', id, ...(racine === id ? {} : { racine }) }, label: garanti(pieceOuVariante(id, cat), id, 'pièce de garde-robe').label, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
   });
 
 /** Les pièces de l'ensemble qui habille la tenue `tenue`, chacune sous sa variante de `variantes`, apportées par elle. */
@@ -180,7 +181,7 @@ export const sansLesPiecesMasquees = (liste: readonly Portee[], tenue: Pick<Lign
 export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catalogue): Portee | undefined {
   return coiffure && {
     cle: { champ: 'coiffure', id: coiffure.id },
-    label: ligneDeGardeRobe('coiffure', coiffure.id, cat)?.label ?? coiffure.id,
+    label: libelleDe('gardeRobe', coiffure.id, cat),
   };
 }
 
@@ -236,7 +237,7 @@ function porteesDeLObjet({ nom, trappingId, candidats, prise, mains, rangement, 
   const [apparence] = candidats;
   if (apparence === undefined || point === undefined) return { rapport: t(apparence === undefined ? 'compo.objetSansApparence' : 'compo.objetSansPoint', { objet: nom }) };
   const racine = racineDesCandidats(candidats)!;
-  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: entreeDe('apparences', apparence, cat)?.label ?? apparence, point, ...(mains === undefined ? {} : { mains }), ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
+  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: libelleDe('apparences', apparence, cat), point, ...(mains === undefined ? {} : { mains }), ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
 }
 
 /** Ce que portent `objets`, chacun par `porteesDeLObjet` sous les `variantes` de pièces, dans leur ordre. */
@@ -255,7 +256,7 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
   const race = entreeDe('raceAppearance', composition.race.id, cat);
   if (!race) throw new Error(`porteeDeComposition : « ${composition.race.id} » n'est aucune race de \`raceAppearance.json\`.`);
-  const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: ligneDeGardeRobe('tete', composition.tete.id, cat)?.label ?? composition.tete.id }];
+  const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: libelleDe('gardeRobe', composition.tete.id, cat) }];
   const tenue = ligneDeGardeRobe('tenue', composition.tenue?.id, cat);
   liste.push(...coiffuresDeLaTenue(tenue, race, composition.sex, cat, composition.coiffure));
   const variantesPieces = { ...tenue?.variantesPieces, ...composition.variantesPieces };

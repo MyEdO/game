@@ -1,5 +1,5 @@
 /** L'objet qui lance son Sort sans Test, anneau, livre ou parchemin impie : son issue à +0 DR, sa recharge, ses Expositions.
- *  ADE II 04 l.418, l.459-467 ; LDB 46 l.101, l.156 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 ; MyEdO/game#742, #5934 */
+ *  ADE II 21 l.416, l.457-465 ; LDB 46 l.104, l.159 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 ; MyEdO/game#742, #5934 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -115,7 +115,7 @@ describe('l’anneau de sort', () => {
     expect(offre(heros(h), a).refus, 'l’annulation ne dépense rien').toBeNull();
   });
 
-  it('se contre comme tout Sort, à +0 DR (LDB 46 l.156)', () => {
+  it('se contre comme tout Sort, à +0 DR (LDB 46 l.159)', () => {
     const a = objet(ANNEAU, SORT);
     const h = porteur(a);
     banc.setState({ party: [h] });
@@ -125,7 +125,7 @@ describe('l’anneau de sort', () => {
     expect(castTestOf(pc.result!, CAT)).toMatchObject({ success: true, sl: 0, base: 0 });
   });
 
-  it('n’est pas détruit : il se recharge vingt-quatre heures (l.465)', () => {
+  it('n’est pas détruit : il se recharge vingt-quatre heures (ADE II 21 l.463)', () => {
     const a = objet(ANNEAU, SORT);
     const h = porteur(a);
     banc.setState({ party: [h], gameTime: 600 });
@@ -139,14 +139,14 @@ describe('l’anneau de sort', () => {
     expect(offre(h, a).refus).toBeNull();
   });
 
-  it('non porté, ne lance rien (l.467)', () => {
+  it('non porté, ne lance rien (ADE II 21 l.465)', () => {
     const a = { ...objet(ANNEAU, SORT), equipped: false };
     const h = porteur(a);
     banc.setState({ party: [h] });
     expect(offre(h, a)).toEqual({ refus: { motif: 'objetNonPorte', qui: nomDe(h), objet: dataLabel(a.label) }, choix: [] });
   });
 
-  it('expose à la Corruption selon le Domaine de son Sort, comme un parchemin (l.418, l.465)', () => {
+  it('expose à la Corruption selon le Domaine de son Sort, comme un parchemin (ADE II 21 l.416, ADE II 21 l.463)', () => {
     const joue = (sortId: string) => {
       const a = objet(ANNEAU, sortId);
       const h = porteur(a);
@@ -198,7 +198,7 @@ describe('le sceptre qui se recharge trois Rounds (Salzenmund 56 l.69-71)', () =
 });
 
 describe('l’anneau à trois usages, au Sort de sa fiche', () => {
-  it('jette la Localisation de son Projectile, et rien d’autre (LDB 46 l.101)', () => {
+  it('jette la Localisation de son Projectile, et rien d’autre (LDB 46 l.104)', () => {
     const a = objet(RUBIS);
     const h = porteur(a);
     const e = auCombat(h);
@@ -210,14 +210,14 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
     const res = incantationEnCours(etat())!.result!;
     expect(res).toMatchObject({ cast: true, sansTest: true, sl: 0, hit: true });
     expect(lignes()).toMatchObject([{ genre: 'table', etat: 'revele', jet: { d100: res.roll } }]);
-    expect(FLOWS.cascade.issuesDesTests(banc.getState), 'aucun Test, donc aucune issue (ADE II 04 l.465)').toEqual([]);
+    expect(FLOWS.cascade.issuesDesTests(banc.getState), 'aucun Test, donc aucune issue (ADE II 21 l.463)').toEqual([]);
     expect(fermeturesDuFlux(etat(), 'cascade', idDeLIncantation(etat()))).toMatchObject({ relancer: expect.any(String), annuler: expect.any(String), valider: null });
     etat().jetValider('cascade');
     const apres = etat().battle!.combatants.find((c) => c.id === e.id)!;
     expect(apres.wounds.current).toBeLessThan(e.wounds.max);
   });
 
-  it('sert trois fois par vingt-quatre heures (l.467)', () => {
+  it('sert trois fois par vingt-quatre heures (ADE II 21 l.465)', () => {
     const a = objet(RUBIS);
     let h = porteur(a);
     const lances = [0, 1, 2, 3].map(() => {
@@ -275,10 +275,10 @@ describe('le parchemin d’un seul Domaine (LRCC 21 l.342)', () => {
 });
 
 describe('le tirage de ce que porte l’anneau', () => {
-  it('le Sort suit les deux jets de la table des parchemins (l.402, l.465)', () => {
+  it('le Sort suit les deux jets de la table des parchemins (ADE II 21 l.400, ADE II 21 l.463)', () => {
     expect(tirerLeSort({ table: { id: TABLE } } as never, () => 1, CAT)).toBe(SORT_NOIR);
   });
-  it('la Créature sort du Tableau de créature aléatoire (l.468)', () => {
+  it('la Créature sort du Tableau de créature aléatoire (ADE II 21 l.466)', () => {
     const h = porteur(objet(ANNEAU, SORT));
     opsAuxDes(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, target: { id: 'creature-aleatoire' } }] as never, { idNeuf: idsDeTest, catalogue: CAT } as never, makeRNG(4));
     const groupes = CAT['tables.json']!.find((x) => x.id === 'creature-aleatoire')!.entries.map((r) => r.id);

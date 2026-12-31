@@ -1,0 +1,41 @@
+*Pages PDF 102-103*
+
+## <span id="page-101-0" data-folio="99"></span>**LES ARMES À POUDRE À CANON**
+
+La poudre à canon, aussi appelée poudre noire, a été inventée par les nains. Au début, elle servait uniquement à faire exploser les rochers particulièrement solides rencontrés par les mineurs nains. Mais leurs ingénieurs ont vite compris les autres usages possibles de la poudre à canon. Naturellement, la substance capable de faire voler des éclats de roche à une vitesse suffisante pour blesser ou tuer des mineurs imprudents allait se révéler utile sur le champ de bataille, et ils employèrent des prototypes de canon à la guerre dès la bataille du Lac Noir en -370 CI.
+
+Mais ces armes étaient très lourdes et tirer avec nécessitait une équipe assez nombreuse. Rapidement, des versions plus petites apparurent entre les mains des soldats nains. Même si ces premiers appareils étaient assez simples, à peine plus que des canons en miniature, les versions suivantes devinrent plus sophistiquées.
+
+La technologie fut transmise aux humains par les nains, mais le processus fut lent car ils en gardaient jalousement les secrets. Aux alentours de 2000 CI, les armes à poudre à canon commencèrent à apparaître un peu partout dans le Vieux Monde, principalement via la relation étroite entre les nains et le peuple de l'Empire, et de là, le secret de la poudre noire se répandit dans le vaste monde. Même si la poudre naine reste la meilleure et la plus fiable qui existe, des mélanges plus grossiers (mais efficaces) sont produits et employés en bien plus grandes quantités par les forces de l'Empire et du reste du monde. Malgré les limites et les dangers de cette nouvelle technologie, son utilité est indéniable.
+
+Les régiments d'artilleurs sont devenus indispensables pour les armées de tout le Vieux Monde, et plus d'un répurgateur affirme qu'en raison de l'essor de la poudre noire, les sorciers ne sont plus du tout nécessaires au sein des forces militaires. Ces individus sont généralement défiés en duel pour comparer les mérites respectifs de la poudre à canon et de la magie, duel dont le lieu et le moment sont choisis par le Collège Céleste pour garantir une averse opportune et donc un dénouement favorable aux sorciers.
+
+## **Les modèles affinés**
+
+La première arquebuse était une arme simple appelée haquebute. Elle n'avait pas de gâchette et l'utilisateur devait manuellement enflammer la mèche ou le réservoir de poudre avec une chandelle ou une allumette. Une poignée d'haquebutes sont encore employées au sein des régiments des maisons nobles les plus pauvres, mais la plupart des soldats expérimentés préféreraient même porter une arbalète gauchie à la bataille.
+
+Les modèles ultérieurs utilisaient un mécanisme de tir spécialement conçu pour l'arme et sont appelés armes à mèche, à silex ou à rouet. Les armes à mèche présentaient les premiers mécanismes de gâchette, permettant à une allumette enflammée de toucher un petit réservoir de poudre. Même si elles étaient encore plus affectées par les intempéries que les modèles suivants, ces armes constituaient néanmoins un progrès énorme et furent les premières à être adoptées en masse au sein de l'Empire. Les armes à silex et à rouet sont toutes les deux très similaires à celles à mèche, mais utilisent une étincelle plutôt qu'une allumette ou une mèche enflammée pour tirer. Cela donne une arme plus fiable, car avec ces deux mécanismes, les soldats n'ont pas besoin de transporter une allumette enflammée près de réserves de poudre.
+
+## **Les innovations ultérieures**
+
+Les ingénieurs adorent trafiquer les machines existantes et il existe énormément de variantes de ces principes de base. Les armes combinées impliquent généralement d'associer une arme à feu et une autre arme, mais de corps à corps, par exemple une hache ou une arme d'hast. Les scientifiques ont créé des armes plus compliquées, dont beaucoup se chargent toutes seules, mais jusqu'ici elles se sont révélées trop peu pratiques ou trop difficiles à entretenir pour se répandre. Quelques inventeurs ont aussi testé des armes plus petites et plus faciles à dissimuler, parfois déguisées en canne ou directement intégrées à l'intérieur d'une prothèse. Comme ils vivent dans un monde assez abstrait de recherches académiques, la plupart des ingénieurs n'ont pas réalisé que ces armes font de parfaits outils pour les assassins.
+
+Une poignée d'ingénieurs se sont aussi tournés vers le passé, s'inspirant de modèles plus lointains et bien plus grands, comme l'haquebute. Cela a donné diverses formes de mortier à main, conçus pour lancer des explosifs ou d'autres gros objets sur de grandes distance. D'une certaine façon, ces mortiers se sont révélés encore plus dangereux pour l'utilisateur que les armes à poudre noire couramment utilisées, pourtant déjà très périlleuses.
+
+## **La poudre et les munitions**
+
+La poudre noire est la seule forme de propulseur couramment usitée, même si les Collèges de Magie effectuent des expériences pour tenter d'imprégner diverses substances de magie dans l'espoir de créer un explosif plus puissant et plus fiable.
+
+Certains murmurent que la poudre noire a été inspirée par la poudre souillée par la malepierre présente dans certains tunnels sous les Montagnes du Milieu, mais ces rumeurs sont rarement propagées à grande échelle. Les nains fabriquent une forme de poudre noire qui brûle de manière très fiable et permet donc des tirs plus réguliers et plus précis.
+
+<span id="page-102-0" data-folio="100"></span>La poudre est généralement stockée dans une petite bourse ou une corne et est versée dans le canon de l'arme. Les soldats expérimentés peuvent verser directement à peu près la bonne dose de poudre, mais la plupart commencent par mesurer la poudre dans un récipient prévu à cet effet, qui en contient juste assez pour un tir.
+
+La plupart des munitions prennent la forme de balles de plomb de divers calibres et tailles, généralement rangées dans de petits sacs huilés pour empêcher la corrosion qui pourrait dégrader le canon d'une arme à feu. Certaines armes ont des canons très étroits, comme par exemple le long fusil du Hochland, et sont conçues pour les tirs de précision. La plupart des armes à poudre noire militaires sont pourvues de canons bien plus larges que les balles qu'elles sont conçues pour tirer, sacrifiant la précision au profit d'une recharge et d'un tir plus rapides.
+
+Les chasseurs préfèrent les fusils, car ils ont généralement le temps de recharger tranquillement, et pour eux, la rapidité de tir est moins importante que la précision, surtout au vu du prix des munitions. Certains soldats utilisent des fusils de chasse à la guerre, mais leur précision en fait une menace extrême pour les officiers et tous les autres qui préféreraient ne pas se faire tirer dessus (du moins si le tir a des chances de toucher) ; porter un fusil de chasse à la bataille est un excellent moyen de finir pendu si vous êtes pris.
+
+## **Charger une arme à poudre noire**
+
+Dans l'Empire, les armes à poudre noire sont toutes chargées par le canon, en introduisant la poudre puis la balle et un tampon de tissu à l'intérieur du canon de l'arme. Tout cela est ensuite compacté en place avec une baguette conçue dans ce but ; la plupart des armes à poudre noire comportent un logement où ranger cet objet quand il n'est pas utilisé. De la poudre d'amorçage, une poudre noire à grains très fins, est ensuite placée dans le récipient à poudre pour être versée dans un petit canal à l'intérieur de l'arme. Elle est allumée par l'allumette, la mèche ou le mécanisme de tir et met le feu elle-même à la charge de poudre principale qui propulse la balle vers l'avant.
+
+Il existe des variantes par région et par régiment de ces pratiques. Des matériaux de bourre, qui peuvent par exemple être du coton, du feutre ou du papier, sont employés pour s'assurer que les gaz qui s'échappent propulsent la balle vers l'avant avec autant de force que possible. La bourre est généralement ajoutée à la fois avant et après la balle pour garantir un tir précis, et certains vétérans portent un emporte-pièce à bourre sur eux pour couper des tampons de bourre faisant toujours la même taille, qui donnent une meilleure précision.

@@ -22,8 +22,8 @@
 - [Utiliser les Tailles (agrandir/réduire)](#utiliser-les-tailles)
 - [Modificateurs de Taille en combat](#modificateurs-de-taille-en-combat)
 - [Caractéristiques aléatoires (LDB 77)](#caractéristiques-aléatoires)
-- [Créez le vôtre — PNJ de carrière (EDO 11)](#créez-le-vôtre--pnj-de-carrière-edo)
-- [L'argent des PNJ (EDO 11)](#largent-des-pnj-edo)
+- [Créez le vôtre — PNJ de carrière (EDO 79)](#créez-le-vôtre--pnj-de-carrière-edo)
+- [L'argent des PNJ (EDO 78-82)](#largent-des-pnj-edo)
 - [Index des Traits de créature (renvois)](#index-des-traits-de-créature)
 - [Catalogue du bestiaire](#catalogue-du-bestiaire)
 - [Trait de créature : Créature marine (MDG)](#trait-de-créature--créature-marine-mdg)
@@ -38,7 +38,7 @@
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 - [Gabarits d'esprits des bois (Salzenmund)](#gabarits-desprits-des-bois-salzenmund)
-- [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 05 l.166`, `EW 05 l.31`, `TNP 03 l.9`
+- [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 28 l.81`, `EW 05 l.31`, `TNP 03 l.9`
 - [Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)](#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
 
 ---
@@ -169,7 +169,7 @@ Ces Traits dits « standard » peuvent donc être ajoutés à **n'importe quelle
 
 ## Structure d'un profil de créature
 
-**Source RAW** : `LDB 76 l.44-46` (Schéma des Profils du Bestiaire), `EDO 11 l.15` (profil d'un PNJ)
+**Source RAW** : `LDB 76 l.44-46` (Schéma des Profils du Bestiaire), `EDO 79 l.11` (profil d'un PNJ)
 
 ### Règle
 
@@ -179,11 +179,11 @@ Ces Traits dits « standard » peuvent donc être ajoutés à **n'importe quelle
 - **Traits** : ce qu'elle a presque toujours. (LDB 76 l.44)
 - **Facultatif** : ce que tu peux ajouter pour faire ta propre version. (LDB 76 l.45)
 
-**Armure 2 (6)**, dans les livres récents : 2 Points d'Armure, et 6 à retirer des Dégâts en comptant le Bonus d'Endurance. (ZI 14 l.980) <!-- 4e -->
+**Armure 2 (6)**, dans les livres récents : 2 Points d'Armure, et 6 à retirer des Dégâts en comptant le Bonus d'Endurance. (ZI 53 l.9) <!-- 4e -->
 
-**Un Talent ou un Trait qui change une Caractéristique** : le chiffre imprimé le compte déjà. Ne l'ajoute pas une seconde fois. (EDO 11 l.15)
+**Un Talent ou un Trait qui change une Caractéristique** : le chiffre imprimé le compte déjà. Ne l'ajoute pas une seconde fois. (EDO 79 l.11)
 
-**Compétence absente du profil** : teste la Caractéristique seule. Les bêtes n'ont que des Compétences simples, comme Corps à corps ou Discrétion, qui montrent leur instinct. (ZI 14 l.988) <!-- 4e -->
+**Compétence absente du profil** : teste la Caractéristique seule. Les bêtes n'ont que des Compétences simples, comme Corps à corps ou Discrétion, qui montrent leur instinct. (ZI 53 l.17) <!-- 4e -->
 
 ### Preuves
 
@@ -203,15 +203,15 @@ Les **12 Attributs** = les 10 Caractéristiques standard (CC, CT, F, E, I, Ag, D
 
 **Le profil d'un PNJ compte déjà ses Talents et ses Traits** :
 
-> « Si un PNJ possède un Trait ou un Talent qui modifie des caractéristiques (comme le Trait Coriace, qui ajoute **+10 E** et **FM**), la modification est déjà incluse, et le Talent ou le Trait est indiqué en italique. » — `EDO 11 l.15`
+> « Si un PNJ possède un Trait ou un Talent qui modifie des caractéristiques (comme le Trait Coriace, qui ajoute **+10 E** et **FM**), la modification est déjà incluse, et le Talent ou le Trait est indiqué en italique. » — `EDO 79 l.11`
 
-L'italique signale l'inclusion, il n'en est pas la condition : *Très fort* est imprimé droit chez Marie Schultz, F 56 (`EDO 01 l.470`), et ses 16 Blessures comme son Épée +9 (BF 5 + 4) se recalculent à F 56, pas à F 61. Lecture d'ingénierie, révisable (MyEdO/game#7806).
+L'italique signale l'inclusion, il n'en est pas la condition : *Très fort* est imprimé droit chez Marie Schultz, F 56 (`EDO 12 l.113`), et ses 16 Blessures comme son Épée +9 (BF 5 + 4) se recalculent à F 56, pas à F 61. Lecture d'ingénierie, révisable (MyEdO/game#7806).
 
 **Traits de créature** (LDB 85) : voir [Index des Traits de créature](#index-des-traits-de-créature) et `combat.md` § traits — toutes les définitions sont dans `LDB 85` ; seules les règles *systémiques* (Taille, Blessures, Localisations) sont dupliquées ici.
 
 **Sources RAW** :
 - `LDB 76 l.44-46` — schéma complet des champs d'un profil.
-- `LDB 76 l.46` (spawn.ts l.163-164) — « – » du schéma = caractéristique inexistante → 0.
+- `LDB 76 l.46` (`spawn.ts`) — « – » du schéma = caractéristique inexistante → 0.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairestructure-d-un-profil-de-creature)
 
@@ -378,7 +378,7 @@ Une créature plus grande peut effectuer une **Attaque de Piétinement comme Act
 - `LDB 85 l.377-378` — Force Opposée (autoWin ≥ +2 cat / needCrit +1 cat).
 - `LDB 85 l.382-383` — Peur/Terreur par Taille.
 - `LDB 85 l.386-387` — Piétinement (BF+0, Corps à corps Bagarre, 1 Avantage).
-- `LDB 14 l.142-165` — mod tir −30..+60 par écart de Taille.
+- `LDB 14 l.140-163` — mod tir −30..+60 par écart de Taille.
 
 **Voir aussi** : [Localisation des créatures non humaines](#localisation-des-créatures-non-humaines) ; [Taille — tir sur créature grande](combat.md#taille--catégories-et-modificateurs-de-combat).
 
@@ -388,35 +388,35 @@ Une créature plus grande peut effectuer une **Attaque de Piétinement comme Act
 
 ## Caractéristiques aléatoires
 
-**Source RAW** : `LDB 77 l.109-111` (chapitre Les populations du Reikland)
+**Source RAW** : `LDB 77 l.107-109` (chapitre Les populations du Reikland)
 
 ### Règle
 
 #### Changer une créature › La rendre unique
 
-**Pour chaque Caractéristique** : retire 10 et ajoute 2d10. Si elle vaut 5, lance juste 1d10. (LDB 77 l.109)
+**Pour chaque Caractéristique** : retire 10 et ajoute 2d10. Si elle vaut 5, lance juste 1d10. (LDB 77 l.107)
 
-**Pour en faire un Personnage de joueur**, comme un Soldat ogre ou un Noble vampire : fais ces jets, puis donne-lui une Carrière. (LDB 77 l.111)
+**Pour en faire un Personnage de joueur**, comme un Soldat ogre ou un Noble vampire : fais ces jets, puis donne-lui une Carrière. (LDB 77 l.109)
 
 ### Preuves
 
-Les profils du Bestiaire présentent leurs Caractéristiques en **nombres ronds** (« comme 20, 25 ou 30 ») ; la règle vaut pour tout le Bestiaire, PNJ humains compris (`LDB 77 l.85`). Bascule d'auteur `combat.randomChars` (« Si vous souhaitez ») :
+Les profils du Bestiaire présentent leurs Caractéristiques en **nombres ronds** (« comme 20, 25 ou 30 ») ; la règle vaut pour tout le Bestiaire, PNJ humains compris (`LDB 77 l.83`). Bascule d'auteur `combat.randomChars` (« Si vous souhaitez ») :
 
-> « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.109`
+> « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.107`
 
 Les Caractéristiques inexistantes (« – » → 0) **ne sont pas tirées**.
 
-La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une Carrière appropriée ; le livre prévient qu'il faut alors adapter un peu les règles, sans dire lesquelles (`LDB 77 l.111`) :
+La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une Carrière appropriée ; le livre prévient qu'il faut alors adapter un peu les règles, sans dire lesquelles (`LDB 77 l.109`) :
 
-> « Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire. » — source `LDB 77 l.111`
+> « Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire. » — source `LDB 77 l.109`
 
 Le cœur 5e porte la même règle sans la clause d'adaptation : [`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire) ; ses profils d'espèce : [`../5e/bestiaire.md`](../5e/bestiaire.md).
 
-La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.109`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.111` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
+La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.107`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.109` ; `LDB 06 l.23` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 06 l.25`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
 
-Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.109` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
+Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.107` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
-Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule est sans objet sur sa fiche (RAW déduit, `LDB 77 l.85` : un PNJ nommé est le produit de la variation, pas un profil moyen de type ; MyEdO/game#5883).
+Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule est sans objet sur sa fiche (RAW déduit, `LDB 77 l.83` : un PNJ nommé est le produit de la variation, pas un profil moyen de type ; MyEdO/game#5883).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairecaracteristiques-aleatoires)
 
@@ -424,23 +424,23 @@ Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule es
 
 ## Créez le vôtre — PNJ de carrière (EDO)
 
-**Source RAW** : `EDO 11 l.17-21` (Appendice 2, Nouvelles règles), exemple `EDO 11 l.21-40`
+**Source RAW** : `EDO 79 l.13-17` (Appendice 2, Nouvelles règles), exemple `EDO 79 l.17-34`
 
 ### Règle
 
 #### Changer une créature › Lui donner une Carrière
 
-1. **Pars d'un profil**, comme celui de l'Humain, tel quel ou tiré au hasard. (EDO 11 l.19)
-2. **Par niveau de Carrière** jusqu'au sien : 5 de plus à chaque Caractéristique et à chaque Compétence du niveau, et au moins 1 Talent. (EDO 11 l.19)
-3. **Donne-lui l'équipement** de ce niveau et des niveaux en dessous. (EDO 11 l.19)
+1. **Pars d'un profil**, comme celui de l'Humain, tel quel ou tiré au hasard. (EDO 79 l.15)
+2. **Par niveau de Carrière** jusqu'au sien : 5 de plus à chaque Caractéristique et à chaque Compétence du niveau, et au moins 1 Talent. (EDO 79 l.15)
+3. **Donne-lui l'équipement** de ce niveau et des niveaux en dessous. (EDO 79 l.15)
 
 ### Preuves
 
 Un PNJ part d'un profil du bestiaire (ou de son tirage aléatoire, [Caractéristiques aléatoires](#caractéristiques-aléatoires)) et franchit des niveaux de Carrière :
 
-> « Un moyen simple de créer un PNJ est d'utiliser les statistiques présentées dans le Bestiaire **WFJDR** (ou de les générer au hasard comme d'habitude) et d'attribuer au personnage certaines Carrières. Pour chaque niveau de Carrière que vous souhaitez que le PNJ atteigne, ajoutez +5 à toutes les Compétences et Caractéristiques disponibles, puis ajoutez au moins 1 Talent pour chaque niveau de Carrière terminé. Une fois cela fait, répertoriez simplement les équipements de la Carrière actuelle ainsi que tous les niveaux de Carrière inférieurs, et vous avez terminé ! » — `EDO 11 l.19`
+> « Un moyen simple de créer un PNJ est d'utiliser les statistiques présentées dans le Bestiaire **WFJDR** (ou de les générer au hasard comme d'habitude) et d'attribuer au personnage certaines Carrières. Pour chaque niveau de Carrière que vous souhaitez que le PNJ atteigne, ajoutez +5 à toutes les Compétences et Caractéristiques disponibles, puis ajoutez au moins 1 Talent pour chaque niveau de Carrière terminé. Une fois cela fait, répertoriez simplement les équipements de la Carrière actuelle ainsi que tous les niveaux de Carrière inférieurs, et vous avez terminé ! » — `EDO 79 l.15`
 
-> « Pour créer rapidement un Doktor humain, diplômé de l'université, prenez l'humain de base (WFJDR page 311) et passez-le aux niveaux de carrière suivants : Étudiant en médecine (Médecin 1), Médecin (Médecin 2), Doktor (Médecin 3). Pour chaque niveau de carrière saisi, ajoutez +5 à chaque caractéristique et compétence disponibles, puis ajoutez un talent. » — `EDO 11 l.21`
+> « Pour créer rapidement un Doktor humain, diplômé de l'université, prenez l'humain de base (WFJDR page 311) et passez-le aux niveaux de carrière suivants : Étudiant en médecine (Médecin 1), Médecin (Médecin 2), Doktor (Médecin 3). Pour chaque niveau de carrière saisi, ajoutez +5 à chaque caractéristique et compétence disponibles, puis ajoutez un talent. » — `EDO 79 l.17`
 
 Lecture arbitrée (#773, arbitrages utilisateur R1 à R4 du 2026-11-08, verbatim au ticket) :
 
@@ -451,25 +451,25 @@ Lecture arbitrée (#773, arbitrages utilisateur R1 à R4 du 2026-11-08, verbatim
 
 Arbitrages utilisateur du 2026-11-08 sur les ajouts de Talent et les montures (#773, verbatim au ticket) :
 
-- Une Compétence qu'un Talent ajoute aux carrières (« Ajoutez … à n'importe quelle Carrière que vous entamez », `LDB 10 l.70`, `l.745`, `l.891`) est une Compétence de carrière. Elle reçoit le +5 à chaque Niveau atteint à partir de celui où le Talent est pris, dans cette carrière puis dans les suivantes.
-- Un Talent qu'un Talent ajoute (« Le Talent Frénésie est ajouté à la liste des Talents de n'importe laquelle de vos Carrière », `LDB 10 l.467`) rejoint les Talents disponibles des Niveaux suivants.
+- Une Compétence qu'un Talent ajoute aux carrières (« Ajoutez … à n'importe quelle Carrière que vous entamez », `LDB 10 l.70`, `l.741`, `l.887`) est une Compétence de carrière. Elle reçoit le +5 à chaque Niveau atteint à partir de celui où le Talent est pris, dans cette carrière puis dans les suivantes.
+- Un Talent qu'un Talent ajoute (« Le Talent Frénésie est ajouté à la liste des Talents de n'importe laquelle de vos Carrière », `LDB 10 l.465`) rejoint les Talents disponibles des Niveaux suivants.
 - Une dotation de possession (monture, véhicule) n'est pas posée avec le PNJ : l'auteur pose la monture à côté de lui.
 
 Jeu sans MJ (règle 7) : l'auteur du PNJ choisit dans l'éditeur ses Talents, ses Compétences « Au choix » et ses dotations au choix. Ce qu'il laisse libre est tiré d'une graine stable, l'id du PNJ.
 
-Ce qui est tiré s'accorde à ce que le PNJ tient déjà (#7945, lecture d'ingénierie, révisable) : la spécialisation d'un Talent lié à une Compétence (Maître artisan, `LDB 10 l.745` ; Travailleur qualifié, `LDB 11 l.126-132`) est celle d'une Compétence désignée par sa carrière, son auteur ou un autre de ses Talents, et une Compétence « Au choix » suit de même ses Talents. Sans rien à suivre, elle reste au sort. De même, le Niveau qui offre un Talent de lanceur que le PNJ n'a pas (Magie mineure, Magie des Arcanes, Béni, Invocation) donne celui-là : sans lui, sa carrière ne lui sert à rien.
+Ce qui est tiré s'accorde à ce que le PNJ tient déjà (#7945, lecture d'ingénierie, révisable) : la spécialisation d'un Talent lié à une Compétence (Maître artisan, `LDB 10 l.741` ; Travailleur qualifié, `LDB 11 l.126-132`) est celle d'une Compétence désignée par sa carrière, son auteur ou un autre de ses Talents, et une Compétence « Au choix » suit de même ses Talents. Sans rien à suivre, elle reste au sort. De même, le Niveau qui offre un Talent de lanceur que le PNJ n'a pas (Magie mineure, Magie des Arcanes, Béni, Invocation) donne celui-là : sans lui, sa carrière ne lui sert à rien.
 
 **Sorts d'un PNJ lanceur de sorts** (#3715). Un PNJ, du Bestiaire comme de carrière, dont le profil n'imprime aucun sort reçoit d'office ce que ses Talents de lanceur chiffrent :
 
-> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.715` (Magie mineure)
+> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.711` (Magie mineure)
 
-> « Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. » — `LDB 10 l.625` (Invocation)
+> « Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. » — `LDB 10 l.623` (Invocation)
 
-> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.707` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.709` (Magie du Chaos : un Sort par prise du Talent)
+> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.703` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.705` (Magie du Chaos : un Sort par prise du Talent)
 
-> « Un Personnage ayant Magie du Chaos (Tzeentch) peut sélectionner des Sorts dans la liste des Sorts d'Arcanes, la liste des Sorts d'Arcanes du Chaos et la liste des Sorts du Domaine de Tzeentch. » — `EDOC 13 l.262`
+> « Un Personnage ayant Magie du Chaos (Tzeentch) peut sélectionner des Sorts dans la liste des Sorts d'Arcanes, la liste des Sorts d'Arcanes du Chaos et la liste des Sorts du Domaine de Tzeentch. » — `EDOC 102 l.5`
 
-Béni donne déjà les Bénédictions du culte au spawn (`LDB 10 l.109`). Magie des Arcanes (« Vous pouvez à présent mémoriser des Sorts du Domaine choisi pour le prix en PX suivant », `LDB 10 l.687`) et les Traits Lanceur de Sorts (« le type de magie spécifique est indiqué entre parenthèses », `LDB 85 l.207`) et Miracles (« La divinité concernée est indiquée entre parenthèses », `LDB 85 l.233`) ne chiffrent aucun sort.
+Béni donne déjà les Bénédictions du culte au spawn (`LDB 10 l.109`). Magie des Arcanes (« Vous pouvez à présent mémoriser des Sorts du Domaine choisi pour le prix en PX suivant », `LDB 10 l.685`) et les Traits Lanceur de Sorts (« le type de magie spécifique est indiqué entre parenthèses », `LDB 85 l.207`) et Miracles (« La divinité concernée est indiquée entre parenthèses », `LDB 85 l.233`) ne chiffrent aucun sort.
 
 Arbitrage utilisateur du 2026-11-08 (#3715, carte de décision, verbatim au ticket) : à la question « Combien de sorts connaît un PNJ à Magie des Arcanes dont le profil n'en liste aucun ? », Clément choisit « Aucun d'office », dont la conséquence lue sur la carte est : « L'auteur choisit tous les sorts dans l'éditeur. Sans choix de sa part, le PNJ n'en lance aucun. » Aucun sort de Domaine n'est donc tiré, pour Magie des Arcanes comme pour un Trait de lanceur.
 
@@ -477,7 +477,7 @@ Jeu sans MJ (règle 7) : l'auteur choisit les sorts du PNJ dans l'inspecteur de 
 
 Lecture d'ingénierie, révisable : la parenthèse du Trait Lanceur de Sorts est un texte libre (« Bêtes, n'importe laquelle du Chaos, Mort ou Ombres ») ; le Trait ouvre donc tous les Sorts, mineurs, d'Arcane, de Domaine et du Chaos, et l'auteur lit la parenthèse. Celle de Miracles nomme une divinité : le Trait ouvre ses Miracles.
 
-L'exemple ne se recalcule pas : son profil (`EDO 11 l.27-32`) ne se retrouve pas en appliquant la règle. Ce qui s'en vérifie, c'est le Statut du Niveau atteint (**Argent 5**, `EDO 11 l.27`) et les possessions de la carrière (`EDO 11 l.38-40`).
+L'exemple ne se recalcule pas : son profil (`EDO 79 l.23-28`) ne se retrouve pas en appliquant la règle. Ce qui s'en vérifie, c'est le Statut du Niveau atteint (**Argent 5**, `EDO 79 l.23`) et les possessions de la carrière (`EDO 79 l.34`).
 
 Son argent : [L'argent des PNJ](#largent-des-pnj-edo).
 
@@ -489,13 +489,13 @@ Son argent : [L'argent des PNJ](#largent-des-pnj-edo).
 
 ## L'argent des PNJ (EDO)
 
-**Source RAW** : `EDO 11 l.42-44` (Appendice 2, Nouvelles règles), exemple `EDO 11 l.46`, renvoi à `LDB 08 l.105-118`
+**Source RAW** : `EDO 79 l.36-38` (Appendice 2, Nouvelles règles), exemple `EDO 79 l.40`, renvoi à `LDB 08 l.105-118`
 
 ### Règle
 
 #### Lire un profil › Ce qu'il a en poche
 
-**Si son profil n'indique pas d'argent**, lance les dés du Revenu de son Statut. Un Doktor, Argent 5, porte 5d10 pistoles. (EDO 11 l.44, EDO 11 l.46)
+**Si son profil n'indique pas d'argent**, lance les dés du Revenu de son Statut. Un Doktor, Argent 5, porte 5d10 pistoles. (EDO 79 l.38, EDO 79 l.40)
 
 | Échelon | Par niveau de Statut |
 |---|---|
@@ -503,15 +503,15 @@ Son argent : [L'argent des PNJ](#largent-des-pnj-edo).
 | Argent | 1d10 pistoles |
 | Or | 1 CO |
 
-(EDO 11 l.44)
+(EDO 79 l.38)
 
 ### Preuves
 
-> « La plupart des personnages de l'Empire utilisent des pièces de monnaie. Pour déterminer au hasard ce que possède un PNJ, faites un jet de Gagner de l'argent en utilisant le Statut du Personnage, comme indiqué dans **WFJDR**, page 51. Les PNJ ayant de l'argent indiqué dans leur équipement ignorent cette option. » — `EDO 11 l.44`
+> « La plupart des personnages de l'Empire utilisent des pièces de monnaie. Pour déterminer au hasard ce que possède un PNJ, faites un jet de Gagner de l'argent en utilisant le Statut du Personnage, comme indiqué dans **WFJDR**, page 51. Les PNJ ayant de l'argent indiqué dans leur équipement ignorent cette option. » — `EDO 79 l.38`
 
-> « *Helga Langstrasse, le Doktor, a un Statut Argent 5, elle possède donc 5d10 pièces d'argent.* » — `EDO 11 l.46`
+> « *Helga Langstrasse, le Doktor, a un Statut Argent 5, elle possède donc 5d10 pièces d'argent.* » — `EDO 79 l.40`
 
-La page 51 du Livre de base ouvre « Gagner de l'argent grâce au Statut » (`LDB 08 l.105`, folio 51), et non la Richesse initiale de la création (`LDB 05 l.574-583`, folio 37). Ce passage joue un Test avant la somme du Statut :
+La page 51 du Livre de base ouvre « Gagner de l'argent grâce au Statut » (`LDB 08 l.105`, folio 51), et non la Richesse initiale de la création (`LDB 06 l.258-267`, folio 37). Ce passage joue un Test avant la somme du Statut :
 
 > « Lorsque vous Gagnez de l'argent, effectuez un Test **Spectaculaire Accessible (+20)** (voir page 152) contre votre Compétence de Carrière vous permettant de Gagner de l'argent (la Compétence indiquée en italique du premier Niveau de Carrière). Sur un succès, vous gagnez l'argent indiqué dans le tableau ci-dessous. Sur un Échec, vous ne gagnez que la moitié de la somme. Sur un Échec Stupéfiant (-6), vous avez passé une très mauvaise semaine et vous n'avez rien gagné (ou alors l'argent vous a été volé, ou vous avez vécu une mésaventure similaire). » — `LDB 08 l.110`
 
@@ -523,7 +523,7 @@ La page 51 du Livre de base ouvre « Gagner de l'argent grâce au Statut » (`LD
 
 — `LDB 08 l.114-118`
 
-Arbitrage utilisateur du 2026-11-08, verbatim au ticket #3712 : le PNJ reçoit les dés seuls du tableau à son Statut, comme l'exemple (`EDO 11 l.46`) ; le Test Spectaculaire Accessible de `LDB 08 l.110` (la moitié sur un Échec, rien sur un Échec Stupéfiant) est écarté.
+Arbitrage utilisateur du 2026-11-08, verbatim au ticket #3712 : le PNJ reçoit les dés seuls du tableau à son Statut, comme l'exemple (`EDO 79 l.40`) ; le Test Spectaculaire Accessible de `LDB 08 l.110` (la moitié sur un Échec, rien sur un Échec Stupéfiant) est écarté.
 
 Jeu sans MJ (règle 7) : le PNJ à Statut est le PNJ de carrière ([Créez le vôtre](#créez-le-vôtre--pnj-de-carrière-edo)), dont le Statut est celui du Niveau atteint. Ses dés se tirent à son apparition, sur la graine de son id, et l'argent va dans sa Bourse.
 
@@ -537,7 +537,7 @@ L'argent qu'une dotation de carrière indique en texte (les « Pistoles d'argent
 
 ## Index des Traits de créature
 
-**Source RAW** : `LDB 85 l.1-447` (chapitres Traits de créature)
+**Source RAW** : `LDB 85 l.3-447` (chapitres Traits de créature)
 
 Les Traits de créature sont **définis dans `LDB 85`** et sont indexés ici pour référence rapide. Leurs règles complètes sont transcrites dans les domaines suivants :
 
@@ -608,7 +608,7 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 
 ## Trait de créature : Créature marine (MDG)
 
-**Source RAW** : `MDG 16 l.15-19`
+**Source RAW** : `MDG 82 l.15-19`
 
 La **Mer des Griffes** (MDG) introduit un nouveau Trait de créature, **Créature marine**, propre au bestiaire marin. Il décrit une bête adaptée à l'océan et **inadaptée à la vie sur terre**. C'est un Trait distinct d'**Aquatique** (MSRC) : Aquatique permet seulement de respirer sous l'eau et de se déplacer à pleine vitesse en immersion ; **Créature marine** ajoute en plus une **pénalité hors de l'eau** et un **risque de suffocation**.
 
@@ -617,11 +617,11 @@ Effets mécaniques (le profil suppose un environnement aquatique) :
 - **Sortie de l'eau** : son **M tombe à 1** et **tous ses Tests subissent −2 DR**.
 - La créature doit être **immergée pour respirer**. Hors de l'eau, elle doit être **régulièrement aspergée d'eau** sous peine de **suffoquer** (règle de suffocation p. 181 du LDB).
 
-> « La créature est chez elle dans l'océan et est inadaptée à la vie sur terre. Le profil de ce type de créature part du principe qu'elle se trouve dans un environnement aquatique et qu'elle se déplace de tout son M dans l'eau. Si elle est sortie de l'eau, son M tombe à 1 et tous les Tests qu'elle effectue subissent –2 DR. » — `MDG 16 l.17`
+> « La créature est chez elle dans l'océan et est inadaptée à la vie sur terre. Le profil de ce type de créature part du principe qu'elle se trouve dans un environnement aquatique et qu'elle se déplace de tout son M dans l'eau. Si elle est sortie de l'eau, son M tombe à 1 et tous les Tests qu'elle effectue subissent –2 DR. » — `MDG 82 l.17`
 
-> « Les créatures possédant le Trait *Créature marine* doivent être immergées pour respirer correctement. Si elles sont sorties de l'eau, elles doivent être régulièrement aspergées d'eau, sinon elles se mettent à suffoquer comme décrit en page 181 de **WFJDR**. » — `MDG 16 l.19`
+> « Les créatures possédant le Trait *Créature marine* doivent être immergées pour respirer correctement. Si elles sont sorties de l'eau, elles doivent être régulièrement aspergées d'eau, sinon elles se mettent à suffoquer comme décrit en page 181 de **WFJDR**. » — `MDG 82 l.19`
 
-Créatures MDG portant ce Trait : Anguille mâcheprise, Stylet, Élémentaire de mer, Gargantuan, Wyrm des mers, Hydre d'os, Sangsue des abysses, Léviathan-phare, Léviathan noir, Triton (`MDG 16 l.63/82/103/129/187/224/241/259/272/307`). Les créatures **amphibies** (Baudroye, Crabe boxeur, Kharibde, Syrène bleue) ne portent **pas** ce Trait et ne subissent pas la pénalité terrestre.
+Créatures MDG portant ce Trait : Anguille mâcheprise, Stylet, Élémentaire de mer, Gargantuan, Wyrm des mers, Hydre d'os, Sangsue des abysses, Léviathan-phare, Léviathan noir, Triton (`MDG 84 l.27/46, MDG 85 l.15, MDG 86 l.16, MDG 88 l.18/54, MDG 89 l.16, MDG 90 l.16/29, MDG 91 l.28`). Les créatures **amphibies** (Baudroye, Crabe boxeur, Kharibde, Syrène bleue) ne portent **pas** ce Trait et ne subissent pas la pénalité terrestre.
 
 **Voir aussi** : [Index des Traits de créature](#index-des-traits-de-créature) ; Trait *Aquatique* (MSRC) — `combat.md` § *Traits de mouvement* ; Trait *Amphibie* — `deplacement.md`.
 
@@ -631,29 +631,29 @@ Créatures MDG portant ce Trait : Anguille mâcheprise, Stylet, Élémentaire de
 
 ## Trait Redoutable — variante de formulation (MDG)
 
-**Source RAW** : `MDG 16 l.9-13`
+**Source RAW** : `MDG 82 l.9-13`
 
 ### Règle
 
 #### Changer une créature › Un monstre seul contre le groupe
 
-***Redoutable*** lui rend ses Avantages à chaque Tour, jusqu'à son Indice. Dépense-les pour ses pouvoirs, comme le Souffle ou le Vomissement. (ZI 14 l.1000, ZI 14 l.1006) <!-- 4e -->
+***Redoutable*** lui rend ses Avantages à chaque Tour, jusqu'à son Indice. Dépense-les pour ses pouvoirs, comme le Souffle ou le Vomissement. (ZI 53 l.29, ZI 53 l.35) <!-- 4e -->
 
-**Si l'Indice dépasse le nombre de Personnages**, baisse-le ou retire-le. (ZI 14 l.1002) <!-- 4e -->
+**Si l'Indice dépasse le nombre de Personnages**, baisse-le ou retire-le. (ZI 53 l.31) <!-- 4e -->
 
 ### Preuves
 
-La **Mer des Griffes** rappelle et reformule le Trait **Redoutable (Indice)**, déjà introduit par le Zoo Impérial (`ZI 14 l.1006`). La règle de fond est **identique** (regain d'Avantage au début du tour jusqu'à l'Indice), mais MDG en donne une formulation propre et **ajoute une clause d'interaction** avec les règles d'**Avantage de groupe** d'*Aux Armes !* (AA).
+La **Mer des Griffes** rappelle et reformule le Trait **Redoutable (Indice)**, déjà introduit par le Zoo Impérial (`ZI 53 l.35`). La règle de fond est **identique** (regain d'Avantage au début du tour jusqu'à l'Indice), mais MDG en donne une formulation propre et **ajoute une clause d'interaction** avec les règles d'**Avantage de groupe** d'*Aux Armes !* (AA).
 
 - Au début de son tour, si la créature n'a pas autant d'Avantages que son **Indice** de Redoutable (par défaut **1**), elle gagne **immédiatement tous les Avantages manquants**.
 - **Pas de regain** si la créature est sous l'effet d'un État **Empêtré**, **Inconscient** ou **Surpris**.
 - **Clause AA** : avec les règles d'Avantage de groupe d'*Aux Armes !*, la créature **génère un nombre d'Avantages égal à son Indice de Redoutable pour la réserve d'Avantages des adversaires**.
 
-> « Si, au début de son tour, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (par défaut, 1), elle gagne immédiatement tous les Avantages qui lui manquent. Si la créature est sous l'effet d'un État *Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage. » — `MDG 16 l.11`
+> « Si, au début de son tour, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (par défaut, 1), elle gagne immédiatement tous les Avantages qui lui manquent. Si la créature est sous l'effet d'un État *Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage. » — `MDG 82 l.11`
 
-> « Si vous utilisez les règles d'Avantage de groupe du supplément **Aux Armes !**, la créature génère un nombre d'Avantages égal à son Indice dans le Trait *Redoutable* pour la réserve d'Avantages des adversaires. » — `MDG 16 l.13`
+> « Si vous utilisez les règles d'Avantage de groupe du supplément **Aux Armes !**, la créature génère un nombre d'Avantages égal à son Indice dans le Trait *Redoutable* pour la réserve d'Avantages des adversaires. » — `MDG 82 l.13`
 
-Indices observés dans le bestiaire MDG : Redoutable 1 (Baudroye, Hydre d'os, Sangsue des abysses), Redoutable 2 (Kharibde, Wyrm des mers, Léviathan-phare), Redoutable 3 (Élémentaire de mer, Gargantuan, Triton), Redoutable 5 (Léviathan noir). Le **Kharibde** porte un cas particulier (« **Gigue d'os** ») : son Indice passe de *Redoutable 2* à *Redoutable 4* tant qu'il reste Engagé après avoir gagné 1 Avantage en combat (`MDG 16 l.152`).
+Indices observés dans le bestiaire MDG : Redoutable 1 (Baudroye, Hydre d'os, Sangsue des abysses), Redoutable 2 (Kharibde, Wyrm des mers, Léviathan-phare), Redoutable 3 (Élémentaire de mer, Gargantuan, Triton), Redoutable 5 (Léviathan noir). Le **Kharibde** porte un cas particulier (« **Gigue d'os** ») : son Indice passe de *Redoutable 2* à *Redoutable 4* tant qu'il reste Engagé après avoir gagné 1 Avantage en combat (`MDG 87 l.9`).
 
 **Voir aussi** : [Avantage permanent — Trait *Redoutable* (Grim) (ZI)](combat.md#avantage-permanent--trait-redoutable-grim-zi) — `combat.md` ; Avantage de groupe (AA) — `combat.md`.
 
@@ -708,11 +708,11 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 
 **Règle RAW** : le supplément VO décrit les bêtes d'Ulthuan et les Héritiers de Mathlann ; ses profils de lion blanc, de grand aigle et de roc diffèrent de ceux déjà publiés.
 
-> « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.380`
+> « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.372`
 
-Les deux profils impriment la même ligne de Traits (`SWC 03 l.392`, `l.408`).
+Les deux profils impriment la même ligne de Traits (`SWC 03 l.384`, `l.400`).
 
-> « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.853`
+> « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.845`
 
 > « **Traits:** Armour 2 (6), Bestial, Bite +9 (Fast, Penetrating), Fury, Grim 2, Night Vision, Size (Large), Skittish, Stealthy, Stride, Tracker, Weapon (Claws) +10 (Fast, Penetrating) **Skills:** Melee (Brawling) 65, Stealth (Rural) 62 (+4 SL from Stealthy) **Optional:** Champion, Frenzy, Size (Average), Magical, Painless, Territorial, Trained (Broken, Drive, Guard, Magic, Mount, Shock Cavalry, War) » — `SWC 06 l.19`
 
@@ -753,8 +753,8 @@ Les deux profils impriment la même ligne de Traits (`SWC 03 l.392`, `l.408`).
 > « **Mounts:** Flamespyre and Frostheart Phoenixes are proud and intelligent creatures. Whilst they can be used as mounts, they are not given the option for *Trained* Traits, as they will only behave according to their own whim. They are known to befriend Elves and seek common cause with them in much the same way as many Dragons and Great Eagles do. Should one grant an Elf help, the Elf will require magical protection so as not to suffer from heat or cold due to proximity to the Phoenix. » — `SWC 06 l.111`
 
 **Sources RAW** :
-- `SWC 03 l.380-414` — Héritiers de Mathlann et leur Sentinelle
-- `SWC 03 l.849-857` — profil du roc
+- `SWC 03 l.372-406` — Héritiers de Mathlann et leur Sentinelle
+- `SWC 03 l.841-849` — profil du roc
 - `SWC 06 l.13-51` — lion blanc, grand aigle, kraken
 - `SWC 06 l.55-111` — phénix, vents tourbillonnants, renaissance, aura de gel, monte
 
@@ -851,7 +851,7 @@ Le Malicieux et le Désespoir portent des Compétences imprimées sous leur Cara
 
 ## Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)
 
-**Source RAW** : `LDB 56 l.24`, `LRC 079 l.58`, `ADE I 05 l.166`, `ADE I 05 l.454-460`, `EERC 115 l.25-27`, `EW 05 l.31`, `TNP 03 l.9`, `TNP 04 l.43`
+**Source RAW** : `LDB 56 l.24`, `LRC 079 l.58`, `ADE I 28 l.81`, `ADE I 31 l.28-34`, `EERC 115 l.25-27`, `EW 05 l.31`, `TNP 03 l.9`, `TNP 04 l.43`
 
 Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 
@@ -863,11 +863,11 @@ Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 
 > « Que ce nid de nécromanciens soit resté si longtemps à nos frontières sans réponse est une honte » — `LRC 079 l.58`
 
-> « Le roi Zaladrin assiège le Fort du Sang et tue le Chevalier de Sang à la tête des morts-vivants. » — `ADE I 05 l.166`
+> « Le roi Zaladrin assiège le Fort du Sang et tue le Chevalier de Sang à la tête des morts-vivants. » — `ADE I 28 l.81`
 
-- **Tertre de Krell**, sur les flancs du Frugelhorn (`ADE I 05 l.454-460`) :
+- **Tertre de Krell**, sur les flancs du Frugelhorn (`ADE I 31 l.28-34`) :
 
-> « La dépouille mort-vivante de Krell fut placée dans une tombe restaurée, protégée par la magie et scellée par des prêtres de Morr et Verena. » — `ADE I 05 l.458`
+> « La dépouille mort-vivante de Krell fut placée dans une tombe restaurée, protégée par la magie et scellée par des prêtres de Morr et Verena. » — `ADE I 31 l.32`
 
 > « Ses restes furent rapportés au tertre dans lequel Sigmar l'avait enterré, et ses défenses magiques furent renforcées. » — `EERC 115 l.27`
 
@@ -885,7 +885,7 @@ Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 
 ## Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)
 
-**Source RAW** : `PDTC 66 l.53-74`, `LRC 008 l.5-100`, `LRC 009 l.31-43`
+**Source RAW** : `PDTC 66 l.53-71`, `LRC 008 l.5-95`, `LRC 009 l.31-43`
 
 Les profils sont au catalogue (`src/data/creatures.json`). Deux règles de peuplement les accompagnent :
 
@@ -914,10 +914,10 @@ Les profils sont au catalogue (`src/data/creatures.json`). Deux règles de peupl
 | Blessures par Taille | `LDB 85 l.391-406` | ✅ table verbatim |
 | Utiliser les Tailles | `LDB 85 l.339-340` | ✅ verbatim |
 | Mods Taille en combat | `LDB 85 l.357-387` | ✅ |
-| Caractéristiques aléatoires | `LDB 77 l.109` | ✅ implémenté (`variationAleatoire` : `randomizeChars`, `variationDEspece`) |
-| PNJ de carrière | `EDO 11 l.17-21` | ✅ implémenté (`porterAuParcours`, arbitrages #773) |
-| L'argent des PNJ | `EDO 11 l.42-46` | ✅ implémenté (`argentDuPnj`, `richesseAuxFaces`), arbitrage du 2026-11-08 |
-| Sorts d'un PNJ lanceur de sorts | `LDB 10 l.625`, `l.707-715`, `EDOC 13 l.262` | ✅ implémenté (`sortsDuPnj`, arbitrage #3715) |
+| Caractéristiques aléatoires | `LDB 77 l.107` | ✅ implémenté (`variationAleatoire` : `randomizeChars`, `variationDEspece`) |
+| PNJ de carrière | `EDO 79 l.13-17` | ✅ implémenté (`porterAuParcours`, arbitrages #773) |
+| L'argent des PNJ | `EDO 79 l.36-40` | ✅ implémenté (`argentDuPnj`, `richesseAuxFaces`), arbitrage du 2026-11-08 |
+| Sorts d'un PNJ lanceur de sorts | `LDB 10 l.623`, `l.703-711`, `EDOC 102 l.5` | ✅ implémenté (`sortsDuPnj`, arbitrage #3715) |
 | Index Traits — déclenchement | `LDB 85 l.83-455` | ✅ tableau de synthèse |
 
 ### Catalogue créatures — flagué
@@ -927,15 +927,15 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 ### Refs code confirmées
 
 - `src/engine/size.ts` — `LDB 85 l.343-406` (7 catégories, Blessures, mods combat).
-- `src/noyau/monde/spawn.ts` — `LDB 76 l.45` (Facultatifs), `LDB 77 l.109` (carac. aléatoires).
-- `src/engine/pnjDeCarriere.ts` — `EDO 11 l.17-21` (PNJ de carrière : +5 par Niveau, Talents, dotations de la carrière actuelle), `EDO 11 l.42-46` (son argent, `argentDuPnj`).
-- `src/engine/sortsDuPnj.ts` — `LDB 10 l.625`, `l.707-715`, `EDOC 13 l.262` (sorts d'un PNJ : choix de l'auteur, quotas de Magie mineure, Invocation et Magie du Chaos).
+- `src/noyau/monde/spawn.ts` — `LDB 76 l.45` (Facultatifs), `LDB 77 l.107` (carac. aléatoires).
+- `src/engine/pnjDeCarriere.ts` — `EDO 79 l.13-17` (PNJ de carrière : +5 par Niveau, Talents, dotations de la carrière actuelle), `EDO 79 l.36-40` (son argent, `argentDuPnj`).
+- `src/engine/sortsDuPnj.ts` — `LDB 10 l.623`, `l.703-711`, `EDOC 102 l.5` (sorts d'un PNJ : choix de l'auteur, quotas de Magie mineure, Invocation et Magie du Chaos).
 - `src/engine/creatureAttacks.ts` — `LDB 85 traits` (grantsManeuvers par id).
 - `src/engine/creatureEquip.ts` — `LDB 85 l.405` (Tentacules, compte/attaques gratuites).
 - `src/engine/combat.ts` — `LDB 85 l.253` (Nuée : ignore les règles de Taille), `l.360-362` (Atouts, multiplicateur de Dégâts, Frappe Mortelle par Taille), `l.366` (+10 au plus petit), `l.387` (Piétinement).
 - `src/noyau/combat/deplacement.ts` — `LDB 85 l.373-374` (désengagement gratuit, `startDisengage`), `LDB 85 l.386-387` (Piétinement, `armeDeLaGratuite`), `LDB 85 l.253`, `l.370` (pénalité de Parade, hors Nuée, `defenseEnv`).
 - `src/engine/psychology.ts` l.119-130 — `LDB 85 l.382-383` (Peur/Terreur par Taille).
-- `src/noyau/aim-bigger.test.ts` — `LDB 76 l.40` (localisation gratuite ≥ 2 cat).
+- `src/noyau/aim-bigger.test.ts` — `LDB 76 l.19` (localisation gratuite ≥ 2 cat).
 
 ### Écarts ou points à vérifier
 

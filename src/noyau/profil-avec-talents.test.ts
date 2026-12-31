@@ -1,6 +1,6 @@
 /**
  * Un Talent à +5 change la Caractéristique du profil, partout où on la lit (MyEdO/game#1701) : un héros et une créature de
- * même profil, Talents compris, se lisent de même. LDB 10 l.36, l.1004 ; LDB 11 l.138, l.144, l.190 ; CRB 021 l.584
+ * même profil, Talents compris, se lisent de même. LDB 10 l.36, l.1000 ; LDB 11 l.138, l.144, l.190 ; CRB 021 l.584
  */
 import { describe, expect, it } from 'vitest';
 import { combatOrder, comparerLInitiative, initiativeDue } from './combatSetup';
@@ -88,7 +88,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     });
 
     it('la fiche : l’initiale compte le Talent, que les modificateurs ne redisent pas', () => {
-      const vues = ficheDuCombattant(porteur(), () => undefined, cat)!.caracteristiques.filter((x) => (PORTEES as readonly CharKey[]).includes(x.cle));
+      const vues = ficheDuCombattant(porteur(), () => undefined, cat).caracteristiques.filter((x) => (PORTEES as readonly CharKey[]).includes(x.cle));
       expect(vues.map((x) => [x.valeur, x.initiale, x.augmentations, x.modificateurs])).toEqual(PORTEES.map(() => [30, 30, 0, []]));
     });
 
@@ -96,7 +96,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
       expect(polymorphOps(porteur(), { op: 'polymorph', creatures: [MODELE], remplace: ['force', 'endurance'] }, undefined, avecModeles).filter((o) => o.op === 'charMod')).toEqual([{ op: 'charMod', characteristic: 'force', mod: 20 }]);
     });
 
-    it('une perte permanente s’arrête à 0 au profil (MSRC 16 l.88-97)', () => {
+    it('une perte permanente s’arrête à 0 au profil (MSRC 55 l.31-40)', () => {
       const c = porteur();
       applyOps(c, [{ op: 'charDamage', characteristic: 'force', amount: 28 }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
       expect(caracDeProfil(c, 'force', cat)).toBe(2);
@@ -123,7 +123,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     expect([perdreLaBase(c, 'force', 3, [], cat), caracDeProfil(c, 'force', cat), c.charAdvances?.force]).toEqual([8, 0, 0]);
   });
 
-  it('le plafond de Domaines d’un elfe (LDB 46 l.177)', () => {
+  it('le plafond de Domaines d’un elfe (LDB 46 l.180)', () => {
     expect(arcaneDomainCap(heros({ species: ELFE as never }), avecModeles)).toBe(3);
   });
 

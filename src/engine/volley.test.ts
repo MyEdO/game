@@ -12,7 +12,7 @@ const poste = (crewIds: string[], flat = 14, qualities: { id: string; value?: nu
 
 const ship = (): Combatant => ({ id: 'ship', label: 'Navire', camp: 'neutre', bodyShape: 'vehicule', conditions: [], weapons: [] }) as unknown as Combatant;
 
-describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 14 l.128)', () => {
+describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 73 l.73)', () => {
   it('le sous-effectif double la recharge et applique le malus du Défaut redoublé sous le même catalogue', () => {
     const base = {
       type: 'qualities', polarite: 'defaut', subType: 'arme', desc: '',

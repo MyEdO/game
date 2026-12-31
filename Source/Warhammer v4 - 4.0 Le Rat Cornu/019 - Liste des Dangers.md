@@ -12,33 +12,33 @@ Une araignée géante, avec un corps de la taille d'un gros rat et une envergure
 
 # <span id="page-25-0" data-folio="22"></span>TABLEAU DES DANGERS RENCONTRÉS DANS LA VILLE SOUTERRAINE
 
-| d100  | Égouts                                           | Tunnels supérieurs                      | Tunnels inférieurs                                 | Empire Souterrain                                       |
-|-------|--------------------------------------------------|-----------------------------------------|----------------------------------------------------|---------------------------------------------------------|
-| 01–04 | Croisement déroutant                             | Faites un jet dans la<br>colonne égouts | Relancer dans la colonne<br>des tunnels supérieurs | Faites un jet dans la colonne des<br>tunnels inférieurs |
-| 05–08 | Conduite d'évacuation                            | Croisement déroutant                    | Croisement déroutant                               | Colonie de rats                                         |
-| 09–12 | Conduite d'évacuation                            | Surface glissante                       | Croisement déroutant                               | Nid de rats géants                                      |
-| 13–16 | Conduite d'évacuation                            | Surface glissante                       | Surface glissante                                  | Nid de rats géants                                      |
-| 17–20 | Surface glissante                                | Obstacle invisible                      | Obstacle invisible                                 | Gang d'esclaves skavens                                 |
-| 21–24 | Surface glissante                                | Obstacle invisible                      | Fissure étroite                                    | Gang d'esclaves skavens                                 |
-| 25–28 | Surface glissante                                | Fissure étroite                         | Fissure étroite (2)                                | Gang d'esclaves skavens                                 |
-| 29–32 | Obstacle invisible                               | Fissure étroite (2)                     | Grande caverne                                     | Gang d'esclaves skavens                                 |
-| 33–36 | Obstacle invisible                               | Grande caverne                          | Bas de plafond                                     | Gang d'esclaves skavens                                 |
-| 37–40 | Fissure étroite                                  | Grande caverne                          | Éboulement                                         | Patrouille de guerriers des clans                       |
-| 41–44 | Bas de plafond                                   | Bas de plafond                          | Le grisou puant                                    | Patrouille de guerriers des clans                       |
-| 45–48 | Bas de plafond                                   | Bas de plafond                          | Nid de rats géants                                 | Patrouille de guerriers des clans                       |
-| 49–52 | Éboulement                                       | Éboulement                              | Moisissure jaune                                   | Patrouille de guerriers des clans                       |
-| 53–56 | Le grisou noir                                   | Le grisou noir                          | Moisissure bleue                                   | Patrouille de guerriers des clans                       |
-| 57–60 | Le grisou enflammé                               | Le grisou puant                         | Araignée cachée                                    | Patrouille de guerriers des clans                       |
-| 61–64 | Le grisou enflammé                               | Nid de rats géants                      | Colonie de rats                                    | Patrouille de guerriers des clans                       |
-| 65–68 | Le grisou blanc                                  | Moisissure jaune                        | Artefact dangereux                                 | Patrouille de guerriers des clans                       |
-| 69–72 | Le grisou puant                                  | Moisissure jaune                        | Source de Ghur                                     | Patrouille de guerriers des clans                       |
-| 73–76 | Nid de rats géants<br>Araignée cachée<br>Fantôme |                                         |                                                    | Patrouille de guerriers des clans                       |
-| 77–80 | Moisissure jaune                                 | Araignée cachée                         | Agent du Croc Jaune                                | Patrouille de guerriers des clans                       |
-| 81–84 | Araignée cachée                                  | Colonie de rats                         | Bête errante                                       | Patrouille de guerriers des clans                       |
-| 85–88 | Colonie de rats                                  | Colonie de rats                         | Éclaireur skaven                                   | Patrouille de vermines de choc                          |
-| 89–92 | Patrouille d'égoutiers                           | Artefact dangereux                      | Gang d'esclaves skavens                            | Patrouille de vermines de choc                          |
-| 93–96 | Égoutiers de Raina                               | Agent du Croc Jaune                     | Patrouille de guerriers des<br>clans               | Patrouille de vermines de choc                          |
-| 97–00 | Égoutiers de Raina                               | Éclaireur skaven                        | Patrouille de vermines de<br>choc                  | Escorte de vermines de choc                             |
+| d100  | Égouts                 | Tunnels supérieurs                   | Tunnels inférieurs                              | Empire Souterrain                                    |
+|-------|------------------------|--------------------------------------|-------------------------------------------------|------------------------------------------------------|
+| 01–04 | Croisement déroutant   | Faites un jet dans la colonne égouts | Relancer dans la colonne des tunnels supérieurs | Faites un jet dans la colonne des tunnels inférieurs |
+| 05–08 | Conduite d'évacuation  | Croisement déroutant                 | Croisement déroutant                            | Colonie de rats                                      |
+| 09–12 | Conduite d'évacuation  | Surface glissante                    | Croisement déroutant                            | Nid de rats géants                                   |
+| 13–16 | Conduite d'évacuation  | Surface glissante                    | Surface glissante                               | Nid de rats géants                                   |
+| 17–20 | Surface glissante      | Obstacle invisible                   | Obstacle invisible                              | Gang d'esclaves skavens                              |
+| 21–24 | Surface glissante      | Obstacle invisible                   | Fissure étroite                                 | Gang d'esclaves skavens                              |
+| 25–28 | Surface glissante      | Fissure étroite                      | Fissure étroite (2)                             | Gang d'esclaves skavens                              |
+| 29–32 | Obstacle invisible     | Fissure étroite (2)                  | Grande caverne                                  | Gang d'esclaves skavens                              |
+| 33–36 | Obstacle invisible     | Grande caverne                       | Bas de plafond                                  | Gang d'esclaves skavens                              |
+| 37–40 | Fissure étroite        | Grande caverne                       | Éboulement                                      | Patrouille de guerriers des clans                    |
+| 41–44 | Bas de plafond         | Bas de plafond                       | Le grisou puant                                 | Patrouille de guerriers des clans                    |
+| 45–48 | Bas de plafond         | Bas de plafond                       | Nid de rats géants                              | Patrouille de guerriers des clans                    |
+| 49–52 | Éboulement             | Éboulement                           | Moisissure jaune                                | Patrouille de guerriers des clans                    |
+| 53–56 | Le grisou noir         | Le grisou noir                       | Moisissure bleue                                | Patrouille de guerriers des clans                    |
+| 57–60 | Le grisou enflammé     | Le grisou puant                      | Araignée cachée                                 | Patrouille de guerriers des clans                    |
+| 61–64 | Le grisou enflammé     | Nid de rats géants                   | Colonie de rats                                 | Patrouille de guerriers des clans                    |
+| 65–68 | Le grisou blanc        | Moisissure jaune                     | Artefact dangereux                              | Patrouille de guerriers des clans                    |
+| 69–72 | Le grisou puant        | Moisissure jaune                     | Source de Ghur                                  | Patrouille de guerriers des clans                    |
+| 73–76 | Nid de rats géants     | Araignée cachée                      | Fantôme                                         | Patrouille de guerriers des clans                    |
+| 77–80 | Moisissure jaune       | Araignée cachée                      | Agent du Croc Jaune                             | Patrouille de guerriers des clans                    |
+| 81–84 | Araignée cachée        | Colonie de rats                      | Bête errante                                    | Patrouille de guerriers des clans                    |
+| 85–88 | Colonie de rats        | Colonie de rats                      | Éclaireur skaven                                | Patrouille de vermines de choc                       |
+| 89–92 | Patrouille d'égoutiers | Artefact dangereux                   | Gang d'esclaves skavens                         | Patrouille de vermines de choc                       |
+| 93–96 | Égoutiers de Raina     | Agent du Croc Jaune                  | Patrouille de guerriers des clans               | Patrouille de vermines de choc                       |
+| 97–00 | Égoutiers de Raina     | Éclaireur skaven                     | Patrouille de vermines de choc                  | Escorte de vermines de choc                          |
 
 ## <span id="page-26-0" data-folio="23"></span>**Artefact dangereux**
 
@@ -47,10 +47,10 @@ Les skavens ont enterré un artefact dans le sol de la caverne : un piège, une 
 | TABLEAU DES ARTEFACTS DANGEREUX |                       |                                                                                                                                                                                                                                                                                              |
 |------------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | d10                                | Artefact              | Résultat                                                                                                                                                                                                                                                                                     |
-| 1–4                                | Cloche alarmante      | Une cloche enterrée émet un<br>bruit sourd et retentissant. Elle<br>peut invoquer des Renforts<br>skavens, voir ci-dessous.                                                                                                                                                                  |
-| 5–6                                | Shuriken              | Le Personnage est frappé à la<br>jambe et subit 1d10 Blessures<br>modifiées<br>par<br>les<br>Points<br>d'Armure<br>et<br>l'Endurance.<br>Lancez 1d10 supplémentaire :<br>sur un résultat de 1 à 3, le<br>shuriken est également enduit<br>d'une dose de lotus noir<br>(WFJDR, p. 307).       |
+| 1–4                                | Cloche alarmante      | Une cloche enterrée émet un bruit sourd et retentissant. Elle peut invoquer des Renforts skavens, voir ci-dessous.                                                                                                                                                                           |
+| 5–6                                | Shuriken              | Le Personnage est frappé à la jambe et subit 1d10 Blessures modifiées par les Points d'Armure et l'Endurance.<br>Lancez 1d10 supplémentaire : sur un résultat de 1 à 3, le shuriken est également enduit d'une dose de lotus noir (WFJDR, p. 307).                                           |
 | 7–8                                | Piège                 | Voir Pièges à hommes, p. 90                                                                                                                                                                                                                                                                  |
-| 9–10                               | Globe de vent toxique | Un globe en verre de couleur<br>verte se brise en libérant un<br>gaz empoisonné agrémenté de<br>malepierre. Équivaut à un nuage<br>de grisou puant de 7 mètres,<br>sauf<br>que<br>toute<br>personne<br>prise dans ce nuage souffre<br>également d'une Exposition<br>mineure à la Corruption. |
+| 9–10                               | Globe de vent toxique | Un globe en verre de couleur verte se brise en libérant un gaz empoisonné agrémenté de malepierre. Équivaut à un nuage de grisou puant de 7 mètres, sauf que toute personne prise dans ce nuage souffre également d'une Exposition mineure à la Corruption.                                  |
 
 ## **Bas de plafond**
 
@@ -68,13 +68,13 @@ Si vous possédez **Middenheim : La Cité du Loup Blanc**, vous pouvez remplacer
 
 | d10 | Créature                             | Tempérament                                                                                                |
 |-----|--------------------------------------|------------------------------------------------------------------------------------------------------------|
-| 1   | Squig des cavernes                   | S'est battu : réduisez ses<br>Blessures de 50 %                                                            |
-| 2   | 1d10 snotlings                       | Intimidé : s'éclipse à moins<br>d'être attaqué en premier                                                  |
-| 3–5 | Ours                                 | Territorial : défend son<br>espace, mais laisse les<br>Personnages se retirer                              |
-| 6–7 | 4 goules                             | Somnolant : les Personnages<br>peuvent se faufiler ou<br>surprendre la créature                            |
-| 8   | Araignée géante<br>(Taille : Grande) | Malade : souffre d'1 État<br>Exténué                                                                       |
-| 9   | 1d10 mutants                         | Affamé : la créature cesse<br>d'attaquer si elle est nourrie                                               |
-| 10  | Pieuvre des<br>tourbières            | Caché : attaque en se cachant<br>si elle n'est pas repérée par<br>un Test de Perception Difficile<br>(-20) |
+| 1   | Squig des cavernes                   | S'est battu : réduisez ses Blessures de 50 %                                                               |
+| 2   | 1d10 snotlings                       | Intimidé : s'éclipse à moins d'être attaqué en premier                                                     |
+| 3–5 | Ours                                 | Territorial : défend son espace, mais laisse les Personnages se retirer                                    |
+| 6–7 | 4 goules                             | Somnolant : les Personnages peuvent se faufiler ou surprendre la créature                                  |
+| 8   | Araignée géante (Taille : Grande)    | Malade : souffre d'1 État Exténué                                                                          |
+| 9   | 1d10 mutants                         | Affamé : la créature cesse d'attaquer si elle est nourrie                                                  |
+| 10  | Pieuvre des tourbières               | Caché : attaque en se cachant si elle n'est pas repérée par un Test de Perception Difficile (-20)          |
 
 ## **Colonie de rats**
 
@@ -196,15 +196,15 @@ Les appels aux renforts peuvent vite devenir ingérables. Lorsque des renforts a
 
 # <span id="page-29-0" data-folio="26"></span>TABLEAU DES RENFORTS SKAVENS
 
-| d10 | Cri d'alerte dans les tunnels<br>inférieurs — Max 1 | Chercher de l'aide dans les<br>tunnels inférieurs — Max 1 | Cri d'alerte dans l'Empire<br>Souterrain — Max 5 | Chercher de l'aide dans l'Empire<br>Souterrain — Max 10 |
+| d10 | Cri d'alerte dans les tunnels inférieurs — Max 1    | Chercher de l'aide dans les tunnels inférieurs — Max 1    | Cri d'alerte dans l'Empire Souterrain — Max 5    | Chercher de l'aide dans l'Empire Souterrain — Max 10    |
 |-----|-----------------------------------------------------|-----------------------------------------------------------|--------------------------------------------------|---------------------------------------------------------|
 | 1–3 | Aucun                                               | Aucun                                                     | Aucun                                            | Aucun                                                   |
-| 4–5 | Aucun                                               | Aucun                                                     | Gang d'esclaves skavens (10)                     | Patrouille de guerriers des clans<br>(25)               |
-| 6   | Aucun                                               | Gang d'esclaves skavens (20)                              | Gang d'esclaves skavens (5)                      | Patrouille de guerriers des clans<br>(15)               |
-| 7   | Gang d'esclaves skavens (20)                        | Gang d'esclaves skavens (15)                              | Patrouille de guerriers des clans<br>(20)        | Patrouille de guerriers des clans<br>(10)               |
-| 8   | Gang d'esclaves skavens (10)                        | Patrouille de guerriers des clans<br>(25)                 | Patrouille de guerriers des clans<br>(10)        | Patrouille de vermines de choc<br>(20)                  |
-| 9   | Patrouille de guerriers des clans<br>(20)           | Patrouille de guerriers des clans<br>(15)                 | Patrouille de guerriers des<br>clans (5)         | Patrouille de vermines de choc<br>(10)                  |
-| 10  | Patrouille de guerriers des clans<br>(10)           | Patrouille de guerriers des clans<br>(10)                 | Patrouille de vermines de choc<br>(10)           | Escorte de vermines de choc<br>(20)                     |
+| 4–5 | Aucun                                               | Aucun                                                     | Gang d'esclaves skavens (10)                     | Patrouille de guerriers des clans (25)                  |
+| 6   | Aucun                                               | Gang d'esclaves skavens (20)                              | Gang d'esclaves skavens (5)                      | Patrouille de guerriers des clans (15)                  |
+| 7   | Gang d'esclaves skavens (20)                        | Gang d'esclaves skavens (15)                              | Patrouille de guerriers des clans (20)           | Patrouille de guerriers des clans (10)                  |
+| 8   | Gang d'esclaves skavens (10)                        | Patrouille de guerriers des clans (25)                    | Patrouille de guerriers des clans (10)           | Patrouille de vermines de choc (20)                     |
+| 9   | Patrouille de guerriers des clans (20)              | Patrouille de guerriers des clans (15)                    | Patrouille de guerriers des clans (5)            | Patrouille de vermines de choc (10)                     |
+| 10  | Patrouille de guerriers des clans (10)              | Patrouille de guerriers des clans (10)                    | Patrouille de vermines de choc (10)              | Escorte de vermines de choc (20)                        |
 
 Dans les tunnels inférieurs, il est possible de lancer seulement 1 cri d'alerte et 1 Chercher de l'aide par Danger. Dans l'Empire Souterrain, 5 cris d'alerte et 10 tentatives de Chercher de l'aide peuvent être effectués par Danger.
 

@@ -6,7 +6,7 @@ import { ouvrirLesCritiques, type FileDeCritiques } from './critiqueDeNavire';
 /** Les dés d'une file : le d100 de Localisation, le d10 de la rangée, chaque dé que la rangée demande ; absent, il est lancé. */
 export interface DesDuCritiqueDeNavire { localisation?: number; critique?: number; rangee?: number; altitude?: number }
 
-/** La pose de `des` sur les étapes d'une file. MDG 13 l.571-580, l.662 */
+/** La pose de `des` sur les étapes d'une file. MDG 68 l.9-18, MDG 70 l.13 */
 export const poseDuCritiqueDeNavire = (des: DesDuCritiqueDeNavire): PoseDe => (e) =>
   ({ localisationDeNavire: des.localisation, critiqueDeNavire: des.critique, deDuCritiqueDeNavire: des.rangee, altitudePerdue: des.altitude } as Record<string, number | undefined>)[String(e.kind)];
 

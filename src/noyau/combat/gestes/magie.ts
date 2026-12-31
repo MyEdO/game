@@ -73,7 +73,7 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** Les ids de décor que `quoi` fait viser hors combat : les objets de la scène, ou les contenants que le groupe atteint pour une cible
- *  `porte` seule ; les bâtiments, chacun par une de ses portes ; puis les portes qu'il touche (`portesDuMobile`), les verrouillées d'abord. LDB 47 l.107, l.267 */
+ *  `porte` seule ; les bâtiments, chacun par une de ses portes ; puis les portes qu'il touche (`portesDuMobile`), les verrouillées d'abord. LDB 47 l.107, l.265 */
 function decorsAPortee(s: Jeu & Partial<CatalogueDeLaPartie>, quoi: readonly string[]): string[] {
   const portes = quoi.includes('porte') ? portesDuMobile(s).flatMap((p) => ('volets' in p ? [] : [p])).map((p) => ({ id: 'edge' in p ? idDeLaStructure({ ...p.edge, z: p.z }) : p.id, tenue: !!p.verrous })) : [];
   const batis = quoi.includes('batiment') ? (s.scene?.architecture ?? []).flatMap((b) => s.scene!.walls?.find((w) => porteEnJeu(s.scene!, w) && batimentDeLArete(s.scene!, w) === b.id) ?? []).map((w) => ({ id: idDeLaStructure(w) })) : [];
@@ -83,7 +83,7 @@ function decorsAPortee(s: Jeu & Partial<CatalogueDeLaPartie>, quoi: readonly str
 
 /** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
  *  celle qui est auprès du groupe (`betesHorsRencontre`) d'id `cibleId`, la première admise par défaut ; pour un Sort qui vise un navire, la coque du trajet (`refusDeLaCibleNommee`).
- *  Un Sort qui révèle une personne vise aussi un PNJ de la scène (`pnjsAReveler`). VDM 02 l.336 ; MDG 10 l.262 */
+ *  Un Sort qui révèle une personne vise aussi un PNJ de la scène (`pnjsAReveler`). VDM 11 l.73 ; MDG 50 l.33 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
   const nommees = spell.target?.kind === 'bete' ? betesHorsRencontre(s) : spell.target?.kind === 'navire' && s.travelPlan?.vehicle ? [s.travelPlan.vehicle]
     : spell.target?.kind === 'decor' ? decorsAPortee(s, spell.target.quoi).flatMap((id) => decorVise(s.scene, id, catalogueDu(s)) ?? []) : [];
@@ -92,7 +92,7 @@ function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combata
 }
 
 /** Refus de tout geste de magie hors combat (incanter, focaliser, évacuer) du lanceur `lanceur` tant qu'une étape à venir,
- *  au slot ou parquée, l'attend, de quelque flux qu'elle soit. La boucle de son Rituel en dépend. VDM 02 l.129-141 */
+ *  au slot ou parquée, l'attend, de quelque flux qu'elle soit. La boucle de son Rituel en dépend. VDM 10 l.129-141 */
 function refusDuLanceurOccupe(s: Jeu, lanceur: Combatant): RaisonDuRefus | null {
   return etapesQuiAttendent(s, lanceur).length ? { motif: 'mainTenue' } : null;
 }
@@ -107,7 +107,7 @@ export function gesteDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur
 }
 
 /** Refus d'un Sort sans NI chiffré, connu ou lu, puis d'un Sort d'Arcane ou de Domaine que `lanceur` n'a pas
- *  (`sortsDisponibles`) et ne lit pas à son grimoire (`canCastFromGrimoire`). LDB 46 l.20 ; LDB 47 l.21 ; VDM 02 l.567 */
+ *  (`sortsDisponibles`) et ne lit pas à son grimoire (`canCastFromGrimoire`). LDB 46 l.20 ; LDB 47 l.21 ; VDM 12 l.207 */
 function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catalogue): RaisonDuRefus | null {
   if (!castInfoIsPrayer(sort) && !aUnNi(sort, cat)) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
   if (sortsOublies(lanceur).has(sort.id)) return { motif: 'sortOublie', qui: nomDe(lanceur), sort: { id: sort.id } };
@@ -184,7 +184,7 @@ export function gestesDeMagie(get: Get, set: Set) {
       const step = etapeDeFocalisation(get, lanceur, spell);
       if (step) ouvrirLEtape(get, set, step, t('fenetre.focalisation')); // sinon refusé par la porte des jets (`refusePorte`)
     },
-    /** Évacue la réserve de Focalisation de `lanceurId` (VDM 02 l.141), pour son Action : en combat, l'actif à sa barre, au
+    /** Évacue la réserve de Focalisation de `lanceurId` (VDM 10 l.141), pour son Action : en combat, l'actif à sa barre, au
      *  verdict de l'entrée `evacuation-de-l-energie` ; hors combat, un lanceur du groupe. */
     quitterLaFocalisation: (lanceurId: string) => {
       const s = get();
@@ -205,7 +205,7 @@ export function gestesDeMagie(get: Get, set: Set) {
      *  le clic-token du mode Dissiper l'appelle, la fermeture du panneau-paramètre aussi. Aucun jet,
      *  aucune ressource : c'est un choix d'écran, annulable gratuitement. */
     designerLeSupport: (carrierId: string | null) => set({ dispelCarrierId: carrierId }),
-    /** Dissipe le Sort permanent `spellId` que porte `porteurId` (LDB 46 l.158-160), pour l'Action de `lanceurId` et des
+    /** Dissipe le Sort permanent `spellId` que porte `porteurId` (LDB 46 l.161-163), pour l'Action de `lanceurId` et des
      *  participants de son Test de groupe (`ouvertureDeLaDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
      *  chaque Round en combat ; le DR cumule sur le `dispel` de chaque participant jusqu'au NI. */
     dissiperLeSort: (lanceurId: string, spellId: string, porteurId: string) => {
@@ -218,7 +218,7 @@ export function gestesDeMagie(get: Get, set: Set) {
         if (refus) return void refuserGesteDuSiege(get, set, refus);
         if (refuseParSonEntree(get, set, 'dissipation', lanceur, battle)) return;
       } else if (refuseSi(get, set, () => refusHorsDEtatDAgir(lanceur, s.catalogue))) return;
-      // LDB 46 l.160 ; LDB 09 l.30
+      // LDB 46 l.163 ; LDB 09 l.30
       if (!peutDissiper(lanceur, s.catalogue, true)) {
         const interdit = knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue) ? castBlockedBy(lanceur, 'dissipation', s.catalogue) : null; // ADE3 56 l.137
         return void refuserGesteDuSiege(get, set, interdit ? { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) } : { motif: 'cannotDispel' });

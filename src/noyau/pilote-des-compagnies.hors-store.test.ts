@@ -188,7 +188,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect([important.important, (important.fate ?? 0) > 0, (important.resilience ?? 0) > 0]).toEqual([true, true, true]);
   });
 
-  it('une recrue qui entre à un niveau en porte la dotation, la monture comprise, et peut voyager en selle (LDB 08 l.1844 ; MyEdO/game#6407)', () => {
+  it('une recrue qui entre à un niveau en porte la dotation, la monture comprise, et peut voyager en selle (LDB 08 l.1874 ; MyEdO/game#6407)', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: { ...PROFIL, effectif: 1, recrues: [{ carriere: 'patrouilleur-routier', niveau: 2 }] } } } });
     const g = banc.getState;
     g().creerLaCompagnie('Patrouille', 'pillards');
@@ -210,7 +210,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(partyFullyMounted([brunner], g().possessions, g().catalogue)).toBe(true);
   });
 
-  it('une recrue que son budget porte au-delà du premier niveau entre avec la richesse de ce niveau, ses dés manquants tirés avant (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {
+  it('une recrue que son budget porte au-delà du premier niveau entre avec la richesse de ce niveau, ses dés manquants tirés avant (LDB 06 l.258-264 ; ZI 52 l.5-9)', () => {
     const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue('soldat', PLAN_A), plan: undefined, budget: { px: 1500, argent: { gold: 0, silver: 0, brass: 0 } } }] };
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), etat: { profilsDeCompagnie: { pillards: profil } } });
     const g = banc.getState;
@@ -312,7 +312,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(forces()).toEqual([simple, champion]);
   });
 
-  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
+  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle ; une fiche sans parcours, sans richesse (LDB 06 l.258, MyEdO/game#6083)', () => {
     const catalogue = catalogueAvec(LIVRE_DE_LA_BETE);
     const { tier, standing } = statutTenu({ career: 'soldat', careerLevel: 2 }, catalogue);
     const { de, unite } = gainDeStatut(tier, standing);

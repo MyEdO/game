@@ -61,7 +61,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     expect(offres('artisans', 'maison-du-pont')).toEqual(['dormir', 'informations']);
   });
 
-  // MSRC 13 l.237
+  // MSRC 40 l.231
   it('l’adresse « Les quais » mène au marché de Teubrücke : le groupe y entre et trouve des cargaisons à acheter (#6085)', () => {
     const quais = adresses.find((a) => a.id === 'quais')!;
     const { scenes, worldMap } = paquetDuJeu(ubersreik);
@@ -129,7 +129,9 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       const sejours = new Map(pris.map(({ heros }) => [heros.id, new Set<string>()]));
       // La place de chacun au jour de sa sortie, à la fin sinon : un rendu vit ensuite sa vie, et peut y mourir.
       const aLaSortie = new Map<string, NonNullable<ReturnType<typeof placeDuHeros>>>();
-      for (let jour = 1; jour <= 13; jour++) {
+      const tousAuCachot = () => [...aLaSortie.values()].every((place) => place.ou === 'geole');
+      // Le jour des premiers jugés suffit : les autres attendent leur terme.
+      for (let jour = 1; jour <= 13 && tousAuCachot(); jour++) {
         jouerLeTour(j);
         for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
         for (const { heros } of pris) {

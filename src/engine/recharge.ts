@@ -1,6 +1,6 @@
 /**
  * La RECHARGE d'un pouvoir d'objet : tant d'usages par période glissante ou par aventure, déclarée sur la fiche de l'objet
- * ou sur sa Qualité (`recharge`), et comptée sur l'exemplaire (`ItemInstance.usagesDePouvoir`). ADE II 04 l.465-468, l.481 ;
+ * ou sur sa Qualité (`recharge`), et comptée sur l'exemplaire (`ItemInstance.usagesDePouvoir`). ADE II 21 l.463-466, l.479 ;
  * DPG 34 l.219, l.383, l.437
  */
 import type { EffectSource, ItemInstance } from './types';

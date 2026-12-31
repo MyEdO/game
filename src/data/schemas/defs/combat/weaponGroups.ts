@@ -1,7 +1,7 @@
 /**
  * Schéma de `weaponGroups.json`, miroir de `WeaponGroupData` (`src/data/index.ts`).
  * `document()` valide les charges discriminées par `kind` ; `combat` fournit les pools de spécialisation.
- * LDB 46 l.150-152 ; VDM 02 l.169 ; LDB 62 l.99/129.
+ * LDB 46 l.153-155 ; VDM 10 l.169 ; LDB 62 l.99/127.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -57,7 +57,7 @@ const doc = document(
     qualities: z.array(qualityRefSchema).optional(),
     /** Rang de couche d'un Groupe d'armure : la pièce de rang le plus haut s'affiche par-dessus. */
     couche: z.number().int().min(0).optional(),
-    /** LDB 63 l.60 ; CRB 087 l.83 ; ADE3 25 l.56-64 */
+    /** LDB 63 l.58 ; CRB 087 l.83 ; ADE3 25 l.56-64 */
     rangDePort: coucheDArmureSchema.optional(),
     /** ADE3 25 l.58-64 */
     dessousAdmis: z.array(coucheDArmureSchema).min(1).optional(),
@@ -68,31 +68,31 @@ const doc = document(
     teinte: ref('material', undefined, 'objet').optional(),
     /** Par pièce de la garde-robe, la variante que prend une pièce d'armure du Groupe (#6485). */
     variantesPieces: variantesPiecesSchema.optional(),
-    /** LDB 63 l.92 ; CRB 087 l.85 */
+    /** LDB 63 l.90 ; CRB 087 l.85 */
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
-    /** LDB 63 l.66 ; ADE3 24 l.11-24 ; CRB 031 l.21 */
+    /** LDB 63 l.64 ; ADE3 24 l.11-24 ; CRB 031 l.21 */
     reparation: reparationParUnHerosSchema.optional(),
     /** ADE3 22 l.11-19 */
     essayage: ref('table', undefined, 'tiree').optional(),
     /** #3771 */
     rendu: ref('rendu').optional(),
-    /** LDB 62 l.99 ; LDB 62 l.129 */
+    /** LDB 62 l.99 ; LDB 62 l.127 */
     poudre: z.literal(true).optional(),
-    /** AA 10 l.136 */
+    /** AA 78 l.3 */
     siege: z.literal(true).optional(),
-    /** LDB 14 l.142 ; #4330 */
+    /** LDB 14 l.140 ; #4330 */
     lancee: z.literal(true).optional(),
-    /** AA 08 l.194 ; LDB 62 l.188-192 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
+    /** AA 54 l.5 ; LDB 62 l.186-190 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
     manieAussi: manieAussiSchema.optional(),
-    /** LDB 62 l.139 ; LDB 62 l.147 ; LDB 62 l.180-184 ; CRB 086 l.19 ; CRB 086 l.31 ; CRB 086 l.104-114 */
+    /** LDB 62 l.137 ; LDB 62 l.145 ; LDB 62 l.178-182 ; CRB 086 l.19 ; CRB 086 l.31 ; CRB 086 l.104-114 */
     sansAugmentation: consequenceDeManiementSchema.optional(),
     /** CRB 020 l.169 ; CRB 086 l.73-78 ; #6163 */
     luComme: ref('weaponGroup').optional(),
-    /** LDB 62 l.151 */
+    /** LDB 62 l.149 */
     manieLesDefensives: z.literal(true).optional(),
-    /** LDB 62 l.151 ; LDB 14 l.78 */
+    /** LDB 62 l.149 ; LDB 14 l.78 */
     opposeSansMainSecondaire: z.literal(true).optional(),
-    /** LDB 62 l.143 ; CRB 086 l.23 */
+    /** LDB 62 l.141 ; CRB 086 l.23 */
     uneMainMonte: z.literal(true).optional(),
     /** CRB 086 l.23 */
     improviseeAPied: z.literal(true).optional(),
@@ -100,7 +100,7 @@ const doc = document(
     couvertSansSpecialisation: z.literal(true).optional(),
     /** LDB 62 l.74 ; LDB 62 l.101 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
-    /** LDB 23 l.76 */
+    /** LDB 23 l.74 */
     metiers: metiersSchema.optional(),
   },
   {

@@ -80,7 +80,7 @@ export function parryWeaponOf(defender: Combatant, p: Pick<DefenseDue, 'parryWea
 }
 
 /** Le coup de l'attaque figée de `p` contre `def`, le jet de `jeteur`, dont le DR compte `drDefense` de plus au Test opposé
- *  (`modsDR` de son étape). LDB 14 l.40, l.44 ; LDB 62 l.296 */
+ *  (`modsDR` de son étape). LDB 14 l.40, l.44 ; LDB 62 l.294 */
 function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: DefenseEnCours, def: TestResult, drDefense: number): AttackResult {
   const cat = catalogueDu(s);
   const defender = cibleDeLaDefense(s, p) ?? jeteur;
@@ -88,7 +88,7 @@ function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: Defens
   const sub = defenseSubOf(s, jeteur, p);
   const parry = parryWeaponOf(jeteur, p, cat);
   const atk = attaqueEmportee(p, def.sl + drDefense);
-  // LDB 18 l.53 ; AA 07 l.32 ; ADE3 27 l.15
+  // LDB 18 l.53 ; AA 45 l.11 ; ADE3 27 l.15
   const tirage = { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender) };
   return p.weapon.type === 'distance'
     ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, !!p.withhold, binome, cat, p.defCompo)
@@ -145,7 +145,7 @@ function attaqueEmportee(p: DefenseEnCours, drDefense: number): TestResult {
 }
 
 /** Le jet d'attaque figé qui fait face à la défense `p` : son porteur, ce qui ferme déjà sa relance, et la défense due une fois ce
- *  jet rejeté (`rejeter`). LDB 48 l.197 ; LDB 12 l.40 */
+ *  jet rejeté (`rejeter`). LDB 48 l.195 ; LDB 12 l.40 */
 export function attaqueEnFace(s: Partie, p: DefenseDue): { porteur: string; fermeture: 'jetImpose' | 'dejaRelance' | null; rejeter: () => DefenseDue | null } {
   return {
     porteur: p.attackerId,

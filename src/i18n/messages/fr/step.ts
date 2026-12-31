@@ -116,6 +116,9 @@ export const step = {
   'step.reparation': 'Réparer l’appareil',
   'step.reparationDuVehicule': 'Réparer le véhicule',
   'step.reparationDeFortune': 'Réparation de fortune',
+  'step.reparationDeStructure': 'Réparer : {structure}',
+  'step.heuresDeReparation': 'Heures de travail : {structure}',
+  'step.blessuresDeStructure': 'Blessures réparées : {structure}',
   'step.reparationDuNavire': 'Réparer le navire',
   'step.critiqueStructure': 'Critique de Structure',
   'step.seDesengager': 'Se désengager',
@@ -177,7 +180,7 @@ export const step = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
-  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 17 l.307
+  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 61 l.181
   'step.deuxJets': 'deux jets, en garder un',
   'step.jetDeGarde': '{roll} — {ligne}',
   'step.jetGarde': 'jet gardé',

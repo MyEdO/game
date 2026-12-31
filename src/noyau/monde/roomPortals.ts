@@ -203,7 +203,7 @@ export function portalsForParty(scene: Scene, partyPos: Pt, cat: Catalogue = cat
 }
 
 /** Les portes du bâti à portée de contact (`porteeDuContact`) d'un corps posé en `pos`, ou à son `allonge` (m) ; aucune sur une grille.
- *  LDB 62 l.163-164 */
+ *  LDB 62 l.161-162 */
 export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogue = catalogueDuProcessus(), allonge = 0): PorteBatie[] {
   if (scene.deplacement !== 'libre') return [];
   return espaceDeLaScene(scene, cat).portesAPortee(pos, Math.max(allonge, porteeDuContact(scene) * sceneMetresPerTile(scene)))
@@ -213,7 +213,7 @@ export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogu
     });
 }
 
-/** Les volets des croisées debout qui bordent la case `pos`, à son étage ; aucun au déplacement libre. MDG 12 l.364 */
+/** Les volets des croisées debout qui bordent la case `pos`, à son étage ; aucun au déplacement libre. MDG 56 l.168 */
 export function voletsAuContact(scene: Scene, { x, y, z = 0 }: Pt): VoletsAuContact[] {
   if (scene.deplacement === 'libre') return [];
   return ([[1, 0], [0, 1], [-1, 0], [0, -1]] as const).flatMap(([dx, dy]) => {

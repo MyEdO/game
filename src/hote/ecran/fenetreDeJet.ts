@@ -405,7 +405,7 @@ const nomsRegroupes = (noms: readonly string[]): string => noms.flatMap((n, k) =
   return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
 }).join(', ');
 
-/** L'écart de chaque poursuivi d'une poursuite complexe à ceux qui le chassent encore. AA 10 l.310, l.346 */
+/** L'écart de chaque poursuivi d'une poursuite complexe à ceux qui le chassent encore. AA 83 l.7, l.42 */
 function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
   const fuit = roleDansLaPoursuite(etat, course) === 'fleeing';
   const chasseurs = enCourse(etat, course, 'pursuing');
@@ -418,7 +418,7 @@ function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
   }));
 }
 
-/** Les étapes d'une manche de Poursuite en mer. MDG 13 l.375 */
+/** Les étapes d'une manche de Poursuite en mer. MDG 65 l.25 */
 const MANCHE_EN_MER: ReadonlySet<string> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
 
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.

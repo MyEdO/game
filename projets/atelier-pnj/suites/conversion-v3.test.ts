@@ -42,7 +42,7 @@ const documentDe = (version: 2 | 3, brouillon: unknown, rencontre?: string): str
  *  qu'il les montrait ; « Maître artisan » y attendait son utilisation, que la conversion tire. */
 const TIRES: Record<string, string[]> = {
   'pnj-garde': ['Très fort', 'Perspicace', 'Attirant'],
-  'pnj-relance': ['Sixième sens', 'Réflexes foudroyants', 'Maître artisan (Lapidaire)'],
+  'pnj-relance': ['Sixième sens', 'Réflexes foudroyants', 'Maître artisan (Maréchal-ferrant)'],
   'pnj-utilisation': ['Dur à cuire', 'Artiste (Mosaïque)'],
 };
 

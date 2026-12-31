@@ -17,8 +17,9 @@
 .corde .cerne { stroke: #15100c; stroke-width: 4.4; }
 .corde .toron { stroke: #8d6f42; stroke-width: 1; stroke-dasharray: 2 3; stroke-linecap: butt; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
-/* ce qui se dresse devant un pion (`poserCeQuiCache`), repassé sur lui à demi : il se devine derrière */
-.pions > .devant { position: absolute; pointer-events: none; opacity: .5; filter: blur(1.2px); }
+/* ce qui se dresse devant un pion (`poserCeQuiCache`), repassé sur lui : à demi à ses pieds, à peine sur son buste */
+.pions > .devant { position: absolute; pointer-events: none; mask: linear-gradient(#0001 55%, #0008 84% 93%, #0000), linear-gradient(90deg, #0000, #000 25% 75%, #0000); mask-composite: intersect; }
+.pions > .devant.de-l-actif { opacity: .4; }
 :has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran {
   font-family: "Spectral", serif;
@@ -48,7 +49,7 @@
 .pion.camp-ennemis .halo { fill: rgba(255,84,50,.42); }
 .pion .corps { filter: drop-shadow(0 0 1.5px rgba(150,205,250,.95)); }
 .pion.camp-ennemis .pv-fig i { background: #d9482f; }
-.pion.camp-ennemis .corps { filter: drop-shadow(0 0 1.5px rgba(255,96,64,.95)); }
+.pion.camp-ennemis .corps { filter: drop-shadow(0 0 1px #ff6040) drop-shadow(0 0 4px rgba(255,84,50,.9)); }
 .pion:is(.actif, .en-main) .halo { fill: rgba(255,226,166,.55); }
 .pion.camp-ennemis.actif .halo { fill: var(--halo-ennemi); }
 .pion.cible .halo, .pion.ciblable .halo { fill: rgba(224,85,58,.6); }

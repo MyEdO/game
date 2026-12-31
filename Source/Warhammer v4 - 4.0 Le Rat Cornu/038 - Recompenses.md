@@ -19,13 +19,9 @@ Cette partie de l'aventure ne modifie pas le Score de preuves.
 
 **Compétences :** Athlétisme 32, Commandement 36, Corps à corps (Bagarre 45, Base 45), Discrétion (Urbaine) 31, Esquive 32, Intimidation 42, Projectiles (Arbalète) 33
 
-**Talents :** Destinée (*Si proche et pourtant si loin*), Dur à Cuire, Guerrier né, Imperturbable, Infatigable, Très fort **Traits :** À distance (Arbalète) +9 (60), Arme (Coup-de-
+**Talents :** Destinée (*Si proche et pourtant si loin*), Dur à Cuire, Guerrier né, Imperturbable, Infatigable, Très fort **Traits :** À distance (Arbalète) +9 (60), Arme (Coup-de-poing +5, Dague +5, Épée +7), Armure 1
 
-poing +5, Dague +5, Épée +7), Armure 1
-
-**Possessions :** veste de cuir, arbalète et 12 carreaux, dague,
-
-épée, coup-de-poing
+**Possessions :** veste de cuir, arbalète et 12 carreaux, dague, épée, coup-de-poing
 
 #### DIERK VORMANN - ACOLYTE DU CULTE DE TZEENTCH (BRONZE 1)
 

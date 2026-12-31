@@ -1,7 +1,7 @@
 /**
  * Les ops que les Sorts de magie noire demandent, jouées par des Sorts de fixture : le Test avant un acte hostile ou un tour, l'armure
  * détruite, le Vol de vie du maximum, les Traits psychologiques partagés, le Test aux deux bouts d'une téléportation, l'épreuve
- * d'option manquée et le Sort ouvert au choix. TOS 28 ; EDOC 13 l.416 ; #7492
+ * d'option manquée et le Sort ouvert au choix. TOS 28 ; EDOC 104 l.25 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -122,7 +122,7 @@ describe('Le tour sous le joug (TOS 28 l.89)', () => {
 
 describe('Ce que le Sort prend à sa cible', () => {
   poserLesSorts(...SORTS);
-  it('l’armure sans magie est détruite, la magique et l’Incassable restent (TOS 28 l.57 ; LDB 62 l.262)', () => {
+  it('l’armure sans magie est détruite, la magique et l’Incassable restent (TOS 28 l.57 ; LDB 62 l.260)', () => {
     const jouer = (...qualities: object[]) => {
       const { banc, acteur } = ouvrir({ items: [{ uid: 'plastron', label: 'Plastron', kind: 'armor', equipped: true, pa: 2, locs: ['corps'], enc: 0, qualities } as never] });
       incanterEnCombat(banc, RONGE);
@@ -179,7 +179,7 @@ describe('Le lanceur', () => {
     expect([avant, focalise()]).toEqual([[3, 3], [6, 3]]);
   });
 
-  it('reçoit le Sort qu’il choisit, focalisable par Dhar (EDOC 13 l.416)', () => {
+  it('reçoit le Sort qu’il choisit, focalisable par Dhar (EDOC 104 l.25)', () => {
     const { banc, acteur } = ouvrir();
     incanterEnCombat(banc, DON, { choisir: (e) => (e.kind === 'choixDOp' ? TRAIT.id : undefined) });
     expect((acteur('lanceur').activeEffects ?? []).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []))).toEqual([{ spell: TRAIT.id, canal: 'dhar' }]);

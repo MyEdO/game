@@ -31,7 +31,7 @@
     "stageOutcome": "suppressExposure",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -737,10 +737,8 @@
           "objet": {
             "id": "carte"
           },
-          "price": {
-            "gold": 1,
-            "silver": 0,
-            "brass": 0
+          "montant": {
+            "brass": 240
           }
         }
       ]
@@ -1028,7 +1026,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 131,
-      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+      "note": "LDB 09 l.560-562 ; EDOC 052 l.23, EDOC 053 l.7"
     },
     "icon": "action/tirer",
     "contexts": [
@@ -1271,7 +1269,7 @@
         }
       }
     ],
-    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Bêtes de chasse (DSLF 126 l.61, DSLF 127 l.43) : toute bête possédée, présente avec la compagnie et en état d’agir, qu’un Trait dit dressée à la chasse aide au Test comme un Soutien, sous le même plafond que les héros et sans Augmentation exigée ; au petit gibier et à un gibier de chair, ni au poisson ni au piégeage ; Dressé (Dompté) seul ne suffit pas. En voyage, chacune aide un seul chasseur par Étape, son maître s’il chasse, sinon le premier dont le plafond n’est pas atteint, sans tenir de poste. Valeurs maison révisables."
+    "maison": "Difficulté Intermédiaire : LDB 09 l.558 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Bêtes de chasse (DSLF 126 l.61, DSLF 127 l.43) : toute bête possédée, présente avec la compagnie et en état d’agir, qu’un Trait dit dressée à la chasse aide au Test comme un Soutien, sous le même plafond que les héros et sans Augmentation exigée ; au petit gibier et à un gibier de chair, ni au poisson ni au piégeage ; Dressé (Dompté) seul ne suffit pas. En voyage, chacune aide un seul chasseur par Étape, son maître s’il chasse, sinon le premier dont le plafond n’est pas atteint, sans tenir de poste. Valeurs maison révisables."
   },
   {
     "id": "pieger",
@@ -1294,7 +1292,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 131,
-      "note": "LDB 09 l.562-564 ; EDOC 08 l.68, l.133"
+      "note": "LDB 09 l.560-562 ; EDOC 052 l.23, EDOC 053 l.7"
     },
     "icon": "scenario/piege",
     "contexts": [
@@ -1426,7 +1424,7 @@
         }
       }
     ],
-    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 119 l.47 (« Challenging (+0) Set Trap »). Sous le cœur 5e, le Piégeage est toujours admis, ce que CRB 030 l.27 laisse au MJ, et le piège se lit sur le héros qui piège. Valeur maison révisable."
+    "maison": "Difficulté Intermédiaire : LDB 09 l.558 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 119 l.47 (« Challenging (+0) Set Trap »). Sous le cœur 5e, le Piégeage est toujours admis, ce que CRB 030 l.27 laisse au MJ, et le piège se lit sur le héros qui piège. Valeur maison révisable."
   },
   {
     "id": "approvisionnement",
@@ -1439,7 +1437,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34,
-      "note": "EDOC 08 l.145 ; EDOC 08 l.68, l.133"
+      "note": "EDOC 053 l.19 ; EDOC 052 l.23, EDOC 053 l.7"
     },
     "tests": [
       {
@@ -1456,7 +1454,7 @@
     "resolver": "forage",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -1598,7 +1596,7 @@
         }
       }
     ],
-    "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Valeur maison révisable."
+    "maison": "Difficulté Intermédiaire : LDB 09 l.558 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Valeur maison révisable."
   },
   {
     "id": "recueillir-informations",
@@ -1625,7 +1623,7 @@
     "stageOutcome": "gatherInfo",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -1675,7 +1673,7 @@
     "stageOutcome": "noSurprise",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -1784,7 +1782,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : un porteur pour dix points d’Encombrement (LDB 75 l.21) ; engagé, il porte ce que lui laissent ses Bonus de Force et d’Endurance (LDB 61 l.5), et la fenêtre en demande un autre tant qu’il en reste. Une charrette à bras lui pèse le dixième de son poids chargé, une chaise ou une litière, tout (EDOC 07 l.248-249).",
+    "maison": "MyEdO/game#7625 : un porteur pour dix points d’Encombrement (LDB 75 l.21) ; engagé, il porte ce que lui laissent ses Bonus de Force et d’Endurance (LDB 61 l.5), et la fenêtre en demande un autre tant qu’il en reste. Une charrette à bras lui pèse le dixième de son poids chargé, une chaise ou une litière, tout (EDOC 044 l.67-68).",
     "rule": {
       "id": "mercenaires",
       "type": "regle"
@@ -1868,7 +1866,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : le livre donne l’Équipage de chaque bateau (MDG 12 l.21) et engage toute Carrière à la journée (LDB 75 l.5), sans dire qui le sert. Un rameur ou un gabier par place (MSRC 06 l.71).",
+    "maison": "MyEdO/game#7625 : le livre donne l’Équipage de chaque bateau (MDG 54 l.21) et engage toute Carrière à la journée (LDB 75 l.5), sans dire qui le sert. Un rameur ou un gabier par place (MSRC 24 l.23).",
     "rule": {
       "id": "mercenaires",
       "type": "regle"
@@ -1957,7 +1955,7 @@
     "stageOutcome": "mapMade",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -2215,10 +2213,10 @@
     "difficulty": "intermediaire",
     "failExtenue": true,
     "stageOutcome": "reverseToken",
-    "maison": "La liste des Compétences « qu'il est possible de pratiquer en voyageant » est ouverte (« etc. », EDOC 8 l.172) : par défaut, toutes les Compétences du catalogue, chacune offerte si le Personnage peut la tenter (LDB 09 l.30), une Spécialisation à la fois (LDB 09 l.44).",
+    "maison": "La liste des Compétences « qu'il est possible de pratiquer en voyageant » est ouverte (« etc. », EDOC 053 l.46) : par défaut, toutes les Compétences du catalogue, chacune offerte si le Personnage peut la tenter (LDB 09 l.30), une Spécialisation à la fois (LDB 09 l.44).",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -2255,7 +2253,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35,
-      "note": "EDOC 08 l.174"
+      "note": "EDOC 053 l.48"
     },
     "fermeeParLEtat": {
       "id": "extenue"
@@ -2300,7 +2298,7 @@
     "stageOutcome": "campCare",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "08",
+      "ch": "053",
       "parts": [
         {
           "kind": "blocs",
@@ -2368,7 +2366,7 @@
           }
         ],
         "recuperationAuCamp": "intermediaire",
-        "maison": "DSLF 119 l.33 : le « Critical Success » est la Réussite Stupéfiante. DSLF 119 l.35 : le sommeil d’un camp raté « is not restful », pour tous : il n’abrite personne de l’Exposition et n’allège aucun Test de récupération, et l’État Exténué d’EDOC 08 l.133 va à qui l’a monté ; le défaut que le MJ invente sur une Maladresse n’est pas joué.",
+        "maison": "DSLF 119 l.33 : le « Critical Success » est la Réussite Stupéfiante. DSLF 119 l.35 : le sommeil d’un camp raté « is not restful », pour tous : il n’abrite personne de l’Exposition et n’allège aucun Test de récupération, et l’État Exténué d’EDOC 053 l.7 va à qui l’a monté ; le défaut que le MJ invente sur une Maladresse n’est pas joué.",
         "stake": [
           {
             "genre": "reussite",
@@ -2403,7 +2401,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 199,
-      "note": "LDB 23 l.186"
+      "note": "LDB 23 l.184"
     },
     "difficulty": "accessible",
     "resolver": "income",
@@ -2889,9 +2887,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 52,
-      "note": "ADE II 04 l.41"
+      "note": "ADE II 21 l.41"
     },
-    "maison": "Au Succès Impressionnant, le livre laisse au MJ de taire les détails d’une Particularité (ADE II 04 l.46) : ils sont tous donnés. Le livre ne dit pas quelles Particularités se voient (l.47-52) : est évidente celle dont la description montre un signe à tous ou à qui a le Talent qu’elle nomme, cachée toute autre. Valeurs maison révisables.",
+    "maison": "Au Succès Impressionnant, le livre laisse au MJ de taire les détails d’une Particularité (ADE II 21 l.46) : ils sont tous donnés. Le livre ne dit pas quelles Particularités se voient (l.47-52) : est évidente celle dont la description montre un signe à tous ou à qui a le Talent qu’elle nomme, cachée toute autre. Valeurs maison révisables.",
     "tests": [
       {
         "skill": {
@@ -2999,7 +2997,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "09",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -3050,7 +3048,7 @@
     ],
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": "12",
+      "ch": "93",
       "parts": [
         {
           "kind": "blocs",
@@ -3191,7 +3189,7 @@
     "resolver": "masterWeapon",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": "12",
+      "ch": "93",
       "parts": [
         {
           "kind": "blocs",
@@ -3257,7 +3255,7 @@
     "resolver": "identifyByResearch",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": "12",
+      "ch": "93",
       "parts": [
         {
           "kind": "blocs",
@@ -3377,7 +3375,7 @@
     "resolver": "mecenat",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": "12",
+      "ch": "93",
       "parts": [
         {
           "kind": "blocs",
@@ -3508,7 +3506,7 @@
     "resolver": "memorizeDiscount",
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": "12",
+      "ch": "93",
       "parts": [
         {
           "kind": "blocs",
@@ -3516,15 +3514,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 1,
-          "sum": "bbd24786ac779d81"
-        },
-        {
-          "kind": "blocs",
-          "sec": "recherche-universitaire",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 3,
-          "sum": "2ed57067f6de070e"
+          "sum": "4b9a7d3bfa940260"
         }
       ]
     },
@@ -3570,7 +3560,7 @@
     "resolver": "opportunityTrade",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -3615,7 +3605,7 @@
     "resolver": "seaChart",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -3668,7 +3658,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -3695,7 +3685,7 @@
     "label": "Entretien du navire",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -3710,7 +3700,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 134,
-      "note": "MDG 15 l.301-305"
+      "note": "MDG 80 l.39-43"
     },
     "icon": "voyage/reparer",
     "contexts": [
@@ -3771,7 +3761,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -3833,7 +3823,7 @@
     "testModFrom": "planningBonus",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -3856,7 +3846,7 @@
             "amount": 20
           }
         ],
-        "note": "ADE II 08 l.81"
+        "note": "ADE II 28 l.25"
       },
       {
         "on": "reussite",
@@ -3868,7 +3858,7 @@
             "amount": 10
           }
         ],
-        "note": "ADE II 08 l.81"
+        "note": "ADE II 28 l.25"
       },
       {
         "on": "reussite",
@@ -3880,7 +3870,7 @@
             "amount": 10
           }
         ],
-        "note": "ADE II 08 l.81"
+        "note": "ADE II 28 l.25"
       },
       {
         "on": "reussite",
@@ -3892,7 +3882,7 @@
             "amount": 10
           }
         ],
-        "note": "ADE II 08 l.81"
+        "note": "ADE II 28 l.25"
       }
     ],
     "stake": [
@@ -3951,7 +3941,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4026,7 +4016,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4050,7 +4040,7 @@
             "amount": 10
           }
         ],
-        "note": "ADE II 08 l.96"
+        "note": "ADE II 28 l.40"
       },
       {
         "on": "reussite",
@@ -4063,7 +4053,7 @@
             "amount": 5
           }
         ],
-        "note": "ADE II 08 l.96"
+        "note": "ADE II 28 l.40"
       },
       {
         "on": "reussite",
@@ -4076,7 +4066,7 @@
             "amount": 5
           }
         ],
-        "note": "ADE II 08 l.96"
+        "note": "ADE II 28 l.40"
       },
       {
         "on": "reussite",
@@ -4089,7 +4079,7 @@
             "amount": 5
           }
         ],
-        "note": "ADE II 08 l.96"
+        "note": "ADE II 28 l.40"
       },
       {
         "on": "echec",
@@ -4102,7 +4092,7 @@
             "amount": -10
           }
         ],
-        "note": "ADE II 08 l.96"
+        "note": "ADE II 28 l.40"
       }
     ],
     "stake": [
@@ -4152,7 +4142,7 @@
     "grantsFlag": "scouted",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4225,7 +4215,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -4249,7 +4239,7 @@
             "amount": -10
           }
         ],
-        "note": "ADE II 08 l.106"
+        "note": "ADE II 28 l.50"
       },
       {
         "on": "reussite",
@@ -4262,7 +4252,7 @@
             "amount": -5
           }
         ],
-        "note": "ADE II 08 l.106"
+        "note": "ADE II 28 l.50"
       },
       {
         "on": "reussite",
@@ -4275,7 +4265,7 @@
             "amount": -5
           }
         ],
-        "note": "ADE II 08 l.106"
+        "note": "ADE II 28 l.50"
       },
       {
         "on": "reussite",
@@ -4288,7 +4278,7 @@
             "amount": -5
           }
         ],
-        "note": "ADE II 08 l.106"
+        "note": "ADE II 28 l.50"
       }
     ],
     "stake": [
@@ -4335,7 +4325,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4386,7 +4376,7 @@
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4435,7 +4425,7 @@
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4496,7 +4486,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4565,7 +4555,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4627,7 +4617,7 @@
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4691,7 +4681,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4753,7 +4743,7 @@
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4803,7 +4793,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4845,7 +4835,7 @@
         "chains": [
           "charge"
         ],
-        "note": "ADE II 08 l.217"
+        "note": "ADE II 29 l.108"
       }
     ],
     "stake": [
@@ -4879,7 +4869,7 @@
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4927,7 +4917,7 @@
     "contre": "chef",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4999,7 +4989,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -5024,7 +5014,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.314"
+      "note": "ADE II 29 l.205"
     },
     "sceneKind": "test",
     "tests": [
@@ -5043,7 +5033,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "cellule",
@@ -5077,7 +5067,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.315"
+      "note": "ADE II 29 l.206"
     },
     "sceneKind": "test",
     "tests": [
@@ -5096,7 +5086,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "cellule",
@@ -5142,7 +5132,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.318"
+      "note": "ADE II 29 l.209"
     },
     "sceneKind": "test",
     "lame": true,
@@ -5156,7 +5146,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "cellule",
@@ -5189,7 +5179,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.319"
+      "note": "ADE II 29 l.210"
     },
     "sceneKind": "test",
     "tests": [
@@ -5208,7 +5198,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "cellule",
@@ -5242,7 +5232,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.320"
+      "note": "ADE II 29 l.211"
     },
     "sceneKind": "test",
     "tests": [
@@ -5261,7 +5251,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "cellule",
@@ -5295,7 +5285,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.321"
+      "note": "ADE II 29 l.212"
     },
     "sceneKind": "test",
     "tests": [
@@ -5314,7 +5304,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "cellule",
@@ -5348,7 +5338,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.322"
+      "note": "ADE II 29 l.213"
     },
     "sceneKind": "test",
     "tests": [
@@ -5367,7 +5357,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "cellule",
@@ -5413,7 +5403,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -5983,7 +5973,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 197,
-      "note": "LDB 23 l.110-126"
+      "note": "LDB 23 l.108-124"
     },
     "icon": "expedition/rumeurs",
     "contexts": [
@@ -6117,7 +6107,7 @@
       "activites": 1
     },
     "consultationLibre": true,
-    "maison": "Consulter un expert (LDB 23 l.118-126) : le Test se tire caché et les deux issues se présentent de même (« vous ne saurez jamais si vous avez trouvé la perle rare », l.118) ; à l’échec, seule la relance trompe, le pire de deux dés (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés »), et le beau parleur ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (LDB 23 l.116-124) : le Test se tire caché et les deux issues se présentent de même (« vous ne saurez jamais si vous avez trouvé la perle rare », l.116) ; à l’échec, seule la relance trompe, le pire de deux dés (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés »), et le beau parleur ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.118) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.122) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
         "genre": "regle",
@@ -6158,7 +6148,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 197,
-      "note": "LDB 23 l.110-126"
+      "note": "LDB 23 l.108-124"
     },
     "icon": "expedition/rumeurs",
     "contexts": [
@@ -6255,7 +6245,7 @@
     "temps": {
       "activites": 1
     },
-    "maison": "Chercher un autre expert (LDB 23 l.118-126) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "maison": "Chercher un autre expert (LDB 23 l.116-124) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
     "stake": [
       {
         "genre": "regle",
@@ -6776,7 +6766,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 199,
-      "note": "LDB 23 l.178-184"
+      "note": "LDB 23 l.176-182"
     },
     "icon": "objet/marteau",
     "contexts": [
@@ -6787,7 +6777,7 @@
     },
     "resolver": "commande",
     "expert": "requis",
-    "maison": "Passer commande (LDB 23 l.182-184) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
+    "maison": "Passer commande (LDB 23 l.180-182) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
   },
   {
     "id": "passer-commande-5e",
@@ -6843,7 +6833,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 198,
-      "note": "CRB 048 l.121-123 ; ADE II 04 l.79-85"
+      "note": "CRB 048 l.121-123 ; ADE II 21 l.79-85"
     },
     "icon": "objet/armure",
     "contexts": [
@@ -6920,7 +6910,7 @@
       "activites": 2
     },
     "expert": "requis",
-    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 04 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges."
+    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 21 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 21 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 21 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges."
   },
   {
     "id": "equipement-sur-mesure",
@@ -6950,9 +6940,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 197,
-      "note": "LDB 23 l.100 ; ADE II 04 l.79-85"
+      "note": "LDB 23 l.98 ; ADE II 21 l.79-85"
     },
-    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 04 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges.",
+    "maison": "LDB 23 l.98 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 21 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 21 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 21 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges.",
     "flow": {
       "kind": "sequence",
       "etapes": [
@@ -7043,7 +7033,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 198,
-      "note": "LDB 23 l.155-163"
+      "note": "LDB 23 l.153-161"
     },
     "icon": "navigation/atelier",
     "contexts": [
@@ -7071,7 +7061,7 @@
     "difficulteDeConstruction": "tresDifficile",
     "materiauxDeConstruction": 2,
     "commandeDeConstruction": 6,
-    "maison": "Invention ! (LDB 23 l.157, l.163) : « Il revient au MJ de finaliser les règles exactes encadrant votre nouvelle invention » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « fixée par l’extravagance de la combinaison des équipements que vous proposez, déterminée par le MJ », est celle du Test de l’Activité (Difficile, le pistolet à répétition étant sa seule recette).",
+    "maison": "Invention ! (LDB 23 l.155, l.160) : « Il revient au MJ de finaliser les règles exactes encadrant votre nouvelle invention » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « fixée par l’extravagance de la combinaison des équipements que vous proposez, déterminée par le MJ », est celle du Test de l’Activité (Difficile, le pistolet à répétition étant sa seule recette).",
     "stake": [
       {
         "genre": "reussite",
@@ -7237,7 +7227,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 197,
-      "note": "LDB 23 l.139-151"
+      "note": "LDB 23 l.137-149"
     },
     "icon": "marchand/marche-conclu",
     "contexts": [
@@ -7247,7 +7237,7 @@
       "id": "demeure"
     },
     "resolver": "rachatDeFaveur",
-    "maison": "Faites-moi une faveur ! (LDB 23 l.147-149) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
+    "maison": "Faites-moi une faveur ! (LDB 23 l.145-147) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
   },
   {
     "id": "faites-moi-une-faveur-5e",
@@ -7535,7 +7525,7 @@
       "personne",
       "lieu"
     ],
-    "maison": "Le livre laisse au MJ les informations selon le DR et la Difficulté à modifier (LDB 23 l.215-218). Valeur maison : un Succès dit qui est la cible, un Succès Impressionnant sa force, un Succès Stupéfiant sa faiblesse, un Échec Impressionnant un mensonge ; la Difficulté reste Intermédiaire (+0)."
+    "maison": "Le livre laisse au MJ les informations selon le DR et la Difficulté à modifier (LDB 23 l.213-216). Valeur maison : un Succès dit qui est la cible, un Succès Impressionnant sa force, un Succès Stupéfiant sa faiblesse, un Échec Impressionnant un mensonge ; la Difficulté reste Intermédiaire (+0)."
   },
   {
     "id": "observer-une-cible-5e",
@@ -8087,7 +8077,7 @@
       "outsidePenalty": 1
     },
     "resolver": "dissensionEmeute",
-    "maison": "Difficulté « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.242) — le RAW ne fixe aucune table, seulement deux exemples (Facile/Difficile) : `difficulty:'intermediaire'` est le repli maison, non cité par la source.",
+    "maison": "Difficulté « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.240) — le RAW ne fixe aucune table, seulement deux exemples (Facile/Difficile) : `difficulty:'intermediaire'` est le repli maison, non cité par la source.",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -8209,7 +8199,7 @@
     "source": {
       "book": "aux-armes",
       "page": 137,
-      "note": "AA 12 l.7"
+      "note": "AA 85 l.7"
     },
     "flow": {
       "kind": "test",
@@ -8365,7 +8355,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "12",
+      "ch": "85",
       "parts": [
         {
           "kind": "blocs",
@@ -8400,7 +8390,7 @@
     "source": {
       "book": "aux-armes",
       "page": 138,
-      "note": "AA 12 l.33"
+      "note": "AA 85 l.32"
     },
     "when": {
       "kind": "talent",
@@ -8526,7 +8516,7 @@
     "resolver": "punchausen",
     "descRef": {
       "book": "aux-armes",
-      "ch": "12",
+      "ch": "85",
       "parts": [
         {
           "kind": "blocs",
@@ -8707,7 +8697,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "12",
+      "ch": "85",
       "parts": [
         {
           "kind": "blocs",
@@ -8761,7 +8751,7 @@
     "resolver": "ritualFocus",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -8819,10 +8809,10 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "maison": "« celui-ci doit encore la réaliser » (VDM 02 l.783) : le livre ne dit ni qui paie le tuteur du familier, ni où il prend les objets magiques à tester. Son créateur paie de sa bourse, et les objets sont ceux de son sac ; les PX sont ceux du familier. L’offre s’accomplit « immédiatement » (VDM 02 l.785), où que soit le groupe, hors d’Altdorf compris. Valeurs d’adaptation du ticket MyEdO/game#7465.",
+    "maison": "« celui-ci doit encore la réaliser » (VDM 13 l.19) : le livre ne dit ni qui paie le tuteur du familier, ni où il prend les objets magiques à tester. Son créateur paie de sa bourse, et les objets sont ceux de son sac ; les PX sont ceux du familier. L’offre s’accomplit « immédiatement » (VDM 13 l.21), où que soit le groupe, hors d’Altdorf compris. Valeurs d’adaptation du ticket MyEdO/game#7465.",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -8979,7 +8969,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -8991,10 +8981,10 @@
         }
       ]
     },
-    "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 12 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
+    "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 75 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
     "blocked": {
       "ticket": "#2999",
-      "raison": "Les 14 potions VDM portent en champs leur Emplacement et leur Difficulté des ingrédients, mais Instabilité, Difficulté et coût de création, cuvée restent en PROSE, la table Conditions/Test de brassage (folio 160) manque, et le brassage ne consomme ni ne périme les ingrédients réunis (VDM 12 l.366) ; le gate de laboratoire ou Talent Concocter (VDM 12 l.349-352, l.419) n'a pas de champ sur ActivityDef."
+      "raison": "Les 14 potions VDM portent en champs leur Emplacement et leur Difficulté des ingrédients, mais Instabilité, Difficulté et coût de création, cuvée restent en PROSE, la table Conditions/Test de brassage (folio 160) manque, et le brassage ne consomme ni ne périme les ingrédients réunis (VDM 75 l.259) ; le gate de laboratoire ou Talent Concocter (VDM 75 l.242-245, l.312) n'a pas de champ sur ActivityDef."
     },
     "stake": [
       {
@@ -9054,7 +9044,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -9066,7 +9056,7 @@
         }
       ]
     },
-    "maison": "Le lieu « suffisamment proche » (VDM 02 l.800) est l’arbitrage maison de la règle optionnelle `ingredients-a-proximite`.",
+    "maison": "Le lieu « suffisamment proche » (VDM 13 l.36) est l’arbitrage maison de la règle optionnelle `ingredients-a-proximite`.",
     "stake": [
       {
         "genre": "reussite",
@@ -9124,11 +9114,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.57-63"
+      "note": "MSRC 08 l.7-13"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -9207,7 +9197,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 08 l.133). Le terrain est celui des sites à une journée de marche (MSRC 04 l.61). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
+    "maison": "« the Character may make three Tests, and the results are cumulative » (DSLF 121 l.17) : les prises s’ajoutent, chaque Test vise la sienne ; le chasseur choisit avant chacun le petit gibier ou une bête, et peut rentrer. Le petit gibier rend le rendement du Test en rations, une bête la même prise qu’en voyage. Un Test raté ne prend rien : l’État Exténué et la météo sont de l’Étape (EDOC 053 l.7). Le terrain est celui des sites à une journée de marche (MSRC 08 l.11). L’équipement exigé est celui de la chasse en voyage. Valeurs maison révisables."
   },
   {
     "id": "braconner",
@@ -9281,7 +9271,7 @@
     "refus": {
       "texte": "Aucun Guet ne veille en ce lieu : là où la loi ne va pas, nul seigneur ne garde ses bois."
     },
-    "maison": "Le livre dit le braconnage, sa tolérance et ses peines sans en faire une Activité : elle suit celle de la chasse entre deux aventures (DSLF 121 l.17), même coût, mêmes trois Tests au plus, même équipement, mêmes aides. Les terres d’un seigneur sont giboyeuses : elles offrent partout le petit gibier et le gibier noble (petit cerf, grand cerf, sanglier : DSLF 122 l.11 ; MSRC 09 l.110), celui-ci plus facile d’un cran. Une prise de petit gibier est un délit Mineur (DSLF 122 l.9), une prise noble un délit Grave (DSLF 122 l.11). La ronde du garde-chasse se tire après chaque Test tant que le chasseur répond d’un délit : il peut rentrer avant le suivant (DSLF 131 l.85). Pris, il perd les Tests restants et garde ses prises : un délit Grave se paie à la peine du braconnier, un délit Mineur ne coûte que d’être chassé des terres ; un noble est relâché. Rentré sans avoir été vu, le délit s’éteint. Qui répond déjà d’un délit ne braconne pas. Valeurs maison révisables."
+    "maison": "Le livre dit le braconnage, sa tolérance et ses peines sans en faire une Activité : elle suit celle de la chasse entre deux aventures (DSLF 121 l.17), même coût, mêmes trois Tests au plus, même équipement, mêmes aides. Les terres d’un seigneur sont giboyeuses : elles offrent partout le petit gibier et le gibier noble (petit cerf, grand cerf, sanglier : DSLF 122 l.11 ; MSRC 36 l.107), celui-ci plus facile d’un cran. Une prise de petit gibier est un délit Mineur (DSLF 122 l.9), une prise noble un délit Grave (DSLF 122 l.11). La ronde du garde-chasse se tire après chaque Test tant que le chasseur répond d’un délit : il peut rentrer avant le suivant (DSLF 131 l.85). Pris, il perd les Tests restants et garde ses prises : un délit Grave se paie à la peine du braconnier, un délit Mineur ne coûte que d’être chassé des terres ; un noble est relâché. Rentré sans avoir été vu, le délit s’éteint. Qui répond déjà d’un délit ne braconne pas. Valeurs maison révisables."
   },
   {
     "id": "alchimie-ordinaire",
@@ -9300,7 +9290,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -9573,7 +9563,7 @@
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
       }
     ],
-    "maison": "VDM 03 l.689-704 compte en jours, en semaines et en mois : jusqu’à une semaine, une Activité ; deux semaines, deux ; un mois, les trois d’un interlude. Où le texte et la table diffèrent (télescope, boussole), la table vaut. La loupe, sans ligne à la table, prend les matériaux du miroir, que la même phrase fabrique du même Test (VDM 03 l.679). Le prisme et les bésicles, sans Difficulté au livre, prennent Intermédiaire (+0) comme le périscope et le télescope. Le surplus de 5 % par DR s’arrondit à l’unité inférieure : un produit fait à la pièce n’en tire rien. Un Test manqué garde les matériaux : le livre ne les dit pas perdus. Valeurs maison révisables.",
+    "maison": "VDM 21 l.68-83 compte en jours, en semaines et en mois : jusqu’à une semaine, une Activité ; deux semaines, deux ; un mois, les trois d’un interlude. Où le texte et la table diffèrent (télescope, boussole), la table vaut. La loupe, sans ligne à la table, prend les matériaux du miroir, que la même phrase fabrique du même Test (VDM 21 l.58). Le prisme et les bésicles, sans Difficulté au livre, prennent Intermédiaire (+0) comme le périscope et le télescope. Le surplus de 5 % par DR s’arrondit à l’unité inférieure : un produit fait à la pièce n’en tire rien. Un Test manqué garde les matériaux : le livre ne les dit pas perdus. Valeurs maison révisables.",
     "when": {
       "kind": "any",
       "of": [
@@ -9620,7 +9610,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -9744,7 +9734,7 @@
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé des degrés d’échec."
       }
     ],
-    "maison": "La substance ordinaire que l’alchimiste crée d’abord (VDM 03 l.736) est un Test de Métier (Alchimiste) Intermédiaire (+0), la Difficulté des composés, dont les matériaux sont ceux du produit. Chaque Test étendu prend une Activité. L’interdit qui pèse sur ces produits (VDM 03 l.742-744) se lit à la Difficulté de trouver un client, sans autre risque à la vente. Valeurs maison révisables.",
+    "maison": "La substance ordinaire que l’alchimiste crée d’abord (VDM 21 l.115) est un Test de Métier (Alchimiste) Intermédiaire (+0), la Difficulté des composés, dont les matériaux sont ceux du produit. Chaque Test étendu prend une Activité. L’interdit qui pèse sur ces produits (VDM 21 l.121-123) se lit à la Difficulté de trouver un client, sans autre risque à la vente. Valeurs maison révisables.",
     "when": {
       "kind": "all",
       "of": [
@@ -9789,7 +9779,7 @@
     "label": "Trouver un client",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -9804,7 +9794,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 50,
-      "note": "VDM 03 l.681-683"
+      "note": "VDM 21 l.60-62"
     },
     "icon": "marchand/marchander",
     "contexts": [
@@ -9872,7 +9862,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,
-      "note": "VDM 03 « AUGURE (INT) »"
+      "note": "VDM 19 « AUGURE (INT) »"
     },
     "flow": {
       "kind": "test",
@@ -10345,7 +10335,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -10353,11 +10343,11 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 4,
-          "sum": "1adfd062f4f45897"
+          "sum": "f26c9a2448169825"
         }
       ]
     },
-    "maison": "Tableau d'Augure (VDM 03 l.487-497, regles.json id `tableau-augure`) : le signe du présage, +1 DR ou −1 DR, se choisit dès que le symbole est reçu, un symbole à la fois, et non au Test. Valeur maison révisable.",
+    "maison": "Tableau d'Augure (VDM 19 l.24-34, regles.json id `tableau-augure`) : le signe du présage, +1 DR ou −1 DR, se choisit dès que le symbole est reçu, un symbole à la fois, et non au Test. Valeur maison révisable.",
     "stake": [
       {
         "genre": "palier",
@@ -10607,7 +10597,7 @@
       {
         "genre": "echec",
         "titre": "Échec Stupéfiant (−6)",
-        "effet": "les ennuis. Après coup, être vu par ses pairs coûte 1 de Standing pour la prochaine aventure. Sous la règle optionnelle « Argent à gaspiller », ce que vous glanez suit son sort : ce qui reste en bourse à la fin de l'interlude est perdu, sauf ce qui part en Opérations bancaires (LDB 23 l.15, l.166)."
+        "effet": "les ennuis. Après coup, être vu par ses pairs coûte 1 de Standing pour la prochaine aventure. Sous la règle optionnelle « Argent à gaspiller », ce que vous glanez suit son sort : ce qui reste en bourse à la fin de l'interlude est perdu, sauf ce qui part en Opérations bancaires (LDB 23 l.15, l.164)."
       }
     ],
     "stakeForm": "descripteur"
@@ -10695,15 +10685,18 @@
         "objet": {
           "id": "ornements-d-or"
         },
-        "price": {
-          "gold": {
-            "dice": {
-              "n": 1,
-              "sides": 10
+        "montant": {
+          "brass": {
+            "times": {
+              "of": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "facteur": 240
             }
-          },
-          "silver": 0,
-          "brass": 0
+          }
         }
       }
     ],
@@ -17049,7 +17042,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 63,
-      "note": "DSLF 061 l.9-13 ; MCLB 06 l.80"
+      "note": "DSLF 061 l.9-13 ; MCLB 45 l.80"
     },
     "flow": {
       "kind": "test",
@@ -17110,7 +17103,7 @@
         "page": 63
       }
     },
-    "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 06 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
+    "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 45 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
   },
   {
     "id": "rejoindre-la-guilde-des-chasseurs",
@@ -17210,7 +17203,7 @@
     ],
     "descRef": {
       "book": "middenheim",
-      "ch": "06",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -17225,7 +17218,7 @@
     "source": {
       "book": "middenheim",
       "page": 133,
-      "note": "MCLB 06 l.88"
+      "note": "MCLB 45 l.88"
     },
     "flow": {
       "kind": "effet",
@@ -17260,7 +17253,7 @@
         "page": 133
       }
     },
-    "maison": "Une Activité efface toute l’ardoise, sans Test : MCLB 06 l.88 n’en chiffre ni la durée ni la part."
+    "maison": "Une Activité efface toute l’ardoise, sans Test : MCLB 45 l.88 n’en chiffre ni la durée ni la part."
   },
   {
     "id": "fuir-la-patrouille",
@@ -18808,26 +18801,6 @@
         "difficulty": "difficile"
       }
     ],
-    "issues": [
-      {
-        "on": "reussite",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "L’allié enseveli est dégagé vivant."
-          }
-        ]
-      },
-      {
-        "on": "echec",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "L’allié reste sous les pierres."
-          }
-        ]
-      }
-    ],
     "stake": [
       {
         "genre": "reussite",
@@ -20018,11 +19991,11 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.102-115"
+      "note": "ADE II 21 l.102-115"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -20034,7 +20007,7 @@
         }
       ]
     },
-    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure. Une commande dont l’ouvrage est à recommencer l’est aux frais de l’artisan, dans le même délai, sur un échec Impressionnant (ADE II 04 l.114) ; sur un échec Stupéfiant, commande et prix sont perdus.",
+    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 21 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 21 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure. Une commande dont l’ouvrage est à recommencer l’est aux frais de l’artisan, dans le même délai, sur un échec Impressionnant (ADE II 21 l.114) ; sur un échec Stupéfiant, commande et prix sont perdus.",
     "issues": [
       {
         "drMin": 6,
@@ -20266,7 +20239,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -20281,7 +20254,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 62,
-      "note": "ADE II 04 l.306"
+      "note": "ADE II 21 l.304"
     },
     "flow": {
       "kind": "effet",
@@ -20309,7 +20282,7 @@
       "payeur": "heros"
     },
     "expert": "requis",
-    "maison": "Le livre ne dit ni le prix ni la durée du rajustement (ADE II 04 l.306) : une Activité, et 3 CO, le dixième d’un harnois de plates complet (LDB 63 l.64 : une réparation se paie au dixième du prix par PA). Le forgeron compétent est l’expert que le héros a consulté, sans Test, et il reprend ensemble toutes les armures du héros."
+    "maison": "Le livre ne dit ni le prix ni la durée du rajustement (ADE II 21 l.304) : une Activité, et 3 CO, le dixième d’un harnois de plates complet (LDB 63 l.62 : une réparation se paie au dixième du prix par PA). Le forgeron compétent est l’expert que le héros a consulté, sans Test, et il reprend ensemble toutes les armures du héros."
   },
   {
     "id": "passer-une-arme-a-la-flamme-eternelle",
@@ -20327,7 +20300,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -20342,7 +20315,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 61,
-      "note": "ADE II 04 l.291-297"
+      "note": "ADE II 21 l.289-295"
     },
     "armeAuChoix": true,
     "flow": {
@@ -20376,7 +20349,7 @@
       },
       "payeur": "heros"
     },
-    "maison": "Le livre laisse l’occasion au MJ et ne dit ni le prix ni la durée : l’arme passe la nuit dans la Flamme éternelle du Grand Temple d’Ulric (ADE II 04 l.291, l.295), soit une Activité, et les clercs demandent 4 CO, ce que coûte une incinération à cette Flamme (Middenheim 02 l.1889)."
+    "maison": "Le livre laisse l’occasion au MJ et ne dit ni le prix ni la durée : l’arme passe la nuit dans la Flamme éternelle du Grand Temple d’Ulric (ADE II 21 l.289, l.293), soit une Activité, et les clercs demandent 4 CO, ce que coûte une incinération à cette Flamme (Middenheim 26 l.44)."
   },
   {
     "id": "s-abandonner-aux-plaisirs",
@@ -21054,7 +21027,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 254,
-      "note": "LDB 48 l.796"
+      "note": "LDB 48 l.792"
     },
     "service": {
       "id": "apothicairerie"
@@ -21121,7 +21094,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, la Difficulté suit la Disponibilité des herbes (LDB 09 l.565) : Commune, les composants se trouvant « facilement » (LDB 48 l.796). Valeurs maison révisables.",
+    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, la Difficulté suit la Disponibilité des herbes (LDB 09 l.563) : Commune, les composants se trouvant « facilement » (LDB 48 l.792). Valeurs maison révisables.",
     "variants": [
       {
         "when": {
@@ -21274,7 +21247,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, il laisse la Difficulté aux circonstances (LDB 09 l.560) : Intermédiaire, comme l’Approvisionnement. Valeurs maison révisables.",
+    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, il laisse la Difficulté aux circonstances (LDB 09 l.558) : Intermédiaire, comme l’Approvisionnement. Valeurs maison révisables.",
     "variants": [
       {
         "when": {
@@ -21373,7 +21346,7 @@
       "page": 65,
       "note": "LSS 42 l.46-73"
     },
-    "maison": "LSS 42 l.50 ne dit pas ce que donne un brassin : huit pintes, dont ses 6 sous d’ingrédients sont le quart du prix (LDB 23 l.76), à celui de la Bière du Livre de base. La force va d’Intermédiaire (+0) à Très difficile (−30), sans DR de plus. La brasserie est l’atelier que donne la taille du lieu. Valeurs maison révisables.",
+    "maison": "LSS 42 l.50 ne dit pas ce que donne un brassin : huit pintes, dont ses 6 sous d’ingrédients sont le quart du prix (LDB 23 l.74), à celui de la Bière du Livre de base. La force va d’Intermédiaire (+0) à Très difficile (−30), sans DR de plus. La brasserie est l’atelier que donne la taille du lieu. Valeurs maison révisables.",
     "icon": "objet/tonneau",
     "contexts": [
       "interlude"

@@ -1,6 +1,6 @@
 /**
  * La désignation d'un héros (#4411) : sur la route d'Altdorf, l'invite de la donnée posée sur le corps du voyageur, une
- * carte par héros dans la fenêtre du bas (EDO 02 l.89-91) ; aucune sortie tant qu'un héros n'est pas désigné
+ * carte par héros dans la fenêtre du bas (EDO 16 l.15-17) ; aucune sortie tant qu'un héros n'est pas désigné
  * (`../../exploration-et-recit.md`, section `designation-d-un-heros`).
  */
 import { groupe } from './compagnie.ts';

@@ -88,7 +88,7 @@ Choisis ta Race, ou lance 1d100 sur la table. Garder le premier jet donne **+20 
 
 (LDB 04 l.95-101)
 
-Si tu veux que les **gnomes** soient jouables, la table devient : (NADJ 14 l.64)
+Si tu veux que les **gnomes** soient jouables, la table devient : (NADJ 50 l.9)
 
 | 1d100 | Race |
 |---|---|
@@ -99,9 +99,9 @@ Si tu veux que les **gnomes** soient jouables, la table devient : (NADJ 14 l.64)
 | 99 | Haut elfe |
 | 00 | Elfe sylvain |
 
-(NADJ 14 l.68-75)
+(NADJ 50 l.13-20)
 
-Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.110)
+Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 08 l.9)
 
 | 1d100 | Race |
 |---|---|
@@ -112,7 +112,7 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.11
 | 99 | Haut elfe |
 | 00 | Elfe sylvain |
 
-(ADE II 02 l.114-121)
+(ADE II 08 l.13-20)
 
 ### Preuves
 
@@ -136,7 +136,7 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.11
 
 ### Tableau des Races aléatoires avec le Gnome (verbatim)
 
-`NADJ 14 l.66-75` (folio 87) — race jouable sous la règle optionnelle `creation-gnome-jouable` (`NADJ 14 l.5`).
+`NADJ 50 l.11-20` (folio 87) — race jouable sous la règle optionnelle `creation-gnome-jouable` (`NADJ 48 l.5`).
 
 | 1D100 | Race |
 |-------|------|
@@ -149,21 +149,21 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.11
 
 ### Tableau des Races aléatoires avec l'Ogre
 
-`ADE II 02 l.112-121` (folio 18) — race jouable sous la règle optionnelle `creation-ogre-jouable` (`ADE II 02 l.110`).
+`ADE II 08 l.11-20` (folio 18) — race jouable sous la règle optionnelle `creation-ogre-jouable` (`ADE II 08 l.9`).
 La VF imprime la seule colonne Race (Humain, Halfling, Nain, Ogre, Haut elfe, Elfe sylvain) : la colonne 1d100
 est perdue. Bornes prises à la VO, nombres seuls (`Archives of the Empire - Vol II/04 - Grabbing a Bite- Ogre
-Player Characters.md` l.94-97) : 01-89 / 90-93 / 94-97 / 98 / 99 / 00.
+Player Characters.md` ADE II 07 l.94-97) : 01-89 / 90-93 / 94-97 / 98 / 99 / 00.
 
 ### Table maison avec le Gnome et l'Ogre
 
 Aucun livre n'imprime la table des deux races. Valeur `maison` (`src/data/especes-aleatoires.json ›
-races-gnome-et-ogre`) : NADJ 14 l.70 et la VO d’ADE II (« Grabbing a Bite », l.95) ôtent chacun 1 valeur à la seule plage Humain
+races-gnome-et-ogre`) : NADJ 50 l.15 et la VO d’ADE II (« Grabbing a Bite », l.40) ôtent chacun 1 valeur à la seule plage Humain
 (LDB 04 l.97 : 01-90 → 01-89) pour leur race ; Halfling et Nain gardent 4 valeurs chacun et se décalent. Avec
 les deux races, Humain cède 2 valeurs : 01-88 Humain / 89-92 Halfling / 93-96 Nain / 97 Gnome / 98 Ogre /
 99 Haut elfe / 00 Elfe sylvain.
 
 Une rangée désigne une race : le joueur y choisit l'espèce (variante régionale, clan) et garde les +20 PX
-(`LDB 04 l.91` ; `ADE I 02 l.257`).
+(`LDB 04 l.91` ; `ADE I 15 l.228`).
 
 **Bonus PX :** +20 PX si le résultat aléatoire est conservé. `LDB 04 l.91`
 
@@ -183,11 +183,11 @@ Choisis une Carrière ouverte à ta Race, ou lance 1d100 sur la table de ta Race
 
 La table à tirer est à la page de ta Race. (LDB 05 l.210)
 
-Tu commences au premier niveau de ta Carrière. (LDB 05 l.535)
+Tu commences au premier niveau de ta Carrière. (LDB 06 l.219)
 
 Une Carrière fermée à ta Race reste possible si le MJ est d'accord. (LDB 05 l.316) <!-- option: Une Carrière fermée à ta Race -->
 
-Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège. (VDM 03 l.11)
+Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège. (VDM 14 l.11)
 
 ### Preuves
 
@@ -199,7 +199,7 @@ Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège.
 
 ### Tableau des Classes et Carrières aléatoires (verbatim)
 
-`LDB 05 l.213-349`
+`LDB 05 l.213-316, LDB 06 l.3-33`
 
 | Classe | Carrière | Humain | Nain | Halfling | Haut Elfe | Elfe Sylvain |
 |--------|----------|--------|------|----------|-----------|--------------|
@@ -268,11 +268,11 @@ Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège.
 | RURAUX | Sorcier de village | 95 | — | — | — | — |
 | RURAUX | Villageois | 96–00 | 00 | 98–00 | — | — |
 
-**Note :** Un résultat de Race ou de Carrière non disponible (—) : relancer ou choisir librement avec accord du MJ. `LDB 05 l.309-363`
+**Note :** Un résultat de Race ou de Carrière non disponible (—) : relancer ou choisir librement avec accord du MJ. `LDB 05 l.309-316, LDB 06 l.3-47`
 
 ### Classes — description courte
 
-`LDB 05 l.253-357`
+`LDB 05 l.253-316, LDB 06 l.3-41`
 
 - **Citadins** : citoyens respectueux des lois, classe moyenne. Carrières : Agitateur, Artisan, Bourgeois, Enquêteur, Marchand, Mendiant, Milicien, Ratier.
 - **Courtisans** : dirigeants et leurs serviteurs spécialisés, statut plus élevé. Carrières : Artiste, Conseiller, Duelliste, Espion, Intendant, Émissaire, Noble, Serviteur.
@@ -291,11 +291,11 @@ Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège.
 
 #### 3. Caractéristiques › Tirer ses Caractéristiques
 
-1. Lance 2d10 pour chacune des dix Caractéristiques. Garde les résultats dans l'ordre et ajoute le bonus de ta Race : **+50 PX**. (LDB 05 l.337)
-1. Sinon, répartis tes dix résultats entre les Caractéristiques, puis ajoute les bonus : **+25 PX**. (LDB 05 l.339)
-1. Sinon, relance et répartis, ou oublie les dés et répartis **100 points**, de 4 à 18 par Caractéristique. Ajoute les bonus. Aucun PX. (LDB 05 l.341)
+1. Lance 2d10 pour chacune des dix Caractéristiques. Garde les résultats dans l'ordre et ajoute le bonus de ta Race : **+50 PX**. (LDB 06 l.21)
+1. Sinon, répartis tes dix résultats entre les Caractéristiques, puis ajoute les bonus : **+25 PX**. (LDB 06 l.23)
+1. Sinon, relance et répartis, ou oublie les dés et répartis **100 points**, de 4 à 18 par Caractéristique. Ajoute les bonus. Aucun PX. (LDB 06 l.25)
 
-Ajoute ensuite **5 Augmentations** (+1 chacune), réparties comme tu veux entre les trois Caractéristiques du premier niveau de ta Carrière. (LDB 05 l.459, LDB 05 l.463)
+Ajoute ensuite **5 Augmentations** (+1 chacune), réparties comme tu veux entre les trois Caractéristiques du premier niveau de ta Carrière. (LDB 06 l.143, LDB 06 l.147)
 
 #### 3. Caractéristiques › Bonus de Race
 
@@ -312,10 +312,10 @@ Ajoute ensuite **5 Augmentations** (+1 chacune), réparties comme tu veux entre 
 | Force Mentale | 20 | 40 | 30 | 30 |
 | Sociabilité | 20 | 10 | 30 | 20 |
 
-(LDB 05 l.353-364)
+(LDB 06 l.37-48)
 
-- **Gnome** : CC 20, CT 10, F 10, E 15, I 30, Ag 30, Dex 30, Int 30, FM 40, Soc 15. (NADJ 15 l.17-28)
-- **Ogre** : CC 20, CT 10, F 35, E 35, I 0, Ag 15, Dex 10, Int 10, FM 20, Soc 10. (ADE II 02 l.221-232)
+- **Gnome** : CC 20, CT 10, F 10, E 15, I 30, Ag 30, Dex 30, Int 30, FM 40, Soc 15. (NADJ 51 l.17-28)
+- **Ogre** : CC 20, CT 10, F 35, E 35, I 0, Ag 15, Dex 10, Int 10, FM 20, Soc 10. (ADE II 08 l.120-131)
 
 #### 3. Caractéristiques › À quoi sert chaque Caractéristique
 
@@ -332,24 +332,24 @@ Ajoute ensuite **5 Augmentations** (+1 chacune), réparties comme tu veux entre 
 | Force Mentale (FM) | résister à la peur, à la terreur et aux influences, se concentrer |
 | Sociabilité (Soc) | parler, commander, convaincre, prier |
 
-(LDB 05 l.343-402)
+(LDB 06 l.27-86)
 
-Le **Bonus** d'une Caractéristique est son chiffre des dizaines : Force 39 donne un Bonus de Force de 3. (LDB 05 l.406, LDB 05 l.408)
+Le **Bonus** d'une Caractéristique est son chiffre des dizaines : Force 39 donne un Bonus de Force de 3. (LDB 06 l.90, LDB 06 l.92)
 
-La moyenne humaine est de 30. (LDB 05 l.331)
+La moyenne humaine est de 30. (LDB 06 l.15)
 
 #### 3. Caractéristiques › Points de Blessure
 
-**Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale.** (LDB 05 l.365, LDB 05 l.416)
+**Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale.** (LDB 06 l.49, LDB 06 l.100)
 
-Un halfling ne compte pas son Bonus de Force : il est Petit. (LDB 05 l.365, LDB 05 l.418)
+Un halfling ne compte pas son Bonus de Force : il est Petit. (LDB 06 l.49, LDB 06 l.102)
 
-- Un gnome ne compte pas son Bonus de Force. (NADJ 15 l.29)
-- Un ogre double le total. (ADE II 02 l.233)
+- Un gnome ne compte pas son Bonus de Force. (NADJ 51 l.29)
+- Un ogre double le total. (ADE II 08 l.132)
 
 #### 3. Caractéristiques › Destin et Chance
 
-Prends les valeurs de ta Race, puis répartis ses points supplémentaires comme tu veux entre Destin et Résilience. (LDB 05 l.426)
+Prends les valeurs de ta Race, puis répartis ses points supplémentaires comme tu veux entre Destin et Résilience. (LDB 06 l.110)
 
 | Race | Destin | Résilience | À répartir |
 |---|---|---|---|
@@ -358,25 +358,25 @@ Prends les valeurs de ta Race, puis répartis ses points supplémentaires comme 
 | Halfling | 0 | 2 | 3 |
 | Elfe | 0 | 0 | 2 |
 
-(LDB 05 l.353-368)
+(LDB 06 l.37-52)
 
-- **Gnome** : Destin 2, Résilience 0, 2 à répartir. (NADJ 15 l.30-32) <!-- 4e -->
-- **Ogre** : Destin 0, Résilience 3, 1 à répartir. (ADE II 02 l.234-236) <!-- 4e -->
+- **Gnome** : Destin 2, Résilience 0, 2 à répartir. (NADJ 51 l.30-32) <!-- 4e -->
+- **Ogre** : Destin 0, Résilience 3, 1 à répartir. (ADE II 08 l.133-135) <!-- 4e -->
 
-Ta **Chance** de départ est égale à ton Destin, ta **Détermination** à ta Résilience. (LDB 05 l.430)
+Ta **Chance** de départ est égale à ton Destin, ta **Détermination** à ta Résilience. (LDB 06 l.114)
 
 #### 3. Caractéristiques › Motivation
 
-Choisis un mot ou une phrase qui dit ce qui fait avancer ton Personnage : « Protéger les faibles », « Amateur de sensations fortes », « Perfectionniste ». Agir selon ta Motivation te rend des Points de Détermination. (LDB 05 l.434, LDB 05 l.436, LDB 05 l.438, LDB 05 l.443)
+Choisis un mot ou une phrase qui dit ce qui fait avancer ton Personnage : « Protéger les faibles », « Amateur de sensations fortes », « Perfectionniste ». Agir selon ta Motivation te rend des Points de Détermination. (LDB 06 l.118, LDB 06 l.120, LDB 06 l.122, LDB 06 l.127)
 
-Tu peux la choisir plus tard. (LDB 05 l.445)
+Tu peux la choisir plus tard. (LDB 06 l.129)
 
 #### 3. Caractéristiques › Mouvement
 
-Humain 4, nain 3, halfling 3, elfe 5. (LDB 05 l.369)
+Humain 4, nain 3, halfling 3, elfe 5. (LDB 06 l.53)
 
-- **Gnome** 3. (NADJ 15 l.33)
-- **Ogre** 6. (ADE II 02 l.237)
+- **Gnome** 3. (NADJ 51 l.33)
+- **Ogre** 6. (ADE II 08 l.136)
 
 | Mouvement | Marche, en mètres | Charge, en mètres |
 |---|---|---|
@@ -384,13 +384,13 @@ Humain 4, nain 3, halfling 3, elfe 5. (LDB 05 l.369)
 | 4 | 8 | 16 |
 | 5 | 10 | 20 |
 
-(LDB 05 l.451-455)
+(LDB 06 l.135-139)
 
-Sur une grille, le Mouvement est le nombre de cases par Round. En voyage, c'est le nombre de kilomètres par heure. (LDB 05 l.449)
+Sur une grille, le Mouvement est le nombre de cases par Round. En voyage, c'est le nombre de kilomètres par heure. (LDB 06 l.133)
 
 #### 3. Caractéristiques › Signe astrologique <!-- option: Signe astrologique -->
 
-Après les Caractéristiques, lance 1d100 pour savoir sous quel signe tu es né, et applique son effet. Garder le jet donne **+25 PX** ; choisir son signe ne donne rien. (ADE II 03 l.34, ADE II 03 l.36, ADE II 03 l.38)
+Après les Caractéristiques, lance 1d100 pour savoir sous quel signe tu es né, et applique son effet. Garder le jet donne **+25 PX** ; choisir son signe ne donne rien. (ADE II 18 l.7, ADE II 18 l.9, ADE II 18 l.11)
 
 | 1d100 | Signe | Effet |
 |---|---|---|
@@ -415,9 +415,9 @@ Après les Caractéristiques, lance 1d100 pour savoir sous quel signe tu es né,
 | 91–95 | La Scie à Os | +2 Intelligence, +2 Sociabilité, −3 Capacité de Combat |
 | 96–00 | L'Étoile du Sorcier | Lance 1d10. 1–3 : un niveau du Talent Sixième sens ; 4–6 : un niveau du Talent Seconde vue, −3 Force ; 7–9 : un niveau du Talent Magie mineure, −3 Force ; 10 : un niveau du Talent Sorcier !, −5 Force |
 
-(ADE II 03 l.42-63)
+(ADE II 18 l.15-36)
 
-Pour cerner le caractère du Personnage, sans effet de jeu, relance pour son **ascendant**, l'image qu'il donne aux autres, puis une fois par **demeure** : ses émotions, ses épreuves, sa pensée, ses amours, son argent. (ADE II 03 l.492, ADE II 03 l.496, ADE II 03 l.504-514)
+Pour cerner le caractère du Personnage, sans effet de jeu, relance pour son **ascendant**, l'image qu'il donne aux autres, puis une fois par **demeure** : ses émotions, ses épreuves, sa pensée, ses amours, son argent. (ADE II 20 l.86, ADE II 20 l.90, ADE II 20 l.98-108)
 
 ### Preuves
 
@@ -427,17 +427,17 @@ Pour cerner le caractère du Personnage, sans effet de jeu, relance pour son **a
 ### Détermination des Caractéristiques
 
 > « Lancez 2d10 pour chacune de vos dix Caractéristiques et notez les résultats. »
-> — LDB 05 l.337
+> — LDB 06 l.21
 
 Trois options, dans l'ordre :
 
-1. **Garder** les 10 résultats tels quels → ajouter les bonus de profil → noter → **+50 PX**. `LDB 05 l.337`
-2. **Réassigner** les 10 résultats (changer de Caractéristique, garder les dés) → **+25 PX**. `LDB 05 l.339`
-3. **Relancer** ou ignorer les dés → **0 PX**. Option : répartir 100 Points (min 4, max 18 par Caractéristique, avant ajout des bonus). `LDB 05 l.341`
+1. **Garder** les 10 résultats tels quels → ajouter les bonus de profil → noter → **+50 PX**. `LDB 06 l.21`
+2. **Réassigner** les 10 résultats (changer de Caractéristique, garder les dés) → **+25 PX**. `LDB 06 l.23`
+3. **Relancer** ou ignorer les dés → **0 PX**. Option : répartir 100 Points (min 4, max 18 par Caractéristique, avant ajout des bonus). `LDB 06 l.25`
 
 ### Tableau des Attributs — profils d'espèce (verbatim)
 
-`LDB 05 l.351-413`
+`LDB 06 l.35-97`
 
 | Attribut | Humain | Nain | Halfling | Elfe (Haut + Sylvain) |
 |----------|--------|------|----------|-----------------------|
@@ -459,17 +459,17 @@ Trois options, dans l'ordre :
 
 **Note :** Les Hauts Elfes et Elfes Sylvains partagent le même profil de Caractéristiques (colonne Elfe). Les valeurs de Destin, Résilience et Mouvement des elfes sont renvoyées aux pages correspondantes du LDB car non imprimées dans ce tableau.
 
-**Blessures (B) :** `BF + (2 × BE) + BFM` ; les halflings ont automatiquement le Talent **Petit** et débutent avec moins de Points de Blessure. `LDB 05 l.418`
+**Blessures (B) :** `BF + (2 × BE) + BFM` ; les halflings ont automatiquement le Talent **Petit** et débutent avec moins de Points de Blessure. `LDB 06 l.102`
 
-**Bonus de Caractéristique (BC) :** premier chiffre de la dizaine. Exemple : F 39 → BF 3. `LDB 05 l.406-444`
+**Bonus de Caractéristique (BC) :** premier chiffre de la dizaine. Exemple : F 39 → BF 3. `LDB 06 l.90-128`
 
 ### Destin et Résilience
 
 > « Vous commencez avec une valeur de base pour le Destin et la Résilience, puis vous disposez d'un nombre de Points supplémentaires à répartir entre ces Attributs comme bon vous semble. »
-> — LDB 05 l.426-458
+> — LDB 06 l.110-142
 
-- **Chance de départ** = valeur de Destin. **Détermination de départ** = valeur de Résilience. `LDB 05 l.430`
-- **Motivation** : un mot ou une phrase résumant ce pour quoi le Personnage vit. Utilisée pour regagner des Points de Détermination. `LDB 05 l.433-476`
+- **Chance de départ** = valeur de Destin. **Détermination de départ** = valeur de Résilience. `LDB 06 l.114`
+- **Motivation** : un mot ou une phrase résumant ce pour quoi le Personnage vit. Utilisée pour regagner des Points de Détermination. `LDB 06 l.117-160`
 
 ### Mouvement
 
@@ -479,25 +479,25 @@ Trois options, dans l'ordre :
 | 4 | 8 | 16 |
 | 5 | 10 | 20 |
 
-`LDB 05 l.451-485` — voir [`deplacement.md`](deplacement.md) pour l'usage en jeu.
+`LDB 06 l.135-169` — voir [`deplacement.md`](deplacement.md) pour l'usage en jeu.
 
 ### Augmentations de Caractéristique gratuites (à la création)
 
 > « Consultez votre Carrière au **Chapitre 3 : Classes et Carrières**. Recherchez dans le Schéma de progression les trois Caractéristiques marquées […] sans bordure bronze, argent ou or. Vous pouvez répartir comme bon vous semble un total de 5 Augmentations entre les Caractéristiques […] »
-> — LDB 05 l.459
+> — LDB 06 l.143
 
-`LDB 05 l.459-463` — les 5 Augmentations initiales s'ajoutent à la valeur après tirage 2d10+bonus.
+`LDB 06 l.143-147` — les 5 Augmentations initiales s'ajoutent à la valeur après tirage 2d10+bonus.
 
 ### Signe astral (ADE II)
 
 > « Lancez 1d100 et consultez le *Tableau des Signes astrologiques* ci-dessous pour savoir sous quel signe votre Personnage est né. Si vous vous en tenez à ce résultat aléatoire, vous gagnez 25 PX. »
-> — ADE II 03 l.36
+> — ADE II 18 l.9
 
-- **Tableau** — `ADE II 03 l.42-63` : vingt rangées imprimées de 5 valeurs, chacune un signe et ses Effets, appliqués aux Attributs de départ (`ADE II 03 l.38`).
-- **L'Étoile du Sorcier (96-00)** — sa colonne Effets ordonne « Lancez un 1d10 » et en tire quatre effets (`ADE II 03 l.63`). Le sous-tirage tient aux Effets, donc au seul signe de naissance.
-- **Ascendant** — « Réalisez un second jet sur le *Tableau des Signes astrologiques* p. 39 pour trouver votre signe ascendant. » (`ADE II 03 l.496`)
-- **Demeures célestes** — « Réalisez un lancer pour chaque demeure sur le *Tableau des Signes astrologiques*, et interprétez le résultat comme bon vous semble. » (`ADE II 03 l.514`) ; les cinq demeures, `ADE II 03 l.502-512`.
-- Ces deux étapes sont facultatives et sans effet de jeu (`ADE II 03 l.490-492`).
+- **Tableau** — `ADE II 18 l.15-36` : vingt rangées imprimées de 5 valeurs, chacune un signe et ses Effets, appliqués aux Attributs de départ (`ADE II 18 l.11`).
+- **L'Étoile du Sorcier (96-00)** — sa colonne Effets ordonne « Lancez un 1d10 » et en tire quatre effets (`ADE II 18 l.36`). Le sous-tirage tient aux Effets, donc au seul signe de naissance.
+- **Ascendant** — « Réalisez un second jet sur le *Tableau des Signes astrologiques* p. 39 pour trouver votre signe ascendant. » (`ADE II 20 l.90`)
+- **Demeures célestes** — « Réalisez un lancer pour chaque demeure sur le *Tableau des Signes astrologiques*, et interprétez le résultat comme bon vous semble. » (`ADE II 20 l.108`) ; les cinq demeures, `ADE II 20 l.96-106`.
+- Ces deux étapes sont facultatives et sans effet de jeu (`ADE II 20 l.84-86`).
 
 ---
 
@@ -507,31 +507,31 @@ Trois options, dans l'ordre :
 
 #### 4. Compétences et Talents › Compétences et Talents de ta Race
 
-Dans la liste de ta Race, prends **trois Compétences à +5** et **trois autres à +3**. (LDB 05 l.484)
+Dans la liste de ta Race, prends **trois Compétences à +5** et **trois autres à +3**. (LDB 06 l.168)
 
-Prends tous ses Talents. Quand la liste donne un choix, prends-en un ; quand elle dit « aléatoire », tire-le. (LDB 05 l.484)
+Prends tous ses Talents. Quand la liste donne un choix, prends-en un ; quand elle dit « aléatoire », tire-le. (LDB 06 l.168)
 
-Tout le monde parle le reikspiel, sans prendre la Compétence. (LDB 05 l.484)
+Tout le monde parle le reikspiel, sans prendre la Compétence. (LDB 06 l.168)
 
 #### 4. Compétences et Talents › Compétences et Talent de ta Carrière
 
-Répartis **40 Augmentations** entre les huit Compétences du premier niveau, 10 au plus dans chacune. Cette limite ne compte pas les Augmentations de ta Race. (LDB 05 l.535, LDB 05 l.539)
+Répartis **40 Augmentations** entre les huit Compétences du premier niveau, 10 au plus dans chacune. Cette limite ne compte pas les Augmentations de ta Race. (LDB 06 l.219, LDB 06 l.223)
 
-Prends **un seul** des quatre Talents du premier niveau. (LDB 05 l.535)
+Prends **un seul** des quatre Talents du premier niveau. (LDB 06 l.219)
 
-Quand une Carrière a dix Compétences au premier niveau, tu en montes huit au choix. (AA 02 l.132, AA 02 l.134) <!-- 4e -->
+Quand une Carrière a dix Compétences au premier niveau, tu en montes huit au choix. (AA 10 l.28, AA 10 l.30) <!-- 4e -->
 
 #### 4. Compétences et Talents › Calculer une Compétence
 
-**Caractéristique + Augmentations.** Force 38 et 8 Augmentations d'Escalade donnent Escalade 46. (LDB 05 l.480)
+**Caractéristique + Augmentations.** Force 38 et 8 Augmentations d'Escalade donnent Escalade 46. (LDB 06 l.164)
 
-Une Compétence **de Base** s'utilise sans Augmentation. Une Compétence **Avancée** demande au moins une Augmentation. (LDB 05 l.473)
+Une Compétence **de Base** s'utilise sans Augmentation. Une Compétence **Avancée** demande au moins une Augmentation. (LDB 06 l.157)
 
-Certains Talents se prennent plusieurs fois : note combien. (LDB 05 l.475)
+Certains Talents se prennent plusieurs fois : note combien. (LDB 06 l.159)
 
 #### 4. Compétences et Talents › Talents aléatoires
 
-Si tu as déjà le Talent tiré, relance. (LDB 05 l.484)
+Si tu as déjà le Talent tiré, relance. (LDB 06 l.168)
 
 Table : talentsAleatoires/talents-aleatoires
 
@@ -543,9 +543,9 @@ Table : talentsAleatoires/talents-aleatoires
 ### Compétences et Talents liés à la Race
 
 > « Vous pouvez sélectionner 3 Compétences auxquelles ajouter 5 Augmentations à chacune, et 3 Compétences auxquelles ajouter 3 Augmentations à chacune. »
-> — LDB 05 l.484
+> — LDB 06 l.168
 
-`LDB 05 l.483-553`
+`LDB 06 l.167-237`
 
 #### Humains (Reiklanders)
 **Compétences :** Calme, Charme, Commandement, Corps à corps (Base), Évaluation, Langue (bretonnien), Langue (wastelander), Marchandage, Projectiles (Arc), Ragot, Savoir (Reikland), Soin aux animaux.
@@ -569,7 +569,7 @@ Table : talentsAleatoires/talents-aleatoires
 
 ### Tableau des Talents aléatoires (verbatim)
 
-`LDB 05 l.514-543`
+`LDB 06 l.198-227`
 
 | Lancer | Talent | Lancer | Talent |
 |--------|--------|--------|--------|
@@ -590,16 +590,16 @@ Table : talentsAleatoires/talents-aleatoires
 | 47–49 | Imitation | 95–97 | Vision nocturne |
 | 50–52 | Imperturbable | 98–00 | Vivacité |
 
-> « Si vous tombez sur un Talent que vous possédez déjà, vous pouvez relancer. » `LDB 05 l.484`
+> « Si vous tombez sur un Talent que vous possédez déjà, vous pouvez relancer. » `LDB 06 l.168`
 
 ### Compétences et Talents de Carrière
 
 > « Vous commencez au premier niveau de Carrière listé sur votre Évolution de Carrière. Il y a 8 Compétences et 4 Talents répertoriés à ce niveau, et vous pouvez choisir ceux qui vous conviennent le mieux. Répartissez 40 Points d'Augmentations entre vos huit Compétences de départ, sans dépasser plus de 10 Points alloués à une seule Compétence à ce stade. […] Vous pouvez aussi choisir un unique Talent à apprendre. »
-> — LDB 05 l.535
+> — LDB 06 l.219
 
-`LDB 05 l.534-553`
+`LDB 06 l.218-237`
 
-**Règle Magie mineure à la création :** si le Personnage possède le Talent Magie mineure (Sorcier N1, etc.), il mémorise un nombre de sorts égal à son BFM au départ. `LDB 10 l.715` (voir aussi `src/noyau/creation/brouillon.ts`, `choixDeSortsDuBrouillon`)
+**Règle Magie mineure à la création :** si le Personnage possède le Talent Magie mineure (Sorcier N1, etc.), il mémorise un nombre de sorts égal à son BFM au départ. `LDB 10 l.711` (voir aussi `src/noyau/creation/brouillon.ts`, `choixDeSortsDuBrouillon`)
 
 ---
 
@@ -620,17 +620,17 @@ Table : talentsAleatoires/talents-aleatoires
 | Roublards | vêtements, dague, bourse, besace avec 2 bougies, 1d10 allumettes et un capuchon ou un masque |
 | Ruraux | cape, vêtements, dague, bourse, besace avec des rations (1 jour) |
 
-(LDB 05 l.552-568)
+(LDB 06 l.236-252)
 
-- **Côtiers** : cape, vêtements, dague, bourse, besace avec 10 mètres de corde et une flasque d'alcool. (MDG 09 l.15)
+- **Côtiers** : cape, vêtements, dague, bourse, besace avec 10 mètres de corde et une flasque d'alcool. (MDG 39 l.15)
 
 #### 5. Possessions et argent › Possessions de ta Carrière
 
-Tu as toutes les Possessions du premier niveau de ta Carrière. (LDB 05 l.572)
+Tu as toutes les Possessions du premier niveau de ta Carrière. (LDB 06 l.256)
 
 #### 5. Possessions et argent › Argent de départ
 
-Il dépend du Statut du premier niveau de ta Carrière. Le chiffre à côté est le Standing. (LDB 05 l.574)
+Il dépend du Statut du premier niveau de ta Carrière. Le chiffre à côté est le Standing. (LDB 06 l.258)
 
 | Statut | Par point de Standing |
 |---|---|
@@ -638,9 +638,9 @@ Il dépend du Statut du premier niveau de ta Carrière. Le chiffre à côté est
 | Argent | 1d10 pistoles d'argent |
 | Or | 1 couronne d'or |
 
-(LDB 05 l.576-578)
+(LDB 06 l.260-262)
 
-Argent 3 donne 3d10 pistoles. (LDB 05 l.580)
+Argent 3 donne 3d10 pistoles. (LDB 06 l.264)
 
 ### Preuves
 
@@ -649,7 +649,7 @@ Argent 3 donne 3d10 pistoles. (LDB 05 l.580)
 
 ### Possessions par Classe
 
-`LDB 05 l.554-573`
+`LDB 06 l.238-257`
 
 - **Citadins :** cape, vêtements, dague, chapeau, bourse, besace (déjeuner).
 - **Courtisans :** costume luxueux, dague, bourse (pince à épiler, cure-oreilles, peigne).
@@ -662,18 +662,18 @@ Argent 3 donne 3d10 pistoles. (LDB 05 l.580)
 
 ### Possessions de Carrière (Niveau 1)
 
-Voir le **Chapitre 3 : Classes et Carrières** pour les possessions spécifiques à chaque Carrière au Niveau 1. `LDB 05 l.569-576`
+Voir le **Chapitre 3 : Classes et Carrières** pour les possessions spécifiques à chaque Carrière au Niveau 1. `LDB 06 l.253-260`
 
-> « Lorsque vous débutez la partie, vous obtenez toutes les Possessions de départ listées sous le premier Échelon de votre Évolution de Carrière. » — `LDB 05 l.572`
+> « Lorsque vous débutez la partie, vous obtenez toutes les Possessions de départ listées sous le premier Échelon de votre Évolution de Carrière. » — `LDB 06 l.256`
 
-Le Guide de l'équipement traite les acquisitions qui suivent la dotation de départ (`LDB 05 l.546`).
+Le Guide de l'équipement traite les acquisitions qui suivent la dotation de départ (`LDB 06 l.230`).
 
 ### Richesse initiale
 
 > « Découvrez le Statut de votre Personnage (Bronze, Argent ou Or, avec un numéro appelé Standing). Multipliez votre Standing par la Richesse initiale. »
-> — LDB 05 l.574-583
+> — LDB 06 l.258-267
 
-`LDB 05 l.578-583`
+`LDB 06 l.262-267`
 
 | Statut | Richesse initiale |
 |--------|-------------------|
@@ -691,27 +691,27 @@ Le Guide de l'équipement traite les acquisitions qui suivent la dotation de dé
 
 #### 6. Détails et histoire › Nom, âge et apparence
 
-Choisis ou tire ton nom, ton âge, ta taille, tes yeux et tes cheveux, à la page de ta Race. (LDB 05 l.703)
+Choisis ou tire ton nom, ton âge, ta taille, tes yeux et tes cheveux, à la page de ta Race. (LDB 06 l.387)
 
 #### 6. Détails et histoire › Ambitions
 
-Avec l'accord du MJ, choisis deux ambitions. Tu peux en changer entre deux séances. (LDB 05 l.732, LDB 05 l.736)
+Avec l'accord du MJ, choisis deux ambitions. Tu peux en changer entre deux séances. (LDB 06 l.416, LDB 06 l.420)
 
-- **À court terme** : l'affaire de quelques jours ou quelques semaines, au moins deux ou trois séances. Réussie, elle donne **+50 PX**. Exemple : venger un camarade. (LDB 05 l.740, LDB 05 l.776, LDB 05 l.795)
-- **À long terme** : l'affaire de mois ou d'années. Réussie, elle donne **+500 PX**, ou bien le Personnage prend sa retraite et ton prochain Personnage reçoit la moitié de tous les PX qu'il a gagnés. Exemple : posséder un relais de diligences. (LDB 05 l.781, LDB 05 l.785, LDB 05 l.797-800)
+- **À court terme** : l'affaire de quelques jours ou quelques semaines, au moins deux ou trois séances. Réussie, elle donne **+50 PX**. Exemple : venger un camarade. (LDB 06 l.424, LDB 06 l.458, LDB 06 l.477)
+- **À long terme** : l'affaire de mois ou d'années. Réussie, elle donne **+500 PX**, ou bien le Personnage prend sa retraite et ton prochain Personnage reçoit la moitié de tous les PX qu'il a gagnés. Exemple : posséder un relais de diligences. (LDB 06 l.463, LDB 06 l.467, LDB 06 l.479-482)
 
 ### Preuves
 
 
 
 
-`LDB 05 l.703`
+`LDB 06 l.387`
 
 > « En ce qui concerne les détails physiques cosmétiques (ces aspects de votre apparence qui n'ont pas d'influence directe sur la partie), vous pouvez soit effectuer des lancers pour les obtenir aléatoirement, soit les choisir parmi ceux proposés pour votre Race. »
 
 ### Âge
 
-`LDB 05 l.705-711`
+`LDB 06 l.389-395`
 
 > « L'espérance de vie moyenne pour un humain est d'environ 60 ans, 120 pour les halflings, et plus de 200 pour un nain. Les elfes ne semblent pas vieillir et sont réputés vivre un millier d'années ou plus. »
 
@@ -724,7 +724,7 @@ Avec l'accord du MJ, choisis deux ambitions. Tu peux en changer entre deux séan
 
 ### Taille
 
-`LDB 05 l.722-728`
+`LDB 06 l.406-412`
 
 > « Les tailles moyennes sont : nain (1,45 mètre), elfe (1,90 mètre), halfling (1 mètre). Les humains ont des tailles qui varient beaucoup plus, se situant dans une moyenne de 1m75 dans le Reikland. Si vous voulez une taille vraiment aléatoire pour les humains, si l'un des dés obtient un 10, lancez un dé supplémentaire et ajoutez le résultat à la hauteur totale. »
 
@@ -737,11 +737,11 @@ Avec l'accord du MJ, choisis deux ambitions. Tu peux en changer entre deux séan
 
 ### Couleur des Yeux (verbatim)
 
-`LDB 05 l.716`
+`LDB 06 l.400`
 
 > « Bien que la plupart des races effectuent un seul lancer sur le tableau ci-dessous, les elfes en effectuent deux : leur nature intrinsèquement magique signifie qu'ils ont souvent des yeux de couleurs bigarrées, comme le bleu saphir moucheté d'or, ou un subtil marbré vert mousse et châtaigne. »
 
-`LDB 05 l.742-754`
+`LDB 06 l.426-438`
 
 | 2d10 | Humain Reiklander | Nain | Halfling | Haut Elfe | Elfe Sylvain |
 |------|------------------|------|----------|-----------|--------------|
@@ -758,7 +758,7 @@ Avec l'accord du MJ, choisis deux ambitions. Tu peux en changer entre deux séan
 
 ### Couleur des Cheveux (verbatim)
 
-`LDB 05 l.756-768`
+`LDB 06 l.440-452`
 
 > Toutes les races (sauf elfes) voient leur chevelure grisonner avec l'âge. Les elfes paraissent éternellement jeunes.
 
@@ -778,14 +778,14 @@ Avec l'accord du MJ, choisis deux ambitions. Tu peux en changer entre deux séan
 ### Ambitions
 
 > « Tous les Personnages ont une Ambition à court terme et une Ambition à long terme. »
-> — LDB 05 l.732
+> — LDB 06 l.416
 
-- **Court terme :** objectif en quelques jours ou semaines (≥ 2–3 sessions). Réalisé → **+50 PX**. `LDB 05 l.738-740/795`
-- **Long terme :** objectif de plusieurs mois ou années. Réalisé → **+500 PX**, ou retraite du Personnage : il devient un PNJ, et la moitié des PX qu'il a gagnés va au prochain Personnage du joueur. `LDB 05 l.779-781/799-802`
-- **Ambitions de groupe** : court terme réalisé → **+50 PX chacun** ; long terme réalisé → **+500 PX chacun**, ou la même retraite pour chaque joueur qui la souhaite. `LDB 05 l.810-812/837/841-842`
-- **Ambition devenue irréalisable**, l'événement vu par le Personnage : Test de Calme Accessible (+20) ; raté, un Trauma Psychologique. `ADE II 09 l.21`
+- **Court terme :** objectif en quelques jours ou semaines (≥ 2–3 sessions). Réalisé → **+50 PX**. `LDB 06 l.422-424/477`
+- **Long terme :** objectif de plusieurs mois ou années. Réalisé → **+500 PX**, ou retraite du Personnage : il devient un PNJ, et la moitié des PX qu'il a gagnés va au prochain Personnage du joueur. `LDB 06 l.461-463/481-484`
+- **Ambitions de groupe** : court terme réalisé → **+50 PX chacun** ; long terme réalisé → **+500 PX chacun**, ou la même retraite pour chaque joueur qui la souhaite. `LDB 06 l.492-494/519/523-524`
+- **Ambition devenue irréalisable**, l'événement vu par le Personnage : Test de Calme Accessible (+20) ; raté, un Trauma Psychologique. `ADE II 33 l.7`
 
-**Lecture retenue** : ce que rapporte une Ambition, la place qu'elle prend et la retraite qu'elle permet sont la donnée de sa sorte (`src/data/sortesDAmbition.json`), lue sous l'édition du héros payé. La retraite remplace les 500 PX, pour l'Ambition de groupe aussi : le livre donne les deux issues en liste, et « ceux qui font ce choix » reçoivent la moitié de leurs PX au lieu de la récompense commune (`LDB 05 l.841-842`, maison). « PX gagnés » compte les PX reçus en jeu, dépensés ou non, sans ceux de la création (maison). Un héros à la retraite part avec ses biens et ne se recrute plus, son retour étant laissé au MJ (`LDB 05 l.802`, maison) ; il reste tant que ses compagnons sont à terre (maison). Deux Ambitions à long terme accomplies ensemble valent un seul choix (maison). Le premier Personnage neuf du joueur reçoit d'un coup les parts de tous ses héros sortis (maison).
+**Lecture retenue** : ce que rapporte une Ambition, la place qu'elle prend et la retraite qu'elle permet sont la donnée de sa sorte (`src/data/sortesDAmbition.json`), lue sous l'édition du héros payé. La retraite remplace les 500 PX, pour l'Ambition de groupe aussi : le livre donne les deux issues en liste, et « ceux qui font ce choix » reçoivent la moitié de leurs PX au lieu de la récompense commune (`LDB 06 l.523-524`, maison). « PX gagnés » compte les PX reçus en jeu, dépensés ou non, sans ceux de la création (maison). Un héros à la retraite part avec ses biens et ne se recrute plus, son retour étant laissé au MJ (`LDB 06 l.484`, maison) ; il reste tant que ses compagnons sont à terre (maison). Deux Ambitions à long terme accomplies ensemble valent un seul choix (maison). Le premier Personnage neuf du joueur reçoit d'un coup les parts de tous ses héros sortis (maison).
 
 ### Rancunes
 
@@ -823,19 +823,19 @@ Le Nain peut suivre des Rancunes à la place des Ambitions, jamais les deux ; un
 
 #### 6. Détails et histoire › Le groupe et ses ambitions
 
-Décidez ensemble comment vos Personnages se connaissent. (LDB 05 l.808)
+Décidez ensemble comment vos Personnages se connaissent. (LDB 06 l.490)
 
-Choisissez une ambition de groupe à court terme et une à long terme, différentes des vôtres. Elles changent entre deux séances. (LDB 05 l.812, LDB 05 l.816)
+Choisissez une ambition de groupe à court terme et une à long terme, différentes des vôtres. Elles changent entre deux séances. (LDB 06 l.494, LDB 06 l.498)
 
-- **À court terme**, réussie : **+50 PX** pour chaque joueur. (LDB 05 l.837)
-- **À long terme**, réussie : **+500 PX** pour chaque joueur, ou la retraite pour ceux qui le veulent, avec la moitié des PX gagnés pour leur prochain Personnage. (LDB 05 l.839-842)
+- **À court terme**, réussie : **+50 PX** pour chaque joueur. (LDB 06 l.519)
+- **À long terme**, réussie : **+500 PX** pour chaque joueur, ou la retraite pour ceux qui le veulent, avec la moitié des PX gagnés pour leur prochain Personnage. (LDB 06 l.521-524)
 
 ### Preuves
 
 
 
 
-`LDB 05 l.785-810`
+`LDB 06 l.467-492`
 
 Concerter les histoires, raisons de se connaître, ambitions communes. Voir LDB 05 pour les exemples. Pas de mécanique de création propre à cette étape.
 
@@ -847,25 +847,25 @@ Concerter les histoires, raisons de se connaître, ambitions communes. Voir LDB 
 
 #### 6. Détails et histoire › Dix questions sur ton Personnage
 
-1. D'où viens-tu ? (LDB 05 l.852)
-1. À quoi ressemble ta famille ? (LDB 05 l.856)
-1. Comment était ton enfance ? (LDB 05 l.860)
-1. Pourquoi es-tu parti de chez toi ? (LDB 05 l.864)
-1. Qui sont tes meilleurs amis ? (LDB 05 l.868)
-1. Quel est ton plus grand désir ? (LDB 05 l.872)
-1. Quels sont tes meilleurs et tes pires souvenirs ? (LDB 05 l.876)
-1. Quelles sont tes croyances religieuses ? (LDB 05 l.883)
-1. Envers qui, ou quoi, es-tu loyal ? (LDB 05 l.889)
-1. Pourquoi partir à l'aventure ? (LDB 05 l.893)
+1. D'où viens-tu ? (LDB 06 l.534)
+1. À quoi ressemble ta famille ? (LDB 06 l.538)
+1. Comment était ton enfance ? (LDB 06 l.542)
+1. Pourquoi es-tu parti de chez toi ? (LDB 06 l.546)
+1. Qui sont tes meilleurs amis ? (LDB 06 l.550)
+1. Quel est ton plus grand désir ? (LDB 06 l.554)
+1. Quels sont tes meilleurs et tes pires souvenirs ? (LDB 06 l.558)
+1. Quelles sont tes croyances religieuses ? (LDB 06 l.565)
+1. Envers qui, ou quoi, es-tu loyal ? (LDB 06 l.571)
+1. Pourquoi partir à l'aventure ? (LDB 06 l.575)
 
-Avec l'accord du MJ, ton histoire peut te donner un Trait psychologique : amour, camaraderie, haine… (LDB 05 l.903) <!-- option: Un Trait psychologique dès le départ -->
+Avec l'accord du MJ, ton histoire peut te donner un Trait psychologique : amour, camaraderie, haine… (LDB 06 l.585) <!-- option: Un Trait psychologique dès le départ -->
 
 ### Preuves
 
 
 
 
-`LDB 05 l.855-867`
+`LDB 06 l.537-549`
 
 Questions de background : origines, famille, enfance, amis, désirs, croyances, loyautés. Pas de mécanique de création ; peut conduire à réviser les choix d'étapes antérieures.
 
@@ -877,7 +877,7 @@ Questions de background : origines, famille, enfance, amis, désirs, croyances, 
 
 #### 7. Avant de jouer › Dépenser les PX gagnés
 
-Les PX gagnés à la création se dépensent sur les trois Caractéristiques, les huit Compétences et les quatre Talents du premier niveau de ta Carrière. (LDB 05 l.907, LDB 05 l.909)
+Les PX gagnés à la création se dépensent sur les trois Caractéristiques, les huit Compétences et les quatre Talents du premier niveau de ta Carrière. (LDB 06 l.589, LDB 06 l.591)
 
 | Augmentations déjà prises | Caractéristique, par +1 | Compétence, par +1 |
 |---|---|---|
@@ -887,9 +887,9 @@ Les PX gagnés à la création se dépensent sur les trois Caractéristiques, le
 | 16 à 20 | 50 PX | 30 PX |
 | 21 à 25 | 70 PX | 40 PX |
 
-(LDB 05 l.913-920)
+(LDB 06 l.595-602)
 
-Un Talent coûte 100 PX, et 100 PX de plus par fois où tu l'as déjà pris. (LDB 05 l.935-936)
+Un Talent coûte 100 PX, et 100 PX de plus par fois où tu l'as déjà pris. (LDB 06 l.617-618)
 
 ### Preuves
 
@@ -897,18 +897,18 @@ Un Talent coûte 100 PX, et 100 PX de plus par fois où tu l'as déjà pris. (LD
 
 
 > « La dernière étape de la création de votre Personnage consiste à dépenser les bonus de PX que vous avez potentiellement gagnés pendant le processus de création. Dans un premier temps, vous pouvez seulement dépenser vos PX pour augmenter les 3 Caractéristiques, 8 Compétences et 4 Talents disponibles dans votre niveau de Carrière. »
-> — LDB 05 l.907
+> — LDB 06 l.589
 
-`LDB 05 l.906-907` — voir [`avancement.md`](avancement.md) pour les coûts complets (table verbatim).
+`LDB 06 l.588-589` — voir [`avancement.md`](avancement.md) pour les coûts complets (table verbatim).
 
 ---
 
 ## Option 100 Points
 
 > « Si vous n'êtes toujours pas satisfait de vos résultats, ignorez tout simplement les dés ! Répartissez comme bon vous semble 100 Points entre les 10 Caractéristiques, avec un minimum de 4 et un maximum de 18 Points alloués à chaque Caractéristique. Ajoutez les bonus du Tableau des Attributs. Il n'y a pas de bonus de PX. »
-> — LDB 05 l.341
+> — LDB 06 l.25
 
-`LDB 05 l.341` — c'est l'équivalent de relancer, sans bonus PX.
+`LDB 06 l.25` — c'est l'équivalent de relancer, sans bonus PX.
 
 ---
 
@@ -922,10 +922,10 @@ Table : especes/humains-middenheim
 
 Table : carrieresAleatoires/middenheim
 
-- Si la Carrière demande une Guilde, tu en es déjà membre. (MCLB 09 l.53)
-- Si tu tires Frère Loup, tu peux prendre Flagellant à la place. (MCLB 09 l.57)
-- Un criminel travaille pour l'un des Petits Rois et lui verse sa part, ou il est à son compte et risque gros. (MCLB 09 l.55)
-- Un Mineur peut remplacer le Talent Nomade par Criminel. (MCLB 09 l.59)
+- Si la Carrière demande une Guilde, tu en es déjà membre. (MCLB 54 l.7)
+- Si tu tires Frère Loup, tu peux prendre Flagellant à la place. (MCLB 54 l.11)
+- Un criminel travaille pour l'un des Petits Rois et lui verse sa part, ou il est à son compte et risque gros. (MCLB 54 l.9)
+- Un Mineur peut remplacer le Talent Nomade par Criminel. (MCLB 54 l.13)
 
 #### Origines › Middenland
 
@@ -933,7 +933,7 @@ Table : especes/humains-middenland
 
 Table : carrieresAleatoires/middenland
 
-Si tu tires Frère Loup, tu peux prendre Flagellant à la place. (MCLB 09 l.57)
+Si tu tires Frère Loup, tu peux prendre Flagellant à la place. (MCLB 54 l.11)
 
 #### Origines › Humain du Nordland
 
@@ -941,20 +941,20 @@ Table : especes/humains-nordland
 
 Table : carrieresAleatoires/nordland
 
-Si tu tires Frère Loup, tu peux prendre Flagellant à la place. (MCLB 09 l.57)
+Si tu tires Frère Loup, tu peux prendre Flagellant à la place. (MCLB 54 l.11)
 
 ### Preuves
 
 
 
 
-Source : **Middenheim : la Cité du Loup Blanc**, Annexe II, pages PDF 151–157 (`Middenheim ANNEXE II l.1-311`).
+Source : **Middenheim : la Cité du Loup Blanc**, Annexe II, pages PDF 151–157 (`MCLB 53`).
 
-Les personnages originaires du **nord de l'Empire** (Middenheim, Middenland, Nordland) n'ont pas accès aux mêmes Compétences et Talents que les Reiklanders à la création. Même répartition : 3 Compétences +5 Augmentations chacune, 3 Compétences +3 Augmentations chacune. `Middenheim ANNEXE II l.6`
+Les personnages originaires du **nord de l'Empire** (Middenheim, Middenland, Nordland) n'ont pas accès aux mêmes Compétences et Talents que les Reiklanders à la création. Même répartition : 3 Compétences +5 Augmentations chacune, 3 Compétences +3 Augmentations chacune. `MCLB 53 l.5`
 
 ### Tableau des Classes et Carrières — Origines nordiques (verbatim)
 
-`Middenheim ANNEXE II l.13-164`
+`MCLB 53 l.13-46, MCLB 54 l.3-57, MCLB 55 l.3-23, MCLB 56 l.3-39`
 
 | Classe | Carrière | Middenheimer | Middenlander | Nordlander |
 |--------|----------|--------------|--------------|------------|
@@ -1023,38 +1023,38 @@ Les personnages originaires du **nord de l'Empire** (Middenheim, Middenland, Nor
 | GUERRIERS | Tueur | — | — | — |
 | GUERRIERS | Prêtre guerrier | 100 | 100 | 100 |
 
-**Note Frère Loup :** la Carrière Frère Loup est exclusive aux personnages nordiques. « Un Personnage qui tombe sur la Carrière Frère Loup peut à la place choisir de devenir Flagellant (voir **WFJDR**, p. 80). » Voir section suivante. `Middenheim ANNEXE II l.57`
+**Note Frère Loup :** la Carrière Frère Loup est exclusive aux personnages nordiques. « Un Personnage qui tombe sur la Carrière Frère Loup peut à la place choisir de devenir Flagellant (voir **WFJDR**, p. 80). » Voir section suivante. `MCLB 54 l.11`
 
 ### Humains de Middenheim
 
-`Middenheim ANNEXE II l.213-218`
+`MCLB 58 l.26-31`
 
 **Compétences :** Calme, Charme, Commandement, Corps à corps (Base), Divertissement, Évaluation, Marchandage, Métier (un au choix), Projectiles (Arc), Ragot, Savoir (Middenheim), Subornation.
 **Talents :** Destinée, Savoir-vivre (au choix) *ou* Infatigable, 3 Talents aléatoires.
 
-**Spécificité :** les Middenheimers ont toujours le Talent Destinée (accès à l'oratoire de Morr au Morrspark). `Middenheim ANNEXE II l.190`
+**Spécificité :** les Middenheimers ont toujours le Talent Destinée (accès à l'oratoire de Morr au Morrspark). `MCLB 58 l.3`
 
 ### Humains du Middenland
 
-`Middenheim ANNEXE II l.241-246`
+`MCLB 59 l.27-32`
 
 **Compétences :** Calme, Commandement, Corps à corps (Base), Évaluation, Intimidation, Langue (Wastelander), Marchandage, Projectiles (Arc), Ragot, Savoir (Middenland), Soin aux animaux, Survie en extérieur.
 **Talents :** Destinée *ou* Talent aléatoire supplémentaire, Menaçant *ou* Guerrier né, 3 Talents aléatoires.
 
 ### Humains du Nordland
 
-`Middenheim ANNEXE II l.266-271`
+`MCLB 59 l.50-55`
 
 **Compétences :** Corps à corps (Base), Évaluation, Langue (Norse), Langue (Wastelander), Marchandage, Métier (un au choix), Natation, Projectiles (Arc), Ragot, Résistance à l'alcool, Savoir (Nordland), Voile.
 **Talents :** Destinée *ou* Talent aléatoire supplémentaire, Pêcheur *ou* Nomade, Cœur vaillant *ou* Très résistant, 2 Talents aléatoires.
 
 ### Carrière : Frère Loup (nordique uniquement)
 
-`Middenheim ANNEXE II l.275-310`
+`MCLB 59`
 
 Humain, Bronze 0. Zélotes solitaires d'Ulric, vivent dans la nature, affrontent leurs ennemis en combat individuel. Pas d'uniforme, pas de prédication.
 
-**Alternative Flagellant :** un Personnage qui tombe sur Frère Loup peut à la place choisir de devenir Flagellant. `Middenheim ANNEXE II l.57`
+**Alternative Flagellant :** un Personnage qui tombe sur Frère Loup peut à la place choisir de devenir Flagellant. `MCLB 54 l.11`
 
 **Schéma de progression :** CC ☐, F ☐, E ☐ (sans bordure de niveau).
 
@@ -1078,13 +1078,13 @@ Compétences : Natation, Soin aux animaux.
 Talents : Contrôle de la Frénésie, Effrayant, Ferveur ardente, Sans peur (Hommes-bêtes).
 Possessions : arme simple, haillons, respect des autres Frères Loups.
 
-**Règle Carrières plus longues :** certaines Carrières (dont Frère Loup) proposent plus de 8 Compétences au N1 ; il suffit d'en augmenter 8 pour passer au niveau suivant, dont obligatoirement la Compétence pour Gagner de l'argent (italique). `Middenheim ANNEXE II l.61-63`
+**Règle Carrières plus longues :** certaines Carrières (dont Frère Loup) proposent plus de 8 Compétences au N1 ; il suffit d'en augmenter 8 pour passer au niveau suivant, dont obligatoirement la Compétence pour Gagner de l'argent (italique). `MCLB 54 l.15-17`
 
 ---
 
 ## Noms nains — suffixes patronymiques
 
-`LDB 05 l.627-633`
+`LDB 06 l.311-317`
 
 > « Les noms de famille nains sont basés sur ceux des personnes qui les ont élevés, et les suffixes suivants sont les plus courants : »
 
@@ -1101,7 +1101,7 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 
 **Exemples de surnoms :** Porte-hache, Main habile, Barbe fourchue, Tresse d'acier, Masse rouge, Poing de pierre
 
-**Sources RAW :** `LDB 05 l.623-624`
+**Sources RAW :** `LDB 06 l.307-308`
 
 **Voir aussi :** `talents.md` § Vision nocturne (Talent de départ nain) ; `carrieres.md` § Nains.
 
@@ -1112,14 +1112,14 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 ## Noms nains — noms de clan
 
 > « Pour finir, tous les nains portent un nom de clan [...] En pratique, les nains utilisent rarement leur nom de clan en dehors de la société naine. »
-> — LDB 05 l.641
+> — LDB 06 l.325
 
-- Clans du Reikland et des Montagnes Grises, six chacun : `LDB 05 l.643-645`.
+- Clans du Reikland et des Montagnes Grises, six chacun : `LDB 06 l.327-329`.
 - L'écran du meneur en ajoute dix-huit, et des prénoms nains, humains, elfes et halflings : `GMI 01 l.3-26`.
 
 **Lecture du jeu** : la création tire le nom de clan à la suite du nom ; un PNJ de scène, nommé par les passants, se dit sans lui.
 
-**Sources RAW** : `LDB 05 l.641-645`, `GMI 01 l.3-26`.
+**Sources RAW** : `LDB 06 l.325-329`, `GMI 01 l.3-26`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecreationnoms-nains-noms-de-clan)
 
@@ -1127,8 +1127,8 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 
 ## Noms gnomes — prénoms, clans et pseudonymes
 
-- **Forme** — prénom et nom de clan, ou usage local pour un gnome intégré à une autre culture. Le nom de clan peut être remplacé par un pseudonyme. `NADJ 15 l.55-72`
-- **Banque de tirage** — les exemples de prénoms matrilinéaires et patronymiques, les clans de Glimdwarrow et les exemples de pseudonymes. [`races.json`](../../../src/data/races.json) · `NADJ 15 l.63`, `NADJ 15 l.66`, `NADJ 15 l.70-72`
+- **Forme** — prénom et nom de clan, ou usage local pour un gnome intégré à une autre culture. Le nom de clan peut être remplacé par un pseudonyme. `NADJ 51 l.55-72`
+- **Banque de tirage** — les exemples de prénoms matrilinéaires et patronymiques, les clans de Glimdwarrow et les exemples de pseudonymes. [`races.json`](../../../src/data/races.json) · `NADJ 51 l.63`, `NADJ 51 l.66`, `NADJ 51 l.70-72`
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecreationnoms-gnomes-prenoms-clans-et-pseudonymes)
 
@@ -1138,9 +1138,9 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 
 
 
-- **Nom reiklander** — « N'hésitez pas à suivre les directives pour un nom humain (Reiklander) » (`ADE II 02 l.327`). En création, ce choix tire dans la banque humaine au sexe du personnage.
-- **Nom traditionnel** — « Pour générer un nom d'ogre, utilisez les deux tableaux de la page suivante et combinez les deux composantes. » (`ADE II 02 l.331`) Deux tirages indépendants, une racine et une terminaison accolées. Les deux listes de `races.json` suivent les faces 01 à 99 puis 00. Tables : `ADE II 02 l.334-357` (1re partie), `ADE II 02 l.361-382` (2e partie).
-- **Exemple** — Tergarthash Gutrend (`ADE II 02 l.323`). La racine 65 et la terminaison 19 donnent Tergarthash. Les titres et noms de clan relèvent de leur usage propre (`ADE II 02 l.384-390`).
+- **Nom reiklander** — « N'hésitez pas à suivre les directives pour un nom humain (Reiklander) » (`ADE II 08 l.226`). En création, ce choix tire dans la banque humaine au sexe du personnage.
+- **Nom traditionnel** — « Pour générer un nom d'ogre, utilisez les deux tableaux de la page suivante et combinez les deux composantes. » (`ADE II 08 l.230`) Deux tirages indépendants, une racine et une terminaison accolées. Les deux listes de `races.json` suivent les faces 01 à 99 puis 00. Tables : `ADE II 08 l.233-256` (1re partie), `ADE II 08 l.260-281` (2e partie).
+- **Exemple** — Tergarthash Gutrend (`ADE II 08 l.222`). La racine 65 et la terminaison 19 donnent Tergarthash. Les titres et noms de clan relèvent de leur usage propre (`ADE II 08 l.283-289`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecreationnoms-ogres-nom-traditionnel-ou-reiklander)
 
@@ -1152,7 +1152,7 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 
 #### 2. Carrière › Les Carrières des suppléments
 
-Ces Carrières se choisissent à la création, ou prennent la place de celle que tu as tirée : (ADE I 07 l.5)
+Ces Carrières se choisissent à la création, ou prennent la place de celle que tu as tirée : (ADE I 40 l.5)
 
 | Tu as tiré | Tu peux prendre | Pour |
 |---|---|---|
@@ -1161,14 +1161,14 @@ Ces Carrières se choisissent à la création, ou prennent la place de celle que
 | Messager | Patrouilleur des karak | un nain |
 | Chasseur de primes | Rôdeur fantôme | un elfe sylvain |
 
-(ADE I 07 l.11, ADE I 07 l.15, ADE I 07 l.19, ADE I 07 l.23)
+(ADE I 40 l.11, ADE I 40 l.15, ADE I 40 l.19, ADE I 40 l.23)
 
 ### Preuves
 
 
 
 
-Source : **Les Archives de l'Empire vol. 1**, Annexe I, pages PDF 88–92 (`ADE I ANNEXE I l.1-80`).
+Source : **Les Archives de l'Empire vol. 1**, Annexe I, pages PDF 88–92 (`ADE I ANNEXE I ADE I 40 l.3-76`).
 
 Quatre nouvelles Carrières disponibles à la création par remplacement d'un résultat aléatoire du tableau LDB :
 
@@ -1179,7 +1179,7 @@ Quatre nouvelles Carrières disponibles à la création par remplacement d'un r�
 | Patrouilleur des Karak | Nain | Messager |
 | Rôdeur Fantôme | Elfe sylvain | Chasseur de primes |
 
-Ces Carrières peuvent aussi être choisies librement à la création. `ADE I ANNEXE I l.6-21`
+Ces Carrières peuvent aussi être choisies librement à la création. `ADE I ANNEXE I ADE I 40 l.6-21`
 
 ---
 
@@ -1189,7 +1189,7 @@ Ces Carrières peuvent aussi être choisies librement à la création. `ADE I AN
 
 #### 2. Carrière › Les Carrières des suppléments
 
-Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100 pour voir si une autre prend sa place, ou garder la première : (AA 02 l.109, AA 02 l.111)
+Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100 pour voir si une autre prend sa place, ou garder la première : (AA 10 l.5, AA 10 l.7)
 
 | Tu as tiré | Second jet |
 |---|---|
@@ -1201,11 +1201,11 @@ Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100 pour voir si une 
 | Érudit | 01–85 Érudit, 86–00 Cartographe |
 | Ingénieur | 01–75 Ingénieur, 76–00 Artilleur |
 
-(AA 02 l.117-128)
+(AA 10 l.13-24)
 
-Un Tiléen peut aussi prendre, sans relancer : cavalier léger au lieu de cavalier, piquier au lieu de soldat, prêtre de Myrmidia au lieu de prêtre guerrier, nonne ou prêtre de Myrmidia, Morr, Verena, Shallya ou Ranald au lieu de flagellant. (AA 05 l.135-140)
+Un Tiléen peut aussi prendre, sans relancer : cavalier léger au lieu de cavalier, piquier au lieu de soldat, prêtre de Myrmidia au lieu de prêtre guerrier, nonne ou prêtre de Myrmidia, Morr, Verena, Shallya ou Ranald au lieu de flagellant. (AA 24 l.23-28)
 
-Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la première : (VDM 03 l.17, VDM 03 l.19)
+Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la première : (VDM 14 l.17, VDM 14 l.19)
 
 | Tu as tiré | Second jet |
 |---|---|
@@ -1214,7 +1214,7 @@ Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la pre
 | Garde | 01–15 Bedeau, 16–00 Garde |
 | Mystique | 01–10 Devin, 11–00 Mystique |
 
-(VDM 03 l.23-31)
+(VDM 14 l.23-31)
 
 ### Preuves
 
@@ -1222,17 +1222,17 @@ Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la pre
 
 
 > « Plusieurs nouvelles Carrières sont proposées dans ce livre. Si vous utilisez les tableaux de Carrières aléatoires des pages 30-31 de **WFJDR** pour générer une Carrière, reportez-vous au tableau suivant pour voir si la Carrière générée offre d'autres options. Si c'est le cas, relancez le dé pour voir si l'une des Carrières de cet ouvrage s'applique à la place. »
-> — `AA 02 l.109`
+> — `AA 10 l.5`
 
 > « Un Joueur peut toujours choisir de conserver la première Carrière générée, donc s'il génère un Colporteur, il peut décider d'en rester là. Mais, il peut aussi tenter de voir s'il peut devenir un suiveur de camp. En outre, les Carrières sont toutes communes à l'Empire, et les joueurs peuvent y accéder en fonction de leur expérience et des circonstances. »
-> — `AA 02 l.111`
+> — `AA 10 l.7`
 
 > « *Exemple : Gerd Braun est un Personnage généré aléatoirement. Lors de son jet de Carrière, Gerd obtient un 98, ce qui signifie qu'il est Soldat. Gerd décide de relancer le dé pour voir de quel type. Son deuxième jet est de 47, donc Gerd est un archer.* »
-> — `AA 02 l.113`
+> — `AA 10 l.9`
 
 ### Jet optionnel d'AA (verbatim)
 
-`AA 02 l.115-128`
+`AA 10 l.11-24`
 
 | Carrière | Jet optionnel |
 |----------|---------------|
@@ -1252,14 +1252,14 @@ Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la pre
 > - Un cavalier peut choisir d'être plutôt un cavalier léger.
 > - Un soldat peut choisir d'être plutôt un piquier.
 > - Un prêtre guerrier peut choisir d'être plutôt un prêtre de Myrmidia. »
-> — `AA 05 l.135-140`
+> — `AA 24 l.23-28`
 
 ### Second lancer du VDM (verbatim)
 
 > « Si vous vous servez du tableau des Carrières aléatoires de **WFJDR** (pages 30–31) pour en choisir une, référez-vous au tableau ci-dessous pour voir si elle peut donner lieu à plus d'options. Si c'est le cas, lancez à nouveau les dés pour voir si celles de ce livre s'appliquent à la place. »
-> — `VDM 03 l.17`
+> — `VDM 14 l.17`
 
-`VDM 03 l.23-31`
+`VDM 14 l.23-31`
 
 | Carrière existante | Second lancer |
 |--------------------|---------------|
@@ -1268,7 +1268,7 @@ Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la pre
 | Garde | 01–15 : Bedeau ; 16–00 : Garde |
 | Mystique | 01–10 : Devin ; 11–00 : Mystique |
 
-**Portée :** les « tableaux des pages 30-31 » sont les colonnes Humain, Nain, Halfling, Haut Elfe et Elfe sylvain du [Tableau des Classes et Carrières aléatoires](#tableau-des-classes-et-carrières-aléatoires-verbatim) (portions Côtiers comprises, `MDG 09 l.9`). Les colonnes Middenheimer, Middenlander et Nordlander les reçoivent en valeur maison (`AA 02 l.111` ; « Globalement, les Middenlanders ont le même type d'occupation que les Reiklanders » `Middenheim 09 l.51` ; #3908) ; la table norse (`MDG 07 l.271-303`), distincte, non.
+**Portée :** les « tableaux des pages 30-31 » sont les colonnes Humain, Nain, Halfling, Haut Elfe et Elfe sylvain du [Tableau des Classes et Carrières aléatoires](#tableau-des-classes-et-carrières-aléatoires-verbatim) (portions Côtiers comprises, `MDG 39 l.9`). Les colonnes Middenheimer, Middenlander et Nordlander les reçoivent en valeur maison (`AA 10 l.7` ; « Globalement, les Middenlanders ont le même type d'occupation que les Reiklanders » `Middenheim 54 l.5` ; #3908) ; la table norse (`MDG 35 l.11-43`), distincte, non.
 
 ---
 
@@ -1308,7 +1308,7 @@ Table : effectTables/emploi-pourquoi
 
 Aucune de ces tables ne porte de règle chiffrée. Un lien peut aussi unir un Personnage et un PNJ (`GMB 36 l.156`).
 
-**Lecture du jeu** : sous la règle optionnelle « Caractères et liens tirés au sort », éteinte par défaut, un héros tire son trait et sa manie, puis un lien avec un compagnon, et peut les retirer ; sa Motivation et ses Ambitions restent celles qu'il choisit (`LDB 05 l.431-443`, `LDB 05 l.793-841`). Un PNJ de l'Empire tiré au sort reçoit les quatre : son trait et sa manie se lisent sur sa fiche, sa Motivation et son ambition au seul meneur. Un emploi se pose en objectif.
+**Lecture du jeu** : sous la règle optionnelle « Caractères et liens tirés au sort », éteinte par défaut, un héros tire son trait et sa manie, puis un lien avec un compagnon, et peut les retirer ; sa Motivation et ses Ambitions restent celles qu'il choisit (`LDB 06 l.115-127`, `LDB 06 l.475-523`). Un PNJ de l'Empire tiré au sort reçoit les quatre : son trait et sa manie se lisent sur sa fiche, sa Motivation et son ambition au seul meneur. Un emploi se pose en objectif.
 
 **Sources RAW** : `GMB 36 l.47-152`, `GMB 36 l.154-209`, `GMI 01 l.38-64`.
 
@@ -1328,13 +1328,13 @@ Table : effectTables/tableau-des-destinees
 
 ### Preuves
 
-Cent Destinées d'exemple au d100, pour le Talent Destinée (`GMB 36 l.268-373`). Le Talent laisse la prédiction à l'accord du joueur et du MJ ; une mort qui y correspond laisse au prochain Personnage la moitié des PX du défunt (`LDB 10 l.315`).
+Cent Destinées d'exemple au d100, pour le Talent Destinée (`GMB 36 l.268-373`). Le Talent laisse la prédiction à l'accord du joueur et du MJ ; une mort qui y correspond laisse au prochain Personnage la moitié des PX du défunt (`LDB 10 l.313`).
 
 > « The following is a list of 100 example Doomings to be used with the Doomed Talent. » — GMB 36 l.270
 
 **Lecture du jeu** : le héros écrit sa prédiction ou la tire, une seule fois ; la Destinée que nomme son Talent est déjà la sienne.
 
-**Sources RAW** : `GMB 36 l.268-373`, `LDB 10 l.315`.
+**Sources RAW** : `GMB 36 l.268-373`, `LDB 10 l.313`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecreationdestinees-d-exemple-gmb)
 
@@ -1409,29 +1409,29 @@ Les compagnons de campagne et *Le Zoo impérial* impriment des Personnages prêt
 
 | Prétiré | Fiche | Apparence et personnalité | Historique | Secrets |
 |---|---|---|---|---|
-| Harbull Piedvelu | `EDOC 16 l.421` | `EDOC 16 l.540` | `EDOC 16 l.546` | `EDOC 16 l.552` |
-| Werner Murrmann | `EDOC 16 l.568` | `EDOC 16 l.683` | `EDOC 16 l.691` | `EDOC 16 l.697` |
-| Wanda Weltschmertz | `EDOC 16 l.713` | `EDOC 16 l.824` | `EDOC 16 l.830` | `EDOC 16 l.834` |
-| Johann « Dam'de nage » Dassbüt | `EDOC 16 l.854` | `EDOC 16 l.971` | `EDOC 16 l.979` | `EDOC 16 l.985` |
-| Malmir Giluviel | `EDOC 16 l.1001` | `EDOC 16 l.1119` | `EDOC 16 l.1127` | `EDOC 16 l.1135` |
-| Kirsten Krank | `EDOC 16 l.1151` | `EDOC 16 l.1263` | `EDOC 16 l.1275` | `EDOC 16 l.1283` |
-| Sigrid Sommerfeld | `MSRC 19 l.486` | `MSRC 19 l.610` | `MSRC 19 l.616` | `MSRC 19 l.620` |
+| Harbull Piedvelu | `EDOC 145 l.376` | `EDOC 145 l.496` | `EDOC 145 l.502` | `EDOC 145 l.508` |
+| Werner Murrmann | `EDOC 145 l.524` | `EDOC 145 l.639` | `EDOC 145 l.647` | `EDOC 145 l.653` |
+| Wanda Weltschmertz | `EDOC 145 l.669` | `EDOC 145 l.791` | `EDOC 145 l.797` | `EDOC 145 l.801` |
+| Johann « Dam'de nage » Dassbüt | `EDOC 145 l.821` | `EDOC 145 l.939` | `EDOC 145 l.947` | `EDOC 145 l.953` |
+| Malmir Giluviel | `EDOC 145 l.969` | `EDOC 145 l.1102` | `EDOC 145 l.1110` | `EDOC 145 l.1118` |
+| Kirsten Krank | `EDOC 145 l.1134` | `EDOC 145 l.1259` | `EDOC 145 l.1269` | `EDOC 145 l.1275` |
+| Sigrid Sommerfeld | `MSRC 72 l.257` | `MSRC 72 l.373` | `MSRC 72 l.379` | `MSRC 72 l.383` |
 | Erina Eberhauer | `PDTP 01 l.3` | `PDTP 01 l.157` | `PDTP 01 l.163` | `PDTP 01 l.167` |
 | Golthog | `PDTP 01 l.204` | `PDTP 01 l.355` | `PDTP 01 l.361` | `PDTP 01 l.367` |
-| Erich Massenbach | `ZI 14 l.55` | `ZI 14 l.174` | `ZI 14 l.174` | `ZI 14 l.196` |
-| Jorunn Gromsdottir | `ZI 14 l.213` | `ZI 14 l.345` | `ZI 14 l.351` | `ZI 14 l.355` |
-| Lynathryn Chantenuit | `ZI 14 l.372` | `ZI 14 l.474` | `ZI 14 l.480` | `ZI 14 l.494` |
-| Theodosius Schreiber | `ZI 14 l.511` | `ZI 14 l.644` | `ZI 14 l.650` | `ZI 14 l.662` |
-| Vasya Ghorshkov | `ZI 14 l.678` | `ZI 14 l.788` | `ZI 14 l.794` | `ZI 14 l.798` |
-| Kistiane Brockdorf | `ZI 14 l.819` | `ZI 14 l.936` | `ZI 14 l.942` | `ZI 14 l.946` |
+| Erich Massenbach | `ZI 52 l.3` | `ZI 52 l.124` | `ZI 52 l.124` | `ZI 52 l.146` |
+| Jorunn Gromsdottir | `ZI 52 l.162` | `ZI 52 l.294` | `ZI 52 l.300` | `ZI 52 l.304` |
+| Lynathryn Chantenuit | `ZI 52 l.320` | `ZI 52 l.430` | `ZI 52 l.436` | `ZI 52 l.450` |
+| Theodosius Schreiber | `ZI 52 l.466` | `ZI 52 l.598` | `ZI 52 l.604` | `ZI 52 l.616` |
+| Vasya Ghorshkov | `ZI 52 l.631` | `ZI 52 l.744` | `ZI 52 l.750` | `ZI 52 l.754` |
+| Kistiane Brockdorf | `ZI 52 l.766` | `ZI 52 l.881` | `ZI 52 l.887` | `ZI 52 l.891` |
 
-Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 16 l.490`, Musicien (Mandoline) `EDOC 16 l.1069`, Savoir (Ostermark) `ZI 14 l.737`.
+Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 145 l.448`, Musicien (Mandoline) `EDOC 145 l.1040`, Savoir (Ostermark) `ZI 52 l.694`.
 
-**Statut du niveau atteint et Richesse de départ.** Les prétirés du *Zoo impérial* sont au niveau 2 de leur carrière (1000 PX dépensés), et leur Richesse de départ se tire au Statut de ce niveau, au barème de la création (`LDB 05 l.578-583`) : Erich Massenbach, Artiste, Argent 3, 3d10 pistoles d'argent (`ZI 14 l.57-62`, `ZI 14 l.97-99`) ; Jorunn Gromsdottir, Apothicaire, Argent 1, 1d10 pistoles (`ZI 14 l.217-219`, `ZI 14 l.263`) ; Lynathryn Chantenuit, Chasseur, Bronze 4, 8d10 sous de cuivre (`ZI 14 l.376-378`, `ZI 14 l.417`) ; Theodosius Schreiber, Érudit, Argent 2, 2d10 pistoles d'argent (`ZI 14 l.513-515`, `ZI 14 l.610`).
+**Statut du niveau atteint et Richesse de départ.** Les prétirés du *Zoo impérial* sont au niveau 2 de leur carrière (1000 PX dépensés), et leur Richesse de départ se tire au Statut de ce niveau, au barème de la création (`LDB 06 l.262-267`) : Erich Massenbach, Artiste, Argent 3, 3d10 pistoles d'argent (`ZI 52 l.5-9`, `ZI 52 l.48-50`) ; Jorunn Gromsdottir, Apothicaire, Argent 1, 1d10 pistoles (`ZI 52 l.166-168`, `ZI 52 l.215`) ; Lynathryn Chantenuit, Chasseur, Bronze 4, 8d10 sous de cuivre (`ZI 52 l.324-326`, `ZI 52 l.367`) ; Theodosius Schreiber, Érudit, Argent 2, 2d10 pistoles d'argent (`ZI 52 l.468-470`, `ZI 52 l.565`).
 
 ### Jeu sans MJ (règle 7) — entrée d'un héros au niveau N
 
-Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint, comme celle des prétirés ci-dessus ; ses possessions sont celles de la création au niveau 1 seulement, sans dotation des niveaux suivants (même arbitrage). Précision du 2026-12-02, verbatim au ticket #5601 : « Pour niveau N, sa corresponds aussi avec l'équipement attendu par son plan » : entré au-delà du niveau 1, une fois ses PX dépensés et le niveau atteint, le héros reçoit et porte l'équipement que le plan de carrière de son archétype attend à ce niveau et qu'il ne possède pas (`equiperDuPlan`), ses dotations d'initialisation remises d'abord ; entré au niveau 1, il ne reçoit que les objets de sa création (`LDB 05 l.572`) ; les dotations des niveaux suivants restent hors de ses possessions de création. Code : `porterAuNiveau`, `equiperDuPlan` et `planDuNiveau`, guidé par le plan de carrière de l'archétype (`planDe`, `src/data/plans-de-carriere.json`, valeur maison, #5600) (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
+Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint, comme celle des prétirés ci-dessus ; ses possessions sont celles de la création au niveau 1 seulement, sans dotation des niveaux suivants (même arbitrage). Précision du 2026-12-02, verbatim au ticket #5601 : « Pour niveau N, sa corresponds aussi avec l'équipement attendu par son plan » : entré au-delà du niveau 1, une fois ses PX dépensés et le niveau atteint, le héros reçoit et porte l'équipement que le plan de carrière de son archétype attend à ce niveau et qu'il ne possède pas (`equiperDuPlan`), ses dotations d'initialisation remises d'abord ; entré au niveau 1, il ne reçoit que les objets de sa création (`LDB 06 l.256`) ; les dotations des niveaux suivants restent hors de ses possessions de création. Code : `porterAuNiveau`, `equiperDuPlan` et `planDuNiveau`, guidé par le plan de carrière de l'archétype (`planDe`, `src/data/plans-de-carriere.json`, valeur maison, #5600) (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
 
 ---
 
@@ -1441,23 +1441,23 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 |----------|--------|
 | `LDB 04 l.XX` | Livre de Base VF corrigé, chapitre 04 (Les pouvoirs en place) |
 | `LDB 05 l.XX` | Livre de Base VF corrigé, chapitre 05 (Humains (Reiklanders)) |
-| `LDB 10 l.715` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
-| `Middenheim ANNEXE II l.XX` | Middenheim la Cité du Loup Blanc, Annexe II |
+| `LDB 10 l.711` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
+| `MCLB 53` à `MCLB 59` | Middenheim la Cité du Loup Blanc, Annexe II |
 | `ADE I ANNEXE I l.XX` | Archives de l'Empire vol. 1, Annexe I |
-| `ADE II 09 l.XX` | Les Archives de l’Empire vol. 2, chapitre 09 — Annexe I |
+| `ADE II 30 l.XX` à `ADE II 34 l.XX` | Les Archives de l’Empire vol. 2 — Annexe I |
 | `DPG 22 l.XX` | *Dwarf Player's Guide* (VO), chapitre 22 — *Grudges* |
-| `ADE II 02 l.XX` | Les Archives de l’Empire vol. 2, chapitre 02 — Les ogres |
-| `NADJ 15 l.XX` | Nuits agitées et dures journées, chapitre 15 — Gnomes |
-| `AA 02 l.XX` | Aux Armes, chapitre 02 — Introduction |
-| `AA 05 l.XX` | Aux Armes, chapitre 05 — La Tilée et les personnages tiléens |
-| `VDM 03 l.XX` | Les Vents de Magie, chapitre 03 — Travaux arcaniques |
+| `ADE II 07 l.XX` à `ADE II 16 l.XX` | Les Archives de l’Empire vol. 2 — Les ogres |
+| `NADJ 51 l.XX` à `NADJ 53 l.XX` | Nuits agitées et dures journées — Gnomes |
+| `AA 03 l.XX` à `AA 10 l.XX` | Aux Armes — Introduction |
+| `AA 22 l.XX` à `AA 25 l.XX` | Aux Armes — La Tilée et les personnages tiléens |
+| `VDM 14 l.XX` à `VDM 21 l.XX` | Les Vents de Magie — Travaux arcaniques |
 | `DPG 19 l.XX` | Dwarf Player's Guide, chapitre 19 — origines naines |
 | `HEPG 19 l.XX` | High Elf Player's Guide, chapitre 19 — Blood of Aenarion |
 | `HEPG 20 l.XX` | High Elf Player's Guide, chapitre 20 — Elders of the Asur |
-| `EDOC 16 l.XX` | L'Ennemi dans l'Ombre — Compagnon, chapitre 12 — prétirés |
-| `MSRC 19 l.XX` | Mort sur le Reik — Compagnon, chapitre 17 — prétiré |
+| `EDOC 125 l.XX` à `EDOC 145 l.XX` | L'Ennemi dans l'Ombre — Compagnon — prétirés |
+| `MSRC 67 l.XX` à `MSRC 72 l.XX` | Mort sur le Reik — Compagnon — prétiré |
 | `PDTP 01 l.XX` | Le Pouvoir derrière le Trône — Prétirés |
-| `ZI 14 l.XX` | Le Zoo impérial, Expéditions prévues — prétirés |
+| `ZI 51 l.XX` à `ZI 53 l.XX` | Le Zoo impérial, Expéditions prévues — prétirés |
 
 ---
 
@@ -1478,18 +1478,18 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 |-----------|----------------|
 | Tirage espèce d100 / +20 PX | `src/engine/creation.ts l.31, 62` — `LDB 04 l.91/93` |
 | Tirage carrière d100 / +50/+25 PX | `src/engine/creation.ts l.32-33, 74` — `LDB 05 l.210-211` |
-| Tirage 2d10 Caractéristiques / +50/+25 PX | `src/engine/creation.ts l.34-35` · `src/engine/character.ts l.315` — `LDB 05 l.337-385` |
+| Tirage 2d10 Caractéristiques / +50/+25 PX | `src/engine/creation.ts l.34-35` · `src/engine/character.ts l.315` — `LDB 06 l.21-69` |
 | Profils d'espèce (bonus de Caractéristique) | `src/data/species.json` |
 | Blessures = BF+(2×BE)+BFM | `src/engine/characteristics.ts` |
-| Richesse initiale (Bronze/Argent/Or × Standing) | `src/engine/creation.ts l.11, 102` — `LDB 05 l.578-583` |
-| Âge par espèce (15+d10 / 15+10d10 / …) | `src/engine/creation.ts l.109` — `LDB 05 l.705-711` |
-| Taille par espèce (145+5d10 cm / …) | `src/engine/creation.ts l.114` — `LDB 05 l.728` |
-| Taille des humains, un dé en plus sur un 10 (règle optionnelle `creation-taille-au-de-en-plus`) | `src/data/races.json` (`taille.deEnPlus`) · `src/engine/creation.ts` (`seLanceUnAUn`, `desDuTrait`) — `LDB 05 l.724` |
-| Couleur des yeux (choix ou 2d10, deux lancers chez les elfes) | `src/engine/creation.ts` · `src/noyau/creation/brouillon.ts` — `LDB 05 l.703, l.716, l.742-754` |
-| Couleur des cheveux (2d10, table par espèce) | `src/engine/creation.ts l.124` — `LDB 05 l.756-768` |
-| 5 Augmentations gratuites sur 3 Caractéristiques de carrière | `src/engine/character.ts l.256, 263` — `LDB 05 l.459/463` |
+| Richesse initiale (Bronze/Argent/Or × Standing) | `src/engine/creation.ts l.11, 102` — `LDB 06 l.262-267` |
+| Âge par espèce (15+d10 / 15+10d10 / …) | `src/engine/creation.ts l.109` — `LDB 06 l.389-395` |
+| Taille par espèce (145+5d10 cm / …) | `src/engine/creation.ts l.114` — `LDB 06 l.412` |
+| Taille des humains, un dé en plus sur un 10 (règle optionnelle `creation-taille-au-de-en-plus`) | `src/data/races.json` (`taille.deEnPlus`) · `src/engine/creation.ts` (`seLanceUnAUn`, `desDuTrait`) — `LDB 06 l.408` |
+| Couleur des yeux (choix ou 2d10, deux lancers chez les elfes) | `src/engine/creation.ts` · `src/noyau/creation/brouillon.ts` — `LDB 06 l.387, l.400, l.426-438` |
+| Couleur des cheveux (2d10, table par espèce) | `src/engine/creation.ts l.124` — `LDB 06 l.440-452` |
+| 5 Augmentations gratuites sur 3 Caractéristiques de carrière | `src/engine/character.ts l.256, 263` — `LDB 06 l.143/147` |
 | 40 Augmentations de Compétences de carrière (max 10 / Comp.) | `src/engine/character.ts` (`CAREER_SKILL_ADVANCES`) · `src/noyau/creation/brouillon.ts` |
-| Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`choixDeSortsDuBrouillon`) — `LDB 10 l.715` |
+| Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`choixDeSortsDuBrouillon`) — `LDB 10 l.711` |
 | Compétences/Talents des Races LDB | `src/data/species.json` |
 
 ---
@@ -1506,7 +1506,7 @@ Table : especes/humains-reiklander
 
 Table : carrieresAleatoires/humain <!-- 4e -->
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 4e -->
 
 Table : carrieresAleatoires/cotiers-humain <!-- 4e -->
 
@@ -1586,15 +1586,15 @@ Table : carrieresAleatoires/cotiers-humain <!-- 4e -->
 
 #### Création › Nom
 
-Un prénom et un nom de famille. Le nom vient souvent d'un métier (Bauer, fermier ; Schmidt, forgeron), d'un trait (Stark, fort ; Lang, grand) ou du lieu de naissance (d'Auerswald). Un noble ajoute « von » et sa terre. (LDB 05 l.596, LDB 05 l.605, LDB 05 l.607)
+Un prénom et un nom de famille. Le nom vient souvent d'un métier (Bauer, fermier ; Schmidt, forgeron), d'un trait (Stark, fort ; Lang, grand) ou du lieu de naissance (d'Auerswald). Un noble ajoute « von » et sa terre. (LDB 06 l.280, LDB 06 l.289, LDB 06 l.291)
 
-**Prénoms du Reikland** : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Werther, Willelma, Wilryn. (LDB 05 l.598)
+**Prénoms du Reikland** : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Werther, Willelma, Wilryn. (LDB 06 l.282)
 
 #### Création › Âge et apparence
 
-- **Âge** : 15 + 1d10 ans. (LDB 05 l.709-711)
-- **Taille** : 145 cm + 5d10, et chaque 10 ajoute un dé. (LDB 05 l.724, LDB 05 l.726-728)
-- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 05 l.703)
+- **Âge** : 15 + 1d10 ans. (LDB 06 l.393-395)
+- **Taille** : 145 cm + 5d10, et chaque 10 ajoute un dé. (LDB 06 l.408, LDB 06 l.410-412)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 06 l.387)
 
 | 2d10 | Yeux | Cheveux |
 |---|---|---|
@@ -1609,14 +1609,14 @@ Un prénom et un nom de famille. Le nom vient souvent d'un métier (Bauer, fermi
 | 19 | Marron foncé | Roux |
 | 20 | Noir | Gris |
 
-(LDB 05 l.744-754, LDB 05 l.758-768)
+(LDB 06 l.428-438, LDB 06 l.442-452)
 
 #### Origines › Tiléen
 
 Table : especes/humains-tileens
 
-- **De Luccini** : tu peux échanger un Talent de départ contre *Destinée*. (AA 05 l.120)
-- **Né dans l'Empire** : un humain du Reikland, avec Langue (Tiléen) à la place de Langue (Wastelander). (AA 05 l.126)
+- **De Luccini** : tu peux échanger un Talent de départ contre *Destinée*. (AA 24 l.9)
+- **Né dans l'Empire** : un humain du Reikland, avec Langue (Tiléen) à la place de Langue (Wastelander). (AA 24 l.15)
 
 #### Origines › Altdorf, rive sud
 
@@ -1650,7 +1650,7 @@ Beaucoup de nains ont la Psychologie **Animosité (elfes)**. Le groupe peut s'en
 
 Table : carrieresAleatoires/nain <!-- 4e -->
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 4e -->
 
 Table : carrieresAleatoires/cotiers-nain <!-- 4e -->
 
@@ -1713,15 +1713,15 @@ Table : carrieresAleatoires/cotiers-nain <!-- 4e -->
 
 #### Création › Nom
 
-Un prénom court (Alrik, Bronda, Fenna, Gottri, Snorri), un nom de famille et un nom de clan. Le nom de famille est celui d'un parent suivi de **–sson** (fils), **–sdottir** (fille), **–snev** (neveu) ou **–sniz** (nièce) : Ariksson, Grunnasdottir. Un surnom mérité le remplace : Porte-hache, Barbe fourchue. (LDB 05 l.611, LDB 05 l.617, LDB 05 l.623-633, LDB 05 l.635, LDB 05 l.637)
+Un prénom court (Alrik, Bronda, Fenna, Gottri, Snorri), un nom de famille et un nom de clan. Le nom de famille est celui d'un parent suivi de **–sson** (fils), **–sdottir** (fille), **–snev** (neveu) ou **–sniz** (nièce) : Ariksson, Grunnasdottir. Un surnom mérité le remplace : Porte-hache, Barbe fourchue. (LDB 06 l.295, LDB 06 l.301, LDB 06 l.307-317, LDB 06 l.319, LDB 06 l.321)
 
-**Clans nains du Reikland** : Ardrungan, Bryntok, Gazani, Gromheld, Harrazling, Unboki. **Des Montagnes Grises** : Dokkintroll, Ganvalgger, Kvitang, Thrungtak, Wyrgrinti, Zankonk. (LDB 05 l.643, LDB 05 l.645)
+**Clans nains du Reikland** : Ardrungan, Bryntok, Gazani, Gromheld, Harrazling, Unboki. **Des Montagnes Grises** : Dokkintroll, Ganvalgger, Kvitang, Thrungtak, Wyrgrinti, Zankonk. (LDB 06 l.327, LDB 06 l.329)
 
 #### Création › Âge et apparence
 
-- **Âge** : 15 + 10d10 ans. (LDB 05 l.709-711)
-- **Taille** : 130 cm + 3d10. (LDB 05 l.726-728)
-- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 05 l.703)
+- **Âge** : 15 + 10d10 ans. (LDB 06 l.393-395)
+- **Taille** : 130 cm + 3d10. (LDB 06 l.410-412)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 06 l.387)
 
 | 2d10 | Yeux | Cheveux |
 |---|---|---|
@@ -1736,7 +1736,7 @@ Un prénom court (Alrik, Bronda, Fenna, Gottri, Snorri), un nom de famille et un
 | 19 | Cuivre | Brun roux |
 | 20 | Or | Noir |
 
-(LDB 05 l.744-754, LDB 05 l.758-768)
+(LDB 06 l.428-438, LDB 06 l.442-452)
 
 ---
 
@@ -1752,7 +1752,7 @@ Table : especes/halflings
 
 Table : carrieresAleatoires/halfling <!-- 4e -->
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 4e -->
 
 Table : carrieresAleatoires/cotiers-halfling <!-- 4e -->
 
@@ -1815,13 +1815,13 @@ Table : carrieresAleatoires/cotiers-halfling <!-- 4e -->
 
 #### Création › Nom
 
-Un prénom long et son diminutif (Esméralda, Esme ; Theodosius, Theo), et un nom de clan : Branche-de-frêne, Biscuit-au-gingembre, Pied-de-foin, Pied-court, Boule-d'épines. (LDB 05 l.683, LDB 05 l.687, LDB 05 l.691, LDB 05 l.699)
+Un prénom long et son diminutif (Esméralda, Esme ; Theodosius, Theo), et un nom de clan : Branche-de-frêne, Biscuit-au-gingembre, Pied-de-foin, Pied-court, Boule-d'épines. (LDB 06 l.367, LDB 06 l.371, LDB 06 l.375, LDB 06 l.383)
 
 #### Création › Âge et apparence
 
-- **Âge** : 15 + 5d10 ans. (LDB 05 l.709-711)
-- **Taille** : 90 cm + 2d10. (LDB 05 l.726-728)
-- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 05 l.703)
+- **Âge** : 15 + 5d10 ans. (LDB 06 l.393-395)
+- **Taille** : 90 cm + 2d10. (LDB 06 l.410-412)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (LDB 06 l.387)
 
 | 2d10 | Yeux | Cheveux |
 |---|---|---|
@@ -1836,13 +1836,13 @@ Un prénom long et son diminutif (Esméralda, Esme ; Theodosius, Theo), et un no
 | 19 | Marron foncé | Chocolat |
 | 20 | Marron foncé | Réglisse |
 
-(LDB 05 l.744-754, LDB 05 l.758-768)
+(LDB 06 l.428-438, LDB 06 l.442-452)
 
 #### Clans › Venir d'un clan <!-- option: Venir d'un clan halfling -->
 
-Garde sept Compétences de halfling et prends-en quatre à ton clan. Le Talent de ton clan remplace un Talent aléatoire. (ADE I 02 l.257, ADE I 02 l.259, ADE I 02 l.261)
+Garde sept Compétences de halfling et prends-en quatre à ton clan. Le Talent de ton clan remplace un Talent aléatoire. (ADE I 15 l.228, ADE I 15 l.230, ADE I 15 l.232)
 
-Les listes qui suivent sont déjà complètes. (ADE I 02 l.257)
+Les listes qui suivent sont déjà complètes. (ADE I 15 l.228)
 
 #### Clans › Cendreplaine
 
@@ -1906,7 +1906,7 @@ Table : especes/hauts-elfes
 
 Table : carrieresAleatoires/haut-elfe <!-- 4e -->
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 4e -->
 
 Table : carrieresAleatoires/cotiers-haut-elfe <!-- 4e -->
 
@@ -1960,9 +1960,9 @@ Table : carrieresAleatoires/cotiers-haut-elfe <!-- 4e -->
 
 #### Création › Nom
 
-**Un prénom, puis une épithète** : Lande de braises, Cœur d'écume, Bruine d'argent. (LDB 05 l.649, LDB 05 l.653, LDB 05 l.657, LDB 05 l.677, LDB 05 l.679)
+**Un prénom, puis une épithète** : Lande de braises, Cœur d'écume, Bruine d'argent. (LDB 06 l.333, LDB 06 l.337, LDB 06 l.341, LDB 06 l.361, LDB 06 l.363)
 
-**Prénom à tirer** : assemble un début, un milieu si tu veux, et une fin. (LDB 05 l.662)
+**Prénom à tirer** : assemble un début, un milieu si tu veux, et une fin. (LDB 06 l.346)
 
 | 1d10 | Début | Milieu | Fin |
 |---|---|---|---|
@@ -1977,13 +1977,13 @@ Table : carrieresAleatoires/cotiers-haut-elfe <!-- 4e -->
 | 9 | Mor | sor | ric |
 | 10 | Ullia | than | wing |
 
-(LDB 05 l.664-675)
+(LDB 06 l.348-359)
 
 #### Création › Âge et apparence
 
-- **Âge** : 30 + 10d10 ans. (LDB 05 l.709-711)
-- **Taille** : 180 cm + 2d10. (LDB 05 l.726-728)
-- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. Un elfe lance deux fois pour ses yeux : ils ont deux couleurs. (LDB 05 l.703, LDB 05 l.716)
+- **Âge** : 30 + 10d10 ans. (LDB 06 l.393-395)
+- **Taille** : 180 cm + 2d10. (LDB 06 l.410-412)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. Un elfe lance deux fois pour ses yeux : ils ont deux couleurs. (LDB 06 l.387, LDB 06 l.400)
 
 | 2d10 | Yeux | Cheveux |
 |---|---|---|
@@ -1998,7 +1998,7 @@ Table : carrieresAleatoires/cotiers-haut-elfe <!-- 4e -->
 | 19 | Citrine | Roux |
 | 20 | Or | Noir |
 
-(LDB 05 l.744-754, LDB 05 l.758-768)
+(LDB 06 l.428-438, LDB 06 l.442-452)
 
 ---
 
@@ -2014,7 +2014,7 @@ Table : especes/elfes-sylvains
 
 Table : carrieresAleatoires/elfe-sylvain <!-- 4e -->
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 4e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 4e -->
 
 Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 4e -->
 
@@ -2054,9 +2054,9 @@ Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 4e -->
 
 #### Création › Nom
 
-**Un prénom, puis une épithète** : Onde filante, Bras de saule, Coureur de vent. (LDB 05 l.649, LDB 05 l.653, LDB 05 l.657, LDB 05 l.677, LDB 05 l.679)
+**Un prénom, puis une épithète** : Onde filante, Bras de saule, Coureur de vent. (LDB 06 l.333, LDB 06 l.337, LDB 06 l.341, LDB 06 l.361, LDB 06 l.363)
 
-**Prénom à tirer** : assemble un début, un milieu si tu veux, et une fin. (LDB 05 l.662)
+**Prénom à tirer** : assemble un début, un milieu si tu veux, et une fin. (LDB 06 l.346)
 
 | 1d10 | Début | Milieu | Fin |
 |---|---|---|---|
@@ -2071,13 +2071,13 @@ Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 4e -->
 | 9 | Mor | sor | stra |
 | 10 | Ullia | than | wyth |
 
-(LDB 05 l.664-675)
+(LDB 06 l.348-359)
 
 #### Création › Âge et apparence
 
-- **Âge** : 30 + 10d10 ans. (LDB 05 l.709-711)
-- **Taille** : 180 cm + 2d10. (LDB 05 l.726-728)
-- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. Un elfe lance deux fois pour ses yeux : ils ont deux couleurs. (LDB 05 l.703, LDB 05 l.716)
+- **Âge** : 30 + 10d10 ans. (LDB 06 l.393-395)
+- **Taille** : 180 cm + 2d10. (LDB 06 l.410-412)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. Un elfe lance deux fois pour ses yeux : ils ont deux couleurs. (LDB 06 l.387, LDB 06 l.400)
 
 | 2d10 | Yeux | Cheveux |
 |---|---|---|
@@ -2092,7 +2092,7 @@ Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 4e -->
 | 19 | Châtain clair | Ébène |
 | 20 | Violet | Noir bleuté |
 
-(LDB 05 l.744-754, LDB 05 l.758-768)
+(LDB 06 l.428-438, LDB 06 l.442-452)
 
 #### Origines › Elfe du Nordland
 
@@ -2114,13 +2114,13 @@ Table : carrieresAleatoires/gnome
 
 #### Création › Nom
 
-Un prénom et le nom du clan de sa mère : Annearil, Frayne, Hawken, Landweth, Peddlar, Scantleburn, Thorne, Trethewey. Prénoms : Elowen, Kerra, Morwen, Tryfena ; Breward, Daveth, Nivet, Talan. (NADJ 15 l.57, NADJ 15 l.63, NADJ 15 l.66, NADJ 15 l.70, NADJ 15 l.72)
+Un prénom et le nom du clan de sa mère : Annearil, Frayne, Hawken, Landweth, Peddlar, Scantleburn, Thorne, Trethewey. Prénoms : Elowen, Kerra, Morwen, Tryfena ; Breward, Daveth, Nivet, Talan. (NADJ 51 l.57, NADJ 51 l.63, NADJ 51 l.66, NADJ 51 l.70, NADJ 51 l.72)
 
 #### Création › Âge et apparence
 
-- **Âge** : 20 + 10d10 ans. (NADJ 15 l.80)
-- **Taille** : 100 cm + 1d10 × 2,5 cm. (NADJ 15 l.112)
-- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (NADJ 15 l.86, NADJ 15 l.98)
+- **Âge** : 20 + 10d10 ans. (NADJ 51 l.80)
+- **Taille** : 100 cm + 1d10 × 2,5 cm. (NADJ 51 l.112)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (NADJ 51 l.86, NADJ 51 l.98)
 
 | 2d10 | Yeux |
 |---|---|
@@ -2135,7 +2135,7 @@ Un prénom et le nom du clan de sa mère : Annearil, Frayne, Hawken, Landweth, P
 | 19 | Brun foncé |
 | 20 | Violet |
 
-(NADJ 15 l.86-92)
+(NADJ 51 l.86-92)
 
 | 2d10 | Cheveux |
 |---|---|
@@ -2150,7 +2150,7 @@ Un prénom et le nom du clan de sa mère : Annearil, Frayne, Hawken, Landweth, P
 | 19 | Blond platine |
 | 20 | Blanc |
 
-(NADJ 15 l.98-104)
+(NADJ 51 l.98-104)
 
 ---
 
@@ -2162,7 +2162,7 @@ Un prénom et le nom du clan de sa mère : Annearil, Frayne, Hawken, Landweth, P
 
 Table : especes/ogres
 
-Il n'a accès à l'écriture, aux arts complexes et aux Savoirs avancés qu'avec l'accord du MJ. (ADE II 02 l.241, ADE II 02 l.321)
+Il n'a accès à l'écriture, aux arts complexes et aux Savoirs avancés qu'avec l'accord du MJ. (ADE II 08 l.140, ADE II 08 l.220)
 
 #### Création › Carrière à tirer
 
@@ -2170,9 +2170,9 @@ Table : carrieresAleatoires/ogre
 
 #### Création › Nom
 
-Un nom de l'Empire, ou un nom traditionnel à tirer. Son titre compte plus que son nom : « le désosseur ». (ADE II 02 l.327, ADE II 02 l.331, ADE II 02 l.386, ADE II 02 l.388)
+Un nom de l'Empire, ou un nom traditionnel à tirer. Son titre compte plus que son nom : « le désosseur ». (ADE II 08 l.226, ADE II 08 l.230, ADE II 08 l.285, ADE II 08 l.287)
 
-Lance deux fois 1d100 et colle le début et la fin : 65 et 19 donnent Tergarthash. (ADE II 02 l.331)
+Lance deux fois 1d100 et colle le début et la fin : 65 et 19 donnent Tergarthash. (ADE II 08 l.230)
 
 | 1d100 | Début | Fin |
 |---|---|---|
@@ -2277,13 +2277,13 @@ Lance deux fois 1d100 et colle le début et la fin : 65 et 19 donnent Tergarthas
 | 99 | Zog | uttish |
 | 00 | Zor | yogg |
 
-(ADE II 02 l.336-357, ADE II 02 l.361-382)
+(ADE II 08 l.235-256, ADE II 08 l.260-281)
 
 #### Création › Âge et apparence
 
-- **Âge** : 15 + 5d10 ans. (ADE II 02 l.278)
-- **Taille** : 235 cm + 6d10. (ADE II 02 l.315)
-- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (ADE II 02 l.286, ADE II 02 l.305)
+- **Âge** : 15 + 5d10 ans. (ADE II 08 l.177)
+- **Taille** : 235 cm + 6d10. (ADE II 08 l.214)
+- **Yeux et cheveux** : choisis, ou lance 2d10 pour chacun. (ADE II 08 l.185, ADE II 08 l.204)
 
 | 2d10 | Yeux | Cheveux |
 |---|---|---|
@@ -2298,7 +2298,7 @@ Lance deux fois 1d100 et colle le début et la fin : 65 et 19 donnent Tergarthas
 | 19 | Mauve | Noir de jais |
 | 20 | Bleu nuit | Bleu nuit |
 
-(ADE II 02 l.286-297, ADE II 02 l.305-311)
+(ADE II 08 l.185-196, ADE II 08 l.204-210)
 
 ---
 
@@ -3744,7 +3744,7 @@ Table : especes/nains-karak-norn
 
 (DPG 19 l.111-140, DPG 19 l.146-170)
 
-**Dans *La Mer des Griffes***, la liste est différente : (MDG 06 l.50)
+**Dans *La Mer des Griffes***, la liste est différente : (MDG 27 l.19)
 
 Table : especes/nains-norse
 

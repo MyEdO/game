@@ -1,4 +1,5 @@
 /** Les phrases des ops : ce qui joue sur la carte. */
+import { garanti } from '../../../../lib/garanti';
 import type { GameOp } from '../../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { type Catalogue, coeurDeLaPartie } from '../../../../data/schemas/catalogue/catalogue';
 import { deFormule, dimensionDite, humanizeFormula, humanizePerSL, metresParDR, plural, quantiteParDRDite } from '../nombres';
@@ -163,7 +164,7 @@ export const MOTS_DE_LA_SCENE = {
       + (o.onCross ? t(o.franchit ? `codex.op.zone.traversee.${o.franchit}` : 'codex.op.zone.traversee', { effet: humanizeFlow(o.onCross, [], cat) }) : '') + (o.franchitAuDelaDe ? t(`codex.op.zone.franchitAuDelaDe.${o.franchitAuDelaDe}`) : '')
       + (o.perRound ? t(o.parRoundDes ? `codex.op.zone.parRound.${o.parRoundDes}` : 'codex.op.zone.parRound', { effet: humanizeFlow(o.perRound, [], cat) }) : '')
       + (!o.lumiere ? '' : o.lumiere === 'tenebres' ? t('codex.op.zone.tenebres') : t('codex.op.zone.lumiere', { n: humanizeFormula(o.lumiere.radiusM, cat) }))
-      + (o.tourbillon ? t('codex.op.zone.tourbillon', { tourbillon: findWhirlpool(o.tourbillon.id, cat)?.label ?? o.tourbillon.id }) : '')
+      + (o.tourbillon ? t('codex.op.zone.tourbillon', { tourbillon: garanti(findWhirlpool(o.tourbillon.id, cat), o.tourbillon.id, 'tourbillon').label }) : '')
       + (o.vueMaxM === undefined ? '' : t('codex.op.zone.vueMaxM', { n: humanizeFormula(o.vueMaxM, cat) }))
       + (o.passive ? t('codex.op.zone.passif', { ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') }) : '')
       + (o.passiveDesPris ? t('codex.op.zone.passifDesPris', { ops: o.passiveDesPris.map((op) => humanizeOp(op, cat)).join(' ; ') }) : '')

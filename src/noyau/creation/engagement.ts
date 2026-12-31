@@ -111,7 +111,7 @@ export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: str
 export type PersonneAEngager = z.output<typeof executantSchema>;
 
 /** Le porteur de la fiche de la personne `p`, à sa carrière sous l'édition de `cat` (`carriereSousLEdition`), à défaut la
- *  sienne, que refuse `refusDeLaFiche`. ADE II 04 l.58, l.83 ; MyEdO/game#7489 */
+ *  sienne, que refuse `refusDeLaFiche`. ADE II 21 l.58, l.83 ; MyEdO/game#7489 */
 export const porteurDeLExecutant = (p: PersonneAEngager, cat: Catalogue): Pick<FicheDeCreature, 'ref' | 'parcours'> =>
   ({ ref: p.profil.id, parcours: { carrieres: { [carriereSousLEdition(p.carriere.id, cat) ?? p.carriere.id]: p.niveau } } });
 
@@ -183,7 +183,7 @@ export const metierDeLaPersonne = (p: PersonneAEngager, sexe: Sexe | undefined, 
   carriereDansLeCatalogue({ career: carriereSousLEdition(p.carriere.id, cat) ?? p.carriere.id, ...(sexe && { appearance: { sex: sexe } }) }, cat);
 
 /** L'expert qu'est la personne `p` : son sexe, son nom tiré à `des` sous l'id `id` (`nomDeLaPersonne`), à défaut celui de
- *  son métier. LDB 23 l.126 ; CRB 048 l.88 */
+ *  son métier. LDB 23 l.124 ; CRB 048 l.88 */
 export function expertNomme(p: PersonneAEngager, id: string, des: SourceDeDes, cat: Catalogue): ExpertConnu {
   const sexe = individuDuProfil(p.profil.id, cat)?.sexe ?? 'M';
   return { ...structuredClone(p), nom: nomDeLaPersonne(p.profil.id, id, des, cat) ?? metierDeLaPersonne(p, sexe, cat), sex: sexe };
@@ -387,7 +387,7 @@ export function refusDeLEdition(edition: Coeur, cat: Catalogue): RaisonDuRefus |
 
 /** Les possessions de `h` dont le nombre se tire à son entrée : celles d'un pré-tiré imprimées à quantité aux dés
  *  (`possessionsAuxDes`) ; aucune pour une fiche ou un brouillon, dont les dés sont tombés (`jetsDesDotations`).
- *  EDOC 16 l.421 ; ZI 14 l.55 ; #7589 */
+ *  EDOC 145 l.376 ; ZI 52 l.3 ; #7589 */
 export const possessionsDeLEngagement = (h: HerosEngage, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] =>
   ('pretire' in h ? possessionsAuxDes(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré')) : []);
 
@@ -395,8 +395,8 @@ export const possessionsDeLEngagement = (h: HerosEngage, cat: Catalogue = catalo
  *  de la carrière actuelle de son parcours (`carriereDeLEngagement`, `gainDeStatut`), rien sans parcours ; l'une et l'autre
  *  à ses dés, qui tombent à son entrée ; ou le montant du brouillon, ses dés tombés, au Statut du niveau où il entre
  *  (`niveauDeLEngagement`), l'apport de son Entreprise de départ débité (`richesseDeDepart`). La fiche à carrière suit
- *  le PJ, valeur maison. LDB 05 l.574 ; ADE3 06 l.20 ;
- *  ZI 14 l.57-62 ; MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; MyEdO/game#6083 ; #7589 */
+ *  le PJ, valeur maison. LDB 06 l.258 ; ADE3 06 l.20 ;
+ *  ZI 52 l.5-9 ; MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; MyEdO/game#6083 ; #7589 */
 export function richesseDeLEngagement(h: HerosEngage, cat: Catalogue = catalogueDuProcessus()): Money | Somme {
   if ('pretire' in h) return garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré').richesse;
   if ('fiche' in h) {

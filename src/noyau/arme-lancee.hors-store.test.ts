@@ -58,7 +58,7 @@ function poserLaBataille(cs: Combatant[], zoneJouable?: Scene['zoneJouable']): v
   banc.setState({ battle, mode: 'battle', scene: { ...emptyScene('scene-test'), metresPerTile: 1, ...(zoneJouable ? { zoneJouable } : {}) }, gameTime: 12 * 60, pendingCascade: null, pendingFateSave: null });
 }
 
-describe('arme lancée (LDB 14 l.142 ; #4330)', () => {
+describe('arme lancée (LDB 14 l.140 ; #4330)', () => {
   it('un héros qui tient un javelot peut le lancer : aucune munition requise', () => {
     const h = heros('javelot');
     expect(h.weapons.map((w) => w.trappingId)).toContain('javelot');
@@ -120,7 +120,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     const etapes = draineEtapes(banc.getState, 20, poser);
     expect(etapes.map((x) => [x.kind, x.worldOwner]), 'deux dés de monde').toEqual([['dispersionDe', true], ['dispersionDe', true]]);
     const s = banc.getState();
-    // 18 m bornés à la demi-distance (LDB 14 l.151).
+    // 18 m bornés à la demi-distance (LDB 14 l.149).
     expect(auSol()[0].pos).toEqual(scatter(depuis, vers, 5, demiDistance(depuis, vers, 1), 1, s.scene?.dimensions, s.catalogue));
   });
 
@@ -197,7 +197,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     expect(a.weapons.some((w) => w.trappingId === 'couteau-de-lancer')).toBe(false);
   });
 
-  it('le Lasso (Entraves, LDB 14 l.142 « Lancer ») ne se disperse pas et reste en main', () => {
+  it('le Lasso (Entraves, LDB 14 l.140 « Lancer ») ne se disperse pas et reste en main', () => {
     poserLaBataille([heros('lasso'), cible()]);
     const [a, e] = banc.getState().battle!.combatants;
     const arrivee = lancer(a, e, tenue(a, 'lasso'), false);

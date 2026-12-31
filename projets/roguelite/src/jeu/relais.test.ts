@@ -159,7 +159,7 @@ describe('l’Auberge relais', () => {
     } finally { e.session.partie.fermer(); }
   }
 
-  it('nourrit et fait récupérer gratuitement pendant une semaine entière (LDB 18 l.296, l.337-343)', () => {
+  it('nourrit et fait récupérer gratuitement pendant une semaine entière (LDB 18 l.294, l.335-341)', () => {
     const h = uneSemaineALaube(1, 3);
     const be = bonus(effectiveChar(h, 'endurance'));
     expect(h.wounds.current).toBeGreaterThanOrEqual(Math.min(h.wounds.max, 1 + SEMAINE_DE_REPOS * be));

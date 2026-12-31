@@ -14,7 +14,7 @@ import { schema as incidentsMontureSchema } from '../data/schemas/defs/voyage/in
 import { schema as problemesVehiculeSchema } from '../data/schemas/defs/voyage/problemes-vehicule';
 
 describe('tables de voyage EDOC (data-driven, JSON)', () => {
-  it('Incidents de monte : la rangée tirée et sa séquelle suivent le catalogue reçu (EDOC 07 l.150-174)', () => {
+  it('Incidents de monte : la rangée tirée et sa séquelle suivent le catalogue reçu (EDOC 043 l.15-39)', () => {
     const cat = catalogueDeTest({
       'incidents-monture.json': {
         id: 'incidents-monte', type: 'incidents-monture', label: 'Incidents du témoin', die: { n: 1, sides: 20 },
@@ -54,7 +54,7 @@ describe('tables de voyage EDOC (data-driven, JSON)', () => {
   });
 });
 
-describe('chaque table de voyage a sa rangée (EDOC 07 l.150-174, l.259-264)', () => {
+describe('chaque table de voyage a sa rangée (EDOC 043 l.15-39, EDOC 044 l.78-83)', () => {
   const SOURCE = { book: 'ennemi-dans-l-ombre-compagnon', page: 1 };
   const DE = { n: 1, sides: 100 };
   const rangee = (champs: object) => ({ min: 1, max: 100, id: 'rangee-fixture', label: 'Rangée fixture', desc: 'Fixture.', ...champs });
@@ -78,7 +78,7 @@ describe('chaque table de voyage a sa rangée (EDOC 07 l.150-174, l.259-264)', (
   }
 });
 
-describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 07 l.268, l.284)', () => {
+describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 044 l.87, l.103)', () => {
   const rangee = (id: string, min: number, max: number, champs: object = {}) => ({ id, min, max, label: id, desc: 'Fixture.', ...champs });
   const table = (...entries: object[]) => parserSousCatalogue(problemesVehiculeSchema, {
     id: 'problemes-vehicule', type: 'problemes-vehicule', label: 'Problèmes fixture', die: { n: 1, sides: 100 },

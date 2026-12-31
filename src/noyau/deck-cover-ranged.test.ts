@@ -54,7 +54,7 @@ describe('#248 — couvert de pont raccordé au calcul de touche', () => {
   it('tir contre servant à poste `moyenne` → −20 (Plat-bord, « couverture moyenne » = Difficile)', () => {
     expect(cover(envFor(bow, hullServing('moyenne')))).toMatchObject({ value: -20 });
   });
-  it('tir contre servant d’un poste à découvert sur une coque à Sabord → −30 (MDG 12 l.364)', () => {
+  it('tir contre servant d’un poste à découvert sur une coque à Sabord → −30 (MDG 56 l.168)', () => {
     expect(cover(envFor(bow, hullServing(undefined, [{ id: 'sabord' }])))).toMatchObject({ value: -30 });
   });
   it('tir contre cible SANS couvert (aucun poste) → aucune ligne de couvert', () => {
@@ -68,7 +68,7 @@ describe('#248 — couvert de pont raccordé au calcul de touche', () => {
 
 /**
  * #1680 ligne 15 — le couvert d'une STRUCTURE D'ARÊTE arrive au JET par le même chemin (rangée de
- * `cible-sous-couverture`). `AA 10 l.23` : la Pénalité de Couvert d'une Structure EST la Difficulté par
+ * `cible-sous-couverture`). `AA 76 l.15` : la Pénalité de Couvert d'une Structure EST la Difficulté par
  * défaut d'un assaillant qui tire sur qui s'y abrite. Les deux structures ci-dessous sont celles que la
  * Diligence porte réellement : `mur-a-ossature-en-bois` (Complexe −10, 516 arêtes) et
  * `cloture-en-clayonnage` (Intermédiaire +0, 19 arêtes — le canon ne lui accorde aucune protection).
@@ -94,7 +94,7 @@ describe('#1680 — le couvert d’une Structure d’arête arrive au calcul de 
     expect(cover(envAvecArete('cloture-en-clayonnage'))).toBeUndefined();
   });
 
-  it('la même arête FENÊTRÉE perd son cran (AA 10 l.122) → plus aucune ligne de couvert', () => {
+  it('la même arête FENÊTRÉE perd son cran (AA 77 l.30) → plus aucune ligne de couvert', () => {
     expect(cover(envAvecArete('mur-a-ossature-en-bois', true))).toBeUndefined();
   });
 
@@ -103,7 +103,7 @@ describe('#1680 — le couvert d’une Structure d’arête arrive au calcul de 
   });
 });
 
-describe('le Sabord d’un navire posé dans la scène (MDG 12 l.364)', () => {
+describe('le Sabord d’un navire posé dans la scène (MDG 56 l.168)', () => {
   const cat = catalogueDuProcessus();
   const enScene = (): Scene => poserLesNavires(scenario.construire(idsDeTest, cat).scene, cat);
   /** Le couvert du servant posé en `cible`, tiré de `depuis`, à bord de la caraque du scénario, ses volets ouverts ou clos. */

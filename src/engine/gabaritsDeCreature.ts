@@ -18,7 +18,7 @@ import {
   type ChoixDeDotation,
   type PorteurDArme,
 } from './trappingChoices';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
@@ -26,7 +26,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { matiereDArmureSchema } from '../data/schemas/grammaire/valeurs/armure';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
-import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
+import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 import { SIZE_ORDER } from './size';
 import { nomDuCorps } from './nom';
 import { traitLisible } from './traits/dispatch';
@@ -96,7 +96,7 @@ const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [.
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
   const bete = entreeDe('creatures', o.monture?.id, cat);
   const monture = o.monture === undefined ? [] : [bete ? nomDuCorps(bete) : o.monture.id];
-  const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
+  const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [libelleDe('trappings', d.id, cat)] : []));
   const traits = (o.ajouteTraits ?? []).map((x) => `${traitLisible(x, undefined, cat)}${x.matiere ? ` (${libelleDeValeur(matiereDArmureSchema, x.matiere)})` : ''}`);
   const competences = (o.skills ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
     ('id' in e ? [`${refLabel('skills', { id: e.id, spec: e.spec }, undefined, cat)} +${plus}`] : [])));
@@ -141,7 +141,7 @@ export function choixOuvertsDuGabarit(id: string, cat: Catalogue, groupes?: read
 
 /** Les choix du gabarit `id` pour le porteur `porteur`, chacun à sa première option : la k-ième d'un « n parmi » au
  *  k-ième rang, chaque emplacement de dotation à sa première valeur (`valeursDeLEmplacement`) qui le tranche
- *  (`emplacementTranche`) : une branche sans arme à la taille du porteur passe. ADE II 2 l.651 ; MyEdO/game#6016 */
+ *  (`emplacementTranche`) : une branche sans arme à la taille du porteur passe. ADE II 12 l.7 ; MyEdO/game#6016 */
 export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: Catalogue): ChoixDeGabarit {
   const ouverts = choixOuvertsDuGabarit(id, cat, porteur.groups);
   const premieres = (sorte: ChoixOuvertDeGabarit['sorte']) => {
@@ -330,23 +330,21 @@ export function deplierLeProfil(
 }
 
 /** Ce que les dotations des gabarits `gabarits` et de leurs options prises ajoutent à l'inventaire d'auteur `inventaire`
- *  (chaque objet porté, à son nombre ; un objet que l'auteur tient déjà garde son entrée) et aux objets hors catalogue.
+ *  (chaque objet porté, à son nombre ; un objet que l'auteur tient déjà garde son entrée).
  *  TT 03 l.341 */
-export function deplierLesDotations(gabarits: readonly GabaritApplique[], inventaire: InventaireDAuteur, cat: Catalogue): { inventaire: InventaireDAuteur; objetsLibres: ObjetsLibres } {
+export function deplierLesDotations(gabarits: readonly GabaritApplique[], inventaire: InventaireDAuteur, cat: Catalogue): InventaireDAuteur {
   const out: Record<string, InventaireDAuteur[string]> = { ...inventaire };
-  const libres: ObjetsLibres = [];
   for (const g of gabarits) {
     const def = gabaritDe(g.id, cat);
     const dotations = [...def.dotations ?? [], ...optionsPrises(def, g).flatMap((o) => o.dotations ?? [])];
     for (const { ref } of resolveTrappingChoices(dotations, (g.choix?.dotations ?? {}) as ChoixDeDotation, cat)) {
-      if ('texte' in ref) libres.push(ref);
-      else if ('id' in ref && !('type' in ref) && !(ref.id in out)) {
+      if ('id' in ref && !('type' in ref) && !(ref.id in out)) {
         const nombre = ref.count && 'fixed' in ref.count ? ref.count.fixed : 1;
         out[ref.id] = nombre > 1 ? { porte: true, count: nombre } : true;
       }
     }
   }
-  return { inventaire: out, objetsLibres: libres };
+  return out;
 }
 
 /** Les quotas de sorts des gabarits `gabarits` : ceux du dernier qui en fixe, et les sorts par Domaine de ses options

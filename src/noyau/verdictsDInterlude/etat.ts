@@ -14,7 +14,7 @@ import type { NomDeDonnee } from '../../i18n/playerText';
 export type EtatDInterlude = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Le participant `id` de l'interlude, héros du groupe, détenu ou familier à qui son créateur offre une Activité
- *  (`porteurParId`) : lecture UNIQUE des verdicts. VDM 02 l.783-790 ; DSLF 094 l.5 */
+ *  (`porteurParId`) : lecture UNIQUE des verdicts. VDM 13 l.19-26 ; DSLF 094 l.5 */
 export const herosDe = (s: EtatDInterlude, id: string): Combatant | undefined => porteurParId(s, id);
 
 /** Les Événements de la période sont-ils encore à tirer (phase `'tirage'`, #942 L7) ? LDB 22 l.5 */

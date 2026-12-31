@@ -7,7 +7,7 @@
  * sélection ; les entités se posent, se nomment, s'orientent parmi les caps de leur type, changent de type ou de
  * couche, se copient, se collent sur la case pointée de la couche éditée et se dupliquent sur leur couche ; une entrée
  * se renomme d'un nom libre et change de couche. La scène écrit par ses écrivains dédiés (#3606) sa musique, son
- * message d'introduction, ses ancres de bataille et ses groupes ; une ouverture de façade, son apparence ; un personnage, son inventaire d'auteur,
+ * message d'introduction et ses groupes ; une ouverture de façade, son apparence ; un personnage, son inventaire d'auteur,
  * et sa troupe de copies posées en un cran. Une entité écrit au formulaire tiré du schéma de son type (geste `valeur`,
  * porteur `entite`, #3606 M1a) ce qu'il offre, ses options au contexte de sa fiche, et ses fautes croisées sont celles
  * de `refusDeLEntite`.
@@ -57,7 +57,6 @@ import { addArchitectureBody, addFacadeFeature, addFacadeSection } from '../scen
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
 import { peripetieNeuve, portNeuf } from '../worldMapEdit';
-import { ciblesDAncreDeBataille } from '../massBattleFlow';
 import { apparencesDeLOuverture } from '../monde/facades';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
 import {
@@ -375,8 +374,8 @@ describe('session d’édition', () => {
     const pnjId = pnj.sel?.type === 'entity' ? pnj.sel.id : '';
     const table = jouer(pnj, { geste: 'outil', outil: { mode: 'entite', kind: 'prop', ref: 'table-ronde-4-tabourets' } }, { geste: 'appui', point: point(3, 3) });
     const tableId = table.sel?.type === 'entity' ? table.sel.id : '';
-    const allumee = jouer(table, { geste: 'entite', patch: { light: { radiusM: 6, tone: 'lanterne' } } });
-    expect(ent(allumee)?.light).toEqual({ radiusM: 6, tone: 'lanterne' });
+    const allumee = jouer(table, { geste: 'entite', patch: { light: { radiusM: 6, tone: { id: 'lanterne' } } } });
+    expect(ent(allumee)?.light).toEqual({ radiusM: 6, tone: { id: 'lanterne' } });
     expect(ent(jouer(allumee, { geste: 'entite', patch: { light: null } }))?.light).toBeUndefined();
     const ouverte = jouer(table, { geste: 'entite', patch: { assise: true } });
     expect(ent(ouverte)?.usable).toEqual({ ...ent(table)?.usable, assise: true });
@@ -618,19 +617,6 @@ describe('session d’édition, les écrivains dédiés de la scène (#3606)', (
     const auto = jouer(posee, sur({ musique: { piste: 'ambient' } }));
     expect(sceneEditee(auto).music).toEqual({ combat: null });
     expect('music' in sceneEditee(jouer(auto, sur({ musique: { piste: 'combat' } }))), 'aucune piste : le champ quitte la scène').toBe(false);
-  });
-
-  it('les ancres de bataille : ajoutées vers une Scène de Round, repointées, posées à une case, retirées ; la dernière retirée, le champ quitte la scène ; un rang absent laisse la session', () => {
-    const [a, b] = ciblesDAncreDeBataille();
-    const posee = jouer(ouverte(), sur({ stations: { ajouter: a.id } }), sur({ stations: { ajouter: a.id } }));
-    expect(sceneEditee(posee).stations).toEqual([{ sceneId: a.id, pos: { x: 0, y: 0 } }, { sceneId: a.id, pos: { x: 0, y: 0 } }]);
-    const reglee = jouer(posee, sur({ stations: { rang: 1, sceneId: b.id } }), sur({ stations: { rang: 1, pos: { x: 2, y: 3 } } }));
-    expect(sceneEditee(reglee).stations?.[1]).toEqual({ sceneId: b.id, pos: { x: 2, y: 3 } });
-    expect(jouer(reglee, sur({ stations: { rang: 5, sceneId: a.id } })), 'un rang absent ne se patche pas').toBe(reglee);
-    expect(jouer(reglee, sur({ stations: { retirer: 5 } })), 'un rang absent ne se retire pas').toBe(reglee);
-    const une = jouer(reglee, sur({ stations: { retirer: 0 } }));
-    expect(sceneEditee(une).stations).toEqual([{ sceneId: b.id, pos: { x: 2, y: 3 } }]);
-    expect('stations' in sceneEditee(jouer(une, sur({ stations: { retirer: 0 } }))), 'la dernière retirée : le champ quitte la scène').toBe(false);
   });
 
   it('les groupes du lieu : choisis parmi ceux qu’un porteur déclare, puis retirés', () => {
@@ -970,7 +956,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     expect(marchand(jouer(ecrit, valeur(id, ['merchant'])))).toBeUndefined();
   });
 
-  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 04 l.72), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
+  it('le jeu de taverne se choisit au catalogue des jeux, sa mise de départ en sous (NADJ 14 l.84), entière et jamais négative ; un jeu hors du catalogue ou une mise négative ou fractionnaire est refusé (#3606 M1d)', () => {
     const pose = poser('humain', 1);
     const id = idDe(pose);
     const [premier, second] = TAVERN_GAMES;
@@ -1881,7 +1867,6 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
   const val: Scene = {
     ...emptyScene('val', 4, 4),
     entryPoints: { quai: { x: 1, y: 1 } },
-    stations: [{ sceneId: 'charge', pos: { x: 2, y: 2 } }],
     dialogues: [dialogue('accueil')],
     triggers: [{ id: 'passage', rect: { x: 1, y: 2, w: 1, h: 1 }, flow: flowFromEffects([
       transition('charge'), transition('val'), { type: 'startDialogue', dialogue: { id: 'accueil' } },
@@ -1922,7 +1907,6 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
     expect(voisine.triggers[0].flow).toEqual(flowFromEffects([
       transition(cible, entree), transition('val'), { type: 'startDialogue', dialogue: { id: 'accueil' } },
     ]));
-    expect(voisine.stations).toEqual(val.stations);
     const [lieu, autreLieu] = worldMap!.places;
     expect(lieu).toMatchObject({ scene: { id: cible }, entry: entree });
     expect(autreLieu).toMatchObject({ scene: { id: 'val' }, entry: 'quai', poi: [{ sceneId: { id: cible } }] });
@@ -2033,12 +2017,12 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
       ['Lieu privé', { x: 50, y: 50 }], ['Lieu privé', { x: 80, y: 80 }],
     ]);
     const ports = choixDuChamp('lieu', lieux[0], ['port'], cadreDeLaSession(posee));
-    expect(ports?.map((choix) => choix.valeur)).toEqual([portNeuf(), expect.objectContaining({ ref: port.id, taille: 2 })]);
+    expect(ports?.map((choix) => choix.valeur)).toEqual([portNeuf(), expect.objectContaining({ navalPort: { id: port.id }, taille: 2 })]);
     const ecrite = jouer(posee, valeur('lieu', lieux[0].id, ['port'], ports?.[1].valeur));
     const texte = texteAEnregistrer(ecrite);
     expect(texte).toMatchObject({ ok: true });
     if (!texte.ok) throw new Error(texte.refus);
-    expect(JSON.parse(texte.valeur).worldMap.places[0].port).toEqual({ ref: port.id });
+    expect(JSON.parse(texte.valeur).worldMap.places[0].port).toEqual({ navalPort: { id: port.id } });
   });
 
   it('ouvrir la carte d’un projet qui en a une, puis revenir à la scène, navigue sans cran et remet la session à zéro', () => {
@@ -2087,8 +2071,8 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect(refusDeLaValeur(s, valeur('lieu', 'x', ['services'], [{ id: 'auberge', kind: { id: 'auberge' } }])), 'une seule voie : l’outil dédié').toBe('nonOffert');
     expect(choixDuChamp('lieu', carte(s).places[0], ['entry'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(['porte', 'quai']);
     const ports = choixDuChamp('lieu', carte(s).places[0], ['port'], cadreDeLaSession(s));
-    expect([ports?.map((c) => c.valeur), choixDuChamp('lieu', carte(ecrit).places[0], ['port'], cadreDeLaSession(ecrit))]).toEqual([[portNeuf(), ...navalPorts.map((p) => resolvePortRef({ ref: p.id }))], undefined]);
-    const duCatalogue = resolvePortRef({ ref: navalPorts[0].id });
+    expect([ports?.map((c) => c.valeur), choixDuChamp('lieu', carte(ecrit).places[0], ['port'], cadreDeLaSession(ecrit))]).toEqual([[portNeuf(), ...navalPorts.map((p) => resolvePortRef({ navalPort: { id: p.id } }))], undefined]);
+    const duCatalogue = resolvePortRef({ navalPort: { id: navalPorts[0].id } });
     expect(carte(jouer(s, valeur('lieu', 'x', ['port'], duCatalogue))).places[0].port, 'un port du catalogue se pose avec son profil').toEqual(duCatalogue);
     expect(refusDeLaValeur(s, valeur('lieu', 'x', ['entry'], 'nulle-part'))).toBe('horsSorte');
     expect(jouer(s, { geste: 'nommer', nom: 'z' }), 'un lieu ne se renomme pas : aucun écrivain ne propage son identifiant').toBe(s);
@@ -2097,7 +2081,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa taille, de 1 à 4, et l’écriture s’annule', () => {
-    // MSRC 13 l.44-50
+    // MSRC 40 l.43-49
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['taille'], 3));
     expect([carte(ecrit).places[0].taille, ecrit.historique.passe.length]).toEqual([3, s.historique.passe.length + 1]);
@@ -2115,7 +2099,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('un lieu écrit sa richesse, de 1 à 5, et l’écriture s’annule ; un marché la garde ; posée sous un port, la validation la refuse', () => {
-    // MSRC 13 l.52-60
+    // MSRC 40 l.51-59
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     const ecrit = jouer(s, valeur('lieu', 'x', ['richesse'], 5));
     expect([carte(ecrit).places[0].richesse, ecrit.historique.passe.length]).toEqual([5, s.historique.passe.length + 1]);

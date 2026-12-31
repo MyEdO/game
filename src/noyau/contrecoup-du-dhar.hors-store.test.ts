@@ -1,7 +1,7 @@
 /**
  * Le contrecoup d'un Vent joué par les verbes du jeu : le dé d'une incantation et d'une Focalisation, la zone d'êtres
  * vivants et son tirage unique, le pas de Surincantation, le canal choisi. Dhar et ses Domaines y sont des fixtures.
- * EDOC 13 l.228-232, l.258, l.416 ; LDB 46 l.89, l.111 ; CRB 072 l.81 ; TOS 27 l.11-13 ; #7492
+ * EDOC 100 l.3-7, EDOC 101 l.13, EDOC 104 l.25 ; LDB 46 l.92, l.114 ; CRB 072 l.81 ; TOS 27 l.11-13 ; #7492
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -105,7 +105,7 @@ beforeEach(() => {
 const RIEN = { tirages: [], influences: [] };
 const DU_LANCEUR = (gravite: string) => ({ tirages: [[gravite, ['w']]], influences: ['w'] });
 
-describe('le dé d’un Test canalisé par le Vent noir (EDOC 13 l.230-232)', () => {
+describe('le dé d’un Test canalisé par le Vent noir (EDOC 100 l.5-7)', () => {
   for (const [nom, jouer] of [['Incantation', incanter], ['Focalisation', focaliser]] as const) {
     it.each([8, 18, 81])(`${nom} à %s : une Influence mineure et une Mineure`, (de) => {
       expect(jouer(de, SORT_A.id)).toEqual(DU_LANCEUR('mineure'));
@@ -127,7 +127,7 @@ describe('le dé d’un Test canalisé par le Vent noir (EDOC 13 l.230-232)', ()
   });
 });
 
-describe('la zone (EDOC 13 l.232)', () => {
+describe('la zone (EDOC 100 l.7)', () => {
   /** Trois voisins dans le rayon, un mort-vivant dans le rayon, un vivant hors de lui. */
   const voisins = () => [pion('v1', 'groupe', 2), pion('v2', 'ennemis', 3), pion('v3', 'ennemis', 4), pion('mort', 'ennemis', 2, ZOMBIE), pion('loin', 'ennemis', 30)];
 
@@ -152,13 +152,13 @@ describe('la zone (EDOC 13 l.232)', () => {
     expect(incanter(18, SORT_A.id, mage(ZOMBIE)).tirages).toEqual([]);
   });
 
-  it('un composant allège le tirage de toute la zone, l’Influence restant due (LDB 46 l.111)', () => {
+  it('un composant allège le tirage de toute la zone, l’Influence restant due (LDB 46 l.114)', () => {
     const muni = () => mage({ items: [objetDeTest('composant-d-incantation', { uid: 'c', sortLie: SORT_A.id })] });
     expect(incanter(18, SORT_A.id, muni())).toEqual({ tirages: [], influences: ['w'] });
     expect(incanter(88, SORT_A.id, muni())).toEqual({ tirages: [['mineure', ['w']]], influences: ['w'] });
   });
 
-  it('en lieu corrompu, le 8 aggrave la Mineure de la zone (LDB 46 l.89)', () => {
+  it('en lieu corrompu, le 8 aggrave la Mineure de la zone (LDB 46 l.92)', () => {
     poser(mage());
     banc.setState({ flags: { corruption: true } });
     g().incanterLeSort('w', SORT_A.id, 'w');
@@ -169,7 +169,7 @@ describe('la zone (EDOC 13 l.232)', () => {
   });
 });
 
-describe('la Surincantation sous le Vent noir (EDOC 13 l.230)', () => {
+describe('la Surincantation sous le Vent noir (EDOC 100 l.5)', () => {
   it('un pas par DR au Domaine A et B, par 2 DR au Domaine C', () => {
     const cat = g().catalogue;
     const budget = (sort: { id: string }) => {
@@ -181,7 +181,7 @@ describe('la Surincantation sous le Vent noir (EDOC 13 l.230)', () => {
   });
 });
 
-describe('le canal d’un effet, au choix (EDOC 13 l.416)', () => {
+describe('le canal d’un effet, au choix (EDOC 104 l.25)', () => {
   const OUVERT = { activeEffects: [{ label: 'Don', bonus: 0, duration: { scale: 'permanent' }, sortOuvert: { spell: SORT_C.id, canal: DOMAINE_A.id } }] as never };
   it('le Sort du Domaine C se focalise par le Vent noir s’il est choisi, et en court alors les risques', () => {
     const c = mage(OUVERT);
@@ -198,7 +198,7 @@ describe('le canal d’un effet, au choix (EDOC 13 l.416)', () => {
   });
 });
 
-describe('les chiffres d’un lieu (EDOC 13 l.258)', () => {
+describe('les chiffres d’un lieu (EDOC 101 l.13)', () => {
   it('un 9 dans le lieu : une Mineure et le Talent d’un Round, quel que soit le Vent', () => {
     expect(incanter(29, SORT_C.id, mage(), { lieu: DE.phenomene }).tirages).toEqual([['mineure', null]]);
     expect(g().party[0].activeEffects).toEqual([expect.objectContaining({ grantedTalent: { talentId: 'empreint-de-magie' }, duration: { scale: 'rounds', left: 1 } })]);

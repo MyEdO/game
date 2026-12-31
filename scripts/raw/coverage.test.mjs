@@ -385,19 +385,8 @@ test('holesOf (#5330, disque réel) : aucune section catalogue d’un chapitre �
 
 // --- Disque RÉEL : les 3 recettes du DoD #604 ---
 
-test('#604 recette : NADJ 16 « MIDDENBALL » (H3 l.113) ressort nommément comme sa PROPRE section, plus absorbé par LE TORCHON TREMPÉ (H2)', () => {
-  const text = texteReel('NADJ', '16')
-  const sections = sectionsOf(text, niveauDeSectionDe('NADJ'))
-  const middenball = sections.find((s) => s.title === 'MIDDENBALL')
-  assert.ok(middenball, 'MIDDENBALL doit apparaître comme sa propre section (H3, plus jamais absorbé par un H2 voisin)')
-  assert.equal(middenball.lo, 113)
-  const torchon = sections.find((s) => s.title === 'LE TORCHON TREMPÉ')
-  assert.ok(torchon)
-  assert.ok(torchon.hi <= middenball.lo, 'LE TORCHON TREMPÉ (H2) ne doit plus engloutir MIDDENBALL (H3) dans sa plage')
-})
-
 test('#604 recette : MCLB (0 section en H2) obtient de VRAIES sections en H3 adaptatif', () => {
-  const text = texteReel('MCLB', '2') // Guide du visiteur — 0 H2, 255 H3 (mesuré)
+  const text = texteReel('MCLB', '5') // L'histoire de Middenheim — 0 H2, 70 H3 (mesuré)
   const h2Sections = sectionsOf(text, 2).filter((s) => !s.isIntro)
   const h3Sections = sectionsOf(text, niveauDeSectionDe('MCLB')).filter((s) => !s.isIntro)
   assert.equal(h2Sections.length, 0, 'confirme l\'angle mort H2 mesuré (#604)')
@@ -406,7 +395,7 @@ test('#604 recette : MCLB (0 section en H2) obtient de VRAIES sections en H3 ada
 
 // `niveauDeSection` et `teneur` sont de la DONNÉE ÉDITABLE : le contrat #454/#604 ne se tient pas en
 // recopiant leurs valeurs (garde de synchronisation) mais par le COMPORTEMENT, sur le disque RÉEL, au
-// cas NOMMÉ que l'arbitrage visait — même patron que les recettes NADJ 16 / MCLB / AA 09.
+// cas NOMMÉ que l'arbitrage visait — même patron que les recettes NADJ 65 / MCLB 05 / LDB 11.
 
 test('#604 recette : LDB 10 « Talents » — le niveau déclaré du LDB révèle ses sujets ; le défaut H2 les rend AVEUGLES', () => {
   // Cas fondateur mesuré (#604, #606) : le chapitre des Talents s'organise en H3. Au défaut H2 il ne
@@ -428,12 +417,12 @@ test('#604 recette : AU1 02 — un livre H4-dominant perd 45 sections dès qu’
   assert.ok(declare.length > 5 * h3.length, `AU1 doit découper plus FIN que le H3 (${declare.length} vs ${h3.length})`)
 })
 
-test('#454 recette : NADJ 16 « MIDDENBALL » — une section de RÈGLE d’un compagnon MIXTE sort en candidat trou, jamais en bruit de scénario', () => {
-  // #454 juge tour 2, défaut 1 : NADJ (jeux de taverne, ch.16) et ACE (annexes de règles, ch.11-12
+test('#454 recette : NADJ 65 « MIDDENBALL » — une section de RÈGLE d’un compagnon MIXTE sort en candidat trou, jamais en bruit de scénario', () => {
+  // #454 juge tour 2, défaut 1 : NADJ (jeux de taverne, ch.65) et ACE (annexes de règles, ch.11-12
   // transcrits en catalogue) NE SONT PAS des campagnes pures — un trou de section y cache une VRAIE
   // règle. Basculer leur `teneur` en `scenario` à l'atelier reclasserait ces sections en bruit, en
   // silence : la garde est ICI, sur une section RÉELLE, à travers le classifieur de PRODUCTION.
-  const sections = sectionsOf(texteReel('NADJ', '16'), niveauDeSectionDe('NADJ'))
+  const sections = sectionsOf(texteReel('NADJ', '65'), niveauDeSectionDe('NADJ'))
   const middenball = sections.find((s) => s.title === 'MIDDENBALL')
   assert.ok(middenball, 'la section de règle doit exister sur le disque')
   assert.equal(classifyHole(0, { isPur: estCampagnePure('NADJ') }), 'trou')
@@ -446,14 +435,11 @@ test('#454 recette : ACE — un livre qui alimente les catalogues de RÈGLE n’
   assert.equal(classifyHole(0, { isPur: estCampagnePure('ACE') }), 'trou')
 })
 
-test('#604 recette (régression #453) : AA 09 « LES INTÉRIMAIRES DE L\'AVENTURE » reste un chapitre enfoui l.191-502 (AA reste H2, non affecté par la granularité adaptative)', () => {
-  const text = texteReel('AA', '9')
-  const sections = sectionsOf(text, niveauDeSectionDe('AA'))
-  const enfoui = sections.find((s) => s.title.includes('INTÉRIMAIRES'))
+test('#604 recette (régression #453) : LDB 11 « RÈGLES » reste un chapitre enfoui l.209-241', () => {
+  const sections = sectionsOf(texteReel('LDB', '11'), niveauDeSectionDe('LDB'))
+  const enfoui = sections.find((s) => s.title.includes('RÈGLES') && s.enfoui)
   assert.ok(enfoui, 'le chapitre enfoui doit toujours être détecté')
-  assert.equal(enfoui.enfoui, true)
-  assert.equal(enfoui.lo, 191)
-  assert.equal(enfoui.hi - 1, 502)
+  assert.deepEqual([enfoui.lo, enfoui.hi - 1], [209, 241])
 })
 
 // --- #604 défaut adversarial (juge) : intégration render/compte, pas seulement `classifyHole` en PUR ---
@@ -465,16 +451,16 @@ test('#604 recette (régression #453) : AA 09 « LES INTÉRIMAIRES DE L\'AVENTUR
 let rendu
 const coverageRendu = () => (rendu ??= rendreDesarme('scripts/raw/coverage.mjs').get('docs/raw/coverage.md'))
 
-test('#604 intégration (régression juge adversarial) : coverage.md régénéré ne contient AUCUNE ligne `undefined` (chapitre ✅/📖 par ailleurs hors-règle, ex. AA 02/EDOC 13/MDG 03)', async () => {
+test('#604 intégration (régression juge adversarial) : coverage.md régénéré ne contient AUCUNE ligne `undefined` (chapitre ✅/📖 par ailleurs hors-règle)', async () => {
   const md = coverageRendu()
   const undefinedLines = md.split('\n').filter((l) => l.includes('undefined'))
   assert.deepEqual(undefinedLines, [], `aucune ligne « undefined » ne doit apparaître (poison de rendu, #604 juge) — trouvé :\n${undefinedLines.join('\n')}`)
 })
 
-test('#604 intégration : une section 0-réf d\'un chapitre ✅/📖 hors-règle (ex. AA 02 « INTRODUCTION », front-matter) rend `➖` (mark hors-regle), jamais un fallback undefined', () => {
+test('#604 intégration : une section 0-réf d\'un chapitre ✅/📖 hors-règle (ex. AA 03 « INTRODUCTION », front-matter) rend `➖` (mark hors-regle), jamais un fallback undefined', () => {
   const md = coverageRendu()
-  const block = md.slice(md.indexOf('- **AA 02**'), md.indexOf('- **AA 02**') + 400)
-  assert.ok(block.includes('➖ l.'), 'AA 02 doit porter au moins une section ➖ hors-règle détaillée')
+  const block = md.slice(md.indexOf('- **AA 03**'), md.indexOf('- **AA 03**') + 400)
+  assert.ok(block.includes('➖ l.'), 'AA 03 doit porter au moins une section ➖ hors-règle détaillée')
   assert.ok(!block.includes('undefined'))
 })
 

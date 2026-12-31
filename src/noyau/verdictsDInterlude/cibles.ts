@@ -65,10 +65,10 @@ export interface TraitPsyVise { type: string; cible?: RefDeCible }
 export interface TraitPsyChoisissable { cle: string; trait: PsychTrait; vise: TraitPsyVise }
 
 /** Les cibles qu'une Activité du catalogue offre au héros : armes inhabituelles non maîtrisées
- *  (ACE 12 l.17-21) ou armes du sac d'une entrée `armeAuChoix` (ADE II 04 l.291), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), armures abîmées
- *  qu'un héros sait réparer, ou qu'il sait s'ajuster (`pour`), chacune sous la clé de son travail, `cleDuTravail` (ADE3 24 l.26-30 ; ADE3 22 l.27), sorts payants à mémoriser (ACE 12 l.55), sinon Rituels appris ou qu'un grimoire
- *  porté rend jouables (VDM 02 l.369, l.777),
- *  Traits psychologiques portés quand la réussite en retire un au choix (ADE II 09 l.33). Les objets que teste une bête
+ *  (ACE 93 l.17-21) ou armes du sac d'une entrée `armeAuChoix` (ADE II 21 l.289), objets non identifiés (ADE II 21 l.41, ACE 93 l.33-42), armures abîmées
+ *  qu'un héros sait réparer, ou qu'il sait s'ajuster (`pour`), chacune sous la clé de son travail, `cleDuTravail` (ADE3 24 l.26-30 ; ADE3 22 l.27), sorts payants à mémoriser (ACE 93 l.55), sinon Rituels appris ou qu'un grimoire
+ *  porté rend jouables (VDM 12 l.11, VDM 13 l.13),
+ *  Traits psychologiques portés quand la réussite en retire un au choix (ADE II 34 l.11). Les objets que teste une bête
  *  possédée sont ceux de son propriétaire. Listes UNIQUES du volet et du geste, vides hors de leur Activité. */
 export interface CiblesDActivite {
   armes: ItemInstance[];
@@ -82,7 +82,7 @@ export interface CiblesDActivite {
   aGraver: ItemInstance[];
 }
 
-/** La réussite de `def` retire-t-elle un Trait psychologique au choix du joueur ? ADE II 09 l.33 */
+/** La réussite de `def` retire-t-elle un Trait psychologique au choix du joueur ? ADE II 34 l.11 */
 export const retireUnTraitAuChoix = (def: ActivityDef): boolean =>
   (opsDeReussite(def) ?? []).some((o) => o.op === 'removePsychTrait' && !o.psychType);
 
@@ -92,14 +92,14 @@ export function opsDuFlow(def: Pick<ActivityDef, 'flow'>): GameOp[] {
   if (def.flow) walkFlow(def.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') ops.push(...n.effet.ops); });
   return ops;
 }
-/** L'op par laquelle le Flow de `def` écoule un objet du preneur, que la composition choisit (`objet`). DSLF 040 l.11 ; VDM 03 l.681 */
+/** L'op par laquelle le Flow de `def` écoule un objet du preneur, que la composition choisit (`objet`). DSLF 040 l.11 ; VDM 21 l.60 */
 export const opQuiEcoule = (def: Pick<ActivityDef, 'flow'>): Extract<GameOp, { op: 'ecouler' }> | undefined => opsDuFlow(def).flatMap((o) => (o.op === 'ecouler' ? [o] : []))[0];
-/** La clientèle de l'objet que la composition `c` de `def` vend à `h`, quand elle se cherche (`ecouler.clientele`). VDM 03 l.683 */
+/** La clientèle de l'objet que la composition `c` de `def` vend à `h`, quand elle se cherche (`ecouler.clientele`). VDM 21 l.62 */
 export function clienteleVisee(h: Combatant, def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'cibles'>, cat: Catalogue): EntreeDuDataset<'trappings'>['clientele'] {
   return opQuiEcoule(def)?.clientele ? entreeDe('trappings', (h.items ?? []).find((i) => i.uid === c.cibles.itemUid)?.trappingId, cat)?.clientele : undefined;
 }
 /** Les objets de `h` que `def` peut écouler : tous ceux qui ont un prix, ou les seuls dont la clientèle (`clientele`) se trouve là
- *  où il se tient, à la Taille qu'elle demande ou n'importe où (`partout`). DSLF 040 l.11 ; VDM 03 l.681-683 */
+ *  où il se tient, à la Taille qu'elle demande ou n'importe où (`partout`). DSLF 040 l.11 ; VDM 21 l.60-62 */
 export function objetsAEcouler(s: EtatDInterlude, h: Combatant, def: ActivityDef): ItemInstance[] {
   const o = opQuiEcoule(def);
   if (!o) return [];
@@ -124,7 +124,7 @@ export function traitsPsyChoisissables(h: Combatant): TraitPsyChoisissable[] {
   return [...vus].map(([cle, trait]) => ({ cle, trait, vise: { type: trait.type, ...(trait.cible !== undefined ? { cible: refDeCible(trait.cible) } : {}) } }));
 }
 
-/** `x`, un Trait psychologique porté par `h`, est-il acquis : ni de son espèce ni de son profil (`Combatant.traits` sans provenance) ? ADE II 09 l.5 */
+/** `x`, un Trait psychologique porté par `h`, est-il acquis : ni de son espèce ni de son profil (`Combatant.traits` sans provenance) ? ADE II 30 l.5 */
 function estAcquis(h: Combatant, { cle, trait }: TraitPsyChoisissable, cat: Catalogue): boolean {
   const natifs = parsePsychTraits((h.traits ?? []).filter((x) => !x.src), cat).psychTraits ?? [];
   return trait.src !== undefined || !natifs.some((p) => identiteDeCiblage(p.type, p.cible) === cle);
@@ -132,7 +132,7 @@ function estAcquis(h: Combatant, { cle, trait }: TraitPsyChoisissable, cat: Cata
 /** Les Traits psychologiques portés par `h`, les acquis (`estAcquis`) les premiers. */
 export const acquisDAbord = (h: Combatant, cat: Catalogue): TraitPsyChoisissable[] =>
   traitsPsyChoisissables(h).map((x) => ({ x, natif: !estAcquis(h, x, cat) })).sort((a, b) => Number(a.natif) - Number(b.natif)).map(({ x }) => x);
-/** L'Activité `def` se donne-t-elle d'office à `h` : celle qui retire un Trait psychologique au choix attend un Trait acquis. ADE II 09 l.33 ; MyEdO/game#7875 */
+/** L'Activité `def` se donne-t-elle d'office à `h` : celle qui retire un Trait psychologique au choix attend un Trait acquis. ADE II 34 l.11 ; MyEdO/game#7875 */
 export const seDonneDOffice = (h: Combatant, def: ActivityDef, cat: Catalogue): boolean =>
   !retireUnTraitAuChoix(def) || traitsPsyChoisissables(h).some((x) => estAcquis(h, x, cat));
 
@@ -141,7 +141,7 @@ export const viseDuTrait = (h: Combatant, cle: IdDeTraitPsyPorte | undefined): T
   (cle === undefined ? undefined : traitsPsyChoisissables(h).find((x) => x.cle === cle)?.vise);
 
 /** La spécialisation choisie à la composition : l'objet que donne le Flow (`objetASpecialiser`), et l'ouvrage qu'elle
- *  désigne — son id, son nom, et la Difficulté des ingrédients qui modifie les Tests du Flow. VDM 12 l.149, l.362 */
+ *  désigne — son id, son nom, et la Difficulté des ingrédients qui modifie les Tests du Flow. VDM 75 l.42, l.255 */
 export interface SpecialisationChoisie {
   objet: string;
   ouvrage: Pick<EntreeDuDataset<'trappings'>, 'id' | 'label' | 'difficulteDesIngredients'>;
@@ -150,7 +150,7 @@ export interface SpecialisationChoisie {
 /** Les ops d'issue sous les cibles choisies : le retrait d'un Trait psychologique « de votre choix » vise
  *  l'INSTANCE choisie `vise`, portée ou non (`opSansObjet` juge une instance disparue) ; l'objet à spécialiser, donné sans
  *  spécialisation, reçoit l'ouvrage choisi (`specialisation`). Lu par le verdict et par le Flow de l'Activité
- *  (`flowDeLActivite`). ADE II 09 l.33 ; VDM 12 l.362 */
+ *  (`flowDeLActivite`). ADE II 34 l.11 ; VDM 75 l.255 */
 export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): GameOp[] {
   return ops.map((o): GameOp => {
     if (o.op === 'removePsychTrait' && !o.psychType && vise) return { op: 'removePsychTrait', psychType: { id: vise.type }, ...(vise.cible ? { target: vise.cible } : {}) };
@@ -201,7 +201,7 @@ const avecLeContactChoisi = <T>(v: T, contact: IdDeSorteDeContact): T => {
  *  elle a un enjeu et que le Test ne porte pas déjà le sien, modifié par la Difficulté des ingrédients de l'ouvrage quand
  *  elle n'est pas nulle, ses modificateurs qui lisent la Taille du lieu figés sur elle, retirés sans elle, l'objet à
  *  composer et son prix écrits de l'objet composé, payé à sa remise quand il est introuvable au marché, l'objet écoulé, la
- *  mise figée sur le montant, le héros dont le Statut change et son sens, l'identité d'emprunt. Immuable. AA 12 l.53-57 ; ADE II 09 l.33 ; #1117 ; VDM 12 l.362 ; Lustria 86 l.82 ; Lustria 88 l.9, l.27, l.33, l.39-41, l.76 ; LDB 23 l.118 ; DSLF 040 l.11-37 */
+ *  mise figée sur le montant, le héros dont le Statut change et son sens, l'identité d'emprunt. Immuable. AA 85 l.52-56 ; ADE II 34 l.11 ; #1117 ; VDM 75 l.255 ; Lustria 86 l.82 ; Lustria 88 l.9, l.27, l.33, l.39-41, l.76 ; LDB 23 l.116 ; DSLF 040 l.11-37 */
 export function flowDeLActivite(
   def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
 ): FlowDeScene {
@@ -227,8 +227,8 @@ export function flowDeLActivite(
     }
     if (n.kind === 'effet' && n.effet.type === 'givePossession' && !n.effet.auHasard) {
       const { parmi, fretEnRabais: _, ...don } = n.effet;
-      const ref = parmi?.find((x) => x.id === possession);
-      return ref ? { ...n, effet: { ...don, ref } } : n;
+      const choisie = parmi?.find((x) => x.id === possession);
+      return choisie ? { ...n, effet: { ...don, possession: choisie } } : n;
     }
     if (n.kind !== 'effet' || n.effet.type !== 'ops') return n;
     const change = n.effet.ops.some((o) => o.op === 'statusMod' && o.aComposer);
@@ -283,7 +283,7 @@ export function opsHorsDeLEchec(flow: FlowDeScene): GameOp[] {
 }
 
 /** Refus d'une Activité dont la RÉUSSITE, sous la cible choisie, n'aurait rien à changer au héros
- *  (`reussiteSansObjet`, jugée avant le jet). ACE 12 l.15, ADE II 09 l.33 */
+ *  (`reussiteSansObjet`, jugée avant le jet). ACE 93 l.15, ADE II 34 l.11 */
 export function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesChoisies): RaisonDuRefus | null {
   const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def) ?? [], viseDuTrait(h, opts.traitPsy)), { avantLeJet: true, source: { kind: 'activite', id: def.id } });
   return raison ? { motif: 'reussiteSansObjet', qui: nomDe(h), activite: dataLabel(def.label), sansObjet: raison } : null;

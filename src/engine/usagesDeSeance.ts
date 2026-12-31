@@ -1,7 +1,7 @@
 /**
  * Registre des usages par séance qu'un porteur a pris de ses capacités, une clé `refKey` par entité et spécialisation.
  * Seul lieu qui les compte ; `restoreFortune` (engine/fortune) les remet à l'ouverture d'une séance.
- * LDB 10 l.1016-1020 ; CRB 021 l.514, l.652, l.740
+ * LDB 10 l.1012-1016 ; CRB 021 l.514, l.652, l.740
  */
 import { refKey } from './careerSlots';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';

@@ -1,7 +1,7 @@
 /**
  * #5216 — une espèce qu'un livre ajoute avec une liste de Compétences plus courte que les quotas de sa procédure : les
  * quotas se plafonnent à sa liste, les +5 d'abord (`quotasDEspece`), et ses Traits suivent sa procédure, ceux
- * d'`especesCrb.json` sous `creation-5e`, ceux de `species.json` sous la 4e (`especeDuModele`). LDB 05 l.484 ;
+ * d'`especesCrb.json` sous `creation-5e`, ceux de `species.json` sous la 4e (`especeDuModele`). LDB 06 l.168 ;
  * CRB 008 l.59 ; CRB 102 l.13
  */
 import { describe, expect, it } from 'vitest';

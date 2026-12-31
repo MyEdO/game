@@ -78,6 +78,17 @@ export interface ProgressionAjustement {
   mis: string[];
 }
 
+/** Carrière dont la prose adressée n'est sous aucun titre qui la nomme. */
+export interface ProgressionSansTitre {
+  career: string;
+  book: string;
+  ch: string;
+  /** Ligne de la section adressée. */
+  ligne: number;
+  /** Titres de la section adressée et de celles qui l'englobent. */
+  titres: string[];
+}
+
 export interface ProgressionAudit {
   violations: ProgressionViolation[];
   ambigus: ProgressionAmbiguity[];
@@ -85,6 +96,7 @@ export interface ProgressionAudit {
   bandesHorsDonnee: LieuDeTable[];
   horsForme: ProgressionHorsForme[];
   folioEcarts: ProgressionFolioGap[];
+  sansTitre: ProgressionSansTitre[];
   /** Carrières de `careers.json` qu'aucune table ne couvre, groupées par livre — l'ANGLE MORT. */
   nonCouvertes: Record<string, string[]>;
   /** Carrières sans table qui suivent celle de la Carrière qu'elles remplacent. */

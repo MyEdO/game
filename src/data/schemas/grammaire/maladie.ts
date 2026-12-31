@@ -1,14 +1,11 @@
 /**
  * La Durée d'une maladie, délai (`delaiDeMaladieSchema`) ou « jusqu'au traitement » ; ses phases ; l'épreuve qu'elle tire au
- * dé ; l'incision d'un symptôme. LDB 20 l.13 ; MSR 08 l.74 ; Lustria 79 l.17-19, l.111-126 ; CRB 039 l.153.
- *
- * Structures du domaine (`structureDuDomaine`) : le document des maladies compose les siennes, la météo son poids sur les
- * Tests de contraction (`modDeContractionSchema`).
+ * dé ; l'incision d'un symptôme. LDB 20 l.13 ; MSR 53 l.23 ; Lustria 79 l.17-19, l.111-126 ; CRB 039 l.153.
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { delaiDeMaladieSchema } from './valeurs/des';
-import { ecartsDuDeDeLaTable, plageEntiereSchema, critTableSchema } from './valeurs/plages';
+import { ecartsDuDeDeLaTable, plageSchema, critTableSchema } from './valeurs/plages';
 import { enumNomme, organeSchema, symptomSeveritySchema } from './valeurs/enums';
 import { difficultySchema } from './valeurs/difficulte';
 import { tableTiree } from './document';
@@ -17,38 +14,31 @@ import { executeesDe } from './mecanique/opsRecursives';
 import { hasConditionSchema } from './mecanique/conditions';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { estOpDuCycleCertain, estTirageDuCycle } from '../../../engine/opsDuCycleCertain';
-import { structureDuDomaine } from './interne/domaine';
 
-/** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
+/** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 53 l.23 ; LDB 20 l.13 */
 export const dureeDeMaladieSchema = z.union([
   delaiDeMaladieSchema,
   nommerNoeud(enumNomme({ jusquAuTraitement: 'jusqu’au traitement' }), { label: 'jusqu’au traitement' }),
 ]);
 
 /** Ce qu'un temps ajoute aux Tests pour éviter une maladie : sur la cible, ou au DR. Lustria 83 l.52, l.56 */
-export const modDeContractionSchema = structureDuDomaine(nommerChamps(
+export const modDeContractionSchema = nommerChamps(
   z.strictObject({ target: z.number().int().optional(), dr: z.number().int().optional() })
     .refine((c) => (c.target === undefined) !== (c.dr === undefined), 'le modificateur de contraction pèse sur la cible ou au DR, exactement l’un des deux'),
   { target: { label: 'Sur la cible' }, dr: { label: 'Au DR' } },
-), {
-  raison: 'le poids d’un temps sur les Tests de contraction d’une maladie, que seule la météo compose', ticket: 6498,
-});
+);
 
 /** Une phase de la suite d'une maladie : sa durée et ses symptômes. Lustria 79 l.17-19 */
-export const phaseDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const phaseDeMaladieSchema = nommerChamps(z.strictObject({
   duration: delaiDeMaladieSchema,
   symptoms: refs('symptome', { min: 1 }),
-}), { duration: { label: 'durée' }, symptoms: { label: 'symptômes' } }), {
-  raison: 'la phase d’une maladie à symptômes successifs, que seul le document des maladies compose', ticket: 5480,
-});
+}), { duration: { label: 'durée' }, symptoms: { label: 'symptômes' } });
 
 /** Une rangée de l'épreuve tirée d'une maladie : sa fourchette au dé et le Test qu'elle impose. Lustria 79 l.115-122 */
-const rangeeDEpreuveSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({
-  ...plageEntiereSchema.shape,
+const rangeeDEpreuveSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+  ...plageSchema.shape,
   test: testFixeSchema,
-}), 'skill', 'difficulty'), { ...metaDesChamps(plageEntiereSchema, { exigees: true }), test: { label: 'Test' } }), {
-  raison: 'la rangée de l’épreuve tirée d’une maladie, que seul le document des maladies compose', ticket: 6612,
-});
+}), 'skill', 'difficulty'), { ...metaDesChamps(plageSchema, { exigees: true }), test: { label: 'Test' } });
 
 /** L'épreuve qu'une maladie tire au dé à chaque Test, ses rangées couvrant le dé. Lustria 79 l.111-126 */
 export const epreuveTireeSchema = tableTiree(rangeeDEpreuveSchema).superRefine((table, ctx) => {
@@ -58,14 +48,12 @@ export const epreuveTireeSchema = tableTiree(rangeeDEpreuveSchema).superRefine((
 
 /** L'incision d'un symptôme : la maladie que contracte le patient quand le Test de Guérison du chirurgien échoue, et le Test
  *  quotidien du patient incisé, dont l'échec rend le symptôme. CRB 039 l.153 */
-export const incisionSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({
+export const incisionSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
   contracteSiRate: ref('maladie'),
 }), 'skill', 'difficulty'), {
   test: { label: 'Test quotidien après l’incision', hint: 'Raté, le symptôme revient' },
   contracteSiRate: { label: 'Maladie d’une incision ratée' },
-}), {
-  raison: 'l’incision des Bubons, que seul le document des symptômes compose', ticket: 7370,
 });
 
 /** LDB 20 */
@@ -90,7 +78,7 @@ export const diseaseSymptomSchema = nommerChamps(z.strictObject({
 });
 
 /** FOH 48 l.7, l.15 */
-export const selonLePorteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const selonLePorteurSchema = nommerChamps(z.strictObject({
   porteur: hasConditionSchema,
   contractDifficulty: difficultySchema,
   symptoms: z.array(diseaseSymptomSchema).min(1),
@@ -98,12 +86,10 @@ export const selonLePorteurSchema = structureDuDomaine(nommerChamps(z.strictObje
   porteur: { label: 'Porteur' },
   contractDifficulty: { label: 'Difficulté de contraction' },
   symptoms: { label: 'Symptômes' },
-}), {
-  raison: 'la maladie telle que la subit un porteur désigné, que seul le document des maladies compose', ticket: 7495,
 });
 
 /** FOH 48 l.17, l.33 */
-export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const prolongationSchema = nommerChamps(z.strictObject({
   fois: z.number().int().min(1),
   /** Un remède aux suites l'écarte (`remedeDeMaladie`). FOH 48 l.29 */
   evitable: z.literal(true).optional(),
@@ -114,13 +100,11 @@ export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject
   ops: { label: 'Opérations' },
 }).superRefine((v, ctx) => {
   if (!v.ops.every((op) => estOpDuCycleCertain(op) || estTirageDuCycle(op))) ctx.addIssue({ code: 'custom', path: ['ops'], message: 'une prolongation n’applique que des ops de conséquence certaine, ou en tire une au dé (`rollTable`).' });
-}), {
-  raison: 'ce que coûte la prolongation d’une maladie, que seul le document des maladies compose', ticket: 7495,
 });
 
 /** Une source d'exposition à une maladie qui se teste une fois, à la fin de chaque jour : un malade dès tant de symptômes, qui
  *  y expose ceux qui partagent sa vie, ou des créatures ; chacune décale la Difficulté de contraction. LRCC 65 l.59-66 */
-export const sourceDExpositionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const sourceDExpositionSchema = nommerChamps(z.strictObject({
   symptomes: z.number().int().min(1).optional(),
   creatures: refs('creature', { min: 1 }).optional(),
   difficultyShift: z.number().int(),
@@ -128,15 +112,11 @@ export const sourceDExpositionSchema = structureDuDomaine(nommerChamps(z.strictO
   symptomes: { label: 'Malade à tant de symptômes', hint: 'Au moins' },
   creatures: { label: 'Créatures' },
   difficultyShift: { label: 'Crans de Difficulté', hint: 'Positif : plus facile que la Difficulté de contraction' },
-}).refine((s) => (s.symptomes === undefined) !== (s.creatures === undefined), { message: 'Une source est un malade ou des créatures, l’un des deux.' }), {
-  raison: 'une source d’exposition quotidienne à une maladie, que seul le document des maladies compose', ticket: 3040,
-});
+}).refine((s) => (s.symptomes === undefined) !== (s.creatures === undefined), { message: 'Une source est un malade ou des créatures, l’un des deux.' });
 
 /** Ce qu'un Point de Destin fait à une maladie : en éviter la contraction, puis retarder son échéance. LRCC 65 l.84 */
-export const destinDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({ moisDeRetard: z.number().int().min(1) }), {
+export const destinDeMaladieSchema = nommerChamps(z.strictObject({ moisDeRetard: z.number().int().min(1) }), {
   moisDeRetard: { label: 'Mois de retard', hint: 'Ce dont un Point dépensé après l’infection repousse le prochain Test de fin de Durée' },
-}), {
-  raison: 'le Point de Destin dépensé contre une maladie, que seul le document des maladies compose', ticket: 3040,
 });
 
 /** La lassitude d'un vivre : mangé seul plus de `apresJours` jours de suite, sa chance de rendre malade. SYL 16 l.72 */

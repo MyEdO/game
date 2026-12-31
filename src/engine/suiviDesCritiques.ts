@@ -24,7 +24,7 @@ export function ouvrirLeCritique(c: Combatant, rangeeId: string, jeu: JeuDeCriti
   return id;
 }
 
-/** LDB 18 l.304, CRB 038 l.92. Même si le solde dépasse toujours le BE. */
+/** LDB 18 l.302, CRB 038 l.92. Même si le solde dépasse toujours le BE. */
 export function decompterUnCritiqueGueri(c: Combatant): void {
   if (!c.criticalWounds) return;
   c.criticalWounds--;
@@ -46,7 +46,7 @@ export function solderLesCritiques(c: Combatant, cat: Catalogue): Applique {
       const { scar } = marque.onHealGrant;
       c.traumas = c.traumas?.filter((t) => t !== marque);
       if (!c.traumas?.some((t) => t.traumaId === scar)) {
-        cicatrices.push(...poserLesSequelles(c, [traumaById(scar, marque.location, cat, true)]));
+        cicatrices.push(...poserLesSequelles(c, [traumaById(scar, marque.location, cat, true)], cat));
       }
     }
     decompterUnCritiqueGueri(c);

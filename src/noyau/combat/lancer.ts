@@ -9,7 +9,7 @@ import type { EffetDuCoup } from '../pendings/suiteDuCoup';
 import type { SortSurLaCible, ToucheDeProjectile, LancerDuSort, SortJoue } from '../pendings/coup';
 import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
-import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
 import { toucheAuJetPose } from '../../engine/combat';
 import type { AttackResult } from '../../engine/combat';
@@ -104,7 +104,7 @@ import { refusDuDetourne } from './arme';
 import { zoneDuLancer, zoneDeLOp } from './zoneDuSort';
 
 /** La touche du coup `coup`, au même jet, calculée contre `cible` : le marin d'un Critique de coque à l'Équipage, le corps où un
- *  coup est renvoyé. MDG 13 l.582 ; VDM 11 l.288 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b). */
+ *  coup est renvoyé. MDG 68 l.20 ; VDM 69 l.50 ; LDB 85 l.360-361 ; LDB 14 l.181 ; #1595 c.6228605059 (b). */
 export function toucheDuMemeJet(s: JeuAvecCatalogue, coup: CoupDeTouche, attaquant: Combatant, cible: Combatant): ToucheSansJet {
   const cat = catalogueDu(s);
   const qui = { attackerId: attaquant.id, targetId: cible.id };
@@ -142,7 +142,7 @@ export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: 
 }
 
 /** Ce que dure une zone posée par le Sort `spell` lancé pour `duree` : autant que lui, le Round d'un Sort instantané, ou sans échéance
- *  pour une durée spéciale. LDB 47 l.15 ; VDM 10 l.519 ; LDB 48 l.252 */
+ *  pour une durée spéciale. LDB 47 l.15 ; VDM 63 l.269 ; LDB 48 l.250 */
 export const dureeDeLaZone = (spell: SortJoue, duree: ReturnType<typeof dureeDuLancer>): Duration =>
   Object.keys(duree).length || spell.duration?.kind === 'special' ? durationFromCtx(duree) : { scale: 'rounds', left: 1 };
 
@@ -176,7 +176,7 @@ export function lierLesDesDuSort(spell: SortJoue, caster: Combatant, cat: Catalo
 
 /** Le premier dé que le lancer de `spell` attend encore, un pour toutes ses cibles : celui de sa durée, puis celui de chaque
  *  valeur liée de ses effets ; `garanti`, d'abord celui de la Localisation d'un Projectile, que nul jet ne donne.
- *  VDM 05 l.302 ; HEPG 42 l.163 ; LDB 46 l.101 */
+ *  VDM 33 l.72 ; HEPG 42 l.163 ; LDB 46 l.104 */
 export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, garanti = false): { cle: string; spec: DiceSpec; label: PlayerText } | undefined {
   if (garanti && toucheSansJet(spell) && !spell.localisation && spell.desDuSort?.localisation === undefined) return { cle: 'localisation', spec: DE_CENT, label: tr('step.localisation') };
   const duree = vortexDuSort(spell.effects)?.duration ?? spell.duration;
@@ -198,7 +198,7 @@ export function pousserLeDeDuSort(set: SetFn, caster: Combatant, spell: SortJoue
 
 /** L'identité d'un lancement, marquée sur ce qu'il laisse, avec son NI pour un Sort, qui se dissipe. Elle
  *  porte la ZdE RÉSOLUE, après `pasDeZone` pas de Surincantation, lue par une aura de garde (Dôme, Bouclier anti-flèches) au lieu de la
- *  re-déclarer. LDB 46 l.158-160. */
+ *  re-déclarer. LDB 46 l.161-163. */
 export function sourceDuSort(s: Jeu, spell: SortJoue, caster: Combatant, pasDeZone: number, cat: Catalogue): NonNullable<OpsCtx['sourceSpell']> {
   const zdeDiam = zdeDiameterMeters(spell, caster, pasDeZone, cat);
   return {
@@ -220,10 +220,10 @@ export interface PasseDuLancer {
   /** DR versés à l'option du Sort. CRB 070 l.77 */
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps?: number;
-  /** VDM 02 l.198 */
+  /** VDM 10 l.198 */
   overcastDamageSteps?: number;
   /** Le jet du lancer sur la cible : son d100 place le Projectile émis par le Flow, son DR s'oppose au Test opposé à la
-   *  Compétence du lancer. LDB 46 l.101 ; ADE3 34 l.65 ; CRB 067 l.482 */
+   *  Compétence du lancer. LDB 46 l.104 ; ADE3 34 l.65 ; CRB 067 l.482 */
   jet?: TestResult;
   /** DR alloués à l'option du Sort. LDB 47 l.17 */
   drDOption: number;
@@ -246,7 +246,7 @@ export interface PasseDuLancer {
 }
 
 /** Le contexte d'ops d'une passe de Flow de sort : SITE UNIQUE des passes cible, lanceur, Projectile
- *  et lancer garanti. `source` porte le lancer que lit `sortsActifs` (LDB 46 l.119). Les crochets de Corruption viennent de `applyLeafOps`. */
+ *  et lancer garanti. `source` porte le lancer que lit `sortsActifs` (LDB 46 l.122). Les crochets de Corruption viennent de `applyLeafOps`. */
 export function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
     idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
@@ -270,7 +270,7 @@ export function filtreHorsPoseDuSort(spell: SortJoue) {
   return spell.target?.kind === 'count' || choixDeCiblesDuSort(spell.target).length ? filtreDeCiblesDuSort(spell.target) : undefined;
 }
 
-/** Un lancer garanti de `spell` touche-t-il d'un Projectile dès l'Incantation ? LDB 46 l.101 */
+/** Un lancer garanti de `spell` touche-t-il d'un Projectile dès l'Incantation ? LDB 46 l.104 */
 export const toucheSansJet = (spell: SortJoue): boolean => toucheParLIncantation(spell) && !agitApresSaPose(spell);
 
 /**
@@ -289,7 +289,7 @@ export const toucheSansJet = (spell: SortJoue): boolean => toucheParLIncantation
  * appelants : c'est elle que les `ActiveEffect` posés portent, et c'est d'elle que les `FlowTest`
  * authorés dans `spells.json` DÉRIVENT leur enjeu (#1262 V2 L6d) — « ce qui se joue » EST le sort. */
 export function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Combatant, ecrit: Flow, opsCtx: OpsCtx): EntreeDuJournal[] {
-  const flow = lierLePeche(ecrit, caster.sinPoints ?? 0) as Flow; // MDG 10 l.284
+  const flow = lierLePeche(ecrit, caster.sinPoints ?? 0) as Flow; // MDG 50 l.55
   const source = sourceDuCtx(opsCtx);
   const withSpell: OpsCtx = { ...opsCtx, ...(source ? { source } : {}) };
   // Le lancer est un geste délibéré : un effet certain sans objet sur cette cible se DIT, `applyOps` le tait.
@@ -366,7 +366,7 @@ export function effetsDuProjectile(get: Get, set: SetFn, { touche: ch, lieu, inf
     }));
   };
   if (spellOps(spell.effects, 'target').length) lignes.push(...jouerLesEffets(spellFlowFor(spell.effects, 'target')));
-  // Les ops du lanceur que mesurent les Blessures infligées se jouent touche par touche. LDB 48 l.512, l.570 ; CRB 071 l.87
+  // Les ops du lanceur que mesurent les Blessures infligées se jouent touche par touche. LDB 48 l.510, l.568 ; CRB 071 l.87
   const opsDuDrain = spellOps(spell.effects, 'caster').filter((o) => o.op === 'lifeSteal' || o.op === 'gainFocus');
   if (opsDuDrain.length) lignes.push(...applyOps(caster, opsDuDrain, { idNeuf: get().forgerUnId, caster, auteurId: caster.id, catalogue: get().catalogue, label: spell.label, woundsDealt: infligees, sourceSpellId: spell.id, source: sourceDuLancer(caster.id, spell, mres.sl) }));
   if (infligees > 0) lignes.push(...reactionsALaPerte(get, set, cible, infligees, types));
@@ -376,15 +376,15 @@ export function effetsDuProjectile(get: Get, set: SetFn, { touche: ch, lieu, inf
 }
 
 /** La nouvelle Localisation d'une touche de Projectile sur `cible` est-elle due à sa naissance (`relanceLaLocalisation`) ?
- *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
+ *  LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544. */
 export function nouvelleLocalisationDuProjectile(touche: ToucheDeProjectile, cible: Combatant, cat: Catalogue): Pick<ToucheDeProjectile, 'critLocation'> {
   const coup = { coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current };
   return { critLocation: !touche.spell.localisation && relanceLaLocalisation(cible, coup, undefined, cat) ? 'aTirer' : undefined };
 }
 
 /** Ce qui retient le Sort `spell` de `caster` d'atteindre `cible`, FILTRE UNIQUE par cible de tout lancement, Projectile
- *  ou non : la portée que seule une option non prise atteignait (`horsDePortee`, CRB 072 l.148), le contact manqué (`contactManque`, LDB 46 l.105), l'opposition remportée (`resiste`), la Prière interdite (LDB 40 l.64), l'immunité au Sort (VDM 13 l.24,
- *  l.61 ; ZI 08 l.28 ; RM 06 l.119-121), le NI sous la Résistance à la Magie (LDB 85 l.302 ; LDB 10 l.1026 ; LDB 46 l.24). Rend ses lignes
+ *  ou non : la portée que seule une option non prise atteignait (`horsDePortee`, CRB 072 l.148), le contact manqué (`contactManque`, LDB 46 l.108), l'opposition remportée (`resiste`), la Prière interdite (LDB 40 l.64), l'immunité au Sort (VDM 80 l.16,
+ *  VDM 80 l.53 ; ZI 35 l.27 ; RM 06 l.119-121), le NI sous la Résistance à la Magie (LDB 85 l.302 ; LDB 10 l.1022 ; LDB 46 l.24). Rend ses lignes
  *  et le modificateur de DR de la Résistance ; une cible qu'il n'atteint pas n'a ni effet ni fenêtre de Destin. #6166 */
 export function atteinteDuSort(
   get: Get, caster: Combatant, spell: SpellData, cible: Combatant,
@@ -406,13 +406,13 @@ export function atteinteDuSort(
 }
 
 /** L'attribut de Domaine du Sort `s`, qui a coûté `blessures` à sa cible, puis le cœur du vortex qui le porte ; le Projectile
- *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 10 l.553 */
+ *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 63 l.301 */
 export function effetsDuDomaineEtDuCoeur(get: Get, set: SetFn, s: SortSurLaCible, blessures: number): EntreeDuJournal[] {
   const caster = actorIn(get(), s.casterId);
   const cible = actorIn(get(), s.targetId);
   if (!caster || !cible) return [];
   const lignes = spellOps(s.spell.effects, 'target').some((o) => o.op === 'wounds' && o.projectile) ? [] : riderDesAttributs(get, set, caster, s.spell, cible, {
-    issue: issueDeMarge(s.margeSurLeNi), woundsDealt: blessures, drDIncantation: s.sl, location: hitLocationByShape(reverseRoll(s.jet.roll), cible.bodyShape, get().catalogue),
+    issue: issueDeMarge(s.margeSurLeNi), woundsDealt: blessures, drDIncantation: s.sl, location: localisationTouchee(reverseRoll(s.jet.roll), cible, get().catalogue),
     sort: () => ({ ...s.duree, sourceSpellId: s.spell.id, ...(s.sourceSpell ? { sourceSpell: s.sourceSpell } : {}) }),
   });
   if (s.coeur) lignes.push(...jouerLeFlowDuSort(get, set, caster, cible, s, s.coeur));
@@ -426,7 +426,7 @@ export const jouerLeFlowDuSort = (get: Get, set: SetFn, caster: Combatant, cible
 }));
 
 type OpDeChaine = Extract<GameOp, { op: 'chain' }>;
-/** L'op `chain` du Sort, jouée par le lanceur. LDB 47 l.340 ; CRB 070 l.467 */
+/** L'op `chain` du Sort, jouée par le lanceur. LDB 47 l.338 ; CRB 070 l.467 */
 export const opDeChaine = (spell: Pick<SortJoue, 'effects'>): OpDeChaine | undefined => spellOps(spell.effects, 'caster').find((o): o is OpDeChaine => o.op === 'chain');
 
 type MesuresDuRebond = Pick<RebondDeChaine, 'hopTiles' | 'initialRange' | 'ligne'>;
@@ -444,7 +444,7 @@ export function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, ch
 }
 
 /** La cible du prochain rebond de `spell` : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur, et que le dieu du
- *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`. LDB 47 l.340 ; LDB 48 l.43 ; CRB 070 l.467 */
+ *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`. LDB 47 l.338 ; LDB 48 l.43 ; CRB 070 l.467 */
 export function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: MesuresDuRebond, spell: SortJoue): Combatant | undefined {
   const { battle, scene, gameTime, catalogue } = get();
   if (!battle || !prev.pos) return undefined;
@@ -460,12 +460,12 @@ export function prochainRebond(get: Get, caster: Combatant, prev: Combatant, tou
   )[0];
 }
 
-/** Le Test de contact `contact` a-t-il manqué sa cible ? LDB 46 l.105 */
+/** Le Test de contact `contact` a-t-il manqué sa cible ? LDB 46 l.108 */
 export const contactManque = (contact: ContactDuSort | undefined): boolean => contact?.touche === false;
 
-/** La Localisation qu'un Test de contact donne au Projectile, `undefined` sans lui. VDM 02 l.99-101 */
+/** La Localisation qu'un Test de contact donne au Projectile, `undefined` sans lui. VDM 10 l.99-101 */
 export const lieuDuContact = (contact: ContactDuSort | undefined, cible: Combatant, cat: Catalogue): HitLocation | undefined =>
-  contact && hitLocationByShape(reverseRoll(contact.jet), cible.bodyShape, cat);
+  contact && localisationTouchee(reverseRoll(contact.jet), cible, cat);
 
 /** LA TOUCHE du Projectile `lancer` sur `cible` telle qu'elle voyage : la cible initiale, une cible supplémentaire de
  *  Surincantation, un maillon de rebond et ce que balaie un vortex. */
@@ -532,7 +532,7 @@ export function ouvrirEntreLesCibles(get: Get, set: SetFn, caster: Combatant, la
 }
 
 /** L'écrit à achever `uid` porte le Sort lancé sans Incantation Imparfaite, ou il est détruit ; sans effet sur un écrit que
- *  la première des deux Imparfaites d'un même lancer a déjà détruit. VDM 12 l.79 */
+ *  la première des deux Imparfaites d'un même lancer a déjà détruit. VDM 74 l.27 */
 export function conclureLInscription(caster: Combatant, { uid, sort }: NonNullable<PendingMiscastStep['inscription']>, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
   const ecrit = caster.items?.find((i) => i.uid === uid);
   if (!ecrit) return;
@@ -590,7 +590,7 @@ export function resteDuBatiment({ battle, scene, catalogue: cat }: Pick<Jeu, 'sc
 }
 
 /** Un Sort qui n'agit qu'après sa pose : sur ce que ses zones couvrent (`toucheApresSaPose`), ou à son impact différé.
- *  VDM 02 l.78 ; VDM 07 l.465 ; LDB 48 l.147 ; CRB 071 l.237 */
+ *  VDM 10 l.78 ; VDM 45 l.230 ; LDB 48 l.147 ; CRB 071 l.237 */
 export const agitApresSaPose = (spell: SortJoue): boolean => !!spell.impactDiffere || toucheApresSaPose(spell.effects);
 
 /** Pose au point `pose` la zone de l'impact différé du lancer `lancer`, visible jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
@@ -614,7 +614,7 @@ export function poserLImpact(get: Get, set: SetFn, caster: Combatant, lancer: La
 
 /** Invoque les vortex du lancer `lancer` (op `zone` à `vortex`), au rayon de sa Zone d'Effet surincantée de `paliers` pas : au
  *  contact du lanceur, à la direction qu'il choisit (`invoquerLesVortex`), ou au `centre` visé (`vortex.auPoint`).
- *  VDM 02 l.78 ; HEPG 42 l.225 */
+ *  VDM 10 l.78 ; HEPG 42 l.225 */
 export function poserLesVortex(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: number, centre: PoseDeZone['centre'] | undefined, logLines: EntreeDuJournal[]): void {
   const { spell, res } = lancer;
   const { battle, scene } = get();

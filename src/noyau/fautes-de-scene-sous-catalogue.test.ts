@@ -42,7 +42,7 @@ const SOURCE = { book: 'livre-du-catalogue-de-test', page: 1 };
 const GROUPE_SKAVEN = idDeFixture('groupe', 'skaven');
 
 /** La pièce, sans liste de munitions : elle charge sa famille (`chargeLArme`). */
-const piece: NonNullable<LivreDeTest['siege-engines.json']>[number] = { id: PIECE, type: 'siege-engines', label: 'Pièce', categorie: 'distance', subType: { id: FAMILLE }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE };
+const piece: NonNullable<LivreDeTest['siege-engines.json']>[number] = { id: PIECE, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Pièce', categorie: 'distance', subType: { id: FAMILLE }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE };
 /** La munition `id` de la famille `famille`. */
 const munition = (id: string, famille: typeof FAMILLE): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'ammunition', subType: { id: famille }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE });
 
@@ -181,7 +181,7 @@ describe('la Cible d’individu d’une scène (`individusNommes`) se lit dans l
   const parLaScene = (arg: string): Scene => ({
     ...emptyScene('s', 6, 6),
     entities: [nomme],
-    triggers: [{ id: 'don', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'givePossession', nature: 'bete', ref: { custom: statbloc('Chien', arg) } }]) }],
+    triggers: [{ id: 'don', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'givePossession', nature: 'bete', possession: { custom: statbloc('Chien', arg) } }]) }],
   });
   const individus = (s: Scene, cat: Catalogue) => validateScene([s], undefined, undefined, cat)
     .filter((w) => w.level === 'error' && w.message.includes('aucun personnage de la scène ne porte cet id'))

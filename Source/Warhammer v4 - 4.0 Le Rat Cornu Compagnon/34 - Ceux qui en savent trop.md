@@ -35,11 +35,7 @@ De leur côté, les skavens et leurs agents secrets font en sorte d'attiser les 
 
 — Fenna Gromheld, patrouilleur des karak au sujet de la coopération avec les elfes chasseurs de skavens.
 
-Les membres du Croc Jaune contribuent activement à la réalisation des projets des skavens, au moyen de méthodes à peu près aussi rusées et clandestines que celles de leurs maîtres, bien qu'ils ne soient pas pour autant aussi féroces et sournois qu'eux. Ils considèrent la suprématie des skavens comme une fin inévitable et espèrent que lorsque les hommes-rats auront enfin renversé l'Empire, ils auront gagné le droit de régner sur ses ruines. Mieux vaut survivre en jouissant du destin
-
-sort réservé à tous les autres êtres de race « inférieure ».
-
-promis par les skavens, que de subir le
+Les membres du Croc Jaune contribuent activement à la réalisation des projets des skavens, au moyen de méthodes à peu près aussi rusées et clandestines que celles de leurs maîtres, bien qu'ils ne soient pas pour autant aussi féroces et sournois qu'eux. Ils considèrent la suprématie des skavens comme une fin inévitable et espèrent que lorsque les hommes-rats auront enfin renversé l'Empire, ils auront gagné le droit de régner sur ses ruines. Mieux vaut survivre en jouissant du destin promis par les skavens, que de subir le sort réservé à tous les autres êtres de race « inférieure ».
 
 Les skavens confient au culte nombre de tâches odieuses, notamment éliminer les preuves, camoufler les vols et les meurtres, et désigner des boucs émissaires dans les cas où l'occultation est impossible. Le Croc Jaune ronge les fondations des civilisations humaines en diffusant de la propagande savamment déguisée sous la forme de préjugés « acceptables », comme : *« Toute cette paranoïa à propos d'hommes-rats imaginaires doués de parole n'est autre qu'une distraction ourdie par le VÉRITABLE ennemi de l'Empire : ces maudits Bretonniens ! »* Épousant la fourberie des skavens, le culte prend grand soin de masquer son implication dans ces affaires, et opère toujours en se cachant derrière des mensonges complexes, des rumeurs scandaleuses et autres mandataires anonymes qui eux-mêmes imitent ces habiles ruses de dissimulation. Les skavens font un excellent usage de cette couche de camouflage supplémentaire. Ils voient le culte comme un outil pratique (du moins, lorsqu'ils le prennent en considération).
 

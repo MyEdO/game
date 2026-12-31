@@ -11,18 +11,18 @@ Un seul membre du groupe peut effectuer ce Test, mais les autres peuvent l'aider
 | Exemple d'objectif                                                                                                                                                                  | Difficulté           |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------|
 | Explorer une zone d'égouts à moins de 50 mètres d'une bouche d'égout.                                                                                                               | Très Facile (+60)    |
-| Explorer une zone d'égouts à moins de 150 mètres d'une bouche d'égout, se retrouver dans une zone des<br>égouts qu'ils ont déjà visitée en suivant un skaven qui passait par là.    | Facile (+40)         |
-| Suivre la trace de skavens qui sont passés il y a quelques minutes, explorer les égouts avec une carte,<br>tomber sur une zone dans les tunnels supérieurs qu'ils ont déjà visitée. | Accessible (+20)     |
-| Suivre la trace de skavens qui sont passés il y a quelques heures, explorer les égouts sans carte, explorer<br>les tunnels supérieurs avec une carte.                               | Intermédiaire (+0)   |
-| Suivre la trace de skavens qui sont passés la veille, se retrouver dans une zone des tunnels inférieurs<br>qu'ils ont déjà visitée.                                                 | Complexe (-10)       |
-| Trouver une zone dans les tunnels supérieurs dont ils ont entendu parler, mais qu'ils n'ont pas visitée<br>sans carte, et trouver une entrée vers les tunnels inférieurs.           | Difficile (-20)      |
-| Suivre la piste d'un skaven qui tente de cacher toute trace de son passage, essayer de trouver une entrée<br>vers Sous-Middenheim.                                                  | Très Difficile (-30) |
+| Explorer une zone d'égouts à moins de 150 mètres d'une bouche d'égout, se retrouver dans une zone des égouts qu'ils ont déjà visitée en suivant un skaven qui passait par là.       | Facile (+40)         |
+| Suivre la trace de skavens qui sont passés il y a quelques minutes, explorer les égouts avec une carte, tomber sur une zone dans les tunnels supérieurs qu'ils ont déjà visitée.    | Accessible (+20)     |
+| Suivre la trace de skavens qui sont passés il y a quelques heures, explorer les égouts sans carte, explorer les tunnels supérieurs avec une carte.                                  | Intermédiaire (+0)   |
+| Suivre la trace de skavens qui sont passés la veille, se retrouver dans une zone des tunnels inférieurs qu'ils ont déjà visitée.                                                    | Complexe (-10)       |
+| Trouver une zone dans les tunnels supérieurs dont ils ont entendu parler, mais qu'ils n'ont pas visitée sans carte, et trouver une entrée vers les tunnels inférieurs.              | Difficile (-20)      |
+| Suivre la piste d'un skaven qui tente de cacher toute trace de son passage, essayer de trouver une entrée vers Sous-Middenheim.                                                     | Très Difficile (-30) |
 
 # DANGERS RENCONTRÉS
 
 | DR          | Résultat              | Conséquences                                                                |
 |-------------|-----------------------|-----------------------------------------------------------------------------|
-| +6 ou plus  | Succès Stupéfiant     | 1 Danger dans la couche la plus profonde de la ville souterraine<br>visitée |
+| +6 ou plus  | Succès Stupéfiant     | 1 Danger dans la couche la plus profonde de la ville souterraine visitée    |
 | +4 à +5     | Succès Impressionnant | 1 Danger dans chaque couche de la ville souterraine visitée                 |
 | +2 à +3     | Succès                | 2 Dangers dans chaque couche de la ville souterraine visitée                |
 | +0 à +1     | Succès Minime         | 3 Dangers dans chaque couche de la ville souterraine visitée                |

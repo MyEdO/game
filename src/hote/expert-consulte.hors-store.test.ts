@@ -1,7 +1,7 @@
 /**
  * L'EXPERT CONSULTÉ EST UNE PERSONNE (`Combatant.expertConnu`, table `experts`, Test `secret`, relance `trompeuse`) : qui
  * l'on trouve se tire à la taille du lieu ; il se consulte, se remplace, s'engage à gages ; et ce que montre l'hôte ne
- * distingue pas un beau parleur. LDB 23 l.110-126 ; CRB 048 l.86-96 ; LDB 75 l.5-7 ; CRB 101 l.5-13 ; LSS 41 l.85 ;
+ * distingue pas un beau parleur. LDB 23 l.108-124 ; CRB 048 l.86-96 ; LDB 75 l.5-7 ; CRB 101 l.5-13 ; LSS 41 l.85 ;
  * MyEdO/game#7489
  */
 import { describe, expect, it, vi } from 'vitest';
@@ -73,7 +73,7 @@ const reste = (banc: Banc) => participant(banc, HERTA).left;
 const bourse = (banc: Banc) => banc.getState().party.filter((h) => !h.gages).reduce((n, h) => n + toBrass(bourseOf(h)), 0);
 const textes = (banc: Banc) => banc.getState().journal.map((e) => texteRedige(e));
 
-describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.118-122)', () => {
+describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.116-120)', () => {
   it.each(EDITIONS)('cœur $coeur : l’herboriste au village, l’apothicaire ou l’érudit en grande ville, de troisième Niveau, sous un nom et un sexe', ({ coeur, consulter }) => {
     const trouves = ([[VILLAGE, 1], [VILLAGE, 2], [VILLAGE, 3], [VILLE, 1], [VILLE, 2], [VILLE, 3], [VILLE, 4]] as const).map(([ici, de]) => {
       const banc = monter(coeur, { ici });
@@ -106,7 +106,7 @@ describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.118-122)', ()
   });
 });
 
-describe('consulter, puis en chercher un autre (LDB 23 l.126 ; CRB 048 l.90)', () => {
+describe('consulter, puis en chercher un autre (LDB 23 l.124 ; CRB 048 l.90)', () => {
   it.each(EDITIONS)('cœur $coeur : connu, il se consulte sans Test ni dé ; un autre se cherche au prix d’une recherche et le remplace', ({ coeur, consulter, chercher, libre, faveurs }) => {
     const banc = monter(coeur);
     const { catalogue } = banc.getState();
@@ -207,7 +207,7 @@ function relancer(banc: Banc, des: readonly number[]): { montre: number | null |
   return { montre: testOuvert(banc.getState())?.roll, tires };
 }
 
-describe('le beau parleur ne se distingue pas (LDB 23 l.118 ; CRB 048 l.90)', () => {
+describe('le beau parleur ne se distingue pas (LDB 23 l.116 ; CRB 048 l.90)', () => {
   it.each(EDITIONS)('cœur $coeur : à même tirage, tout ce que l’hôte montre est le même, avant et après la relance', ({ coeur, consulter }) => {
     const party = deux(coeur);
     const montrer = (reussi: boolean) => {

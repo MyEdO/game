@@ -29,7 +29,73 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+  },
+  {
+    "id": "pattes-d-animaux-edoc",
+    "type": "mutations",
+    "label": "Pattes d’animaux",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Pattes¹,²",
+          "col": "Effets",
+          "sum": "15893b50075e823f"
+        }
+      ]
+    },
+    "kind": "physique",
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": 1
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "moveScale",
+                  "num": 1,
+                  "den": 2,
+                  "jusquALaFinDuTourDuPorteur": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 66
+    },
+    "sousLaTenue": true,
+    "maison": "Le Test de marche se joue au début de chaque tour de combat ; raté, le Mouvement du tour est réduit de moitié. Valeur maison révisable (EDOC 084 l.94)."
   },
   {
     "id": "corpulent",
@@ -157,11 +223,20 @@
       ]
     },
     "kind": "physique",
-    "note": "+10 aux Tests de Perception impliquant la vue.",
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "perception"
+        },
+        "mod": 10,
+        "sense": "vue"
+      }
+    ]
   },
   {
     "id": "articulation-supplementaire-aux-jambes",
@@ -194,7 +269,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "bouche-supplementaire",
@@ -215,11 +290,12 @@
       ]
     },
     "kind": "physique",
-    "note": "Lancer sur le Tableau des Localisations pour déterminer où cette bouche apparaît.",
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "localisations": 1,
+    "sousLaTenue": true
   },
   {
     "id": "tentacule-epais",
@@ -240,7 +316,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Trait de créature Tentacule.",
     "passive": [
       {
         "op": "grantTrait",
@@ -252,7 +327,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "peau-brillante",
@@ -273,11 +349,35 @@
       ]
     },
     "kind": "physique",
-    "note": "Produit une lumière équivalente à celle d’une bougie.",
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "beaute-surnaturelle",
@@ -298,12 +398,20 @@
       ]
     },
     "kind": "physique",
-    "note": "Ne garde jamais de cicatrice.",
     "passive": [
       {
         "op": "charMod",
         "characteristic": "sociabilite",
         "mod": 10
+      },
+      {
+        "op": "sequelleRefusee",
+        "traumas": [
+          "cicatrice-spectaculaire",
+          "cicatrice-nez-casse",
+          "cicatrice-de-demangeaisons",
+          "cicatrice-de-demangeaisons-a-la-tete"
+        ]
       }
     ],
     "source": {
@@ -432,13 +540,13 @@
       ]
     },
     "kind": "physique",
-    "note": "Deux lancers de Localisation pour déterminer où ces plumes apparaissent.",
     "source": {
       "book": "livre-de-base",
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278).",
+    "localisations": 2
   },
   {
     "id": "court-sur-pattes",
@@ -520,7 +628,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Compte comme une Arme de Créature (Dégâts = Bonus de Force).",
     "passive": [
       {
         "op": "ap",
@@ -560,11 +667,11 @@
       ]
     },
     "kind": "physique",
-    "note": "Lancer de Localisation pour déterminer l’origine du suintement.",
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "localisations": 1
   },
   {
     "id": "groin-poilu",
@@ -597,7 +704,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "choix-du-mj",
@@ -618,11 +727,11 @@
       ]
     },
     "kind": "physique",
-    "note": "Le MJ choisit une mutation ou un Trait de Créature. Maison : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon.",
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "maison": "LDB 19 : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon. Valeur maison révisable."
   },
   {
     "id": "atroces-desirs",
@@ -720,11 +829,33 @@
       ]
     },
     "kind": "mentale",
-    "note": "État Exténué pendant les deux premières heures de chaque journée.",
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onWake",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1,
+                "durationHours": 2
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "formication",
@@ -799,6 +930,42 @@
     }
   },
   {
+    "id": "imprevisible-fantaisiste-edoc",
+    "type": "mutations",
+    "label": "Imprévisible fantaisiste",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-mentales",
+          "secOcc": 1,
+          "row": "Imprévisible fantaisiste",
+          "col": "Effets",
+          "sum": "a3c3afa3b05341ce"
+        }
+      ]
+    },
+    "kind": "mentale",
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": -5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "force-mentale",
+        "mod": -5
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 70
+    }
+  },
+  {
     "id": "terrible-inquietude",
     "type": "mutations",
     "label": "Terrible inquiétude",
@@ -848,7 +1015,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Sujet à l’Hostilité envers tous ceux qui ne sont pas de votre race.",
     "passive": [
       {
         "op": "grantPsychTrait",
@@ -951,11 +1117,25 @@
       ]
     },
     "kind": "mentale",
-    "note": "-10 aux Tests lorsque vous êtes seul.",
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "passive": [
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "seul"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10
+          }
+        ]
+      }
+    ],
+    "maison": "Lecture maison : seul, sans aucun des siens debout dans le combat, ou sans compagnon vivant à ses côtés hors combat. Révisable."
   },
   {
     "id": "blocage-mental",
@@ -1043,11 +1223,33 @@
       ]
     },
     "kind": "mentale",
-    "note": "1 État Brisé sur tout échec à un Test dérivé de la Force Mentale.",
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "brise"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "esprit-suspicieux",
@@ -1207,11 +1409,22 @@
       ]
     },
     "kind": "mentale",
-    "note": "-10 aux Tests non destinés à blesser autrui ; +10 aux Tests destinés à blesser autrui.",
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "blesser"
+      },
+      {
+        "op": "testMod",
+        "amount": -10,
+        "saufContexte": "blesser"
+      }
+    ]
   },
   {
     "id": "colere-impie",
@@ -1232,7 +1445,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Sujet à Frénésie.",
     "passive": [
       {
         "op": "charMod",
@@ -1293,7 +1505,7 @@
     "label": "Chair nécrosée",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1325,7 +1537,7 @@
       "page": 147
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "cretin",
@@ -1333,7 +1545,7 @@
     "label": "Crétin",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1371,7 +1583,7 @@
     "label": "Pattes (Chèvre)",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1395,7 +1607,7 @@
       "page": 147
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "tete-bestiale-chien",
@@ -1403,7 +1615,7 @@
     "label": "Tête bestiale (Chien)",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1448,12 +1660,52 @@
     }
   },
   {
+    "id": "tete-bestiale-chien-edoc",
+    "type": "mutations",
+    "label": "Tête bestiale (Chien)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tete-bestiale",
+          "secOcc": 1,
+          "row": "Chien",
+          "col": "Effets",
+          "sum": "406687f829af7ef9"
+        }
+      ]
+    },
+    "kind": "physique",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "morsure",
+          "value": 5
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sens-aiguise",
+          "spec": "odorat"
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 69
+    }
+  },
+  {
     "id": "tete-pointue",
     "type": "mutations",
     "label": "Tête pointue",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1481,12 +1733,77 @@
         "op": "ap",
         "localisation": "tete",
         "amount": 1
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "armure": [
+            "tete"
+          ]
+        }
       }
     ],
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
-    }
+    },
+    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDO 82 l.47)."
+  },
+  {
+    "id": "tete-pointue-edoc",
+    "type": "mutations",
+    "label": "Tête pointue",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Tête pointue",
+          "col": "Effets",
+          "sum": "83eea51375a494f0"
+        }
+      ]
+    },
+    "kind": "physique",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "stupide"
+        }
+      },
+      {
+        "op": "charMod",
+        "characteristic": "intelligence",
+        "mod": -5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": -10
+      },
+      {
+        "op": "ap",
+        "localisation": "tete",
+        "amount": 1
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "armure": [
+            "tete"
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 67
+    },
+    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDOC 084 l.64)."
   },
   {
     "id": "fuite-aethyrique",
@@ -1494,7 +1811,7 @@
     "label": "Fuite aethyrique",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1525,7 +1842,6 @@
         "mod": -5
       }
     ],
-    "note": "Gagne le Talent Sorcier ! ; -5 en Sociabilité, -5 en Intelligence",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1537,7 +1853,7 @@
     "label": "Esprit animal",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1550,11 +1866,38 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Trait de créature Bestial pendant 1d10 heures après un échec à un Test lié à la Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "bestial"
+                },
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "modele-de-corruption",
@@ -1562,7 +1905,7 @@
     "label": "Modèle de corruption",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1580,9 +1923,105 @@
         "op": "charMod",
         "characteristic": "sociabilite",
         "mod": -10
+      },
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "frenesie"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "peur"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "terreur"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "animosite"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "haine"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "prejuge"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "amour"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "camaraderie"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "phobie"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "psych",
+              "ref": {
+                "id": "vice"
+              }
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "corruption",
+              "arg": "mineure"
+            }
+          }
+        ]
       }
     ],
-    "note": "Si soumis à Psychologie (voir Livre de Règles, page 190), gagne le Trait de créature Corruption (Mineure) ; -10 Sociabilité",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1594,7 +2033,7 @@
     "label": "Douleur transcendée",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1625,7 +2064,6 @@
         "mod": -20
       }
     ],
-    "note": "Gagne le Trait de créature Insensible à la douleur ; -20 Initiative, -20 Intelligence",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1637,7 +2075,7 @@
     "label": "Âme blasphématoire",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1664,7 +2102,6 @@
         "mod": 10
       }
     ],
-    "note": "Gagne le Trait de créature Haine (Religion) ; +10 Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1676,7 +2113,7 @@
     "label": "Esprit anéanti",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1689,11 +2126,103 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Trait de créature Immunité Psychologique durant 1d10 Rounds lorsque vous prenez un État Brisé, ensuite subissez 1d10 États Brisé",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "passive": [
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "effetDurable",
+          "id": "esprit-aneanti"
+        },
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "immunite-psychologique"
+            }
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onGainCondition",
+        "etat": "brise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "effet",
+                  "effet": "esprit-aneanti"
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "effet",
+                  "effet": "esprit-brise"
+                }
+              ]
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "effet": "esprit-aneanti",
+                  "durationRounds": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "esprit-brise",
+                          "durationRounds": 1
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          },
+                          "value": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : les États Brisé subis au terme ne relancent pas l’immunité. Révisable."
   },
   {
     "id": "haine-sporadique",
@@ -1701,7 +2230,7 @@
     "label": "Haine sporadique",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1775,7 +2304,7 @@
     "label": "Corruption sublime",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1788,11 +2317,114 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne l’État Exténué chaque semaine durant laquelle aucun Point de Corruption n’est gagné, ou que vous n’avez pas provoqué le gain d’un Point de Corruption chez un autre Personnage ; perte de tous les États Exténué si l’une ou l’autre situation se produit",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onMutation",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "corruption-recente",
+                "durationHours": 192
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onGainDeCorruption",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "corruption-recente",
+                "durationHours": 192
+              },
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "extenue"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onCorruptionProvoquee",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "corruption-recente",
+                "durationHours": 192
+              },
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "extenue"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "corruption-recente"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : l’État Exténué se juge au changement de semaine du calendrier, sur les huit jours qui le précèdent, gain de la mutation compris. Révisable."
   },
   {
     "id": "desespoir-obsedant",
@@ -1800,7 +2432,7 @@
     "label": "Désespoir obsédant",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1813,11 +2445,38 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le symptôme Malaise durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantSymptom",
+                "symptom": {
+                  "id": "malaise"
+                },
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "masochisme-pressant",
@@ -1825,7 +2484,7 @@
     "label": "Masochisme pressant",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1844,9 +2503,12 @@
         "trait": {
           "id": "belliqueux"
         }
+      },
+      {
+        "op": "forbidFlee",
+        "volontaire": true
       }
     ],
-    "note": "Gagne le Trait de créature Belliqueux : impossibilité de Fuir volontairement (voir page 165 du Livre de Règles)",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1858,7 +2520,7 @@
     "label": "Répugnance persistante",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1871,11 +2533,73 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Symptôme Nausée durant 1d10 heures après avoir été confronté à de la saleté",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onDeplacement",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "regarde",
+                "vers": "decor",
+                "auContact": true,
+                "decors": [
+                  "detritus",
+                  "tas-de-fumier",
+                  "latrines",
+                  "tas-d-ordures",
+                  "fumier-de-ruelle",
+                  "brouette-a-fumier"
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "effet",
+                  "effet": "salete-affrontee"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "salete-affrontee",
+                  "durationHours": 1
+                },
+                {
+                  "op": "grantSymptom",
+                  "symptom": {
+                    "id": "nausee"
+                  },
+                  "durationHours": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : confronté à la saleté qui voisine un tas d’ordures, de fumier ou des latrines, au plus une fois par heure. Révisable."
   },
   {
     "id": "errance-mentale",
@@ -1883,7 +2607,7 @@
     "label": "Errance mentale",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1906,13 +2630,27 @@
         "op": "charMod",
         "characteristic": "force-mentale",
         "mod": 10
+      },
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "seul"
+        },
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "stupide"
+            }
+          }
+        ]
       }
     ],
-    "note": "-10 Intelligence, +10 Force Mentale. Gagne le Trait de créature Stupide si seul",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
-    }
+    },
+    "maison": "Lecture maison : seul, sans aucun des siens debout dans le combat, ou sans compagnon vivant à ses côtés hors combat. Révisable."
   },
   {
     "id": "paranoia-galopante",
@@ -1920,7 +2658,7 @@
     "label": "Paranoïa galopante",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1946,7 +2684,6 @@
         "mod": 10
       }
     ],
-    "note": "Gagne le Trait de créature Nerveux, +10 Initiative",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -1958,7 +2695,7 @@
     "label": "Panique extrême",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1983,7 +2720,6 @@
         "mod": 10
       }
     ],
-    "note": "-10 Force Mentale, +10 Agilité",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -1995,7 +2731,7 @@
     "label": "Faim intense",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2016,7 +2752,6 @@
         }
       }
     ],
-    "note": "Gagne le Trait de créature Affamé",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -2028,7 +2763,7 @@
     "label": "Maladie de l’âme",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2041,11 +2776,38 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Symptôme Convulsions durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "characteristic": "force-mentale",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantSymptom",
+                "symptom": {
+                  "id": "convulsions"
+                },
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "terribles-phobies",
@@ -2053,7 +2815,7 @@
     "label": "Terribles phobies",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2080,7 +2842,6 @@
         }
       }
     ],
-    "note": "Gagne le Trait de créature Effrayé (Cible), déterminer la Cible avec un jet sur le Tableau des Obsessions",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -2092,7 +2853,7 @@
     "label": "Sang acide",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2124,7 +2885,7 @@
     "label": "Bec",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2146,7 +2907,6 @@
         }
       }
     ],
-    "note": "Note 3 : cette mutation ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2158,7 +2918,7 @@
     "label": "Tête bestiale",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2171,7 +2931,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Voir page 69 : sous-table Tête bestiale (jet 1d100 → Ours / Sanglier / Taureau / Chien / Aigle / Rat / Araignée géante / Chèvre / Loup / Serpent) déterminant les Traits et PA octroyés. Note 3 : ne peut pas être dissimulée. (La variante tete-bestiale-chien existe déjà en données.)",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2183,7 +2942,7 @@
     "label": "Extrémités armées",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2196,11 +2955,22 @@
       ]
     },
     "kind": "physique",
-    "note": "Réduit la Dextérité à 0 de façon permanente (réglage absolu de carac, pas un modificateur — non exprimable par charMod) ; vous ne pouvez pas être désarmé. Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "caracteristiqueNulle",
+        "characteristic": "dexterite"
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "desarmement": "impossible"
+        }
+      }
+    ]
   },
   {
     "id": "grandes-oreilles",
@@ -2208,7 +2978,7 @@
     "label": "Grandes oreilles",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2230,11 +3000,12 @@
         }
       }
     ],
-    "note": "Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "pattes-d-oiseau",
@@ -2242,7 +3013,7 @@
     "label": "Pattes d’oiseau",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2263,13 +3034,10 @@
         }
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    },
-    "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    }
   },
   {
     "id": "visage-sans-traits",
@@ -2277,7 +3045,7 @@
     "label": "Visage sans traits",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2299,11 +3067,12 @@
         }
       }
     ],
-    "note": "Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "souffle-du-feu",
@@ -2311,7 +3080,7 @@
     "label": "Souffle du feu",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2345,7 +3114,7 @@
     "label": "Exophtalmie",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2365,11 +3134,12 @@
         "mod": 10
       }
     ],
-    "note": "Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "peau-ardente",
@@ -2377,7 +3147,7 @@
     "label": "Peau ardente",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2390,7 +3160,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "effects": [
       {
         "trigger": "onHitTaken",
@@ -2429,7 +3198,7 @@
         }
       }
     ],
-    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.77), #6026.",
+    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 084 l.26), #6026.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2441,7 +3210,7 @@
     "label": "Carapace",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2454,11 +3223,20 @@
       ]
     },
     "kind": "physique",
-    "note": "+1 Point d'Armure sur DEUX Localisations tirées au hasard (jet de Localisation à la création de la mutation, pas toutes les Localisations) — non exprimable par un op:ap fixe. Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "ap",
+        "amount": 1
+      }
+    ],
+    "localisations": 2,
+    "sousLaTenue": true,
+    "localisationsDistinctes": true,
+    "maison": "Une Localisation tirée deux fois cède la place à la suivante du Tableau des Localisations. Valeur maison révisable (EDOC 084 l.27)."
   },
   {
     "id": "griffes",
@@ -2466,7 +3244,7 @@
     "label": "Griffes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2489,7 +3267,6 @@
         "qualities": []
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2509,11 +3286,10 @@
         }
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.80"
+      "note": "EDOC 084 l.29"
     }
   },
   {
@@ -2522,7 +3298,7 @@
     "label": "Crête sur la tête",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2544,11 +3320,10 @@
         }
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée. Talent Attirant restreint aux mutants et hommes-bêtes (la spec porte la restriction).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.82 ; table p. 66 : EDOC 13 l.125"
+      "note": "EDOC 084 l.31 ; table p. 66 : EDOC 093 l.9"
     }
   },
   {
@@ -2568,7 +3343,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.83"
+      "note": "EDOC 084 l.32"
     }
   },
   {
@@ -2577,7 +3352,7 @@
     "label": "Bras élastiques",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2590,11 +3365,16 @@
       ]
     },
     "kind": "physique",
-    "note": "Allonge +2 pas sur toute arme de corps à corps tenue — règle d'Allonge contextuelle, non exprimable par un GameOp passif (dépend de l'arme équipée).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "augmentWeapon",
+        "allongeEnPlus": 2
+      }
+    ]
   },
   {
     "id": "mauvais-oeil",
@@ -2602,7 +3382,7 @@
     "label": "Mauvais œil",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2615,11 +3395,22 @@
       ]
     },
     "kind": "physique",
-    "note": "Effet déclenché/actif : permet de lancer le Sort Mauvais œil en dépensant un Point de Chance, sans Test, puis subir une Incantation imparfaite mineure — dette #459 (action optionnelle payée en Chance). Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "sortOuvert",
+        "spell": {
+          "id": "mauvais-oeil"
+        },
+        "sansTest": {
+          "fortune": 1,
+          "imparfaite": "mineure"
+        }
+      }
+    ]
   },
   {
     "id": "oeil-pedoncule",
@@ -2627,7 +3418,7 @@
     "label": "Œil pédonculé",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2640,11 +3431,18 @@
       ]
     },
     "kind": "physique",
-    "note": "Avantage perceptif (voir par-dessus/autour des obstacles) — situationnel, non exprimable par un GameOp passif. Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "regardDepuis",
+        "corps": "alentour",
+        "metres": 2
+      }
+    ],
+    "maison": "Portée maison : l’œil regarde depuis 2 m au plus autour du porteur, distance que le livre ne donne pas. Révisable."
   },
   {
     "id": "odeur-pestilentielle",
@@ -2663,7 +3461,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.92"
+      "note": "EDOC 084 l.41"
     }
   },
   {
@@ -2672,7 +3470,7 @@
     "label": "Fourrure",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2685,11 +3483,21 @@
       ]
     },
     "kind": "physique",
-    "note": "Immunité à l'Exposition aux climats froids ; effets de l'Exposition aux climats chauds doublés. Règle d'environnement (Exposition) hors moteur de combat — laissée en note. Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "passive": [
+      {
+        "op": "weatherWard",
+        "volet": "froid"
+      },
+      {
+        "op": "gainMultiplie",
+        "exposition": "chaleur",
+        "facteur": 2
+      }
+    ]
   },
   {
     "id": "branchies",
@@ -2697,7 +3505,7 @@
     "label": "Branchies",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2710,11 +3518,29 @@
       ]
     },
     "kind": "physique",
-    "note": "Vous pouvez respirer sous l'eau",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "passive": [
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "terrain",
+          "who": "target",
+          "est": [
+            "eau",
+            "eau-noire"
+          ]
+        },
+        "passive": [
+          {
+            "op": "noBreath"
+          }
+        ]
+      }
+    ],
+    "sousLaTenue": true
   },
   {
     "id": "sans-tete",
@@ -2722,7 +3548,7 @@
     "label": "Sans tête",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2761,7 +3587,7 @@
     "label": "Sauteur",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2777,7 +3603,8 @@
     "passive": [
       {
         "op": "moveMod",
-        "mod": -2
+        "mod": -2,
+        "sansHausse": true
       },
       {
         "op": "grantTrait",
@@ -2786,7 +3613,6 @@
         }
       }
     ],
-    "note": "Le Mouvement ne peut être augmenté.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -2798,7 +3624,7 @@
     "label": "Longs bras",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2811,11 +3637,16 @@
       ]
     },
     "kind": "physique",
-    "note": "Si vous et votre opposant avez des armes de même Allonge, votre arme est considérée comme plus longue (Livre de Règles p 297)",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "passive": [
+      {
+        "op": "augmentWeapon",
+        "allongeAEgalite": true
+      }
+    ]
   },
   {
     "id": "longues-jambes",
@@ -2823,7 +3654,7 @@
     "label": "Longues jambes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2853,7 +3684,7 @@
     "label": "Long cou",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2866,11 +3697,18 @@
       ]
     },
     "kind": "physique",
-    "note": "La moitié des coups au corps sont des coups à la tête.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "passive": [
+      {
+        "op": "coupsDetournes",
+        "de": "corps",
+        "vers": "tete"
+      }
+    ],
+    "maison": "Lecture maison : « la moitié des coups au corps » est la moitié basse de leur plage au Tableau des Localisations. Révisable."
   },
   {
     "id": "bras-multiples",
@@ -2878,7 +3716,7 @@
     "label": "Bras multiples",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2909,7 +3747,7 @@
     "label": "Jambes multiples",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2939,7 +3777,7 @@
     "label": "Œil unique",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2962,7 +3800,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "visage-difforme",
@@ -2970,7 +3810,7 @@
     "label": "Visage difforme",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2990,13 +3830,24 @@
           "id": "peur",
           "value": 1
         }
+      },
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "intuition"
+          }
+        ],
+        "amount": -20,
+        "contexte": "mensonge"
       }
     ],
-    "note": "Les Personnages, qui tentent de déterminer si vous mentez, subissent une pénalité de -20 à leur Intuition.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "couleurs-changeantes",
@@ -3004,7 +3855,7 @@
     "label": "Couleurs changeantes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3036,7 +3887,7 @@
     "label": "Tête de mort",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3061,7 +3912,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "peau-herissee-de-pointes",
@@ -3069,7 +3922,7 @@
     "label": "Peau hérissée de pointes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3104,7 +3957,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "mains-et-pieds-a-ventouses",
@@ -3112,7 +3966,7 @@
     "label": "Mains et pieds à ventouses",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3136,7 +3990,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "queue",
@@ -3144,7 +3999,7 @@
     "label": "Queue",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3170,8 +4025,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
     },
-    "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "sousLaTenue": true
   },
   {
     "id": "peau-transparente",
@@ -3179,7 +4033,7 @@
     "label": "Peau transparente",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3212,7 +4066,7 @@
     "label": "Bicéphale",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3244,7 +4098,7 @@
     "label": "Peau étrange",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3257,7 +4111,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Couleur, ou texture, inhabituelle : orange, rayée, tachetée, à pustules, etc (purement esthétique, aucun effet de jeu chiffré).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
@@ -3269,7 +4122,7 @@
     "label": "Malefrénésie",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3290,11 +4143,33 @@
         }
       }
     ],
-    "note": "Quand vous êtes en Frénésie, gagnez temporairement une autre mutation aléatoire — dette #459 (déclencheur d'entrée en Frénésie + mutation TEMPORISÉE).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onEtatPsychologique",
+        "psychType": "frenesie",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollMutation",
+                "tantQuePsych": {
+                  "id": "frenesie"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Lecture maison : « temporairement » dure le temps de la Frénésie. Révisable."
   },
   {
     "id": "pieds-palmes",
@@ -3302,7 +4177,7 @@
     "label": "Pieds palmés",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3327,8 +4202,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
     },
-    "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "sousLaTenue": true
   },
   {
     "id": "ailes",
@@ -3336,7 +4210,7 @@
     "label": "Ailes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3361,7 +4235,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "tete-bestiale-ours",
@@ -3369,7 +4244,7 @@
     "label": "Tête bestiale (Ours)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3407,7 +4282,7 @@
     "label": "Tête bestiale (Sanglier)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3445,7 +4320,7 @@
     "label": "Tête bestiale (Taureau)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3482,7 +4357,7 @@
     "label": "Tête bestiale (Aigle)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3515,7 +4390,7 @@
     "label": "Tête bestiale (Rat)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3554,7 +4429,7 @@
     "label": "Tête bestiale (Araignée géante)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3594,7 +4469,7 @@
     "label": "Tête bestiale (Chèvre)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3626,7 +4501,7 @@
     "label": "Tête bestiale (Loup)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3671,7 +4546,7 @@
     "label": "Tête bestiale (Serpent)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3716,7 +4591,7 @@
     "label": "Écailles épineuses",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3749,7 +4624,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true
   },
   {
     "id": "trois-yeux",
@@ -3757,7 +4633,7 @@
     "label": "Trois yeux",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3782,7 +4658,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "buveur-de-saumure",
@@ -3790,7 +4668,7 @@
     "label": "Buveur de saumure",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "07",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -3814,7 +4692,7 @@
     "label": "La bosse d'os",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "09",
       "parts": [
         {
           "kind": "blocs",
@@ -3838,7 +4716,7 @@
     "label": "Aileron de requin",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "14",
+      "ch": "43",
       "parts": [
         {
           "kind": "blocs",
@@ -3854,7 +4732,33 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 83
-    }
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "amphibie"
+        }
+      },
+      {
+        "op": "tantQue",
+        "when": {
+          "kind": "terrain",
+          "who": "target",
+          "est": [
+            "eau",
+            "eau-noire"
+          ]
+        },
+        "passive": [
+          {
+            "op": "noBreath"
+          }
+        ]
+      }
+    ],
+    "sousLaTenue": true,
+    "maison": "Il respire sous l’eau, et son « habileté surnaturelle » à la nage est celle du Trait Amphibie. Valeur maison révisable (MSRC 43 l.58)."
   },
   {
     "id": "declencheur-de-frenesie",

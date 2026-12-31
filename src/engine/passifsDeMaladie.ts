@@ -15,7 +15,7 @@ import { garanti } from '../lib/garanti';
 
 type PorteurDEffets = { readonly activeEffects?: readonly ActiveEffect[] };
 
-/** LDB 20 l.12-13, l.176 */
+/** LDB 20 l.12-13, l.170 */
 export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase !== 'incubation';
 
 /** Repousse l'échéance de la maladie `id` de `c` de ce que vaut un Point de Destin dépensé après l'infection. Mute `c`.
@@ -28,7 +28,7 @@ export function retarderParLeDestin(c: { diseases?: Disease[] }, id: string, cat
   dz.minutesLeft += minutesDeCalendrier(echeance, 'months', mois, cat);
 }
 
-/** LDB 20 l.157 ; Lustria 79 l.151-156 */
+/** LDB 20 l.151 ; Lustria 79 l.151-156 */
 function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['gravite'], organe: DiseaseSymptom['organe']): OpPassive[] {
   const out: OpPassive[] = [...(symptome.passive ?? []), ...((organe && symptome.passiveParOrgane?.[organe]) ?? [])];
   if (!severity) return out;
@@ -44,7 +44,7 @@ function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: Disease
 }
 
 /** L'op `b` d'un palier remplace-t-elle `a` (palier ABSOLU, `symptomPassive`) : magnitude de la même Caractéristique, pions du
- *  même État, Trait psychologique de la même Cible ? LDB 20 l.157 ; FOH 48 l.23, l.33 */
+ *  même État, Trait psychologique de la même Cible ? LDB 20 l.151 ; FOH 48 l.23, l.33 */
 function memeCible(a: GameOp, b: GameOp): boolean {
   if (a.op === 'condition') return b.op === 'condition' && a.id.id === b.id.id;
   if (a.op === 'grantPsychTrait') return b.op === 'grantPsychTrait' && (a.target && cibleDeRef(a.target)) === (b.target && cibleDeRef(b.target));
@@ -61,7 +61,7 @@ export function symptomSuppressed(c: PorteurDEffets, symptomId: string): boolean
   return sourceSuspended(c, srcSymptome(symptomId));
 }
 
-/** La plus grave de deux gravités, l'absence comprise. LDB 20 l.159 */
+/** La plus grave de deux gravités, l'absence comprise. LDB 20 l.153 */
 export const plusGrave = (a: DiseaseSymptom['gravite'], b: DiseaseSymptom['gravite']): DiseaseSymptom['gravite'] =>
   [a, b].includes('grave') ? 'grave' : a ?? b;
 
@@ -73,7 +73,7 @@ export function attenuationEchelons(c: PorteurDEffets, diseaseId: string, sympto
   return effetsAgissants(c).filter((e) => !!e.attenuatedSymptom && e.attenuatedSymptom.disease === diseaseId && e.attenuatedSymptom.symptom === symptomId).length;
 }
 
-/** LDB 20 l.159 */
+/** LDB 20 l.153 */
 export function severiteEffective(c: PorteurDEffets, diseaseId: string, inst: DiseaseSymptom): 'moderee' | 'grave' | undefined {
   let sev = inst.gravite;
   for (let n = attenuationEchelons(c, diseaseId, inst.symptom); n > 0 && sev; n--) sev = ECHELON_INFERIEUR[sev];
@@ -98,12 +98,12 @@ export function activeSymptoms(c: PorteurDeSymptomes): SymptomeActif[] {
   return [...deMaladies, ...dEffets].filter((s) => !symptomSuppressed(c, s.inst.symptom));
 }
 
-/** La sévérité que joue l'instance `s`, l'atténuation de sa maladie comprise. LDB 20 l.159 */
+/** La sévérité que joue l'instance `s`, l'atténuation de sa maladie comprise. LDB 20 l.153 */
 export function severiteDuSymptome(c: PorteurDEffets, s: SymptomeActif): DiseaseSymptom['gravite'] {
   return 'maladie' in s.origine ? severiteEffective(c, s.origine.maladie.id, s.inst) : s.inst.gravite;
 }
 
-/** LDB 20 l.12-14, l.157-159 ; LDB 72 l.28 ; MSRC 16 l.134 */
+/** LDB 20 l.12-14, l.151-153 ; LDB 72 l.28 ; MSRC 55 l.74 */
 export function diseasePassiveOps(c: PorteurDeSymptomes, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const s of activeSymptoms(c)) {

@@ -76,7 +76,8 @@ it.each([
     attackDR: { amount: 3, vs: 'any' as const }, rendu: null, marqueCouleur: '#c0301e',
   };
   const a = catalogueDeTest({ ...documents, 'psychology.json': [...(documents['psychology.json'] ?? []), fiche] });
-  const b = catalogueDeTest(documents);
+  const { attackDR: _sansElan, ...ficheSansElan } = fiche;
+  const b = catalogueDeTest({ ...documents, 'psychology.json': [...(documents['psychology.json'] ?? []), ficheSansElan] });
 
   const jouer = (cat: typeof a) => {
     const attaquant = mk({ id: 'a', psychState: [{ type: id, active: true }] });
@@ -119,7 +120,7 @@ describe('rollMeleeDefender : pénalité de main secondaire APPLIQUÉE au jet de
   });
 });
 
-describe('attackModifiers : pénalité de main secondaire (LDB 14 l.181)', () => {
+describe('attackModifiers : pénalité de main secondaire (LDB 14 l.179)', () => {
   const off: Weapon = { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: 'secondaire', hands: 1 };
   const main: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 1 };
   it('arme de main secondaire → -20', () => {
@@ -136,7 +137,7 @@ describe('attackModifiers : pénalité de main secondaire (LDB 14 l.181)', () =>
   });
 });
 
-describe('parade : pénalité de main secondaire + exception Parade/Défensive (LDB 62 l.151)', () => {
+describe('parade : pénalité de main secondaire + exception Parade/Défensive (LDB 62 l.149)', () => {
   const parrySpec = { id: 'corps-a-corps', spec: 'parade', characteristic: 'capacite-de-combat', advances: 0 } as any;
   const offShield: Weapon = { label: 'Bouclier', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'defensive' }], hand: 'secondaire', hands: 1 };
   it('parade main secondaire : bouclier Défensive + spé Parade → AUCUNE pénalité', () => {
@@ -153,7 +154,7 @@ describe('parade : pénalité de main secondaire + exception Parade/Défensive (
   });
 });
 
-describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.118-131 / 85 l.301-303)', () => {
+describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.116-129 / 85 l.301-303)', () => {
   // bow portée 60, distanceTiles 28 → 56 m ≤ 60 = Moyenne (+0, pas de ligne de portée) : isole la Taille.
   it('tir : mod de Taille de la cible (Grande → +20)', () => {
     const mods = attackModifiers(mk(), mk({ size: 'grande' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat).mods;
@@ -201,7 +202,7 @@ describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.118
   });
 });
 
-describe('Atouts Dévastatrice / Percutante (LDB 62 l.244/266)', () => {
+describe('Atouts Dévastatrice / Percutante (LDB 62 l.242/264)', () => {
   // roll 34 vs cible 52 → DR (sl) = 5−3 = 2 ; dé des unités = 4. Arme '+8' (ranged) ; cible mk() E30 → BE3, PA0.
   // Sans Atout : dégâts = 8 + 2 = 10 → woundsLost 7. Dévastatrice : 8 + max(2,4)=12 → 9. Percutante : 8+2+4=14 → 11.
   const ranged = (qualities: QualityInstance[]) => ({ label: 'X', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities });
@@ -209,7 +210,7 @@ describe('Atouts Dévastatrice / Percutante (LDB 62 l.244/266)', () => {
     expect(resolveStrayRangedHit(mk(), mk(), ranged([]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(7);
     expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'devastatrice' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
-  it('De plaies atroces (qualité magique ADE II 4 l.239) = Dévastatrice : max(DR, dé des unités)', () => {
+  it('De plaies atroces (qualité magique ADE II 21 l.237) = Dévastatrice : max(DR, dé des unités)', () => {
     expect(resolveStrayRangedHit(mk(), mk(), ranged([{ id: 'de-plaies-atroces' }]), evaluateTest(34, cibleDuJetDeCombat(52)), { catalogue: cat, deFace: false }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
   it('Percutante : +dé des unités sur les dégâts', () => {
@@ -257,7 +258,7 @@ describe('Taille — Dégâts ×N + Atouts conférés (LDB 85 l.360-361)', () =>
   });
 });
 
-describe('resolveStrayRangedHit — tir dévié sur un allié (LDB 14 l.116)', () => {
+describe('resolveStrayRangedHit — tir dévié sur un allié (LDB 14 l.114)', () => {
   it('touche automatiquement la victime depuis le jet d’origine (sans relancer)', () => {
     const att = mk({ label: 'Tireur' });
     const ally = mk({ label: 'Allié', wounds: blessuresDeBase(10) });
@@ -329,7 +330,7 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
   });
 
   it('DR naturels DIFFÉRENTS, égalité créée par un AJUSTEMENT de DR → les deux lignes se TAISENT', () => {
-    // Lente (LDB 62 l.331) : l'arme de l'attaquant donne +1 DR à la défense, hors lignes. Les lignes affichent DR 3
+    // Lente (LDB 62 l.329) : l'arme de l'attaquant donne +1 DR à la défense, hors lignes. Les lignes affichent DR 3
     // (attaque) et DR 2 (parade) ; le verdict se joue sur 3 contre 3 et se départage à la valeur nue (55 > 45).
     const lente: Weapon = { ...sword, qualities: [{ id: 'lente' }] };
     const attaquant = mk({ label: 'Att', characteristics: { ...mk().characteristics, 'capacite-de-combat': 45 } });
@@ -346,7 +347,7 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
 
 describe('attackTestLabel — libellé du Test SUIT combatValue, ne ment jamais (#203)', () => {
   const belier: Weapon = { label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], resolveChar: 'force' };
-  it('arme à Résolution alternative (bélier → Force, ADE II 8 l.233) → libellé de la Carac', () => {
+  it('arme à Résolution alternative (bélier → Force, ADE II 29 l.124) → libellé de la Carac', () => {
     expect(attackTestLabel(mk(), belier, 'melee', cat)).toBe('Force');
   });
   it('arme sans Groupe → la Compétence nue', () => {
@@ -368,7 +369,7 @@ describe('attackTestLabel — libellé du Test SUIT combatValue, ne ment jamais 
   });
 });
 
-describe('Bandes de portée (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118)', () => {
+describe('Bandes de portée (table des Difficultés, 14 - Critiques et Maladresses.md l.82-116)', () => {
   // Arc portée 60 m ; échelle 1 case = 2 m → distanceTiles × 2 = mètres.
   it('Bout portant ≤ Portée÷10', () => expect(rangeBandId(2, 60, 2, {}, {}, cat)).toBe('bout-portant')); // 4 m ≤ 6
   it('Courte ≤ Portée÷2', () => expect(rangeBandId(10, 60, 2, {}, {}, cat)).toBe('courte')); // 20 m ≤ 30
@@ -410,7 +411,7 @@ describe('Bandes de portée : cible en vol, tireur au sol (LDB 85 l.437)', () =>
 });
 
 describe('Bandes de portée — échelle métrique de la Scène (#249, metresPerTile) : arme Portée 60 m', () => {
-  // Scène Mer (MDG 13, ~10 m/case) : les mêmes seuils EN MÈTRES tombent sur MOINS de cases —
+  // Scène Mer (MDG 65, ~10 m/case) : les mêmes seuils EN MÈTRES tombent sur MOINS de cases —
   // Courte ≤ Portée÷2 = 30 m → 3 cases au lieu de 15 (mpt=2, cf. describe ci-dessus).
   it('mpt=10 : Courte portée ≤ 3 cases (au lieu de 15 à mpt=2)', () => {
     expect(rangeBandId(3, 60, 10, {}, {}, cat)).toBe('courte'); // 30 m ≤ 30
@@ -440,7 +441,7 @@ describe('attackModifiers — modificateurs étiquetés (source unique)', () => 
     const mods = attackModifiers(mk({ label: 'A' }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 10, metresPerTile: 2, resolveTrapping: objetDuTest }, cat).mods;
     expect(mods).toContainEqual(ligneDeRegle('portee-d-une-arme', 'courte', undefined, cat));
   });
-  it('tireur qui a Visé → mod « Viser » +20 (action Viser, l.90)', () => {
+  it('tireur qui a Visé → mod « Viser » +20 (action Viser, LDB 14 l.61)', () => {
     const mods = attackModifiers(mk({ label: 'A', aiming: true }), mk({ label: 'B' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, resolveTrapping: objetDuTest }, cat).mods;
     // La ligne porte SA règle : la chip du breakdown ouvre `regles/viser` (#1078).
     expect(mods).toContainEqual(ligneDeRegle('viser', 'viser', undefined, cat));
@@ -463,7 +464,7 @@ describe('attackModifiers — modificateurs étiquetés (source unique)', () => 
   });
 });
 
-describe('Charge montée — dégâts à la Force + Taille de la monture (LDB 14 l.183)', () => {
+describe('Charge montée — dégâts à la Force + Taille de la monture (LDB 14 l.181)', () => {
   it('dmgProxy augmente les dégâts (Force de la monture) et déclenche le balayage (Taille de la monture)', () => {
     const att = mk({ label: 'Cavalier', size: 'moyenne' }); // BF 3, Moyenne
     const def = mk({ label: 'Gobelin', size: 'moyenne' });
@@ -574,7 +575,7 @@ describe('PIÉTINEMENT et TIR DÉVIÉ : la ligne s’explique aussi (#1153 L4)',
   it('tir DÉVIÉ : la cible chargée porte sa ligne nommée, jamais un `mods: []` muet', () => {
     const a = mk({ id: 'a', weapons: [bow] });
     const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, desDe(makeRNG(9)), 80, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false }, cat).attackerDetail!; // bande Extrême (−30)
-    // Le tir dévie vers l'allié intercalé : cible SANS le −20 du tir dans la mêlée (LDB 14 l.116).
+    // Le tir dévie vers l'allié intercalé : cible SANS le −20 du tir dans la mêlée (LDB 14 l.114).
     const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, evaluateTest(origine.roll, cibleDuJetDeCombat(origine.target + 20)), { catalogue: cat, deFace: false }, origine).attackerDetail!;
     expect(d.difficulty, 'même jet, même Difficulté').toBe(origine.difficulty);
     expect(ligneDe(d.mods, refDeRegle('tir-dans-un-combat-au-corps-a-corps'))?.value).toBe(20);
@@ -586,7 +587,7 @@ describe('PIÉTINEMENT et TIR DÉVIÉ : la ligne s’explique aussi (#1153 L4)',
    se mesure à l'EXÉCUTION, sur le chemin réel du flux : `preview-attack.hors-store.test.ts`. Un scan de source
    dirait « transport présent » d'un argument nommé `compo` qui vaudrait `undefined`. */
 
-describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.362, LDB 62 l.323, LDB 17 l.68)', () => {
+describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.362, LDB 62 l.321, LDB 17 l.68)', () => {
   const imprecise = (type: 'melee' | 'distance'): Weapon => ({
     label: 'Imprécise', type, damage: { plusBF: type === 'melee', flat: 4 }, ...(type === 'distance' ? { range: 60 } : {}),
     qualities: [{ id: 'imprecise' }],
@@ -618,7 +619,7 @@ describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.36
 
 describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fiable', () => {
   const cible = () => mk({ id: 'c', size: 'moyenne' });
-  it('Charge montée (LDB 14 l.183) : la re-dérivation garde Force et Taille de la monture', () => {
+  it('Charge montée (LDB 14 l.181) : la re-dérivation garde Force et Taille de la monture', () => {
     const epee: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
     const atk = evaluateTest(22, cibleDuTest(60));
     const proxy = { sb: 6, size: 'grande' as const };

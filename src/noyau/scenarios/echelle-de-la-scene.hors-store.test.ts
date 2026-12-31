@@ -23,7 +23,7 @@ import { PROJECTILE_DE_ZONE, poserLesSorts } from '../sortDeTest.testkit';
 import { voileDuLieu } from '../meteoDuLieu';
 
 /**
- * #4127 : les mesures du combat lisent l'échelle de la scène (`sceneMetresPerTile`). LDB 15 l.12 ; LDB 46 l.156 ; LDB 62 l.163.
+ * #4127 : les mesures du combat lisent l'échelle de la scène (`sceneMetresPerTile`). LDB 15 l.12 ; LDB 46 l.159 ; LDB 62 l.161.
  * Scène de fixture du jeu, relief peint par la fabrique de l'éditeur (`paintHeight`), échelle déclarée par la scène.
  */
 poserLesSorts(PROJECTILE_DE_ZONE);

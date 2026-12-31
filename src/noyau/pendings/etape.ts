@@ -70,7 +70,7 @@ import type { CandidatDuTest } from './test';
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
 
-/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 15 l.295 */
+/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 80 l.33 */
 export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
@@ -194,23 +194,23 @@ export interface CascadeStepMeta {
   sansAction?: true;
   /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
   cleDuDe?: string;
-  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 14 l.143 ; SWC 03 l.418 */
+  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.410 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
-  /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 14 l.143 */
+  /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 74 l.13 */
   echeanceDuRecalcul?: number;
   acquisDuRecalcul?: number;
   /** Le temps d'une maladie que tire l'étape `temps-de-maladie`. LDB 20 l.10-14 */
   tempsDe?: import('../../engine/disease').TempsDu['sur'];
-  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
+  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.56 */
   severite?: number;
-  /** La Blessure critique que la règle nomme, sans jet. AA 10 l.397 */
+  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.89 */
   entree?: string;
   /** La Blessure critique ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
   /** La Blessure critique n'est qu'une illusion. RM 48 l.403-405 */
   illusion?: IllusionDeCritique;
-  /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.275 */
+  /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 80 l.13 */
   mises?: Readonly<Record<string, number>>;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
@@ -219,102 +219,105 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`effets/suites.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
-  /** La saison d'Étape (`weather.json › saisons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 08 l.50, l.92 */
+  /** La saison d'Étape (`weather.json › saisons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 052 l.5, l.45 */
   saison?: SaisonDeMeteo['id'];
-  /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 08 l.86 */
+  /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 052 l.39 */
   temps?: Weather;
-  /** Le ciel que subissent les testeurs d'une bande d'Exposition en vagues (`nextExposureWave`). MDG 13 l.185 */
+  /** Le ciel que subissent les testeurs d'une bande d'Exposition en vagues (`nextExposureWave`). MDG 63 l.26 */
   ciel?: Ciel;
-  /** Le facteur environnemental de la bataille que joue l'étape. ADE II 08 l.315-316 */
+  /** Le facteur environnemental de la bataille que joue l'étape. ADE II 29 l.206-207 */
   alea?: string;
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
-   *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
+   *  suite (`appliquerLEchecDExposition`). EDOC 052 l.43, l.45 ; LDB 18 l.326 */
   temperature?: Id<'temperature'>;
-  /** Le Rituel dont l'étape pose un choix (`rituelFlow.ts`). VDM 02 l.129-141 */
+  /** Le Rituel dont l'étape pose un choix (`rituelFlow.ts`). VDM 10 l.129-141 */
   rituel?: RituelEnCours;
   /** La naissance dont l'étape pose un choix (`lienDeLaBete.ts`). ADE3 68 l.33-41 */
   naissance?: NaissanceEnCours;
   /** Le volet de l'échec d'Exposition que joue le dé de l'étape `expositionDe` (`appliquerLeDeDExposition`), et les
-   *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
+   *  minutes déjà écoulées depuis cet échec. LDB 18 l.328, l.332 */
   volet?: import('../../engine/exposure').ExposureKind;
   minutesEcoulees?: number;
   /** La privation que joue le dé de l'étape `privationDe` (`appliquerLeDeDePrivation`) : le besoin, les jours imposés
-   *  restants, celui-ci compris (0 pour un Test raté), et l'Endurance que l'affamé tombé à zéro perd. LDB 18 l.340, l.342 ;
+   *  restants, celui-ci compris (0 pour un Test raté), et l'Endurance que l'affamé tombé à zéro perd. LDB 18 l.338, l.340 ;
    *  CRB 037 l.65-67 */
   besoin?: import('../../engine/provisions').Besoin;
   joursImposes?: number;
   enduranceEnJeu?: true;
   /** CRB 021 l.203 */
   defuntId?: string;
-  /** Les Ambitions accomplies dont l'étape `choixDeRetraite` tranche la paie. LDB 05 l.797-800, l.839-842 */
+  /** Les Ambitions accomplies dont l'étape `choixDeRetraite` tranche la paie. LDB 06 l.479-482, l.521-524 */
   ambitionIds?: string[];
-  /** LDB 14 l.142-151 ; CRB 021 l.195 */
+  /** LDB 14 l.140-149 ; CRB 021 l.195 */
   dispersion?: DispersionDifferee;
   /** L'uid de l'arme dont le dé jette les tirs du chargeur. LRCC 21 l.288 */
   armeDuChargeur?: string;
-  /** VDM 02 l.78-97 */
+  /** VDM 10 l.78-97 */
   vortex?: EtapeDeVortex;
-  /** La zone du tourbillon où est le navire `hullId`. MDG 13 l.512-535 */
+  /** La zone du tourbillon où est le navire `hullId`. MDG 67 l.55-78 */
   zoneId?: string;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
-  /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 08 l.403 */
+  /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.165 */
   arriveeDuDecor?: ArriveeDuDecor;
   /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
   cibleARenommer?: CibleARenommer;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */
   zoneDImpact?: string;
-  /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
+  /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 21 l.285 */
   volee?: QueueDuCoup;
-  /** Ce qu'enseigne l'étape à l'équipage. MDG 15 l.295 */
+  /** Ce qu'enseigne l'étape à l'équipage. MDG 80 l.33 */
   formation?: FormationDEquipage;
-  /** La queue du coup dont l'étape tire le jet de la 2ᵉ frappe. LDB 10 l.773 */
+  /** La queue du coup dont l'étape tire le jet de la 2ᵉ frappe. LDB 10 l.769 */
   secondeFrappe?: QueueDuCoup;
-  /** La bordée dont l'étape tire le dé de la première pièce. MDG 14 l.128 */
+  /** La bordée dont l'étape tire le dé de la première pièce. MDG 73 l.73 */
   bordee?: TirsDeBordee;
-  /** La bordée dont l'étape joue le Test d'équipage. MDG 14 l.128 */
+  /** La bordée dont l'étape joue le Test d'équipage. MDG 73 l.73 */
   tirDeBatterie?: BordeeAJouer;
-  /** Le Critique que l'étape tire sur la Structure. AA 10 l.112-127 */
+  /** Le Critique que l'étape tire sur la Structure. AA 77 l.20-35 */
   critiqueDeStructure?: CritiqueDeStructureDu;
-  /** Le coup de la rangée `rangee` que l'étape `debrisDeStructure` inflige à l'un des `candidats`. AA 10 l.120 */
+  /** Le coup de la rangée `rangee` que l'étape `debrisDeStructure` inflige à l'un des `candidats`. AA 77 l.28 */
   debris?: DebrisDus;
-  /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.106, l.116 ; CRB 036 l.203 */
+  /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 */
   tirAuHasard?: TirAuHasardDu;
-  /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 09 l.86-90 */
+  /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 68 l.23-27 */
   chargeDeChoc?: ChargeDeChoc;
-  /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 04 l.278 */
+  /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 21 l.276 */
   munitionPerdue?: MunitionPerdue;
-  /** LDB 18 l.53 ; AA 07 l.32 */
+  /** LDB 18 l.53 ; AA 45 l.11 */
   coupALocaliser?: CoupALocaliser;
   /** LDB 14 l.3 ; LDB 46 l.30 */
   critiqueSansTouche?: CritiqueSansTouche;
-  /** La file dont l'étape tire un dé. MDG 13 l.662 */
+  /** La file dont l'étape tire un dé. MDG 70 l.13 */
   critiquesDeNavire?: import('../critiqueDeNavire').FileDeCritiques;
-  /** Le Critique, par sa clé, dont l'étape tire le risque de la montée. MDG 13 l.707 */
+  /** Le Critique, par sa clé, dont l'étape tire le risque de la montée. MDG 70 l.57 */
   critiqueDeLaMontee?: string;
-  /** Le feu dont l'étape tire un dé. MDG 13 l.588-599 */
+  /** Le feu dont l'étape tire un dé. MDG 68 l.26-37 */
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
-  /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 13 l.690 */
+  /** La Structure que répare l'étape, par l'id de son arête ; `reussie` : son Test l'est. AA 77 l.39 */
+  structureAReparer?: string;
+  reussie?: true;
+  /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 70 l.41 */
   duJour?: true;
-  /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 13 l.668-690 */
+  /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 70 l.19-41 */
   auRound?: true;
-  /** Combien de membres du bord la rangée du monde représente : ce que leur Test ôte se compte pour chacun. MDG 14 l.39 */
+  /** Combien de membres du bord la rangée du monde représente : ce que leur Test ôte se compte pour chacun. MDG 72 l.34 */
   hommes?: number;
-  /** Le repérage réussi répare à l'heure, sans Test étendu. MDG 13 l.690, l.707 */
+  /** Le repérage réussi répare à l'heure, sans Test étendu. MDG 70 l.41, l.57 */
   aLHeure?: true;
   /** L'Explosion que les Tests de l'étape évitent. EER 014 l.85 */
   souffleDeCoque?: import('../combatArea').SouffleDeCoque;
-  /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 04 l.246 */
+  /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 23 l.56 */
   expositionDue?: import('../contagion').ContagionSpec;
-  /** LDB 47 l.509 ; LDB 51 l.17 */
+  /** LDB 47 l.505 ; LDB 51 l.17 */
   souffleDeSort?: SouffleDeSort;
-  /** VDM 11 l.288 */
+  /** VDM 69 l.50 */
   amortiDuCoup?: PendingAmorti;
   renvoiDuCoup?: RenvoiDuCoup;
   /** Le coup que l'étape retient, et la main gatée qu'elle teste : ce qui suit le coup attend son issue, comme sous
-   *  `differeLaSuite`. LDB 41 l.76, l.142 ; AA 07 l.117 */
+   *  `differeLaSuite`. LDB 41 l.76, l.142 ; AA 46 l.49 */
   coupRetenu?: CoupRetenu;
   /** Le Sort que le Test de l'étape `protection` retient, repris réussi ; `enZone`, l'incantation figée qui couvre `adversaire`, que
    *  l'issue y compte ou non (`IncantationDue.gardes`). TOS 28 l.13, l.190 */
@@ -323,33 +326,33 @@ export interface CascadeStepMeta {
   echec?: EchecDuTestDAgir;
   /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
   optionDuSort?: string;
-  /** L'incantation qui se jouera derrière l'étape `ventsDuLancement`, ses Vents tirés. ADE II 04 l.181 */
+  /** L'incantation qui se jouera derrière l'étape `ventsDuLancement`, ses Vents tirés. ADE II 21 l.179 */
   incantationRetenue?: IncantationDue;
-  /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.105 ; CRB 071 l.65, l.444 */
+  /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.108 ; CRB 071 l.65, l.444 */
   lancerRetenu?: LancerRetenu;
   cibleDuSort?: string;
-  /** L'arme (`Weapon.uid`) qui prolonge ce contact ; absente : la main. VDM 02 l.103 */
+  /** L'arme (`Weapon.uid`) qui prolonge ce contact ; absente : la main. VDM 10 l.103 */
   armeDuContact?: string;
   mainGatee?: Main;
   /** L'arme que le Test de l'étape pointe, et ce que chaque DR d'échec retire à son tir. DPG 27 l.133 */
   armePointee?: string;
   malusParDR?: number;
-  /** L'uid de la séquelle dont l'étape tire l'échéance (`Trauma.joursDus`). LDB 18 l.180, l.202 */
+  /** L'uid de la séquelle dont l'étape tire l'échéance (`Trauma.joursDus`). LDB 18 l.180, l.200 */
   sequelleUid?: string;
-  /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
+  /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 10 l.5-9 */
   jetDeCarriere?: number;
   optionDeCreation?: OptionAuJet;
-  /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 03 l.514 */
+  /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 20 l.108 */
   demeure?: string;
-  /** Le jet du Tableau des Signes astrologiques dont l'étape tire le sous-tirage. ADE II 03 l.63 */
+  /** Le jet du Tableau des Signes astrologiques dont l'étape tire le sous-tirage. ADE II 18 l.36 */
   jetDuSigne?: number;
-  /** Le tirage de Talent d'espèce dont l'étape tombe le jet. LDB 05 l.484 */
+  /** Le tirage de Talent d'espèce dont l'étape tombe le jet. LDB 06 l.168 */
   tirageDeTalent?: import('../../engine/adresseDeCreation').AdresseDeCreation;
   /** Le Talent du brouillon dont l'étape tire la spécialisation. LDB 10 l.17 */
   specialisationDe?: 'talentDeCarriere' | import('../../engine/adresseDeCreation').AdresseDeCreation;
-  /** La dotation du brouillon dont l'étape tire les dés. LDB 05 l.552 */
+  /** La dotation du brouillon dont l'étape tire les dés. LDB 06 l.236 */
   jetDeDotation?: import('../../engine/adresseDeCreation').AdresseDeCreation;
-  /** La dotation du héros engagé dont l'étape jette un dé (`partyFlow.ts`). LDB 05 l.552, l.574 */
+  /** La dotation du héros engagé dont l'étape jette un dé (`partyFlow.ts`). LDB 06 l.236, l.258 */
   dotationDeLEngage?: [import('../../data/schemas/grammaire/reference').TrappingRef];
   /** La levée dont l'étape tire le lieu où elle se cache (`tourDeCampagne/levees.ts`). MyEdO/game#7467 */
   leveeCachee?: [Extract<Cloture, { verbe: 'leverDesCompagnies' }>];
@@ -360,14 +363,14 @@ export interface CascadeStepMeta {
   jetDuPlan?: string;
   /** Le dé de naissance que l'étape tire (`naissances.ts`). #7589 */
   deDeNaissance?: DeDeNaissance;
-  /** Le trait du physique du brouillon dont l'étape tire les dés. LDB 05 l.701-768 */
+  /** Le trait du physique du brouillon dont l'étape tire les dés. LDB 06 l.385-452 */
   traitDuPhysique?: keyof import('../../engine/creation').JetsDuPhysique;
   /** L'op dont l'étape choisit l'objet. LSS 41 l.113 */
   reparerUnObjet?: [Extract<GameOp, { op: 'reparerUnObjet' }>];
   /** La table et le jet d'intermède tombés dont l'étape offre l'inversion. Lustria 86 l.100 */
   tableDInterlude?: string;
   jetDInterlude?: number;
-  /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 13 l.143 */
+  /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 095 l.13 */
   colonnes?: ColonnesDeMutation;
   /** L'effondrement en cours (`noyau/integrite.ts`) : la règle du lieu, ceux dont la fuite reste à offrir (ou le Destin d'une
    *  chute, `noyau/ecrasement.ts`), ceux que leur
@@ -376,7 +379,7 @@ export interface CascadeStepMeta {
   restants?: string[];
   epargnes?: string[];
   ensevelis?: string[];
-  /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */
+  /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 43 l.72-74 */
   bande?: import('../../engine/relations').Camp;
   /** Ce qui a admis le geste dont l'étape jette le Test ou choisit l'issue. LDB 40 l.25-31 */
   passe?: LaissezPasser;
@@ -385,14 +388,14 @@ export interface CascadeStepMeta {
   consentements?: string[];
   /** Ce que le Test raté de la garde ferme à son auteur, par clé (`cleDuConsentement`). LDB 41 l.76 */
   gestesFermes?: string[];
-  /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.672), le Lieu d'une rumeur commerciale
-   *  (MSRC 13 l.180). */
+  /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 70 l.23), le Lieu d'une rumeur commerciale
+   *  (MSRC 40 l.176). */
   lieu?: IdDeLieu;
-  /** Le héros dont l'étape avance ou achève l'artefact, et l'uid de cet ouvrage (`Combatant.ouvrages`). ADE II 04 l.94-104 */
+  /** Le héros dont l'étape avance ou achève l'artefact, et l'uid de cet ouvrage (`Combatant.ouvrages`). ADE II 21 l.94-104 */
   ouvrageDe?: string;
   chantier?: string;
   /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
-   *  héros fabrique. ADE II 04 l.102 */
+   *  héros fabrique. ADE II 21 l.102 */
   objetCommande?: string;
   /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
@@ -402,7 +405,7 @@ export interface CascadeStepMeta {
   rangeeDeSuite?: string;
   /** Le travail payé dont l'étape tire la Conscience professionnelle de l'employé, ou teste l'ordre que l'employeur lui
    *  donne (`interlude/activiteConfiee.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
-   *  AA 09 l.450-471 */
+   *  AA 74 l.186-206 */
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
   /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
   testDeScene?: import('./test').TestDeScene;
@@ -410,7 +413,7 @@ export interface CascadeStepMeta {
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
   testDeChacun?: import('./testEtendu').TestDeChacun;
-  /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 11 l.89-95 */
+  /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 80 l.11-17 */
   porte?: import('./testEtendu').PorteAEnfoncer;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
@@ -423,7 +426,7 @@ export interface CascadeStepMeta {
    *  MyEdO/game#7191 ; ou la bande qui choisit à un croisement (`noyau/croisement.ts`), et celles qui viennent d'y vaincre côte à côte. MyEdO/game#7875 */
   compagnies?: string[];
   allies?: string[];
-  /** Le Round de bataille dont l'étape jette le Test de Puissance (`ouvrirLeRound`, `tourDeCampagne/bataille.ts`). ADE II 08 l.124 */
+  /** Le Round de bataille dont l'étape jette le Test de Puissance (`ouvrirLeRound`, `tourDeCampagne/bataille.ts`). ADE II 29 l.15 */
   roundDeBataille?: number;
   /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
   traque?: import('../chasse').ActeDeTraque;
@@ -441,12 +444,12 @@ export interface CascadeStepMeta {
   embuscade?: import('../embuscade').ActeDEmbuscade;
   /** La compagnie qui piste et sa proie (`noyau/pistage.ts`). MyEdO/game#7875 */
   pistage?: { compagnie: IdDeCompagnie; proie: IdDeCompagnie };
-  /** La créature qui transmet la maladie que juge l'étape. MSRC 04 l.227 */
+  /** La créature qui transmet la maladie que juge l'étape. MSRC 10 l.127 */
   transmetteur?: import('../../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
   journee?: import('../../engine/rest').JourneeVecue;
   repriseDuRepos?: import('../restFlow').RepriseDuRepos;
-  /** La dépense en cours d'une récolte. MSRC 04 l.63 */
+  /** La dépense en cours d'une récolte. MSRC 08 l.13 */
   recolte?: import('../recolte').EtatDeRecolte;
   /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */
   chasse?: import('../recolte').Chasse;
@@ -454,30 +457,30 @@ export interface CascadeStepMeta {
    *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
   visite?: Pick<import('../sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
   /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
-   *  jusqu'à la bande des jeteurs. LDB 46 l.156, l.162 */
+   *  jusqu'à la bande des jeteurs. LDB 46 l.159, l.165 */
   contreSort?: readonly DeclarationDeContreSort[];
   /** La chute volontaire que la chaîne des déclarations transmet jusqu'à la bande des tombants qui tentent le Test.
-   *  LDB 15 l.82 ; EDO 01 l.231 */
+   *  LDB 15 l.82 ; EDO 09 l.153 */
   chute?: ChuteVolontaire;
   /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
   /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
-   *  de la négligence tire le sort (AA 09 l.15). */
+   *  de la négligence tire le sort (AA 66 l.9). */
   beteLiee?: string;
-  /** L'autre Test qui retire l'État (`recover.autrement`). EDOC 07 l.182 */
+  /** L'autre Test qui retire l'État (`recover.autrement`). EDOC 043 l.47 */
   autrement?: boolean;
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('../verdictsDInterlude/confirmation').CibleDeDressage;
-  /** Le soin ou la passe dont le Test est validé, et dont la conséquence attend son d10. CRB 038 l.19 ; LDB 10 l.184 */
+  /** Le soin ou la passe dont le Test est validé, et dont la conséquence attend son d10. CRB 038 l.19 ; LDB 10 l.182 */
   soinEnAttente?: SoinJoue;
   /** Le soin que joue l'étape (`etapeDuSoin.ts`). */
   soin?: SoinDeclare;
   /** L'étude d'un objet dont l'étape `qualiteDObjet` désigne `parmi` la prochaine Particularité soupçonnée à tort.
-   *  ADE II 04 l.51-52 */
+   *  ADE II 21 l.51-52 */
   etude?: SoupconDObjet & { parmi: string[] };
   /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`effets/ops.lierLaSuite`), NON liée, jouée liée
-   *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.244 */
+   *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 79 l.164 */
   valeursALier?: [ClotureALier];
   /** L'effet déclenché dont l'étape `ciblesDeLEffet` tire un dé de ciblage (`triggeredEffects.ouvrirLeDeDuCiblage`), et les
    *  ids que départage celui de sa cible au hasard. */
@@ -487,12 +490,12 @@ export interface CascadeStepMeta {
   possessionATirer?: Flow;
   /** Les Revenus dont l'étape `gainDesRevenus` tire le dé. LDB 08 l.105-120 */
   revenusATirer?: import('../gainDesRevenus').GainATirer;
-  /** La rumeur dont les étapes `rumeurLieu` et `rumeurRangee` tirent le lieu et la rangée. MSRC 13 l.180 */
+  /** La rumeur dont les étapes `rumeurLieu` et `rumeurRangee` tirent le lieu et la rangée. MSRC 40 l.176 */
   rumeurATirer?: import('../rumeursDeCommerce').RumeurATirer;
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
-  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 15 l.144, l.163 ; LDB 25 l.24 */
+  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
@@ -505,20 +508,20 @@ export interface CascadeStepMeta {
   apresSuite?: Suite;
   /** CONTEXTE PORTÉ de la feuille d'ops ou de la branche différée (`effets/ops.porterOpsCtx`) — étapes
    *  `operationsDe`, `testDeclenche`, `choixDeclenche`, `personneChoisie`. Sans lui, une reprise appliquait la feuille avec un
-   *  contexte AMPUTÉ — `{woundsDealt}` (EDO 11 l.222) y tombait à 0. */
+   *  contexte AMPUTÉ — `{woundsDealt}` (EDO 82 l.53) y tombait à 0. */
   opsDeCtx?: OpsCtxPorte;
   /** Modificateur PLAT au total d'une étape batch sommée — NEUTRE : le flux propriétaire y verse ses
-   *  paramètres DÉJÀ chiffrés (le naval : bande de Moral + Manque de bras + sabotage, MDG 14). */
+   *  paramètres DÉJÀ chiffrés (le naval : bande de Moral + Manque de bras + sabotage, MDG 71-77). */
   aggregateFlatDR?: number;
-  /** MDG 13 l.148 */
+  /** MDG 62 l.38 */
   foulingDay?: number;
   /** Lignes nommées appliquées en DR au total de la bande avant plafond. */
   aggregateDRMods?: LigneDeDR[];
   /** Plafond CHIFFRÉ du total sommé, versé par le flux propriétaire (naval : « jamais mieux qu'un
-   *  Succès Minime », Manque de bras MDG 14 l.55 — `capToSuccesMinime`). Absent = aucun plafond. */
+   *  Succès Minime », Manque de bras MDG 72 l.50 — `capToSuccesMinime`). Absent = aucun plafond. */
   aggregateCapTo?: number;
   /** Id du prédicat de SUCCÈS du total sommé (table `reglesDeSucces`, naval : `crew-test` →
-   *  `crewTestSuccess`, MDG 14 l.13). Chaîne, jamais une closure : le pending est snapshoté en JSON. */
+   *  `crewTestSuccess`, MDG 72 l.9). Chaîne, jamais une closure : le pending est snapshoté en JSON. */
   aggregateSuccessRule?: RegleDeSucces;
   /** Type de Test d'équipage (`crew-test-types.json`) d'une étape de voyage à participants (`buildVoyageCrewStep`) : ce
    *  que sa résolution lit de son type (`moraleOnNegativeDR`). */
@@ -553,26 +556,26 @@ export interface CascadeStepMeta {
   engendrer?: Extract<Effect, { type: 'engendrer' }>;
   /** L'acte d'intrigue que l'étape joue (`intrigueFlow.ts`). MyEdO/game#7489 */
   intrigue?: import('../intrigueFlow').ActeEnJeu;
-  /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
+  /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 31 l.5, ADE II 32 l.5), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */
   psychAcquis?: TypeAcquis;
-  /** Les Cibles de l'Animosité qu'un Calme raté fait acquérir (étape `calmeDAnimosite`). ADE II 09 l.15 */
+  /** Les Cibles de l'Animosité qu'un Calme raté fait acquérir (étape `calmeDAnimosite`). ADE II 32 l.5 */
   ciblesAcquises?: CiblesAcquises;
   /** Le total jusqu'où le dé d'une étape `agonie` tue. LDB 16 l.105 ; CRB 042 l.55 */
   seuilDAgonie?: number;
   /** Le Test social qu'attend le dé `cle` d'une étape `deDuTestSocial`, ses testeurs et ses dés déjà tombés
-   *  (`effets/branches.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 15 l.160-170 */
+   *  (`effets/branches.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
   testSocial?: import('../effets/testDuFlux').TestSocialEnAttente;
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
   semaineARegler?: number;
-  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.326) : jouée, Traits psy `envers` la
+  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 63 l.78) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
   /** La répartition que désigne l'étape `cibleRepartie` : son nœud, la désignation en cours et ce qui reste désignable
-   *  (`combat/triggeredTest.jouerLaRepartition`). VDM 06 l.427 */
+   *  (`combat/triggeredTest.jouerLaRepartition`). VDM 39 l.186 */
   repartition?: RepartitionEnCours;
-  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.326, #4017). */
+  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 63 l.78, #4017). */
   personnesEnOption?: IdentitesDuChoix;
   /** Le nœud dont une étape `quantiteDeclenchee` pose le nombre. #7491 */
   quantite?: Extract<Flow, { kind: 'quantite' }>;
@@ -612,7 +615,7 @@ export interface CascadeStepMeta {
   designation?: DesignationEnCours;
   /** La frappe dont l'étape `corpsAFrapper` choisit le corps. #7491 */
   frappe?: FileDeFrappes['frappes'][number];
-  /** L'acte reconnu que paie le OUI d'un `choixDeclenche` (`prendreLActe`). LDB 40 l.97 */
+  /** L'acte reconnu que paie le OUI d'un `choixDeclenche` (`prendreLActe`). LDB 40 l.95 */
   acteOffert?: ActeReconnu;
   /** Contexte de Piège-lame GAGNÉ (la branche success porte `breakBlade`) — désarme/brise la lame de
    *  l'attaquant ciblé. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
@@ -631,22 +634,22 @@ export interface CascadeStepMeta {
   esquiveDuJet?: ToucheDuJet;
   /** L'éperonnage que joue ce Test de Conduite. */
   eperonnage?: EperonnageEnRoute;
-  /** RÉFÉRENT des Formules de la branche (« votre Force Mentale » — Forêt d'épines LDB 48 l.749) quand
+  /** RÉFÉRENT des Formules de la branche (« votre Force Mentale » — Forêt d'épines LDB 48 l.745) quand
    *  il DIFFÈRE du combattant qui jette (`hero`) — le LANCEUR d'un effet posé par un tiers (zone de
    *  Sort, Trait déclenché d'un attaquant). Id sérialisable : la bande (`testDeclencheEnBande`) le résout
    *  (`actorIn`, combat OU groupe) → `applyTriggeredTestBranch` ; l'étape mono le porte dans `opsDeCtx`
    *  seulement. Lu par `referentDeLEtape`. Absent ⇒ référent = `hero` lui-même (Mâchoires/Contrôle de
    *  la Frénésie : effet auto-porté). */
   casterId?: string;
-  /** COQUE dont le Critique a ouvert cette bande (coup à l'ÉQUIPAGE, `MDG 13`) : les ops de la branche
-   *  la lisent (`OpsCtx.hull` — la Taille du bateau donne la hauteur de chute, `MDG 13 l.682`). Id
+  /** COQUE dont le Critique a ouvert cette bande (coup à l'ÉQUIPAGE, `MDG 70`) : les ops de la branche
+   *  la lisent (`OpsCtx.hull` — la Taille du bateau donne la hauteur de chute, `MDG 70 l.33`). Id
    *  sérialisable, jumeau de `casterId`, résolu par l'applier (`coqueParId` : file de combat OU véhicule
    *  du trajet). Absent ⇒ la bande n'est pas née d'une coque, et une op qui l'exige le NOMME. */
   hullId?: string;
   /** L'entité qui applique le lot d'ops de la bande (`OpsCtx.source`) : l'applier la rend à chaque rangée, dont les
    *  lignes nomment le geste. */
   source?: EffectSource;
-  /** « Sans Peur (Ennemi) » (LDB 10 l.1051) sur CETTE rangée : son Test est allégé (Accessible +20) et
+  /** « Sans Peur (Ennemi) » (LDB 10 l.1047) sur CETTE rangée : son Test est allégé (Accessible +20) et
    *  une réussite ignore la Peur d'emblée. Divergence PAR HÉROS d'une bande, jamais de l'étape. */
   sansPeur?: boolean;
   /** RANGÉE RÉSOLUE D'OFFICE (#1281) : aucune fenêtre ne s'ouvrira sur elle. POSÉE par le seul pilote
@@ -660,7 +663,7 @@ export interface CascadeStepMeta {
 /**
  * COMMENT le dé d'une étape se LIT (#1426). Absente = `'test'` : la lecture WFRP complète (LDB 12 l.28).
  *
- * `'seuil'` = POURCENTAGE PUR (`dé ≤ nombre visé`, MSRC 13 l.146, MDG 15 l.361) : aucune bande, aucun
+ * `'seuil'` = POURCENTAGE PUR (`dé ≤ nombre visé`, MSRC 40 l.142, MDG 81 l.55) : aucune bande, aucun
  * DR, aucun écrêtage, aucune Difficulté — et un VERDICT exigé ici (#2389), que la rangée rend tel quel.
  */
 export type LectureDuDe =
@@ -716,7 +719,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
-  /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 12 l.60), une armée (ADE II 08 l.120), un artisan. */
+  /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 54 l.59), une armée (ADE II 29 l.11), un artisan. */
   porteurDuMonde?: string;
   /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
    *  (`cascade.franchirLesEtapesSansSiege`). MyEdO/game#7557 */
@@ -726,10 +729,10 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  `voies`, dont les candidats sont ceux de sa voie retenue (`candidatsDeLEtape`). #6561 */
   candidats?: CandidatDuTest[];
   /** La voie retenue du Test de groupe à `voies` de l'étape : les joueurs la règlent (réglage `voie`). LDB 12 l.195 ;
-   *  EDOC 08 l.27 */
+   *  EDOC 050 l.9 */
   voie?: IdDeVoie;
   /** Chaque voie du Test de groupe de l'étape qu'au moins un membre peut tenter, quand plus d'une le peut : ses candidats
-   *  sur cette seule voie et l'équipe que la porte y propose (`candidatsDuTest`). LDB 12 l.195 ; EDOC 08 l.27 */
+   *  sur cette seule voie et l'équipe que la porte y propose (`candidatsDuTest`). LDB 12 l.195 ; EDOC 050 l.9 */
   voies?: Record<IdDeVoie, { candidats: CandidatDuTest[]; equipe: string[] }>;
   /** Le Soutien que reçoit le porteur d'un Test de groupe, ses aidants nommés : les participants retenus le remplacent avec la ligne.
    *  LDB 12 l.187-200 ; #6561 */
@@ -748,16 +751,16 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   competenceAdverse?: string;
   /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
   autrePartie?: string;
-  /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.353 */
+  /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.351 */
   vsGroups?: readonly string[];
   etat?: string;
-  /** Le sens que le Test sollicite, et les Groupes de la source du Trait Psychologique qu'il résiste (`JetDeTest`). LDB 10 l.1049, l.1077 */
+  /** Le sens que le Test sollicite, et les Groupes de la source du Trait Psychologique qu'il résiste (`JetDeTest`). LDB 10 l.1045, l.1073 */
   sense?: PairedSense;
   psychGroups?: readonly string[];
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
-   *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
+   *  l'issue du jet. LDB 12 l.92-94 ; ZI 13 l.51 */
   requireSL?: number;
   /** L'outil du jeteur (uid), qu'une Maladresse peut casser, et les lignes de DR qu'il ajoute au Test raté au DR exigé
    *  (`drDuJetDeCascade`). LDB 60 l.22, l.50, l.58 */
@@ -779,11 +782,11 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  Difficulté dans `difficulty`. La CIBLE (`target`), elle, dérive de la valeur fondue. */
   base?: number;
   /** La Difficulté que les circonstances composent quand elle n'est aucun cran de l'échelle, et ce qui la compose
-   *  (`RollLineParts`). LDB 14 l.91-96 */
+   *  (`RollLineParts`). LDB 14 l.89-94 */
   difficultyCombined?: number;
   difficultyParts?: ModLine[];
   /** Modificateurs circonstanciels NOMMÉS de la ligne (compris dans `target`) — un malus RAW qui n'est
-   *  PAS une Difficulté (dérive MSRC 7 l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40)
+   *  PAS une Difficulté (dérive MSRC 28 l.22, hors de contrôle l.25, −5 cumulatif du redressement l.24)
    *  se nomme ICI : aucun +N anonyme dans la cible. La Difficulté, elle, voyage dans `difficulty`. */
   mods?: ModLine[];
   modsDR?: LigneDeDR[];
@@ -854,7 +857,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  `critSeverity`, dont la charge rejoue `applyAttackResult` avec le Critique construit. */
   wardSave?: PendingWardSave;
   /** Étape d'ABSORPTION : l'objet qui retranche son dé des Blessures du coup, et la suite de ce coup, que l'applier
-   *  ré-entre. ADE II 04 l.481 */
+   *  ré-entre. ADE II 21 l.479 */
   absorption?: PendingAbsorption;
   /** Étape de la GRAPPE de dés d'une CASSE D'ARME (#1508 T3b-4) — Sauvegarde Solide (étape à DÉ lu en
    *  SEUIL) ou table des Incidents par Salve (étape à TABLE) : même charge pour les deux lectures, et
@@ -866,13 +869,13 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   mutation?: PendingMutationStep;
   /** Étape à TABLE de l'INCANTATION IMPARFAITE / Colère des dieux (#942 L6) : le d100 de la table est
    *  resté à poser ; l'applier lit le dé posé, INSÈRE l'étape de la relance prescrite s'il y en a une
-   *  (LDB 46 l.54-55), et applique le contrecoup sur une ligne terminale. */
+   *  (LDB 46 l.56-57), et applique le contrecoup sur une ligne terminale. */
   incantationImparfaite?: PendingMiscastStep;
   /** Étape de CHOIX « piège-lame » (folding P3b) : contexte du Test opposé ; l'applier appelle
    *  `resolveBladeTrap(step.piegeLame, chosen === 'piege')`. */
   piegeLame?: PendingBladeTrap;
   /** Étape de CHOIX « deux jets, en garder un » (`rollSeam.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
-   *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 17 l.307 */
+   *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 61 l.181 */
   deuxJets?: PendingDeuxJets;
   /** Étape de REPRISE « fuite » (LDB 15 l.68) : le coup dans le dos a SUSPENDU son application (choix
    *  de Déviation Critique du fuyard) ; une fois le Critique tranché, l'applier `mouvementDeFuite` complète la
@@ -905,7 +908,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape « quantité » (6ᵉ interaction, #1279 Sf) : SAISIE NUMÉRIQUE BORNÉE — le joueur pose un
    *  NOMBRE entre `min` et `max` (pas `step`, défaut 1). Elle existe parce qu'une décision à plage
    *  large n'est pas une décision à options : « autant de points que vous le souhaitez, entre 1 et
-   *  100 » (`NADJ 16 l.97`) sort en 100 boutons, complet et illisible. GÉNÉRIQUE : la plage est
+   *  100 » (`NADJ 62 l.7`) sort en 100 boutons, complet et illisible. GÉNÉRIQUE : la plage est
    *  DÉCLARÉE par l'étape, aucun domaine n'est nommé ici. `unit` (pluriel, affichage) nomme ce qui se
    *  compte quand ce n'est pas évident. */
   quantity?: { min: number; max: number; step?: number; unit?: string };
@@ -925,7 +928,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  (`aggregateFlatDR`/`aggregateCapTo`/`aggregateOpposeSl`) sont posés en `meta` NEUTRE à la
    *  construction par le flux propriétaire (le naval y verse Moral/Manque de bras/sabotage déjà chiffrés). */
   participants?: BatchParticipant[];
-  /** Agrégation de `participants` (défaut `summed-dr`, Test d'équipage MDG 14 l.13 ; `'none'` = jets
+  /** Agrégation de `participants` (défaut `summed-dr`, Test d'équipage MDG 72 l.9 ; `'none'` = jets
    *  indépendants, #351). */
   aggregate?: CascadeAggregate;
   /** MÉMO du PLI post-dé de CETTE étape, keyé par la valeur du dé (`cascade.tableStepResolved`) : ce que

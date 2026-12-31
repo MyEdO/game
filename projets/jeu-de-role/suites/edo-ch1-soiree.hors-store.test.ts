@@ -1,5 +1,5 @@
 /**
- * Chapitre 1 (EDO 01) sur le paquet RÉEL, joué du portail de La Diligence à la croisée des chemins : la soirée, la
+ * Chapitre 1 (EDO 06 à EDO 12) sur le paquet RÉEL, joué du portail de La Diligence à la croisée des chemins : la soirée, la
  * partie de cartes, la poursuite, le matin et la route sous la pluie. #685
  */
 import { COND, stacks } from '../../../src/engine/conditions';
@@ -61,7 +61,7 @@ function aTable(carriere?: string): void {
   aller(21, 18);
   suivre('suite', 'asseoir', 'rien');
 }
-describe('l’arrivée à La Diligence (EDO 01 l.79-95)', () => {
+describe('l’arrivée à La Diligence (EDO 09 l.7-21)', () => {
   beforeEach(() => arriver());
 
   it('la voiture des Quatre Saisons manque d’écraser le groupe, puis s’en va', () => {
@@ -121,7 +121,7 @@ describe('l’arrivée à La Diligence (EDO 01 l.79-95)', () => {
   });
 });
 
-describe('l’Impératrice Écarlate (EDO 01 l.200-241)', () => {
+describe('l’Impératrice Écarlate (EDO 09 l.123-163)', () => {
   beforeEach(() => aTable());
 
   it('Phillipe perd exprès deux mains ; la troisième se gagne au Pari, et l’on peut s’arrêter là', () => {
@@ -218,7 +218,7 @@ function auMatin(carriere?: string): void {
   for (let i = 0; i < 4 && get().pendingRest; i++) get().fenetreFermer('repos');
 }
 
-describe('le matin et la route sous la pluie (EDO 01 l.247-342)', () => {
+describe('le matin et la route sous la pluie (EDO 10 l.5-94)', () => {
   it('neuf heures, rien d’attelé : les cochers se réveillent, Dame Isolde refuse, la voiture part', () => {
     auMatin();
     expect(dialogue()).toBe('edo-ch1-matin');
@@ -258,7 +258,7 @@ describe('le matin et la route sous la pluie (EDO 01 l.247-342)', () => {
   });
 });
 
-describe('la place gagnée sur Dame Isolde (EDO 01 l.299)', () => {
+describe('la place gagnée sur Dame Isolde (EDO 10 l.54)', () => {
   it('rester assis la rend furieuse, et la pluie s’écoute de l’intérieur', () => {
     auMatin();
     repondre('fin');
@@ -275,7 +275,7 @@ describe('la place gagnée sur Dame Isolde (EDO 01 l.299)', () => {
   });
 });
 
-describe('la croisée des chemins (EDO 01 l.309-342)', () => {
+describe('la croisée des chemins (EDO 10 l.64-94)', () => {
   beforeEach(() => { arriver(); suivre('ecarter', 'fin'); get().quitterLaScene(CROISEE); if (!get().dialogue) aller(23, 15); });
 
   it('rester sur le toit mène à l’éclaircie, puis à la borne et au Gîte des Cinq Frères', () => {

@@ -1,4 +1,4 @@
-/** La Défaillance d'un organe pèse sur les seuls Tests de l'organe que nomme la maladie. LRCC 17 l.120-122 ; Lustria 79 l.146-158 ; #5934 */
+/** La Défaillance d'un organe pèse sur les seuls Tests de l'organe que nomme la maladie. LRCC 17 l.118-120 ; Lustria 79 l.146-158 ; #5934 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';

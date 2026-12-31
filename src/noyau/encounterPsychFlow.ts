@@ -15,6 +15,7 @@
  */
 import { t } from '../i18n';
 import type { IconId } from '../data/schemas/icons';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { PlayerText } from '../i18n/playerText';
 import type { Get, Set } from './flowTypes';
 import { Combatant } from '../engine/types';
@@ -128,7 +129,7 @@ const psychBands = (get: Get, cat: Catalogue) => makeBandFactory<PsychDue>({
   situation: ({ decl: d, icon, label }, { index }) => ({
     id: `psych-${d.kind}-${index}`, kind: 'psychologieDeRencontre', icon, label,
     psychologieDeRencontre: d,
-    contexte: 'psych', // ADE II 09 l.33 ; LDB 21 l.9
+    contexte: 'psych', // ADE II 34 l.11 ; LDB 21 l.9
     stake: combatStakeRef('rencontre-psychologie', { entryId: d.kind, values: { indice: d.indice } }, cat),
     // Les deux issues annoncent les ops du catalogue d’ouverture. La validation dérive la
     // branche réalisée avec le catalogue alors courant de la partie (#1117).
@@ -204,7 +205,7 @@ function ouvrirLesCalmes(get: Get, set: Set, dues: readonly PsychDue[]): boolean
 
 /** Le héros `heroId` affronte, hors combat, les Groupes de l'objet `objet` dont il vient d'user : la Cible de son Vice. Chaque
  *  usage est une confrontation neuve, que ne clôt pas un Test déjà joué dans la scène.
- *  ADE II 02 l.269 */
+ *  ADE II 08 l.168 */
 export function affronterLObjetUtilise(get: Get, set: Set, heroId: string, objet: string): void {
   const s = get();
   const hero = s.party.find((h) => h.id === heroId);
@@ -251,7 +252,7 @@ export const exposesALaPsychologie = (heroes: readonly Combatant[], cat: Catalog
  *  réservés aux PNJ de la scène (Peur/Terreur EXCLUES hors combat par design, cf. `engine/encounterPsych` :
  *  cet Effet est le seul déclencheur volontaire de l'auteur, pas une ré-activation automatique). No-op en
  *  combat ou si une cascade est déjà ouverte. */
-export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', indice: number, label: string, heroes: Combatant[]): void {
+export function openScriptedPsych(get: Get, set: Set, kind: Extract<Effect, { type: 'inflictPsychology' }>['kind'], indice: number, label: string, heroes: Combatant[]): void {
   const s = get();
   if (s.battle || s.pendingCascade) return;
   const sourceId = `scripted:${label}`;

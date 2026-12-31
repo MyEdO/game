@@ -1,4 +1,4 @@
-/** La récolte d'une créature : sa rareté, sa dangerosité, et ce qui ne se récolte pas. ZI 13 l.278-383 ; MyEdO/game#738 */
+/** La récolte d'une créature : sa rareté, sa dangerosité, et ce qui ne se récolte pas. ZI 46 l.28-120 ; MyEdO/game#738 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -17,21 +17,21 @@ const de = (id: string) => entreeDe('creatures', id, cat)!;
 const valeurDe = (id: string) => valeurDuCombattant(spawnEnemy({ ref: id }, id, undefined, sourceDeLaGraine, undefined, cat), cat)!;
 
 describe('la récolte imprimée au livre', () => {
-  // ZI 13 l.335
+  // ZI 46 l.82
   it('la Cockatrice garde la rareté et la dangerosité de sa ligne', () => {
     const profil = harvestProfileFor('cockatrice', cat)!;
     expect(profil).toEqual({ rarity: 'exotique', danger: 'menacante' });
     expect(formatMoney(costPerEnc(profil))).toBe('6 CO');
   });
 
-  // ZI 13 l.317-383
+  // ZI 46 l.66-120
   it('chaque ligne imprimée l’emporte sur le calcul', () => {
     const imprimees = collectionDuCatalogue('creatures', cat).filter((c) => c.harvest?.danger);
     expect(imprimees.length).toBeGreaterThan(0);
     expect(imprimees.map((c) => harvestProfileFor(c.id, cat))).toEqual(imprimees.map((c) => ({ rarity: c.harvest!.rarity, danger: c.harvest!.danger })));
   });
 
-  // ZI 13 l.399
+  // ZI 46 l.135
   it('les pièces pourries d’un monstre Exotique gardent leur valeur, celles d’un Rare la perdent', () => {
     expect(formatMoney(harvestYield(harvestProfileFor('troll-des-rivieres', cat)!, 'grande', 0, 'pourri').total)).toBe('0 sc');
     expect(harvestYield(harvestProfileFor('dragon-de-la-foret', cat)!, 'enorme', 0, 'pourri').total.gold).toBeGreaterThan(0);
@@ -67,7 +67,7 @@ describe('la rareté d’une créature sans ligne imprimée', () => {
     expect(sansRecolte.map((id) => harvestProfileFor(id, cat))).toEqual([undefined, undefined, undefined, undefined]);
   });
 
-  // ZI 13 l.365
+  // ZI 46 l.106
   it('la ligne imprimée d’une variante l’emporte sur le Groupe de son espèce', () => {
     expect(harvestProfileFor('rat-ogre', cat)).toBeUndefined();
     expect(harvestProfileFor('rat-ogre-briseur-d-os', cat)).toEqual({ rarity: 'exotique', danger: 'menacante' });

@@ -1,0 +1,112 @@
+*Pages PDF 89-91*
+
+### <span id="page-88-0" data-folio="87"></span>LE PEUPLE DES LANDES
+
+<span id="page-89-0" data-folio="88"></span>Dans les duchés qui bordent les Landes miroitantes et les Marais Midden, les gnomes sont relativement bien connus car on les trouve souvent hors de leurs domaines, en tant qu'artistes, colporteurs ou marchands. Ils sont connus localement sous le nom de « Peuple des Landes », une communauté secrète à la nature méfiante, qui pêche dans les Marais Midden. De nombreuses rumeurs sur le Peuple des Landes font état de pratiques magiques interdites, ce qui attire un grand nombre de répurgateurs dans cette région. Néanmoins, peu sont ceux qui y trouvent autre chose qu'un paysage sauvage et une faune locale dangereuse (dont les trolls de rivière, les vers des marais et les pieuvres des tourbières).
+
+### SORCIERS GNOMES
+
+Les gnomes ne peuvent apprendre que la magie du domaine des Ombres, la magie noire et la magie du Chaos. Comme les elfes sylvains, certains magiciens gnomes étudient la magie noire, ce qui suscite un grand intérêt de la part des répurgateurs ; cependant, ils sont conscients de ses dangers et interdisent la nécromancie et la démonologie. L'utilisation de la magie du Chaos sous toutes ses formes est, elle aussi, strictement interdite.
+
+### **Attributs**
+
+Pour obtenir les Attributs de votre gnome, suivez les mêmes étapes qu'à la page 33 du Livre de Règles en utilisant le Tableau des Attributs suivant.
+
+#### Tableau des Attribu t s
+
+| Attribut              | Gnome      |
+|-----------------------|------------|
+| Capacité de combat    | 2D10+20    |
+| Capacité de tir       | 2D10+10    |
+| Force                 | 2D10+10    |
+| Endurance             | 2D10+15    |
+| Initiative            | 2D10+30    |
+| Agilité               | 2D10+30    |
+| Dextérité             | 2D10+30    |
+| Intelligence          | 2D10+30    |
+| Force Mentale         | 2D10+40    |
+| Sociabilité           | 2D10+15    |
+| Points de Blessure    | (2xBE)+BFM |
+| Points de Destin      | 2          |
+| Résilience            | 0          |
+| Point supplémentaires | 2          |
+| Mouvement             | 3          |
+
+#### **Compéten ces et Talents**
+
+Comme pour toutes les autres races, vous pouvez choisir 3 Compétences avec 5 Augmentations chacune et 3 Compétences avec 3 Augmentations chacune provenant de la liste des Compétences et Talents gnomes. Vous avez également accès à 5 Talents de race ; lorsque vous avez le choix entre 2 Talents, vous pouvez choisir 1 Talent dans le choix proposé. **Note :** comme pour toutes les autres races, on considère que tous les gnomes de l'Empire parlent couramment le reikspiel.
+
+#### **Compétences et Talents gnomes**
+
+**Compétences :** Charme, Discrétion, Focalisation (*Ulgu*), Esquive, Langue (Ghassalli), Langue (Magick), Langue (Wastelander), Marchandage, Ragot, Représentation (Divers), Résistance à l'alcool, Survie en extérieur
+
+**Talents :** Insignifiant *ou* Empreint d'*Ulgu,* Chanceux *ou* Imitation, Pêcheur *ou* Lire/Écrire, Petit, Seconde vue *ou* Sixième sens, Vision nocturne
+
+**Note :** tous les gnomes sont considérés comme un peu magique, alors s'ils prennent la Compétence Langue (Magick), ils peuvent tenter une Dissipation, comme décrit page 237 du Livre de Règles, même s'ils n'ont pas de Talents leur permettant de lancer des sorts.
+
+#### NOUVEAU TALENT EMPREINT D'*ULGU*
+
+#### **Max :** 1
+
+**Tests :** tout Test faisant appel à Discrétion
+
+Vous portez l'empreinte du Vent de Magie gris, que les personnes dotées de Seconde vue perçoivent comme une brume ténébreuse et changeante qui enveloppe votre corps. Vous pouvez utiliser votre Compétence Focalisation (*Ulgu*) à la place de Discrétion pour tous les Tests qui y font appel. De plus, toute tentative réussie pour jeter des sorts du Domaine des Ombres à moins de 8 mètres gagne +1 DR. Ce bonus ne peut être obtenu qu'une seule fois, quel que soit le nombre de Personnages avec *Empreint d'Ulgu* dans le voisinage du lanceur de sorts.
+
+### **Noms gnomes**
+
+Les gnomes ont généralement un prénom et un nom de clan, même si ceux qui sont intégrés dans d'autres cultures peuvent se conformer aux pratiques locales en la matière.
+
+#### **Prénoms gnomes**
+
+Les gnomes nomment généralement leurs enfants selon un modèle traditionnel. L'aîné porte le prénom du grand-père paternel (ou de la grand-mère maternelle si c'est une femme). Le deuxième enfant porte le prénom du père ou de la mère. Le troisième est nommé d'après le grand-père maternel ou d'après la grand-mère paternelle. Le quatrième et les suivants reçoivent le prénom de toute autre relation d'importance. Cependant, il est également courant de nommer les enfants d'après des personnes importantes pour la famille, telles que celles qui lui ont rendu de grands services, les notables locaux, ou des amis proches.
+
+**Exemple de noms de familles matrilinéaires :** Elowen, Ia, Kerra, Ladoca, Metheven, Morwen, Steren, Tryfena
+
+
+<span id="page-90-0" data-folio="89"></span>**Exemple de noms patronymiques :** Breward, Daveth, Gwinear, Mawnan, Meriasek, Nivet, Talan, Ythel
+
+### **Noms de clan gnomes**
+
+D'après leurs mythes, il y avait à l'origine 444 grands clans de gnomes. Les dieux ont créé chaque clan dans un but spécifique, secrètement communiqué à la Grande Mère de chaque clan pour qu'elle le transmette à ses enfants. Aujourd'hui, peu de gnomes croient encore à de telles fables, mais les prêtres et les prêtresses répètent toujours les anciennes histoires, avertissant les clans survivants qu'ils ne doivent jamais oublier leurs objectifs initiaux. À Glimdwarrow, il ne reste que huit clans, et la plupart des gnomes du Reikland proviennent de l'un d'entre eux. Un gnome appartient au clan de sa mère, dont il porte le nom, et n'en change jamais, même lorsqu'il ou elle se marie. La plupart des gnomes sont des gens discrets, ce qui fait qu'ils préfèrent garder pour eux leur nom de clan, et utilisent un pseudonyme à la place de leur nom de famille. Ces « surnoms » sont souvent descriptifs, autodérisoires et parfois ironiques, tels que Pieds-boueux, Œil-brillant, Solitaire, ou Manteau-rapiécé.
+
+**Les clans de Glimdwarrow sont :** Annearil, Frayne, Hawken, Landweth, Peddlar, Scantleburn, Thorne, Trethewey.
+
+### **Traits physiques**
+
+Comme pour toutes les races, vous pouvez tirer au hasard les Traits suivants ou choisir parmi les options disponibles.
+
+### **Âge**
+
+La durée de vie naturelle des gnomes est d'environ 500 ans, bien que peu atteignent cet âge. Pour déterminer un âge de départ aléatoire, lancez 10d10+20.
+
+### **Couleur des yeux**
+
+La couleur des yeux des gnomes change avec leur âge. Relativement vive au départ, elle devient de plus en plus grise à mesure qu'ils vieillissent. La plupart des gnomes ont les yeux entièrement gris à leurs deux cents ans.
+
+| 2d10 | Couleur des yeux | 2d10  | Couleur des yeux |
+|------|------------------|-------|------------------|
+| 2    | Bleu pâle        | 12-14 | Noisette         |
+| 3    | Bleu             | 15-17 | Brun pâle        |
+| 4    | Bleu profond     | 18    | Brun             |
+| 5-7  | Turquoise        | 19    | Brun foncé       |
+| 8-11 | Vert pâle        | 20    | Violet           |
+
+#### **Couleur des cheveux**
+
+Comme leurs yeux, les cheveux des gnomes deviennent gris avec l'âge, et finissent par prendre une teinte d'argent intense (pas blanc). Les gnomes mâles entretiennent leur pilosité faciale tout comme les nains et les humains. Chaque clan gnome suit sa propre mode en matière de barbe et de tresses.
+
+| 2d10 | Couleur des cheveux | 2d10  | Couleur des cheveux |
+|------|---------------------|-------|---------------------|
+| 2    | Noir                | 12-14 | Roux                |
+| 3    | Brun foncé          | 15-17 | Blond roux          |
+| 4-6  | Brun                | 18    | Bond doré           |
+| 7-10 | Brun pâle           | 19    | Blond platine       |
+| 11   | Auburn              | 20    | Blanc               |
+
+### GNOMES COLPORTEURS
+
+Les gnomes du clan Peddlar, « Colporteur » ont erré dans tout l'Empire durant des siècles, en vendant des marchandises et en espionnant leurs voisins. En fait, beaucoup d'érudits prétendent que le mot « Colporteur » vient du nom du clan et que cette profession risquée a été introduite dans l'Empire par les gnomes.
+
+### **Taille**
+
+Les gnomes mesurent en moyenne 1,15 m, ce qui les rend à peine plus grands que les halflings, mais un peu plus petits que la plupart des nains. Pour déterminer une taille de départ aléatoire, lancez 1d10 × 2,5 cm + 100 cm.

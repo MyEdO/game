@@ -1,6 +1,6 @@
 /**
  * Un nœud `choix` qui coûte de la Chance ou de l'Avantage : ce que le OUI débite, ce qui le ferme, la décision d'office, et
- * la dispense d'un Test contre un Point de Chance. Fixtures déclarées au seam des datasets. #7491 ; LDB 17 ; LDB 14 l.219
+ * la dispense d'un Test contre un Point de Chance. Fixtures déclarées au seam des datasets. #7491 ; LDB 17 ; LDB 14 l.217
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
