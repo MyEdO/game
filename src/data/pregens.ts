@@ -31,7 +31,7 @@ const identiteDuPretire = (d: EntreeDuDataset<'pregens'>): IdentiteDeLaFiche => 
 export function heroDuPretire(d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const hero = heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
   const grand = d.secrets?.grand;
-  if (grand?.ops) applyOps(hero, grand.ops, { idNeuf, auteurId: null, catalogue: cat, label: dataLabel(grand.label) });
+  if (grand?.ops) applyOps(hero, grand.ops, { idNeuf, auteurId: null, catalogue: cat, label: dataLabel(grand.label), source: { kind: 'pretire', id: d.id } });
   return hero;
 }
 

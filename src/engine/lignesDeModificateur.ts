@@ -46,14 +46,12 @@ export type EffectSourceKind =
   | 'jeuDeTaverne' | 'action' | 'domaine' | 'station' | 'dieu' | 'motivation' | 'ambition' | 'jauge' | 'optionDeCreation' | 'voieDeDeplacement' | 'phenomene'
   // Un facteur environnemental d'une bataille de masse. ADE II 29 l.202-213
   | 'aleaDeBataille' | 'chansonDeMarin'
-  // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`). MyEdO/game#5215
-  | 'planDeCarriere'
-  // Une rangée à `id` d'une table d'effets, gardée par son porteur (`rollTable.memoriser`). VDM 10 l.239
+  // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`). MyEdO/game#5215 ; un secret de prétiré (`secrets`). EDOC 145 l.508
+  | 'planDeCarriere' | 'pretire'
+  // Une rangée à `id` d'une table d'effets, gardée par son porteur (`rollTable.memoriser`, `sourceDeRangee`). VDM 10 l.239 ; MyEdO/game#6851
   | 'rangee'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
-  | 'imparfaite'
-  // Une RANGÉE tirée d'une table d'effets (`sourceDeRangee`). MyEdO/game#6851
-  | 'rangee';
+  | 'imparfaite';
 
 /** Catégorie Codex de CHAQUE nature de source — table TOTALE, SOURCE UNIQUE des deux consommateurs :
  *  le routage d'affichage d'une pastille (`chipCodex`) ET la descente de l'ENJEU d'un jet à l'entité qui
@@ -64,7 +62,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
   activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', voieDeDeplacement: 'voiesDeDeplacement', phenomene: 'arcanePhenomena',
-  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere', chansonDeMarin: 'seaShanties', rangee: 'effectTableRows',
+  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere', pretire: 'pregens', chansonDeMarin: 'seaShanties', rangee: 'effectTableRows',
 } as const satisfies Record<EffectSourceKind, string>;
 
 /** L'ouvrage entamé sur un Critique de navire : les DR réunis, l'avarie trouvée, le jour du dernier repérage manqué.
