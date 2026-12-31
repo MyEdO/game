@@ -7600,12 +7600,15 @@
                 "ops": [
                   {
                     "op": "effetDurable",
-                    "effet": "verrues"
-                  },
-                  {
-                    "op": "charDRBonus",
-                    "characteristic": "dexterite",
-                    "bonus": -1
+                    "effet": "verrues",
+                    "cumul": true,
+                    "passive": [
+                      {
+                        "op": "charDRBonus",
+                        "characteristic": "dexterite",
+                        "bonus": -1
+                      }
+                    ]
                   }
                 ]
               }
@@ -7968,20 +7971,6 @@
         "min": 97,
         "max": 98,
         "label": "Instabilité Modérée",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "97–98",
-              "col": "Mineure",
-              "sum": "a2a79407689c495e"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -7996,20 +7985,6 @@
         "min": 99,
         "max": 100,
         "label": "Deux lancers",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "99–00",
-              "col": "Mineure",
-              "sum": "8117ca35ea8080c6"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -9077,12 +9052,15 @@
                 "ops": [
                   {
                     "op": "effetDurable",
-                    "effet": "verrues"
-                  },
-                  {
-                    "op": "charDRBonus",
-                    "characteristic": "dexterite",
-                    "bonus": -1
+                    "effet": "verrues",
+                    "cumul": true,
+                    "passive": [
+                      {
+                        "op": "charDRBonus",
+                        "characteristic": "dexterite",
+                        "bonus": -1
+                      }
+                    ]
                   }
                 ]
               }
@@ -10331,12 +10309,15 @@
                 "ops": [
                   {
                     "op": "effetDurable",
-                    "effet": "verrues"
-                  },
-                  {
-                    "op": "charDRBonus",
-                    "characteristic": "dexterite",
-                    "bonus": -1
+                    "effet": "verrues",
+                    "cumul": true,
+                    "passive": [
+                      {
+                        "op": "charDRBonus",
+                        "characteristic": "dexterite",
+                        "bonus": -1
+                      }
+                    ]
                   }
                 ]
               }
@@ -10794,20 +10775,6 @@
         "min": 91,
         "max": 92,
         "label": "Instabilité Mineure",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "Tirez une Instabilité Extrême",
-              "col": "Modérée",
-              "sum": "29d1672902c85d94"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -10822,20 +10789,6 @@
         "min": 93,
         "max": 94,
         "label": "Instabilité Majeure",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "93–94",
-              "col": "Modérée",
-              "sum": "8aeb37ad329ea1b8"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -10850,20 +10803,6 @@
         "min": 95,
         "max": 98,
         "label": "Deux lancers",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "95–96",
-              "col": "Modérée",
-              "sum": "8117ca35ea8080c6"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -10884,20 +10823,6 @@
         "min": 99,
         "max": 100,
         "label": "Trois lancers",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "99–00",
-              "col": "Modérée",
-              "sum": "55d46cba69cd1683"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -12169,20 +12094,6 @@
         "min": 87,
         "max": 88,
         "label": "Instabilité Mineure",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "87–88",
-              "col": "Instabilité Majeure",
-              "sum": "29d1672902c85d94"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -12197,20 +12108,6 @@
         "min": 89,
         "max": 90,
         "label": "Instabilité Modérée",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "Brûlures d'estomac (2)",
-              "col": "Instabilité Majeure",
-              "sum": "a2a79407689c495e"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -12253,20 +12150,6 @@
         "min": 93,
         "max": 96,
         "label": "Deux lancers",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "93–94",
-              "col": "Instabilité Majeure",
-              "sum": "8117ca35ea8080c6"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -12287,20 +12170,6 @@
         "min": 97,
         "max": 98,
         "label": "Trois lancers",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "97–98",
-              "col": "Instabilité Majeure",
-              "sum": "55d46cba69cd1683"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -14333,20 +14202,6 @@
         "min": 85,
         "max": 86,
         "label": "Instabilité Mineure",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "85–86",
-              "col": "Extrême",
-              "sum": "29d1672902c85d94"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -14361,20 +14216,6 @@
         "min": 87,
         "max": 88,
         "label": "Instabilité Modérée",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "87–88",
-              "col": "Extrême",
-              "sum": "a2a79407689c495e"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -14389,20 +14230,6 @@
         "min": 89,
         "max": 90,
         "label": "Instabilité Majeure",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "Brûlures d'estomac (2)",
-              "col": "Extrême",
-              "sum": "8aeb37ad329ea1b8"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -14417,20 +14244,6 @@
         "min": 91,
         "max": 94,
         "label": "Deux lancers",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "Tirez une Instabilité Extrême",
-              "col": "Extrême",
-              "sum": "8117ca35ea8080c6"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",
@@ -14451,20 +14264,6 @@
         "min": 95,
         "max": 96,
         "label": "Trois lancers",
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "95–96",
-              "col": "Extrême",
-              "sum": "55d46cba69cd1683"
-            }
-          ]
-        },
         "ops": [
           {
             "op": "rollTable",

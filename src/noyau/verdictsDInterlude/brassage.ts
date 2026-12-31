@@ -13,10 +13,12 @@ import {
   brassageDe,
   ingredientsUtilisables,
   materielDuBrassage,
+  origineDesIngredients,
   prixDesIngredients,
   regleDuBrassage,
   travailAOptions,
   voieDeBrassage,
+  type OrigineDesIngredients,
 } from '../../engine/brassage';
 import { objetsAuMonde } from '../../engine/capabilities';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -65,11 +67,11 @@ function refusDeLaVoie(s: EtatDInterlude, h: Combatant, def: ActivityDef, voie: 
   return manque ? { motif: 'objetManquant', qui: nomDe(h), objet: { id: manque } } : null;
 }
 
-/** Refus de prendre à `h` (`siens`), ou d'acheter au lieu, les ingrédients de la potion `potion` pour la voie `voie`. VDM 12 l.360-366 */
-function refusDesIngredients(s: EtatDuBrassage, h: Combatant, potion: string, voie: VoieDeBrassage, siens: boolean): RaisonDuRefus | null {
+/** Refus de prendre à `h`, ou d'acheter au lieu, selon leur `origine`, les ingrédients de la potion `potion` pour la voie `voie`. VDM 12 l.360-366 */
+function refusDesIngredients(s: EtatDuBrassage, h: Combatant, potion: string, voie: VoieDeBrassage, origine: OrigineDesIngredients): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { ingredients, lieuDesIngredients: seuil } = regleDuBrassage(cat);
-  if (siens) return ingredientsUtilisables(h, potion, voie, s.gameTime, cat).length ? null : { motif: 'objetManquant', qui: nomDe(h), objet: { id: ingredients.id, spec: potion } };
+  if (origine === 'siens') return ingredientsUtilisables(h, potion, voie, s.gameTime, cat).length ? null : { motif: 'objetManquant', qui: nomDe(h), objet: { id: ingredients.id, spec: potion } };
   const ici = lieuDuHeros(s, h.id);
   const ctx = conditionCtxDe(s);
   if (!ici || (tailleDuLieu(ici, ctx) ?? 0) < seuil.taille || (richesseDuLieu(ici, ctx) ?? 0) < seuil.richesse) return { motif: 'ingredientsLoin', objet: dataLabel(garanti(entreeDe('trappings', potion, cat), potion, 'potion').label) };
@@ -84,21 +86,21 @@ export function refusDuChoixDeBrassage(s: EtatDuBrassage, h: Combatant, def: Act
   const nommee = voies.find((v) => v.id === choix);
   if (nommee) return refusDe(nommee);
   const prise = voies.find((v) => c.options?.voie?.includes(v.id)) ?? voies.find((v) => refusDe(v) === null) ?? voies[0];
-  return brassageDe(c.ouvrage, cat) ? refusDesIngredients(s, h, garanti(c.ouvrage, def.id, 'potion composée'), prise, choix === 'siens') : null;
+  return brassageDe(c.ouvrage, cat) ? refusDesIngredients(s, h, garanti(c.ouvrage, def.id, 'potion composée'), prise, origineDesIngredients(choix)) : null;
 }
 
-/** Ce que choisit la composition `c` d'un brassage : sa voie, et si ses ingrédients sont ceux du héros. VDM 12 l.345-362 */
-export function brassageCompose(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition): { voie: VoieDeBrassage; siens: boolean } {
+/** Ce que choisit la composition `c` d'un brassage : sa voie, et d'où viennent ses ingrédients. VDM 12 l.345-362 */
+export function brassageCompose(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition): { voie: VoieDeBrassage; origine: OrigineDesIngredients } {
   const cat = catalogueDu(s);
   const prises = optionsDuChantier(s, h, garanti(travailAOptions(def, cat), def.id, 'choix du brassage'), c, (v) => refusDuChoixDeBrassage(s, h, def, c, v.id));
   const prise = (groupe: string) => garanti(prises.find((x) => x.groupe === groupe)?.valeurs[0], groupe, 'choix du brassage').id;
-  return { voie: voieDeBrassage(prise('voie'), cat), siens: prise('ingredients') === 'siens' };
+  return { voie: voieDeBrassage(prise('voie'), cat), origine: origineDesIngredients(prise('ingredients')) };
 }
 
 /** Le coût en bourse des ingrédients de la potion `potion` que compose `c`, 0 de ceux qu'il porte. VDM 12 l.360 */
 export function prixDuBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition, potion: string): number {
-  const { voie, siens } = brassageCompose(s, h, def, { ...c, ouvrage: potion });
-  return siens ? 0 : coutDesMateriaux(s, prixDesIngredients(potion, voie, catalogueDu(s)));
+  const { voie, origine } = brassageCompose(s, h, def, { ...c, ouvrage: potion });
+  return origine === 'siens' ? 0 : coutDesMateriaux(s, prixDesIngredients(potion, voie, catalogueDu(s)));
 }
 
 /** L'état `s` où l'Activité que le Talent `parTalent` offre à `heroId` lui est comptée ; brouillon en cours, celle qu'un de ses Talents
@@ -117,7 +119,7 @@ export function refusDeBrasser(s: EtatDuBrassage, h: Combatant, def: ActivityDef
   if (engage?.brassage) return refusDeLaVoie(s, h, def, voieDeBrassage(engage.brassage.voie, cat), engage.id, engage.concoction);
   const { parTalent } = c.cibles;
   if (parTalent !== undefined && usagesDeSeancePris(h, { id: parTalent }) > 0) return { motif: 'jetFerme', fermeture: 'usageDeSeancePris' };
-  const { voie, siens } = brassageCompose(s, h, def, c);
+  const { voie, origine } = brassageCompose(s, h, def, c);
   const tenue = refusDeLaVoie(s, h, def, voie, c.ouvrage, parTalent);
   const parUnTalent = !conclue && parTalent === undefined && talentsLibres(h, cat).some((id) => regleDuBrassage(cat).voies.some((v) => refusDeLaVoie(s, h, def, v, c.ouvrage, id) === null));
   if (tenue && !parUnTalent) return tenue;
@@ -125,7 +127,7 @@ export function refusDeBrasser(s: EtatDuBrassage, h: Combatant, def: ActivityDef
   if (!brassageDe(c.ouvrage, cat)) return { motif: 'equipementInconnu', objet: { id: c.ouvrage } };
   const { recette } = regleDuBrassage(cat);
   if (!objetsAuMonde(h).some((it) => !it.destroyed && it.trappingId === recette.id && it.spec === c.ouvrage)) return { motif: 'objetManquant', qui: nomDe(h), objet: { id: recette.id, spec: c.ouvrage } };
-  const ingredients = refusDesIngredients(s, h, c.ouvrage, voie, siens);
+  const ingredients = refusDesIngredients(s, h, c.ouvrage, voie, origine);
   if (ingredients && !(tenue && parUnTalent)) return ingredients;
   return refusDActivite(avecLOffreDuTalent(s, h, parTalent, conclue), h.id, def.id, coutDeLActivite(s, h.id, def) + activitesDuBrassage(c.ouvrage, cat) - 1);
 }

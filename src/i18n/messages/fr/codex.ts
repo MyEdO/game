@@ -1758,6 +1758,7 @@ export const codex = {
   'codex.op.suspensionDeLObjet': 'ignore les effets de {objet}',
   'codex.op.suspensionDeLObjet.armure': 'ôte l’armure qu’il porte',
   'codex.op.suspensionDeLObjet.enMain': 'ne peut plus manier l’arme d’où vient l’effet',
+  'codex.op.suspensionDeLObjet.effacer': 'fait disparaître : {quoi}',
   'codex.op.suspensionDeLObjet.qualites': 'ses objets magiques de qualité {qualites} perdent leurs pouvoirs',
   'codex.op.suspensionDeLObjet.sort': 'rend le sort {sort} inopérant',
   'codex.op.suspensionDeLObjet.auChoix': 'rend inopérant un de ses objets magiques, des sorts qui agissent sur lui ou de ceux qu’il connaît, au choix du lanceur',

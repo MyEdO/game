@@ -263,7 +263,9 @@ export const MOTS_DE_LA_DUREE = {
     return o.effet ? t('codex.op.detourneDeLAuteur.effet', { fait, effet: libelleDeValeur(effetDurableSchema, o.effet) }) : fait;
   },
   suspendreLObjet: (o, cat) => o.origine ? t('codex.op.suspensionDeLObjet', { objet: refLabel('trappings', o.origine, undefined, cat) })
-    : o.armure ? t('codex.op.suspensionDeLObjet.armure') : o.enMain ? t('codex.op.suspensionDeLObjet.enMain') : o.spell ? t('codex.op.suspensionDeLObjet.sort', { sort: refLabel('spells', o.spell, undefined, cat) }) : o.qualities ? t('codex.op.suspensionDeLObjet.qualites', { qualites: o.qualities.map((id) => refLabel('qualities', { id }, undefined, cat)).join(', ') }) : t(o.auChoix ? 'codex.op.suspensionDeLObjet.auChoix' : 'codex.op.suspensionDeLObjet.magiques'),
+    : o.armure ? t('codex.op.suspensionDeLObjet.armure') : o.enMain ? t('codex.op.suspensionDeLObjet.enMain')
+    : o.effetsDurables ? t('codex.op.suspensionDeLObjet.effacer', { quoi: o.effetsDurables.map((id) => libelleDeValeur(effetDurableSchema, id)).join(', ') })
+    : o.sequels ? t('codex.op.suspensionDeLObjet.effacer', { quoi: o.sequels.map((id) => refLabel('traumas', { id }, undefined, cat)).join(', ') }) : o.spell ? t('codex.op.suspensionDeLObjet.sort', { sort: refLabel('spells', o.spell, undefined, cat) }) : o.qualities ? t('codex.op.suspensionDeLObjet.qualites', { qualites: o.qualities.map((id) => refLabel('qualities', { id }, undefined, cat)).join(', ') }) : t(o.auChoix ? 'codex.op.suspensionDeLObjet.auChoix' : 'codex.op.suspensionDeLObjet.magiques'),
   visionLointaine: (o) => t('codex.op.visionLointaine', { n: o.rangeM }),
   traverserLesObstacles: () => t('codex.op.traverserLesObstacles'),
   testInterdit: (o, cat) => t('codex.op.testInterdit', { nom: refLabel('skills', o.skill, undefined, cat) }) + echeance(o, cat),

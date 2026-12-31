@@ -74,12 +74,21 @@ export const materielDuBrassage = (h: Combatant, voie: Pick<VoieDeBrassage, 'ate
 export const atelierDuHeros = (h: Combatant, metier: RefDesignee, cat: Catalogue): ItemInstance | undefined =>
   objetsAuMonde(h).find((it) => enEtatDeServir(it, cat) && sertLeMetier({ id: it.trappingId, spec: it.spec }, 'atelier', metier, cat));
 
+/** D'où viennent les ingrédients d'un brassage. VDM 12 l.360-362 */
+const ORIGINES_DES_INGREDIENTS = ['siens', 'achetes'] as const;
+/** Une origine des ingrédients (`ORIGINES_DES_INGREDIENTS`). VDM 12 l.360-362 */
+export type OrigineDesIngredients = (typeof ORIGINES_DES_INGREDIENTS)[number];
+
+/** L'origine des ingrédients que nomme le choix `id` d'un brassage. VDM 12 l.360-362 */
+export const origineDesIngredients = (id: string): OrigineDesIngredients =>
+  garanti(ORIGINES_DES_INGREDIENTS.find((o) => o === id), id, 'origine des ingrédients');
+
 /** Les choix d'un brassage, en groupes d'options : la voie, et d'où viennent les ingrédients. VDM 12 l.345-362 */
 const choixDuBrassage = (cat: Catalogue): OuvrageFixe => ({
   cote: 'fixe',
   options: [
     { id: 'voie', label: t('ouvrage.brassage.voie'), valeurs: regleDuBrassage(cat).voies.map(({ id, label }) => ({ id, label })) },
-    { id: 'ingredients', label: t('ouvrage.brassage.ingredients'), valeurs: [{ id: 'siens', label: t('ouvrage.brassage.siens') }, { id: 'achetes', label: t('ouvrage.brassage.achetes') }] },
+    { id: 'ingredients', label: t('ouvrage.brassage.ingredients'), valeurs: ORIGINES_DES_INGREDIENTS.map((id) => ({ id, label: t(`ouvrage.brassage.${id}`) })) },
   ],
 });
 

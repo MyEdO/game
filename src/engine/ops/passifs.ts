@@ -17,7 +17,7 @@ import {
   type Weapon,
   effectRef,
 } from '../types';
-import { opsDuPorteur, passifsAvecLesTraits, passiveMods, passivePartLine, sousLesPools, traumaPassiveMods } from '../trauma';
+import { opsDuPorteur, passifsAvecLesTraits, passifsDesEffets, passiveMods, passivePartLine, sousLesPools, traumaPassiveMods } from '../trauma';
 import { passifsDesJaugesDuPersonnage } from '../jauges';
 import { effetsAgissants, memeSource, passifsSousCondition } from '../suspension';
 import { t } from '../../i18n';
@@ -54,11 +54,11 @@ import type { Duration } from '../duration';
 export const drDesEffetsDansLaCible = (cat: Catalogue): boolean => getTestPolicy(cat).verdict === 'dr';
 
 /** Les ops passives de `c` que lisent les DR par Compétence et par Caractéristique, hors Traits de `c.traits`, auras et
- *  objets possédés : ses séquelles, ses jauges et ce qu'un `tantQue` tenu lui sert, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
+ *  objets possédés : ses séquelles, ses jauges, ses effets actifs et ce qu'un `tantQue` tenu lui sert, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
  *  mutations, Talents, Traits reçus). LDB 18 l.61, l.72 ; CRB 039 l.153-197 */
 function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
-  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat), ...passifsSousCondition(c)];
-  return passiveMods(c, cat).filter((m) => !c.passifsProjetes?.includes(m) && m.src?.category !== 'trappings' && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
+  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat), ...passifsDesEffets(c), ...passifsSousCondition(c)];
+  return passiveMods(c, cat).filter((m) => !c.passifsProjetes?.includes(m) && (m.duration || m.src?.category !== 'trappings') && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
 }
 
 /** Les DR que `drDe` lit sur les ops de `c`, chacun au nom de ce qui l'octroie : ses Traits propres, ses autres passifs

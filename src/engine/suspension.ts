@@ -8,14 +8,13 @@
  * liste ; `LDB 16 l.117`).
  *
  * Un seul mécanisme : le délai entre deux emplois d'une manœuvre (`ManeuverDef.delaiHeures`, `CRB 115 l.374`), les ops `suppressSymptom` (`LDB 72 l.28`), `suppressTalents` (`LDB 40 l.77`, `l.79`) et
- * `suspendreLObjet` (`MSRC 04 l.211`), et la dépense de Détermination contre l'ivresse (`LDB 09 l.487`), qui suspendent la
+ * `suspendreLObjet` (`MSRC 04 l.211`, `VDM 12 l.486`), et la dépense de Détermination contre l'ivresse (`LDB 09 l.487`), qui suspendent la
  * source ENTIÈRE — un Talent suspendu manque aussi à la porte de possession `effectiveTalents` —, et celle sur un État
  * porté (`LDB 17 l.61`, fenêtre `ResolveWindow`), qui ne suspend que l'ÉTAT nommé (`suppressedCondition`).
  *
- * LIMITE MESURÉE : seules les sources qui s'ANNONCENT (`PassiveMod.src`) sont suspendables. Les
- * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
+ * Une séquelle, qui n'annonce aucune source (`PassiveMod.src`), se tait par sa fiche (`sequellesAgissantes`).
  */
-import { effectRef, type Combatant, type ActiveEffect, type CharKey, type ConditionInstance } from './types';
+import { effectRef, type Combatant, type ActiveEffect, type CharKey, type ConditionInstance, type Trauma } from './types';
 import type { Duration } from './duration';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
@@ -64,10 +63,10 @@ export const facteurDeTemps = (c: { readonly passifsProjetes?: readonly PassiveM
   passifsRecus(c).reduce((f, { op }) => (op.op === 'facteurDeTemps' && op.de === de ? f * op.facteur : f), 1);
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
-export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId' | 'surPlace'>>;
+export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId' | 'surPlace' | 'effectId' | 'passive'>>;
 
 /** L'effet `e` agit-il où se tient `c` : partout, ou sur la seule case où il fut posé (`surPlace`). DPG 26 l.31 */
-export const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
+const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
   !e.surPlace || (!!c.pos && c.pos.x === e.surPlace.x && c.pos.y === e.surPlace.y && (c.pos.z ?? 0) === (e.surPlace.z ?? 0));
 
 /** Les Caractéristiques des pensées. LDB 48 l.329 (maison) */
@@ -79,14 +78,27 @@ export const malusTu = (c: Pick<Combatant, 'activeEffects' | 'pos'>, key: CharKe
   valeur < 0 && key !== undefined && DES_PENSEES.includes(key)
   && effetsAgissants(c).some((e) => e.passive?.some((o) => o.op === 'ignoreStatePenalties' && o.pensees));
 
-/** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
- *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
- *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.77 */
+/** Ce que les effets `effets` font disparaître de leur porteur (op `suspendreLObjet`, `quoi`). VDM 12 l.486 */
+const disparus = (effets: readonly EffetSuspendable[], quoi: 'effetsDurables' | 'sequels'): readonly string[] =>
+  effets.flatMap((e) => (e.passive ?? []).flatMap((o): readonly string[] => (o.op === 'suspendreLObjet' && o[quoi]) || []));
+
+/** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`), ceux dont la
+ *  source est suspendue (`sourceSuspended`) et ceux d'un genre disparu (op `suspendreLObjet`, `effetsDurables`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
+ *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.77 ; VDM 12 l.486 */
 export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }): readonly E[] {
   const poses = c.activeEffects ?? [];
   const effets = poses.some((e) => e.surPlace) ? poses.filter((e) => effetEnPlace(c, e)) : poses;
-  if (!effets.some((e) => e.suppressedSource)) return effets;
-  return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
+  const actifs = effets.some((e) => e.suppressedSource) ? effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e))) : effets;
+  const genres = disparus(actifs, 'effetsDurables');
+  return genres.length ? actifs.filter((e) => e.effectId === undefined || !genres.includes(e.effectId)) : actifs;
+}
+
+/** Les séquelles de `c` qui agissent : toutes, hors celles qu'un de ses effets fait disparaître (op `suspendreLObjet`, `sequels`) ;
+ *  seuls les lecteurs de leur vie (pose, guérison, soin) lisent `traumas`. VDM 12 l.486 */
+export function sequellesAgissantes(c: Pick<Combatant, 'activeEffects' | 'pos' | 'traumas'>): readonly Trauma[] {
+  const portees = c.traumas ?? [];
+  const tues = portees.length ? disparus(effetsAgissants(c), 'sequels') : [];
+  return tues.length ? portees.filter((s) => s.traumaId === undefined || !tues.includes(s.traumaId)) : portees;
 }
 
 /** Les `poses` groupées par lancer (`ActiveEffect.lancement`), une pose hors d'un lancer seule dans le sien : celles d'un
