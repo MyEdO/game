@@ -217,8 +217,6 @@ import {
   humeurDeLaTenue,
   dessinDeLaCoiffure,
   dessinDeLaPiece,
-  dessinDeLArme,
-  dessinDuBouclier,
   porteesDeLaTenueDeRace,
   silhouetteDeLaRace,
   type DessinDuCorps,
@@ -226,8 +224,6 @@ import {
   type DessinDeLaCoiffure,
   type Humeur,
   type DessinDeLaPiece,
-  type DessinDeLArme,
-  type DessinDuBouclier,
   type SilhouetteDeLaRace,
   COUCHES_DE_PAYSAGE,
   ID_D_APERCU,
@@ -835,21 +831,6 @@ export function teteDessineePortee(portee: PorteeDeComposition | null | undefine
   const remplacee = !commune || portees.some(({ auVisage }) => auVisage === commune.auVisage);
   return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, ...(humeur && { humeur }), coiffures: [...(remplacee ? [] : [commune]), ...portees] };
 }
-
-/** Une chose portée d'une portée. */
-type ChosePortee = PorteeDeComposition['portees'][number];
-
-/** Une arme portée, à peindre par l'hôte. */
-export type ArmeDessinee = DessinDeLArme;
-/** L'arme que dessine la chose portée `portee`, à la facture de la race de `tete` ; `undefined` si elle n'en dessine pas. MyEdO/game#6442 */
-export const armeDessineePortee = (portee: Pick<ChosePortee, 'cle' | 'mains'> | undefined, tete?: Pick<TeteDessinee, 'facture'>): ArmeDessinee | undefined =>
-  portee?.cle.champ === 'apparence' ? dessinDeLArme(portee.cle, { mains: portee.mains, facture: tete?.facture }) : undefined;
-
-/** Un bouclier porté, à peindre par l'hôte. */
-export type BouclierDessine = DessinDuBouclier;
-/** Le bouclier que dessine la chose portée `portee` ; `undefined` si elle n'en dessine pas. MyEdO/game#6442 */
-export const bouclierDessinePorte = (portee: Pick<ChosePortee, 'cle'> | undefined): BouclierDessine | undefined =>
-  portee?.cle.champ === 'apparence' ? dessinDuBouclier(portee.cle) : undefined;
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
  *  portée ; sans pièce de tenue, celles que porte la race de sa tête sans tenue de carrière (`porteesDeLaTenueDeRace`) en

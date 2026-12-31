@@ -282,7 +282,7 @@ export const ECRIT_LU = {
       '`node_modules` lié (`lierDependances`), celui de l’arbre ou, quand le verrou du commit en diffère, celui que `npm ci --ignore-scripts` installe sous un autre `mkdtempSync` effacé avec les images (`dependancesDe`), et ses cibles de code produites par SON `genererCode` dans un processus fils (cwd = l’image), ' +
       'puis, son `scripts/` retiré, la mesure deux fois : avec une COPIE de `scripts/`, `package.json` et `tsconfig.json` de l’arbre (le détecteur de la tête), ' +
       'puis avec ceux du commit de base lus par git (`detecteurDuCommit`), les déclarations `scripts/raw/decoupes/` de l’image reposées par-dessus chaque détecteur (`poserLesDeclarations`) ; une mesure en échec se rejoue sur une image neuve, effacée en finally, ' +
-      'dont les cibles de code sont produites par le `genererCode` du détecteur ; chaque image se mesure dans un processus tsx fils ; ' +
+      'dont les cibles de code sont produites par le `genererCode` du détecteur ; chaque image se mesure dans un processus tsx fils, les deux bornes en même temps sous `superviserProcessus.mjs`, dont le dossier de supervision est un `mkdtempSync` d’os.tmpdir() effacé (#6282) ; ' +
       'puis l’inventaire de la dette de l’arbre (#3021, scripts/guards/lib/inventaireDeDette.mts) se rend sur la sortie et, ' +
       'en CI, au résumé du job (`GITHUB_STEP_SUMMARY`, hors de l’arbre) ; aucune écriture dans l’arbre',
   },

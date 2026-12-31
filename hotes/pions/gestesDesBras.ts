@@ -1,5 +1,5 @@
 /** Les gestes des bras d'une figurine : au repos, en garde, campée de face, à une main ou à deux. */
-import type { ArmeDessinee } from '../../src/hote/projection';
+import type { ArmeDessinee } from '../../src/hote/armesDuPion';
 
 /** Un geste : le coude puis le poing, chacun depuis l'épaule d'où pend le bras, vers l'avant du corps ; et ce que penche
  *  l'arme tenue. */

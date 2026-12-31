@@ -1,6 +1,6 @@
 /** Les armes hors du poing d'une figurine : le carquois au dos, et l'arme que montre un objet peint. */
 import { garanti } from '../../src/lib/garanti';
-import { armeDessineePortee } from '../../src/hote/projection';
+import { armeDessineePortee } from '../../src/hote/armesDuPion';
 import { BRONZE, cerne, ENCRE, p, trait } from './trace';
 
 const CUIR = '#6a452a', OMBRE = '#46301e';

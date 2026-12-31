@@ -3,19 +3,16 @@
  * Pied en (0, 0), regard vers la droite.
  */
 import {
-  armeDessineePortee,
-  bouclierDessinePorte,
   coiffuresDessineesPortees,
   dessinDuCorpsPorte,
   piecesDessineesPortees,
   svgDeLEmblemePorte,
   teteDessineePortee,
-  type ArmeDessinee,
-  type BouclierDessine,
   type CombattantProjete,
   type TeteDessinee,
   type VueDuVehicule,
 } from '../../src/hote/projection';
+import { armeDessineePortee, bouclierDessinePorte, type ArmeDessinee, type BouclierDessine } from '../../src/hote/armesDuPion';
 import type { CampEnVue } from '../../src/hote/campDuCombattant';
 import { armePeinte } from './objetsPeints';
 import { cadreDuDessin } from './plateau';
