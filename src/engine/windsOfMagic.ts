@@ -4,7 +4,7 @@ import type { Combatant } from './types';
 import type { ModLine } from './combat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { hasTalent } from './canauxDeMagie';
+import { featureLevel } from './combatFeatures/dispatch';
 
 /** Modificateur (LDB 46 l.186-192) pour un jet donné — lecture LIVE de la donnée éditable. */
 export function windsModFromRoll(roll: number, cat: Catalogue = catalogueDuProcessus()): number {
@@ -24,5 +24,5 @@ export function windsModLine(winds: WindsRoll | null | undefined, cat: Catalogue
   return { label: e.label, value: winds.mod, famille: 'jet', ref: { category: 'ventsTourbillonnants', id: e.id } };
 }
 
-/** Le personnage possède-t-il le Talent Seconde vue ? */
-export const hasSecondeVue = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => hasTalent(c, 'seconde-vue', cat);
+/** `c` voit-il les Vents de magie ? LDB 10 l.913-919 */
+export const hasSecondeVue = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => featureLevel(c, 'voitLesVents', cat) > 0;

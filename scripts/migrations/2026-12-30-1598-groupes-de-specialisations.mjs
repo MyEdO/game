@@ -14,6 +14,7 @@
  *
  *   node scripts/migrations/2026-12-30-1598-groupes-de-specialisations.mjs
  */
+import { tableTotale } from '../../src/lib/tableTotale.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
@@ -141,7 +142,7 @@ const SAVOIRS_DES_REGIONS = {
   'projets/jeu-de-role/campagnes/diligence/diligence-projet.json': { reikland: ['reikland', provenance('ennemi-dans-l-ombre-compagnon', 31)] },
   'projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json': { kislev: ['Kislev', { maison: 'Erengrad est un port de Kislev.' }] },
   'projets/lustrie/skeggi-projet.json': { skeggi: ['skeggi', { maison: 'La colonie de Skeggi et ses alentours.' }] },
-  'projets/malepierre/malepierre-projet.json': Object.fromEntries(['hors-les-murs-est', 'hors-les-murs-nord', 'hors-les-murs-ouest', 'hors-les-murs-sud'].map((r) => [r, ['ostermark', { maison: 'Mordheim est en Ostermark.' }]])),
+  'projets/malepierre/malepierre-projet.json': tableTotale(['hors-les-murs-est', 'hors-les-murs-nord', 'hors-les-murs-ouest', 'hors-les-murs-sud'], () => ['ostermark', { maison: 'Mordheim est en Ostermark.' }]),
   'projets/ubersreik/ubersreik-projet.json': { ubersreik: ['ubersreik', provenance('boite-guide-d-ubersreik', 55)] },
 };
 for (const [chemin, savoirs] of Object.entries(SAVOIRS_DES_REGIONS)) {

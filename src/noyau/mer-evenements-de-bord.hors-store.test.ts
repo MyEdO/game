@@ -332,7 +332,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'calme-plat' } } });
     runSeaDay(get, set);
     expect(voyageEnVue(get())!.evenements).toEqual([{
-      rangee: { category: 'effectTableRows', id: 'calme-plat' }, de: { n: 1, sides: 100 },
+      rangee: { category: 'effectTableRows', id: 'calme-plat' }, de: { n: 1, sides: 100 }, deBord: true,
     }]);
   });
 
@@ -347,7 +347,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     expect(etape.worldOwner, 'dé de MONDE : aucun acteur ne le porte').toBe(true);
     expect(voyageEnVue(get())!.evenements, 'servi à l’hôte par le champ du trajet pendant le jour').toEqual([{
       rangee: { category: 'effectTableRows', id: 'navigation-ordinaire' },
-      jet: { naturel: 70, effectif: 60 }, de: { n: 1, sides: 100 },
+      jet: { naturel: 70, effectif: 60 }, de: { n: 1, sides: 100 }, deBord: true,
     }]);
   });
 

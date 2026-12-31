@@ -2,6 +2,8 @@ import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { firedWeapon } from './combat/arme';
 import type { Combatant, Weapon } from '../engine/types';
+import { hasQuality } from '../engine/qualities/dispatch';
+import type { QualityId } from '../engine/qualities/ids';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const W = (uid: string, name: string): Weapon =>
@@ -33,7 +35,7 @@ describe('firedWeapon : sous-effectif d’une pièce SERVIE (poste, MDG 54-58) �
   const sailor = (id: string, alive = true): Combatant =>
     ({ id, name: id, camp: 'neutre', dead: !alive, wounds: { current: alive ? 5 : 0, max: 5 } }) as unknown as Combatant;
   const far = (): Combatant => ({ id: 't', name: 'T', camp: 'ennemis', pos: { x: 5, y: 0 }, size: 3 } as unknown as Combatant);
-  const hasQ = (w: Weapon, id: string) => w.qualities.some((q) => q.id === id);
+  const hasQ = (w: Weapon, id: QualityId) => hasQuality(w, id);
 
   it('effectif COMPLET (3/3) → arme nette : Arme d’équipe retirée, aucun Défaut, recharge normale', () => {
     const c = chef(['chef', 's1', 's2']);

@@ -195,7 +195,7 @@ type CapacitesDUnTalent = NonNullable<EntreeDuDataset<'talents'>['combat']>;
 /** Les capacités d'un Talent qui ne jouent que hors du combat : métier, Statut, revenus, études, commerce et équipage. */
 const CAPACITES_HORS_DU_COMBAT: ReadonlySet<string> = new Set([
   'augmentationsA', 'aupresDUnEchelonSuperieur', 'bargainBonus', 'compteDoubleDansLEquipage', 'concoction', 'dosesEnPlus',
-  'doubleLeProgresEtendu', 'echelonAuDessusSauf', 'entreeEnCarriere', 'relanceAdverseSurDouble', 'revenus',
+  'doubleLeProgresEtendu', 'echelonAuDessusSauf', 'entreeEnCarriere', 'grimpeLesParoisReservees', 'relanceAdverseSurDouble', 'revenus', 'voitLesVents',
 ] satisfies (keyof CapacitesDUnTalent)[]);
 /** L'une des capacités `capacites`, par prise comprises, joue-t-elle en combat ? */
 const agitEnCombat = ({ parPrise = [], ...capacites }: CapacitesDUnTalent): boolean =>

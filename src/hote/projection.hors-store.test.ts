@@ -325,7 +325,7 @@ describe('projection du temps, du voyage et de la carte', () => {
       source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') },
       jet: { naturel: 5, effectif: 5 },
     };
-    const enVue = (de: { n: number; sides: number }) => ({ rangee: { category: 'effectTableRows', id: evenement.source.id }, jet: evenement.jet, de });
+    const enVue = (de: { n: number; sides: number }) => ({ rangee: { category: 'effectTableRows', id: evenement.source.id }, jet: evenement.jet, de, deBord: false });
     const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
     const plan = {
       routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0,

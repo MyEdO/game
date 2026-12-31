@@ -44,8 +44,7 @@ import { effetsAgissants } from './suspension';
 import { possesses } from './skills';
 import { traitsPortes } from './talentsPossedes';
 import type { CeQueTeste } from './tests';
-import { groupesDe } from './groups';
-import { hasTraitKey } from './traits/dispatch';
+import { groupesDe, groupMatch } from './groups';
 import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
@@ -189,7 +188,8 @@ export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catal
  *  Démoniaque, OU porteuse de Mutations, OU dont la Corruption dépasse ses Bonus de FM + E combinés.
  *  Lue par la Zone sacrée (barrière d'entrée + Brisé aux profanes présents). */
 export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (hasTraitKey(c.traits, 'mort-vivant') || hasTraitKey(c.traits, 'demoniaque')) return true;
+  const groupes = groupesDe(c, cat);
+  if (groupMatch('mort-vivant', groupes, cat) || groupMatch('demon', groupes, cat)) return true;
   if (mutationsComptees(c).length > 0) return true;
   return (c.corruption ?? 0) > bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat));
 }
