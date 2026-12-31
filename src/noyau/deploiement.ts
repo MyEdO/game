@@ -46,7 +46,7 @@ export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {
   const c = inBattleId(battle, id);
   if (!battle || !scene || !c?.pos || !combattantsAPlacer(s).includes(id)) return [];
   const cat = catalogueDu(s), n = footprintN(c), z = c.pos.z ?? 0;
-  const enc = garanti(scene.encounters.find((e) => e.adversaire), scene.id, 'rencontre à camps');
+  const enc = garanti(scene.encounters.find((e) => e.adversaire && e.siege === battle.siege), scene.id, 'rencontre à camps');
   const bandes = placesDuCamp(scene, enc, garanti(CAMPS_ADVERSES.find((camp) => camp === c.camp), id, 'camp du combattant'), campsPresents(battle).length, battle.scenario?.encercle, PROFONDEUR);
   const debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);
   return bandes.flatMap((bande) => casesDuRect(bande).map((p) => ({ ...p, z }))

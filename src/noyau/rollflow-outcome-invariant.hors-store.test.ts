@@ -288,7 +288,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         // LDB 12 l.102 : vérifier le DR de toute nouvelle valeur posée avant une éventuelle saisie.
         if (!binaire && proposition.roll !== avant?.roll) {
           expect(lire()?.roll).toBe(proposition.roll);
-          expect(lire()?.sl, 'DR du dé par défaut').toBe(Math.max(drDuDe(proposition.roll, clampTarget(proposition.cible).target), fx.plancherOppose ?? 1));
+          expect(lire()?.sl, 'DR du dé par défaut').toBe(Math.max(drDuDe(proposition.roll, clampTarget(proposition.cible).target), fx.plancherOppose ?? 0));
         }
 
         const palier = dizaines(Math.min(clampTarget(proposition.cible).target, 95)) * 10;
@@ -303,7 +303,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         expect(pose?.roll).toBe(de);
         if (!pose) throw new Error('DR du dé posé absent');
         const dr = drDuDe(pose.roll, clampTarget(proposition.cible).target);
-        expect(pose.sl, 'DR issu du dé choisi').toBe(Math.max(dr, fx.plancherOppose ?? 1));
+        expect(pose.sl, 'DR issu du dé choisi').toBe(Math.max(dr, fx.plancherOppose ?? 0));
         expect(h.actorOf(get, pid)?.resilience).toBe(0);
       });
     }

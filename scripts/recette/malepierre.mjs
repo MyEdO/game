@@ -466,7 +466,7 @@ async function menerJusquAuCombat(combattant, ...autres) {
 
 /** Répond au tour chez chacun des `joueurs` jusqu'à la bataille qui les réunit ; celle qu'un seul a sous les yeux, contre l’ordinateur, se
  *  joue d'abord chez lui. */
-async function menerAuDuel(joueurs) {
+async function menerALaMelee(joueurs) {
   const tours = joueurs.map(() => ({ cle: '', n: 0 }))
   const enBataille = (j) => j.page.locator(`${JOUEUR} .combat:visible`).count()
   for (const limite = Date.now() + 900_000; Date.now() < limite;) {
@@ -478,7 +478,7 @@ async function menerAuDuel(joueurs) {
     }
     await joueurs[0].page.waitForTimeout(250)
   }
-  assert.fail('les deux joueurs ne se rencontrent pas')
+  assert.fail('les joueurs ne se rencontrent pas')
 }
 
 /** Presse sur l'écran de combat de `page` ce qu'un joueur qui se bat presserait : sa fenêtre, sinon, au tour d'un des siens, un ennemi
@@ -619,7 +619,7 @@ async function enLigne() {
     await invite.rejoindre(nouveau)
     if (attendu) await invite.choisir('repurgateurs')
     else await invite.seVoirRefuser('repurgateurs', 'Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée')
-    await hote.presser(confier)
+    if (await siege('Carl').count()) await hote.presser(confier)
     if (enJeu) await hote.presser('Jouer ma semaine')
     const presents = [...enJeu ? [hote] : [], ...attendu ? [invite] : []]
     for (const j of presents) await j.ordonner()
@@ -633,40 +633,50 @@ async function enLigne() {
   }
 }
 
-/** Marc héberge, à la cadence Auto, Anna le rejoint ; ils marchent la même semaine sur un quartier voisin des deux et s'y battent jusqu'à l'issue. */
-async function duel() {
+/** Marc héberge, à la cadence Auto, Anna et Carl le rejoignent ; ils marchent la même semaine sur un quartier voisin des trois et s'y battent, un camp chacun, jusqu'à l'issue. */
+async function melee() {
   const relay = await leRelayLocal()
   const erreurs = []
-  const joueurs = [await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }), await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 })]
-  const [marc, anna] = joueurs
+  const joueurs = [
+    await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }),
+    await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 }),
+    await ouvrirLeJoueur('Carl', relay, erreurs, { cadence: 'rapide', densite: 2 }),
+  ]
+  const [marc, anna, carl] = joueurs
   try {
     assert.deepEqual(relay.erreurs, [])
     await marc.salon()
     const code = await marc.heberger()
-    await anna.salon()
-    await anna.rejoindre(code)
+    for (const j of [anna, carl]) {
+      await j.salon()
+      await j.rejoindre(code)
+    }
     await marc.presser('Choisir ma faction')
-    // La porte Sud, voisine du clan Eshin, est aux mercenaires de Mordheim : Marc y attaque Anna, que défendre son quartier retient.
+    // La porte Sud, voisine du clan Eshin et des Morts-Vivants, est aux mercenaires de Mordheim : Marc et Carl y attaquent Anna, que défendre son quartier retient.
     await marc.choisir(FACTION)
     await anna.choisir('bande-de-mordheim')
-    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
+    await carl.choisir('morts-vivants')
+    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Fonder les bandes')
     await Promise.all(joueurs.map((j) => j.fonder(9)))
-    for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
-    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
+    for (const j of joueurs) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
+    await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Entrer dans la cité')
     await menerALaScene(anna.page)
     await anna.clic(ORDRES)
     await anna.clic(`${CITE} [data-interlude]`)
-    await marc.partir('La porte Sud')
-    await menerAuDuel(joueurs)
+    for (const j of [marc, carl]) await j.partir('La porte Sud')
+    await menerALaMelee(joueurs)
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
-      if (!ecran) throw new Error('la bataille a fini sans que les deux joueurs se voient')
+      if (!ecran) throw new Error('la bataille a fini sans que les trois joueurs se voient')
       const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
       return vus('.pion:not(.camp-groupe)').length > 0 && vus('.pion.camp-groupe').length > 0
     }))
+    for (const { nom, page } of joueurs) {
+      assert.ok(await page.locator('.combat-ecran .pion.camp-ennemis[class*=" du-"]').count(), `${nom} ne voit aucune bannière : la bataille n’oppose pas les trois camps`)
+    }
     await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
 
     // Anna recharge au milieu de la bataille : elle la retrouve où elle en est.
@@ -679,7 +689,7 @@ async function duel() {
 
     await seBattreJusqua(joueurs, async (page) => !await page.locator(`${JOUEUR} .combat:visible`).count())
     // La semaine reprend, fût-ce pour une bande sans survivant.
-    await finirLeTour(marc, anna)
+    await finirLeTour(...joueurs)
     sansErreur(erreurs)
     await Promise.all(joueurs.map((j) => j.page.context().close()))
   } finally {
@@ -718,6 +728,6 @@ await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu
   const debut = performance.now()
   await enLigne()
   console.log(`Partie en ligne de trois joueurs, deux semaines, une bataille chez son joueur, un départ et la reprise par une invitée vérifiés en ${Math.round((performance.now() - debut) / 1000)} s.`)
-  await duel()
-  console.log('Bataille entre deux joueurs, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
+  await melee()
+  console.log('Bataille entre trois joueurs, un camp chacun, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
 })

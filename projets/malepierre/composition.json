@@ -1337,6 +1337,60 @@
      "alliage": "gromril"
     }
    }
+  },
+  "gardeRobe": {
+   "robe-de-sorcier-du-chaos": {
+    "carrieres": [
+     "sorcier-du-chaos"
+    ]
+   },
+   "robe-de-cultiste": {
+    "carrieres": [
+     "cultiste-du-chaos"
+    ]
+   },
+   "robe-de-necromancien": {
+    "carrieres": [
+     "necromancien"
+    ]
+   },
+   "habit-d-eshin": {
+    "carrieres": [
+     "coureur-nocturne",
+     "coureur-d-egouts"
+    ]
+   },
+   "habit-d-assassin-eshin": {
+    "carrieres": [
+     "assassin"
+    ]
+   },
+   "habit-de-chef-orc-sauvage": {
+    "carrieres": [
+     "chef-orc-sauvage"
+    ]
+   },
+   "habit-de-chamane-orc": {
+    "carrieres": [
+     "chamane-orc-sauvage"
+    ]
+   },
+   "habit-de-guerrier-orc": {
+    "carrieres": [
+     "guerrier-orc",
+     "costaud-orc"
+    ]
+   },
+   "habit-d-archer-orc": {
+    "carrieres": [
+     "archer-orc"
+    ]
+   },
+   "habit-de-fanatique-de-sigmar": {
+    "carrieres": [
+     "fanatique-religieux"
+    ]
+   }
   }
  },
  "livre": {
@@ -6067,7 +6121,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "villageois"
+     "habit": {
+      "id": "habit-de-geolier"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -6922,7 +6978,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "villageois"
+     "habit": {
+      "id": "habit-de-luthor"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -8263,11 +8321,13 @@
     "trappings": [],
     "spells": [],
     "appearance": {
-     "species": "humain",
-     "tenue": "nu"
+     "species": "possede"
     },
     "embauche": {
-     "semaines": 240
+     "semaines": 240,
+     "race": {
+      "id": "humain"
+     }
     }
    },
    {
@@ -8343,7 +8403,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "flagellant"
+     "habit": {
+      "id": "armure-d-ame-damnee"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -8472,7 +8534,9 @@
     ],
     "appearance": {
      "species": "skaven",
-     "tenue": "sorcier"
+     "habit": {
+      "id": "robe-de-sorcier-eshin"
+     }
     },
     "embauche": {
      "semaines": 170
@@ -8546,7 +8610,9 @@
     "spells": [],
     "appearance": {
      "species": "humain",
-     "tenue": "mendiant"
+     "habit": {
+      "id": "haillons-de-rebut"
+     }
     },
     "followsCharacterRules": true,
     "embauche": {
@@ -9396,6 +9462,190 @@
     }
    },
    {
+    "id": "loques-de-possede",
+    "type": "garde-robe",
+    "label": "Loques de possédé",
+    "kind": "tenue",
+    "carrieres": [
+     "possede"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-brun"
+     },
+     "vet2": {
+      "id": "tissu-gris"
+     }
+    }
+   },
+   {
+    "id": "loques-de-mutant",
+    "type": "garde-robe",
+    "label": "Loques de mutant",
+    "kind": "tenue",
+    "carrieres": [
+     "mutant"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-gris"
+     },
+     "vet2": {
+      "id": "tissu-pourpre"
+     }
+    }
+   },
+   {
+    "id": "armure-d-ame-damnee",
+    "type": "garde-robe",
+    "label": "Armure d’âme damnée",
+    "kind": "tenue",
+    "carrieres": [
+     "ame-damnee"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-anthracite"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    },
+    "variantesPieces": {
+     "ceinture": {
+      "id": "ceinture-large"
+     }
+    }
+   },
+   {
+    "id": "robe-de-sorcier-eshin",
+    "type": "garde-robe",
+    "label": "Robe de sorcier Eshin",
+    "kind": "tenue",
+    "carrieres": [
+     "sorcier-eshin"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-vert-sombre"
+     },
+     "vet2": {
+      "id": "tissu-olive"
+     }
+    }
+   },
+   {
+    "id": "armure-de-vermine-de-choc",
+    "type": "garde-robe",
+    "label": "Armure de vermine de choc",
+    "kind": "tenue",
+    "carrieres": [
+     "vermine-de-choc"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-anthracite"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    }
+   },
+   {
+    "id": "haillons-de-rebut",
+    "type": "garde-robe",
+    "label": "Haillons de rebut",
+    "kind": "tenue",
+    "carrieres": [
+     "rebut"
+    ],
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-gris"
+     },
+     "vet2": {
+      "id": "tissu-brun"
+     }
+    },
+    "variantesPieces": {
+     "ceinture": {
+      "id": "cordeliere"
+     }
+    },
+    "coiffure": {
+     "id": "calvitie-et-barbe-rase"
+    }
+   },
+   {
+    "id": "habit-de-capitaine-mercenaire",
+    "type": "garde-robe",
+    "label": "Habit de capitaine mercenaire",
+    "kind": "tenue",
+    "variantesPieces": {
+     "chapeau": {
+      "id": "chapeau-a-large-bord"
+     },
+     "plumet": {
+      "id": "panache-a-pointes-rouges"
+     },
+     "pourpoint": {
+      "id": "pourpoint-a-creves"
+     },
+     "haut-de-chausses": {
+      "id": "braies-bouffantes-rayees"
+     },
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "cape": {
+      "id": "cape-bordee"
+     },
+     "ceinture": {
+      "id": "ceinture-a-boucle"
+     },
+     "baudrier": {
+      "id": "baudrier-sur-armure"
+     }
+    },
+    "barbe": {
+     "id": "bouc"
+    }
+   },
+   {
+    "id": "habit-de-capitaine-repurgateur",
+    "type": "garde-robe",
+    "label": "Habit de capitaine répurgateur",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-noir"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     },
+     "plume": {
+      "id": "plume-rouge"
+     }
+    },
+    "variantesPieces": {
+     "plumet": {
+      "id": "toupet-de-plumes"
+     },
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "cape": {
+      "id": "cape-bordee"
+     },
+     "ceinture": {
+      "id": "ceinture-a-boucle"
+     }
+    },
+    "barbe": {
+     "id": "moustache"
+    }
+   },
+   {
     "id": "tenue-habit-de-luthor",
     "type": "garde-robe",
     "label": "Habit de Luthor Wolfenbaum",
@@ -9415,6 +9665,147 @@
      "gants",
      "ceinture",
      "fraise"
+    ]
+   },
+   {
+    "id": "tenue-loques-de-possede",
+    "type": "garde-robe",
+    "label": "Loques de possédé",
+    "kind": "ensemble",
+    "habille": {
+     "id": "loques-de-possede",
+     "type": "tenue"
+    },
+    "pieces": [
+     "bure-en-loques",
+     "chaines-en-sautoir",
+     "tatouages"
+    ]
+   },
+   {
+    "id": "tenue-loques-de-mutant",
+    "type": "garde-robe",
+    "label": "Loques de mutant",
+    "kind": "ensemble",
+    "habille": {
+     "id": "loques-de-mutant",
+     "type": "tenue"
+    },
+    "pieces": [
+     "bure-en-loques",
+     "foulard",
+     "ceinture"
+    ]
+   },
+   {
+    "id": "tenue-armure-d-ame-damnee",
+    "type": "garde-robe",
+    "label": "Armure d’âme damnée",
+    "kind": "ensemble",
+    "habille": {
+     "id": "armure-d-ame-damnee",
+     "type": "tenue"
+    },
+    "pieces": [
+     "masque-demoniaque",
+     "harnais-d-ecailles-demoniaques",
+     "haut-de-chausses",
+     "bottes",
+     "ceinture",
+     "pagne"
+    ]
+   },
+   {
+    "id": "tenue-robe-de-sorcier-eshin",
+    "type": "garde-robe",
+    "label": "Robe de sorcier Eshin",
+    "kind": "ensemble",
+    "habille": {
+     "id": "robe-de-sorcier-eshin",
+     "type": "tenue"
+    },
+    "pieces": [
+     "capuchon-de-sorcier-eshin",
+     "manteau-d-eshin"
+    ]
+   },
+   {
+    "id": "tenue-armure-de-vermine-de-choc",
+    "type": "garde-robe",
+    "label": "Armure de vermine de choc",
+    "kind": "ensemble",
+    "habille": {
+     "id": "armure-de-vermine-de-choc",
+     "type": "tenue"
+    },
+    "pieces": [
+     "casque-de-vermine-de-choc",
+     "plaques-de-vermine-de-choc",
+     "chausses-en-loques"
+    ]
+   },
+   {
+    "id": "tenue-haillons-de-rebut",
+    "type": "garde-robe",
+    "label": "Haillons de rebut",
+    "kind": "ensemble",
+    "habille": {
+     "id": "haillons-de-rebut",
+     "type": "tenue"
+    },
+    "pieces": [
+     "bosse-de-rebut",
+     "tunique-a-manches",
+     "haut-de-chausses",
+     "bandages",
+     "ceinture"
+    ]
+   },
+   {
+    "id": "tenue-habit-de-capitaine-mercenaire",
+    "type": "garde-robe",
+    "label": "Habit de capitaine mercenaire",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-capitaine-mercenaire",
+     "type": "tenue"
+    },
+    "pieces": [
+     "chapeau",
+     "plumet",
+     "fraise",
+     "chemise",
+     "pourpoint",
+     "haut-de-chausses",
+     "bottes",
+     "gants",
+     "cape",
+     "ceinture",
+     "baudrier"
+    ]
+   },
+   {
+    "id": "tenue-habit-de-capitaine-repurgateur",
+    "type": "garde-robe",
+    "label": "Habit de capitaine répurgateur",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-capitaine-repurgateur",
+     "type": "tenue"
+    },
+    "pieces": [
+     "capotain",
+     "plumet",
+     "manteau-long",
+     "plastron-consacre",
+     "chaines-en-sautoir",
+     "haut-de-chausses",
+     "bottes",
+     "gants",
+     "cape",
+     "ceinture",
+     "parchemins-de-ceinture",
+     "sceau-de-cire"
     ]
    }
   ],

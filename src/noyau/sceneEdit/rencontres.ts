@@ -43,14 +43,12 @@ export function removeEncounter(scene: Scene, id: string): Scene {
   return { ...scene, encounters: scene.encounters.filter((e) => e.id !== id) };
 }
 
-/** La scène `scene` où l'entité `avant` devient `apres`, chaque champ de premier niveau qui change posé par sa porte
- *  (`editEntity`) ; ou son refus, dit : la règle qu'enfreint sous `cat` l'entité écrite et que l'entité d'avant
- *  n'enfreignait pas (`TypeNonNomme`, `refusDeLEntite`), une entité déjà fautive restant éditable. */
-export function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneEntity, cat: Catalogue): EcritureDeValeur<Scene> {
-  const patch = patchEntre(avant, apres);
+/** La scène qu'écrit `ecrire` sur l'entité `avant` ; ou son refus, dit : la règle qu'enfreint sous `cat` l'entité écrite et
+ *  que l'entité d'avant n'enfreignait pas (`TypeNonNomme`, `refusDeLEntite`), une entité déjà fautive restant éditable. */
+export function ecritureDEntiteJugee(avant: SceneEntity, ecrire: () => Scene, cat: Catalogue): EcritureDeValeur<Scene> {
   let ecrite: Scene;
   try {
-    ecrite = editEntity(scene, avant.id, patch, cat);
+    ecrite = ecrire();
   } catch (e) {
     if (e instanceof TypeNonNomme) return { ok: false, refus: { regle: e.message } };
     throw e;
@@ -59,6 +57,11 @@ export function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneE
   const neuve = ecrite.entities.filter((e) => e.id === avant.id).flatMap((e) => refusDeLEntite(e, cat)).find((f) => !deja.has(f.message));
   return neuve ? { ok: false, refus: { regle: neuve.message } } : { ok: true, valeur: ecrite };
 }
+
+/** La scène `scene` où l'entité `avant` devient `apres`, chaque champ de premier niveau qui change posé par sa porte
+ *  (`editEntity`) ; ou son refus (`ecritureDEntiteJugee`). */
+export const sceneAvecLEntite = (scene: Scene, avant: SceneEntity, apres: SceneEntity, cat: Catalogue): EcritureDeValeur<Scene> =>
+  ecritureDEntiteJugee(avant, () => editEntity(scene, avant.id, patchEntre(avant, apres), cat), cat);
 
 /** La scène `scene` où l'action authorée `de` du décor `id` prend l'identifiant `vers` (`offresRenommees`). */
 export function actionRenommee(scene: Scene, id: string, de: string, vers: string, _parent: string | undefined, cat: Catalogue): Scene {

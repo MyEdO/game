@@ -1302,6 +1302,19 @@
     "hint": "Après une Évaluation ratée à DR négatif, le nombre de jours avant une nouvelle tentative sur le même objet (1 = le lendemain). Un échec à DR 0 permet toujours un nouvel essai."
   },
   {
+    "id": "marche-marchandage-delai-jours",
+    "type": "reglesOptionnelles",
+    "label": "Délai avant de marchander de nouveau (jours)",
+    "citation": "CRB 028 l.182",
+    "maison": "CRB 028 l.182 n’accorde qu’un Test de Marchandage par vendeur (« Only one Haggle Test can be made per vendor »), sans dire quand le vendeur accepte de nouveau de marchander. Par défaut, il l’accepte le lendemain, comme une échoppe à son réassort. D’ici là, l’établissement d’un lieu garde l’issue du Marchandage, à l’achat comme à la vente. À 0 jour, chaque affaire se marchande.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 30,
+    "hint": "Après un Marchandage dans l’établissement d’un lieu, conclu ou refusé, le nombre de jours pendant lesquels ses prix restent à cette issue, sans nouveau Test (1 = jusqu’au lendemain)."
+  },
+  {
     "id": "marche-tenir-comptes",
     "type": "reglesOptionnelles",
     "label": "Tenir les comptes (Statut)",
@@ -2314,6 +2327,18 @@
     "kind": "flag",
     "default": false,
     "hint": "De nouveaux Traits psychologiques se gagnent en jouant. Phobie : quand les États Brisé dus à la Terreur atteignent le Bonus de Force Mentale. Animosité ou Haine : après avoir dépensé un point de Destin pour survivre, sur un Test de Calme raté, un doublon donnant la Haine. Trauma : quand une Ambition devient impossible, sur un Test de Calme raté. L’Animosité vise le tueur, son peuple ou son groupe ; la Phobie, la cause de ses Terreurs. Le joueur choisit quand plusieurs s’offrent. Désactivée par défaut."
+  },
+  {
+    "id": "peur-une-approche-par-tour",
+    "type": "reglesOptionnelles",
+    "label": "Peur : une approche tentée par Tour",
+    "citation": "LDB 21 l.27",
+    "maison": "LDB 21 l.27 interdit de se rapprocher de la source de sa Peur « à moins de réussir un Test de Calme Intermédiaire (+0) », sans dire combien de fois le tenter. Par défaut, un échec ferme l’approche jusqu’à la fin du Tour : un Test repris jusqu’à la réussite viderait la règle.",
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un Test de Calme raté pour se rapprocher de la source de sa Peur interdit tout rapprochement jusqu’à la fin du Tour. Désactivée : chaque tentative de rapprochement donne un nouveau Test."
   },
   {
     "id": "mort-heroique",
@@ -3516,16 +3541,16 @@
   {
     "id": "abordage-taille-de-vague",
     "type": "reglesOptionnelles",
-    "label": "Abordage : assaillants par vague",
+    "label": "Abordage : combattants par vague",
     "citation": "MDG 79 l.62/68",
-    "maison": "MDG 79 l.62/68 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord : nombre maison (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
+    "maison": "MDG 79 l.62/68 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord, et MDG 65 l.68 oppose les deux équipages sans dire combien des nôtres se battent à la fois : même nombre maison des deux côtés (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
     "kind": "param",
     "default": 5,
     "min": 1,
     "max": 12,
     "step": 1,
-    "hint": "Nombre maximal de marins par vague d’abordage. Le navire hostile engage tout son équipage : 25 personnes pour la Cogue, 45 pour le Langskip, chef compris. Le chef accompagne la première vague. Chaque fois que le pont est dégagé, une nouvelle vague allant jusqu’à ce nombre de marins monte, tant qu’il en reste."
+    "hint": "Nombre maximal de marins qui se battent à la fois, de chaque côté. Le navire hostile engage tout son équipage : 25 personnes pour la Cogue, 45 pour le Langskip, chef compris. Le chef accompagne la première vague. Chaque fois que le pont est dégagé, une nouvelle vague allant jusqu’à ce nombre de marins monte, tant qu’il en reste. L’équipage embauché et la troupe du groupe défendent notre pont de la même façon, et la bataille n’est perdue qu’une fois le dernier d’entre eux hors de combat."
   },
   {
     "id": "cible-vulnerable-pct",

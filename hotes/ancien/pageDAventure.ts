@@ -108,14 +108,14 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
     }
   });
   jeu.addEventListener('click', (ev) => {
+    if (combatOuvert()) return;
     const el = (ev.target as Element).closest<HTMLElement>('[data-a]');
     if (!el || el.matches(':disabled') || (cartonOuvert() && !el.closest('.carton'))) return;
     if (el.dataset.a === 'reglages') return suspendre();
     agir(el.dataset);
   });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape') return;
-    if (combatOuvert()) return;
+    if (ev.key !== 'Escape' || combatOuvert()) return;
     echapper();
   });
   window.addEventListener('resize', () => {

@@ -263,9 +263,14 @@ describe('la scène du scénario (MyEdO/game#5215)', () => {
 
   it('les bords sont ceux du déploiement, deux cases, sur l’axe qui sépare les deux premiers camps, puis à ses flancs', () => {
     const s = scene();
-    expect(bordsDuDeploiement(s, s.encounters[0])).toEqual([BORDS.groupe, BORDS.ennemis, FLANCS.haut, FLANCS.bas]);
+    const bords = (sc: Scene, nombre: number) => bordsDuDeploiement(sc, sc.encounters[0], nombre).map(({ bord }) => bord);
+    expect(bords(s, 4)).toEqual([BORDS.groupe, BORDS.ennemis, FLANCS.haut, FLANCS.bas]);
+    expect(bordsDuDeploiement(s, s.encounters[0], 4).map(({ enFace }) => enFace), 'le côté opposé').toEqual([BORDS.ennemis, BORDS.groupe, FLANCS.bas, FLANCS.haut]);
+    expect(bords(s, 6), 'à cinq et six, un flanc se partage').toEqual([
+      BORDS.groupe, BORDS.ennemis, { ...FLANCS.haut, w: 8 }, { ...FLANCS.bas, x: 10, w: 8 }, { ...FLANCS.haut, x: 10, w: 8 }, { ...FLANCS.bas, w: 8 },
+    ]);
     const debout: Scene = { ...s, zoneJouable: { x: 2, y: 1, w: 16, h: 10 }, entities: s.entities.map((e) => (e.kind === 'heroStart' ? { ...e, pos: { x: 9, y: 9 } } : e)), entryPoints: { adverse: { x: 10, y: 1 } } };
-    expect(bordsDuDeploiement(debout, debout.encounters[0])).toEqual([{ x: 2, y: 9, w: 16, h: 2 }, { x: 2, y: 1, w: 16, h: 2 }, { x: 2, y: 3, w: 2, h: 6 }, { x: 16, y: 3, w: 2, h: 6 }]);
+    expect(bords(debout, 4)).toEqual([{ x: 2, y: 9, w: 16, h: 2 }, { x: 2, y: 1, w: 16, h: 2 }, { x: 2, y: 3, w: 2, h: 6 }, { x: 16, y: 3, w: 2, h: 6 }]);
   });
 
   it('le bord à atteindre est celui de l’adversaire, pour l’attaquant seul ou pour les deux', () => {
@@ -273,6 +278,17 @@ describe('la scène du scénario (MyEdO/game#5215)', () => {
     expect(vc('attaquant', 1)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, count: 2 }] });
     expect(vc('attaquant', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'ennemis', rect: BORDS.groupe, count: 2 }] });
     expect(vc('tous', 0)).toEqual({ type: 'reachZone', arrivees: [{ camp: 'groupe', rect: BORDS.ennemis, count: 2 }, { camp: 'ennemis', rect: BORDS.groupe, count: 2 }] });
+  });
+
+  it('à plusieurs camps, chaque attaquant gagne le bord du défenseur ; pour tous, chacun celui d’en face (MyEdO/game#5210)', () => {
+    const arrivees = (pour: 'attaquant' | 'tous', defenseur: number) => {
+      const s = scene();
+      const camps = ['groupe', 'ennemis', 'camp-3', 'camp-4'] as const;
+      const vc = sceneDuScenario(s, 'rencontre', { scenario: scenario('x', { fin: { genre: 'bords', pour, count: 2 } }), camps, defenseur, lieux: [], objets: [], reserve: [], aguerris: [] }).encounters[0].victoryCondition;
+      return vc?.type === 'reachZone' && vc.arrivees.map(({ camp, rect }) => [camp, rect]);
+    };
+    expect(arrivees('attaquant', 2)).toEqual([['groupe', FLANCS.haut], ['ennemis', FLANCS.haut], ['camp-4', FLANCS.haut]]);
+    expect(arrivees('tous', 0)).toEqual([['groupe', BORDS.ennemis], ['ennemis', BORDS.groupe], ['camp-3', FLANCS.bas], ['camp-4', FLANCS.haut]]);
   });
 
   it('chacun rapporte à son propre bord, porteur d’un objet', () => {

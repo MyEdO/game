@@ -943,7 +943,7 @@ interface TestDecide {
   surface: boolean;
   ft: TestAEnjeu;
   cc: ConditionCtx;
-  oc: ExecCtx['opsCtx'];
+  oc: NonNullable<ExecCtx['opsCtx']>;
   whenHolds: WhenHolds;
   decision: ReturnType<typeof resoudreFlowTest>;
   opp: FlowTest['opposed'];

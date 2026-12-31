@@ -658,6 +658,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
       .some((siege) => !lieux.find((p) => p.id === lieu)?.gouvernement?.sieges.some((x) => x.id === siege))
       || Object.values(v?.percees ?? {}).some((x) => !findEffectTableById(INTEGRITE, cat).entries.some((r) => r.id === x.integrite)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
+    || refuse(data.marchandagesDesLieux, (e) => z.record(z.string(), z.strictObject({ jour: jourSchema.max(dayIndex(data.gameTime)), achat: z.number(), vente: z.number() })).safeParse(e).success)
     || refuse(data.etatsPosesDesLieux, (e) => etatsPosesDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
@@ -815,7 +816,7 @@ type ChampsDe<T> = { [K in keyof T]-?: z.ZodType };
 const champsDeLaRencontre = {
   camps: z.tuple([z.array(z.string()), z.array(z.string())], z.array(z.string())), fait: z.int().nonnegative(),
   enfuis: z.array(z.string()).optional(), introductions: z.array(z.string()).optional(),
-  issues: z.array(z.enum(['victoire', 'defaite', 'fuite', 'impasse'] as const satisfies IssuesDuTour)).optional(), vaincus: z.array(z.array(z.string())).optional(),
+  issues: z.array(z.enum(['victoire', 'defaite', 'fuite', 'impasse'] as const satisfies IssuesDuTour)).optional(), vaincus: z.array(z.array(z.string())).optional(), auxPrises: z.boolean().optional(),
 };
 
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
@@ -1063,7 +1064,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !parserSousCatalogue(captifsAReglerSchema, compagnie.captifsARegler, cat).success
       || !parserSousCatalogue(refs('maladie').optional(), compagnie.maladiesDeLaRegion, cat).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
-    if (compagnie.garde !== undefined && (compagnie.garde !== true || (!compagnie.position && !data.tourDeCampagne?.rencontres.some((r) => 'camps' in r && !('lieu' in r) && r.camps.flat().includes(compagnie.id))))) return true;
+    if (compagnie.garde !== undefined && (compagnie.garde !== true || (!compagnie.position && !data.tourDeCampagne?.rencontres.some((r) => 'camps' in r && !('lieu' in r) && [...r.camps, ...r.vaincus ?? []].flat().includes(compagnie.id))))) return true;
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success
       || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;

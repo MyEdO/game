@@ -106,6 +106,7 @@ export const combat = {
   'cf.battement': '{name} bat l’arme de {foe}, sans Dégâts : {foe} ne pare plus jusqu’à la fin du prochain Tour de {name}.',
   'cf.desarmement': '{name} désarme {foe}, sans Dégâts.',
   'cf.coupBas': '{name} frappe {foe} d’un coup bas, sans Dégâts.',
+  'cf.renversement': '{name} retourne la situation contre {foe}, sans Dégâts.',
   // ── Phase C : narration moteur de tour (psychologie/Frénésie de l'IA, noyau/combat/turnHooks). ──
   'turn.reperage': 'Repérer un adversaire inaperçu',
   'turn.tenebres': 'Percer l’obscurité magique',

@@ -165,20 +165,20 @@ export function fouillerSansCombat(get: Get, set: Set, disputes: readonly string
 /** La règle du bras de fer, enjeu de ses Tests et source de leurs Tests nommés (`testDeRegle`). DSLF 060 l.49 ;
  *  LDB 09 l.273 ; MyEdO/game#7191 */
 const REGLE_DU_BRAS_DE_FER = { kind: 'regle', id: 'bras-de-fer-en-ville' } as const satisfies EffectSource;
-/** Le Test nommé de chaque camp d'un bras de fer, l'initiateur puis l'autre. LDB 09 l.273 ; CRB 028 l.158 */
-const TESTS_DU_BRAS_DE_FER = ['initier', 'tenir-tete'] as const;
+/** Le Test nommé d'un camp d'un bras de fer, à son rang : l'initiateur, puis chaque autre. LDB 09 l.273 ; CRB 028 l.158 */
+const testDuBrasDeFer = (rang: number) => (rang === 0 ? 'initier' : 'tenir-tete');
 
-/** La ligne du camp de `siens` hommes debout face à `autres` : le plus nombreux, ou deux fois plus. PUR. DSLF 060 l.51 ; Lustria 18 l.17 */
+/** La ligne du camp de `siens` hommes debout face à `autres`, le plus nombreux des camps d'en face : le plus nombreux, ou deux fois plus. PUR. DSLF 060 l.51 ; Lustria 18 l.17 */
 function lignesDuNombre(siens: number, autres: number, cat: Catalogue): LigneDeDR[] {
   const ligne = siens > autres ? ligneDeRegle('bras-de-fer-en-ville', siens >= 2 * autres ? 'deux-fois-plus-nombreux' : 'plus-nombreux', undefined, cat) : null;
   return ligne && estLigneDeDR(ligne) ? [ligne] : [];
 }
 
 /** Les bras de fer du tour (`brasDeFerDuMonde`) ouverts en une séquence à la porte des jets (`openSequence`), puis les rixes qui en restent et la clôture du tour
- *  (`cloreApresLesRixes`), qui leur sont confiées (`cloturer`), jouées tout de suite sans eux : chacun deux étapes
- *  de Test de groupe (`monoStep`), l'initiateur puis l'autre camp, chacun jeté par les membres debout de son camp
- *  (`membresDebout`) au Test nommé de la règle (`testDeRegle`), sous l'avantage de son nombre (`lignesDuNombre`), et pour l'initiateur l'écart de son Statut à celui du premier homme debout de
- *  l'autre camp (`lignesDuStatut`), que l'applier du bras de fer conclut à l'étape du second.
+ *  (`cloreApresLesRixes`), qui leur sont confiées (`cloturer`), jouées tout de suite sans eux : chacun une étape
+ *  de Test de groupe (`monoStep`) par camp, l'initiateur puis les autres, chacun jeté par les membres debout de son camp
+ *  (`membresDebout`) au Test nommé de la règle (`testDeRegle`), sous l'avantage de son nombre (`lignesDuNombre`), et pour l'initiateur l'écart de son Statut à celui du premier homme debout du
+ *  camp suivant (`lignesDuStatut`), que l'applier du bras de fer conclut à l'étape du dernier.
  *  DSLF 060 l.49-51 ; LDB 09 l.273 ; LDB 12 l.187-206 ; CRB 028 l.80 ; MyEdO/game#7191 ; MyEdO/game#7431 */
 export function cloreApresLesBrasDeFer(get: Get, set: Set): void {
   const s = get();
@@ -188,8 +188,8 @@ export function cloreApresLesBrasDeFer(get: Get, set: Set): void {
     const membres = camps.map((camp) => camp.flatMap((id) => membresDebout(s, id)));
     const debout = camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
     return camps.map((camp, i) => {
-      const { skill, difficulty } = testDeRegle('bras-de-fer-en-ville', TESTS_DU_BRAS_DE_FER[i], cat);
-      const enFace = membres[1 - i][0];
+      const { skill, difficulty } = testDeRegle('bras-de-fer-en-ville', testDuBrasDeFer(i), cat);
+      const [enFace] = membres[1];
       const face = i === 0 && enFace ? { skill, vsStatus: actorStatus(enFace, cat) } : undefined;
       const reaction = face && reactionAuStatutActive(face, cat) ? reactionAuStatutDe(deSansFenetre(deDeReactionAuStatut(cat)), cat) : undefined;
       const duStatut = (h: Combatant) => face && lignesDuStatut(s, { lieu }, h, { ...face, monde: undefined, reaction }, cat);
@@ -200,7 +200,7 @@ export function cloreApresLesBrasDeFer(get: Get, set: Set): void {
           const l = duStatut(h);
           return [{ test: { skill }, ...(l ? { surLaCible: l.mods, sources: l.sources } : {}) }];
         },
-        ligne: { surLeDR: (h) => [...lignesDuNombre(debout[i], debout[1 - i], cat), ...(duStatut(h)?.modsDR ?? [])] },
+        ligne: { surLeDR: (h) => [...lignesDuNombre(debout[i], Math.max(...debout.filter((_, autre) => autre !== i)), cat), ...(duStatut(h)?.modsDR ?? [])] },
         meta: { lieu, compagnies: [...camp], differeLaSuite: true },
       }, cat), lieu, 'Test du bras de fer');
     });

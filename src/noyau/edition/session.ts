@@ -75,7 +75,7 @@ import {
   type PatchDeZone,
 } from '../sceneEdit/porteurs';
 import { addProjectScene, deleteProjectScene, duplicateProjectScene, type ProjectScenes } from '../sceneEdit/projet';
-import { addMember, sceneAvecLEntite, patchMember, removeMember } from '../sceneEdit/rencontres';
+import { addMember, ecritureDEntiteJugee, sceneAvecLEntite, patchMember, removeMember } from '../sceneEdit/rencontres';
 import { editEntity, assoirALaPlace, propRefPatch } from '../sceneEdit/entites';
 import { deleteSel } from '../sceneEdit/selection';
 import { dupliquerLEntite, poserUneTroupe, pasteEntity } from '../sceneEdit/copies';
@@ -1160,6 +1160,24 @@ function posteePatche(scene: Scene, id: string, patch: PatchDePoste, cat: Catalo
   return patch.servants === undefined ? arc : setPosteCrew(arc, id, patch.servants, cat);
 }
 
+type GesteDePatch = Extract<GesteDEdition, { geste: 'entite' | 'poste' }>;
+
+/** La scène éditée de `s` où le geste `g` de l'inspecteur patche l'entité sélectionnée ou son poste, ou son refus
+ *  (`ecritureDEntiteJugee`) : `nonOffert` sans entité, ou sans poste. */
+function sceneApresLePatch(s: SessionDEdition, g: GesteDePatch): EcritureDeValeur<Scene> {
+  const scene = sceneEditee(s), cat = s.catalogue, ent = entiteDeLaSelection(scene, s.sel);
+  if (!ent || (g.geste === 'poste' && !ent.postes?.length)) return { ok: false, refus: 'nonOffert' };
+  return ecritureDEntiteJugee(ent, () => g.geste === 'poste'
+    ? posteePatche(scene, ent.id, g.patch, cat)
+    : editEntity(scene, ent.id, enPatchDEntite(ent, g.patch, objetDuNarratif(projetEdite(s).narratif, cat), cat), cat), cat);
+}
+
+/** Pourquoi la session `s` n'écrit pas le patch du geste `g` (`sceneApresLePatch`) ; `null` si elle l'écrit. */
+export function refusDuPatch(s: SessionDEdition, g: GesteDePatch): RefusDeValeur | null {
+  const ecrite = sceneApresLePatch(s, g);
+  return ecrite.ok ? null : ecrite.refus;
+}
+
 /** L'appartenance du personnage `id` de `scene` patchée de `patch` : enrôlé dans la rencontre (neuve si `null`) ou
  *  retiré ; à son camp, allié avec son pilotage par l'IA. */
 function membrePatche(scene: Scene, id: string, patch: PatchDeMembre, cat: Catalogue): Scene {
@@ -1362,7 +1380,7 @@ export function refusDuRenommage(s: SessionDEdition, g: Extract<GesteDEdition, {
  *  cran. Un geste sans objet (retirer la couche 0 ou une couche que seuls les ponts d'un navire posent, une couche
  *  absente, poser un navire dans une scène qui n'est pas à l'échelle de son plan, poser
  *  une volée que son plan refuse, écrire sans arête, entité ou entrée sélectionnée, écrire une valeur que refuse
- *  `refusDeLaValeur`, sélectionner un porteur absent du projet, ajouter un porteur d'une sorte qui ne se crée pas
+ *  `refusDeLaValeur`, patcher une entité ou un poste de ce que refuse `refusDuPatch`, sélectionner un porteur absent du projet, ajouter un porteur d'une sorte qui ne se crée pas
  *  par la table, renommer une entrée, un déclencheur, un dialogue ou une rencontre, ou réidentifier une zone d'effet ou un
  *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée, ou une entité donnée fautive (`fautesDeLEntite`),
  *  dupliquer sans entité sélectionnée, tirer ou relancer ce que refuse `refusDuTirage`, figer sans tirage, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
@@ -1408,15 +1426,10 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const ecrite = ecrireSurLaSelection(s, patchee, (sc) => segmentDeLaSelection(sc, s.sel));
       return g.brouillon === undefined ? ecrite : { ...ecrite, brouillon: g.brouillon };
     }
-    case 'entite': {
-      const ent = entiteDeLaSelection(scene, s.sel);
-      if (!ent) return s;
-      const patch = enPatchDEntite(ent, g.patch, objetDuNarratif(projetEdite(s).narratif, s.catalogue), s.catalogue);
-      return ecrireSurLaSelection(s, editEntity(scene, ent.id, patch, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel));
-    }
+    case 'entite':
     case 'poste': {
-      const ent = entiteDeLaSelection(scene, s.sel);
-      return ent?.postes?.length ? ecrireSurLaSelection(s, posteePatche(scene, ent.id, g.patch, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel)) : s;
+      const ecrite = sceneApresLePatch(s, g);
+      return ecrite.ok ? ecrireSurLaSelection(s, ecrite.valeur, (sc) => entiteDeLaSelection(sc, s.sel)) : s;
     }
     case 'place': {
       const ent = entiteDeLaSelection(scene, s.sel);
