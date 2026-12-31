@@ -106,6 +106,14 @@ describe('le bilan de la semaine', () => {
     expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);
   });
 
+  it('des rivaux levés pour prendre un lieu de la bande sont une menace, pour prendre celui d’une autre une nouvelle (Lustria 86 l.100)', () => {
+    const adverse = { id: 'la-guilde', nom: 'Guilde des marchands' };
+    const { bande, ailleurs } = bilan([], (nous) => [nous, adverse].map((tenante, i) => ({ genre: 'levee', compagnie: { id: `rapaces-${i}`, nom: 'Les rapaces' }, lieu: { id: 'le-port', nom: 'Le port' }, pretention: { lieu: TOUR, tenante } })));
+    const dite = { nom: 'Les rapaces', valeur: 'en route pour prendre La tour de l’Horloge' };
+    expect([bande, ailleurs]).toEqual([[expect.objectContaining({ ...dite, mal: true })], [expect.not.objectContaining({ mal: true })]]);
+    expect(ailleurs[0]).toMatchObject(dite);
+  });
+
   it('une colonie dit son fret, un total par marchandise, et ce qui s’y est bâti (Lustria 86 l.40)', () => {
     const alaColonie = (category: string, id: string, detail: object) => ({ sorte: 'donnee', cible: { category, id }, detail: { lieu: 'La Baie', ...detail } }) as unknown as EntreeDuJournal;
     const [marchandise] = collectionDuCatalogue('cargoes', catalogueDuBanc()), [service] = collectionDuCatalogue('lieuxServices', catalogueDuBanc());

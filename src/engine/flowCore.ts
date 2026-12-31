@@ -118,6 +118,7 @@ import {
   niveauDeLEtablissement,
   niveauPour,
   ravitaillementDuLieu,
+  siegesDuLieu,
   structuresVacantes,
   estUneAgglomeration,
 } from './croissances';
@@ -128,7 +129,7 @@ import { cleDuNoeud, idDeLieuSchema, refDeLieuDe, type RefDeLieuEcrite } from '.
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
-import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isSpellActive } from './dispel';
 import { effetAgit } from './suspension';
 import { getTestPolicy } from './testPolicy';
@@ -565,6 +566,9 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
   return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
 }
 
+/** Ce qui pèse sur un lieu, tenu au monde par lieu, lu par la Condition de même nom : son blocus, sa ruine annoncée, la jungle qui lui reste. Lustria 87 l.15, l.75, l.91 */
+const PESE_SUR_LE_LIEU = { blocus: 'blocus', ruineAnnoncee: 'ruinesAnnoncees', jungle: 'jungle' } as const;
+
 /** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) couvre l'endroit `endroit` : l'une de ses
  *  routes ou l'une des régions de sa lignée. Seule relation entre un sujet et la carte, lue pour le trajet en cours
  *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 053 l.37 ; MDG 80 l.27 ;
@@ -673,9 +677,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
       const auLieu: ConditionCtx = { ...ctx, monde: { ...monde, lieuEvalue: lieu.id } };
-      const sieges = collectionDuCatalogue('lieuxServices', monde.cat).filter((s) => s.siege && evalCondition(s.siege.tenueSi, auLieu, cat)).map((s) => s.id);
       const vacants = structuresVacantes(lieu, monde);
-      return etablissementsBatis(lieu, sieges, monde.cat).some((sv) => !vacants.has(sv.id) && tenuParLeGroupe(monde, tenantDe(monde, { lieu: lieu.id, etablissement: sv.id })));
+      return siegesDuLieu(lieu, monde.cat).some(({ etablissement: { id }, tenueSi }) => !vacants.has(id) && evalCondition(tenueSi, auLieu, cat)
+        && tenuParLeGroupe(monde, tenantDe(monde, { lieu: lieu.id, etablissement: id })));
     }
     case 'presente': return !!ctx.monde && factionsPresentes(ctx.monde, refDeLieuDe(cond.lieu)).includes(cond.faction.id);
     case 'attitude': return !!ctx.monde && attitudeEnvers(ctx.monde, cond.faction.id, cond.relation.faction.id) === cond.relation.attitude;
@@ -755,17 +759,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
-    case 'blocus': {
+    case 'blocus': case 'ruineAnnoncee': case 'jungle': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && ctx.monde!.blocus[lieu.id] === true;
-    }
-    case 'ruineAnnoncee': {
-      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && ctx.monde!.ruinesAnnoncees[lieu.id] === true;
-    }
-    case 'jungle': {
-      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
+      return !!lieu && !!ctx.monde![PESE_SUR_LE_LIEU[cond.kind]][lieu.id];
     }
     case 'terreTenue': { // Hors de tout monde, l'Empire. ADE3 17 l.51
       if (!ctx.monde) return true;

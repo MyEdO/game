@@ -249,9 +249,9 @@ function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: str
 /** Sous quels ids le journal nomme la bande du groupe : le sien, celui de sa faction. */
 export const nousDeLaSemaine = (s: Partie): ReadonlySet<string> => new Set([s.compagnieDuGroupe, s.compagnies.find((c) => c.id === s.compagnieDuGroupe)?.faction ?? []].flat());
 
-/** La bande du groupe est-elle de ceux que nomme le fait `f` ? */
-const nousNomme = (f: FaitDuTour, nous: ReadonlySet<string>): boolean =>
-  Object.values(f).flat(2).some((v) => typeof v === 'object' && v !== null && 'id' in v && nous.has(String(v.id)));
+/** La bande du groupe est-elle de ceux que nomme le fait `f`, à toute profondeur ? */
+const nousNomme = (f: unknown, nous: ReadonlySet<string>): boolean =>
+  typeof f === 'object' && f !== null && (('id' in f && nous.has(String(f.id))) || Object.values(f).some((v) => nousNomme(v, nous)));
 
 /** Le fait `f` dit-il un objectif de la partie, ou d'un héros de `siens` ? */
 const estNotreObjectif = (f: FaitDuTour, siens: ReadonlySet<string>): boolean =>
@@ -279,6 +279,7 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
       return { icone: 'interface/etoile', nom: f.objectif.nom, valeur: !f.enEntier ? t('ecran.bilan.atteintEnPartie', { montant }) : f.paye > 0 ? t('ecran.bilan.atteintPaye', { montant }) : t('ecran.bilan.atteint') };
     } break;
     case 'objectif-echoue': if (!f.porteur || nous.has(f.porteur.id)) return { icone: 'interface/etoile', nom: f.objectif.nom, valeur: t('ecran.bilan.echoue'), mal: true }; break;
+    case 'levee': if (f.pretention) return { icone: ecuDe(compagnieParId(s, f.compagnie.id)?.faction ?? f.compagnie.id, cat), nom: f.compagnie.nom, valeur: t('ecran.bilan.pretend', { lieu: f.pretention.lieu.nom }), ...(nous.has(f.pretention.tenante.id) ? { mal: true } : {}) }; break;
     case 'contrat-offert': return { icone: 'marchand/marche-conclu', nom: f.contrat.nom, valeur: t('ecran.bilan.contrat', { lieu: f.lieu.nom }) };
   }
   return { nom: redigerLEntree(nousY(e, nous))! };

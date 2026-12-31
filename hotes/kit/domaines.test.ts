@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
 
 const domaines: Registre['domaines'] = ['La côte', 'La forêt'].map((nom, i) => ({
-  id: String(i), nom, colonie: i ? null : { ravitaillement: 1, stocks: [], paliers: [], menace: null }, ici: !i, faits: [{ libelle: 'Taille', valeur: '3' }],
+  id: String(i), nom, colonie: i ? null : { ravitaillement: 1, stocks: [], paliers: [], menaces: [] }, ici: !i, faits: [{ libelle: 'Taille', valeur: '3' }],
   etablissements: [{
     id: 'moulin', nom: 'Le moulin', sorte: 'Atelier', entreprise: !!i,
     faits: [{ libelle: 'Tenu par', valeur: i ? '<Meunier>' : 'Village' }],

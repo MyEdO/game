@@ -93,6 +93,10 @@ export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: Dur
  *  MyEdO/game#6501 */
 export interface ReponseAuGrief { profil: IdDeProfil; label: string }
 
+/** Un prétendant à la colonie d'un joueur qui n'en tient plus le siège : la faction rivale, le profil et le libellé de la
+ *  compagnie qu'elle lève (`leverLesPretendants`). MyEdO/game#7026 */
+export interface Pretendant { faction: Id<'faction'>; profil: IdDeProfil; label: string }
+
 /** La bande des déserteurs : la faction qui les recueille, le profil et le libellé de la bande qu'ils forment, et les factions dont les soldats désertent (`de`).
  *  AA 09 l.11 ; MyEdO/game#7713 */
 export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil; label: string; de: readonly Id<'faction'>[] }
@@ -109,7 +113,7 @@ export type PolitiqueDeFaction = readonly ChoixDePolitique[];
  *  clos a les siennes (`MapPlace.assaut`, `rencontreDAssaut`, MyEdO/game#7566) ; la levée de
  *  chaque faction qui en a une (`levees`, MyEdO/game#5959) et la réponse que lève la puissance lésée par un grief, par
  *  activité de poursuite (`reponses`, MyEdO/game#6501), et l'équipe qu'envoie le repaire d'un héros, par sorte (`equipes`,
- *  `noyau/equipes.ts`, MyEdO/game#7728), et la bande que forment les déserteurs (`deserteurs`, MyEdO/game#7713). Une rencontre en chemin se joue au combat de sa
+ *  `noyau/equipes.ts`, MyEdO/game#7728), la bande que forment les déserteurs (`deserteurs`, MyEdO/game#7713), et les rivaux qui viennent prendre la colonie déchue d'un joueur, dans leur ordre de préférence (`pretendants`, MyEdO/game#7026). Une rencontre en chemin se joue au combat de sa
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
  *  MyEdO/game#7010. `victoire` : les PX que vaut une rencontre gagnée aux membres vivants du camp vainqueur, par paliers de
@@ -147,6 +151,7 @@ export interface ReglageDuTour {
   reponses?: Partial<Record<Id<'activity'>, ReponseAuGrief>>;
   equipes?: Partial<Record<Id<'serviceDeLieu'>, EquipeDeRepaire>>;
   deserteurs?: BandeDeDeserteurs;
+  pretendants?: readonly Pretendant[];
   rencontres: 'jouees' | 'resumees';
   victoire?: readonly { rapport: number; px: TermeDeBareme }[];
   combat?: { antagoniste: TermeDeBareme };

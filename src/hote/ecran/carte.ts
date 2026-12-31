@@ -4,10 +4,10 @@ import { pluriel, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../projection';
 import type { Projection } from '../projection';
-import { domainesDeLaPartie } from '../domaines';
+import { domainesDeLaPartie, lignesDesMenaces } from '../domaines';
 import type { DomaineEnVue } from '../domaines';
 import { epreuveDeRoute } from '../fiche';
-import { ligne, puce, boutonDeGeste } from '../elements';
+import { puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Entite, Plan, PionDuPlan, PointDuPlan, Ton } from '../elements';
 
 /** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la machine qu'on pousse ou le bateau de la compagnie. */
@@ -132,7 +132,7 @@ export function domaineSurPlace(etat: Jeu): Entite[] {
   return [{
     type: 'entite', id: `domaine/${ici.id}`, nom: ici.nom, ton: 'neutre',
     elements: [
-      ...(ici.colonie?.menace ? [ligne('menace', ici.colonie.menace, 'alerte')] : []),
+      ...lignesDesMenaces(ici.colonie),
       ...faits(ici.faits),
       ...etablissements.map((e): Entite => ({
         type: 'entite', id: `etablissement/${e.id}`, nom: e.nom, ton: 'neutre',

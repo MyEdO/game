@@ -253,6 +253,7 @@ export const ecran = {
   'ecran.bilan.atteintPaye': 'objectif atteint, {montant}',
   'ecran.bilan.atteintEnPartie': 'atteint en partie, {montant}',
   'ecran.bilan.echoue': 'objectif échoué',
+  'ecran.bilan.pretend': 'en route pour prendre {lieu}',
   'ecran.bilan.contrat': 'contrat à {lieu}',
   'ecran.bilan.ferme': 'fermé pour vous : {lieux}',
   'ecran.bilan.appris': 'A appris : « {nouvelle} »',

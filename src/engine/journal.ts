@@ -483,7 +483,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'prise'; lieu: Designe; tenant: Designe; ancien?: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)
-  | { genre: 'levee'; compagnie: Designe; lieu: Designe; grief?: { objet: Designe; poursuite: Designe } }
+  | { genre: 'levee'; compagnie: Designe; lieu: Designe; grief?: { objet: Designe; poursuite: Designe }; pretention?: { lieu: Designe; tenante: Designe } }
   | { genre: 'cloture' }
   | { genre: 'objectif-rempli'; porteur?: Designe; objectif: Designe; paye: number; enEntier: boolean }
   | { genre: 'objectif-echoue'; porteur?: Designe; objectif: Designe }

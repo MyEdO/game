@@ -24,6 +24,7 @@ import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
 import { biensDesHeros } from './developpement';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
+import { dechueDuSiege } from './pretentions';
 import { ravitaillementApporte } from './recoltes';
 import type { Jeu } from './etat';
 import { gardeEnVue } from './gardeEnVue';
@@ -125,6 +126,7 @@ export function domainesEnVue(s: Etat) {
         ravitaillement: ravitaillementDuLieu(lieu, vue), echange: s.ravitaillementEchange[id] ?? 0,
         commerce: commerceDuLieu(lieu, contexte), mecene: mecenat && s.favors.find((f) => f.id === mecenat.faveur)?.owedTo,
         jungle: s.jungle[id], blocus: s.blocus[id],
+        dechue: dechueDuSiege(s, id)?.id === s.compagnieDuGroupe,
         ruine: s.ruinesAnnoncees[id] && { jour: finDeLaPeriode(s), recit: recitDeLaRuine(s) },
         paliers: paliers.map(({ taille, richesse, prerequis }) => ({ taille, richesse, demande: demandeDeCroissance(s, lieu, prerequis) })),
       },

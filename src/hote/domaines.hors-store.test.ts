@@ -1,5 +1,6 @@
 /** Décisions rendues par l'écran de la vraie colonie de Lustrie. MyEdO/game#5236, #5481, #6503 */
 import { expect, it, onTestFinished } from 'vitest';
+import { factions } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { etatInitialDuJeu } from '../noyau/etat';
@@ -63,7 +64,7 @@ function dansLaColonie() {
 it('le soldat choisit son bateau et le Bois à fournir depuis ses activités (Lustria 88 l.43-52)', () => {
   const { get, corps, choisir, regler, pratiquer } = dansLaColonie();
   const [colonie] = domainesDeLaPartie(get());
-  expect(colonie).toMatchObject({ ici: true, colonie: { ravitaillement: 0, stocks: [], paliers: [], menace: null }, nom: 'Colonie' });
+  expect(colonie).toMatchObject({ ici: true, colonie: { ravitaillement: 0, stocks: [], paliers: [], menaces: [] }, nom: 'Colonie' });
   expect(colonie.etablissements).toHaveLength(8);
   expect(colonie.etablissements.every((x) => x.faits.some((f) => f.valeur === 'En fonction'))).toBe(true);
   const port = colonie.etablissements.find((e) => e.sorte === 'Port de colonie')!;
@@ -84,16 +85,29 @@ it('la colonie dit ce que demande sa croissance, et la ruine qui la menace (Lust
   const reste = (services: typeof lieu.services, ruine = false, tour: Partial<typeof s> = {}) => domainesDeLaPartie({
     ...s, ...tour, worldMap: { ...s.worldMap!, places: [{ ...lieu, services }] }, ruinesAnnoncees: ruine ? { [lieu.id]: true } : {},
   })[0].colonie!;
-  expect([reste(lieu.services).paliers, reste(lieu.services).menace]).toEqual([[], null]);
+  expect([reste(lieu.services).paliers, reste(lieu.services).menaces]).toEqual([[], []]);
   const naissante = reste(lieu.services!.slice(0, 2), true);
   expect(naissante.paliers.map((p) => [p.libelle, p.mesure])).toEqual([['Pour une Taille de 2', [2, 5]], ['Pour une Richesse de 2', null]]);
   expect(naissante.paliers.map((p) => p.valeur)).toEqual([
     '5 structures (2 bâties)',
     '3 structures parmi Port de colonie, Monument, Lieu de divertissement (0 bâtie), ou un mécène et 2 structures parmi Port de colonie, Monument, Lieu de divertissement (0 bâtie)',
   ]);
-  expect(naissante.menace).toBe('La ruine de la colonie est annoncée.');
+  expect(naissante.menaces).toEqual(['La ruine de la colonie est annoncée.']);
   const auTour = { tourDeCampagne: premierTour(s.gameTime, 7), entreDeuxAventures: { ouverte: s.gameTime, modificateurs: [], perHero: {} } };
-  expect(reste(lieu.services, true, auTour).menace).toMatch(/^La ruine de la colonie est annoncée\. Vous avez jusqu’au .+\.$/);
+  expect(reste(lieu.services, true, auTour).menaces).toEqual([expect.stringMatching(/^La ruine de la colonie est annoncée\. Vous avez jusqu’au .+\.$/)]);
+});
+
+it('la colonie dit que le groupe n’en tient plus le siège bâti, sa réputation perdue (Lustria 86 l.100)', () => {
+  const s = dansLaColonie().get();
+  const lieu = s.worldMap!.places[0];
+  const menaces = (sans: readonly string[], tenant: typeof s.tenants[string] = { compagnie: { id: s.compagnieDuGroupe } }) => domainesDeLaPartie({
+    ...s, tenants: { [lieu.id]: tenant }, worldMap: { ...s.worldMap!, places: [{ ...lieu, services: lieu.services!.filter((x) => !sans.includes(x.kind.id)) }] },
+  })[0].colonie!.menaces;
+  const REPUTATION = ['port-de-colonie', 'monument', 'lieu-de-divertissement'];
+  expect(menaces([])).toEqual([]);
+  expect(menaces(REPUTATION)).toEqual([expect.stringContaining('Des rivaux viendront la prendre')]);
+  expect(menaces([...REPUTATION, 'capitole']), 'sans siège').toEqual([]);
+  expect(menaces(REPUTATION, { faction: { id: factions[0].id } }), 'à d’autres').toEqual([]);
 });
 
 it('une Entreprise fondée à crédit au comptoir expose sa dette, ses investisseurs et sa source (ADE3 06-07, 10)', () => {

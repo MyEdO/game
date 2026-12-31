@@ -40,7 +40,7 @@ import { rejoindreSonLieu, rentrerAuLieu } from '../garde';
 import { groupeVoitLaGarde } from '../renseignement';
 import { quitterLeLogement } from '../lieuDeLaReserve';
 import { delivrerLesCaptifsDe, verserLesRanconsDe } from '../prisonniers';
-import { lieuxDuGrief } from './conduite';
+import { foyerDeLaMission, lieuxDeLaMission, missionFinie } from './conduite';
 import { idsDesMembres } from './rencontre';
 import { avecLeTour, journaliser } from './journal';
 import { quitterLeTrajet } from '../finDuTrajet';
@@ -50,7 +50,7 @@ import { designeOu } from './croisements';
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
  *  (`compagniesQuiTiennent`, `noeudsDuLieu`) ou un poste (`Compagnie.travail`) ; un objectif de la pile qu'elle porte
  *  (`memeCleDObjectif`) ou qu'elle pose (`Objective.poseur`) ; un grief qu'elle détient (`griefsDuMonde`) ou qui l'a levée
- *  (`Compagnie.pilotage.grief`), tant qu'il vit et poursuit une cible (`ciblesDuGrief`) ; un membre détaché qu'elle
+ *  (`Compagnie.pilotage.grief`), tant qu'il vit et poursuit une cible (`ciblesDuGrief`) ; un lieu qu'elle vient prendre (`lieuxDeLaMission`) ; un membre détaché qu'elle
  *  emploie (`detachesDeLaCompagnie`) ; un des siens en geôle (`EtatDeJeu.detenus`) ou recherché
  *  (`mandatsOuverts`). PUR. MyEdO/game#7022 ; MyEdO/game#7129 */
 function tientAuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): (c: Compagnie) => boolean {
@@ -61,7 +61,7 @@ function tientAuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): (c: Compagnie) => 
   const poursuivis = new Set(griefs.filter((g) => ciblesDuGrief(s, g).length > 0).map((g) => g.objet.uid));
   return (c) => places.has(c.id) || c.travail !== undefined
     || s.objectives.some((o) => o.poseur === c.id || memeCleDObjectif(o, { id: o.id, porteur: { compagnie: c.id } }))
-    || detenteurs.has(c.id) || (c.pilotage?.grief !== undefined && poursuivis.has(c.pilotage.grief.objet))
+    || detenteurs.has(c.id) || (c.pilotage?.grief !== undefined && poursuivis.has(c.pilotage.grief.objet)) || (c.pilotage?.pretention !== undefined && lieuxDeLaMission(s, c) !== undefined)
     || detachesDeLaCompagnie(s, c.id).length > 0 || s.detenus.some((d) => d.compagnie === c.id) || recherches.has(c.id);
 }
 
@@ -103,13 +103,11 @@ function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
     && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY);
 }
 
-/** La compagnie `c` de `s`, levée pour un grief (`Compagnie.pilotage.grief`), est-elle rentrée : son grief sans motif
- *  actif (`lieuxDuGrief`), elle se tient à son foyer ou à un lieu de sa faction (`estUnLieuDeSaFaction`). PUR.
- *  Lustria 85 l.27 ; MyEdO/game#7224 */
+/** La compagnie `c` de `s`, levée pour une mission, est-elle rentrée : sa mission finie (`missionFinie`), elle se tient à son
+ *  foyer (`foyerDeLaMission`) ou à un lieu de sa faction (`estUnLieuDeSaFaction`). PUR. Lustria 85 l.27 ; MyEdO/game#7224 */
 function aRentre(s: Jeu, c: Compagnie): boolean {
   const lieu = c.position?.lieu;
-  const grief = c.pilotage?.grief;
-  return grief !== undefined && lieu !== undefined && lieuxDuGrief(s, c) === undefined && (lieu === grief.site || estUnLieuDeSaFaction(s, c, lieu));
+  return lieu !== undefined && missionFinie(s, c) && (lieu === foyerDeLaMission(c) || estUnLieuDeSaFaction(s, c, lieu));
 }
 
 /** Ce que l'état `s` garde des héros `partis`, et de leur compagnie `compagnie` si elle sort aussi : leurs morts nommés retenus

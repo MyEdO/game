@@ -31,7 +31,7 @@ import {
   type Voie,
 } from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton, type Ligne } from './elements';
-import { domainesDeLaPartie, type ColonieEnVue, type DomaineEnVue } from './domaines';
+import { domainesDeLaPartie, lignesDesMenaces, type ColonieEnVue, type DomaineEnVue } from './domaines';
 import { figurant, foule } from './figurants';
 import { combattantDeLEcran } from './projection';
 
@@ -78,7 +78,7 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
 }
 
 /** La colonie : ce qu'elle a en stock, ce que demande sa croissance, ses structures, et ce qui la menace. Lustria 86 l.30-40, l.64 */
-const laColonie = ({ faits, etablissements }: DomaineEnVue, { ravitaillement, stocks, paliers, menace }: ColonieEnVue): ServiceDuDomaine => ({
+const laColonie = ({ faits, etablissements }: DomaineEnVue, { ravitaillement, stocks, paliers, menaces }: ColonieEnVue): ServiceDuDomaine => ({
   debout: [],
   comptes: [
     ...stocks.map((s): CompteDuDomaine => ({ id: `stock/${s.libelle}`, nom: s.libelle, valeur: s.valeur })),
@@ -89,7 +89,7 @@ const laColonie = ({ faits, etablissements }: DomaineEnVue, { ravitaillement, st
   feuille: {
     titre: t('ecran.lieuTenu.service.colonie'), sous: compte('nBaties', etablissements.length),
     blocs: [
-      ...(menace ? [ligne('menace', menace, 'alerte')] : []),
+      ...lignesDesMenaces({ menaces }),
       ...etablissements.map((e) => puce(`etablissement/${e.id}`, e.nom, e.vacant ? t('ecran.lieuTenu.vacante') : t('ecran.lieuTenu.enFonction'))),
       ...faits.map((f, i) => puce(`fait/${i}`, f.libelle, f.valeur)),
     ],

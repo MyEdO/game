@@ -16,14 +16,17 @@ import {
   type IconId,
   type Jeu,
 } from '../noyau/index';
+import { ligne, type Ligne } from './elements';
 
 interface FaitDuDomaine { libelle: string; valeur: string }
 /** `duGroupe` : le bien d'un héros du groupe (`biensDesHeros`). */
 export interface EtablissementEnVue { id: string; nom: string; sorte: string; icone?: IconId; vacant?: boolean; entreprise: boolean; duGroupe?: true; faits: FaitDuDomaine[] }
 /** Ce que demande la croissance suivante d'une colonie, et où elle en est si elle se compte. */
 export interface PalierEnVue extends FaitDuDomaine { mesure: [batis: number, min: number] | null }
-/** `stocks` : son fret, par marchandise ; `paliers` : ce que demandent ses croissances à venir ; `menace` : la ruine annoncée, et ce que la campagne en dit. Lustria 86 l.40, l.64 ; Lustria 87 l.15 */
-export interface ColonieEnVue { ravitaillement: number; stocks: FaitDuDomaine[]; paliers: PalierEnVue[]; menace: string | null }
+/** `stocks` : son fret, par marchandise ; `paliers` : ce que demandent ses croissances à venir ; `menaces` : la ruine annoncée, et ce que la campagne en dit, et le siège que le groupe n'y tient plus. Lustria 86 l.40, l.64, l.100 ; Lustria 87 l.15 */
+export interface ColonieEnVue { ravitaillement: number; stocks: FaitDuDomaine[]; paliers: PalierEnVue[]; menaces: string[] }
+/** Ce qui menace la colonie, une ligne d'alerte chacun ; hors d'une colonie, rien. */
+export const lignesDesMenaces = (colonie: Pick<ColonieEnVue, 'menaces'> | null): Ligne[] => (colonie?.menaces ?? []).map((m, i) => ligne(`menace/${i}`, m, 'alerte'));
 export interface DomaineEnVue { id: string; nom: string; colonie: ColonieEnVue | null; ici: boolean; faits: FaitDuDomaine[]; etablissements: EtablissementEnVue[] }
 
 const fait = (libelle: string, valeur: string | number): FaitDuDomaine => ({ libelle, valeur: String(valeur) });
@@ -79,6 +82,9 @@ const menaceDe = ({ jour, recit }: { jour?: number; recit?: string }, cat: Catal
   recit ?? 'La ruine de la colonie est annoncée.', ...(jour === undefined ? [] : [`Vous avez jusqu’au ${jourImperial(toDate((jour - 1) * MINUTES_PER_DAY, cat))}.`]),
 ].join(' ');
 
+/** Le siège que le groupe ne tient plus : qui vient, et ce qui les arrête. */
+const SIEGE_PERDU = 'Votre colonie a perdu sa réputation : vous n’en tenez plus le siège. Des rivaux viendront la prendre tant que vous n’aurez pas rebâti ce qui lui manque.';
+
 export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue }): DomaineEnVue[] {
   const cat = catalogueDu(etat);
   return domainesEnVue(etat).map((lieu) => {
@@ -100,7 +106,7 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
     faits.push(...stocks);
     return {
       id: lieu.id, nom: lieu.nom, ici: lieu.ici, faits,
-      colonie: colonie ? { ravitaillement: colonie.ravitaillement, stocks, paliers: colonie.paliers.map(palier), menace: colonie.ruine ? menaceDe(colonie.ruine, cat) : null } : null,
+      colonie: colonie ? { ravitaillement: colonie.ravitaillement, stocks, paliers: colonie.paliers.map(palier), menaces: [...(colonie.ruine ? [menaceDe(colonie.ruine, cat)] : []), ...(colonie.dechue ? [SIEGE_PERDU] : [])] } : null,
       etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, places, marques, vacant, refus, duGroupe, desc, entreprise, offres }) => {
         const lignes = tenue ? occupation(tenue) : [];
         if (desc) lignes.push(fait('Description', desc));

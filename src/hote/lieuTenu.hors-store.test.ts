@@ -54,7 +54,7 @@ describe('le lieu à tenir en scène', () => {
         { id: 'ravitaillement', nom: 'Ravitaillement', valeur: '0' },
         { id: 'palier/Pour une Taille de 2', nom: 'Pour une Taille de 2', mesure: { nom: 'Structures', dit: '0 / 5', jauge: [0, 5] } },
       ]);
-      expect(vue.feuille.blocs![0]).toMatchObject({ id: 'menace', ton: 'alerte' });
+      expect(vue.feuille.blocs![0]).toMatchObject({ id: 'menace/0', ton: 'alerte' });
     });
   });
 

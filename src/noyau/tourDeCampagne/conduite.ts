@@ -6,7 +6,9 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
 import type { ConditionCondCtx } from '../../data/schemas/grammaire/campagne';
 import { ciblesDuGrief, griefsDuMonde, leseDuSite } from '../griefs';
-import { compagnieParId, effectifDeLaCompagnie, hommesDebout } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie, hommesDebout, tenantDeLaCompagnie } from '../compagnies';
+import { tenantDe } from '../../engine/factions';
+import { lieuPretendu } from '../pretentions';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, profilDeVoyageDeLaRoute, routesFrom } from '../worldMap';
 import { saisonDeLaRoute } from '../meteoDeLaRoute';
 import type { MapRoute } from '../worldMap';
@@ -130,6 +132,22 @@ export function lieuxDuGrief(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie
     const r = cible && regard(cible);
     return r && !r.vue ? [r.partie ? undefined : r.souvenir?.lieu] : [cible?.position?.lieu, s.tourDeCampagne?.trajets[id]?.vers.lieu];
   }))].filter((x): x is IdDeLieu => x !== undefined);
+}
+
+/** Le foyer de la mission qui a levé la compagnie `c`, un grief (`pilotage.grief`) ou une prétention (`pilotage.pretention`) ; `undefined` : aucune. PUR. */
+export const foyerDeLaMission = ({ pilotage }: Compagnie): IdDeLieu | undefined => pilotage?.grief?.site ?? pilotage?.pretention?.site;
+
+/** Les lieux que vise la mission de la compagnie `c` : ceux de son grief (`lieuxDuGrief`), ou celui qu'elle vient prendre (`lieuPretendu`) ;
+ *  `undefined` : aucune mission active. PUR. */
+export function lieuxDeLaMission(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): IdDeLieu[] | undefined {
+  const pretendu = lieuPretendu(s, c);
+  return lieuxDuGrief(s, c) ?? (pretendu === undefined ? undefined : [pretendu]);
+}
+
+/** La mission de la compagnie `c` est-elle finie : plus un lieu à viser (`lieuxDeLaMission`), et elle ne tient pas celui qu'elle est venue prendre. PUR. */
+export function missionFinie(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
+  const pris = c.pilotage?.pretention?.lieu;
+  return foyerDeLaMission(c) !== undefined && lieuxDeLaMission(s, c) === undefined && !(pris !== undefined && tenantDeLaCompagnie(s, tenantDe(s, { lieu: pris }), c));
 }
 
 /** Le mode où l'IA fait voyager la compagnie `id` par la route `route` depuis `depart`, à l'allure `heuresParJour` : parmi

@@ -596,6 +596,24 @@
       }
      ]
     }
+   },
+   {
+    "id": "la-concession",
+    "label": "La Concession",
+    "maison": "Ce que tout Skeggi sait de la baie des familles : valeur d’adaptation MyEdO/game#7026",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "sauvage",
+       "label": "Personne n’y vit"
+      },
+      {
+       "id": "fondee",
+       "label": "Des familles s’y sont installées"
+      }
+     ]
+    }
    }
   ],
   "ambitions": [
@@ -124884,8 +124902,9 @@
         "kind": "all",
         "of": [
          {
-          "kind": "flag",
-          "expr": "concession_fondee"
+          "kind": "etat",
+          "etat": "la-concession",
+          "value": "fondee"
          },
          {
           "kind": "not",
@@ -124909,8 +124928,9 @@
       },
       {
        "when": {
-        "kind": "flag",
-        "expr": "concession_fondee"
+        "kind": "etat",
+        "etat": "la-concession",
+        "value": "fondee"
        },
        "noeud": {
         "id": "prise"
@@ -125076,8 +125096,9 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "setFlag",
-             "flag": "concession_fondee"
+             "type": "poserEtat",
+             "etat": "la-concession",
+             "value": "fondee"
             }
            },
            {
@@ -125207,8 +125228,9 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "setFlag",
-             "flag": "concession_fondee"
+             "type": "poserEtat",
+             "etat": "la-concession",
+             "value": "fondee"
             }
            },
            {
@@ -125370,8 +125392,9 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "setFlag",
-             "flag": "concession_fondee"
+             "type": "poserEtat",
+             "etat": "la-concession",
+             "value": "fondee"
             }
            },
            {
@@ -133896,8 +133919,9 @@
     "taille": 1,
     "richesse": 1,
     "when": {
-     "kind": "flag",
-     "expr": "concession_fondee"
+     "kind": "etat",
+     "etat": "la-concession",
+     "value": "fondee"
     },
     "prose": "Une baie au bout d’une piste de terre. On y a abattu les arbres jusqu’au bord de l’eau."
    },
@@ -133921,8 +133945,9 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "concession_fondee"
+     "kind": "etat",
+     "etat": "la-concession",
+     "value": "fondee"
     },
     "prose": "Des marches sortent de la rivière. En haut, entre les arbres, des dizaines d’yeux vous regardent monter.",
     "effectif": {
@@ -134736,8 +134761,9 @@
      "id": "lustrie"
     },
     "when": {
-     "kind": "flag",
-     "expr": "concession_fondee"
+     "kind": "etat",
+     "etat": "la-concession",
+     "value": "fondee"
     },
     "refus": {
      "texte": "Personne ne s’est encore installé par là."
@@ -134779,8 +134805,9 @@
      "id": "cote-des-colons"
     },
     "when": {
-     "kind": "flag",
-     "expr": "concession_fondee"
+     "kind": "etat",
+     "etat": "la-concession",
+     "value": "fondee"
     },
     "refus": {
      "texte": "Personne ne s’est encore installé par là."
@@ -134817,8 +134844,9 @@
      "id": "lustrie"
     },
     "when": {
-     "kind": "flag",
-     "expr": "concession_fondee"
+     "kind": "etat",
+     "etat": "la-concession",
+     "value": "fondee"
     },
     "refus": {
      "texte": "Personne ne s’est encore installé par là."
@@ -134855,8 +134883,9 @@
      "id": "lustrie"
     },
     "when": {
-     "kind": "flag",
-     "expr": "concession_fondee"
+     "kind": "etat",
+     "etat": "la-concession",
+     "value": "fondee"
     },
     "refus": {
      "texte": "Personne ne s’est encore installé par là."

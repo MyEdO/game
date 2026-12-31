@@ -6,6 +6,7 @@
  * l.98
  */
 import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ApportDuNiveau, MarqueDeSorte, NiveauDEtablissement, SourceDeRevenu } from '../data/schemas/grammaire/etablissement';
 import { conscienceDe } from './gages';
@@ -179,6 +180,10 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
   return (place.services ?? []).filter((s) => sortes.includes(s.kind.id)
     && (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux === undefined || (s.niveau ?? 0) >= 1));
 }
+
+/** Les établissements bâtis du lieu `place` qui en sont le siège (`siegeSchema`), vacants compris, et ce qui tient chacun. PUR. Lustria 86 l.98-100 */
+export const siegesDuLieu = <E extends EtablissementCompte>(place: { readonly services?: readonly E[] }, cat: Catalogue): { etablissement: E; tenueSi: ConditionCondCtx }[] =>
+  collectionDuCatalogue('lieuxServices', cat).flatMap(({ id, siege }) => (siege ? etablissementsBatis(place, [id], cat).map((etablissement) => ({ etablissement, tenueSi: siege.tenueSi })) : []));
 
 /** Un aménagement posé sur un établissement : sa déclaration, et sa pose. */
 export interface Amenagement { readonly marque: MarqueDeSorte; readonly posee: MarquePosee & { readonly origine: OrigineDAmenagement } }

@@ -214,3 +214,44 @@ describe('la Concession', () => {
     expect(r.s().scene?.id, 'rebâtie').toBe(PLACE);
   }), 180_000);
 });
+
+describe('le Capitole qu’on ne tient plus (Lustria 86 l.100)', () => {
+  const RIVAUX = 'pirates-de-port-reaver';
+  const rapaces = ({ s }: Raconte) => s().compagnies.filter((c) => c.pilotage?.pretention?.lieu === ICI);
+  const levees = ({ s }: Raconte) => s().faitsDuTour.filter(({ fait }) => fait.genre === 'levee' && fait.pretention).length;
+  const batir = (r: Raconte, ...sortes: string[]) => r.flow(...sortes.map((id) => ({ type: 'batir' as const, sorte: { id: id as never } })));
+  const unTour = (r: Raconte) => { r.j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never); drainerCeQuiArrete(r.j.o, () => partie.jouerLeTour(r.j.o)); r.j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never); };
+  const jusqua = (r: Raconte, tours: number, fini: () => boolean) => { for (let n = 0; n < tours && !fini(); n++) unTour(r); };
+
+  /** Un Capitole bâti sous sa réputation, puis le port et le monument perdus. */
+  const dechoir = (r: Raconte) => {
+    fonder(r);
+    r.allerA(ICI);
+    batir(r, 'ferme', 'ferme', 'ferme', 'ferme', 'port-de-colonie', 'monument', 'lieu-de-divertissement', 'capitole');
+    unTour(r);
+    expect([lieu(r).services?.length, rapaces(r)], 'tenu, nul ne vient').toEqual([8, []]);
+    r.ops(...['port-de-colonie', 'monument'].map((id) => ({ op: 'detruireDesStructures', n: 1, sortes: [id], substitution: 'aucune' } as GameOp)));
+    expect(lieu(r).services?.length).toBe(6);
+    r.allerA('swamp-town');
+  };
+
+  it('des rivaux lèvent un équipage à leur port, au premier mois qui passe, et donnent l’assaut à la colonie', () => aSwampTown((r) => {
+    dechoir(r);
+    jusqua(r, 6, () => rapaces(r).length > 0);
+    expect([rapaces(r).map((c) => [c.faction, c.pilotage?.pretention?.site]), levees(r)]).toEqual([[[RIVAUX, 'port-reaver']], 1]);
+    const assauts = () => r.s().faitsDuTour.filter(({ fait }) => fait.genre === 'rencontre' && 'lieu' in fait && fait.lieu.id === ICI);
+    jusqua(r, 6, () => assauts().length > 0);
+    expect(assauts(), 'ils donnent l’assaut').toHaveLength(1);
+  }), 180_000);
+
+  it('la réputation rebâtie, ils rentrent chez eux', () => aSwampTown((r) => {
+    dechoir(r);
+    jusqua(r, 6, () => rapaces(r).length > 0);
+    expect(rapaces(r)).toHaveLength(1);
+    r.allerA(ICI);
+    batir(r, 'port-de-colonie', 'monument');
+    r.allerA('swamp-town');
+    jusqua(r, 8, () => rapaces(r).length === 0);
+    expect([rapaces(r), tenue(r)]).toEqual([[], nous(r)]);
+  }), 180_000);
+});

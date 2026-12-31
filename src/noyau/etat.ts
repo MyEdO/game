@@ -723,12 +723,12 @@ export interface Compagnie {
    *  (`EtatDeJeu.faitsDuTour`), et `visitee` une fois sa visite finie, posée à son départ (`revelerEtPartir`), marquée par la
    *  visite (`visiterLeSite`), retirée à sa rentrée (`arriverALaMinute`) ou à sa dissolution ; le grief qui l'a levée
    *  (`grief`) : l'uid de l'objet (`objet`) et son foyer, le lieu de sa levée (`site`), posé par sa levée
-   *  (`leverLesReponses`), jamais retiré ; la minute de jeu depuis laquelle elle ne tient rien
+   *  (`leverLesReponses`), jamais retiré ; le lieu qu'elle vient prendre et son foyer (`pretention`), posés par sa levée (`leverLesPretendants`), jamais retirés ; la minute de jeu depuis laquelle elle ne tient rien
    *  (`libreDepuis`), posée à la clôture du tour qui la trouve sans tenue, retirée à celle qui la trouve tenant
    *  (`daterLesCompagniesLibres`) ; le repaire d'un héros dont elle est une équipe, et le poste d'où viennent ses hommes
    *  (`equipe`), posés par sa levée (`noyau/equipes.ts`), jamais retirés. MyEdO/game#7728, MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7022,
    *  MyEdO/game#7224 */
-  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string; site: IdDeLieu }; libreDepuis?: number; equipe?: RefDeLieu & { poste: string } };
+  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string; site: IdDeLieu }; pretention?: { lieu: IdDeLieu; site: IdDeLieu }; libreDepuis?: number; equipe?: RefDeLieu & { poste: string } };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par la paie (`payerLeTravail`) ; `depuis` : la
    *  première semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `quitterLeTravail`.

@@ -316,13 +316,13 @@ export interface GarnisonChassee { readonly hommes: number; readonly refuge: IdD
 
 /** La garde `id` d'un lieu quitte la partie, sa rencontre finie : le lieu gardé, tous ses hommes y rentrent ; le lieu passé à
  *  une autre faction, la milice et le Guet y restent, au service de qui le tient, et la garnison rejoint un lieu de sa faction
- *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`enceinteDuLieu`), ou sans refuge, se rend
+ *  (`rejoindreUnLieu`), sans faction se disperse et ne se rend pas, son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`enceinteDuLieu`), ou sans refuge, se rend
  *  avec son chef, et d'un lieu ouvert, ceux qui sont à terre (`LotDePrisonniers`). Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
  *  (`compterLesMorts`), et les complices qu'on y avait partent avec elle. Rend la garnison chassée, s'il y en a une. ADE II 29 l.15 ; MyEdO/game#7707 */
 export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: boolean): GarnisonChassee | undefined {
   const garde = garanti(compagnieParId(get(), id), id, 'garde du lieu');
   const { lieu } = garanti(garde.position, id, 'lieu de la garde');
-  const faction = garanti(garde.faction, id, 'faction de la garde');
+  const { faction, sert } = garde;
   const rentres = hommesDuLieu(garde);
   const debout = new Set(membresDebout(get(), id).map((h) => h.id));
   const chefs = garde.reserve.flatMap((m) => (m.chef ? [{ poste: m.chef, heros: m.heros }] : []));
@@ -330,7 +330,7 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
   set((s: Jeu) => ({ compagnies: s.compagnies.filter((c) => c.id !== id), possessions: s.possessions.filter((p) => !membres.has(p.ownerId)) }));
   for (const { poste, heros } of chefs) if (heros.dead) viderLePoste(get, set, lieu, poste, true);
   compterLesMorts(get, set, garde, mortsEnFiches(garde.reserve));
-  const conserve = factionDuTenant(get(), lieu) === faction;
+  const conserve = faction === undefined ? enseigneDeLaGarde(get(), lieu)?.sert === sert : factionDuTenant(get(), lieu) === faction;
   const capitaine = conserve ? undefined : chefs.find((c) => c.poste === 'garnison' && !c.heros.dead)?.heros;
   if (conserve || (!capitaine && nombreDHommes(rentres, 'garnison') === 0)) {
     ecrireLEffectif(get, set, lieu, (e) => reunis(e, rentres));
@@ -341,12 +341,13 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
   const garnison = auxPostes(rentres, ['garnison']);
   const seRend = enceinteDuLieu(get(), placeById(get().worldMap!, lieu)) !== undefined || refugeDe(get(), faction, lieu) === undefined;
   const aTerre = garde.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme?.poste === 'garnison' && !heros.dead && !debout.has(heros.id) ? avecLesHommes(e, homme, 1) : e), {});
-  const pris = !captifs ? {} : seRend ? garnison : aTerre;
-  const lot = (hommes: EffectifDuLieu, chef?: LotDePrisonniers['chef']): LotDePrisonniers => ({ id: get().forgerUnId('prisonniers'), faction: { id: faction }, depuis: get().gameTime, hommes, ...(chef ? { chef } : {}) });
+  const pris = !captifs || faction === undefined ? {} : seRend ? garnison : aTerre;
+  const lot = (hommes: EffectifDuLieu, chef?: LotDePrisonniers['chef']): LotDePrisonniers[] =>
+    (faction === undefined || nombreDHommes(hommes) === 0 ? [] : [{ id: get().forgerUnId('prisonniers'), faction: { id: faction }, depuis: get().gameTime, hommes, ...(chef ? { chef } : {}) }]);
   const seul: EffectifDuLieu = capitaine ? avecLesHommes({}, { poste: 'garnison', id: garanti(chefDuPoste(get(), lieu, 'garnison'), lieu, 'chef de la garnison').id }, 1) : {};
-  const chefPris = capitaine !== undefined && captifs && (seRend || !debout.has(capitaine.id));
+  const chefPris = capitaine !== undefined && faction !== undefined && captifs && (seRend || !debout.has(capitaine.id));
   const vie = chefDuPoste(get(), lieu, 'garnison')?.vie;
-  const lots = [...(chefPris ? [lot(seul, { lieu, poste: 'garnison', nom: capitaine.label, ...(vie ? { vie } : {}) })] : []), ...(nombreDHommes(pris) > 0 ? [lot(pris)] : [])];
+  const lots = [...(chefPris ? lot(seul, { lieu, poste: 'garnison', nom: capitaine.label, ...(vie ? { vie } : {}) }) : []), ...lot(pris)];
   if (lots.length) ecrireLesPrisonniers(get, set, lieu, (l) => [...l, ...lots]);
   const replies = reunis(manquantsEntre(garnison, pris), chefPris ? {} : seul);
   const hommes = nombreDHommes(replies);

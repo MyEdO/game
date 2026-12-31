@@ -873,7 +873,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 
 /** L'archive des faits du tour (`EtatDeJeu.faitsDuTour`) à la frontière de la save : chaque fait à son rang entier, d'un genre
  *  de `FaitDuTour`, à son numéro de tour, à une `origine` entière sur un départ, une arrivée, une issue et
- *  les trois faits d'une expédition, sur eux seuls, et au grief qui cause une levée, sur elle seule. MyEdO/game#7008,
+ *  les trois faits d'une expédition, sur eux seuls, et au grief ou à la prétention qui cause une levée, sur elle seule. MyEdO/game#7008,
  *  MyEdO/game#7014, MyEdO/game#6501 */
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
@@ -882,8 +882,9 @@ const faitsDuTourSchema = z.array(z.strictObject({
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
+    pretention: z.strictObject({ lieu: designeSchema, tenante: designeSchema }).optional(),
   }).refine(({ genre, origine }) => (origine !== undefined) === ['depart', 'arrivee', 'issue', 'expedition-partie', 'expedition-rentree', 'expedition-perdue'].includes(genre))
-    .refine(({ genre, grief }) => grief === undefined || genre === 'levee'),
+    .refine(({ genre, grief, pretention }) => (grief === undefined && pretention === undefined) || genre === 'levee'),
 }));
 
 /** Le tour de campagne de `data` est-il refusé : l'archive de ses faits (`faitsDuTourSchema`) à rangs non strictement
@@ -974,7 +975,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  (`tirageDuGenerateurSchema`), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
  *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), la cargaison d'un porteur (`cargaisonsRefusees`), les pièces du navire (`piecesRefusees`), une rumeur (`rumeursRefusees`), le grief qui a levé une compagnie
- *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), le repaire dont elle est une équipe (`Compagnie.pilotage.equipe`) hors de sa forme (MyEdO/game#7728), la minute depuis laquelle elle ne tient rien
+ *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), une prétention (`Compagnie.pilotage.pretention`) hors de sa forme ou dont un lieu ne résout pas, le repaire dont elle est une équipe (`Compagnie.pilotage.equipe`) hors de sa forme (MyEdO/game#7728), la minute depuis laquelle elle ne tient rien
  *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
@@ -1075,6 +1076,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
       || !resolu({ lieu: expedition.site }) || !data.faitsDuTour.some(({ rang }) => rang === expedition.fait))) return true;
     const grief = compagnie.pilotage?.grief;
     if (grief !== undefined && (!z.strictObject({ objet: z.string().min(1), site: z.string() }).safeParse(grief).success || !resolu({ lieu: grief.site }))) return true;
+    const pretention = compagnie.pilotage?.pretention;
+    if (pretention !== undefined && (!z.strictObject({ lieu: z.string(), site: z.string() }).safeParse(pretention).success || !resolu({ lieu: pretention.lieu }) || !resolu({ lieu: pretention.site }))) return true;
     const equipe = compagnie.pilotage?.equipe;
     if (equipe !== undefined && !z.strictObject({ lieu: z.string(), etablissement: z.string(), poste: z.string().min(1) }).safeParse(equipe).success) return true;
     const libreDepuis = compagnie.pilotage?.libreDepuis;
@@ -1132,14 +1135,14 @@ export interface SaveChargee {
 }
 
 /**
- * Charge `lue` (au `FORMAT_SAVE`, `lireSave`), ses ids jugés sous `cat` : élaguée (#1463 LD.1), posée sur l'état initial
- * du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save.
+ * Charge une copie de `lue` (au `FORMAT_SAVE`, `lireSave`), que la partie ouverte ne partage pas, ses ids jugés sous `cat` : élaguée
+ * (#1463 LD.1), posée sur l'état initial du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save.
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
  * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
  */
 export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcessus()): SaveChargee {
-  const { save, retraits } = elaguerSave(lue, cat);
+  const { save, retraits } = elaguerSave(structuredClone(lue), cat);
   const data = save.data;
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }

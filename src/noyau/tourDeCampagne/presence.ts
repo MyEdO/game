@@ -3,9 +3,10 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { Id } from '../../data/schemas/grammaire/ref';
+import { estDesert } from '../../engine/croissances';
 import { noeudsDuLieu, relationsDe, tenantDe, ennemies } from '../../engine/factions';
 import type { Partie } from '../../engine/factions';
-import { reclame } from '../griefs';
+import { enLitige } from '../pretentions';
 import { estDUnJoueur, estUnePlaceDeLaCompagnie, tenantDeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout } from '../compagnies';
 import { placeById } from '../worldMap';
 import { garanti } from '../../lib/garanti';
@@ -42,16 +43,16 @@ export function tenanteDuLieu(s: Jeu, lieu: IdDeLieu): Partie | undefined {
 }
 
 /** Le lieu `lieu` est-il hostile à la faction `faction` : tenu par une faction ou une compagnie qui lui est ennemie (`tenanteDuLieu`,
- *  `ennemis`), ou une compagnie s'y tient à qui elle réclame un objet (`reclame`). Seule lecture de l'hostilité d'un
+ *  `ennemis`), ou elle est en litige (`enLitige`) avec la compagnie qui le tient ou une qui s'y tient. Seule lecture de l'hostilité d'un
  *  lieu, avec `seBattent` pour deux parties ; la place d'une compagnie est `estUnePlaceDeLaCompagnie`. PUR.
  *  MyEdO/game#6501 ; MyEdO/game#7129 ; MyEdO/game#7191 */
 export function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
   const tenante = tenanteDuLieu(s, lieu);
   if (tenante !== undefined && ennemies(relationsDe(s), { faction }, tenante)) return true;
-  const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu);
+  const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu || c.id === tenante?.id);
   if (!presentes.length) return false;
-  const reclamee = reclame(s);
-  return presentes.some((c) => reclamee(faction, c.id));
+  const litige = enLitige(s);
+  return presentes.some((c) => litige(faction, c.id));
 }
 
 /** Le lieu `lieu` est-il en répit au monde `s` : pendant les premiers tours du jeu (`ReglageDuTour.repit`), la bande d'un joueur s'y tient, ou sa
@@ -71,10 +72,11 @@ export const tenuParUnHostile = (s: Jeu & Partial<CatalogueDeLaPartie>, faction:
 /** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou hostile à elle
  *  (`hostileAuLieu`), et aucune compagnie d'une autre faction avec qui elle ne se bat pas à ce lieu (`seBattent`) ne
  *  s'y tient pour le prendre (`preneusesAuLieu`), ni aucune garde avec qui elle ne se bat pas ne le défend (`gardeDuLieu`) ;
- *  sans faction, tout lieu l'est ; un camp en trêve (`enTreve`), jamais. Lu par le but `conquerir` (`CANDIDATS`) et la prise sans combat
+ *  sans faction, tout lieu l'est ; un camp en trêve (`enTreve`) ou un lieu sans habitants (`estDesert`), jamais. Lu par le but `conquerir` (`CANDIDATS`) et la prise sans combat
  *  (`prendreLesLieuxSansCombat`). MyEdO/game#5958, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7191, MyEdO/game#7672 */
 export function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean {
-  if (enTreve(s, lieu)) return false;
+  const place = s.worldMap && placeById(s.worldMap, lieu);
+  if (enTreve(s, lieu) || (place && estDesert(place))) return false;
   if (faction === undefined) return true;
   const battent = seBattent(s);
   const garde = gardeDuLieu(s, lieu);

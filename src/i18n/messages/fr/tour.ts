@@ -65,6 +65,7 @@ export const tour = {
   'tour.journal.dissolution': 'À {lieu}, {compagnie} {compagnie:n’a plus|n’ont plus} de vivant et {compagnie:se dissout|se dissolvent}.',
   'tour.journal.dissolutionEnRoute': 'Sur la route {de} à {a}, {compagnie} {compagnie:n’a plus|n’ont plus} de vivant et {compagnie:se dissout|se dissolvent}.',
   'tour.journal.levee': 'À {lieu}, une compagnie se lève : {compagnie}.',
+  'tour.journal.leveePourUnLieu': 'À {lieu}, des rivaux se lèvent pour prendre {place} : {compagnie}.',
   'tour.journal.leveePourUnGrief': 'À {lieu}, une compagnie se lève pour reprendre {objet} : {compagnie}.',
   'tour.journal.griefDeplace': '{objet} {objet:passe|passent} de {de} à {a}, et son grief le suit.',
   'tour.journal.griefEteint': '{objet} revient à {compagnie}.',
