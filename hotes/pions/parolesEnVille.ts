@@ -51,10 +51,11 @@ export function tenirLesParoles(racine: HTMLElement, immersion: Pick<ImmersionMo
       reponses: [...(suite ? [reponse(SUITE, t('ecran.visite.ecouter'))] : []), ...(c?.reponses ?? [reponse(CONGE, t('ecran.enScene.laisser'))])],
     }, dessins));
   }
+  const deLaRue: Record<string, (() => void) | undefined> = { [SUITE]: () => { propos!.page++; }, [CONGE]: () => { propos = null; } };
   function repondre(id: string) {
-    if (id === SUITE) propos!.page++;
-    else if (id === CONGE) propos = null;
-    else return groupe!.repondre(id);
+    const geste = deLaRue[id];
+    if (!geste) return groupe!.repondre(id);
+    geste();
     dessiner();
   }
   const boutonDe = (id: string) => couche.querySelector<HTMLElement>(`[data-reponse="${id}"]:not([aria-disabled="true"])`);
