@@ -43,12 +43,6 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
-/** Le Trait `traitId` de `c` est-il suspendu, par un passif qu'un autre porteur lui projette ou par un de ses effets (op
- *  `traitSuspendu`), ou par une suspension de la source (`sourceSuspended`) ? TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
-export function traitSuspendu(c: PorteurDePassifsPoses, traitId: string): boolean {
-  return sourceSuspended(c, { category: 'traits', id: traitId }) || passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
-}
-
 /** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
  *  `src/noyau/transitionDuJeu.ts`), chacun à la source du `tantQue`. */
 export const passifsSousCondition = (c: { readonly passifsProjetes?: readonly PassiveMod[] }): PassiveMod[] =>
@@ -174,11 +168,15 @@ export type PorteurDeTraits = PorteurDePassifsPoses & { readonly traits?: Readon
 /** `PorteurDeTraits` dont les Traits ne se lisent que par leur désignation. */
 export type PorteurDeTraitsDesignes = PorteurDePassifsPoses & { readonly traits?: TraitsDesignes };
 
-/** Les Traits de `porteur` qui agissent : les siens, hors ceux que tait une suspension (`traitSuspendu`). Porte unique des
- *  capacités d'un Trait (`traitCapability` et ses pairs). HEPG 47 l.99 ; TNP 23 l.25 */
+/** Les Traits de `porteur` qui agissent : les siens, hors ceux que tait un passif qu'il porte ou qu'un autre lui projette (op
+ *  `traitSuspendu`), ou une suspension de la source (`sourceSuspended`). Porte unique des capacités d'un Trait (`traitCapability` et
+ *  ses pairs). HEPG 47 l.99 ; TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
 export function traitsAgissants<T extends { readonly id: string }>(porteur: PorteurDePassifsPoses & { readonly traits?: readonly T[] } | undefined): readonly T[] {
   const traits = porteur?.traits ?? [];
-  return porteur && traits.some((t) => traitSuspendu(porteur, t.id)) ? traits.filter((t) => !traitSuspendu(porteur, t.id)) : traits;
+  if (!porteur || !traits.length || !(porteur.activeEffects?.length || porteur.passifsProjetes?.length)) return traits;
+  const tus = passifsPosesSur(porteur).flatMap((o): string[] => (o.op === 'traitSuspendu' ? [o.trait.id] : []));
+  if (!tus.length && !porteur.activeEffects?.some((e) => e.suppressedSource)) return traits;
+  return traits.filter((t) => !tus.includes(t.id) && !sourceSuspended(porteur, { category: 'traits', id: t.id }));
 }
 
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
