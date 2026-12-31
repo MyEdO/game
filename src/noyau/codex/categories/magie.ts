@@ -32,7 +32,7 @@ import { humanizeOp } from '../humanize';
 import { mentionDeLObjetVise } from '../mots/noms';
 import { libelleDAuteur, refLabel as refLabelAuCatalogue, testSkillLabel as testSkillLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
 import type { Formula } from '../../../engine/ops/formules';
-import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
+import { libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/arcanePhenomena';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
@@ -51,6 +51,7 @@ import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../
 import { commandementsDe, penitencesDe } from '../../../engine/magic';
 import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
+import { voiesDuTestAuChoix } from '../../../engine/voiesDuTest';
 
 
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
@@ -270,7 +271,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
     fact(tr('codex.fiche.imparfaite'), s.imparfaite ? tr('codex.fiche.imparfaite.detail', { sort: refLabelAuCatalogue('spells', s.imparfaite, undefined, cat) }) : null),
     fact(tr('codex.fiche.impactDiffere'), impact ? tr('codex.fiche.impactDiffere.detail', {
       rounds: impact.rounds,
-      tests: impact.tests.map((test) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) })).join(' / '),
+      tests: voiesDuTestAuChoix(impact.test).map(({ test, difficulty }) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)) })).join(' / '),
       choix: humanizeFormula(impact.metresParDR, cat),
       hasard: typeof impact.metresParDRNegatif === 'object' && 'sides' in impact.metresParDRNegatif ? formatDice(impact.metresParDRNegatif) : humanizeFormula(impact.metresParDRNegatif, cat),
     }) : null),

@@ -16,6 +16,7 @@ import { bus, EVT } from './bus';
 import { compagnieDeLaPlace, estDetention, herosPlaces, placeDuHeros } from './compagnies';
 import { journaliser } from './combatLog';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerFlowEntier } from './effets/marche';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { rendreAuxSiens, sansSaPlace } from './justiceFlow';
@@ -126,6 +127,6 @@ export function attendreUnAbsent(get: Get): boolean {
   const termes = absents(s).flatMap((d) => (d.compagnie === s.compagnieDuGroupe && d.terme !== undefined ? [d.terme] : []));
   if (!termes.length) return false;
   const attente = Math.min(...termes) - s.gameTime;
-  if (attente > 0 && !s.pendingCascade && !s.tourDeCampagne) s.avancerLeTemps(attente);
+  if (attente > 0 && !s.pendingCascade && !s.tourDeCampagne) jouerFlowEntier(s.avancerLeTemps(attente));
   return true;
 }

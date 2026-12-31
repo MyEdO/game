@@ -72,7 +72,7 @@ export {
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
-export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
+export { seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
 export { uniteDeScore } from '../engine/tavernGame';
 export { activiteDeMecenat } from './verdictsDInterlude/offre';
@@ -236,7 +236,7 @@ export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
-export { voiesDuTestDeFlux } from './effets/testDuFlux';
+export { voiesDuTestAuChoix, voiesDuTestDeFlux } from '../engine/voiesDuTest';
 export { TIME_COST } from '../engine/timeCost';
 export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
 export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';

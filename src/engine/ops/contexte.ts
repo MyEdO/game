@@ -56,6 +56,8 @@ import type { CodexTarget } from '../ruleRefs';
 import { dosageDe } from '../size';
 import { sourceDeLEtat } from '../conditions';
 import { TIME_COST } from '../timeCost';
+import type { TestAuChoix } from '../../data/schemas/grammaire/mecanique/tests';
+import { voiesDuTestAuChoix } from '../voiesDuTest';
 
 /** Les Types des Dégâts que l'op `o` fait perdre sous `ctx` : celui qu'elle nomme, ceux de son Sort, celui de l'État qui la
  *  joue, et ceux du coup dont elle joue la Blessure critique. LDB 85 l.298 ; CRB 115 l.202 */
@@ -626,15 +628,15 @@ export function gardeParFM(attaquant: Combatant, cible: Combatant, cat: Catalogu
     .sort((a, b) => DIFFICULTY_LADDER.indexOf(b.difficulty) - DIFFICULTY_LADDER.indexOf(a.difficulty))[0];
 }
 
-/** Le rang de la plus facile des `voies` au choix. LDB 12 l.196 */
-export const rangDeLaPlusFacile = (voies: readonly { difficulty: Difficulty }[]): number => Math.min(...voies.map((v) => DIFFICULTY_LADDER.indexOf(v.difficulty)));
+/** Le rang de la plus facile des voies du Test `test`. LDB 12 l.196 */
+export const rangDeLaPlusFacile = (test: TestAuChoix): number => Math.min(...voiesDuTestAuChoix(test).map((v) => DIFFICULTY_LADDER.indexOf(v.difficulty)));
 
-/** Les Tests au choix dont `acteur` réussit l'un avant un acte hostile contre `cible` (`testDAgir.contre`), les plus durs ; `undefined` sans eux.
+/** Le Test que `acteur` réussit avant un acte hostile contre `cible` (`testDAgir.contre`), le plus dur ; `undefined` sans lui.
  *  TOS 28 l.13, l.190 */
 export function testAvantLHostilite(acteur: Combatant, cible: Combatant): ({ effet: ActiveEffect } & TestDAgir) | undefined {
   const gardes = (porteur: Combatant, autre: Combatant, reciproque: boolean) => effetsAgissants(porteur).flatMap((effet) =>
     (effet.testDAgir?.contre === autre.id && (!reciproque || effet.testDAgir.reciproque) ? [{ effet, ...effet.testDAgir }] : []));
-  return [...gardes(acteur, cible, false), ...gardes(cible, acteur, true)].sort((a, b) => rangDeLaPlusFacile(b.tests) - rangDeLaPlusFacile(a.tests))[0];
+  return [...gardes(acteur, cible, false), ...gardes(cible, acteur, true)].sort((a, b) => rangDeLaPlusFacile(b.test) - rangDeLaPlusFacile(a.test))[0];
 }
 
 /** La charge d'une instance de Trait telle qu'un fait la porte : sans sa provenance, ses conférés ni son état d'instance. */

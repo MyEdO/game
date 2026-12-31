@@ -71,6 +71,7 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { retirerLesConsentements } from '../infraction';
 import { effetsAgissants, tempsSuspendu } from '../../engine/suspension';
 import { garanti } from '../../lib/garanti';
+import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combat/oups). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -247,10 +248,9 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
     (testDAgir && !testDAgir.contre && !(auChoix && !testDAgir.echec) ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
   const steps = [
     ...(auChoix ? [choiceStep(choixDAgir(c.id))] : []),
-    ...[...gates.values()].map(({ label, src, tests, echec }, rang) => monoStep({
+    ...[...gates.values()].map(({ label, src, test, echec }, rang) => monoStep({
       id: `testDAgir-${c.id}-${rang}`, kind: 'testDAgir', icon: 'objet/consommable', label: t('turn.testDAgir', { label }),
-      groupe: groupeDUnSeul(c), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })),
-      difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' } },
+      groupe: groupeDUnSeul(c), test: voiesDuTestAuChoix(test), difficulty: test.difficulty, ligne: { combat: { kind: 'test' } },
       // #1117
       stake: enjeuDAgirMalgre(src, cat),
       ...(echec ? { meta: { echec: { ops: echec, ...(src ? { source: src } : {}) } } } : {}),

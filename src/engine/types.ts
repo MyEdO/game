@@ -894,9 +894,9 @@ export interface EffectSource {
   exemplaire?: string;
 }
 
-/** Les Tests au choix que l'op `testDAgir` exige, leur échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
+/** Le Test que l'op `testDAgir` exige, son échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
 export interface TestDAgir {
-  tests: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['tests'];
+  test: import('../data/schemas/grammaire/mecanique/tests').TestAuChoix;
   contre?: string;
   reciproque?: true;
   echec?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];

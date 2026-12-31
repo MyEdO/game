@@ -1453,7 +1453,7 @@ function phaseDeTrajet(phaseDuTrajet: 'rounds' | 'horloge' | 'jour' | 'reprise',
 function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet): BuiltCascadeStep[] {
   const voyageurs = trajet === 'naufrage' ? [] : [groupeAuMemeLieu(get, set)];
   const dus = calculerLesTestsDExposition(get, set, duree, voyageurs, incubationPendantLeVoyage(get));
-  get().avancerLHorloge(duree);
+  jouerFlowEntier(get().avancerLHorloge(duree));
   return etapesDeContagion(get, set, dus);
 }
 

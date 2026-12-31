@@ -54,7 +54,7 @@ export function cibleAChoisir(s: EtatDInterlude, h: Combatant, def: ActivityDef,
     || ((armes.length > 0 || artefacts.length > 0 || aEcouler.length > 0 || armures.length > 0) && opts.itemUid === undefined)
     || (sorts.length > 0 && opts.spellId === undefined)
     || (traitsPsy.length > 0 && opts.traitPsy === undefined)
-    || (def.resolver === 'income' && !def.tests?.length && opts.sourceId === undefined && opts.identite === undefined && !voiesDeGain(h, catalogueDu(s)).length);
+    || (def.resolver === 'income' && !def.test && opts.sourceId === undefined && opts.identite === undefined && !voiesDeGain(h, catalogueDu(s)).length);
 }
 
 /** Les voies du Test de gain du héros : la Compétence de gain de sa carrière (`competenceDeGain`) que désigne son
@@ -200,7 +200,7 @@ function voiesDuTest(
       const sauvage = animal.disciplines.some((d) => d.id === animal.voie?.discipline.id) ? animal.voie : undefined;
       const duGroupe = cibles.disciplineId === undefined || cibles.disciplineId === sauvage?.discipline.id ? sauvage : undefined;
       // DSLF 126 l.45 ; DSLF 127 l.33
-      const apprentissage = animal.disciplines.find((d) => d.id === cibles.disciplineId)?.disciplineDeChasse?.difficulty ?? def.tests?.[0]?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
+      const apprentissage = animal.disciplines.find((d) => d.id === cibles.disciplineId)?.disciplineDeChasse?.difficulty ?? def.test?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
       const difficulty = sauvage && !bete.jeune ? maxBy([apprentissage, sauvage.mature], (d) => DIFFICULTY_LADDER.indexOf(d))?.item : apprentissage;
       return { voies: [
         ...(spec === undefined ? [] : [{ test: { skill: { id: 'dressage', spec } }, difficulty }]),
@@ -209,7 +209,7 @@ function voiesDuTest(
     }
     case 'income':
     case 'reputation': {
-      if (def.tests?.length) return {};
+      if (def.test) return {};
       if (cibles.identite !== undefined) {
         const niveau = identitesDuTalent(h, cat, true).find((n) => n.id === cibles.identite);
         return niveau && { voies: voiesParTalent(h, cibles.parTalent, 'intermediaire', cat) ?? voiesSousLIdentite(h, niveau, cat), ...contexteDuGain(niveau.carriere.id, cat) };

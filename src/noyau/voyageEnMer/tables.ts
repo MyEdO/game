@@ -111,6 +111,7 @@ import { jouerLEvenementDePort } from './escale';
 import {
   acheverLeVoyageRapide,
   passerLaNuitEnMer,
+  finirLAccostage,
   reprendreLeTempsEnMerApresEffet,
   ouvrirLaJournee,
   etapesDuBord,
@@ -158,6 +159,7 @@ export const TABLES = {
     evenementDePort: (get, set, { verbe: _verbe, ...evenement }) => jouerLEvenementDePort(get, set, evenement),
     acheverLeVoyageRapide: (get, set) => acheverLeVoyageRapide(get, set),
     passerLaNuitEnMer,
+    finirLAccostage,
     poursuivreLeJourEnMer: (get, set) => pushStep(set, coutureStep({
       id: idDansLaSequence(get, 'mer-suite-du-jour', 'travelDay'), kind: 'merProgressionChoix', label: t('sv.progression'), icon: 'voyage/ancre', meta: { suiteDuJour: true },
     }), accueilDuMonde),
@@ -376,7 +378,7 @@ export const TABLES = {
       const horsQuai = refusDeGesteAQuai(get());
       if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
       const { applique, payee, minutes } = conclureLaReparationAuPort(get, set);
-      if (payee) get().avancerLeTemps(step.de.result.total * 60 + minutes);
+      if (payee) jouerFlowEntier(get().avancerLeTemps(step.de.result.total * 60 + minutes));
       return { applique };
     },
     /** Réparation par le groupe au chantier, navire à quai (`refusDeGesteAQuai`) : l'issue du Test ouvre ses dés, celui des
@@ -409,7 +411,7 @@ export const TABLES = {
       if (!step.de?.result) return;
       const horsQuai = refusDeGesteAQuai(get());
       if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
-      get().avancerLeTemps(minutesDeLaReparation(get(), step, step.de.result.total * 60, get().catalogue));
+      jouerFlowEntier(get().avancerLeTemps(minutesDeLaReparation(get(), step, step.de.result.total * 60, get().catalogue)));
       return { applique: [] };
     },
     [TEST_DE_REPARATION_PERMANENTE]: (get, _set, step) => {
@@ -624,7 +626,7 @@ export const TABLES = {
     },
     /** Les heures que l'équipage consacre à purger la vermine. MDG 73 l.45 */
     'equipage-extermination-duree': (get, _set, step) => {
-      if (step.de?.result) get().avancerLeTemps(step.de.result.total * 60);
+      if (step.de?.result) jouerFlowEntier(get().avancerLeTemps(step.de.result.total * 60));
     },
     /** Renflouage d'un ÉCHOUAGE (#444). MDG 67 l.7-9 */
     'mer-degagement': (get, set, step) => {
@@ -712,8 +714,8 @@ export const TABLES = {
     },
     /** Désertion (MDG 74 l.61-71) : l'étape `merDesertion` porte un d100 par membre d'équipage (`desDeLaDesertion`,
      *  `shipCrew.ts`), que `trancherLaRelache` ouvre ; ceux qui tombent sous le nombre désertent.
-     *  L'accostage se finalise chez `trancherLaRelache` quand l'étape se résout sur place, sinon à la clôture du slot :
-     *  champ `portArrival` de la cascade, `dispatchCascadeDone` → `finalizePortArrival` (#387). */
+     *  L'accostage se finalise chez `trancherLaRelache` quand l'étape se résout sur place, sinon à la clôture de la
+     *  séquence (`finirLAccostage`). #387 */
     'merDesertion': (get, set, step) => {
       if (step.de?.result?.rangs) return { applique: deserter(get, set, step.de.result.rangs) };
     },

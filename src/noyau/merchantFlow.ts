@@ -128,6 +128,8 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
 import { oppositionDeLEtape, startCascade } from './cascade';
+import { jouerLesClotures } from './effets/suites';
+import type { Cloture } from './pendings/cloture';
 import {
   choiceStep,
   composeRollLabel,
@@ -1121,7 +1123,14 @@ const MERCHANT_INSPECTION_KIND = 'marchand-inspection';
  *  suit celle du groupe seul, puis le réassort (`reassortir`). MyEdO/game#5685 */
 function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restockPeriod: number, gossipDay: boolean): void {
   const recherche = { heure: get().gameTime, compagnie: garanti(get().merchant, entityId, 'échoppe ouverte').compagnie };
-  if (recherche.compagnie === get().compagnieDuGroupe) get().avancerLeTemps(MINUTES_PER_DAY); // l'horloge cascade normalement (#T3)
+  jouerLesClotures(get, set, [
+    ...(recherche.compagnie === get().compagnieDuGroupe ? [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY } as const] : []),
+    { verbe: 'reassortirApresLaRecherche', entityId, restockPeriod, gossipDay, recherche },
+  ]);
+}
+
+/** Le réassort d'une échoppe, la journée de `recherche` passée ; rien si la visite s'est fermée. LDB 59 l.50 */
+function reassortirApresLaRecherche(get: Get, set: Set, { entityId, restockPeriod, gossipDay, recherche }: Extract<Cloture, { verbe: 'reassortirApresLaRecherche' }>): void {
   const { gameTime: now, merchant: m } = get();
   if (!m || m.entityId !== entityId) return;
   const { compagnie, archetype, settlement, resaleRate, buyMarkup = 1, backdrop } = m;
@@ -2387,6 +2396,7 @@ export const GENRES_D_ETAPE = [
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  clotures: { reassortirApresLaRecherche },
   appliers: {
     [MERCHANT_GUILD_CHOICE]: (get, _set, step) => {
       if (step.chosen !== 'consulter') return {};

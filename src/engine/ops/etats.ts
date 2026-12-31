@@ -215,7 +215,7 @@ export const OPS_DES_ETATS = {
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
       testDAgir: {
-        tests: o.tests, ...(o.echec ? { echec: o.echec } : {}),
+        test: o.test, ...(o.echec ? { echec: o.echec } : {}),
         ...(o.contre ? { contre: garanti(ctx.caster, o.op, 'auteur de la garde').id, ...(o.contre === 'lunLAutre' ? { reciproque: true as const } : {}) } : {}),
       },
     });

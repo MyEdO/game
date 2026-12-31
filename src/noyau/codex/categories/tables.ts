@@ -8,8 +8,9 @@ import { pluriel, t as tr } from '../../../i18n';
 import { fabriqueDuCatalogue, nomDeLOption, ouvrageFixeDe, texteDeLOption } from '../../../engine/ouvrages';
 import { AVAILABILITIES, DIFFICULTY_NAMES, libelleDeDifficulte } from '../../../engine/types';
 import type { GroupeDOptions, OuvrageFixe } from '../../../data/schemas/grammaire/ouvrage';
-import { type OutcomeBand, testsDeLActivite } from '../../../engine/activities';
+import { type OutcomeBand, testCombine, voiesDeclarees } from '../../../engine/activities';
 import {
+  epreuveDite,
   type CodexCategorySpec,
   type FicheDeSpec,
   type CodexRow,
@@ -64,7 +65,6 @@ import {
   ouListe,
   refLabel as refLabelAuCatalogue,
   skillInstanceLabel,
-  testSkillLabel as testSkillLabelAuCatalogue,
 } from '../../../data/schemas/catalogue/libelles';
 import * as dispersion from '../../../data/schemas/defs/combat/dispersion';
 import { deDeTirageDe, rangeesDe } from '../../../data/schemas/rangees';
@@ -462,12 +462,11 @@ export const CATEGORIES_TABLES = {
   activities: {
     label: 'codex.fiche.activites', genre: 'codex.genre.activites', group: 'tables',
     // LDB 23, EDOC 048-054, MDG 15, ADE II 08
-    build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => depuisEnveloppe(a, {
+    build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => [a, testCombine(a)] as const).map(([a, combine]) => depuisEnveloppe(a, {
       sub: a.contexts.map((c) => valeurFR(fichierActivites, 'contexts', c)).join(', '),
       meta: facts(
-        fact(tr('codex.fiche.testsAuChoix'), a.tests?.length
-          ? a.tests.map((o) => [testSkillLabelAuCatalogue(o, cat), o.difficulty && libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat))].filter(Boolean).join(' ')).join(' / ')
-          : null),
+        fact(tr('codex.fiche.testsAuChoix'), voiesDeclarees(a).map((v) => epreuveDite(v.test, v.difficulty, cat)).join(' / ') || null),
+        fact(tr('codex.fiche.testCombine'), combine ? epreuveDite(combine.test, combine.difficulty, cat) : null),
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.activitesRequises'), a.endeavours && a.endeavours > 1 ? String(a.endeavours) : null),
         fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
@@ -477,7 +476,7 @@ export const CATEGORIES_TABLES = {
         ]),
       ),
       sections: () => sections(
-        chips(tr('codex.fiche.testsAuChoixListe'), testsDeLActivite(a).flatMap((t) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
+        chips(tr('codex.fiche.testsAuChoixListe'), [...voiesDeclarees(a), ...(combine ? [combine] : [])].flatMap(({ test: t }) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
         chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
         passiveSection(a.reussite, tr('codex.fiche.effetDeReussite'), cat),
         spellFlowSection(a.flow, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),

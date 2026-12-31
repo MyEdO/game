@@ -4,7 +4,7 @@
  * route ; et sa charge répartie entre les sacs. Le joueur, l'IA et ceux qui guettent la route la lisent d'ici.
  */
 import { hasSkillAdvance } from '../engine/skills';
-import { activitiesFor, type ActivityDef } from '../engine/activities';
+import { activitiesFor, type ActivityDef, testsDeLActivite } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { encDeLObjet } from '../engine/qualities/dispatch';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
@@ -116,7 +116,7 @@ export const besoinsDeLaCargaison = (c: Cargaison, membres: readonly Combatant[]
   activitiesFor('convoi', cat).flatMap((def): BesoinDuConvoi[] => {
     if (!def.convoi) return [];
     const requis = REQUIS[def.convoi.mesure](c, def.convoi.part);
-    const qui = def.convoi.mesure === 'excedent' ? [] : membres.filter((h) => (def.tests ?? []).some((o) => 'skill' in o && o.skill && hasSkillAdvance(h, o.skill, cat)));
+    const qui = def.convoi.mesure === 'excedent' ? [] : membres.filter((h) => testsDeLActivite(def).some(({ skill }) => skill && hasSkillAdvance(h, skill, cat)));
     return requis > 0 ? [{ def, requis, qui }] : [];
   });
 

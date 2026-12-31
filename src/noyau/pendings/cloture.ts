@@ -4,6 +4,7 @@ import type { Difficulty, HitLocation, Weapon, EffectSource, ItemInstance } from
 import type { DiceSpec, FacesDeNaissance } from '../../engine/dice';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { RaisonDuRefus } from '../../engine/journal';
+import type { MerchantStocks } from '../merchantFlow';
 import type { VerdictDePoursuite } from '../../engine/pursuit';
 import type { BatailleRendue, SuiteDeBataille } from '../massBattleFlow';
 import type { JetPourToucher } from '../../engine/items/armure';
@@ -52,6 +53,11 @@ export type Cloture =
   /** Avancée d'horloge d'un verbe (fouille, dialogue) : `avancerLeTemps` (`avancerLHorloge`) en tire
    *  les effets PROGRAMMÉS et les ticks — donc APRÈS le dé, sur des Blessures encaissées. */
   | { verbe: 'avancerHorloge'; minutes: number }
+  /** Le réassort de l'échoppe `entityId`, la journée de `recherche` passée (`merchantFlow.ts`). LDB 59 l.50 */
+  | { verbe: 'reassortirApresLaRecherche'; entityId: string; restockPeriod: number; gossipDay: boolean; recherche: NonNullable<MerchantStocks[string]['recherche']> }
+  /** La fin de l'accostage au lieu `toPlaceId` (`voyageEnMer/journee.ts`), `allow` : la relâche à terre accordée ; `evenementTire` : l'événement de
+   *  port l'est déjà, il reste l'arrivée, au terme de la route `route` s'il en vient. MDG 79 l.50, l.164 */
+  | { verbe: 'finirLAccostage'; toPlaceId: IdDeLieu; allow: boolean; evenementTire?: true; route?: string }
   /** Décor consommé par sa fouille (`interact.consume`). */
   | { verbe: 'retirerEntite'; entityId: string }
   /** Action authorée `unique` JOUÉE sur un décor qui RESTE (drapeau `__action_<entId>_<actionId>`,

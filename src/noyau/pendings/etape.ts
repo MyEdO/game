@@ -85,6 +85,7 @@ export interface CascadeStepMeta {
     | import('../embuscade').ActeDEmbuscade
     | readonly { naturel: number; effectif: number }[]
     | import('../chasse').ActeDeTraque
+    | import('../reparationEnRoute').OuvrageAFinir
     | import('../intrigueFlow').ActeEnJeu
     | import('../interlude/activite').ActiviteEnCours
     | ArriveeDuDecor
@@ -296,6 +297,8 @@ export interface CascadeStepMeta {
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
+  /** L'ouvrage que cette étape finit, ses heures passées. #4987 */
+  ouvrageAFinir?: import('../reparationEnRoute').OuvrageAFinir;
   /** La Structure que répare l'étape, par l'id de son arête ; `reussie` : son Test l'est. AA 77 l.39 */
   structureAReparer?: string;
   reussie?: true;

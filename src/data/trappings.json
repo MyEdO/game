@@ -16754,12 +16754,10 @@
           },
           {
             "op": "testDAgir",
-            "tests": [
-              {
-                "characteristic": "force-mentale",
-                "difficulty": "intermediaire"
-              }
-            ]
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire"
+            }
           }
         ]
       }

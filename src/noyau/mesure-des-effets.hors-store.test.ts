@@ -551,7 +551,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(mal(coeur, [retire, ...inconscient])).toBeCloseTo(Math.max(mal(coeur, [retire]), mal(coeur, inconscient)));
     expect(mal(coeur, [chaqueRound])).toBeCloseTo(3 * mal(coeur, [perdre]));
     expect(mal(coeur, [perdre, chaqueRound])).toBeCloseTo(mal(coeur, [chaqueRound]));
-    expect(mal(coeur, [{ op: 'tourImpose', geste: 'errer' }, { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'intermediaire' }], echec: 'action' }] as GameOp[])).toBeCloseTo(mal(coeur, [retire]));
+    expect(mal(coeur, [{ op: 'tourImpose', geste: 'errer' }, { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, echec: 'action' }] as GameOp[])).toBeCloseTo(mal(coeur, [retire]));
     expect(valeur(coeur, 'lumiere-de-stase')).toBeLessThanOrEqual(mal(coeur, [{ op: 'kill' }]));
     expect(valeur(coeur, 'lumiere-de-stase')).toBeGreaterThan(0);
   });

@@ -2382,7 +2382,7 @@ export function franchirLeTirageDOuverture(get: Get, set: Set): void {
 function franchirLesCoutures(get: Get, set: Set): void {
   const surUneCouture = () => {
     const p = get().pendingCascade;
-    return !!p?.participants[p.cursor]?.couture;
+    return !!p?.participants[p.cursor]?.couture && !gesteOuvert(get());
   };
   while (surUneCouture()) franchirLEtape(get, set);
 }
@@ -2861,10 +2861,12 @@ export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: Action
  * L'ÉTAPE RÉSOLUE QU'AUCUN SIÈGE NE TIENT, à la fin de chaque appel de la partie (`Partie`) : le curseur l'a tirée ou
  * tranchée d'office (`poserLeCurseur`) à l'ouverture de sa séquence, et sa validation, celle de la fenêtre, la franchit
  * hors combat jusqu'à l'étape qu'un siège tient (`surfaceDesEtapes`), les étapes de couture avec elle
- * (`franchirLesCoutures`). Une révélation garde la loi de `pushReveal`. #7452 ; MyEdO/game#5215
+ * (`franchirLesCoutures`). Une révélation garde la loi de `pushReveal` ; rien sous un geste hors cascade ouvert, dont la
+ * fermeture finit un autre appel. #7452 ; MyEdO/game#5215 ; #4987
  */
 export function franchirLesEtapesSansSiege(get: Get, set: Set): void {
   jouerTantQueCaBouge(() => {
+    if (gesteOuvert(get())) return false;
     franchirLesCoutures(get, set);
     const avant = get();
     const pc = !avant.battle && modaleActive(avant)?.key === 'cascade' ? avant.pendingCascade : null;

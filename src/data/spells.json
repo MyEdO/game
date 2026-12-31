@@ -10288,14 +10288,12 @@
     "damage": 12,
     "impactDiffere": {
       "rounds": 1,
-      "tests": [
-        {
-          "skill": {
-            "id": "perception"
-          },
-          "difficulty": "accessible"
-        }
-      ],
+      "test": {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "accessible"
+      },
       "metresParDR": {
         "bonusOf": "initiative"
       },
@@ -10370,19 +10368,19 @@
         "cn": 18,
         "impactDiffere": {
           "rounds": 1,
-          "tests": [
-            {
-              "characteristic": "capacite-de-tir",
-              "difficulty": "tresDifficile"
-            },
-            {
-              "skill": {
-                "id": "savoir",
-                "spec": "astronomie"
-              },
-              "difficulty": "accessible"
-            }
-          ],
+          "test": {
+            "characteristic": "capacite-de-tir",
+            "difficulty": "tresDifficile",
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "astronomie"
+                },
+                "difficulty": "accessible"
+              }
+            ]
+          },
           "metresParDR": {
             "bonusOf": "force-mentale"
           },
@@ -30049,14 +30047,12 @@
               },
               {
                 "op": "testDAgir",
-                "tests": [
-                  {
-                    "skill": {
-                      "id": "calme"
-                    },
-                    "difficulty": "intermediaire"
-                  }
-                ],
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire"
+                },
                 "echec": [
                   {
                     "op": "loseTurn",
@@ -54730,21 +54726,21 @@
                   },
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "athletisme"
-                        },
-                        "difficulty": "difficile"
+                    "test": {
+                      "skill": {
+                        "id": "athletisme"
                       },
-                      {
-                        "skill": {
-                          "id": "representation",
-                          "spec": "danser"
-                        },
-                        "difficulty": "intermediaire"
-                      }
-                    ],
+                      "difficulty": "difficile",
+                      "ou": [
+                        {
+                          "skill": {
+                            "id": "representation",
+                            "spec": "danser"
+                          },
+                          "difficulty": "intermediaire"
+                        }
+                      ]
+                    },
                     "echec": [
                       {
                         "op": "loseTurn"
@@ -54838,12 +54834,10 @@
                       "ops": [
                         {
                           "op": "testDAgir",
-                          "tests": [
-                            {
-                              "characteristic": "force-mentale",
-                              "difficulty": "intermediaire"
-                            }
-                          ],
+                          "test": {
+                            "characteristic": "force-mentale",
+                            "difficulty": "intermediaire"
+                          },
                           "echec": [
                             {
                               "op": "loseTurn",
@@ -72190,14 +72184,12 @@
               },
               {
                 "op": "testDAgir",
-                "tests": [
-                  {
-                    "skill": {
-                      "id": "calme"
-                    },
-                    "difficulty": "intermediaire"
-                  }
-                ],
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire"
+                },
                 "echec": [
                   {
                     "op": "loseTurn",
@@ -88401,14 +88393,12 @@
                 "ops": [
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "athletisme"
-                        },
-                        "difficulty": "tresDifficile"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "difficulty": "tresDifficile"
+                    },
                     "echec": [
                       {
                         "op": "loseTurn"
@@ -109802,14 +109792,12 @@
                 "ops": [
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "calme"
-                        },
-                        "difficulty": "tresDifficile"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "tresDifficile"
+                    },
                     "echec": [
                       {
                         "op": "loseTurn"
@@ -110890,14 +110878,12 @@
             },
             {
               "op": "testDAgir",
-              "tests": [
-                {
-                  "skill": {
-                    "id": "calme"
-                  },
-                  "difficulty": "complexe"
-                }
-              ],
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "complexe"
+              },
               "contre": "lunLAutre"
             }
           ]

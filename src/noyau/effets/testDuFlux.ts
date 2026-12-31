@@ -1,6 +1,5 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -49,21 +48,10 @@ import { entreeDuJetCache } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
 import { deDeReactionAuStatut, deDuCapricieux } from '../../data/schemas/catalogue/social';
 import { lignesDuStatut, reactionAuStatutActive } from './feuille';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { soutiensPossibles } from './testEtendu';
 import { adjacentAuMeneur, effectifDuFlow } from './environnement';
 import { comptePorteursDeSuite, confierLaSuite } from './suites';
-
-/** Une voie d'un Test de flux : le sujet complet de son jet, et sa Difficulté propre s'il en a une. */
-export type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
-
-/** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
- *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` de ses régions (`MondeEnLecture.savoirs`), chacune
- *  le sujet complet de son jet, à sa Difficulté quand elle en déclare une. EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
-export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): VoieDeFlux[] {
-  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic, difficulty }) => (duTrajet
-    ? savoirs.map((savoir) => ({ skill: { id: garanti(skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir }, characteristic: undefined }))
-    : [{ skill, characteristic }]).map((voie) => (difficulty ? { ...voie, difficulty } : voie)))];
-}
 
 /** Les lignes du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
  *  case éclairée pour lui (`eclairagePourLePorteur`), la cible est dans le noir, à la rangée en vigueur. CRB 024 l.31 ; LSS 38 l.43 */

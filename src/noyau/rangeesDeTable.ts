@@ -15,11 +15,12 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
-import { MAIN_RENDUE, jouerFlowEntier } from './effets/marche';
-import { applyEffects, runFlow } from './effets/effets';
+import { MAIN_RENDUE } from './effets/marche';
 import { applyLeafOps } from './effets/ops';
+import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
+import type { PorteurDuFlow } from './pendings/dialogue';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 
 /** L'enjeu du tirage sur la table `tableId` (`stake`) : son texte et la règle dont la table est l'outil.
@@ -52,6 +53,7 @@ export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string };
 export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string): Applique {
   if (!heros.length) return [];
   const source = ev.id ? { source: ev.id } : {};
+  const avant = comptePorteursDeSuite(get());
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
     label: ev.label, referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
   });
@@ -63,10 +65,14 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
     set(touchActors(get()));
   }
   const consequence = consequenceDeLaRangee(ev, get().catalogue);
-  for (const h of heros) {
-    if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
-    if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: h.id, ...source }));
-  }
-  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: porteur.referent, ...source, pourSaCompagnie: true }));
+  const label = ev.label ? { label: ev.label } : {};
+  const jouer = (flow: Flow, duFlow: PorteurDuFlow) => ({ verbe: 'reprendreFlow' as const, flow, porteur: { ...duFlow, ...source }, ...label });
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [
+    ...heros.flatMap(({ id: heroId }) => [
+      ...(bete === undefined && reste.length ? [jouer({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [...reste], ...label } }, { heroId })] : []),
+      ...(consequence && porteur === 'chaqueHeros' ? [jouer(consequence, { heroId })] : []),
+    ]),
+    ...(consequence && porteur !== 'chaqueHeros' ? [jouer(consequence, { heroId: porteur.referent, pourSaCompagnie: true })] : []),
+  ]);
   return sortie;
 }

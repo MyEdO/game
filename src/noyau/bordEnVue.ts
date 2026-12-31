@@ -39,10 +39,9 @@ const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coq
 /** Ce que demande et rapporte une Activité : son Test, ou, celle dont le total des DR fixe un pourcentage de la mise, ce
  *  total et ses paliers. MDG 80 l.11-29 */
 const testDeLActivite = (def: ActivityDef, cat: Catalogue) => {
-  const [test] = def.tests ?? [];
   const opportunite = def.resolver === 'opportunityTrade' ? commerceDOpportunite(cat) : undefined;
   return {
-    test: test?.skill && test.difficulty && { competence: refLabel('skills', test.skill, undefined, cat), difficulte: test.difficulty },
+    test: def.test?.skill && { competence: refLabel('skills', def.test.skill, undefined, cat), difficulte: def.test.difficulty },
     etendu: opportunite && {
       drCible: opportunite.drCible, tentatives: opportunite.tentativesMax,
       paliers: [...opportunite.issues].sort((a, b) => b.pct - a.pct).map((o) => ({ reussite: o.on === 'reussite', ecart: o.drSupplementaireMin ?? o.manquantMin ?? null, pct: o.pct })),

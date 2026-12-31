@@ -110,7 +110,7 @@ function poserLesCartographes(parEtape: { drPerStage: number } | { reussiteParEt
     'profils-de-voyage.json': fond['profils-de-voyage.json'].map(({ activites: _fermees, ...profil }) => profil),
     'activities.json': [...fond['activities.json'], {
       id: CARTES_DE_FIXTURE, type: 'activities', label: 'Cartes de fixture', icon: 'navigation/campagne', contexts: ['voyage'], source: LIVRE_DE_LA_CARTE.carte.source,
-      tests: [{ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' }],
+      test: { skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' },
       extended: { ...parEtape, acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] }, stageOutcome: 'mapMade',
     }],
   }));

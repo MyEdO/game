@@ -153,7 +153,8 @@ import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEch
 import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
 import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet, messageOpHorsDeSaCible, jouerLaFeuille, jouerSurLesCibles, infligerLaPrivation } from './feuille';
-import { ouvrirEtConfier, voiesDuTestDeFlux, jouerLeTestSecret } from './testDuFlux';
+import { ouvrirEtConfier, jouerLeTestSecret } from './testDuFlux';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow } from './flux';
 import { makeEffectEnv, ecrireLeDrapeau, choisirHeros } from './environnement';
 import {
@@ -518,16 +519,9 @@ export function jouerLaBranche(get: Get, set: SetFn, meta: Pick<CascadeStepMeta,
  *  suite de son porteur (`confierLaSuite`). HEPG 49 l.45 */
 export function jouerLaBrancheDeChacun(get: Get, set: SetFn, branches: readonly { heroId: string; flow: Flow }[], { flowLabel: label, flowPorteur, issue }: CascadeStepMeta): void {
   const { pourSaCompagnie: _seul, ...commun } = flowPorteur ?? { heroId: '' };
-  branches.some(({ heroId, flow }, i) => {
-    const avant = comptePorteursDeSuite(get());
-    const rendue = runFlow(get, set, flow, label, { ...commun, heroId }, issue) === MAIN_RENDUE;
-    if (!rendue && comptePorteursDeSuite(get()) <= avant) return false;
-    confierLaSuite(set, branches.slice(i + 1).map((b) => ({
-      verbe: 'reprendreFlow' as const, flow: b.flow, porteur: { ...commun, heroId: b.heroId },
-      ...(label !== undefined ? { label } : {}), ...(issue !== undefined ? { issue } : {}),
-    })));
-    return true;
-  });
+  jouerLesClotures(get, set, branches.map(({ heroId, flow }) => ({
+    verbe: 'reprendreFlow', flow, porteur: { ...commun, heroId }, ...(label !== undefined ? { label } : {}), ...(issue !== undefined ? { issue } : {}),
+  })));
 }
 
 /** La raison du refus d'un effet qui tient le Flow `flow` (`tientLeFlow`), parmi les étapes que rien ne garde. */
@@ -639,8 +633,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'endDialogue' }),
     refusDOuverture: (_e, s) => (s.dialogue ? null : { motif: 'aucunDialogue' }),
     apply: (_e, env) => {
-      if (env.get().dialogue) env.get().avancerLeTemps(TIME_COST.dialogue); // clôture d'une conversation ≈ dialogue min
+      if (!env.get().dialogue) return;
       env.set({ dialogue: null });
+      jouerFlowEntier(env.get().avancerLeTemps(TIME_COST.dialogue));
     },
   },
   setFlag: {
@@ -1257,7 +1252,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const target = e.phase !== undefined
         ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
         : (e.heure ?? 0) * 60 + (e.minute ?? 0);
-      s.avancerLeTemps(minutesUntilNext(s.gameTime, target));
+      jouerFlowEntier(s.avancerLeTemps(minutesUntilNext(s.gameTime, target)));
     },
   },
   delayedEffect: {

@@ -432,6 +432,27 @@ export function designeUneVoie(v: { skill?: unknown; characteristic?: unknown },
   if (v.skill && v.characteristic) ctx.addIssue({ code: 'custom', path: ['characteristic'], message: 'Test « de X ou de Y » : chaque voie nomme sa Compétence OU sa Caractéristique, jamais les deux.' });
 }
 
+/** Une voie d'un Test « de X ou de Y » : ce que toute voie nomme. */
+function nommeSaVoie(v: { skill?: unknown; characteristic?: unknown }, ctx: z.RefinementCtx): void {
+  nommerCeQueTesteLeJet(v, ctx);
+  designeUneVoie(v, ctx);
+}
+
+/** Une voie d'un Test au choix (`testAuChoixSchema`) : un sujet, à sa Difficulté propre ou, sans elle, à celle du Test. */
+export const voieAuChoixSchema = nommerChamps(z.strictObject(jetSchema.shape).superRefine(nommeSaVoie), metaDesChamps(jetSchema, { exigees: true }));
+const voiesAuChoix = { ou: z.array(voieAuChoixSchema).min(1).optional() };
+
+/** Un sujet au choix, à la Difficulté que son porteur fixe. HEPG 51 l.81-99 */
+export const sujetAuChoixSchema = nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, ...voiesAuChoix })
+  .superRefine((v, ctx) => (v.ou ? nommeSaVoie : nommerCeQueTesteLeJet)(v, ctx)), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), ou: { label: 'ou un Test de' } });
+
+/** Un Test au choix : son sujet à sa Difficulté, puis ses autres voies (`ou`), que déplie `voiesDuTestAuChoix` (`engine/voiesDuTest.ts`).
+ *  LDB 12 l.195 ; LDB 23 l.207 ; AA 85 l.48 */
+export const testAuChoixSchema = nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, difficulty: difficultySchema, ...voiesAuChoix }).superRefine(nommeSaVoie), {
+  ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' }, ou: { label: 'ou un Test de' },
+});
+export type TestAuChoix = z.output<typeof testAuChoixSchema>;
+
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
  *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
  *  (`MondeEnLecture.savoirs`). EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
@@ -439,8 +460,7 @@ export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
   duTrajet: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
-  nommerCeQueTesteLeJet(v, ctx);
-  designeUneVoie(v, ctx);
+  nommeSaVoie(v, ctx);
   if (v.duTrajet && (v.skill === undefined || v.skill.spec !== undefined || v.characteristic !== undefined))
     ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le trajet spécialise.' });
 }), { ...metaDesChamps(jetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });

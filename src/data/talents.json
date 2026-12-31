@@ -18312,14 +18312,12 @@
                           "ops": [
                             {
                               "op": "testDAgir",
-                              "tests": [
-                                {
-                                  "skill": {
-                                    "id": "calme"
-                                  },
-                                  "difficulty": "difficile"
-                                }
-                              ],
+                              "test": {
+                                "skill": {
+                                  "id": "calme"
+                                },
+                                "difficulty": "difficile"
+                              },
                               "contre": "auteur",
                               "echec": [
                                 {

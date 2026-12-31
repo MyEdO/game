@@ -157,7 +157,8 @@ import type { Cloture } from '../pendings/cloture';
 import type { RepartitionEnCours } from '../pendings/butin';
 import { battleRng } from '../battleRng';
 import { flowMuet, humanizeFlow } from '../codex/mots/flux';
-import { openSkillTest, voiesDuTestDeFlux } from '../effets/testDuFlux';
+import { openSkillTest } from '../effets/testDuFlux';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { applyLeafOps, porterOpsCtx, ctxRepris, lierLaSuite, desDeLaGrappe, groupeDe, apresLesOpsDuMonde } from '../effets/ops';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { jouerLesClotures, confierLaSuite, comptePorteursDeSuite } from '../effets/suites';
@@ -535,7 +536,7 @@ type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
 function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: WhenHolds, battle: BattleState | null, cat: Catalogue, autres: readonly Combatant[] = []) {
   return {
     groupe: autres.length ? { membres: [c, ...autres], sansSoutien: true as const } : groupeDUnSeul(c),
-    test: voiesDuTestDeFlux(ft, []).map((voie) => {
+    test: voiesDuTestDeFlux(ft).map((voie) => {
       const test = { ...ft, ...voie };
       return { test, difficulty: () => resoudreFlowTest(test, { cc, sujet: c, catalogue: cat }).difficulty, surLaCible: elanDuTestDeCombat(c, test, cat) };
     }),

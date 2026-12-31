@@ -12,7 +12,6 @@ import { modificateursDesAvantages } from '../entreprises';
 import { memeVille } from '../../engine/factions';
 import type { ModLine } from '../../engine/combat';
 import type { RaisonDuRefus } from '../../engine/journal';
-import type { TestDOption } from '../../data/schemas/defs/regles/activities';
 import type { Combatant, LigneDeDR } from '../../engine/types';
 import { sommeDesModificateursDR } from '../../engine/types';
 import { actorStatus } from '../../engine/social';
@@ -38,10 +37,10 @@ export function modificateursDeLActivite(s: EtatDInterlude, heroId: string, acti
 }
 
 /** L'Activité `def` telle que la période la laisse au héros `heroId` : sans son malus de Classe quand un modificateur l'en
- *  dispense (`sansMalusDeClasse`), et ses Tests à la Difficulté de sa geôle (`tarifDeLEvasion`). DSLF 060 l.37 ; DSLF 095 l.9-13 */
+ *  dispense (`sansMalusDeClasse`), et son Test à la Difficulté de sa geôle (`tarifDeLEvasion`). DSLF 060 l.37 ; DSLF 095 l.9-13 */
 export const activiteALaPeriode = (s: EtatDInterlude, heroId: string, def: ActivityDef): ActivityDef => {
   const { difficulty } = tarifDeLEvasion(s, heroId, def) ?? {};
-  const ici: ActivityDef = def.flow || !difficulty ? def : { ...def, tests: def.tests?.map((o: TestDOption): TestDOption => ({ ...o, difficulty })) };
+  const ici: ActivityDef = def.flow || !difficulty ? def : { ...def, test: def.test && { ...def.test, difficulty, ou: def.test.ou?.map(({ difficulty: _, ...sujet }) => sujet) } };
   return modificateursDeLActivite(s, heroId, def.id).some((m) => m.sansMalusDeClasse) ? sansMalusDeClasse(ici) : ici;
 };
 

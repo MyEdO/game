@@ -285,6 +285,7 @@ function assembler() {
     landMarketFlow.clotures,
     lienDeLaBete.clotures,
     medicFlow.clotures,
+    merchantFlow.clotures,
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,

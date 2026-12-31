@@ -8,7 +8,7 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  *
- * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
+ * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Test, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `price` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
  * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
@@ -23,7 +23,7 @@ import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
 import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { prixDActiviteSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
-import { testFixeSchema } from '../../grammaire/mecanique/tests';
+import { testAuChoixSchema, voieAuChoixSchema, type TestAuChoix } from '../../grammaire/mecanique/tests';
 import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
 import { activiteEnGeoleSchema, evasionSchema } from '../../grammaire/geole';
 import { refuserLAccesMuet } from '../../grammaire/acces';
@@ -37,14 +37,6 @@ import { voieDeGroupeSchema } from '../../grammaire/dressage';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema } from '../../grammaire/ouvrage';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
-
-type TestFixe = z.output<typeof testFixeSchema>;
-/** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */
-export type TestDOption = TestFixe & (
-  | { skill: NonNullable<TestFixe['skill']>; characteristic?: undefined }
-  | { skill?: undefined; characteristic: NonNullable<TestFixe['characteristic']> }
-);
-const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun'] as const;
@@ -93,12 +85,13 @@ const doc = document(
     service: ref('serviceDeLieu').optional(),
     /** LDB 23 l.213, l.238 ; CRB 048 l.129, l.210 */
     designe: z.array(natureDeCibleSchema).min(1).optional(),
-    /** Tests AU CHOIX (LDB 23 l.207 ; AA 85 l.48), chacun avec sa Difficulté. */
-    tests: z.array(testFixeSchema).min(1).optional(),
+    /** LDB 23 l.207 ; AA 85 l.48 */
+    test: testAuChoixSchema.optional(),
     /** Difficulté du Test dont la donnée ne nomme pas le sujet (`freeSkill`, résolveur qui le dérive
      *  du héros) ; une option porte la sienne dans son `test`. */
     difficulty: difficultySchema.optional(),
-    combined: z.boolean().optional(),
+    /** Le Test que le même jet confronte aussi, à toute voie. ADE II 28 l.19 ; LDB 12 l.202-206 */
+    combined: voieAuChoixSchema.optional(),
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
     /** LDB 12 l.170-185 */
@@ -219,11 +212,11 @@ const doc = document(
     },
     service: { label: 'Service où elle se mène', hint: 'Lieu de la ville où l’interlude montre l’Activité ; absent = aucun en particulier' },
     designe: { label: 'Cible à désigner', hint: 'Les natures de cible parmi lesquelles le héros désigne celle de l’Activité ; ses effets « à désigner » la reçoivent' },
-    tests: { label: 'Tests au choix', hint: 'Le Test que tente l’acteur, au choix parmi ceux-ci, chacun avec sa Difficulté' },
+    test: { label: 'Test', hint: 'Le Test que tente l’acteur, sur la voie de son choix' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test dont la Compétence est libre ou dérivée du héros' },
     combined: {
       label: 'Test combiné',
-      hint: 'UN jet confronté aux deux premiers Tests listés ; réussi seulement si les deux cibles sont atteintes',
+      hint: 'Le second Test que le même jet confronte ; réussi seulement si les deux cibles sont atteintes',
     },
     freeSkill: {
       label: 'Compétence libre',
@@ -327,10 +320,10 @@ const doc = document(
   {
     exiges: ['source', 'icon'],
     espace: { marqueurs: ['sceneKind'] },
-    variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
+    variantes: ['test', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; prixParMarin?: object; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; prixParMarin?: object; sceneKind?: string; test?: TestAuChoix; combined?: unknown; variants?: { test?: TestAuChoix; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
@@ -341,7 +334,7 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
         }
         if (a.resolver === 'shipMaintenance') {
-          if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });
+          if (!a.test) ctx.addIssue({ code: 'custom', path: ['test'], message: `${a.id} : l’Entretien du navire exige un Test` });
           if (a.contexts.length !== 1 || !a.contexts.includes('mer')) {
             ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : l’Entretien du navire relève du contexte mer` });
           }
@@ -353,11 +346,11 @@ const doc = document(
         if (a.resolver === 'crewTraining' && !a.difficulty) {
           ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : le Test de la Compétence enseignée exige sa Difficulté.` });
         }
-        if (a.resolver === 'crewTraining' && !a.tests?.[0]?.skill) {
-          ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’instructeur de l’équipage passe le Test d’une Compétence.` });
+        if (a.resolver === 'crewTraining' && !a.test?.skill) {
+          ctx.addIssue({ code: 'custom', path: ['test'], message: `${a.id} : l’instructeur de l’équipage passe le Test d’une Compétence.` });
         }
         if ((v as { ouvrage?: object }).ouvrage) {
-          if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
+          if (!a.test) ctx.addIssue({ code: 'custom', path: ['test'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
           if (a.resolver) ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un ouvrage n’a pas de résolveur.` });
           if (a.contexts.length !== 1 || !a.contexts.includes('interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
         }
@@ -365,13 +358,10 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['designe'], message: `${a.id} : les natures de cible (« designe ») sont requises par un effet « à désigner » ou par la dissension, et leur sont réservées.` });
         }
         const variantes = a.variants ?? [];
-        if (a.resolver !== 'crewTraining' && (a.tests || variantes.some((x) => x.tests)) && a.difficulty) {
-          ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : la Difficulté d’un Test au choix vit dans chacun de ses Tests (\`tests[].difficulty\`), pas à l’Activité` });
+        if (a.resolver !== 'crewTraining' && (a.test || variantes.some((x) => x.test)) && a.difficulty) {
+          ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : la Difficulté du Test vit au Test (\`test.difficulty\`), pas à l’Activité` });
         }
-        [{ tests: a.tests, chemin: [] as (string | number)[] }, ...variantes.map((x, k) => ({ tests: x.tests, chemin: ['variants', k] }))].forEach(({ tests, chemin }) => (tests ?? []).forEach((o, i) => {
-          if (o.skill && o.characteristic)
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'tests', i, 'characteristic'], message: `${a.id} : un Test au choix nomme une Compétence OU une Caractéristique, pas les deux` });
-        }));
+        if (a.combined && !a.test) ctx.addIssue({ code: 'custom', path: ['combined'], message: `${a.id} : un Test combiné double le Test de l’Activité.` });
         if (a.contexts.some((c) => c !== 'interlude')) (a.issues ?? []).forEach((b, i) => (b.ops ?? []).forEach((o, j) => {
           if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['issues', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
         }));
@@ -404,11 +394,8 @@ const doc = document(
         if (offre.temps === undefined) ctx.addIssue({ code: 'custom', path: ['temps'], message: `${a.id} : une entrée d’offre dit les Activités qu’elle coûte (« temps.activites »).` });
         for (const cle of Object.keys(offre)) if (!ADMIS_A_L_OFFRE.has(cle)) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » appartient à l’entrée à résolveur ; une entrée d’offre se joue par son enchaînement.` });
         refuserLAccesMuet(offre, ctx, 'une Activité');
-      }).refine((e): e is { tests?: TestDOption[] } => {
-        const { tests, variants = [] } = e as { tests?: TestFixe[]; variants?: { tests?: TestFixe[] }[] };
-        return [tests, ...variants.map((x) => x.tests)].every((liste) => (liste ?? []).every(designeSaVoie));
-      }, { path: ['tests'], error: 'un Test au choix nomme sa Compétence ou sa Caractéristique.', when: (p) => p.issues.length === 0 })
-        .refine((e): e is { tests?: TestDOption[] } & (EntreeAResolveur | EntreeDOffre) => Reflect.get(e, 'flow') === undefined || Reflect.get(e, 'temps') !== undefined, { path: ['temps'], error: 'une entrée d’offre dit les Activités qu’elle coûte.', when: (p) => p.issues.length === 0 }),
+      })
+        .refine((e): e is EntreeAResolveur | EntreeDOffre => Reflect.get(e, 'flow') === undefined || Reflect.get(e, 'temps') !== undefined, { path: ['temps'], error: 'une entrée d’offre dit les Activités qu’elle coûte.', when: (p) => p.issues.length === 0 }),
   },
 );
 

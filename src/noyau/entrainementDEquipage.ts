@@ -92,10 +92,10 @@ export function ouvrirLaFormation(get: Get, set: Set, hero: Combatant, def: Acti
 /** L'étape d'un des deux Tests de la formation : le Commandement, puis la Compétence enseignée. MDG 80 l.33 */
 function testDeLaFormation(get: Get, hero: Combatant, def: ActivityDef, kind: 'merFormationCommandement' | 'merFormationCompetence', formation: FormationDEquipage) {
   const { catalogue } = get();
-  const [commandement] = garanti(def.tests, def.id, 'Test de l’Entraînement');
+  const commandement = garanti(def.test, def.id, 'Test de l’Entraînement');
   const { competence } = formation;
   const { test, difficulty } = kind === 'merFormationCommandement'
-    ? { test: { skill: garanti(commandement.skill, def.id, 'Compétence de l’instructeur') }, difficulty: garanti(commandement.difficulty, def.id, 'Difficulté de l’instructeur') }
+    ? { test: { skill: garanti(commandement.skill, def.id, 'Compétence de l’instructeur') }, difficulty: commandement.difficulty }
     : { test: { skill: competence }, difficulty: garanti(def.difficulty, def.id, 'Difficulté de la Compétence enseignée') };
   return garanti(monoStep({
     id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: def.icon, difficulty,

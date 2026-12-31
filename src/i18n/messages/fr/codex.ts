@@ -3057,6 +3057,7 @@ export const codex = {
   'codex.fiche.activites': 'Activités',
   'codex.fiche.activitesRequises': 'Activités',
   'codex.fiche.testsAuChoix': 'Tests au choix',
+  'codex.fiche.testCombine': 'Combiné avec',
   'codex.fiche.testEtendu': 'Test étendu',
   'codex.fiche.reussiteParEtape': 'une réussite à chaque Étape',
   'codex.fiche.drEtape': '{drPerStage} DR / Étape',
