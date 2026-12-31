@@ -49,7 +49,7 @@ const partie = [...monde, 'citeDeScene.css', 'guide.css', 'niveauDeScene.css', '
 const ancien = (...feuilles) => feuilles.map((f) => `../ancien/${f}.css`);
 const pieces = importees(join(KIT, '../ancien/ancien.css')).map((f) => `../ancien/${f}`);
 const cadres = [...pieces, page, ...ancien('page'), 'ecran.css', ...ancien('ecran'), pions, ...ancien('pions'), 'tour.css', ...ancien('tour')];
-const comptoir = [...cadres, ...ancien('lieu', 'scene', 'paysage', 'dossier', 'carnet', 'heros', 'parcours', 'cote', 'colonie', 'themes/gestion')];
+const comptoir = [...cadres, ...ancien('lieu', 'scene', 'paysage', 'dossier', 'heros', 'parcours', 'cote', 'colonie', 'themes/gestion')];
 const THEMES = {
   campagne: [...plateau, ...partie],
   compendium: [...plateau, ...monde],
