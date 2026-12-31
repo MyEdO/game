@@ -62,7 +62,7 @@ const extenues = () => stacks(laBete(), COND.extenue);
 const etats = () => laBete().conditions.map((c) => c.id);
 const registre = () => banc.getState().possessions.find((p) => p.uid === BETE) as Possession & { nature: 'bete' };
 const incident = (id: string, levee?: true): EntreeDuJournal =>
-  entreeDeDonnee({ category: 'incidentsMonture', id }, { nature: 'sequelleDeMonte', animal: possessionLabel(registre(), banc.getState().catalogue) as never, ...(levee ? { levee } : {}) });
+  entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'sequelleDeMonte', animal: possessionLabel(registre(), banc.getState().catalogue) as never, ...(levee ? { levee } : {}) });
 
 /** L'étape `step` jouée avec son issue : ce qu'elle applique et les étapes de selle qu'elle insère. */
 function jouer(step: CascadeStep, champs: Partial<CascadeStep>) {
@@ -135,7 +135,7 @@ describe('le tirage des Incidents de monte (EDOC 043 l.13-39)', () => {
 
   it('la Sangle déjà cassée pèse −20 sur le Test de Chevaucher suivant (EDOC 043 l.39)', () => {
     const { insert: [chute] } = tirer(ouvrirLeTirage(monture('cheval-de-monte', 'sangle-cassee')), 'perte-d-un-fer');
-    expect(chute.mods).toEqual([expect.objectContaining({ value: -20, ref: { category: 'incidentsMonture', id: 'sangle-cassee' } })]);
+    expect(chute.mods).toEqual([expect.objectContaining({ value: -20, ref: { category: 'effectTableRows', id: 'sangle-cassee' } })]);
   });
 
   it('au cœur 5e, le même malus passe au DR (CRB 116 l.17-19)', () => {

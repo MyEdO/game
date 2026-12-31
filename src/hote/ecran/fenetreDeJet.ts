@@ -37,6 +37,7 @@ import {
   humanizeRefus,
   offresDuLot,
   chancesDeLaLigne,
+  poursuiteEnVue,
 } from '../../noyau/index';
 import type {
   BatailleEnVue,
@@ -437,6 +438,12 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (mer?.kind === 'poursuite') {
     return [{ ...jauge('poursuite/mer', mer.label, [Math.max(0, mer.distance), mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')],
       ...(MANCHE_EN_MER.has(etapeEnCours(etat)?.kind ?? '') ? {} : { horsManche: true as const }) } }];
+  }
+  const auGuet = poursuiteEnVue(etat);
+  if (auGuet) {
+    const { bande, proie, fuit, distance, echappement } = auGuet;
+    const autre = fuit ? bande.nom : proie.nom;
+    return [{ ...jauge('poursuite/mer', autre, [Math.max(0, distance), echappement]), course: { role: t(fuit ? 'pursuit.poursuivant' : 'pursuit.proie'), nom: autre, issues: fuit ? [t('pursuit.abordage'), t('pursuit.semes')] : [t('pursuit.rejointe'), t('pursuit.echappee')] } }];
   }
   const enPoints = courseEnPointsOf(etat);
   if (enPoints) return ecartsDesPoursuivis(etat, enPoints);

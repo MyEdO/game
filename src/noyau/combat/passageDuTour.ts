@@ -61,6 +61,7 @@ import { arriveesDues } from './crochets';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { impactsDus } from './impacts';
 import { collectHeroRoundEndUpkeep } from './roundHooks';
+import { etapesDesProlongations } from './prolongations';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
 import { openSequence } from '../rollSeam';
 
@@ -368,7 +369,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   if (battle.domainCasts?.length) battle.domainCasts = undefined;
   // Zones persistantes (L11) : leur durée ; les zones épuisées se dissipent (fumée, Mur de feu…).
   if (battle.zones?.length) {
-    const d = decayZones(zonesEnJeu({ battle }), get().gameTime);
+    const d = decayZones(zonesEnJeu({ battle }), get().gameTime, catalogue);
     const finies = changerLesZones(get, set, d.zones);
     accorderLesSols(get, set, d.finies, d.sols);
     const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [...d.journal, ...finies].map((e) => ev('information', e)));
@@ -486,6 +487,9 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
     // `deferInteractiveTest`. LDB 16 l.68-78
     steps.push(...collectHeroRoundEndUpkeep(get, c));
   }
+  const { etapes, journal } = etapesDesProlongations(get, set, get().gameTime);
+  journaliser(get, set, journal, 'etat');
+  steps.push(...etapes);
   // Psychologie du Round qui se CLÔT (le franchissement a déjà incrémenté `round`). LDB 21 l.19, l.25, l.39
   steps.push(...combatPsychBands(get().catalogue)(passeDePsy(get, set, collectRoundEndPsych, battle.round - 1)));
   // Séquence d'accueil : celle en vol, quel que soit son `purpose` (doctrine de `revealPurpose`), jamais parquée.

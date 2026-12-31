@@ -11,7 +11,7 @@
  *                     l'inférieur ({parTranche, of:{times:{of:{blessuresMax}, factor}}}) l.33-35
  *   `criticals`       `shipCritical` `aleatoire`, `equipageEpargne`                    l.33-35, l.49-51
  *
- * Un palier dont les quatre valent 0 n'a pas de `consequence`. Les rangées `rien` (MDG 15 l.201, l.254)
+ * Un palier dont les quatre valent 0 n'a pas de `consequence`. Les rangées `rien` (MDG 79 l.95, l.174)
  * n'ont pas de suite mécanique.
  *
  * Entrée : src/data/sea-events.json.
@@ -20,10 +20,11 @@
  * genre `rien`. Un champ hors de la forme attendue ou un document non canonique sont un ARRÊT nominatif
  * (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -68,7 +69,7 @@ function reecrirePalier(p, consequence) {
   }
 }
 
-const brut = readFileSync(SEA, 'utf8');
+const brut = documentOuVide(SEA);
 const sea = JSON.parse(brut);
 let gestes = 0;
 if (brut !== serializeDataset(sea)) arrets.push('sea-events.json : forme non canonique');

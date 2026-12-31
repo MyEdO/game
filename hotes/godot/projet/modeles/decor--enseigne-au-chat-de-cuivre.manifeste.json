@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "enseigne-au-chat-de-cuivre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    }
+  ],
+  "glb": {
+    "sha256": "ee72aaf84c94da9413f029b253c3c94d535a4271c023c618261fa13a76c5bac0",
+    "octets": 77456
+  }
+}

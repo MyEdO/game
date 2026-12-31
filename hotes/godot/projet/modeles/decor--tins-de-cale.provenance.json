@@ -1,0 +1,13 @@
+{
+  "model": "decor--tins-de-cale.glb",
+  "model_sha256": "9cd86886be6e8af04a80d7e95900292a05bcd6a8c1f406a20cd603990a06a280",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

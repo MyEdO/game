@@ -16,6 +16,8 @@ import {
   DESSINS_DES_MOTIFS,
   fenetreDuJeu,
   formatMoney,
+  argentEnMots,
+  fromBrass,
   spellMoney,
   libelleDuStatut,
   type Status,
@@ -42,6 +44,7 @@ import type {
   GesteDuBrouillon,
   IdDeCouche,
   LieuDuPlan,
+  FicheDuPorteur,
   Money,
   PageDeCreation,
   PlanMisEnPage,
@@ -286,8 +289,8 @@ export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' |
  *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
  *  table d'une partie en ligne et le siège qu'il vise, le combat
- *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true };
+ *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`), le combat fini à rejouer (`offreDeRejouer`). */
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true } | { rejouerLeCombat: true };
 
 /**
  * Un geste d'un clic.
@@ -621,6 +624,15 @@ export const puceDeStatut = (id: string, statut: Status, libelle = t('codex.fich
 
 /** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.26-33 */
 export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
+
+/** Le prêt `pret` d'un porteur : ce qu'il doit encore, et au survol son créancier, l'intérêt de la prochaine échéance et les impayés. ADE3 07 l.13-29 */
+export const puceDuPret = (pret: NonNullable<FicheDuPorteur['pret']>): Puce => ({
+  ...puce('pret', t('ecran.pret'), argentEnMots(fromBrass(pret.montant)), null, pret.impayes ? 'alerte' : 'neutre'),
+  apercu: { nom: t('ecran.pret'), lignes: [
+    { nom: t('ecran.pret.creancier'), valeur: pret.creancier }, { nom: t('ecran.pret.interet'), valeur: argentEnMots(fromBrass(pret.interet)) },
+    ...(pret.impayes ? [{ nom: t('ecran.pret.impayes'), valeur: String(pret.impayes) }] : []),
+  ] },
+});
 
 /** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix ou en Faveur due. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>

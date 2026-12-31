@@ -144,43 +144,47 @@ function leverLeDeDuPlan(get: Get, set: Set, heroId: string, { cle, spec: { n, s
 }
 
 /** Le héros `heros` suit son plan (`suivreLePlan`) depuis `reprise` par le canal du noyau, sous la sélection du lieu relue à
- *  chaque état (`selectionDuLieu`), sans les objets s'il ne dépense que ses PX (`pxSeuls`), ses dés à la porte (`leverLeDeDuPlan`). Le refus de l'objet (`refusDObjet`) se dit
+ *  chaque état (`selectionDuLieu`), sans les objets s'il ne dépense que ses PX (`pxSeuls`), sans une étape de PX si `objetsSeuls`, ses dés à la porte (`leverLeDeDuPlan`). Le refus de l'objet (`refusDObjet`) se dit
  *  (`refuserGeste`) ; rien d'acheté, celui qui arrête le plan aussi. MyEdO/game#5601 ; MyEdO/game#5214 ; #7589 */
-function suivre(get: Get, set: Set, { heros, reprise, pxSeuls }: Pick<SuiteDuPlan, 'heros' | 'reprise' | 'pxSeuls'>): void {
+function suivre(get: Get, set: Set, { heros, reprise, pxSeuls }: Pick<SuiteDuPlan, 'heros' | 'reprise' | 'pxSeuls'>, objetsSeuls = false): void {
   const lancer = (jet: JetDeSource, enCours: RepriseDuPlan<RaisonDuRefus>) =>
     leverLeDeDuPlan(get, set, heros, jet, { verbe: 'suivreLePlan', heros, reprise: enCours, ...(pxSeuls && { pxSeuls }), ...(piloteIAAgit() ? { ia: true as const } : {}) });
   const selection = memoByDeps<SelectionDuJeu>();
-  const r = suivreLePlan(canalDuNoyau(get(), get, heros), heros, lancer, (a) => !(pxSeuls && a.genre === 'objet') && selection([get()], () => selectionDuLieu(get(), heros))(a), reprise);
+  const r = suivreLePlan(canalDuNoyau(get(), get, heros), heros, lancer, (a) => !(pxSeuls && a.genre === 'objet') && selection([get()], () => selectionDuLieu(get(), heros))(a), reprise, objetsSeuls);
   if (r.enAttente) return;
   const refus = r.achats.length ? r.refusDObjet : r.refus ?? r.refusDObjet;
   if (refus) refuserGeste(get, set, refus);
 }
 
-/** Le membre `membreId` suit son plan (`suivre`), sans ses objets si `pxSeuls` ; le pilote IA le confie au plan d'un autre
+/** Le membre `membreId` suit son plan (`suivre`), pour ses PX ou ses objets `seuls` ; le pilote IA le confie au plan d'un autre
  *  dont le dé attend. */
-function deleguer(get: Get, set: Set, membreId: IdDeMembre, pxSeuls?: true): void {
+function deleguer(get: Get, set: Set, membreId: IdDeMembre, seuls?: 'px' | 'objets'): void {
+  const pxSeuls = seuls === 'px' || undefined;
   const reprise: RepriseDuPlan<RaisonDuRefus> = { faces: {}, refusDObjet: null };
   if (piloteIAAgit() && get().pendingCascade?.participants.some((x) => x.meta?.planSuivi)) {
     return confierLaSuite(set, [{ verbe: 'suivreLePlan', heros: membreId, reprise, ia: true, ...(pxSeuls && { pxSeuls }) }]);
   }
   const refusDuVerbe = refusDeSuivreLePlan(get(), membreId);
   if (refusDuVerbe) return void refuserGeste(get, set, refusDuVerbe);
-  suivre(get, set, { heros: membreId, reprise, pxSeuls });
+  suivre(get, set, { heros: membreId, reprise, pxSeuls }, seuls === 'objets');
 }
 
 /** Le membre `membreId` dépense ses PX selon son plan, sans rien acheter à l'étal (`deleguer`). MyEdO/game#7875 */
-export const depenserLesPxDuPlan = (get: Get, set: Set, membreId: IdDeMembre): void => deleguer(get, set, membreId, true);
+export const depenserLesPxDuPlan = (get: Get, set: Set, membreId: IdDeMembre): void => deleguer(get, set, membreId, 'px');
 
 /** Le membre `membreId` tient-il sa bourse (`tientSaBourse`) : ses objets ne suivent que ses propres achats (`sEquiperDeSaBourse`). */
-const achetePourLui = (s: Jeu, membreId: string): true | undefined => {
+const achetePourLui = (s: Jeu, membreId: string): boolean => {
   const h = membreParId(s, membreId);
-  return (h && tientSaBourse(s, h)) || undefined;
+  return !!h && tientSaBourse(s, h);
 };
+
+/** Le membre `membreId`, sans PX à dépenser, achète les objets de son plan, sauf s'il tient sa bourse (`deleguer`). La première étape de PX d'un plan se paie toujours. */
+export const acheterLesObjetsDuPlan = (get: Get, set: Set, membreId: IdDeMembre): void => { if (!achetePourLui(get(), membreId)) deleguer(get, set, membreId, 'objets'); };
 
 /** Le verbe de la délégation (`deleguer`), sans les objets de qui tient sa bourse. `leverLeDeDuPlan` : le dé d'un plan que suit le canal d'un projet (`MachinerieDuNoyau`). */
 export function creerActionsDuPlan(get: Get, set: Set) {
   return {
-    suivreLePlanDuHeros: (membreId: IdDeMembre) => deleguer(get, set, membreId, achetePourLui(get(), membreId)),
+    suivreLePlanDuHeros: (membreId: IdDeMembre) => deleguer(get, set, membreId, achetePourLui(get(), membreId) ? 'px' : undefined),
     leverLeDeDuPlan: (heroId, jet) => garanti(leverLeDeDuPlan(get, set, heroId, jet), jet.cle, 'dé tombé d’office'),
   } satisfies FabriqueDuNoyau;
 }

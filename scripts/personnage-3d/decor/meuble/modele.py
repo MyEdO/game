@@ -16,6 +16,7 @@ import geometrie
 from geometrie import (ANGLES, CHEVILLE, COTES, CYLINDRE, HAUT, MAT, X, Y, a_la_hauteur, anneau, barre, cap, cheville,
                        clou, coque, normales, octogone, pave, planche, profilee, rond, tournee)
 from gabarit import VERSANTS
+from gestes import Gestes
 
 DECORS = ("table", "table-2x1", "chaise", "banc", "tabouret", "armoire", "bureau", "bureau-2x1", "etagere", "lit",
           "lit-double", "lits-superposes", "paillasse", "comptoir-droit", "comptoir-angle", "etabli", "etabli-2x1", "siege", "fauteuil-loge", "canape", "coiffeuse",
@@ -611,11 +612,21 @@ def lit(D, G, pieces, a):
     coussin(literie, Vector((tete + rabat, couverture.y, pose)), rabat, vy_ / 2, haut, D["RABAT"], "ecru")
 
 
-def garnir(literie, G, rangs, D):
-    """La literie d'une couchette : le matelas de jute, l'oreiller et le drap des `rangs` de la recette."""
-    for rang, K, mat in zip(rangs, (D["MATELAS"], D["OREILLER"], D["COUVERTURE"]), ("jute", "ecru", "drap")):
+def garnir(literie, G, rangs, D, a):
+    """La literie d'une couchette : le matelas de jute, l'oreiller et le drap défait des `rangs` de la recette."""
+    for rang, K, mat in zip(rangs, (D["MATELAS"], D["OREILLER"]), ("jute", "ecru")):
         c, (lx, ly, lz) = pave(G.primitives[rang])
         coussin(literie, c - HAUT * (lz / 2), lx / 2, ly / 2, lz / (1 + K["bombe"]), K, mat)
+    drap, (dx, dy, dz) = pave(G.primitives[rangs[2]])
+    pli, bord, vagues, n, k = D["DRAP"]
+    phase = a.uniform(0, 6)
+    onde = lambda u, v: pli * (math.sin(5 * u + 2.1 * v + phase) + math.sin(3.1 * v - 7 * u + 1)) / 2
+    # sa rive de tête rabattue, son pied de travers, ses deux pans qui tombent sur la litière
+    profil = [(-0.32, 0.9), (-0.5, 0.8), (-0.47, 0.35)] + [(-0.45 + 0.95 * i / n, 0.3) for i in range(n + 1)]
+    Gestes(D, {"drap": literie}, a).nappe("drap", [[(
+        drap.x + dx * (u + 0.03 * math.sin(vagues * v + 1) * (u + 0.5)), -drap.y + dy * v * 0.97,
+        drap.z + dz * h * 0.35 + onde(u * 3, v * 3) - bord * max(0.0, abs(v) - 0.42) / 0.08)
+        for v in ((j / k - 0.5) for j in range(k + 1))] for u, h in profil], (0, 0, 0.007))
 
 
 def lits_superposes(D, G, pieces, a):
@@ -635,7 +646,7 @@ def lits_superposes(D, G, pieces, a):
         for k in range(S["lattes"]):
             q = c + X * (lx * ((k + 0.5) / S["lattes"] - 0.5)) + HAUT * (lz / 2 - 0.02)
             droite(m, q - Y * (ly / 2 - epais * 0.5), q + Y * (ly / 2 - epais * 0.5), X, HAUT, 0.04, 0.01, arete)
-        garnir(pieces["literie"], G, literie, D)
+        garnir(pieces["literie"], G, literie, D, a)
     for rang in S["montants"]:
         c, (lx, ly, lz) = pave(G.primitives[rang])
         droite(m, c - HAUT * (lz / 2), c + HAUT * (lz / 2), X, Y, lx / 2, ly / 2, arete)
@@ -645,10 +656,10 @@ def lits_superposes(D, G, pieces, a):
 
 
 def paillasse(D, G, pieces, a):
-    """Une paillasse d'après `PAILLASSE` : un sac de jute, un drap, un oreiller, des brins de paille sur le pourtour
+    """Une paillasse d'après `PAILLASSE` : un sac de jute, un drap défait, un oreiller, des brins de paille sur le pourtour
     du sac."""
     P = D["PAILLASSE"]
-    garnir(pieces["literie"], G, P["literie"], D)
+    garnir(pieces["literie"], G, P["literie"], D, a)
     c, (lx, ly, lz) = pave(G.primitives[P["literie"][0]])
     _, (_, _, hz) = pave(G.primitives[P["litiere"]])
     for k in range(P["brins"]):

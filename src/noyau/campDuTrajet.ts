@@ -35,7 +35,6 @@ import {
   type StageContext,
   etatQuiFerme,
   campDu,
-  suffixeDEtape,
   etapesDuPlan,
   voyageursEnRoute,
   gibierDeLaRoute,
@@ -46,6 +45,7 @@ import {
   solderLeBilan,
   jouerLesIssuesDuBilan,
 } from './travelPostes';
+import { suffixeDEtape } from './etapesDuTrajet';
 import {
   ecrireLEtatDEtape,
   enPleineNature,
@@ -208,9 +208,9 @@ const CONVENU = 'convenu';
  *  EDOC 054 l.16 ; DSLF 116 l.5 */
 type MomentDuSupplement = NonNullable<CascadeStepMeta['momentDuSupplement']>;
 
-/** Les Activités offertes au `moment` de l'Étape `stage` du trajet `plan`. EDOC 054 l.16 ; DSLF 116 l.5 */
-const activitesEnPlus = (s: Jeu & { catalogue: Catalogue }, moment: MomentDuSupplement, plan: TrajetDEtape, stage: StageContext, prises: readonly string[] = []): ActivityDef[] =>
-  (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, plan, stage.weather, s.catalogue).filter((def) => !issueDuBilan(def)));
+/** Les Activités offertes aux `voyageurs` au `moment` de l'Étape `stage` du trajet `plan`. EDOC 054 l.16 ; DSLF 116 l.5 */
+const activitesEnPlus = (s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, moment: MomentDuSupplement, plan: TrajetDEtape, stage: StageContext, prises: readonly string[] = []): ActivityDef[] =>
+  (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, voyageurs, plan, stage.weather, s.catalogue).filter((def) => !issueDuBilan(def)));
 
 /** L'Activité que nomme la clé d'option `choix` (`cleDuPoste`). */
 const activiteDuChoix = (choix: string): string => choix.split(':')[0];
@@ -241,7 +241,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, moment:
   const { catalogue: cat } = s;
   const restants = heros.slice(choix.length).map((id) => garanti(porteurParId(s, id), id, 'héros d’une Activité de plus'));
   const [hero] = restants;
-  const offertes = activitesEnPlus(s, moment, plan, stage, choix.map(activiteDuChoix));
+  const offertes = activitesEnPlus(s, voyageurs, moment, plan, stage, choix.map(activiteDuChoix));
   const compagnons = voyageursEnRoute(s, voyageurs);
   const options: { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[] = postesOfferts(hero, gibierDeLaRoute(s, plan), offertes, compagnons, cat)
     .filter(({ poste }) => !etatQuiFerme(hero, activityById(poste.activityId, cat)!, stage))
@@ -366,7 +366,7 @@ function bandeSupplementaire(get: Get, moment: MomentDuSupplement, voyageurs: Vo
   if (!plan?.stage) return [];
   const { stage } = plan;
   const gibier = gibierDeLaRoute(s, plan);
-  const activites = activitesEnPlus(s, moment, plan, stage);
+  const activites = activitesEnPlus(s, voyageurs, moment, plan, stage);
   const compagnons = voyageursEnRoute(s, voyageurs);
   const postes = heros.flatMap((id, k) => {
     const hero = porteurParId(s, id);

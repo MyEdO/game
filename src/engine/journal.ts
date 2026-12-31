@@ -454,7 +454,7 @@ export type ApprocheDite = { issue: 'compte'; hommes: number } | { issue: 'rien'
 
 /** Un fait du tour qui se raconte. MyEdO/game#7917 */
 export type Nouvelle = Extract<FaitDuTour, { genre: 'prise' | 'issue' | 'accord' | 'defection' | 'siege-d-une-place' | 'refugies' | 'delit' | 'embuscade'
-  | 'expedition-partie' | 'expedition-rentree' | 'expedition-perdue' | 'contrat-offert' | 'chasse' }>;
+  | 'expedition-partie' | 'expedition-rentree' | 'expedition-perdue' | 'contrat-offert' | 'chasse' | 'politique' }>;
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
@@ -573,6 +573,8 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'deserteurs'; lieu: Designe; hommes: number; compagnie: Designe; neuve?: true }
   /** La faction `faction` passe au palier `palier` de son entente envers la faction `envers` (`noyau/ententes.ts`). MyEdO/game#7194 */
   | { genre: 'entente'; faction: Designe; envers: Designe; palier: Designe }
+  /** La faction `faction` prend la politique `choix` (`noyau/politiques.ts`). MyEdO/game#8011 */
+  | { genre: 'politique'; faction: Designe; choix: Designe }
   /** Ce que `par` fait de l'accord `accord` avec `envers` : `suite` ; un `fief` est le lieu `lieu`, que `par` remet (`noyau/accords.ts`). MyEdO/game#7712 */
   | ({ genre: 'accord'; accord: Designe; par: Designe; envers: Designe } & SuiteDUnAccord)
   /** Le chef `chef` du poste `poste` du lieu `lieu`, ou de la compagnie `compagnie`, passe au palier `palier` de sa loyauté (`compterLesChefs`). MyEdO/game#7711 */
@@ -601,9 +603,9 @@ export type FaitDuTour = { numero: number } & (
   | ({ genre: 'siege-d-une-place'; lieu: Designe } & SuiteDUnSiege)
 );
 
-/** Ce qui arrive à des prisonniers de guerre : pris ; leur rançon demandée ; rachetés ; échangés ; enrôlés ; fidèles aux leurs ; relâchés ; évadés, faute de gardes ou de pain ;
+/** Ce qui arrive à des prisonniers de guerre : pris ; leur rançon demandée ; rachetés ; échangés ; enrôlés ; fidèles aux leurs ; vendus ; relâchés ; évadés, faute de gardes ou de pain ;
  *  repris par les leurs ; livrés à la justice. MyEdO/game#7707 */
-export const SORTS_DES_PRISONNIERS = ['pris', 'rancon', 'rachetes', 'echanges', 'enroles', 'fideles', 'relaches', 'evades', 'affames', 'delivres', 'livres'] as const;
+export const SORTS_DES_PRISONNIERS = ['pris', 'rancon', 'rachetes', 'echanges', 'enroles', 'fideles', 'vendus', 'relaches', 'evades', 'affames', 'delivres', 'livres'] as const;
 export type SortDesPrisonniers = (typeof SORTS_DES_PRISONNIERS)[number];
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -642,6 +644,10 @@ type RefusPourLAuteur =
   | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] }
   | { motif: 'leveeFactionInconnue'; faction: string }
   | { motif: 'leveeProfilInconnu'; faction: string; profil: string }
+  | { motif: 'politiqueInconnue'; faction: string; valeur: string }
+  | { motif: 'politiqueSansRepli'; faction: string }
+  | { motif: 'politiqueCondition'; faction: string; valeur: string }
+  | { motif: 'politiqueButs'; faction: string; valeur: string; raison: RaisonDuRefus }
   | { motif: 'leveeRecrueRefusee'; faction: string; raison: RaisonDuRefus }
   | { motif: 'equipeSansPoste'; sorte: string; poste: string }
   | { motif: 'leveeRythmeNonEntier'; faction: string; rythme: number }

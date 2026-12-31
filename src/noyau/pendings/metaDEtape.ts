@@ -617,6 +617,8 @@ export interface CascadeStepMeta {
   /** Le Sort (id) que joue l'étape ; `sourceSpellId`, celui qu'elle prolonge. */
   sort?: string;
   sourceSpellId?: string;
+  /** La minute de jeu où finit le Sort que l'étape prolonge (`sortsAProlonger`). LDB 47 l.309 */
+  minute?: number;
   /** Le Domaine et le Vent où l'étape focalise. HEPG 35 l.29 ; EDOC 104 l.25 */
   domaine?: string;
   canal?: string;

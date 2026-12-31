@@ -115,20 +115,24 @@ export const metalAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catal
 export const nonMetalTypedAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number =>
   typedAPAt(c, loc, (m) => m !== 'metal', cat);
 
-/** Ce que l'armure lit de l'arme dont elle mitige le coup. */
-export type ArmeMitigee = Pick<Weapon, 'type' | 'matiere'>;
+/** Ce que l'armure lit de l'arme dont elle mitige le coup ; un type ou une matière qu'elle ne dit pas ne retient aucun PA réservé. */
+export type ArmeMitigee = Partial<Pick<Weapon, 'type' | 'matiere'>>;
 
 /** Les PA que porte un effet, ou l'op `ap` d'une aura subie. */
 type PADEffet = Pick<ActiveEffect, 'apAll' | 'apAt' | 'apContre' | 'apNonCumules'>;
 
 /** Les PA que les auras projettent sur `c` (op `ap` de `passifsProjetes`). HEPG 46 l.155 */
 const paDesAuras = (c: Pick<Combatant, 'passifsProjetes'>): PADEffet[] => (c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'ap' && typeof op.amount === 'number'
-  ? [{ ...(op.localisation ? { apAt: { [op.localisation]: op.amount } } : { apAll: op.amount }), apContre: { ...(op.attackType ? { type: op.attackType } : {}), ...(op.matiere ? { matiere: op.matiere } : {}) }, apNonCumules: op.nonCumules }] : []));
+  ? [{ ...(op.localisation ? { apAt: { [op.localisation]: op.amount } } : { apAll: op.amount }), ...(op.attackType || op.matiere ? { apContre: { ...(op.attackType ? { type: op.attackType } : {}), ...(op.matiere ? { matiere: op.matiere } : {}) } } : {}), apNonCumules: op.nonCumules }] : []));
 
 /** Les effets actifs et les auras subies dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à son type ou à sa matière (`apContre`).
  *  LDB 48 l.134 ; CRB 071 l.229 */
 export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>, attaque: ArmeMitigee | undefined): PADEffet[] =>
   [...effetsAgissants(c), ...paDesAuras(c)].filter(({ apContre: v }) => !v || (!!attaque && (v.type ?? attaque.type) === attaque.type && (v.matiere ?? attaque.matiere) === attaque.matiere));
+
+/** Les attaques auxquelles un effet de `c` réserve ses PA (`apContre`), chacune une fois. LDB 48 l.134 ; #6157 */
+export const attaquesDesPAReserves = (c: Pick<Combatant, 'activeEffects' | 'passifsProjetes'>): ArmeMitigee[] =>
+  [...new Map([...effetsAgissants(c), ...paDesAuras(c)].flatMap(({ apContre: v }) => (v ? [[`${v.type}/${v.matiere}`, v] as const] : []))).values()];
 
 /** Ce que le plus fort des effets `apNonCumules` ajoute aux PA portés à `loc` : son excédent sur eux. HEPG 42 l.49 */
 export const excedentDePA = (c: Combatant, loc: HitLocation, attaque: ArmeMitigee | undefined, cat: Catalogue): number =>

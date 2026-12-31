@@ -1,4 +1,4 @@
-import { Scene, Vector3 } from 'three';
+import { type PointLight, Scene, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { allumerLesFeux, feuxUtiles, selonSesFlammes, type Feu } from './feux';
 
@@ -22,6 +22,11 @@ describe('les feux autour de l’œil', () => {
     expect(feuxUtiles(feux, oeil, 0, false, 1).map((f) => f.part)).toEqual([1, 0.4]);
   });
 
+  it('dehors, passent les fenêtres à tout étage, après la lanterne qui pend plus loin dans la rue', () => {
+    const feux = [feu(3, true, 5, 3.5), feu(5, false)];
+    expect(feuxUtiles(feux, oeil, 0, false, 1).map((f) => f.feu.place.x)).toEqual([5, 3]);
+  });
+
   it('un lustre à neuf bougies éclaire trois fois plus qu’une chandelle', () => {
     const autour = Array.from({ length: 9 }, (_, i) => ({ place: new Vector3(0.1 * i, 1.5, 0) }));
     expect([selonSesFlammes(feu(0), autour).energie, selonSesFlammes(feu(5), autour).energie]).toEqual([3, 1]);
@@ -33,13 +38,39 @@ describe('les feux autour de l’œil', () => {
     const passer = (ms: number, x: number) => { instant.mockReturnValue(ms); feux.actualiser(new Vector3(x, 1.6, 0), new Vector3(0, 0, -1), 0, true, 0); };
     passer(10, 0);
     passer(1010, 0);
-    expect(lampes()[0]).toEqual([0, 2.5]);
+    expect(lampes()[0]).toEqual([0, 3.4]);
     passer(1050, 60);
     expect(lampes()[0][0]).toBe(0);
-    expect(lampes()[0][1]).toBeLessThan(2.5);
+    expect(lampes()[0][1]).toBeLessThan(3.4);
     passer(3000, 60);
     passer(5000, 60);
-    expect(lampes().some(([x, force]) => x === 60 && force === 2.5)).toBe(true);
+    expect(lampes().some(([x, force]) => x === 60 && force === 3.4)).toBe(true);
     instant.mockRestore();
+  });
+
+  it('mène aussi ses lampes aux feux qui paraissent autour de l’œil', () => {
+    const scene = new Scene(), autour: Feu[] = [], feux = allumerLesFeux(scene, [], () => autour);
+    const passer = () => { feux.actualiser(new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 0, true, 0); return scene.children.some((l) => l.position.x === 2); };
+    expect(passer()).toBe(false);
+    autour.push(feu(2));
+    expect(passer()).toBe(true);
+  });
+
+  it('la lampe qui porte ombre prend le plus vif des feux, et dit de la refaire quand elle s’installe', () => {
+    const scene = new Scene(), feux = allumerLesFeux(scene, [feu(0), { ...feu(3), energie: 4 }]);
+    const passer = () => feux.actualiser(new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 0, true, 0);
+    expect([passer(), passer()]).toEqual([true, false]);
+    expect(scene.children.filter((l) => l.castShadow).map((l) => l.position.x)).toEqual([3]);
+  });
+
+  it('la lampe éteinte ne redessine pas son ombre quand le monde change autour d’elle ; celle d’un feu, si', () => {
+    const ombree = (nuit: number) => {
+      const scene = new Scene(), feux = allumerLesFeux(scene, [feu(0, false)]), { shadow } = scene.children[0] as PointLight;
+      shadow.needsUpdate = false;
+      feux.actualiser(new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 0, false, nuit);
+      feux.ombrer();
+      return [shadow.autoUpdate, shadow.needsUpdate];
+    };
+    expect([ombree(0), ombree(1)]).toEqual([[false, false], [false, true]]);
   });
 });

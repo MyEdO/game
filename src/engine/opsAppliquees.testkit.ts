@@ -153,6 +153,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
   { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radiusM: 4, mod: -20, parDR: { every: 2, formule: 1 } }], attendus: () => unique({ op: 'castWard', radiusM: 6, mod: -20 }) },
+  { nom: 'inattaquable', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'inattaquable', groupes: ['mort-vivant'] }], attendus: () => unique({ op: 'inattaquable', groupes: ['mort-vivant'] }, { rounds: 3 }) },
   { nom: 'attackWardFM', ops: [{ op: 'attackWardFM', difficulty: 'accessible' }], attendus: () => unique({ op: 'attackWardFM', difficulty: 'accessible' }) },
   {
     nom: 'transform', ops: [{ op: 'transform', tag: 'forme-de-test', ops: [{ op: 'moveMod', mod: 1 }] }],

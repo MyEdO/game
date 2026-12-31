@@ -51,6 +51,7 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { nommerChamps } from '../../grammaire/meta';
 import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../../grammaire/ref';
 import { couleursSchema, porteurSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
@@ -119,7 +120,7 @@ const chargeParDiscriminant = {
   variante: ['piece', 'dessins', 'allures', 'sommet', 'cacheDuCorps', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
   embleme: ['svg', 'surLEcu'],
-  corps: ['svg', 'pointDeTete', 'sommet'],
+  corps: ['svg', 'pointDeTete', 'sommet', 'montee'],
   'corps-de-race': ['dessins', 'flancs', 'manches', 'mains', 'griffes', 'piedsNus'],
 } as const satisfies Record<Kind, readonly string[]>;
 
@@ -131,6 +132,7 @@ const requisesParDiscriminant = {
   emplacement: [],
   embleme: ['svg'],
   tete: ['svg', 'sommet'],
+  corps: ['svg', 'pointDeTete', 'sommet'],
   piece: ['categorie', 'rang'],
   variante: ['piece'],
   'corps-de-race': ['dessins', 'flancs'],
@@ -198,6 +200,22 @@ export function cleDHabille(h: HabilleDEnsemble): string {
   return JSON.stringify([h.type, h.id]);
 }
 
+/** Les couches d'une monture sous son cavalier, dans leur ordre. */
+const COUCHES_DE_LA_MONTURE = ['fond', 'tronc', 'devant'] as const;
+const couchesSchema = nommerChamps(z.strictObject({ fond: z.string(), tronc: z.string(), devant: z.string(), mors: z.tuple([pointDuPlanSchema, pointDuPlanSchema]), garrot: pointDuPlanSchema }), {
+  fond: { label: 'Couche derrière le cavalier', texte: { regime: 'technique' } },
+  tronc: { label: 'Couche du tronc', texte: { regime: 'technique' } },
+  devant: { label: 'Couche devant le cavalier', texte: { regime: 'technique' } },
+  mors: { label: 'Bouts du mors' },
+  garrot: { label: 'Garrot' },
+});
+const monteeSchema = nommerChamps(z.strictObject({ selle: z.number().positive(), ecart: z.number().positive(), face: couchesSchema, tournee: couchesSchema }), {
+  selle: { label: 'Hauteur de la selle' },
+  ecart: { label: 'Écart des jambes' },
+  face: { label: 'Vue de face' },
+  tournee: { label: 'Vue tournée' },
+});
+
 const doc = document(
   'garde-robe',
   famille,
@@ -232,6 +250,7 @@ const doc = document(
     auVisage: z.literal(true).optional(),
     pointDeTete: pointDuPlanSchema.optional(),
     sommet: z.number().optional(),
+    montee: monteeSchema.optional(),
     rang: z.number().optional(),
     dessins: z.partialRecord(partieDuCorpsSchema, z.string()).optional(),
     allures: z.partialRecord(autreAllureSchema, coupeSchema).optional(),
@@ -286,6 +305,10 @@ const doc = document(
     rase: { label: 'Rasée', hint: 'La coiffure rase les cheveux de la tête : ils ne prennent pas la couleur de cheveux du porteur' },
     auVisage: { label: 'Au visage', hint: 'La coiffure est une barbe ou une moustache : elle pousse au visage et laisse les cheveux de la tête' },
     pointDeTete: { label: 'Point de tête', hint: 'Où se tient la tête du corps dans le cadre de son dessin : à droite du centre en positif, au-dessus de la ligne du sol en négatif' },
+    montee: {
+      label: 'Sous un cavalier',
+      hint: 'La bête vue de face, puis tournée vers la droite, en trois couches : son arrière-train (fond), son corps, sa selle et ses antérieurs (tronc), son encolure et sa tête (devant), entre lesquelles s’assoit le cavalier ; où s’attachent ses rênes de chaque côté de sa bouche (mors) et où elles reposent quand aucune main ne les tient (garrot) ; la hauteur de sa selle et ce que les genoux s’écartent, à l’échelle de son dessin',
+    },
     sommet: {
       label: 'Sommet',
       hint: 'Le haut du dessin. Celui d’un corps, au-dessus de la ligne du sol en négatif : entre le haut du cadre, à −130, et le point de tête. Celui d’une tête, d’une coiffure dessinée ou du dessin de tête d’une pièce, au-dessus du centre du visage en négatif : entre le haut du cadre, à −30, et le centre du visage. La barre de vie se pose au-dessus.',
@@ -389,6 +412,13 @@ const doc = document(
               ctx.addIssue({ code: 'custom', path: ['dessins', 'epaules'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas les épaules, que couvrent les pièces portées.` });
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.monture !== undefined)
               ctx.addIssue({ code: 'custom', path: ['dessins', 'monture'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas de monture, que dessine une pièce portée.` });
+            const { montee } = e as { montee?: z.infer<typeof monteeSchema> };
+            for (const vue of montee ? (['face', 'tournee'] as const) : []) {
+              for (const couche of COUCHES_DE_LA_MONTURE) {
+                const refus = refusDeSvg(montee![vue][couche], REPERE_DE_LA_NATURE.corps);
+                if (refus) ctx.addIssue({ code: 'custom', path: ['montee', vue, couche], message: `garde-robe : la monture « ${e.id} » ${refus}.` });
+              }
+            }
             const coupes: [readonly string[], unknown][] = [[['dessins'], e.dessins], ...Object.entries(estObjet(e.allures) ? e.allures : {}).map(([allure, c]): [readonly string[], unknown] => [['allures', allure, 'dessins'], estObjet(c) ? c.dessins : undefined])];
             for (const [chemin, dessins] of coupes) {
               for (const [partie, svg] of Object.entries(estObjet(dessins) ? dessins : {}) as [PartieDuCorps, unknown][]) {

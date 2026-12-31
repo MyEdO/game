@@ -246,8 +246,9 @@ export type RowSurface = 'pv' | 'tirages';
  *  surface de rangées qu'il avait déclarée, que chaque commit de bande de la suite honore ; `arret` = l'étape où il
  *  rend la main à la fenêtre : `'vraisChoix'`, chaque vrai choix d'un siège (`cascade.jouerLaJournee`, #3534) ;
  *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042) ; `'horsOrdres'`, chaque étape
- *  qu'un siège humain tient et qu'aucun ordre ne commande (`meta.horsOrdres`, traversée commandée). */
-export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' | 'horsOrdres' };
+ *  qu'un siège humain tient et qu'aucun ordre ne commande (`meta.horsOrdres`) ; `'ordres'`, ce que commandent les ordres du
+ *  trajet au moment de l'étape : `'horsOrdres'` commandée, `'vraisChoix'` jour par jour (`traverseeCommandee`, #4173). */
+export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' | 'horsOrdres' | 'ordres' };
 
 /** Une séquence que le pilote immédiat a parquée, et qu'il reprend (`reprendreLePilote`). */
 export type SequenceDuPilote = PendingCascade & { piloteImmediat: ReprisePilote };

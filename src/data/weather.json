@@ -859,6 +859,18 @@
       "temperature": {
         "id": "intemperies-violentes"
       },
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": -10,
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "ouie"
+        }
+      ],
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -880,7 +892,7 @@
           }
         ]
       },
-      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Tout son inférieur à un cri impossible à entendre » : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
       "tempete": true
     },
     {
@@ -1131,11 +1143,19 @@
       "contraction": {
         "dr": -1
       },
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": -10,
+          "characteristic": "sociabilite"
+        }
+      ],
       "source": {
         "book": "lustria",
         "page": 203,
         "note": "Lustria 83 l.52"
       },
+      "maison": "« Leaves everyone in a bad mood » (Lustria 83 l.52) n’a pas de valeur : −10 aux Tests de Sociabilité de l’Étape, ce que la même averse coûte aux attaques. Valeur maison révisable.",
       "icon": "meteo/pluie",
       "couche": "meteo-pluie"
     },
@@ -1259,12 +1279,24 @@
           ]
         }
       },
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": -10,
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "ouie"
+        }
+      ],
       "source": {
         "book": "lustria",
         "page": 203,
         "note": "Lustria 83 l.56"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 054 l.54 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 054 l.54 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Sounds below a shout are impossible to hear » (Lustria 83 l.56) : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne",
       "tempete": true
@@ -1436,12 +1468,24 @@
           }
         ]
       },
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": -10,
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "ouie"
+        }
+      ],
       "source": {
         "book": "lustria",
         "page": 203,
         "note": "Lustria 83 l.60"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 054 l.54 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec.",
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 054 l.54 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Sounds below a shout are impossible to hear » (Lustria 83 l.56) : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne",
       "tempete": true

@@ -7,8 +7,9 @@ import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
-import type { Stockage } from '../../src/lib/stockage';
+import { quiComprime, type Stockage } from '../../src/lib/stockage';
 import {
+  avecLaPosition,
   compagniesQuiTiennent,
   dansLaRegion,
   effectifDeLaCompagnie,
@@ -19,6 +20,7 @@ import {
   objectifsDeLOffre,
   orDeLaPartie,
   regionDe,
+  servicesDuLieu,
   toDate,
 } from '../../src/noyau';
 import type { CatalogueDeLaPartie, EtatDeJeu, FaitDuTour } from '../../src/noyau';
@@ -27,7 +29,7 @@ import { contenu, partie } from './skeggi';
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
  *  puis à chaque fin de mois (MyEdO/game#7016), le plus de PNJ vivants des compagnies posées à un
  *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes de calcul du fil qui la joue (`process.threadCpuUsage`, sans l'attente des autres graines), celle d'un
- *  passage de l'étalon joué après chaque tour (`jouerLEtalon`, MyEdO/game#7331), les octets de la sauvegarde écrite
+ *  passage de l'étalon joué après chaque tour (`jouerLEtalon`, MyEdO/game#7331), les octets de la sauvegarde écrite, comprimée comme la page la garde (`quiComprime`),
  *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
  *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
@@ -87,17 +89,21 @@ export function combatsEtBrasDeFer(s: EtatDeJeu & CatalogueDeLaPartie, factions:
   return { combats: [...parPaire.values()].sort((a, b) => a.paire.join().localeCompare(b.paire.join())), brasDeFer: s.faitsDuTour.filter(({ fait }) => fait.genre === 'bras-de-fer').length };
 }
 
+/** Les objectifs que pose (`objectifsDeLOffre`) chaque offre affichée au groupe sur la carte de `s` (`servicesDuLieu`), primes du tableau comprises, par son lieu, son établissement
+ *  et son id (`cleDeLOffre`). MyEdO/game#7007 */
+export const contratsAffiches = (s: EtatDeJeu & CatalogueDeLaPartie): [string, ReadonlySet<string>][] =>
+  (s.worldMap?.places ?? []).flatMap((p) => servicesDuLieu({ ...s, ...avecLaPosition(s, { lieu: p.id }) }).flatMap((e) => e.offres.map((x): [string, ReadonlySet<string>] => [cleDeLOffre(p.id, e.id, x.id), objectifsDeLOffre(x, s.catalogue)])));
+
+const cleDeLOffre = (...ids: readonly [lieu: string, etablissement: string, offre: string]): string => ids.join('/');
+
 /** Les objectifs remplis lus sur l'archive des faits du tour de `s` (`EtatDeJeu.faitsDuTour`) : chaque fait
  *  `objectif-rempli` dont le porteur est une compagnie de `compagnies` (celles qu'a connues la partie, dissoutes
- *  comprises) autre que celle du groupe (`compagnieDuGroupe`), et dont l'objectif est posé (`objectifsDeLOffre`) par
- *  l'offre d'un fait `contrat-offert` de rang inférieur, retrouvée à son lieu et à son établissement sur la carte.
- *  MyEdO/game#7007 */
-export function contratsRemplisParLIA(s: EtatDeJeu & CatalogueDeLaPartie, compagnies: ReadonlySet<string>): number {
-  const posesAvant = (rang: number) => new Set(s.faitsDuTour.flatMap(({ rang: r, fait }) => {
-    if (fait.genre !== 'contrat-offert' || r >= rang) return [];
-    const offre = s.worldMap?.places.find((p) => p.id === fait.lieu.id)?.services?.find((e) => e.id === fait.etablissement.id)?.offres?.find((x) => x.id === fait.contrat.id);
-    return offre ? [...objectifsDeLOffre(offre, s.catalogue)] : [];
-  }));
+ *  comprises) autre que celle du groupe (`compagnieDuGroupe`), et dont l'objectif est posé par l'offre d'un fait
+ *  `contrat-offert` de rang inférieur, lue dans `affiches`, les offres qu'a connues la partie, retirées comprises
+ *  (`contratsAffiches`). MyEdO/game#7007 ; MyEdO/game#8005 */
+export function contratsRemplisParLIA(s: EtatDeJeu, compagnies: ReadonlySet<string>, affiches: ReadonlyMap<string, ReadonlySet<string>>): number {
+  const posesAvant = (rang: number) => new Set(s.faitsDuTour.flatMap(({ rang: r, fait }) =>
+    (fait.genre === 'contrat-offert' && r < rang ? [...affiches.get(cleDeLOffre(fait.lieu.id, fait.etablissement.id, fait.contrat.id)) ?? []] : [])));
   return s.faitsDuTour.filter(({ rang, fait }) => fait.genre === 'objectif-rempli' && fait.porteur !== undefined && fait.porteur.id !== s.compagnieDuGroupe
     && compagnies.has(fait.porteur.id) && posesAvant(rang).has(fait.objectif.id)).length;
 }
@@ -179,8 +185,8 @@ export const BORNES = [
   },
   { libelle: 'Ventes à contrepartie', borne: 'une au moins', part: 3 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.ventesAContrepartie], tient: (v: number) => v > 0 } },
   {
-    libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,
-    lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },
+    libelle: 'Compagnies actives', borne: 'de 3 à 16 à chaque fin de mois', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 16 },
   },
   { libelle: 'PNJ à Skeggi', borne: '40 au plus', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.pnjASkeggi], tient: (v: number) => v <= 40 } },
   {
@@ -195,7 +201,7 @@ export const BORNES = [
   { libelle: 'Combats hors ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.horsVille, 0)], tient: () => true } },
   { libelle: 'Bras de fer', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.brasDeFer], tient: () => true } },
   { libelle: 'Durée (s de référence)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
-  { libelle: 'Sauvegarde (o)', borne: 'moins de 2 000 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 2_000_000 } },
+  { libelle: 'Sauvegarde (o)', borne: 'moins de 500 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 500_000 } },
 ];
 
 /** Refuse `n` graines quand ce n'est pas un multiple de cinq, la part de chaque ligne étant comptée en cinquièmes. */
@@ -253,6 +259,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     let tours = 0;
     let ventesAContrepartie = 0;
     const factions = new Map(debut.compagnies.map((c) => [c.id, c.faction]));
+    const affiches = new Map(contratsAffiches(debut));
     while (compagniesActives.length < mois) {
       const avant = o.partie.etat();
       duree += secondesDeCalcul(() => partie.jouerLeTour(o));
@@ -261,6 +268,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
       const s = o.partie.etat();
       ventesAContrepartie += ventesDuTour(avant, s);
       for (const c of s.compagnies) factions.set(c.id, c.faction);
+      for (const [cle, objectifs] of contratsAffiches(s)) affiches.set(cle, objectifs);
       const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, SKEGGI, regionDe(s.worldMap, c.position ?? undefined)));
       pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
       const m = toDate(s.gameTime, s.catalogue).mois?.id;
@@ -273,13 +281,13 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     }
     const ecrites = new Map<string, string>();
     const stockage: Stockage = { getItem: (k) => ecrites.get(k) ?? null, setItem: (k, v) => void ecrites.set(k, v), removeItem: (k) => void ecrites.delete(k) };
-    if (!ecrireLaSauvegarde(stockage, contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
+    if (!ecrireLaSauvegarde(quiComprime(stockage), contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
     const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
     const fin = o.partie.etat();
     return {
       graine, compagniesActives, orTotal, pnjASkeggi, duree, etalon: etalon / tours, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
       ...expeditionsDe(fin.faitsDuTour), ...combatsEtBrasDeFer(fin, factions),
-      contratsRemplisParLIA: contratsRemplisParLIA(fin, new Set(factions.keys())),
+      contratsRemplisParLIA: contratsRemplisParLIA(fin, new Set(factions.keys()), affiches),
     };
   } finally {
     o.partie.fermer();

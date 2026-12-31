@@ -99,11 +99,29 @@
     "metalness": 0
   },
   {
+    "id": "granit-taille",
+    "type": "materials",
+    "label": "Granit taillé",
+    "domain": "prop",
+    "couleur": "#5d5a54",
+    "roughness": 0.95,
+    "metalness": 0
+  },
+  {
     "id": "feuillage",
     "type": "materials",
     "label": "Feuillage",
     "domain": "prop",
     "couleur": "#3f6b34",
+    "roughness": 0.9,
+    "metalness": 0
+  },
+  {
+    "id": "ramure-d-if",
+    "type": "materials",
+    "label": "Ramure d’if",
+    "domain": "prop",
+    "couleur": "#2b4230",
     "roughness": 0.9,
     "metalness": 0
   },
@@ -139,8 +157,17 @@
     "type": "materials",
     "label": "Eau",
     "domain": "prop",
-    "couleur": "#2f4a57",
+    "couleur": "#2c3835",
     "roughness": 0.15,
+    "metalness": 0
+  },
+  {
+    "id": "biere",
+    "type": "materials",
+    "label": "Bière brune",
+    "domain": "prop",
+    "couleur": "#2e1809",
+    "roughness": 0.12,
     "metalness": 0
   },
   {
@@ -249,6 +276,24 @@
     "domain": "prop",
     "couleur": "#5a4630",
     "roughness": 0.97,
+    "metalness": 0
+  },
+  {
+    "id": "terreau",
+    "type": "materials",
+    "label": "Terre fraîche",
+    "domain": "prop",
+    "couleur": "#4a3524",
+    "roughness": 1,
+    "metalness": 0
+  },
+  {
+    "id": "charbon",
+    "type": "materials",
+    "label": "Charbon",
+    "domain": "prop",
+    "couleur": "#24211f",
+    "roughness": 0.7,
     "metalness": 0
   },
   {
@@ -550,6 +595,33 @@
     "metalness": 0
   },
   {
+    "id": "vapeur",
+    "type": "materials",
+    "label": "Vapeur",
+    "domain": "prop",
+    "couleur": "#c9c1b4",
+    "roughness": 1,
+    "metalness": 0
+  },
+  {
+    "id": "toison",
+    "type": "materials",
+    "label": "Toison",
+    "domain": "prop",
+    "couleur": "#f4efe5",
+    "roughness": 1,
+    "metalness": 0
+  },
+  {
+    "id": "couenne",
+    "type": "materials",
+    "label": "Couenne",
+    "domain": "prop",
+    "couleur": "#cda18a",
+    "roughness": 0.8,
+    "metalness": 0
+  },
+  {
     "id": "pigment-bleu",
     "type": "materials",
     "label": "Pigment bleu passé",
@@ -716,7 +788,7 @@
     "type": "materials",
     "label": "Cuivre",
     "domain": "prop",
-    "couleur": "#b0623a",
+    "couleur": "#9a6547",
     "roughness": 0.4,
     "metalness": 0.7
   },

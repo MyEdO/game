@@ -221,7 +221,7 @@ export const TABLES = {
       const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
         applique = poserLeTempsDeLaFiche(hero, maladieId, sur, total, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
       });
-      set(touchActors(get()));
+      set(touchActors(get(), [hero.id]));
       return { applique, insert };
     },
     // LRCC 65 l.84
@@ -234,7 +234,7 @@ export const TABLES = {
       const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
         applique.push(...repondreAuDestinDeLaFiche(hero, garanti(step.meta?.diseaseName, step.id, 'maladie'), paye, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup));
       });
-      set(touchActors(get()));
+      set(touchActors(get(), [hero.id]));
       return { applique, insert };
     },
     // Lustria 79 l.111-126
@@ -256,7 +256,7 @@ export const TABLES = {
       const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
         applique = contractDiseaseOnce(hero, garanti(step.meta?.diseaseName, step.id, 'maladie'), tempsALEntretien(defer, cat), undefined, cat);
       });
-      set(touchActors(get()));
+      set(touchActors(get(), [hero.id]));
       return { applique, insert };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

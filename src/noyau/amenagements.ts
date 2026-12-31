@@ -14,6 +14,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { refKey } from '../engine/careerSlots';
 import { marqueDeLaSorte, seConsacre, type MarquePosee, type OrigineDAmenagement } from '../engine/croissances';
 import { etablissementDe } from '../engine/factions';
+import { miraclesDuDieu } from '../engine/grimoire';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -61,8 +62,7 @@ function competencesLibres(get: Get, ref: RefDeLieu, service: PlaceService, marq
 function aConsacrer(service: PlaceService, quoi: Consacre, cat: Catalogue): readonly string[] {
   if (service[quoi] !== undefined) return [];
   if (quoi === 'dieu') return divinitesABatir(cat);
-  const dieu = entreeDe('gods', service.dieu?.id, cat);
-  return (quoi === 'benediction' ? dieu?.blessings : dieu?.miracles) ?? [];
+  return quoi === 'benediction' ? entreeDe('gods', service.dieu?.id, cat)?.blessings ?? [] : miraclesDuDieu(service.dieu?.id, cat);
 }
 
 /** Le premier choix de l'établissement `ref` qui attend ses investisseurs, ou l'atelier que précise l'aménagement `marque`

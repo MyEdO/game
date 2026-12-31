@@ -53,7 +53,7 @@ const saisons = saisonSchema.options;
 /** Les catégories des tables d'Étape. EDOC 054 l.7 */
 const CATEGORIES = ['positives', 'fortuites', 'dangereuses'] as const;
 /** Les tables d'Étape que tirent les profils de la fixture, une par catégorie. */
-export const TABLES_D_ETAPE = CATEGORIES.map((categorie) => idDeFixtureSousCatalogue('table', `rencontres-${categorie}-de-fixture`, undefined, VIDE));
+export const TABLES_D_ETAPE = CATEGORIES.map((categorie) => idDeFixtureSousCatalogue('table', `rencontres-${categorie}-de-fixture`, 'rencontre', VIDE));
 /** Le rythme et les tables d'Étape que partagent les profils de la fixture. EDOC 050 l.5, l.22, EDOC 054 l.7 */
 const COMMUN = {
   kmParEtape: { rule: 'voyage-etapes-km-par-etape' as const }, etapesMax: 4, tablesDEtape: TABLES_D_ETAPE,

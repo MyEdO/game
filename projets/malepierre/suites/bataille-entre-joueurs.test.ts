@@ -306,7 +306,7 @@ const emportes = (s: Jeu & CatalogueDeLaPartie): Set<string> => {
   return new Set(gear.filter((g) => destinataires[g.uid]).flatMap((g) => objetsDeLaLigne(s, g).map((i) => i.uid)));
 };
 /** La table passe la bataille `d` en Auto, à ses réglages. */
-const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, {}, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie).reprise!;
+const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie)!;
 /** Laisse à l'ordinateur la fin de la bataille `d` : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe): void => {
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));

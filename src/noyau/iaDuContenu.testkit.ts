@@ -211,6 +211,7 @@ function situationsSous(cat: Catalogue) {
     adversaireLeurre: (e) => auContact(porteur(e), adversaire(1, 4, 5, cache('leurre')), adversaire(2, 9, 8), allie(1, 7)),
     beteADistance: (e) => [porteur(e), allie(2, 7), { ...nomme(e, adversaire(1, 9, 5, BETE)), size: 'petite' }],
     incantateursAuContact: (e) => auContact(porteur(e), pretre(adversaire(1, 4, 5)), lanceur(adversaire(2, 4, 4), competences), allie(1, 9)),
+    adversaireEntrave: (e) => [porteur(e), allie(2, 7), blesse(adversaire(1, 5, 5), 10, COND.empetre)],
     adversaireExpert: (e) => auContact(porteur(e), adversaire(1, 4, 5, { characteristics: { ...PROFIL, 'capacite-de-combat': 70 } }), allie(1, 7)),
     adversaireNocturne: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'vision-nocturne' }] }), allie(3, 6)),
     adversaireFrenetique: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'frenesie' }] }), allie(1, 7)),
@@ -356,6 +357,7 @@ function sortsNonServis(banc: Banc, sorts: readonly SpellData[], coeur: Coeur): 
     ...['', ', réserve faite'].flatMap((suite): Pose[] => [
       { nom: `separesParLEau${suite}`, situation: situations.enFile, scene: plaine(12, (x) => (x === 4 || x === 5 ? 'eau' : 'herbe')) },
       { nom: `auBordDuFleuve${suite}`, situation: situations.allieBlesse, scene: plaine(12, (x) => (x > 3 && x < 9 ? 'eau' : 'herbe')) },
+      { nom: `entraveDansLEau${suite}`, situation: situations.adversaireEntrave, scene: plaine(12, (x) => (x === 5 ? 'eau-peu-profonde' : 'herbe')) },
       { nom: `auPiedDeLaTerrasse${suite}`, situation: situations.enFile, scene: TERRASSE },
       { nom: `allieDerriereUnMur${suite}`, situation: situations.allieBlesse, scene: MASQUE },
     ].map((p) => (suite ? { ...p, reserve: true as const } : p))),

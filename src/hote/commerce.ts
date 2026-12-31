@@ -307,7 +307,7 @@ export function zonesDuCommerce(etat: Partie, p: Projection, fenetre: FenetreADe
   const auQuai = etat.vessel && !duJet && (cle === 'port' || avitaillementEnVue(etat, etat.vessel).carburants.length) ? etat.vessel : null;
   const contenu = { negoce: ouvert, ...(bord ? { chantier: chantier(etat, bord, tenue), recrutement: recrutement(etat, tenue, bord) } : {}),
     ...(auQuai ? { avitaillement: avitaillement(etat, tenue, auQuai, m.porteurs.find((c) => c.id === auQuai.uid)) } : {}) };
-  const services = Object.entries(SERVICES_DU_PORT).filter(([id]) => cle === 'port' || id in contenu)
+  const services = Object.entries(SERVICES_DU_PORT).filter(([id]) => (cle === 'port' && etat.vessel) || id in contenu)
     .map(([id, icone]): Entite => ({ ...entite(id, t(`ecran.commerce.service.${id as keyof typeof SERVICES_DU_PORT}`), []), icone, ...(contenu as Partial<Record<string, Pick<Entite, 'elements' | 'page'>>>)[id] }));
   const rumeurs = [[t('ecran.marche.production'), m.production], [t('ecran.marche.demande'), m.demande]] as const;
   return {

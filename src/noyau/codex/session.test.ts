@@ -209,7 +209,7 @@ describe('atelier', () => {
     const designe = hazards.findIndex((h) => h.id === 'debris-marins');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: '  ' }).refus).toBe('L’identifiant ne peut pas être vide.');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: hazards[1].id }).refus).toBe(`L’identifiant « ${hazards[1].id} » est déjà pris par un autre élément de la liste.`);
-    expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', designe], id: 'debris-renommes' }).refus).toMatch(/^D’autres données désignent « debris-marins », son identifiant ne change pas : .*sea-events\.json › /);
+    expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', designe], id: 'debris-renommes' }).refus).toMatch(/^D’autres données désignent « debris-marins », son identifiant ne change pas : .*tables\.json › /);
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards'], id: 'x' }).refus).toBe('Cet élément de liste ne porte pas d’identifiant.');
     const libre = detroits.findIndex((d) => d.id === 'faible');
     const renomme = compendium(perils, { geste: 'identifier', chemin: ['detroits', libre], id: ' detroit-infime ' });

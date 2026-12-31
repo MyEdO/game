@@ -566,6 +566,12 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
 export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
   villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
+/** Les lieux de la même ville que le lieu `lieu` (`villeDuLieu`), lui compris ; lui seul hors de toute ville. PUR. */
+export function lieuxDeLaVille(carte: WorldMap | null | undefined, lieu: IdDeLieu): MapPlace[] {
+  const ville = villeDuLieu(carte, lieu);
+  return (carte?.places ?? []).filter((p) => p.id === lieu || (ville !== undefined && villeDuLieu(carte, p.id) === ville));
+}
+
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
   return ligneeDeRegion(carte?.regions ?? [], region);

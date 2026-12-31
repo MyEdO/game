@@ -210,6 +210,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
     case 'groupeEnSelle': return { kind };
+    case 'bateau': return cond.kind === kind ? cond : { kind };
     case 'beteAuTrait': {
       if (cond.kind === kind) return cond;
       const id = traitSeme(cat);

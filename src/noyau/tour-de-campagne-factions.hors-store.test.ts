@@ -331,16 +331,23 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
-  it('en route, la compagnie de l’IA garde ses morts et prend leur bourse (MyEdO/game#6363)', () => {
-    const { r: posee, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true }), 500);
-    const r = rouverteChangee(posee, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === ligue ? { ...c, position: null } : c)) }), JEU);
-    try {
-      resoudreAuSiege(r);
-      const membres = effectifDeLaCompagnie(r.partie.etat(), ligue as never);
-      expect(membres.map((h) => h.id).sort()).toEqual(['debout', 'tombe']);
-      expect(toBrass(bourseOf(membres.find((h) => h.id === 'tombe')!))).toBe(0);
-    } finally {
-      r.partie.fermer();
+  it('le mort que la compagnie laisse, venu de la garnison d’un lieu de sa faction, y est à remplacer (MyEdO/game#8019)', () => {
+    const SOLDAT = 'soldat' as never;
+    const carte = carteDesVivres();
+    const vivres = { ...carte, places: carte.places.map((p) => (p.id === N ? { ...p, tenant: { faction: { id: LIGUE } }, effectif: { garnison: [{ id: SOLDAT, count: 3 }] } } : p)) } as WorldMap;
+    for (const homme of [{ poste: 'garnison', id: SOLDAT }, undefined] as const) {
+      const { r, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true }), 500, vivres);
+      const o = rouverteChangee(r, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === ligue
+        ? { ...c, reserve: c.reserve.map((m) => (m.heros.id === 'tombe' && homme ? { ...m, homme } : m)) } : c)) }), JEU);
+      try {
+        resoudreAuSiege(o);
+        const s = o.partie.etat();
+        expect(effectifDeLaCompagnie(s, ligue as never).map((h) => h.id)).toEqual(['debout']);
+        const garnison = s.worldMap!.places.find((p) => p.id === N)!.effectif!.garnison!.reduce((n, { count }) => n + count, 0);
+        expect(garnison + (s.postesDesLieux[N as never]?.manquants?.garnison?.[0]?.count ?? 0)).toBe(homme ? 4 : 3);
+      } finally {
+        o.partie.fermer();
+      }
     }
   });
 
@@ -435,6 +442,47 @@ describe('les levées (MyEdO/game#5959)', () => {
       for (let numero = 1; numero <= 3; numero++) resoudreAuSiege(o);
       expect(o.partie.etat().compagnies.filter((c) => c.faction === LIGUE && c.label.startsWith('Levée')).map((c) => c.label))
         .toEqual(['Levée de la ligue', 'Levée de la ligue 2', 'Levée de la ligue 3']);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('au complet du jeu (`compagniesAuPlus`), la faction sous son plafond ne lève plus (MyEdO/game#8005)', () => {
+    const pilotees = (o: PartieAuGroupe) => o.partie.etat().compagnies.filter((c) => c.pilotage);
+    const ouvrir = (compagniesAuPlus?: number) => {
+      const jeu = jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 10);
+      return lancerSur(carteDesRefuges(), { ...jeu, reglageDuTour: { ...jeu.reglageDuTour!, ...(compagniesAuPlus === undefined ? {} : { compagniesAuPlus }) } });
+    };
+    const compter = (compagniesAuPlus?: number) => {
+      const o = ouvrir(compagniesAuPlus);
+      try {
+        const depart = pilotees(o).length;
+        for (let numero = 1; numero <= 3; numero++) resoudreAuSiege(o);
+        return { depart, fin: pilotees(o).length, levees: [1, 2, 3].map((numero) => leveesDuTour(o, numero).length) };
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    const { depart, fin, levees } = compter();
+    expect({ fin, levees }, 'sans borne, une levée par jour').toEqual({ fin: depart + 3, levees: [1, 1, 1] });
+    expect(compter(depart + 1), 'une place de plus que le départ').toEqual({ depart, fin: depart + 1, levees: [1, 0, 0] });
+  });
+
+  it('les véhicules du profil vont au premier membre : le chariot le suit, le navire l’attend à quai, et seul un port le lève (MyEdO/game#8024)', () => {
+    const { reglageDuTour } = jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 1);
+    const refuges = carteDesRefuges();
+    const aUnPort = { ...refuges, places: refuges.places.map((p) => (p.id === B ? { ...p, port: { taille: 3, richesse: 3, production: [] } } : p)) } as WorldMap;
+    const o = lancerSur(aUnPort, { ...jeuAuxProfils({ sedentaires: { ...SEDENTAIRES, vehicules: ['charrette', 'cogue'] } }), reglageDuTour });
+    try {
+      resoudreAuSiege(o);
+      const s = o.partie.etat();
+      const levee = s.compagnies.find((c) => c.label === 'Levée de la ligue')!;
+      const [chef] = effectifDeLaCompagnie(s, levee.id);
+      expect(s.possessions.filter((p) => p.ownerId === chef.id).map((p) => [p.nature, p.location])).toEqual([
+        ['vehicule', { kind: 'avec-son-proprietaire' }],
+        ['navire', { kind: 'au-lieu', ref: { lieu: B } }],
+      ]);
+      expect(levee.position?.lieu, 'A, premier à la carte, n’est pas un port').toBe(B);
     } finally {
       o.partie.fermer();
     }

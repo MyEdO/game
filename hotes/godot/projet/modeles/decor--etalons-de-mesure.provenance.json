@@ -1,0 +1,13 @@
+{
+  "model": "decor--etalons-de-mesure.glb",
+  "model_sha256": "750bc2bb9c17584a46acb861a6b34fb51c72b1d86f6aa568048d212764dc8f17",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

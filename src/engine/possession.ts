@@ -115,6 +115,7 @@ export type Possession = PossessionCommon &
         // T2 (#267/#250)
         nature: 'navire';
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
+        avariesRafistolees?: NonNullable<Combatant['conditions']>; // réparées en route, jusqu'au bout de l'expédition, Lustria 83 l.96
       } & CorpsDuNavire)
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 10 l.230-234

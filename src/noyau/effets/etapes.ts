@@ -4,6 +4,7 @@ import { effectTableDie, findEffectTableById, issueDeTable } from '../../data/sc
 import { findTableEntry } from '../../engine/tables';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
+import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Suite } from '../pendings/cloture';
@@ -34,7 +35,6 @@ import type { TableStepDef } from '../cascade';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
 import { coqueReprise, referentDeScene } from '../navireOps';
-import { garanti } from '../../lib/garanti';
 import { optionPrise } from '../noeudDeChoix';
 import type { OptionPortee } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -88,6 +88,8 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
       rows: issue.entries,
       lines: (roll, ctx) => {
         const rangee = findTableEntry(issue.entries, roll);
+        // Le journal écrit la prose d'une rangée de voyage à son heure : le tirage la nomme.
+        if (entree.kind === 'voyage' && rangee.label !== undefined) return [rangee.label];
         return [(ctx && rangee.id !== undefined ? recitDeLaRangee(ctx.get(), rangee.id) : undefined) ?? rangee.desc ?? rangee.label ?? rangee.id];
       },
       entryCategory: 'effectTableRows',
@@ -216,7 +218,7 @@ export const TABLES = {
       const { testSocial, onSuccess, onFail, flowLabel, flowPorteur } = step.meta ?? {};
       if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;
       const { test, cle, des, ...qui } = testSocial;
-      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail }, ccDuPorteurDuFlow(get, flowPorteur), qui, garanti(flowLabel ?? step.label, step.id, 'libellé du Test social'), flowPorteur, { ...des, [cle]: step.de.result.total });
+      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
       return { applique: [] };
     },
     choixDOp: (get, set, step, decideur) => {

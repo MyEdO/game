@@ -1,0 +1,13 @@
+{
+  "model": "decor--cuve-de-tanneur.glb",
+  "model_sha256": "c823e0c8074e815e87c6942d7e9fba41751783238a974e1484c856b20eaef109",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

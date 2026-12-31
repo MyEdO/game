@@ -19,11 +19,6 @@
       "matiere": "prop--fer-noirci"
     },
     {
-      "nom": "bois",
-      "palette": "bois",
-      "matiere": "prop--bois-chene"
-    },
-    {
       "nom": "brique",
       "palette": "vet2",
       "matiere": "prop--brique"
@@ -39,18 +34,13 @@
       "matiere": "prop--terre-cuite"
     },
     {
-      "nom": "ombre",
-      "palette": "cuir",
-      "matiere": "prop--ombre"
-    },
-    {
       "nom": "braises",
       "palette": "accent",
       "matiere": "prop--braises"
     }
   ],
   "glb": {
-    "sha256": "dbb6e13c5dbe842604db6835f7665bea14a2c7264e374dbdbdc7c8f51a67871f",
-    "octets": 457352
+    "sha256": "a6b84f26406fcc33a8fbd9997cd9be89e029b455afc59c089bf9c54bdd1cae0e",
+    "octets": 457708
   }
 }

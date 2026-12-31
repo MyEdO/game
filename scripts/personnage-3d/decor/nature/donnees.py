@@ -8,7 +8,7 @@ recette, du premier vecteur de son repère vers le second (`geometrie.repere`). 
 la recette, des primitives qu'elle lit.
 
 - `terrier` : une butte de terre bosselée, semée de mottes ; à son front, un porche voûté qui en sort, sa lèvre
-  arrondie, sa gueule creusée jusqu'à un fond d'ombre ; des tas de déblais à son pied.
+  arrondie, sa gueule creusée ; des tas de déblais à son pied.
 - `cocon` : un fuseau de soie posé au sol, sa panse cordée de trois torons en hélice ; un câble torsadé le pend par
   sa pointe, des fils montent de son épaule au câble, des haubans descendent de sa panse à des attaches au sol.
 - `toile` : seize rayons tendus du moyeu, un sur deux jusqu'à son point d'attache au bord de l'enveloppe, les autres
@@ -24,8 +24,7 @@ la recette, des primitives qu'elle lit.
   montent vers le cœur de la touffe et retombent du bout.
 - `nid-de-rapace` : une corniche de roche, une aire de branches mortes croisées en rond, sa coupe, deux œufs.
 
-Écarts aux recettes. Le terrier pose son ombre au fond de la gueule du porche, en retrait du front où la recette la
-plaque. La toile fait des trois carrés le cadre et les tours de la spirale, et de la croix de la recette deux de ses
+Écarts aux recettes. La gueule du terrier se creuse dans le porche, là où la recette plaque une ombre. La toile fait des trois carrés le cadre et les tours de la spirale, et de la croix de la recette deux de ses
 rayons, dans la même enveloppe. Le cocon ajoute ses fils et ses haubans. Les roseaux ajoutent leurs feuilles.
 
 Matières : celles des recettes. Le catalogue n'a pas d'étamine : le cœur de la fleur du nénuphar est du `petale` de sa
@@ -38,7 +37,7 @@ REFERENCES = ("dessin `svg` de la fiche dans `src/data/props.json`", "aucune ill
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 SOIE = {"soie": ("corps", "soie")}
 MATERIAUX = {
-    "terrier": {"terre": ("corps", "terre-battue"), "ombre": ("accent", "ombre")},
+    "terrier": {"terre": ("corps", "terre-battue")},
     "cocon": SOIE,
     "toile": {**SOIE, "chitine": ("accent", "chitine")},
     "champignon": {"chair": ("corps", "chair-champignon"), "chapeau": ("vegetal", "chapeau-rouge")},
@@ -51,7 +50,7 @@ MATERIAUX = {
 BUDGET_TRIANGLES = {"terrier": 1600, "cocon": 1400, "toile": 2500, "champignon": 2600, "champignons-luisants": 3400, "nenuphars": 2900,
                     "roseaux": 3900, "nid-de-rapace": 2600}
 
-ANGLE_LISSE = {"terre": 35, "ombre": 30, "chitine": 30, "soie": 50, "chair": 40, "chapeau": 50, "emet": 50, "feuille": 30,
+ANGLE_LISSE = {"terre": 35, "chitine": 30, "soie": 50, "chair": 40, "chapeau": 50, "emet": 50, "feuille": 30,
                "fleur": 30, "roseau": 30, "massette": 50, "pierre": 20, "branches": 40, "os": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : la terre, un limbe et un
 pétale gardent leurs arêtes, la soie, un chapeau et une massette sont ronds."""

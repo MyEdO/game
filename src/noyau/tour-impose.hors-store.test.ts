@@ -5,7 +5,7 @@ import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { setCadence } from '../engine/cadence';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { projeterLesEtats } from '../engine/conditions';
+import { peutPrendrePourCible, projeterLesEtats } from '../engine/conditions';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
@@ -19,6 +19,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ACTION_GATES } from './actionRegistry';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact } from './monde/footprint';
+import { tileFromKey } from './monde/path';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { accorderLAttaqueGratuite } from './combat/suiteDuCoup';
@@ -26,8 +27,8 @@ import { applyCast } from './combat/resolutionDuSort';
 import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { buildAiInput } from './combat/vueIA';
 import { checkBattleOver } from './combat/finDeCombat';
-import { computeMoveReach, resolveMovement } from './combat/deplacement';
-import { refusDIncanter } from './combat/incantation';
+import { casesDuMouvement, computeMoveReach, resolveMovement } from './combat/deplacement';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { refusDuPrixDeLEmpoignade } from './combatManeuvers';
 import { initialNet } from './etat';
@@ -37,7 +38,7 @@ import { terrainsFermesA } from './monde/passages';
 import { aiDriven, controlsCombatant, pilotedByHuman } from './netOwnership';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { voileDuLieu } from './meteoDuLieu';
-import { cibleImposee, refusDeCharge, refusDeCourse } from './refusDuTour';
+import { cibleImposee, refusDeCharge, refusDeCourse, refusDuMouvementImpose } from './refusDuTour';
 import { jetSurfaced } from './sieges';
 import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
@@ -48,12 +49,18 @@ const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on
 const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
   ({ ...findSpellById('alerte')!, id, label: id, duration: { kind: 'rounds', value: rounds }, effects: ops(...o) }) as never;
 const interdire = (interdit: string[]): GameOp => ({ op: 'restriction', gating: { interdit } }) as GameOp;
+const IMPIE = { kind: 'has', who: 'target', what: 'group', ref: { id: 'mort-vivant' } };
 const SORTS = [
   sort('rage-aveugle', 5, { op: 'tourImpose', geste: 'attaquer', parmi: 'tous' }),
   sort('provocation', 5, { op: 'tourImpose', geste: 'attaquer', parmi: 'adversaires' }),
   sort('egarement', 5, { op: 'tourImpose', geste: 'errer' }),
   sort('attraction', 5, { op: 'tourImpose', geste: 'rejoindre', who: 'plusProche' }),
   sort('appel', 5, { op: 'tourImpose', geste: 'rejoindre', who: 'lanceur' }),
+  sort('repulsion', 5, { op: 'tourImpose', geste: 'fuir' }),
+  { ...sort('refuge', 5), range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 8 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [
+    { op: 'zone', shape: 'disc', who: { kind: 'not', of: IMPIE }, passive: [{ op: 'inattaquable', groupes: ['mort-vivant'] }] },
+    { op: 'zone', shape: 'disc', who: IMPIE, barriere: {}, passive: [{ op: 'tourImpose', geste: 'fuir' }] },
+  ] } } } as never as SpellData,
   sort('paix', 5, interdire(['all'])),
   sort('main-close', 5, interdire(['melee'])),
   sort('paralysie', 5, { op: 'restriction', gating: { action: 'none' } }),
@@ -245,6 +252,33 @@ describe('la marche imposée (`rejoindre`)', () => {
     places({ h1: [10, 10] });
     ouvrir('h1');
     expect(auContact(s().scene!, lu('h1'), lu('h2'), CAT)).toBe(true);
+  });
+});
+
+describe('la fuite imposée (`fuir`) et le refuge (MSR 54 l.183)', () => {
+  const ecart = (id: string) => distanceEntre(2, lu(id).pos!, lu('h2').pos!);
+  beforeEach(() => places({ h1: [12, 10], h2: [10, 10], [e1]: [13, 10], [e2]: [20, 3] }));
+
+  it('s’éloigne du lanceur de toute sa Course, et n’a plus de Mouvement', () => {
+    lancer('repulsion', 'h1', 'h2');
+    places({ [e1]: [2, 2] });
+    const avant = ecart('h1');
+    ouvrir('h1');
+    expect([ecart('h1') - avant, computeMoveReach(banc.getState).size]).toEqual([2 * lu('h1').movement, 0]);
+  });
+
+  it('un mort-vivant quitte le refuge, n’y rentre pas, et n’y attaque personne ; un vivant y attaque', () => {
+    lu(e1).groups = ['mort-vivant'];
+    lancer('refuge', 'h2');
+    donnerUnTourNeuf(banc, e1);
+    expect([e1, e2].map((id) => peutPrendrePourCible(lu(id), lu('h1'), CAT))).toEqual([false, true]);
+    expect(castTargetBlock(banc.getState, lu(e1), garanti(SORTS.find((x) => (x.id as string) === 'trait-noir'), 'trait-noir', 'Sort du banc'), lu('h1'))?.refus).toMatchObject({ motif: 'cibleInattaquable' });
+    ouvrir(e1);
+    expect(ecart(e1)).toBeGreaterThan(4);
+    donnerUnTourNeuf(banc, e1);
+    expect(refusDuMouvementImpose(s().battle!, lu(e1), CAT)).toBeNull();
+    const atteintes = [...casesDuMouvement(s().scene!, s().battle!, lu(e1), CAT).keys()].map(tileFromKey);
+    expect([atteintes.length > 0, atteintes.every((p) => distanceEntre(2, p, lu('h2').pos!) > 4)]).toEqual([true, true]);
   });
 });
 

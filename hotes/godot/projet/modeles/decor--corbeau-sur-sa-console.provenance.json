@@ -1,0 +1,13 @@
+{
+  "model": "decor--corbeau-sur-sa-console.glb",
+  "model_sha256": "699534117e9bdbf6a1426a9f4d9a34a70936ea15c2fc72d31a292b5e696de77d",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -17,6 +17,7 @@ import {
   effectifDeLaCompagnie,
   exporterLaSauvegarde,
   formatImperial,
+  hashSeed,
   heureImperiale,
   lireSave,
   refusDeSauvegarde,
@@ -33,6 +34,9 @@ import { composerLeJeu } from './catalogue';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
+
+/** La sauvegarde `save`, sous une graine de tirage tirée de la sienne : le même état, d'autres dés. PUR. MyEdO/game#8041 */
+export const aDesDesNeufs = (save: SaveGame): SaveGame => ({ ...save, tirage: hashSeed(`rejeu/${save.tirage}`) });
 
 export type SaveSlot = 1 | 2 | 3;
 export const SAVE_SLOTS: readonly SaveSlot[] = [1, 2, 3];

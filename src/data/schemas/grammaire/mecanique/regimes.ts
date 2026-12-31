@@ -170,7 +170,7 @@ export const PAR_ADVERSAIRE_ENGAGE = 'parAdversaireEngage';
 export const QUANTITES = 'quantites';
 /** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 13 l.55 */
 export const CHOIX_DE_LA_CIBLE = 'choixDeLaCible';
-/** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort. #6231 */
+/** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort, et de la rangée d'une table de rencontre. #6231 ; MyEdO/game#6516 */
 export const REPETITIONS = 'repetitions';
 type RegimeDuFlow = typeof PAR_ADVERSAIRE_ENGAGE | typeof QUANTITES | typeof REPETITIONS | typeof CHOIX_DE_LA_CIBLE;
 

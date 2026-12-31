@@ -8,7 +8,7 @@ import { saisonDeLaRoute } from './meteoDeLaRoute';
 import { jetDuCiel } from './tirageDuCiel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { suffixeDEtape } from './travelPostes';
+import { suffixeDEtape } from './etapesDuTrajet';
 import { tableStep, jouerLaSequence, type TableSpec, pousseSi } from './rollSeam';
 import { t } from '../i18n';
 import { seuilDEtape } from './voyageursDuTrajet';
