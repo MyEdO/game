@@ -48,3 +48,17 @@ test('la base humanoïde garde la race demandée et ne comble aucune lacune du p
     'base-valide', 'sans-espece', 'sans-plan', 'omis', 'sans-manifeste', 'glb-absent', 'refuse', 'base-ambigue',
   ])
 })
+
+test('un assemblage spécifique prime sur la base de son anatomie sans couvrir les autres fiches', () => {
+  const plan = { id: 'canide', corps: { id: 'loup' } }
+  const profils = ['a', 'b', 'c'].map((id) => profil(id, 'canide'))
+  const rapport = inventaire(profils, [plan], () => plan, [
+    { base: 'loup--profil--a', id: 'premier', etat: 'base-valide' },
+    { base: 'loup--profil--b', id: 'second', etat: 'refuse' },
+    { base: 'loup', id: 'commun', etat: 'base-valide' },
+  ])
+  assert.equal(rapport.bilan.corpsDemandes, 1)
+  assert.deepEqual(rapport.profils.map((p) => [p.modele, p.etat]), [
+    ['premier', 'base-valide'], ['second', 'refuse'], ['commun', 'base-valide'],
+  ])
+})

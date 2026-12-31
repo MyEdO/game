@@ -50,12 +50,15 @@ export interface Servis {
 /** Les réglages de l'image : sa courbe (`COURBES`), sa finesse (pixels de l'écran par pixel CSS), et la lumière
  *  neutre de contrôle (une ambiante blanche qui rend chaque albédo tel quel, sans soleil, ciel, brume ni ombre) ;
  *  `depart`, la case ou l'arrivée d'où la ville se dessine, et `actionnerLaPorte`, ce que joue le visiteur debout en `pied` sur une porte : le refus à lui dire, `null` jouée. */
-export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
+export interface Reglages {
+  /** Inspection d'un clip dans la planche du bestiaire. La phase est une fraction de sa durée. */
+  instantDuBestiaire?: { role: string; phase: number };
+  courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
 /** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
  *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */
 export interface ImmersionMontee {
-  cadrerLeBestiaire?(profil: string, vues: VueDeLOeil[], aspect: number): VueDeLOeil[];
+  cadrerLeBestiaire?(profil: string, vues: VueDeLOeil[], aspect: number, comparer?: string): VueDeLOeil[];
   readonly adresses: readonly AdresseDeVille[];
   rendu: WebGLRenderer;
   scene: Scene;

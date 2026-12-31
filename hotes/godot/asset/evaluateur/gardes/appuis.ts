@@ -34,6 +34,7 @@ export interface AppuisDuClip {
   readonly vitesseAuSol: number | null;
   readonly direction: readonly [number, number];
   readonly pieds: readonly MesureDAppui[];
+  readonly nage?: { readonly os: string; readonly battement: number; readonly derive: number; readonly raccord: number };
 }
 
 /** Les sommets dont la majorité du poids appartient au pied ou à ses descendants. */

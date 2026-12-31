@@ -129,3 +129,33 @@ it('un clip annoncé absent du fichier interdit le montage de la rencontre', asy
     .rejects.toThrow('longues-pattes');
   expect(ensemble.children).toEqual([]);
 });
+
+it('cadre deux porteurs d’une anatomie en chargeant la version du profil à sa propre échelle', async () => {
+  const charger = servirLeCorps(), ensemble = new Group();
+  const propre = { ...base, fichier: 'grand.glb', porteur: { taille: 'grande' as const, echelleDArt: 1.2 } };
+  const vie = await poserLeBestiaire(etat, new Map([['bete', base], ['bete--profil--grand-profil', propre]]), ensemble, () => 0);
+  expect(charger).toHaveBeenCalledTimes(2);
+  expect(charger).toHaveBeenCalledWith(base.fichier);
+  expect(charger).toHaveBeenCalledWith(propre.fichier);
+  const [a, b] = ensemble.children[0].children;
+  expect([a.scale.x, b.scale.x]).toEqual([1, 1]);
+  const vue = { nom: 'face', regard: 'immersion' as const, case: { x: 0, y: 0 }, lacet: 0, tangage: 0, champDeg: 25 };
+  const [cadre] = vie!.cadrerLeBestiaire('petit-profil', [vue], 1, 'grand-profil');
+  expect(cadre.case.x * 2).toBeCloseTo((a.position.x + b.position.x) / 2);
+  expect(() => vie!.cadrerLeBestiaire('petit-profil', [vue], 1, 'sans-corps')).toThrow('sans-corps');
+  vie!.demonter();
+});
+
+it('inspecte un geste à phase constante dans toutes les vues du bestiaire', async () => {
+  servirLeCorps();
+  const ensemble = new Group();
+  const bases = new Map([['bete', { ...base, clips: { melee: 'souffle' } }]]);
+  const vie = await poserLeBestiaire(etat, bases, ensemble, () => 0, { role: 'melee', phase: 0.25 });
+  const a = ensemble.children[0].children[0].children[0];
+  expect(a.position.y).toBeCloseTo(0.05);
+  vie!.avancer(0.17);
+  expect(a.position.y).toBeCloseTo(0.05);
+  vie!.demonter();
+  await expect(poserLeBestiaire(etat, bases, ensemble, () => 0, { role: 'tir', phase: 1 })).rejects.toThrow('tir');
+  await expect(poserLeBestiaire(etat, bases, ensemble, () => 0, { role: 'melee', phase: NaN })).rejects.toThrow('Phase');
+});

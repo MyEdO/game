@@ -19,12 +19,16 @@ export const partieDuScenario = (id: string): PartieOuverte['partie'] =>
   ouvrirLaPartieDuCommun(nouvelEntete(catalogueDeLaPartie(contenu.scenarios), id, { graine: 1 }), () => {}).partie;
 
 /** La planche du bestiaire joue le profil demandé sous le catalogue de sa partie. */
-export function partieDuBestiaire(profil: string): PartieOuverte['partie'] {
+export function partieDuBestiaire(profil: string, comparer?: string): PartieOuverte['partie'] {
   const catalogue: (typeof bestiaire)[] = [{
     ...bestiaire,
     construire(idNeuf, cat) {
       valider(entreeDe('creatures', profil, cat), `Profil de créature inconnu : ${profil}`);
-      return construireBestiaire(idNeuf, cat, profil);
+      if (comparer !== undefined) {
+        valider(comparer !== profil, 'La comparaison demande deux profils distincts.');
+        valider(entreeDe('creatures', comparer, cat), `Profil de créature inconnu : ${comparer}`);
+      }
+      return construireBestiaire(idNeuf, cat, profil, comparer);
     },
   }];
   return ouvrirLaPartie(catalogue, contenu, nouvelEntete(catalogue, bestiaire.id, { graine: 1 }), () => {}).partie;

@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { modeleDuProfil } from '../../src/lib/variantesDeModele.ts'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
 
 const compter = (lignes, cle) => Object.fromEntries([...Map.groupBy(lignes, cle)].map(([k, groupe]) => [k, groupe.length]))
@@ -15,7 +16,8 @@ export function inventaire(creatures, plans, planDe, bases) {
     const plan = espece && planDe(espece)
     const race = plan?.race && (appearance.rendu?.id ?? plan.race.id)
     const corps = plan?.corps?.id
-    const base = race ? 'humanoide' : corps
+    const particulier = corps && modeleDuProfil(corps, id)
+    const base = race ? 'humanoide' : particulier && parBase.has(particulier) ? particulier : corps
     const candidats = parBase.get(base) ?? []
     const modele = candidats.length === 1 ? candidats[0] : undefined
     const etat = !espece ? 'sans-espece' : !plan ? 'sans-plan' : plan.omis ? 'omis'

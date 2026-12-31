@@ -70,6 +70,8 @@ const finesseDeLImmersion = (l: number, h: number) => densiteDeLEcran(devicePixe
 export interface Visite {
   scenario: string;
   profil?: string;
+  comparer?: string;
+  instantDuBestiaire?: Reglages['instantDuBestiaire'];
   vue: string;
   ville?: string;
   releve?: boolean;
@@ -135,7 +137,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   }
   const bestiaire = !donnees && id === BESTIAIRE;
   const partie = donnees ? donnees.ouvrir() : bestiaire && visite.profil !== undefined
-    ? scenarios!.partieDuBestiaire(visite.profil) : scenarios!.partieDuScenario(id);
+    ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
     immersion?.demonter();
@@ -154,6 +156,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const depart = apercu ? prises[index].case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? prises[index].case;
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
+      instantDuBestiaire: bestiaire && visite.profil !== undefined ? visite.instantDuBestiaire : undefined,
       climat: ciel?.climat, courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
       actionnerLaPorte(porte, pied) {
         const joue = actionner(porte, pied);
@@ -168,7 +171,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     await respirer();
     signal.throwIfAborted();
     if (bestiaire && !montee.cadrerLeBestiaire) throw new Error('Aucun modèle 3D disponible pour cette rencontre du bestiaire.');
-    const vues = bestiaire && visite.profil !== undefined ? montee.cadrerLeBestiaire!(visite.profil, prises, aspect) : prises;
+    const vues = bestiaire && visite.profil !== undefined ? montee.cadrerLeBestiaire!(visite.profil, prises, aspect, visite.comparer) : prises;
     montee.poser(vues[index]);
     if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
     signal.addEventListener('abort', fermer, { once: true });
@@ -227,7 +230,10 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
   const controle = parametres.has('controle');
   const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
-  const visite = { scenario: id, profil, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const comparer = profil !== undefined ? parametres.get('comparer') ?? undefined : undefined;
+  const instantDuBestiaire = profil !== undefined && parametres.has('geste')
+    ? { role: parametres.get('geste')!, phase: Number(parametres.get('phase') ?? 0) } : undefined;
+  const visite = { scenario: id, profil, comparer, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true);
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';

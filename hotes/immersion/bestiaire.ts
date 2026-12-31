@@ -12,13 +12,14 @@ import {
   Texture,
   Vector3,
 } from 'three';
+import { modeleDuProfil } from '../../src/lib/variantesDeModele';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   combattantEnVue, coteDuSol, formeDuCombattant, METRES_PAR_PIED, pointsDuCorps, rayonDuCorps, sceneMetresPerTile,
   type Jeu, type JeuDuNoyau, type Palette,
 } from '../../src/noyau/index';
-import { CHAMP_DE_L_OEIL, type BaseServie, type Servis } from './immersion/contrat';
+import { CHAMP_DE_L_OEIL, type BaseServie, type Reglages, type Servis } from './immersion/contrat';
 import { PRES_DE_L_OEIL } from './lumiere';
 import { poseDeLaVue, type VueDeLOeil } from './oeil';
 
@@ -63,7 +64,9 @@ const NUEE = [
  *  l'échelle de son porteur de référence. Le rapport des rayons et celui des échelles d'art s'appliquent une fois. */
 export async function poserLeBestiaire(
   etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, bases: Servis['corps'], ensemble: Group, altitudeA: (x: number, z: number, h?: number) => number,
+  instant?: Reglages['instantDuBestiaire'],
 ) {
+  if (instant && !(instant.phase >= 0 && instant.phase <= 1)) throw new Error('Phase du bestiaire attendue entre 0 et 1.');
   if (!etat.battle || !bases.size) return;
   const { scene, catalogue } = etat, mpc = sceneMetresPerTile(scene);
   const chargeur = new GLTFLoader();
@@ -72,7 +75,10 @@ export async function poserLeBestiaire(
     if (!c.pos || (c.outOfRencontre && !c.dead) || !combattantEnVue(etat, c)) return [];
     const forme = formeDuCombattant(c, catalogue);
     if (!forme?.corps) return [];
-    const { id, palette } = forme.corps, base = bases.get(id);
+    const { id, palette } = forme.corps;
+    // Un assemblage propre au profil garde son porteur de référence et ses clips.
+    const particulier = c.creatureId && bases.get(modeleDuProfil(id, c.creatureId));
+    const base = particulier || bases.get(id);
     if (!base) return [];
     const { fichier, porteur } = base;
     if (!chargements.has(fichier)) chargements.set(fichier, chargeur.loadAsync(fichier));
@@ -90,9 +96,9 @@ export async function poserLeBestiaire(
   const groupe = new Group();
   const mouvements = poses.flatMap(({ id, role, base, palette, x, z, hauteur, echelle, nuee }) => {
     const source = sources.get(base.fichier)!;
-    const nom = base.clips?.[role];
+    const nom = instant ? Object.entries(base.clips ?? {}).find(([r]) => r === instant.role)?.[1] : base.clips?.[role];
     const clip = nom ? AnimationClip.findByName(source.animations, nom) : null;
-    if (!clip) throw new Error(`Corps « ${base.modele} » : animation « ${role} » absente.`);
+    if (!clip) throw new Error(`Corps « ${base.modele} » : animation « ${instant?.role ?? role} » absente.`);
     const exemplaire = clone(source.scene);
     exemplaire.traverse((o) => {
       if (!(o instanceof Mesh)) return;
@@ -109,7 +115,11 @@ export async function poserLeBestiaire(
       const mouvement = new AnimationMixer(corps);
       const action = mouvement.clipAction(clip).play();
       action.time = phase * clip.duration;
-      if (role === 'mort') {
+      if (instant) {
+        action.setLoop(LoopOnce, 1).clampWhenFinished = true;
+        action.time = instant.phase * clip.duration;
+        action.paused = true;
+      } else if (role === 'mort') {
         action.setLoop(LoopOnce, 1).clampWhenFinished = true;
         action.time = clip.duration;
       }
@@ -136,11 +146,14 @@ export async function poserLeBestiaire(
   });
   ensemble.add(groupe);
   return {
-    cadrerLeBestiaire(profil: string, vues: VueDeLOeil[], aspect: number) {
-      const pose = groupe.children[poses.findIndex((p) => p.profil === profil)];
-      if (!pose) throw new Error(`Aucun corps visible pour le profil « ${profil} ».`);
-      pose.updateWorldMatrix(true, true);
-      const boite = new Box3().setFromObject(pose, true);
+    cadrerLeBestiaire(profil: string, vues: VueDeLOeil[], aspect: number, comparer?: string) {
+      const boite = new Box3();
+      for (const id of comparer === undefined ? [profil] : [profil, comparer]) {
+        const pose = groupe.children[poses.findIndex((p) => p.profil === id)];
+        if (!pose) throw new Error(`Aucun corps visible pour le profil « ${id} ».`);
+        pose.updateWorldMatrix(true, true);
+        boite.expandByObject(pose, true);
+      }
       return vues.map((vue) => cadrer(boite, vue, mpc, aspect));
     },
     avancer(dt: number) {

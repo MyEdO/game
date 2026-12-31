@@ -50,7 +50,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     demonte: false, discussions: 0, aDessiner: true, temps: 0, oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
   };
   try {
-    im.bestiaire = await poserLeBestiaire(etat, servis.corps, ensemble, im.altitudeA);
+    im.bestiaire = await poserLeBestiaire(etat, servis.corps, ensemble, im.altitudeA, reglages.instantDuBestiaire);
     await poserLesBattants(im);
     ville?.signal.throwIfAborted();
     ville?.signal.addEventListener('abort', () => demonter(im), { once: true, signal: im.vie.signal });

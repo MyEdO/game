@@ -36,12 +36,13 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   return [...heroes, shallya];
 }
 
-const placeDuProfil = { x: 18, y: 15 };
-const construireScene = (cat: Catalogue, profil?: string): Scene => buildScene({
+// En revue, dégager la caméra des bords du sol et espacer les deux empreintes.
+const placeDuProfil = { x: 24, y: 24 };
+const construireScene = (cat: Catalogue, profil?: string, comparer?: string): Scene => buildScene({
   id: 'test-bestiaire',
   label: 'Bestiaire, traits & états',
   desc: 'Arène de test.',
-  size: [26, 20],
+  size: profil === undefined ? [26, 20] : [52, 52],
   heroStart: [3, 10],
   startMessage: profil === undefined ?
     { texte: 'Grande ménagerie. Le groupe porte à lui seul les 19 mutations physiques (vérifiez les calques/morpho sur ' +
@@ -54,13 +55,15 @@ const construireScene = (cat: Catalogue, profil?: string): Scene => buildScene({
   encounters: [
     {
       id: 'enc-bestiaire',
-      enemies: profil !== undefined ? [{ creature: { id: profil }, pos: { ...placeDuProfil } }] : [
+      enemies: profil !== undefined ? [profil, ...(comparer === undefined ? [] : [comparer])].map((id, i) => ({
+        creature: { id }, pos: { ...placeDuProfil, x: placeDuProfil.x + 5 * i },
+      })) : [
         // Traits de créature (LDB 85).
         { creature: { id: 'fantome' }, pos: { x: 14, y: 4 } }, // Éthéré + Instable + Peur
         { creature: { id: 'demonette-de-slaanesh' }, pos: { x: 16, y: 7 } }, // Démoniaque/Champion/Perturbant/Corruption
         { creature: { id: 'troll' }, pos: { x: 15, y: 12 } }, // Régénération/Stupide/Infecté
         // Infligeurs d'états + Énorme.
-        { creature: { id: 'araignee-geante' }, pos: { ...placeDuProfil } }, // Toile→Empêtré, Bestial, Venin
+        { creature: { id: 'araignee-geante' }, pos: { x: 18, y: 15 } }, // Toile→Empêtré, Bestial, Venin
         { creature: { id: 'cockatrice' }, pos: { x: 20, y: 5 } }, // regard pétrifiant + Redoutable
         { creature: { id: 'griffon' }, pos: { x: 22, y: 10 } }, // Énorme → Piétinement (l'arène 26×20 lui laisse la place)
         { creature: { id: 'babrakkos' }, pos: { x: 24, y: 12 } }, // 6 sorts + Terreur
@@ -83,9 +86,9 @@ const construireScene = (cat: Catalogue, profil?: string): Scene => buildScene({
   ],
 }, cat);
 
-/** La rencontre entière ou un profil seul à la place de l’araignée. */
-export const construireBestiaire = (idNeuf: FabriqueDId, cat: Catalogue, profil?: string) =>
-  ({ party: groupe(idNeuf, cat), scene: construireScene(cat, profil) });
+/** La rencontre entière ou une planche pour un ou deux profils. */
+export const construireBestiaire = (idNeuf: FabriqueDId, cat: Catalogue, profil?: string, comparer?: string) =>
+  ({ party: groupe(idNeuf, cat), scene: construireScene(cat, profil, comparer) });
 
 export const scenario: TestScenario = {
   id: 'bestiaire',

@@ -281,6 +281,10 @@ function afficherFiche(fiche) {
     console.log(`clip ${c.nom} : ${c.duree.toFixed(3)} s, ${c.echantillons} échantillon(s), sommet le plus bas ${c.plusBas.min.toFixed(4)} à ${c.plusBas.max.toFixed(4)} m`)
     if (c.appuis) {
       console.log(`  vitesse au sol : ${c.appuis.vitesseAuSol ?? 'indétectable'} m/s ; déclarée ${c.appuis.vitesseDeclaree} m/s ; direction XZ ${c.appuis.direction.join(', ')}`)
+      if (c.appuis.nage) {
+        const { os, battement, derive, raccord } = c.appuis.nage
+        console.log(`  nage sur ${os}, battement bilatéral ${battement} m, dérive ${derive} m, écart au raccord ${raccord} m`)
+      }
       for (const p of c.appuis.pieds) console.log(`  ${p.pied} : ${p.vitesseAuSol ?? 'indétectable'} m/s ; appui ${p.duree} s (${p.intervalles} intervalles) ; contact max ${p.contactMax ?? '—'} m ; glissement max ${p.glissementMax ?? '—'} m`)
     }
   }
