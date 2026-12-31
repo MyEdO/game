@@ -1,0 +1,13 @@
+{
+  "model": "decor--ancetre-colossal.glb",
+  "model_sha256": "8044c8815336168b7526f8c65620c9b5b7f7ecd7382b98cdd26a8ec9c01d8679",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

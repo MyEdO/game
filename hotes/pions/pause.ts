@@ -7,7 +7,6 @@ import { t } from '../../src/i18n';
 import type { Jeu } from '../../src/hote/elements';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import { reglagesEnScene, zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { zonesDeLaPause, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
@@ -29,8 +28,8 @@ export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauve
   const partie = etat ? zonesDeLaPartie(etat, null, []) : zonesDuMenuDeLaPartie();
   return {
     zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), get 'partie.pause'() { return zonesDeLaPause(stockage, jeu)['partie.pause']; } }, raccourcis,
-    enScene: enScene === undefined ? null : { partie: enScene, raccourcis, reglages: () => reglagesEnScene(stockage, reglesDuStockage(stockage), etat, enScene?.reglesDuJeu ?? jeu?.composition.regles ?? {}) },
-    get reglages() { return { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() }; },
+    enScene: enScene === undefined ? null : { partie: enScene, raccourcis, reglages: () => reglagesEnScene(stockage, jeu, etat, enScene?.reglesDuJeu) },
+    get reglages() { return { ...zonesDesReglages(stockage, jeu, etat), ...zonesDeLaPageDesReglages() }; },
   };
 }
 

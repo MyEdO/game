@@ -53,8 +53,8 @@ export function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['eta
   const repondre = (r: string) => {
     expect(enScene(s())!.conversation?.reponses.map((x) => x.id), `${s().dialogue?.dialogue.id} : on peut y répondre ${r}`).toContain(r);
     j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', r] } as never);
-    prendre();
     jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
+    prendre();
   };
   /** Répond ce qui reste à dire, jusqu'à ce que chacun se taise. */
   const clore = () => {

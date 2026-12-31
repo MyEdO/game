@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "oies-au-pre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "plume",
+      "palette": "corps",
+      "matiere": "prop--pelage-blanc"
+    },
+    {
+      "nom": "corne",
+      "palette": "vet1",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "truffe",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "115aef29206f55bf04371a0de13f5f1fc3f90e75dfe6eb286dffdb89701b10be",
+    "octets": 527224
+  }
+}

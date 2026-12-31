@@ -20,7 +20,7 @@ function droiteCouverte(champ: HTMLElement, scene: Element | null): number {
 }
 
 /** La même, ou la colonne qu'y tient la Chronique. */
-export function droitePrise(champ: HTMLElement, scene: Element | null): number {
+function droitePrise(champ: HTMLElement, scene: Element | null): number {
   const cadre = champ.getBoundingClientRect(), journal = scene?.querySelector<HTMLElement>('#journal')?.getBoundingClientRect();
   return Math.max(droiteCouverte(champ, scene), journal && journal.width && journal.width < cadre.width / 3 && journal.left > cadre.left + cadre.width / 2 && journal.bottom > cadre.top + cadre.height / 3 ? cadre.right - journal.left : 0);
 }
@@ -42,27 +42,29 @@ function gaucheCouverte(champ: HTMLElement, scene: Element | null): number {
 }
 
 /** Le `champ` qui défile et le `cadre` du plateau qu'il montre, à l'échelle `k`, son `coin` haut gauche au repère du plateau. */
-export interface Fenetre { champ: HTMLElement; cadre: HTMLElement; scene: Element | null; k: number; coin: { x: number; y: number } }
+export interface Fenetre { champ: HTMLElement; cadre: HTMLElement; k: number; coin: { x: number; y: number }; libre: Libre }
+/** Ce que la main, l'ordre et la Chronique laissent voir du champ, depuis son coin haut gauche. */
+interface Libre { gauche: number; droite: number; bas: number }
+/** Ce que la scène laisse voir du champ `champ` à cet instant ; rien d'un champ sans largeur. */
+export const libreDuChamp = (champ: HTMLElement, scene: Element | null): Libre => (champ.clientWidth ? { gauche: gaucheCouverte(champ, scene), droite: champ.clientWidth - droitePrise(champ, scene), bas: basDegage(champ, scene) } : { gauche: 0, droite: 0, bas: 0 });
 /** Où défile le champ pour montrer les pieds `pieds` au milieu de ce que la main en laisse voir : l'ensemble s'il y tient, à une demi-case de ses bords,
  *  sinon les premiers ; `null` sans largeur. */
 export function defilementPour(f: Fenetre, pieds: readonly Point[]): { left: number; top: number } | null {
-  const { champ, cadre, scene, k, coin } = f;
+  const { champ, cadre, k, coin, libre: { gauche: couverte, droite, bas: hauteur } } = f, largeur = droite - couverte;
   if (!champ.clientWidth) return null;
-  const hauteur = basDegage(champ, scene), couverte = gaucheCouverte(champ, scene), largeur = champ.clientWidth - couverte - droitePrise(champ, scene), { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur });
+  const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur });
   if (pieds.length > 1 && ((e.largeur - TW) * k > largeur || (e.hauteur - TH) * k > hauteur)) return defilementPour(f, pieds.slice(0, -1));
   return { left: cadre.offsetLeft + (e.x + e.largeur / 2 - coin.x) * k - couverte - largeur / 2, top: cadre.offsetTop + (e.y + e.hauteur / 2 - coin.y) * k - hauteur / 2 };
 }
 /** Où va la vue qui glisse, `null` quand elle est posée : un autre glissement la remplace. */
 let enRoute: { left: number; top: number } | null = null;
 /** Le milieu de la figurine de ce pied est-il dans ce que la main laisse voir du champ, à `marge` de ses bords, en part de lui, là où va la vue, ou à cette place ? */
-export function seVoit({ champ, cadre, scene, k, coin }: Fenetre, [px, py]: Point, marge: number, { left, top }: { left: number; top: number } = enRoute ?? { left: champ.scrollLeft, top: champ.scrollTop }): boolean {
-  const couverte = gaucheCouverte(champ, scene), droite = champ.clientWidth - droitePrise(champ, scene), bas = basDegage(champ, scene);
+export function seVoit({ champ, cadre, k, coin, libre: { gauche: couverte, droite, bas } }: Fenetre, [px, py]: Point, marge: number, { left, top }: { left: number; top: number } = enRoute ?? { left: champ.scrollLeft, top: champ.scrollTop }): boolean {
   const gauche = cadre.offsetLeft + (px - coin.x) * k - left, haut = cadre.offsetTop + (py - TETE / 2 - coin.y) * k - top, [dx, dy] = [marge * (droite - couverte), marge * bas];
   return gauche >= couverte + dx && gauche <= droite - dx && haut >= dy && haut <= bas - dy;
 }
 /** De quoi tenir en vue qui court, quand la vue le devance : une place du champ, ramenée où sa figurine reste à `marge` de ses bords, ou à ce qu'il en a au départ. */
-export function tenirEnVue({ champ, cadre, scene, k, coin }: Fenetre, marge: number, depart: Point): (la: { left: number; top: number }, pied: Point) => { left: number; top: number } {
-  const couverte = gaucheCouverte(champ, scene), droite = champ.clientWidth - droitePrise(champ, scene), bas = basDegage(champ, scene);
+export function tenirEnVue({ champ, cadre, k, coin, libre: { gauche: couverte, droite, bas } }: Fenetre, marge: number, depart: Point): (la: { left: number; top: number }, pied: Point) => { left: number; top: number } {
   const au = ([px, py]: Point): Point => [cadre.offsetLeft + (px - coin.x) * k, cadre.offsetTop + (py - TETE / 2 - coin.y) * k], [x0, y0] = au(depart);
   const bords = (place: number, de: number, a: number): Point => { const m = marge * (a - de); return [Math.min(de + m, place), Math.max(a - m, place)]; };
   const [g, d] = bords(x0 - champ.scrollLeft, couverte, droite), [h, b] = bords(y0 - champ.scrollTop, 0, bas);

@@ -4,6 +4,7 @@ import { lotOuvert } from '../noyau/cargaison.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { COND } from '../engine/conditions';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
 import { offresDuLot } from '../noyau/etalLotFlow';
@@ -37,6 +38,22 @@ it('la table que nul ne tire annonce son propre dé, puis dit qu’il est tiré,
   expect([table().nom, dit()]).toEqual(['', 'à tirer au d10']);
   actions.jetLancer('cascadeTirage');
   expect(dit()).toBe('tirée au d10');
+});
+
+it('la table que nul ne tire nomme le héros que chacune de ses conséquences atteint', () => {
+  const banc = ouvrirLeBanc();
+  const { getState, setState, actions } = banc;
+  actions.fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).slice(0, 2));
+  const heros = getState().party;
+  startCascade(getState, setState, { title: t('mbf.facteurEnvironnemental'), purpose: 'test', steps: [tableStep({
+    id: 'alea', kind: 'bataille-alea', worldOwner: true, label: t('mbf.facteurEnvironnemental'), table: { tableId: 'bataille-alea' }, stake: { key: { dataset: 'combat', kind: 'bataille-alea' } },
+  })!] });
+  actions.jetLancer('cascadeTirage');
+  setState({ pendingCascade: { ...getState().pendingCascade!, participants: getState().pendingCascade!.participants.map((x) => ({
+    ...x, faits: heros.map((h) => ({ genre: 'etat' as const, cible: h.id, camp: 'groupe' as const, id: COND.extenue, valeur: 1 })),
+  })) } });
+  const texte = corps(banc).dispose.flatMap((e) => (e.type === 'entite' && e.id === 'table' ? e.elements : [])).find((e) => e.id === 'texte') as Ligne;
+  expect(texte.texte.split('\n').slice(-2)).toEqual(heros.map((h) => `${h.label} · Exténué +1`));
 });
 
 /** Les prix du premier arrivage de la halle, graine après graine, où une cargaison ne vaut pas un compte rond de couronnes. */

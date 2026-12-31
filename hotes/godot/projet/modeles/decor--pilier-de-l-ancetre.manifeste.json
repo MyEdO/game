@@ -1,0 +1,21 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pilier-de-l-ancetre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--granit-taille"
+    }
+  ],
+  "glb": {
+    "sha256": "4b7f6d564285f5384b5d88ae631eb21be7aa02975cb4de4f05a7cec4bc465d12",
+    "octets": 1005536
+  }
+}

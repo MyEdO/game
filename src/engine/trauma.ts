@@ -10,7 +10,7 @@
  * defenseModifiers — et ne s'applique qu'aux jets d'arme qui IMPLIQUENT la main blessée (jamais un charMod
  * CC/CT global). Le trauma est enregistré (label+note) même sans effet modélisé.
  */
-import { collecteDeLaFiche } from './fichesFigees';
+import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
 import { malusAuPlancher } from './characteristics';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import { perdreLaBase } from './perteDeBase';
@@ -1258,7 +1258,7 @@ function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
 export function passiveMods(
   c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string, etats: readonly Combatant['conditions'][number][] = etatsQuiAgissent(c),
 ): PassiveMod[] {
-  const collecter = (): PassiveMod[] => collecterLesPassifs(c, cat, domaine, etats);
+  const collecter = (): PassiveMod[] => surFichesFigees([c], () => collecterLesPassifs(c, cat, domaine, etats));
   return domaine === undefined && etats === c.conditions ? collecteDeLaFiche(c, 'passifs', cat, collecter) : collecter();
 }
 
@@ -1495,14 +1495,14 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest
 
 /** Les `testMod` GLOBAUX (sans `characteristic`, ou restreints au-delà d'elle, `testModRestreint`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 56 l.9) —, et par le corps ou
- *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 12 l.108), et par les passifs d'un effet, leur portée au Test restant à
+ *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 12 l.108 ; Trait imprimé, Lustria 69 l.7-9), et par les passifs d'un effet, leur portée au Test restant à
  *  juger (`etatScopeApplies`, conditions.ts). NON
  *  exprimable en `charMod` (qui fausserait les stats DÉRIVÉES — SB/BE/Mouvement/PB max). Additive et
  *  CUMULATIVE avec les États (LDB 16 l.13).
  *  Lue par les lignes NOMMÉES du détail de jet (`globalTestLines`, conditions.ts) : le `src` de chaque `PassiveMod`
  *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return passiveMods(c, cat)
+  return passifsAvecLesTraits(c, cat)
     .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque' || m.kind === 'magique') && m.op.op === 'testMod' && !m.op.unite && (m.op.characteristic == null || testModRestreint(m.op)));
 }
 

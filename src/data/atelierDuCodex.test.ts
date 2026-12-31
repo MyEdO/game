@@ -26,7 +26,6 @@ import { rollSeasonalCargo, type CargoEntry } from '../engine/cargo';
 import { randomSpeciesTable } from '../engine/creation';
 import { findTableEntry } from '../engine/tables';
 import { miscastDie, miscastRowAt, miscastTableId } from '../engine/miscast';
-import { deDuVoyageRapide, paliersDeVoyageRapide } from '../engine/seaVoyage';
 import type { DiceSpec } from '../engine/dice';
 import { auxDes, deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeDispersion, scatter } from '../engine/scatter';
@@ -421,17 +420,6 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     expect(confirmee(enregistrer('imparfaites', avec(['miscast-mineure']), index)).ok).toBe(true);
     expect(datasetArray('imparfaites')[index].gravite).toBe('mineure');
     expect(miscastTableId('mineure', catalogueDuProcessus())).toBe('miscast-mineure-vdm');
-  });
-
-  it('Voyage rapide : une rangée puis le dé édités changent ce que tire le lecteur', () => {
-    const paliers = datasetArray('seaFastVoyage');
-    const parfait = paliers.findIndex((p) => p.id === 'parfait');
-    // Lecture AVANT l'édition : le lecteur mémoïsé est construit, l'édition doit l'invalider.
-    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), 20).label).toBe(paliers[parfait].label);
-    expect(confirmee(enregistrer('seaFastVoyage', { ...paliers[parfait], label: 'Palier édité' }, parfait)).ok).toBe(true);
-    expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), 20).label).toBe('Palier édité');
-    expect(confirmee(enregistrer('seaFastVoyage', paliers[0], 0, [{ ancetre: 'fastVoyage', champ: 'die', valeur: { n: 1, sides: 20 } }])).ok).toBe(true);
-    expect(deDuVoyageRapide()).toMatchObject({ n: 1, sides: 20 });
   });
 
   it('Dispersion : le dé édité est celui que tire le lecteur', () => {

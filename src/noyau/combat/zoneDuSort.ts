@@ -38,6 +38,7 @@ import { trajetSubi } from '../monde/lineOfSight';
 import { bordQuiSepare } from '../monde/shipPostes';
 import { pushAway, sensDepuis } from '../monde/path';
 import type { Pt } from '../monde/path';
+import { poseEn } from '../monde/poseDuCorps';
 import { distanceEntre } from '../../engine/grid';
 import type { DiceSpec } from '../../engine/dice';
 import { bus, EVT } from '../bus';
@@ -101,11 +102,12 @@ export function choixDUneIssue(get: Get, caster: Combatant, issues: readonly Iss
   });
 }
 
-/** Les ops `zone` du sort que lance `caster`, de ses feuilles `on: caster`, aux branches des `si` jugées sur lui. TT 11 l.200 */
-export const zonesDuSort = (spell: SortJoue, caster: Combatant, cat: Catalogue): Extract<GameOp, { op: 'zone' }>[] => {
+/** Les ops `zone` du sort que lance `caster`, de ses feuilles `on: caster`, aux branches des `si` jugées sur lui et sur l'`issue` du lancer.
+ *  TT 11 l.200 ; HCVM p.503 */
+export const zonesDuSort = (spell: SortJoue, caster: Combatant, cat: Catalogue, { issue }: DrsDuCtx = {}): Extract<GameOp, { op: 'zone' }>[] => {
   const zonesDe = (flow: Flow | undefined) => spellOps(flow, 'caster').filter((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
   return zonesDe(spell.effects && reecrireFlow(spell.effects, (n) => (n.kind === 'si' && zonesDe(n).length
-    ? (evalCondition(n.condition, combatConditionCtx(caster, { caster, catalogue: cat }), cat) ? n.alors : n.sinon ?? EMPTY_FLOW) : n)));
+    ? (evalCondition(n.condition, combatConditionCtx(caster, { caster, catalogue: cat, issue }), cat) ? n.alors : n.sinon ?? EMPTY_FLOW) : n)));
 };
 
 /** La `n`-ième pose autour de `pose`, sur la carte, où attend une zone de plus du même lancer. LDB 47 l.158 */
@@ -131,7 +133,7 @@ export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre:
     const sortie = sens.flatMap((s) => {
       for (let n = 1; ; n++) {
         const r = pushAway(scene, s, depart, n, env, cat);
-        if (!zoneCovers(zone, { ...corps, pos: r.dest }, scene, cat)) return [r.dest];
+        if (!zoneCovers(zone, poseEn(scene, corps, r.dest, cat, corps.altitude), scene, cat)) return [r.dest];
         if (r.heurte) return [];
       }
     })[0];

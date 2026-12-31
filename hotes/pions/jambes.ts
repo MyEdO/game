@@ -75,10 +75,11 @@ const surLAxe = (cubiques: readonly Cubique[]) => Math.max(-Infinity, ...cubique
 const sans = (reste: string, quoi: 'fill' | 'stroke') => `${reste.replace(new RegExp(` ${quoi}="[^"]*"`), '')} ${quoi}="none"`;
 
 /** Le dessin des jambes d'une figurine à la hanche `hanche`, en pièces : chaque jambe, celle du fond de la vue tournée dessous, puis ce qui les
- *  relie à la taille, pagne ou basque, dessous s'il passe sous des chausses ; d'un bloc (`jambes`) sous une étoffe qui couvre les deux jusqu'au mollet. */
-export function jambesSeparees(dessin: string, hanche: number): PieceDesJambes[] {
+ *  relie à la taille, pagne ou basque, dessous s'il passe sous des chausses ; d'un bloc (`jambes`) sous une étoffe qui couvre les deux jusqu'au mollet ; en
+ *  selle, cette étoffe s'étale par-dessus elles avec ses plis, et ce qui en sort par le bas reste à chaque pied. */
+export function jambesSeparees(dessin: string, hanche: number, enSelle = false): PieceDesJambes[] {
   const plat = aplati(dessin, 0), morceaux = { 'jambe-droite': '', 'jambe-gauche': '', bassin: '' };
-  let ceinture = -Infinity, dessous = false;
+  let ceinture = -Infinity, dessous = false, ourlet = -Infinity;
   /** Une balise de groupe va aux trois pièces ; un tracé, à celles qu'il touche. */
   for (const [balise, d, reste] of plat.matchAll(/<path d="([^"]*)"([^>]*?)\/?>|<[^>]*>/g)) {
     if (d === undefined) { for (const nom of ['jambe-droite', 'jambe-gauche', 'bassin'] as const) morceaux[nom] += balise; continue; }
@@ -86,11 +87,12 @@ export function jambesSeparees(dessin: string, hanche: number): PieceDesJambes[]
     const passe = ({ cubiques }: { cubiques: Cubique[] }) => { const { g, d: bord } = boiteDe(cubiques); return g < -BORD && bord > BORD; };
     if (plein) for (const contour of contours.filter(passe)) {
       const { h, haut } = boiteDe(contour.cubiques), fond = surLAxe(contour.cubiques);
-      if (fond > 0.3 * hanche) return [{ nom: 'jambes', dessin }];
+      if (fond > 0.3 * hanche && !enSelle) return [{ nom: 'jambes', dessin }];
+      if (fond > 0.3 * hanche) ourlet = Math.max(ourlet, h + haut);
       if (fond > h + 0.6 * haut) ceinture = Math.max(ceinture, h + haut);
     }
     if (plein && pied > ceinture + 1 && ceinture > -Infinity && contours.some(passe)) dessous = true;
-    if (pied <= ceinture + 1) { morceaux.bassin += `<path d="${d}"${reste}/>`; continue; }
+    if (pied <= Math.max(ceinture, ourlet) + 1) { morceaux.bassin += `<path d="${d}"${reste}/>`; continue; }
     for (const cote of ['droite', 'gauche'] as const) {
       const deSonCote = contours.filter((c) => { const { g, d: bord } = boiteDe(c.cubiques); return !passe(c) && (cote === 'gauche' ? g + bord < 0 : g + bord >= 0); }).map(({ cubiques, ferme }) => enTrace(cubiques) + (ferme ? 'Z' : '')).join('');
       const moities = contours.filter(passe).map((c) => moitie(c, cote)), aplat = moities.map((m) => m.aplat).join(''), trait = moities.map((m) => m.trait).join('');

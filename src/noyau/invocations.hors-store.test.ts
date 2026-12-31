@@ -128,6 +128,16 @@ describe('le profil que la créature tient du lanceur (VDM 27 l.228 ; VDM 51 l.2
     expect(effectiveMovement(invoquer({ movement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
     expect(effectiveMovement(lu('lanceur'), CAT)).toBe(6);
   });
+
+  it('ses acquis sont ceux du lanceur : Caractéristiques, Blessures, Compétences, Talents et Sorts, à elle seule (ADE3 56 l.65-79)', () => {
+    Object.assign(lu('lanceur'), { skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 15 }], talents: [{ talentId: 'imperturbable', times: 1 }, { talentId: 'veloce', times: 1 }], spells: ['alerte'] });
+    const [c] = invoquer({ acquis: true });
+    const { skills, talents, spells } = lu('lanceur');
+    expect({ skills: c.skills, talents: c.talents, spells: c.spells }).toEqual({ skills, talents, spells });
+    expect(c.skills).not.toBe(skills);
+    const profil = (x: Combatant) => [effectiveChar(x, 'force-mentale', CAT), effectiveMovement(x, CAT), x.wounds.current];
+    expect(profil(c)).toEqual(profil(lu('lanceur')));
+  });
 });
 
 describe('le nombre et l’Indice par DR', () => {
@@ -457,13 +467,16 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
 });
 
 describe('les capacités de la créature (VDM 57 l.197)', () => {
-  it('l’inattaquable l’est par son Trait ou par le temps suspendu, par rien d’autre', () => {
+  it('l’inattaquable l’est par son Trait, par le temps suspendu ou, devant ceux d’un Groupe, par un passif', () => {
     const c = combattantDeTest({ id: 'c', camp: 'ennemis' });
-    expect(inattaquable(c, CAT)).toBe(false);
-    expect(inattaquable({ ...c, traits: [{ id: 'hors-d-atteinte-du-banc' }] as never }, CAT)).toBe(true);
-    expect(inattaquable({ ...c, traits: [{ id: 'sans-elan-du-banc' }] as never }, CAT)).toBe(false);
+    const par = combattantDeTest({ id: 'par', camp: 'groupe' });
+    expect(inattaquable(c, par, CAT)).toBe(false);
+    expect(inattaquable({ ...c, traits: [{ id: 'hors-d-atteinte-du-banc' }] as never }, par, CAT)).toBe(true);
+    expect(inattaquable({ ...c, traits: [{ id: 'sans-elan-du-banc' }] as never }, par, CAT)).toBe(false);
+    const garde = { ...c, passifsProjetes: [{ op: { op: 'inattaquable', groupes: ['mort-vivant'] } }] } as never as typeof c;
+    expect([inattaquable(garde, par, CAT), inattaquable(garde, { ...par, groups: ['mort-vivant'] }, CAT)]).toEqual([false, true]);
     applyOps(c, [{ op: 'tempsSuspendu' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, defaultDurationRounds: 2 });
-    expect(inattaquable(c, CAT)).toBe(true);
+    expect(inattaquable(c, par, CAT)).toBe(true);
   });
 
 

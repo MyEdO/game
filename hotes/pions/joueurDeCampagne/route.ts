@@ -71,7 +71,7 @@ export const prendreLaRoute = (seance: Seance, agir: () => void) => seance.voile
 export const ordonnerLeGroupe = (seance: Seance, mener: () => void) => {
   if (!seance.tableEnLigne) return prendreLaRoute(seance, mener);
   tenter(seance, mener);
-  if (seance.refus === null) ordonner(seance, seance.tableEnLigne);
+  if (seance.refus === null && !etat(seance).preparation) ordonner(seance, seance.tableEnLigne);
 };
 /** Mène le groupe vers le lieu `lieu` : dans sa ville sur-le-champ, sous le voile, ailleurs par son ordre
  *  (`ordonnerLeGroupe`). MyEdO/game#7827 ; MyEdO/game#7875 */

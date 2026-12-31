@@ -11,7 +11,7 @@ import { fermerLeCombat, mettreALEchelle, ouvrirLeCombat } from './ecranDeCombat
 import { pionsDu } from './mesuresDesPions';
 import { piedAuChamp } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import { poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
+import { RUE_SERVIE, poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { VIE_DE_LA_PAGE } from './page';
 
@@ -43,7 +43,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
-    page.servir({ 'vues/villes.json': '{}' });
+    page.servir(RUE_SERVIE);
     ecran = document.createElement('section');
     document.body.append(ecran);
   });

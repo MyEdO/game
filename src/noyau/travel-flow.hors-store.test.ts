@@ -8,6 +8,7 @@
  * de nuit / l'arrivée. La marche forcée reste une étape de la cascade de NUIT (inchangée).
  */
 import { degreTire, axesTires } from '../engine/ciel';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -28,7 +29,7 @@ import type { BatchParticipant } from './pendings/cascade';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
-import { prevoirLaMeteo } from './travelFlow';
+import { prevoirLaMeteo } from './meteoPrevue';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
@@ -987,7 +988,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const tiree = problemeTire(id);
     return applierDe('rythmeForceATerreVehicule')!(get, set, tiree, get().party[0], { steps: [tiree], index: 0 });
   };
-  const probleme = (id: string) => entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
+  const probleme = (id: string) => entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
   const coque = () => get().travelPlan!.vehicle!;
   const D2D10 = { n: 2, sides: 10 };
   const desOuverts = () => (get().pendingCascade?.participants ?? []).filter((e) => e.kind === 'operationsDe' && !e.de!.result).map((e) => [e.actorId, e.de!.spec]);
@@ -1049,7 +1050,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   });
 
   describe('« Cassé » sans l’Accident de la course (EDOC 044 l.87)', () => {
-    poserLeDataset('problemesVehicule', (l) => l.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) as never);
+    poserLeDataset('effectTables', (l) => l.map((table) => (table.id !== TABLES_DE_VOYAGE.vehicule ? table : { ...table, entries: table.entries.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) })) as never);
     it.each([[95, true], [1, false]])('qui mène l’attelage, seul, tâche de ne pas tomber de 2 mètres : au dé %i, chute %s', (d100, chute) => {
       raterLeKm(80);
       const [avant, roulante] = [get().party.map((h) => h.wounds.current), coque()];
@@ -2022,7 +2023,19 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     expect(get().battle, 'le combat attend l’acquittement du récit').toBeNull();
   });
 
-  it('fixerLaCadence en route : jour par jour → commandée, le jour suivant se joue sans arrêt', () => {
+  it('à terre, les ordres donnés à la première fenêtre sont ceux du premier jour (#4173)', () => {
+    seedBattleRng(1);
+    setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
+    allumerLesEtapes();
+    banc.setState({ party: get().party.map((h) => ({ ...h, travelRole: { activityId: 'approvisionnement' } })) });
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    expect(get().pendingCascade, 'chemin : le premier jour attend').toMatchObject({ purpose: 'travelDay' });
+    get().fixerLaCadence('commande');
+    expect(get().pendingCascade?.purpose, 'le premier jour ne rouvre aucune fenêtre').not.toBe('travelDay');
+    expect(get().travelPlan!.log!.length).toBeGreaterThan(0);
+  });
+
+  it('fixerLaCadence en route : jour par jour → commandée, les jours suivants se jouent sans arrêt jusqu’à l’arrivée', () => {
     seedBattleRng(1);
     setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
     allumerLesEtapes();
@@ -2033,9 +2046,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     expect(get().pendingRest).toBeTruthy();
     get().fixerLaCadence('commande');
     dormir();
-    expect(get().pendingCascade, 'jour 2 : aucune fenêtre').toBeNull();
-    expect(get().travelPlan!.log!.length, 'le jour 2 est joué jusqu’à sa halte').toBe(2);
-    expect(get().pendingRest).toBeTruthy();
+    expect([get().pendingCascade, get().pendingRest, positionDuGroupe(get())?.lieu], 'aucune fenêtre du matin à l’arrivée').toEqual([null, null, 'pb']);
   });
 
   it('fixerLaCadence en route : commandée → jour par jour, le jour suivant s’arrête', () => {
@@ -2114,7 +2125,8 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       })))!;
       const peril = monoStep({ id: 'peril-survie', kind: 'etapePoste', actor: a, label: t('step.stagePostes'), difficulty: 'accessible',
         stake: stakeRef('voyage', 'route-peripetie-survie', undefined, get().catalogue), ligne: { test: { skill: { id: 'survie-en-exterieur' } } } })!;
-      jouerLaJournee(get, set, [bande, peril], { title: fixtureText('Jour'), purpose: 'travelDay' }, commandee);
+      banc.setState({ travelPlan: commandee ? { orders: { cadence: 'commande' } } as never : null });
+      jouerLaJournee(get, set, [bande, peril], { title: fixtureText('Jour'), purpose: 'travelDay' }, true);
       const pc = get().pendingCascade;
       if (!commandee) {
         expect(pc?.participants[pc.cursor].kind, 'jour par jour : arrêt sur la bande').toBe('etapePosteEnBande');
@@ -2263,6 +2275,7 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     expect(get().pendingRest, 'prémisse : la halte du premier soir').toBeTruthy();
     expect(get().travelPlan?.mode).toBe('monture');
     get().quitterLaSelle('m1');
+    get().fixerLaCadence('jourParJour');
     get().fenetreValider('repos');
   }
 

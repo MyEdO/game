@@ -3,7 +3,9 @@
 import { auSiege, gesteDuDestin } from './hote/geste.testkit';
 import type { PartieAuGroupe } from './hote/partie';
 import { draineCascade, poseSansEffet } from './noyau/cascade.testkit';
+import { compagnieDeLaPlace, placeDuHeros } from './noyau/compagnies';
 import { horlogeVirtuelle } from './noyau/horlogeVirtuelle';
+import { nomDuSiege, siegeDe } from './noyau/sieges';
 import type { ResultatDeLAppel } from './noyau/partie/appels';
 
 /** Rejoue sur `o`, comme un hôte sans minuteur (`horlogeVirtuelle`), chaque reprise que programme le résultat `r`, ou, sans
@@ -19,14 +21,24 @@ export function avecSesReprises<R extends ResultatDeLAppel>(o: PartieAuGroupe, r
 /** Le siège de l'hôte résout le tour (`auSiege`), son temps joué jusqu'à la première séquence ou à sa clôture. */
 export const resoudreAuSiege = (o: PartieAuGroupe): ResultatDeLAppel => avecSesReprises(o, auSiege(o, 'resoudreLeTour'));
 
+/** Qui manque pour dépenser le Destin du héros `heroId` : son siège et sa compagnie. */
+function mainManquante(s: ReturnType<PartieAuGroupe['partie']['etat']>, heroId: string): string {
+  const siege = siegeDe(s, heroId);
+  const place = placeDuHeros(s, heroId);
+  return `draineLeTour : le Destin de ${heroId} revient au siège ${siege} (${nomDuSiege(s.net, siege)}), qui tient la compagnie ${place && compagnieDeLaPlace(s, place)} ; le siège ${s.net.mySeat} ne le dépense pas`;
+}
+
 /** Draine la séquence ouverte de `o` (`draineCascade`), puis ce que la suite du tour rouvre, jusqu'au repos, chaque Destin
- *  demandé dépensé (`gesteDuDestin`) ; rend les genres d'étape joués. */
+ *  demandé dépensé (`gesteDuDestin`) ; un Destin qui revient à la compagnie d'un autre siège l'arrête, main nommée. Rend les genres d'étape joués. */
 export function draineLeTour(o: PartieAuGroupe, max?: number, poser?: Parameters<typeof draineCascade>[2], choisir?: Parameters<typeof draineCascade>[3]): string[] {
   const vues: string[] = [];
   do {
     vues.push(...draineCascade(() => o.partie.etat(), max, poser, choisir));
     reprendre(o);
-    for (let menace = o.partie.etat().pendingFateSave; menace; menace = o.partie.etat().pendingFateSave) avecSesReprises(o, o.partie.envoyer(gesteDuDestin(menace)));
+    for (let menace = o.partie.etat().pendingFateSave; menace; menace = o.partie.etat().pendingFateSave) {
+      avecSesReprises(o, o.partie.envoyer(gesteDuDestin(menace)));
+      if (o.partie.etat().pendingFateSave === menace) throw new Error(mainManquante(o.partie.etat(), menace.heroId));
+    }
   } while (o.partie.etat().pendingCascade);
   return vues;
 }

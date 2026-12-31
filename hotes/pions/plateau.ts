@@ -1341,6 +1341,15 @@ const idDuDresse = (dessin: string) => `plateau-debout-${hash32(dessin).toString
 
 /** Le recul d'un plateau dessiné : 720 pixels de haut y montrent 20 m à l'ouverture, 36 au plus loin. */
 const RECUL_DU_PLATEAU = { ouverture: 1, auPlusLoin: 0.62 };
+/** La clé des ids de chaque plateau de la page (`auxIdsPropres`), par conteneur. */
+const cles = new WeakMap<HTMLElement, string>();
+let plateaux = 0;
+export const cleDuPlateau = (conteneur: HTMLElement): string => {
+  const cle = cles.get(conteneur) ?? `p${++plateaux}`;
+  cles.set(conteneur, cle);
+  return cle;
+};
+
 /** Le dessin `svg` d'un plateau (`Plateau.svg`), ses ids propres à `cle` : parmi plusieurs plateaux d'une page qui en cache,
  *  un id partagé se résout dans le premier venu, dont les motifs ne se peignent plus s'il est caché. */
 export const auxIdsPropres = (svg: string, cle: string): string => svg.replace(/(id="|#)plateau-/g, `$1plateau-${cle}-`);

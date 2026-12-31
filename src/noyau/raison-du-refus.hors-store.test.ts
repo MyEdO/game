@@ -409,6 +409,10 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   leveeFactionInconnue: [{ faction: 'absente' }],
   leveeRecrueRefusee: [{ faction: 'main-pourpre', raison: { motif: 'aucuneEspeceAdmise', faction: { id: 'main-pourpre' }, carriere: { id: 'alchimiste' } } }],
   equipeSansPoste: [{ sorte: 'gang', poste: 'absent' }],
+  politiqueInconnue: [{ faction: 'main-pourpre', valeur: 'absente' }],
+  politiqueSansRepli: [{ faction: 'main-pourpre' }],
+  politiqueCondition: [{ faction: 'main-pourpre', valeur: 'defendre' }],
+  politiqueButs: [{ faction: 'main-pourpre', valeur: 'defendre', raison: { motif: 'ordresPesentReplier' } }],
   leveeProfilInconnu: [{ faction: 'main-pourpre', profil: 'absent' }],
   leveeRythmeNonEntier: [{ faction: 'main-pourpre', rythme: 1.5 }],
   paliersDeVictoireNonCroissants: [{ rapports: [0, 0] }],
@@ -417,7 +421,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   reponseActiviteInconnue: [{ activite: 'absente' }],
   reponseProfilInconnu: [{ activite: 'absente', profil: 'absent' }],
   routeSansPlateau: [{ route: 'absente' }],
-  billetASuite: [{ route: 'absente' }],
   plateauDeRouteAbsent: [{ route: 'absente', scene: 'absente' }],
   routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
   sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],
@@ -567,7 +570,7 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
 
   it('`castSpell` d’un lanceur absent : `lanceurAbsent`', () => {
     poserLeGroupe();
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', spell: { id: 'sort-absent' }, mode: 'jet' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'absent' } }, spell: { id: 'sort-absent' }, mode: 'jet' }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'absent' })]);
   });
 

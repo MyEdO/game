@@ -1,4 +1,5 @@
 import { libelleDuCiel } from '../engine/ciel';
+import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
 import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { describe, it, expect } from 'vitest';
@@ -56,7 +57,7 @@ import { careers, mutations, regles, refLabel, species, talents } from '../data'
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, testSkillLabel, toDate } from '../noyau/index';
-import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
   ChiffresDuCoup,
@@ -1019,9 +1020,9 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['planque perdue', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: -1 }), `Cobaye — la planque a été découverte : ${M} perdus !`],
     ['Mécénat perdu', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: -1 }), `Cobaye perd son investissement de mécène (${M}).`],
     ['argent à la clôture', { sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur, valeur: 240 }, nom: fixtureText('Cobaye') },
-      `À la clôture de l’interlude : Cobaye gagne ${argentEnMots(fromBrass(240))} (Effet).`],
+      `À la clôture de l’interlude : Cobaye gagne ${argentEnMots(fromBrass(240))}.`],
     ['objet au prochain interlude', { sorte: 'differe', echeance: 'prochainInterlude', fait: { genre: 'possession', ...sur, objet: { custom: fixtureText('Épée du banc') }, valeur: 1 }, nom: fixtureText('Cobaye') },
-      'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
+      'Au prochain interlude : Cobaye obtient Épée du banc.'],
     ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },
       'Dans 3 jours : Cobaye se reconstitue (Effet).'],
     ['appel qui attend la prochaine scène', { sorte: 'differe', echeance: 'prochaineScene', fait: { genre: 'presence', ...sur, raison: 'invocation', valeur: 1 }, nom: fixtureText('Démonette'), source: { libelle: fixtureText('Interférences') } },
@@ -1101,7 +1102,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
       const entite = entiteDeLaCause(cause);
       expect(a).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'mort', cible: 'h', camp: 'groupe', cause: genre, valeur: -1 }, ...(entite ? { source: { entite } } : {}) }]);
       expect(c).toMatchObject({ dead: true, deces: cause });
-      expect(redigerLEntree(a[0]!)).toBe(t(`journal.mort.${genre}`, { name: 'Cobaye', src: entite ? libelleDeLEntite(entite) : t('op.nature.effet') }));
+      expect(redigerLEntree(a[0]!)).toBe(t(`journal.mort.${genre}`, { name: 'Cobaye', src: entite ? t('op.frag.source', { src: libelleDeLEntite(entite) }) : '' }));
     });
   }
 
@@ -1309,6 +1310,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'marcheDuPort', cause: 'sansAutrePort' }, 'Cobaye : aucun autre port connu sur la carte, la rumeur ne mène nulle part.'],
     ],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
+    aLaVictoireEnRoute: [[{ op: 'aLaVictoireEnRoute' }, 'Cobaye : aucune embuscade n’a eu lieu, il n’y a rien à y gagner.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
     retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],
@@ -1424,17 +1426,17 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
   /** MUTATION : rendre `libelle` au lieu de la `desc` de la fiche pour la nature `prose` (`texteDeDonnee`). */
   it('chaque entrée des collections désignées se dit par sa `desc`, celle que le noyau écrivait, en ton neutre', () => {
     const cat = catalogueDuProcessus();
-    for (const category of ['seaFastVoyage', 'seaPortEvents'] as const) {
-      for (const { id, desc } of collectionDuCatalogue(category, cat)) {
-        const e = entreeDeDonnee({ category, id }, { nature: 'prose' });
-        expect(redigerLEntree(e), `${category}/${id}`).toBe(desc);
+    for (const moment of ['rapide', 'escale'] as const) {
+      for (const { id, desc } of rangeesDeVoyage(moment, cat)) {
+        const e = entreeDeDonnee({ category: 'effectTableRows', id }, { nature: 'prose' });
+        expect(redigerLEntree(e), `${moment}/${id}`).toBe(desc);
         expect(tonDeLEntree(e)).toBe('neutre');
       }
     }
   });
 
   it('une donnée que le Codex ne connaît pas lève en la nommant (#3065)', () => {
-    expect(() => redigerLEntree(entreeDeDonnee({ category: 'seaPortEvents', id: 'evenement-supprime' }, { nature: 'prose' }))).toThrow('evenement-supprime');
+    expect(() => redigerLEntree(entreeDeDonnee({ category: 'effectTableRows', id: 'evenement-supprime' }, { nature: 'prose' }))).toThrow('evenement-supprime');
   });
 });
 
@@ -1704,8 +1706,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['dans les branches, au combat (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: false }, { category: 'etats', id: 'ecrase' }, 'Anna est dans les branches, à 7 mètres du sol, sans une blessure, jusqu’à la fin du combat.'],
     ['dans les branches, en route (EER 014 l.109)', { nature: 'perche', nom: fixtureText('Anna'), hauteur: 7, redescend: true }, { category: 'etats', id: 'ecrase' }, 'Anna finit dans les branches, à 7 mètres du sol, sans une blessure, puis redescend.'],
     ['ensevelis dégagés (LSS 38 l.104)', { nature: 'degagement', dr: 11, cible: 10, reussi: true }, { category: 'regles', id: 'souterrain' }, 'Les ensevelis se dégagent (DR 11 sur 10).'],
-    ['Problème de véhicule (EDOC 044 l.78-83)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
-      `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],
+    ['Problème de véhicule (EDOC 044 l.78-83)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'effectTableRows', id: 'accident' },
+      `Problème de véhicule (Coche) : ${refLabel('effectTableRows', { id: 'accident' })}.`],
     ['ouvrage commandé (ADE II 21 l.83)', { nature: 'ouvrageAuTravail', etat: 'commande', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
       `Brawn commande ${refLabel('trappings', { id: 'epee' })} : 8 semaines de travail.`],
     ['ouvrage recommencé (ADE II 21 l.114-115)', { nature: 'ouvrageAuTravail', etat: 'recommence', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },

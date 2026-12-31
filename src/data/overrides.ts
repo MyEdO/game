@@ -222,8 +222,7 @@ const crbCriticalsCorps = critiqueEntries('criticals-crb-corps');
 const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
-  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils'
-  | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage';
+  'cargoes' | 'montures' | 'riverPerils';
 
 function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): CollectionDuDataset[K] {
   const { fichier, chemin } = DATASET_DE_LA_CATEGORIE[cle];
@@ -233,9 +232,6 @@ function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): C
 const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
 const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
-const BOARD_EVENTS = collectionVivanteDeVoyage('seaBoardEvents');
-const PORT_EVENTS = collectionVivanteDeVoyage('seaPortEvents');
-const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 
 /** Datasets-tableaux mutables (clé éditeur → MÊME référence d'array que l'export de la façade). */
 const ARRAYS = {
@@ -280,7 +276,7 @@ const ARRAYS = {
   activities: ACTIVITIES,
   // #157 : catalogues de CONTENU app-owned (façade `index.ts` ou module dédié), exposés au Codex.
   vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, stations, navalTraits: NAVAL_TRAITS,
-  montures: MOUNT_PROFILES, incidentsMonture: collectionVivanteDeVoyage('incidentsMonture'), problemesVehicule: collectionVivanteDeVoyage('problemesVehicule'),
+  montures: MOUNT_PROFILES,
   tavernGames: TAVERN_GAMES, obsessions: OBSESSIONS, merchants: MERCHANT_ARCHETYPES,
   structureCriticals: STRUCTURE_CRITICALS, traumas: datasetDe<typeof traumasDef>(RACINES_VIVANTES['traumas.json'] as object),
   // Catalogue des cargaisons (#1684) : le dataset éditable est le tableau BRUT du JSON (marchandises ET
@@ -291,9 +287,6 @@ const ARRAYS = {
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
-  // Longs voyages en mer (MDG 78-81) : Événements de bord/de port + paliers du Voyage rapide — 3 tableaux
-  // frères NICHÉS dans `sea-events.json`.
-  seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
   // #422 : Ports (MDG 80), Progression de navire (MDG 59-70), Construction navale (MDG 12) — les 4
   // derniers NICHÉS dans leur document, dont la racine vivante est réécrite au save.
   navalPorts,

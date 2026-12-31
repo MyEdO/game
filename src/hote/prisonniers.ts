@@ -92,12 +92,12 @@ function lesPrisonniers({ tous, vu, sorts, nombre, deGarde, garde }: Gardes, voi
 
 /** Les siens captifs : où et chez qui, et comment les reprendre. DSLF 095 l.5-15 ; DSLF 086 l.11 */
 function lesSiens({ tous, vu, recours, nombre }: Siens, voies: Voies, difficulte: (d: Parameters<typeof libelleDeDifficulte>[0]) => string): ServiceDuDomaine {
-  const un = seul(vu), { echange, evasion, renvoi } = recours;
+  const un = seul(vu), { echange, evasion, sansRancon } = recours;
   const chez = (c: Vu) => (c.gardien === null ? null : t('ecran.prisonniers.auxMainsDe', { gardien: enTete(sansArticle(c.gardien)) }));
   return {
     debout: tous.map((c) => debout(c, chez(c), c.id === vu.id)),
     feuille: { titre: nomDit(vu), sous: suite(chez(vu), nombre > 1 ? compte('nombreDesSiens', nombre) : null), blocs: [
-      puce('ou', t('ecran.prisonniers.ou'), vu.lieu), depuis(vu), ...(renvoi === null ? [] : [puce('renvoi', t('ecran.prisonniers.libreDans'), compte('jours', renvoi))]),
+      puce('ou', t('ecran.prisonniers.ou'), vu.lieu), depuis(vu), ...(sansRancon === null ? [] : [puce('renvoi', t(sansRancon.vente ? 'ecran.prisonniers.venduDans' : 'ecran.prisonniers.libreDans'), compte('jours', sansRancon.jours))]),
       voies(t(un ? 'ecran.prisonniers.leReprendre' : 'ecran.prisonniers.lesReprendre'), [
         { id: 'rachat', nom: t('ecran.prisonniers.payer'), geste: recours.rachat, exige: t(evasion ? 'ecran.prisonniers.payerExige' : 'ecran.prisonniers.payerDesVotres'), prix: argent(vu.valeur) },
         {

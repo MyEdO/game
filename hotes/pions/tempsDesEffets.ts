@@ -3,6 +3,7 @@
  * joue (`ecranDeCombat.ts`) dit lesquels de leurs auteurs le studio joue. MyEdO/game#7981
  */
 import type { Pas } from '../../src/hote/combat';
+import { vitesseDuCombat } from '../../src/hote/preferences';
 import { CHANGE_MS, RUGIT_MS } from '../kit/animation/assauts';
 import {
   type Dessin,
@@ -10,6 +11,7 @@ import {
   VISUELS,
 } from '../kit/effets';
 import { AVANT_LE_CHOC_MS, CHOC_DE_LA_CHARGE_MS, ELAN_DE_CHARGE_MS, TOUCHE_LE_SOL_MS } from './figurants';
+import { pionsDuPlateau } from './mesuresDesPions';
 
 /** Ce qu'un pas donne à voir (`effetsDeLAppel`). */
 export type Effet = Pas['effets'][number];
@@ -263,4 +265,17 @@ export function impactsDe(effets: readonly Effet[], libre: boolean, joues: Joues
     else if (prendQuelquUn(e)) impacts.set(e.de, Math.max(impacts.get(e.de) ?? 0, debuts[i] + prepareDe(e, joues)));
   });
   return impacts;
+}
+
+/** Le temps d'un pas après ses effets. */
+export const SUITE_DES_EFFETS_MS = 80;
+
+/** La durée d'un pas : le temps de ses effets, un mouvement, ou un battement bref, le même pour tous ceux d'un tour qui se suivent sans rien montrer. */
+export function dureeDuPas(p: Pas, avant: Pas | null, apres: Pas | undefined, joues: Joues): number {
+  const bouge = !!avant && pionsDuPlateau(p).some((q) => { const a = pionsDuPlateau(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y || a.z !== q.z); });
+  const effets = fileDesEffets(p.effets, !!p.terrain.libre, joues).duree;
+  /** Qui charge, court encore ou frappe au pas `apres` le fait sur son élan ; qui sort une arme s'en sert aussitôt. */
+  const enchaine = (qui: string) => !!apres?.effets.some((f) => (f.quoi === 'coup' && f.de === qui) || (f.quoi === 'deplacement' && f.qui === qui));
+  const suite = p.effets.some((e) => (e.quoi === 'deplacement' && court(e, joues) && (e.allure === 'charge' || enchaine(e.qui))) || (e.quoi === 'geste' && e.entite.id === 'panoplie' && enchaine(e.de))) ? 0 : SUITE_DES_EFFETS_MS;
+  return (effets ? suite + effets : bouge ? 520 : apres && !apres.effets.length && apres.actif === p.actif ? 0 : 160) / vitesseDuCombat();
 }

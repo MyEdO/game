@@ -413,6 +413,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   arrowWard: (_op, m) => m.rounds * m.coup(m.adverse, m.sujet, 'distance'),
   parerLesTirs: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet, 'distance'),
   domeWard: (op, m) => m.rounds * ((11 - m.attendu(op.trait.value ?? 0)) / 10) * Math.max(m.coup(m.adverse, m.sujet, 'distance'), magie(m, m.adverse, 1)),
+  inattaquable: (op, m) => (viseUnDesGroupes(m.adverse, op.groupes, m.cat) ? m.rounds * m.coup(m.adverse, m.sujet) : 0),
   attackWardFM: (op, m) => m.rounds * (1 - m.reussite({ characteristic: 'force-mentale' }, m.adverse, op.difficulty)) * m.coup(m.adverse, m.sujet),
   castWard: (op, m) => m.rounds * magie(m, m.adverse, Math.abs(op.mod) / 100),
   echecDuSortHostile: (op, m) => m.rounds * magie(m, m.adverse, op.chance / 100),
@@ -479,7 +480,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   chanceInterdite: () => -PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
   maladresseIgnoree: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   maladresseEvitable: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
-  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ? -menaceDeLEtat(op.etat.id, m) : op.soin ? manqueDe(m.sujet) : 0),
+  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ?? op.blessuresDe ? -menaceDeLEtat((op.etat ?? op.blessuresDe)!.id, m) : op.soin ? manqueDe(m.sujet) : 0),
   // Tour, camp et Actions.
   loseTurn: { tour: (op, m) => ({ action: op.what === 'movement' ? m.action() : 0, immobile: op.what !== 'action' }) },
   prayerForAction: { tour: tourSansAction },

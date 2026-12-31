@@ -4,20 +4,20 @@
  * `params`) à leur `consequence` en grammaire (`Flow`, joué par `runFlow`), ou à aucune.
  *
  *   genre (rangée)        consequence (dérivée des `params` de la rangée)
- *   `maelstrom`           ops navire `perilDeMer` tourbillon `maelstrom`                       MDG 15 l.140-141
- *   `vortex`              ops navire `perilDeMer` tourbillon `puissant-vortex`                 MDG 15 l.146
- *   `collision`           ops navire `perilDeMer` collision `rocher` (« se heurte à un rocher ») MDG 15 l.181-183
+ *   `maelstrom`           ops navire `perilDeMer` tourbillon `maelstrom`                       MDG 79 l.61-62
+ *   `vortex`              ops navire `perilDeMer` tourbillon `puissant-vortex`                 MDG 79 l.67
+ *   `collision`           ops navire `perilDeMer` collision `rocher` (« se heurte à un rocher ») MDG 79 l.95
  *   `navire-hostile`      ops navire `navireHostile` (`ship`, `crewRef` × `crew`, `chefRef`,
- *                         `greatGuns`) ; la Cogue exige de fouiller la cale                    MDG 15 l.150-151, l.171-173
- *   `nemesis`             aucune : rencontre de scénario, narrative hors campagne              MDG 15 l.148-149
- *   `vents-favorables`    ops navire `navireMod` (`mMod`) jusqu'au prochain événement de bord  MDG 15 l.228
- *   `marsouin`            ops navire `navireMod` évite Rocher et Bas-fonds pendant `days`      MDG 15 l.229
+ *                         `greatGuns`) ; la Cogue exige de fouiller la cale                    MDG 79 l.71-72, l.92-94
+ *   `nemesis`             aucune : rencontre de scénario, narrative hors campagne              MDG 79 l.69-70
+ *   `vents-favorables`    ops navire `navireMod` (`mMod`) jusqu'au prochain événement de bord  MDG 79 l.158
+ *   `marsouin`            ops navire `navireMod` évite Rocher et Bas-fonds pendant `days`      MDG 79 l.158
  *   `port-desert`         `taillePortMax` (`maxSize`) ; `choice` fouiller le port : ops navire
- *                         `provisions` 1d10 jours, `cargaison` 1d100 Enc, `shipMorale` (`moral`) MDG 15 l.249
+ *                         `provisions` 1d10 jours, `cargaison` 1d100 Enc, `shipMorale` (`moral`) MDG 79 l.169
  *
  * Valeurs MAISON, sur la consigne de l'utilisateur du 2026-11-07 (« N attends pas les arbitrages, met ce qui
  * te semble juste ») : la durée de Vents favorables (jusqu'au prochain événement de bord, la cadence des
- * événements, l.89) ; l'évitement du Marsouin (les périls Rocher et Bas-fonds de MDG 13 l.493-499, la
+ * événements, l.89) ; l'évitement du Marsouin (les périls Rocher et Bas-fonds de MDG 67 l.31-37, la
  * Collision soudaine comprise) ; le butin du Port désert (les vivres de la Manne, l.235, et la cargaison des
  * Débris, l.209).
  *
@@ -37,6 +37,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -122,7 +123,7 @@ function reecrire(e, consequence, taillePortMax) {
   }
 }
 
-const brut = readFileSync(SEA, 'utf8');
+const brut = documentOuVide(SEA);
 const sea = JSON.parse(brut);
 const brutPerils = readFileSync(PERILS, 'utf8');
 const perils = JSON.parse(brutPerils);

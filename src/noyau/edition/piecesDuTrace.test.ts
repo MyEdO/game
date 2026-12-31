@@ -5,7 +5,7 @@ import { creerEmprise } from '../monde/bati/tracerEmprise';
 import type { Emprise } from '../monde/scene';
 import { empriseNeuve } from './formulaireDEmprise';
 import { interieurDuTrace } from './interieurDuTrace';
-import { TRAINS_DE_VIE, type TrainDeVieId } from './mobilierDuTrace';
+import { TRAINS_DE_VIE, type TrainDeVieId } from '../monde/batiment/trainsDeVie';
 import { cloisonnerLesNiveaux } from './piecesDuTrace';
 
 const catalogue = catalogueDuProcessus();
@@ -43,5 +43,14 @@ describe('cloisonnerLesNiveaux', () => {
   it('ne touche pas à un niveau qui a ses pièces', () => {
     const e = maison(), b = cloisonner(e, 'misere')!;
     expect(cloisonner(e, 'misere', b)).toBeUndefined();
+  });
+
+  it('mène l’escalier d’une maison étroite au large de son étage, jamais au recoin que sa trémie y ferme', () => {
+    const etroite = creerEmprise('maison', [{ x: 0, y: 0 }, { x: 2.13, y: 0 }, { x: 2.13, y: 3.6 }, { x: 0, y: 3.6 }], repere, empriseNeuve(catalogue));
+    const e = { ...etroite, batisseur: { ...etroite.batisseur!, genre: 'dawi', floors: 2, story: 2.35, h: 5.02, rise: 1.39 },
+      ajouts: [{ ...PORTE, cote: 0, largeurM: 1.31, hauteurM: 1.82 }, { ...PORTE, x: 0.6, largeurM: 1.24, hauteurM: 1.82 }] } as Emprise;
+    const b = cloisonner(e, 'nain')!;
+    expect(b.passages!.filter((p) => p.type === 'volee')).toHaveLength(1);
+    expect(dedans(e, b).signalements).toEqual([]);
   });
 });

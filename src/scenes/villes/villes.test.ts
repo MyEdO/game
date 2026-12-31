@@ -8,10 +8,10 @@ import { ajoutsAvales } from '../../noyau/edition/ajoutsAvales';
 import { ancreDuDecor } from '../../noyau/monde/footprint';
 import { maisonsConfondues } from '../../noyau/monde/batiment/verifications';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
-import { villesDe } from './interieurs.testkit';
 import { lireVille } from './ville';
 
-const villes = villesDe(listerDossier(import.meta.dirname));
+const villes = listerDossier(import.meta.dirname).filter((f) => f.endsWith('.json'))
+  .map((fichier): [string, ReturnType<typeof lireVille>] => [fichier, lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), catalogueDuProcessus())]);
 
 it.each(villes)('%s : ne pose aucun décor d’un secteur dans une maison d’un autre', (_fichier, { secteurs }) => {
   const pres = indexDeBoites(secteurs.flatMap(({ id: secteur, emprises, batiments = [] }) => emprises.map(({ id, contour }) => [boiteDe(contour), { secteur, id, contour, cave: batiments.some((b) => b.caveM && b.emprises.includes(id)) }] as const)), 10);

@@ -30,11 +30,12 @@ function milieuDe(traces: readonly Trace[]): (y: number) => number {
 function deplaces(segments: readonly Segment[], ou: (p: Point) => Point): Segment[] {
   return lignesDe(segments, 3).flatMap(({ points, close }) => [...points.map((p, i): Segment => [i ? 'L' : 'M', ...ou(p)]), ...(close ? [['Z'] as Segment] : [])]);
 }
-/** Les tracés de `segments` dont le milieu est à droite de l'axe, ou à sa gauche. */
-function duCote(segments: readonly Segment[], aDroite: boolean): Segment[] {
+type Bord = 'droite' | 'gauche' | 'col';
+/** Les tracés de `segments` dont le milieu est à droite de l'axe, ou à sa gauche ; un `col` couvre les deux épaules. */
+function duCote(segments: readonly Segment[], bord: Bord): Segment[] {
   const traces: Segment[][] = [];
   for (const s of segments) if (s[0] === 'M') traces.push([s]); else traces[traces.length - 1].push(s);
-  return traces.filter((s) => { const [x, , l] = boiteDe(lignesDe(s).flatMap((q) => q.points)); return x + l / 2 > 0 === aDroite; }).flat();
+  return traces.filter((s) => { const [x, , l] = boiteDe(lignesDe(s).flatMap((q) => q.points)); return bord === (x < -l / 4 && x > (-3 * l) / 4 ? 'col' : x + l / 2 > 0 ? 'droite' : 'gauche'); }).flat();
 }
 const refait = (t: Trace, segments: readonly Segment[]): Trace => ({ ...t, segments, boite: boiteDe(lignesDe(segments).flatMap((l) => l.points)) });
 /** La jambe `les`, d'aplomb sous sa hanche : dessinée écartée, son genou et sa cheville reviennent sous elle, et son pied avec eux. */
@@ -63,9 +64,9 @@ export function tourner(deFace: readonly Piece[], tournee: readonly Piece[]): { 
   const jambes = (['gauche', 'droite'] as const).flatMap((cote) => jambe.map((q) => ({ ...q, nom: q.nom.replace('droite', cote) })));
   /** Les pans d'un manteau ouvert, celui du fond puis celui de devant. */
   const pans = ([['pan-fond', 'jambe-droite'], ['pan', 'jambe-gauche']] as const).flatMap(([nom, jambe]) => les(jambe).map((q) => ({ ...q, nom, traces: q.traces.filter((t) => t.pan) })).filter((q) => q.traces.length));
-  const epaulieres = les('epaules').flatMap((q) => ([[0, 'epaules'], [1, 'epaule-fond']] as const).flatMap(([cote, nom]) => {
-    const traces = q.traces.flatMap((t) => { const segments = duCote(t.segments, !!cote); return segments.length ? [refait(t, segments)] : []; });
-    return traces.length ? [{ ...q, nom, pivot: epaules[cote ? 0 : 1], traces }] : [];
+  const epaulieres = les('epaules').flatMap((q) => ([['gauche', 'epaules', gauche.pivot], ['droite', 'epaule-fond', droite.pivot], ['col', 'buste', q.pivot]] as const).flatMap(([bord, nom, pivot]) => {
+    const traces = q.traces.flatMap((t) => { const segments = duCote(t.segments, bord); return segments.length ? [refait(t, segments)] : []; });
+    return traces.length ? [{ ...q, nom, pivot, traces }] : [];
   }));
   return { epaules, pieces: [...les('dos'), ...jambes, ...pans, ...les('bassin'), ...les('robe').map((q) => ({ ...q, traces: etoffeDe(q) })), ...les('buste'), ...epaulieres, ...les('tete'), ...deFace.filter((q) => A_PART.test(q.nom))] };
 }

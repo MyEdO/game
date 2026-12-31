@@ -1,15 +1,16 @@
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene, type SceneEntity } from './scene';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './seatingCatalogue.testkit';
 import { applyMutation, captureMutation } from './sceneInstance';
-import { assignSeat, releaseSeat, type SeatAssignments, type SeatOccupant } from './seating';
+import { assignSeat, releaseSeat, type SeatAssignments } from './seating';
 
 const CAT = catalogueDeTest(LIVRE_DES_ASSISES);
 const TABLE = TABLE_DU_BANC.id;
 const PROP = 'table-1';
-const NPC: SeatOccupant = { kind: 'entite', entityId: { id: 'pnj-1' } };
+const NPC: ActeurDeScene = { kind: 'entite', entityId: { id: 'pnj-1' } };
 const AUTHORED_NPC_SEAT: SeatAssignments = { [PROP]: { 'place-1': NPC } };
 
 function sceneWithAssignments(seatAssignments?: SeatAssignments): Scene {

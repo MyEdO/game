@@ -1,0 +1,13 @@
+{
+  "model": "decor--console-de-l-accueil.glb",
+  "model_sha256": "5db27fb6dbbcf29b0323730782270608b7d7e22bfc824c51f786ef4e5c319fbd",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,7 +1,7 @@
 /** Le tracé en cours : ce que ses points construisent, son dernier angle, son guide. */
 import { type Atelier, auRectangle, selection, taille, toit, versPlan } from './atelier';
 import type { Emprise, GuideTrace, ModeleDeTrace, SegmentTrace } from '../documentEmprises';
-import type { GenreDeTerrain, Point } from './contrat';
+import { type GenreDeTerrain, type Point, seTraceParSonAxe } from './contrat';
 import { murProche } from './facades';
 import { croisement, distance, projete, xy } from './geometrie';
 import { estDInterieur, estUnAxe } from '../atelierInterieur';
@@ -103,7 +103,7 @@ export function nouvelleEmprise(atelier: Atelier, contour: Point[]) {
   const base = emprisesDe(atelier.etat).find((e) => e.id === atelier.modele.value) ?? atelier.options.modeleInitial;
   return atelier.options.trace.creerEmprise(idDuTrace(atelier, base), contour, atelier.repere, base);
 }
-export const pointsAuMoins = (atelier: Atelier) => (estUnAxe(atelier.mode) ? 2 : atelier.mode === 'montee' ? 4 : 3);
+export const pointsAuMoins = (atelier: Atelier) => (estUnAxe(atelier.mode) || seTraceParSonAxe(atelier.mode) ? 2 : atelier.mode === 'montee' ? 4 : 3);
 export function dernierAngle(atelier: Atelier): Point | undefined {
   if (atelier.mode !== 'murs' || atelier.points.length < 3) return;
   const [premier, second] = atelier.points;

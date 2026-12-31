@@ -73,6 +73,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   it('ne prend que les figurines qui se tournent de trois quarts', () => {
     expect(corpsAJouer(ORC)?.deCote).toBeTruthy();
     expect(corpsAJouer(SANS_TROIS_QUARTS)).toBeNull();
+    expect(corpsAJouer({ ...ORC, monture: { corps: { id: 'cheval' }, echelle: 1 } as never })).toBeNull();
     const [joue, laisse] = [poser(ORC, -1), poser(SANS_TROIS_QUARTS, -1)];
     expect([estJoue(joue), joue.classList.contains('en-jeu'), !!joue.querySelector('canvas')]).toEqual([true, true, true]);
     expect([estJoue(laisse), laisse.classList.contains('en-jeu'), !!laisse.querySelector('canvas')]).toEqual([false, false, false]);

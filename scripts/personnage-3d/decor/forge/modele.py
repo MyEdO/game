@@ -52,15 +52,20 @@ def baquet(D, G, pieces, a):
     for rang in B["cercles"]:
         c, _, large = rond(G.primitives[rang])
         cercle(fer, "z", c, rayon(c.z) + B["cercle"] / 2, large, B["cercle"], 2 * B["douves"], "fer")
-    rougi, (large, plat, long) = pave(G.primitives[B["rougi"]])
-    lame, (_, _, reste) = pave(G.primitives[B["lame"]])
-    raccord = lame - HAUT * (reste / 2)
-    droit = ((0.0, 1.0, 1.0, 0.3), (1.0, 1.0, 1.0, 0.3))
-    profilee(pieces["rougi"], rougi - HAUT * (long / 2 + e), raccord, (large / 2, plat / 2), droit, "rougi")
-    profilee(pieces["acier"], raccord, lame + HAUT * (reste / 2), (large / 2, plat / 2), droit, "acier")
-    piece(pieces["laiton"], G.primitives[B["garde"]], D["ARETE"], "laiton")
-    tourne(pieces["cuir"], G.primitives[B["poignee"]], ((0.0, 0.9), (0.5, 1.0), (1.0, 0.8)), 8, "cuir")
-    tourne(pieces["laiton"], G.primitives[B["pommeau"]], ((0.0, 0.5), (0.3, 1.0), (0.7, 1.0), (1.0, 0.5)), 8, "laiton")
+    # les outils du forgeron trempent, appuyés au bord : la pince, le puisoir
+    dedans = rayon(bord) - e
+
+    def appuye(angle, pose, monte, r):
+        """Un outil de demi-épaisseur `r`, du fond de la cuve, à `pose` (part du rayon), au bord qui le porte sous `angle`, qu'il dépasse de `monte`."""
+        u = Vector((math.cos(angle), math.sin(angle), 0))
+        bout, appui = axe + u * dedans * pose, axe + u * (dedans - r)
+        bout.z, appui.z = pied + B["fond"], bord
+        return bout, appui + (appui - bout).normalized() * monte, u.cross(HAUT)
+    mors, poignees, travers = appuye(2.7, 0.8, 0.2, 0.02)
+    pince(fer, poignees, mors, travers, 0.012, 0.05, 0.62)
+    cuiller, manche, travers = appuye(-0.5, 0.8, 0.17, 0.02)
+    tournee(bois, manche, cuiller.lerp(manche, 0.45), HAUT, Y, 0.016, ((0.0, 0.8), (0.15, 1.0), (1.0, 0.7)), 10, MAT)
+    fil(fer, cuiller.lerp(manche, 0.47), cuiller, 0.007, 6, "fer")
 
 
 def meule(D, G, pieces, a):

@@ -16,9 +16,12 @@ const gl: object = new Proxy({
   get: (connus, nom) => connus[nom] ?? (/^[A-Z0-9_]+$/.test(String(nom)) ? nom : /^create|^getUniformLocation/.test(String(nom)) ? () => ({}) : () => null),
 });
 const toile: object = new Proxy({}, {
-  get: (_, geste) => (...a: number[]) => geste === 'getImageData' ? { data: new Uint8ClampedArray(a[2] * a[3] * 4) } : toile,
+  get: (_, geste) => (...a: number[]) => /^(get|create)ImageData$/.test(String(geste)) ? { data: new Uint8ClampedArray(a[a.length - 2] * a[a.length - 1] * 4) } : toile,
   set: () => true,
 });
+
+/** La liste des villes servies où le relevé d'Ubersreik porte la rue du nᵒ 48. */
+export const RUE_SERVIE = { 'vues/villes.json': JSON.stringify({ 'rue-du-48': { base: 'villes/ubersreik', label: 'Ubersreik', releve: true, document: 'ubersreik' } }) };
 
 /** Pose cette page autour de chaque test de la suite qui l'appelle ; `servir` donne ses fichiers, tout autre absent, `image`
  *  joue l'image suivante. */

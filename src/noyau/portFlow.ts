@@ -104,7 +104,10 @@ import { vivrePerissable, type QuantitesDeCarburant, type QuantitesDeVivres } fr
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
-import { encEmbarquable, encLibreNominale, surchargeDuNavireDeCampagne, espacesDEquipageOccupes, faitsDeCargaison } from './carriers';
+import { bateauxAQuai } from './bateauDuVoyage';
+import {
+  encEmbarquable, encLibreNominale, surchargeDuNavireDeCampagne, espacesDEquipageOccupes, faitsDeCargaison, leNavireChange, naviresAuPort, type NavireAuPort,
+} from './carriers';
 
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -207,6 +210,9 @@ export function alterLeMarche(
   return [entreeDeCompte({ flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: cargoId }, enc, remisePct: o.offre.remisePct })];
 }
 
+/** Le navire du groupe `uid` qui commerce au port (`naviresAuPort`). PUR. */
+const navireDuPort = (s: Jeu, uid: string | undefined): NavireAuPort | undefined => naviresAuPort(s).find((n) => n.uid === uid);
+
 /** Prix d'un lot de l'offre `offre` en CO (MDG 81 l.13-43, MDG 79 l.174) : sa remise, puis `pct`, l'effet du Marchandage. */
 function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, offre: Pick<PortOffer, 'cargoId' | 'basePrice' | 'remisePct'>) {
   const { facteur, refus } = prixDeCargaisonLocale(s, s.port?.placeId, offre.cargoId, catalogueDu(s));
@@ -228,8 +234,9 @@ export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: numb
 export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: IdDePorteurDeCargaison, cargoId: string, enc?: number): DevisDAchatEnPort {
   const offre = s.port?.offers.find((o) => o.cargoId === cargoId);
   const cat = catalogueDu(s);
-  const libre = encLibreNominale(s, cat);
-  const max = offre ? Math.min(offre.enc, encEmbarquable(s, cat)) : 0;
+  const navire = navireDuPort(s, porteurId);
+  const libre = navire ? encLibreNominale(s, cat, navire) : 0;
+  const max = offre && navire ? Math.min(offre.enc, encEmbarquable(s, cat, navire)) : 0;
   const voulu = enc ?? (offre ? Math.min(offre.enc, Math.max(libre, 1)) : 0);
   const want = Math.max(0, Math.min(Math.floor(voulu), max));
   const termes = offre ? termesDAchatAuPort(s, want, offre) : null;
@@ -239,7 +246,7 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(consigne ?? 0) ?? 0, plancherGold, surcharge: want > libre, offre };
   if (!offre) return { ...base, refus: { motif: 'offreRetiree' } };
   const plancher = toMoney({ gold: plancherGold }), horsBourse = refusDuMontant(s, plancher);
-  const refus: RaisonDuRefus | null = porteurId !== s.vessel?.uid ? { motif: 'horsDuNavire' } : want <= 0 ? { motif: 'calePleine' }
+  const refus: RaisonDuRefus | null = !navire ? { motif: 'horsDuNavire' } : want <= 0 ? { motif: 'calePleine' }
     : termes?.refus?.raison ?? (horsBourse && plancherGold < base.estimationGold ? { motif: 'bourseSousPlancher', plancher } : horsBourse);
   return refus === null ? { ...base, offre, refus } : { ...base, refus };
 }
@@ -265,17 +272,18 @@ export function ouvrirLePort(get: Get, set: Set): void {
   ouvrirEtal(get, set, { cible: 'port' }, placeId, t('port.titre', { lieu: label }));
 }
 
-/** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de Port en fonction (`portDuLieu`), puis le navire
- *  n'y est pas à quai (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 81 l.13 ; Lustria 86 l.30 */
-export function refusDuPort(s: EtatDesConditions & Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): RaisonDuRefus | null {
+/** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de Port en fonction (`portDuLieu`), puis aucun
+ *  de ses navires n'y est à quai, ni l'un des siens (`bateauxAQuai`), ni celui de campagne (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 81 l.13 ; Lustria 86 l.30 */
+export function refusDuPort(s: EtatDesConditions & Pick<Jeu, 'vessel' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): RaisonDuRefus | null {
   const ici = lieuDuGroupe(s);
-  return ici && portDuLieu(ici, conditionCtxDe(s)) ? refusAQuai(s) : { motif: 'sansPort' };
+  if (!ici || !portDuLieu(ici, conditionCtxDe(s))) return { motif: 'sansPort' };
+  return bateauxAQuai(s, s.compagnieDuGroupe).length ? null : refusAQuai(s);
 }
 
 /** Le GÉNÉRATEUR de l'étal portuaire. MDG 81 l.13-41 */
 function genererEtalPort(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot | null {
   const cur = currentPort(() => s);
-  if (!cur || !s.vessel) return null;
+  if (!cur) return null;
   const { gameTime, catalogue } = s;
   const season = currentSeason(gameTime, catalogue);
   const { port } = cur;
@@ -313,24 +321,24 @@ function genererEtalPort(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): Rendu
   return { offres: offers, poser: (_get, set) => set({ port: { placeId: cur.placeId, label: cur.label, navalPort: cur.navalPort, port: structuredClone(port), offers } }) }; // #2097
 }
 
-/** L'achat qu'une étape de Marchandage d'achat porte (`meta`), ou que le chemin sans marchandeur conclut. */
-export interface AchatAuPort { cargoId: string; want: number; basePrice: number }
+/** L'achat qu'une étape de Marchandage d'achat porte (`meta`), ou que le chemin sans marchandeur conclut, chargé sur le navire `porteurId`. */
+export interface AchatAuPort { porteurId: IdDePorteurDeCargaison; cargoId: string; want: number; basePrice: number }
 
 const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
-  cargoId: String(step.meta?.cargoId ?? ''), want: Number(step.meta?.want ?? 0), basePrice: Number(step.meta?.basePrice ?? 0),
+  porteurId: String(step.meta?.porteurId ?? ''), cargoId: String(step.meta?.cargoId ?? ''), want: Number(step.meta?.want ?? 0), basePrice: Number(step.meta?.basePrice ?? 0),
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre et la cale relues, l'Enc re-plafonné au
  *  plafond DUR de surcharge (MDG 54 l.76), le prix (MDG 81 l.13-43), le refus (offre disparue, cale pleine, bourse
  *  insuffisante), la surcharge (MDG 54 l.71-76). SOURCE UNIQUE de l'annonce, de l'applier
  *  `PORT_BUY_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
-function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
+function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; navire: NavireAuPort; offre: PortOffer; enc: number; prix: Money }> {
   const port = s.port;
-  const vessel = s.vessel;
+  const navire = navireDuPort(s, a.porteurId);
   const offre = port?.offers.find((o) => o.cargoId === a.cargoId);
-  if (!port || !vessel || !offre) return refusDuNegoce([]);
+  if (!port || !navire || !offre) return refusDuNegoce([]);
   const cat = catalogueDu(s);
-  const enc = Math.max(0, Math.min(a.want, offre.enc, encEmbarquable(s, cat)));
+  const enc = Math.max(0, Math.min(a.want, offre.enc, encEmbarquable(s, cat, navire)));
   if (enc <= 0) return refusDuNegoce([entreeDeRefus({ motif: 'calePleine' })]);
   const { prixGoldAu, refus } = termesDAchatAuPort(s, enc, { ...offre, basePrice: a.basePrice });
   if (refus) return refusDuNegoce([refus.entree]);
@@ -341,12 +349,12 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   const source = { libelle: t('port.actionBuy') };
   const lignes = [
     ...entreesDuPrixTelQuel(issue),
-    ...faitsDeCargaison(s, vessel.uid, [{ cargoId: a.cargoId, enc }], cargoTotalEnc(vessel.cargo ?? []) + enc, source),
+    ...faitsDeCargaison(s, navire.uid, [{ cargoId: a.cargoId, enc }], cargoTotalEnc(navire.cargo ?? []) + enc, source),
     ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
   ];
-  const over = surchargeDuNavireDeCampagne(s, cat, enc);
-  if (over.palierId) lignes.push(entreeDeDonnee({ category: 'vehicles', id: vessel.vehicleId }, { nature: 'caleSurchargee', palier: dataLabel(over.label), pct: over.ratioPct, m: over.mMod, dr: over.drDeManoeuvre }));
-  return { refus: false, port, vessel, offre, enc, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
+  const over = navire.uid === s.vessel?.uid ? surchargeDuNavireDeCampagne(s, cat, enc) : null;
+  if (over?.palierId) lignes.push(entreeDeDonnee({ category: 'vehicles', id: navire.vehicleId }, { nature: 'caleSurchargee', palier: dataLabel(over.label), pct: over.ratioPct, m: over.mMod, dr: over.drDeManoeuvre }));
+  return { refus: false, port, navire, offre, enc, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatAuPort` : débité, cargaison ajoutée à la cale, offre et altération
@@ -354,11 +362,11 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
 function conclureLAchatAuPort(get: Get, set: Set, a: AchatAuPort, issue: IssueDuNegoce): Applique {
   const d = decisionDAchatAuPort(get(), a, issue);
   if (d.refus) return d.applique;
-  const { port: st, vessel, enc } = d;
+  const { port: st, navire, enc } = d;
   const cargo: CargoLot = { uid: get().forgerUnId('it'), cargoId: a.cargoId, enc, basePriceGold: a.basePrice };
   payFromGroup(get, set, d.prix, { motif: 'cargaison' });
   set({
-    vessel: { ...vessel, cargo: [...(vessel.cargo ?? []), cargo] },
+    ...leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo: [...(n.cargo ?? []), cargo] })),
     port: { ...st, offers: st.offers.map((o) => o.cargoId === a.cargoId ? { ...o, enc: o.enc - enc } : o).filter((o) => o.enc > 0) },
     // Le lot d'une offre d'escale s'épuise aussi dans son altération : l'étal regénéré ne le remet pas.
     alterationsDuMarche: get().alterationsDuMarche.map((x): AlterationDuMarche => (x.placeId === st.placeId && x.offre?.cargoId === a.cargoId
@@ -385,7 +393,7 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
   const devis = devisDAchatEnPort(get(), porteurId, cargoId, enc);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }
   const { offre: offer, enc: want } = devis;
-  const achat: AchatAuPort = { cargoId, want, basePrice: offer.basePrice };
+  const achat: AchatAuPort = { porteurId, cargoId, want, basePrice: offer.basePrice };
   if (offer.marchandage || !marchandeurDuGroupe(get().party, get().catalogue)) {
     log(get, set, conclureLAchatAuPort(get, set, achat, offer.marchandage ? { pct: offer.marchandage.pct, negociateur: null } : sansMarchandeur()));
     return;
@@ -395,11 +403,11 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
 
 /** Les dés du commerçant d'un achat au port, puis le choix du marchandeur, ou le Marchandage d'office d'une bourse qui ne
  *  couvre pas le prix plein. MDG 81 l.29-35 ; #3002 */
-function genererLAchatAuPort(s: EtatDeLEtal, { cargoId, want, basePrice }: AchatAuPort, tirer: TirerAuLot): RenduDuLot | null {
+function genererLAchatAuPort(s: EtatDeLEtal, { porteurId, cargoId, want, basePrice }: AchatAuPort, tirer: TirerAuLot): RenduDuLot | null {
   const st = s.port;
   const offre = st?.offers.find((o) => o.cargoId === cargoId);
   if (!st || !offre) return null;
-  const achat: AchatAuPort = { cargoId, want, basePrice };
+  const achat: AchatAuPort = { porteurId, cargoId, want, basePrice };
   const { label, jet, negociateur } = opposantMaritime(!!st.port.cosmopolite, t('cargo.leMarchand'), tirer, s.catalogue);
   const drDuVendeur = buySellerDR(want < offre.enc, offre.surplus, s.catalogue);
   return { poser: (get, set) => {
@@ -414,12 +422,15 @@ function genererLAchatAuPort(s: EtatDeLEtal, { cargoId, want, basePrice }: Achat
 const PORT_BUY_CHOICE_KIND = 'port-achat-choix';
 const PORT_BUY_BARGAIN_KIND = 'port-achat-marchandage';
 
-/** Le lot `lotId` de la cale du navire, et le navire, au port ouvert. */
-function lotALaCale(s: Pick<Jeu, 'port' | 'vessel'>, lotId: IdDeCargaison) {
+/** Le lot `lotId` de la cale d'un navire du groupe (`naviresAuPort`), et le navire, au port ouvert. */
+function lotALaCale(s: Jeu, lotId: IdDeCargaison) {
   const st = s.port;
-  const vessel = s.vessel;
-  const lot = vessel?.cargo?.find((l) => l.uid === lotId);
-  return st && vessel && lot ? { st, vessel, lot } : null;
+  if (!st) return null;
+  for (const navire of naviresAuPort(s)) {
+    const lot = navire.cargo?.find((l) => l.uid === lotId);
+    if (lot) return { st, navire, lot };
+  }
+  return null;
 }
 
 /** La vente qu'une étape de Marchandage de vente ou de conclusion porte (`meta`). */
@@ -446,18 +457,18 @@ const prixDuMarchandageDeVenteAuPort = (s: Jeu, step: CascadeStep): PrixAu => {
 /** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, son prix (`termesDeVenteAuPort`).
  *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
  *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
-function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueConclue): DecisionDuNegoce<{ vessel: CampaignVessel; lot: CargoLot; prix: Money; credits: Record<string, Money> }> {
+function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueConclue): DecisionDuNegoce<{ navire: NavireAuPort; lot: CargoLot; prix: Money; credits: Record<string, Money> }> {
   const cale = lotALaCale(s, v.lotId);
   if (!cale) return refusDuNegoce([]);
-  const { vessel, lot } = cale;
+  const { navire, lot } = cale;
   const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
   const credits = partsDuGain(s, prix);
   const source = { libelle: t('port.actionSell') };
-  return { refus: false, vessel, lot, prix, credits, applique: [
+  return { refus: false, navire, lot, prix, credits, applique: [
     ...entreesDuPrixTelQuel(issue),
-    ...faitsDeCargaison(s, vessel.uid, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(vessel.cargo ?? []) - v.sellEnc, source),
+    ...faitsDeCargaison(s, navire.uid, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(navire.cargo ?? []) - v.sellEnc, source),
     ...faitsDuMouvement(s, credits, 1, source),
   ] };
 }
@@ -467,10 +478,11 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
 function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueConclue): Applique {
   const d = decisionDeVenteAuPort(get(), v, issue);
   if (d.refus) return d.applique;
-  const { vessel, lot } = d;
-  const nextCargo = v.sellEnc >= lot.enc ? (vessel.cargo ?? []).filter((l) => l.uid !== v.lotId) : (vessel.cargo ?? []).map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
+  const { navire, lot } = d;
+  const cale = navire.cargo ?? [];
+  const cargo = v.sellEnc >= lot.enc ? cale.filter((l) => l.uid !== v.lotId) : cale.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
   distributeCredit(get, set, d.prix, d.credits);
-  set({ vessel: { ...vessel, cargo: nextCargo } });
+  set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
   return d.applique;
 }
 
@@ -513,7 +525,7 @@ function genererLaVenteAuPort(s: EtatDeLEtal, { lotId, sellEnc }: ContextesDeLot
   const cale = lotALaCale(s, lotId);
   if (!cale) return null;
   const { label, jet, negociateur } = opposantMaritime(!!cale.st.port.cosmopolite, t('cargo.lAcheteur'), tirer, s.catalogue);
-  const { drDuVendeur } = sellChance(cale.st.port, cale.lot.cargoId, cale.vessel.lastVoyageMilles ?? 0, s.catalogue);
+  const { drDuVendeur } = sellChance(cale.st.port, cale.lot.cargoId, cale.navire.lastVoyageMilles ?? 0, s.catalogue);
   const vente = venteALOffre(s, cale, sellEnc);
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), lotId, 'marchandeur de la vente');
@@ -529,8 +541,9 @@ export function devisMarchandeAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step
   if (step.kind === PORT_BUY_BARGAIN_KIND) {
     const a = achatDeLEtape(step);
     const offre = s.port?.offers.find((o) => o.cargoId === a.cargoId);
-    if (!offre || !s.vessel) return;
-    const enc = Math.min(a.want, offre.enc, encEmbarquable(s, catalogueDu(s)));
+    const navire = navireDuPort(s, a.porteurId);
+    if (!offre || !navire) return;
+    const enc = Math.min(a.want, offre.enc, encEmbarquable(s, catalogueDu(s), navire));
     const { prixGoldAu } = termesDAchatAuPort(s, enc, { ...offre, basePrice: a.basePrice });
     return { sens: 'achat' as const, lot: offre.label, enc, estimation: toMoney({ gold: prixGoldAu(0) }) };
   }
@@ -549,8 +562,8 @@ const PORT_SELL_HALF_KIND = 'port-vente-moitie';
 function openPortSellBuyerStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number, allowHalfRetry: boolean, attempt: 1 | 2): void {
   const cale = lotALaCale(get(), lotId);
   if (!cale) return;
-  const { st, vessel, lot } = cale;
-  const milles = vessel.lastVoyageMilles ?? 0;
+  const { st, navire, lot } = cale;
+  const milles = navire.lastVoyageMilles ?? 0;
   const chance = sellChance(st.port, lot.cargoId, milles, get().catalogue);
   openWorldTest(get, set, {
     actionLabel: t('port.buyerSearch'),
@@ -582,14 +595,14 @@ export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, lot: C
  *  chaque étape routée par la policy M/V/I (cf. docstring d'en-tête). */
 export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const s = get();
-  if (!s.port || !s.vessel) return;
+  if (!s.port) return;
   const cale = lotALaCale(s, lotId);
   if (!cale) { refuserGeste(get, set, { motif: 'horsDuNavire' }); return; }
   const refus = refusDeVenteAuPort(s, cale.lot);
   if (refus) { refuserGeste(get, set, refus); return; }
   if (decharger(get, set, lotId)) return;
-  const { st, vessel, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot vendu');
-  const milles = vessel.lastVoyageMilles ?? 0;
+  const { st, navire, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot vendu');
+  const milles = navire.lastVoyageMilles ?? 0;
   const chance = sellChance(st.port, lot.cargoId, milles, get().catalogue);
 
   if (chance.ragot) {
@@ -618,15 +631,17 @@ function decharger(get: Get, set: Set, lotId: IdDeCargaison): boolean {
 /** Au DÉCHARGEMENT du lot `uid` dans le port de l'escale : la perte en attente (`perteAuDechargement`) le
  *  frappe, puis est levée ; rend le journal. MDG 79 l.169 */
 function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
-  const vessel = get().vessel;
-  const perte = vessel?.perteAuDechargement;
-  if (!vessel || perte === undefined) return [];
-  const lot = garanti((vessel.cargo ?? []).find((l) => l.uid === uid), uid, 'lot déchargé');
+  const { navire, lot } = garanti(lotALaCale(get(), uid), uid, 'lot déchargé');
+  const perte = navire.perteAuDechargement;
+  if (perte === undefined) return [];
   const perdus = Math.min(perte, lot.enc);
-  const cargo = (vessel.cargo ?? []).flatMap((l) => (l.uid !== uid ? [l] : l.enc > perdus ? [{ ...l, enc: l.enc - perdus }] : []));
-  const { perteAuDechargement: _p, ...reste } = vessel;
-  set({ vessel: { ...reste, cargo } });
-  return perdus ? faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -perdus }], cargoTotalEnc(cargo), { libelle: t('eff.sourcePerteAuDechargement') }) : [];
+  const cargo = (navire.cargo ?? []).flatMap((l) => (l.uid !== uid ? [l] : l.enc > perdus ? [{ ...l, enc: l.enc - perdus }] : []));
+  set(leNavireChange(get(), navire.uid, (n) => {
+    const reste = { ...n, cargo };
+    delete reste.perteAuDechargement;
+    return reste;
+  }));
+  return perdus ? faitsDeCargaison(get(), navire.uid, [{ cargoId: lot.cargoId, enc: -perdus }], cargoTotalEnc(cargo), { libelle: t('eff.sourcePerteAuDechargement') }) : [];
 }
 
 /** Termes et refus de bradage du lot `lot` au port ouvert : lot illicite (`refusDeLIllicite`), port qui ne rachète pas ce lot (`dumpingPricePct` nul,
@@ -650,7 +665,7 @@ const prixBradeAuPort = (lot: CargoLot, pct: number, facteur: number) =>
 /** Prix d'offre du lot entier. Le Ragot éventuel précède le dé d'acheteur. MDG 81 l.55-92 */
 export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
   const st = garanti(s.port, lot.uid, 'port de la vente');
-  const chance = sellChance(st.port, lot.cargoId, s.vessel?.lastVoyageMilles ?? 0, cat);
+  const chance = sellChance(st.port, lot.cargoId, lotALaCale(s, lot.uid)?.navire.lastVoyageMilles ?? 0, cat);
   const offerPct = offerPricePct(st.port, lot.cargoId, cat);
   const vente = termesDeVenteAuPort(s, { lotId: lot.uid, sellEnc: lot.enc, offerPct }, lot);
   const bradage = termesDeBradageAuPort(s, st, lot);
@@ -663,21 +678,21 @@ export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
 
 /** BRADER un lot (MDG 81 l.92) : ¼ du prix de base dans un port « commerce » ou en Demande — sinon refus. */
 export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
-  if (!get().port || !get().vessel) return;
+  if (!get().port) return;
   const cale = lotALaCale(get(), lotId);
   if (!cale) { refuserGeste(get, set, { motif: 'horsDuNavire' }); return; }
   const termes = termesDeBradageAuPort(get(), cale.st, cale.lot);
   if (termes.refus) { refuserGeste(get, set, termes.refus); return; }
   if (decharger(get, set, lotId)) return;
-  const { vessel, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot bradé');
+  const { navire, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot bradé');
   const pct = garanti(termes.pct, lot.cargoId, 'pourcentage de bradage');
   const prix = prixBradeAuPort(lot, pct, termes.facteur);
-  const nextCargo = (vessel.cargo ?? []).filter((l) => l.uid !== lotId);
+  const cargo = (navire.cargo ?? []).filter((l) => l.uid !== lotId);
   const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
-  set({ vessel: { ...vessel, cargo: nextCargo } });
+  set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
   const source = { libelle: t('ecran.marche.braderie') };
   log(get, set, [
-    ...faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(nextCargo), source),
+    ...faitsDeCargaison(get(), navire.uid, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(cargo), source),
     ...faitsDuMouvement(get(), credits, 1, source),
   ]);
 }

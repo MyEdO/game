@@ -35,7 +35,7 @@ import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
 import { nomDe } from './nom';
 import { hashSeed, type DiceSpec } from './dice';
 import { competencesDeBase } from './skills';
-import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee, type Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -219,6 +219,12 @@ function prieresAuChoixDe(t: Pick<CasterTalent, 'kind' | 'spec'>, cat: Catalogue
   return (t.kind === 'beni' || t.kind === 'invocation') && t.spec ? entreeDe('gods', t.spec, cat)?.prieresAuChoix : undefined;
 }
 
+/** Les Miracles que le culte de `dieu` ouvre à ses fidèles, les facultatifs sous leur règle (`miracles-facultatifs`). PDTC 35 l.5 */
+export function miraclesDuDieu(dieu: string | undefined, cat: Catalogue): readonly Id<'spell'>[] {
+  const { miracles = [], miraclesFacultatifs } = entreeDe('gods', dieu, cat) ?? {};
+  return miraclesFacultatifs && regle('miracles-facultatifs', cat) ? [...miracles, ...miraclesFacultatifs] : miracles;
+}
+
 /** LDB 10 ; LDB 46 l.12-14 ; EDOC 102 l.5 ; VDM 12 l.23, l.139 ; CRB 021 l.744 ; CRB 070 l.397 ; CRB 071 l.289 ; ADE3 53 l.13-15 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine' | 'apprentissage' | 'sortsAdmis'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (t.sortsAdmis && !t.sortsAdmis.includes(spell.id)) return false;
@@ -236,7 +242,7 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine
     return allowed == null ? !t.seulDomaine : t.spec == null || allowed.includes(t.spec);
   }
   // Culte ou Dieu par `gods.id` (miracles/blessings), JAMAIS le `subType` (libellé d'affichage).
-  if (fam === 'invocation') return t.spec == null || entreeDe('gods', t.spec, cat)?.miracles?.includes(spell.id) === true;
+  if (fam === 'invocation') return t.spec == null || miraclesDuDieu(t.spec, cat).includes(spell.id);
   if (fam === 'beni') return t.spec == null || entreeDe('gods', t.spec, cat)?.blessings?.includes(spell.id) === true;
   return true;
 }
@@ -509,9 +515,22 @@ export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly stri
   if (!bareme) return 0;
   const tenus = sortsDuTalent(avecLesConnus, talent, cat).length;
   if (tenus < (offertsDuTalent(c, talent, cat) ?? 0)) return 0;
-  const comptes = bareme.domains || talent.seulDomaine || talent.kind === 'chaos' || prieresAuChoixDe(talent, cat) ? tenus : knownCount(connus, talent.kind, cat);
+  return prixAuBareme(c, bareme, bareme.domains || talent.seulDomaine || talent.kind === 'chaos' || prieresAuChoixDe(talent, cat) ? tenus : knownCount(connus, talent.kind, cat), cat);
+}
+
+/** Le prix d'un sort de plus au barème `bareme` pour `c`, qui en tient `comptes`. LDB 10 l.679-685, l.701-705 ; CRB 021 l.31-35 */
+function prixAuBareme(c: Combatant, bareme: Apprentissage, comptes: number, cat: Catalogue): number {
   const tranche = Math.min(bareme.plafond ?? Infinity, Math.ceil(comptes / Math.max(1, nombreDuBareme(c, bareme.tranche, cat))));
   return bareme.cout + bareme.pas * (Math.max(1, tranche) - 1);
+}
+
+/** [maison] Le prix en PX de `spell` pour un combattant qu'aucun Talent n'y ouvre, un Démon ou un lanceur par Trait : celui d'un Rituel,
+ *  sinon le barème du Talent de sa famille, sans sort offert ; rien d'une famille sans barème. LDB 85 l.205 ; MyEdO/game#6675 */
+export function prixSansTalent(c: Combatant, spell: SpellData, connus: readonly string[], cat: Catalogue): number {
+  if (spell.ritual) return spell.ritual.xp;
+  const kind = familyOf(spell);
+  const bareme = collectionDuCatalogue('talents', cat).find(({ combat }) => combat?.castingKind === kind && !combat.domain)?.combat?.apprentissage;
+  return bareme ? prixAuBareme(c, bareme, knownCount(connus, kind, cat), cat) : 0;
 }
 
 /** Un sort apprenable, le Domaine sous lequel le retenir (absent : il ne se retient sous aucun), et son coût. */
@@ -583,11 +602,16 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] |
   return domaine === undefined ? undefined : sortsTires(domaine, lancer, cat);
 }
 
-/** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés.
+/** Les Sorts que contient tout exemplaire de la fiche de `objet`, `undefined` sans eux. Lustria 27 l.41 */
+const sortsImprimes = ({ trappingId }: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): string[] | undefined =>
+  entreeDe('trappings', trappingId, cat)?.sortsEcrits;
+
+/** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés,
+ *  ou des Sorts de sa fiche (`sortsImprimes`).
  *  VDM 76 l.21-29 */
-export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
+export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
   if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
-  const sortsEcrits = contenuDeGrimoire(lancer, cat);
+  const sortsEcrits = sortsImprimes(objet, cat) ?? contenuDeGrimoire(lancer, cat);
   return sortsEcrits?.length ? { ...objet, sortsEcrits } : objet;
 }
 
@@ -603,7 +627,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const ecrits = domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat);
+    const ecrits = sortsImprimes(it, cat) ?? (domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat));
     if (ecrits?.length) it.sortsEcrits = ecrits;
   }
 }

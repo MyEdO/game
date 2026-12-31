@@ -2,6 +2,7 @@ import { GENRE_DU_HEROS } from '../../lib/idDeHerosDuRoster';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -15,9 +16,10 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { bordQuiSepare } from '../monde/shipPostes';
 import { verdictApprentissage } from '../../engine/grimoire';
 import { acteurOuPnjDeScene } from '../monde/sceneNpc';
+import { herosALEmplacement, labelEmplacement } from '../monde/acteurDeScene';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import type { IdDeCompagnie } from '../designations';
-import { viseUnGibier } from '../../engine/activities';
+import { viseUnGibier } from '../../engine/postesDEtape';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { premierOffert } from '../../data/schemas/catalogue/semences';
@@ -49,6 +51,9 @@ export function engagerLExpert(get: Get, set: SetFn, heroId: string, compagnie: 
   const expert = { ...connu, engage: connu.engage ?? s.forgerUnId(GENRE_DU_HEROS) };
   if (recruterLeHeros(get, set, engagementDeLExpert(expert, s.catalogue), compagnie, A_GAGES)) set(ecrireActeur(get(), heroId, (h) => ({ ...h, expertConnu: expert })));
 }
+
+export const gabaritSeme = (cat: Catalogue) =>
+  premierOffert(collectionDuCatalogue('creatureTemplates', cat), 'Gabarit de créature semé par un effet neuf');
 
 export const sequelleSemee = (cat: Catalogue) =>
   premierOffert(collectionDuCatalogue('traumas', cat), 'Séquelle semée par un effet neuf');
@@ -98,14 +103,15 @@ export function ciblesDuSouffle(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extrac
 /** Le héros de l'effet `inflictDisease` porte-t-il déjà la maladie ? */
 export const porteLaMaladie = (h: Combatant, disease: string): boolean => (h.diseases ?? []).some((d) => d.id === disease);
 
-/** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
+/** Le lanceur — le héros de son rang, un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
  *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
 export function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: RaisonDuRefus } {
-  const caster = acteurOuPnjDeScene(s, e.casterId, accueilDuGroupe(s));
-  if (!caster) return { refus: { motif: 'lanceurAbsent', id: e.casterId } };
-  const { targetId = e.casterId } = e;
-  const target = targetId === e.casterId ? caster : actorIn(s, targetId);
-  if (!target) return { refus: { motif: 'cibleAbsente', id: targetId } };
+  const nomme = (a: ActeurDeScene): string => (a.kind === 'groupe' ? labelEmplacement(a.rang) : a.entityId.id);
+  const caster = e.caster.kind === 'groupe' ? herosALEmplacement(s.party, e.caster) : acteurOuPnjDeScene(s, e.caster.entityId.id, accueilDuGroupe(s));
+  if (!caster) return { refus: { motif: 'lanceurAbsent', id: nomme(e.caster) } };
+  const { target: vise = e.caster } = e;
+  const target = vise.kind === 'groupe' ? herosALEmplacement(s.party, vise) : vise.entityId.id === caster.id ? caster : actorIn(s, vise.entityId.id);
+  if (!target) return { refus: { motif: 'cibleAbsente', id: nomme(vise) } };
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', e.spell.id, cat);
   if (!spell) return { refus: { motif: 'sortAbsent', id: e.spell.id } };

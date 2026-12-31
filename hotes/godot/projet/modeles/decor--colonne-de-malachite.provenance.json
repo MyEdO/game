@@ -1,0 +1,13 @@
+{
+  "model": "decor--colonne-de-malachite.glb",
+  "model_sha256": "47f91d788088b44d73d783a9e6b6a8d5821622f12dc159ac1006af173e358f2b",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -265,7 +265,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
 describe('le ravitaillement d’un lieu (Lustria 86 l.30)', () => {
   it('une ferme bâtie apporte +1, une consommatrice bâtie −1 ; une consommatrice au niveau 0 ne compte pas', () => {
     const cat = catalogue();
-    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ id: ICI, services }, { cat, ravitaillementEchange: {} });
+    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ id: ICI, services }, { cat, ravitaillementEchange: {}, colonie: () => [{ id: ICI, services }] });
     expect([
       somme(etablissements(FERME, 2)),
       somme([...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 1)]),
@@ -485,7 +485,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 79 l.
   const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
   const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, jauges: moralDeTest(), cargo: [] } });
   const ici = (banc: Banc) => banc.getState().worldMap!.places[0];
-  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaPortEvents');
+  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'effectTableRows');
   const aLArrivee = (banc: Banc) => {
     navire(banc);
     openPortAt(banc.getState, banc.setState, ici(banc));

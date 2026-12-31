@@ -26,6 +26,11 @@ describe('les acteurs tirés des figurines du jeu', () => {
     expect(ids(aDeuxBras, ({ corps }) => !corps.visage)).toEqual([]);
   });
 
+  it('garde de trois quarts le col d’une cape sous la tête, jamais devant ses yeux', () => {
+    const cols = aDeuxBras.flatMap(({ id, corps: { deCote } }) => (deCote?.visage ? [{ id, yeux: deCote.visage.yeux, traces: deCote.pieces.filter((q) => q.nom === 'epaules').flatMap((q) => q.traces) }] : []));
+    expect(ids(cols, ({ yeux, traces }) => yeux.some(([x, y]) => traces.some(({ boite: [gauche, haut, l, h] }) => x > gauche && x < gauche + l && y > haut && y < haut + h)))).toEqual([]);
+  });
+
   it('bouge d’un bloc une troupe sur un seul socle', () => {
     expect(acteurs.filter(({ id }) => ['horde-de-zombies', 'nuee-de-snotlings'].includes(id)).map(({ corps: { bras, jambes, deCote } }) => [bras, jambes, deCote])).toEqual([[null, null, undefined], [null, null, undefined]]);
   });

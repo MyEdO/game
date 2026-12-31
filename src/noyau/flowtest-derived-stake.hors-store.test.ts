@@ -94,9 +94,6 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans la catégorie Codex des
   // rangées de coque, jamais le document-table.
   'critiques-de-coque.json': () => enjeuxDesCoupsAEquipage(),
-  // Coup aux gens d'un véhicule accidenté : le foyer est la RANGÉE de la table des Problèmes.
-  'problemes-vehicule.json': () => catalogueNaval['problemes-vehicule.json'].entries.flatMap(({ id, victimes }) => (victimes ?? []).flatMap((v) =>
-    (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'problemesVehicule', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : []))),
   // Coup aux occupants d'une Structure frappée : le foyer est la RANGÉE du Critique de Structure.
   'structure-criticals.json': () => catalogueNaval['structure-criticals.json'].entries.flatMap(({ id, victimes }) => (victimes ?? []).flatMap((v) => {
     const epreuve = epreuveDesOccupants(v, id, catalogueNaval);
@@ -104,17 +101,24 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   })),
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`). Celui qu'arme
-  // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171).
+  // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171). Le coup aux gens d'un véhicule
+  // accidenté (`victimes`, EDOC 044 l.93) s'enjeue à sa rangée par `coupDeRangee` ; le prix d'une séquelle de monte (`siForcee.price`,
+  // EDOC 043 l.24), à l'enjeu authoré que `payerLePrixDuJour` (`journeeEnSelle.ts`) passe tel quel à `routeTriggeredTest`.
   'tables.json': () => [
+    ...rangeesNommees().flatMap(({ rangee: { id, victimes, mount } }) => [
+      ...(victimes ?? []).flatMap((v) => (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'effectTableRows', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : [])),
+      ...noeudsTestDe(mount?.siForcee?.price).map((n) => ({ entryId: id, stake: n.test.stake })),
+    ]),
     ...rangeesNommees().flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
     ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
   ],
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
-  // passe tel quel à `conclureLaPrise`.
-  'activities.json': () => ACTIVITIES.flatMap((a) => [a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
-    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : []))),
+  // passe tel quel à `conclureLaPrise`. La `consequence` d'une bande, elle, porte l'enjeu authoré (DSLF 118 l.69).
+  'activities.json': () => ACTIVITIES.flatMap((a) => [...[a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
+    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+    ...(a.issues ?? []).flatMap((i) => noeudsTestDe(i.consequence)).map((n) => ({ entryId: a.id, stake: n.test.stake }))]),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
   // Celui qu'arme un effet durable de la prise (HEPG 49 l.45) s'enjeue à la règle qu'il nomme.
   'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc()))

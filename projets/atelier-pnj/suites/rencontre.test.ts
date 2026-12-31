@@ -461,6 +461,7 @@ describe('« Jouer » en cadence manuelle', () => {
 });
 
 describe('la cadence du joueur', () => {
+  poserLEcranDeJsdom();
   sousLaCadence();
   const deQui = (aLaMain: { groupe: boolean; ennemis: boolean }) => {
     const r = duel();

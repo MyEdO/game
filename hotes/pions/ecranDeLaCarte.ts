@@ -40,7 +40,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   const m = modele();
   const s: CarteOuverte = {
     racine, modele, m, fond: racine.querySelector<HTMLElement>('.fond-de-carte')!, hud: racine.querySelector<HTMLElement>('.hud')!,
-    vue: bornerLaVue(m.monde, VUE_D_ENSEMBLE), choix: null, gauche: { ouvert: !matchMedia?.('(max-width: 899px)').matches, filtre: '' },
+    vue: bornerLaVue(m.monde, VUE_D_ENSEMBLE), choix: null, suivie: compagnie, gauche: { ouvert: !matchMedia?.('(max-width: 899px)').matches, filtre: '' },
     sol: '', lieux: '', pose: '', echelle: 1, surLaMiniCarte: false, glisse: false, aMontrer: null,
   };
   brancherLaCarte(s, vie);

@@ -17,6 +17,7 @@ import { garanti } from '../lib/garanti';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
+import { isDoubleRoll } from './tests';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** EDOC 052 l.7-14 */
@@ -57,10 +58,20 @@ export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu:
 /** EDOC 052 l.5-14 */
 export type Weather = Id<'weatherCondition'>;
 
-/** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 050 l.7 */
+/** Le bateau de voyageurs, en route ou à quai où ils sont : le leur (`possede`) ou celui d'un passeur, sa voile, et ce que le voyage
+ *  lui a coûté, des Blessures de coque (`coque`) ou des avaries (`avaries`). Lustria 83 l.15-16, l.96, l.131-146 */
+export interface BateauDesVoyageurs {
+  possede: boolean;
+  voile: boolean;
+  coque: boolean;
+  avaries: boolean;
+}
+
+/** Le Mouvement le plus faible du groupe en route, s'il voyage tout entier en selle, et le bateau qui le porte. EDOC 050 l.7 ; Lustria 83 l.15-16 */
 export interface GroupeEnRoute {
   mouvementMin: number;
   enSelle: boolean;
+  bateau?: BateauDesVoyageurs;
 }
 
 /** Un profil du voyage par Étapes (`profils-de-voyage.json`). MyEdO/game#6498 */
@@ -77,7 +88,7 @@ export function stageCount(
 ): number {
   const base = trajet.etapes ?? Math.min(profil.etapesMax ?? Infinity, Math.max(1, Math.ceil(trajet.km / valeurSansActeur(profil.kmParEtape, cat))));
   const stages = base + (regle('voyage-etapes-supplementaires', cat) ? Math.floor(regle('voyage-etapes-supplementaires-nombre', cat)) : 0);
-  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe } } : {}) };
+  const ctx: ConditionCtx = { flags: {}, gameTime: 0, ...(groupe ? { enRoute: { groupe }, bateau: groupe.bateau } : {}) };
   const modifie = profil.modificateurs.reduce((n, { when: quand, effet }) => {
     if (!evalCondition(quand, ctx, cat)) return n;
     return 'ajoute' in effet ? n + Math.floor(valeurSansActeur(effet.ajoute, cat)) : Math.floor(n / effet.divise);
@@ -130,25 +141,31 @@ export function weatherLightningNervous(w: Weather, cat: Catalogue = catalogueDu
 /** LDB 09 l.560-562 */
 export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 
-/** Le rendement de la méthode `methode`, à la fiche `trouver-de-la-nourriture` sous `cat`. LDB 09 l.560-562 ;
- *  CRB 030 l.25, l.27 */
-const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
-  garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+/** Ce qui fourrage : sa méthode, et le rendement qu'il porte en propre (`ActivityDef.rendement`). DSLF 118 l.7, l.15 */
+export type Fourrage = { fourrage: ForageMethod } & Pick<EntreeDuDataset<'activities'>, 'rendement' | 'facteurAuCritique'>;
 
-/** Les personnes que nourrit le Test `test` par la méthode `methode` (`rendementDuFourrage`). LDB 09 l.560-562 ;
- *  CRB 030 l.25, l.27 */
-export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
+/** Le rendement du fourrage `f` : le sien, sinon celui de sa méthode à la fiche `trouver-de-la-nourriture` sous `cat`.
+ *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 118 l.7, l.15 */
+const rendementDuFourrage = ({ fourrage: methode, rendement }: Fourrage, cat: Catalogue) =>
+  rendement ?? garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
+
+/** Les personnes que nourrit le Test `test` du fourrage `f` (`rendementDuFourrage`), autant de fois à la réussite critique que le dit
+ *  `facteurAuCritique`.
+ *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 119 l.47 */
+export function forageYield(test: { success: boolean; sl: number; roll?: number }, f: Fourrage, cat: Catalogue): number {
   if (!test.success) return 0;
-  const { aLaReussite, parDR } = rendementDuFourrage(methode, cat);
-  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR);
+  const { aLaReussite, parDR } = rendementDuFourrage(f, cat);
+  const fois = test.roll !== undefined && isDoubleRoll(test.roll) ? f.facteurAuCritique ?? 1 : 1;
+  return fois * (aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR));
 }
 
-/** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que
+/** Ce que rapporte au chasseur un Test réussi du fourrage `f`, au DR du Test : le `gibier` visé, autant de bêtes que
  *  le rendement (`rendementDuFourrage`) nourrit ses jours, une au moins ; sans lui, le rendement en rations.
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
-export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
-  const { aLaReussite: count, parDR } = rendementDuFourrage(methode, cat);
+export function priseDeChasse(f: Fourrage, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
+  const { aLaReussite: count, parDR } = rendementDuFourrage(f, cat);
   if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR, provenance: 'nature' };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   return { op: 'giveTrapping', objet: { id: gibier }, count, parDR, parTranche: jours };
 }
+

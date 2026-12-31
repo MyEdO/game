@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 // MyEdO/game#7981
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arreterLaVue, auBordDuChamp, glisserVers, seVoit, tenirEnVue, type Fenetre } from './champDegage';
+import { arreterLaVue, auBordDuChamp, glisserVers, libreDuChamp, seVoit, tenirEnVue, type Fenetre } from './champDegage';
 
 describe('la vue du champ de bataille', () => {
   const taille = { clientWidth: 400, clientHeight: 400, scrollWidth: 1600, scrollHeight: 400 };
   let champ: HTMLElement;
-  const fenetre = (): Fenetre => ({ champ, cadre: champ.firstElementChild as HTMLElement, scene: null, k: 1, coin: { x: 0, y: 0 } });
+  const fenetre = (): Fenetre => ({ champ, cadre: champ.firstElementChild as HTMLElement, k: 1, coin: { x: 0, y: 0 }, libre: libreDuChamp(champ, null) });
   beforeEach(() => {
     vi.useFakeTimers();
     champ = document.createElement('div');

@@ -47,9 +47,9 @@ import { acteurDe } from './acteurs';
 import type { figurine } from './figures';
 
 type ApparenceDePion = Parameters<typeof figurine>[0];
-/** Le corps qui joue la figurine de `apparence` ; `null` pour une bête, un corps couché ou une monture. */
+/** Le corps qui joue la figurine de `apparence` ; `null` pour une bête, un corps couché, une monture ou un cavalier en selle. */
 export function corpsAJouer(apparence: ApparenceDePion): Corps | null {
-  const corps = apparence.vue ? null : acteurDe(apparence);
+  const corps = apparence.vue || apparence.monture ? null : acteurDe(apparence);
   return corps?.deCote ? corps : null;
 }
 

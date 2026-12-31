@@ -1,0 +1,13 @@
+{
+  "model": "decor--tableaux-emballes.glb",
+  "model_sha256": "ed9031c802ef05fb0d6c9cdfb072ce372b856cc4b30572ee590a3f42cec04374",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

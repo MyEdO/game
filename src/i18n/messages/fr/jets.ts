@@ -354,6 +354,7 @@ export const jets = {
   'sansObjet.jauge.dejaCompte': '{name}, {jauge} : « {facteur} » ne joue qu’une fois, sans effet.',
   'sansObjet.jauge.nonTenue': '{name}, {jauge} : sans objet pour ce personnage.',
   'sansObjet.jauge.depasse': '{name}, {jauge} : « {facteur} » n’ajoute rien, un effet au moins aussi fort compte déjà.',
+  'sansObjet.victoireSansEmbuscade': '{name} : aucune embuscade n’a eu lieu, il n’y a rien à y gagner.',
   'sansObjet.embuscadeSansRencontre': 'Route de {name} : aucune embuscade ne s’y tient, l’alerte reste sans suite.',
   'sansObjet.dispenseDuTest': '{name} n’a pas à tenter ce Test ({talent}).',
   'sansObjet.perilEvite': '{name} évite {peril} ({par}).',

@@ -342,7 +342,7 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   const laJambe = (q: PieceDuCorps) => dans(ctx, () => {
     const i = coteDe(q.nom), pas = p + (i ? Math.PI : 0), [hx, hy] = corps.jambes ? corps.jambes[i].hanche : q.pivot;
     ctx.scale(1 + plie * 0.1, tasse); ctx.translate(hx, hy); ctx.rotate(allure.marche?.pivote && Math.cos(pas) <= 0 ? 0 : -Math.sin(pas) * m * 0.16 * (i ? 1 : -1)); ctx.translate(-hx, -hy - Math.max(0, Math.cos(pas)) * 3.8 * m);
-    for (const t of q.traces) if (!dos || t.large >= 0.4) clair.trace(t);
+    for (const t of q.traces) if (!dos || t.large >= 0.3 || t.haut >= 0.15) clair.trace(t);
   });
   const laRobe = (q: PieceDuCorps) => dans(ctx, () => {
     const balance = Math.sin(p) * 0.07 * m;

@@ -1,0 +1,13 @@
+{
+  "model": "decor--autel-de-katya.glb",
+  "model_sha256": "762e4b7fc8015f80dfe597a909ba66f46ca086c50acce7cf07c0cb47c44fe128",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

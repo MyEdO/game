@@ -16,7 +16,7 @@ import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
 import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
 import type { PorteDuBati } from './bati/portesDuBati';
 import { espaceLibre, type MilieuDesBatiments, PIED_A_PLAT_M, pleinDe } from './batiment/espaceLibre';
-import { bande, boutsDeVolee, HAUTEUR_DE_TETE_M, passagesDuPlan, type PlanDuBatiment, surLePlancher, type VoleeDuPlan } from './batiment/plan';
+import { bande, boutsDeVolee, estUneFosse, HAUTEUR_DE_TETE_M, passagesDuPlan, type PlanDuBatiment, surLePlancher, type VoleeDuPlan } from './batiment/plan';
 import {
   auLargeDe,
   type CorpsPose,
@@ -173,11 +173,12 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       return !!p && Math.max(de.x, vers.x) >= p.x && Math.min(de.x, vers.x) <= q.x
         && Math.max(de.y, vers.y) > Math.min(p.nord, q.nord) - marge && Math.min(de.y, vers.y) < Math.max(p.sud, q.sud) + marge;
     });
+  const fosses = plans.flatMap((plan) => plan.planchers.filter(estUneFosse));
   /** Le sol hors des bâtiments au pied d'un corps de rayon `rayonM`, depuis la cote quittée `depuis`. Un pied sur un
    *  ouvrage du fleuve en prend la hauteur ; côté lit, le corps s'arrête à son rayon du bord. */
   function dehors(p: Point, rayonM: number, depuis?: number): number | null {
     if (p.x < bornes.x0 || p.y < bornes.y0 || p.x > bornes.x1 || p.y > bornes.y1) return null;
-    const ouvrage = ouvrageSous(p, depuis), terre = dansLeLit(p, rayonM) ? null : terreEn(p);
+    const ouvrage = ouvrageSous(p, depuis), terre = dansLeLit(p, rayonM) || fosses.some((c) => dansLeContour(p, c.contour)) ? null : terreEn(p);
     const surTerre = terre !== null && (ouvrage === undefined || (ouvrage - terre >= HAUTEUR_DE_TETE_M && Math.abs(terre - (depuis ?? terre)) <= Math.abs(ouvrage - (depuis ?? terre))));
     if (!surTerre && (ouvrage === undefined || POURTOUR.some(({ x, y }) => { const q = { x: p.x + rayonM * x, y: p.y + rayonM * y }; return dansLeLit(q, 0) && ouvrageSous(q, ouvrage) === undefined; }))) return null;
     const sol = surTerre ? terre : ouvrage!;
@@ -239,7 +240,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     unPlan(p, p, (plan) => {
       for (const c of plan.planchers) {
         if (!surLePlancher(p, c)) continue;
-        if (c.niveau === 0) dedans = true;
+        if (c.niveau === 0 || estUneFosse(c)) dedans = true;
         if (!c.trous.some((t) => dansLeContour(p, t))) cotes.push(c.sol);
       }
       return false;
@@ -504,8 +505,9 @@ export interface CheminsLibres extends CheminsDepuis {
   portee(): { p: Pt; cout: number; de?: Pt }[];
 }
 
-/** Un point de la scène et la cote (m) du pied qui s'y pose, 0 absente (`positionPosee`). */
-export type PiedPose = Pt & { h?: number };
+/** Un point de la scène, la cote (m) du pied qui s'y pose, 0 absente (`positionPosee`), et le côté où le corps s'y serre
+ *  (`serreEn`). */
+export type PiedPose = Pt & { h?: number; cote?: number };
 
 export interface Espace {
   bati: BatiDeLaScene;

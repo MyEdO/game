@@ -3,7 +3,7 @@
  * LDB 09 l.91-93, l.539-546 ; DSLF 096 l.5-28
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { rangeeNommee } from '../data/schemas/catalogue/effectTables';
 import type { Gravite } from '../data/schemas/grammaire/justice';
 import { garanti } from '../lib/garanti';
 import { bonusDe } from './characteristics';
@@ -15,7 +15,7 @@ export const INTEGRITE = 'integrite';
 
 /** La rangée d'intégrité `rangee`. DSLF 096 l.13-18 */
 export const integriteDe = (rangee: string, cat: Catalogue) =>
-  garanti(findEffectTableById(INTEGRITE, cat).entries.find((r) => r.id === rangee), rangee, 'rangée d’intégrité');
+  garanti(rangeeNommee(INTEGRITE, rangee, cat), rangee, 'rangée d’intégrité');
 
 /** Ce que multiplie du revenu de qui a l'intégrité `rangee` ce que pèse la gravité `gravite`. DSLF 096 l.16-18 */
 export const foisLeRevenu = (rangee: string, gravite: Gravite, cat: Catalogue): number =>

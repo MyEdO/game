@@ -24,13 +24,15 @@ import { garanti } from '../../lib/garanti';
 import { peutTenter, testValue } from '../../engine/skills';
 import { HEAL_SKILL } from '../../engine/healing';
 import { testDeRegle } from '../../engine/reglesChiffrees';
-import { differe } from './tests';
+import { differe, RESISTANCE } from './tests';
 import { paieLaNote, payeParSaCompagnie } from './carnets';
 import { lignesDEntretien } from './lignes';
-import { feedFromMeal, rationsDeLaCale, rationsPour, vivresDuGroupe } from '../../engine/provisions';
+import { dailyFoodUpkeep, feedFromMeal, rationsDeLaCale, rationsPour, vivresDuGroupe } from '../../engine/provisions';
 import { AUCUNS_VIVRES, journeeDuCorps, journeeDuHeros, joursEntreLesTestsDeFaim, maladiesDuJour, nourrisDuJour, vivresDuVoyageur } from './journee';
 import { joursSurLesSacs } from '../gages';
 import { nomDe } from '../../engine/nom';
+import { expositionAuCru } from '../campDuTrajet';
+import type { ContagionSpec } from '../contagion';
 import { lieuDuFret } from '../etatsDesLieux';
 import { applyRecoveryDay, needsRecoveryRoll, reposeDepuisLAube, testDeRecuperation } from '../../engine/rest';
 import { contagionsDesCouchages } from '../restFlow';
@@ -124,17 +126,24 @@ export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJo
   }
   return { nourris, servis, tableDe };
 };
+/** Ce qu'un repas cru du jour `d` fait devoir à `h` (`expositionAuCru`), rangé dans `dues` ; `undefined` : le cru n'y rend pas malade.
+ *  DSLF 117 l.13 */
+const repasCru = (ent: Entretien, h: Combatant, d: number, dues: ContagionSpec[]): (() => void) | undefined => {
+  const exposition = expositionAuCru(ent.get(), h, d - 1);
+  return exposition && (() => { dues.push(exposition); });
+};
 /** La journée de ceux qui voyagent, le groupe engagé et les bandes des joueurs. */
 export const journeeDesEngages = (ent: Entretien, jour: Jour, { nourris, servis, tableDe }: TablesDuJour): void => {
   const { d, minuit, engages } = jour;
   const { incubation } = ent;
+  const dues: ContagionSpec[] = [];
   for (const { h, compagnie } of engages) {
     if (absent(ent, h)) continue;
     const duGroupe = compagnie === ent.etat.compagnieDuGroupe;
     const reposDepuis = duGroupe ? ent.opts.reposDepuis : undefined;
     const defer = differe(ent.get, ent.set, h, d, ent.opts.onDeferTest, ent.cat);
     const lignesDuJour = journeeDuHeros(h, {
-      gardeManger: jeune(ent, h, minuit) ? AUCUNS_VIVRES : nourris.has(h.id) || assure(ent, h) ? vivresDuGroupe : ent.cale && duGroupe ? rationsDeLaCale(ent.cale, minuit, ent.cat) : vivresDuVoyageur(ent.get, h, tableDe(h), ent.cat),
+      gardeManger: jeune(ent, h, minuit) ? AUCUNS_VIVRES : nourris.has(h.id) || assure(ent, h) ? vivresDuGroupe : ent.cale && duGroupe ? rationsDeLaCale(ent.cale, minuit, ent.cat) : vivresDuVoyageur(ent.get, h, tableDe(h), ent.cat, repasCru(ent, h, d, dues)),
       hasWater: ent.abreuvees.has(compagnie) || (duGroupe && ent.waterLitres != null ? ent.waterLitres > 0 : duGroupe ? eauAuLieu(ent, lieuDuFret(ent.etat)) : ent.eauDuPays),
       soigne: soigne(ent, jour, h, { bande: compagnie }, reposeDepuisLAube(d - 1, reposDepuis, ent.cat)),
       joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(ent.get, h.id),
@@ -146,10 +155,12 @@ export const journeeDesEngages = (ent: Entretien, jour: Jour, { nourris, servis,
     ent.lines.push(...lignesDuJour);
     servis.add(h);
   }
+  ent.contagion(...dues);
 };
 /** La journée des réservistes, chacun au logement où il se tient. */
 export const journeeDesReservistes = (ent: Entretien, jour: Jour, { nourris, servis, tableDe }: TablesDuJour): void => {
   const { d, minuit, debut, reserveDuJour } = jour;
+  const dues: ContagionSpec[] = [];
   for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
     const h = vivant(ent, heros);
     if (absent(ent, h)) continue;
@@ -162,7 +173,7 @@ export const journeeDesReservistes = (ent: Entretien, jour: Jour, { nourris, ser
       for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), ent.cat)) ent.contagion(c);
     }
     const lignesDuJour = journeeDuHeros(h, {
-      gardeManger: nourris.has(h.id) || (!lieu && assure(ent, h)) ? vivresDuGroupe : vivresDuVoyageur(ent.get, h, tableDe(h), ent.cat), hasWater: eauAuLieu(ent, borne?.noeud.lieu) || (!lieu && assure(ent, h)), soigne: soigne(ent, jour, h, lieu, !nourriParSonTravail(ent, h.id, minuit)),
+      gardeManger: nourris.has(h.id) || (!lieu && assure(ent, h)) ? vivresDuGroupe : vivresDuVoyageur(ent.get, h, tableDe(h), ent.cat, repasCru(ent, h, d, dues)), hasWater: eauAuLieu(ent, borne?.noeud.lieu) || (!lieu && ent.abreuvees.has(ent.compagnieParHeros.get(h.id))), soigne: soigne(ent, jour, h, lieu, !nourriParSonTravail(ent, h.id, minuit)),
       joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(ent.get, h.id),
     }, d, ent.gameTime, defer, ent.cat, ent.perdre);
     entretienDesPlaies(ent, h, d, defer);
@@ -171,6 +182,7 @@ export const journeeDesReservistes = (ent: Entretien, jour: Jour, { nourris, ser
     ent.lines.push(...lignesDuJour);
     servis.add(h);
   }
+  ent.contagion(...dues);
 };
 /** Un réserviste sans lieu à ce minuit n'y mange ni n'y est soigné : ses maladies le vivent. */
 export const journeeDesAbsents = (ent: Entretien, { d, engages, reserveDuJour }: Jour): void => {
@@ -181,7 +193,7 @@ export const journeeDesAbsents = (ent: Entretien, { d, engages, reserveDuJour }:
   }
 };
 /** Un détenu, et la fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa geôle ou sa scène : maladies,
- *  convalescence et nuit. Ses Tests différés sont ceux d'un héros, joués d'office ; un PNJ qui en doit est hébergé, ses
+ *  convalescence et nuit, et la faim du PNJ qui en a (`Combatant.hunger`), que rien ne nourrit. Ses Tests différés sont ceux d'un héros, joués d'office ; un PNJ qui en doit est hébergé, ses
  *  jours vécus, parmi les acteurs en jeu (`hebergerLePnjGarde`). Sous bataille, ils attendent la fin de rencontre, hors
  *  la nuit de 4e, sans jet. CRB 038 l.13 ; LDB 20 ; LDB 18 l.294 ; LDB 16 l.92 ; #2333 ; #5350 */
 export const journeesDesGardes = (ent: Entretien) => {
@@ -200,6 +212,7 @@ export const journeesDesGardes = (ent: Entretien) => {
     for (let d = Math.max(ent.last, depuis) + 1; d <= ent.today; d++) {
       const defer: UpkeepDeferTest = sceneId === undefined ? differe(ent.get, ent.set, fiche, d, ent.opts.onDeferTest, ent.cat) : (...du) => { dusDuPnj.push((enJeu) => differe(ent.get, ent.set, enJeu, d, ent.opts.onDeferTest, ent.cat)(...du)); };
       entretienDesPlaies(ent, fiche, d, defer);
+      if (sceneId !== undefined && fiche.hunger) dailyFoodUpkeep(fiche, AUCUNS_VIVRES, testValue(fiche, RESISTANCE, undefined, ent.cat), defer, ent.cat); // LDB 18 l.340 ; TT 10 l.195
       reposDesGardes.push(...journeeDuCorps(fiche, d, ent.gameTime, defer, false, undefined, ent.cat, ent.perdre));
       if (ent.quotidien) recuperer(ent, fiche, d, defer, undefined);
       else if (horsBataille && needsRecoveryRoll(fiche, ent.cat)) defer({ ...testDeRecuperation(fiche, d - 1), meta: { journee: { jour: d - 1 } } });

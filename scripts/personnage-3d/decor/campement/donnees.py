@@ -1,5 +1,5 @@
 """Données du campement (#4335) : un GLB par décor `charrette`, `charrette-chargee`, `charrette-de-choux`, `epave-carrosse`, `barque`, `etal-marche`, `tente`,
-`tas-foin`, `cargaison-bachee` et `hamac` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
+`cargaison-bachee` et `hamac` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
 recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive
 qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z
 vers le haut).
@@ -25,11 +25,8 @@ vers le haut).
   festonné ; sur le plateau, une caissette et trois coupons de toile roulés.
 - `tente` : une faîtière sur deux mâts ; une toile d'un seul tenant passée sur la faîtière, qui fléchit, se creuse
   entre les arêtes tendues vers ses points de piquet et se relève au sol entre eux ; un pignon de toile à chaque
-  bout, celui de la recette ouvert d'une baie d'ombre, son pan roulé au linteau ; les deux piquets de la recette,
+  bout, celui de la recette ouvert d'une baie, son pan roulé au linteau ; les deux piquets de la recette,
   un hauban de corde de chacun à la faîtière.
-- `tas-foin` : huit gerbes jointives dressées en faisceau contre une meule, le pied au sol, chacune évasée au pied,
-  serrée par son lien, les épis hérissés ; la meule les coiffe d'un chapeau de foin en pointe, qui retombe sur leurs
-  épis en frange épaisse et dentelée.
 - `cargaison-bachee` : une palette de neuf planches sur trois semelles ; une bâche d'un seul volume, à deux versants
   et deux croupes, plissée sur ses flancs, étranglée par trois sangles de corde qui en font le tour.
 - `hamac` : deux poteaux à chanfreins arrêtés ; deux barres d'écartement tournées ; une toile qui pend de l'une à
@@ -43,8 +40,7 @@ charrette : les ridelles sont ajourées, les brancards filent sous le plateau en
 jusqu'au bandage. Le carrosse : la caisse est creuse, ses essieux la traversent ; le toit ne porte que sur deux
 montants et la ceinture arrière. L'étal : les poteaux s'arrêtent sous les sablières, ceux de derrière plus haut que
 la recette. La tente : deux mâts portent la faîtière ; le pignon est en retrait du bout de la toile, la baie
-d'ombre derrière lui, là où la recette la pose. Le tas de foin et la cargaison ne gardent de leurs primitives que
-l'encombrement. Le hamac : la toile va d'une barre à l'autre, plus longue que sa boîte.
+là où la recette la pose. La cargaison ne garde de ses primitives que l'encombrement. Le hamac : la toile va d'une barre à l'autre, plus longue que sa boîte.
 - `barricade-de-fortune` : quatre pieux taillés en pointe, penchés ; trois planches clouées de biais, qui se croisent ;
   une roue de charrette aux rais manquants, dressée derrière ; un sac lié contre le pied.
 - `etal-effondre` : un étal dont la moitié droite a cédé ; à gauche le coffre de planches et son plateau debout, leurs
@@ -54,9 +50,8 @@ l'encombrement. Le hamac : la toile va d'une barre à l'autre, plus longue que s
 
 Matières : celles des recettes, sauf la tente, qui prend `corde` pour ses haubans, que sa recette ne nomme pas : un
 hauban n'est ni de toile ni de bois. Le carrosse garde `bois-chene` pour ses roues, ses essieux et son timon,
-`bois-mort` pour sa caisse et ses débris. Le catalogue n'a ni foin (`paille` pour le tas, que la recette lui donne),
-ni toile goudronnée (`drap-terne` pour la bâche de la cargaison), ni fer rouillé. Aucun emplacement de palette ne nomme la corde
-ni l'ombre : elles prennent `accent` ; la paille prend `vegetal`, la toile `vet1`."""
+`bois-mort` pour sa caisse et ses débris. Le catalogue n'a ni toile goudronnée (`drap-terne` pour la bâche de la cargaison), ni fer rouillé. Aucun emplacement de palette ne nomme la corde
+ni l'ombre : elles prennent `accent` ; la toile `vet1`."""
 
 REFERENCES = ("aucune illustration au corpus",)
 
@@ -70,13 +65,12 @@ MATERIAUX = {
     "charrette": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore")},
     "charrette-chargee": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "sac": ("vet2", "toile-de-jute"),
                           **ECRUE, "corde": ("accent", "corde")},
-    "charrette-de-choux": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "chou": ("vegetal", "roseau"),
-                           "feuille": ("accent", "feuillage")},
+    "charrette-de-choux": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "chou-pale": ("vegetal", "roseau"),
+                           "chou": ("accent", "feuillage")},
     "epave-carrosse": {**BOIS, **VIEUX, **OMBRE},
     "barque": {**BOIS, **VIEUX, **CORDE},
     "etal-marche": {**BOIS, "toile": ("vet1", "toile-rouge")},
-    "tente": {**BOIS, **ECRUE, **OMBRE, **CORDE},
-    "tas-foin": {"paille": ("vegetal", "paille")},
+    "tente": {**BOIS, **ECRUE, **CORDE},
     "cargaison-bachee": {**BOIS, "toile": ("vet1", "drap-terne"), **CORDE},
     "hamac": {**BOIS, **ECRUE, **CORDE},
     "barricade-de-fortune": {**BOIS, **VIEUX, **ECRUE, **CORDE},
@@ -84,11 +78,11 @@ MATERIAUX = {
                       "fruit": ("vegetal", "ecorce")},
 }
 
-BUDGET_TRIANGLES = {"charrette": 4800, "charrette-chargee": 7700, "charrette-de-choux": 11000, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
-                    "tas-foin": 1500, "cargaison-bachee": 2700, "hamac": 1400,
+BUDGET_TRIANGLES = {"charrette": 9000, "charrette-chargee": 12000, "charrette-de-choux": 58000, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
+                    "cargaison-bachee": 2700, "hamac": 1400,
                     "barricade-de-fortune": 2300, "etal-effondre": 3300}
 
-ANGLE_LISSE = {"sac": 70, "chou": 70, "feuille": 60, "bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30, "paille": 35,
+ANGLE_LISSE = {"sac": 70, "chou": 70, "chou-pale": 70, "bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30,
                "ecrue": 60, "fruit": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein et une gerbe
 gardent leurs arêtes, une pièce tournée, un cordage et une toile sont ronds."""
@@ -112,7 +106,7 @@ CHOUX = {
                     for i in range(6) for j in range(4))
               + tuple((-1.2 + 0.26 * i, -0.22 + 0.24 * j + 0.03 * (i % 2), 1.1 + 0.015 * ((i + j) % 2), 0.118) for i in range(4) for j in range(3))
               + ((-0.98, -0.06, 1.28, 0.115), (-0.68, 0.06, 1.28, 0.12)),
-    "profil": ((0.0, 0.4), (0.18, 0.82), (0.5, 1.0), (0.82, 0.74), (1.0, 0.2)), "penche": 0.35, "feuilles": 3,
+    "feuilles": 4,
 }
 
 ARETE = 0.08
@@ -279,29 +273,6 @@ TENTE = {
                "boudin": ((0.0, 0.6), (0.06, 1.0), (0.94, 1.0), (1.0, 0.6))},
     "piquet": ((0.0, 0.3), (0.3, 1.0), (0.72, 1.0), (0.78, 0.65), (0.84, 0.65), (0.9, 1.0), (1.0, 0.85)),
     "hauban": {"prise": 0.97, "encoche": 0.81, "brin": 0.22, "cotes": 5},
-}
-
-# Tas de foin : rang des assises, du sol au sommet. Un niveau est (rang d'une assise, part de sa hauteur).
-# `meule` : `profil`, du sol au sommet : (niveau, rayon en part de l'apothème de cette assise, dent : ce dont un
-# sommet de l'anneau descend au plus, en part de la hauteur de cette assise, tiré par sommet dans `dentelure`) ; la
-# frange est le rebord du chapeau, son dessous qui s'évase et descend, puis son dehors qui remonte ; `pointe` :
-# niveau de son sommet ; sa section (`geometrie.bosselee`) : `cotes`, `bosse`.
-# `gerbes` : leur nombre ; `ecart` d'azimut de chacune (part de l'intervalle, tiré) ; `pied` et `tete` : (niveau,
-# distance à l'axe en part de l'apothème de cette assise) ; `grosseur` : son rayon (fraction de l'apothème de
-# l'assise de son pied), d'au moins π·pied/nombre (et de l'écart tiré) pour que les gerbes se touchent ; `brins` : ses
-# côtés ; `epi` : part, tirée par côté, dont un sommet hérissé rentre vers
-# l'axe ; `profil`, du pied aux épis : (part de la longueur, part de sa grosseur, part du hérissement), le lien
-# en bourrelet.
-FOIN = {
-    "assises": (0, 1, 2),
-    "meule": {"profil": (((0, 0.0), 0.6, 0.0), ((0, 0.7), 0.5, 0.0), ((1, 0.5), 0.6, 0.0), ((1, 0.9), 0.5, 0.0),
-                         ((1, 0.82), 0.72, 0.12), ((1, 0.7), 0.82, 0.3), ((1, 0.97), 0.84, 0.06),
-                         ((2, 0.3), 0.88, 0.0), ((2, 0.75), 0.55, 0.0)),
-              "dentelure": (0.2, 1.0), "pointe": (2, 1.0), "cotes": 14, "bosse": (0.86, 1.0)},
-    "gerbes": {"nombre": 8, "ecart": (-0.05, 0.05), "pied": ((0, 0.0), 0.68), "tete": ((1, 0.75), 0.5),
-               "grosseur": 0.3, "brins": 8, "epi": (0.0, 1.0),
-               "profil": ((0.0, 1.0, 0.15), (0.1, 0.9, 0.0), (0.45, 0.62, 0.0), (0.55, 0.5, 0.0), (0.57, 0.62, 0.0),
-                          (0.62, 0.62, 0.0), (0.64, 0.5, 0.0), (0.8, 0.75, 0.3), (1.0, 1.0, 0.7))},
 }
 
 # Cargaison bâchée : rang de la palette, du ballot, des versants et des cordes dans la recette.

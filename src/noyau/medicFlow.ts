@@ -493,7 +493,7 @@ function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJourna
 
 /** La sortie d'un soin, en combat comme hors de lui : l'Action du soigneur, et son tour dans le Round de l'infirmerie. */
 function finirLeSoin(get: Get, set: Set, ph: SoinJoue, log: EntreeDuJournal[]): void {
-  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins', vers: ph.targetId }, log, 'soin');
+  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins', vers: ph.targetId }, log, 'soin', false, [ph.healerId, ph.targetId]);
   if (!ph.success) montrerLEchec(get(), ph.healerId);
   const { medic } = get();
   if (medic?.soigneursDuRound) set({ medic: { ...medic, soigneurId: undefined, soigneursDuRound: [...medic.soigneursDuRound, ph.healerId] } });

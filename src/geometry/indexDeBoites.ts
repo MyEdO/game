@@ -18,36 +18,33 @@ export function boiteDe(points: readonly { x: number; y: number }[], marge = 0):
  *  boîte touche celle du trajet de `de` à `vers` passe `test`, chacun présenté une fois. */
 export function indexDeBoites<T>(elements: Iterable<readonly [BoiteDuPlan, T]>, pas: number) {
   const cellule = (v: number) => Math.floor(v / pas);
-  const grille = new Map<number, Map<number, { boite: BoiteDuPlan; i0: number; j0: number; element: T }[]>>();
+  const ranges: { x0: number; y0: number; x1: number; y1: number; i0: number; j0: number; i1: number; j1: number; element: T }[] = [];
   let gauche = Infinity, haut = Infinity, droite = -Infinity, bas = -Infinity;
-  for (const [boite, element] of elements) {
-    const i0 = cellule(boite.x0), i1 = cellule(boite.x1), j0 = cellule(boite.y0), j1 = cellule(boite.y1);
-    const range = { boite, i0, j0, element };
+  for (const [{ x0, y0, x1, y1 }, element] of elements) {
+    const i0 = cellule(x0), i1 = cellule(x1), j0 = cellule(y0), j1 = cellule(y1);
+    ranges.push({ x0, y0, x1, y1, i0, j0, i1, j1, element });
     gauche = Math.min(gauche, i0); droite = Math.max(droite, i1);
     haut = Math.min(haut, j0); bas = Math.max(bas, j1);
-    for (let j = j0; j <= j1; j++) {
-      let ligne = grille.get(j);
-      if (!ligne) grille.set(j, ligne = new Map());
-      for (let i = i0; i <= i1; i++) {
-        const bloc = ligne.get(i);
-        if (bloc) bloc.push(range);
-        else ligne.set(i, [range]);
-      }
-    }
+  }
+  /** Une ligne par rang de cellules depuis `haut`, une case par cellule depuis `gauche`. */
+  const grille: (typeof ranges | undefined)[][] = [];
+  for (const range of ranges) for (let j = range.j0 - haut; j <= range.j1 - haut; j++) {
+    const ligne = grille[j] ??= [];
+    for (let i = range.i0 - gauche; i <= range.i1 - gauche; i++) (ligne[i] ??= []).push(range);
   }
   return (de: { x: number; y: number }, vers: { x: number; y: number }, test: (element: T) => boolean): boolean => {
-    const x0 = Math.min(de.x, vers.x), x1 = Math.max(de.x, vers.x), y0 = Math.min(de.y, vers.y), y1 = Math.max(de.y, vers.y);
+    const x0 = de.x < vers.x ? de.x : vers.x, x1 = de.x < vers.x ? vers.x : de.x, y0 = de.y < vers.y ? de.y : vers.y, y1 = de.y < vers.y ? vers.y : de.y;
     const i0 = Math.max(gauche, cellule(x0)), i1 = Math.min(droite, cellule(x1));
     const j0 = Math.max(haut, cellule(y0)), j1 = Math.min(bas, cellule(y1));
     for (let j = j0; j <= j1; j++) {
-      const ligne = grille.get(j);
+      const ligne = grille[j - haut];
       if (!ligne) continue;
       for (let i = i0; i <= i1; i++) {
-        const bloc = ligne.get(i);
-        if (bloc) for (const { boite: b, i0: gi, j0: gj, element } of bloc) {
+        const bloc = ligne[i - gauche];
+        if (bloc) for (const b of bloc) {
           // Une seule visite, dans la première cellule commune aux deux boîtes.
-          if (i !== (gi > i0 ? gi : i0) || j !== (gj > j0 ? gj : j0)) continue;
-          if (b.x0 <= x1 && b.x1 >= x0 && b.y0 <= y1 && b.y1 >= y0 && test(element)) return true;
+          if (i !== (b.i0 > i0 ? b.i0 : i0) || j !== (b.j0 > j0 ? b.j0 : j0)) continue;
+          if (b.x0 <= x1 && b.x1 >= x0 && b.y0 <= y1 && b.y1 >= y0 && test(b.element)) return true;
         }
       }
     }
