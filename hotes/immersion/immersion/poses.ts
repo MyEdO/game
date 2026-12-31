@@ -16,7 +16,7 @@ import {
 } from '../../../src/noyau/index';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
 import type { Servis, SurfaceDeKit } from './contrat';
-import { Box3, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, type MeshStandardMaterial, type Object3D, Quaternion, TextureLoader, Vector3 } from 'three';
+import { Box3, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, type MeshStandardMaterial, type Object3D, Quaternion, Vector3 } from 'three';
 import { poseDUneCoque, posesDesVehicules, type VehiculePose } from '../vehicules';
 import { imagesDuKit, matiereDuKit, METRES_PAR_MOTIF, salir, texturesServies } from '../matieres';
 import { voirDePres } from '../matiereDePres';
@@ -32,15 +32,15 @@ import type { Atmosphere } from '../atmosphere';
 import { dessinsDuDecor } from '../dessinsDuDecor';
 
 /** La coque d'un véhicule seule, son origine à l'origine. */
-export async function coqueSeule(definition: string, cat: JeuDuNoyau['catalogue'], servis: Servis) {
+export async function coqueSeule(definition: string, cat: JeuDuNoyau['catalogue'], servis: Servis, lire: ReturnType<typeof texturesServies>) {
   const coque = new Group();
-  await instancier(coque, [await poseDUneCoque(definition, cat, servis)], servis.fichiers, texturesServies(new TextureLoader(), servis.textures));
+  await instancier(coque, [await poseDUneCoque(definition, cat, servis)], servis.fichiers, lire);
   return coque;
 }
 
-export async function chargerLaFlotte(poses: readonly VehiculePose[], signal: AbortSignal | undefined, cat: JeuDuNoyau['catalogue'], servis: Servis) {
+export async function chargerLaFlotte(poses: readonly VehiculePose[], signal: AbortSignal | undefined, cat: JeuDuNoyau['catalogue'], servis: Servis, lire: ReturnType<typeof texturesServies>) {
   const flotte = new Group();
-  await instancier(flotte, await posesDesVehicules(poses, signal, cat, servis), servis.fichiers, texturesServies(new TextureLoader(), servis.textures));
+  await instancier(flotte, await posesDesVehicules(poses, signal, cat, servis), servis.fichiers, lire);
   flotte.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });

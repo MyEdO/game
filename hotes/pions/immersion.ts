@@ -37,7 +37,7 @@ interface Manifeste {
 /** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. */
 async function servis(signal?: AbortSignal): Promise<Servis> {
   const [provenance, listage] = await Promise.all([
-    lire<Record<string, unknown>>('textures/provenance.json', signal),
+    lire<Record<string, { moyenne?: string }>>('textures/provenance.json', signal),
     lire<{ manifestes: Record<string, Manifeste> }>('modeles/listage.json', signal),
   ]);
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
@@ -48,7 +48,8 @@ async function servis(signal?: AbortSignal): Promise<Servis> {
     if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
     if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
   }
-  return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules };
+  const compressees = new Map(Object.entries(provenance).flatMap(([fichier, { moyenne }]) => (moyenne ? [[fichier.replace(/\.ktx2$/, ''), moyenne] as const] : [])));
+  return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), compressees, kits, decors, vehicules };
 }
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */

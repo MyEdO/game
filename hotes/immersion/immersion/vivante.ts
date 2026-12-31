@@ -24,6 +24,8 @@ export interface Immersion extends Lieu, MondeMonte {
   ville?: Ville;
   toile: HTMLCanvasElement;
   rendu: WebGLRenderer;
+  /** Rend le rendu et le transcodeur de ses textures. */
+  rendre: () => void;
   vie: AbortController;
   indications: HTMLElement;
   taille: ResizeObserver;

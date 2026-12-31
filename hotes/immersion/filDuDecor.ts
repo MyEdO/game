@@ -59,6 +59,9 @@ function pieces(p: ArrayLike<number>, index: ArrayLike<number>): Uint32Array {
   return parent.map((_, i) => racine(i));
 }
 
+/** L'index `rangs` de `sommets` sommets, sur seize bits quand ils y tiennent. */
+export const indexSerre = (rangs: Uint32Array, sommets: number) => new BufferAttribute(sommets <= 0xffff ? Uint16Array.from(rangs) : rangs, 1);
+
 const faites = new WeakMap<BufferGeometry, BufferGeometry>();
 
 /** `geometrie`, sans UV, avec celles de son fil et les teintes de ses sommets : par pièce, les deux axes du repère que sa face regarde le moins, en
@@ -100,12 +103,13 @@ export function geometrieAuFil(geometrie: BufferGeometry): BufferGeometry {
   for (const nom of ['position', 'normal', 'color']) {
     const de = geometrie.getAttribute(nom);
     if (!de) continue;
-    const lu = new BufferAttribute(new Float32Array(de.itemSize * source.length), de.itemSize);
+    // Une normale tient sur quatre octets, comme celles du bâti : la ville tient des millions de ces sommets.
+    const lu = nom === 'normal' ? new BufferAttribute(new Int8Array(4 * source.length), 4, true) : new BufferAttribute(new Float32Array(de.itemSize * source.length), de.itemSize);
     for (let i = 0; i < source.length; i++) for (let k = 0; k < de.itemSize; k++) lu.setComponent(i, k, de.getComponent(source[i], k));
     g.setAttribute(nom, lu);
   }
   g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
-  g.setIndex(new BufferAttribute(neuf, 1));
+  g.setIndex(indexSerre(neuf, source.length));
   faites.set(geometrie, g);
   return g;
 }

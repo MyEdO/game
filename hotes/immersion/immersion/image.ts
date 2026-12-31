@@ -34,8 +34,7 @@ export const demonter = (im: Immersion) => {
   im.battants?.demonter();
   im.navettes?.demonter();
   im.indications.remove();
-  im.rendu.dispose();
-  im.rendu.forceContextLoss();
+  im.rendre();
   im.toile.remove();
 };
 export function ajuster(im: Immersion) {
@@ -71,6 +70,7 @@ export function dessiner(im: Immersion) {
     im.averses?.actualiser(im.camera, instant);
     if (im.feux?.actualiser(im.camera.getWorldPosition(new Vector3()), im.camera.getWorldDirection(new Vector3()), y - im.oeilDuVisiteurM, abri !== 'ciel', im.milieu.atmosphere.night.value)) im.rendu.shadowMap.needsUpdate = true;
   }
+  if (im.rendu.shadowMap.needsUpdate) im.feux?.ombrer();
   im.peindre();
 }
 /** La courbe et la lumière de l'image : le ciel, les averses et les feux sous le panorama, une ambiante blanche sans lui. */

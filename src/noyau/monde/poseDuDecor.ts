@@ -19,9 +19,11 @@ import { calageDuDecalage, dessusSous, empreinteDuProp, encombrementDuProp, estA
 import { ancreDuDecor } from './footprint';
 import { PLANCHER_M } from './batiment/plan';
 import { contourAuNiveau } from './volume/partsDesCases';
-import { heightAt, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
+import { heightAt, type Emprise, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reperesDuReleve } from './reperesDuReleve';
+import { memoByRef, memoByRefDeps } from './sceneMemo';
+import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 
 /** Le dessus du décor `support` à l'aplomb du point `p` (cases), en mètres depuis son pied ; `undefined` sans dessus,
  *  ou s'il est accroché (`estAccroche`). */
@@ -66,6 +68,22 @@ export function portePar(scene: SceneDuVolume, e: SceneEntity, id: string): bool
   return false;
 }
 
+type Maison = Extract<Emprise['batisseur'], { type: 'maisonMarchande' }>;
+const maisonsRangees = memoByRefDeps<NonNullable<SceneDuVolume['emprises']>, ReturnType<typeof indexDeBoites<Emprise>>>();
+/** Le côté (cases) d'une cellule de maisons. */
+const CELLULE_DE_MAISONS = 8;
+/** Ce que `test` tire de la première des maisons à étages de `emprises` dont la boîte tient `ancre`. */
+function dansUneMaison<T>(emprises: NonNullable<SceneDuVolume['emprises']>, ancre: { x: number; y: number }, mpt: number, test: (emprise: Emprise, maison: Maison) => T | undefined): T | undefined {
+  const maisons = maisonsRangees(emprises, [mpt], () => indexDeBoites(emprises.flatMap((e) => {
+    const { batisseur } = e;
+    if (batisseur?.type !== 'maisonMarchande') return [];
+    return [[boiteDe(Array.from({ length: batisseur.floors }, (_, n) => contourAuNiveau(e, n, mpt)).flat()), e] as const];
+  }), CELLULE_DE_MAISONS));
+  let trouve: T | undefined;
+  maisons(ancre, ancre, (e) => (trouve = test(e, e.batisseur as Maison)) !== undefined);
+  return trouve;
+}
+
 /** Le sol (m) de l'étage `ent.z` de la maison où tombe l'ancre de `ent`, comble ou terrasse compris, ou de la cave de son bâtiment au rang −1, quand
  *  la scène n'a pas de couche à ce rang ; `undefined` s'il a une couche, ou si aucune maison n'a cet étage là. */
 export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number | undefined {
@@ -78,22 +96,28 @@ export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue
     const creusee = scene.batiments?.find((b) => b.caveM && b.pieces?.some((p) => p.niveau === z && dansLeContour(ici, p.contour.map(({ x, z: y }) => ({ x, y })))));
     if (creusee) return -creusee.caveM!;
   }
-  for (const emprise of scene.emprises) {
-    const { id, batisseur } = emprise;
-    if (batisseur?.type !== 'maisonMarchande' || z > batisseur.floors || !dansLeContour(ancre, contourAuNiveau(emprise, Math.min(z, batisseur.floors - 1), mpt))) continue;
-    if (z > 0) return z === batisseur.floors ? batisseur.h : z * batisseur.story;
-    const cave = scene.batiments?.find((b) => b.emprises.includes(id))?.caveM;
-    if (z === -1 && cave) return -cave;
-  }
-  return undefined;
+  return dansUneMaison(scene.emprises, ancre, mpt, (emprise, { floors, h, story }) => {
+    if (z > floors || !dansLeContour(ancre, contourAuNiveau(emprise, Math.min(z, floors - 1), mpt))) return undefined;
+    if (z > 0) return z === floors ? h : z * story;
+    const cave = scene.batiments?.find((b) => b.emprises.includes(emprise.id))?.caveM;
+    return z === -1 && cave ? -cave : undefined;
+  });
 }
+
+/** Les pièces relevées des bâtiments : leur contour du relevé, sa boîte et leur hausse (m). */
+const releveesDe = memoByRef((batiments: NonNullable<SceneDuVolume['batiments']>) =>
+  batiments.flatMap((b) => (b.pieces ?? []).flatMap(({ niveau, contour, releveM }) => {
+    if (!releveM) return [];
+    const points = contour.map(({ x, z: y }) => ({ x, y }));
+    return [{ niveau, points, boite: boiteDe(points), releveM }];
+  })));
 
 /** De combien (m) la pièce de bâtiment où tombe l'ancre de `ent` relève le plancher de son étage. */
 function relevementSous(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue): number {
-  const relevees = scene.batiments?.flatMap((b) => b.pieces?.filter((p) => p.releveM && p.niveau === (ent.z ?? 0)) ?? []);
-  if (!relevees?.length) return 0;
-  const ici = reperesDuReleve(scene).enReleve(ancreDuDecor(ent, sceneMetresPerTile(scene), cat));
-  return relevees.find((p) => dansLeContour(ici, p.contour.map(({ x, z: y }) => ({ x, y }))))?.releveM ?? 0;
+  const relevees = scene.batiments ? releveesDe(scene.batiments) : [], etage = ent.z ?? 0;
+  if (!relevees.length) return 0;
+  const { x, y } = reperesDuReleve(scene).enReleve(ancreDuDecor(ent, sceneMetresPerTile(scene), cat));
+  return relevees.find(({ niveau, points, boite: b }) => niveau === etage && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && dansLeContour({ x, y }, points))?.releveM ?? 0;
 }
 
 /** Le dessous (m) du plafond au-dessus de l'ancre de `ent` : celui de son étage, ou d'un étage plus haut à travers les vides des
@@ -104,12 +128,8 @@ function plafondSur(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue): num
   let dessus = z + 1;
   while (scene.batiments?.some((b) => b.pieces?.some((p) => p.niveau === dessus && p.vides?.some(auContour)))) dessus++;
   if (!dessus) return solDEtage(scene, ent, cat) === undefined ? undefined : -PLANCHER_M;
-  for (const emprise of scene.emprises ?? []) {
-    const { batisseur } = emprise;
-    if (batisseur?.type !== 'maisonMarchande' || z >= batisseur.floors || !dansLeContour(ancre, contourAuNiveau(emprise, dessus - 1, mpt))) continue;
-    return (dessus >= batisseur.floors ? batisseur.h : dessus * batisseur.story) - PLANCHER_M;
-  }
-  return undefined;
+  return dansUneMaison(scene.emprises ?? [], ancre, mpt, (emprise, { floors, h, story }) =>
+    z >= floors || !dansLeContour(ancre, contourAuNiveau(emprise, dessus - 1, mpt)) ? undefined : (dessus >= floors ? h : dessus * story) - PLANCHER_M);
 }
 
 /** Le sol (m) sous un décor : celui de l'étage de maison où il est posé (`solDEtage`), sinon celui de sa case, ou de la rue

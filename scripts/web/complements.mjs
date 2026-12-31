@@ -1,6 +1,7 @@
 // Sort de la donnée d'une page (`src/data/*.json`, livre de sa `composition.json`) ses longs textes et ses dessins, et du paquet de sa campagne
 // (`<id>-projet.json`) ses scènes, sa carte et son narratif, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
-import { basename } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
@@ -79,3 +80,45 @@ export function complements() {
     },
   }];
 }
+
+/** Les fonctions que `basis_transcoder.js` (embind) assemble en texte, qu'une page sous politique de sécurité refuse d'évaluer : du début
+ *  à la fin de leur assemblage, puis les mêmes écrites. L'une appelle le transcodeur, l'autre en reçoit les appels. */
+const ASSEMBLEES = [{
+  de: 'let[args,invokerFnBody]=createJsInvoker(', a: 'var invokerFn=newFunc(Function,args)(...closureArgs);',
+  ecrite: `var premier=isClassMethodFunc?1:2;var invokerFn=function(...args){
+if(args.length!==argCount-2)throwBindingError("function "+humanName+" called with "+args.length+" arguments, expected "+(argCount-2));
+var destructors=needsDestructorStack?[]:null,recus=isClassMethodFunc?[this,...args]:args;
+var passes=recus.map((recu,i)=>argTypes[i+premier]["toWireType"](destructors,recu)),rv=cppInvokerFunc(cppTargetFunc,...passes);
+if(destructors)runDestructors(destructors);else passes.forEach((passe,i)=>argTypes[i+premier].destructorFunction?.(passe));
+if(returns)return argTypes[0]["fromWireType"](rv)};`,
+}, {
+  de: 'var functionBody=`return function (obj, func, destructorsRef, args) {', a: 'var invokerFunction=newFunc(Function,params)(...args);',
+  ecrite: `var invokerFunction=function(obj,func,destructorsRef,args){
+var recus=types.map(type=>{var recu=type["readValueFromPointer"](args);args+=type["argPackAdvance"];return recu});
+var rv=kind===1?new func(...recus):kind===0?func.call(obj,...recus):func.call(...recus);
+if(!retType.isVoid)return emval_returnValue(retType,destructorsRef,rv)};`,
+}];
+
+/** Le transcodeur `source` sans évaluation de texte. */
+export function sansEvaluation(source) {
+  for (const { de, a, ecrite } of ASSEMBLEES) {
+    const debut = source.indexOf(de), fin = source.indexOf(a, debut);
+    if (debut < 0 || fin < 0) throw new Error(`basis_transcoder.js a changé, « ${de} » introuvable.`);
+    source = source.slice(0, debut) + ecrite + source.slice(fin + a.length);
+  }
+  return source;
+}
+
+/** Le greffon qui dépose à côté du code le transcodeur des textures compressées (`hotes/immersion/texturesCompressees.ts`), que seule une
+ *  page qui en sert demande ; vite l'embarquerait dans le paquet. #7374 @returns {import('vite').Plugin} */
+export const transcodeur = () => ({
+  name: 'transcodeur',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.endsWith('/three/examples/jsm/loaders/KTX2Loader.js')) return undefined;
+    return { code: code.replaceAll(/new URL\( '(\.\.\/libs\/basis\/[^']+)', import\.meta\.url \)\.toString\(\)/g, (_, adresse) => {
+      const fichier = join(dirname(id), adresse), source = fichier.endsWith('.js') ? sansEvaluation(readFileSync(fichier, 'utf8')) : readFileSync(fichier);
+      return `import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: 'asset', name: basename(fichier), source })}`;
+    }), map: null };
+  },
+});

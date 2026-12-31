@@ -9,6 +9,7 @@ import {
   type Material,
   MeshLambertMaterial,
   MeshStandardMaterial,
+  NoColorSpace,
   RepeatWrapping,
   ShaderChunk,
   SRGBColorSpace,
@@ -21,6 +22,7 @@ import {
 import { dessinDeLEmbleme, MOTIF_DE_LOQUE_M, sourceDuBati, type Catalogue, type EmblemeResolu } from '../../src/noyau/index';
 import { ABRIS, ENERGIE_EN_THREE, SOL_LEVE, type Atmosphere } from './atmosphere';
 import { lierre } from './jardin';
+import { auMotif, type LireUneImage } from './texturesCompressees';
 import { enVerre, suivreLaNuit } from './verreDeLanterne';
 
 /** Un motif de texture tous les `METRES_PAR_MOTIF` mètres. */
@@ -60,20 +62,23 @@ export function imagesDuKit(nom: string | undefined, coloree: boolean, presents:
   return { albedo, teinte: coloree, relief: presents.has(reliefDe(nom)) ? reliefDe(nom) : null, arm: presents.has(armDe(nom)) ? armDe(nom) : null };
 }
 
+/** La finesse des textures vues de biais, la même partout : une image d'une autre finesse s'enverrait deux fois à la carte graphique. */
+const DE_BIAIS = 8;
+
 /** Les textures lues sous `adresse`, chacune une fois, répétées au motif métrique. */
-export function texturesServies(chargeur: TextureLoader, adresse: string): (fichier: string, couleur: boolean) => Promise<Texture> {
+export function texturesServies(image: LireUneImage, adresse: string): (fichier: string, couleur: boolean) => Promise<Texture> {
   const lues = new Map<string, Promise<Texture>>();
   return (fichier, couleur) => {
     const deja = lues.get(fichier);
     if (deja) return deja;
-    const url = `${adresse}/${fichier}`;
-    const lue = chargeur.loadAsync(url).then((t) => {
+    const lue = image(adresse, fichier).then((t) => {
       t.wrapS = t.wrapT = RepeatWrapping;
-      t.repeat.set(1 / METRES_PAR_MOTIF, 1 / METRES_PAR_MOTIF);
-      if (couleur) t.colorSpace = SRGBColorSpace;
+      t.repeat.setScalar(1 / METRES_PAR_MOTIF);
+      t.anisotropy = DE_BIAIS;
+      t.colorSpace = couleur ? SRGBColorSpace : NoColorSpace;
       return t;
     }).catch((cause: unknown) => {
-      throw new Error('Image illisible : ' + url, { cause });
+      throw new Error(`Image illisible : ${adresse}/${fichier}`, { cause });
     });
     lues.set(fichier, lue);
     return lue;
@@ -143,21 +148,16 @@ const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; ima
  *  du prototype (`<nom>.webp`, `<nom>N.webp`, `<nom>A.webp`), sans répétition, `enseigne-peinte:<texte>` la toile de `fascia` (`joinery.js`), `embleme:<id>` l'emblème `id` de la
  *  garde-robe (`texturesDEmblemes`) ; aucune si `nom` n'en est pas une. */
 async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesServies>, milieu: MilieuDuPrototype): Promise<Material | null> {
-  const carte = async (fichier: string, couleur: boolean, lecture = lire) => {
-    const t = await lecture(fichier, couleur);
-    t.repeat.set(1, 1);
-    t.anisotropy = 8;
-    return t;
-  };
+  const carte = async (fichier: string, couleur: boolean, repetition = 1, lecture = lire) => auMotif(await lecture(fichier, couleur), repetition);
   const origine = new Vector3(milieu.origine.x, 0, milieu.origine.z);
   if (nom.startsWith('enseigne-image:')) {
     if (!milieu.lireReleve) throw new Error('Dossier du relevé absent pour ' + nom);
-    const map = await carte(nom.slice('enseigne-image:'.length), true, milieu.lireReleve);
+    const map = await carte(nom.slice('enseigne-image:'.length), true, 1, milieu.lireReleve);
     return new MeshLambertMaterial({ name: nom, vertexColors: true, map, alphaTest: 0.4 });
   }
   if (nom.startsWith('embleme:')) {
     const map = await milieu.emblemes(nom.slice('embleme:'.length));
-    map.anisotropy = 8;
+    map.anisotropy = DE_BIAIS;
     return new MeshLambertMaterial({ name: nom, side: DoubleSide, vertexColors: true, map, alphaTest: 0.4 });
   }
   if (nom.startsWith('enseigne-peinte:')) return enseignePeinte(nom.slice('enseigne-peinte:'.length));
@@ -183,8 +183,7 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
   if (!texturee) return null;
   const { profondeur, patine, images, fond = 0xffffff, filDebout = false, mouillee = false, grain, repete = 1 } = texturee;
   const [albedo, normale, arm] = images ? [`${images}.neutre.jpg`, `${images}.normale.jpg`] : [`${nom}.webp`, `${nom}N.webp`, `${nom}A.webp`];
-  const redire = (t: Texture) => { const d = t.clone(); d.repeat.setScalar(repete); return d; };
-  const [map, relief, surface, teinteDuGrain, reliefDuGrain] = await Promise.all([carte(albedo, true).then(redire), normale ? carte(normale, false).then(redire) : null, arm ? carte(arm, false) : null, grain ? carte(`${grain}.neutre.jpg`, true) : null, grain ? carte(`${grain}.normale.jpg`, false) : null]);
+  const [map, relief, surface, teinteDuGrain, reliefDuGrain] = await Promise.all([carte(albedo, true, repete), normale ? carte(normale, false, repete) : null, arm ? carte(arm, false) : null, grain ? carte(`${grain}.neutre.jpg`, true) : null, grain ? carte(`${grain}.normale.jpg`, false) : null]);
   const m = new MeshStandardMaterial({ name: nom, color: fond, map, bumpMap: relief ? null : map, normalMap: relief, normalScale: new Vector2().setScalar(images ? profondeur : 0.97), bumpScale: profondeur, roughness: 0.82, vertexColors: true, side: DoubleSide });
   patina(m, patine, { surface, filDebout, mouillee, grain: teinteDuGrain && reliefDuGrain && { teinte: teinteDuGrain, relief: reliefDuGrain, maille: 2.3 / repete } }, milieu.atmosphere, origine);
   return m;
@@ -217,7 +216,7 @@ async function enseignePeinte(words: string): Promise<MeshStandardMaterial> {
   for (let i = 1; i < 9600; i++) g.clearRect(1024 + 1023 * Math.sin(i * 74.08), 160 + 159 * Math.sin(i * 2.045), 1 + (i % 9), 1 + (i % 3));
   const map = new CanvasTexture(c);
   map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 8;
+  map.anisotropy = DE_BIAIS;
   return new MeshStandardMaterial({ name: `enseigne-peinte:${words}`, map, alphaTest: 0.29, roughness: 0.58, side: DoubleSide });
 }
 

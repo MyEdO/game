@@ -32,11 +32,11 @@ it('le détail suit l’œil : il paraît à son approche, et le quartier quitt�
   await laisserFaire();
   autour.suivre({ x: 5 + ABORDS_M.oubli, y: 5 });
   await laisserFaire();
-  expect(vue).toEqual(['détail', 'détail', 'détail', 'détail', 'ébauche', 'ébauche', 'ébauche']);
+  expect(vue).toEqual(['détail', 'détail', 'détail', 'ébauche', 'ébauche', 'ébauche', 'ébauche']);
   autour.suivre({ x: 365, y: 5 });
   await laisserFaire();
   expect(vue).toEqual(['ébauche', 'ébauche', 'ébauche', 'ébauche', 'ébauche', 'détail', 'détail']);
-  expect([...oublies].sort()).toEqual(['détail0', 'détail1', 'détail2', 'détail3']);
+  expect([...oublies].sort()).toEqual(['détail0', 'détail1', 'détail2']);
 });
 
 it('un détail fini après le départ de l’œil ne se montre pas', async () => {

@@ -1,4 +1,4 @@
-import { Scene, Vector3 } from 'three';
+import { type PointLight, Scene, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { allumerLesFeux, feuxUtiles, selonSesFlammes, type Feu } from './feux';
 
@@ -61,5 +61,16 @@ describe('les feux autour de l’œil', () => {
     const passer = () => feux.actualiser(new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 0, true, 0);
     expect([passer(), passer()]).toEqual([true, false]);
     expect(scene.children.filter((l) => l.castShadow).map((l) => l.position.x)).toEqual([3]);
+  });
+
+  it('la lampe éteinte ne redessine pas son ombre quand le monde change autour d’elle ; celle d’un feu, si', () => {
+    const ombree = (nuit: number) => {
+      const scene = new Scene(), feux = allumerLesFeux(scene, [feu(0, false)]), { shadow } = scene.children[0] as PointLight;
+      shadow.needsUpdate = false;
+      feux.actualiser(new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 0, false, nuit);
+      feux.ombrer();
+      return [shadow.autoUpdate, shadow.needsUpdate];
+    };
+    expect([ombree(0), ombree(1)]).toEqual([[false, false], [false, true]]);
   });
 });

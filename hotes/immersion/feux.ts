@@ -54,6 +54,9 @@ export function allumerLesFeux(scene: Scene, feux: readonly Feu[], autour?: () =
     lampe.shadow.camera.near = 0.35;
     lampe.shadow.normalBias = 0.05;
     lampe.shadow.bias = -0.006;
+    // L'ombre d'une lampe éteinte ne se redessine pas : elle coûte six fois celle du soleil.
+    lampe.shadow.autoUpdate = false;
+    lampe.shadow.needsUpdate = true;
   }
   let avant = performance.now();
   return {
@@ -77,6 +80,10 @@ export function allumerLesFeux(scene: Scene, feux: readonly Feu[], autour?: () =
         ombre ||= castShadow;
       }
       return ombre;
+    },
+    /** Une ombre a changé autour de l'œil : celle de la lampe tenue à un feu se redessine avec les autres. */
+    ombrer() {
+      for (const { lampe, feu } of lampes) if (lampe.castShadow && feu) lampe.shadow.needsUpdate = true;
     },
     demonter() {
       for (const { lampe } of lampes) { scene.remove(lampe); lampe.dispose(); }

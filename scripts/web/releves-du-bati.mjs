@@ -8,12 +8,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { availableParallelism, totalmem } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { Worker } from 'node:worker_threads'
 import { gzipSync } from 'node:zlib'
 import { build } from 'vite'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { villesDImmersion } from './construire-une-page.mjs'
+import { repartir } from './fils.mjs'
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs'
 
 const DEPOT = fileURLToPath(new URL('../..', import.meta.url))
@@ -48,28 +48,19 @@ async function relever(morceaux) {
     .update(JSON.stringify(morceau, (_, v) => (v instanceof Set ? [...v] : v))).digest('hex')}`))
   const aFaire = morceaux.map((_, i) => i).filter((i) => !existsSync(`${ranges[i]}.releve`))
     .sort((i, j) => (morceaux[j][0].emprises?.length ?? 0) - (morceaux[i][0].emprises?.length ?? 0))
-  const nombre = Math.min(aFaire.length, availableParallelism(), Math.max(1, Math.floor(totalmem() / MEMOIRE_D_UN_FIL)))
-  const fils = Array.from({ length: nombre }, () => new Worker(FIL, { workerData: pathToFileURL(paquet).href, resourceLimits: { maxOldGenerationSizeMb: TAS_D_UN_FIL_MO } }))
+  const nombre = Math.min(availableParallelism(), Math.max(1, Math.floor(totalmem() / MEMOIRE_D_UN_FIL)))
   try {
-    await Promise.all(fils.map((fil) => new Promise((finir, refuser) => {
-      let i
-      const suivant = () => {
-        i = aFaire.shift()
-        if (i === undefined) finir()
-        else fil.postMessage(morceaux[i])
-      }
-      fil.on('error', refuser)
-      fil.on('message', (parts) => {
+    await repartir({
+      module: FIL, nombre, options: { workerData: pathToFileURL(paquet).href, resourceLimits: { maxOldGenerationSizeMb: TAS_D_UN_FIL_MO } },
+      taches: aFaire.map((i) => ({ i, morceau: morceaux[i] })),
+      recevoir: ({ i }, parts) => {
         for (const part of PARTS) {
           writeFileSync(`${ranges[i]}.${process.pid}`, parts[part])
           renameSync(`${ranges[i]}.${process.pid}`, `${ranges[i]}.${part}`)
         }
-        suivant()
-      })
-      suivant()
-    })))
+      },
+    })
   } finally {
-    await Promise.all(fils.map((fil) => fil.terminate()))
     rmSync(atelier, { recursive: true, force: true })
   }
   return ranges.map((range) => tableTotale(PARTS, (part) => `${range}.${part}`))

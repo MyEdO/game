@@ -13,6 +13,7 @@ import {
 } from 'three';
 import type { Atmosphere } from './atmosphere';
 import { tirage } from './jardin';
+import { moyenneDe } from './texturesCompressees';
 
 /** Le côté (m) d'un rameau, à la racine du rayon (m) du modèle, combien de fois les rameaux couvrent sa surface, les parts de ce
  *  côté dont ils s'en écartent et s'y enfoncent, et celle dont ses masses se retirent sous eux. */
@@ -147,16 +148,7 @@ const plancheDe = (essence: Essence) => planches.get(essence) ?? planches.set(es
 const OLIVE = new Color('#5f6a36'), ECLAT = 1.12;
 
 /** La couleur moyenne d'une matière servie : sa teinte, sur son image. */
-function couleurMoyenne({ color, map }: MeshStandardMaterial): Color {
-  if (!map) return color.clone();
-  const toile = document.createElement('canvas');
-  toile.width = toile.height = 16;
-  const c = toile.getContext('2d', { willReadFrequently: true })!;
-  c.drawImage(map.image as CanvasImageSource, 0, 0, 16, 16);
-  const { data } = c.getImageData(0, 0, 16, 16), somme = new Color(0, 0, 0), un = new Color();
-  for (let i = 0; i < data.length; i += 4) somme.add(un.setRGB(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255, SRGBColorSpace));
-  return somme.multiplyScalar(4 / data.length).multiply(color);
-}
+const couleurMoyenne = ({ color, map }: MeshStandardMaterial): Color => (map ? moyenneDe(map).multiply(color) : color.clone());
 
 /** Le vent : un sommet s'écarte de sa place `lieu`, en mètres de la scène, de `force` mètres au plus. */
 export const VENT = `

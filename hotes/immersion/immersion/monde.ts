@@ -12,8 +12,8 @@ import {
   toitsDuMonde,
   volumeDuMonde,
 } from '../../../src/noyau/index';
-import { type DecorSuivi, suivreLaPortee, suivreLesDecors } from '../portee';
-import { maillageDuLot } from '../lotDuBati';
+import { type DecorSuivi, parVoisinage, suivreLaPortee, suivreLesDecors } from '../portee';
+import { maillageDuLot, rendreSesTableaux } from '../lotDuBati';
 import { LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from '../lumiere';
 import { armerLesAscenseurs, armerLesBarques } from '../passeurs';
 import { coqueSeule, instancier } from './poses';
@@ -77,7 +77,7 @@ export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuB
   const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide, depthFunc: AlwaysDepth }));
   // Les murs vus par leur chant affleurent la coupe au-dessus de leur tranche.
   tranche.renderOrder = 1;
-  const barques = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis));
+  const barques = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis, lire));
   if (barques) ensemble.add(barques.flotte);
   if (flotte) {
     flotte.position.set(-origine.x, 0, -origine.z);
@@ -98,7 +98,7 @@ export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuB
   monde.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
-  const suivis = await Promise.all(instances.map(async ({ maillage, abrite }): Promise<DecorSuivi> => ({ abrite, dessins: await dessinsDuDecor(maillage, milieu.atmosphere, abrite) })));
+  const suivis = (await Promise.all(instances.map(async ({ maillage, abrite }): Promise<DecorSuivi> => ({ abrite, dessins: await dessinsDuDecor(maillage, milieu.atmosphere, abrite) })))).flatMap(parVoisinage);
   for (const { maillage } of instances) maillage.removeFromParent();
   for (const { dessins } of suivis) for (const { dessin } of dessins) monde.add(dessin);
   ensemble.add(monde);
@@ -120,6 +120,8 @@ export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuB
     ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: abriDe(s, s.hM) !== 'ciel', ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : s.visuel === 'flammeche' ? { genre: 'flammeche', largeurM: 0.04 } : { genre: 'lampe', largeurM: 0.3 }) })),
   ];
   const flammes = foyers.length ? [brulerLesFoyers(scene, foyers)] : [];
+  // Les ébauches, les rameaux et les foyers sont tirés : rien ne lit plus les modèles des décors.
+  monde.traverse((o) => { if (o instanceof Mesh) rendreSesTableaux(o.geometry); });
   return { scene, camera, porteur, ensemble, monde, tranche, barques, pre, volume, refletantes, portees, dessinerLesLots: poserDesLots, ascenseurs, fumer, feuxDesRues, placeDuFeu, foyers, flammes };
 }
 export type MondeMonte = Awaited<ReturnType<typeof monterLeMonde>>;

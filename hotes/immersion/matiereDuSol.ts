@@ -4,12 +4,13 @@
  * mousse montent au pied des murs. MyEdO/game#7264
  */
 import {
-  Color, DataArrayTexture, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, NearestFilter, NoColorSpace, RepeatWrapping, RGFormat, SRGBColorSpace, type Texture,
-  Vector3,
+  Color, CompressedArrayTexture, type CompressedPixelFormat, CompressedTexture, DataArrayTexture, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, NearestFilter, NoColorSpace, RepeatWrapping, RGFormat, SRGBColorSpace, type Texture,
+  Vector2, Vector3,
 } from 'three';
 import { ABRIS, FORME_DE_LA_RUE, type Atmosphere } from './atmosphere';
 import { BORD_AU_PLUS_M, type ChampDuSol } from './champDuSol';
 import { CHAMP } from './matieres';
+import { rendreALEnvoi } from './texturesCompressees';
 import { CHEMIN, type NatureDuSol, RIVE_M } from './prairie';
 
 /** Ce que la matière peint d'un terrain : ses images, sa teinte, s'il est dur (`terrains.built`), et sa nature : une nappe d'eau,
@@ -18,23 +19,41 @@ export interface TerrainPeint { albedo: Texture | null; relief: Texture | null; 
 
 const COTE_DES_IMAGES = 1024;
 
-/** Les images `images`, une par couche, `defaut` peignant celle qui manque. */
-function couches(images: readonly (Texture | null)[], defaut: string, couleur: boolean): DataArrayTexture {
+/** Les `images` décodées, une par couche, la première ligne en bas comme celle d'une texture lue seule. */
+function pileDecodee(images: readonly Texture[]): DataArrayTexture {
   const toile = document.createElement('canvas');
   toile.width = toile.height = COTE_DES_IMAGES;
   const pinceau = toile.getContext('2d', { willReadFrequently: true })!;
-  const taille = COTE_DES_IMAGES * COTE_DES_IMAGES * 4, octets = new Uint8Array(taille * images.length);
+  pinceau.setTransform(1, 0, 0, -1, 0, COTE_DES_IMAGES);
+  const taille = COTE_DES_IMAGES * COTE_DES_IMAGES * 4, octets = new Uint8Array(taille * Math.max(1, images.length));
   images.forEach((image, i) => {
-    pinceau.fillStyle = defaut;
-    pinceau.fillRect(0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES);
-    if (image) pinceau.drawImage(image.image as CanvasImageSource, 0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES);
+    pinceau.drawImage(image.image as CanvasImageSource, 0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES);
     octets.set(pinceau.getImageData(0, 0, COTE_DES_IMAGES, COTE_DES_IMAGES).data, i * taille);
   });
-  const pile = new DataArrayTexture(octets, COTE_DES_IMAGES, COTE_DES_IMAGES, images.length);
+  const pile = new DataArrayTexture(octets, COTE_DES_IMAGES, COTE_DES_IMAGES, Math.max(1, images.length));
+  pile.generateMipmaps = true;
+  return pile;
+}
+
+/** Les `images` compressées, une par couche, toutes du même côté. */
+export function pileCompressee(images: readonly CompressedTexture[]): CompressedArrayTexture {
+  const [{ width: cote }] = images[0].mipmaps!;
+  if (images.some((t) => t.mipmaps![0].width !== cote)) throw new Error('Des images de sol de côtés différents : ' + images.map((t) => t.mipmaps![0].width).join(', '));
+  const mipmaps = images[0].mipmaps!.map(({ width, height }, i) => {
+    const couches = images.map((t) => t.mipmaps![i].data as unknown as Uint8Array), data = new Uint8Array(couches[0].length * couches.length);
+    couches.forEach((couche, rang) => data.set(couche, rang * couche.length));
+    return { data, width, height };
+  });
+  const { format, type } = images[0];
+  return rendreALEnvoi(new CompressedArrayTexture(mipmaps as unknown as ImageData[], cote, cote, images.length, format as CompressedPixelFormat, type));
+}
+
+/** Les `images` d'un sol, une par couche. */
+function pileDe(images: readonly Texture[], couleur: boolean): Texture {
+  const pile = images.length && images.every((t) => t instanceof CompressedTexture) ? pileCompressee(images) : pileDecodee(images);
   pile.wrapS = pile.wrapT = RepeatWrapping;
   pile.magFilter = LinearFilter;
   pile.minFilter = LinearMipmapLinearFilter;
-  pile.generateMipmaps = true;
   pile.anisotropy = 8;
   pile.colorSpace = couleur ? SRGBColorSpace : NoColorSpace;
   pile.needsUpdate = true;
@@ -56,7 +75,7 @@ function texturesDuChamp({ cote, distances, usures, rangs, bords }: ChampDuSol):
   terrains.minFilter = terrains.magFilter = NearestFilter;
   terrains.unpackAlignment = 1;
   deux.needsUpdate = terrains.needsUpdate = true;
-  return { mesures: deux, terrains };
+  return { mesures: rendreALEnvoi(deux), terrains: rendreALEnvoi(terrains) };
 }
 
 const SOMMETS = `
@@ -76,6 +95,8 @@ const FRAGMENTS = (n: number) => `
  uniform float pres[${n}];
  uniform float terres[${n}];
  uniform float boues[${n}];
+ /* La couche de l'albédo d'un terrain et celle de son relief, négative s'il n'en a pas. */
+ uniform vec2 rangs[${n}];
  vec3 couleurDuSol;
  vec3 bosseDuSol;
  float durDuSol;
@@ -90,11 +111,13 @@ const FRAGMENTS = (n: number) => `
  }
  /* Un sol meuble se lit deux fois, tourné, pour que son motif ne se répète pas à l'œil. */
  void couche(int k,float part,vec2 p,vec2 dx,vec2 dy) {
-   const mat2 biais=mat2(.79,.61,-.61,.79);
-   vec3 vu=textureGrad(albedos,vec3(p*.5,k),dx*.5,dy*.5).rgb,relief=textureGrad(reliefs,vec3(p*.5,k),dx*.5,dy*.5).xyz*2.-1.;
+   /* La première ligne des images est en bas. */
+   const mat2 droit=mat2(1.,0.,0.,-1.),biais=droit*mat2(.79,.61,-.61,.79);
+   vec2 rang=rangs[k];
+   vec3 vu=rang.x<0.?vec3(1.):textureGrad(albedos,vec3(droit*p*.5,rang.x),droit*dx*.5,droit*dy*.5).rgb,relief=rang.y<0.?vec3(0.,0.,1.):textureGrad(reliefs,vec3(droit*p*.5,rang.y),droit*dx*.5,droit*dy*.5).xyz*2.-1.;
    if(durs[k]<.5) {
      float autre=smoothstep(.35,.65,grain(p*.31));
-     vu=mix(vu,textureGrad(albedos,vec3(biais*p*.37,k),biais*dx*.37,biais*dy*.37).rgb,autre);
+     if(rang.x>=0.) vu=mix(vu,textureGrad(albedos,vec3(biais*p*.37,rang.x),biais*dx*.37,biais*dy*.37).rgb,autre);
      relief.xy*=1.-.5*autre;
    }
    couleurDuSol+=part*vu*teintes[k];
@@ -250,12 +273,13 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
   const { mesures, terrains: terrainsDuSol } = texturesDuChamp(champ);
   atmosphere.champDuSol.value = mesures;
   atmosphere.cadreDuChamp.value.set(champ.x, champ.z, champ.largeurM);
-  const albedos = couches(terrains.map((t) => t.albedo), '#fff', true), reliefs = couches(terrains.map((t) => t.relief), 'rgb(128,128,255)', false);
+  const peints = [...new Set(terrains.flatMap((t) => t.albedo ?? []))], bosses = [...new Set(terrains.flatMap((t) => t.relief ?? []))];
+  const albedos = pileDe(peints, true), reliefs = pileDe(bosses, false);
   const m = new MeshStandardMaterial({ name: 'sol', roughness: 0.9 });
   m.customProgramCacheKey = () => 'sol:' + terrains.length;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, atmosphere, {
-      terrainsDuSol: { value: terrainsDuSol }, albedos: { value: albedos }, reliefs: { value: reliefs }, humus: { value: humus },
+      terrainsDuSol: { value: terrainsDuSol }, albedos: { value: albedos }, reliefs: { value: reliefs }, rangs: { value: terrains.map((t) => new Vector2(t.albedo ? peints.indexOf(t.albedo) : -1, t.relief ? bosses.indexOf(t.relief) : -1)) }, humus: { value: humus },
       origine: { value: new Vector3(origine.x, 0, origine.z) },
       teintes: { value: terrains.map((t) => new Color(t.teinte)) }, durs: { value: terrains.map((t) => Number(t.dur)) },
       ...Object.fromEntries((['nappe', 'chemin', 'pre', 'terre', 'boue'] as const).map((nature) => [`${nature}s`, { value: terrains.map((t) => Number(t.nature === nature)) }])),

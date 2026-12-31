@@ -694,6 +694,10 @@ const ATTENDU = {
     // retiré par `rmSync`, et ses fichiers comprimés sous `os.tmpdir()/visite-ensachee/` ; l'arbre n'est jamais écrit.
     'scripts/web/ensacher-une-visite.mjs',
     'scripts/web/ensacher-une-visite.test.mjs',
+    // +2 le 2026-12-31 (#7949) : le banc des textures compressées pose son dossier et son cache sous un `mkdtempSync` d'os.tmpdir(),
+    // retiré par `rmSync` ; le vrai cache vit sous `node_modules/.cache/`, l'arbre n'est jamais écrit.
+    'scripts/web/textures-compressees.mjs',
+    'scripts/web/textures-compressees.test.mjs',
   ],
   typecheck: [],
   lint: [],

@@ -28,6 +28,7 @@ import {
 import type { Reglages, Respirer, Servis, Ville } from './contrat';
 import { type BufferGeometry, type Material, TextureLoader } from 'three';
 import { imagesDuVolume, matiereDuVolume, mettreAuDedans, texturesDEmblemes, texturesServies } from '../matieres';
+import type { LireUneImage } from '../texturesCompressees';
 import { batiEnFond } from '../batiEnFond';
 import { atmosphere } from '../atmosphere';
 import { aretesPosees, chargerLaFlotte, decorsPoses, pauvreteDe } from './poses';
@@ -48,14 +49,14 @@ async function lireAuReleve<T>(adresse: string, signal?: AbortSignal, compresse 
 }
 
 /** Lit la scène de `etat` : son relevé ou son bâti calculé, ses matières, ses kits, ses décors et son relief. */
-export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, servis: Servis, reglages: Reglages, ville: Ville | undefined, respirer: Respirer, avancer: (part: number) => void) {
+export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, servis: Servis, reglages: Reglages, ville: Ville | undefined, image: LireUneImage, respirer: Respirer, avancer: (part: number) => void) {
   const scene3d = etat.scene!;
   const cat = etat.catalogue;
   const sceneDuVolume = sceneSansLeBati(scene3d);
   const mpc = sceneMetresPerTile(scene3d), saison = currentSeason(etat.gameTime, cat);
   const plateau = { oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(sceneDuVolume, cat) };
   const chargeur = new TextureLoader();
-  const lire = texturesServies(chargeur, servis.textures);
+  const lire = texturesServies(image, servis.textures);
   const releve = ville?.base ?? servis.releve;
   const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
   /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
@@ -79,7 +80,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
 
   const milieu = {
     atmosphere: atmosphere(),
-    lireReleve: releve ? texturesServies(chargeur, releve) : undefined,
+    lireReleve: releve ? texturesServies(image, releve) : undefined,
     emblemes: texturesDEmblemes(chargeur, cat),
     origine: scene3d.origineDuReleve ?? { x: 0, z: 0 },
     contours: rez.map((contour) => contour.map((p) => ({ x: p.x * mpc, z: p.y * mpc }))),
@@ -100,7 +101,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc)),
     releve ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
-    releve ? lireAuReleve<VehiculePose[]>(`${releve}/vehicules.json`, ville?.signal).then((poses) => poses && chargerLaFlotte(poses, ville?.signal, cat, servis)) : undefined,
+    releve ? lireAuReleve<VehiculePose[]>(`${releve}/vehicules.json`, ville?.signal).then((poses) => poses && chargerLaFlotte(poses, ville?.signal, cat, servis, lire)) : undefined,
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
   await respirer();
