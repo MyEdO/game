@@ -25534,8 +25534,8 @@
      "justaucorps-de-cuir",
      "plastron-de-cuir",
      "filet-eshin",
-     "sarbacane",
-     "flechette-de-sarbacane"
+     "sarbacane-eshin",
+     "flechette-eshin"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -27447,7 +27447,7 @@
     }
    },
    {
-    "id": "sarbacane",
+    "id": "sarbacane-eshin",
     "type": "trappings",
     "label": "Sarbacane d’Eshin",
     "accord": "feminin",
@@ -27475,7 +27475,7 @@
      "id": "clan-eshin"
     },
     "munitions": [
-     "flechette-de-sarbacane"
+     "flechette-eshin"
     ],
     "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
     "source": {
@@ -27539,7 +27539,7 @@
     ]
    },
    {
-    "id": "flechette-de-sarbacane",
+    "id": "flechette-eshin",
     "type": "trappings",
     "label": "Fléchettes de sarbacane",
     "accord": "femininPluriel",
