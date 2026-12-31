@@ -116,6 +116,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/famillesDOps.ts', 'Familles des opérations, par ce qui les joue'],
   ['src/engine/flowCore.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],
   ['src/engine/flowALaSuite.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],
+  ['src/engine/contreLIncantation.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],
   ['src/engine/formule.ts', 'Formules : évaluation, échelle par DR'],
   ['src/engine/fortune.ts', 'Points de Chance et de Destin'],
   ['src/engine/forceDuVent.ts', 'Force du vent : bascules (mer, fleuve)'],

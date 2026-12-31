@@ -102,11 +102,11 @@ import {
   tiragesDuFlow,
   type ActeReconnu,
   avecLeContexteDEtat,
-  contreLIncantation,
   passagesDuFlow,
   spellEffectOps,
   type NoeudDeRepartition,
 } from '../../engine/flowCore';
+import { contreLIncantation } from '../../engine/contreLIncantation';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { mountOf } from '../mount';
 import { TEST_DE_PRIERE } from '../../engine/magic';
