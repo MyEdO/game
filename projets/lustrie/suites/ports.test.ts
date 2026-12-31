@@ -25,7 +25,8 @@ const SOLDE = (OFFRE.flow.kind === 'sequence' ? OFFRE.flow.etapes : []).flatMap(
 
 describe('les ports du sud', () => {
   it('Torgeir les fait connaître, son knarr y mène en cinq jours, et la ville s’ouvre au péage payé, pour huit jours', () => avec(partie.prets[0].id, (j, s) => {
-    const { parler, clore } = conteur(j, s, 'envie_riche');
+    const { flow, parler, clore } = conteur(j, s, 'envie_riche');
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 30 }] } as never);
     const connus = () => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id);
     const sabineVend = () => { parler(QUAI, 'sabine'); return enScene(s())!.conversation!.reponses.length > 1; };
     expect(connus()).not.toContain('port-reaver');
