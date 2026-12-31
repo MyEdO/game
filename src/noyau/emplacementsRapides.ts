@@ -11,7 +11,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { ACTION_PORTEURS, offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
 import {
-  cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, entreesPossedees, materialiserLaBarre, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
+  cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_GESTE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, entreesPossedees, materialiserLaBarre, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
 } from './dispositionConsole';
 import { coutDeLAction } from './refusDuTour';
 import type { IconId } from '../data/schemas/icons';
@@ -23,6 +23,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { nomDuSort } from '../engine/grimoire';
 import { modeleSu } from '../engine/items/connaissance';
+import { GESTE_D_UNE_REGLE } from './visee';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ActionDef = EntreeDuDataset<'actions'>;
@@ -46,13 +47,14 @@ export interface EmplacementRapide {
 
 /** Le MODÈLE qu'une case désigne, par le genre de candidat que son action déclare (`ActionDef.candidates`) : le préfixe
  *  de sa clé, le nom du modèle, le sort qu'il lance, et le modèle que désigne une offre de cette action ; `possede` : le
- *  porteur le possède, l'offre qui en disparaît se dit perdue. */
+ *  porteur le possède, l'offre qui en disparaît se dit perdue ; `icon` : son dessin, quand ce n'est pas celui de l'action. */
 interface Modele {
   prefixe: string;
   libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue, heros: Combatant) => string | undefined;
   sort?: (id: string) => string;
   deLOffre: (o: Offre, heros: Combatant) => string | undefined;
   possede: boolean;
+  icon?: (id: string, cat: Catalogue) => IconId | undefined;
 }
 
 /** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue, si le groupe l'y reconnaît (`modeleSu`). */
@@ -63,6 +65,14 @@ function trappingDeLOffre(o: Offre, heros: Combatant): string | undefined {
 
 const MANOEUVRE: Modele = { prefixe: CLE_DE_MANOEUVRE, libelle: (id, _resolveTrapping, cat) => entreeDe('maneuvers', id, cat)?.label, deLOffre: (o) => o.args.maneuverId, possede: false };
 const MODELE_DE_SORT: Modele = { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId, possede: true };
+
+/** Le geste qu'une règle offre à tout combattant (`regles.geste`) ; celui d'un effet, qui passe avec lui, ne se range pas. */
+const GESTE: Modele = {
+  prefixe: CLE_DE_GESTE,
+  libelle: (id, _resolveTrapping, cat) => entreeDe('regles', id, cat)?.label,
+  deLOffre: (o) => (o.args.gesteOffertId?.startsWith(GESTE_D_UNE_REGLE) ? o.args.gesteOffertId.slice(GESTE_D_UNE_REGLE.length) : undefined), possede: false,
+  icon: (id, cat) => entreeDe('regles', id, cat)?.icon,
+};
 
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
   'sorts-du-heros': MODELE_DE_SORT,
@@ -86,6 +96,9 @@ const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
   'attaques-de-trait': { prefixe: CLE_D_ATTAQUE, libelle: () => undefined, deLOffre: (o) => o.args.attackId, possede: false },
   'manoeuvres-sur-soi': MANOEUVRE,
   'manoeuvres-sur-soi-gratuites': MANOEUVRE,
+  'gestes-offerts': GESTE,
+  'gestes-offerts-de-mouvement': GESTE,
+  'gestes-offerts-gratuits': GESTE,
 };
 
 /** Les surfaces dont l'action se range : celles de la barre de l'actif, ses outils et la fin du tour exceptés. */
@@ -126,14 +139,14 @@ const refusDeLOffre = (o: Offre): RaisonDuRefus | null => (o.gate.ok ? null : ga
 /** Ce que le joueur peut ranger dans un emplacement de `heros`, une fois chacun : en combat, chaque modèle ou action que
  *  l'actif offre, ouvert ou fermé à cet instant (`refus`) ; hors combat, ce que `heros` possède (`entreesPossedees`) et
  *  les actions de la barre qui s'offrent à tous, sans refus. `id` : la clé de son entrée (`cleEntree`) ; `sort` : celui qu'il lance. MyEdO/game#7779 */
-export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; sort: string | null; refus: RaisonDuRefus | null }
+export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; icon: IconId; sort: string | null; refus: RaisonDuRefus | null }
 export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Garniture[] {
-  if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), sort: sortDeLEntree(offre.def, entree), refus: refusDeLOffre(offre) }));
+  if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), icon: iconeDeLEntree(offre.def, entree, catalogueDu(etat)), sort: sortDeLEntree(offre.def, entree), refus: refusDeLOffre(offre) }));
   const cat = catalogueDu(etat);
   const communes = collectionDuCatalogue('actions', cat).filter((a) => a.surface === 'action' && !a.candidates).map((a): EntreeBarre => ({ actionId: a.id, cle: a.id }));
   return [...entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, cat)), ...communes].map((entree) => {
     const def = garanti(offreDeId(entree.actionId, cat), entree.actionId, 'action qui se range');
-    return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), sort: sortDeLEntree(def, entree), refus: null };
+    return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), icon: iconeDeLEntree(def, entree, cat), sort: sortDeLEntree(def, entree), refus: null };
   });
 }
 
@@ -147,6 +160,12 @@ function nomDeLEntree(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant
   const cat = catalogueDu(etat);
   const m = modeleDeLAction(def);
   return m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros) ?? (def.candidates && RANGES_UNE_FOIS.has(def.candidates) ? undefined : o?.candidat) ?? def.label;
+}
+
+/** Le dessin de l'entrée `e` de l'action `def` : celui de son modèle, sinon le sien. */
+function iconeDeLEntree(def: ActionDef, e: EntreeBarre, cat: Catalogue): IconId {
+  const m = modeleDeLAction(def);
+  return m?.icon?.(e.cle.slice(m.prefixe.length), cat) ?? def.icon;
 }
 
 /** Le sort que lance l'entrée `e` de l'action `def` ; `null` : un objet ou une action. */
@@ -174,7 +193,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
       entree: e,
       label: nomDeLEntree(etat, heros, action, e, o),
       sort: sortDeLEntree(action, e),
-      icon: action.icon,
+      icon: iconeDeLEntree(action, e, catalogue),
       geste: o?.geste ?? null,
       refus: ouverte ? null : o ? refusDeLOffre(o) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },
       armee: o ? offreArmee(etat, o.def, o.args) : false,

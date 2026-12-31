@@ -2,12 +2,12 @@
 import { z } from 'zod';
 import type { IconIdGenerated } from '../../icones.generated';
 import { document } from '../../grammaire/document';
-import { blocageDeLivraison, enumNomme } from '../../grammaire/valeurs/enums';
+import { blocageDeLivraison } from '../../grammaire/valeurs/enums';
 import { foyerDeRegleSchema } from '../../grammaire/valeurs/enjeu';
 import { modeDeToucheSchema } from '../../grammaire/valeurs/combat';
-import { ref, refs } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { rangeDAvanceSchema } from '../../grammaire/rangeDAvance';
 import { etatAuChoixSchema } from '../../grammaire/etatAuChoix';
-import { nommerChamps } from '../../grammaire/meta';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';
 
 export const file = 'actions.json';
@@ -98,17 +98,6 @@ export const DESSINS_DES_PARTS = {
   mouvement: 'ressource/mouvement',
   gratuit: 'action/ramasser',
 } as const satisfies Partial<Record<z.infer<typeof coutActionSchema>, IconIdGenerated>>;
-
-/** Comment un acte se range d'avance dans la barre : son `ordre` parmi les autres, le plus bas d'abord ; `arme` : ce que son porteur a en main,
- *  de mêlée, à distance ou à recharger ; `competences` : l'une d'elles, qu'il a augmentée ou qu'un Talent ajoute à sa carrière. Absent : à tous
- *  ceux que l'acte concerne. MyEdO/game#7778 */
-const rangeDAvanceSchema = nommerChamps(z.strictObject({
-  ordre: z.number().int().min(1), arme: enumNomme({ melee: 'De mêlée', distance: 'À distance', recharge: 'À recharger' }).optional(), competences: refs('skill', { min: 1 }).optional(),
-}), {
-  ordre: { label: 'ordre', hint: 'Le plus bas prend la première place libre' },
-  arme: { label: 'arme en main' },
-  competences: { label: 'une de ces Compétences' },
-});
 
 const champs = {
   surface: surfaceSchema,

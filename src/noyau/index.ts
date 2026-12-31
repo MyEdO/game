@@ -304,7 +304,7 @@ export { COUCHES_D_ARMURE, isWearable, seMetEnUsage } from '../engine/items/port
 export { itemCapability } from '../engine/capabilities';
 export { damageString, isShieldTrapping, reachRankOf } from '../engine/items/arme';
 export { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
-export { equipConflicts, objetsDeLInventaire, recomputeLoadout } from '../engine/items/armesDuPorteur';
+export { armesDuSet, equipConflicts, objetsDeLInventaire, recomputeLoadout } from '../engine/items/armesDuPorteur';
 export { essaiPour, itemsEncumbrance, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 export { gabaritDObjet, itemFromTrappingById, type ObjetDAuteur, type GabaritDObjet } from '../engine/items/gabarit';
 export { isOffHandEligible, setADeuxMains } from '../engine/items/maniement';

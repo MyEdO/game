@@ -304,7 +304,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const pulsion = ciblesDePulsion(enemy, battle.combatants, get().catalogue); // #3045
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
   const gestes = gestesAuGreDe(get(), enemy, get().catalogue);
-  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestes.length
+  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestes.some((g) => !g.ferme)
     ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
     : [];
   const surSoi = ouvertes.flatMap(({ args: { maneuverId } }) => {

@@ -344,7 +344,7 @@ export interface Bouton {
   /** l'id du choix de la barre que sa pression ouvre, plusieurs cibles s'offrant à son geste. */
   ouvre?: string;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
-   *  (`place` `etat`), le lieu de la carte où mène un départ, le héros qu'il poste ou qui le joue à la bataille. */
+   *  (`place` `etat`), le jeu d'armes qu'il prend, le lieu de la carte où mène un départ, le héros qu'il poste ou qui le joue à la bataille. */
   sur?: string;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
   lieu?: LieuDuGeste;

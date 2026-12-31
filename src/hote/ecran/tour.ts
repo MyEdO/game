@@ -12,6 +12,7 @@ import {
   armeDeLaRecharge,
   armesDuCombattant,
   iconeDeLObjet,
+  nomDeLaPanoplie,
   sureteDe,
   rechargeDuTour,
   refusDeLaPiece,
@@ -357,12 +358,23 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
       ...coutDe(o.economie), ...place(o),
     }] : [];
   };
+  /** Les jeux d'armes de l'actif dans leur ordre, celui qu'il a en main pressé, les autres au geste qui les prend, refusés tant qu'il ne les prend pas. MyEdO/game#7778 */
+  const jeuxDArmes = (o: (typeof offres)[number], porteur: Combatant): Choix => ({
+    type: 'choix', id: idDuChoix(o.id), ton: 'neutre', libelle: action(o).label, focus: false, refus: null, ...place(o),
+    valeurs: (porteur.loadouts ?? []).map((set): Bouton => {
+      const k = o.candidats.find((x) => x.ctx.loadoutId === set.id);
+      return {
+        type: 'bouton', id: `${o.id}/${set.id}`, libelle: nomDeLaPanoplie(porteur, set, cat), jeu: k?.geste ? jeuDe(k.geste) : { suite: [] }, presse: !k, focus: false,
+        touche: null, refus: k ? humanizeRefus(k.refus, cat) : null, detail: null, sur: set.id,
+      };
+    }),
+  });
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
     const part = offres.filter((o) => o.economie === e);
     const uniques = part.filter((o) => !o.candidats.length && o.geste && (EMPLACEMENTS_FIXES.has(e) || o.refus === null || REFUS_DITS.has(o.refus.motif)));
     return [
       ...(uniques.length ? [partDuTour(e, uniques.map(bouton))] : []),
-      ...part.filter((o) => o.candidats.length).flatMap(parCandidat),
+      ...part.filter((o) => o.candidats.length).flatMap((o) => (barre.forme === 'ouverte' && action(o).surface === 'selecteur-de-sets' ? [jeuxDArmes(o, barre.active)] : parCandidat(o))),
     ];
   });
 }

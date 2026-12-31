@@ -990,6 +990,8 @@ export interface ActionPorteur {
   /** Nom du CANDIDAT (pas de l'action), quand ce n'est pas une entité du champ : ce qui le distingue des autres
    *  candidats de la même entrée. */
   label?: string;
+  /** Son dessin, quand ce n'est pas celui de l'action. */
+  icon?: IconId;
 }
 
 /** Un PORTEUR déclaré : la fonction qui traduit un candidat en identité + arguments, et les CLÉS de case que ces
@@ -1028,10 +1030,10 @@ const porteurDePiece = declarerPorteur(['posteUid'], (c) => {
 
 /** Le porteur d'un geste offert (`jouerLeGesteOffert`) : la source de l'effet, et la cible au choix. */
 const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) => {
-  const { offert: { id, effet }, cible } = c as GesteAuChoix;
+  const { offert: { id, effet, icon }, cible } = c as GesteAuChoix, dessin = icon ? { icon } : {};
   return cible
-    ? { porteurId: `${id}@${cible.id}`, args: { gesteOffertId: id, targetId: cible.id }, label: t('offre.gesteSurCible', { geste: effet.label, cible: nomDe(cible) }) }
-    : { porteurId: id, args: { gesteOffertId: id }, label: effet.label };
+    ? { ...dessin, porteurId: `${id}@${cible.id}`, args: { gesteOffertId: id, targetId: cible.id }, label: t('offre.gesteSurCible', { geste: effet.label, cible: nomDe(cible) }) }
+    : { ...dessin, porteurId: id, args: { gesteOffertId: id }, label: effet.label };
 });
 
 const porteurDUnAllie = declarerPorteur(['targetId'], (c) => {
@@ -1731,7 +1733,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
     const cost = actionCostLabel(economie), auSaut = (acte: string) => ditAvecSonSaut(acte, { ...contexte, args }, def);
     return {
       actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label && auSaut(p.label) } : {}),
-      icon: def.icon, economie, cost: cost !== null && !p?.label ? auSaut(cost) : cost, args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
+      icon: p?.icon ?? def.icon, economie, cost: cost !== null && !p?.label ? auSaut(cost) : cost, args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
     };
   };
   return collectionDuCatalogue('actions', cat).flatMap((def): Offre[] => {

@@ -13,6 +13,10 @@ import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTes
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { surprendreParLInvisible } from './combat/arme';
 import { fireTriggers } from './triggeredEffects';
+import { humanizeRefus } from './codex/refus';
+import { materialiserLaBarre } from './dispositionConsole';
+import { emplacementsRapides } from './emplacementsRapides';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { formeInapercue } from './visionDuGroupe';
 
 const GESTE = 'regles/se-cacher';
@@ -43,10 +47,31 @@ beforeEach(() => {
 afterEach(() => setCadence('manuel'));
 
 describe('se cacher', () => {
-  it('s’offre derrière un mur, ni sous les yeux d’un adversaire, ni Engagé', () => {
-    expect(offert()?.refus).toBeNull();
+  it('s’offre derrière un mur, fermé sous les yeux d’un adversaire, Engagé ou déjà caché, chacun de sa raison', () => {
+    const raison = () => humanizeRefus(offert()!.refus, s().catalogue);
+    expect(raison()).toBeNull();
     lu('h1').pos = { x: 8, y: 6 };
-    expect(offert()).toBeUndefined();
+    expect(raison()).toBe('Un adversaire vous voit.');
+    lu('h1').engagedWith = [e1]; lu(e1).engagedWith = ['h1'];
+    expect(raison()).toBe('Engagé, on ne se cache pas.');
+    lu('h1').engagedWith = []; lu(e1).engagedWith = [];
+    lu('h1').pos = { x: 1, y: 1 };
+    seCacher(5, 95);
+    donnerUnTourNeuf(banc, 'h1');
+    expect(raison()).toBe('Déjà caché.');
+  });
+  it('prend d’avance une place dans la barre de qui a travaillé sa Discrétion, à son nom, son dessin et sa raison', () => {
+    const place = () => emplacementsRapides(s(), materialiserLaBarre(lu('h1'), objetDuNarratif(undefined, s().catalogue), s().catalogue)).find((e) => e?.label === 'Se cacher');
+    expect(place()).toBeUndefined();
+    lu('h1').skills = [{ id: 'discretion', char: 'ag', advances: 5 }] as never;
+    expect(place()).toMatchObject({ icon: 'drapeau/embusque', refus: null, economie: 'action', geste: { verbe: 'jouerLeGesteOffert', args: ['h1', GESTE] } });
+    lu('h1').pos = { x: 8, y: 6 };
+    expect(humanizeRefus(place()!.refus, s().catalogue)).toBe('Un adversaire vous voit.');
+  });
+  it('garde pour un geste la place qu’un repas prendrait dans la barre', () => {
+    lu('h1').items = ['dejeuner', 'potion-de-guerison'].map((trappingId) => ({ uid: trappingId, trappingId, label: trappingId, kind: 'misc', enc: 0 })) as never;
+    const cles = Object.values(materialiserLaBarre({ ...lu('h1'), barre: undefined }, objetDuNarratif(undefined, s().catalogue), s().catalogue).barre!.rangs).map((e) => e?.cle);
+    expect([cles.includes('q-objet-potion-de-guerison'), cles.includes('q-objet-dejeuner')]).toEqual([true, false]);
   });
   it('réussi, il cache son homme et prend l’Action', () => {
     seCacher(5, 95);

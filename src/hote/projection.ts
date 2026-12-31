@@ -66,6 +66,7 @@ import {
   cleDuGeste,
   endTurnArmed,
   formeDuCombattant,
+  armesDuSet,
   porteeDuCombattant,
   vehiculeDuCombattant,
   gestesDExploration,
@@ -727,6 +728,12 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
 /** Les données d’apparence d’un combattant pour les hôtes, qui il est (`id`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
 export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'id' | 'portee' | 'forme'> {
   return { id: c.id, portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
+}
+
+/** `c`, les armes de son jeu `jeu` en main ; tel quel sans lui. */
+export function auJeuDArmes(c: Combatant, jeu: string | undefined): Combatant {
+  const set = c.loadouts?.find((l) => l.id === jeu);
+  return set ? { ...c, weapons: armesDuSet(c, set) } : c;
 }
 
 /** Les armes sont au poing dans l'état `etat` : en combat, et partout hors d'une scène qui se parcourt en paix. */

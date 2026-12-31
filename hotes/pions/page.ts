@@ -12,6 +12,7 @@ import {
   dessinDuPaysage,
   apparenceEnVue,
   armesAuPoing,
+  auJeuDArmes,
 } from '../../src/hote/projection';
 import { banniereDuCombattant, campEnVue, chevronsDuCombattant, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
 import { pretPourSonRang } from '../../src/hote/planEnScene';
@@ -73,9 +74,9 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   chevrons: (id) => chevronsDuCombattant(etat(), garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant aux chevrons')),
   pret: (id) => { const c = horsPartie(id) ? undefined : combattantDeLEcran(etat(), id); return !!c && pretPourSonRang(etat(), c); },
   objet: objetPeint,
-  arme: (id) => {
+  arme: (id, jeu) => {
     const c = combattantDeLEcran(etat(), id);
-    return c && armeEnMain(apparenceDuCombattant(c, undefined, armesAuPoing(etat())));
+    return c && armeEnMain(apparenceDuCombattant(auJeuDArmes(c, jeu), undefined, armesAuPoing(etat())));
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },

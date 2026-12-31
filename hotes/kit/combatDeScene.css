@@ -87,9 +87,15 @@
 .gs-combat .gs-geste.tenu { color: var(--gs-or-vif); }
 .gs-combat :is(.gs-geste, .gs-medaillon)[aria-disabled="true"], .gs-combat #fin > [aria-disabled="true"] { filter: grayscale(.85); opacity: .5; }
 .gs-attaque .gs-medaillon, .gs-combat #fin .gs-medaillon { width: var(--g); height: var(--g); }
-.gs-attaque { display: flex; align-items: flex-end; gap: 4px; }
-.gs-attaque > .gs-geste + .gs-geste { max-width: 58px; }
-.gs-attaque > .gs-geste + .gs-geste > .gs-medaillon { width: var(--m); height: var(--m); }
+.gs-attaque { display: flex; align-items: flex-start; gap: 6px; }
+/* ses jeux d'armes : des onglets plats, contre l'attaque */
+.gs-jeux { display: grid; gap: 3px; height: var(--g); grid-auto-rows: minmax(0, 1fr); }
+.gs-jeux > button { position: relative; box-sizing: border-box; display: grid; place-items: center; width: 34px; min-height: 0; padding: 2px; border: 0; border-left: 3px solid transparent; background: rgba(var(--gs-fond), .72); color: var(--gs-os-2); opacity: .6; }
+.gs-jeux > button::after { content: ""; position: absolute; inset: -2px -6px -2px -2px; }
+.gs-jeux > button.tenu { border-left-color: var(--gs-or-vif); background: rgba(var(--gs-fond), .95); opacity: 1; }
+.gs-jeux > button:not([aria-disabled="true"], .tenu):hover { opacity: 1; }
+.gs-jeux > button[aria-disabled="true"] { opacity: .35; }
+.gs-jeux .objet-peint { width: 100%; height: 100%; }
 .gs-attaque > .gs-geste:first-child .objet-peint { width: 100%; height: 100%; clip-path: circle(47%); }
 .gs-console > .gs-rapides { display: grid; grid-template-columns: repeat(6, 62px); align-items: start; gap: 4px; }
 .gs-rapides > .case-r { display: grid; justify-items: center; }
@@ -140,16 +146,22 @@
   .gs-combat .gs-journal { width: auto; }
   .gs-combat .gs-journal > p { display: none; }
   .gs-combat > .gs-chronique { inset: 66px 12px auto; width: auto; max-height: calc(100% - 350px); }
-  .gs-console { --m: clamp(30px, 9vw, 40px); --g: clamp(50px, 14.4vw, 62px); grid-template-columns: auto minmax(108px, 1fr) auto auto; gap: 12px 10px; padding: 40px 14px max(14px, env(safe-area-inset-bottom, 0px)); }
+  .gs-console { --m: clamp(30px, 9vw, 40px); --g: clamp(50px, 14.4vw, 62px); grid-template-columns: auto minmax(108px, 1fr) auto auto; gap: 12px 6px; padding: 40px 12px max(14px, env(safe-area-inset-bottom, 0px)); }
   .gs-console > .gs-actif { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
   .gs-actif > h2 { font-size: 23px; overflow: hidden; text-overflow: ellipsis; }
   .gs-console > .gs-gestes-du-tour { flex-direction: column; align-items: center; gap: 8px; }
   .gs-console > :is(.gs-rapides, .gs-gestes-du-tour) { min-height: 0; }
   .gs-combat .gs-gestes-du-tour > .gs-geste { width: 58px; gap: 5px; font-size: 13px; line-height: 14px; }
   .gs-combat .gs-gestes-du-tour > .gs-geste:nth-child(n+2) { font-size: 11px; line-height: 12px; }
-  .gs-console > .gs-rapides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 0; }
+  .gs-attaque { flex-direction: column; align-items: center; gap: 8px; }
+  .gs-jeux { grid-auto-flow: column; grid-auto-columns: 40px; height: 40px; gap: 4px; }
+  .gs-jeux > button { width: 40px; border-left: 0; border-bottom: 3px solid transparent; }
+  .gs-jeux > button.tenu { border-bottom-color: var(--gs-or-vif); }
+  .gs-combat .gs-geste > small { white-space: nowrap; }
+  .gs-console > .gs-rapides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 2px; }
   .gs-combat .gs-rapides .gs-geste { gap: 3px; font-size: 11.5px; line-height: 12px; }
   .gs-combat .gs-rapides .gs-geste > span { -webkit-line-clamp: 3; }
+  .gs-combat .gs-rapides .gs-geste > small { font-size: 10px; }
   .gs-combat .gs-medaillon > .gs-touche { display: none; }
   .gs-combat > .gs-liste:has(.gs-autres) { width: auto; }
   .gs-combat > .gs-liste { left: 12px; right: 12px; bottom: 208px; width: auto; max-height: calc(100% - 320px); transform: none; }

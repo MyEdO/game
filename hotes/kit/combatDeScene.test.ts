@@ -66,12 +66,14 @@ describe('le combat en scène', () => {
     expect(textes(poser(tourDeScene(tour(), dessins, { pressee: 'offre/sort' })), '[data-piece="liste"] .gs-ligne')).toEqual(['hate', 'bond']);
   });
 
-  it('le jeu d’armes se prend à côté de l’attaque, hors des gestes ; à plusieurs, sa liste s’ouvre (MyEdO/game#7778)', () => {
-    const jeux = (...noms: string[]) => ({ ...tour(), 'combat.offres': [...tour()['combat.offres'], { ...choix('offre/panoplie', 'Changer d’armes', noms.map((n) => offre(n, undefined))), place: 'gestes' as const }] });
-    const bouton2 = (z: ReturnType<typeof jeux>) => poser(tourDeScene(z, dessins)).querySelectorAll<HTMLElement>('.gs-attaque button')[1]!;
-    expect([bouton2(jeux('arc')).textContent, jeuDuClic(bouton2(jeux('arc')))]).toEqual(['Changer d’armes', { suite: [] }]);
-    expect(bouton2(jeux('arc', 'hache')).dataset.id).toBe('offre/panoplie');
-    expect(textes(poser(tourDeScene(jeux('arc'), dessins, { pressee: 'autres-gestes' })), '.gs-autres .gs-geste')).not.toContain('Changer d’armes');
+  it('les jeux d’armes sont des onglets contre l’attaque, chacun à l’image de son arme, celui en main allumé, hors des gestes (MyEdO/game#7778)', () => {
+    const jeux = choix('offre/panoplie', 'Changer d’armes', [{ ...offre('panoplie/1', undefined), libelle: 'Épée', presse: true, sur: '1' }, { ...offre('panoplie/2', undefined), libelle: 'Arc', sur: '2', refus: 'Déjà changé ce tour' }]);
+    const z = { ...tour(), 'combat.offres': [...tour()['combat.offres'], { ...jeux, place: 'gestes' as const }] };
+    const actif = { ...mira('reussite'), elements: qui('mira', 'neutre').elements }, arme = (c: string, jeu?: string) => (jeu === '2' ? `<b>${c} ${jeu}</b>` : undefined);
+    const page = poser(tourDeScene({ ...z, 'combat.actif': [actif] }, { ...dessins, arme }));
+    expect([...page.querySelectorAll<HTMLElement>('.gs-jeux button')].map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-pressed'), b.dataset.bulle, b.textContent, jeuDuClic(b)]))
+      .toEqual([['Épée', 'true', 'Épée', expect.any(String), { suite: [] }], ['Arc', 'false', 'Arc\nDéjà changé ce tour', 'mira 2', null]]);
+    expect(textes(poser(tourDeScene(z, dessins, { pressee: 'autres-gestes' })), '.gs-autres .gs-geste')).not.toContain('Changer d’armes');
   });
 
   it('un geste dit sous son nom ce qu’il prend au tour, une case comme une offre ; rien quand il n’y prend rien', () => {
