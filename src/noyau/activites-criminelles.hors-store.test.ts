@@ -50,7 +50,7 @@ const entree = (op: Parameters<typeof offreALOp>[1], forme: (a: ActivityDef) => 
 const ACHETER = entree('giveTrapping', (a) => 'foisSonPrix' in (objetAComposer(a) ?? {}));
 const VENDRE = entree('ecouler', (a) => !JSON.stringify(a.flow).includes('clientele'));
 const MISER = entree('dette');
-const RUMEUR = entree('statusMod', (a) => JSON.stringify(a.flow).includes('aComposer'));
+const RUMEUR = entree('statusMod', (a) => JSON.stringify(a.flow).includes('"aComposer":true'));
 const EMPRUNTER = entree('identiteDEmprunt');
 const [LUI, AUTRE] = ['lui', 'autre'];
 const [ICI, LA_BAS] = [lieuDeTest('ici'), lieuDeTest('la-bas')];
@@ -267,7 +267,7 @@ describe('l’identité d’emprunt', () => {
       const riche = catalogueSpecs('talent', TALENT, catalogue).find((c) => levelsForCareer(c, catalogue)[0].statut.tier === 'or')!;
       const banc = ouvert({ catalogue, plus: { progression: coeur === '5e' ? coeur : undefined, careerLevel: 1, talents: [{ talentId: TALENT, spec: riche, times: 1 }] } });
       const [identite] = identitesDuTalent(de(banc), catalogue);
-      const revenus = activiteDeLEdition(de(banc), 'income', catalogue);
+      const revenus = activiteDeLEdition(de(banc), 'revenus', catalogue);
       const investir = devisDeDepot(banc.getState(), LUI, 'investir', 100).refus?.motif;
       pratiquer(banc.getState, LUI, revenus.id, coeur === '5e' ? { identite: identite.id } : {});
       const pa = activiteOuverte(banc.getState())!;

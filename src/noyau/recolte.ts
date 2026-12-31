@@ -20,10 +20,10 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activities';
 import { fourrageDe } from '../engine/postesDEtape';
 import { peutTenter } from '../engine/skills';
-import { EMPTY_FLOW, type ActiviteDuTest, type Condition } from '../engine/flowCore';
+import { EMPTY_FLOW, type ActiviteDuTest } from '../engine/flowCore';
 import { currentSeason, priseDeChasse } from '../engine/travelStages';
 import { libelleDeDifficulte, type Availability, type Combatant } from '../engine/types';
-import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
+import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow } from './pendings/dialogue';
 import { garanti } from '../lib/garanti';
 import { isTradable } from '../engine/disponibilite';
@@ -183,23 +183,23 @@ const gibierDuChoix = (choix: string): string | undefined => (choix === PETIT_GI
  *  DSLF 122 l.9-11 */
 const delitDeLaPrise = (c: Chasse, gibier: string | undefined): Gravite | undefined => (gibier === undefined ? c.terresGardees?.delit : c.terresGardees?.delitNoble);
 
-const surLeChasseur = (op: GameOp): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [op] } });
+const surLeChasseur = (op: GameOp): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [op] } });
 /** Le chasseur répond d'un délit. */
-const REPOND_D_UN_DELIT: Condition = { kind: 'casier', gravite: 'mineur' };
+const REPOND_D_UN_DELIT = { kind: 'casier', gravite: 'mineur' } as const;
 
 /** Le Flow du retour de la chasse `c` : sur un domaine, le délit resté inconnu s'éteint. DSLF 122 l.9 */
-export const flowDuRetour = (c: Chasse): Flow => (c.terresGardees ? surLeChasseur({ op: 'delitSolde', issue: 'ignore' }) : EMPTY_FLOW);
+export const flowDuRetour = (c: Chasse): FlowDeScene => (c.terresGardees ? surLeChasseur({ op: 'delitSolde', issue: 'ignore' }) : EMPTY_FLOW);
 
 /** Le Flow d'un Test de la chasse `c` que joue `chasseur` sur l'option `choix` : la prise à la réussite (`priseDeChasse`),
  *  rien à l'échec, puis la chasse aux Tests qui restent, ou le retour (`flowDuRetour`). Sur un domaine, la prise est un délit,
  *  et la ronde se tire tant que le chasseur en répond ; pris, la ronde a soldé son délit et il ne chasse plus.
  *  DSLF 121 l.17 ; DSLF 131 l.83 ; DSLF 132 l.87 */
-export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): Flow {
+export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): FlowDeScene {
   const gibier = gibierDuChoix(choix);
   const { def, spec } = testDeChasse(chasseur, c, gibier, cat);
   const prise = surLeChasseur(priseDeChasse(fourrageDe(def), gibier, cat));
   const delit = delitDeLaPrise(c, gibier);
-  const suite: Flow = c.tests > 1 ? { kind: 'effet', effet: { ...c, tests: c.tests - 1 } } : flowDuRetour(c);
+  const suite: FlowDeScene = c.tests > 1 ? { kind: 'effet', effet: { ...c, tests: c.tests - 1 } } : flowDuRetour(c);
   return { kind: 'sequence', etapes: [
     {
       kind: 'test', test: { ...spec.test, difficulty: spec.difficulty },

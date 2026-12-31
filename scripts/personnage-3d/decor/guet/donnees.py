@@ -1,11 +1,11 @@
 """Données des Postes du Guet d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe
 des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.292-296 : la barre de métal et ses menottes (`barre-aux-menottes`), la contrebande du Baron
+D'après le BIU 13 l.88-90 : la barre de métal et ses menottes (`barre-aux-menottes`), la contrebande du Baron
 (`sac-de-contrebande`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.292",)
+REFERENCES = ("BIU 13 l.88",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

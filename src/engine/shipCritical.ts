@@ -510,7 +510,7 @@ export function appliquerCritiqueDeNavire(
   const cible = crit.crewHit?.crewTarget;
   const piece = cible && 'poste' in cible && cible.poste.horsService ? posteVise(hull, cible.poste, des, cat, crit.pieceVisee) : undefined;
   if (piece) piece.horsService = true;
-  const eclats = (eclates ?? exposed.slice(0, crit.shrapnel)).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, effectId: crit.critique.rangee.id, catalogue: cat, ...crochets }));
+  const eclats = (eclates ?? exposed.slice(0, crit.shrapnel)).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, now, effectId: crit.critique.rangee.id, catalogue: cat, ...crochets }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}), ...(piece ? { piece: objetTenu(piece.item) } : {}) };
   return {
     perdues,

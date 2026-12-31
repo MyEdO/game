@@ -1887,6 +1887,14 @@
               "kind": "interlude"
             },
             {
+              "kind": "etablissements",
+              "sortes": [
+                "port-de-colonie"
+              ],
+              "min": 1,
+              "duGroupe": true
+            },
+            {
               "kind": "contenanceAFlot",
               "min": 10
             },
@@ -1899,7 +1907,7 @@
           ]
         },
         "refus": {
-          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude, l’export demande 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude, le port doit être au groupe, l’export demande 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
         }
       },
       {
@@ -1933,6 +1941,14 @@
               "kind": "interlude"
             },
             {
+              "kind": "etablissements",
+              "sortes": [
+                "port-de-colonie"
+              ],
+              "min": 1,
+              "duGroupe": true
+            },
+            {
               "kind": "contenanceAFlot",
               "min": 10
             },
@@ -1949,7 +1965,7 @@
           ]
         },
         "refus": {
-          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude ; vendre le ravitaillement d’une ferme demande un excédent, 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
+          "texte": "Le commerce de la colonie ne se traite qu’à l’interlude ; le port doit être au groupe ; vendre le ravitaillement d’une ferme demande un excédent, 10 points d’Encombrement libres sur les coques à flot du groupe, et aucun blocus ne doit fermer le port."
         }
       }
     ]

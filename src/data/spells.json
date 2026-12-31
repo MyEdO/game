@@ -4853,9 +4853,7 @@
                 "id": {
                   "id": "inconscient"
                 },
-                "durationRounds": {
-                  "bonusOf": "force-mentale"
-                },
+                "carried": true,
                 "onlyIfCondition": {
                   "id": "a-terre"
                 }
@@ -4942,9 +4940,7 @@
                     "id": {
                       "id": "inconscient"
                     },
-                    "durationRounds": {
-                      "bonusOf": "force-mentale"
-                    },
+                    "carried": true,
                     "onlyIfCondition": {
                       "id": "a-terre"
                     }
@@ -5748,7 +5744,7 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
                 "op": "arrowWard"
@@ -6235,7 +6231,7 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
                 "op": "domeWard",
@@ -13007,7 +13003,7 @@
       "page": 32
     },
     "famille": "arcane",
-    "maison": "Valeur maison : la tête est celle d’un adversaire tombé, que ses compagnons connaissaient (ADE2 13 l.27), #6255."
+    "maison": "Valeur maison : la tête est celle d’un adversaire tombé, que ses compagnons connaissaient (ADE II 13 l.32), #6255."
   },
   {
     "id": "broyeur-d-os",
@@ -13488,7 +13484,7 @@
       "page": 32
     },
     "famille": "arcane",
-    "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE2 13 l.55), #5332."
+    "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE II 13 l.52), #5332."
   },
   {
     "id": "goinfre-costaud",
@@ -13701,7 +13697,7 @@
       "page": 33
     },
     "famille": "arcane",
-    "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE2 13 l.74), #5332."
+    "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE II 13 l.71), #5332."
   },
   {
     "id": "goutemort",
@@ -24045,9 +24041,7 @@
                             "id": {
                               "id": "inconscient"
                             },
-                            "durationRounds": {
-                              "bonusOf": "force-mentale"
-                            }
+                            "carried": true
                           }
                         ]
                       }
@@ -33552,9 +33546,7 @@
                 "id": {
                   "id": "inconscient"
                 },
-                "durationHours": {
-                  "bonusOf": "sociabilite"
-                }
+                "carried": true
               },
               {
                 "op": "deathWard"
@@ -33726,9 +33718,7 @@
                     "id": {
                       "id": "inconscient"
                     },
-                    "durationHours": {
-                      "bonusOf": "sociabilite"
-                    }
+                    "carried": true
                   },
                   {
                     "op": "deathWard"
@@ -38162,6 +38152,7 @@
                             "id": {
                               "id": "inconscient"
                             },
+                            "carried": true,
                             "jusquALAube": true
                           },
                           {
@@ -38177,6 +38168,12 @@
                                     "type": "ops",
                                     "on": "target",
                                     "ops": [
+                                      {
+                                        "op": "removeCondition",
+                                        "id": {
+                                          "id": "inconscient"
+                                        }
+                                      },
                                       {
                                         "op": "leverLEffetDurable",
                                         "spell": {
@@ -38238,6 +38235,7 @@
                           "id": {
                             "id": "inconscient"
                           },
+                          "carried": true,
                           "jusquALAube": true
                         },
                         {
@@ -38253,6 +38251,12 @@
                                   "type": "ops",
                                   "on": "target",
                                   "ops": [
+                                    {
+                                      "op": "removeCondition",
+                                      "id": {
+                                        "id": "inconscient"
+                                      }
+                                    },
                                     {
                                       "op": "leverLEffetDurable",
                                       "spell": {
@@ -38576,7 +38580,7 @@
           "op": "<=",
           "value": 1440
         },
-        "maison": "Valeur maison : une séance de jeu vaut une journée de la partie (CRB 067 l.306), #6255."
+        "maison": "Valeur maison : une séance de jeu vaut une journée de la partie (CRB 067 l.304), #6255."
       }
     ],
     "dieu": {
@@ -40555,7 +40559,7 @@
       "page": 227
     },
     "famille": "invocation",
-    "maison": "Valeur maison : la proie est une personne déjà vue ou le recherché d’un mandat pris (LDB 43 l.206), #6255. La piste s’arrête quand le chasseur l’a suivie jusque dans un lieu habité.",
+    "maison": "Valeur maison : la proie est une personne déjà vue ou le recherché d’un mandat pris (LDB 43 l.204), #6255. La piste s’arrête quand le chasseur l’a suivie jusque dans un lieu habité.",
     "variants": [
       {
         "when": {
@@ -56322,7 +56326,8 @@
               },
               {
                 "op": "severiteSubie",
-                "amount": -10
+                "amount": -10,
+                "coupCritique": true
               }
             ]
           }
@@ -56631,7 +56636,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.31). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.33)."
+    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.29). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.31)."
   },
   {
     "id": "apercu-de-la-mort",
@@ -60453,19 +60458,43 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "removeCondition",
-                          "id": {
-                            "id": "sonne"
-                          },
-                          "all": true
-                        },
-                        {
                           "op": "leverLEffetDurable",
                           "spell": {
                             "id": "flamme-fascinante"
                           }
                         }
                       ]
+                    }
+                  }
+                },
+                {
+                  "trigger": "onRoundEnd",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "parCeSort",
+                        "etat": {
+                          "id": "sonne"
+                        }
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "flamme-fascinante"
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 }
@@ -65032,7 +65061,7 @@
       "id": "magie-du-marais-de-mona"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 97 l.116), #6255."
+    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 97 l.114), #6255."
   },
   {
     "id": "piqures-de-moustiques",
@@ -83714,7 +83743,7 @@
         "jungle"
       ]
     },
-    "maison": "Valeur maison : un arbre vivant est à portée de main dans un site de forêt (ISS 11 l.23) ; tout arbre rend ce qu’un autre a reçu, l’espèce des arbres n’étant pas suivie (ISS 11 l.31), #6255."
+    "maison": "Valeur maison : un arbre vivant est à portée de main dans un site de forêt (ISS 11 l.23) ; tout arbre rend ce qu’un autre a reçu, l’espèce des arbres n’étant pas suivie (ISS 11 l.25), #6255."
   },
   {
     "id": "fermentation",
@@ -84607,7 +84636,7 @@
       "id": "ombres"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : en combat, le geste feint est celui de qui ne menace personne ; un adversaire ne vise le lanceur qu’après avoir réussi son Test d’Intuition, tenté à chacun de ses Tours, et celui que le lanceur attaque le perce d’office, lui seul (ISS 13 l.17-19), #6255."
+    "maison": "Valeur maison : en combat, le geste feint est celui de qui ne menace personne ; un adversaire ne vise le lanceur qu’après avoir réussi son Test d’Intuition, tenté à chacun de ses Tours, et celui que le lanceur attaque le perce d’office, lui seul (ISS 13 l.19-21), #6255."
   },
   {
     "id": "splendeur-ombreuse",
@@ -86020,9 +86049,7 @@
                   "id": {
                     "id": "inconscient"
                   },
-                  "durationRounds": {
-                    "bonusOf": "force-mentale"
-                  },
+                  "carried": true,
                   "onlyIfCondition": {
                     "id": "a-terre"
                   }
@@ -86534,7 +86561,7 @@
       "deValeur": true,
       "count": "tous"
     },
-    "maison": "Le risque d’un pour cent se tire une fois par heure, et Ranald garde alors un objet au hasard (DSLF 018 l.51), #6255.",
+    "maison": "Le risque d’un pour cent se tire une fois par heure, et Ranald garde alors un objet au hasard (DSLF 018 l.49), #6255.",
     "dieu": {
       "id": "ranald"
     }
@@ -91685,7 +91712,7 @@
       "kind": "area",
       "span": "diameter",
       "metres": 40,
-      "maison": "Le livre ne mesure ni la colline ni la montagne : 40 mètres de diamètre, ceux que le jeu donne à un château. Valeur maison révisable (Lustria 53 l.105)."
+      "maison": "Le livre ne mesure ni la colline ni la montagne : 40 mètres de diamètre, ceux que le jeu donne à un château. Valeur maison révisable (Lustria 53 l.109)."
     },
     "duration": {
       "kind": "rounds",
@@ -101866,7 +101893,7 @@
       "page": 81,
       "note": "HEPG 36 l.67"
     },
-    "maison": "Valeur maison : les créatures magiques portent le Trait Magique, Démoniaque ou Éthéré (HEPG 36 l.75), #6255."
+    "maison": "Valeur maison : les créatures magiques portent le Trait Magique, Démoniaque ou Éthéré (HEPG 36 l.77), #6255."
   },
   {
     "id": "masquer-l-esprit",

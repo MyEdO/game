@@ -108,8 +108,8 @@ import {
   memeTenant,
   entrepriseGeree,
   etablissementDe,
+  etablissementDuGroupe,
   tenantDe,
-  tenuParLeGroupe,
   tenantDesigne,
   type CarteTenue,
   type MondeEnLecture,
@@ -131,6 +131,7 @@ import {
   niveauDeLEtablissement,
   niveauPour,
   ravitaillementDuLieu,
+  siegesDuLieu,
   structuresVacantes,
   tailleEcrite,
 } from './croissances';
@@ -141,7 +142,7 @@ import { cleDuNoeud, idDeLieuSchema, refDeLieuDe, type RefDeLieuEcrite } from '.
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
-import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isSpellActive } from './dispel';
 import { effetAgit } from './suspension';
 import { getTestPolicy } from './testPolicy';
@@ -582,6 +583,9 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
   return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
 }
 
+/** Ce qui pèse sur un lieu, tenu au monde par lieu, lu par la Condition de même nom : son blocus, sa ruine annoncée, la jungle qui lui reste. Lustria 87 l.15, l.75, l.91 */
+const PESE_SUR_LE_LIEU = { blocus: 'blocus', ruineAnnoncee: 'ruinesAnnoncees', jungle: 'jungle' } as const;
+
 /** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) couvre l'endroit `endroit` : l'une de ses
  *  routes ou l'une des régions de sa lignée. Seule relation entre un sujet et la carte, lue pour le trajet en cours
  *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 053 l.37 ; MDG 80 l.27 ;
@@ -683,18 +687,19 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'tenant': {
       if (!ctx.monde) return false;
-      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnies: ctx.monde.compagnies, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
       const lieu = cond.lieu ? refDeLieuDe(cond.lieu) : ctx.monde.lieuEvalue && { lieu: ctx.monde.lieuEvalue };
-      return designe !== undefined && lieu !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
+      if (!lieu || cond.tenant === null) return lieu !== undefined && tenantDe(ctx.monde, lieu) === null;
+      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnies: ctx.monde.compagnies, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
+      return designe !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
     }
     case 'dirigeant': {
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
       const auLieu: ConditionCtx = { ...ctx, monde: { ...monde, lieuEvalue: lieu.id } };
-      const sieges = collectionDuCatalogue('lieuxServices', monde.cat).filter((s) => s.siege && evalCondition(s.siege.tenueSi, auLieu, cat)).map((s) => s.id);
       const vacants = structuresVacantes(lieu, monde);
-      return etablissementsBatis(lieu, sieges, monde.cat).some((sv) => !vacants.has(sv.id) && tenuParLeGroupe(monde, tenantDe(monde, { lieu: lieu.id, etablissement: sv.id })));
+      return siegesDuLieu(lieu, monde.cat).some(({ etablissement: { id }, tenueSi }) => !vacants.has(id) && evalCondition(tenueSi, auLieu, cat)
+        && etablissementDuGroupe(monde, lieu.id, id));
     }
     case 'presente': return !!ctx.monde && factionsPresentes(ctx.monde, refDeLieuDe(cond.lieu)).includes(cond.faction.id);
     case 'attitude': return !!ctx.monde && attitudeEnvers(ctx.monde, cond.faction.id, cond.relation.faction.id) === cond.relation.attitude;
@@ -718,7 +723,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieux = siens || !lieu ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
-        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
+        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id) && (!cond.duGroupe || etablissementDuGroupe(monde, l.id, s.id))
           && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
           && (!cultes || cultes.has(souche(s.dieu?.id, cat) ?? ''))
           && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
@@ -775,13 +780,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'brassageSansAtelier': return ctx.cuvee?.sansAtelier === true;
     case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
-    case 'blocus': {
+    case 'blocus': case 'ruineAnnoncee': case 'jungle': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && ctx.monde!.blocus[lieu.id] === true;
-    }
-    case 'jungle': {
-      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
+      return !!lieu && !!ctx.monde![PESE_SUR_LE_LIEU[cond.kind]][lieu.id];
     }
     case 'terreTenue': { // Hors de tout monde, l'Empire. ADE3 17 l.51
       if (!ctx.monde) return true;
@@ -1096,7 +1097,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
-  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.204 */
   autrePartie?: string;
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
@@ -1665,28 +1666,6 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
   });
   return out;
 }
-/** La branche `flow` d'un Test que les héros `participants` ont jeté, chaque feuille `on:'participants'` cuite en une
- *  `sequence` d'une feuille `on:'heros'` par participant ; les branches d'un `test` imbriqué cuisent à leur propre
- *  résolution, sur leurs participants. Immuable. LDB 12 l.189, l.200 ; #4834 ; #6561 */
-export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, participants: readonly string[]): ArbreDeFlow<E, T, C, D> {
-  switch (flow.kind) {
-    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
-    case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
-    case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
-    case 'repartition': return flow.effects ? { ...flow, effects: avecLesParticipants(flow.effects, participants) } : flow;
-    case 'pourChaque':
-    case 'repeter': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
-    case 'quantite': return { ...flow, puis: avecLesParticipants(flow.puis, participants) };
-    case 'test': return flow;
-    case 'effet': {
-      const { effet } = flow;
-      return isEffectOp(effet) && effet.on === 'participants'
-        ? { kind: 'sequence', etapes: participants.map((heroId) => ({ ...flow, effet: { ...effet, on: 'heros', heroId } })) }
-        : flow;
-    }
-  }
-}
-
 /** Les chemins des feuilles `on:'participants'` de `flow` qu'aucun Test à jeteur unique ne porte : le nœud `test` le
  *  plus proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque
  *  héros fait (`chacun`, N héros). #4834 ; EDOC 054 l.48 */
@@ -1858,7 +1837,7 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.204 ; VDM 51 l.296 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
   walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'has' && c.what === 'effet' && !!c.groupe && designeLArgument(c.groupe)) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });

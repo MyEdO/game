@@ -452,7 +452,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'purulence-de-test' } }],
   sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'purulence-de-test' } }],
   apportHorsBourse: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
-  reputationPurseKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   objetManquant: [{ qui: HILDA, objet: { id: 'marmite' } }],
   craftMaterialsKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   bourseDuPayeurInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],

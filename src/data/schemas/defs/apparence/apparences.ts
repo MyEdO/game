@@ -4,9 +4,9 @@
  * `user-direction-fusion-json-par-type`).
  *
  * Une entrée SANS `shape` est une RACINE : elle identifie la forme et fournit son apparence par défaut.
- * Elle peut définir le `maniement`, le `rendu` du coup (#5821) et fixer la forme à la naissance. Toute entrée peut nommer sa
- * `silhouette` au plateau (#6063), qu'une variante sans la sienne tient de sa racine. Le profil et les Atouts de l'objet
- * sont définis dans `trappings.json`. Une entrée AVEC `shape` est une VARIANTE de cette racine avec ses
+ * Elle peut définir le `maniement`, le `rendu` du coup (#5821) et fixer la forme à la naissance. Le profil et les Atouts de l'objet
+ * sont définis dans `trappings.json`. Son `dessin` est la ligne de `garde-robe.json` que montre la figurine (#6442) ; une variante
+ * sans `dessin` montre celui de sa racine. Une entrée AVEC `shape` est une VARIANTE de cette racine avec ses
  * étiquettes de naissance. Ses `qualities` sont des Qualités d'ASPECT (`aspect`, `qualities.json`).
  *
  * Le marqueur `shape` (paramètre `espace.marqueurs`) ouvre la sous-liste des variantes : les RACINES
@@ -15,20 +15,12 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, ref, refs, refTypee } from '../../grammaire/ref';
 import { RACINE_D_APPARENCE } from '../../grammaire/sousListes';
 import { enumNomme, maniementSchema } from '../../grammaire/valeurs/enums';
 
 export const file = 'apparences.json';
 export const famille = 'entite';
-
-/** La famille de dessin d'une arme ou d'un bouclier sur un pion. MyEdO/game#6063 */
-const silhouetteSchema = enumNomme({
-  epee: 'Épée', dague: 'Dague', 'grande-epee': 'Grande épée', hache: 'Hache', marteau: 'Marteau', pioche: 'Pioche', massue: 'Massue', couperet: 'Couperet', fleau: 'Fléau',
-  lance: 'Lance', hallebarde: 'Hallebarde', baton: 'Bâton', arc: 'Arc', arbalete: 'Arbalète', fronde: 'Fronde', fouet: 'Fouet', griffes: 'Griffes', bombe: 'Bombe', pistolet: 'Pistolet', fusil: 'Fusil',
-  rond: 'Bouclier rond', targe: 'Targe', grand: 'Grand bouclier',
-});
-export type Silhouette = z.output<typeof silhouetteSchema>;
 
 /** Clés d'une VARIANTE : une racine n'en porte aucune. */
 const CLES_DE_VARIANTE = ['species', 'classes', 'qualities'] as const;
@@ -46,8 +38,8 @@ const doc = document(
     qualities: refs('quality').optional(),
     maniement: maniementSchema.optional(),
     rendu: ref('rendu').optional(),
-    silhouette: silhouetteSchema.optional(),
     formeFixeeALaNaissance: z.literal(true).optional(),
+    dessin: refTypee(enumNomme({ arme: 'Arme', bouclier: 'Bouclier' }), { arme: { type: 'gardeRobe', sousListe: 'arme' }, bouclier: { type: 'gardeRobe', sousListe: 'bouclier' } }).optional(),
   },
   {
     shape: { label: 'Forme', hint: 'Racine dont cette entrée est une variante — absente, l’entrée EST une forme et son apparence par défaut' },
@@ -56,11 +48,11 @@ const doc = document(
     qualities: { label: 'Qualités', hint: 'Qualité d’aspect qui fait naître l’objet avec cette apparence' },
     maniement: { label: 'Maniement', hint: 'Animation d’une arme de cette forme' },
     rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore d’une arme de cette forme (`rendus.json`) — absent, celui de son Groupe' },
-    silhouette: { label: 'Silhouette', hint: 'La famille de dessin de l’arme ou du bouclier sur un pion — absente d’une variante, celle de sa forme ; absente des deux, l’objet ne se dessine pas en main' },
     formeFixeeALaNaissance: {
       label: 'Forme fixée à la naissance',
       hint: 'Après la création de l’objet, son apparence peut changer au sein de la même forme racine',
     },
+    dessin: { label: 'Dessin', hint: 'Le dessin de l’arme ou du bouclier sur la figurine (`garde-robe.json`) ; absent d’une variante, celui de sa forme' },
   },
   {
     codex: {

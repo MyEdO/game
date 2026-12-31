@@ -316,7 +316,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     const gate = attendreLeTestDe('coupure-a-l-orteil');
     expect(gate).toMatchObject({ actorId: 'h', rollLabel: 'Résistance', difficulty: 'intermediaire' });
     expect(resolveStake(gate.stake!).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
-    expect(porteur().traumas?.some((t) => t.pendingAmputation)).toBe(false);
+    expect(porteur().amputationsDues).toBeUndefined();
     expect(banc.getState().pendingCascade!.combatEndBoundary?.groupe).toBe('victoire');
 
     avanceEtapeCascade(banc.getState, () => 7);

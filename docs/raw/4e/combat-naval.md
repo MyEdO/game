@@ -324,9 +324,9 @@ compensent les pertes). **Sous-effectif** (`MDG 58 l.13-23`), pénalités **cumu
 | 2 | — | **Recharge doublée** | + **Imprécise** |
 | 1 | **Recharge doublée** | + **Imprécise** | + **Dangereuse** |
 
-Si une pièce reçoit un Défaut qu'elle a déjà → **−10 aux Tests de Projectiles** à la place (`MDG 58 l.23`). **Recharger**
-une Arme d'équipe : un servant peut apporter son **Soutien** (LDB 12 l.187-198) au Test (`MDG 58 l.25`). **Incident** sur une
-Arme d'équipe → **tous les servants** sont touchés (`MDG 58 l.27`).
+Si une pièce reçoit un Défaut qu'elle a déjà → **−10 aux Tests de Projectiles** à la place (`MDG 58 l.25`). **Recharger**
+une Arme d'équipe : un servant peut apporter son **Soutien** (LDB 12 l.187-198) au Test (`MDG 58 l.27`). **Incident** sur une
+Arme d'équipe → **tous les servants** sont touchés (`MDG 58 l.29`).
 
 **Sources RAW.** `MDG 58 l.5-29`. **Citation** `l.23` : « les pénalités… sont **cumulatives**… Arme d'équipe
 4 maniée par une seule personne voit son temps de recharge doublé et reçoit *Imprécise* et *Dangereuse*. »

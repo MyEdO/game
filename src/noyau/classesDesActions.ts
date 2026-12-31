@@ -121,7 +121,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
   // (LDB 12 l.137), et le meneur commun.
-  ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', releverLeGroupe: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
+  ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', releverLeGroupe: 'monde', prendreLaSuite: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', designerLeMeneur: 'monde', fixerLaDestinee: 'monde', repartirLaCharge: 'monde',
   // L'entrée du groupe sur un site, sa sortie (Lustria 84 l.9-11) et son combat contre la garde (Lustria 84 l.44-51).

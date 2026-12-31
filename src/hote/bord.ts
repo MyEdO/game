@@ -23,7 +23,7 @@ type VueDuBord = NonNullable<ReturnType<typeof bordEnVue>>;
 type RoleABord = VueDuBord['roles'][number];
 type Activite = VueDuBord['heros'][number]['activites'][number];
 
-/** Un rôle au survol : sa Compétence, les Tests d'équipage où il compte double (MDG 72 l.17), ses tâches. */
+/** Un rôle au survol : sa Compétence, les Tests d'équipage où il compte double (MDG 72 l.15), ses tâches. */
 const apercuDuRole = (r: RoleABord): Apercu => ({
   nom: r.label, nature: t(r.essentiel.length ? 'ecran.bord.roleEssentiel' : 'ecran.bord.role'), ...(r.desc ? { texte: r.desc } : {}),
   lignes: [{ nom: t('codex.fiche.competence'), valeur: r.competence }, ...(r.essentiel.length

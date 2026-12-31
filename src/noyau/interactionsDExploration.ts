@@ -331,7 +331,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
     : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
   const refus: RaisonDuRefus | null = prise.debits
     ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
-    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
+    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), preneur?.activite === undefined ? { libelle: dataLabel(nom ?? libelle) } : { entite: { kind: 'activite', id: preneur.activite } }) : null;
   if (refus) return void refuserGeste(get, set, refus);
   const ouvreUneFenetre = !acteur && !offre.price && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
   if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {

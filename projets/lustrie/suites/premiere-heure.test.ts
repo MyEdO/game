@@ -262,7 +262,7 @@ describe('la première heure à Skeggi', () => {
     expect(new Set(buts.map((b) => b.id).filter((id) => !finis.has(id))).size, 'un seul but reste ouvert : celui où l’histoire écrite s’arrête').toBeLessThanOrEqual(1);
     const gens = (id: string) => {
       const lieu = PAQUET.worldMap!.places.find((p) => p.id === id)!;
-      const scenes = new Set<string>([lieu.scene.id, ...(lieu.services ?? []).flatMap((x) => (x.scene ? [x.scene.id] : []))]);
+      const scenes = new Set<string>([lieu.scene.id, ...Object.values(lieu.scenesSelonSesHabitants ?? {}).map((x) => x.id), ...(lieu.services ?? []).flatMap((x) => (x.scene ? [x.scene.id] : []))]);
       return PAQUET.scenes.filter((x) => scenes.has(x.id)).flatMap((x) => x.entities.map((e) => e.id as string));
     };
     expect(buts.filter(({ vers }) => vers?.lieu && vers.who && !gens(vers.lieu.id).includes(vers.who)).map(({ id, vers }) => `${id} : ${vers!.who} à ${vers!.lieu!.id}`)).toEqual([]);

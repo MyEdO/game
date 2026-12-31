@@ -252,7 +252,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     expect(30 - cur('a').wounds.current).toBe(blessures(EPEE, 0));
   });
 
-  it('C6 — Riposte, Esquive gagnée : aucune frappe (LDB 10 l.1028)', () => {
+  it('C6 — Riposte, Esquive gagnée : aucune frappe (LDB 10 l.1030)', () => {
     monte({ pbAttaquant: 30 });
     coup(esquiveGagnee()); draine();
     expect(cur('a').wounds.current).toBe(30);

@@ -149,6 +149,10 @@ describe('Activités en mer non tentables', () => {
       .toMatch(/veille-en-mer : une Activité de contexte mer ne déclare pas de Compétence libre/);
   });
 
+  it('Compendium : l’enregistrement refuse un résolveur hors de la mer', () => {
+    expect(avecActivite({ ...activiteMer(), contexts: ['auberge'], resolver: 'seaChart' }, enregistrement)).toMatch(/un résolveur joue un poste de mer/);
+  });
+
   it('Compendium : l’enregistrement refuse une Activité de contexte mer qui déclare « Échec inflige Exténué » (EDOC 053 l.7 ; MDG 80 l.3-37)', () => {
     expect(avecActivite(activiteMer(), enregistrement)).toBeNull();
     expect(avecActivite(activiteMer({ failExtenue: true }), enregistrement))

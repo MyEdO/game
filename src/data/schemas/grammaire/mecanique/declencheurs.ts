@@ -98,7 +98,7 @@ export const effectTriggerSchema = enumNomme({
   /** Un être meurt en portant un État (`etat`) dû à un Sort du PORTEUR, quel que soit le tueur (`notifySlain`). VDM 55 l.25 */
   onMortDUnAffecte: 'À la mort d’un être que son Sort affecte',
   onZeroWounds: 'À 0 Blessure',
-  /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE2 13 l.110 */
+  /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE II 13 l.107 */
   onBlessuresRegagnees: 'En regagnant des Blessures',
   onMutation: 'En gagnant une Mutation de Corruption',
   onMortDuMaitre: 'À la mort de son propriétaire',

@@ -11,7 +11,8 @@ import { testScene } from '../scenes/test-fixture';
 
 import { areGrappling, empoigner, membreDeLaPrise } from '../engine/grapple';
 import { setCadence } from '../engine/cadence';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, jouerLaFrappe } from './cascade.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty';
 import { jouerPourLIA } from './cascade';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -255,6 +256,24 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(before - h.wounds.current).toBeGreaterThan(20); // ≥ plusieurs touches à +9 : bien 8 attaques, pas 1
     expect(h.conditions.some((c) => c.id === 'empetre')).toBe(true); // « Si elle cause des Dégâts … Empêtré »
     expect(st.battle!.acted).toBe(false); // gratuites : l'Action n'est pas consommée
+  });
+
+  // LDB 85 l.405 ; CRB 115 l.316
+  it.each([['oui', true], ['non', false]] as const)('Tentacules : le joueur qui blesse entame ou non l’Empoignade, %s', (cle, prise) => {
+    const { H, E } = setup();
+    H.traits = [{ id: 'tentacules', count: 2, value: 9 }]; H.characteristics['capacite-de-combat'] = 95;
+    projeterLesEtats(H, []);
+    E.traits = []; E.size = 'moyenne'; E.wounds = blessuresDeBase(200, 200, E); projeterLesEtats(E, [{ id: 'surpris', value: 1 }]);
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) } });
+    const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    banc.getState().armerLAttaque('tentacules');
+    cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
+    jouerLaFrappe(banc.getState, 12);
+    const jouees = draineCascade(banc.getState, 50, undefined, (e) => (e.kind === 'choixDeclenche' ? cle : undefined));
+    expect(jouees.filter((k) => k === 'choixDeclenche')).toHaveLength(1);
+    expect(vif(E.id).wounds.current).toBeLessThan(200);
+    expect([areGrappling(vif(H.id), vif(E.id)), stacks(vif(E.id), 'empetre')]).toEqual([prise, prise ? 1 : 0]);
   });
 
   it('Constricteur : toute touche → Empêtré + PRISE d’Empoignade établie ; Vampirique : la Morsure soigne', () => {

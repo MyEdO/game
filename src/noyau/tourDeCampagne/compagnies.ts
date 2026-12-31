@@ -40,7 +40,8 @@ import { rejoindreSonLieu, rentrerAuLieu } from '../garde';
 import { groupeVoitLaGarde } from '../renseignement';
 import { quitterLeLogement } from '../lieuDeLaReserve';
 import { delivrerLesCaptifsDe, verserLesRanconsDe } from '../prisonniers';
-import { lieuxDuGrief } from './conduite';
+import { finirLesAccordsDe } from '../accords';
+import { foyerDeLaMission, lieuxDeLaMission, missionFinie } from './conduite';
 import { idsDesMembres } from './rencontre';
 import { avecLeTour, journaliser } from './journal';
 import { quitterLeTrajet } from '../finDuTrajet';
@@ -50,7 +51,7 @@ import { designeOu } from './croisements';
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
  *  (`compagniesQuiTiennent`, `noeudsDuLieu`) ou un poste (`Compagnie.travail`) ; un objectif de la pile qu'elle porte
  *  (`memeCleDObjectif`) ou qu'elle pose (`Objective.poseur`) ; un grief qu'elle détient (`griefsDuMonde`) ou qui l'a levée
- *  (`Compagnie.pilotage.grief`), tant qu'il vit et poursuit une cible (`ciblesDuGrief`) ; un membre détaché qu'elle
+ *  (`Compagnie.pilotage.grief`), tant qu'il vit et poursuit une cible (`ciblesDuGrief`) ; un lieu qu'elle vient prendre (`lieuxDeLaMission`) ; un membre détaché qu'elle
  *  emploie (`detachesDeLaCompagnie`) ; un des siens en geôle (`EtatDeJeu.detenus`) ou recherché
  *  (`mandatsOuverts`). PUR. MyEdO/game#7022 ; MyEdO/game#7129 */
 function tientAuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): (c: Compagnie) => boolean {
@@ -61,7 +62,7 @@ function tientAuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): (c: Compagnie) => 
   const poursuivis = new Set(griefs.filter((g) => ciblesDuGrief(s, g).length > 0).map((g) => g.objet.uid));
   return (c) => places.has(c.id) || c.travail !== undefined
     || s.objectives.some((o) => o.poseur === c.id || memeCleDObjectif(o, { id: o.id, porteur: { compagnie: c.id } }))
-    || detenteurs.has(c.id) || (c.pilotage?.grief !== undefined && poursuivis.has(c.pilotage.grief.objet))
+    || detenteurs.has(c.id) || (c.pilotage?.grief !== undefined && poursuivis.has(c.pilotage.grief.objet)) || (c.pilotage?.pretention !== undefined && lieuxDeLaMission(s, c) !== undefined)
     || detachesDeLaCompagnie(s, c.id).length > 0 || s.detenus.some((d) => d.compagnie === c.id) || recherches.has(c.id);
 }
 
@@ -103,13 +104,11 @@ function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
     && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY);
 }
 
-/** La compagnie `c` de `s`, levée pour un grief (`Compagnie.pilotage.grief`), est-elle rentrée : son grief sans motif
- *  actif (`lieuxDuGrief`), elle se tient à son foyer ou à un lieu de sa faction (`estUnLieuDeSaFaction`). PUR.
- *  Lustria 85 l.27 ; MyEdO/game#7224 */
+/** La compagnie `c` de `s`, levée pour une mission, est-elle rentrée : sa mission finie (`missionFinie`), elle se tient à son
+ *  foyer (`foyerDeLaMission`) ou à un lieu de sa faction (`estUnLieuDeSaFaction`). PUR. Lustria 85 l.27 ; MyEdO/game#7224 */
 function aRentre(s: Jeu, c: Compagnie): boolean {
   const lieu = c.position?.lieu;
-  const grief = c.pilotage?.grief;
-  return grief !== undefined && lieu !== undefined && lieuxDuGrief(s, c) === undefined && (lieu === grief.site || estUnLieuDeSaFaction(s, c, lieu));
+  return lieu !== undefined && missionFinie(s, c) && (lieu === foyerDeLaMission(c) || estUnLieuDeSaFaction(s, c, lieu));
 }
 
 /** Ce que l'état `s` garde des héros `partis`, et de leur compagnie `compagnie` si elle sort aussi : leurs morts nommés retenus
@@ -118,7 +117,7 @@ export function traceDesPartis(s: Jeu & CatalogueDeLaPartie, partis: readonly Co
   const ids = new Set(partis.map((h) => h.id));
   const reste = ({ porteur }: Pick<Objective, 'porteur'>): boolean => !porteur || ('compagnie' in porteur ? porteur.compagnie !== compagnie : !ids.has(porteur.heros));
   return {
-    personnagesTenus: [...s.personnagesTenus, ...nommesPlaces(partis.filter((h) => h.dead), s.catalogue)],
+    personnagesTenus: [...s.personnagesTenus, ...nommesPlaces(partis.filter((h) => h.dead), s.catalogue), ...partis.flatMap((h) => (h.dead && h.personnage ? [h.personnage] : []))],
     objectives: s.objectives.filter(reste), objectifsSoldes: s.objectifsSoldes.filter(reste), etapesFranchies: s.etapesFranchies.filter(reste),
   };
 }
@@ -126,7 +125,7 @@ export function traceDesPartis(s: Jeu & CatalogueDeLaPartie, partis: readonly Co
 /** Retire la compagnie `c` de l'état, ce qu'elle et ses morts laissent soldé (`solderCeQuiSEnVa`), avec elle son trajet, son ordre, les ordres de la pister, ses rumeurs, les possessions de ses membres et leurs objectifs,
  *  ses morts nommés retenus (`Jeu.personnagesTenus`) ; sa faction sans plus aucune compagnie ni levée au réglage
  *  (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne (`tenantDeLaCompagnie`) et qui ne compte plus d'homme en
- *  armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur. Ses détenus passent à une compagnie de
+ *  armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur ; ce qu'elle ou ses membres tenaient en personne passe à `heritiere`, ou n'a plus de tenant ; ses accords finissent (`finirLesAccordsDe`). Ses détenus passent à une compagnie de
  *  la faction de `heritiere` (`reprendreLesDetenus`), les captifs qu'elle gardait sont délivrés, les rançons qu'elle a payées versées (`verserLesRanconsDe`). MyEdO/game#7224 ; MyEdO/game#7672 */
 function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<typeof reprendreLesDetenus>[1]): void {
   delivrerLesCaptifsDe(get, set, [c.id]);
@@ -135,12 +134,15 @@ function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<
   quitterLeTrajet(get, set, { compagnie: id });
   const membres = new Set(idsDesMembres(c));
   solderCeQuiSEnVa(get, set, membres, id);
+  finirLesAccordsDe(get, set, id);
   const s = get();
+  const passe = heritiere.id === id ? null : { compagnie: { id: heritiere.id } };
+  const tenus = Object.entries(s.tenants).filter(([, x]) => x && (('compagnie' in x && x.compagnie.id === id) || ('heros' in x && membres.has(x.heros.id)))).map(([noeud]) => [noeud, passe]);
   const eteinte = c.faction !== undefined && !s.reglageDuTour?.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== id && x.faction === c.faction);
   const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c) && nombreDHommes(p.effectif) === 0).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
   set((etat: Jeu) => ({
     compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)),
-    tenants: { ...etat.tenants, ...Object.fromEntries(liberes) }, rumeurs: etat.rumeurs.filter((r) => r.porteur !== id),
+    tenants: { ...etat.tenants, ...Object.fromEntries([...liberes, ...tenus]) }, rumeurs: etat.rumeurs.filter((r) => r.porteur !== id),
     ...traceDesPartis(s, effectifDeLaCompagnie(s, id), id),
   }));
   avecLeTour(set, (tour) => ({
@@ -226,8 +228,8 @@ export function retirerLaCompagnie(get: Get, set: Set, id: IdDeCompagnie, cause:
   else if (cause === 'quittee') journaliser(get, { genre: 'bande-partie', numero, compagnie });
   else if (cause !== 'videe') {
     if (!auRepaire) journaliser(get, { genre: 'oubli', numero, compagnie, membres: effectifDeLaCompagnie(s, id).flatMap((h) => (h.dead ? [] : [{ id: h.id, nom: nomDe(h) }])), ...(ou ? designeOu(s, ou) : {}) });
-  } else if (!neeCachee(s, c)) {
-    journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou!) });
+  } else if (ou && !neeCachee(s, c)) {
+    journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou) });
     if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s.worldMap, expedition.site), origine: expedition.fait });
   }
   rentrerAuLieu(get, set, c, s.tourDeCampagne?.trajets[id]?.vers.lieu);

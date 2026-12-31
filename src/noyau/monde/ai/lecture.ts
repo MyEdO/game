@@ -366,6 +366,6 @@ export const meleeReachableNow = (ia: Marche, h: Combatant): boolean => {
   }
   return false;
 };
-/** L'acteur est-il Engagé ? LDB 14 l.32 */
+/** L'acteur est-il Engagé ? LDB 13 l.171 */
 export const engage = (ia: Tour): boolean => isEngaged(ia.enemy, ia.input.combatants ?? ia.input.heroes, ia.cat);
 export const permise = (ia: Tour, t: Combatant): boolean => !ia.input.cibleInterdite?.(t.id);

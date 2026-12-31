@@ -21,7 +21,7 @@ const allureSchema = enumNomme({ debout: 'Debout', ...LIBELLES_DES_AUTRES_ALLURE
 export type Allure = z.output<typeof allureSchema>;
 
 /** La facture des armes d'une race. */
-const factureSchema = enumNomme({ brutale: 'Brutale', rongee: 'Rongée' });
+export const factureSchema = enumNomme({ brutale: 'Brutale', rongee: 'Rongée' });
 export type Facture = z.output<typeof factureSchema>;
 
 /** Ce que chaque membre d'une race tire à lui, toujours le même : ses cheveux et son teint, celui de sa race ou l'un de ceux

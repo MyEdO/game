@@ -10,10 +10,10 @@ import { verser, type Combatant, type ModLine, type ModificateursDuTest } from '
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 
-// Empoignade (Issue #42.1, LDB 14 l.157/159/167).
+// Empoignade (Issue #42.1, LDB 14 l.157/161/167).
 //  l.157 : « Si vous remportez le Test opposé, vous ET votre adversaire êtes Empoignés, et votre
 //           adversaire gagne l'État *Empêtré*. »
-//  l.159 : « BF + DR Dégâts […] en IGNORANT tous les PA. »
+//  l.161 : « BF + DR Dégâts […] en IGNORANT tous les PA. »
 //  l.167 : « +20 pour toucher le Personnage Empoigné avec le plus FAIBLE Avantage, et +10 pour celui
 //           qui a l'Avantage le plus IMPORTANT. »
 

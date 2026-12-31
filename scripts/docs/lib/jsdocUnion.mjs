@@ -431,7 +431,8 @@ export function constanteImportee(nom, entree, index = new Map()) {
 /**
  * Membres d'un `z.discriminatedUnion(discriminant, [ … ])` déclaré sous le nom `alias`.
  * `index` vient d'`indexerConstantes` (le socle des fichiers où vivent les schémas de membre) ; un membre
- * qu'il ne porte pas se suit à son import dans le fichier de l'union (`constanteImportee`).
+ * qu'il ne porte pas se suit à son import dans le fichier de l'union (`constanteImportee`), et une liste étalée
+ * (`...MEMBRES`) rend ses propres membres, lus dans le fichier qui la déclare.
  * Rend `{ rows, rawCount }` — même forme que `readUnionMembers`.
  */
 export function readZodUnionMembers(index, alias, discriminant, tool, opts = {}) {
@@ -445,18 +446,28 @@ export function readZodUnionMembers(index, alias, discriminant, tool, opts = {})
     console.error(`${tool} — « ${alias} » n'est pas un z.discriminatedUnion(…, [ … ])`)
     process.exit(1)
   }
-  const membres = appel.arguments[1].elements
   const programmes = new Map()
   const importes = new Map()
+  const constante = (nom, chez) => (chez.chemin === entree.chemin ? index : importes.get(path.relative(process.cwd(), path.resolve(chez.chemin))))?.get(nom) ?? constanteImportee(nom, chez, importes)
+  const membresDe = (elements, chez) => elements.flatMap((m) => {
+    if (!ts.isSpreadElement(m)) return [{ m, chez }]
+    const liste = ts.isIdentifier(m.expression) ? constante(m.expression.text, chez) : undefined
+    const init = liste?.decl.initializer
+    const tableau = init && ts.isAsExpression(init) ? init.expression : init
+    if (!tableau || !ts.isArrayLiteralExpression(tableau)) throw new Error(`${tool} — « ${m.getText(chez.sf)} » de « ${alias} » n'étale pas une liste de schémas nommée`)
+    return membresDe(tableau.elements, liste)
+  })
+  let rawCount = 0
   const erreurs = []
   try {
 
     const rows = []
-    for (const m of membres) {
+    for (const { m, chez } of membresDe(appel.arguments[1].elements, entree)) {
+      rawCount++
       if (!ts.isIdentifier(m)) {
         throw new Error(`${tool} — membre de « ${alias} » qui n'est pas un identifiant de schéma (kind ${ts.SyntaxKind[m.kind]})`)
       }
-      const membre = index.get(m.text) ?? constanteImportee(m.text, entree, importes)
+      const membre = constante(m.text, chez)
       const cible = membre && declarationReelle(membre, programmes)
       if (!cible) {
         throw new Error(`${tool} — membre « ${m.text} » de « ${alias} » : schéma introuvable dans les fichiers indexés`)
@@ -499,7 +510,7 @@ export function readZodUnionMembers(index, alias, discriminant, tool, opts = {})
         merged.push(copy)
       }
     }
-    return { rows: merged, rawCount: membres.length }
+    return { rows: merged, rawCount }
   } catch (erreur) { erreurs.push(erreur) }
   finally {
     try { libererSessions(programmes.values(), erreurs) }

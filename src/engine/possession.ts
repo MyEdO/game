@@ -237,7 +237,7 @@ export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalog
  *  Les Blessures courantes vivent à part (`blessures`).
  *  LDB 16 ; LDB 18 l.25, l.34, l.336 ; LDB 20 l.123 ; LDB 46 l.96 ; LDB 09 l.525 ; AA 66 l.7 ; CRB 070 l.27 ;
  *  CRB 038 l.31+92 ; CRB 039 l.175 ; CRB 042 l.55 ; TOS 24 l.9 ; #6143 ; #6145 ; #6146 ; #6159 ; #6267 ; #6268 ; #6306 ; #6536 */
-const CHAMPS_DU_CORPS_DE_LA_BETE = ['station', 'dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
+const CHAMPS_DU_CORPS_DE_LA_BETE = ['station', 'dead', 'deces', 'conditions', 'criticalWounds', 'critEntriesSuffered', 'critiquesEnCours', 'amputationsDues', 'traumas', 'handGates', 'diseases', 'maladiesSurvecues', 'protectionsDeMaladie', 'finsDeSymptome', 'residualDiseaseTestMod', 'slainNotified', 'mortNotifiee', 'zeroNotifie', 'hunger', 'activeEffects', 'fortune', 'fate', 'soinRencontreUtilise',
   'plaieOuverte', 'infectionsDePlaie', 'caracteristiquesPerdues', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'mortEnSuspens',
   'corruption', 'mutations', 'loadouts', 'activeLoadoutId'] as const satisfies readonly (keyof Combatant)[];
 

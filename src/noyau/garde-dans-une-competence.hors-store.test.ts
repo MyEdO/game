@@ -69,4 +69,11 @@ describe.each([['4e', DUEL_4E, 'mods', 20], ['5e', DUEL_5E, 'modsDR', 2]] as con
     const H = combat();
     expect(reactionDe(H, 'esquive', banc.getState().catalogue, [H])?.teste).toEqual({ skill: { id: 'esquive' } });
   });
+
+  it('la réaction d’Initiative porte les États de qui résiste, sa base nue départage. LDB 16 l.13 ; LDB 12 l.160', () => {
+    const H = combat(), cat = banc.getState().catalogue;
+    const sain = reactionDe(H, 'init', cat, [H])!;
+    const sonne = reactionDe({ ...H, conditions: [{ id: 'sonne', value: 1 }] }, 'init', cat, [H])!;
+    expect([sonne.valeur - sain.valeur, sonne.base - sain.base]).toEqual([colonne === 'mods' ? -10 : 0, 0]);
+  });
 });

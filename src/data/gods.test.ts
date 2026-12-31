@@ -64,7 +64,7 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
       expect(dieu?.blessings, a.id).toHaveLength(6);
     }
   });
-  it('fiches de saveur : 0 Bénédiction ET 0 Miracle (LDB 37 l.17 / 36 l.9), ou des Miracles que seuls des Groupes prient (Lustria 35 l.103) — et il en existe', () => {
+  it('fiches de saveur : 0 Bénédiction ET 0 Miracle (LDB 37 l.17 / LDB 36 l.9), ou des Miracles que seuls des Groupes prient (Lustria 35 l.103) — et il en existe', () => {
     const flavor = dieux.filter((g) => g.blessings.length === 0);
     expect(flavor.length).toBeGreaterThan(0);
     for (const g of flavor) expect(g.miracles.length === 0 || reserve(g), g.id).toBe(true);

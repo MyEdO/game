@@ -1,7 +1,7 @@
 /**
  * La VALEUR d'un combattant, son danger chiffré en PX, lue sur le combattant stocké, au-dessus du profil standard de
  * l'espèce de référence ; de ses Caractéristiques et Compétences, celles que leur entrée compte (`compteALaValeur`).
- * LDB 06 l.39, l.53 ; LDB 07 l.105, l.107 ; LDB 10 l.380 ; LDB 85 l.342 ; LDB 77 l.9 ; MyEdO/game#5201 ;
+ * LDB 06 l.39, l.53 ; LDB 07 l.105, l.107 ; LDB 10 l.382 ; LDB 85 l.342 ; LDB 77 l.9 ; MyEdO/game#5201 ;
  * MyEdO/game#6552 ; MyEdO/game#6609
  */
 import type { Combatant } from '../engine/types';

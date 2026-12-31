@@ -12,9 +12,9 @@ const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', '
 const source = { book: 'livre-de-test', page: 1 };
 const cat = catalogueDeTest({
   'activities.json': [
-    { id: 'activite-ouverte', type: 'activities', label: 'Activité ouverte', icon: 'navigation/activite', contexts: [...CONTEXTS], resolver: 'income', source },
+    { id: 'activite-ouverte', type: 'activities', label: 'Activité ouverte', icon: 'navigation/activite', contexts: [...CONTEXTS], source },
     {
-      id: 'activite-bloquee', type: 'activities', label: 'Activité bloquée', icon: 'navigation/activite', contexts: [...CONTEXTS], resolver: 'income', source,
+      id: 'activite-bloquee', type: 'activities', label: 'Activité bloquée', icon: 'navigation/activite', contexts: [...CONTEXTS], source,
       blocked: { ticket: '#735', raison: 'Sous-système de la fixture non modélisé.' },
     },
   ],

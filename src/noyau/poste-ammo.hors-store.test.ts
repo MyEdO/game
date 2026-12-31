@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * #25 — MUNITIONS PAR POSTE (MDG 57 l.45-59 « Munitions pour pièces d'artillerie ») : le poste porte
  * son STOCK (`ShipPoste.ammo`) et sa SÉLECTION persistante (`ShipPoste.ammoUid`) ; le pool du chef =
  * stock du poste ∪ sa besace (`compatibleAmmo`, source unique), consommé au tir (`consumeAmmo`).
- * + INCIDENT D'ARME D'ÉQUIPE (MDG 58 l.27) : « Si une arme dotée du Défaut Arme d'équipe subit un
+ * + INCIDENT D'ARME D'ÉQUIPE (MDG 58 l.29) : « Si une arme dotée du Défaut Arme d'équipe subit un
  * Incident de tir, tous les membres de son équipage sont affectés. »
  */
 const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -274,7 +274,7 @@ describe('Incident de tir d’une Arme d’équipe (MDG 58 l.29) — tous les se
     draineCascade(get);
     const blessures = (id: string) => get().battle!.combatants.find((c) => c.id === id)!.wounds.current;
     expect(blessures('chef')).toBeLessThan(12); // le tireur encaisse (Bras principal)
-    expect(blessures('aide')).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (MDG 58 l.27)
+    expect(blessures('aide')).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (MDG 58 l.29)
   });
 
   it('arme SANS Arme d’équipe → l’Incident ne frappe que le tireur (règle LDB inchangée)', () => {

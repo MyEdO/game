@@ -65,31 +65,31 @@ function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
 /** Les vapeurs qu'un regard perce : le brouillard, la brume et la fumée, ou les vapeurs magiques avec elles. */
 export type VapeursPercees = 'naturelles' | 'toutes';
 
-/** Les vapeurs que perce le regard de `c` (op `percer`, sans Test), `null` pour aucune. VDM 27 l.183 ; MDG 29 l.130 ; DPG 34 l.183 */
+/** Les vapeurs que perce le regard de `c` (op `percer`, sans Test), `null` pour aucune. VDM 27 l.185 ; MDG 29 l.130 ; DPG 34 l.183 */
 export function vapeursPercees(c: Combatant, cat: Catalogue): VapeursPercees | null {
   const quoi = ops(c, 'percer', cat).flatMap((o) => (o.test ? [] : o.quoi));
   return quoi.includes('vapeurMagique') ? 'toutes' : quoi.includes('fumee') ? 'naturelles' : null;
 }
 
-/** Le Test au prix duquel `c` perce l'obscurité magique (op `percer`), absent sans lui. VDM 27 l.183 */
+/** Le Test au prix duquel `c` perce l'obscurité magique (op `percer`), absent sans lui. VDM 27 l.185 */
 export const testDesTenebres = (c: Combatant, cat: Catalogue): TestDeReperage | undefined =>
   ops(c, 'percer', cat).find((o) => o.test && o.quoi.includes('tenebres'))?.test;
 
 /** La marque que garde `c` d'avoir percé les ténèbres posées par le lancer de `casterId`. */
 const marqueDesTenebres = (casterId: string): string => `tenebres-percees:${casterId}`;
 
-/** `c`, qui ne perce l'obscurité magique qu'au prix d'un Test, l'a-t-il encore à réussir contre celle de `casterId` ? VDM 27 l.183 */
+/** `c`, qui ne perce l'obscurité magique qu'au prix d'un Test, l'a-t-il encore à réussir contre celle de `casterId` ? VDM 27 l.185 */
 export const tenebresAPercer = (c: Combatant, casterId: string | undefined, cat: Catalogue): boolean =>
   !!testDesTenebres(c, cat) && !(c.activeEffects ?? []).some((e) => e.effectId === marqueDesTenebres(casterId ?? ''));
 
-/** `c` a percé les ténèbres de `casterId`, jusqu'à la fin de la rencontre. VDM 27 l.183 */
+/** `c` a percé les ténèbres de `casterId`, jusqu'à la fin de la rencontre. VDM 27 l.185 */
 export function percerLesTenebres(c: Combatant, casterId: string, cat: Catalogue): void {
   (c.activeEffects ??= []).push(marqueDObservateur(marqueDesTenebres(casterId), cat));
 }
 
 /** Ce qui cache `cible`, ou farde l'apparence de l'adversaire qu'il voit (`fardsDeLEffet`), et que `observateur` peut encore percer par un Test : un de ses effets (`ActiveEffect.repereePar`), ou ce
  *  qu'elle tient d'un Trait, d'une aura ou d'une zone ; et les Tests que lui ouvrent leur op `inapercu` ou son op `percer`.
- *  CRB 071 l.565-571 ; EDOC 103 l.27 ; LDB 48 l.623-635 ; VDM 27 l.183 ; ADE3 71 l.81 */
+ *  CRB 071 l.565-571 ; EDOC 103 l.27 ; LDB 48 l.623-635 ; VDM 27 l.185 ; ADE3 71 l.81 */
 export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: Catalogue): { effet?: ActiveEffect; tests: TestDeReperage[] }[] {
   const visible = apercoit(observateur, cible, cat, 'adversaire');
   if (visible && campOf(observateur) === campOf(cible)) return [];
@@ -127,14 +127,14 @@ export const illusionsPercees = (observateur: Combatant, cible: Combatant, cat: 
   (campOf(observateur) === campOf(cible) || !ops(observateur, 'percer', cat).some((o) => !o.test && o.quoi.includes('illusion') && vautPour(o, cible, cat)) ? []
     : effetsAgissants(cible).filter((e) => !e.repereePar?.includes(observateur.id) && cachesDeLEffet(e).some((o) => o.forme === 'leurre' && trompe(o, observateur, cat))));
 
-/** `victime`, que `auteur` attaque, ne le prend plus pour autre chose que son adversaire. ISS 08 l.57 ; ISS 13 l.19 */
+/** `victime`, que `auteur` attaque, ne le prend plus pour autre chose que son adversaire. ISS 08 l.57 ; ISS 13 l.21 */
 export function demasquer(victime: Combatant, auteur: Combatant): void {
   for (const e of effetsAgissants(auteur)) if (!e.repereePar?.includes(victime.id) && cachesDeLEffet(e).some((o) => o.forme === 'leurre')) e.repereePar = [...(e.repereePar ?? []), victime.id];
 }
 
 /** `observateur` aperçoit-il `cible`, la Ligne de Vue mise à part ? `comme` : son `corps`, qu'un leurre laisse voir ; un
  *  `adversaire` à viser ; ou `net`, sans le malus d'un invisible repéré. Le même camp s'aperçoit toujours. LDB 48 l.623-635 ;
- *  VDM 27 l.183 ; VDM 51 l.21-34 ; VDM 75 l.447 */
+ *  VDM 27 l.185 ; VDM 51 l.21-34 ; VDM 75 l.447 */
 export function apercoit(
   observateur: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), comme: 'corps' | 'adversaire' | 'net' = 'corps',
 ): boolean {

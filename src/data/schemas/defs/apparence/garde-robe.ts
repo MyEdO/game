@@ -42,6 +42,12 @@
  *   et sur l'étoffe d'une bannière murale (`bannieres.ts`), dans un carré de `tailleDeLEmbleme` ; `svg` est
  *   un document SVG complet, couleurs comprises, à `viewBox` carré ; `surLEcu` : son carré sur l'écu d'une faction (`Blason`).
  *
+ * - `arme` (#6442) : le dessin d'une arme sur le pion, que nomme `apparences.dessin` ; son `svg` debout, le poing à l'origine,
+ *   ce qu'elle mesure de ce poing à son bout (`longueur`) et sous lui (`mancheSousLaMain`), son `port`, où deux mains la
+ *   serrent (`poigneeADeuxMains`), et ses autres dessins : tenue d'une ou de deux mains, rangée, à la facture d'une race.
+ * - `bouclier` (#6442) : le dessin d'un bouclier au bras, que nomme `apparences.dessin` ; son `svg`, le centre à l'origine, et
+ *   l'`umbo` qu'il montre sans emblème du porteur, dessiné sinon au point `embleme`.
+ *
  * Tout `svg`, et chaque dessin de `dessins`, est un document nu : ni `<metadata>`, ni attribut `id`, ni espace de noms
  * préfixé, au repère de sa nature ou de sa partie (`refusDeSvg`, `grammaire/svg.ts`).
  *
@@ -67,10 +73,12 @@ import {
   pointsSchema,
   cacheDuCorpsSchema,
   humeurSchema,
+  poigneeADeuxMainsSchema,
+  portDArmeSchema,
   priseEnMainSchema,
   surLEcuSchema,
 } from '../../grammaire/figurine';
-import { autreAllureSchema } from './raceAppearance';
+import { autreAllureSchema, factureSchema } from './raceAppearance';
 import type { IdsParEspace } from '../../_ids.generated';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { REPERES, refusDeSvg, type Repere } from '../../grammaire/svg';
@@ -90,6 +98,8 @@ const LIBELLES_DE_KIND = {
   embleme: 'Emblème',
   corps: 'Corps',
   'corps-de-race': 'Corps de race',
+  arme: 'Arme',
+  bouclier: 'Bouclier',
 } as const;
 
 /** Catégories d'une pièce. */
@@ -122,6 +132,8 @@ const chargeParDiscriminant = {
   embleme: ['svg', 'surLEcu'],
   corps: ['svg', 'pointDeTete', 'sommet', 'montee'],
   'corps-de-race': ['dessins', 'flancs', 'manches', 'mains', 'griffes', 'piedsNus'],
+  arme: ['svg', 'port', 'longueur', 'mancheSousLaMain', 'poigneeADeuxMains', 'dUneMain', 'svgAUneMain', 'svgADeuxMains', 'svgAuFourreau', 'factures'],
+  bouclier: ['svg', 'umbo', 'points', 'tailleDeLEmbleme', 'empoigne'],
 } as const satisfies Record<Kind, readonly string[]>;
 
 /** Clés EXIGÉES d'un `kind` qui n'exige pas toute sa charge (`espace.requisesParDiscriminant`) ; le reste de sa charge
@@ -136,6 +148,8 @@ const requisesParDiscriminant = {
   piece: ['categorie', 'rang'],
   variante: ['piece'],
   'corps-de-race': ['dessins', 'flancs'],
+  arme: ['svg', 'port', 'longueur'],
+  bouclier: ['svg', 'umbo', 'points', 'tailleDeLEmbleme'],
 } as const satisfies { readonly [K in keyof typeof chargeParDiscriminant]?: readonly (typeof chargeParDiscriminant)[K][number][] };
 
 /** Une nature de ligne. */
@@ -151,10 +165,10 @@ type HorsCoiffure = { kind: Exclude<Kind, 'coiffure'> };
 const idLu = (ligne: unknown): string => String(estObjet(ligne) ? ligne.id : ligne);
 
 /** Une nature de ligne qui porte un dessin `svg`, chacune à son repère (`refusDeSvg`). */
-type NatureDessinee = 'embleme' | 'corps' | 'tete' | 'coiffure';
+type NatureDessinee = 'embleme' | 'corps' | 'tete' | 'coiffure' | 'arme' | 'bouclier';
 
 /** Le repère du dessin de chaque nature dessinée. */
-const REPERE_DE_LA_NATURE: Readonly<Record<NatureDessinee, Repere>> = { embleme: 'embleme', corps: 'figurine', tete: 'tete', coiffure: 'coiffure' };
+const REPERE_DE_LA_NATURE: Readonly<Record<NatureDessinee, Repere>> = { embleme: 'embleme', corps: 'figurine', tete: 'tete', coiffure: 'coiffure', arme: 'arme', bouclier: 'bouclier' };
 
 /** Les parties du corps que couvre le dessin d'une pièce, et le repère de chacune : la tête à celui de la coiffure, les
  *  autres à celui de la figurine, sur le corps debout étalon (#6455). */
@@ -170,7 +184,7 @@ const NOM_DU_SOMMET = { tete: 'la tête', coiffure: 'la coiffure', piece: 'la pi
 const partieDuCorpsSchema = enumNomme({ ...LIBELLES_DU_TRONC, tete: 'Tête', main: 'Main libre', monture: 'Monture' } satisfies Record<PartieDuCorps, string>);
 
 /** Le nom d'une nature dessinée dans un message de refus. */
-const NOM_DE_LA_NATURE: Readonly<Record<NatureDessinee, string>> = { embleme: 'l’emblème', corps: 'le corps', tete: 'la tête', coiffure: 'la coiffure' };
+const NOM_DE_LA_NATURE: Readonly<Record<NatureDessinee, string>> = { embleme: 'l’emblème', corps: 'le corps', tete: 'la tête', coiffure: 'la coiffure', arme: 'l’arme', bouclier: 'le bouclier' };
 const DESSINEES: ReadonlySet<string> = new Set(Object.keys(NOM_DE_LA_NATURE));
 
 /** Par pièce portée, l'apparence qu'elle prend : une de ses variantes de la garde-robe (#3446) ; absente, la pièce
@@ -191,6 +205,13 @@ export function varierSesPieces(
       ctx.addIssue({ code: 'custom', path: [...chemin, 'variantesPieces', piece], message: `« ${variante!.id} » est une variante de « ${de} », pas de « ${piece} ».` });
   }
 }
+
+/** Les dessins d'une arme à la facture d'une race : le commun, et ceux d'une ou de deux mains quand ils en diffèrent. */
+const dessinDeFactureSchema = nommerChamps(z.strictObject({ svg: z.string(), svgAUneMain: z.string().optional(), svgADeuxMains: z.string().optional() }), {
+  svg: { label: 'Dessin', hint: 'Le dessin de l’arme à cette facture, dans le cadre d’une arme' },
+  svgAUneMain: { label: 'Dessin à une main', hint: 'Son dessin tenue d’une seule main ; absent, le même' },
+  svgADeuxMains: { label: 'Dessin à deux mains', hint: 'Son dessin tenue des deux mains ; absent, le même' },
+});
 
 /** Ce qu'un ensemble habille : un objet, ou une tenue de la sous-liste `tenue` de cette garde-robe (#3116, #3456). */
 const habilleSchema = refTypee(enumNomme({ trapping: 'Objet', tenue: 'Tenue' }), { tenue: { type: 'gardeRobe', sousListe: 'tenue' } });
@@ -271,9 +292,20 @@ const doc = document(
     griffes: z.literal(true).optional(),
     piedsNus: z.literal(true).optional(),
     parDefaut: z.literal(true).optional(),
+    port: portDArmeSchema.optional(),
+    longueur: z.number().nonnegative().optional(),
+    mancheSousLaMain: z.number().positive().optional(),
+    poigneeADeuxMains: poigneeADeuxMainsSchema.optional(),
+    dUneMain: z.literal(true).optional(),
+    svgAUneMain: z.string().optional(),
+    svgADeuxMains: z.string().optional(),
+    svgAuFourreau: z.string().optional(),
+    factures: z.partialRecord(factureSchema, dessinDeFactureSchema).optional(),
+    umbo: z.string().optional(),
+    empoigne: z.literal(true).optional(),
   },
   {
-    kind: { label: 'Nature', hint: 'Tête, coiffure, tenue, emplacement d’accessoire, pièce d’habit, variante de pièce, ensemble, emblème, corps ou corps de race — les clés admises en dépendent' },
+    kind: { label: 'Nature', hint: 'Tête, coiffure, tenue, emplacement d’accessoire, pièce d’habit, variante de pièce, ensemble, emblème, corps, corps de race, arme ou bouclier — les clés admises en dépendent' },
     categorie: { label: 'Catégorie', hint: 'Vêtement, armure ou accessoire' },
     emplacement: { label: 'Emplacement', hint: 'Point d’accroche d’un accessoire ou emplacement habillé par un vêtement' },
     couvreChef: { label: 'Rôle dans le couvre-chef', hint: 'Le point principal occupe la tête. Le point d’ornement cède avec le couvre-chef de la tenue.' },
@@ -336,6 +368,17 @@ const doc = document(
     griffes: { label: 'Griffes', hint: 'Les mains du corps de race sont griffues' },
     piedsNus: { label: 'Pieds nus', hint: 'Ce peuple va pieds nus : aucune pièce qui chausse ne se dessine sur son corps' },
     parDefaut: { label: 'Par défaut', hint: 'La tenue du pion d’un humanoïde qui n’en porte aucune ; une seule tenue l’est' },
+    port: { label: 'Port', hint: 'Comment la figurine tient l’arme : ses gardes, son geste au repos et la façon dont elle la range' },
+    longueur: { label: 'Longueur', hint: 'Ce que l’arme mesure du poing qui la tient à son bout, dans le cadre de son dessin' },
+    mancheSousLaMain: { label: 'Manche sous la main', hint: 'Ce que le manche dépasse sous le poing ; absent, rien' },
+    poigneeADeuxMains: { label: 'Poignée à deux mains', hint: 'Où deux mains la serrent sous sa garde ; absente, le long de sa hampe' },
+    dUneMain: { label: 'Tenue d’une main', hint: 'L’arme se tient dressée d’une seule main, même quand elle en demande deux' },
+    svgAUneMain: { label: 'Dessin à une main', hint: 'Le dessin de l’arme tenue d’une seule main ; absent, le dessin commun' },
+    svgADeuxMains: { label: 'Dessin à deux mains', hint: 'Le dessin de l’arme tenue des deux mains ; absent, le dessin commun' },
+    svgAuFourreau: { label: 'Dessin rangé', hint: 'Le dessin de l’arme rangée, au fourreau ou lovée ; absent, le dessin commun' },
+    factures: { label: 'Factures', hint: 'Les dessins de l’arme à la facture des races qui forgent les leurs ; absente, l’ouvrage ordinaire' },
+    umbo: { label: 'Umbo', hint: 'Le dessin que montre le centre du bouclier quand son porteur n’a pas d’emblème' },
+    empoigne: { label: 'Empoigné', hint: 'La main tient le bouclier et ne tient rien d’autre ; absent, il est sanglé à l’avant-bras' },
   },
   {
     codex: { keys: ['gardeRobe'] },
@@ -399,12 +442,15 @@ const doc = document(
                     ? `garde-robe : la tête « ${e.id} » porte l’id de sa race de rendu — ${refMorte('raceAppearance', e.id)}`
                     : `garde-robe : « ${e.id} » (kind « ${e.kind} ») porte l’id d’une race de rendu (raceAppearance.json), que seule une tête porte.`,
               });
-            const dessinees = (['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace'] as const).flatMap((champ) => [e[champ]].flat().map((svg) => [champ, svg] as const));
-            for (const [champ, svg] of dessinees) {
+            const dessinees = [
+              ...(['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'svgAUneMain', 'svgADeuxMains', 'svgAuFourreau', 'umbo'] as const).flatMap((champ) => [e[champ]].flat().map((svg) => [[champ], svg] as const)),
+              ...Object.entries(estObjet(e.factures) ? e.factures : {}).flatMap(([facture, d]) => Object.entries(estObjet(d) ? d : {}).map(([champ, svg]) => [['factures', facture, champ], svg] as const)),
+            ];
+            for (const [chemin, svg] of dessinees) {
               if (!DESSINEES.has(e.kind) || typeof svg !== 'string') continue;
               const nature = e.kind as NatureDessinee;
               const refus = refusDeSvg(svg, REPERE_DE_LA_NATURE[nature]);
-              if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: `garde-robe : ${NOM_DE_LA_NATURE[nature]} « ${e.id} » ${refus}.` });
+              if (refus) ctx.addIssue({ code: 'custom', path: [...chemin], message: `garde-robe : ${NOM_DE_LA_NATURE[nature]} « ${e.id} » ${refus}.` });
             }
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.tete !== undefined)
               ctx.addIssue({ code: 'custom', path: ['dessins', 'tete'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas la tête, que dessine la tête de sa race.` });

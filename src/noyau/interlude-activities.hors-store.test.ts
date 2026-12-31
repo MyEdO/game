@@ -191,12 +191,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
+    const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 }); // id STABLE du Talent
     const pa = activiteOuverte(banc.getState())!;
     expect(pa.activityId).toBe('learn');
     expect(pa.difficulty).toBe('difficile'); // « Test Difficile (-20) »
-    expect(pa.xpCost).toBe(100);
-    const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     // Échec forcé : PX/argent dépensés en vain, +10 cumulé.
     banc.setState((s) => issueDActivite(s, { roll: 99, success: verdictFixe(false), sl: drFixe(-2) }));
@@ -244,7 +243,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     pratiquer(banc.getState, h.id, 'recherche-de-savoir');
     const pa = activiteOuverte(banc.getState())!;
-    expect(pa.difficulty, 'Complexe, un cran plus dur hors Classe Lettres (`classGate` de l’Activité)').toBe('difficile');
+    expect(pa.difficulty, 'Complexe, un cran plus dur hors Classe Lettres (`difficultyBy` de son Test)').toBe('difficile');
     const sansEtat = activiteOuverte(banc.getState())!.target;
     banc.setState({ pendingCascade: null });
     projeterLesEtats(hero(), [{ id: 'sonne', value: 3 }]);

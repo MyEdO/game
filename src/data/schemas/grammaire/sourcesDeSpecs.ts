@@ -52,7 +52,7 @@ const sourceDeCompetence = <I extends string>(id: I) => ({ univers: cleDesSpecs(
  *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1047`, #3045 ; Potions : `VDM 75 l.255` ; Remèdes : `CRB 097 l.37`, `CRB 039 l.211-215` ;
  *  Poisons : `ZI 47 l.113` ; Métiers : `LDB 69 l.5-30`, `LDB 08 l.1154`, `LDB 10 l.739`, `LDB 11 l.130` ; Arts : `LDB 10 l.68` ; Savoirs : `LDB 10 l.1057` ; Créatures visées : `ADE II 21 l.118-133` ; Créatures à dépecer : `ZI 46 l.64-118` ; Astres : `ADE II 21 l.167` ; Sorts : `VDM 74 l.5` ;
  *  Vices : `ADE II 08 l.156` ;
- *  Runes : `DPG 33 l.41`, `34 l.5-15`, `l.77` ;
+ *  Runes : `DPG 33 l.41`, `DPG 34 l.5-15`, `l.77` ;
  *  Métaux et gemmes : `DPG 34 l.289` ;
  *  Terrains d'élection : `LDB 10 l.117`, `CRB 115 l.292` ;
  *  Carrières : `LDB 10 l.568` ;

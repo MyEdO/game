@@ -122,10 +122,10 @@ const entreeDePose = (c: Combatant, fiches: PoseDeSequelle['fiches'], localisati
   entreeDeFait(c, { ...surLaLocalisation(c, localisation), fiches, valeur: fiches.length, ...(cumul ? { cumul } : {}) });
 
 /** Ce qui nomme la séquelle portée `t` : la fiche de sa pose, ou le libellé de son critique. */
-const nomDeLaPortee = (t: Trauma) => [t.traumaId ? { fiche: t.traumaId, unites: t.count ?? 1 } : { marque: t.label }] as const;
+const nomDeLaPortee = (t: Pick<Trauma, 'label' | 'traumaId' | 'count'>) => [t.traumaId ? { fiche: t.traumaId, unites: t.count ?? 1 } : { marque: t.label }] as const;
 
-/** L'entrée de la séquelle `t` de `c` guérie. LDB 18 l.220 */
-export const entreeDeGuerison = (c: Combatant, t: Trauma): EntreeDuJournal =>
+/** L'entrée de la séquelle ou de l'amputation due `t` de `c`, guérie. LDB 18 l.220 */
+export const entreeDeGuerison = (c: Combatant, t: Pick<Trauma, 'label' | 'location' | 'traumaId' | 'count'>): EntreeDuJournal =>
   entreeDeFait(c, { ...surLaLocalisation(c, t.location ?? 'corps'), fiches: nomDeLaPortee(t), valeur: -1 });
 
 /** L'entrée de l'étape `convalescence` de la séquelle `t` de `c`. LDB 18 l.202, l.220, l.229 */
@@ -133,16 +133,16 @@ const entreeDeConvalescence = (c: Combatant, t: Trauma, convalescence: EtapeDeCo
   entreeDeFait(c, { ...surLaLocalisation(c, t.location ?? 'corps'), fiches: nomDeLaPortee(t), valeur: 0, convalescence });
 
 /** Pose `recues`, à une même Localisation, sur `c` (`avecSequelles`), sauf celles qu'il ne garde jamais (op `sequelleRefusee`), et rend le fait de la pose : les séquelles qui portent
- *  leur fiche (`traumaId`), dans leur ordre ; rien si aucune n'en porte. Une marque sans fiche et une amputation en attente
- *  (`pendingAmputation`) n'en portent pas. */
+ *  leur fiche (`traumaId`), dans leur ordre ; rien si aucune n'en porte. Une marque sans fiche n'en
+ *  porte pas. */
 export function poserLesSequelles(c: Combatant, recues: readonly SequelleNeuve[], cat: Catalogue, critiqueId?: string): Applique {
   const refusees = new Set<string>(opsDuPorteur(c, 'sequelleRefusee', cat).flatMap((o) => o.traumas));
   const neuves = recues.filter((t) => !t.traumaId || !refusees.has(t.traumaId));
   if (!neuves.length) return [];
-  // CRB 038 l.76+188+202+252. Les lésions à traiter, le Test différé et la promesse de cicatrice
+  // CRB 038 l.76+188+202+252. Les lésions à traiter et la promesse de cicatrice
   // suivent la blessure. La perte définitive du membre ne retient pas la guérison.
   c.traumas = avecSequelles(c.traumas, critiqueId ? neuves.map((t) =>
-    t.needsSurgery || t.recoveryDays != null || t.joursDus || t.drCible != null || t.onHealGrant || t.pendingAmputation
+    t.needsSurgery || t.recoveryDays != null || t.joursDus || t.drCible != null || t.onHealGrant
       ? { ...t, critiqueId } : t) : neuves);
   const [tete, ...reste] = neuves.filter((t): t is SequelleNeuve & { traumaId: string } => !!t.traumaId);
   if (!tete) return [];

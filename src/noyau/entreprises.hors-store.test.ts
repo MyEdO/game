@@ -33,6 +33,7 @@
  *
  * Sortes, Activités, table des impayés, règle du choix du créancier et héros DÉCLARÉS par la suite.
  */
+import { prendLesRevenus } from '../engine/effetsDActivite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -304,7 +305,7 @@ const interetsAuJournal = (banc: Banc) => garanti(JOURNAUX.get(banc), 'journal',
 const rentier = (niveau = 1, ragot = 0): Partial<Combatant> => ({ career: RENTIER, careerLevel: niveau, skills: [{ id: 'ragot', advances: ragot, characteristic: 'sociabilite' }] });
 /** Le meneur fonde l'Entreprise à Sources à tout son coût, sans dette. */
 const fonderSourcee = (banc: Banc, id = MENEUR) => pratiquer(banc.getState, id, FONDER, { batiment: sorte(SOURCEE), apports: [[id, N1.cout]] });
-const revenus = (banc: Banc, id = MENEUR) => activiteDuVerbe(banc.getState().party.find((h) => h.id === id)!, 'income', banc.getState().catalogue)!.id;
+const revenus = (banc: Banc, id = MENEUR) => activiteDuVerbe(banc.getState().party.find((h) => h.id === id)!, prendLesRevenus, banc.getState().catalogue)!.id;
 /** Le héros `id` prend ses Revenus par la Source `sourceId` (sa carrière sans elle), son jet tombé à 05 ; rend la
  *  Compétence du Test et son état d'interlude. */
 function gagner(banc: Banc, sourceId?: string, id = MENEUR) {
@@ -1025,7 +1026,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
   /** L'associé fonde seul une Bande, à tout son coût. */
   const fonderLaBande = (banc: Banc) => pratiquer(banc.getState, ASSOCIE, FONDER, { batiment: sorte(BANDE), apports: [[ASSOCIE, 1200]] });
 
-  it('une suite de l’interlude suivant se joue une fois, à son ouverture, après le régional et avant l’Événement du premier héros (11 l.27)', () => {
+  it('une suite de l’interlude suivant se joue une fois, à son ouverture, après le régional et avant l’Événement du premier héros (ADE3 11 l.27)', () => {
     const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
     fonderSourcee(banc);
     clore(banc);
@@ -1063,7 +1064,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     ]);
   });
 
-  it('le mécène (18 l.31) : aucun d10 sur son propre tirage, un seul ensuite, AE2 deux fois donne une suite ; 3-7 la garde, 1-2 la lève', () => {
+  it('le mécène (ADE3 18 l.31) : aucun d10 sur son propre tirage, un seul ensuite, AE2 deux fois donne une suite ; 3-7 la garde, 1-2 la lève', () => {
     const banc = monter({ meneur: N1.cout, associe: 2400 }, [], { meneur: rentier() });
     fonderSourcee(banc);
     fonderLaBande(banc);
@@ -1082,7 +1083,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     ]);
   });
 
-  it('le mécène généreux (8-10) double le travail par une Source jusqu’à la fin de l’aventure, contre une Faveur Mineure (M32, 18 l.31)', () => {
+  it('le mécène généreux (8-10) double le travail par une Source jusqu’à la fin de l’aventure, contre une Faveur Mineure (M32, ADE3 18 l.31)', () => {
     const gainAuTravail = (jet: number) => {
       const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
       fonderSourcee(banc);
@@ -1114,7 +1115,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     ]);
   });
 
-  it('la charité ignore la ligne de Statut négative d’un Test social jusqu’à l’interlude suivant (17 l.33)', () => {
+  it('la charité ignore la ligne de Statut négative d’un Test social jusqu’à l’interlude suivant (ADE3 17 l.33)', () => {
     const ligne = (charite: boolean) => {
       const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
       fonder(banc, [[MENEUR, N1.cout]]);
@@ -1137,7 +1138,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     expect([ligne(false), ligne(true)]).toEqual([[-10, -10], [0, -10]]);
   });
 
-  it('une Source du niveau suivant pour le seul tireur, purgée à la clôture ; une Source fixe pour tous, à son libellé, purgée à l’aventure (17 l.37 ; 14 l.37)', () => {
+  it('une Source du niveau suivant pour le seul tireur, purgée à la clôture ; une Source fixe pour tous, à son libellé, purgée à l’aventure (ADE3 17 l.37 ; ADE3 14 l.37)', () => {
     const banc = monter({ meneur: N1.cout, associe: N1.cout }, [], { meneur: rentier() });
     fonderAPlusieurs(banc);
     clore(banc);
@@ -1156,7 +1157,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     ]);
   });
 
-  it('`uneFois` : une seule prise par une Source de l’Entreprise ; `toutes` : les autres Activités refusées (12 l.39 ; 11 l.29)', () => {
+  it('`uneFois` : une seule prise par une Source de l’Entreprise ; `toutes` : les autres Activités refusées (ADE3 12 l.39 ; ADE3 11 l.29)', () => {
     const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
     fonderSourcee(banc);
     clore(banc);
@@ -1189,7 +1190,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     expect([exigence(3), exigence(1)]).toEqual([[true, 0, []], [false, 1, ['revenusObliges', 'activiteOfferte']]]);
   });
 
-  it('Exténué au début de la prochaine aventure : rien pendant l’interlude, posé à sa clôture (12 l.35)', () => {
+  it('Exténué au début de la prochaine aventure : rien pendant l’interlude, posé à sa clôture (ADE3 12 l.35)', () => {
     const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
     fonderSourcee(banc);
     clore(banc);
@@ -1199,7 +1200,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     expect([pendant, hasCondition(meneur(banc), 'extenue')]).toEqual([false, true]);
   });
 
-  it('la Faveur rabaissée (16 l.31) : importante → majeure, mineure acquittée, au choix entre deux, et celle d’un co-investisseur au créancier', () => {
+  it('la Faveur rabaissée (ADE3 16 l.31) : importante → majeure, mineure acquittée, au choix entre deux, et celle d’un co-investisseur au créancier', () => {
     const rabaisser = (dues: [string, 'mineure' | 'majeure' | 'importante', string][], choix?: number) => {
       const banc = monter({ meneur: N1.cout, associe: N1.cout });
       pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, N1.minimum], [ASSOCIE, N1.minimum]], creancier: PRETEUR });
@@ -1220,7 +1221,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
     ]);
   });
 
-  it('les exclusions de la Bande (12 l.53-57) : sa rangée gardée joue l’Événement alternatif 1 de sa sorte ; une autre sorte, l’effet de la rangée', () => {
+  it('les exclusions de la Bande (ADE3 12 l.53-57) : sa rangée gardée joue l’Événement alternatif 1 de sa sorte ; une autre sorte, l’effet de la rangée', () => {
     const garde = (id: string) => {
       const banc = monter({ meneur: 2400 });
       fonder(banc, [[MENEUR, N1.cout]], id);

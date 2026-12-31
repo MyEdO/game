@@ -374,7 +374,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const test = pc.participants[pc.cursor];
     expect(test).toMatchObject({ kind: 'testDeclenche', actorId: H.id, difficulty: 'intermediaire', rollLabel: 'Résistance' });
     expect(testOuvert(s)).toBeNull();
-    expect(s.party[0].traumas?.some((t) => t.pendingAmputation)).toBe(false);
+    expect(s.party[0].amputationsDues).toBeUndefined();
     expect(s.party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toBeUndefined();
     lancerLEtape(banc, test.id, 99);
     const suite = banc.getState().pendingCascade!;

@@ -4,7 +4,7 @@
  * humain QUELCONQUE tient ce porteur »). Évaluées chez l'HÔTE pour le héros d'un invité, elles
  * dégradaient ce héros en automate :
  *  — défense d'une manœuvre de ZONE (Souffle, LDB 85) : les effets subis en silence, sans défense ;
- *  — balayage d'un héros (LDB 14 l.9 / 85 l.362) : ni fenêtre ici, ni `autoCleave` (gaté `aiDriven`) ;
+ *  — balayage d'un héros (LDB 14 l.9 / LDB 85 l.362) : ni fenêtre ici, ni `autoCleave` (gaté `aiDriven`) ;
  *  — fuite (LDB 15 l.59-68) : le flux résolu HEADLESS alors que le fuyard porte son propre cycle.
  * En SOLO les deux prédicats coïncident : ces régressions y sont INVISIBLES — d'où le harnais à deux
  * sièges.

@@ -388,6 +388,19 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(hasard(etat(CAT_5E, [t, c, tiers]), t, c, 60).eligibles, 'raté sans le Désavantage aussi : aucun dévié').toEqual([]);
   });
 
+  it('le tir dévié ne garde pas sur sa ligne la Peur du visé (LDB 21 l.27 ; LDB 14 l.114)', () => {
+    ouvrirLeBanc({ catalogue: CAT_4E });
+    const t = mk('t', 5, { camp: 'groupe', weapons: [ARC], psychState: [{ type: 'peur', sourceId: 'c', indice: 2, calmeDR: 0 }] });
+    t.characteristics = { ...t.characteristics, 'capacite-de-tir': 50 };
+    const get = etat(CAT_4E, [t, mk('c', 9, { engagedWith: ['allie'] }), mk('allie', 10, { camp: 'groupe', engagedWith: ['c'] })]);
+    const c = get().battle!.combatants[1];
+    const peurs = (d: { modsDR?: { label: string }[] } | undefined) => d?.modsDR?.filter((l) => l.label === 'Peur').length ?? 0;
+    const franc = tirer(get, t, c, 100).res;
+    const [de, perdue] = [franc.attackerDetail!.target + 1, franc.defenderDetail && franc.defenderDetail.target - 10];
+    const { eligibles, touche } = hasard(get, t, c, de, false, perdue);
+    expect([eligibles, peurs(tirer(get, t, c, de, false, perdue).res.attackerDetail), peurs(touche?.attackerDetail)]).toEqual([['allie'], 1, 0]);
+  });
+
   it('au 4e, seul le Test que le −20 fait échouer dévie : ni la touche, ni le Test réussi qu’une défense écarte, ni l’échec de toute façon (LDB 14 l.114 ; LDB 12 l.25-28)', () => {
     ouvrirLeBanc({ catalogue: CAT_4E });
     const melee = (ct: number) => {

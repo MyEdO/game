@@ -3,16 +3,13 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyCriticalToTarget } from './combat/critique';
 import { openAttackCascade } from './combat/attaque';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { resolveCritique } from '../engine/critical';
-import { lancerDuTableau } from '../engine/critical.testkit';
 import { ELAN_NUL } from '../engine/elan';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant } from '../engine/types';
-import type { RNG } from '../engine/dice';
-import { desEnSuite } from '../engine/dice.testkit';
 import { emptyScene } from './monde/scene';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
@@ -23,27 +20,53 @@ import { texteRedige } from '../hote/journal.testkit';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { codexLookupById } from './codex/registry';
 import { fixtureText } from '../i18n/fixtureText';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST, SOURCE_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+type TableDeCritiques = NonNullable<LivreDeTest['criticals.json']>[number];
+/** Le tableau des Critiques de `localisation`, d'une seule rangée, `id`, aux ops `ops`. */
+const tableau = (localisation: TableDeCritiques['localisation'], id: string, ops: TableDeCritiques['entries'][number]['ops']): TableDeCritiques => ({
+  id: `criticals-ldb-${localisation}`, type: 'criticals', jeu: 'ldb', localisation, label: `Critiques de test — ${localisation}`, source: SOURCE_DE_TEST, die: { n: 1, sides: 100 },
+  entries: [{ id, label: id, min: 1, max: 100, desc: `Prose de ${id}.`, source: SOURCE_DE_TEST, ops }],
+});
+const MASSUE = { ...MAINS_NUES_DE_TEST, id: 'massue-de-test', label: 'Massue de test', accord: 'feminin', unarmed: undefined, damage: { plusBF: true, flat: 4 } } as const;
+const UN_D10 = { dice: { n: 1, sides: 10 } } as const;
+const base = catalogueDuBanc();
+/** Le livre du jeu, les tableaux des Critiques remplacés par ceux de la suite, et l'arme qu'elle déclare. */
+const CAT = catalogueDeTest({
+  ...livreDe(base),
+  'trappings.json': [...base['trappings.json'], MASSUE],
+  'criticals.json': [
+    tableau('bras', 'bras-engourdi-de-test', [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }, { op: 'disarm' }]),
+    tableau('tete', 'crane-ebranle-de-test', [
+      { op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true },
+      { op: 'condition', id: { id: 'assourdi' }, value: 1 },
+      { op: 'condition', id: { id: 'hemorragique' }, value: 2 },
+      { op: 'condition', id: { id: 'sonne' }, value: UN_D10 },
+      { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { times: { of: UN_D10, facteur: 24 } } },
+    ]),
+  ],
+});
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 /** Les lignes de la fenêtre de l'étape courante, et la prose de la rangée du Critique `crit` au Codex. */
 const lignesDeLaFenetre = (b: Banc): string[] => zonesDeLEtat(b.getState())['fenetre.corps'].flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
 const pucesDeLaFenetre = (b: Banc): [string, string | null][] => zonesDeLEtat(b.getState())['fenetre.corps'].flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur] as [string, string | null]] : []));
-const proseDe = (crit: ReturnType<typeof resolveCritique>) => codexLookupById(crit.critique.rangee.category, crit.critique.rangee.id)?.desc;
+const proseDe = (crit: ReturnType<typeof resolveCritique>) => codexLookupById(crit.critique.rangee.category, crit.critique.rangee.id, bibliothequeDe(CAT), CAT)?.desc;
 
-const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (over: Partial<Combatant>): Combatant =>
   (combattantDeTest({ id: 't', label: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], advantage: ELAN_NUL, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }));
 
 // LDB 18 l.107
 describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalToTarget)', () => {
-  it('statbloc touché en brasD par « Choc au bras » : le journal nomme l’arme lâchée, qui a quitté ses mains', () => {
+  it('statbloc touché en brasD par un Critique qui désarme : le journal nomme l’arme lâchée, qui a quitté ses mains', () => {
     seedBattleRng(1);
     const gobelin = mk({ id: 'g', label: 'Gobelin', weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never });
-    const crit = resolveCritique('ldb', gobelin, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(5)), overkill: 0 });
-    expect(crit.critique.rangee.id).toBe('choc-au-bras');
+    const crit = resolveCritique('ldb', gobelin, 'brasD', { forcedRoll: 1 }, CAT);
+    expect(crit.critique.rangee.id).toBe('bras-engourdi-de-test');
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(gobelin, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     expect(log.filter((l) => l.rattache).map(donneeDe), 'le fait nomme l’arme à sa naissance, que le statbloc n’a plus').toContainEqual(
@@ -54,31 +77,31 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
 
   it('héros : la fenêtre porte l’arme lâchée en puce, nommée, et le journal la dit une fois', () => {
     seedBattleRng(1);
-    const heros = mk({ id: 'h', label: 'Héros', camp: 'groupe', items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'w1', equipped: true }], loadouts: [{ id: 'l1', main: 'w1' }] as never, activeLoadoutId: 'l1', pos: { x: 0, y: 0 } });
+    const heros = mk({ id: 'h', label: 'Héros', camp: 'groupe', items: [{ ...itemFromTrappingById(MASSUE.id, idsDeTest, undefined, undefined, CAT)!, uid: 'w1', equipped: true }], loadouts: [{ id: 'l1', main: 'w1' }] as never, activeLoadoutId: 'l1', pos: { x: 0, y: 0 } });
     banc.setState({ scene: emptyScene('scene-test'), party: [heros] });
-    recomputeLoadout(heros);
-    const crit = resolveCritique('ldb', heros, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(5)), overkill: 0 });
+    recomputeLoadout(heros, CAT);
+    const crit = resolveCritique('ldb', heros, 'brasD', { forcedRoll: 1 }, CAT);
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(heros, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     const c = banc.getState().pendingCascade!;
     const etape = c.participants[c.participants.length - 1];
-    const lachee = { genre: 'objet', cible: 'h', camp: 'groupe', objet: { id: 'arme-simple', nom: 'Arme simple' }, valeur: 0, issue: 'lachee' };
+    const lachee = { genre: 'objet', cible: 'h', camp: 'groupe', objet: { id: MASSUE.id, nom: MASSUE.label }, valeur: 0, issue: 'lachee' };
     expect(etape.faits, 'la localisation par son id, les Blessures de la ligne, puis l’arme lâchée').toEqual([
       { genre: 'localisation', cible: 'h', camp: 'groupe', valeur: 'brasD' },
       { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' },
       lachee,
     ]);
-    expect(pucesDeLaFenetre(banc), 'l’arme lâchée en puce, à son nom').toContainEqual(['Arme simple', 'hors des mains']);
+    expect(pucesDeLaFenetre(banc), 'l’arme lâchée en puce, à son nom').toContainEqual([MASSUE.label, 'hors des mains']);
     expect(lignesDeLaFenetre(banc), 'la prose de la rangée, aucune ligne qui répète une puce').toEqual([proseDe(crit)]);
     expect(log.filter((l) => l.rattache).map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, lachee]);
   });
 
   // LDB 18 l.74
-  it('État à valeur TIRÉE (Commotion cérébrale, Sonné 1d10) : chaque fenêtre porte ses faits, le Sonné à la valeur de son dé', () => {
+  it('État à valeur TIRÉE (Sonné 1d10) : chaque fenêtre porte ses faits, le Sonné à la valeur de son dé', () => {
     const heros = mk({ id: 'h', label: 'Héros', camp: 'groupe', wounds: blessuresDeBase(12) });
     banc.setState({ party: [heros] });
-    const crit = resolveCritique('ldb', heros, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', seq(78)), overkill: 0 });
-    expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
+    const crit = resolveCritique('ldb', heros, 'tete', { forcedRoll: 1 }, CAT);
+    expect(crit.critique.rangee.id).toBe('crane-ebranle-de-test');
     applyCriticalToTarget(heros, 'tete', 0, [], banc.setState, { prerolled: crit, get: banc.getState });
     const etatsDe = (e: CascadeStep) => e.faits?.flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []));
     const [critique] = banc.getState().pendingCascade!.participants;

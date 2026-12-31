@@ -91,9 +91,11 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
 import {
   apporterDuFret,
+  refusDuFretApporte,
   defricher,
   echangerDuRavitaillement,
   jungleQuiAvance,
+  lieuDuFret,
   poserAuLieu,
   refusDeLEtatDuLieu,
 } from './etatsDesLieux';
@@ -153,7 +155,8 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
-        : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s, porteurDuFlow(s, porteurId)?.compagnie)
+        : estOpDuFretDuLieu(o) ? refusDuFretApporte(s, o.lieu?.id ?? lieuDuFret(s, porteurDuFlow(s, porteurId)?.compagnie))
+          : estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s, porteurDuFlow(s, porteurId)?.compagnie)
           : estOpDesAmbitions(o) ? refusDeLOpDesAmbitions(o, s, porteurId)
             : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
               : o.op === 'marquer' && porteurId !== undefined ? refusDeMarquer(s, o, porteurId) : null);
@@ -174,7 +177,7 @@ export interface ContexteDuMonde {
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
-  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.256 */
+  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.262 */
   surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
   cuvee?: PorteurDuFlow['cuvee'];
@@ -221,7 +224,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), ctx.des));
   }
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
-  if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))), compagnieDuPorteur(get, ctx));
+  if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))), o.lieu?.id ?? lieuDuFret(get(), compagnieDuPorteur(get, ctx)));
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n, compagnieDuPorteur(get, ctx));
   if (estOpDesLotsIllicites(o)) return statuerSurLesLotsIllicites(get, set, o, sourceDuLot({ label: ctx.label }));
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);

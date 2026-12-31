@@ -3,29 +3,41 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
 import { reveiller, type CauseDeReveil } from './reveil';
-import { COND, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
+import { removeActiveEffects } from '../../engine/conditions';
+import { isMagicallyAsleep } from '../../engine/sommeil';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../../engine/ops';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { AttackResult } from '../../engine/combat';
 import { faitsDe, type Applique } from '../../engine/faits';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /** Le sommeil d'un Sort dont le dormeur sursaute, ou celui d'une drogue dont le livre ne le dit pas (LDB 72 l.18). */
-const sommeil = (sursaute: boolean): Partial<Combatant> => ({
-  activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 3 }, effects: sursaute
-    ? [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'inconscient' }, value: 1 }] } } }] : [] }] as never,
-});
+const sommeil = (sursaute: boolean): GameOp[] => endormi(sursaute
+  ? [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'inconscient' }, value: 1 }] } } }] : []);
+const endormi = (effects: unknown[]): GameOp[] => [
+  { op: 'condition', id: { id: 'inconscient' }, carried: true },
+  ...(effects.length ? [{ op: 'effetsDeclenches', effects }] : []),
+] as GameOp[];
+const SOURCE = { kind: 'sort', id: 'sommeil-de-fixture' } as const;
 
 /**
  * Réveil d'un dormeur MAGIQUE à l'attaque (« bruits/bousculade la réveillent », sort Sommeil) — jadis un op
  * `narrative` « arbitrage MJ », MÉCANISÉ (le MJ, c'est le moteur). Une cible qui dort EST Inconsciente,
- * mais on la distingue d'un KO à 0 PB par la DURÉE de son Inconscient + des PB > 0 : la première se RÉVEILLE
+ * mais on la distingue d'un KO à 0 PB par l'effet qui porte son Inconscient + des PB > 0 : la première se RÉVEILLE
  * quand on l'attaque (pas de coup de grâce) si son sommeil le dit, la seconde reste un Inconscient achevable (LDB 16 l.113).
  */
-const mk = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
-  id: 's', label: 'Dormeur', camp: 'groupe', conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
+const mk = (over: Partial<Combatant> = {}, ops: GameOp[] = sommeil(true)): Combatant => {
+  const c = eveille(over);
+  applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, source: SOURCE, label: 'Sommeil', catalogue: catalogueDuProcessus() });
+  return c;
+};
+const eveille = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+  id: 's', label: 'Dormeur', camp: 'groupe', conditions: [],
   wounds: blessuresDeBase(12), traits: [], weapons: [], advantage: elanFixe(0),
-  characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [], talents: [], ...sommeil(true),
+  characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [], talents: [],
   ...over,
 }));
 
@@ -43,14 +55,13 @@ const run = (attacker: Combatant, target: Combatant, autoKill = true): AttackRes
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('isMagicallyAsleep — dormeur ≠ KO', () => {
-  it('Inconscient À DURÉE + PB > 0 = endormi magiquement', () => {
+  it('Inconscient PORTÉ par un effet qui dit son réveil + PB > 0 = endormi magiquement', () => {
     expect(isMagicallyAsleep(mk())).toBe(true);
-    expect(isMagicallyAsleep(mk({ conditions: [{ id: 'inconscient', value: 1, minutesADater: 180 }] })), 'durée posée sans l’heure').toBe(true);
   });
-  it('Inconscient SANS durée (KO au combat) = PAS endormi', () => {
-    expect(isMagicallyAsleep(mk({ conditions: [{ id: 'inconscient', value: 1 }] as never }))).toBe(false);
+  it('Inconscient subi d’ailleurs, à durée ou non = PAS endormi', () => {
+    for (const x of [{}, { roundsLeft: 3 }]) expect(isMagicallyAsleep(eveille({ conditions: [{ id: 'inconscient', value: 1, ...x }] as never }))).toBe(false);
   });
-  it('Inconscient à durée mais 0 PB (mourant) = PAS endormi', () => {
+  it('Inconscient porté mais 0 PB (mourant) = PAS endormi', () => {
     expect(isMagicallyAsleep(mk({ wounds: blessuresDeBase(12, 0) }))).toBe(false);
   });
 });
@@ -66,7 +77,7 @@ describe('wake-sleeper (modifier de touche)', () => {
   });
 
   it('une attaque ne tire pas de son Inconscient celui que rien ne dit réveillable : le coup de grâce tient', () => {
-    const target = mk(sommeil(false));
+    const target = mk({}, sommeil(false));
     const res = run(foe(), target);
     expect([target.conditions.some((c) => c.id === 'inconscient'), res.autoKill, res.incidents]).toEqual([true, true, undefined]);
   });
@@ -85,20 +96,20 @@ describe('wake-sleeper (modifier de touche)', () => {
 
   it('le retrait de l’Inconscient de sommeil laisse le réveillé À Terre et Exténué (LDB 16 l.119)', () => {
     const target = mk();
-    retirerLEtat(target, COND.inconscient, 1, catalogueDuProcessus());
+    removeActiveEffects(target, (e) => !!e.passive, [], catalogueDuProcessus());
     expect(target.conditions.map((c) => c.id).sort()).toEqual(['a-terre', 'extenue']);
   });
 });
 
 describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.275)', () => {
   const dort = (c: Combatant): boolean => c.conditions.some((x) => x.id === 'inconscient');
-  const apres = (over: Partial<Combatant>, cause: CauseDeReveil): boolean => {
-    const c = mk(over);
+  const apres = (ops: GameOp[], cause: CauseDeReveil, over: Partial<Combatant> = {}): boolean => {
+    const c = mk(over, ops);
     banc.setState({ battle: { combatants: [c], order: [c.id], turn: 0, round: 1, log: [], over: null } as never });
     reveiller(banc.getState, banc.setState, c, cause);
     return dort(c);
   };
-  const attaque: CauseDeReveil = { par: 'attaque', auteur: mk({ id: 'a', camp: 'ennemis', conditions: [] }) };
+  const attaque: CauseDeReveil = { par: 'attaque', auteur: eveille({ id: 'a', camp: 'ennemis' }) };
 
   it('le dormeur qui sursaute s’éveille au bruit, au contact et au coup', () => {
     expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(sommeil(true), c))).toEqual([false, false, false]);
@@ -107,11 +118,11 @@ describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.275)', () => {
     expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(sommeil(false), c))).toEqual([true, true, true]);
   });
   it('celle dont le livre dit ce que coûte le réveil forcé cède au coup (MSRC 10 l.157)', () => {
-    const coute: Partial<Combatant> = { activeEffects: [{ label: 'Drogue', bonus: 0, duration: { scale: 'rounds', left: 3 }, effects: [{ trigger: 'onReveilDuDormeur', on: 'soi', flow: { kind: 'sequence', etapes: [] } }] }] as never };
+    const coute = endormi([{ trigger: 'onReveilDuDormeur', on: 'soi', flow: { kind: 'sequence', etapes: [] } }]);
     expect([{ par: 'bruit' } as const, attaque].map((c) => apres(coute, c))).toEqual([true, false]);
   });
   it('l’Inconscient à 0 Blessure ne se réveille pas : LDB 16 l.113', () => {
-    const mourant = { ...sommeil(true), wounds: blessuresDeBase(12, 0) };
-    expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(mourant, c))).toEqual([true, true, true]);
+    const mourant = { wounds: blessuresDeBase(12, 0) };
+    expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(sommeil(true), c, mourant))).toEqual([true, true, true]);
   });
 });

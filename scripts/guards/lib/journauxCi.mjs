@@ -48,7 +48,7 @@ function apercuDesEtapes(etapes, journal) {
   return [...etapes].sort((a, b) => a.number - b.number).map(({ name, number }) => [name, journal.get(number)])
 }
 
-function entreesDuJob(job, journal, { echecsSeuls, estRouge, debutEssai }) {
+function entreesDuJob(job, journal, { echecsSeuls, estRouge, debutEssai, manquantsAdmis }) {
   const execution = job.steps.filter((step) => step.conclusion !== 'skipped')
   const etapes = echecsSeuls ? execution.filter((step) => estRouge(step.conclusion)) : execution
   const regroupement = journal.get(null)
@@ -59,18 +59,19 @@ function entreesDuJob(job, journal, { echecsSeuls, estRouge, debutEssai }) {
 
   const herite = Date.parse(job.startedAt) < debutEssai && Date.parse(job.completedAt) < debutEssai
   const sansExecution = !job.steps.length && ['skipped', 'cancelled'].includes(job.conclusion)
-  if (!echecsSeuls && (sansExecution || herite)) return []
+  if (!echecsSeuls && (sansExecution || herite || manquantsAdmis)) return []
   throw new Error(`journal absent ou incomplet pour le job « ${job.name} »`)
 }
 
-/** Projette l'archive REST d'un essai dans le format commun job, étape et ligne. */
-export function projeterJournal(archive, jobs, { echecsSeuls, estRouge, debutEssai, borne = BORNE_JOURNAL }) {
+/** Projette l'archive REST d'un essai dans le format commun job, étape et ligne. Sous `manquantsAdmis`, un job dont la machine
+ *  n'a rendu aucun journal n'y a pas de ligne ; sinon il lève. */
+export function projeterJournal(archive, jobs, { echecsSeuls, estRouge, debutEssai, manquantsAdmis = false, borne = BORNE_JOURNAL }) {
   if (!Buffer.isBuffer(archive) || archive.byteLength < 22) throw new Error('archive ZIP illisible')
   const { unzipSync } = require('fflate')
   const noms = nomsDesJobs(jobs)
   const selection = new Set(echecsSeuls ? jobs.filter((job) => estRouge(job.conclusion)) : jobs)
   const journaux = indexerJournaux(archive, noms, selection, unzipSync)
-  const entrees = [...selection].flatMap((job) => entreesDuJob(job, journaux.get(job), { echecsSeuls, estRouge, debutEssai })
+  const entrees = [...selection].flatMap((job) => entreesDuJob(job, journaux.get(job), { echecsSeuls, estRouge, debutEssai, manquantsAdmis })
     .map(([etape, fichier]) => ({ job: job.name, etape, ...fichier })))
   if (!echecsSeuls && !entrees.length) throw new Error('archive ZIP sans journal de job exploitable')
 

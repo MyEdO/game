@@ -17746,8 +17746,7 @@
           {
             "op": "modificateurDActivite",
             "activites": [
-              "semer-dissension-reperage",
-              "semer-dissension-emeute"
+              "semer-dissension"
             ],
             "mod": 10,
             "groupe": true
@@ -18860,15 +18859,6 @@
             "op": "grantReverseToken",
             "activite": {
               "id": "semer-dissension-5e"
-            },
-            "sens": "avantage",
-            "illimite": true,
-            "entreDeuxAventures": true
-          },
-          {
-            "op": "grantReverseToken",
-            "activite": {
-              "id": "semer-dissension-emeute-5e"
             },
             "sens": "avantage",
             "illimite": true,
@@ -20780,7 +20770,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Événements de Lustrie",
-    "maison": "Lecture consignée : sous la règle « Colonies hors du Nouveau Monde », la table vaut dans toute colonie. Une rangée qui nomme la sorte détruite reste substituable par une Fortification (Lustria 86 l.48), aucune ne l’excluant. Sous un Capitole en fonction que tient la compagnie du groupe ou une faction alliée de celle du groupe (Lustria 86 l.100), un héros par interlude peut inverser son jet ; le chef fantoche relève de la compagnie qui tient le Capitole.",
+    "maison": "Lecture consignée : sous la règle « Colonies hors du Nouveau Monde », la table vaut dans toute colonie. Une rangée qui nomme la sorte détruite reste substituable par une Fortification (Lustria 86 l.48), aucune ne l’excluant. Sous un Capitole en fonction que tient la compagnie du groupe ou une faction alliée de celle du groupe (Lustria 86 l.100), un héros par période entre deux aventures peut inverser son jet ; le chef fantoche relève de la compagnie qui tient le Capitole.",
     "source": {
       "book": "lustria",
       "page": 213,
@@ -20846,7 +20836,7 @@
             "op": "annoncerLaRuine"
           }
         ],
-        "maison": "Ruination of Cities : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48) ; la ruine annoncée tombe à l’ouverture du prochain interlude, où qu’il se tienne : toutes les structures du lieu sont détruites, ses compagnies posées et les présences de factions retirées, les héros saufs ; l’Effet de scène « Lever la ruine » l’écarte (l’aventure qui la conjure)"
+        "maison": "Ruination of Cities : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48) ; la ruine annoncée tombe à l’ouverture de la période suivante entre deux aventures, où que se tienne son interlude : toutes les structures du lieu sont détruites, ses compagnies posées, ses habitants, son tenant et les présences de factions retirés, les héros saufs ; l’Effet de scène « Lever la ruine » l’écarte (l’aventure qui la conjure)"
       },
       {
         "id": "lustrie-catastrophe-naturelle",
@@ -21347,10 +21337,8 @@
           {
             "op": "modificateurDActivite",
             "activites": [
-              "semer-dissension-reperage",
-              "semer-dissension-emeute",
-              "semer-dissension-5e",
-              "semer-dissension-emeute-5e"
+              "semer-dissension",
+              "semer-dissension-5e"
             ],
             "mod": 10,
             "groupe": true
@@ -21381,7 +21369,7 @@
             "op": "bloquerLePort"
           }
         ],
-        "maison": "Blockade : aucun navire du groupe n’appareille du lieu et la colonie n’exporte plus jusqu’au prochain interlude ; l’Effet de scène « Lever le blocus » le lève plus tôt (l’aventure qui repousse la menace)"
+        "maison": "Blockade : aucun navire du groupe n’appareille du lieu et la colonie n’exporte plus jusqu’à la prochaine période entre deux aventures ; l’Effet de scène « Lever le blocus » le lève plus tôt (l’aventure qui repousse la menace)"
       },
       {
         "id": "lustrie-guerre-au-crime",
@@ -54593,7 +54581,7 @@
             }
           ]
         },
-        "maison": "Conscience professionnelle (AA 74 l.198) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à chaque investisseur, quand son Entreprise congédie."
+        "maison": "Conscience professionnelle (AA 74 l.198) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à la prochaine période entre deux aventures ; à chaque investisseur, quand son Entreprise congédie."
       },
       {
         "id": "conscience-diligent",
@@ -96878,6 +96866,75 @@
             ]
           }
         }
+      }
+    ]
+  },
+  {
+    "id": "colere-des-cites",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Colère des cités",
+    "maison": "Table maison : la chance que ceux à qui le groupe a pris un objet condamnent sa colonie. MyEdO/game#7026",
+    "source": {
+      "book": "lustria",
+      "page": 213,
+      "note": "Lustria 87 l.15"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-colere-des-cites"
+      }
+    },
+    "tirageDuGroupe": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "regle",
+            "rule": {
+              "id": "colere-des-cites"
+            },
+            "value": true
+          },
+          {
+            "kind": "croissance",
+            "croissance": {
+              "id": "colonie"
+            }
+          },
+          {
+            "kind": "grief",
+            "lese": {
+              "id": "reseau-skink-d-hexoatl"
+            },
+            "detenu": true
+          }
+        ]
+      }
+    },
+    "entries": [
+      {
+        "id": "colere-des-cites-ruine",
+        "min": 1,
+        "max": 10,
+        "label": "Les Hommes-Lézards condamnent la colonie",
+        "ops": [
+          {
+            "op": "annoncerLaRuine"
+          }
+        ]
+      },
+      {
+        "id": "colere-des-cites-rien",
+        "min": 11,
+        "max": 100,
+        "label": "La jungle reste calme",
+        "ops": []
       }
     ]
   }

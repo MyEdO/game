@@ -72,6 +72,7 @@ import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as problemeDeVehicule } from './problemeDeVehicule';
 import { TABLES as machineEnRoute } from './machineEnRoute';
 import { TABLES as ventVariable } from './ventVariable';
+import { TABLES as corruptionDesRegions } from './corruptionDesRegions';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as noyade } from './noyade';
@@ -210,6 +211,7 @@ function assembler() {
     reparationDesStructures.appliers,
     interlude.appliers,
     intrigueFlow.appliers,
+    corruptionDesRegions.appliers,
     jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,

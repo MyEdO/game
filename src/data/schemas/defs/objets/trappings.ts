@@ -283,10 +283,10 @@ const doc = document(
     ...profilDArmeDeCatalogueSchema.shape,
     /** Effets DÉCLENCHÉS « à la touche » portés en DONNÉE (`TriggeredEffect[]`, MÊME vocabulaire que les
      *  enchantements d'arme et les traits) : Canon à flammes nain — « 2 + DR États En flammes à chaque cible
-     *  affectée » (ADE II 29 l.134). Propagé Trapping → ItemInstance → Weapon (`onHitEffects`), dispatché
+     *  affectée » (ADE II 29 l.161). Propagé Trapping → ItemInstance → Weapon (`onHitEffects`), dispatché
      *  par `fireTriggers('onHit')` sur la cible primaire ET les cibles de la zone d'Explosion. */
     onHitEffects: effetsAToucheDeCampagne.optional(),
-    /** ADE I 41 l.80 */
+    /** ADE I 41 l.82 */
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
     /** ADE I 41 l.99 */
     qualitesHorsArme: listeSansCle(z.array(qualiteDObjetRefSchema).min(1)).optional(),

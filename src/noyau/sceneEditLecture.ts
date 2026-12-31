@@ -105,6 +105,8 @@ import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '
 import { idsDe } from '../data/schemas/catalogue/ids';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { uniqueSlugId } from '../data/schemas/slug';
+import { sortesABatir } from '../engine/constructions';
 import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/objets/trappings';
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDuContexte, type FieldDesc } from './codex/editFields';
@@ -1096,13 +1098,29 @@ const champDeLEtablissement = (ent: SceneEntity, cadre: CadreDuPorteur): Chemins
 const choixDeLEtablissement = (entiere: boolean, cadre: CadreDuPorteur): readonly ChoixDuContexte[] =>
   etablissementsATenir(cadre).map((sv) => ({ valeur: entiere ? { id: sv.id } : sv.id, libelle: sv.label ?? libelleDe('lieuxServices', sv.kind.id, cadre.catalogue), refus: null }));
 
+/** Le bâtiment dont le décor `ent` fait partie, offert s'il en a un ou si son lieu se bâtit (`MapPlace.croissance`). MyEdO/game#7026 */
+const champDuBati = (ent: SceneEntity, { scene, projet: { worldMap } }: CadreDuPorteur): CheminsOfferts => (ent.batiAvec || lieuDeLaScene(worldMap, scene.id)?.croissance ? [['batiAvec']] : []);
+
+/** Les bâtiments d'un lieu qui se bâtit (`sortesABatir`), par leur identifiant à naître (`uniqueSlugId`) : de chaque sorte, ceux qu'un décor de
+ *  la scène montre déjà, et le suivant. MyEdO/game#7026 */
+function choixDuBati(entiere: boolean, { scene, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] {
+  const montres = new Set<string>(scene.entities.flatMap((e) => (e.batiAvec ? [e.batiAvec.id] : [])));
+  return sortesABatir(catalogue).flatMap(({ id: sorte, label }) => {
+    const ids: string[] = [];
+    do ids.push(uniqueSlugId(sorte, new Set(ids))); while (montres.has(ids[ids.length - 1]));
+    return ids.map((id, i) => ({ valeur: entiere ? { id } : id, libelle: i ? `${label} ${i + 1}` : label, refus: null }));
+  });
+}
+
 /** Les actions authorées d'un décor (`SceneEntity.usable`). */
 const ACTIONS_DU_DECOR = ['usable', 'actions'] as const;
 
 /** Les choix que le contexte du décor `ent` pose au chemin `chemin` de sa donnée : à son utilisable absent, puis au rang
- *  qui suit sa dernière action, l'action neuve que ses actions laissent libre (`actionNeuve`), par son identifiant ; à l'établissement qu'il affiche, ceux de son lieu (`choixDeLEtablissement`). */
+ *  qui suit sa dernière action, l'action neuve que ses actions laissent libre (`actionNeuve`), par son identifiant ; à l'établissement qu'il affiche, ceux de son lieu (`choixDeLEtablissement`) ;
+ *  au bâtiment dont il fait partie, ceux que son lieu peut porter (`choixDuBati`). */
 function choixDuDecor(ent: SceneEntity, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   if (chemin[0] === 'etablissement') return choixDeLEtablissement(chemin.length === 1, cadre);
+  if (chemin[0] === 'batiAvec') return choixDuBati(chemin.length === 1, cadre);
   const actions = ent.usable?.actions ?? [];
   const neuve = actionNeuve(actions);
   const pose = (valeur: unknown) => [{ valeur, libelle: neuve.id, refus: null }];
@@ -1543,7 +1561,7 @@ const formulairesDesRegistres = tableTotale<RegistreCreable, unknown>(Object.key
  *  (`choixDuDecor`), son assise s'écrivant à ses places ; d'un départ de héros, aucun champ. */
 const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema' | 'exclus'> } = {
   personnage: { champs: champsDuPersonnage, choix: choixDuPersonnage },
-  prop: { champs: (ent, cadre) => [['biaisDeg'], ['echelle'], ['sureleveM'], ['verrous'], ...champDeLEtablissement(ent, cadre), ACTIONS_DU_DECOR], choix: choixDuDecor },
+  prop: { champs: (ent, cadre) => [['biaisDeg'], ['echelle'], ['sureleveM'], ['verrous'], ...champDeLEtablissement(ent, cadre), ...champDuBati(ent, cadre), ACTIONS_DU_DECOR], choix: choixDuDecor },
   heroStart: { champs: () => [] },
 };
 

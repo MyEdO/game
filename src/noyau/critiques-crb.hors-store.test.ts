@@ -295,8 +295,8 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
   const porteur = () => get().battle?.combatants.find((c) => c.id === cible.id) ?? get().party[0];
   const crit = critiqueAuDe(cible, 'jambeG', 5, get().catalogue);
   crit.ops = [{ op: 'condition', id: { id: 'hemorragique' }, value: 1 }];
-  crit.traumas = [{
-    label: 'Orteil', location: 'jambeG', pendingAmputation: {
+  crit.amputationsDues = [{
+    label: 'Orteil', location: 'jambeG', flow: {
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: { authored: 'Garder son orteil.' } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
@@ -311,6 +311,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
   }];
   applyCriticalToTarget(cible, 'jambeG', 0, [], banc.setState, { get, prerolled: crit, suppressReveal: true });
   const id = cible.critiquesEnCours![0].id;
+  expect(cible.traumas ?? []).toEqual([]);
   retirerLEtat(cible, 'hemorragique', 1, cat);
   expect(cible.criticalWounds).toBe(1);
   openCombatEndCascade(get, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });

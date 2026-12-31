@@ -62,7 +62,7 @@ const catalogue = catalogueDeTest({
   'doctrines.json': doctrines,
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', citation: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', citation: 'LDB 13 l.108-110', group: 'Combat', kind: 'flag', default: true },
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
     { type: 'reglesOptionnelles', id: 'combat-cadavre-recent', label: 'Cadavre récent', citation: 'LDB 85 l.17', maison: 'fixture', group: 'Combat', kind: 'flag', default: false },
@@ -117,7 +117,7 @@ const act = (id: string): EffectSource => ({ kind: 'action', id });
 const O = (trappingId: string) => ({ id: trappingId, nom: trappingId });
 
 describe('un geste d’action du joueur : l’évènement garde son entité (C1)', () => {
-  it('Sur la Défensive : l’évènement `defensive` du geste `joue`, nommé par son action (LDB 13 l.118)', () => {
+  it('Sur la Défensive : l’évènement `defensive` du geste `joue`, nommé par son action (LDB 13 l.108-110)', () => {
     const h = combattant({ id: 'h', label: 'Hans' });
     poser(banc, [h], 'h');
     g().prendreLaDefensive();

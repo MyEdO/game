@@ -70,7 +70,7 @@ type Monde = Jeu & CatalogueDeLaPartie & Pick<MachinerieDuNoyau, 'reserverDesIds
 const clesDeLaPartie = <K extends keyof EtatDeJeu>(cles: readonly K[], f: (cle: K) => EtatDeJeu[K]): Partial<Pick<EtatDeJeu, K>> => tableTotale(cles, f) as Partial<Pick<EtatDeJeu, K>>;
 
 /** Les clés de part `partie`, à l'état initial d'une partie à la minute `minute`. PUR. */
-function clesNeuves(minute: number): Partial<EtatDeJeu> {
+export function clesNeuves(minute: number): Partial<EtatDeJeu> {
   const neuf = etatInitialDuJeu(minute);
   return clesDeLaPartie((Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie'), (cle) => neuf[cle]);
 }
@@ -154,6 +154,7 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
     ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b!, effectif: b!.effectif.filter((id) => !tus.has(id)) }])) } : {}),
     ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
     ...(lumieres.length ? { lumieres } : {}),
+    ...(battle.tirsRapides ? { tirsRapides: battle.tirsRapides.flatMap(({ id, auRang }) => (caches.has(id) ? [] : [{ id, ...(auRang ? { auRang } : {}) }])) } : {}),
   };
 }
 
@@ -477,7 +478,7 @@ function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
   const place = garanti(placeById(garanti(chez.worldMap, 'worldMap', 'carte de la partie rendue'), lieu), lieu, 'lieu de la bande');
   const auteurs = garanti(s.campaignDoc, 'campaignDoc', 'campagne du tour').scenes.filter((x) => lieuDeLaScene(carte, x.id)?.id === lieu);
   const scenes = new Set(auteurs.map((x) => x.id));
-  const instances = instancesALaSortie(chez.sceneInstances, releaseHeroSeats(chez.scene), s.catalogue);
+  const instances = instancesALaSortie(chez.sceneInstances, releaseHeroSeats(chez.scene), s.worldMap, s.catalogue);
   const entites = new Set([...auteurs.flatMap((x): readonly SceneEntity[] => x.entities), ...[s.sceneInstances, instances].flatMap((i) => [...scenes].flatMap((id) => i[id]?.entitesChangees ?? []))].map((e) => e.id));
   const echoppes = new Set((place.services ?? []).map((sv) => placeServiceMerchantId({ lieu, etablissement: sv.id })));
   const rendre = <V,>(auMonde: Record<string, V>, rendues: Record<string, V>, sienne: (cle: string) => boolean): Record<string, V> =>

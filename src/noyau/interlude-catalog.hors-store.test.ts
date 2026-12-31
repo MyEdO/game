@@ -5,7 +5,7 @@
  *  - Pénitence : ±Péché (op sinMod), Exténué DIFFÉRÉ à la clôture, Maladresse → Colère des dieux ;
  *  - Tester des objets magiques : identification (voie ACE, coexiste avec l'ADE II) + Exposition ;
  *  - Entraînement d'arme inhabituelle : `masteredWeapons` ;
- *  - Mécénat : dépôt ≥ 5 CO, retrait par Test d'Évaluation (bandes payoutPct) ;
+ *  - Mécénat : dépôt ≥ 5 CO, retrait par Test d'Évaluation (Effet `rendreLeMecenat`) ;
  *  - Recherche universitaire : mémorisation avec remise (achat immédiat).
  */
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -83,14 +83,13 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'peche')).toEqual([{ genre: 'peche', cible: hero().id, camp: 'groupe', valeur: -2, total: 1 }]);
   });
 
-  it('Pénitence — Péché expié entre l’ouverture et le jet : la réussite sans objet se dit une fois, par sa raison typée', () => {
+  it('Pénitence — Péché expié entre l’ouverture et le jet : la réussite ne descend pas sous zéro et n’annonce aucun Péché ôté', () => {
     hero().sinPoints = 1;
     pratiquer(banc.getState, hero().id, 'penitence');
     hero().sinPoints = 0;
     const avant = banc.getState().journal.length;
     forceRoll(5, true, 1);
-    expect(banc.getState().journal.slice(avant).filter((e) => e.sorte === 'sansObjet'))
-      .toEqual([{ sorte: 'sansObjet', nom: hero().label, raison: { op: 'sinMod' } }]);
+    expect(faitsDe(banc.getState().journal.slice(avant)).filter((f) => f.genre === 'peche')).toEqual([]);
     expect(hero().sinPoints).toBe(0);
   });
 
@@ -265,7 +264,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     h.skills.push({ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 } as never);
     pratiquer(banc.getState, h.id, 'identify', { itemUid: 'art1' }); // voie ADE II (Savoir Magie)
     expect(activiteOuverte(banc.getState())?.activityId).toBe('identify');
-    banc.getState().jetAnnuler('cascade');
+    forceRoll(95, false, -3);
     pratiquer(banc.getState, h.id, 'tester-objets-magiques', { itemUid: 'art1' }); // voie ACE
     expect(activiteOuverte(banc.getState())?.activityId).toBe('tester-objets-magiques');
   });

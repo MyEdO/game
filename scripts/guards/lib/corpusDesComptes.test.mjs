@@ -3,11 +3,17 @@
 // Le détecteur forgé (`POINT_D_ENTREE`) rend ses comptes sur l'image où il tourne.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { setTimeout as pause } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
+import { listerDossier } from './lister.mjs'
+import { IDENTITE_MESUREE } from '../../test/identiteMesuree.mjs'
+import { NAISSANCE_ABSENTE, estPidVivantDepuis } from './pid.mjs'
 import { gitDe } from '../../test/gitDeBanc.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
@@ -175,3 +181,29 @@ for (const { nom, collection, avant, apres, site } of [
       assert.match(verdict.texte, attendu)
     })
 }
+
+test('#6282 une porte interrompue n’abandonne aucune mesure : les deux bornes, en vol en même temps, s’arrêtent avec elle', async () => {
+  const { racine, sha } = instanceDeDepot({
+    fichiers: {
+      ...SOCLE_DU_DETECTEUR,
+      [POINT]: "import { writeFileSync } from 'node:fs'\nwriteFileSync(`${process.env.PIDS}/${process.pid}`, '')\nsetInterval(() => {}, 1000)\n",
+      'src/a.ts': 'export {}\n',
+    }, message: 'socle',
+  })
+  const pids = mkdtempSync(join(tmpdir(), 'comptes-pids-'))
+  const jusquA = async (vrai) => { for (let i = 0; i < 600 && !vrai(); i++) await pause(100); assert.ok(vrai(), 'échéance de 60 s') }
+  try {
+    writeFileSync(`${racine}/src/a.ts`, 'export const A = 1\n')
+    gitDe(racine)('add', 'src/a.ts')
+    const porte = spawn(process.execPath, [`${RACINE}node_modules/tsx/dist/cli.mjs`, `${RACINE}scripts/guards/comptes-plage.mts`, '--index', '--base', sha], {
+      cwd: racine, env: { ...envDeDepotForge(), PIDS: pids }, stdio: ['pipe', 'ignore', 'ignore'],
+    })
+    const sortie = once(porte, 'close')
+    porte.stdin.end('refs #6282\n')
+    await jusquA(() => listerDossier(pids).length === 2)
+    porte.kill('SIGTERM')
+    const [statut] = await sortie
+    assert.notEqual(statut, 0)
+    await jusquA(() => !listerDossier(pids).some((pid) => estPidVivantDepuis(Number(pid), NAISSANCE_ABSENTE, IDENTITE_MESUREE)))
+  } finally { for (const d of [racine, pids]) rmSync(d, { recursive: true, force: true }) }
+})

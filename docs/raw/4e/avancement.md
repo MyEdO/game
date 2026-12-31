@@ -503,7 +503,26 @@ Le **Pouvoir derrière le Trône** (Tome 3) propose en Annexe IV le barème de P
 > « Les Personnages reçoivent chacun 200 Points d'Expérience et 1 Point de Destin pour avoir déjoué un complot visant la chute de la ville. S'ils ont trouvé tous les documents secrets de Wasmeier, ils obtiennent 100 Points d'Expérience et 1 Point de Destin supplémentaires. »
 > — PDT 75 l.70
 
-**Sources RAW** : `PDT 74 l.3-9, PDT 75 l.3-65`
+**Une nuit à l'Opéra** (*Nuits agitées et dures journées*) donne le même genre de liste, à titre indicatif (`NADJ 30 l.7-24`) :
+
+| Objectif | PX |
+|---|---|
+| Déjouer le complot de la bombe de Dammenblatz | 50 |
+| Contrecarrer les étudiants en artillerie, à chaque fois | 10 |
+| Éviter la vengeance d'Edvard Lowenhertz | 30 |
+| Capturer Edvard ; Edwina | 10 chacun, 5 pour les tuer |
+| Déjouer l'attaque de Kavenner sur Rechtshandler | 20 |
+| Révéler que Kavenner est un cultiste de Slaanesh | 20 |
+| Éviter un incident entre les Toppenheimer et Pfeifraucher, chacun | 10 |
+| Garder Albrecht Oldenhaller en vie, à l'abri des cultistes de Nurgle | 10 |
+| Empêcher la confrontation entre Hubkind, la Comtesse et la Gravin | 30 |
+| Persuader Hubkind de poursuivre l'*Ordo Ultima* ou le culte de Nurgle | 20 |
+| Empêcher le vol des clés du professeur Pakker | 15 |
+
+> « n'hésitez pas à attribuer des PX à tout ceux qui le méritent, en utilisant le montant des récompenses ci-dessus à titre indicatif. »
+> — NADJ 30 l.22
+
+**Sources RAW** : `PDT 74 l.3-9, PDT 75 l.3-65`, `NADJ 30 l.7-22`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementregles-optionnelles-de-scenario-t3-attribution-evenementielle)
 

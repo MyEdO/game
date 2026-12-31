@@ -354,7 +354,7 @@ describe('validateScene', () => {
         { id: 'z', z: 0, parts: [{ id: 'p', foot: { x: 1, y: 1, w: 2, h: 2 } }, { id: 'p', foot: { x: 1, y: 1, w: 2, h: 2 } }], roomZoneIds: [] },
         { id: 'z', z: 0, parts: [], roomZoneIds: [] },
       ],
-      facades: [{ id: 'f', z: 0, edges: [{ x: 5, y: 0, side: 'S' as never, z: 1 }], appearance: 'mur', features: [{ id: 'g', kind: 'gable', edge: { x: 5, y: 0, side: 'S' as never } }] }],
+      facades: [{ id: 'f', z: 0, edges: [{ x: 5, y: 0, side: 'S' as never, z: 1 }], appearance: 'mur', features: [{ id: 'g', kind: 'sign', edge: { x: 5, y: 0, side: 'S' as never } }] }],
       masses: [{ id: 'r', z: 0, footprint: [{ x: 1, y: 1, w: 2, h: 2 }], niveaux: -1, profilDuToit: 'bad' as never, ridge: 'z' as never, pitchDeg: 0, material: { id: 'inconnu' } }],
     }, {
       id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [],
@@ -367,16 +367,13 @@ describe('validateScene', () => {
     ['offset négatif', { offset: -0.1 }, /offset/],
     ['offset supérieur à 1', { offset: 1.1 }, /offset/],
     ['offset non fini', { offset: Number.NaN }, /décalage/],
-    ['largeur nulle', { width: 0 }, /largeur/],
-    ['largeur négative', { width: -1 }, /largeur/],
-    ['largeur non finie', { width: Number.POSITIVE_INFINITY }, /largeur/],
   ])('architecture : refuse une feature avec %s', (_label, patch, champ) => {
     const s = base();
     s.architecture = [{
       id: 'corps', style: { id: 'maison' }, storeys: [], masses: [],
       facades: [{
         id: 'facade', z: 0, edges: [{ x: 2, y: 2, side: 'N' }], appearance: 'auberge-relais-imperiale',
-        features: [{ id: 'feature', kind: 'gable', edge: { x: 2, y: 2, side: 'N' }, ...patch }],
+        features: [{ id: 'feature', kind: 'sign', edge: { x: 2, y: 2, side: 'N' }, ...patch }],
       }],
     }];
     expect(validateScene([s], undefined, undefined, CAT).some((warning) =>
@@ -399,7 +396,7 @@ describe('validateScene', () => {
         z: 0,
         edges: [{ x: 2, y: 2, side: 'N' }],
         appearance: 'auberge-relais-imperiale',
-        features: [{ id: 'feature', kind: 'gable', edge: { x: 2, y: 2, side: 'N' }, width: 0 }],
+        features: [{ id: 'feature', kind: 'sign', edge: { x: 2, y: 2, side: 'N' }, offset: 2 }],
       }],
       masses: [{
         id: 'toiture',
@@ -455,8 +452,8 @@ describe('validateScene', () => {
         edges: [{ x: 0, y: 0, side: 'N' }],
         appearance: 'mur',
         features: [
-          { id: 'feature', kind: 'gable', edge: { x: 0, y: 0, side: 'N' } },
-          { id: 'feature', kind: 'gable', edge: { x: 0, y: 0, side: 'N' } },
+          { id: 'feature', kind: 'sign', edge: { x: 0, y: 0, side: 'N' } },
+          { id: 'feature', kind: 'sign', edge: { x: 0, y: 0, side: 'N' } },
         ],
       }, {
         id: 'facade',

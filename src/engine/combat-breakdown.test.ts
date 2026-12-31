@@ -8,7 +8,7 @@ import {
   rangeBandName,
   belowMinRangeBand,
   attackModifiers,
-  psychDRAdjust,
+  hydrateAttackTR,
   resolveStrayRangedHit,
   defenseModifiers,
   rollMeleeDefender,
@@ -24,6 +24,7 @@ import {
   type ModLine,
   type RollBreakdown,
 } from './combat';
+import { psychDRAdjust } from './psych/drDuCoup';
 import { evaluateTest, hydrateTR, bumpSL, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import { makeRNG, d100 } from './dice';
 import { desEnSuite, desDe } from './dice.testkit';
@@ -31,7 +32,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { tirDOrigine, drFixe, verdictFixe } from './tests.testkit';
-import { Combatant, Weapon, modificateurDeDifficulte, type QualityInstance } from './types';
+import { sommeDesModificateursDR, Combatant, Weapon, modificateurDeDifficulte, type QualityInstance } from './types';
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
@@ -154,7 +155,7 @@ describe('parade : pénalité de main secondaire + exception Parade/Défensive (
   });
 });
 
-describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.116-129 / 85 l.301-303)', () => {
+describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.116-129 / LDB 85 l.364-366)', () => {
   // bow portée 60, distanceTiles 28 → 56 m ≤ 60 = Moyenne (+0, pas de ligne de portée) : isole la Taille.
   it('tir : mod de Taille de la cible (Grande → +20)', () => {
     const mods = attackModifiers(mk(), mk({ size: 'grande' }), bow, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: objetDuTest }, cat).mods;
@@ -185,11 +186,11 @@ describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.116
     expect(ligneDe(mods, { category: 'psychologies', id: 'peur' })).toBeUndefined();
     // …ni une ligne SANS renvoi : les lignes et leurs valeurs sont celles d'un attaquant sans Peur.
     expect(mods).toEqual(attackModifiers(mk(), mk({ id: 'B' }), sword, { kind: 'melee', env: [] }, cat).mods);
-    expect(psychDRAdjust(a, mk({ id: 'B' }), cat)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(a, mk({ id: 'B' }), cat))).toBe(-1);
   });
   it('Peur : aucun ajustement de DR si la cible n’est PAS la source de Peur', () => {
     const a = mk({ psychState: [{ type: 'peur', sourceId: 'B', calmeDR: 0 }] });
-    expect(psychDRAdjust(a, mk({ id: 'C' }), cat)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(a, mk({ id: 'C' }), cat))).toBe(0);
   });
   it('Frénésie : +1 Bonus de Force au calcul des Dégâts (LDB 21 l.33)', () => {
     const tgt = mk({ id: 'T' });
@@ -329,19 +330,19 @@ describe('AttackResult — la RAISON du départage voyage sur le détail de lign
     expect(res.defenderDetail!.decided).toBeUndefined();
   });
 
-  it('DR naturels DIFFÉRENTS, égalité créée par un AJUSTEMENT de DR → les deux lignes se TAISENT', () => {
-    // Lente (LDB 62 l.329) : l'arme de l'attaquant donne +1 DR à la défense, hors lignes. Les lignes affichent DR 3
-    // (attaque) et DR 2 (parade) ; le verdict se joue sur 3 contre 3 et se départage à la valeur nue (55 > 45).
+  it('DR naturels DIFFÉRENTS, égalité créée par une ligne de DR → la ligne du vainqueur dit le départage', () => {
+    // Lente (LDB 62 l.329) : l'arme de l'attaquant donne +1 DR à la défense, sur sa ligne. Le verdict se joue sur 3
+    // contre 3 et se départage à la valeur nue (55 > 45). LDB 12 l.160 ; #1152
     const lente: Weapon = { ...sword, qualities: [{ id: 'lente' }] };
     const attaquant = mk({ label: 'Att', characteristics: { ...mk().characteristics, 'capacite-de-combat': 45 } });
     const pareur = mk({ label: 'Def', weapons: [sword], characteristics: { ...mk().characteristics, 'capacite-de-combat': 55 } });
     const atk = evaluateTest(13, cibleDuTest(45), 45); // DR 3 naturel
     const def = evaluateTest(31, cibleDuTest(55), 55); // DR 2 naturel → 3 une fois Lente appliquée
-    expect(atk.sl, 'précondition : les DR AFFICHÉS diffèrent').not.toBe(def.sl);
+    expect(atk.sl, 'précondition : les DR des dés diffèrent').not.toBe(def.sl);
     const res = finishMelee(attaquant, pareur, lente, atk, def, 'parade', { catalogue: cat }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
     expect(res.hit, 'précondition : le défenseur l’emporte au départage à la valeur nue').toBe(false);
-    expect(res.attackerDetail!.decided, 'aucune phrase : elle dirait « DR égaux » là où l’écran montre 3 contre 2').toBeUndefined();
-    expect(res.defenderDetail!.decided).toBeUndefined();
+    expect([res.attackerDetail!.sl, res.defenderDetail!.sl]).toEqual([3, 3]);
+    expect([res.attackerDetail!.decided, res.defenderDetail!.decided]).toEqual([undefined, { by: 'valeur', own: 55, other: 45 }]);
   });
 });
 
@@ -612,7 +613,9 @@ describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.36
     const rng = makeRNG(5);
     let origine = resolveRanged(objetDuTest, a, c, w, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false }, cat);
     while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false }, cat);
-    const re = rederivePassiveAttack(a, c, w, hydrateTR(origine.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine.attackerDetail));
+    const ad = origine.attackerDetail!;
+    const compo = frozenDifficulty(ad);
+    const re = rederivePassiveAttack(a, c, w, hydrateAttackTR(ad, cat), 'distance', { catalogue: cat, deFace: false }, undefined, false, compo);
     expect(re).toEqual(origine);
   });
 });
@@ -635,8 +638,10 @@ describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fia
       const rng = makeRNG(5);
       let o = resolveRanged(objetDuTest, a, cible(), arc, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false }, cat);
       while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false }, cat);
-      expect(o.netSL).toBe(o.attackerDetail!.sl + delta);
-      const re = rederivePassiveAttack(a, cible(), arc, hydrateTR(o.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(o.attackerDetail));
+      const ad = o.attackerDetail!;
+      expect([o.netSL, ad.modsDR?.map((l) => l.dr)]).toEqual([ad.sl, [delta]]);
+      const compo = frozenDifficulty(ad);
+      const re = rederivePassiveAttack(a, cible(), arc, hydrateAttackTR(ad, cat), 'distance', { catalogue: cat, deFace: false }, undefined, false, compo);
       expect(re).toEqual(o);
     });
   }

@@ -15,7 +15,7 @@ import type { Get } from '../flowTypes';
 import { heuresDuJour, trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';
 import { type Catalogue, regle } from '../../data/schemas/catalogue/catalogue';
 import type { StageContext } from '../travelPostes';
-import { etapeResumee, ouSeTient } from '../worldMap';
+import { estEnMer, etapeResumee, ouSeTient } from '../worldMap';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { Combatant, UpkeepDeferTest } from '../../engine/types';
@@ -206,19 +206,20 @@ export const campe = (s: Jeu, membre: MembreDeLaReserve, aube: number): boolean 
 
 const compagnieDuGroupe = (s: Jeu): Compagnie => garanti(compagnieParId(s, s.compagnieDuGroupe), s.compagnieDuGroupe, 'compagnie du groupe');
 
-/** Le groupe engagé dort-il où sa compagnie se tient, sous un tour de campagne ? Plan
- *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.294 ; MyEdO/game#7163 */
-export const groupeDortAuMonde = (s: Jeu): boolean => !!s.tourDeCampagne && compagnieAuMonde(s, compagnieDuGroupe(s)) && s.party.some((h) => !h.dead);
+/** Le groupe engagé dort-il où sa compagnie se tient, sous un tour de campagne ou passager d'un navire (`estEnMer`) ? Plan
+ *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.294 ; MDG 15 l.9 ; MyEdO/game#7163 */
+export const groupeDortAuMonde = (s: Jeu & CatalogueDeLaPartie): boolean => (!!s.tourDeCampagne || (!s.travelPlan?.sea && estEnMer(s, s.compagnieDuGroupe, s.catalogue))) && compagnieAuMonde(s, compagnieDuGroupe(s)) && s.party.some((h) => !h.dead);
 
 /** Les réservistes de la compagnie du groupe qui campent à l'aube `aube` (`campe`) ; aucun hors du monde
  *  (`compagnieAuMonde`) ni en mer. LDB 09 l.552 ; MyEdO/game#5859 */
-export function reservistesAuCamp(s: Jeu, aube: number): Combatant[] {
+export function reservistesAuCamp(s: Jeu & CatalogueDeLaPartie, aube: number): Combatant[] {
   const compagnie = compagnieDuGroupe(s);
-  return compagnieAuMonde(s, compagnie) && !s.travelPlan?.sea ? compagnie.reserve.flatMap((m) => (campe(s, m, aube) ? [m.heros] : [])) : [];
+  return compagnieAuMonde(s, compagnie) && !estEnMer(s, compagnie.id, s.catalogue) ? compagnie.reserve.flatMap((m) => (campe(s, m, aube) ? [m.heros] : [])) : [];
 }
 
 /** La prochaine aube si un membre de la compagnie du groupe y campe au pas d'horloge (`onCamp`). LDB 09 l.552 ; MyEdO/game#5859 */
 export function prochaineAubeDuCamp(s: Jeu & CatalogueDeLaPartie): number | undefined {
+  if (estEnMer(s, s.compagnieDuGroupe, s.catalogue)) return undefined;
   const groupe = groupeDortAuMonde(s);
   if (!groupe && !compagnieDuGroupe(s).reserve.length) return undefined;
   const aube = aubeApresNuits(s.gameTime, 1, s.catalogue);

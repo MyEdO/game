@@ -343,7 +343,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
   /** Le porteur joue une fois la manœuvre `manoeuvre` sans dépenser d'Avantage (`freeAttackCost`) ; l'effet s'achève avec
    *  elle, puis le Flow se joue sur lui (`jouerLaManoeuvre`). ZI 47 l.175 */
   manoeuvreOfferte: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('manoeuvreOfferte'), manoeuvre: ref('maneuver'), flow: liens.flow() }), { op: { label: "opération" }, manoeuvre: { label: "manœuvre" }, flow: { label: "après la manœuvre" } }), 'declarationsDOpsRecursives', 'manoeuvreOfferte'),
-  /** Le Flow joué sur le cavalier de la monture visée, ou sur la monture du cavalier visé ; sans effet sans l'autre. VDM 69 l.25, l.138 */
+  /** Le Flow joué sur le cavalier de la monture visée, ou sur la monture du cavalier visé ; sans effet sans l'autre. VDM 69 l.31, l.138 */
   aLAutreEnSelle: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aLAutreEnSelle'), who: enumNomme({ cavalier: 'son cavalier', monture: 'sa monture' }), flow: liens.flowDuWalker() }), { op: { label: "opération" }, who: { label: "sur qui" }, flow: { label: "effet" } }), 'declarationsDOpsRecursives', 'aLAutreEnSelle'),
   /** `detournerLeSort` — le Sort que la cible vient de réussir (`onSortAdverse`) se lance au nom de ceux que nomme `par`, au DR acquis : l'auteur
    *  sans jet (`lancerLeSortGaranti`), la cible par son incantation, perdue quand `par` ne la nomme pas ; `puis` se joue sur la cible. VDM 96 l.101-112 */
@@ -438,7 +438,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     ensemble: z.literal(true).optional(),
     /** Le Test par lequel une cible adverse, arrivée, change sa destination d'un mètre par DR, au cap de son choix. LRCC 23 l.117 */
     devie: z.lazy(() => flowTestSchema).optional(),
-    /** La hauteur que le trajet survole ; un obstacle plus haut, un plancher ou un toit l'arrête (`trajetDegage`). VDM 51 l.248 */
+    /** La hauteur que le trajet survole ; un obstacle plus haut, un plancher ou un toit l'arrête (`trajetDegage`). VDM 51 l.260 */
     survolM: formuleSansTirageSchema.optional(),
     /** Les sols d'où il ne part ni ne surgit ; un mur debout ou un bloc plein de l'un d'eux arrête son trajet. LDB 48 l.721 */
     terrainsFermes: refs('terrain', { min: 1 }).optional(),
@@ -497,13 +497,13 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     structure: ref('structure').optional(),
     /** Sans échéance quand la Condition tient, le groupe étant le camp du lanceur. VDM 27 l.110 */
     permanentSi: z.lazy(() => conditionSchema).optional(),
-    /** `durationHours` : elle dure ce temps, et non celui du sort. ISS 12 l.27 */
+    /** `durationHours` : elle dure ce temps, et non celui du sort. ISS 12 l.21 */
     durationHours: formuleSansTirageSchema.optional(),
     /** Qui est à couvert total de son milieu n'en subit rien au Round. VDM 63 l.31 */
     abri: enumNomme({ couvertureTotale: 'la couverture totale' }).optional(),
     /** Ses portes valent celle qui renforce la leur (`structures.renforcee`). HEPG 45 l.217 */
     portes: enumNomme({ renforcees: 'renforcées' }).optional(),
-    /** Les zones de vapeur qu'elle touche se dissipent. ISS 12 l.27 */
+    /** Les zones de vapeur qu'elle touche se dissipent. ISS 12 l.21 */
     chasse: enumNomme({ vapeurs: 'les vapeurs' }).optional(),
     /** Combien de zones le lancer pose, une à une. LDB 47 l.158 */
     count: formuleSansTirageSchema.optional(),
@@ -614,7 +614,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  HEPG 46 l.243 ; HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 */
   effetDurable: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, ...champDEcheanceEnPenitences, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), sansEcheance: z.literal(true).optional(), finDeRencontre: z.literal(true).optional(), finDeScene: z.literal(true).optional(), surPlace: z.literal(true).optional(), dansLAire: z.literal(true).optional(), surLeSort: ref('spell').optional(), localisation: hitLocationSchema.optional(), groupe: groupeDeLEffetSchema.optional(), cumul: z.literal(true).optional(), passive: liens.passifs().optional(), objet: ref('trapping').optional(), objetVise: z.literal(true).optional(), remetEnEtat: z.literal(true).optional(),
-    /** La mutation que l'effet porte, détachée avec lui ; `horsCompte`, elle n'en a que l'apparence (`mutationsComptees`). SKC 23 l.67 ; ADE2 13 l.110 */
+    /** La mutation que l'effet porte, détachée avec lui ; `horsCompte`, elle n'en a que l'apparence (`mutationsComptees`). SKC 23 l.67 ; ADE II 13 l.107 */
     mutation: ref('mutation').optional(), horsCompte: z.literal(true).optional(), ...champsDuModExecute, ...champsDeCible,
   }).refine((o) => !o.horsCompte || !!o.mutation, { path: ['horsCompte'], message: 'Hors compte se dit de la mutation portée.' }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine(cibleUnique, CIBLE_UNIQUE).refine((o) => (o.objetVise ? Object.keys(o).every((k) => ['op', 'effet', 'objetVise'].includes(k)) : o.objet ? Object.keys(o).every((k) => ['op', 'effet', 'objet', 'remetEnEtat'].includes(k)) : !o.remetEnEtat), { path: ['objet'], message: 'L’effet durable d’un objet n’a ni échéance ni passif, et seul un objet se remet en état.' }), {
     op: { label: "opération" }, effet: { label: "effet durable" }, ...META_DE_CIBLE, mutation: { label: "mutation portée", texte: { regime: "technique" } }, horsCompte: { label: 'hors compte', hint: 'Une apparence, qui n’est une Mutation pour aucune règle' }, ...META_D_ECHEANCE, ...metaDEcheanceEnPenitences, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, sansEcheance: { label: 'sans échéance', hint: 'Il survit à la Durée de ce qui le pose' }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, finDeScene: { label: 'jusqu’à la sortie de la scène' }, dansLAire: { label: 'tant que la cible reste dans l’aire' }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, localisation: { label: 'Localisation que l’effet désigne' }, groupe: META_DU_GROUPE_DE_L_EFFET, cumul: { label: 'se cumule', hint: 'Chaque pose s’ajoute aux précédentes au lieu de les remplacer' }, remetEnEtat: { label: 'remet l’objet en état', hint: 'Il lui rend ses Dégâts subis, sauf irréparables' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, objet: { label: "sur l’objet", hint: "L’effet s’attache à l’exemplaire que possède la cible, et le suit" }, objetVise: { label: 'sur l’objet que vise l’effet' },

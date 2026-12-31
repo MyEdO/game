@@ -116,9 +116,6 @@ const VERROU_REFUS_EN_PHRASE = [
   selector,
   message: 'Refus porté en phrase (#6853) : le champ `refus`, `raison` ou `reason`, ou l’alias d’une raison, se type `RaisonDuRefus` (`src/engine/journal.ts`), que l’hôte rédige au bord.',
 }));
-// #1897, #4929 — les pilotes Node d'un navigateur : le champ `localStorage` d'un `storageState` Playwright n'est pas le stockage web d'un hôte.
-const PILOTES_DE_NAVIGATEUR = ['projets/*/recette/**'];
-
 const REMEDE_CONSOLE = 'rendre l’information VISIBLE, la nommer en `aria-label`/`aria-describedby`, ou la confier au popover `CodexRef` (verbatim de la donnée)';
 const VERROU_CONSOLE = [{
   selector: 'JSXAttribute > JSXIdentifier.name[name="title"]',
@@ -756,7 +753,7 @@ const BLOCS_LINT = [
   {
     // #5236 — Les projets fournissent les données de l'écran. L'hôte monte le DOM.
     files: ['projets/**'],
-    excludeFiles: ['**/*.test.*', '**/*.testkit.*', ...PILOTES_DE_NAVIGATEUR],
+    excludeFiles: ['**/*.test.*', '**/*.testkit.*'],
     rules: {
       'murs/balisage-projet': ['error', ...[
         'JSXOpeningElement',
@@ -856,7 +853,7 @@ const BLOCS_LINT = [
   {
     // #1897, #2724, #2928
     files: CODE_DES_ZONES,
-    excludeFiles: ['**/*.test.*', '**/*.bench.*', ...PILOTES_DE_NAVIGATEUR],
+    excludeFiles: ['**/*.test.*', '**/*.bench.*'],
     rules: { 'murs/stockage-web': ['error', ...STOCKAGES_WEB.map((property) => ({ property, message: MSG_STOCKAGE_WEB }))] },
   },
   {

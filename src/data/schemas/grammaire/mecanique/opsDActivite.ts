@@ -29,7 +29,7 @@ export const opModificateurDActiviteSchema = nommerChamps(z.strictObject({
   classes: refs('classe', { min: 1 }).optional(),
   /** CRB 046 l.21 : l'Activité ne demande pas l'expert qu'elle exige (`ActivityDef.expert`). */
   sansExpert: z.literal(true).optional(),
-  /** L'Activité se prend sans sa Classe : ni refus (`classGate`), ni Difficulté qu'elle durcit. DSLF 060 l.37 */
+  /** L'Activité se prend sans la Difficulté que sa Classe durcit. DSLF 060 l.37 */
   sansMalusDeClasse: z.literal(true).optional(),
   /** Un maître accueille l'artisan à son atelier (`atelierAccessible`). DPG 33 l.7 */
   atelierOffert: z.literal(true).optional(),

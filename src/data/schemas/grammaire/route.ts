@@ -1,4 +1,4 @@
-import { metaDesChamps, nommerChamps } from './meta';
+import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 /**
  * BILLETS et PROVENANCES d'une route de la carte du monde (`worldMap.routes[]`, `defs-scenes/worldmap.ts`) :
  * les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`, #3012). EDO 09 l.65 ; #2533.
@@ -19,6 +19,11 @@ export const LIEUX_DU_PROJET: PorteeLocale<IdDeLieu> = { collection: 'worldMap.p
 /** Les régions et les routes de la carte du projet, que désigne le sujet d'une carte trouvée (`sujetDeCarteSchema`). EDOC 053 l.37 */
 export const REGIONS_DU_PROJET: PorteeLocale<IdDeRegion> = { collection: 'worldMap.regions', catalogue: 'régions de la carte' };
 export const ROUTES_DU_PROJET = { collection: 'worldMap.routes', catalogue: 'routes de la carte' } as const satisfies PorteeLocale;
+/** Ce que décrit une carte trouvée : une région ou une route de la carte du projet. EDOC 053 l.37 ; MyEdO/game#6581 */
+export const sujetDeCarteSchema = z.union([
+  nommerNoeud(nommerChamps(z.strictObject({ region: ref(REGIONS_DU_PROJET) }), { region: { label: 'région', texte: { regime: 'technique' } } }), { label: 'Une région' }),
+  nommerNoeud(nommerChamps(z.strictObject({ route: ref(ROUTES_DU_PROJET) }), { route: { label: 'route', texte: { regime: 'technique' } } }), { label: 'Une route' }),
+]);
 /** Les régions de la carte, que désignent la région d'un lieu, d'une route et le parent d'une région. MyEdO/game#5490 */
 export const REGIONS_DE_LA_CARTE: PorteeLocale<IdDeRegion> = { collection: 'regions', catalogue: 'régions de la carte' };
 /** Les routes de la carte, que désigne la suite d'un billet. */

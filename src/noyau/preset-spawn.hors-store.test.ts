@@ -124,7 +124,7 @@ describe('resolvePresetCreature + spawn par presetId (chemin d’état réel #67
     const narratif = {
       ...emptyNarratif(),
       objets: [objet],
-      presetsPnj: [{ id: 'pnj-test', base: { id: BASE_ID }, profil: { trappings: [{ id: objet.id, count: { fixed: 2 } }] } }],
+      presetsPnj: [{ id: 'pnj-test', base: { id: BASE_ID }, profil: { traits: [], trappings: [{ id: objet.id, count: { fixed: 2 } }] } }],
     };
     const projet = parseProject({ ...enveloppe, scenes: [presetScene()], narratif });
     banc.setState({ party: [hero()] });

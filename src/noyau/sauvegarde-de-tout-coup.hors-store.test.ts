@@ -1,6 +1,6 @@
 /**
  * Tout coup reçu passe par les défenses de sa victime : la manœuvre, la touche sans jet propre, l'aire d'un tir, le coup
- * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.24, l.408, l.505 ; LDB 62 l.252 ;
+ * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.28, l.408, l.505 ; LDB 62 l.252 ;
  * LDB 48 l.300 ; LDB 14 l.157 ; LDB 62 l.76 ; AA 49 l.17 ; ADE II 21 l.477 ; CRB 025 l.25 ; CRB 070 l.71 ;
  * CRB 086 l.212 ; MDG 68 l.20 ; #3263
  */
@@ -435,7 +435,7 @@ describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 
   });
 });
 
-describe('l’aire d’un tir (LDB 62 l.252 ; AA 49 l.17 ; LDB 47 l.24)', () => {
+describe('l’aire d’un tir (LDB 62 l.252 ; AA 49 l.17 ; LDB 47 l.28)', () => {
   const tir = (over: Partial<AttackResult> = {}): AttackResult => coupDeTest(true, {
     attackerRoll: 31, netSL: 3, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
@@ -473,7 +473,7 @@ describe('l’aire d’un tir (LDB 62 l.252 ; AA 49 l.17 ; LDB 47 l.24)', () => 
   });
 });
 
-describe('la bordée sur une cible déjà à terre (MDG 73 l.73 ; LDB 47 l.24)', () => {
+describe('la bordée sur une cible déjà à terre (MDG 73 l.73 ; LDB 47 l.28)', () => {
   it.each([['sous le Bouclier anti-flèches : pas d’aire', true], ['sans lui : le voisin souffre l’Explosion', false]] as const)('%s', (_nom, garde) => {
     const activeEffects = garde ? [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusM: 0 } }] as unknown as Combatant['activeEffects'] : [];
     const b = monter([corps('auteur', 1), corps('cible', 10, { camp: 'ennemis', dead: true }), corps('mage', 9, { camp: 'ennemis', activeEffects }), corps('v', 12, { camp: 'ennemis' })]);

@@ -463,7 +463,7 @@ export const mouvementDonne = (scene: Scene | null, battle: BattleState, c: Comb
   ({ movementUsed: mountMovement(battle, c, echelleDe(scene), cat) });
 
 /** Ce que `loseTurn` doit au Tour de `c` (`loseNextAction`, `loseNextMovement`), pris sur le budget rendu : au repli de
- *  `ouvrirLeTour`, ou sur le Tour ouvert (`crochetDuTourPerdu`). VDM 10 l.139 */
+ *  `ouvrirLeTour`, ou sur le Tour ouvert (`crochetDuTourPerdu`). VDM 10 l.141 */
 export function prendreLesPertes({ scene, catalogue }: Pick<ReturnType<Get>, 'scene' | 'catalogue'>, battle: BattleState, c: Combatant): Partial<Pick<BattleState, 'movementUsed' | 'acted' | 'reserveTenue'>> {
   const { loseNextAction: action, loseNextMovement: mouvement } = c;
   c.loseNextAction = action && unTourDeMoins(action);

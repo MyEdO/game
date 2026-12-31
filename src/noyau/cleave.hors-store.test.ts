@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 // ---------------------------------------------------------------------------
-// Frappe Mortelle — balayage (LDB 14 - Critiques et Maladresses.md l.9-12 + 85 l.299)
+// Frappe Mortelle — balayage (LDB 14 l.9 ; LDB 85 l.362)
 // ---------------------------------------------------------------------------
 
 const at = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
@@ -99,7 +99,7 @@ describe('Balayage en combat (store)', () => {
     { arme: 'arme-simple', distance: 2, aPortee: false, monte: false },
     { arme: 'lance', distance: 2, aPortee: true, monte: false },
     { arme: 'lance', distance: 2, aPortee: true, monte: true },
-  ])('Frappe Mortelle, $arme à $distance case(s) de la case libérée, monté : $monte (LDB 14 l.9 ; 62 l.161)', ({ arme, distance, aPortee, monte }) => {
+  ])('Frappe Mortelle, $arme à $distance case(s) de la case libérée, monté : $monte (LDB 14 l.9 ; LDB 62 l.161)', ({ arme, distance, aPortee, monte }) => {
     const get = banc.getState;
     const battle = setupBattle(1);
     const [hero, primaire, suivante, horsAllonge] = [
@@ -177,7 +177,7 @@ describe('Balayage en combat (store)', () => {
     expect(get().pendingCleave).toBeNull();
   });
 
-  it('le maillon du cavalier IA donne sa défense au héros atteint par l’empreinte du cheval (LDB 14 l.9 ; 62 l.161)', () => {
+  it('le maillon du cavalier IA donne sa défense au héros atteint par l’empreinte du cheval (LDB 14 l.9 ; LDB 62 l.161)', () => {
     const get = banc.getState;
     const battle = setupBattle(2);
     const [primaire, suivante] = battle.combatants.filter((c) => c.camp === 'groupe');

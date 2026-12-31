@@ -326,7 +326,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.mentions).toEqual([{ label: 'Grandes ambitions', nature: 'intangible', nombre: 1 }]);
   });
 
-  it.each([false, true])('MCLB 08 l.85-89 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
+  it.each([false, true])('MCLB 08 l.85-87 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
     const opts = heaume ? { inventaire: { heaume: true } } : undefined;
     const c = spawnEnemy({ ref: 'wolfgard-hohmann' }, 'wolfgard', undefined, sourceDeLaGraine, opts, cat);
     expect(c.items?.filter((it) => it.equipped).map((it) => it.trappingId)).toEqual(

@@ -54,6 +54,7 @@ import type * as registre from './combat/registre';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as problemeDeVehicule from './problemeDeVehicule';
 import type * as ventVariable from './ventVariable';
+import type * as corruptionDesRegions from './corruptionDesRegions';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
@@ -188,6 +189,7 @@ export type GenreDEtape =
   | (typeof problemeDeVehicule.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
   | (typeof jaugesALaPorte.GENRES_D_ETAPE)[number]
+  | (typeof corruptionDesRegions.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof noyade.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]

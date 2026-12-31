@@ -8,6 +8,7 @@ import type { IdDeSource } from '../entreprises';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
 import type { ActivityDef } from '../../engine/activities';
+import { joue } from '../../engine/effetsDActivite';
 import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
 import type { EtatDInterlude } from './etat';
@@ -16,16 +17,14 @@ import { modificateursDuGenre } from './tirage';
 
 /** Les Activités d'interlude que coûte `def` au héros `heroId` : aucune quand la période la lui offre (`offreDe`) ou que
  *  son expert connu se consulte librement (`consultationLibre`), sinon son coût ajusté des modificateurs de la période qui
- *  la visent ; le coût d'une entrée d'offre est la formule de son temps (`temps.activites`) lue sur le héros, celui d'une
- *  entrée à résolveur ses `endeavours` (absent : une). LDB 23 l.5, l.124 ; CRB 048 l.131 ; CRB 046 l.53, l.65 ;
+ *  la visent (`activitesDeLEntree`). LDB 23 l.5, l.124 ; CRB 048 l.131 ; CRB 046 l.53, l.65 ;
  *  CRB 047 l.45, l.49, l.57 */
-export function coutDeLActivite(s: EtatDInterlude, heroId: string, def: Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre' | 'temps'>, voie: VoieDeLOffre = {}): number {
+export function coutDeLActivite(s: EtatDInterlude, heroId: string, def: Pick<ActivityDef, 'id' | 'consultationLibre' | 'temps'>, voie: VoieDeLOffre = {}): number {
   if (offreDe(s, heroId, def.id, voie) >= 0) return 0;
   const heros = herosDe(s, heroId);
   if (def.consultationLibre && heros?.expertConnu) return 0;
   const delta = modificateursDuGenre(s, heroId, 'coutDActivite').filter((m) => m.activites.some((a) => a === def.id)).reduce((n, m) => n + m.delta, 0);
-  const base = def.temps ? activitesDeLEntree(def, garanti(heros, heroId, 'héros qui pratique l’Activité'), catalogueDu(s)) : def.endeavours ?? 1;
-  return Math.max(0, base + delta);
+  return Math.max(0, activitesDeLEntree(def, garanti(heros, heroId, 'héros qui pratique l’Activité'), catalogueDu(s)) + delta);
 }
 
 /** Les Activités que prend à `h` l'entrée d'offre `def` (`temps.activites`), une sans. CRB 048 l.131 */
@@ -57,4 +56,4 @@ export function refusDInvestir(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' |
 }
 
 /** L'Activité de Mécénat, variante d'Opération bancaire. ACE 93 l.45-49 */
-export const activiteDeMecenat = (cat: Catalogue): ActivityDef | undefined => collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'mecenat');
+export const activiteDeMecenat = (cat: Catalogue): ActivityDef | undefined => collectionDuCatalogue('activities', cat).find(joue('rendreLeMecenat'));

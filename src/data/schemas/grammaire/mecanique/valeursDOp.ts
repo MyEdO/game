@@ -230,7 +230,7 @@ export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', so
 /** La nature d'un objet : ce que dit sa fiche, sa cueillette, `cru`, cueilli ou chassé que nul état n'assainit ni n'altère, ou `alimentOuVetement`. DSLF 119 l.9 ; LRCC 23 l.397 */
 export const natureDObjetSchema = enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', cru: 'aliment cueilli ou chassé, encore cru', alimentOuVetement: 'aliment ou vêtement' });
 
-/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.244 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
+/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.246 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
  *  DSLF 018 l.49 ; VDM 12 l.340 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
@@ -705,7 +705,7 @@ export const META_DE_DUREE_D_OBJET = {
   durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 } as const;
 
-/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.204 */
+/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.208 */
 const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
 export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 /** Les usages d'un `testMod` : au prochain Test, ou à celui que son porteur choisit avant de le jeter. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 */
@@ -807,7 +807,7 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F, DA = D> = {
   flow: () => z.ZodType<F>;
   /** Le Flow d'un conteneur imbriqué joué par `runFlow` : celui de la famille de scène (`REGIMES_DE_SCENE`). #5650 #5663 */
   flowJoueEnScene: () => z.ZodType<FS>;
-  /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 103 l.60 ; VDM 69 l.25 */
+  /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 103 l.60 ; VDM 69 l.31 */
   flowDuWalker: () => z.ZodType<F>;
   /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 63 l.198-204 */
   flowDeTraversee: () => z.ZodType<F>;
@@ -877,7 +877,7 @@ export type ExpertConnu = z.output<typeof expertConnuSchema>;
 /** Le montant d'un prix lu sur l'Entreprise du héros qui le paie, ou sur l'établissement de la sorte `sorte` qu'il tient
  *  (`bienDuHeros`) : `pct` pour cent de son coût de référence (`cout`), de l'intérêt de son niveau (`interet`), ou du
  *  dernier coût payé pour l'établissement (`dernierCout`). ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 ; DSLF 060 l.11, l.15 */
-const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
+export const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
   deLEntreprise: nommerChamps(z.strictObject({
     base: enumNomme({ cout: 'coût de référence', interet: 'intérêt du niveau de l’Entreprise', dernierCout: 'dernier coût payé' }),
     pct: z.number().int().min(1).max(1000),
@@ -903,11 +903,6 @@ export const prixDuChoixSchema = nommerChamps(z.strictObject({
 }).refine((p) => p.montant !== undefined || p.objets !== undefined, { path: ['montant'], message: 'Un prix a un montant, des objets, ou les deux.' })
   .refine((p) => !p.montant || !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' })
   .refine((p) => p.potDeVin === undefined || p.montant !== undefined, { path: ['potDeVin'], message: 'Un pot-de-vin se négocie sur un montant.' }), { ...metaDesChampsDuPrix, potDeVin: { label: 'pot-de-vin, que le Suborneur négocie' } });
-/** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend. DSLF 059 l.13 ; DSLF 060 l.11 */
-export const prixDActiviteSchema = z.union([
-  nommerNoeud(prixSchema, { label: 'Un montant' }),
-  nommerNoeud(nommerChamps(z.strictObject({ montant: montantDeLEntrepriseSchema, payeur: z.literal('heros') }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } }), { label: 'Une part de ce qu’a coûté l’établissement' }),
-]);
 /** Le prix d'un nœud `choix`. */
 export type PrixDuChoix = z.output<typeof prixDuChoixSchema>;
 /** Le montant d'un prix de nœud `choix`. */

@@ -93,6 +93,10 @@ export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: Dur
  *  MyEdO/game#6501 */
 export interface ReponseAuGrief { profil: IdDeProfil; label: string }
 
+/** Un prétendant à la colonie d'un joueur qui n'en tient plus le siège : la faction rivale, le profil et le libellé de la
+ *  compagnie qu'elle lève (`leverLesPretendants`). MyEdO/game#7026 */
+export interface Pretendant { faction: Id<'faction'>; profil: IdDeProfil; label: string }
+
 /** La bande des déserteurs : la faction qui les recueille, le profil et le libellé de la bande qu'ils forment, et les factions dont les soldats désertent (`de`).
  *  AA 09 l.11 ; MyEdO/game#7713 */
 export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil; label: string; de: readonly Id<'faction'>[] }
@@ -109,13 +113,13 @@ export type PolitiqueDeFaction = readonly ChoixDePolitique[];
  *  clos a les siennes (`MapPlace.assaut`, `rencontreDAssaut`, MyEdO/game#7566) ; la levée de
  *  chaque faction qui en a une (`levees`, MyEdO/game#5959) et la réponse que lève la puissance lésée par un grief, par
  *  activité de poursuite (`reponses`, MyEdO/game#6501), et l'équipe qu'envoie le repaire d'un héros, par sorte (`equipes`,
- *  `noyau/equipes.ts`, MyEdO/game#7728), et la bande que forment les déserteurs (`deserteurs`, MyEdO/game#7713). Une rencontre en chemin se joue au combat de sa
+ *  `noyau/equipes.ts`, MyEdO/game#7728), la bande que forment les déserteurs (`deserteurs`, MyEdO/game#7713), et les rivaux qui viennent prendre la colonie déchue d'un joueur, dans leur ordre de préférence (`pretendants`, MyEdO/game#7026). Une rencontre en chemin se joue au combat de sa
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
  *  MyEdO/game#7010. `victoire` : les PX que vaut une rencontre gagnée aux membres vivants du camp vainqueur, par paliers de
  *  `rapport` croissant, le premier à 0 (`palierDeVictoire`) ; absent, aucun. MyEdO/game#7430. `combat` : les PX de chaque
  *  chef adverse mis hors de combat (`payerLeCombat`) ; absent, aucun. MyEdO/game#5204. `survie` : les PX que chaque tour vaut à une bande de joueur, battue ou non, ses morts
- *  exceptés (`payerLaSurvie`), celles de l'IA recevant ceux de leur profil (`toursDesCompagnies`) ; `prise` : ceux d'un lieu pris (`passerALaFaction`) ; absents, aucun. MyEdO/game#5215. `oubli` : le délai, en
+ *  exceptés (`payerLaSurvie`), celles de l'IA recevant ceux de leur profil (`toursDesCompagnies`) ; `prise` : ceux d'un lieu pris (`passerAuPreneur`) ; absents, aucun. MyEdO/game#5215. `oubli` : le délai, en
  *  jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne tient rien sort de l'état
  *  (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022. `fouille` : le site d'un lieu ne
  *  se fouille qu'après une bataille à ce lieu, chacun de ses camps y ayant une fouille neuve (`ouvrirLaFouille`), au
@@ -136,6 +140,7 @@ export type PolitiqueDeFaction = readonly ChoixDePolitique[];
  *  absent, chaque Test d'un héros tenu s'ouvre. `depuisLeCamp` : chaque bande vit à son camp (`Compagnie.camp`), en sort au plus une fois par tour, pour un lieu à
  *  sa portée, et y rentre à la clôture (`noyau/camps.ts`) ; absent, elle reste où elle marche. MyEdO/game#7875. `secours` : ce que les gens de chaque lieu font pour le groupe dont plus personne ne tient debout, et ce qui
  *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967
+ *  `succession` : la bande d'un joueur seul anéantie, un autre héros prend sa suite dans le même monde (`noyau/suiteDeLaPartie.ts`) ; absent, la partie finit. MyEdO/game#7026
  *  `compagniesAuPlus` : les compagnies pilotées que le jeu compte au plus ; au complet, une levée, une réponse, une équipe ou une bande attend (`compagniesAuComplet`) ; absent, sans borne. MyEdO/game#8005
  *  `politiques` : ce que chaque faction poursuit de mois en mois (`noyau/politiques.ts`) ; absente, une faction garde les buts de ses profils. MyEdO/game#8011 */
 export interface ReglageDuTour {
@@ -147,6 +152,7 @@ export interface ReglageDuTour {
   reponses?: Partial<Record<Id<'activity'>, ReponseAuGrief>>;
   equipes?: Partial<Record<Id<'serviceDeLieu'>, EquipeDeRepaire>>;
   deserteurs?: BandeDeDeserteurs;
+  pretendants?: readonly Pretendant[];
   rencontres: 'jouees' | 'resumees';
   victoire?: readonly { rapport: number; px: TermeDeBareme }[];
   combat?: { antagoniste: TermeDeBareme };
@@ -170,5 +176,6 @@ export interface ReglageDuTour {
   entretienDOffice?: true;
   desDuMondeDOffice?: true;
   depuisLeCamp?: true;
+  succession?: true;
   secours?: { readonly lieux: readonly { readonly lieu: IdDeLieu; readonly flow: Flow }[]; readonly ailleurs: Flow };
 }

@@ -13,7 +13,7 @@ import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';
 import { groupeDeScenario, herosDeScenario } from './_heros';
 import { renforcerCompetence, type TestScenario } from './_shared';
 
-/** L'apothicaire du groupe, à la barre du chaland. MSRC 12 l.5-9, MSRC 13 l.3 */
+/** L'apothicaire du groupe, à la barre du chaland. MSRC 27 l.5-11 */
 function timoniere(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const apothicaire = herosDeScenario(idNeuf, 'apothicaire');
   renforcerCompetence(apothicaire, 'ramer', 40, undefined, cat);

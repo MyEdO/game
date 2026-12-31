@@ -418,7 +418,7 @@ export const CHOIX_DES_FENETRES = {
   butin: { ligne: duHerosParLeMonde },
   victoire: { ligne: duHeros, depecer: figeParLeMonde },
   repos: { couchage: duHeros, pitance: duHeros },
-  // La Chance dépensée et la visée armée sont celles du combattant que la valeur nomme ; désarmer, celles du tireur armé.
+  // La Chance dépensée et la déclaration sont celles du combattant que la valeur nomme ; renoncer, celle du tireur armé.
   debutDuRound: {
     promouvoir: { ...fige, porteurDeLaValeur: (_s, valeur) => (typeof valeur === 'string' ? valeur : undefined) },
     viser: { ...reprenable, porteurDeLaValeur: (s, valeur) => (typeof valeur === 'string' ? valeur : s.preemptAiming ?? undefined) },

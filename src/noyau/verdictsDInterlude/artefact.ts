@@ -27,6 +27,7 @@ import { runesApprises, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import { outOfTradeReason } from '../../engine/disponibilite';
 import { animauxDuHeros } from '../dressage';
 import { refusDeBourse } from '../bourseFlow';
+import { effetDeLActivite } from '../../engine/effetsDActivite';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import type { EtatDInterlude } from './etat';
@@ -39,7 +40,7 @@ import {
   refusDuSortALier,
   refusDuGroupeAViser,
   argumentsDeLaRune,
-  refusDeCibleDuResolveur,
+  refusDeCibleDesEffets,
   valeurDeLaVoie,
 } from './ouvrages';
 import { refusDuMetier, metierDeLOuvrage, materiauxOfferts } from './metier';
@@ -179,28 +180,38 @@ export const refusDesComposants = (h: Combatant, ouvrage: string, composants: re
     : { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: manque.creatures, unites: manque.unites };
 };
 
+/** Les travaux que `h` peut mener sur ses armures : chacune à réparer, et chacune à ajuster à lui. ADE3 22 l.27 ; ADE3 24 l.26-30 */
+export const armuresAReparer = (h: Combatant, cat: Catalogue): CiblesDActivite['armures'] =>
+  objetsAuMonde(h).filter((i) => i.kind === 'armor')
+    .flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined));
+
+/** Les objets que `h` peut étudier : ceux du monde de sa place, celle de qui le possède. ADE II 21 l.43 ; ACE 93 l.25 */
+export const objetsAEtudier = (s: EtatDInterlude, h: Combatant): ItemInstance[] => objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros);
+
+/** Les Rituels que `h` connaît ou lit d'un grimoire. VDM 13 l.13 */
+const rituelsDe = (h: Combatant, cat: Catalogue): CiblesDActivite['sorts'] => {
+  const connus = sortsConnus(h, cat);
+  return collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (connus.includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }));
+};
+
+/** Ce que l'Activité `def` offre à `h` de viser, par les Effets de son Flow. */
 export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef): CiblesDActivite {
   const cat = catalogueDu(s);
-  const items = objetsAuMonde(h);
-  const armes = items.filter((i) => i.kind === 'melee' || i.kind === 'distance');
+  const armes = objetsAuMonde(h).filter((i) => i.kind === 'melee' || i.kind === 'distance');
   return {
-    armes: def.armeAuChoix ? armes : def.resolver === 'masterWeapon'
+    armes: def.armeAuChoix ? armes : effetDeLActivite(def, 'maitriserLArme')
       ? armes.filter((i) => i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
-    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter(resteAApprendre) : [],
-    armures: def.resolver === 'reparationDArmure'
-      ? items.filter((i) => i.kind === 'armor').flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
-      : [],
-    sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0)
-      : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (sortsConnus(h, cat).includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
-        : [],
+    artefacts: effetDeLActivite(def, 'identifierLObjet') ? objetsAEtudier(s, h).filter(resteAApprendre) : [],
+    armures: effetDeLActivite(def, 'reparerLArmure') ? armuresAReparer(h, cat) : [],
+    sorts: effetDeLActivite(def, 'memoriserLeSort') ? learnableSpells(h, cat).filter((x) => x.cost > 0) : effetDeLActivite(def, 'accomplirLeRituel') ? rituelsDe(h, cat) : [],
     traitsPsy: retireUnTraitAuChoix(def) ? acquisDAbord(h, cat) : [],
     aEcouler: objetsAEcouler(s, h, def),
     aGraver: ouvrageDeRuneDe(def) ? objetsAGraver(s, h, cat) : [],
   };
 }
 
-/** Refus de la cible d'une Activité du catalogue : celle de son résolveur, puis le Trait psychologique au choix ; avant le
+/** Refus de la cible d'une Activité du catalogue : celle de ses Effets, puis le Trait psychologique au choix ; avant le
  *  choix de ses cibles (`choisie` faux), seule une cible qui manque au héros la ferme. L'Activité offerte au familier
  *  (`activiteOfferte` `auFamilier`) vise un familier créé du héros. VDM 13 l.19 */
 export function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
@@ -209,7 +220,7 @@ export function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: Acti
   if (opsDeReussite(def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) {
     return refusDeCible(animauxDuHeros(s, h, { auFamilier: true }).map((p) => p.uid), opts.animalUid, { motif: 'aucunFamilierAAmeliorer', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'familier' }, choisie);
   }
-  return refusDeCibleDuResolveur(s, h, def, cibles, opts, choisie)
+  return refusDeCibleDesEffets(s, h, def, cibles, opts, choisie)
     ?? (retireUnTraitAuChoix(def) ? refusDeCible(cibles.traitsPsy.map((x) => x.cle), opts.traitPsy, { motif: 'noPsychTrait', qui: nomDe(h) }, { motif: 'psychTraitNotTarget', qui: nomDe(h) }, choisie) : null)
     ?? (ecoule ? refusDeCible(cibles.aEcouler.map((i) => i.uid), opts.itemUid, { motif: ecoule.clientele ? 'aucunProduitAVendreIci' : 'aucunObjetAEcouler', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'objet' }, choisie) : null);
 }

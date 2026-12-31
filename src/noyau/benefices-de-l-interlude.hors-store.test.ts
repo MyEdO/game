@@ -6,7 +6,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { niveauDuTalent } from '../engine/talentsPossedes';
@@ -16,7 +15,7 @@ import type { Difficulty } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
-import { confirmerLeTestDuFlow, pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { confirmerLeTestDuFlow, pratiquer, activiteOuverte } from './interlude.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { runFlow } from './effets/effets';
@@ -164,16 +163,14 @@ function allerAuHameau(banc: Banc): void {
 }
 
 describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.238-246 ; CRB 048 l.129-137)', (coeur) => {
-  const ACTIVITE = `semer-dissension-emeute${suffixe(coeur)}`;
+  const ACTIVITE = `semer-dissension${suffixe(coeur)}`;
   let banc: Banc;
   /** La dissension semée contre Otto, réussie ou non, puis l'aventure. */
   function semer(reussi: boolean): void {
-    banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, a: { ...s.interlude!.perHero.a, dissensionReady: true } } } }));
     pratiquer(banc.getState, 'a', ACTIVITE, { cible: OTTO });
     expect(activiteOuverte(banc.getState())?.activityId, 'témoin').toBe(ACTIVITE);
-    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
-    banc.setState((s) => issueDActivite(s, { roll: reussi ? 1 : 95, success: verdictFixe(reussi), sl: drFixe(reussi ? 2 : -2) }));
-    banc.getState().jetValider('cascade');
+    confirmerLeTestDuFlow(banc, true, 2);
+    confirmerLeTestDuFlow(banc, reussi, reussi ? 2 : -2);
   }
   const foules = () => (lieuEnVue(banc.getState())?.services.flatMap((s) => s.gestes) ?? []).map((g) => String(g.geste.args[1])).filter((id) => /foule/.test(id));
   /** Prend l'offre de foule `id` et joue son Test ; rend sa Difficulté. */
@@ -274,7 +271,7 @@ describe('Méthode Alcatani (AA 85 l.32-42)', () => {
     expect(niveaux(banc)).toEqual([2, 0, 2, 2]);
   });
 
-  it('Exaltant multiplie les Personnages par cinq au premier rang (LDB 10 l.419)', () => {
+  it('Exaltant multiplie les Personnages par cinq au premier rang (LDB 10 l.423)', () => {
     expect(niveaux(enseigner(quatre([...rang(2)!, { talentId: 'exaltant', times: 1 }]), true, 1))).toEqual([2, 1, 2, 2]);
   });
 

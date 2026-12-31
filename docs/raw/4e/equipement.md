@@ -448,7 +448,7 @@ mais gagne 1 État *Exténué*.
 
 Toutes ces substances ont **Enc 0**.
 
-### Table (LDB 72 l.26-32)
+### Table (LDB 72 l.7-16)
 
 | Objet | Coût | Disponibilité |
 |---|---|---|

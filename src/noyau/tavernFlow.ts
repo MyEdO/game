@@ -2,7 +2,7 @@
  * Jeux de taverne (Nuits agitées & dures journées, ch.16) — FLUX de jeu branché sur le SOCLE DE
  * SÉQUENCE (`noyau/sequenceCore`, #1279) : UN état de séquence, UNE fabrique de manche, UN réducteur
  * de clôture. Il n'y a plus de « mode qui s'enchaîne à part » — le Test opposé simple (variante
- * rapide, ch.16 l.9-11) et le Test opposé ÉTENDU (Bras de fer, l.34) sont la MÊME séquence, dont la
+ * rapide, NADJ 54 l.9-11) et le Test opposé ÉTENDU (Bras de fer, NADJ 57 l.7) sont la MÊME séquence, dont la
  * donnée règle la cible de cumul, le plafond de DR, le départage, le Bonus de Caractéristique et les
  * effets de manche.
  *

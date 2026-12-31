@@ -251,6 +251,7 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
     const paradeur = (rune?: string) => arme('epee', rune, 1, { id: 'e', skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }] as Combatant['skills'] });
     const parade = (rune: string | undefined, mode: 'parade' | 'esquive') => coup(arme('epee'), paradeur(rune), [12, 97], mode).defenderDetail!.success;
     expect([parade(undefined, 'parade'), parade(SNORRI, 'parade'), parade(SNORRI, 'esquive')]).toEqual([false, true, false]);
+    expect(coup(arme('epee'), paradeur(SNORRI), [12, 97], 'parade').hit, 'une parade ratée à la rune cède à l’attaque de plus de DR').toBe(true);
   });
   it('Force : en Charge, le coup de mêlée gagne par rune les PA de la Localisation la mieux protégée (DPG 34 l.125)', () => {
     const degats = (rune: string | undefined, n: number, chargedThisTurn: boolean) => coup(enArmure(rune, n, { chargedThisTurn }), cible(), [12]).damage!;

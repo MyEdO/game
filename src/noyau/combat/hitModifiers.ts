@@ -56,6 +56,7 @@ import {
 import {
   isOutOfAction,
 } from '../../engine/conditions';
+import { isMagicallyAsleep } from '../../engine/sommeil';
 import { blessuresARendre, rendreLesBlessures } from '../../engine/reportDesBlessures';
 import type { Applique } from '../../engine/faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -96,7 +97,7 @@ import { revealPurpose } from '../effets/journal';
 import type { SauvegardeSuite } from '../pendings/coup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { critiqueASubir } from './effetsDuCoup';
-import { reveiller, uneAttaqueLeReveille } from './reveil';
+import { reveiller } from './reveil';
 import { effetsAgissants, traitsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
@@ -589,8 +590,8 @@ export const TABLES = {
       // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ etat, attacker, target, res }) => {
-        if (!res.hit || !uneAttaqueLeReveille(target, catalogueDu(etat)) || traitCapability(attacker, 'wakelessBite')) return { res };
+      toucher: ({ attacker, target, res }) => {
+        if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),

@@ -326,7 +326,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
   /** Échéances d'horloge des effets actifs du héros. */
   const echeances = (h: Combatant): number[] => (h.activeEffects ?? []).flatMap((e) => (e.duration.scale === 'clock' ? [e.duration.until] : []));
 
-  it('Ouragan : Test d’équipage d’Affaler Difficile (–20) ; raté, 3 Coups Critiques au Gréement (MDG 79 l.65-66)', () => {
+  it('Ouragan : Test d’équipage d’Affaler Difficile (–20) ; raté, 3 Coups Critiques au Gréement (MDG 79 l.59)', () => {
     jour('ouragan');
     expect(etape('testDEquipage')?.label).toBe('Affaler les voiles');
     avanceEtapeCascade(get, () => 99);
@@ -336,7 +336,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
     expect(critiquesDeNavireDe(get().travelPlan!.sea!.lines), 'le relevé du jour les dit').toHaveLength(3);
   });
 
-  it('Ouragan : chaque membre jette son Test individuel Difficile (–20), aucun DR plat sur le total (MDG 79 l.65 ; MDG 72 l.9)', () => {
+  it('Ouragan : chaque membre jette son Test individuel Difficile (–20), aucun DR plat sur le total (MDG 79 l.59 ; MDG 72 l.9)', () => {
     const ouragan = DE_BORD.find((e) => e.id === 'ouragan')!.consequence as Extract<Flow, { kind: 'test' }>;
     expect(ouragan.test).toMatchObject({ crewTestType: 'affaler', difficulty: 'difficile' });
     const testDEquipage = (difficulty: Difficulty) => {
@@ -357,7 +357,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
     expect(get().vessel!.criticals ?? []).toHaveLength(0);
   });
 
-  it('Ouragan sans équipage apte à tenter le Test : personne n’affale, les 3 Coups Critiques tombent (MDG 79 l.65-66 ; LDB 09 l.30)', () => {
+  it('Ouragan sans équipage apte à tenter le Test : personne n’affale, les 3 Coups Critiques tombent (MDG 79 l.59 ; LDB 09 l.30)', () => {
     set({ party: get().party.map((h) => ({ ...h, outOfRencontre: true })) });
     jour('ouragan');
     expect(etape('testDEquipage')).toBeUndefined();
@@ -445,7 +445,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
     expect(get().travelPlan!.sea!.weather!.vent).toBe('calme-plat');
   });
 
-  it('Rafale de Ghyran : +2 DR pendant 1d10 jours, échéance d’horloge sur chaque héros (MDG 75 l.10-11)', () => {
+  it('Rafale de Ghyran : +2 DR pendant 1d10 jours, échéance d’horloge sur chaque héros (MDG 79 l.84)', () => {
     const t0 = get().gameTime;
     jour('rafale-de-ghyran');
     for (const h of get().party) {
@@ -886,9 +886,9 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
   const journal = () => get().journal.map((e) => texteRedige(e)).join('\n');
 
   it('la donnée porte la RAW : tourbillons, Rocher, équipages et grands canons, Vents favorables M +1, Marsouin 1d10 jours', () => {
-    expect(consequence('maelstrom')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'maelstrom' } }])); // MDG 79 l.60-61
+    expect(consequence('maelstrom')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'maelstrom' } }])); // MDG 79 l.57
     expect(consequence('puissant-vortex')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'puissant-vortex' } }])); // MDG 79 l.60
-    expect(consequence('langskip-skaeling')).toEqual(surLeNavire([{ op: 'navireHostile', navire: { id: 'langskip' }, crew: { id: 'humain', count: 45 } }])); // MDG 79 l.70-71
+    expect(consequence('langskip-skaeling')).toEqual(surLeNavire([{ op: 'navireHostile', navire: { id: 'langskip' }, crew: { id: 'humain', count: 45 } }])); // MDG 79 l.62
     expect(consequence('cogue-pirate')).toEqual(surLeNavire([{ // MDG 79 l.68
       op: 'navireHostile', navire: { id: 'cogue' }, crew: { id: 'humain', count: 25 }, chef: { id: 'jaego-roth' }, grandsCanons: 6, exigence: 'fouille',
       tributLivre: { // MDG 74 l.40, valeur maison
@@ -1586,14 +1586,14 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 79 l.56, l.58, l.66)', () 
 
   it('la donnée porte la RAW : Triton et son issue au 1d10, les monstres du livre repoussés à la moitié de leurs Blessures', () => {
     const combat = (id: string, nombre = 1, extra: object = {}) => ({ op: 'combatEnMer', adversaire: { id, count: nombre, ...extra }, repousseAPct: 50 });
-    expect(consequence('triton')).toEqual(surLeNavire([{ // MDG 79 l.56-59
+    expect(consequence('triton')).toEqual(surLeNavire([{ // MDG 79 l.56
       op: 'combatEnMer', adversaire: { id: 'triton', count: 1 },
       victoire: surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [
         { min: 1, max: 5, ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, ...d(2, 10) } }] },
         { min: 6, max: 10, ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, ...d(2, 10) } }] },
       ] }]),
     }]));
-    expect(consequence('puissant-monstre-marin')).toEqual(surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [ // MDG 79 l.63-64
+    expect(consequence('puissant-monstre-marin')).toEqual(surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [ // MDG 79 l.58
       { min: 1, max: 3, ops: [combat('hydre-d-os')] },
       { min: 4, max: 5, ops: [combat('sangsue-des-abysses')] },
       { min: 6, max: 9, ops: [combat('gargantuan')] },
@@ -1607,7 +1607,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 79 l.56, l.58, l.66)', () 
     ] }]));
   });
 
-  it('Triton : le combat s’ouvre sur le pont, la traversée s’interrompt (MDG 79 l.56-57)', () => {
+  it('Triton : le combat s’ouvre sur le pont, la traversée s’interrompt (MDG 79 l.56)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'triton' } } });
     runSeaDay(get, set);
@@ -1635,7 +1635,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 79 l.56, l.58, l.66)', () 
     expect([...pont].some((c) => { const [x, y, z] = c.split(',').map(Number); return auContact(scene, triton, { ...inBattleId(etat.battle, etat.party[0].id)!, pos: { x, y, z, h: heightAt(scene, x, y, z) } }); })).toBe(true);
   });
 
-  it('Triton vaincu : 1d10, l’Humeur de Manann gagne ou perd 2d10 (MDG 79 l.58-60)', () => {
+  it('Triton vaincu : 1d10, l’Humeur de Manann gagne ou perd 2d10 (MDG 79 l.56)', () => {
     enMer();
     const avant = scoreDHumeur(get().vessel?.jauges, get().catalogue);
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
@@ -1768,7 +1768,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
     for (const e of [...DE_BORD, ...D_ESCALE]) expect(Object.keys(e), e.id).not.toContain('params');
   });
 
-  it('Culte de la personnalité : l’allégeance du zélote se tire au d10 et se raconte (MDG 79 l.75-79)', () => {
+  it('Culte de la personnalité : l’allégeance du zélote se tire au d10 et se raconte (MDG 79 l.64)', () => {
     for (const graine of [1, 2, 3]) {
       seedBattleRng(graine);
       set({ journal: [] });
@@ -1779,7 +1779,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
     }
   });
 
-  it('Culte de la personnalité : le nombre d’initiés rassemblés se tire au second d10 et s’annonce (MDG 79 l.75-76)', () => {
+  it('Culte de la personnalité : le nombre d’initiés rassemblés se tire au second d10 et s’annonce (MDG 79 l.64)', () => {
     for (const graine of [1, 2, 3]) {
       seedBattleRng(graine);
       set({ journal: [] });

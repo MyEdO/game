@@ -1,6 +1,6 @@
 /**
  * LE PRÉ-JET D'UNE ACTIVITÉ, sans store (#3059 S6) : pour chaque Activité d'interlude des oracles du Vétéran, le
- * Test que le volet affiche (`preJetDActivite`) est celui que le geste pose (`etapeDActivite`) — voie, valeur,
+ * Test que la composition propose (`preJetPropose`) est celui que le geste pose (`activiteOuverte`) — voie, valeur,
  * Difficulté, modificateurs —, et chacun vaut l'oracle figé de la fiche ; une Activité dont le héros ne peut tenter
  * aucune voie est refusée à l'ouverture, et le dit. Préparation de bataille : l'étape posée porte le Soutien et le
  * Test combiné.
@@ -17,7 +17,7 @@ import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { soutienMod, testValue } from '../engine/skills';
 import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
-import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
+import { joue } from '../engine/effetsDActivite';
 import { type CiblesChoisies } from './verdictsDInterlude/cibles';
 import { battlePrepEntries, refusDePrepaDeBataille } from './massBattleFlow';
 import { etapeCourante } from './cargaison.testkit';
@@ -74,6 +74,7 @@ const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   'tester-objets-magiques': () => ({ itemUid: 'art-1' }),
   'entrainement-arme-inhabituelle': () => ({ itemUid: 'arme-1' }),
   mecenat: (b, id) => { b.actions.deposerALaBanque(id, 'mecenat', 1200); return { depotId: b.getState().bank[0]?.uid }; },
+  'semer-dissension': (b) => ({ cible: faireConnaitreUnLieu(b) }) as CiblesChoisies,
   'recherche-universitaire': (b, id) => ({ spellId: cleDuSortAApprendre(learnableSpells(héros(b, id)).find((x) => x.cost > 0)!) }),
 };
 
@@ -89,7 +90,7 @@ const ORACLES: Record<string, { test: string; valeur: number; difficulte: Diffic
   'entrainement-au-combat': { test: 'Corps à corps', valeur: 41, difficulte: 'intermediaire' },
   'recherche-de-savoir': { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
   reputation: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'complexe' },
-  'semer-dissension-reperage': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
+  'semer-dissension': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
   punchausen: { test: 'Divertissement (Narration)', valeur: 36, difficulte: 'intermediaire' },
 };
 
@@ -122,7 +123,7 @@ const PLANIF = { base: 46, cible: 56 };
 /** Le geste qui ouvre `def` : le retrait du dépôt de Mécénat (`retirerDeLaBanque`), sinon pratiquer sa composition, le
  *  dé du prix d'un tuteur posé à 2. */
 function geste(b: Banc, heroId: string, def: ActivityDef, cibles: CiblesChoisies): void {
-  if (def.resolver === 'mecenat') b.actions.retirerDeLaBanque(cibles.depotId!);
+  if (joue('rendreLeMecenat')(def)) b.actions.retirerDeLaBanque(cibles.depotId!);
   else pratiquer(b.getState, heroId, def.id, { ...cibles, tuteur: 2 });
 }
 
@@ -134,10 +135,8 @@ function ouvrir(id: string, prepare?: (b: Banc) => void, seed?: number, instruit
   const cibles = CIBLES[id]?.(b, h.id) ?? {};
   const def = activityById(id)!;
   const preJet = preJetPropose(b.getState(), h.id, def, cibles);
-  const pre = preJetDActivite(b.getState(), h.id, def, cibles);
-  const refus = pre && 'refus' in pre ? pre.refus : undefined;
   const dit = ditParLeGeste(b, () => geste(b, h.id, def, cibles));
-  return { b, h: héros(b, h.id), preJet, refus, pa: activiteOuverte(b.getState()), dit };
+  return { b, h: héros(b, h.id), preJet, pa: activiteOuverte(b.getState()), dit };
 }
 
 /** Le jet posé et le pré-jet confrontés à l'oracle : Test, valeur, Difficulté et modificateurs. */
@@ -159,14 +158,13 @@ describe('Pré-jet d’Activité — le volet affiche le Test que le geste pose'
 });
 
 describe('Activité d’offre — le Test que son Flow pose, porté par le héros qui la pratique (LDB 23 l.195 ; ADE II 34 l.11)', () => {
-  it('convalescence : Calme Très Difficile, jeté par le Vétéran, sans pré-jet d’Activité', () => {
+  it('convalescence : Calme Très Difficile, jeté par le Vétéran, son Trait composé', () => {
     const h = vétéran();
     const b = banc([h]);
     pratiquer(b.getState, h.id, 'convalescence', { traitPsy: 'peur' });
     const pt = testOuvert(b.getState());
-    expect(activiteOuverte(b.getState()), 'aucun jet d’Activité : le Flow pose son Test').toBeNull();
     expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
-      .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: 'convalescence' }, sujet: { skill: { id: 'calme' } }, valeur: 42, difficulte: 'tresDifficile' });
+      .toEqual({ heros: h.id, porteur: expect.objectContaining({ heroId: h.id, activite: 'convalescence' }), sujet: { skill: { id: 'calme' } }, valeur: 42, difficulte: 'tresDifficile' });
   });
 
   /** Le Test que le Flow de l'Activité de Classe pose au Vétéran (soldat, Guerriers), plus dur d'un Niveau hors de sa
@@ -190,7 +188,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     pratiquer(b.getState, h.id, id, activityById(id)?.designe ? { cible: faireConnaitreUnLieu(b) } : {});
     const pt = testOuvert(b.getState());
     expect({ heros: pt?.actorId, porteur: pt?.porteur, sujet: pt?.sujet, valeur: pt?.skillValue, difficulte: pt?.difficulty })
-      .toEqual({ heros: h.id, porteur: { heroId: h.id, activite: id }, sujet, valeur, difficulte });
+      .toEqual({ heros: h.id, porteur: expect.objectContaining({ heroId: h.id, activite: id }), sujet, valeur, difficulte });
   });
 
   it.each([
@@ -207,10 +205,9 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
 
 describe('Pré-jet d’Activité — aucune voie tentable : l’ouverture est refusée et le dit (LDB 09 l.30)', () => {
   it.each(Object.keys(REFUS))('%s : le Vétéran ne peut tenter aucune voie, rien ne s’ouvre, rien n’est consommé', (id) => {
-    const { b, h, pa, refus, dit } = ouvrir(id);
+    const { b, h, pa, dit } = ouvrir(id);
     expect(pa, 'aucun jet posé').toBeNull();
     expect(dit).toEqual({ journal: [], refus: REFUS[id] });
-    expect(refus, 'le pré-jet porte le même refus').toEqual(REFUS[id]);
     expect(b.getState().interlude!.perHero[h.id].left, 'aucune Activité consommée').toBe(3);
   });
 

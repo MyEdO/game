@@ -82,6 +82,7 @@ import { compteOuvert, compterLaDepense, trainDeVieCompte } from '../engine/trai
 import { eprouverLaRegion } from './maladiesDeRegion';
 import { EVT, bus } from './bus';
 import { compagnieParId } from './compagnies';
+import { estEnMer } from './worldMap';
 
 /** Ce que la nuit qui finit à l'aube du jour `d` fait à chaque dormeur, et le camp de chaque compagnie. LDB 18 l.294 */
 const passerLAube = (ent: Entretien, d: number): void => {
@@ -123,14 +124,15 @@ const passerLAube = (ent: Entretien, d: number): void => {
   ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs, aube));
   camper(ent, d, aube);
 };
-/** Les Tests du camp de chaque compagnie au monde ; le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.552 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
+/** Les Tests du camp de chaque compagnie au monde ; une compagnie en mer (`estEnMer`) dort à bord, et le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.552 ; MDG 15 l.9 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
 const camper = (ent: Entretien, d: number, aube: number): void => {
   for (const compagnie of ent.compagniesAuMonde) {
+    if (estEnMer(ent.get(), compagnie, ent.cat)) continue;
     const campeurs = ent.servicesDeLaReserve.flatMap(({ membre }) =>
       (ent.compagnieParHeros.get(membre.heros.id) === compagnie && d > vecuDe(ent, membre.heros.id).aube && campe(ent.get(), membre, aube) && !etapeResumeePour(ent.get(), membre.heros.id) ? [membre.heros] : []));
     if (compagnie === ent.etat.compagnieDuGroupe) {
       if (ent.derniereNuitDuGroupe === d && d > ent.nuitDuGroupe && !aLInterieur(ent.get())) campeurs.unshift(...ent.party.filter((h) => !absent(ent, h) && !auGite(h, d)));
-      if (campeurs.length && !ent.aBord) ent.opts.onCamp(campeurs, d);
+      if (campeurs.length) ent.opts.onCamp(campeurs, d);
     } else if (campeurs.length) {
       openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
         steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', ent.cat) }, ent.get(), ent.cat)) });

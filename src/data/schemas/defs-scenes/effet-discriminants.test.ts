@@ -13,7 +13,8 @@ import { entreeDe, readCorpus } from '../../../../scripts/guards/lib/sourceCorpu
  * Le contrat tenu ici est une ÉGALITÉ D'ENSEMBLE, mesurée des DEUX côtés du pont :
  * — côté TYPE : les membres de l'union manuscrite `Effect` (`effets.ts`), lus à l'AST —
  *   composition mince de `z.infer<typeof xSchema>`, d'alias d'`effets.ts` qui composent un tel
- *   `z.infer` (`TestEtendu`) et de 4 corps manuscrits (`DelayedEffect`, `PetitePriere`, `SetObjective`, `EffectOp`).
+ *   `z.infer` (`TestEtendu`), d'un alias importé d'une liste de schémas (`EffetDInterlude`) et de 4 corps manuscrits
+ *   (`DelayedEffect`, `PetitePriere`, `SetObjective`, `EffectOp`).
  *   Le discriminant d'un membre qui compose un schéma est relu à l'AST du schéma NOMMÉ (son module
  *   de schémas), celui d'un corps manuscrit à l'AST de sa déclaration — jamais une liste recopiée,
  *   qui mourrait au premier ajout ;
@@ -66,6 +67,36 @@ function aliasDe(sf: ts.SourceFile): Map<string, ts.TypeNode> {
   return out;
 }
 
+/** Le module relatif d'où `sf` importe `nom`, `undefined` sans cet import. */
+function moduleDe(sf: ts.SourceFile, nom: string): string | undefined {
+  let module: string | undefined;
+  sf.forEachChild((n) => {
+    if (!ts.isImportDeclaration(n) || !ts.isStringLiteral(n.moduleSpecifier) || !n.moduleSpecifier.text.startsWith('.')) return;
+    const liens = n.importClause?.namedBindings;
+    if (liens && ts.isNamedImports(liens) && liens.elements.some((e) => e.name.text === nom)) module = resolve(dirname(EFFETS), `${n.moduleSpecifier.text}.ts`);
+  });
+  return module;
+}
+
+/** Les schémas d'un membre qui est l'alias importé d'une liste, `z.infer<(typeof LISTE)[number]>`, LISTE un tableau de noms de
+ *  schémas du module importé ; `undefined` pour un autre membre. */
+function listeDuMembre(sf: ts.SourceFile, m: ts.TypeNode): { module: string; schemas: string[] } | undefined {
+  const module = ts.isTypeReferenceNode(m) ? moduleDe(sf, m.typeName.getText()) : undefined;
+  const corps = module === undefined ? undefined : aliasDe(source(module)).get((m as ts.TypeReferenceNode).typeName.getText());
+  const arg = corps && ts.isTypeReferenceNode(corps) ? corps.typeArguments?.[0] : undefined;
+  const objet = arg && ts.isIndexedAccessTypeNode(arg) && ts.isParenthesizedTypeNode(arg.objectType) ? arg.objectType.type : undefined;
+  if (module === undefined || !objet || !ts.isTypeQueryNode(objet)) return undefined;
+  const liste = objet.exprName.getText();
+  let schemas: string[] | undefined;
+  source(module).forEachChild((n) => {
+    if (!ts.isVariableStatement(n)) return;
+    const init = n.declarationList.declarations.find((d) => d.name.getText() === liste)?.initializer;
+    const tableau = init && ts.isAsExpression(init) ? init.expression : init;
+    if (tableau && ts.isArrayLiteralExpression(tableau)) schemas = tableau.elements.map((e) => e.getText());
+  });
+  return schemas && { module, schemas };
+}
+
 /** Le schéma que compose un membre : `z.infer<typeof xSchema>`, ou l'alias de `alias` dont le corps en compose
  *  un (`TestEtendu`) ; `undefined` pour un autre membre, dont un corps manuscrit qui porte son `type` (`SetObjective`). */
 function schemaDuMembre(m: ts.TypeNode, alias: ReadonlyMap<string, ts.TypeNode>): string | undefined {
@@ -86,15 +117,11 @@ function schemaDuMembre(m: ts.TypeNode, alias: ReadonlyMap<string, ts.TypeNode>)
 function modulesDesSchemas(): string[] {
   const sf = source(EFFETS);
   const alias = aliasDe(sf);
-  const membres = new Set(membresDEffect(sf).map((m) => schemaDuMembre(m, alias)));
-  const modules = new Set<string>();
-  sf.forEachChild((n) => {
-    if (!ts.isImportDeclaration(n) || !ts.isStringLiteral(n.moduleSpecifier) || !n.moduleSpecifier.text.startsWith('.')) return;
-    const liens = n.importClause?.namedBindings;
-    if (liens && ts.isNamedImports(liens) && liens.elements.some((e) => membres.has(e.name.text)))
-      modules.add(resolve(dirname(EFFETS), `${n.moduleSpecifier.text}.ts`));
+  const modules = membresDEffect(sf).flatMap((m) => {
+    const nom = schemaDuMembre(m, alias);
+    return (nom === undefined ? listeDuMembre(sf, m)?.module : moduleDe(sf, nom)) ?? [];
   });
-  return [EFFETS, ...modules];
+  return [...new Set([EFFETS, ...modules])];
 }
 
 type Module = { nom: string; texte: string };
@@ -181,6 +208,11 @@ function typesDuType(texteUnion?: string): string[] {
   const manuscrits = new Map([...corpsManuscrits(EFFETS), ...corpsManuscrits(FLOW_CORE)]);
   const sf = texteUnion ? ast({ rel: EFFETS, text: texteUnion })! : source(EFFETS);
   const alias = aliasDe(sf);
+  // DEUX causes distinctes, deux libellés : le schéma n'existe dans aucun module de `modulesDesSchemas`, ou il y existe mais ne
+  // porte aucun `type: z.literal(…)`. Les confondre enverrait chercher un discriminant manquant là où c'est le SYMBOLE qui manque.
+  const discriminant = (nom: string): string => (schemas.has(nom)
+    ? schemas.get(nom) ?? `<schéma sans littéral \`type\`: ${nom}>`
+    : `<symbole introuvable dans les modules de schémas: ${nom}>`);
   const types: string[] = [];
   for (const m of membresDEffect(sf)) {
     if (!ts.isTypeReferenceNode(m)) {
@@ -190,14 +222,12 @@ function typesDuType(texteUnion?: string): string[] {
     // `z.infer<typeof xSchema>`, nu ou sous un alias — le membre COMPOSE un schéma nommé d'un module de schémas.
     const nom = schemaDuMembre(m, alias);
     if (nom !== undefined) {
-      // DEUX causes distinctes, deux libellés : le schéma n'existe dans aucun module de
-      // `modulesDesSchemas`, ou il y existe mais ne porte aucun `type: z.literal(…)`. Les
-      // confondre enverrait chercher un discriminant manquant là où c'est le SYMBOLE qui manque.
-      if (!schemas.has(nom)) {
-        types.push(`<symbole introuvable dans les modules de schémas: ${nom}>`);
-        continue;
-      }
-      types.push(schemas.get(nom) ?? `<schéma sans littéral \`type\`: ${nom}>`);
+      types.push(discriminant(nom));
+      continue;
+    }
+    const liste = listeDuMembre(sf, m);
+    if (liste) {
+      types.push(...liste.schemas.map(discriminant));
       continue;
     }
     const manuscrit = m.typeName.getText();

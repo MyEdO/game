@@ -954,7 +954,7 @@ Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire
 
 #### Faire faire › Remaniement du contremaître
 
-**Un objet de qualité, contre une mission dangereuse.** (AA 85 l.52)
+**Un objet de qualité, contre une mission dangereuse.** (AA 85 l.54)
 
 1. **Choisis une Possession et ses Atouts.** Prix final de 20 CO au plus, sauf avis du MJ. (AA 85 l.54)
 2. **Test de Ragot Intermédiaire (+0)** pour trouver qui te confiera la mission. (AA 85 l.56)

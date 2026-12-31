@@ -1,3 +1,4 @@
+import { tirerEnPremier } from './tirRapide.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -1287,7 +1288,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       banc.setState({ party: [H], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), pendingCascade: null });
       if (defendu) banc.setState({ net: { ...NET0, mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } } as never);
       advanceTurn(banc.getState, banc.setState);
-      banc.getState().declencherLeTirPreventif(H.id, E.id);
+      tirerEnPremier(banc.getState, H.id, E.id);
       lancerLAttaque(banc.getState());
       banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
       banc.getState().jetValider('cascade');
@@ -1306,13 +1307,12 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     }
 
     for (const defendu of [false, true]) for (const suspendu of [false, true]) {
-      it(`Tir rapide ${defendu ? 'défendu' : 'non défendu'}, coup ${suspendu ? 'suspendu' : 'direct'} : la séquence se ferme, le tour n’avance pas`, () => {
+      it(`Tir rapide ${defendu ? 'défendu' : 'non défendu'}, coup ${suspendu ? 'suspendu' : 'direct'} : la séquence se ferme, puis le Round s’ouvre`, () => {
         tirRapide(defendu, suspendu);
         const s = banc.getState();
         expect(attaqueEnCours(s)).toBeNull();
         expect(s.pendingCascade).toBeNull();
-        expect(s.pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();
-        expect(s.battle!.turn).toBe(-1);
+        expect([s.pendingRoundStart, s.battle!.tirsRapides, s.battle!.turn], 'la boucle finie, le Round s’ouvre au premier de l’ordre').toEqual([null, undefined, 0]);
         expect(s.battle!.combatants.find((c) => c.id === 'ennemi-tir')!.wounds.current, 'le tir a porté').toBeLessThan(99);
       });
     }

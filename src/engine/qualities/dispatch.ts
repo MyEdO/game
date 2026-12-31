@@ -10,7 +10,19 @@
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, EffectSource, ItemInstance, Weapon, QualityInstance, SommeilDeRune, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
+import {
+  effectRef,
+  type Combatant,
+  type EffectSource,
+  type ItemInstance,
+  type Weapon,
+  type QualityInstance,
+  type SommeilDeRune,
+  type ArmourBypass,
+  type ModLine,
+  type LigneDeDR,
+  type LigneDeSource,
+} from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
@@ -383,12 +395,16 @@ function modAuJet({ flatMod = 0 }: Extract<GameOp, { op: 'weaponRollMod' }>): nu
   if (typeof flatMod === 'string') throw new Error('`weaponRollMod.flatMod` : Indice non substitué.');
   return flatMod;
 }
-/** Somme des `weaponRollMod` d'une PHASE de jet de combat sur les qualités présentes (DR par défaut). */
-function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalogue, kind: 'drMod' | 'flatMod' = 'drMod'): number {
+/** Somme des modificateurs de valeur des `weaponRollMod` d'une PHASE de jet de combat sur les qualités présentes. */
+function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalogue): number {
   let n = 0;
-  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += kind === 'drMod' ? op.drMod ?? 0 : modAuJet(op);
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += modAuJet(op);
   return n;
 }
+
+/** Les lignes de DR des `weaponRollMod` d'une PHASE de jet de combat, hors de tout coup précis. */
+const lignesDeLaPhase = (w: ObjetALignes | undefined, phase: RollPhase, cat: Catalogue): LigneDeDR[] =>
+  (w ? lignesDeDRDeLObjet(w, (op) => op.phase === phase && joueSurLeCoup(op, HORS_DU_COUP, cat), cat) : []);
 
 /** Les sources d'Avantage des passifs qui inversent le jet de `phase` de l'arme `w` sur le coup `coup`, une par Qualité.
  *  ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.59 ; LSS 10 l.55 ; LSS 25 l.37 */
@@ -397,38 +413,42 @@ export function inversionsDeLArme(w: QualityCarrier | undefined, phase: RollPhas
     .map((r) => ({ label: r.def.key, famille: 'jet', ref: r.ref, sens: 'avantage', cause: `qualities/${r.id}` }));
 }
 
-/** Ajustement de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de
+/** Les lignes de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de
  *  l'arme de l'attaquant (À Enroulement −1). */
 export function parryDRAdjust(
-  defenderWeapon: QualityCarrier | undefined,
-  attackerWeapon: QualityCarrier | undefined,
+  defenderWeapon: ObjetALignes | undefined,
+  attackerWeapon: ObjetALignes | undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): number {
-  return rollModSum(defenderWeapon, 'paradeDuDefenseur', cat) + rollModSum(attackerWeapon, 'paradeAdverse', cat);
+): LigneDeDR[] {
+  return [...lignesDeLaPhase(defenderWeapon, 'paradeDuDefenseur', cat), ...lignesDeLaPhase(attackerWeapon, 'paradeAdverse', cat)];
 }
 
-/** ±DR au Test d'ATTAQUE avec l'arme. La phase `attack` s'applique que le Test soit réussi ou raté
+/** Les lignes de DR du Test d'ATTAQUE avec l'arme. La phase `attack` s'applique que le Test soit réussi ou raté
  *  (Imprécise -1, LDB 62 l.321) ; la phase `attaqueReussie` n'entre QUE sur un Test réussi (Pointue +1,
  *  LDB 62 l.286) — d'où `success`. Inclut le sous-effectif d'une Arme d'équipe d'Indice ≥ 3 (Imprécise,
  *  Aux Armes p.124). */
-export function attackDRAdjust(w: QualityCarrier | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(w, 'attaque', cat) + (success ? rollModSum(w, 'attaqueReussie', cat) : 0) + (crewedTeamIndice(w, cat) >= 3 ? -1 : 0);
+export function attackDRAdjust(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  return [
+    ...lignesDeLaPhase(w, 'attaque', cat), ...(success ? lignesDeLaPhase(w, 'attaqueReussie', cat) : []),
+    ...(w && crewedTeamIndice(w, cat) >= 3 ? lignesDeLaPhase({ label: w.label, qualities: [{ id: 'imprecise' }] }, 'attaque', cat) : []),
+  ];
 }
 
 /** Le modificateur d'Initiative de combat des `weaponRollMod` de phase `initiative` de l'arme `w`. CRB 086 l.224 */
 export function initiativeAdjust(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(w, 'initiative', cat, 'flatMod');
+  return rollModSum(w, 'initiative', cat);
 }
 
 /** Ce que l'arme `w` ajoute à la Caractéristique d'Initiative en combat. ADE II 21 l.222 */
 export function ajoutALInitiativeEnCombat(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(w, 'caracteristiqueDInitiative', cat, 'flatMod');
+  return rollModSum(w, 'caracteristiqueDInitiative', cat);
 }
 
-/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.329 ; empirée, VDM 33 l.96). */
-export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  const empire = attackerWeapon?.defautsEmpires && resolveQualities(attackerWeapon, cat).some((r) => r.caps?.slowStrike) ? 1 : 0;
-  return rollModSum(attackerWeapon, 'defenseAdverse', cat) + empire;
+/** Les lignes de DR de TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.329 ; empirée, VDM 33 l.96). */
+export function vsDefenseDRAdjust(attackerWeapon: ObjetALignes | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  if (!attackerWeapon) return [];
+  const empirees = attackerWeapon.defautsEmpires ? resolveQualities(attackerWeapon, cat).filter((r) => r.caps?.slowStrike).map(({ id }) => ({ id })) : [];
+  return [attackerWeapon, { label: attackerWeapon.label, qualities: empirees }].flatMap((w) => lignesDeLaPhase(w, 'defenseAdverse', cat));
 }
 
 /** L'arme peut-elle tirer au Combat rapproché (Atout Pistolet) ? */
@@ -471,11 +491,6 @@ export function lignesDuTestALObjet(w: ObjetALignes | undefined, presents: () =>
   return lignesDeDRDeLObjet(w, (op) => op.phase === 'toutTest' && (!op.presence || seulHors(op.presence.hors) === op.presence.seul), cat);
 }
 
-/** Ajustement de DR d'un Test utilisant l'objet : la somme de `lignesDuTestRateALObjet`. */
-export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): number {
-  return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.dr, 0);
-}
-
 /** Indice d'équipage requis d'une Arme d'équipe (la valeur de la qualité `crewedTeam`), 0 si l'arme n'en a
  *  pas. PUR. Quand l'équipage RÉEL est modélisé (poste servi), `crewedFireWeapon` bake les Défauts effectifs
  *  et RETIRE la qualité → ces helpers ne voient plus d'Indice ici (déficit déjà appliqué). À défaut d'équipage
@@ -502,19 +517,16 @@ export function rapideParryMod(
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const rapide = (w: QualityCarrier | undefined): boolean => resolveQualities(w, cat).some((r) => r.caps?.fastStrike);
-  return Math.min(rapide(attackerWeapon) && !rapide(parryWeapon) ? -10 : 0, rollModSum(attackerWeapon, 'paradeAdverse', cat, 'flatMod'));
+  return Math.min(rapide(attackerWeapon) && !rapide(parryWeapon) ? -10 : 0, rollModSum(attackerWeapon, 'paradeAdverse', cat));
 }
 
-/** Les effets portés par `c` qui le font frapper en dernier. CRB 070 l.448 ; CRB 115 l.46 */
-const lenteursPortees = (c: Pick<Combatant, 'activeEffects'>) => (c.activeEffects ?? []).flatMap((e) => e.frappeEnDernier ?? []);
-
-/** Les DR que gagnent ceux qui se défendent contre `attaquant` ralenti. CRB 070 l.448 */
-export const drContreLeRalenti = (attaquant: Pick<Combatant, 'activeEffects'>): number =>
-  lenteursPortees(attaquant).reduce((n, l) => n + l.drAdverse, 0);
+/** Les lignes de DR que gagnent ceux qui se défendent contre `attaquant` ralenti. CRB 070 l.448 */
+export const drContreLeRalenti = (attaquant: Pick<Combatant, 'activeEffects'>): LigneDeDR[] =>
+  (attaquant.activeEffects ?? []).flatMap((e) => (e.frappeEnDernier?.drAdverse ? [{ label: e.label, famille: 'circonstance', dr: e.frappeEnDernier.drAdverse, ref: cibleEnVue(effectRef(e)) }] : []));
 
 /** `c` frappe-t-il en dernier dans le Round : une arme Lente active, ou un effet qui le ralentit. LDB 62 l.329 ; CRB 070 l.448 */
 export function strikesLast(c: { weapons?: QualityCarrier[]; activeEffects?: Combatant['activeEffects'] }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return lenteursPortees(c).length > 0 || (c.weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.slowStrike));
+  return !!c.activeEffects?.some((e) => e.frappeEnDernier) || (c.weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.slowStrike));
 }
 
 /** Rapide (LDB 62 l.296-298) : le porteur peut attaquer hors de l'ordre d'Initiative (pré-emption gratuite). */
@@ -685,15 +697,19 @@ export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = cat
   return resolveQualities(w, cat).some((r) => r.caps?.bonusDOpposition);
 }
 
-/** Le bonus de DR du Test qui oppose une attaque, en mode `mode` : le meilleur seul, de `bonusDOpposition` d'une arme tenue
+/** La ligne de DR du Test qui oppose une attaque, en mode `mode`, vide sans bonus : le meilleur seul, de `bonusDOpposition` d'une arme tenue
  *  qui pare ou du bouclier sanglé, et du bouclier qui compte (`bouclierQuiCompte`) en Parade ou en Esquive. LDB 62 l.238 ; CRB 086 l.218-220 ;
  *  CRB 087 l.34 ; ADE II 21 l.394 */
 export function bonusDOpposition(
   defenseur: PorteurDeBouclier, mode: DefenseMode, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
-): number {
+): LigneDeDR[] {
   const bouclier = mode === 'parade' || mode === 'esquive' ? bouclierQuiCompte(defenseur, bouclierDuBinome, attaque, cat)?.arme : undefined;
   const pareurs = mode === 'parade' ? [...defenseur.weapons, ...(bouclier && bouclier !== bouclierDuBinome ? [bouclier] : [])] : [];
-  return Math.max(0, bouclier ? 1 : 0, ...pareurs.flatMap((w) => resolveQualities(w, cat).map((r) => r.caps?.bonusDOpposition ?? 0)));
+  const bonus: LigneDeDR[] = [
+    ...pareurs.flatMap((w) => resolveQualities(w, cat).map((r) => ({ label: r.def.key, famille: 'jet' as const, dr: r.caps?.bonusDOpposition ?? 0, ref: r.ref }))),
+    ...(bouclier ? resolveQualities(bouclier, cat).map((r) => ({ label: bouclier.label, famille: 'jet' as const, dr: r.caps?.drDuBouclier ?? 0, ref: renvoiDesLignes(bouclier) })) : []),
+  ];
+  return bonus.reduce<LigneDeDR[]>((meilleur, l) => (l.dr > (meilleur[0]?.dr ?? 0) ? [l] : meilleur), []);
 }
 
 /** `w` oppose le Corps à corps à TOUT tir, armes sans opposition comprises (op `parerLesTirs`). HEPG 30 l.51 */

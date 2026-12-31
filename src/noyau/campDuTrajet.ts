@@ -125,13 +125,13 @@ export function perdreDesRations(get: Get, set: Set, voyageurs: VoyageursDuTraje
   return pertes;
 }
 
-/** Les prises des pièges tendus au camp des `voyageurs` (`resolver: 'forage'`), que chaque piégeur relève à l'aube. DSLF 119 l.47 */
+/** Les prises des pièges tendus au camp des `voyageurs` (`ActivityDef.fourrage`), que chaque piégeur relève à l'aube. DSLF 119 l.47 */
 export function tendreLesPieges(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
   const { catalogue: cat, gameTime, compagnieDuGroupe } = get();
   const { results, auCamp } = garanti(trajetDEtape(get(), voyageurs)?.stage, 'auCamp', 'Étape en cours');
   for (const r of results.slice(auCamp)) {
-    if (r.resolver !== 'forage') continue;
-    const def = garanti(activityById(r.activityId, cat), r.activityId, 'Activité de fourrage');
+    const def = activityById(r.activityId, cat);
+    if (!def?.fourrage) continue;
     const count = forageYield(r, fourrageDe(def), cat);
     if (!count) continue;
     const flow: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.actorId, label: def.label, ops: [{ op: 'giveTrapping', objet: { id: 'ration' }, count, provenance: 'nature' }] } };

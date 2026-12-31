@@ -865,7 +865,7 @@ node scripts/raw/reconcile.mjs            # code ↔ Atlas : Sens A (règle cod�
   racines citantes de `scripts/raw/lib/fichiersCitants.mjs` — et aux continuations nues `l.N` qui
   suivent une réf `<ABRÉV> NN l.X` sur leur ligne ou dans leur cellule ; chaque numéro d'une plage
   `-Y`, d'un point `+n` ou d'une forme compacte `/n` se porte ; une continuation dont l'écart à sa
-  réf porte un chiffre hors de la forme multi-chapitres `/NN l.` — `; 14 l.3`, `Magic 07 l.30` — ou
+  réf porte un chiffre hors de la forme multi-chapitres `/NN l.` — `; NN l.X`, `Magic NN l.X` — ou
   nomme une source — un sigle, un dossier `Source/<livre>/`, la `VO` : `MDG 57 l.67 / VO l.315` — a un
   rattachement incertain, que les continuations suivantes de sa ligne héritent : RAPPORTÉE dès qu'un de
   ses chapitres candidats (l'hôte, la source nommée et ses numéros) bouge, jamais réécrite) les porte par la carte de lignes EXACTE du diff `git diff -U0` (`scripts/raw/lib/carte-lignes.mjs`) :

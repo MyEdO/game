@@ -47,8 +47,8 @@ export function hoverTargeting(get: () => Jeu, active: Combatant, target: Combat
   return currentTargetingMode(get).affordance?.(get, active, target) ?? { kind: 'none' };
 }
 
-/** Le combattant qui PILOTE le curseur/ciblage : l'ACTIF si le siège local le contrôle, sinon — pendant la
- *  pause de début de Round — le TIREUR dont le Tir rapide est ARMÉ (`preemptAiming`, LDB 10). Source UNIQUE
+/** Le combattant qui PILOTE le curseur/ciblage : l'ACTIF si le siège local le contrôle, sinon, au début du
+ *  Round, le TIREUR dont le Tir rapide est ARMÉ (`preemptAiming`). LDB 11 l.97-103. Source UNIQUE
  *  du ciblage clavier/manette/souris hors tour (il n'y a AUCUN actif à `turn:-1`). */
 export function cursorActor(get: () => Jeu): Combatant | undefined {
   const s = get();
@@ -60,16 +60,17 @@ export function cursorActor(get: () => Jeu): Combatant | undefined {
   return undefined;
 }
 
-/** Combattants que le siège LOCAL, ou le pilote IA, contrôle et qui peuvent DÉCLENCHER Tir rapide : pendant la pause, puis, hors
- *  d'elle, celui dont la boucle de l'IA joue le tir (`BattleState.tirsRapides`) ; arme à distance chargée, pas encore tiré ce
- *  Round. Source UNIQUE de l'éligibilité (frise/badge, clavier, manette). LDB 11 l.97-103 */
+/** Les tireurs au Tir rapide, arme à distance chargée, pas encore tiré ce Round : pendant la pause, ceux que le siège LOCAL
+ *  contrôle et peut déclarer ; ensuite, ceux du rang en cours (`BattleState.tirsRapides`). Source UNIQUE de l'éligibilité
+ *  (frise/badge, clavier, manette). LDB 11 l.97-103 */
 export function preemptShooterIds(get: () => Jeu): string[] {
   const s = get();
   const battle = s.battle;
   if (!battle || battle.over) return [];
-  return (s.pendingRoundStart ? battle.order : battle.tirsRapides?.slice(-1) ?? []).filter((id) => {
+  const pause = !!s.pendingRoundStart && !s.preemptAiming;
+  return (pause ? battle.order : (battle.tirsRapides ?? []).flatMap((t) => (t.auRang ? [t.id] : []))).filter((id) => {
     const c = inBattleId(battle, id);
-    return !!c && controlsCombatant(s, c) && canPreemptRanged(c) && !c.loseNextAction;
+    return !!c && (!pause || controlsCombatant(s, c)) && canPreemptRanged(c) && !c.loseNextAction;
   });
 }
 

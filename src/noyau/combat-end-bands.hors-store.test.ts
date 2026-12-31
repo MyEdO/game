@@ -31,6 +31,7 @@ import { jetsEnVue } from './jetsEnVue';
 
 import { refLabel } from '../data';
 import { nomDe } from '../engine/nom';
+import { faitsDe } from '../engine/faits';
 import { jetDe } from '../engine/journal.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { corruptionDue, corruptionsDues, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
@@ -238,6 +239,7 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une fenêt
     }
     // Après le report (`battle.over`), la décision s'écrit sur `party` (#4860).
     const finaux = H.map((h) => g().party.find((x) => x.id === h.id)!);
+    expect(H.map((h) => faitsDe(g().journal).filter((f) => f.genre === 'reserve' && f.champ === 'resilience' && f.cible === h.id).length), 'le Point perdu reste au journal de la partie').toEqual([1, 1]);
     expect(finaux.map((h) => [h.resilience, (h.mutations ?? []).length])).toEqual([[1, 0], [1, 0]]);
   });
 });

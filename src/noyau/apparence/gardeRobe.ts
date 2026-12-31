@@ -8,7 +8,6 @@ import { ensembleDe, varianteDePiece } from '../../data/schemas/catalogue/garde-
 import { couleurDe } from '../../data/schemas/catalogue/apparences';
 import type { Slot } from '../../lib/palette';
 import type { CorpsDeRaceId, CorpsId, EmplacementId, HabilleDEnsemble } from '../../data/schemas/defs/apparence/garde-robe';
-import type { Silhouette } from '../../data/schemas/defs/apparence/apparences';
 import type { Allure, Facture } from '../../data/schemas/defs/apparence/raceAppearance';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
 import { garanti } from '../../lib/garanti';
@@ -129,6 +128,40 @@ export function dessinDuCorpsDeRace({ id }: { id: CorpsDeRaceId }, cat: Catalogu
   return { dessins, flancs, ...(bras && { manches: bras }), ...(mains && { mains }), ...(griffes && { griffes }), ...(piedsNus && { piedsNus }) };
 }
 
+/** Une apparence d'objet portée : son id et sa forme racine quand elle en est une variante. */
+type ApparencePortee = { id: string; racine?: string };
+
+/** L'id du dessin de nature `type` que montre l'apparence `id` (`apparences.dessin`), sinon sa racine ; `undefined` sans dessin de cette nature. */
+function idDuDessin({ id, racine }: ApparencePortee, type: 'arme' | 'bouclier', cat: Catalogue): string | undefined {
+  const dessin = entreeDe('apparences', id, cat)?.dessin ?? entreeDe('apparences', racine, cat)?.dessin;
+  return dessin?.type === type ? dessin.id : undefined;
+}
+
+/** Le dessin d'une arme, le poing à l'origine : en main (`svg`), rangée (`rangee`), et ce que la figurine en tient. */
+export type DessinDeLArme = Pick<LigneDeGardeRobe<'arme'>, 'svg' | 'port' | 'longueur' | 'mancheSousLaMain' | 'poigneeADeuxMains' | 'dUneMain'> & { rangee: string };
+
+/** Le dessin de l'arme d'apparence `apparence`, tenue de `mains`, à la `facture` de la race de son porteur ; `undefined` pour une
+ *  apparence qui ne dessine pas d'arme. MyEdO/game#6442 */
+export function dessinDeLArme(apparence: ApparencePortee, { mains, facture }: { mains?: 1 | 2; facture?: Facture } = {}, cat: Catalogue = catalogueDuProcessus()): DessinDeLArme | undefined {
+  const ligne = ligneDeGardeRobe('arme', idDuDessin(apparence, 'arme', cat), cat);
+  if (!ligne) return undefined;
+  const { port, longueur, mancheSousLaMain, poigneeADeuxMains, dUneMain, svgAuFourreau } = ligne;
+  const propre = facture && ligne.factures?.[facture], { svg: commun, svgAUneMain, svgADeuxMains } = propre ?? ligne;
+  const svg = (mains === 1 ? svgAUneMain : mains === 2 ? svgADeuxMains : undefined) ?? commun;
+  return { svg, rangee: propre ? svg : svgAuFourreau ?? svg, port, longueur, ...(mancheSousLaMain && { mancheSousLaMain }), ...(poigneeADeuxMains && { poigneeADeuxMains }), ...(dUneMain && { dUneMain }) };
+}
+
+/** Le dessin d'un bouclier, son centre à l'origine, l'umbo qu'il montre sans emblème, et où se peint l'emblème. */
+export type DessinDuBouclier = Pick<LigneDeGardeRobe<'bouclier'>, 'svg' | 'umbo' | 'points' | 'tailleDeLEmbleme' | 'empoigne'>;
+
+/** Le dessin du bouclier d'apparence `apparence` ; `undefined` pour une apparence qui n'en dessine pas. MyEdO/game#6442 */
+export function dessinDuBouclier(apparence: ApparencePortee, cat: Catalogue = catalogueDuProcessus()): DessinDuBouclier | undefined {
+  const ligne = ligneDeGardeRobe('bouclier', idDuDessin(apparence, 'bouclier', cat), cat);
+  if (!ligne) return undefined;
+  const { svg, umbo, points, tailleDeLEmbleme, empoigne } = ligne;
+  return { svg, umbo, points, tailleDeLEmbleme, ...(empoigne && { empoigne }) };
+}
+
 /** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
 export type Palette = Partial<Record<Slot, string>>;
 
@@ -137,19 +170,6 @@ export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): { palett
   const entrees = Object.entries(couleurs) as [Slot, { id: string } | undefined][];
   const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.couleur]] : [])));
   return Object.keys(palette).length ? { palette } : {};
-}
-
-/** Une arme ou un bouclier porté tel qu'un pion le dessine : sa famille de dessin, la `forme` qui la nomme, son apparence ou
- *  la racine de celle-ci, et son apparence (`modele`). */
-export interface ObjetDessine { silhouette: Silhouette; forme: string; modele: string }
-
-/** L'objet porté sous la clé d'apparence `cle`, à dessiner ; `undefined` sans silhouette. MyEdO/game#6063 */
-export function objetDessine({ id, racine }: { id: string; racine?: string }, cat: Catalogue = catalogueDuProcessus()): ObjetDessine | undefined {
-  for (const forme of racine === undefined ? [id] : [id, racine]) {
-    const silhouette = entreeDe('apparences', forme, cat)?.silhouette;
-    if (silhouette) return { silhouette, forme, modele: id };
-  }
-  return undefined;
 }
 
 /** Où se dessine l'arme rangée au `point` ; `undefined`, nulle part. MyEdO/game#6063 */

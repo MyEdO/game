@@ -176,7 +176,7 @@ describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
   it('la rangée lue est celle du tableau effectif : la variante du cœur 5e', () => {
     const rangeeSous = (cat: OpsCtx['catalogue']) => {
       const c = hero();
-      opsAuxDes(c, [{ op: 'intoxicate', ivre: true, durationHours: 1 }], ctxDe(cat), deFixe(1));
+      opsAuxDes(c, [{ op: 'intoxicate', ivre: true, durationHours: 1 }], ctxDe(cat, { now: 0 }), deFixe(1));
       return effetsDIvresse(c).flatMap((e) => e.passive ?? []);
     };
     expect(rangeeSous(CAT_4E)).toEqual([{ op: 'skillMod', skill: { id: 'calme' }, mod: 15 }]);

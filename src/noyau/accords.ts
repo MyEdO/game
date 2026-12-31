@@ -384,6 +384,13 @@ function finir(get: Get, set: Ecrire, x: AccordConclu, suite: 'echu' | 'denonce'
   rendreSaFoi(get, set, x);
 }
 
+/** Les accords de la compagnie `id`, qui sort de la partie, sont échus ; ses pourparlers tombent. */
+export function finirLesAccordsDe(get: Get, set: Ecrire, id: IdDeCompagnie): void {
+  const sien = ({ entre }: Pick<AccordConclu, 'entre'>): boolean => entre.some((p) => memePartie(p, deLaCompagnie(id)));
+  for (const x of get().accords.filter(sien)) finir(get, set, x, 'echu', 0);
+  set((s: Jeu) => ({ pourparlers: s.pourparlers.filter((p) => !sien(p)) }));
+}
+
 /** L'accord `x` est-il à son terme. PUR. */
 const estATerme = (s: EnJeu, x: AccordConclu): boolean => {
   const { semaines } = natureDe(s, x);

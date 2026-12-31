@@ -8,7 +8,7 @@ import type { SpecsSource } from '../../data/schemas/grammaire/valeurs/sources';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import type { Flow as FlowDeScene } from '../../data/schemas/defs-scenes/effets';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { possesses } from '../../engine/skills';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
@@ -30,7 +30,7 @@ export function specialisationChoisie(def: Pick<ActivityDef, 'flow'>, ouvrage: s
 
 /** L'objet que la réussite du Flow `flow` donne sans spécialisation, quand son trapping déclare le registre qui la
  *  désigne (`specsSource`) : la composition la choisit (`ouvrage`). VDM 75 l.255 */
-export function objetASpecialiser(flow: FlowDeScene, cat: Catalogue): (EntreeDuDataset<'trappings'> & { specsSource: SpecsSource }) | undefined {
+export function objetASpecialiser(flow: Flow, cat: Catalogue): (EntreeDuDataset<'trappings'> & { specsSource: SpecsSource }) | undefined {
   for (const o of opsHorsDeLEchec(flow)) {
     const objet = o.op === 'giveTrapping' && o.objet && !o.objet.spec ? entreeDe('trappings', o.objet.id, cat) : undefined;
     if (objet?.specsSource) return { ...objet, specsSource: objet.specsSource };

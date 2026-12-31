@@ -5,6 +5,7 @@ import type { EntreeVivante } from '../../../data/schemas/datasets';
 import type { PropData } from '../../../data/schemas/props.types';
 import { GLYPHES_RESERVES } from '../../../data/schemas/grammaire/carte-ascii';
 import { grilleDesMasses } from '../opacite';
+import { METRES_PER_LEVEL } from '../relief';
 import { emptyScene, type Scene } from '../scene';
 import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import {
@@ -144,11 +145,10 @@ describe('masses opaques', () => {
     });
     const grilleA = grilleDesMasses(scene, a);
     expect(grilleDesMasses(scene, a)).toBe(grilleA);
-    expect([...grilleA.g]).toEqual([0, 1]);
+    expect([...grilleA.masses]).toEqual([undefined, [[-Infinity, METRES_PER_LEVEL]]]);
     const grilleB = grilleDesMasses(scene, b);
-    expect([...grilleB.g]).toEqual([1, 0]);
-    expect([...grilleB.topH]).toEqual([3, 0]);
-    expect([...grilleDesMasses(scene, a).g]).toEqual([0, 1]);
+    expect([...grilleB.masses]).toEqual([[[-Infinity, 3]], undefined]);
+    expect(grilleDesMasses(scene, a)).toEqual(grilleA);
   });
 });
 

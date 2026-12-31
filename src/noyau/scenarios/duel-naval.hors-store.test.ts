@@ -106,7 +106,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 59-7
     for (const h of heroesAboard) expect(b.order).not.toContain(h.id);
   });
 
-  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 57 l.37) — plusieurs Rounds avant contact', () => {
+  it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 57 l.40) — plusieurs Rounds avant contact', () => {
     const mpt = sceneMetresPerTile(banc.getState().scene);
     const dist0 = chebyshev(ship('grimm-duel').pos!, ship('cogue-duel').pos!) * mpt;
     expect(dist0).toBeGreaterThanOrEqual(140); // ~150 m

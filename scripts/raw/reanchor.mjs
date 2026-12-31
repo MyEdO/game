@@ -111,7 +111,7 @@ export function buildIndex(rawLines) {
 }
 /** Mémo par lecteur PUIS par `livre|fichier` : l'index ligne↔offset d'un chapitre. */
 const _index = new WeakMap()
-function lineIndex(abbr, ch, lecteur) {
+export function lineIndex(abbr, ch, lecteur) {
   const cf = texteDuChapitre(abbr, ch, lecteur)
   if (!cf) return null
   if (!_index.has(lecteur)) _index.set(lecteur, new Map())
@@ -125,7 +125,7 @@ export function offsetToLine(off, lso) {
   while (lo <= hi) { const mid = (lo + hi) >> 1; if (lso[mid] <= off) { ans = mid; lo = mid + 1 } else hi = mid - 1 }
   return ans + 1   // 1-based : rawLines[X-1] est cité l.X
 }
-function allOccurrences(hay, needle) {
+export function allOccurrences(hay, needle) {
   const out = []; if (!needle) return out
   let i = hay.indexOf(needle)
   while (i !== -1) { out.push(i); i = hay.indexOf(needle, i + 1) }

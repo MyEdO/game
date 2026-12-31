@@ -122,7 +122,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Le Statut de qui jette le Test adverse, et la Compétence de ce Test (`JetDeTest`). DSLF 024 l.27 */
   vsStatus?: Status;
   competenceAdverse?: string;
-  /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.204 */
   autrePartie?: string;
   /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.351 */
   vsGroups?: readonly string[];

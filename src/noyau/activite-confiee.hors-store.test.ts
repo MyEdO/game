@@ -299,7 +299,7 @@ describe('la validation de scène', () => {
   const JET: FlowDeScene = { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } };
 
   it.each([
-    ['sans Flow', confiee('reputation'), /n’a pas de Flow/],
+    ['sans Flow', confiee('craft'), /n’a pas de Flow/],
     ['à son propre prix', confiee('reprendre-l-ancien-repaire'), /son propre prix/],
     ['à deux Tests', confiee('mendier'), /n’est pas un Test simple/],
     ['à deux Tests qui se suivent', confiee('consulter-un-expert'), /n’est pas un Test simple/],

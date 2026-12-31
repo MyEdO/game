@@ -1113,6 +1113,16 @@ export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu
   return preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
 }
 
+/** Ce que valent, en sous de cuivre, les prises que portent les membres de la compagnie `compagnie` (objets à `valeurDeRevente`), au prix de leur
+ *  premier acheteur (`valeurNette`). PUR. MyEdO/game#7026 */
+export function valeurDesPrises(s: Pick<EtatDeLEtal, 'campaignNarratif' | 'catalogue'> & Parameters<typeof effectifDeLaCompagnie>[0], compagnie: IdDeCompagnie): number {
+  const fiche = (it: ItemInstance) => ficheDObjetPorte(it, objetDuNarratif(s.campaignNarratif, s.catalogue));
+  return effectifDeLaCompagnie(s, compagnie).flatMap(objetsAuMonde).reduce((n, it) => {
+    const net = fiche(it)?.valeurDeRevente && valeurNette(it, fiche(it), s.catalogue);
+    return net ? n + toBrass(net) : n;
+  }, 0);
+}
+
 /** Ceux des lieux `lieux` où la compagnie `compagnie` vendrait ses prises (`acheteurDesPrises`) : ceux d'une compagnie acheteuse, qui paie de sa bourse et garde l'objet à
  *  son étal, sinon ceux d'un marchand de scène. Valeur d'adaptation. PUR. MyEdO/game#7129 ; MyEdO/game#8005 */
 export function debouchesDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieux: readonly IdDeLieu[]): IdDeLieu[] {

@@ -16,7 +16,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
- * #248 — COUVERT DE PONT au calcul de touche. Un défenseur SERVANT un poste couvert (MSRC f.66 l.111,
+ * #248 — COUVERT DE PONT au calcul de touche. Un défenseur SERVANT un poste couvert (MSRC 39 l.107,
  * Plat-bord = « couverture moyenne » → tir Difficile −20 ; Sabord/Murs blindés = totale −30) reçoit sa
  * classe par le MÊME chemin que le couvert de terrain (`couvertLePlusProtecteur`, puis la rangée de la classe dans
  * `cible-sous-couverture`) — aucun modificateur parallèle. Mêlée non affectée.

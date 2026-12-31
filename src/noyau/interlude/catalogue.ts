@@ -4,36 +4,25 @@ import { activitesDeLaBete } from '../../engine/traits/dispatch';
 import { porteurParId } from '../monde/combatants';
 import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
-import { fromBrass, formatMoney } from '../../engine/money';
-import { metaDuPrix } from '../bourseFlow';
-import type { PrixResolu } from '../bourseFlow';
 import { chantierVise } from '../verdictsDInterlude/ouvrages';
-import { cibleDeLaComposition } from '../verdictsDInterlude/composition';
-import { ciblesDActivite } from '../verdictsDInterlude/artefact';
-import { preJetDActivite } from '../verdictsDInterlude/voiesDuTest';
-import { coutDeReputation } from '../verdictsDInterlude/periode';
+import { preJetDeLOuvrage } from '../verdictsDInterlude/voiesDuTest';
 import { refusDeLaGeole } from '../verdictsDInterlude/accueil';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
-import type { EtatDInterlude } from '../verdictsDInterlude/etat';
 import { battlePrepEntries } from '../massBattleFlow';
-import { activitiesFor, learnOptionOf, activityAvailableAt } from '../../engine/activities';
+import { activitiesFor, activityAvailableAt } from '../../engine/activities';
 import type { ActivityDef } from '../../engine/activities';
 import { nomDeLOuvrage, objetDeLOuvrageEnCours, seJoueDUnTest } from '../../engine/ouvrages';
 import { offertASonEdition } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { idDObjet } from '../../data/schemas/catalogue/objets';
-import type { Combatant, OuvrageEnCours } from '../../engine/types';
+import type { Combatant } from '../../engine/types';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
-import { t } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import type { PlayerText } from '../../i18n/playerText';
 import { derivedStake, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { idDansLaSequence, monoStep, stepDetail } from '../rollSeam';
 import { pushStep } from '../cascade';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { ACTIVITE_KIND, heroState } from './activite';
-import type { ActiviteEnCours } from './activite';
+import { ACTIVITE_KIND } from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
@@ -55,80 +44,28 @@ export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'massBattle'> & Eta
   return [...base, ...battlePrepEntries(s.massBattle, cat).map((e) => e.def)];
 }
 
-/** Une Activité que `refusDOuvertureDActivite` a ouverte porte sa cible et sa compétence : leur absence ici
- *  est une faute du verdict, jamais un refus à taire. */
-export function ouverteSansCible(def: ActivityDef): never {
-  throw new Error(`Activité « ${def.id} » ouverte par refusDOuvertureDActivite sans la cible ou la compétence que son ouverture lit.`);
-}
-
-/** Ouvre le Test d'une Activité du catalogue que le verdict `refusDOuvertureDActivite` ouvre : le choix `pratiquer` et le
- *  retrait de Mécénat le jugent. Une étape de l'interlude, jetée par `heroId` au pré-jet de l'Activité (`preJetDActivite`),
- *  et qui porte ce que son application lit (`ActiviteEnCours`) : l'ouvrage poursuivi, le Talent et
- *  le prix lié du tuteur `tuteur`, le coût, les cibles `opts`. LDB 23 l.5 */
-export function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDef, opts: CiblesChoisies, tuteur?: PrixResolu): void {
+/** Ouvre le Test de l'ouvrage que `def` engage ou poursuit et que le verdict `refusDOuvertureDActivite` ouvre : une étape de
+ *  l'interlude, jetée par `heroId` au pré-jet de l'ouvrage (`preJetDeLOuvrage`), et qui porte ce que son application lit
+ *  (`ActiviteEnCours`) et le cumul du Test étendu. LDB 23 l.74-100 ; LSS 42 l.17, l.50 */
+export function ouvrirLeTestDeLOuvrage(get: Get, set: Set, heroId: string, def: ActivityDef, cibles: CiblesChoisies): void {
   const cat = get().catalogue;
-  const h = porteurParId(get(), heroId);
-  if (!heroState(get(), heroId) || !h) return ouverteSansCible(def);
-  const preJet = preJetDActivite(get(), heroId, def, opts);
-  if (!preJet || 'refus' in preJet) return ouverteSansCible(def);
-  const { label, cumul, ...portee } = porteeDeLActivite(get(), h, def, opts, tuteur);
-  const { itemUid, spellId, depotId, sourceId, identite, parTalent } = opts;
+  const h = garanti(porteurParId(get(), heroId), heroId, 'participant de l’interlude');
+  const { proprietaire, ouvrage } = garanti(chantierVise(get(), h, def, cibles), def.id, 'ouvrage poursuivi');
+  const preJet = preJetDeLOuvrage(get(), heroId, def, cibles);
+  if (!preJet || 'refus' in preJet) throw new Error(`Ouvrage de « ${def.id} » ouvert par refusDOuvertureDActivite sans Test à jeter.`);
+  const concoction = ouvrage.objet?.concoction;
+  const label = dataLabel(def.label);
   const etape = monoStep({
-    id: idDansLaSequence(get, ACTIVITE_KIND, INTERLUDE_PURPOSE), kind: ACTIVITE_KIND, label, ...(def.icon ? { icon: def.icon } : {}),
+    id: idDansLaSequence(get, ACTIVITE_KIND, INTERLUDE_PURPOSE), kind: ACTIVITE_KIND, ...(def.icon ? { icon: def.icon } : {}),
+    label: objetDeLOuvrageEnCours(ouvrage, cat) === undefined ? label : stepDetail(label, dataLabel(nomDeLOuvrage(ouvrage, cat))),
     ...preJet,
-    ...(cumul ? { extendedDrDone: cumul.fait, extendedDrTarget: cumul.cible } : {}),
+    ...(seJoueDUnTest(ouvrage) ? {} : { extendedDrDone: ouvrage.fait, extendedDrTarget: ouvrage.cible }),
     stake: def.stake ? stakeRef('activite', def.id, undefined, cat) : derivedStake({ kind: 'activite', id: def.id }, cat),
     meta: {
       source: { kind: 'activite', id: def.id },
-      activiteEnCours: structuredClone({ heroId, activityId: def.id, label: def.label, itemUid, spellId, depotId, sourceId, identite, parTalent, ...portee }),
+      activiteEnCours: { heroId, activityId: def.id, label: def.label, chantier: { heroId: proprietaire.id, uid: ouvrage.uid }, ...(concoction === undefined ? {} : { concoction }) },
     },
     annulable: {},
   }, cat);
   if (etape) pushStep(set, etape, INTERLUDE_PURPOSE);
-}
-
-/** Ce que le résolveur de l'Activité `def` ajoute au Test de `h` sous les cibles `opts` : le libellé de sa fenêtre, le cumul du
- *  Test étendu de son ouvrage, et ce que lit son application. LDB 23 l.64-100, l.226-232 ; LSS 42 l.17, l.50 */
-function porteeDeLActivite(
-  s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, tuteur: PrixResolu | undefined,
-): Partial<ActiviteEnCours> & { label: PlayerText; cumul?: Pick<OuvrageEnCours, 'fait' | 'cible'> } {
-  const cat = catalogueDu(s);
-  const label = dataLabel(def.label);
-  const precise = (detail: string) => stepDetail(label, dataLabel(detail));
-  const designee = def.designe ? { designee: cibleDeLaComposition(s, h.id, def, { cibles: opts }) ?? ouverteSansCible(def) } : {};
-  if (def.ouvrage) {
-    const { proprietaire, ouvrage } = chantierVise(s, h, def, opts) ?? ouverteSansCible(def);
-    const concoction = ouvrage.objet?.concoction;
-    return {
-      ...designee, label: objetDeLOuvrageEnCours(ouvrage, cat) === undefined ? label : precise(nomDeLOuvrage(ouvrage, cat)),
-      chantier: { heroId: proprietaire.id, uid: ouvrage.uid }, ...(concoction === undefined ? {} : { concoction }),
-      ...(seJoueDUnTest(ouvrage) ? {} : { cumul: ouvrage }),
-    };
-  }
-  switch (def.resolver) {
-    case 'invention':
-      return { ...designee, label, invention: garanti(idDObjet(s.interlude?.perHero[h.id]?.composition?.ouvrage, cat), h.id, 'invention composée') };
-    case 'dressageAnimal': {
-      const { animalUid, disciplineId } = opts;
-      return animalUid === undefined || disciplineId === undefined ? ouverteSansCible(def) : { ...designee, label, dressage: { animalUid, disciplineId } };
-    }
-    case 'learnTalent': {
-      // LDB 23 l.64-70
-      const opt = opts.talentId === undefined ? undefined : learnOptionOf(h, opts.talentId, cat);
-      return opt && tuteur ? { ...designee, label: precise(opt.label), talent: opts.talentId, xpCost: opt.xpCost, ...metaDuPrix(tuteur) } : ouverteSansCible(def);
-    }
-    case 'identify':
-    case 'reparationDArmure': {
-      const { artefacts, armures } = ciblesDActivite(s, h, def);
-      const travail = armures.find((x) => x.cle === opts.itemUid);
-      const item = travail?.item ?? artefacts.find((i) => i.uid === opts.itemUid) ?? ouverteSansCible(def);
-      return { ...designee, label: travail?.pour ? stepDetail(label, t('ajustement.titre', { objet: item.label })) : precise(item.label) };
-    }
-    case 'reputation': {
-      const costBrass = coutDeReputation(s, h, def.id);
-      return { ...designee, label: precise(formatMoney(fromBrass(costBrass))), costBrass };
-    }
-    default:
-      return { ...designee, label };
-  }
 }

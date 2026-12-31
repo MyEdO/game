@@ -405,7 +405,7 @@ describe('un brouillon dont un jet sort de son dé se refuse (#6048)', () => {
   });
 });
 
-describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 06 l.168, table l.208 ; LDB 10 l.17)', () => {
+describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 06 l.168, l.208 ; LDB 10 l.17)', () => {
   // Graine 21, halflings : Sens aiguisé au tirage 0, doublon de « Sens aiguisé (Goût) » d'espèce.
   const tire = () => avecLesTalents(withCareer(withSpecies(newDraft(21, cat), 'halflings'), 'agitateur'), cat);
   const tirage0 = adresseDeCreation.especeTirage(4, 0);

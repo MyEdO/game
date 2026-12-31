@@ -12,6 +12,9 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import type { CombatEventCtx } from './combatEvents';
 import { hasCondition, COND } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
@@ -124,8 +127,11 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   });
 
   it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.275)', () => {
-    const t = mk('groupe', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never,
-      activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 6 }, effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] }] as never });
+    const t = mk('groupe', 'T', { armour: uniformArmour(4) });
+    applyOps(t, [
+      { op: 'condition', id: { id: COND.inconscient }, carried: true },
+      { op: 'effetsDeclenches', effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] },
+    ] as GameOp[], { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 6, source: { kind: 'sort', id: 'sommeil-de-fixture' }, label: 'Sommeil', catalogue: banc.getState().catalogue });
     setBattle([mage('ennemis', 'e-mage'), t]);
     castMissile(live('e-mage'), t, missileSpell({ bypass: 'all' }), { critical: true });
     const tiree = tirerLaSeverite(banc.getState);
@@ -203,7 +209,7 @@ describe('Projectile magique — recompte à PA−n (LDB 63 l.32 ; VDM 10 l.198)
 });
 
 // ── Chemin opposé : HÉROS blindé → étape `self` (Dévier/Subir) ─────────────────
-describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 l.3 + 63 l.30)', () => {
+describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 l.3 + LDB 63 l.30)', () => {
   beforeEach(() => seedBattleRng(7));
 
   it('héros victime AVEC armure → pousse une étape `self` (Critique « sec », overkill 0)', () => {
@@ -246,7 +252,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
 // ── Chemin magie : HÉROS blindé (Dévier/Subir) + ENNEMI auto + multi-cibles ───
 // Le Projectile passe par le plan PARTAGÉ avec le coup d'arme (#1595 corrb-3b C1) : sa fenêtre est celle de
 // la mêlée — la sévérité se tire DANS l'étape, et rien n'est muté avant la dernière décision.
-describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', () => {
+describe('Projectile magique — Déviation Critique (LDB 46 l.30 + LDB 63 l.30)', () => {
   beforeEach(() => seedBattleRng(99));
 
   it('HÉROS blindé : Incantation Critique → UNE fenêtre (sévérité + Dévier/Subir), aucune mutation avant la décision', () => {
@@ -392,7 +398,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
 });
 
 // ── Mêlée : overkill (dépassement) couvert par la Déviation ───────────────────
-describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.30)', () => {
+describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + LDB 63 l.30)', () => {
   beforeEach(() => seedBattleRng(31));
 
   const weapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };

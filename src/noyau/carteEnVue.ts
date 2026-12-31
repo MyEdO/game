@@ -47,7 +47,17 @@ import { procedureDeLaVoie, type ProcedureDeVoie } from '../engine/coque';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
-import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, pointsDuTrace, type DecorDuPlan, type FactionDuLieu, type MerDuDecor } from './decorDeCarte';
+import {
+  PAS_DE_LA_MER,
+  decorDuPlan,
+  joignableParLaMer,
+  merDuDecor,
+  symboleDuMotif,
+  pointsDuTrace,
+  type DecorDuPlan,
+  type FactionDuLieu,
+  type MerDuDecor,
+} from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type ConduiteDuDepart, type DevisDeTrajet } from './travelFlow';
 import { sePrepare } from './previsionsDeTrajet';
@@ -643,15 +653,15 @@ const pointAuBord = (u: number) => {
 const ECART_DU_BORD = 1e-6;
 
 /** Le point du bord du plan en mer (`MerDuDecor.dans`, le point décalé de `ECART_DU_BORD` vers l'intérieur) le plus proche,
- *  le long du périmètre au pas de la mer (`PAS_DE_LA_MER`), du point `pos` du bord (unités de `MapPlace.pos`) ; `pos`
- *  sans bord en mer. MyEdO/game#7300 */
-function auBordEnMer(pos: { x: number; y: number }, mer: MerDuDecor): { x: number; y: number } {
+ *  le long du périmètre au pas de la mer (`PAS_DE_LA_MER`), du point `pos` du bord (unités de `MapPlace.pos`), que le port
+ *  posé à `port` joint par la mer (`joignableParLaMer`) ; `pos` sans un tel bord. MyEdO/game#7300 ; MyEdO/game#7026 */
+function auBordEnMer(pos: { x: number; y: number }, mer: MerDuDecor, port: { x: number; y: number }): { x: number; y: number } {
   const u0 = abscisseAuBord(auCadre(pos));
   const versLInterieur = ({ x, y }: { x: number; y: number }) => ({
     x: Math.min(Math.max(x, ECART_DU_BORD), CADRE.w - ECART_DU_BORD), y: Math.min(Math.max(y, ECART_DU_BORD), CADRE.h - ECART_DU_BORD),
   });
   for (let k = 0; k * PAS_DE_LA_MER <= PERIMETRE / 2; k++) {
-    const q = [u0 + k * PAS_DE_LA_MER, u0 - k * PAS_DE_LA_MER].map(pointAuBord).find((b) => mer.dans(versLInterieur(b)));
+    const q = [u0 + k * PAS_DE_LA_MER, u0 - k * PAS_DE_LA_MER].map(pointAuBord).find((b) => mer.dans(versLInterieur(b)) && joignableParLaMer(mer, auCadre(port), b));
     if (q) return k === 0 ? pos : enPosition(q);
   }
   return pos;
@@ -773,17 +783,18 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
   const routes = montres.routes.flatMap((r) => {
     const [a, b] = [r.a.id, r.b.id].map((id) => montres.places.find((x) => x.id === id));
     if (!a || !b) return [];
-    /** Le bout `p` hors de la ville du cadre, l'autre bout `n` dans son plan : posé au bord, vers lui, sous l'id de sa
+    /** Le bout `p` hors de la ville du cadre, l'autre bout `ici` dans son plan : posé au bord, vers lui, sous l'id de sa
      *  sortie (`idDeSortie`) ; d'une route de mer, au bord en mer le plus proche (`auBordEnMer`). */
-    const auBordDe = (p: MapPlace, n: string | undefined) => {
+    const auBordDe = (p: MapPlace, ici: MapPlace) => {
+      const n = auxNoeuds(ici.id) && duCadre.get(ici.id);
       if (!n || !ville || duCadre.has(p.id)) return undefined;
       const bord = auBord(ville, p);
       const id = idDeSortie(p.id, routeEnMer(r, cat));
-      if (bord) dehors.set(id, { id, p: { ...p, pos: routeEnMer(r, cat) && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
+      if (bord) dehors.set(id, { id, p: { ...p, pos: routeEnMer(r, cat) && mer ? auBordEnMer(bord.pos, mer, n.pos) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
       return bord && id;
     };
     const [na, nb] = [auxNoeuds(a.id), auxNoeuds(b.id)];
-    const [de, vers] = [na ?? auBordDe(a, nb), nb ?? auBordDe(b, na)];
+    const [de, vers] = [na ?? auBordDe(a, b), nb ?? auBordDe(b, a)];
     if (!de || !vers || de === vers) return [];
     return [{ r, de, vers }];
   });

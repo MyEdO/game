@@ -1,8 +1,8 @@
 /**
  * Ce qu'un Sort change à un Test, lu à chaque porte où le Test se jette : la partie adverse d'une défense et d'une opposition,
  * la relance gratuite de l'IA et d'une attaque manquée, les deux dés des chances annoncées, l'Empoignade, le réveil, la durée
- * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 27 l.175 ; VDM 45 l.187 ; VDM 57 l.125 ; LDB 41 l.64 ;
- * LDB 47 l.15, l.28, l.275 ; LDB 48 l.157, l.252 ; VDM 63 l.303 ; ADE3 47 l.57
+ * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 27 l.177 ; VDM 45 l.187 ; VDM 57 l.125 ; LDB 41 l.64 ;
+ * LDB 47 l.15, l.28, l.275 ; LDB 48 l.157, l.250 ; VDM 63 l.303 ; ADE3 47 l.57
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -108,7 +108,7 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
     expect([cible(e1) - nus[0], cible(e2) - nus[1]]).toEqual([10, 0]);
   });
 
-  it.each([['charme', 10], ['intimidation', 10], ['intuition', 0]])('résister à %s d’un autre : %i au bonus d’influence (VDM 27 l.175)', (skill, attendu) => {
+  it.each([['charme', 10], ['intimidation', 10], ['intuition', 0]])('résister à %s d’un autre : %i au bonus d’influence (VDM 27 l.177)', (skill, attendu) => {
     const cible = (op?: object) => {
       enCombat();
       if (op) poser('h1', op);
@@ -306,10 +306,9 @@ describe('ce qui réveille en jeu (LDB 47 l.275)', () => {
     { hit: false, attackerRoll: 80, netSL: 0, damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
 
   it.each([['être poussé', pousser, false], ['un tir de poudre voisin', tirer('pistolet'), false], ['un tir d’arc voisin', tirer('arc'), true]])('%s', (_, deranger, dortEncore) => {
-    Object.assign(lu('h1'), {
-      conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
-      activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 3 }, effects: [EN_SURSAUT] }],
-    });
+    applyOps(lu('h1'), [{ op: 'condition', id: { id: 'inconscient' }, carried: true }, { op: 'effetsDeclenches', effects: [EN_SURSAUT] }] as GameOp[],
+      { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, source: { kind: 'sort', id: 'sommeil-de-fixture' }, label: 'Sommeil', catalogue: s().catalogue });
+    expect(lu('h1').conditions.some((c) => c.id === 'inconscient')).toBe(true);
     deranger();
     expect(lu('h1').conditions.some((c) => c.id === 'inconscient')).toBe(dortEncore);
   });
@@ -373,7 +372,7 @@ describe('un Sort de Zone joué hors combat atteint ceux que la Zone couvre (LDB
 });
 
 describe('la fiche du Compendium', () => {
-  it('dit ce que subissent les autres cibles de la Zone, et le tait des autres Sorts (LDB 48 l.252)', () => {
+  it('dit ce que subissent les autres cibles de la Zone, et le tait des autres Sorts (LDB 48 l.250)', () => {
     const TITRE = 'Autres cibles de la Zone';
     const dit = (id: string) => { const f = codexLookupById('spells', id)!; return [f.meta?.find((m) => m.label === TITRE)?.value ?? null, !!f.sections?.some((x) => x.title === TITRE)]; };
     expect(dit('grands-feux-d-u-zhul')).toEqual([expect.stringMatching(/^Dégâts 5 \+ DR \+ BFM/), true]);

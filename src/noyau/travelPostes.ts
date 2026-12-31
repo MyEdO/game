@@ -561,8 +561,9 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
   const fourrages = new Map<string, number>();
   const prises: { chasseur: string; activityId: string; prise: GameOp; sl: number }[] = [];
   for (const r of results) {
-    if (r.resolver !== 'forage' || depuis >= auCamp) continue;
-    const fourrage = fourrageDe(garanti(activityById(r.activityId, s.catalogue), r.activityId, 'Activité de fourrage'));
+    const def = activityById(r.activityId, s.catalogue);
+    if (!def?.fourrage || depuis >= auCamp) continue;
+    const fourrage = fourrageDe(def);
     if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, fourrage, s.catalogue));
     else if (r.success) prises.push({ chasseur: r.actorId, activityId: r.activityId, prise: priseDeChasse(fourrage, r.gibier, s.catalogue), sl: r.sl });
   }

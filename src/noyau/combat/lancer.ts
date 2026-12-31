@@ -38,7 +38,7 @@ import {
   niSansFocalisation,
 } from '../../engine/magic';
 import type { CastResult, MissileResult } from '../../engine/magic';
-import { overcastSourceOf, overcastDurationParts, valeurSurincantee } from '../../engine/overcast';
+import { overcastSourceOf, overcastDurationParts, jetsSurLeTableauPermis, valeurSurincantee } from '../../engine/overcast';
 import { cleDeDe } from '../../engine/faitsDOp';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { caseOuSeTient } from '../visionState';
@@ -259,7 +259,7 @@ export interface PasseDuLancer {
 export function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
     idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
-    overcastDurationSteps: p.overcastDurationSteps, overcastDamageSteps: p.overcastDamageSteps, chosenTableRolls: p.chosenTableRolls,
+    overcastDurationSteps: jetsSurLeTableauPermis(overcastSourceOf(spell), p.overcastDurationSteps ?? 0, get().catalogue), overcastDamageSteps: p.overcastDamageSteps, chosenTableRolls: p.chosenTableRolls,
     ...(p.jet === undefined ? {} : { jet: { roll: p.jet.roll, critical: false }, jetDeLAuteur: { ...p.jet, teste: { skill: castInfo(spell).skill } } }),
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id, ...(spell.lancement ? { lancement: spell.lancement } : {}),
@@ -385,7 +385,7 @@ export function effetsDuProjectile(get: Get, set: SetFn, { touche: ch, lieu, inf
 
 /** La nouvelle Localisation d'une touche de Projectile sur `cible` est-elle due à sa naissance (`relanceLaLocalisation`) ?
  *  LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544. */
-export function nouvelleLocalisationDuProjectile(touche: ToucheDeProjectile, cible: Combatant, cat: Catalogue): Pick<ToucheDeProjectile, 'critLocation'> {
+export function nouvelleLocalisationDuProjectile(touche: Pick<ToucheDeProjectile, 'critWound'> & { spell: Pick<SortJoue, 'localisation'> }, cible: Combatant, cat: Catalogue): Pick<ToucheDeProjectile, 'critLocation'> {
   const coup = { coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current };
   return { critLocation: !touche.spell.localisation && relanceLaLocalisation(cible, coup, undefined, cat) ? 'aTirer' : undefined };
 }

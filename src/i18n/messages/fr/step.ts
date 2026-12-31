@@ -133,6 +133,7 @@ export const step = {
   'step.incantation': 'Incantation',
   'step.ventsReperes': 'Seconde vue : repérer les Vents',
   'step.ventsDuLancement': 'Force des Vents',
+  'step.corruptionDeRegion': 'Morrslieb est pleine',
   'step.fluxMagique': 'Flux magique de la Tempête',
   'step.deDuLieu': 'Magie du lieu',
   'step.axeDeLaTempete': 'Tempête de Magie : ce qu’elle gonfle',

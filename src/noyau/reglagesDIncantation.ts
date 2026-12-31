@@ -31,7 +31,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { formesAuChoix, type FormeAuChoix } from '../engine/formesAuChoix';
 import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuLancement';
-import { spellHasOvercastTableRoll } from '../engine/overcast';
+import { jetsSurLeTableauPermis, overcastSourceOf, spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
 import { t } from '../i18n';
 import { faitsDuLieu } from './faitsDuLieu';
@@ -208,7 +208,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     // ADE II 21 l.450
     blessuresContreDR: () => blessuresContreDREnAttente(s) !== undefined,
     // EDOC 103 l.15
-    jetsDeTable: () => !!jet?.cast && (pc.overcast?.duration ?? 0) > 0 && spellHasOvercastTableRoll(ops),
+    jetsDeTable: () => !!jet?.cast && jetsSurLeTableauPermis(overcastSourceOf(sort), pc.overcast?.duration ?? 0, cat) > 0 && spellHasOvercastTableRoll(ops),
   } satisfies Record<ReglageOffertDeLIncantation, () => boolean>;
   const fermeture = ici(offert[reglage]());
   // `RollFlowSpec.jetFige` ; la clôture `choixCritiqueDu` précède la cession au Contre-sort (`contreSortAttendu`)

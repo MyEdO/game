@@ -72,6 +72,8 @@ export interface CascadeStepMeta {
   sortGaranti?: SortGaranti;
   /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
   sansAction?: true;
+  /** La région dont l'étape `corruptionDeRegion` tire la chance de se corrompre. VDM 85 l.29 */
+  regionEprouvee?: import('../corruptionDesRegions').RegionEprouvee;
   /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
   cleDuDe?: string;
   /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.408 */
@@ -82,9 +84,9 @@ export interface CascadeStepMeta {
   acquisDuRecalcul?: number;
   /** Le temps d'une maladie que tire l'étape `temps-de-maladie`. LDB 20 l.10-14 */
   tempsDe?: import('../../engine/disease').TempsDu['sur'];
-  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.56 */
+  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.58 */
   severite?: number;
-  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.89 */
+  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.87 */
   entree?: string;
   /** La Blessure critique ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
@@ -312,7 +314,7 @@ export interface CascadeStepMeta {
   testDeChacun?: import('./testEtendu').TestDeChacun;
   /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 80 l.11-17 */
   porte?: import('./testEtendu').PorteAEnfoncer;
-  /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
+  /** Ce que porte le Test d'une Activité dont une séance avance un ouvrage (`ouvrirLeTestDeLOuvrage`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
   /** Le compte de l'exploitation du bien que l'étape chiffre (`deDeLExploitation`). Salzenmund 65 l.76 */

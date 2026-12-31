@@ -1,4 +1,4 @@
-/** Les défenses et les poursuivants de la compagnie, sur le site et après le retour. Lustria 84 l.44-51, 85 l.27-51. */
+/** Les défenses et les poursuivants de la compagnie, sur le site et après le retour. Lustria 84 l.44-51, Lustria 85 l.27-51. */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { createHero } from '../engine/character';

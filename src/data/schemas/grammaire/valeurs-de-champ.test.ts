@@ -14,14 +14,13 @@ import { z } from 'zod';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { capaciteDeCombatSchema, domaineDuChaosSchema, hasWhatSchema } from './mecanique/conditions';
 import { OP_DEFS } from './mecanique/opsRecursives';
-import { descendre, noeudsAuChemin } from './descente';
+import { descendre } from './descente';
 import { valeursDe } from './meta';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages';
 import { traitCapabilitiesSchema } from '../defs/creatures/traits';
-import { schema as schemaActivites } from '../defs/regles/activities';
-import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
+import { activityResolverSchema } from './issuesDActivite';
 import { capaciteDObjetSchema } from './valeurs/armes';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/combat/actions';
 
@@ -29,14 +28,10 @@ import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, S
  *  vocabulaire qu'il ÉNUMÈRE des entités plutôt qu'un univers de mots. */
 const IDS_CONNUS: ReadonlySet<string> = new Set(Object.values(IDS_PAR_ESPACE).flat());
 
-/** Les IDs des registres d’actions (#4056) gardent l’ordre de leurs options dans le schéma. */
-const VOCABULAIRES_DES_REGISTRES_D_ACTIONS: ReadonlySet<string> = new Set(
-  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE].map((ids) => ids.join('|')),
+/** Les IDs des registres d’actions (#4056) et des résolveurs d’Activité gardent l’ordre de leurs options dans le schéma. */
+const VOCABULAIRES_DES_REGISTRES: ReadonlySet<string> = new Set(
+  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE, activityResolverSchema.options].map((ids) => ids.join('|')),
 );
-
-/** Les résolveurs d’Activité sont des IDs de registre dont l’ordre diffère entre moteur et schéma. */
-const cleDesResolveurs = (ids: readonly string[]): string => ids.slice().sort().join('|');
-const REGISTRE_DES_RESOLVEURS = cleDesResolveurs(ACTIVITY_RESOLVERS);
 
 /**
  * Un vocabulaire d'IDS ne se nomme JAMAIS : ses options sont les ids d'un dataset, dont le nom FR est
@@ -86,6 +81,12 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `sujetAComposerSchema` : ce dont la composition d'une Activité tire les voies de son Test. LDB 23 l.5 ; ADE3 70 l.5
+  'gain|talent|savoirs|arme|reparation|dressage',
+  // `changerDeCarriereSchema.porte` : ce que l’Activité ouvre. CRB 048 l.45, l.72
+  'niveau|carriere',
+  // `identifierLObjetSchema.apprend` : ce que l'étude révèle. ADE II 21 l.43-52
+  'tout|visible|uneCachee|activation|evident',
   // `rencontreDefavorableSchema` : l'éclaireur prévenu l'évite ou non. DSLF 118 l.61
   'evitable|subie',
   // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97
@@ -142,7 +143,7 @@ const NOMMES = [
   'structure|engin|vehicule',
   // `magieDeLArmeSchema`. RM 48 l.105
   'requise|absente',
-  // `horsDuMonde.fin`, `horsDuMonde.reprise` et `objetPerdu.parmi`. ISS 11 l.31 ; DSLF 018 l.51
+  // `horsDuMonde.fin`, `horsDuMonde.reprise` et `objetPerdu.parmi`. ISS 11 l.25 ; DSLF 018 l.49
   'rendu',
   // `prendreEnMain.de`, `altitude.comme`, `transformerLObjet.en.matiere` : DSLF 018 l.23 ; VDM 39 l.83-85 ; ISS 10 l.31
   'sol|cible',
@@ -388,7 +389,7 @@ const NOMMES = [
   'floor|ceil',
   // `metierDAcheteurSchema` : ceux qu'une prise intéresse plus que le premier venu. Lustria 85 l.17-21
   'forgeron|alchimiste|guilde-d-ingenieurs|naturaliste|collectionneur|menagerie|maitre-des-betes|lanceur-de-sorts|sorcier-imperial|mage-elfe',
-  'gable|stone-entry|sign|window-band|belfry|faitage',
+  'sign|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
   'interlude|voyage|depart|mer|bataille|bataille-round|auberge|convoi',
@@ -573,7 +574,7 @@ const NOMMES = [
   'repousse|battement|desarmement|coupBas|renversement',
   // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
   'charge|visee|avantage',
-  // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 83 l.89
+  // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 83 l.87
   'cheville-tordue',
   'visee|avantage',
   'testsSociaux|interlude',
@@ -751,7 +752,10 @@ const NOMMES = [
   'ennemis|allies|tous|maitre|engages|cavalier|servants',
   'positives|fortuites|dangereuses',
   // `defs/apparence/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
-  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
+  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race|arme|bouclier',
+  // `portDArmeSchema` (`figurine.ts`), `apparences.dessin` (#6442) : comment une figurine tient une arme, et la nature du dessin d'un objet.
+  'lame|courte|haste|baton|lourde|brandie|fleau|pendante|arc|arbalete|fusil',
+  'arme|bouclier',
   // `defs/regles/tables.ts` (#5481) : le `kind` d'une table.
   'tiree|parValeur|voyage',
   'monte|vehicule|bord|escale|rapide',
@@ -822,7 +826,7 @@ const NOMMES = [
   // `reveler.a` et `reveler.nature`. DSLF 018 l.33 ; VDM 39 l.263
   'cible|groupe',
   'naturels|telluriques|receleurs',
-  // `flowTest.contre`. LDB 47 l.230
+  // `flowTest.contre`. LDB 48 l.339
   'incantation',
   // `reveler.vers`. LDB 47 l.239-245 ; RM 48 l.315
   'nord|cible|objetPerdu',
@@ -837,7 +841,7 @@ const NOMMES = [
   // `pourChaque.who.near` : autour du véhicule où l'auteur est à bord. EW 20 l.66, l.76
   'sonVehicule',
   'engages',
-  // `choix.par` et `suspendreLObjet.parmi`. ADE2 13 l.55 ; Lustria 53 l.73 ; VDM 63 l.202
+  // `choix.par` et `suspendreLObjet.parmi`. ADE II 13 l.52 ; Lustria 53 l.73 ; VDM 63 l.202
   'cible',
   // `variationDeJaugeSchema` : le sens de la variation d'une jauge du navire. MDG 50 l.55
   'versZero',
@@ -958,7 +962,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',
   'complet|partiel',
-  'current|ever',
   'dangereuse|tresDangereuse|extreme',
   'dechirure|fracture',
   'declare|tirage',
@@ -1013,20 +1016,11 @@ describe('libellés de VALEURS — stock nominatif décroissant des VOCABULAIRES
       .filter(([cle, c]) => {
         const options = cle.split('|');
         return c.nommes === 0 && !estVocabulaireDIds(options)
-          && !VOCABULAIRES_DES_REGISTRES_D_ACTIONS.has(cle) && cleDesResolveurs(options) !== REGISTRE_DES_RESOLVEURS;
+          && !VOCABULAIRES_DES_REGISTRES.has(cle);
       })
       .map(([cle]) => cle)
       .sort();
     expect(stock).toEqual(VOCABULAIRES_SANS_LIBELLES.slice().sort());
-  });
-
-  it('les champs resolver des Activités désignent exactement les entrées du registre des résolveurs', () => {
-    for (const chemin of [[0, 'resolver'], [0, 'issues', 0, 'resolver']]) {
-      const registres = noeudsAuChemin(schemaActivites, undefined, chemin)
-        .filter((noeud) => noeud instanceof z.ZodEnum)
-        .map((noeud) => noeud.options.slice().sort());
-      expect(registres, chemin.join('.')).toEqual([ACTIVITY_RESOLVERS.slice().sort()]);
-    }
   });
 
   it('les vocabulaires NOMMÉS sont ceux des defs migrés, tous atteints depuis le registre', () => {

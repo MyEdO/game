@@ -11,7 +11,7 @@
  * verbes ouvreurs de la barre : `faireUnBattement` (offre `battement`, exposé par #1017) et `rompreLEngagement` (offre
  * `disengage`, d'une autre famille — la même garde les sert, ce qui prouve que la CLASSE est fermée, pas un cas).
  */
-import { activiteOuverte } from './interlude.testkit';
+import { activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -175,11 +175,11 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
 });
 
 /**
- * #2903 — « Annuler » un jet, demandé par un siège : le PORTEUR du jet le referme, un autre siège ne
- * le referme pas. Contrat de possession de la clôture d'un flux de jet (`FLOW_VERBS`), joué par
+ * #2903 — un jet lancé ou annulé par un siège : le PORTEUR du jet le joue et le referme, un autre siège ne
+ * le peut pas. Contrat de possession de la clôture d'un flux de jet (`FLOW_VERBS`), joué par
  * `appliquerLIntentionDUnSiege` comme le salon le joue chez l'hôte.
  */
-describe('#2903 — Annuler un jet par intention : seul le siège du porteur referme', () => {
+describe('#2903 — Lancer ou annuler un jet par intention : seul le siège du porteur le peut', () => {
   /** Interlude coop : le héros du siège 1 ouvre son Activité « Revenus » par SA propre intention. */
   function revenusOuverts() {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
@@ -200,12 +200,13 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
     return h;
   }
 
-  it('Activité : un siège tiers est refusé et le jet reste ouvert ; le siège du héros le referme', () => {
+  it('Activité : un siège tiers ne lance pas le jet ; le siège du héros le lance', () => {
     const h = revenusOuverts();
-    expect(applyIntent(2, 'jetAnnuler', ['cascade'])).toBe('refusee');
-    expect(activiteOuverte(banc.getState())?.heroId, 'le jet d’autrui reste ouvert').toBe(h.id);
-    expect(applyIntent(1, 'jetAnnuler', ['cascade'])).toBe('appliquee');
-    expect(activiteOuverte(banc.getState())).toBeNull();
+    const id = idDeLActivite(banc.getState());
+    expect(applyIntent(2, 'jetLancer', ['cascade', id])).toBe('refusee');
+    expect(activiteOuverte(banc.getState()), 'le jet d’autrui reste à lancer').toMatchObject({ heroId: h.id, roll: null });
+    expect(applyIntent(1, 'jetLancer', ['cascade', id])).toBe('appliquee');
+    expect(activiteOuverte(banc.getState())?.roll).toBeTypeOf('number');
   });
 
   it('Désengagement : un siège tiers est refusé ; le siège du héros renonce et la cascade se ferme', () => {

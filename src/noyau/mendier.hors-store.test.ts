@@ -4,7 +4,7 @@
  * d'un Test de flux (`modificateurs`), la Condition `status` au Statut d'entrée de la carrière, et l'op `rollThreshold`
  * dont le dé passe par la porte des jets.
  *
- * RAW verbatim (`Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md:97`) :
+ * RAW verbatim, `LDB 09 l.97` :
  * « Un Test réussi vous vaudra un nombre de sous de cuivre égal à votre Bonus de Sociabilité x DR par
  * heure de la part des passants […] Si vous n'obtenez pas de DR, mais que vous réussissez quand même
  * le Test, vous ne réussissez à glaner qu'un sou. Un Échec Stupéfiant (-6) signifie que vous vous êtes

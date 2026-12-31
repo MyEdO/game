@@ -44,7 +44,7 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
   let vue: VueDesLieuxDeLaCite['cite'] | null = null;
   let peint = '';
   // Ce que la vue regarde, en parts du plan, et de combien elle s'est rapprochée depuis l'ouverture.
-  let regard = { x: 0.5, y: 0.5 }, zoom = 1;
+  let regard = { x: 0.5, y: 0.5 }, zoom = 1, centree: string | undefined;
   let noms: { el: HTMLElement; id: string; l: number; h: number; rayon: number }[] = [];
   let pris: Cadre[] = [];
   const ecran = () => ({ l: racine.clientWidth, h: racine.clientHeight });
@@ -143,11 +143,12 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
   return {
     cacher: () => { fond.hidden = true; },
     mesurer,
-    /** Montre la cité `v` sur le plan `plan`, centrée sur le camp quand elle s'ouvre. */
+    /** Montre la cité `v` sur le plan `plan`, centrée sur le camp quand elle s'ouvre ou qu'il change. */
     montrer(plan: MondeAMontrer, v: VueDesLieuxDeLaCite) {
       const camp = v.cite.lieux.find((l) => l.etat === 'camp');
       [monde, vue] = [plan, v.cite];
-      if (fond.hidden && camp) [regard, zoom] = [{ x: camp.x, y: camp.y }, Math.min(1, auPlusPres())];
+      if (camp && (fond.hidden || camp.id !== centree)) [regard, zoom] = [{ x: camp.x, y: camp.y }, Math.min(1, auPlusPres())];
+      centree = camp?.id;
       fond.hidden = false;
       const dessin = dessinerLeSol(plan, motifsDesPlans(), { niveau: 0, centre: regard, boite: { x: 0, y: 0, largeur: plan.cadre.w, hauteur: plan.cadre.h } });
       if (dessin !== peint) poserLEcran(sol, monterLeGabarit('solDeLaCite', { dessin: peint = dessin }, dessins));

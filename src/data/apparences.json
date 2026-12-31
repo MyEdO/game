@@ -3,88 +3,127 @@
     "id": "ahlspiess",
     "type": "apparences",
     "label": "Ahlspiess",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
   },
   {
     "id": "arbalete",
     "type": "apparences",
     "label": "Arbalète",
     "maniement": "arbalete",
-    "silhouette": "arbalete"
+    "dessin": {
+      "id": "arme-arbalete",
+      "type": "arme"
+    }
   },
   {
     "id": "arbalete_lourde",
     "type": "apparences",
     "label": "Arbalète lourde",
     "maniement": "arbalete",
-    "silhouette": "arbalete"
+    "dessin": {
+      "id": "arme-arbalete",
+      "type": "arme"
+    }
   },
   {
     "id": "arbalete_poing",
     "type": "apparences",
     "label": "Arbalète de poing",
     "maniement": "arbalete",
-    "silhouette": "arbalete"
+    "dessin": {
+      "id": "arme-arbalete-poing",
+      "type": "arme"
+    }
   },
   {
     "id": "arc",
     "type": "apparences",
     "label": "Arc",
     "maniement": "arc",
-    "silhouette": "arc"
+    "dessin": {
+      "id": "arme-arc",
+      "type": "arme"
+    }
   },
   {
     "id": "arc_court",
     "type": "apparences",
     "label": "Arc court",
     "maniement": "arc",
-    "silhouette": "arc"
+    "dessin": {
+      "id": "arme-arc-court",
+      "type": "arme"
+    }
   },
   {
     "id": "arc_elfique",
     "type": "apparences",
     "label": "Arc elfique",
     "maniement": "arc",
-    "silhouette": "arc"
+    "dessin": {
+      "id": "arme-arc-elfique",
+      "type": "arme"
+    }
   },
   {
     "id": "arc_long",
     "type": "apparences",
     "label": "Arc long",
     "maniement": "arc",
-    "silhouette": "arc"
+    "dessin": {
+      "id": "arme-arc-long",
+      "type": "arme"
+    }
   },
   {
     "id": "arquebus_rep",
     "type": "apparences",
     "label": "Arquebus à répétition",
     "maniement": "arme_feu",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "arquebuse",
     "type": "apparences",
     "label": "Arquebuse",
     "maniement": "arme_feu",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "arquebuse_double",
     "type": "apparences",
     "label": "Arquebuse à double canon",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "arquebuse_meche",
     "type": "apparences",
     "label": "Arquebuse à mèche",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "attrape_coquin",
     "type": "apparences",
     "label": "Attrape-coquin",
-    "silhouette": "hallebarde"
+    "dessin": {
+      "id": "arme-attrape-coquin",
+      "type": "arme"
+    }
   },
   {
     "id": "barde",
@@ -100,7 +139,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "baton"
+    "dessin": {
+      "id": "arme-baton",
+      "type": "arme"
+    }
   },
   {
     "id": "bec_de_corbin",
@@ -110,7 +152,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "marteau"
+    "dessin": {
+      "id": "arme-marteau",
+      "type": "arme"
+    }
   },
   {
     "id": "bolas",
@@ -123,21 +168,30 @@
     "type": "apparences",
     "label": "Bombe",
     "maniement": "explosif",
-    "silhouette": "bombe"
+    "dessin": {
+      "id": "arme-bombe",
+      "type": "arme"
+    }
   },
   {
     "id": "bombe_incendiaire",
     "type": "apparences",
     "label": "Bombe incendiaire",
     "maniement": "explosif",
-    "silhouette": "bombe"
+    "dessin": {
+      "id": "arme-bombe",
+      "type": "arme"
+    }
   },
   {
     "id": "brise_epee",
     "type": "apparences",
     "label": "Brise-épée",
     "maniement": "parade",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "broyeur_os",
@@ -146,7 +200,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "massue"
+    "dessin": {
+      "id": "arme-massue",
+      "type": "arme"
+    }
   },
   {
     "id": "canne_pistolet",
@@ -157,7 +214,10 @@
     "id": "canon_ratling",
     "type": "apparences",
     "label": "Canon ratling",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "cape",
@@ -224,7 +284,10 @@
     "shape": {
       "id": "improvisee"
     },
-    "silhouette": "hallebarde"
+    "dessin": {
+      "id": "arme-faux",
+      "type": "arme"
+    }
   },
   {
     "id": "herbes",
@@ -240,7 +303,10 @@
     "id": "cimeterre",
     "type": "apparences",
     "label": "Cimeterre",
-    "silhouette": "epee"
+    "dessin": {
+      "id": "arme-sabre",
+      "type": "arme"
+    }
   },
   {
     "id": "couteau",
@@ -248,14 +314,20 @@
     "label": "Couteau",
     "icon": "objet/dague",
     "maniement": "lame1m",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "couteau_lancer",
     "type": "apparences",
     "label": "Couteau de lancer",
     "maniement": "jet",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "dague",
@@ -263,46 +335,67 @@
     "label": "Dague",
     "icon": "objet/dague",
     "maniement": "lame1m",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "dague_ballock",
     "type": "apparences",
     "label": "Dague ballock",
     "icon": "objet/dague",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "dague_funeste",
     "type": "apparences",
     "label": "Dague Funeste",
     "icon": "objet/dague",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "demi_lance",
     "type": "apparences",
     "label": "Demi-lance de cavalerie",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
   },
   {
     "id": "epee",
     "type": "apparences",
     "label": "Épée",
-    "silhouette": "epee"
+    "dessin": {
+      "id": "arme-epee",
+      "type": "arme"
+    }
   },
   {
     "id": "epee_batarde",
     "type": "apparences",
     "label": "Épée bâtarde",
     "maniement": "lourde2m",
-    "silhouette": "grande-epee"
+    "dessin": {
+      "id": "arme-epee-batarde",
+      "type": "arme"
+    }
   },
   {
     "id": "epee_cour",
     "type": "apparences",
     "label": "Épée de cour",
-    "silhouette": "epee"
+    "dessin": {
+      "id": "arme-rapiere",
+      "type": "arme"
+    }
   },
   {
     "id": "fauchard",
@@ -323,7 +416,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "fleau"
+    "dessin": {
+      "id": "arme-fleau",
+      "type": "arme"
+    }
   },
   {
     "id": "fleau_armes",
@@ -333,7 +429,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "fleau"
+    "dessin": {
+      "id": "arme-fleau",
+      "type": "arme"
+    }
   },
   {
     "id": "fleau_grain",
@@ -343,54 +442,78 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "fleau"
+    "dessin": {
+      "id": "arme-fleau-grain",
+      "type": "arme"
+    }
   },
   {
     "id": "flechette",
     "type": "apparences",
     "label": "Fléchette",
     "maniement": "jet",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "fleuret",
     "type": "apparences",
     "label": "Fleuret",
     "maniement": "escrime",
-    "silhouette": "epee"
+    "dessin": {
+      "id": "arme-rapiere",
+      "type": "arme"
+    }
   },
   {
     "id": "fouet",
     "type": "apparences",
     "label": "Fouet",
     "maniement": "entraves",
-    "silhouette": "fouet"
+    "dessin": {
+      "id": "arme-fouet",
+      "type": "arme"
+    }
   },
   {
     "id": "fronde",
     "type": "apparences",
     "label": "Fronde",
     "maniement": "fronde",
-    "silhouette": "fronde"
+    "dessin": {
+      "id": "arme-fronde",
+      "type": "arme"
+    }
   },
   {
     "id": "fustibale",
     "type": "apparences",
     "label": "Fustibale",
     "maniement": "fronde",
-    "silhouette": "fronde"
+    "dessin": {
+      "id": "arme-fronde",
+      "type": "arme"
+    }
   },
   {
     "id": "gaffe",
     "type": "apparences",
     "label": "Gaffe",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-gaffe",
+      "type": "arme"
+    }
   },
   {
     "id": "gantelet_pointes",
     "type": "apparences",
     "label": "Gantelet à pointes",
-    "silhouette": "griffes"
+    "dessin": {
+      "id": "arme-griffes",
+      "type": "arme"
+    }
   },
   {
     "id": "gantelet_verrouille",
@@ -403,33 +526,48 @@
     "label": "Grande hache",
     "icon": "objet/hache",
     "maniement": "lourde2m",
-    "silhouette": "hache"
+    "dessin": {
+      "id": "arme-grande-hache",
+      "type": "arme"
+    }
   },
   {
     "id": "griffe_tigre",
     "type": "apparences",
     "label": "Griffes de Tigre",
-    "silhouette": "griffes"
+    "dessin": {
+      "id": "arme-griffes",
+      "type": "arme"
+    }
   },
   {
     "id": "hache",
     "type": "apparences",
     "label": "Hache",
     "icon": "objet/hache",
-    "silhouette": "hache"
+    "dessin": {
+      "id": "arme-hache",
+      "type": "arme"
+    }
   },
   {
     "id": "hache_armes",
     "type": "apparences",
     "label": "Hache d'armes",
     "icon": "objet/hache",
-    "silhouette": "hache"
+    "dessin": {
+      "id": "arme-grande-hache",
+      "type": "arme"
+    }
   },
   {
     "id": "hache_arquebuse",
     "type": "apparences",
     "label": "Hache-arquebuse",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "hache_lancer",
@@ -437,33 +575,48 @@
     "label": "Hache de lancer",
     "icon": "objet/hache",
     "maniement": "jet",
-    "silhouette": "hache"
+    "dessin": {
+      "id": "arme-hache",
+      "type": "arme"
+    }
   },
   {
     "id": "hallebarde",
     "type": "apparences",
     "label": "Hallebarde",
     "maniement": "hampe",
-    "silhouette": "hallebarde"
+    "dessin": {
+      "id": "arme-hallebarde",
+      "type": "arme"
+    }
   },
   {
     "id": "hallebarde_arquebuse",
     "type": "apparences",
     "label": "Hallebarde-arquebuse",
-    "silhouette": "hallebarde"
+    "dessin": {
+      "id": "arme-hallebarde",
+      "type": "arme"
+    }
   },
   {
     "id": "haquebute",
     "type": "apparences",
     "label": "Haquebute",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "hochland",
     "type": "apparences",
     "label": "Long fusil d'Hochland",
     "maniement": "arme_feu",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "improvisee",
@@ -473,20 +626,29 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "massue"
+    "dessin": {
+      "id": "arme-massue",
+      "type": "arme"
+    }
   },
   {
     "id": "javelot",
     "type": "apparences",
     "label": "Javelot",
     "maniement": "jet",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
   },
   {
     "id": "jezail",
     "type": "apparences",
     "label": "Jezaïl à malepierre",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "lacet_etrangleur",
@@ -497,21 +659,30 @@
     "id": "lame_bois_cerf",
     "type": "apparences",
     "label": "Lame à poignée en bois de cerf",
-    "silhouette": "epee"
+    "dessin": {
+      "id": "arme-epee",
+      "type": "arme"
+    }
   },
   {
     "id": "lance",
     "type": "apparences",
     "label": "Lance",
     "maniement": "hampe",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
   },
   {
     "id": "lance_cavalerie",
     "type": "apparences",
     "label": "Lance de cavalerie",
     "maniement": "lance_cav",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
   },
   {
     "id": "lasso",
@@ -525,7 +696,10 @@
     "label": "Main Gauche",
     "icon": "objet/dague",
     "maniement": "parade",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "marteau_de_sigmar",
@@ -533,6 +707,10 @@
     "label": "Marteau de Sigmar",
     "shape": {
       "id": "marteau_guerre"
+    },
+    "dessin": {
+      "id": "arme-marteau-de-sigmar",
+      "type": "arme"
     }
   },
   {
@@ -544,7 +722,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "marteau"
+    "dessin": {
+      "id": "arme-marteau",
+      "type": "arme"
+    }
   },
   {
     "id": "marteau_de_forge",
@@ -552,6 +733,10 @@
     "label": "Marteau de forge",
     "shape": {
       "id": "marteau_guerre"
+    },
+    "dessin": {
+      "id": "arme-marteau-de-forge",
+      "type": "arme"
     }
   },
   {
@@ -562,7 +747,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "massue"
+    "dessin": {
+      "id": "arme-masse",
+      "type": "arme"
+    }
   },
   {
     "id": "massue",
@@ -572,19 +760,28 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "massue"
+    "dessin": {
+      "id": "arme-massue",
+      "type": "arme"
+    }
   },
   {
     "id": "mortier_main",
     "type": "apparences",
     "label": "Mortier à main",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "pertuisane",
     "type": "apparences",
     "label": "Pertuisane/Fauchard",
-    "silhouette": "hallebarde"
+    "dessin": {
+      "id": "arme-hallebarde",
+      "type": "arme"
+    }
   },
   {
     "id": "pertuisane_lance",
@@ -597,46 +794,67 @@
     "type": "apparences",
     "label": "Pioche à deux mains",
     "maniement": "lourde2m",
-    "silhouette": "pioche"
+    "dessin": {
+      "id": "arme-pioche",
+      "type": "arme"
+    }
   },
   {
     "id": "pique",
     "type": "apparences",
     "label": "Pique",
     "maniement": "hampe",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
   },
   {
     "id": "pique_armes",
     "type": "apparences",
     "label": "Pique d'armes",
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
   },
   {
     "id": "pistolet",
     "type": "apparences",
     "label": "Pistolet",
     "maniement": "arme_feu",
-    "silhouette": "pistolet"
+    "dessin": {
+      "id": "arme-pistolet",
+      "type": "arme"
+    }
   },
   {
     "id": "pistolet_griffon",
     "type": "apparences",
     "label": "Pistolet patte de griffon",
-    "silhouette": "pistolet"
+    "dessin": {
+      "id": "arme-pistolet",
+      "type": "arme"
+    }
   },
   {
     "id": "pistolet_malepierre",
     "type": "apparences",
     "label": "Pistolet à malepierre",
-    "silhouette": "pistolet"
+    "dessin": {
+      "id": "arme-pistolet",
+      "type": "arme"
+    }
   },
   {
     "id": "pistolet_rep",
     "type": "apparences",
     "label": "Pistolet à répétition",
     "maniement": "arme_feu",
-    "silhouette": "pistolet"
+    "dessin": {
+      "id": "arme-pistolet",
+      "type": "arme"
+    }
   },
   {
     "id": "poing",
@@ -648,14 +866,20 @@
     "id": "poivriere",
     "type": "apparences",
     "label": "Poivrière",
-    "silhouette": "pistolet"
+    "dessin": {
+      "id": "arme-pistolet",
+      "type": "arme"
+    }
   },
   {
     "id": "rapiere",
     "type": "apparences",
     "label": "Rapière",
     "maniement": "escrime",
-    "silhouette": "epee"
+    "dessin": {
+      "id": "arme-rapiere",
+      "type": "arme"
+    }
   },
   {
     "id": "rocher",
@@ -667,13 +891,19 @@
     "id": "sabre",
     "type": "apparences",
     "label": "Sabre",
-    "silhouette": "epee"
+    "dessin": {
+      "id": "arme-sabre",
+      "type": "arme"
+    }
   },
   {
     "id": "serpe_guerre",
     "type": "apparences",
     "label": "Serpe de guerre",
-    "silhouette": "hallebarde"
+    "dessin": {
+      "id": "arme-hallebarde",
+      "type": "arme"
+    }
   },
   {
     "id": "silence",
@@ -685,33 +915,48 @@
     "type": "apparences",
     "label": "Surin de l'aigle",
     "icon": "objet/dague",
-    "silhouette": "dague"
+    "dessin": {
+      "id": "arme-dague",
+      "type": "arme"
+    }
   },
   {
     "id": "tromblon",
     "type": "apparences",
     "label": "Tromblon",
     "maniement": "arme_feu",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "tromblon_meche",
     "type": "apparences",
     "label": "Tromblon à mèche",
-    "silhouette": "fusil"
+    "dessin": {
+      "id": "arme-fusil",
+      "type": "arme"
+    }
   },
   {
     "id": "zweihander",
     "type": "apparences",
     "label": "Zweihänder",
     "maniement": "lourde2m",
-    "silhouette": "grande-epee"
+    "dessin": {
+      "id": "arme-zweihander",
+      "type": "arme"
+    }
   },
   {
     "id": "zweihander_flamberge",
     "type": "apparences",
     "label": "Zweihänder flamberge",
-    "silhouette": "grande-epee"
+    "dessin": {
+      "id": "arme-zweihander",
+      "type": "arme"
+    }
   },
   {
     "id": "rond",
@@ -720,7 +965,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "rond"
+    "dessin": {
+      "id": "bouclier-rond",
+      "type": "bouclier"
+    }
   },
   {
     "id": "grand",
@@ -729,7 +977,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "grand"
+    "dessin": {
+      "id": "bouclier-grand",
+      "type": "bouclier"
+    }
   },
   {
     "id": "pavois",
@@ -738,7 +989,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "grand"
+    "dessin": {
+      "id": "bouclier-grand",
+      "type": "bouclier"
+    }
   },
   {
     "id": "targe",
@@ -747,7 +1001,10 @@
     "rendu": {
       "id": "arme-contondante"
     },
-    "silhouette": "targe"
+    "dessin": {
+      "id": "bouclier-targe",
+      "type": "bouclier"
+    }
   },
   {
     "id": "calotte",
@@ -849,6 +1106,10 @@
     "label": "Bâton au crâne",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-au-crane",
+      "type": "arme"
     }
   },
   {
@@ -857,6 +1118,10 @@
     "label": "Bâton du Chaos",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-du-chaos",
+      "type": "arme"
     }
   },
   {
@@ -879,7 +1144,10 @@
     "id": "fiole",
     "type": "apparences",
     "label": "Fiole",
-    "silhouette": "bombe"
+    "dessin": {
+      "id": "arme-bombe",
+      "type": "arme"
+    }
   },
   {
     "id": "parchemin",
@@ -893,7 +1161,10 @@
     "shape": {
       "id": "massue"
     },
-    "silhouette": "massue"
+    "dessin": {
+      "id": "arme-gourdin",
+      "type": "arme"
+    }
   },
   {
     "id": "couperet",
@@ -902,7 +1173,10 @@
     "shape": {
       "id": "hache"
     },
-    "silhouette": "couperet"
+    "dessin": {
+      "id": "arme-couperet",
+      "type": "arme"
+    }
   },
   {
     "id": "serpe",
@@ -911,7 +1185,10 @@
     "shape": {
       "id": "couteau"
     },
-    "silhouette": "couperet"
+    "dessin": {
+      "id": "arme-serpe",
+      "type": "arme"
+    }
   },
   {
     "id": "crochet",
@@ -920,7 +1197,10 @@
     "shape": {
       "id": "improvisee"
     },
-    "silhouette": "couperet"
+    "dessin": {
+      "id": "arme-crochet",
+      "type": "arme"
+    }
   },
   {
     "id": "fourche",
@@ -929,7 +1209,10 @@
     "shape": {
       "id": "improvisee"
     },
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-fourche",
+      "type": "arme"
+    }
   },
   {
     "id": "pelle",
@@ -938,7 +1221,10 @@
     "shape": {
       "id": "improvisee"
     },
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-pelle",
+      "type": "arme"
+    }
   },
   {
     "id": "trident",
@@ -947,7 +1233,10 @@
     "shape": {
       "id": "lance"
     },
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-trident",
+      "type": "arme"
+    }
   },
   {
     "id": "harpon",
@@ -956,7 +1245,10 @@
     "shape": {
       "id": "javelot"
     },
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-harpon",
+      "type": "arme"
+    }
   },
   {
     "id": "baton_a_l_aigle",
@@ -964,6 +1256,10 @@
     "label": "Bâton à l’aigle d’or",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-a-l-aigle",
+      "type": "arme"
     }
   },
   {
@@ -972,6 +1268,10 @@
     "label": "Bâton à l’astre",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-a-l-astre",
+      "type": "arme"
     }
   },
   {
@@ -980,6 +1280,10 @@
     "label": "Bâton de flammes",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-de-flammes",
+      "type": "arme"
     }
   },
   {
@@ -988,6 +1292,10 @@
     "label": "Bâton de lumière",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-de-lumiere",
+      "type": "arme"
     }
   },
   {
@@ -996,6 +1304,10 @@
     "label": "Bâton vivant",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-vivant",
+      "type": "arme"
     }
   },
   {
@@ -1004,6 +1316,10 @@
     "label": "Bâton aux plumes",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-aux-plumes",
+      "type": "arme"
     }
   },
   {
@@ -1012,6 +1328,10 @@
     "label": "Bâton aux bois de cerf",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-aux-bois",
+      "type": "arme"
     }
   },
   {
@@ -1020,6 +1340,10 @@
     "label": "Bâton d’ombre",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-ombreux",
+      "type": "arme"
     }
   },
   {
@@ -1028,6 +1352,10 @@
     "label": "Bâton à la faux",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-a-la-faux",
+      "type": "arme"
     }
   },
   {
@@ -1037,7 +1365,10 @@
     "shape": {
       "id": "lance"
     },
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-ecouvillon",
+      "type": "arme"
+    }
   },
   {
     "id": "boutefeu",
@@ -1046,7 +1377,10 @@
     "shape": {
       "id": "lance"
     },
-    "silhouette": "lance"
+    "dessin": {
+      "id": "arme-boutefeu",
+      "type": "arme"
+    }
   },
   {
     "id": "baton_au_corbeau",
@@ -1054,6 +1388,10 @@
     "label": "Bâton au corbeau",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-au-corbeau",
+      "type": "arme"
     }
   },
   {
@@ -1062,6 +1400,10 @@
     "label": "Bâton au bucrane",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-au-bucrane",
+      "type": "arme"
     }
   },
   {
@@ -1070,6 +1412,10 @@
     "label": "Bâton au serpent",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-au-serpent",
+      "type": "arme"
     }
   },
   {
@@ -1078,6 +1424,10 @@
     "label": "Lame rouge",
     "shape": {
       "id": "epee"
+    },
+    "dessin": {
+      "id": "arme-lame-rouge",
+      "type": "arme"
     }
   },
   {
@@ -1086,6 +1436,10 @@
     "label": "Massue à tête de boulet",
     "shape": {
       "id": "massue"
+    },
+    "dessin": {
+      "id": "arme-massue-au-boulet",
+      "type": "arme"
     }
   },
   {
@@ -1094,6 +1448,10 @@
     "label": "Encensoir de la peste",
     "shape": {
       "id": "fleau"
+    },
+    "dessin": {
+      "id": "arme-encensoir-de-la-peste",
+      "type": "arme"
     }
   },
   {
@@ -1102,6 +1460,10 @@
     "label": "Boulet et chaîne",
     "shape": {
       "id": "fleau"
+    },
+    "dessin": {
+      "id": "arme-boulet-et-chaine",
+      "type": "arme"
     }
   },
   {
@@ -1110,6 +1472,10 @@
     "label": "Bâton du Rat Cornu",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-du-rat",
+      "type": "arme"
     }
   },
   {
@@ -1118,6 +1484,10 @@
     "label": "Bâton aux champignons",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-aux-champignons",
+      "type": "arme"
     }
   },
   {
@@ -1126,6 +1496,10 @@
     "label": "Bâton à la lune",
     "shape": {
       "id": "baton"
+    },
+    "dessin": {
+      "id": "arme-baton-a-la-lune",
+      "type": "arme"
     }
   }
 ]

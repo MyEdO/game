@@ -63,7 +63,7 @@ const LIGNES_DE_PROJET = new WeakSet();
  *  écrit aussi ses propres maquettes (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`, #5022) sur les modules
  *  de support du commun qu'elles importent : la compagnie, ses éléments et ses fenêtres, la séance, et le format d'un état. MyEdO/game#5236 */
 const PORTES_D_AFFICHAGE = dictionnaireFige({
-  pions: Object.freeze(['pageDeCampagne', 'choixDeCampagne', 'partieDeGestion', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
+  pions: Object.freeze(['pageDeCampagne', 'choixDeCampagne', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
     .map((nom) => `hotes/pions/${nom}.ts`)),
   godot: Object.freeze(['compagnie', 'dome', 'elements', 'maquette', 'systeme']
     .map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)),
@@ -190,12 +190,7 @@ export const COUCHES = Object.freeze({
   }),
   lustrie: ligneDeProjet('projets/lustrie', {
     affichages: ['pions'],
-    outillage: {
-      'projets/lustrie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
-      'projets/lustrie/enNode.mjs': ['scripts/entree-d-hote.mjs'],
-      'projets/lustrie/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
-      'projets/lustrie/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
-    },
+    outillage: { 'projets/lustrie/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   'atelier-des-villes': ligneDeProjet('projets/atelier-des-villes', {
     affichages: ['pions'],

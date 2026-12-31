@@ -55,7 +55,7 @@ export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): Quali
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
-/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 48 l.11-19 ; DPG 33 l.31, 34 l.7 */
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 48 l.11-19 ; DPG 33 l.31, DPG 34 l.7 */
 const repondAuFiltreDObjet = (
   t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
   filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
@@ -67,7 +67,7 @@ const repondAuFiltreDObjet = (
 type SupportsRuniques = NonNullable<EntreeDuDataset<'artefacts'>['runique']>['supports'];
 
 /** L'objet `id` du catalogue est-il un support de la forme de rune `genre`, un support voisin, ou aucun des deux ?
- *  DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
+ *  DPG 33 l.29-33, DPG 34 l.7, l.119, l.177, l.265, l.365 */
 export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Catalogue): 'support' | 'voisin' | undefined {
   const runique = entreeDe('artefacts', genre, cat)?.runique;
   const t = objet.type === 'trapping' ? entreeDe('trappings', objet.id, cat) : undefined;

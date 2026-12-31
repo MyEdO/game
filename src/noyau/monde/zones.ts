@@ -490,7 +490,7 @@ export function sceneZoneTiles(zone: SceneEffectZone): Pt[] {
 export const zonesEnJeu = (s: { battle?: { zones?: BattleZone[] } | null; scene?: Pick<SceneDeLaPartie, 'zonesPosees'> | null }): BattleZone[] =>
   sansLesVapeursChassees(s.battle?.zones ?? s.scene?.zonesPosees ?? []);
 
-/** `zones` sans les vapeurs que touche une zone qui les chasse ; `zones` même quand il n'en est rien. ISS 12 l.27 */
+/** `zones` sans les vapeurs que touche une zone qui les chasse ; `zones` même quand il n'en est rien. ISS 12 l.21 */
 export function sansLesVapeursChassees(zones: BattleZone[]): BattleZone[] {
   const vents = zones.filter((z) => z.chasse === 'vapeurs');
   if (!vents.length) return zones;

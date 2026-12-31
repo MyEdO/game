@@ -8,6 +8,8 @@
  *
  * Les entrées et les rangées se lisent dans la donnée par leur FORME (résolveur, champs), jamais par leur id.
  */
+import { garanti } from '../lib/garanti';
+import { effetDeLActivite, joue, prendLesRevenus } from '../engine/effetsDActivite';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -168,7 +170,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
   it('Levy : l’Income du Guerrier compte comme Combat Training', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc, (t) => (t === 'evenements-regionaux' ? rangeeDe(t, (o) => o.op === 'revenusDIntermede' && !!o.activitesComptees) : undefined));
-    pratiquer(banc.getState, lui(banc).id, entree5e((a) => a.resolver === 'income').id);
+    pratiquer(banc.getState, lui(banc).id, entree5e(prendLesRevenus).id);
     jouerLeJet(banc, true);
     draineCascade(banc.getState);
     clore(banc);
@@ -213,7 +215,7 @@ describe('Consult an Expert : l’entrée d’offre portée par qui consulte (CR
 
 describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.78-84 ; CRB 047 l.47-49)', () => {
   const OBJET = orderCatalog()[0].id;
-  const COMMANDE = entree5e((a) => a.resolver === 'commande');
+  const COMMANDE = entree5e(joue('passerCommande'));
 
   it('héros 5e sans expert : refusée, et le refus le dit', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
@@ -236,7 +238,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
   });
 
   it('héros 4e : la commande attend l’expert, que Consulter un expert fait connaître (LDB 23 l.118, l.176-182)', () => {
-    const commande = entree('4e', (a) => a.resolver === 'commande');
+    const commande = entree('4e', joue('passerCommande'));
     const consulter = entree('4e', (a) => !!a.consultationLibre);
     const banc = bancDe(heros('soldat'));
     ouvrir(banc, undefined, 3);
@@ -296,10 +298,11 @@ describe('Elves and Yenlui : un elfe 5e doit un Endeavour, sans la règle option
 });
 
 describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commission (CRB 048 l.159-172)', () => {
-  const INVENTER = entree5e((a) => !!a.recettes);
-  const [[RESULTAT, COMPOSANTS]] = Object.entries(INVENTER.recettes!);
-  const PLAN = INVENTER.test!.difficulty;
-  const CONSTRUCTION = INVENTER.difficulteDeConstruction!;
+  const INVENTER = entree5e(joue('planifierLInvention'));
+  const INVENTION = garanti(effetDeLActivite(INVENTER, 'planifierLInvention'), INVENTER.id, 'Effet d’invention');
+  const [[RESULTAT, COMPOSANTS]] = Object.entries(INVENTION.recettes);
+  const PLAN = INVENTER.flow!.kind === 'test' ? INVENTER.flow!.test.difficulty : undefined;
+  const CONSTRUCTION = INVENTION.difficulteDeConstruction;
   const ARTISANAT = entree5e(fabriqueDuCatalogue);
   const composants = COMPOSANTS!.reduce((n, c) => n + toBrass(prixDeLaFiche(findTrappingById(c)!)!), 0);
 
@@ -375,7 +378,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const avant = toBrass(bourseOf(lui(banc)));
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
     const pa = activiteOuverte(banc.getState())!;
-    expect([avant - toBrass(bourseOf(lui(banc))), pa.difficulty, sommeDesModificateursDR(pa.modsDR), ouvrageDe(lui(banc))?.objet?.aConstruire]).toEqual([INVENTER.materiauxDeConstruction! * composants, CONSTRUCTION, 2, undefined]);
+    expect([avant - toBrass(bourseOf(lui(banc))), pa.difficulty, sommeDesModificateursDR(pa.modsDR), ouvrageDe(lui(banc))?.objet?.aConstruire]).toEqual([INVENTION.materiaux * composants, CONSTRUCTION, 2, undefined]);
   });
 
   it('Construction par la Commission : l’invention commandée au multiple du prix des composants, le plan consommé', () => {
@@ -385,13 +388,13 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     expect(DESIGNATIONS.IdDArticle.lire(banc.getState()), 'la clé que l’hôte admet').toContain(RESULTAT);
     banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
     expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, ouvrageDe(lui(banc))])
-      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, articleId: RESULTAT }], undefined]);
+      .toEqual([INVENTION.commande * composants, [{ genre: 'commande', heroId: lui(banc).id, articleId: RESULTAT }], undefined]);
   });
 
   describe('deux inventions menées à la fois', () => {
     const deuxRecettes = () => {
       const livre = livreDe(catalogueDuBanc({ 'carrieres-crb': true }));
-      return catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === INVENTER.id ? { ...a, recettes: { ...a.recettes, [AUTRE]: ['corde', 'corde'] } } : a)) });
+      return catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === INVENTER.id && a.flow?.kind === 'test' ? { ...a, flow: { ...a.flow, reussite: { kind: 'effet' as const, effet: { ...INVENTION, recettes: { ...INVENTION.recettes, [AUTRE]: ['corde', 'corde'] } } } } } as typeof a : a)) });
     };
     const ouvrages = (banc: Banc) => lui(banc).ouvrages ?? [];
     /** Les deux plans prêts, `RESULTAT` à 1 DR puis `AUTRE` à 2. */

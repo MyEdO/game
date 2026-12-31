@@ -1,5 +1,5 @@
 /**
- * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-83, 40 l.52-86) :
+ * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-83, LDB 40 l.52-86) :
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
@@ -20,7 +20,8 @@ import {
   incantationArcane, focalisationValue, type CastInfo,
 } from './magic';
 import { testValue } from './skills';
-import { endOfRound, hasCondition, isMagicallyAsleep } from './conditions';
+import { endOfRound, hasCondition } from './conditions';
+import { isMagicallyAsleep } from './sommeil';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { TIME_COST } from './timeCost';
 import type { Flow } from './flowCore';

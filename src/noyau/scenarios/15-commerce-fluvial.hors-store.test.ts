@@ -442,7 +442,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     const expositions = desDExposition.filter((e) => e.contexte?.id === 'seuil' && e.contexte.verdict === 'exposition').length;
     expect(expositions).toBeGreaterThan(0);
     expect(jets.filter((e) => jetDe({ skill: 'resistance' }).asymmetricMatch(e)).length).toBe(expositions * get().party.length);
-    // MSRC 12 l.7, MSRC 13 l.3 ; #2588 (issuecomment-6124973279).
+    // MSRC 27 l.7, l.11 ; #2588 (issuecomment-6124973279).
     expect(jets.filter((e) => jetDe({ characteristic: 'agilite' }).asymmetricMatch(e)), 'le barreur a Voile : aucune Agilité').toEqual([]);
   });
 

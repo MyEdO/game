@@ -620,18 +620,18 @@ describe.each<{ jeu: JeuDeCritique; roll: number }>([
 ])('amputation DIFFÉRÉE ($jeu) — « Une fois la rencontre terminée… » (l.171)', ({ jeu, roll }) => {
   const marqueur = () => resolveCritique(jeu, cible(30), 'jambeD', { forcedRoll: lancerDuTableau(jeu, 'jambeD', seq(roll)) }); // un seul dé : rien d'autre ne tire
 
-  it('ARME le nœud sur le marqueur `pendingAmputation` : aucun dé, aucune séquelle, aucun État ici', () => {
+  it('ARME le nœud dans `amputationsDues` : aucun dé, aucune séquelle, aucun État ici', () => {
     const r = marqueur();
     expect(r.label).toBe("Coupure à l'orteil");
     expect(r.testFlow).toBeUndefined();                    // le Test ne part PAS dans le geste du critique
-    expect(r.traumas.find((t) => t.pendingAmputation)!.label).toBe("Coupure à l'orteil");
-    expect(r.traumas.some((t) => t.needsSurgery)).toBe(false);
+    expect(r.amputationsDues!.map((a) => [a.label, a.location])).toEqual([["Coupure à l'orteil", 'jambeD']]);
+    expect(r.traumas).toEqual([]);
     // Seuls restent les effets IMMÉDIATS de la ligne (Blessures + Hémorragique) : aucun État du Test.
     expect(r.ops.flatMap((o) => (o.op === 'condition' ? [o.id.id] : []))).toEqual(['hemorragique']);
   });
 
   it('le nœud ARMÉ est le GATE Intermédiaire (l.171) dont l’échec joue le Test d’Amputation Accessible (l.235)', () => {
-    const gate = noeudDeTest(marqueur().traumas.find((t) => t.pendingAmputation)!.pendingAmputation);
+    const gate = noeudDeTest(marqueur().amputationsDues![0].flow);
     expect(gate.test.skill).toEqual({ id: 'resistance' });
     expect(gate.test.difficulty).toBe('intermediaire');
     expect(spellOps(gate.reussite, 'target')).toEqual([]);   // gate réussi → PAS d'amputation du tout
@@ -641,19 +641,19 @@ describe.each<{ jeu: JeuDeCritique; roll: number }>([
   });
 
   it('les DEUX Tests portent des LIBELLÉS distincts — deux « Résistance » homonymes seraient injoignables', () => {
-    const gate = noeudDeTest(marqueur().traumas.find((t) => t.pendingAmputation)!.pendingAmputation);
+    const gate = noeudDeTest(marqueur().amputationsDues![0].flow);
     const interne = noeudDeTest(flowEtapes(gate.echec)[1]);
     expect(gate.test.label).toBe('Perte de l’orteil');
     expect(interne.test.label).toBe('Plaie d’amputation');
   });
 
-  it('`prendreAmputationsDifferees` CONSOMME le marqueur et rend le Flow à ouvrir par la porte', () => {
+  it('`prendreAmputationsDifferees` CONSOMME les dues et rend le Flow à ouvrir par la porte', () => {
     const c = cible(30);
-    c.traumas = avecSequelles(c.traumas, marqueur().traumas);
+    c.amputationsDues = marqueur().amputationsDues;
     const dus = prendreAmputationsDifferees(c);
     expect(dus.map((d) => d.label)).toEqual(["Coupure à l'orteil"]);
     expect(dus[0].flow.kind).toBe('test');
-    expect(c.traumas!.some((t) => t.pendingAmputation)).toBe(false);   // marqueur consommé
+    expect(c.amputationsDues).toBeUndefined();
     expect(prendreAmputationsDifferees(c)).toEqual([]);                // et non rejouable
   });
 });

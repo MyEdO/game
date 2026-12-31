@@ -382,6 +382,7 @@ export function lineOfSightCover(
     const terr = tileAt(scene, t.x, t.y, 0, cat);
     if (TERRAIN_COVER[terr]) cover = worst(cover, TERRAIN_COVER[terr]);
     for (const decor of decorsEnCase(scene, t.x, t.y, cat)) {
+      if (![from.z ?? 0, to.z ?? 0].includes(decor.z ?? 0)) continue;
       const dcov = decorCover(decor.decor?.id, cat);
       if (dcov) cover = worst(cover, dcov);
     }
@@ -400,7 +401,7 @@ function cielDe(scene: Scene, p: Pt, cat: Catalogue): number {
 }
 
 /** Un corps volant de `de` à `vers`, à `monteeM` mètres de haut au plus, ne traverse-t-il rien de solide : son trajet passe au plus haut
- *  que `cielDe` lui laisse aux deux bouts. VDM 51 l.248 */
+ *  que `cielDe` lui laisse aux deux bouts. VDM 51 l.260 */
 export function trajetDegage(scene: Scene, de: PiedPose, vers: PiedPose, monteeM: number, cat: Catalogue): boolean {
   const h = Math.min(hauteurDe(scene, de) + monteeM, cielDe(scene, de, cat) - PIEDS_VISES_M, cielDe(scene, vers, cat) - PIEDS_VISES_M);
   return scene.deplacement === 'libre' ? !espaceDeLaScene(scene, cat).regard({ ...de, h }, { ...vers, cotes: [h, h, h] }).blocked

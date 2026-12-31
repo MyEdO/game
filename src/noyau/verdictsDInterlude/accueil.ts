@@ -8,7 +8,8 @@ import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/ca
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { Combatant, Difficulty } from '../../engine/types';
-import type { ActivityDef, ResolverOf } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/activities';
+import { effetDeLActivite, joue, prendLesRevenus } from '../../engine/effetsDActivite';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { rangDeGravite } from '../../engine/justice';
@@ -50,43 +51,44 @@ export function refusDeLaBete(s: Partial<CatalogueDeLaPartie>, h: Combatant | un
   return !ouvertes || ouvertes.some((id) => id === activiteId) ? null : { motif: 'activiteDUneBete', qui: nomDe(h!) };
 }
 
-/** L'Activité du catalogue de l'édition de `h` (`offertASonEdition`) que joue le verbe de résolveur `resolver` hors du
+/** L'Activité du catalogue de l'édition de `h` (`offertASonEdition`) qui remplit `qui` : celle que joue un verbe hors du
  *  catalogue, ou `undefined` : sans elle, le verbe ne dépense que ce que sa propre règle dit. CRB 048 l.45, l.72, l.82,
  *  l.202-204 */
-export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined =>
-  collectionDuCatalogue('activities', cat).find((a) => a.resolver === resolver && !a.statut && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
+export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, qui: (def: ActivityDef) => boolean, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined =>
+  collectionDuCatalogue('activities', cat).find((a) => qui(a) && !a.blocked && offertSousLeCatalogue(a, cleDeProgression(h), cat));
 
 /** Le héros `h` a-t-il ses Revenus à l'interlude, que la composition du jeu peut fermer. PUR. LDB 21 l.108-110 ; CRB 048 l.19 */
 export const revenusOuverts = (h: Pick<Combatant, 'progression'>, cat: Catalogue): boolean =>
-  activiteDuVerbe(h, 'income', cat)?.contexts.includes('interlude') === true;
+  activiteDuVerbe(h, prendLesRevenus, cat)?.contexts.includes('interlude') === true;
 
-/** L'Activité de l'édition de `h` d'un résolveur que chaque édition porte (`activiteDuVerbe`). LDB 23 l.137-149, l.176-182,
+/** L'Activité de l'édition de `h` que chaque édition porte (`activiteDuVerbe`). LDB 23 l.137-149, l.176-182,
  *  l.186 ; CRB 048 l.78-84, l.139, l.196-206, l.214 */
-export const activiteDeLEdition = (h: Pick<Combatant, 'progression'>, resolver: 'commande' | 'rachatDeFaveur' | 'income' | 'entrainement', cat: Catalogue = catalogueDuProcessus()): ActivityDef =>
-  garanti(activiteDuVerbe(h, resolver, cat), resolver, 'Activité de l’édition du héros');
+export const activiteDeLEdition = (h: Pick<Combatant, 'progression'>, genre: 'passerCommande' | 'acquitterLaFaveur' | 'revenus' | 'sEntrainer', cat: Catalogue = catalogueDuProcessus()): ActivityDef =>
+  garanti(activiteDuVerbe(h, genre === 'revenus' ? prendLesRevenus : joue(genre), cat), genre, 'Activité de l’édition du héros');
 
 /** L'Activité de l'édition de `h` qui commande un artefact à un artisan (`commandeDOuvrage`), `undefined` sans. ADE II 21 l.79-85 */
 export const activiteDOuvrage = (h: Pick<Combatant, 'progression'>, cat: Catalogue): (ActivityDef & { flow: NonNullable<ActivityDef['flow']> }) | undefined =>
   collectionDuCatalogue('activities', cat).find((a): a is EntreeDuDataset<'activities'> & { flow: NonNullable<ActivityDef['flow']> } => commandeDOuvrage(a) !== undefined && offertSousLeCatalogue(a, cleDeProgression(h), cat));
 
 /** L'Activité que joue le passage de `hero` vers le niveau `newLevel` de `newCareer` : celle du passage au niveau suivant de
- *  sa carrière, ou à une autre entrée de son niveau (`passageDeNiveau`), sinon celle du changement (`changementDeCarriere`) ; `undefined` quand le catalogue de
+ *  sa carrière, ou à une autre entrée de son niveau (`changerDeCarriere`, `niveau`), sinon celle du changement (`carriere`) ; `undefined` quand le catalogue de
  *  son édition n'en porte pas (`activiteDuVerbe`), ou sous la règle `interlude-avancement-par-endeavour` éteinte.
  *  CRB 048 l.45, l.72 ; #7492 */
 export function activiteDuChangement(hero: Combatant, newCareer: string, newLevel: number, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
   if (!regle('interlude-avancement-par-endeavour', cat)) return undefined;
   const niveau = hero.careerLevel ?? 1;
   const passage = newCareer === (hero.career ?? '') && (newLevel === niveau || newLevel === niveau + 1);
-  return activiteDuVerbe(hero, passage ? 'passageDeNiveau' : 'changementDeCarriere', cat);
+  return activiteDuVerbe(hero, (a) => effetDeLActivite(a, 'changerDeCarriere')?.porte === (passage ? 'niveau' : 'carriere'), cat);
 }
 
 /** Ce qu'il en coûte de sortir le détenu `heroId` de sa geôle par l'Activité `def` : la Difficulté et le total de DR que la
- *  prison lui oppose à la gravité de son délit (`ActivityDef.evasion`), en tant de Rounds ; aux cellules d'un poste, le Test
- *  de l'Activité, une fois. `undefined` : l'Activité n'est pas une évasion, ou nul ne le garde. DSLF 095 l.7-15 */
+ *  prison lui oppose à la gravité de son délit (`sEvader`), en tant de Rounds ; aux cellules d'un poste, le Test
+ *  de l'évasion, une fois. `undefined` : l'Activité n'est pas une évasion, ou nul ne le garde. DSLF 095 l.7-15 */
 export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: ActivityDef): { difficulty?: Difficulty; drCible: number; tentativesMax: number } | undefined {
   const detenu = detentionDe(s, heroId);
-  if (!def.evasion || !detenu) return undefined;
+  const evasion = effetDeLActivite(def, 'sEvader');
+  if (!evasion || !detenu) return undefined;
   if (detenu.geole === 'poste') return { drCible: 0, tentativesMax: 1 };
-  const { difficulties: difficultes, drCible: cibles, tentativesMax } = def.evasion;
+  const { difficulties: difficultes, drCible: cibles, tentativesMax } = evasion;
   return { difficulty: difficultes[detenu.gravite], drCible: cibles[detenu.gravite], tentativesMax };
 }

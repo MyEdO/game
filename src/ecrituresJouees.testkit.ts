@@ -393,15 +393,23 @@ const selectionne = (s: SessionDEdition): string => porteurChoisi(s)!.id;
 /** La session du projet de test (`ouvrir`), le paquet de la campagne de test. */
 const projetDeTest = (): SessionDEdition => ouvrir(paquetDuJeu(campagneDeTest));
 
-/** Le personnage posé dans la scène d'un lieu où deux établissements s'ajoutent, et sa branche qui dit lequel il tient. */
-const tenancier = (): SessionDEdition => {
+/** La scène du premier lieu de la carte, ouverte après ce que `retouche` fait de lui, choisi à la carte. */
+const chezLePremierLieu = (retouche: (lieu: SessionDEdition) => SessionDEdition): SessionDEdition => {
   const carte = presser(projetDeTest(), 'document/carte');
   const [{ id, scene }] = projetEdite(carte).worldMap!.places;
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${id}`), 'lieu/plan');
-  const avecServices = boutonsDe(lieu, 'lieu/etablissement/ajouter/').slice(0, 2).reduce(presser, lieu);
-  return poserPersonnage(presser(presser(avecServices, 'document/scene'), `scenes/${scene.id}`), FICHES[0][0], A_DIALOGUE.case.x, A_DIALOGUE.case.y);
+  return presser(presser(retouche(lieu), 'document/scene'), `scenes/${scene.id}`);
 };
+
+/** Le personnage posé dans la scène d'un lieu où deux établissements s'ajoutent, et sa branche qui dit lequel il tient. */
+const tenancier = (): SessionDEdition =>
+  poserPersonnage(chezLePremierLieu((lieu) => boutonsDe(lieu, 'lieu/etablissement/ajouter/').slice(0, 2).reduce(presser, lieu)), FICHES[0][0], A_DIALOGUE.case.x, A_DIALOGUE.case.y);
 const BRANCHES_DU_TENANCIER = ['valeur/etablissement'];
+
+/** Le décor posé dans la scène d'un lieu qui se bâtit, et sa branche qui dit le bâtiment dont il fait partie. MyEdO/game#7026 */
+const decorDuBati = (): SessionDEdition =>
+  cliquer(presser(presser(chezLePremierLieu((lieu) => presser(lieu, 'valeur/croissance/ajouter')), 'outil/prop'), `prop/${DECOR}`), A_DIALOGUE.case.x, A_DIALOGUE.case.y);
+const BRANCHES_DU_BATI = ['valeur/batiAvec'];
 
 /** Une scène neuve du projet de test. */
 const sceneNeuve = (): SessionDEdition => presser(projetDeTest(), 'scenes/ajouter');
@@ -558,6 +566,7 @@ export function ecrituresJouees(out: EcritureJouee[] = []): EcritureJouee[] {
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
   jouerLInspecteur(tenancier(), out, BRANCHES_DU_TENANCIER);
+  jouerLInspecteur(decorDuBati(), out, BRANCHES_DU_BATI);
   jouerLInspecteur(coqueChoisie(), out, COQUE.branches);
   jouerLInspecteur(coqueEnVol(), out, BRANCHES_DU_VOL);
   jouerLInspecteur(membreDeLaCoque(), out, BRANCHES_DU_BORD);

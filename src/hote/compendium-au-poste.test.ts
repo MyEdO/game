@@ -464,11 +464,11 @@ describe('compendium', () => {
     };
     const choixDeComposant = (zones: ZonesDuCompendium, chemin: string, composant: string) =>
       choixDe(zones, chemin).valeurs.find(({ jeu }) => 'args' in jeu && jeu.args[2] === composant)!;
-    const racine = 'valeur/recettes';
+    const racine = 'valeur/flow/reussite/effet/recettes';
     const posees = (zones: ZonesDuCompendium) => zones['compendium.atelier']
-      .filter(({ id, type }) => type === 'ligne' && /^valeur\/recettes\/[^/]+$/.test(id)).map(({ id }) => id);
+      .filter(({ id, type }) => type === 'ligne' && new RegExp(`^${racine}/[^/]+$`).test(id)).map(({ id }) => id);
     const resultat = `${racine}/tromblon`;
-    expect(atelier['compendium.atelier'].filter(({ id }) => /^valeur\/recettes\/[^/]+\/ajouter$/.test(id)).map(({ id }) => id))
+    expect(atelier['compendium.atelier'].filter(({ id }) => new RegExp(`^${racine}/[^/]+/ajouter$`).test(id)).map(({ id }) => id))
       .toEqual([`${racine}/pistolet-a-repetition/ajouter`]);
     const ajout = choixDe(atelier, `${racine}/ajouter`);
     expect(ajout.valeurs.some(({ id }) => id === `${racine}/ajouter/pistolet-a-repetition`)).toBe(false);
@@ -483,7 +483,7 @@ describe('compendium', () => {
     const retiree = jouer(boutonDe(editee, `${resultat}/retirer`));
     expect(posees(retiree)).toEqual([`${racine}/pistolet-a-repetition`]);
     const r = compendium(boutonDe(retiree, 'enregistrer').jeu);
-    expect((JSON.parse(r.donnees!.texte) as { id: string; recettes?: Record<string, string[]> }[]).find(({ id }) => id === 'invention-5e')?.recettes)
+    expect((JSON.parse(r.donnees!.texte) as { id: string; flow?: { reussite?: { effet?: { recettes?: Record<string, string[]> } } } }[]).find(({ id }) => id === 'invention-5e')?.flow?.reussite?.effet?.recettes)
       .toEqual({ 'pistolet-a-repetition': ['pistolet', 'pistolet'] });
   });
 

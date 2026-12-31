@@ -211,6 +211,9 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () 
     expect(weatherLightningNervous('pluie-diluvienne', cat)).toBe(true);
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'force' }, cat).map((l) => l.value)).toEqual([-10]);
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'capacite-de-tir' }, cat).map((l) => l.value)).toEqual([-10]);
+    // La pluie battante en mêlée : LDB 14 l.68, par les Tests physiques d'EDOC 052 l.33.
+    expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'capacite-de-combat' }, cat).map((l) => l.value)).toEqual([-10]);
+    expect(ligneDAttaqueDuCiel({ temps: 'pluie-diluvienne' }, 'melee', cat), 'le malus de mêlée ne se compte qu’une fois').toBeNull();
     // I / FM / Soc ne sont PAS physiques (liste maison) → aucun malus.
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'intelligence' }, cat).map((l) => l.value)).toEqual([]);
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'sociabilite' }, cat).map((l) => l.value)).toEqual([]);

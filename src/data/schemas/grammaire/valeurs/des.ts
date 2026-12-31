@@ -7,7 +7,7 @@ import { enumNomme } from './enums';
 export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides: z.number(), fois: z.number().positive().optional(), plus: z.number().optional(), minimum: z.number().int().optional(), relanceAuMax: z.literal(true).optional() }).refine((d) => !d.relanceAuMax || (d.n === 1 && d.sides > 1), { path: ['relanceAuMax'], message: 'Un dé seul se relance.' }), { n: { label: "nombre" }, sides: { label: "faces" }, fois: { label: "multiplicateur" }, plus: { label: "ajout" }, minimum: { label: 'plancher du total' }, relanceAuMax: { label: 'un autre s’ajoute sur la plus haute face' } });
 
 /** Ce qu'une perte de Caractéristique regagne, sans jamais dépasser la perte : par jour de repos complet, et au soin d'une Blessure
- *  critique (op `cureCriticalWound`). LRCC 23 l.303 */
+ *  critique (op `cureCriticalWound`). LRCC 23 l.301 */
 export const regainDeCaracteristiqueSchema = nommerChamps(z.strictObject({ parJourDeRepos: z.number().int().positive().optional(), soinDeCritique: diceSpecSchema.optional() }), { parJourDeRepos: { label: "par jour de repos complet" }, soinDeCritique: { label: "au soin d’une Blessure critique" } });
 export type RegainDeCaracteristique = z.infer<typeof regainDeCaracteristiqueSchema>;
 

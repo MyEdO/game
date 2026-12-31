@@ -11,13 +11,16 @@
 // - (l) RÉF COUPÉE par un saut de ligne en tout point de la réf (`detecteRefCoupee`) : une réf tient sur UNE
 //   ligne, sinon `refRe` ne la voit pas, et ni les bornes ni le ré-ancrage ne la lisent. Zéro tolérance, PAS de
 //   stock ; lit aussi les fiches ;
+// - (m) RÉF SANS SIGLE (`detecteSansSigle`) : `(NN l.X)`, `; NN l.X`, `Middenheim NN l.X` — ni les bornes ni le
+//   ré-ancrage ne lisent une réf dont le livre n'est pas nommé par son sigle. Zéro tolérance, PAS de stock ; les fiches
+//   gardent leurs continuations, que `reanchor.mjs` rattache ;
 // - (j) réf au FOLIO `<ABRÉV> [<chap>] p.<folio>` (`refFolioRe`, _lib.mjs, chapitre présent ou non).
 //   Invariant zéro ; cliquet NOMINATIF à double sens dans `graphy-stock.json`, qui ne porte que des
 //   sites différés ; soldé, il est ABSENT, lu comme zéro entrée (`lireEntreesDeSite`). Les graphies
 //   du folio que `refFolioRe` ne voit pas relèvent de #1912.
-// - (m) numéro de chapitre autrement écrit que le nom du fichier de `Source/` (`LDB 5 l.X` pour `05 - …`) : une recherche
+// - (n) numéro de chapitre autrement écrit que le nom du fichier de `Source/` (`LDB 5 l.X` pour `05 - …`) : une recherche
 //   par chaîne ne trouve qu'une des deux graphies. Zéro tolérance, PAS de stock ; lit aussi les fiches.
-// Les fiches `docs/raw/*.md` ont leurs classes propres (b/c/d/f/h/i) ; (b), (e), (g), (k), (l) et (m) lisent
+// Les fiches `docs/raw/*.md` ont leurs classes propres (b/c/d/f/h/i) ; (b), (e), (g), (k), (l) et (n) lisent
 // les deux corpus. Toute occurrence hors stock fait échouer le run avec la liste `fichier:ligne`.
 // Re-run : node scripts/raw/citation-graphy-guard.mjs
 import { tableTotale } from '../../src/lib/tableTotale.ts'
@@ -27,6 +30,7 @@ import { fieldBlockMask } from './build-implemente.mjs'
 import {
   BOOKS,
   SEPARATEUR_ETRANGER_RE,
+  SUFFIXE_DE_LIGNE,
   allAbbrAlternation,
   bookOf,
   chapterFile,
@@ -38,9 +42,10 @@ import {
   refFolioReDe,
   refRe,
   refReDe,
+  REGISTRE_LIVRES,
 } from './_lib.mjs'
-import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
+import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { EXTS_CITANTES, RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
@@ -109,7 +114,7 @@ const motNu = (mot) => mot.replace(/^[dl]['’]/i, '').normalize('NFD').replace(
  *  son sigle, et `refRe` ne lit pas la réf. */
 const MOTS_DES_TITRES = new Set(BOOKS.flatMap(([, dossier]) => dossier.split('/').at(-1).split(/[^\p{L}'’]+/u).map(motNu)).filter((mot) => mot.length >= 5))
 const TITRE_RE = () => /(?<![\p{L}'’])([\p{L}'’]+) \d+ l\.\d+/gu
-/** La ligne porte un chapitre et sa ligne : ce que (g) et (m) lisent. */
+/** La ligne porte un chapitre et sa ligne : ce que (g) et (n) lisent. */
 const AVEC_LIGNE_RE = /\d l\.\d/
 
 // (h) MULTI-FOLIOS d'une fiche dont un folio tombe dans un chapitre DIFFÉRENT du chapitre écrit (#522
@@ -130,7 +135,7 @@ export const MULTI_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\
 // voit toute réf au folio, en fin de chapitre ou non.
 export const CHAPTER_BOUNDARY_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\d+) p\\.(\\d+)(?!\\d|[/,-]\\d)`, 'g')
 
-// (m) Réf à la ligne : le sigle et le chapitre écrits, que `chapitresMalEcrits` compare au nom du fichier.
+// (n) Réf à la ligne : le sigle et le chapitre écrits, que `chapitresMalEcrits` compare au nom du fichier.
 const CHAPITRE_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\d+) l\\.\\d`, 'g')
 
 // --- PASSE UNIQUE : un corpus lu une fois, une itération par (fichier, ligne), tous les détecteurs
@@ -235,15 +240,35 @@ function numeroDuChapitre(abbr, ch, lecteur) {
   return memoise(`${abbr} ${Number(ch)}`, () => chapterFile(abbr, ch, undefined, lecteur)?.file.match(/^\d+/)?.[0] ?? null, NUMEROS.get(lecteur))
 }
 
-/** (m) Le sigle et le chapitre de chaque réf à la ligne que porte `ln`. Pur, sans lecture du Source. */
+/** (n) Le sigle et le chapitre de chaque réf à la ligne que porte `ln`. Pur, sans lecture du Source. */
 export const detecteChapitresCites = (ln) => (AVEC_LIGNE_RE.test(ln) ? [...ln.matchAll(CHAPITRE_RE())].map(([, abbr, ch]) => ({ abbr, ch })) : [])
 
-/** (m) Les réfs de `cites` dont le chapitre n'est pas écrit comme au nom de son fichier : la réf, et le numéro attendu. */
+/** (n) Les réfs de `cites` dont le chapitre n'est pas écrit comme au nom de son fichier : la réf, et le numéro attendu. */
 export function chapitresMalEcrits(cites, lecteur = LECTEUR_DU_DISQUE) {
   return cites.flatMap(({ abbr, ch, ...site }) => {
     const attendu = numeroDuChapitre(abbr, ch, lecteur)
     return attendu === null || attendu === ch ? [] : [{ ...site, ref: `${abbr} ${ch}`, attendu }]
   })
+}
+
+// Un numéro de chapitre ou de folio suivi d'une ligne, quel que soit le mot qui le précède.
+const REF_DE_LIGNE_RE = () => new RegExp(`(?<![\\w#-])\\d{1,3} l\\.\\d+${SUFFIXE_DE_LIGNE}`, 'g')
+// Un texte d'exactement une réf, dont le livre est un autre champ de l'objet (`{ adresse: { book }, ref: '029 l.11' }`).
+const CHAMP_ENTIER_RE = /^(['"])\1$/
+/** Les titres VO déclarés au registre (`books.json`, champ `titresCites`), sauf ceux qui ouvrent aussi le titre français : ces
+ *  derniers ne disent pas quel texte est lu. Une réf à la VO d'un livre lu en VF s'écrit par ce titre. */
+const titresVO = REGISTRE_LIVRES.flatMap((b) => (b.titresCites ?? []).filter((t) => !b.label.startsWith(t)))
+
+/** (m) RÉFS SANS SIGLE de la ligne : le texte de chaque réf `<chap> l.<ligne>` que ni `refRe` ni la classe (g) ne lit. Un
+ *  sigle interpolé (`${sigle} 13 l.6`), un titre VO (`titresVO`) et un champ entier passent. Pur. */
+export function detecteSansSigle(ln) {
+  const lues = [refRe(), UNKNOWN_ABBR_RE()].flatMap((re) => [...ln.matchAll(re)].map((m) => [m.index, m.index + m[0].length]))
+  return [...ln.matchAll(REF_DE_LIGNE_RE())].filter((m) => {
+    const fin = m.index + m[0].length
+    const avant = ln.slice(0, m.index).trimEnd()
+    return !lues.some(([a, b]) => m.index < b && fin > a) && !CHAMP_ENTIER_RE.test(`${ln[m.index - 1]}${ln[fin]}`)
+      && !avant.endsWith('}') && !titresVO.some((t) => avant.endsWith(t))
+  }).map((m) => m[0])
 }
 
 /** (h) Multi-folios de la ligne dont un folio RÉSOUT dans un chapitre différent du chapitre écrit.
@@ -296,7 +321,7 @@ function fichesScannees(rawDir) {
   }))
 }
 
-const FAMILLES = ['graphy', 'separateurEtranger', 'refCoupee', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'chapitreCite', 'multiFolioSplit', 'chapterBoundaryFolio']
+const FAMILLES = ['graphy', 'separateurEtranger', 'refCoupee', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'sansSigle', 'chapitreCite', 'multiFolioSplit', 'chapterBoundaryFolio']
 const vide = () => tableTotale(FAMILLES, () => [])
 /** Gèle les familles et leur porteur : ce que rend une passe est IMMUABLE. */
 const geler = (familles) => {
@@ -332,6 +357,7 @@ function passeSrc(racines, exts) {
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
         for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })
         for (const cite of detecteChapitresCites(ln)) out.chapitreCite.push({ fichier, row, ...cite })
+        for (const ref of detecteSansSigle(ln)) out.sansSigle.push({ fichier, row, ref, text })
         for (const ref of detecteFolioSrc(ln)) out.folioSrc.push({ fichier, row, ref, text })
       })
     }
@@ -439,6 +465,12 @@ export function scanUnknownAbbrViolations(racines = RACINES_CITANTES, exts = EXT
   return scanTout(racines, exts, rawDir, lecteur).unknownAbbr
 }
 
+/** Scan (m) : réfs sans sigle de `racines` (défaut `RACINES_CITANTES`), toute ligne, zéro tolérance. Retourne
+ *  `{ fichier, row, ref, text }[]`. */
+export function scanSansSigleViolations(racines = RACINES_CITANTES, exts = EXTS_CITANTES) {
+  return passeSrc(racines, exts).sansSigle
+}
+
 /** RÉF NOMINATIVE d'un site, par famille : ce qui identifie la citation fautive indépendamment de sa
  *  ligne. Les familles de graphie de fiche n'ont que le TEXTE de la ligne ; les familles au folio
  *  portent la réf elle-même. */
@@ -519,6 +551,7 @@ function main() {
   const implProse = passe.implProse
   const unknownAbbr = passe.unknownAbbr
   const chapitres = chapitresMalEcrits(passe.chapitreCite)
+  const sansSigle = passe.sansSigle
   const multiFolioSplit = passe.multiFolioSplit
   const { juges, neuves, perimees } = cliquets(passe, lireEntreesDeSite(STOCK_PATH))
 
@@ -586,6 +619,12 @@ function main() {
   } else {
     console.log('citation-graphy-guard (#5097) : 0 chapitre autrement écrit que son fichier — classe verrouillée à zéro.')
   }
+  if (sansSigle.length) {
+    console.log(`citation-graphy-guard (#3129) : ${sansSigle.length} réf(s) sans le sigle de leur livre (citants, zéro tolérance) :`)
+    for (const { fichier, row, ref, text } of sansSigle) console.log(`  ${fichier}:${row}  [${ref}]  ${text}`)
+  } else {
+    console.log('citation-graphy-guard (#3129) : 0 réf sans le sigle de son livre (citants) — classe verrouillée à zéro.')
+  }
 
   if (multiFolioSplit.length) {
     console.log(`citation-graphy-guard (#522) : ${multiFolioSplit.length} multi-folio(s) à cheval sur un AUTRE chapitre (docs/raw/, zéro tolérance) :`)
@@ -597,7 +636,7 @@ function main() {
     console.log('citation-graphy-guard (#522) : 0 multi-folio à cheval sur un autre chapitre (docs/raw/) — classe verrouillée à zéro.')
   }
 
-  if (src.length || separateurs.length || coupees.length || docs.length || implProse.length || stockFail || unknownAbbr.length || chapitres.length || multiFolioSplit.length) process.exitCode = 1
+  if (src.length || separateurs.length || coupees.length || docs.length || implProse.length || stockFail || unknownAbbr.length || sansSigle.length || chapitres.length || multiFolioSplit.length) process.exitCode = 1
 }
 
 if (import.meta.main) {

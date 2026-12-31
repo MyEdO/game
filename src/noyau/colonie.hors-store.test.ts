@@ -28,7 +28,8 @@ import { attendreLEvenementDePort, tirerLEvenementDePort } from './evenementDePo
 import { clore, confirmerLeTestDuFlow } from './interlude.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { nomDeLaCargaison } from '../engine/cargo';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
@@ -217,6 +218,14 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
     expect(ailleurs.getState().fretDesLieux).toEqual({});
   });
 
+  it('au lieu que l’op nomme, le fret y va sans que le groupe s’y tienne ; un lieu absent de la carte la refuse', () => {
+    const banc = monter({ ou: null });
+    const vers = (lieu: string) => ({ op: 'apporterDuFret', cargo: { id: BOIS }, enc: 10, lieu: { id: lieu } }) as never;
+    jouer(banc, { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [vers(AILLEURS)] } });
+    expect([boisIci(banc), fretDuLieu(banc.getState(), AILLEURS, BOIS)]).toEqual([0, 10]);
+    expect([AILLEURS, 'nulle-part'].map((lieu) => refusDOpDuMonde(banc.getState(), vers(lieu)) === null)).toEqual([true, false]);
+  });
+
   it('sous un porteur d’une autre compagnie, le fret s’apporte, se paie et s’échange au lieu de la sienne (MyEdO/game#7111)', () => {
     const banc = monter({ bois: 100 });
     banc.setState((s) => ({ compagnies: [...s.compagnies, {
@@ -265,7 +274,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
 describe('le ravitaillement d’un lieu (Lustria 86 l.30)', () => {
   it('une ferme bâtie apporte +1, une consommatrice bâtie −1 ; une consommatrice au niveau 0 ne compte pas', () => {
     const cat = catalogue();
-    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ id: ICI, services }, { cat, ravitaillementEchange: {}, colonie: () => [{ id: ICI, services }] });
+    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ id: ICI, services }, { cat, ravitaillementApporte: {}, colonie: () => [{ id: ICI, services }] });
     expect([
       somme(etablissements(FERME, 2)),
       somme([...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 1)]),
@@ -357,6 +366,12 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
       [SIEGE, prerequis],
       [REMISE, { motif: 'sansNiveau', sorte: { id: sorte(REMISE) } }],
     ]);
+  });
+
+  it('chaque structure dit le Bois qu’elle prend au fret (Lustria 88 l.41)', () => {
+    const nom = nomDeLaCargaison(BOIS_DE_FIXTURE, chantier([], 0).getState().catalogue);
+    expect([...COUTS_DE_L_INTERLUDE.batiment!(chantier([], 0).getState(), HEROS as never)].filter(([id]) => id === FERME || id === CONSOMMATRICE))
+      .toEqual([[FERME, { fret: { nom, enc: 100 } }], [CONSOMMATRICE, { fret: { nom, enc: 150 } }]]);
   });
 
   it('le refus de bâtir dit sa raison : prérequis faux, sorte sans niveau, groupe hors des lieux', () => {
@@ -674,7 +689,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     expect(importe.getState().journal.slice(n), 'au prix écrit, l’argent, le geste et le fret, rien d’autre').toEqual([
       { sorte: 'fait', fait: { genre: 'argent', cible: 'colon', camp: 'groupe', valeur: -2400 }, nom: 'Colon', source: { libelle: 'Port de fixture' } },
       { sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Importer', lieu: 'Port de fixture' } },
-      { sorte: 'donnee', cible: { category: 'cargoes', id: 'bois-de-fixture' }, detail: { nature: 'fretApporte', enc: 10 } },
+      { sorte: 'donnee', cible: { category: 'cargoes', id: 'bois-de-fixture' }, detail: { nature: 'fretApporte', enc: 10, lieu: 'comptoir' } },
     ]);
     const exporte = colonie();
     const avantLExport = bourseDuColon(exporte);

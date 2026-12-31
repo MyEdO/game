@@ -27,16 +27,16 @@ import { makeRNG } from './dice';
 // « Plusieurs Critiques peuvent faire tomber un Personnage du gréement. Consultez le tableau qui suit
 // pour déterminer de quelle hauteur il tombe. Dans cette situation, les Personnages dans le nid-de-pie
 // doivent aussi effectuer un Test pour savoir s'ils tombent, et vont tomber d'encore plus haut que ceux
-// qui sont sur le gréement. » (MDG 70 l.31)
+// qui sont sur le gréement. » (MDG 70 l.29)
 //
 // Contrats POSITIFS, mesurés sur les rangées RÉELLES de `critiques-de-coque.json` (aucune fixture de
 // `crewHit` écrite ici — une rangée qui change de cible ou de Difficulté doit rougir) :
-//  1. les CINQ rangées « sous peine de tomber » (MDG 70 l.61/l.64/l.65/l.66/l.66) portent leur épreuve
-//     d'Athlétisme à la Difficulté IMPRIMÉE, une seule pour les DEUX présences (MDG 70 l.31) ;
+//  1. les CINQ rangées « sous peine de tomber » (MDG 70 l.59, l.62, l.63, l.65, l.66) portent leur épreuve
+//     d'Athlétisme à la Difficulté IMPRIMÉE, une seule pour les DEUX présences (MDG 70 l.29) ;
 //  2. « Mât brisé » sur une coque MOYENNE : le gréement ET le nid-de-pie sont dans les victimes de la
 //     MÊME épreuve ; l'échec fait tomber de 2d10 m et de 25 m (MDG 70 l.37-39), Dégâts 3/m + 1d10 réduits
 //     par le seul BE et État À Terre si la perte dépasse le BE (LDB 15 l.80, l.84) ;
-//  3. le nid-de-pie tombe TOUJOURS de plus haut que le gréement (MDG 70 l.31), sur les trois bandes ;
+//  3. le nid-de-pie tombe TOUJOURS de plus haut que le gréement (MDG 70 l.29), sur les trois bandes ;
 //  4. la table couvre les SEPT Tailles du tableau standard (MDG 55 l.17-24) — aucune coque n'a de
 //     hauteur muette ;
 //  5. hors contexte de coque, l'op NOMME son anomalie : jamais une chute de 0 m en silence ;
@@ -140,7 +140,7 @@ describe('« Mât brisé » (MDG 70 l.66) : les deux présences tombent, chacune
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeGreaterThanOrEqual(2);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeLessThanOrEqual(20);
       expect(metres[1], 'nid-de-pie : 25 m, hauteur FIXE du livre').toBe(25);
-      expect(metres[1], 'MDG 70 l.31 : « vont tomber d’encore plus haut »').toBeGreaterThan(metres[0]);
+      expect(metres[1], 'MDG 70 l.29 : « vont tomber d’encore plus haut »').toBeGreaterThan(metres[0]);
       // 3 Dégâts/m + 1d10, réduits par le BE et par lui seul (LDB 15 l.80).
       const perdu = (c: Combatant, m: number) => {
         const lost = 200 - c.wounds.current;

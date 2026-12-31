@@ -132,7 +132,7 @@ describe('champs du chapitre VDM 84-93 livrés avec les lecteurs', () => {
       expect(mod(id)).toMatchObject({ dr: 1, drMax: 5, drDie: { faces: 10, divide: 2 } });
     }
     expect(findArcanePhenomenonById('grand-vortex')?.saturation?.levelsPerYear).toBe(-1);
-    expect(findSaturationLevelById('corrompue')?.corrupts).toBe(true);
+    expect(findSaturationLevelById('corrompue')?.corruption).toMatchObject({ astre: { id: 'morrslieb' }, chance: 10 });
   });
 });
 

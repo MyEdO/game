@@ -103,7 +103,7 @@ describe('Ce que la donnée seule joue', () => {
     expect([effrayes('croix'), effrayes('prudente')]).toEqual([[1, 0, 1], [0, 0, 0]]);
   });
 
-  it('Frisson du givre : qui entre après coup perd aussi son Avantage, le lanceur non (LDB 43 l.216)', () => {
+  it('Frisson du givre : qui entre après coup perd aussi son Avantage, le lanceur non (LDB 43 l.214)', () => {
     const c = lancer(auCombat(E('e', 28, { advantage: elanFixe(3) })), 'frisson-du-givre');
     const porte = () => JSON.stringify(c.qui('e').passifsProjetes ?? []).includes('"spendAdvantage"');
     const avant = porte();
@@ -149,7 +149,7 @@ const structure = (c: Combat) => c.banc.getState().battle!.combatants.find((x) =
 const joueCombien = (id: string, option: number) => { const c = lancer(savant(auCombat(E('e', 28))), id, { en: { x: 12, y: 4 }, option, sl: 14 }); return [hauteur(c, 12), colonnes(c).length]; };
 
 describe('Les dimensions d’une zone', () => {
-  it('Crevasse : le fond et la longueur gagnent 1 m par +2 DR, le fond jusqu’à 10 m (VDM 27 l.90)', () => {
+  it('Crevasse : le fond et la longueur gagnent 1 m par +2 DR, le fond jusqu’à 10 m (VDM 27 l.88)', () => {
     // 3 m, 5 m et 10 m de long en cases de 2 m : un rayon de 0, 1 et 2 cases.
     expect([0, 4, 14].map((option) => joueCombien('crevasse-lumiere', option))).toEqual([[-3, 1], [-5, 3], [-10, 5]]);
   });
@@ -161,7 +161,7 @@ describe('Les dimensions d’une zone', () => {
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
   });
 
-  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 63 l.271)', () => {
+  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 63 l.277)', () => {
     const passe = (prises: string[], m: number) => atteint(lancer(auCombat(E('e', 12, EN_VOL(m))), 'tempete-de-flammes', { en: { x: 6, y: 4 }, prises }), 'e', 6);
     expect([passe([], 0), passe([], 1), passe([], 2), passe(['taille'], 2), passe(['taille'], 4)]).toEqual([false, false, true, false, true]);
   });
@@ -240,7 +240,7 @@ describe('Ce qui protège d’une zone et ce qui la chasse', () => {
     expect([perdues(c, 'nu') > 0, perdues(c, 'e') === 0, hasCondition(c.qui('e'), 'a-terre')]).toEqual([true, sauf, !sauf]);
   });
 
-  it('Coup de vent, doux : il dissipe la brume et souffle (Bonus de Force Mentale) heures (ISS 12 l.27)', () => {
+  it('Coup de vent, doux : il dissipe la brume et souffle (Bonus de Force Mentale) heures (ISS 12 l.21)', () => {
     const c = lancer(auCombat(E('e', 28)), 'linceul-de-brume', { en: { x: 8, y: 4 } });
     const brume = () => zones(c).some((z) => z.vapeur);
     const avant = brume();
