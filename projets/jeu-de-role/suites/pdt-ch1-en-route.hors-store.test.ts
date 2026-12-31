@@ -78,7 +78,7 @@ describe('six jours de diligence (PDT, pages 12 à 14)', () => {
   it('les brigands attendent derrière l’arbre : la hache vue, le groupe frappe d’abord', () => {
     a(DRAKWALD); avancer('pdt-bois-l-arbre');
     repondre('voir', 1); expect(dialogue()).toBe('pdt-bois-hache'); repondre('premiers');
-    vaincre(...get().battle!.combatants.filter((c) => c.camp !== 'allie' && !get().party.some((h) => h.id === c.id)).map((c) => c.id));
+    vaincre(...get().battle!.combatants.filter((c) => !get().party.some((h) => h.id === c.id)).map((c) => c.id));
     get().fenetreFermer('victoire'); expect(dialogue()).toBe('pdt-bois-arbre-pousse');
     avancer('pdt-bois-silence');
   });
