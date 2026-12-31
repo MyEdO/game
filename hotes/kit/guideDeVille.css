@@ -1,0 +1,55 @@
+/* Le guide d'une ville à pied (`guideDeVille.ts`, MyEdO/game#7261) : la petite carte au coin de la rue, et le guide ouvert devant elle, aux pièces de `piecesDeScene.css`. */
+.trace-de-la-ville { position: absolute; width: 0; height: 0; }
+.guide-de-la-ville { --plan-terre: #cdbb92; --plan-eau: #6f8f96; --plan-quai: #a89468; --plan-maison: #8a6d47; --plan-mur: #46331f; --plan-encre: #2b1a10; --plan-carton: #f6ecd2; --plan-connu: #9c2a1a; --plan-vif: #f3c54a; }
+.trace-eaux { fill: var(--plan-eau); }
+.trace-quais { fill: var(--plan-quai); }
+.trace-maisons { fill: var(--plan-maison); }
+.trace-murs { fill: var(--plan-mur); }
+.guide-de-la-ville :is(.adresse, .habitant) { fill: var(--plan-carton); stroke: var(--plan-encre); stroke-width: 1.5; }
+.guide-de-la-ville :is(.adresse, .habitant) > :not(text) { vector-effect: non-scaling-stroke; }
+.guide-de-la-ville :is(.adresse, .habitant).connu { fill: var(--plan-connu); }
+.guide-de-la-ville .habitant.connu { fill: var(--plan-vif); }
+.guide-de-la-ville :is(.adresse, .habitant) > text { fill: var(--plan-encre); stroke: none; font-family: "Alegreya Sans", sans-serif; font-weight: 700; text-anchor: middle; }
+.guide-de-la-ville .adresse.connu > text { fill: var(--plan-carton); }
+.guide-de-la-ville :is(.visiteur, .repere-de-ville) > path, .guide-de-la-ville path.visiteur { fill: var(--plan-vif); stroke: var(--plan-encre); stroke-width: 1.5; stroke-linejoin: round; }
+.guide-de-la-ville .repere-de-ville > path { fill: var(--plan-connu); stroke: var(--plan-carton); }
+/* la petite carte */
+.petite-carte { position: absolute; right: 16px; bottom: 16px; z-index: 3; display: grid; justify-items: center; gap: 6px; width: 176px; }
+.petite-carte > .carre { position: relative; overflow: hidden; width: 176px; height: 176px; padding: 0; border: 2px solid var(--gs-or); border-radius: 50%; background: var(--plan-terre); cursor: pointer; }
+.petite-carte > .carre:focus-visible { outline: 3px solid var(--gs-or-vif); outline-offset: 2px; }
+.petite-carte .sous-le-visiteur { position: absolute; left: 50%; top: 50%; will-change: transform; }
+.petite-carte .sous-le-visiteur > svg { display: block; }
+.petite-carte :is(.visiteur, .repere-de-ville) { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; overflow: visible; }
+.petite-carte .repere-de-ville { width: 18px; height: 18px; margin: -9px; }
+.petite-carte .repere-de-ville[hidden] { display: none; }
+.petite-carte kbd { position: absolute; bottom: 8px; left: 50%; translate: -50%; padding: 0 7px; border-radius: 3px; background: rgb(var(--gs-fond)); color: var(--gs-os); font: 700 14px/20px "Alegreya Sans", sans-serif; }
+@media (any-pointer: coarse) and (hover: none) { .petite-carte kbd { display: none; } }
+.petite-carte > p { margin: 0; max-width: 220px; padding: 2px 10px; background: rgba(var(--gs-fond), .85); color: var(--gs-os); font: 16px/1.3 Alegreya, serif; text-align: center; }
+.petite-carte > p:empty { display: none; }
+/* le guide ouvert */
+.gs-chrome.gs-ville { position: fixed; z-index: 22; grid-template-columns: calc(430 * var(--u)) minmax(0, 1fr) calc(430 * var(--u)); background: rgba(var(--gs-fond), .96); pointer-events: auto; }
+.gs-ville > header > p { flex: 1; }
+.gs-ville > div { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
+.gs-ville > div > .gs-panneau { flex: 0 1 auto; }
+.gs-ville > .gs-index > .gs-panneau { flex: 1; }
+.gs-ville > .gs-index > .gs-recherche { flex: none; }
+.gs-ville .gs-ligne { font-size: max(16px, calc(23 * var(--u))); }
+.plan-de-la-ville { position: relative; flex: 1; min-height: 0; background: var(--plan-terre); }
+.plan-de-la-ville > svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.plan-de-la-ville > svg:active { cursor: grabbing; }
+.plan-de-la-ville [data-choisir] { cursor: pointer; }
+.plan-de-la-ville :is(.tenu, .repere-de-ville):is(.adresse, .habitant) { stroke: var(--plan-vif); stroke-width: 4; }
+.plan-de-la-ville > .gs-outils { position: absolute; right: 0; bottom: 0; padding: calc(6 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .9); }
+@media (max-width: 899px) and (orientation: portrait) {
+  .gs-chrome.gs-ville { grid-template: auto minmax(180px, 34vh) auto auto / minmax(0, 1fr); overflow: auto; padding: 14px; gap: 12px; }
+  .gs-ville > .gs-plan { grid-row: 2; }
+  .gs-ville > .gs-choisi { grid-row: 3; }
+  .gs-ville > .gs-choisi:empty { display: none; }
+  .petite-carte, .petite-carte > .carre { width: 128px; }
+  .petite-carte > .carre { height: 128px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .petite-carte, .petite-carte > .carre { width: 116px; }
+  .petite-carte > .carre { height: 116px; }
+  .gs-chrome.gs-ville { grid-template-columns: 220px minmax(0, 1fr) 220px; padding: 10px 14px; }
+}

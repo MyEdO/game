@@ -68,14 +68,13 @@ async function visiter(fichiers: Parameters<typeof page.servir>[0], scenario: st
   document.body.append(racine);
   for (const cote of ['clientWidth', 'clientHeight']) vi.spyOn(Element.prototype, cote as 'clientWidth', 'get').mockReturnValue(600);
   const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse, auPoste }, 'aucune', false, vie.signal, false);
-  const choix = racine.querySelector('select')!;
   const passer = (images: number) => { for (let i = 0; i < images; i++) page.image(instant += 100); };
   const { position } = immersion.camera;
   return {
     immersion, position, passer,
+    /** S'y rend par le guide. */
     rejoindre(id: string) {
-      choix.value = 'adresse/' + id;
-      choix.dispatchEvent(new Event('change'));
+      for (const geste of ['[data-guide]', `[data-choisir="adresse/${id}"]`, '[data-aller]']) racine.querySelector<HTMLElement>(geste)!.click();
     },
     /** Vrai si l'une des quatre directions fait avancer de plus de 0,3 m. */
     marcher() {

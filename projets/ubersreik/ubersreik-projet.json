@@ -6,8 +6,38 @@
  "versionContenu": 2,
  "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (BIU 04 l.27, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 46 l.31), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
  "narratif": {
-  "affaires": [],
-  "indices": [],
+  "affaires": [
+   {
+    "id": "bruits-d-ubersreik",
+    "titre": "Les bruits d’Ubersreik"
+   }
+  ],
+  "indices": [
+   {
+    "id": "rumeur-du-sel",
+    "affaireId": "bruits-d-ubersreik",
+    "kind": "rumeur",
+    "titre": "Une barge de sel à quai",
+    "stades": [
+     {
+      "id": "dit",
+      "prose": "Une barge pleine de sel, la Grise, reste à quai au port sans pouvoir débarquer. Elsa, la fille du batelier, en sait plus."
+     }
+    ]
+   },
+   {
+    "id": "rumeur-du-pilier",
+    "affaireId": "bruits-d-ubersreik",
+    "kind": "rumeur",
+    "titre": "La table sans enseigne",
+    "stades": [
+     {
+      "id": "dit",
+      "prose": "Au pilier du milieu, sous le pont, une certaine Hanne sert à manger sans enseigne. Joss le passeur choisit qui il y mène. Il fait confiance à Berta, de la boulangerie des Deux Sœurs."
+     }
+    ]
+   }
+  ],
   "presetsPnj": [
    {
     "id": "ernst-maler",
@@ -19,10 +49,147 @@
     }
    }
   ],
-  "objets": [],
+  "objets": [
+   {
+    "id": "panier-de-la-derniere-fournee",
+    "type": "trappings",
+    "label": "Panier de la dernière fournée",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 38
+    }
+   },
+   {
+    "id": "bordereau-de-la-grise",
+    "type": "trappings",
+    "label": "Bordereau de la Grise",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 26
+    }
+   },
+   {
+    "id": "sac-de-sel-egare",
+    "type": "trappings",
+    "label": "Sac de sel égaré",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 26
+    }
+   },
+   {
+    "id": "quittance-de-la-grise",
+    "type": "trappings",
+    "label": "Quittance de la Grise",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 26
+    }
+   },
+   {
+    "id": "ballot-de-linge",
+    "type": "trappings",
+    "label": "Ballot de vieux linge",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 37
+    }
+   }
+  ],
   "etats": [],
   "ambitions": [],
-  "documents": [],
+  "documents": [
+   {
+    "id": "affiche-des-varietes",
+    "titre": "Théâtre des Variétés",
+    "prose": "**THÉÂTRE DES VARIÉTÉS**\n\nBenedict Gurkenfeld, propriétaire, a l’honneur de présenter\n\n**LES PIRATES DE LA TEUFEL**\n\navec le vieux Hennes, trente ans de pirates\n\n*Lena Stein, virtuose du cistre*\n\n*Théo et Rudi, ménestrels du Mootland*\n\nParterre, balcon, et deux loges. Le poteau est compris dans le prix."
+   },
+   {
+    "id": "avis-des-douanes",
+    "titre": "Avis des douanes d’Ubersreik",
+    "prose": "**AVIS AUX BATELIERS**\n\nNulle cargaison ne quitte les quais sans quittance.\n\nLe nombre des sacs, ballots et tonneaux doit être celui du bordereau. Un de moins, et l’on recompte. Un de plus, et l’on recompte aussi.\n\n*Bureau des Douanes, Teubrücke*"
+   },
+   {
+    "id": "feuille-de-la-souche",
+    "titre": "La feuille de la souche",
+    "prose": "**CE QUI S’EST DIT SUR LA SOUCHE**\n\nQue le sel est cher et que la barge est pleine.\n\nQue le pain de la dernière fournée ne se vend pas, et qu’il ne se jette pas non plus.\n\nQu’un orateur a tenu un quart d’heure, ce qui est le record de la semaine.\n\n*Navets : quatre. Applaudissements : deux, dont un par erreur.*"
+   },
+   {
+    "id": "quittance-des-quais",
+    "titre": "Quittance des quais",
+    "prose": "**QUITTANCE**\n\nReçu et compté, de la barge *la Grise*, six sacs de sel marqués.\n\nSix au bordereau, six sur le quai.\n\nLa barge peut débarquer.\n\n*Konrad, commis aux écritures, Bureau des Douanes d’Ubersreik*"
+   }
+  ],
   "origines": [],
   "clotures": []
  },
@@ -9333,9 +9500,98 @@
       "x": 6,
       "y": 10
      }
+    },
+    {
+     "id": "carla-satrioli",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 15
+     },
+     "label": "Carla Satrioli",
+     "facing": "N",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 2
+     },
+     "appearance": {
+      "species": "humains-tileens",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "carla-satrioli"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "carla-satrioli",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Mon mari fait les compliments, je fais les comptes. Choisissez à qui vous parlez. »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_carla"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_carla"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "don",
+       "desc": "« Pour Trude ? Les nappes de la semaine. Cette tache-là, c’est du fenouil. Celle-ci, c’est Gino qui parle avec les mains. Qu’elle coupe autour. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On lui dira. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -11485,9 +11741,1066 @@
       "x": 6,
       "y": 8
      }
+    },
+    {
+     "id": "elsa",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 12
+     },
+     "label": "Elsa",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "batelier": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "elsa"
+     }
+    },
+    {
+     "id": "konrad",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 6
+     },
+     "label": "Konrad",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "intendant": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "konrad"
+     }
+    },
+    {
+     "id": "trude",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 7
+     },
+     "label": "Trude",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "trude"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "elsa",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_quitte"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_debarque"
+       },
+       "noeud": {
+        "id": "nuit"
+       }
+      },
+      {
+       "when": {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "flag",
+          "expr": "sel_au_quai"
+         },
+         {
+          "kind": "hasItem",
+          "objet": {
+           "id": "quittance-de-la-grise"
+          }
+         }
+        ]
+       },
+       "noeud": {
+        "id": "quittance"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_au_quai"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Vous voyez les petites marques sur la pierre du quai ? Je mesure les crues au charbon. Et depuis une semaine, je mesure combien de temps une barge peut rester à ne rien faire. »",
+       "choix": [
+        {
+         "id": "barge",
+         "label": "« Quelle barge ? »",
+         "next": {
+          "id": "barge"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "barge",
+       "desc": "« La Grise. Celle de mon père. Du sel jusqu’au pont. Le bordereau dit six sacs marqués, les douanes en comptent cinq, et sans quittance on ne débarque rien. Mon père a crié. Maintenant ils ne le reçoivent plus. »",
+       "choix": [
+        {
+         "id": "aider",
+         "label": "« Donnez-nous le bordereau. »",
+         "note": "Le père d’Elsa paiera quatre pistoles pour la quittance",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_au_quai"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "bordereau-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Montrer le bordereau de la Grise à Konrad, le commis des douanes, au port. Sans sa quittance, le sel reste à quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "konrad"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "parti"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Bon courage. »"
+        }
+       ]
+      },
+      {
+       "id": "parti",
+       "desc": "« Konrad, au bureau des douanes. Il a de l’encre sur le nez et il n’aime pas qu’on le lui dise. Il n’est pas méchant. Il est exact, c’est pire. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On va lui parler. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Toujours pas de quittance ? Le sel prend l’eau, vous savez. C’est lent, mais c’est têtu. »",
+       "choix": [
+        {
+         "id": "perdu",
+         "label": "« Le bordereau est perdu. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "hasItem",
+             "objet": {
+              "id": "bordereau-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "flag",
+            "expr": "!konrad_sait"
+           }
+          ]
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "bordereau-de-la-grise"
+           }
+          }
+         },
+         "next": {
+          "id": "copie"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On s’en occupe. »"
+        }
+       ]
+      },
+      {
+       "id": "copie",
+       "desc": "« J’en avais fait une copie. Mon père dit que je recopie tout. Il a raison, tenez. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci. »"
+        }
+       ]
+      },
+      {
+       "id": "quittance",
+       "desc": "« C’est la cire des douanes, ça. Vous l’avez ? »",
+       "choix": [
+        {
+         "id": "remettre",
+         "label": "Lui remettre la quittance.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "quittance-de-la-grise"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 48
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "quai-au-sel"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "solde"
+         }
+        }
+       ]
+      },
+      {
+       "id": "solde",
+       "desc": "Elsa lit la quittance deux fois, puis siffle entre ses doigts. Sur la Grise, quelqu’un se met à courir.\n\n« Quatre pistoles, comme promis. Et du sel aux cuisines ce soir. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Bon vent à la Grise. »"
+        }
+       ]
+      },
+      {
+       "id": "nuit",
+       "desc": "« La Grise est vide. Personne n’a rien vu, et mon père dort pour la première fois depuis huit jours. Il m’a dit de vous donner ça et de ne pas vous demander comment. »",
+       "choix": [
+        {
+         "id": "prendre",
+         "label": "Prendre deux pistoles.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 24
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "quai-au-sel"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "chut"
+         }
+        }
+       ]
+      },
+      {
+       "id": "chut",
+       "desc": "« Je ne le note nulle part. C’est bien la première fois. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« La Grise est repartie chercher un chargement. J’ai remis mes marques au charbon. L’eau monte, vous croyez ? »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "konrad",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "quittance_faite"
+       },
+       "noeud": {
+        "id": "fait"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_debarque"
+       },
+       "noeud": {
+        "id": "registre"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "konrad_sait"
+       },
+       "noeud": {
+        "id": "compte"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Est-ce que j’ai encore de l’encre sur le nez ? Ne répondez pas. Si c’est pour une cargaison, il me faut un papier. »",
+       "choix": [
+        {
+         "id": "bordereau",
+         "label": "Lui montrer le bordereau de la Grise.",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "sel_au_quai,!sel_debarque"
+           },
+           {
+            "kind": "hasItem",
+            "objet": {
+             "id": "bordereau-de-la-grise"
+            }
+           }
+          ]
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "bordereau-de-la-grise"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "konrad_sait"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Un sac de sel marqué de la Grise manque aux douanes. Falk, le courtier en laine de la Bourse aux Grains, a reçu un ballot de trop.",
+             "vers": {
+              "lieu": {
+               "id": "marchands"
+              },
+              "who": "falk"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "six"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Sur la joue, plutôt. »"
+        }
+       ]
+      },
+      {
+       "id": "six",
+       "desc": "« Six au bordereau. Cinq sur le quai. Je ne peux pas quitter un sac que je n’ai pas compté. En revanche… »\n\nIl remonte une colonne du doigt.\n\n« Falk, le courtier en laine, a déclaré le même jour un ballot de trop. Je dis ça, je n’ai rien dit. »",
+       "choix": [
+        {
+         "id": "payer",
+         "label": "Glisser cinq pistoles dans le registre.",
+         "price": {
+          "montant": {
+           "brass": 60
+          },
+          "payeur": "groupe"
+         },
+         "note": "La quittance tout de suite, et un commis qui s’en souviendra",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "konrad_achete"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "quittance_faite"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "document",
+             "documentId": "quittance-des-quais"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez la quittance de la Grise. Elsa l’attend sur le quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On va voir Falk. »"
+        }
+       ]
+      },
+      {
+       "id": "compte",
+       "desc": "« Toujours cinq. J’ai recompté pendant votre absence. »",
+       "choix": [
+        {
+         "id": "sac",
+         "label": "Poser le sixième sac sur sa table.",
+         "when": {
+          "kind": "hasItem",
+          "objet": {
+           "id": "sac-de-sel-egare"
+          }
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "sac-de-sel-egare"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "quittance_faite"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "document",
+             "documentId": "quittance-des-quais"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez la quittance de la Grise. Elsa l’attend sur le quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "juste"
+         }
+        },
+        {
+         "id": "payer",
+         "label": "Glisser cinq pistoles dans le registre.",
+         "when": {
+          "kind": "flag",
+          "expr": "!quittance_faite"
+         },
+         "price": {
+          "montant": {
+           "brass": 60
+          },
+          "payeur": "groupe"
+         },
+         "note": "La quittance tout de suite, et un commis qui s’en souviendra",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "konrad_achete"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "quittance_faite"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "document",
+             "documentId": "quittance-des-quais"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez la quittance de la Grise. Elsa l’attend sur le quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On revient avec le sixième. »"
+        }
+       ]
+      },
+      {
+       "id": "registre",
+       "desc": "« La Grise flotte plus haut qu’hier, et mon registre n’en dit rien. Je ne vous demande pas pourquoi. Je note que je ne vous l’ai pas demandé. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« C’est noté. »"
+        }
+       ]
+      },
+      {
+       "id": "juste",
+       "desc": "« Six ! » Konrad trace un trait sous la colonne avec une vraie tendresse. « Voilà une page dont je n’aurai plus à rêver. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Bonne nuit, Konrad. »"
+        }
+       ]
+      },
+      {
+       "id": "achete",
+       "desc": "Konrad referme le registre sur les pièces.\n\n« Six. On compte mal, quand il fait sombre. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Très mal. »"
+        }
+       ]
+      },
+      {
+       "id": "fait",
+       "desc": "« La Grise est quitte. Je n’ai plus rien contre elle. »",
+       "choix": [
+        {
+         "id": "perdue",
+         "label": "« La quittance est perdue. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "!sel_quitte,!sel_debarque"
+           },
+           {
+            "kind": "not",
+            "of": {
+             "kind": "hasItem",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           }
+          ]
+         },
+         "price": {
+          "montant": {
+           "brass": 12
+          },
+          "payeur": "groupe"
+         },
+         "note": "Un double, au tarif",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "quittance-de-la-grise"
+           }
+          }
+         },
+         "next": {
+          "id": "double"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "double",
+       "desc": "« Un double. Au tarif. Je note la date, l’heure et ce que j’en pense. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "trude",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "linge_rendu"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "linge_demande"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« J’ai brodé des lunes sur toutes leurs serviettes. On m’en a déjà rapporté une avec un soleil par-dessus. »\n\nTrude trie des draps usés par couleur de tache.",
+       "choix": [
+        {
+         "id": "draps",
+         "label": "« Vous raccommodez ça ? »",
+         "next": {
+          "id": "draps"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "draps",
+       "desc": "« Je le coupe. L’hôpital Saint-Bastien manque de bandes, et les maisons ont toujours un ballot qui ne vaut plus la lessive. Trois me l’ont promis. Moi, je n’ai que deux bras et ils sont dans l’eau. »",
+       "choix": [
+        {
+         "id": "collecter",
+         "label": "« On fait la tournée. »",
+         "note": "Trude paie deux pistoles pour les trois ballots",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_demande"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "linge-de-trude",
+             "titre": "Le linge de Trude",
+             "desc": "Ramasser trois ballots de vieux linge : chez Carla Satrioli au Quartier des Artisans, chez Hilde sur la Marktplatz, chez Hedwig à Morgenseite. Puis les rapporter à Trude, au port.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "trude"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "tournee"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Nos bras sont pris. »"
+        }
+       ]
+      },
+      {
+       "id": "tournee",
+       "desc": "« Carla, à la charcuterie Satrioli. Hilde, qui vend des rubans devant le théâtre. Et Hedwig, à Morgenseite, elle a promis les draps de toute une auberge. Dans l’ordre que vous voulez. Le linge n’est pas pressé, les blessés un peu plus. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On y va. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Trois ballots. J’ai les ciseaux prêts. »",
+       "choix": [
+        {
+         "id": "rendre",
+         "label": "Lui remettre les trois ballots.",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_carla,linge_hilde,linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "ballot-de-linge"
+               },
+               "count": 3
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_rendu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 24
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "linge-de-trude"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "solde"
+         }
+        },
+        {
+         "id": "rappel",
+         "label": "« Rappelez-nous où aller. »",
+         "next": {
+          "id": "tournee"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On continue. »"
+        }
+       ]
+      },
+      {
+       "id": "solde",
+       "desc": "« Regardez-moi ça. Du lin de Morgenseite. Il y a des gens à Saint-Bastien qui n’auront jamais été aussi bien habillés. »\n\nElle vous tend deux pistoles encore humides.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Soignez-les bien. »"
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Anneli, une petite de l’hôpital, a demandé si on pouvait garder la lune brodée sur son bandage. J’en ai brodé une deuxième. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -14704,9 +16017,345 @@
       "x": 6,
       "y": 9
      }
+    },
+    {
+     "id": "joss-le-passeur",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 11
+     },
+     "label": "Joss",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "contrebandier": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "joss"
+     }
+    },
+    {
+     "id": "barque-de-joss",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 17,
+      "y": 12
+     },
+     "label": "La barque de Joss",
+     "etablissement": {
+      "id": "table-de-hanne"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "joss",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "joss_a_confiance"
+       },
+       "noeud": {
+        "id": "ami"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Le pilier du milieu ? Il n’y a que ma barque pour y aller. Et ma barque choisit. »",
+       "choix": [
+        {
+         "id": "pain",
+         "label": "Lui remettre le panier de Berta.",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "fournee_prise,!fournee_livree"
+           },
+           {
+            "kind": "hasItem",
+            "objet": {
+             "id": "panier-de-la-derniere-fournee"
+            }
+           }
+          ]
+         },
+         "note": "Joss saura que vous êtes de confiance",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "panier-de-la-derniere-fournee"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "fournee_livree"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "joss_a_confiance"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "derniere-fournee",
+             "titre": "La dernière fournée",
+             "desc": "Joss a son pain. Berta, à la boulangerie des Deux Sœurs, vous doit deux pistoles.",
+             "vers": {
+              "lieu": {
+               "id": "marchands"
+              },
+              "who": "berta"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "compte"
+         }
+        },
+        {
+         "id": "convaincre",
+         "label": "« Est-ce qu’on a l’air du Guet ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "!joss_mefiant"
+         },
+         "note": "Raté : seule une preuve le fera changer d’avis",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "difficulty": "difficile",
+           "stake": {
+            "authored": "Convaincre Joss que le Guet ne vous envoie pas ; raté, il ne vous prendra pas à bord sur votre bonne mine."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "joss_a_confiance"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "joss-cede"
+              },
+              "speakerId": {
+               "id": "joss-le-passeur"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "joss_mefiant"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "joss-refuse"
+              },
+              "speakerId": {
+               "id": "joss-le-passeur"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "qui",
+         "label": "« Qui est au pilier du milieu ? »",
+         "next": {
+          "id": "hanne"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Une autre fois. »"
+        }
+       ]
+      },
+      {
+       "id": "hanne",
+       "desc": "« Hanne. Elle a une marmite, six bancs, et pas d’enseigne. Elle sert les gens que je lui amène. Moi, j’amène les gens que je connais. Tu vois où on en est. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Je vois. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "compte",
+       "desc": "Joss soulève le linge et compte douze pains du bout du doigt.\n\n« Douze. Elle vous a dit que les porteurs en mangent toujours un ? Vous, non. Ça se sait vite, sous le pont. Quand vous voudrez voir Hanne, montez. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On s’en souviendra. »"
+        }
+       ]
+      },
+      {
+       "id": "ami",
+       "desc": "« Assieds-toi au centre et garde les mains dedans. La Teufel mord. »\n\nJoss tient la barque contre la berge. La table de Hanne vous est ouverte.",
+       "choix": [
+        {
+         "id": "monter",
+         "label": "Monter dans la barque.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "transition",
+           "scene": {
+            "id": "table-de-hanne"
+           },
+           "entry": "barque"
+          }
+         }
+        },
+        {
+         "id": "bruits",
+         "label": "« Qu’est-ce qui se dit, sous le pont ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "revealClue",
+           "indiceId": "rumeur-du-sel"
+          }
+         },
+         "next": {
+          "id": "bruits"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "bruits",
+       "desc": "« Que le sel manque aux cuisines alors qu’il y en a une pleine barge à quai. La Grise. Elle ne bouge pas depuis une semaine. Demande à Elsa, sur le quai, c’est la barge de son père. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Et le reste ? »",
+         "next": {
+          "id": "ami"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "joss-cede",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "Joss regarde vos bottes, puis votre dos.\n\n« Le Guet marche en écoutant ses clés. Vous, non. Bon. Quand vous voudrez voir Hanne, montez. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "joss-refuse",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« C’est exactement ce que dirait le Guet. Reviens avec quelqu’un qui répond de toi. Ou avec du pain. Berta, aux Deux Sœurs, elle n’envoie jamais n’importe qui. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On reviendra. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -22924,9 +24573,248 @@
       "x": 9,
       "y": 11
      }
+    },
+    {
+     "id": "hilde",
+     "kind": "personnage",
+     "pos": {
+      "x": 19,
+      "y": 16
+     },
+     "label": "Hilde",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-cramoisi"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "hilde"
+     }
+    },
+    {
+     "id": "ruprecht",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 12
+     },
+     "label": "Ruprecht",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "agitateur": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-roux"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "ruprecht"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "hilde",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Pour une coiffe ou pour un cadeau ? Je vous demande ça parce que mon plus joli ruban déteint à la pluie. »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hilde"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hilde"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "don",
+       "desc": "« Pour Trude ? Prenez. Ce sont les chemises des comédiens. Trente ans de pirates, et pas une manche entière. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Elles vont guérir du monde. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ruprecht",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« On monte, on parle, on est écouté. Ou l’on reçoit un navet. C’est la règle de la souche. »",
+       "choix": [
+        {
+         "id": "wendel",
+         "label": "« On cherche un Wendel, de Niemberg. »",
+         "when": {
+          "kind": "flag",
+          "expr": "hedwig_a_parle,!wendel_trouve"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "piste_de_wendel"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "revealClue",
+             "indiceId": "rumeur-du-pilier"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Un gars de Niemberg mange chez Hanne, au pilier du milieu, sous le pont. Seule la barque de Joss y mène.",
+             "vers": {
+              "lieu": {
+               "id": "dunkelfeucht"
+              },
+              "who": "joss-le-passeur"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "wendel"
+         }
+        },
+        {
+         "id": "nouvelles",
+         "label": "« Qu’est-ce qui se crie, aujourd’hui ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "revealClue",
+           "indiceId": "rumeur-du-sel"
+          }
+         },
+         "next": {
+          "id": "crie"
+         }
+        },
+        {
+         "id": "feuille",
+         "label": "« Vous avez une feuille à lire ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "document",
+           "documentId": "feuille-de-la-souche"
+          }
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Lui laisser la souche."
+        }
+       ]
+      },
+      {
+       "id": "wendel",
+       "desc": "« Une oreille plus haute que l’autre ? Il est monté ici crier qu’il cherchait du travail. Il a eu trois navets et une place de porteur. Depuis, il mange chez Hanne. Au pilier du milieu, sous le pont. Moi, je n’y vais pas. Je suis trop connu, et je ne sais pas nager. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Autre chose ? »",
+         "next": {
+          "id": "n"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Merci pour les navets. »"
+        }
+       ]
+      },
+      {
+       "id": "crie",
+       "desc": "« Une barge de sel qui ne débarque pas. Un théâtre qui débarque trop. Et le bourgmestre qui passe sans s’arrêter, ce qui est aussi une nouvelle. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Et encore ? »",
+         "next": {
+          "id": "n"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -25392,9 +27280,508 @@
       "x": 8,
       "y": 11
      }
+    },
+    {
+     "id": "berta",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 7
+     },
+     "label": "Berta",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "serviteur": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "berta"
+     }
+    },
+    {
+     "id": "falk",
+     "kind": "personnage",
+     "pos": {
+      "x": 21,
+      "y": 9
+     },
+     "label": "Falk",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "falk"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "berta",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "fournee_payee"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "fournee_livree"
+       },
+       "noeud": {
+        "id": "retour"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "fournee_prise"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Vous sentez le beurre chaud ? J’ai dû en mettre sur ma manche. »\n\nBerta garde un œil sur la porte du four et l’autre sur un grand panier couvert.",
+       "choix": [
+        {
+         "id": "panier",
+         "label": "« Et ce panier ? »",
+         "next": {
+          "id": "fournee"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "fournee",
+       "desc": "« La dernière fournée. Douze pains de seigle, trop cuits pour les clients. Om les met de côté pour ceux qui dorment sous le pont. D’habitude je les porte à Joss, le passeur. Ce soir j’ai la pâte à surveiller. »",
+       "choix": [
+        {
+         "id": "porter",
+         "label": "« Je porte le panier à Joss. »",
+         "note": "Berta vous paiera deux pistoles au retour",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "fournee_prise"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "panier-de-la-derniere-fournee"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "derniere-fournee",
+             "titre": "La dernière fournée",
+             "desc": "Porter le panier de pain de Berta à Joss, le passeur de Dunkelfeucht, sous le pont d’Ubersreik.",
+             "vers": {
+              "lieu": {
+               "id": "dunkelfeucht"
+              },
+              "who": "joss-le-passeur"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "parti"
+         }
+        },
+        {
+         "id": "qui",
+         "label": "« Qui dort sous le pont ? »",
+         "next": {
+          "id": "sous-le-pont"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Pas ce soir. »"
+        }
+       ]
+      },
+      {
+       "id": "sous-le-pont",
+       "desc": "« Des gens qui n’ont pas de quoi payer Rugger. Et d’autres qui préfèrent que le Guet ne sache pas où ils dorment. Om dit que la faim ne fait pas la différence, alors nous non plus. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Parlez-moi encore de ce panier. »",
+         "next": {
+          "id": "fournee"
+         }
+        }
+       ]
+      },
+      {
+       "id": "parti",
+       "desc": "« Au pied des piles, côté Dunkelfeucht. Il a une barque et l’air de ne pas vous avoir vus. Dites que c’est de ma part, il se détendra. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« À tout à l’heure. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Alors, Joss a eu son pain ? »",
+       "choix": [
+        {
+         "id": "perdu",
+         "label": "« Le panier est perdu. »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "hasItem",
+           "objet": {
+            "id": "panier-de-la-derniere-fournee"
+           }
+          }
+         },
+         "price": {
+          "montant": {
+           "brass": 12
+          },
+          "payeur": "groupe"
+         },
+         "note": "Berta vous en remplit un autre, à vos frais",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "panier-de-la-derniere-fournee"
+           }
+          }
+         },
+         "next": {
+          "id": "refait"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On y va. »"
+        }
+       ]
+      },
+      {
+       "id": "refait",
+       "desc": "« Perdu ? Un panier de cette taille ? Bon. Il me restait la fournée de la fournée. Tenez-le à deux mains, cette fois. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci, Berta. »"
+        }
+       ]
+      },
+      {
+       "id": "retour",
+       "desc": "« Vous revenez les mains vides, c’est bon signe. Il a dit merci ? »",
+       "choix": [
+        {
+         "id": "paye",
+         "label": "« Il a compté les pains. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "fournee_payee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 24
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "derniere-fournee"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "solde"
+         }
+        }
+       ]
+      },
+      {
+       "id": "solde",
+       "desc": "« Alors il vous aime bien. Il ne compte que devant les gens à qui il veut parler plus tard. »\n\nBerta pose deux pistoles farineuses sur le comptoir.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Joss a rapporté le panier lui-même. Lavé. Je ne savais pas qu’il savait faire ça. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "falk",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "falk_a_rendu"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« On m’a livré six ballots ce matin. Il en reste cinq sur le bordereau. Le sixième est à mes pieds. Voilà le genre de mystère que j’aime résoudre. »",
+       "choix": [
+        {
+         "id": "sel",
+         "label": "« Votre sixième ballot, c’est du sel. »",
+         "when": {
+          "kind": "flag",
+          "expr": "konrad_sait,!quittance_faite,!sel_debarque"
+         },
+         "next": {
+          "id": "sel"
+         }
+        },
+        {
+         "id": "laine",
+         "label": "« Et si c’était un cadeau ? »",
+         "next": {
+          "id": "cadeau"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "cadeau",
+       "desc": "« À Ubersreik ? Un cadeau, c’est une facture en retard. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Bien vu. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "sel",
+       "desc": "Falk se penche, mouille un doigt, le passe sur la toile et le goûte.\n\n« Du sel. Avec la marque d’une barge. J’allais le carder, figurez-vous. Reprenez-le, et dites bien aux douanes que c’est moi qui l’ai déclaré. »",
+       "choix": [
+        {
+         "id": "prendre",
+         "label": "Prendre le sac de sel.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "falk_a_rendu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "sac-de-sel-egare"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez le sixième sac de la Grise. Konrad peut faire son compte, au bureau des douanes.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "konrad"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "pris"
+         }
+        }
+       ]
+      },
+      {
+       "id": "pris",
+       "desc": "« Mystère résolu. J’en suis presque triste. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Cinq ballots reçus, cinq au bordereau. C’est d’un ennui. »",
+       "choix": [
+        {
+         "id": "perdu",
+         "label": "« Le sac de sel est perdu. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "!quittance_faite,!sel_debarque"
+           },
+           {
+            "kind": "not",
+            "of": {
+             "kind": "hasItem",
+             "objet": {
+              "id": "sac-de-sel-egare"
+             }
+            }
+           }
+          ]
+         },
+         "price": {
+          "montant": {
+           "brass": 24
+          },
+          "payeur": "groupe"
+         },
+         "note": "Un sac du même poids, acheté à la Bourse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "sac-de-sel-egare"
+           }
+          }
+         },
+         "next": {
+          "id": "pesee"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "pesee",
+       "desc": "« Perdu ! Enfin un mystère. En attendant, j’en ai un du même poids à la Bourse. Konrad compte les sacs, il ne les lit pas. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Adjugé. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -28850,9 +31237,410 @@
       "x": 9,
       "y": 14
      }
+    },
+    {
+     "id": "hedwig",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 15
+     },
+     "label": "Hedwig",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "hedwig"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "hedwig",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "niemberg_dit"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "wendel_trouve"
+       },
+       "noeud": {
+        "id": "nouvelle"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "hedwig_a_parle"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Je me suis promis de rentrer à pied. Rappelez-moi cette promesse si vous me voyez héler une voiture. »\n\nElle regarde chaque visage qui passe, un peu trop longtemps.",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hedwig"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "cherche",
+         "label": "« Vous cherchez quelqu’un. »",
+         "when": {
+          "kind": "flag",
+          "expr": "!hedwig_a_parle"
+         },
+         "next": {
+          "id": "frere"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "don",
+       "desc": "« Les draps de l’auberge. J’ai fait un nœud à chaque coin, on fait comme ça chez nous, à Niemberg. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci, Hedwig. »"
+        }
+       ]
+      },
+      {
+       "id": "frere",
+       "desc": "« Mon frère, Wendel. Il est parti de Niemberg au printemps pour travailler à Ubersreik. Il devait écrire. On m’a dit que cette ville avale les gens et qu’elle recrache leurs affaires. J’ai fait le tour des affaires. Il n’y est pas. »",
+       "choix": [
+        {
+         "id": "aider",
+         "label": "« On va demander. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "hedwig_a_parle"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Retrouver Wendel, le frère d’Hedwig. Ruprecht, qui crie les nouvelles près du Sprichstumpf, sur la Marktplatz, connaît tout le monde.",
+             "vers": {
+              "lieu": {
+               "id": "marktplatz"
+              },
+              "who": "ruprecht"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "parti"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Bonne chance. »"
+        }
+       ]
+      },
+      {
+       "id": "parti",
+       "desc": "« Grand, blond, une oreille un peu plus haute que l’autre. Il dira que non. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On le reconnaîtra. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Vous avez vu une oreille un peu plus haute que l’autre ? »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hedwig"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Pas encore. »"
+        }
+       ]
+      },
+      {
+       "id": "nouvelle",
+       "desc": "« Vous l’avez trouvé. Ne dites rien. Si. Dites. »",
+       "choix": [
+        {
+         "id": "verite",
+         "label": "« Il est vivant. Il doit de l’argent et il se cache sous le pont. »",
+         "note": "Hedwig ira le chercher",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "niemberg_dit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "hedwig_sait"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 36
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "visiteuse-de-niemberg"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "sait"
+         }
+        },
+        {
+         "id": "mensonge",
+         "label": "« Il va bien. Il a pris une barge pour Altdorf. »",
+         "note": "Wendel vous l’a demandé",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "niemberg_dit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "hedwig_croit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 12
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "visiteuse-de-niemberg"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "croit"
+         }
+        }
+       ]
+      },
+      {
+       "id": "sait",
+       "desc": "Hedwig rit, puis pleure, puis compte sa bourse.\n\n« Vivant et endetté. C’est bien lui. Tenez, trois pistoles. Le reste, c’est pour l’en sortir. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Joss a une barque. Dites que vous venez de notre part. »"
+        }
+       ]
+      },
+      {
+       "id": "croit",
+       "desc": "« Altdorf ! Il a toujours voulu voir Altdorf. » Elle replie son mouchoir. « Une pistole, ce n’est pas grand-chose. Je rentre à Niemberg demain. À pied. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Bonne route, Hedwig. »"
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« J’écris à notre mère. J’en suis à la deuxième ligne depuis ce matin. »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hedwig"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -38863,6 +41651,822 @@
    "lisiere": {
     "id": "pre-communal"
    }
+  },
+  {
+   "type": "scene",
+   "id": "table-de-hanne",
+   "label": "La table de Hanne",
+   "dimensions": {
+    "w": 11,
+    "h": 8
+   },
+   "ambiance": "interieur",
+   "metresPerTile": 1,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "marmite-de-hanne",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     },
+     "label": "La marmite de Hanne",
+     "etablissement": {
+      "id": "table-de-hanne"
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 9,
+      "y": 1
+     }
+    },
+    {
+     "id": "tonneau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "table-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 3,
+      "y": 4
+     }
+    },
+    {
+     "id": "banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "table-2",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "pos": {
+      "x": 6,
+      "y": 4
+     }
+    },
+    {
+     "id": "banc-3",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 6,
+      "y": 5
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 6
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "id": "hanne-du-pilier",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 2
+     },
+     "label": "Hanne",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "serviteur": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-rouille"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "hanne"
+     }
+    },
+    {
+     "id": "wendel",
+     "kind": "personnage",
+     "pos": {
+      "x": 4,
+      "y": 5
+     },
+     "label": "Wendel",
+     "facing": "N",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "debardeur": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-blonds"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "wendel"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "hanne",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_debarque"
+       },
+       "noeud": {
+        "id": "salee"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« La soupe est chaude, la bière est mouillée. Pas l’inverse. »\n\nHanne essuie un bol avec le coin de son tablier. Il en ressort à peu près pareil.",
+       "choix": [
+        {
+         "id": "conclave",
+         "label": "S’asseoir avec ceux des piliers.",
+         "when": {
+          "kind": "flag",
+          "expr": "sel_au_quai,!sel_quitte,!quittance_faite,!conclave_tenu"
+         },
+         "next": {
+          "id": "conclave"
+         }
+        },
+        {
+         "id": "pont",
+         "label": "« Comment on dort, sous un pont ? »",
+         "next": {
+          "id": "pont"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "pont",
+       "desc": "« Il tremble quand les chariots passent. On finit par dormir avec. Les soirs sans chariot, personne ne ferme l’œil. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Et la soupe ? »",
+         "next": {
+          "id": "n"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "conclave",
+       "desc": "Cinq personnes et une bougie autour de la table. Odile, du refuge, a le dos au mur. Volkmar écoute dehors. Katerine Eule n’a pas l’air d’écouter du tout.\n\n« Il y a du sel plein la Grise, dit Odile, et rien dans ma soupe. On la vide cette nuit, ou on attend leur papier ? »",
+       "choix": [
+        {
+         "id": "nuit",
+         "label": "« Cette nuit. On vous aide. »",
+         "note": "Le sel débarque sans quittance. Elsa paiera moins, et les douanes le sauront",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "conclave_tenu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_debarque"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "La Grise a été vidée de nuit. Elsa saura quoi en dire à son père.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "nuit"
+         }
+        },
+        {
+         "id": "attendre",
+         "label": "« Attendez. On aura la quittance. »",
+         "note": "Ceux des piliers vous laissent faire",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "conclave_tenu"
+          }
+         },
+         "next": {
+          "id": "attendre"
+         }
+        },
+        {
+         "id": "taire",
+         "label": "Ne rien dire.",
+         "next": {
+          "id": "taire"
+         }
+        }
+       ]
+      },
+      {
+       "id": "nuit",
+       "desc": "« Voilà des gens qui savent porter. »\n\nIl faut quatre voyages. Joss ne dit pas un mot. Au dernier sac, Volkmar siffle une fois : une voile à l’ouest, rien de plus. Quand vous remontez, la soupe est trop salée et personne ne s’en plaint.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Rendre son bol à Hanne."
+        }
+       ]
+      },
+      {
+       "id": "attendre",
+       "desc": "Odile vous regarde longuement.\n\n« Un papier. Vous croyez aux papiers. C’est touchant. Trois jours, alors. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Trois jours. »"
+        }
+       ]
+      },
+      {
+       "id": "taire",
+       "desc": "« Eux au moins, dit Katerine, ils ont compris où ils étaient. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Finir la soupe."
+        }
+       ]
+      },
+      {
+       "id": "salee",
+       "desc": "« J’ai du sel jusqu’au printemps. J’en mets partout. Ne me dites pas que ça se sent. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Ça se sent. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wendel",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "wendel_trouve"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "Au bout du banc, un grand blond rentre la tête dans les épaules. Une de ses oreilles est un peu plus haute que l’autre.\n\n« Non », dit-il, avant toute question.",
+       "choix": [
+        {
+         "id": "soeur",
+         "label": "« Hedwig vous cherche. »",
+         "when": {
+          "kind": "flag",
+          "expr": "hedwig_a_parle"
+         },
+         "next": {
+          "id": "soeur"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Le laisser manger."
+        }
+       ]
+      },
+      {
+       "id": "soeur",
+       "desc": "« Elle est venue à pied ? Bien sûr qu’elle est venue à pied. » Il pousse son bol. « Je dois douze pistoles au Baron. Si elle l’apprend, elle paiera. Si elle paie, ils sauront où elle habite. Dites-lui que je suis parti. Altdorf. Elle aime bien Altdorf. »",
+       "choix": [
+        {
+         "id": "verite",
+         "label": "« Elle a le droit de savoir. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "wendel_trouve"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Vous avez trouvé Wendel, qui se cache pour une dette. Hedwig attend des nouvelles à Morgenseite.",
+             "vers": {
+              "lieu": {
+               "id": "morgenseite"
+              },
+              "who": "hedwig"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "droit"
+         }
+        },
+        {
+         "id": "promettre",
+         "label": "« On lui dira. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "wendel_trouve"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Vous avez trouvé Wendel, qui se cache pour une dette et vous demande de le dire parti. Hedwig attend des nouvelles à Morgenseite.",
+             "vers": {
+              "lieu": {
+               "id": "morgenseite"
+              },
+              "who": "hedwig"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "promis"
+         }
+        }
+       ]
+      },
+      {
+       "id": "droit",
+       "desc": "« Alors dites-lui aussi que je mange tous les jours. C’est vrai, en plus. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On lui dira. »"
+        }
+       ]
+      },
+      {
+       "id": "promis",
+       "desc": "« Merci. » Il reprend son bol. Il ne mange pas.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Le laisser."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Hanne dit que je peux porter les tonneaux contre la soupe. Je porte beaucoup de tonneaux. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "entryPoints": {
+    "barque": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "desc": "Une pièce de planches accrochée au pilier du milieu. Au-dessus, le pont. En dessous, la Teufel.",
+   "walls": [
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre",
+     "window": true
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre",
+     "window": true
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    }
+   ]
   },
   {
    "type": "scene",
@@ -83024,6 +86628,23 @@
         "id": "gangs-du-baron"
        }
       }
+     },
+     {
+      "id": "table-de-hanne",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "La table de Hanne",
+      "when": {
+       "kind": "flag",
+       "expr": "joss_a_confiance"
+      },
+      "refus": {
+       "texte": "Seule la barque de Joss mène au pilier du milieu, et il ne prend que ceux qu’il connaît."
+      },
+      "scene": {
+       "id": "table-de-hanne"
+      }
      }
     ]
    },
@@ -83467,21 +87088,60 @@
       "kind": {
        "id": "place"
       },
-      "label": "Le Sprichstumpf"
+      "label": "Le Sprichstumpf",
+      "offres": [
+       {
+        "id": "lire-la-feuille-de-la-souche",
+        "label": "Lire la feuille clouée à la souche",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "document",
+          "documentId": "feuille-de-la-souche"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "tableau-de-la-marktplatz",
       "kind": {
        "id": "tableau-d-annonces"
       },
-      "label": "Le tableau de la Marktplatz"
+      "label": "Le tableau de la Marktplatz",
+      "offres": [
+       {
+        "id": "lire-l-avis-des-douanes",
+        "label": "Lire l’avis des douanes",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "document",
+          "documentId": "avis-des-douanes"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "theatre-des-varietes",
       "kind": {
        "id": "spectacle"
       },
-      "label": "Le Théâtre des Variétés"
+      "label": "Le Théâtre des Variétés",
+      "offres": [
+       {
+        "id": "lire-l-affiche",
+        "label": "Lire l’affiche",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "document",
+          "documentId": "affiche-des-varietes"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "poste-du-guet",

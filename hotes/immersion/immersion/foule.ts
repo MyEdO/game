@@ -5,7 +5,7 @@ import type { adressesDevantLesSeuils } from '../adresses';
 import { RAYON_DE_L_OEIL_M, carreDeLaDistanceAuSegment } from '../../../src/noyau/index';
 import { arriveeLibre, auSol, battantsLibres, enCases, libreDansLaRue, libreEnMetres, marche } from './marche';
 import { Group } from 'three';
-import { installerLesHabitants } from '../habitants';
+import { installerLesHabitants, type Parole } from '../habitants';
 
 /** Le plus long chemin qu'un habitant prenne : `facteur` fois la ligne droite, et `jeuM` mètres. */
 const DETOUR = { facteur: 2, jeuM: 40 };
@@ -13,6 +13,17 @@ const pauseDuDialogue = (im: Immersion, pause: boolean) => {
   im.discussions = Math.max(0, im.discussions + (pause ? 1 : -1));
   im.oeil?.suspendre(!!im.survol || im.discussions > 0);
 };
+/** Le visiteur lit autre chose que la rue : ni pas, ni geste, ni parole. */
+export function attendre(im: Immersion, pause: boolean) {
+  pauseDuDialogue(im, pause);
+  im.habitants?.suspendre(pause || !!im.survol);
+}
+/** Le visiteur s'arrête pour écouter `parole` ; `null` lui rend la rue. */
+export function converser(im: Immersion, parole: Parole | null) {
+  if (im.enParole !== !!parole) pauseDuDialogue(im, !!parole);
+  im.enParole = !!parole;
+  im.habitants?.tenir(parole);
+}
 /** Installe la foule de la ville, de qui l'œil s'écarte. */
 export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, acces }: ReturnType<typeof adressesDevantLesSeuils>) {
   const seuils = new Set(acces.map(({ id }) => id));
@@ -32,7 +43,7 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
     return !im.espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
   }
   void installerLesHabitants(im.racine, im.camera, foule, ville.base, im.vie.signal, {
-    cat: im.cat, origine: im.origine, adresses, habitants: ville.habitants, minute: () => instantDuCiel(im).minute, service: ville.service, auPoste: ville.auPoste,
+    cat: im.cat, origine: im.origine, adresses, habitants: ville.habitants, minute: () => instantDuCiel(im).minute, auPoste: ville.auPoste, aborder: ville.aborder,
     libre: (x, z) => horsDuVisiteur(x, z) && libreEnMetres(im, x, z), arriveeLibre: (x, z) => arriveeLibre(im, x, z), seuils,
     stationnement: (x, z) => {
       const point = { x, y: z };
@@ -47,7 +58,6 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
       return trouve?.points.slice(1).map((p) => { const { x, y } = im.enReleve(p); return { x, z: y }; }) ?? [];
     },
     vueDegagee,
-    suspendre: (pause) => pauseDuDialogue(im, pause),
   }).then((population) => {
     if (im.demonte) { population.demonter(); return; }
     im.habitants = population;

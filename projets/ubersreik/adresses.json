@@ -86,6 +86,7 @@
   {"id":"pains-de-voyage","nom":"Pains de voyage","lieu":"teubrucke","service":"pains-de-voyage","position":{"x":956.748,"z":543.106},"arrivee":{"x":957.024,"z":546.094,"lacet":-5.274,"tangage":7}},
   {"id":"vis-du-grenier","nom":"Escalier extérieur du Vieux Grenier","lieu":"marchands","position":{"x":1043.386,"z":992.143},"arrivee":{"x":1044.386,"z":992.443,"lacet":-74,"tangage":9}},
   {"id":"cabanes-de-dunkelfeucht","nom":"Les cabanes de Dunkelfeucht","lieu":"dunkelfeucht","position":{"x":921,"z":587},"arrivee":{"x":934,"z":576.5,"lacet":140,"tangage":2},"vue":"dunkelfeucht"},
+  {"id":"table-de-hanne","nom":"La table de Hanne","lieu":"dunkelfeucht","service":"table-de-hanne","position":{"x":955,"z":623},"arrivee":{"x":957.4,"z":623,"lacet":-90,"tangage":0}},
   {"id":"ouest-treuil-nord","nom":"Treuil ouest · rive nord","position":{"x":457.1248003194888,"z":668.0049920127796},"seuil":{"emprise":"ouest-treuil-nord","cote":0,"reculM":1.6},"arrivee":{"x":457.125,"z":663.275,"lacet":180,"tangage":4}},
   {"id":"ouest-treuil-sud","nom":"Treuil ouest · rive sud","position":{"x":456.9161311053985,"z":690.3949228791773},"seuil":{"emprise":"ouest-treuil-sud","cote":2,"reculM":1.6},"arrivee":{"x":458.848,"z":694.57,"lacet":-19.54,"tangage":4}},
   {"id":"est-treuil-nord","nom":"Treuil est · rive nord","position":{"x":1357.4375,"z":696.5},"seuil":{"emprise":"est-treuil-nord","cote":0,"reculM":1.6},"arrivee":{"x":1357.5625,"z":692.15,"lacet":180,"tangage":4}},

@@ -61,6 +61,10 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
   repliques.dataset.repliques = '';
   repliques.rows = 5;
   repliques.value = fiche.repliques.join('\n');
+  const appel = champ(panneau, 'Appel aux passants', document.createElement('input'));
+  appel.type = 'text';
+  appel.dataset.appel = '';
+  appel.value = fiche.appel ?? '';
   const coiffures = champ(panneau, 'Coiffure', document.createElement('select'));
   coiffures.dataset.coiffure = '';
   coiffures.add(new Option('Par défaut', ''));
@@ -103,6 +107,8 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
       else habitant.posture = posture.value;
     }
     habitant.repliques = repliques.value.split('\n').filter((ligne) => ligne.trim());
+    if (appel.value.trim()) habitant.appel = appel.value.trim();
+    else delete habitant.appel;
     if (!habitant.nom) throw new Error('Renseignez le nom.');
     if (!habitant.repliques.length) throw new Error('Renseignez au moins une réplique.');
     const coiffure = coiffures.value;

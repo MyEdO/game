@@ -100,6 +100,7 @@ it('relit la fiche écrite sous empreinte, garde les adresses et les propriété
   expect(document.body.textContent).toContain('Nez fort');
   champ('[data-nom-habitant]').value = 'Marguerite';
   champ('[data-repliques]').value = 'Salut !\nÀ demain.';
+  champ('[data-appel]').value = '« Du lin ! »';
   champ('[data-coiffure]').value = 'moustache';
   champ('[value="robe"]').click();
   champ('[value="chemise"]').click();
@@ -110,7 +111,7 @@ it('relit la fiche écrite sous empreinte, garde les adresses et les propriété
   enregistrer();
   await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
   expect(recu).toHaveBeenCalledWith({ empreinte: 17, habitant: {
-    ...original, nom: 'Marguerite', repliques: ['Salut !', 'À demain.'], coiffure: { id: 'moustache' },
+    ...original, nom: 'Marguerite', repliques: ['Salut !', 'À demain.'], appel: '« Du lin ! »', coiffure: { id: 'moustache' },
     pieces: ['chemise', 'tablier'], variantesPieces: { tablier: { id: 'tablier-de-cuir' } }, formesDeTete: { nez_fort: 0.32 },
     horaires: [{ debut: 360, fin: 600, tournee: ['pont', { ...poste, x: 4.3 }] }, { debut: 720, fin: 780, tournee: [{ ...poste, z: 5, lacet: -15 }] }],
   } });
@@ -119,8 +120,10 @@ it('relit la fiche écrite sous empreinte, garde les adresses et les propriété
   expect(champ('[value="tablier"]').checked).toBe(false);
   champ('[value="tablier-de-cuir"]').click();
   champ('[value="tablier"]').click();
+  champ('[data-appel]').value = '';
   enregistrer();
   await vi.waitFor(() => expect(recu).toHaveBeenCalledTimes(2));
+  expect(recu.mock.calls[1][0].habitant).not.toHaveProperty('appel');
   expect(recu.mock.calls[1][0].empreinte).toBe(18);
   expect(recu.mock.calls[1][0].habitant.variantesPieces).toBeUndefined();
   await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));

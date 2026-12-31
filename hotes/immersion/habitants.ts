@@ -12,9 +12,9 @@ import {
 import { hash32 } from '../../src/lib/hash';
 import { dansLeGroupe, estPostureDebout, incompatibiliteDuModele, POSTURE_PAR_DEFAUT, type PostureDebout } from '../../src/lib/tenueDesHabitants';
 import { estObjet } from '../../src/lib/objet.mjs';
-import { dialogue } from '../kit/dialogues';
 import { esc, plaque } from '../kit/kit';
 import type { AdresseDeVille } from './adresses';
+import { entendreLesAppels } from './appels';
 import { lireLeReleve } from './releve';
 
 type Point = { x: number; z: number };
@@ -35,6 +35,8 @@ export interface Habitant extends CoiffureEtPieces {
   service?: string;
   emploi?: EmploiEnArmes;
   repliques: string[];
+  /** Ce qu'il crie à qui passe. */
+  appel?: string;
 }
 export interface Modele {
   id: string;
@@ -45,9 +47,11 @@ export interface Modele {
   hauteur: number;
   distanceParCycle: number;
 }
-export type ServiceDeVisite = (lieu: string, service: string) =>
-  | { refus: string }
-  | { offres: { id: string; libelle: string; refus: string | null; prendre: () => void }[] };
+/** Ce que le visiteur écoute : l'habitant `avec` qui lui parle, ou un récit que nul ne dit. */
+export interface Parole { avec?: string }
+
+/** Un habitant de la ville montée : ses heures, et où il se tient, `null` hors d'elles. */
+export interface Presence { fiche: Habitant; horaires: readonly HoraireDeVille[]; ici: Point | null }
 
 /** Le `rang`-ième habitant en armes d'un poste y est-il encore (`tientSonPoste`). MyEdO/game#7672 */
 export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
@@ -70,9 +74,9 @@ interface Options {
   sol: (x: number, z: number, depuis?: number) => number;
   /** L'altitude (m) où ce sol se dessine. */
   altitude: (x: number, z: number) => number;
-  suspendre: (pause: boolean) => void;
-  service?: ServiceDeVisite;
   auPoste?: PresenceAuPoste;
+  /** Le visiteur aborde cet habitant, à l'adresse où il se tient. */
+  aborder: (habitant: Habitant, adresse: AdresseDeVille | undefined) => void;
 }
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
@@ -604,89 +608,36 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     });
   }
 
-  const invitation = document.createElement('div'), fenetre = document.createElement('div');
+  const invitation = document.createElement('div');
   Object.assign(invitation.style, { position: 'absolute', bottom: '10%', left: '50%', transform: 'translateX(-50%)', zIndex: '2', whiteSpace: 'nowrap' });
-  racine.append(invitation, fenetre);
-  let proche: Voisin | undefined, interlocuteur: Voisin | undefined;
-  let service: ReturnType<ServiceDeVisite> | undefined;
-  let page = 0;
+  racine.append(invitation);
+  let proche: Voisin | undefined, interlocuteur: Voisin | undefined, enParole = false;
   function proposer(v?: Voisin) {
     if (proche === v) return;
     proche = v;
     invitation.innerHTML = v ? plaque('Parler à ' + esc(v.fiche.nom) + ' · T', 'data-parler') : '';
   }
-  function fermer() {
-    if (!interlocuteur) return;
-    interlocuteur = undefined;
-    service = undefined;
-    fenetre.replaceChildren();
-    options.suspendre(false);
-    racine.querySelector('canvas')?.focus({ preventScroll: true });
-  }
-  function afficher(v: Voisin) {
-    const { fiche } = v;
-    const suite = page + 1 < fiche.repliques.length;
-    const choix = !service ? '' : 'refus' in service ? '<p>' + esc(service.refus) + '</p>'
-      : service.offres.map(({ id, libelle, refus }) =>
-        '<div>' + plaque(esc(libelle), `data-offre="${esc(id)}"`, { fermee: refus !== null })
-        + (refus !== null ? '<p>' + esc(refus) + '</p>' : '') + '</div>').join('');
-    fenetre.innerHTML = dialogue({
-      titre: fiche.nom, fermer: 'data-quitter',
-      corps: '<p><em>' + esc(fiche.metier) + '</em></p><p>' + esc(fiche.repliques[page]) + '</p>' + choix,
-      pied: (suite ? plaque('Suite', 'data-suite') : '') + plaque('Quitter', 'data-quitter'),
-    });
-    fenetre.querySelector<HTMLButtonElement>('.pied button')?.focus({ preventScroll: true });
+  /** Garde devant le visiteur l'habitant à qui il parle, et n'en propose pas d'autre. */
+  function tenir(parole: Parole | null) {
+    enParole = !!parole;
+    interlocuteur = parole?.avec === undefined ? undefined : voisins.find((v) => v.fiche.id === parole.avec);
+    if (enParole) proposer();
   }
   function parler() {
-    if (interactionsSuspendues || !proche || interlocuteur || !invitation.getClientRects().length) return;
-    const v = proche;
-    const { adresse } = v;
-    service = adresse?.lieu && adresse.service ? options.service?.(adresse.lieu, adresse.service) : undefined;
-    interlocuteur = v;
-    page = 0;
-    proposer();
+    if (interactionsSuspendues || !proche || enParole || !invitation.getClientRects().length) return;
+    const { fiche, adresse } = proche;
     if (document.pointerLockElement) document.exitPointerLock();
-    options.suspendre(true);
-    afficher(v);
+    options.aborder(fiche, adresse);
   }
   invitation.onclick = parler;
-  fenetre.onclick = (event) => {
-    const v = interlocuteur;
-    if (!v || !(event.target instanceof Element)) return;
-    const bouton = event.target.closest('button');
-    if (bouton?.hasAttribute('data-suite')) {
-      page++;
-      afficher(v);
-    } else if (bouton?.hasAttribute('data-offre') && service && 'offres' in service) {
-      const offre = service.offres.find((o) => o.id === bouton.dataset.offre);
-      if (!offre || offre.refus !== null) return;
-      fermer();
-      offre.prendre();
-    } else if (bouton?.hasAttribute('data-quitter') || event.target.classList.contains('voile-du-dialogue')) fermer();
-  };
-  for (const zone of [invitation, fenetre]) {
-    zone.onpointerdown = zone.onpointerup = (e) => e.stopPropagation();
-  }
+  invitation.onpointerdown = invitation.onpointerup = (e) => e.stopPropagation();
   window.addEventListener('keydown', (event) => {
     if (interactionsSuspendues || !racine.isConnected || !racine.getClientRects().length) return;
-    if (interlocuteur) {
-      event.stopImmediatePropagation();
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        fermer();
-      }
-      if (event.key === 'Tab') {
-        const boutons = [...fenetre.querySelectorAll<HTMLButtonElement>('button:enabled')];
-        const rang = boutons.findIndex((b) => b === document.activeElement);
-        event.preventDefault();
-        boutons[(rang + (event.shiftKey ? -1 : 1) + boutons.length) % boutons.length]?.focus();
-      }
-    } else if (event.code === 'KeyT' && proche && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey
-        && !(event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]'))) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      parler();
-    }
+    if (event.code !== 'KeyT' || !proche || event.repeat || event.ctrlKey || event.metaKey || event.altKey
+        || (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]'))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    parler();
   }, { capture: true, signal: vie.signal });
 
   let curseur = 0;
@@ -709,6 +660,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function actualiserLesHoraires(minute: number, dt: number, oeil: Point, portee: number) {
     let prochain: Voisin | undefined, prioritaire = false;
     for (const v of voisins) {
+      if (v === interlocuteur) continue;
       const { emploi } = v.fiche;
       const horaire = emploi && options.auPoste?.(emploi, v.rang) === false ? undefined : horaireDeVilleActif(v.horaires, minute);
       if (v.horaire !== horaire) {
@@ -746,14 +698,15 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       if (v.arret >= 0) rejoindreEtape(v, v.arret);
     }
   }
-  const buste = new Vector3();
+  const buste = new Vector3(), rue = entendreLesAppels(racine, camera);
   function avancer(delta: number) {
-    if (vie.signal.aborted || interlocuteur) return false;
+    if (vie.signal.aborted) return false;
     const dt = Math.min(0.1, delta);
     const oeil = { x: camera.position.x + origine.x, z: camera.position.z + origine.z };
     const portee = Math.min(300, Math.max(75, 6 * camera.position.y));
     actualiserLesHoraires(options.minute(), dt, oeil, portee);
     let candidat: Voisin | undefined, rayon = 3.5, modifier = false;
+    const crieurs: Parameters<typeof rue.avancer>[1][number][] = [];
     if (!interactionsSuspendues) camera.updateMatrixWorld();
     for (const v of voisins) {
       const { fiche, position, etapes } = v;
@@ -765,14 +718,15 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         continue;
       }
       v.attente = Math.max(0, v.attente - dt);
-      if (etapes.length && !v.recherche && !v.chemin.length && !v.attente && (etapes.length > 1 || v.arret === -1)) {
+      const enParole = v === interlocuteur;
+      if (!enParole && etapes.length && !v.recherche && !v.chemin.length && !v.attente && (etapes.length > 1 || v.arret === -1)) {
         v.but = (v.arret + 1) % etapes.length;
         v.recherche = options.chemin(position, etapes[v.but]);
       }
       const d = distance(position, oeil);
       const aPortee = !interactionsSuspendues && d < 3.5 && Math.abs(camera.position.y - solSous(position) - 1.55) < 1.3;
       let pas = 0;
-      const cible = v.chemin[0];
+      const cible = enParole ? undefined : v.chemin[0];
       if (cible) {
         const dx = cible.x - position.x, dz = cible.z - position.z;
         const longueur = Math.hypot(dx, dz);
@@ -842,25 +796,24 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
           rayon = actuel;
         }
       }
+      if (fiche.appel && !interactionsSuspendues) crieurs.push({ id: fiche.id, appel: fiche.appel, tete: corps.position.clone().setY(corps.position.y + (fiche.hauteur ?? v.modele.hauteur) + 0.2), distance: actuel });
       v.acteur.jouer(dt, pas, position.assise);
     }
     avancerUneRecherche();
-    proposer(candidat);
+    rue.avancer(dt, crieurs);
+    if (!enParole) proposer(candidat);
     return modifier;
   }
   function suspendre(suspendu: boolean) {
     interactionsSuspendues = suspendu;
-    if (interactionsSuspendues) {
-      proposer();
-      fermer();
-    }
+    if (interactionsSuspendues) proposer();
   }
   function demonter() {
     if (vie.signal.aborted) return;
     vie.abort();
     signal.removeEventListener('abort', demonter);
     invitation.remove();
-    fenetre.remove();
+    rue.demonter();
     scene.removeFromParent();
     for (const v of voisins) {
       v.acteur?.demonter();
@@ -882,5 +835,6 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     }
     return true;
   }
-  return { avancer, suspendre, demonter, occupe, passageLibre };
+  const presences = (): Presence[] => voisins.map(({ fiche, horaires, horaire, place, position: { x, z } }) => ({ fiche, horaires, ici: horaire && place ? { x, z } : null }));
+  return { avancer, suspendre, tenir, demonter, occupe, passageLibre, presences };
 }

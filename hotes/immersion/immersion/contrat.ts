@@ -14,7 +14,7 @@ import type { VueDeLOeil } from '../oeil';
 import type { AdresseDeVille } from '../adresses';
 import type { Panorama } from '../panorama';
 import type { EtatDesPortes } from '../portes';
-import type { Habitant, PresenceAuPoste, ServiceDeVisite } from '../habitants';
+import type { Habitant, Parole, Presence, PresenceAuPoste } from '../habitants';
 import type { InstantDuCiel } from '../atmosphere';
 import type { respiration } from '../respiration';
 
@@ -49,6 +49,9 @@ export interface Servis {
  *  `depart`, la case ou l'arrivée d'où la ville se dessine, et `actionnerLaPorte`, ce que joue le visiteur debout en `pied` sur une porte : le refus à lui dire, `null` jouée. */
 export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
+/** Une place dans la ville, en mètres du relevé, et la hauteur de son sol au-dessus de la rue. */
+export type PlaceDuVisiteur = AdresseDeVille['arrivee'] & { hautM: number };
+
 /** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
  *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */
 export interface ImmersionMontee {
@@ -62,6 +65,18 @@ export interface ImmersionMontee {
   plonger(centre: { x: number; y: number }, hauteurM: number, coupe: Pt): void;
   /** Tient les portes de la ville dans l'état des drapeaux de `scene`, le battant de chacune qui change rejoué. */
   accorderLesPortes(scene: EtatDesPortes): void;
+  /** Où se tient le visiteur, `hautM` mètres au-dessus de la rue ; `null` quand il monte une volée ou qu'une navette le porte. */
+  place(): PlaceDuVisiteur | null;
+  /** Remet le visiteur à `place`, à son étage ; au plus près dans la rue s'il ne peut plus s'y tenir. */
+  reprendre(place: PlaceDuVisiteur): void;
+  /** Les habitants de la ville ; aucun tant qu'ils ne sont pas chargés. */
+  habitants(): readonly Presence[];
+  /** Suspend la marche et les gestes du visiteur, qui lit autre chose. */
+  attendre(pause: boolean): void;
+  /** Arrête le visiteur devant qui lui parle ; `null` lui rend la rue. */
+  converser(parole: Parole | null): void;
+  /** Mène le visiteur sans clavier : un pas de `droite` et d'`avant`, de -1 à 1 chacun, tenu jusqu'au suivant. */
+  pousser(droite: number, avant: number): void;
   poserAdresse(arrivee: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil): void;
   dessiner(): void;
   poser(vue: VueDeLOeil): void;
@@ -76,8 +91,9 @@ export interface Ville {
   habitants?: Habitant[];
   adresses: readonly AdresseDeVille[];
   signal: AbortSignal;
-  service?: ServiceDeVisite;
   auPoste?: PresenceAuPoste;
+  /** Le visiteur aborde cet habitant, à l'adresse où il se tient. */
+  aborder: (habitant: Habitant, adresse: AdresseDeVille | undefined) => void;
 }
 
 export type Respirer = ReturnType<typeof respiration>;
