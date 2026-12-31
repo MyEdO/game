@@ -56,6 +56,8 @@ async function servis(signal?: AbortSignal): Promise<Servis> {
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */
 const finesseDeLImmersion = (l: number, h: number) => densiteDeLEcran(devicePixelRatio, l * h);
+/** Ce que l'appareil peut peindre : un téléphone ou une tablette se mène au doigt. */
+const selonLAppareil = (): Pick<Reglages, 'finesse' | 'leger'> => ({ finesse: finesseDeLImmersion, leger: matchMedia('(pointer: coarse)').matches });
 
 export interface Visite {
   scenario: string;
@@ -141,7 +143,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const depart = apercu ? vue.case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
-      climat: ciel?.climat, courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
+      climat: ciel?.climat, courbe, controle, apercu, ...selonLAppareil(), depart,
       actionnerLaPorte(porte, pied) {
         const joue = actionner(porte, pied);
         if ('refus' in joue) return joue.refus;
@@ -170,7 +172,7 @@ export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullab
   const [ressources, villes, { monterLImmersion }] = await Promise.all([servis(), lire<VillesServies>('vues/villes.json'), import('../immersion/immersion')]);
   const ville = villes[etat.scene!.id];
   if (ville?.releve) ressources.releve = dossierDuReleve(ville.base);
-  return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, finesse: finesseDeLImmersion, depart }, undefined, avancer);
+  return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, ...selonLAppareil(), depart }, undefined, avancer);
 }
 
 export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {
@@ -212,7 +214,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
   const controle = parametres.has('controle');
   const visite = { scenario: id, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
-  const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true);
+  const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';
   if (releve) return;
