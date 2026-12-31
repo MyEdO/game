@@ -25,11 +25,12 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Naufrageuse du Trident de Triton par la chaîne d'attaque réelle (`applyAttackResult`) : MDG 91 l.50 ;
- * arbitrage du 2026-11-15, #4202 ; MDG 68 l.20.
+ * arbitrage du 2026-11-15, #4202 ; MDG 68 l.20. Un seul coup : sans Assaut féroce, LDB 10 l.78.
  */
 const triton = (): Combatant => {
   const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 }, sourceDeLaGraine);
   t.label = 'Triton';
+  t.talents = (t.talents ?? []).filter((x) => x.talentId !== 'assaut-feroce');
   return t;
 };
 const trident = (t: Combatant): Weapon => t.weapons!.find((w) => w.trappingId === 'trident-de-triton')!;
