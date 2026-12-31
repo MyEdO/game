@@ -345,7 +345,7 @@ export function entrerAuLieu(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeL
   if (!expedition.visitee && vers.lieu === expedition.site) visiterOuAttendre(get, set, id, vers, arrivee);
   if (!expedition.visitee || vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, vers.lieu)) return;
   journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get().worldMap, expedition.site), lieu: designeLeLieu(get().worldMap, vers.lieu), origine: expedition.fait });
-  noterLeRetour(set, id);
+  noterLeRetour(get, set, id);
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
     const { expedition: _rentree, ...pilotage } = x.pilotage!;
     return { ...x, pilotage };

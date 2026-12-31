@@ -42,7 +42,7 @@ export const puissanceDuLieu = (s: Pick<Jeu, 'postesDesLieux' | 'worldMap'> & Pa
 /** L'équipe fait `faites` journées de plus à la récolte `travail` du lieu `lieu` : chaque fois que ses journées sont pleines, elle rend son fret et recommence,
  *  dit au journal du groupe qui tient le lieu. Lustria 88 l.19 */
 function recolter(get: Get, set: Set, lieu: IdDeLieu, travail: TravailDuLieu, faites: number): void {
-  const fret = travail.recolte?.fret;
+  const fret = travail.recolte?.cargo;
   if (!fret) return;
   const s = get();
   const total = journeesFaites(s, lieu, travail) + faites, pleines = Math.floor(total / travail.journees);

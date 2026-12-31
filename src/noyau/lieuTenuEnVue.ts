@@ -107,7 +107,7 @@ function mouvement(s: Partie, lieu: IdDeLieu, auLieu: readonly TroupeEnVue[], en
 }
 
 /** Ce que rend une récolte (`TravailDuLieu.recolte`) de `journees` journées : son fret, ou le ravitaillement que vaut une équipe de `bras` hommes. */
-const recolteEnVue = (s: Partie, { fret, ravitaillement = 0 }: NonNullable<TravailDuLieu['recolte']>, journees: number) => (fret
+const recolteEnVue = (s: Partie, { cargo: fret, ravitaillement = 0 }: NonNullable<TravailDuLieu['recolte']>, journees: number) => (fret
   ? { sorte: 'fret' as const, enc: fret.enc, nom: refLabel('cargoes', fret.cargo, undefined, s.catalogue) }
   : { sorte: 'ravitaillement' as const, n: ravitaillement, bras: Math.ceil(journees / joursParSemaine(catalogueDu(s))) });
 

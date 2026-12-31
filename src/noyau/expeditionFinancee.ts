@@ -16,6 +16,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { butsDe } from './profilsDeCompagnie';
+import { acheteurDesPrises, valeurDesPrises } from './merchantFlow';
 import type { MotifDeLIA } from './tourDeCampagne/etat';
 import { ordreDeLIA } from './tourDeCampagne/forces';
 import { designeLeLieu, lieuDuGroupe } from './worldMap';
@@ -66,26 +67,32 @@ export function confierLaMise(get: Get, set: Set, mise: number): SuiviDExpeditio
   return { compagnie, avant };
 }
 
-/** La compagnie `id` rentre de son expédition : la mise qui l'a financée se solde au prochain intermède. */
-export const noterLeRetour = (set: Set, id: IdDeCompagnie): void =>
-  set((s) => (s.pendingOrders.some((o) => o.genre === 'expedition' && o.suivi?.compagnie.id === id)
-    ? { pendingOrders: s.pendingOrders.map((o) => (o.genre === 'expedition' && o.suivi?.compagnie.id === id ? { ...o, suivi: { ...o.suivi, rentree: true as const } } : o)) }
-    : {}));
-
-/** L'expédition suivie `suivi` se solde-t-elle : sa compagnie perdue, rentrée, ou qui a renoncé. PUR. */
-export function estASolder(s: Jeu, { compagnie, rentree }: SuiviDExpedition): boolean {
-  const c = compagnieParId(s, compagnie.id);
-  return !c || !!rentree || !(c.pilotage?.expedition || c.pilotage?.motif?.but === 'explorer');
+/** La compagnie `id` rentre de son expédition : ses trouvailles à vendre (`valeurDesPrises`) sont dues à qui l'a financée. */
+export function noterLeRetour(get: Get, set: Set, id: IdDeCompagnie): void {
+  if (!get().pendingOrders.some((o) => o.genre === 'expedition' && o.suivi?.compagnie.id === id)) return;
+  const trouvailles = valeurDesPrises(get(), id);
+  set((s) => ({ pendingOrders: s.pendingOrders.map((o) => (o.genre === 'expedition' && o.suivi?.compagnie.id === id ? { ...o, suivi: { ...o.suivi, trouvailles } } : o)) }));
 }
 
-/** Solde la mise `mise` de `hero` : la compagnie lui rend ce que sa bourse a gagné depuis (`SuiviDExpedition.avant`), jusqu'à
- *  `expedition-suivie` fois la mise ; perdue, rien. Rend les lignes du journal. Lustria 88 l.80-87 ; MyEdO/game#7026 */
+/** L'expédition suivie `suivi` se solde-t-elle : sa compagnie perdue, qui a renoncé, ou rentrée, de quoi payer ses trouvailles en bourse ou plus rien à vendre où elle est. PUR. */
+export function estASolder(s: Jeu & CatalogueDeLaPartie, { compagnie, trouvailles }: SuiviDExpedition): boolean {
+  const c = compagnieParId(s, compagnie.id);
+  if (!c) return true;
+  if (trouvailles === undefined) return !(c.pilotage?.expedition || c.pilotage?.motif?.but === 'explorer');
+  return toBrass(bourseDeLaCompagnie(s, c.id)) >= trouvailles || !c.position || !acheteurDesPrises(s, c.id, c.position.lieu);
+}
+
+/** Solde la mise `mise` de `hero`, payée de la bourse de la compagnie : rentrée, la valeur de ses trouvailles, jusqu'à `expedition-suivie` fois la mise ;
+ *  a-t-elle renoncé, ce qu'il reste de la mise ; perdue, rien. Rend les lignes du journal. Lustria 88 l.80-87 ; MyEdO/game#7026 */
 export function solderLExpedition(get: Get, set: Set, hero: Combatant, { mise, suivi }: { mise: number; suivi: SuiviDExpedition }): EntreeDuJournal[] {
-  const { compagnie, avant, rentree } = suivi;
+  const { compagnie, avant, trouvailles } = suivi;
   const c = compagnieParId(get(), compagnie.id);
   const dit = (cle: 'perdue' | 'rien' | 'part' | 'renonce' | 'renonceSansRien') => entreeDeNarration(dire(`tour.journal.expeditionFinancee.${cle}`, { compagnie: compagnie.nom }));
   if (!c) return [dit('perdue')];
-  const part = Math.max(0, Math.min(toBrass(bourseDeLaCompagnie(get(), c.id)) - avant, regle('expedition-suivie', catalogueDu(get())) * enBrass(mise)));
+  const bourse = toBrass(bourseDeLaCompagnie(get(), c.id));
+  const rentree = trouvailles !== undefined;
+  const du = rentree ? Math.min(trouvailles, regle('expedition-suivie', catalogueDu(get())) * enBrass(mise)) : Math.min(bourse - avant, enBrass(mise));
+  const part = Math.max(0, Math.min(du, bourse));
   if (!part || !payerUnHerosDeLaCompagnie(get, set, c.id, hero.id, fromBrass(part), 'service')) return [dit(rentree ? 'rien' : 'renonceSansRien')];
   return [dit(rentree ? 'part' : 'renonce'), ...faitsDuMouvement(get(), { [hero.id]: fromBrass(part) }, 1, sourceDuLot({ label: t('tour.journal.expeditionFinancee.source') }))];
 }

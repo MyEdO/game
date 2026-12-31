@@ -4,16 +4,20 @@
  * fonde une neuve. Valeurs maison. MyEdO/game#7026
  */
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import type { Applique } from '../engine/faits';
 import { constaterDeces } from '../engine/fortune';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
+import { deLaCompagnie } from './accords';
 import { laisserLeGroupe, vuDeLaBande } from './bandesDeJoueurs';
 import { touchActors } from './combatOrParty';
 import { avecLaCompagnie, avecLaPosition, compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import type { RemplacantEngage } from './creation/engagement';
 import type { IdDeCompagnie } from './designations';
+import { memePartie } from '../engine/accords';
+import { memeTenant } from '../engine/factions';
 import { solderCeQuiSEnVa } from './effets/effets';
 import type { Compagnie, Jeu } from './etat';
 import { quitterLeTrajet } from './finDuTrajet';
@@ -29,8 +33,8 @@ import { avecLeTour } from './tourDeCampagne/journal';
 
 /** La compagnie du groupe tient-elle de quoi être reprise : un lieu, un établissement ou un accord. PUR. */
 const tientDeQuoiReprendre = (s: Jeu): boolean => {
-  const sienne = (x: object | null | undefined): boolean => !!x && 'compagnie' in x && (x.compagnie as { id: string }).id === s.compagnieDuGroupe;
-  return Object.values(s.tenants).some(sienne) || s.accords.some(({ entre }) => entre.some(sienne));
+  const groupe = deLaCompagnie(s.compagnieDuGroupe);
+  return Object.values(s.tenants).some((x) => !!x && memeTenant(x, groupe)) || s.accords.some(({ entre }) => entre.some((p) => memePartie(p, groupe)));
 };
 
 /** Pourquoi nul ne prend la suite du groupe, en reprenant ce qu'il tenait (`reprendre`) ou non ; `null` : un autre la prend. PUR. */
@@ -43,7 +47,7 @@ export function refusDePrendreLaSuite(s: Jeu, reprendre: boolean): RaisonDuRefus
 const horsDeToutEcran = (s: Jeu): Jeu => ({ ...s, ...clesNeuves(s.gameTime), net: s.net, screen: s.screen });
 
 /** Ce qui change de `avant` à `apres`, qui garde ses clés réservées. PUR. */
-const changeDe = (avant: Jeu, apres: Jeu): PatchDeFlux => Object.fromEntries((Object.keys(apres) as (keyof Jeu)[]).filter((cle) => apres[cle] !== avant[cle]).map((cle) => [cle, apres[cle]])) as PatchDeFlux;
+const changeDe = (avant: Jeu, apres: Jeu): PatchDeFlux => tableTotale((Object.keys(apres) as (keyof Jeu)[]).filter((cle) => apres[cle] !== avant[cle]), (cle) => apres[cle]) as PatchDeFlux;
 
 /** Ce que les `partis` ont posé dans un lieu que tient leur compagnie `c`, et ce qui est rangé dedans, chacun à qui il était. PUR. */
 function laisseSurPlace(s: Jeu, c: Compagnie, partis: readonly Combatant[]): { possession: Possession; de: Combatant }[] {

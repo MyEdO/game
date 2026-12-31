@@ -542,7 +542,7 @@
         "croissance": {
           "id": "colonie"
         },
-        "fret": {
+        "cargo": {
           "cargo": {
             "id": "bois-mer"
           },

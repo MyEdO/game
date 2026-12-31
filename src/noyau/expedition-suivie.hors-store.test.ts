@@ -1,6 +1,6 @@
 /**
  * UNE EXPÉDITION FINANCÉE ET SUIVIE (`expedition-suivie`, MyEdO/game#7026) : la mise va à une compagnie qui accueille et part pour un
- * site, elle attend son retour, puis la compagnie rend ce que sa bourse a gagné, jusqu'à dix fois la mise ; perdue, rien.
+ * site, elle attend son retour, puis la compagnie rend ce qu’elle a gagné, trouvailles comprises, jusqu'à dix fois la mise ; perdue, rien.
  * Sans compagnie qui en cherche ou sans la règle, l'issue se tire sur la table du livre. Lustria 88 l.70-87
  */
 import { describe, expect, it } from 'vitest';
@@ -25,6 +25,7 @@ import { COMPTOIR, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 
 const TABLE = 'expedition-financee-de-test';
+const TROUVAILLE = 'trouvaille-de-test';
 
 /** Le banc de la colonie où `colon` a déjà financé la compagnie `ia` de 5 couronnes, pilotée au motif `explorer`. */
 function finance(): Banc {
@@ -50,18 +51,20 @@ function periode(b: Banc): { gagne: number; tiree: boolean } {
 }
 
 describe('Le solde d’une compagnie financée (Lustria 88 l.80-87 ; MyEdO/game#7026)', () => {
-  it('attend tant que la compagnie est en route, puis elle rend son gain, jusqu’à dix fois la mise', () => {
-    const rendu = (gain: number) => {
+  it('attend tant que la compagnie est en route ; rentrée, elle rend ses trouvailles, jusqu’à dix fois la mise ; si elle renonce, ce qu’il en reste', () => {
+    const rendu = (gain: number, trouvailles?: number) => {
       const b = finance();
       expect(periode(b), 'en route').toEqual({ gagne: 0, tiree: false });
       compagnie(b, ({ pilotage, ...c }) => {
         const { motif: _, ...reste } = pilotage!;
         return { ...c, pilotage: reste, reserve: c.reserve.map((r) => ({ ...r, heros: withBourseMoney(r.heros, fromBrass(480 + gain), idsDeTest, b.getState().catalogue) })) };
       });
+      b.setState((s) => ({ pendingOrders: s.pendingOrders.map((o) => ({ ...o, suivi: { ...(o as { suivi: object }).suivi, ...(trouvailles !== undefined && { trouvailles }) } }) as typeof o) }));
       const r = periode(b);
       return [r.gagne, r.tiree, bourseDeLIA(b) - 480, b.getState().pendingOrders.length];
     };
-    expect([rendu(-200), rendu(0), rendu(300), rendu(3000), rendu(20000)]).toEqual([[0, false, -200, 0], [0, false, 0, 0], [300, false, 0, 0], [3000, false, 0, 0], [12000, false, 8000, 0]]);
+    expect([rendu(-200), rendu(0), rendu(300), rendu(3000)], 'renonce').toEqual([[0, false, -200, 0], [0, false, 0, 0], [300, false, 0, 0], [1200, false, 1800, 0]]);
+    expect([rendu(0, 0), rendu(300, 400), rendu(20000, 15000), rendu(0, 900)], 'rentrée').toEqual([[0, false, 0, 0], [400, false, -100, 0], [12000, false, 8000, 0], [480, false, -480, 0]]);
   });
 
   it('perdue, elle ne rend rien, et la table du livre ne se tire pas', () => {
@@ -75,6 +78,8 @@ describe('Financer une compagnie du monde (Lustria 88 l.76-78 ; MyEdO/game#7026)
   poserLeBancDeLExpedition({ 'tables.json': [{
     id: TABLE, type: 'tables', kind: 'tiree', label: 'Expédition de test', source: { book: 'lustria', page: 217 }, die: { n: 1, sides: 100 },
     entries: [{ id: 'rien', min: 1, max: 100, label: 'Rien', ops: [] }],
+  }], 'trappings.json': [{
+    type: 'trappings', id: TROUVAILLE, label: 'Trouvaille de test', category: 'outils', enc: 0, availability: null, price: { gold: 2, silver: 0, brass: 0 }, valeurDeRevente: true, source: { book: 'lustria', page: 1 },
   }], 'activities.json': [{
     type: 'activities', id: TABLE, label: 'Financement de test', contexts: ['interlude'], source: { book: 'lustria', page: 217 }, temps: { activites: 1 },
     flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'financerUneExpedition', table: { id: TABLE }, bornes: { min: 1, max: 20 } }] } },
@@ -121,14 +126,32 @@ describe('Financer une compagnie du monde (Lustria 88 l.76-78 ; MyEdO/game#7026)
     });
   });
 
+  it('rentrée là où nul n’achète ses trouvailles, elle en paie la valeur de sa bourse', () => {
+    cherche(jeuQui(), SUIVIE, (o, c) => {
+      o.partie.etat().recruterLeHeros(engage('r1'));
+      const effet = (e: object) => expect(o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: e } } as never).issue).toBe('appliquee');
+      effet({ type: 'ops', on: 'heros', heroId: 'd1', ops: [{ op: 'money', montant: { brass: 2400 } }] });
+      const avant = toBrass(bourseDeLaCompagnie(o.partie.etat(), c));
+      effet({ type: 'ops', on: 'heros', heroId: 'd1', ops: [{ op: 'giveTrapping', objet: { id: TROUVAILLE } }] });
+      const p = rouverte(o, jeuQui(), (data) => ({ ...data, pendingOrders: [{ genre: 'expedition', heroId: 'r1', table: TABLE, mise: 5, suivi: { compagnie: { id: c, nom: 'Défricheurs' }, avant, trouvailles: 480 } }] }));
+      const or = () => toBrass(bourseOf(effectifDeLaCompagnie(p.partie.etat(), p.partie.etat().compagnieDuGroupe)[0]));
+      const mien = or();
+      p.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', semaines: 1 }]) });
+      draineCascade(p.partie.etat, 60, poseSansEffet);
+      const s = p.partie.etat();
+      expect([or() - mien, toBrass(bourseDeLaCompagnie(s, c)) - avant, s.pendingOrders]).toEqual([480, -480, []]);
+      return p;
+    });
+  });
+
   it('partie ou au site, sa mise attend ; rentrée à son comptoir, sauvegarde comprise, elle se solde', () => {
     cherche(jeuQui(), SUIVIE, (o, c) => {
       const p = rouverte(o, jeuQui(), (data) => ({ ...data, pendingOrders: [{ genre: 'expedition', heroId: 'r1', table: TABLE, mise: 5, suivi: { compagnie: { id: c, nom: 'Défricheurs' }, avant: 0 } }] }));
-      const rentree = () => p.partie.etat().pendingOrders.map((x) => x.genre === 'expedition' && x.suivi?.rentree === true);
+      const rentree = () => p.partie.etat().pendingOrders.map((x) => x.genre === 'expedition' && x.suivi?.trouvailles);
       for (let n = 0; n < 4 && !leFait(p, 'expedition-partie').length; n++) resoudreLeTour(p);
-      expect([leFait(p, 'expedition-partie').length, rentree()]).toEqual([1, [false]]);
+      expect([leFait(p, 'expedition-partie').length, rentree()]).toEqual([1, [undefined]]);
       for (let n = 0; n < 4 && !leFait(p, 'expedition-rentree').length; n++) resoudreLeTour(p);
-      expect([leFait(p, 'expedition-rentree').length, rentree()]).toEqual([1, [true]]);
+      expect([leFait(p, 'expedition-rentree').length, rentree()]).toEqual([1, [0]]);
       return p;
     });
   }, 60_000);

@@ -50,6 +50,7 @@ import {
   refusDeLaBoutique,
 } from './merchantFlow';
 import { snapshotSave } from './persistance/save';
+import { estASolder } from './expeditionFinancee';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './effets/effets';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -436,6 +437,16 @@ describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
     expect(acheteurDesPrises(g(), B, X)).toEqual({ etal: expect.objectContaining({ id: ECHOPPE }), aContrepartie: true, lots: [{ uid: 'butin', heroId: 'b1' }] });
     for (const id of ['c1', 'c2']) argent(id, 0);
     expect(acheteurDesPrises(g(), B, X)).toBeUndefined();
+  });
+
+  it('rentrée d’une expédition financée, elle ne la solde qu’une fois ses trouvailles vendues, ou quand personne ne les achète (MyEdO/game#7026)', () => {
+    const { B, C } = ouvrir();
+    tenir({ compagnie: { id: C } });
+    argent('b1', 0);
+    const suivi = (trouvailles: number) => ({ compagnie: { id: B, nom: 'B' }, avant: 0, trouvailles });
+    expect([estASolder(g(), suivi(0)), estASolder(g(), suivi(1))]).toEqual([true, false]);
+    for (const id of ['c1', 'c2']) argent(id, 0);
+    expect(estASolder(g(), suivi(1))).toBe(true);
   });
 
   it('une contrepartie prend les prises par gain décroissant que sa cotisation paie, la trop chère sautée ; la vente les passe à un membre de l’acheteuse, or de la partie inchangé (MyEdO/game#7129)', () => {

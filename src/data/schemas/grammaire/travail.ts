@@ -7,15 +7,15 @@ import { ref } from './ref';
 import { idDIconeSchema } from './valeurs/enums';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
 
-/** Ce qu'un travail rapporte au lieu de cette croissance : le fret `fret` au bout de ses journées, qui recommencent, ou le ravitaillement `ravitaillement` tant qu'une
+/** Ce qu'un travail rapporte au lieu de cette croissance : le fret `cargo` au bout de ses journées, qui recommencent, ou le ravitaillement `ravitaillement` tant qu'une
  *  équipe y fait ses journées chaque semaine (`src/noyau/recoltes.ts`). Lustria 86 l.30 ; Lustria 88 l.19 */
 const recolteSchema = nommerChamps(z.strictObject({
   croissance: ref('croissance'),
-  fret: lotDeCargaisonSchema.optional(),
+  cargo: lotDeCargaisonSchema.optional(),
   ravitaillement: z.int().positive().optional(),
-}).refine((r) => (r.fret === undefined) !== (r.ravitaillement === undefined), { message: 'une récolte rapporte `fret` ou `ravitaillement`, exactement un des deux.' }), {
+}).refine((r) => (r.cargo === undefined) !== (r.ravitaillement === undefined), { message: 'une récolte rapporte `cargo` ou `ravitaillement`, exactement un des deux.' }), {
   croissance: { label: 'croissance du lieu' },
-  fret: { label: 'fret' },
+  cargo: { label: 'fret' },
   ravitaillement: { label: 'ravitaillement' },
 });
 

@@ -10108,7 +10108,7 @@
                  "kind": "effet",
                  "effet": {
                   "type": "journal",
-                  "desc": "Les gens d’Aldegonde ont quitté le port de la Concession. Il est de nouveau à vous."
+                  "desc": "La location du port est finie. Les gens d’Aldegonde ont quitté la Concession."
                  }
                 }
                }
@@ -10249,7 +10249,7 @@
                  "kind": "effet",
                  "effet": {
                   "type": "journal",
-                  "desc": "Les gens d’Aldegonde ont quitté le port de la Concession. Il est de nouveau à vous."
+                  "desc": "La location du port est finie. Les gens d’Aldegonde ont quitté la Concession."
                  }
                 }
                }
@@ -125924,7 +125924,7 @@
           },
           "payeur": "groupe"
          },
-         "note": "Le lieu sera à vous, avec ses habitants et tout ce qui y est bâti",
+         "note": "Le lieu sera à vous, avec ses habitants et ses bâtiments. Si le port est loué, il le reste jusqu’au bout de la location",
          "flow": {
           "kind": "sequence",
           "etapes": [
