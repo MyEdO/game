@@ -47,7 +47,7 @@ const specsDe = (type: TypeEntite, id: string) => SPECS.get(`${espaceDe(type)}#[
 const cheminLu = (chemin: readonly (string | number)[]) => chemin.map((c) => (typeof c === 'number' ? '[]' : c)).join('.');
 
 /** Le nom du champ qui porte `p`, son tableau compris. */
-const nomDuChamp = (p: PointDeDonnee) => String(p.chemin.findLast((c) => typeof c === 'string'));
+const nomDuChamp = (p: PointDeDonnee) => String(p.chemin.filter((c) => typeof c === 'string').pop());
 
 /** `p` n'est lu que par des chaînes sans déclaration de cible. */
 const estChaineLibre = ({ noeuds }: PointDeDonnee) =>
@@ -58,7 +58,7 @@ function fantome(donnee: unknown, chemin: readonly (string | number)[], seule: b
   const lu = seule ? [0, ...chemin.slice(1)] : chemin;
   const copie = structuredClone(seule ? [(donnee as readonly unknown[])[chemin[0] as number]] : donnee) as Record<string | number, unknown>;
   const porteur = lu.slice(0, -1).reduce<Record<string | number, unknown>>((o, c) => o[c] as Record<string | number, unknown>, copie);
-  porteur[lu.at(-1)!] = FANTOME;
+  porteur[lu[lu.length - 1]!] = FANTOME;
   return copie;
 }
 

@@ -139,12 +139,12 @@ test('commit-msg, dépôt réel : une base ILLISIBLE (`rev-parse` et `hash-objec
 // Stock nominatif qui grandit : la règle vit dans `scripts/guards/lib/stocksNominatifs.mjs`, mais
 // c'est la PORTE qui lui apporte l'index du dépôt cible et le message — ce câblage-là se teste ici.
 test('commit-msg, dépôt réel : un stock nominatif qui GRANDIT dans l\'index est refusé, sauf CLIQUET au message', () => {
-  const { racine: repo, depot } = depotDeChantier({ fichiers: { 'src/state/exemptions.test.ts': 'export const STOCK = [\n]\n' }, message: 'socle' })
+  const { racine: repo, depot } = depotDeChantier({ fichiers: { 'src/state/exemptions.test.ts': '[]\n' }, message: 'socle' })
   try {
     const git = gitDe(repo)
     const stock = join(repo, 'src', 'state', 'exemptions.test.ts')
 
-    writeFileSync(stock, ["export const STOCK = [", "  'src/noyau/combat/registre.ts',", "  'src/ui/RollShell.tsx',", ']', ''].join('\n'), 'utf8')
+    writeFileSync(stock, '[\n  "src/noyau/combat/registre.ts",\n  "src/ui/RollShell.tsx"\n]\n', 'utf8')
     git('add', 'src/state/exemptions.test.ts')
 
     const refus = decisionOf('feat: deux exemptions de plus (refs #1806)', repo)
@@ -165,14 +165,14 @@ test('commit-msg, dépôt réel : un stock nominatif qui GRANDIT dans l\'index e
 })
 
 test('commit-msg, dépôt réel : un stock SOUS LA PORTE `comptes:plage` qui GRANDIT est refusé MÊME sous un `CLIQUET:` au compte exact (#2705)', () => {
-  const porteur = 'scripts/guards/lib/structuresStock.mjs'
-  const { racine: repo, depot } = depotDeChantier({ fichiers: { [porteur]: 'export const STOCK = [\n]\n' }, message: 'socle' })
+  const porteur = 'scripts/raw/source-format-stock.json'
+  const { racine: repo, depot } = depotDeChantier({ fichiers: { [porteur]: '[]\n' }, message: 'socle' })
   try {
-    writeFileSync(join(repo, porteur), ["export const STOCK = [", "  'src/noyau/combat/registre.ts',", "  'src/ui/RollShell.tsx',", ']', ''].join('\n'), 'utf8')
+    writeFileSync(join(repo, porteur), '[\n  "src/noyau/combat/registre.ts",\n  "src/ui/RollShell.tsx"\n]\n', 'utf8')
     gitDe(repo)('add', porteur)
     const refus = decisionOf(`feat: deux sites (refs #1806)\n\nCLIQUET: ${porteur} +2 — deux sites mesurés ce jour, compte exact au message`, repo)
     assert.equal(refus?.decision, 'deny', 'un CLIQUET n’admet aucune croissance sous la porte des comptes')
-    assert.match(refus.reason, /STOCK SOUS LA PORTE `comptes:plage` qui NAÎT ou GRANDIT : scripts\/guards\/lib\/structuresStock\.mjs : \+2/)
+    assert.match(refus.reason, /STOCK SOUS LA PORTE `comptes:plage` qui NAÎT ou GRANDIT : scripts\/raw\/source-format-stock\.json : \+2/)
     assert.match(refus.reason, /Migrer vers la forme cible ; la porte comptes:plage refuse toute hausse, aucun `CLIQUET:` ne l'admet/)
   } finally {
     rmSync(depot, { recursive: true, force: true })

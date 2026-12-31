@@ -101,8 +101,7 @@
 //   · plusieurs entrées sur UNE ligne = SOUS-COMPTAGE (la ligne compte pour une), jamais une cécité :
 //     la croissance reste vue, son ampleur est minorée ;
 //   · une entrée dont aucun littéral ne nomme un fichier (id numérique, nom de symbole seul) est
-//     hors de vue : `structuresStock.mjs` porte 1088 membres directs de porteurs, 1049 nomment un
-//     fichier — 39 hors de vue (mesuré à `b55d69da7`) ;
+//     hors de vue ;
 //   · une entrée MULTILIGNE vit à la ligne de son PREMIER caractère : un diff qui n'ajoute que des
 //     lignes internes d'une entrée déjà là ne compte rien (angle mort latent aujourd'hui, que
 //     `scripts/hooks/ecrans-ui.json` deviendra le jour où une entrée y tiendra sur deux lignes) ;

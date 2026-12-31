@@ -150,7 +150,7 @@ test('#2948 commit : seuls les modules de la fermeture du détecteur et les faux
 })
 
 test('#2948 commit : les comptes refusent une mesure absente, ses erreurs et les faux positifs sans univers', () => {
-  const entree = { message: 'refs #2948', fichiers: ['scripts/docs/lib/structures-scan.mts'], disponible: () => true, baseDesComptes: () => ({ base: 'base', repli: null }), toucheLeDetecteur: () => true }
+  const entree = { message: 'refs #2948', fichiers: ['scripts/docs/lib/redeclarations.mts'], disponible: () => true, baseDesComptes: () => ({ base: 'base', repli: null }), toucheLeDetecteur: () => true }
   assert.deepEqual(evaluateComptesDuCommit({ ...entree, mesurer: () => ({ ok: false, texte: 'refus exact du canonique' }) }), { reason: 'refus exact du canonique' })
   const enRepli = { ...entree, baseDesComptes: () => ({ base: 'commune', repli: 'repli nommé' }) }
   assert.deepEqual(evaluateComptesDuCommit({ ...enRepli, mesurer: ({ base }) => ({ ok: false, texte: `refus contre ${base}` }) }), { reason: 'refus contre commune\n  repli nommé' })

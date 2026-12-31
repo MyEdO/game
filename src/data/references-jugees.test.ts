@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { catalogueDuDocument, defsDeDocument } from '../../scripts/docs/lib/slots-registre.mjs';
-import { lireDocuments } from '../../scripts/docs/lib/classement-des-valeurs.mjs';
+import { lireDocuments } from '../../scripts/docs/lib/documents-de-donnee.mjs';
 import { fileURLToPath } from 'node:url';
 import { idDe, specDe } from './schemas/grammaire/ref';
 import { referencesNonJugees, specsHorsCatalogue, type DocumentAJuger } from './referencesJugees.testkit';

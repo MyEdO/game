@@ -35,7 +35,9 @@ import { parseProject } from '../noyau/documentDeProjet';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import type { Scene } from '../noyau/monde/scene';
 import { fileURLToPath } from 'node:url';
-import { scanDuCorpus } from '../../scripts/docs/lib/structures-scan.mjs';
+import { lireDocuments } from '../../scripts/docs/lib/documents-de-donnee.mjs';
+import { entreesPartiellesEmbarquees } from '../../scripts/docs/lib/entrees-des-documents.mjs';
+import { defsDeDocument } from '../../scripts/docs/lib/slots-registre.mjs';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -43,9 +45,9 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const CAT = catalogueDuBanc();
 
-/** Entrées partielles embarquées du corpus des DEUX racines (`scanDuCorpus`), mesurées UNE fois. */
+/** Les entrées partielles que les documents embarquent. */
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
-const ENTREES_PARTIELLES = scanDuCorpus(RACINE).scan.entreesPartielles;
+const ENTREES_PARTIELLES = entreesPartiellesEmbarquees(lireDocuments(RACINE).brutParNom, defsDeDocument());
 
 /** Forme BRUTE d'une instance. Typage local : un `TraitInstance` porte `id` ; un OPTIONNEL COMPOSÉ
  *  (`OptionalEntry`, #174) porte `note` (et jamais `id`/`value` de premier niveau) → accès via ce shape. */
@@ -85,7 +87,7 @@ function* eachSceneInstance(): Generator<Row> {
 }
 
 /** ENTRÉES PARTIELLES de `creatures.json` embarquées ailleurs (`entreesPartiellesEmbarquees`,
- *  `scripts/docs/lib/structures-scan.mts`) — profils de presets de PNJ : mêmes `traits`/`optionals`
+ *  `scripts/docs/lib/entrees-des-documents.mts`) — profils de presets de PNJ : mêmes `traits`/`optionals`
  *  que le bestiaire dont elles sont le patch, même invariant. */
 function* eachEntreePartielle(): Generator<Row> {
   for (const [objet, fiche] of ENTREES_PARTIELLES) {

@@ -2,7 +2,6 @@
 // Consommée par `src/data/prose-inline-contrat.test.ts` (contrat bidirectionnel contre le stock
 // `PROSE_INLINE_TOLEREE` de `src/data/schemas/grammaire/prose-inline.ts`) et par le CLI
 // `scripts/source/mesurer-prose-inline.mjs` (table type/compte, avec laquelle le stock se peuple).
-// Patron mesure-en-lib du dépôt (`structures-scan.mts`, `folioIntegrity.mjs`).
 //
 // MASQUE, mot à mot : « nœud portant un `desc` chaîne non vide dont la source EFFECTIVE — son
 // `source.book` propre, sinon le `source.book` de l'ancêtre le plus proche qui en porte un —
@@ -12,7 +11,7 @@
 //
 // PÉRIMÈTRE — des racines de documents DONNÉES EN DESCRIPTEURS. Défaut de la mesure, le commun
 // (`RACINES_DU_COMMUN`) : `src/data/*.json` (non récursif, le motif de `RACINE_DES_DONNEES`,
-// `scripts/docs/lib/structures-scan.mts`) et son contenu (`CORPUS_DU_COMMUN`). Le greffon de prose transforme
+// `scripts/docs/lib/documents-de-donnee.mts`) et son contenu (`CORPUS_DU_COMMUN`). Le greffon de prose transforme
 // aussi les projets livrés (`RACINES_PROSE`, `PROJETS_LIVRES`).
 //
 // CLÉ — le `type` du DOCUMENT racine du fichier (`type` de la racine objet, ou de son premier

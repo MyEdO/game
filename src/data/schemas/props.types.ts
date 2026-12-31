@@ -329,8 +329,7 @@ export function aretesNonAppariees(polys: readonly (readonly Sommet3[])[]): { ar
 /** Place assise offerte par un prop : ancre du corps, cap du corps assis, et case d'ABORD (relative à
  *  l'ancre de l'empreinte) depuis laquelle on rejoint la place.
  *  `id` : `place-<rang>`, SANS CÔTÉ (#1680 ligne 16). Le préfixe le tient hors des homonymes de
- *  l'index GLOBAL des ids authorés (`scripts/docs/lib/structures-scan.mts`, où un mot commun résoudrait
- *  depuis un autre dataset) ; le RANG, lui, est tout ce qu'une clé d'identité a le droit de porter — le
+ *  l'index global des ids, où un mot commun résoudrait depuis un autre dataset ; le RANG, lui, est tout ce qu'une clé d'identité a le droit de porter — le
  *  côté vit dans `anchor`/`facing`/`approach`, qui TOURNENT avec le cap de l'instance quand l'id, lui,
  *  ne tourne pas. Un id cardinal (`place-nord`) mentait dès que le repère bougeait. Il reste keyé sous
  *  son meuble dans `Scene.seatAssignments` (`propId → slotId`) : deux meubles peuvent porter `place-1`.

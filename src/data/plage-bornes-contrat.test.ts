@@ -52,7 +52,7 @@ import {
 } from './index';
 
 const EN_JSON = { filtre: (rel: string) => rel.endsWith('.json') };
-/** Le texte de chaque document JSON des DEUX racines de donnée du projet, comme le scan des structures (`scripts/docs/lib/structures-scan.mts`) :
+/** Le texte de chaque document JSON des deux racines de donnée :
  *  une graphie de bornes qui n'apparaîtrait que dans un document de SCÈNE échapperait sinon à la mesure.
  *  Mesuré 2026-08-31 : `src/scenes` (4 documents de projet) porte 0 paire de bornes, 0 borne haute
  *  seule, 0 `rand` — la sonde y verrouille donc une population VIDE, et c'est ce qu'on veut tenir. */

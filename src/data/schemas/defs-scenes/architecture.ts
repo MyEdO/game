@@ -43,7 +43,7 @@ export const facadeFeatureSchema = nommerChamps(z.strictObject({
   edge: architectureEdgeRefSchema,
   offset: z.number().optional(),
   width: z.number().optional(),
-  appearance: z.union([idDe('structureAppearance'), idDe('prop')], {
+  appearance: z.union([idDe('structureAppearance', undefined, { nue: true }), idDe('prop', undefined, { nue: true })], {
     error: (iss) => `apparence « ${String(iss.input)} » inconnue : ni apparence de structure (structureAppearance.json), ni décor (props.json).`,
   }).optional(),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, width: { label: "largeur" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
@@ -52,7 +52,7 @@ export const facadeSectionSchema = nommerChamps(z.strictObject({
   id: z.string(),
   z: z.number(),
   edges: z.array(architectureEdgeRefSchema),
-  appearance: z.union([idDe('facade'), idDe('structureAppearance')], {
+  appearance: z.union([idDe('facade', undefined, { nue: true }), idDe('structureAppearance', undefined, { nue: true })], {
     error: (iss) => `apparence « ${String(iss.input)} » inconnue : ni façade composée, ni apparence de structure (structureAppearance.json).`,
   }),
   roomZoneIds: refs(PIECES_DE_LA_SCENE).optional(),

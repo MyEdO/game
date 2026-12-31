@@ -62,7 +62,7 @@ const VUES_A_POOL = {
   imparfaiteRows: { fichier: 'miscast.json', a: (id, cat) => cat['miscast.json'].some((table) => table.entries.some((r) => r.id === id)) },
 } as const satisfies Partial<Record<CleCodex, { fichier: keyof Catalogue; a: (id: string, cat: Catalogue) => boolean }>>;
 
-const estVueAPool = (categorie: string): categorie is keyof typeof VUES_A_POOL => Object.hasOwn(VUES_A_POOL, categorie);
+const estVueAPool = (categorie: string): categorie is keyof typeof VUES_A_POOL => categorie in VUES_A_POOL;
 
 /** Fichiers à TABLES TIRÉES dont CHAQUE catégorie Codex (`DATASET_DE_LA_CATEGORIE`) est un pool d'entrées : le nom
  *  est lié par le type au `file` de son def (#3923). */
