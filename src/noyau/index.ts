@@ -415,7 +415,8 @@ export { type CodexItem, type CodexRow } from './codex/fiche';
 export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
-export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
+export { FACADE_DEFS } from './monde/facades/_registry.generated';
+export { apparencesDeLOuverture } from './monde/facades';
 
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';

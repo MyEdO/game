@@ -24,6 +24,7 @@ import type { SeatAssignments } from './monde/seating';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { flowFromEffects } from './monde/flow';
 import { base, CAT, msgs, source } from './validateScene.testkit';
 import { emptyScene } from './monde/sceneNeuve';
 
@@ -118,6 +119,20 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
   it('POI vers un type du catalogue que le lieu n’offre pas → erreur, le POI nommé par son id faute de service', () => {
     const w = validateScene([base()], wm([{ id: 'poi-1', pos: { x: 1, y: 1 }, service: { id: 'temple' } }]), undefined, CAT);
     expect(msgs(w.filter((x) => x.level === 'error'))).toEqual(['POI « temple » → service absent du lieu « temple »']);
+  });
+
+  it('une réponse prend l’offre d’un établissement de la carte : absente, un avis ; l’établissement absent, une erreur', () => {
+    const id = etablissementDeTest('auberge');
+    const carte = wm([], [{ id, kind: { id: 'auberge' }, offres: [{ id: 'dormir', label: 'Dormir', flow: flowFromEffects([]), temps: { minutes: 0 } }] }]);
+    const dite = (etablissement: typeof id, offre: string): Scene => ({
+      ...base(),
+      dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [{ id: 'c', label: 'Prendre', offre: { etablissement: { id: etablissement }, offre } }] }] }],
+    });
+    const avis = (etablissement: typeof id, offre: string) =>
+      validateScene([dite(etablissement, offre)], carte, undefined, CAT).filter((w) => w.message.includes('la réponse « Prendre »')).map((w) => [w.level, w.message]);
+    expect(avis(id, 'dormir')).toEqual([]);
+    expect(avis(id, 'absente')).toEqual([['warn', `Dialogue « d » → la réponse « Prendre » prend une offre absente « absente » de l’établissement « ${id} »`]]);
+    expect(avis(etablissementDeTest('nulle-part'), 'dormir')).toEqual([['error', 'Dialogue « d » → la réponse « Prendre » s’adresse à un établissement inexistant « nulle-part »']]);
   });
 
   it('deux établissements du même id dans un lieu → erreur du SCHÉMA', () => {

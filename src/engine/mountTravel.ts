@@ -15,7 +15,7 @@ import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { interditsDesSequelles, sequellesDeLaBete, type BeteAuxSequelles } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Id } from '../data/schemas/grammaire/ref';
 
@@ -35,10 +35,6 @@ const montureParCreature = memoParIdentite((cat: Catalogue) =>
   new Map<string, MountProfile>(collectionDuCatalogue('montures', cat).flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
 );
 
-/** Le profil de voyage de la monture `id`. */
-export function mountProfileById(id: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
-  return entreeDe('montures', id, cat);
-}
 /** Le profil de voyage de la monture que fournit la créature `creatureId`. */
 export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
   return montureParCreature(cat).get(creatureId);

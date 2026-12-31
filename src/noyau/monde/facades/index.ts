@@ -5,11 +5,9 @@
  */
 import type { FacadeFeature, Scene, WallSeg } from '../scene';
 import { memoByRef } from '../sceneMemo';
+import { FACADE_DEFS } from './_registry.generated';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { facade as aubergeRelaisImperiale } from './defs/auberge-relais-imperiale';
-import { facade as forge } from './defs/forge';
-import { facade as chapelle } from './defs/chapelle';
 
 export interface FacadeFeatureViz {
   prop: string;
@@ -27,19 +25,13 @@ export interface FacadeFeatureViz {
 
 export interface FacadeAppearanceDef {
   id: string;
+  label: string;
   wallAppearance: string;
   wallFeatures: Partial<Record<FacadeFeature['kind'], string>>;
   features: Partial<Record<FacadeFeature['kind'], FacadeFeatureViz>>;
 }
 
-const DEFINITIONS: readonly FacadeAppearanceDef[] = [aubergeRelaisImperiale, forge, chapelle];
-const BY_ID: ReadonlyMap<string, FacadeAppearanceDef> = new Map(
-  DEFINITIONS.map((definition) => [definition.id, definition]),
-);
-
-/** ids posables au clic (picker de `FacadeSection.appearance`, éditeur — #841 FU-C) : pas de `label`
- *  propre à ce catalogue (id technique de préset), affiché tel quel. */
-export const FACADE_APPEARANCE_IDS: readonly string[] = DEFINITIONS.map((definition) => definition.id);
+const BY_ID: ReadonlyMap<string, FacadeAppearanceDef> = new Map(FACADE_DEFS.map((definition) => [definition.id, definition]));
 
 /**
  * Kinds de feature rendus en DÉCOR ANCRÉ au bâtiment (recette volumique ou

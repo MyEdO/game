@@ -14,7 +14,6 @@ import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   attelageCharge,
   availableAllures,
-  mountProfileById,
   mouvementDeLAttelage,
   profilDeRoute,
   vitesseDeLAttelage,
@@ -249,7 +248,7 @@ export const attelageLoue = (betes: readonly Combatant[], cat: Catalogue): BeteD
 export function naitreLAttelageLoue(mode: TravelMode, cat: Catalogue): Combatant[] {
   const trait = vehicleTravel(mode, cat)?.draft;
   if (!trait) return [];
-  const ref = garanti(mountProfileById(trait.montureId, cat)?.creatureIds[0], trait.montureId, 'bête de trait');
+  const ref = garanti(entreeDe('montures', trait.id, cat)?.creatureIds[0], trait.id, 'bête de trait');
   return Array.from({ length: trait.count }, (_, i) => {
     const bete = spawnEnemy({ ref }, `attelage-${i + 1}`, undefined, sourceSansDe, undefined, cat);
     return { ...bete, camp: 'groupe' as const, label: trait.count > 1 ? t('attelage.beteNumerotee', { bete: dataLabel(bete.label), n: i + 1 }) : bete.label };

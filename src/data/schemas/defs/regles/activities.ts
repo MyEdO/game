@@ -142,7 +142,7 @@ const doc = document(
     voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     reussite: executeesDe().optional(),
     issues: z.array(outcomeBandSchema).optional(),
-    where: z.array(z.string()).optional(),
+    where: refs('location').optional(),
     minInvest: moneyPartialSchema.optional(),
     /** Activités que coûte cette Activité d'interlude ; absent : une. CRB 048 l.131 */
     endeavours: z.number().int().min(0).optional(),

@@ -7,7 +7,7 @@ import { nomDEntite, sceneNpc } from '../monde/sceneNpc';
 import { objetInstanciableDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
 import type { PlanDefectAt, PlanDefectFamily } from '../planDefects';
 import { sourceDeLaGraine } from '../rollSeam';
-import type { WorldMap } from '../worldMap';
+import { placeServices, type WorldMap } from '../worldMap';
 
 export interface Warning {
   level: 'error' | 'warn';
@@ -39,6 +39,8 @@ export interface ProjetValide {
   readonly sceneIds: ReadonlySet<string>;
   readonly presetDe: ReturnType<typeof presetDuNarratif>;
   readonly avis: Warning[];
+  /** Les offres de l'établissement `id` de la carte ; `undefined` s'il n'y est pas. */
+  offresDe(id: string): ReadonlySet<string> | undefined;
   /** Le personnage `id` de la scène `s`, à sa fiche. */
   pnj(s: Scene, id: string): Combatant | undefined;
   nomDe(e: SceneEntity): string;
@@ -46,7 +48,10 @@ export interface ProjetValide {
 
 export function projetValide(scenes: readonly Scene[], worldMap: WorldMap | null | undefined, narratif: NarratifBlock | undefined, cat: Catalogue): ProjetValide {
   const presetDe = presetDuNarratif(narratif), resolveTrapping = objetInstanciableDuNarratif(narratif, cat);
+  let offres: ReadonlyMap<string, ReadonlySet<string>> | undefined;
   return {
+    offresDe: (id) => (offres ??= new Map((worldMap?.places ?? []).flatMap((lieu) =>
+      placeServices(lieu, scenes.find((s) => s.id === lieu.scene.id), cat).map((e) => [e.id, new Set(e.offres.map((o) => o.id))] as const)))).get(id),
     scenes, worldMap, narratif, cat, presetDe, avis: [], sceneIds: new Set(scenes.map((s) => s.id)),
     pnj: (s, id) => sceneNpc(s, id, presetDe, sourceDeLaGraine, resolveTrapping, cat),
     nomDe: (e) => nomDEntite(e, presetDe, sourceDeLaGraine, cat) ?? e.id,

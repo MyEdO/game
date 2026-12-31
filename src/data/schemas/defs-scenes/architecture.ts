@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { rectDeCasesSchema } from '../grammaire/valeurs/plan';
 import { enumNomme } from '../grammaire/valeurs/enums';
 import { wallSideSchema } from '../grammaire/arete';
-import { type PorteeLocale, ref, refs } from '../grammaire/ref';
+import { idDe, type PorteeLocale, ref, refs } from '../grammaire/ref';
 import { penteDeToitSchema, typeDeBatimentSchema } from '../grammaire/bati';
 import { listeCle } from '../grammaire/collection-cle';
 import { PARTS_RELIEF } from '../materials.types';
@@ -43,14 +43,18 @@ export const facadeFeatureSchema = nommerChamps(z.strictObject({
   edge: architectureEdgeRefSchema,
   offset: z.number().optional(),
   width: z.number().optional(),
-  appearance: z.string().optional(),
+  appearance: z.union([idDe('structureAppearance'), idDe('prop')], {
+    error: (iss) => `apparence « ${String(iss.input)} » inconnue : ni apparence de structure (structureAppearance.json), ni décor (props.json).`,
+  }).optional(),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, width: { label: "largeur" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
 /** `FacadeSection` — pan de façade d'un étage. */
 export const facadeSectionSchema = nommerChamps(z.strictObject({
   id: z.string(),
   z: z.number(),
   edges: z.array(architectureEdgeRefSchema),
-  appearance: z.string(),
+  appearance: z.union([idDe('facade'), idDe('structureAppearance')], {
+    error: (iss) => `apparence « ${String(iss.input)} » inconnue : ni façade composée, ni apparence de structure (structureAppearance.json).`,
+  }),
   roomZoneIds: refs(PIECES_DE_LA_SCENE).optional(),
   features: listeCle(facadeFeatureSchema, 'id').optional(),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, edges: { label: "arêtes" }, appearance: { label: "apparence" , texte: { regime: "technique"} }, roomZoneIds: { label: "pièces" , texte: { regime: "technique"} }, features: { label: "détails" } });
