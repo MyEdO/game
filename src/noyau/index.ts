@@ -238,7 +238,7 @@ export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
-export { voiesDuTestAuChoix, voiesDuTestDeFlux } from '../engine/voiesDuTest';
+export { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 export { TIME_COST } from '../engine/timeCost';
 export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
 export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';
