@@ -1623,7 +1623,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Enfoncer une PORTE/objet à plusieurs (EDO Append. 2) : tout le groupe vivant frappe.
       const heroes = enfonceursDeLaPorte(env.get());
       if (!heroes.length) return;
-      env.get().enfoncerLaPorte({ label: e.label, doorBE: e.doorBE, doorB: e.doorB, heroIds: heroes, flag: e.flag });
+      env.get().enfoncerLaPorte({ label: e.label, doorBE: e.doorBE, doorB: e.doorB, rounds: e.rounds, heroIds: heroes, flag: e.flag });
     },
   },
 };

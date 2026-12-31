@@ -14,6 +14,8 @@ export interface PorteAEnfoncer {
   /** Son Bonus d'Endurance, et les Blessures qui lui restent. */
   doorBE: number;
   doorB: number;
+  /** Les Rounds qui restent pour la frapper, celui-ci compris ; absent : jusqu'à ce qu'elle cède. NDS 06 l.133 */
+  rounds?: number;
   /** Drapeau de scène posé quand elle cède. */
   flag?: string;
   /** Ce qui s'ouvre quand elle cède (`PorteurDeVerrous.cle`). */

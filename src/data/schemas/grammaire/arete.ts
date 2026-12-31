@@ -3,12 +3,13 @@
  * la scène (`defs-scenes/scene.ts › walls`) et l'aménagement des ponts d'un navire (`vehicles.json › amenagement`).
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
+import { metaDesChamps, nommerChamps } from './meta';
 import { idDe } from './ref';
 import { listeSansCle } from './liste-sans-cle';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';
 import { objetDonneSchema } from './valeurs/objets';
+import { cibleEtendueSchema } from './valeurs/plages';
 
 /** CANON de l'arête de mur — arête cardinale N/E, diagonales `\` (NO→SE) et `/` (NE→SO). Source
  *  UNIQUE de l'union : `noyau/monde/scene.ts` (`WallSide`) et `engine/types.ts` (`WallEdgeSide`) en
@@ -43,17 +44,19 @@ export const wallSecretSchema = nommerChamps(z.strictObject({
 }), { difficulty: { label: "difficulté"  }, face: { label: "face"  } });
 
 /** Un système de verrouillage d'une porte ou d'un contenant : `qualite`, sa ligne de la table des serrures (`serrures`,
- *  `regles.json`), que ne porte pas une corde ; `cle`, l'objet qui l'ouvre ; `magique`, hors de la portée d'un Sort qui
+ *  `regles.json`), que ne porte pas une corde ; `crochetage`, ce que le texte du lieu en chiffre lui-même ; `cle`, l'objet qui l'ouvre ; `magique`, hors de la portée d'un Sort qui
  *  n'ouvre que le non magique. LDB 09 l.170-176 ; LDB 42 l.179 ; LDB 47 l.265 */
 export const verrouSchema = nommerChamps(z.strictObject({
   genre: enumNomme({ serrure: 'Serrure', loquet: 'Loquet', corde: 'Corde' }),
   qualite: enumNomme({ loquet: 'Loquet', classique: 'Porte classique', securisee: 'Porte sécurisée', coffre: 'Coffre au trésor', blindee: 'Porte blindée' }).optional(),
+  crochetage: nommerChamps(z.strictObject({ difficulty: difficultySchema, ...cibleEtendueSchema.shape }), { difficulty: { label: 'difficulté' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) }).optional(),
   cle: objetDonneSchema.optional(),
   magique: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
   if (v.genre !== 'serrure' && v.cle) ctx.addIssue({ code: 'custom', path: ['cle'], message: `clé sur « ${v.genre} » : seule une serrure a une clé` });
+  if (v.genre === 'corde' && v.crochetage) ctx.addIssue({ code: 'custom', path: ['crochetage'], message: 'une corde ne se crochète pas : retirer `crochetage`' });
   if ((v.genre === 'corde') !== (v.qualite === undefined)) ctx.addIssue({ code: 'custom', path: ['qualite'], message: v.genre === 'corde' ? 'une corde ne se crochète pas : retirer `qualite`' : `« ${v.genre} » sans \`qualite\` : elle dit la Difficulté de son crochetage` });
-}), { genre: { label: "genre" }, qualite: { label: "qualité de la serrure" }, cle: { label: "clé" }, magique: { label: "magique" } });
+}), { genre: { label: "genre" }, qualite: { label: "qualité de la serrure" }, crochetage: { label: "crochetage", hint: "Absent : celui de sa qualité" }, cle: { label: "clé" }, magique: { label: "magique" } });
 
 /** Les systèmes de verrouillage que porte au plus une porte ou un contenant. */
 export const VERROUS_AU_PLUS = 4;

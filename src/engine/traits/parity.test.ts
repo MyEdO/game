@@ -151,7 +151,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['limicole', 'pas de terrain marécageux à pénalité de Mouvement'],
   ['increvable', 'recousue/ressuscitée post-combat — arbitrage MJ'],
   // Traits des Horreurs de Tzeentch (EDO) — flavor de statbloc sans système support, desc verbatim.
-  ['dedoublement', 'scission en 2 horreurs bleues à la mort/Critique — pas de spawn-on-death dans le moteur (MJ/auteur)'],
   ['feu-de-tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
   // Traits de créature EDO (Appendice 2) — desc verbatim, mécaniques complexes sans système support.
   ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
@@ -191,7 +190,7 @@ const DISPATCH = new Set<string>([
   // Océanide appelée par un Sort : le chant et le tour qu'il lui prend (HEPG 46 l.205-209).
   'chant-des-profondeurs', 'simple-chanteuse', 'chanteuse-guidee',
   'dresse-guerre', 'dresse-dompte', 'dresse-garde', 'dresse-divertir',
-  'corruption-mentale', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
+  'corruption-mentale', 'dedoublement', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
   // Bestiaire non officiel, forme d'`ethere` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
   'immunite-attaques-ordinaires',
   // ADE3 71 l.83 : `passive` = `gesteOffert`.

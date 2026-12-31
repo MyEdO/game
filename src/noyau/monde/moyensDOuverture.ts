@@ -20,8 +20,8 @@ export const MOYENS_D_OUVERTURE = {
 export type MoyenDOuverture = keyof typeof MOYENS_D_OUVERTURE;
 export const estMoyenDOuverture = (id: string): id is MoyenDOuverture => id in MOYENS_D_OUVERTURE;
 
-/** Le Test que sa qualité donne au verrou `v`, celui du loquet pour une corde. */
-export const serrureDe = (v: Verrou, cat: Catalogue): TestNomme => testDeRegle('serrures', v.qualite ?? 'loquet', cat);
+/** Le Test que sa qualité donne au verrou `v`, celui du loquet pour une corde, à ce que son `crochetage` en chiffre. NDS 06 l.119, l.135 */
+export const serrureDe = (v: Verrou, cat: Catalogue): TestNomme => ({ ...testDeRegle('serrures', v.qualite ?? 'loquet', cat), ...v.crochetage });
 
 /** Les premiers verrous mis de `p` qui se crochètent, une corde n'en étant pas un, et son Test. */
 export function aCrocheter(scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous, cat: Catalogue): { rang: number; test: TestNomme } | undefined {

@@ -287,8 +287,10 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
   label: z.string(),
   doorBE: z.number(),
   doorB: z.number(),
+  /** Les Rounds au-delà desquels l'objet qui tient encore n'est plus frappé. NDS 06 l.133 */
+  rounds: z.number().int().min(1).optional(),
   flag: z.string().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, rounds: { label: "Rounds accordés", hint: "Absent : jusqu’à ce qu’elle cède" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
 
 /** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : soit sur une `phase` de la
  *  journée (« passe à l'aube/…/nuit »), soit sur une heure précise (`hour`[`:minute`]) — jamais les

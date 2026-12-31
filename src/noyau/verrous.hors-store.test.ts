@@ -73,6 +73,7 @@ describe('le document', () => {
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'serrure' }] })).toEqual(['verrous.0.qualite']);
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde', qualite: 'loquet' }] })).toEqual(['verrous.0.qualite']);
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde' }] })).toEqual([]);
+    expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde', crochetage: { difficulty: 'complexe', drCible: 3 } }] })).toEqual(['verrous.0.crochetage']);
   });
   it('`WallSpec.verrous` compile en porte fermée ; ses clés de drapeau sont aux fabriques d’arête', () => {
     const s = buildScene({ id: 't', label: 't', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, verrous: [SERRURE] }] });
@@ -114,6 +115,16 @@ describe('la porte verrouillée', () => {
     expect(mis(g)).toBe(1);
     jouerLeRound(banc, 5);
     expect([mis(g), testEtendu(g())]).toEqual([0, null]);
+  });
+  it('son `crochetage` chiffré passe avant sa qualité', () => {
+    const cibles = (v: Verrou) => {
+      const { g } = devant(piece([v]), [heros([], true)]);
+      g().actionnerLaPorte(porteDe(g).id, 'crochetage');
+      const { drCible, target } = testEtendu(g())!;
+      return { drCible, target };
+    };
+    const base = cibles({ genre: 'serrure', qualite: 'classique' });
+    expect(cibles({ genre: 'serrure', qualite: 'classique', crochetage: { difficulty: 'complexe', drCible: 3 } })).toEqual({ drCible: 3, target: base.target - 10 });
   });
   it('les crochets improvisés ôtent 10 au Test', () => {
     const cible = (items: string[]) => {

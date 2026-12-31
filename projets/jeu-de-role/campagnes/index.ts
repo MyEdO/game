@@ -5,6 +5,7 @@ import areneProjet from './arene/arene-projet.json';
 import loupEtSaumureProjet from './loup-et-saumure/loup-et-saumure-projet.json';
 import bargeDuSelProjet from './barge-du-sel/barge-du-sel-projet.json';
 import diligenceProjet from './diligence/diligence-projet.json';
+import nuitDeSangProjet from './nuit-de-sang/nuit-de-sang-projet.json';
 
 /** « La Diligence » — chapitre 1 de L'Ennemi Intérieur : paquet éditeur portant SES scènes (la
  *  première étant l'entrée) et la carte du monde du chapitre. */
@@ -13,6 +14,9 @@ export const diligenceCampaign: BuiltinCampaign = campagneDuPaquet(diligenceProj
 /** L'Arène, la campagne vitrine. */
 export const areneCampaign: BuiltinCampaign = campagneDuPaquet(areneProjet, 'arene-projet.json');
 
+/** « Nuit de Sang », aventure d'une nuit : la route, l'auberge, sa cave et son sanctuaire. #5922 */
+export const nuitDeSangCampaign: BuiltinCampaign = campagneDuPaquet(nuitDeSangProjet, 'nuit-de-sang-projet.json');
+
 /** Les campagnes du jeu, dans l'ordre de la bibliothèque et de « Ouvrir » de l'éditeur (#367). Ajouter une campagne =
  *  un item ICI, jamais un chemin parallèle. */
 export const campagnes: readonly BuiltinCampaign[] = [
@@ -20,4 +24,5 @@ export const campagnes: readonly BuiltinCampaign[] = [
   campagneDuPaquet(loupEtSaumureProjet, 'loup-et-saumure-projet.json'),
   campagneDuPaquet(bargeDuSelProjet, 'barge-du-sel-projet.json'),
   diligenceCampaign,
+  nuitDeSangCampaign,
 ];
