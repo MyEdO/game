@@ -47,7 +47,7 @@ const lanceurDeFixture = (): Combatant => combattantDeTest({
 const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'focalisation');
 const focusDe = (id: string) => [...(banc.getState().battle?.combatants ?? []), ...banc.getState().party].find((c) => c.id === id)?.focus;
 
-describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
+describe('Focalisation : une étape de la cascade (LDB 46 l.131-135)', () => {
   it('focaliserLeSort ouvre l’étape étendue vers le NI du Sort, que la fenêtre sert en Test étendu', () => {
     const mage = lanceurDeFixture();
     banc.setState({ party: [mage] });
@@ -56,7 +56,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'cascade')?.sorte).toBe('etendu');
   });
 
-  it('un échec puis une réussite cumulent vers le NI comme un Test étendu (LDB 46 l.130 ; LDB 12 l.174)', () => {
+  it('un échec puis une réussite cumulent vers le NI comme un Test étendu (LDB 46 l.133 ; LDB 12 l.174)', () => {
     const mage = lanceurDeFixture();
     banc.setState({ party: [mage] });
     const cible = cibleDuTest(VALEUR, 'intermediaire');
@@ -74,14 +74,14 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
   });
 
   it.each([
-    ['le double choisi est un Critique : le Sort est lançable, une Mineure est due (LDB 46 l.136)', 11, true],
+    ['le double choisi est un Critique : le Sort est lançable, une Mineure est due (LDB 46 l.139)', 11, true],
     ['un dé choisi hors double n’en est pas un', 12, false],
   ] as const)('« Je ne faillirai pas ! » sur une Maladresse au dé (LDB 17 l.68) : %s', (_cas, choisi, critique) => {
     const mage = lanceurDeFixture();
     mage.resilience = 1;
     banc.setState({ party: [mage] });
     banc.getState().focaliserLeSort(mage.id, SORT);
-    imposerLesD100(99); // Maladresse au dé naturel (LDB 46 l.140)
+    imposerLesD100(99); // Maladresse au dé naturel (LDB 46 l.143)
     banc.getState().jetLancer('cascade', etape()!.id);
     banc.getState().jetForcerLaReussite('cascade', etape()!.id);
     banc.getState().jetImposerLeResultat('cascade', choisi, etape()!.id);
@@ -107,7 +107,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     expect(banc.getState().battle!.acted).toBe(true);
   });
 
-  it('l’ennemi dont l’IA focalise ouvre l’étape, la joue sans siège, et son tour se poursuit (LDB 46 l.128-132)', () => {
+  it('l’ennemi dont l’IA focalise ouvre l’étape, la joue sans siège, et son tour se poursuit (LDB 46 l.131-135)', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     H.engagedWith = [];
     Object.assign(E, { pos: { x: H.pos!.x, y: H.pos!.y + 6 }, engagedWith: [], weapons: [], spells: [SORT_DE_VOIE] });
@@ -122,7 +122,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     expect(banc.getState().battle!.order[banc.getState().battle!.turn], 'le tour de l’IA s’est poursuivi jusqu’à passer la main').not.toBe(E.id);
   });
 
-  it('l’ennemi sous un contrecoup qui bloque la Focalisation ne focalise pas, et son tour passe (LDB 46 l.128)', () => {
+  it('l’ennemi sous un contrecoup qui bloque la Focalisation ne focalise pas, et son tour passe (LDB 46 l.131)', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     H.engagedWith = [];
     Object.assign(E, { pos: { x: H.pos!.x, y: H.pos!.y + 6 }, engagedWith: [], weapons: [], spells: [SORT_DE_VOIE] });

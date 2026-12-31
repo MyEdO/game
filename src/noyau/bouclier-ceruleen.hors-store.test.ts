@@ -2,7 +2,7 @@
  * #6089 — un sort de fixture à la forme du Bouclier céruléen, lancé par le chemin produit (`applyCast`) : pour la durée du
  * sort, le lanceur gagne +DR PA contre les seules attaques de corps à corps (op `ap` à `attackType`), et l'attaquant qui le
  * vise en mêlée d'une arme de métal, touché ou non, subit le Bonus de Force Mentale du lanceur en Dégâts (effet `onAttacked`).
- * LDB 48 l.134 ; VDM 07 l.268
+ * LDB 48 l.134 ; VDM 45 l.33
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';

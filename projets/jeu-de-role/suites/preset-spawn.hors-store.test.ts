@@ -18,7 +18,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le résolveur de preset du narratif chargé sur le banc. */
 const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignNarratif)(id);
 
-/** Lecture au Combatant d'une clé de `profil.char`, ses Talents compris comme à l'imprimé. EDO 11 l.15 */
+/** Lecture au Combatant d'une clé de `profil.char`, ses Talents compris comme à l'imprimé. EDO 79 l.11 */
 function auCombatant(c: Combatant, cle: string): unknown {
   if (cle === 'M') return c.movement;
   if (cle === 'B') return c.wounds.max;

@@ -26,7 +26,7 @@ Ces grenades incendiaires dévastatrices sont couramment utilisées par les nain
 
 | Arme             | Prix | Enc. | Disponibilité | Portée | Dégâts | Atouts et Défauts                                  |
 |------------------|------|------|---------------|--------|--------|----------------------------------------------------|
-| Bombe calcinante | 3 CO | 0    | Exotique      | BF     | +14    | Dangereuse, Explosion 3, Percutante,<br>Perforante |
+| Bombe calcinante | 3 CO | 0    | Exotique      | BF     | +14    | Dangereuse, Explosion 3, Percutante, Perforante    |
 
 ### **Emmiline**
 

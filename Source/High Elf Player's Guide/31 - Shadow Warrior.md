@@ -2,7 +2,7 @@
 
 ## <span id="page-69-0" data-folio="70"></span>**SHADOW WARRIOR**
 
-#### High Elf
+High Elf
 
 *You are an avenging shadow who goes to great lengths to root out the foul plots of the Druchii.*
 

@@ -82,7 +82,7 @@ function admisParLesQuotas(ct: CasterTalent, sp: SpellData, cat: Catalogue, quot
   return !quotas.parDomaine?.some((q) => q.domain.id === ct.spec) || arcaneDomainsOf(sp, cat)?.includes(ct.spec) === true;
 }
 
-/** LDB 85 l.207 ; LDB 47 l.5-11, l.309 ; EDOC 13 l.262-266 ; VDM 15 l.191-192. */
+/** LDB 85 l.207 ; LDB 47 l.5-11, l.307 ; EDOC 102 l.5, EDOC 103 l.3-5 ; VDM 96 l.75. */
 function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['admet'] | undefined {
   const domaine = tr.arg;
   if (domaine == null || !entreeDe('traits', tr.id, cat)?.capabilities?.spellcaster) return undefined;
@@ -97,7 +97,7 @@ function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
   return collectionDuCatalogue('gods', cat).flatMap((dieu) => dieu.chaosSpells?.includes(sp.id) ? [dieu.id] : []);
 }
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207. */
+/** EDOC 100 l.20, EDOC 103 l.15 ; LDB 85 l.207. */
 export function sortDeDomaineAccessibleParTrait(sp: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (sp.ritual) return false;
   const domaines = domainesDuSort(sp, cat);
@@ -111,7 +111,7 @@ function traitsOctroyesTemporairement(c: Combatant): TraitInstance[] {
     grantedTrait && duration.scale !== 'permanent' ? [grantedTrait] : []);
 }
 
-/** Les sorts que `c` connaît, hors de ceux qu'un effet `sortOuvert` lui ouvre (`sortsOuverts`) ou qu'il a oubliés (`sortsOublies`). EDOC 13 l.245, l.276 ;
+/** Les sorts que `c` connaît, hors de ceux qu'un effet `sortOuvert` lui ouvre (`sortsOuverts`) ou qu'il a oubliés (`sortsOublies`). EDOC 100 l.20, EDOC 103 l.15 ;
  *  LDB 85 l.207 ; Lustria 86 l.82 */
 export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const oublies = sortsOublies(c);
@@ -119,10 +119,10 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return oublies.size ? appris.filter((id) => !oublies.has(id)) : appris;
 }
 
-/** Les sorts dont un effet prive `c` jusqu'à son terme (`ActiveEffect.sortOublie`), grimoire compris. EDOC 13 l.507 */
+/** Les sorts dont un effet prive `c` jusqu'à son terme (`ActiveEffect.sortOublie`), grimoire compris. EDOC 104 l.116 */
 export const sortsOublies = (c: Combatant): ReadonlySet<string> => new Set(effetsAgissants(c).flatMap((e) => (e.sortOublie === undefined ? [] : [e.sortOublie])));
 
-/** Les Sorts que `c` peut oublier au hasard : ceux qu'il connaît, hors de ses Prières. EDOC 13 l.507 */
+/** Les Sorts que `c` peut oublier au hasard : ceux qu'il connaît, hors de ses Prières. EDOC 104 l.116 */
 export const sortsAOublier = (c: Combatant, cat: Catalogue): string[] => sortsConnus(c, cat).filter((id) => {
   const sort = entreeDe('spells', id, cat);
   return !!sort && !castInfoIsPrayer(sort);
@@ -150,15 +150,15 @@ export function sortsOuverts(c: Combatant, cat: Catalogue = catalogueDuProcessus
   ];
 }
 
-/** Le support que nomme qui lance sans Test un Sort qu'il connaît aussi (`sortSansTest`). EDOC 12 l.87 */
+/** Le support que nomme qui lance sans Test un Sort qu'il connaît aussi (`sortSansTest`). EDOC 084 l.36 */
 export const SANS_TEST = 'sans-test';
 
 /** Ce que coûte à `c` de lancer sans Test, sur le support `uid`, le Sort `sort` qu'un effet lui ouvre ainsi (`sortOuvert.sansTest`) : sa
- *  seule voie sans autre support s'il ne le connaît pas, celle qu'il nomme (`SANS_TEST`) s'il le connaît. EDOC 12 l.87 */
+ *  seule voie sans autre support s'il ne le connaît pas, celle qu'il nomme (`SANS_TEST`) s'il le connaît. EDOC 084 l.36 */
 export const sortSansTest = (c: Combatant, sort: string, uid: string | undefined, cat: Catalogue): NonNullable<ActiveEffect['sortOuvert']>['sansTest'] =>
   uid === SANS_TEST || (uid === undefined && !sortsConnus(c, cat).includes(sort)) ? sortsOuverts(c, cat).find((o) => o.spell === sort && o.sansTest)?.sansTest : undefined;
 
-/** Les Sorts que `c` connaît et qu'un effet lui ouvre aussi sans Test. EDOC 12 l.87 */
+/** Les Sorts que `c` connaît et qu'un effet lui ouvre aussi sans Test. EDOC 084 l.36 */
 export const sortsAussiSansTest = (c: Combatant, cat: Catalogue): string[] => {
   const connus = sortsConnus(c, cat);
   return [...new Set(sortsOuverts(c, cat).flatMap((o) => (o.sansTest && connus.includes(o.spell) ? [o.spell] : [])))];
@@ -198,8 +198,9 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
       ? ouverture ?? ((sp: SpellData) => sp.famille === 'mineure' || sp.famille === 'arcane' || sp.famille === 'chaos')
       : kind ? (sp: SpellData) => talentOuvre({ kind, spec: tr.arg }, sp, cat)
       : undefined;
+    if (!admet) return [];
     const libelle = cap?.spellcaster ? dataLabel(traitLisible(tr, undefined, cat)) : refLabel('traits', { id: tr.id, spec: tr.arg }, undefined, cat);
-    return admet ? [{ libelle, cle: cleDeLaListe({ talentId: tr.id, spec: tr.arg }), admet }] : [];
+    return [{ libelle, cle: cleDeLaListe({ talentId: tr.id, spec: tr.arg }), admet }];
   });
   const groupes = groupesDe(c, cat);
   return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
@@ -289,4 +290,11 @@ export function sortsDuPnj(c: Combatant, choisis: readonly string[], des: Source
     }
   });
   return connus;
+}
+
+/** Les sorts du PNJ `c` sous ses `gabarits` : ses sorts et ceux qu'ils donnent (`sortsConnusDesGabarits`) ; à défaut, `sortsDuPnj` aux
+ *  quotas qu'ils portent (`quotasDesGabarits`). TT 10 l.227 ; MyEdO/game#6016 */
+export function sortsSousSesGabarits(c: Combatant, choisis: readonly string[], des: SourceDeDes, cat: Catalogue, gabarits: PorteurDeFiche['gabarits']): string[] {
+  const donnes = sortsConnusDesGabarits(gabarits, cat);
+  return donnes.length ? [...new Set([...c.spells ?? [], ...donnes])] : sortsDuPnj(c, choisis, des, cat, quotasDesGabarits(gabarits, cat));
 }

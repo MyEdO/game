@@ -3,7 +3,7 @@
  *
  * QUESTION : chaque `source: {book, page}` de `src/data/*.json` (A) nomme-t-elle ce qui prouve sa page (B), et cette
  * preuve tombe-t-elle sous le folio déclaré (C) ? Une entrée se cite deux fois, par sa page imprimée et par une ligne de
- * l'extraction (`source.note`, le champ `ref` frère, la `note` de chaque item `alsoIn[i]`) ; l'ancre `data-folio` qui
+ * l'extraction (`source.note`, le champ `citation` frère, la `note` de chaque item `alsoIn[i]`) ; l'ancre `data-folio` qui
  * gouverne la ligne citée EST la page. Sans ancre dans tout le chapitre, la page se juge à la plage de pages du PDF que
  * dit sa première ligne.
  *
@@ -95,9 +95,8 @@ describe('une entrée d’un livre extrait nomme ce qui prouve sa page (#6140)',
 
   it.each([
     ['la ligne de son livre', source(`« Infectée » ; ${fixtureRef('ALF', '08', 3)}`)],
-    ['la ligne d’un autre volume de son livre, par son dossier', source(fixtureRef('LIVRES_ALF_Annexe', '03', 12))],
     ['l’illustration de sa page', source('d’après l’illustration p.102')],
-    ['le champ `ref` frère', { ...source(), ref: fixtureRef('ALF', '08', 3) }],
+    ['le champ `citation` frère', { ...source(), citation: fixtureRef('ALF', '08', 3) }],
     ['sa prose, jugée à part', { ...source(), desc: 'Une prose.' }],
     ['un livre sans extraction', source(undefined, 'livre-sans-extraction')],
   ])('%s suffit', (_, entree) => {

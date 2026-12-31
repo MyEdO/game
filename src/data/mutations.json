@@ -29,7 +29,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "pattes-d-animaux-edoc",
@@ -37,7 +37,7 @@
     "label": "Pattes d’animaux",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -95,7 +95,7 @@
       "page": 66
     },
     "sousLaTenue": true,
-    "maison": "Le Test de marche se joue au début de chaque tour de combat ; raté, le Mouvement du tour est réduit de moitié. Valeur maison révisable (EDOC 12 l.145)."
+    "maison": "Le Test de marche se joue au début de chaque tour de combat ; raté, le Mouvement du tour est réduit de moitié. Valeur maison révisable (EDOC 084 l.94)."
   },
   {
     "id": "corpulent",
@@ -269,7 +269,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "bouche-supplementaire",
@@ -545,7 +545,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533).",
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278).",
     "localisations": 2
   },
   {
@@ -706,7 +706,7 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "choix-du-mj",
@@ -731,7 +731,7 @@
       "book": "livre-de-base",
       "page": 184
     },
-    "maison": "Elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon. Valeur maison révisable."
+    "maison": "LDB 19 : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon. Valeur maison révisable."
   },
   {
     "id": "atroces-desirs",
@@ -935,7 +935,7 @@
     "label": "Imprévisible fantaisiste",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1505,7 +1505,7 @@
     "label": "Chair nécrosée",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1537,7 +1537,7 @@
       "page": 147
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "cretin",
@@ -1545,7 +1545,7 @@
     "label": "Crétin",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1583,7 +1583,7 @@
     "label": "Pattes (Chèvre)",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1607,7 +1607,7 @@
       "page": 147
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   },
   {
     "id": "tete-bestiale-chien",
@@ -1615,7 +1615,7 @@
     "label": "Tête bestiale (Chien)",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1665,7 +1665,7 @@
     "label": "Tête bestiale (Chien)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1705,7 +1705,7 @@
     "label": "Tête pointue",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -1747,7 +1747,7 @@
       "book": "ennemi-dans-l-ombre",
       "page": 147
     },
-    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDO 11 l.216)."
+    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDO 82 l.47)."
   },
   {
     "id": "tete-pointue-edoc",
@@ -1755,7 +1755,7 @@
     "label": "Tête pointue",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1803,7 +1803,7 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
     },
-    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDOC 12 l.115)."
+    "maison": "Aucune pièce portée à la tête n’est faite pour elle : toutes lui sont refusées. Valeur maison révisable (EDOC 084 l.64)."
   },
   {
     "id": "fuite-aethyrique",
@@ -1811,7 +1811,7 @@
     "label": "Fuite aethyrique",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1853,7 +1853,7 @@
     "label": "Esprit animal",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1905,7 +1905,7 @@
     "label": "Modèle de corruption",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2033,7 +2033,7 @@
     "label": "Douleur transcendée",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2075,7 +2075,7 @@
     "label": "Âme blasphématoire",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2113,7 +2113,7 @@
     "label": "Esprit anéanti",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2230,7 +2230,7 @@
     "label": "Haine sporadique",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2304,7 +2304,7 @@
     "label": "Corruption sublime",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2432,7 +2432,7 @@
     "label": "Désespoir obsédant",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2484,7 +2484,7 @@
     "label": "Masochisme pressant",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2520,7 +2520,7 @@
     "label": "Répugnance persistante",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2607,7 +2607,7 @@
     "label": "Errance mentale",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2658,7 +2658,7 @@
     "label": "Paranoïa galopante",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2695,7 +2695,7 @@
     "label": "Panique extrême",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2731,7 +2731,7 @@
     "label": "Faim intense",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2763,7 +2763,7 @@
     "label": "Maladie de l’âme",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2815,7 +2815,7 @@
     "label": "Terribles phobies",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2853,7 +2853,7 @@
     "label": "Sang acide",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2885,7 +2885,7 @@
     "label": "Bec",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2918,7 +2918,7 @@
     "label": "Tête bestiale",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2942,7 +2942,7 @@
     "label": "Extrémités armées",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -2978,7 +2978,7 @@
     "label": "Grandes oreilles",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3005,7 +3005,7 @@
       "page": 66
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "pattes-d-oiseau",
@@ -3013,7 +3013,7 @@
     "label": "Pattes d’oiseau",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3045,7 +3045,7 @@
     "label": "Visage sans traits",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3072,7 +3072,7 @@
       "page": 66
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "souffle-du-feu",
@@ -3080,7 +3080,7 @@
     "label": "Souffle du feu",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3114,7 +3114,7 @@
     "label": "Exophtalmie",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3139,7 +3139,7 @@
       "page": 66
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "peau-ardente",
@@ -3147,7 +3147,7 @@
     "label": "Peau ardente",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3197,7 +3197,7 @@
         }
       }
     ],
-    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 12 l.77), #6026.",
+    "maison": "Lecture maison : « vous touchent physiquement » = toute touche de corps à corps ; Difficulté Intermédiaire, le livre n’en indique aucune (EDOC 084 l.26), #6026.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -3209,7 +3209,7 @@
     "label": "Carapace",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3235,7 +3235,7 @@
     "localisations": 2,
     "sousLaTenue": true,
     "localisationsDistinctes": true,
-    "maison": "Une Localisation tirée deux fois cède la place à la suivante du Tableau des Localisations. Valeur maison révisable (EDOC 12 l.78)."
+    "maison": "Une Localisation tirée deux fois cède la place à la suivante du Tableau des Localisations. Valeur maison révisable (EDOC 084 l.27)."
   },
   {
     "id": "griffes",
@@ -3243,7 +3243,7 @@
     "label": "Griffes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3288,7 +3288,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.80"
+      "note": "EDOC 084 l.29"
     }
   },
   {
@@ -3297,7 +3297,7 @@
     "label": "Crête sur la tête",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3322,7 +3322,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.82 ; table p. 66 : EDOC 13 l.125"
+      "note": "EDOC 084 l.31 ; table p. 66 : EDOC 093 l.9"
     }
   },
   {
@@ -3342,7 +3342,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.83"
+      "note": "EDOC 084 l.32"
     }
   },
   {
@@ -3351,7 +3351,7 @@
     "label": "Bras élastiques",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3381,7 +3381,7 @@
     "label": "Mauvais œil",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3417,7 +3417,7 @@
     "label": "Œil pédonculé",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3460,7 +3460,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.92"
+      "note": "EDOC 084 l.41"
     }
   },
   {
@@ -3469,7 +3469,7 @@
     "label": "Fourrure",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3504,7 +3504,7 @@
     "label": "Branchies",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3547,7 +3547,7 @@
     "label": "Sans tête",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3586,7 +3586,7 @@
     "label": "Sauteur",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3623,7 +3623,7 @@
     "label": "Longs bras",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3653,7 +3653,7 @@
     "label": "Longues jambes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3683,7 +3683,7 @@
     "label": "Long cou",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3715,7 +3715,7 @@
     "label": "Bras multiples",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3746,7 +3746,7 @@
     "label": "Jambes multiples",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3776,7 +3776,7 @@
     "label": "Œil unique",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3801,7 +3801,7 @@
       "page": 67
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "visage-difforme",
@@ -3809,7 +3809,7 @@
     "label": "Visage difforme",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3846,7 +3846,7 @@
       "page": 67
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "couleurs-changeantes",
@@ -3854,7 +3854,7 @@
     "label": "Couleurs changeantes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3886,7 +3886,7 @@
     "label": "Tête de mort",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3913,7 +3913,7 @@
       "page": 67
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "peau-herissee-de-pointes",
@@ -3921,7 +3921,7 @@
     "label": "Peau hérissée de pointes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3965,7 +3965,7 @@
     "label": "Mains et pieds à ventouses",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -3998,7 +3998,7 @@
     "label": "Queue",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4032,7 +4032,7 @@
     "label": "Peau transparente",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4065,7 +4065,7 @@
     "label": "Bicéphale",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4097,7 +4097,7 @@
     "label": "Peau étrange",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4121,7 +4121,7 @@
     "label": "Malefrénésie",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4176,7 +4176,7 @@
     "label": "Pieds palmés",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4209,7 +4209,7 @@
     "label": "Ailes",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4243,7 +4243,7 @@
     "label": "Tête bestiale (Ours)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4281,7 +4281,7 @@
     "label": "Tête bestiale (Sanglier)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4319,7 +4319,7 @@
     "label": "Tête bestiale (Taureau)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4356,7 +4356,7 @@
     "label": "Tête bestiale (Aigle)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4389,7 +4389,7 @@
     "label": "Tête bestiale (Rat)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4428,7 +4428,7 @@
     "label": "Tête bestiale (Araignée géante)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4468,7 +4468,7 @@
     "label": "Tête bestiale (Chèvre)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4500,7 +4500,7 @@
     "label": "Tête bestiale (Loup)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4545,7 +4545,7 @@
     "label": "Tête bestiale (Serpent)",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4590,7 +4590,7 @@
     "label": "Écailles épineuses",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4632,7 +4632,7 @@
     "label": "Trois yeux",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -4659,7 +4659,7 @@
       "page": 67
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 12 l.143)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
   },
   {
     "id": "buveur-de-saumure",
@@ -4667,7 +4667,7 @@
     "label": "Buveur de saumure",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "07",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -4691,7 +4691,7 @@
     "label": "La bosse d'os",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "09",
       "parts": [
         {
           "kind": "blocs",
@@ -4715,7 +4715,7 @@
     "label": "Aileron de requin",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "14",
+      "ch": "43",
       "parts": [
         {
           "kind": "blocs",
@@ -4757,7 +4757,7 @@
       }
     ],
     "sousLaTenue": true,
-    "maison": "Il respire sous l’eau, et son « habileté surnaturelle » à la nage est celle du Trait Amphibie. Valeur maison révisable (MSRC 14 l.149)."
+    "maison": "Il respire sous l’eau, et son « habileté surnaturelle » à la nage est celle du Trait Amphibie. Valeur maison révisable (MSRC 43 l.58)."
   },
   {
     "id": "declencheur-de-frenesie",

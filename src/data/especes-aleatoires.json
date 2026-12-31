@@ -51,7 +51,7 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 87,
-      "note": "Tableau des Races aléatoires, NADJ 14 l.66-75"
+      "note": "Tableau des Races aléatoires, NADJ 50 l.11-20"
     },
     "entries": [
       {
@@ -97,7 +97,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 18,
-      "note": "Tableau des Races aléatoires, ADE II 02 l.112-121 ; la VF a perdu la colonne 1d100, bornes prises à la VO (« Grabbing a Bite », l.94-97)"
+      "note": "Tableau des Races aléatoires, ADE II 08 l.11-20 ; la VF a perdu la colonne 1d100, bornes prises à la VO (« Grabbing a Bite », l.94-97)"
     },
     "entries": [
       {
@@ -143,9 +143,9 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 87,
-      "note": "Tableaux des Races aléatoires, NADJ 14 l.66-75 et ADE II 02 l.112-121 (bornes de la VO « Grabbing a Bite », l.94-97), fusionnés"
+      "note": "Tableaux des Races aléatoires, NADJ 50 l.11-20 et ADE II 08 l.11-20 (bornes de la VO « Grabbing a Bite », l.94-97), fusionnés"
     },
-    "maison": "NADJ 14 l.70 et la VO d’ADE II (« Grabbing a Bite », l.95) ôtent chacun 1 valeur à la seule plage Humain (LDB 04 l.97 : 01-90 → 01-89) pour leur race ; Halfling et Nain gardent 4 valeurs chacun et se décalent. Avec les deux races, Humain cède 2 valeurs.",
+    "maison": "NADJ 50 l.15 et la VO d’ADE II (« Grabbing a Bite », l.40) ôtent chacun 1 valeur à la seule plage Humain (LDB 04 l.97 : 01-90 → 01-89) pour leur race ; Halfling et Nain gardent 4 valeurs chacun et se décalent. Avec les deux races, Humain cède 2 valeurs.",
     "entries": [
       {
         "id": "humains-reiklander",
@@ -196,7 +196,7 @@
       "book": "peuples-du-bestiaire",
       "note": "dérivé du document races-ldb (Tableau des Races aléatoires, LDB 04 l.93-101)"
     },
-    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 14 l.70 et la VO d'ADE II (« Grabbing a Bite », l.95) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 50 l.15 et la VO d'ADE II (« Grabbing a Bite », l.40) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
     "entries": [
       {
         "id": "humains-reiklander",
@@ -260,9 +260,9 @@
     },
     "source": {
       "book": "peuples-du-bestiaire",
-      "note": "dérivé du document races-gnome (Tableau des Races aléatoires, NADJ 14 l.66-75)"
+      "note": "dérivé du document races-gnome (Tableau des Races aléatoires, NADJ 50 l.11-20)"
     },
-    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 14 l.70 et la VO d'ADE II (« Grabbing a Bite », l.95) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 50 l.15 et la VO d'ADE II (« Grabbing a Bite », l.40) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
     "entries": [
       {
         "id": "humains-reiklander",
@@ -331,9 +331,9 @@
     },
     "source": {
       "book": "peuples-du-bestiaire",
-      "note": "dérivé du document races-ogre (Tableau des Races aléatoires, ADE II 02 l.112-121 ; la VF a perdu la colonne 1d100, bornes prises à la VO (« Grabbing a Bite », l.94-97))"
+      "note": "dérivé du document races-ogre (Tableau des Races aléatoires, ADE II 08 l.11-20 ; la VF a perdu la colonne 1d100, bornes prises à la VO (« Grabbing a Bite », l.94-97))"
     },
-    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 14 l.70 et la VO d'ADE II (« Grabbing a Bite », l.95) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 50 l.15 et la VO d'ADE II (« Grabbing a Bite », l.40) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
     "entries": [
       {
         "id": "humains-reiklander",
@@ -402,9 +402,9 @@
     },
     "source": {
       "book": "peuples-du-bestiaire",
-      "note": "dérivé du document races-gnome-et-ogre (Tableaux des Races aléatoires, NADJ 14 l.66-75 et ADE II 02 l.112-121 (bornes de la VO « Grabbing a Bite », l.94-97), fusionnés)"
+      "note": "dérivé du document races-gnome-et-ogre (Tableaux des Races aléatoires, NADJ 50 l.11-20 et ADE II 08 l.11-20 (bornes de la VO « Grabbing a Bite », l.94-97), fusionnés)"
     },
-    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 14 l.70 et la VO d'ADE II (« Grabbing a Bite », l.95) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
+    "maison": "Valeur d'adaptation MyEdO/game#5216 : chaque race du livre Peuples du bestiaire (MyEdO/game#5998) prend une valeur à la seule plage Humain, comme NADJ 50 l.15 et la VO d'ADE II (« Grabbing a Bite », l.40) le font pour la leur ; les autres plages gardent leur largeur et se décalent.",
     "entries": [
       {
         "id": "humains-reiklander",

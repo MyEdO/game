@@ -1,5 +1,5 @@
 /** Ce qu'un effet impose au tour de son porteur (op `tourImpose`), au joueur comme à l'IA : l'attaque du plus proche, l'errance,
- *  la marche vers une créature ; et les refus qui le nomment. LDB 21 l.33 ; AA 06 l.531 ; PDTC 27 l.192, l.383 ; VDM 08 l.345-346 */
+ *  la marche vers une créature ; et les refus qui le nomment. LDB 21 l.33 ; AA 40 l.69 ; PDTC 27 l.192, l.383 ; VDM 51 l.107-108 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -255,7 +255,7 @@ describe('la marche imposée (`rejoindre`)', () => {
   });
 });
 
-describe('la fuite imposée (`fuir`) et le refuge (MSR 08 l.317)', () => {
+describe('la fuite imposée (`fuir`) et le refuge (MSR 54 l.183)', () => {
   const ecart = (id: string) => distanceEntre(2, lu(id).pos!, lu('h2').pos!);
   beforeEach(() => places({ h1: [12, 10], h2: [10, 10], [e1]: [13, 10], [e2]: [20, 3] }));
 

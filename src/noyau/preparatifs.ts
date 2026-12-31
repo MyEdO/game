@@ -2,7 +2,7 @@
  * LES PRÉPARATIFS D'UN TRAJET (MyEdO/game#5602) : ce que la route demande à ses voyageurs, déduit des règles qui lisent
  * leur sac, les vivres de ses jours, le temps de sa saison, le Test au départ de son profil de voyage, ses Activités
  * réservées à qui tient un objet. Une route, un temps, une Activité ou un objet neuf y entre par sa donnée.
- * LDB 18 l.326-338 ; EDOC 08 l.27, l.54-90, l.131, l.163 ; CRB 100 l.46 ; Lustria 83 l.17
+ * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
  */
 import { degreDuCiel } from '../engine/ciel';
 import { activitesDeVoyage, refusCandidatActivite } from '../engine/activities';
@@ -31,11 +31,11 @@ export interface Troncon { route: MapRoute; jours: number; etapes?: number }
  *  trajet, l'objet qui aide à s'orienter, celui qu'une Activité de la route exige. */
 export type SorteDePreparatif = 'vivres' | 'pansement' | 'vetement' | 'abri' | 'couchage' | 'carte' | 'orientation' | 'activite';
 
-/** Les sortes sans lesquelles la route blesse : la faim et le temps. LDB 18 l.326-338 ; EDOC 08 l.54-90 */
+/** Les sortes sans lesquelles la route blesse : la faim et le temps. LDB 18 l.324-336 ; EDOC 052 l.9-43 */
 export const SORTES_NECESSAIRES: readonly SorteDePreparatif[] = ['vivres', 'vetement', 'abri', 'couchage'];
 
 /** Ce qu'un préparatif apporte au Test au départ : un modificateur, un DR, la Difficulté qu'il lui donne ou les crans dont
- *  il la décale. EDOC 08 l.27 */
+ *  il la décale. EDOC 050 l.9 */
 export type AideDuPreparatif = { mod: number } | { dr: number } | { difficulte: Difficulty } | { crans: number };
 
 /** Un objet qui répond à un préparatif : son trapping, et les sujets, routes ou régions, dont l'un le spécialise. */
@@ -88,7 +88,7 @@ const pourTous = (sorte: SorteDePreparatif, voies: Preparatif['voies'], voyageur
 
 const porteLaCapacite = (h: Combatant, cap: CapaciteDObjet): boolean => (h.items ?? []).some((i) => itemCapability(i, cap));
 
-/** Les vivres des `jours` jours de route, les sacs mis en commun ; aucun quand ils sont tous assurés. LDB 18 l.338 */
+/** Les vivres des `jours` jours de route, les sacs mis en commun ; aucun quand ils sont tous assurés. LDB 18 l.336 */
 function vivres(voyageurs: readonly Combatant[], jours: number, cat: Catalogue): Preparatif[] {
   if (jours <= 0) return [];
   const requis = voyageurs.reduce((n, h) => n + rationsPour(h, jours, cat), 0);
@@ -118,7 +118,7 @@ function pansements(voyageurs: readonly Combatant[], jours: number, cat: Catalog
 
 /** Ce que demande le temps que les `saisons` traversées peuvent lever : le vêtement et l'abri qu'une température
  *  compte (`equipement`), et sous `nuits`, des nuits en route, l'abri du camp et le couchage d'une température froide.
- *  EDOC 08 l.54-90 ; LDB 09 l.554 ; CRB 100 l.46 */
+ *  EDOC 052 l.9-43 ; LDB 09 l.552 ; CRB 100 l.46 */
 function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly SaisonDeMeteo[], nuits: boolean, cat: Catalogue): Preparatif[] {
   const temperatures = saisons.flatMap(({ entries }) => entries).flatMap(({ temps }) => {
     if (!temps) return [];
@@ -137,7 +137,7 @@ function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly Saison
   ];
 }
 
-/** Les Tests qu'un profil de voyage pose au départ. EDOC 08 l.27 ; Lustria 83 l.17 */
+/** Les Tests qu'un profil de voyage pose au départ. EDOC 050 l.9 ; Lustria 83 l.17 */
 export function testsAuDepart(profil: ProfilDeVoyage): FlowTest[] {
   const tests: FlowTest[] = [];
   if (profil.orientation) walkFlow(profil.orientation, (n) => { if (n.kind === 'test') tests.push(n.test); });
@@ -145,7 +145,7 @@ export function testsAuDepart(profil: ProfilDeVoyage): FlowTest[] {
 }
 
 /** L'objet couvrant le trajet que lisent les Tests au départ de la route `route`, un par objet, et ce qu'il leur apporte.
- *  EDOC 08 l.163 */
+ *  EDOC 053 l.37 */
 function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant[], route: string, profil: ProfilDeVoyage): Preparatif[] {
   const couvrants = new Map<string, AideDuPreparatif | null>();
   const lire = (cond: Condition | undefined, aide: AideDuPreparatif | null) => {
@@ -175,7 +175,7 @@ const reunirLesCartes = (cartes: readonly Preparatif[]): Preparatif[] => cartes.
 }, []);
 
 /** Chaque objet du commerce dont le passif sert une Compétence des Tests au départ des `profils`, et son apport.
- *  EDOC 08 l.27 */
+ *  EDOC 050 l.9 */
 function pourSOrienter(voyageurs: readonly Combatant[], profils: readonly ProfilDeVoyage[], cat: Catalogue): Preparatif[] {
   const competences = new Set(profils.flatMap(testsAuDepart).flatMap((test) => [test, ...(test.ou ?? [])]).flatMap((v) => (v.skill ? [v.skill.id] : [])));
   const sert = (skill: { id: string } | undefined) => skill !== undefined && competences.has(skill.id);
@@ -189,7 +189,7 @@ function pourSOrienter(voyageurs: readonly Combatant[], profils: readonly Profil
   });
 }
 
-/** Ce qu'exigent les Activités des `profils` réservées à qui tient un objet, une fois chacune. EDOC 08 l.131 */
+/** Ce qu'exigent les Activités des `profils` réservées à qui tient un objet, une fois chacune. EDOC 053 l.5 */
 const pourLesActivites = (voyageurs: readonly Combatant[], profils: readonly ProfilDeVoyage[], cat: Catalogue): Preparatif[] =>
   activitesDeVoyage(profils, cat).flatMap((def) => {
     const voies = def.when ? voiesDeLaCondition(def.when).filter((v) => v.length > 0) : [];

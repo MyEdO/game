@@ -18,7 +18,7 @@
  *  sans `pid` (annuler ferme la modale/cascade entière, pas un slot). `gagnerUnAvantage` = la Chance dépensée avant le jet,
  *  offerte au cœur qui la déclare (CRB 025 l.9) ; `jouerSansMalus` = l'usage de séance d'un Talent, avant le jet (CRB 021 l.652) ;
  *  `jouerLeModificateur` = le bonus qu'un effet laisse au choix de son porteur, avant le jet (PDTC 27 l.363) ;
- *  `imposerLaRelance` = la relance que le lanceur d'un Sort impose au Test de son porteur, au prix de sa Chance (LDB 48 l.197). */
+ *  `imposerLaRelance` = la relance que le lanceur d'un Sort impose au Test de son porteur, au prix de sa Chance (LDB 48 l.195). */
 export const VERBES_DE_JET = ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'jouerLeModificateur', 'relancer', 'imposerLaRelance', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'] as const;
 export type RollVerb = (typeof VERBES_DE_JET)[number];
 

@@ -1,6 +1,6 @@
-*Pages PDF 280-288*
+*Pages PDF 279-288*
 
-# EXEMPLE DE DOMAINE DU REIKLAND
+# <span id="page-278-0" data-folio="277"></span>EXEMPLE DE DOMAINE DU REIKLAND
 
 <span id="page-279-0" data-folio="278"></span>La Baronnie de Böhrn est un Domaine du Reikland du Vorbergland dirigé par la Maison Böhrn depuis plus de quatre siècles. La baronne Agetta siège dans la ville de Siedlung et dirige actuellement six vassaux : trois avec des titres héréditaires – le baron Markham de Siebbach, la comtesse Osterhild de Kaltenwald et le baron Baltzer d'Ettlindal – et trois sans titres héréditaires, qui ont tous été nommés par Agetta en personne – le préfet Fabian d'Ort, le préfet Luethold de Koff et la châtelaine Fronika de Neumarkt. Les trois vassaux héréditaires ont, à leur tour, un total de sept vassaux.
 

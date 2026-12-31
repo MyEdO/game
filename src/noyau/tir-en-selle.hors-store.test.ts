@@ -1,4 +1,4 @@
-/** Les côtés où tire un cavalier, au cap de sa monture, sous les deux cœurs. AA 09 l.40 */
+/** Les côtés où tire un cavalier, au cap de sa monture, sous les deux cœurs. AA 67 l.25 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -29,7 +29,7 @@ const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }
 const pistolet = (hand: Weapon['hand']): Weapon => ({ ...arc, label: 'Arbalète de poing', hands: 1, hand } as Weapon);
 const CENTRE = { x: 8, y: 8 };
 
-describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, catalogue) => {
+describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, catalogue) => {
   let banc: Banc;
   let cat: Catalogue;
   let cavalier: Combatant;
@@ -153,7 +153,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
     expect([refuse('N'), refuse('S')]).toEqual([false, true]);
   });
 
-  describe('le Tir rapide, hors de son tour (AA 09 l.40)', () => {
+  describe('le Tir rapide, hors de son tour (AA 67 l.25)', () => {
     /** Le couple attend, et seuls restent les adversaires `restent`. */
     const attendre = (camp: 'groupe' | 'ennemis', restent: Dir8[]) => {
       selle(camp, { ...arc, uid: 'arc', loaded: true } as Weapon);

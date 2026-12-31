@@ -1,0 +1,7 @@
+*Pages PDF 41*
+
+### <span id="page-40-0" data-folio="40"></span>**Baraquements**
+
+Chaque grande ville de l'Empire possède sa propre garnison permanente de patrouilleurs routiers. Certaines voies particulièrement dangereuses peuvent avoir des patrouilleurs routiers postés dans quelques uns des plus grands villages pour maintenir l'ordre. Dans certains endroits, les patrouilleurs routiers disposent de leurs propres casernes, généralement près des portes de la ville ; dans d'autres, ils partagent des installations avec d'autres soldats de l'armée domaniale, y compris ceux qui sont déployés en tant que gardes ou miliciens. Les casernes comprennent généralement un dortoir, des écuries, une forge et une prison.
+
+La plupart des grandes auberges comportent quelques pièces à l'arrière, utilisées par les patrouilleurs routiers locaux. Celles-ci comprennent généralement une seule petite cellule, souvent à peine plus grande qu'un placard à balais, pour un seul prisonnier (ou plus, selon la cruauté des geôliers). Les aubergistes et les patrouilleurs routiers échangent régulièrement des informations et des ragots sur les faits divers locaux, les voyageurs suspects et autres menaces potentielles. Ces arrangements sont généralement conclus avec un certain degré de « compréhension » de part et d'autre, les patrouilleurs routiers fermant les yeux sur les « activités » clandestines de l'aubergiste.

@@ -1,7 +1,7 @@
 /**
  * LE VÉHICULE DU TRAJET AU COMBAT : il y entre avec ses bêtes à l'attelage, son conducteur et ses passagers, à une place où tout
  * tient ; ce qu'il subit, ce que ses bêtes subissent et ses Critiques reviennent au registre, à la relecture et en coop. Joué sur
- * un véhicule attelé et un véhicule à moteur de fixture. EDOC 07 l.231-249 ; SWC 05 l.63-65, l.99-111, l.157-165 ; EW 17 ; #7491
+ * un véhicule attelé et un véhicule à moteur de fixture. EDOC 044 l.50-68 ; SWC 05 l.63-65, l.99-111, l.157-165 ; EW 17 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';

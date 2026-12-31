@@ -25,7 +25,7 @@ function mk(opts: Partial<Combatant>): Combatant {
 }
 
 describe('socialPsychMod — pénalités de Sociabilité psy (LDB 21, P3)', () => {
-  it('Animosité POSSÉDÉE (trait), non testée → −20 « contenu » (hors combat : pas d’affliction, l.22)', () => {
+  it('Animosité POSSÉDÉE (trait), non testée → −20 « contenu » (hors combat : pas d’affliction, l.21)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
     expect(socialPsychMod(tester, sourceInterlocuteur(['elfe', 'soldat']), cat)).toBe(-20);
     expect(socialPsychMod(tester, sourceInterlocuteur(['humain']), cat)).toBe(0); // hors groupe

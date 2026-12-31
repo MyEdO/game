@@ -41,7 +41,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 
 const SUR_SOI = { kind: 'self' } as const;
 
-/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, opposition, durée ni effet. VDM 12 l.79 */
+/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, opposition, durée ni effet. VDM 74 l.27 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
   ...spell, inscription: uid, effects: undefined, echec: undefined, conditionDeLancement: undefined, once: undefined, opposed: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
@@ -54,7 +54,7 @@ export function sortARegler(pc: Pick<IncantationEnCours, 'spellId' | 'support' |
   return sort && pc?.support && 'inscription' in pc.support ? sortInscrit(sort, pc.support.uid) : sort;
 }
 
-/** VDM 09 l.345-353 */
+/** VDM 57 l.109-117 */
 const CAMPS_AU_CHOIX = [
   { id: 'allies', affects: { kind: 'relation', who: 'target', is: 'allie' } },
   {
@@ -102,7 +102,7 @@ export function filtreDeCiblesDuSort(cible: SpellData['target'], choix?: string)
 }
 
 /** Les options du `choix` de lancement (`choixDuLancement`) du sort en attente, jugées sur le lanceur et sa cible, vides quand il n'en a pas.
- *  VDM 09 l.310 */
+ *  VDM 57 l.74 */
 export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = incantationCourante(s);
   const cat = catalogueDu(s);
@@ -110,7 +110,7 @@ export function optionsDuSortEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   return choix ? optionsAdmises(choix.noeud.options, actorIn(s, pc!.casterId), actorIn(s, pc!.targetId), cat, faitsDuLieu(() => s)) : [];
 }
 
-/** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 06 l.427 */
+/** Les caps d'une poussée au choix : à l'opposé du lanceur, puis les huit caps de la grille. VDM 39 l.186 */
 const CAPS_DE_POUSSEE = ['loin', ...DIR8_ORDER] as const;
 export type CapDePoussee = (typeof CAPS_DE_POUSSEE)[number];
 export const estCapDePoussee = (id: string): id is CapDePoussee => (CAPS_DE_POUSSEE as readonly string[]).includes(id);
@@ -124,7 +124,7 @@ export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
 
 /** Les Domaines offerts au sort en attente : ceux où son lanceur peut le lancer (`domainesDuLancement`), ou, à l'étape
  *  courante d'une Focalisation, ceux où il peut le focaliser et les Vents qu'un effet lui ouvre (`canauxDeFocalisation`).
- *  HEPG 35 l.29 ; HEPG 37 l.11 ; EDOC 13 l.416 */
+ *  HEPG 35 l.29 ; HEPG 37 l.11 ; EDOC 104 l.25 */
 export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; label: string }[] {
   const cat = catalogueDu(s);
   const pc = incantationCourante(s);
@@ -138,7 +138,7 @@ export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: 
 
 /** L'objet chargé par lequel le lanceur d'un Sort échoué peut perdre des Blessures contre des DR, et combien au plus ;
  *  `undefined` quand il n'y peut rien : Sort lancé ou dissipé, ou Test raté qu'aucun DR ne réussit (`TestPolicy.verdict`).
- *  ADE II 04 l.452 ; LDB 46 l.156 */
+ *  ADE II 21 l.450 ; LDB 46 l.159 */
 export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
   const pc = incantationCourante(s);
@@ -154,7 +154,7 @@ export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>
 }
 
 /** Les groupes d'options de Surincantation offerts au sort en attente (`optionsDuLancement`), aucun à celui qui
- *  s'inscrit. LDB 47 l.17 ; VDM 12 l.79 */
+ *  s'inscrit. LDB 47 l.17 ; VDM 74 l.27 */
 export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): GroupeDuLancement[] {
   const cat = catalogueDu(s);
   const pc = incantationCourante(s);
@@ -163,7 +163,7 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   return pc && sort && sort.inscription === undefined && lanceur && !surincantationFermee(pc, cat) ? optionsDuLancement(lanceur, sort, cat, pc.formeChoisie, actorIn(s, pc.targetId)) : [];
 }
 
-/** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.321 ; LDB 48 l.23 */
+/** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.319 ; LDB 48 l.23 */
 export function formesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): FormeAuChoix[] {
   const cat = catalogueDu(s);
   const pc = incantationCourante(s);
@@ -199,15 +199,15 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
     // LDB 47
     formeConjuree: () => formesEnAttente(s).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
-    // VDM 09 l.310
+    // VDM 57 l.74
     effetAuChoix: () => optionsDuSortEnAttente(s).length > 1,
-    // VDM 06 l.427
+    // VDM 39 l.186
     directionDePoussee: () => capsDePousseeEnAttente(s).length > 0,
     // LDB 40 l.42
     discret: () => castInfoIsPrayer(sort) && !!regle('priere-conviction', cat),
-    // ADE II 04 l.452
+    // ADE II 21 l.450
     blessuresContreDR: () => blessuresContreDREnAttente(s) !== undefined,
-    // EDOC 13 l.276
+    // EDOC 103 l.15
     jetsDeTable: () => !!jet?.cast && (pc.overcast?.duration ?? 0) > 0 && spellHasOvercastTableRoll(ops),
   } satisfies Record<ReglageOffertDeLIncantation, () => boolean>;
   const fermeture = ici(offert[reglage]());

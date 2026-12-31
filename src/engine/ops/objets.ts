@@ -119,7 +119,7 @@ const marquerLObjetEnJeu = (o: OpDeMarque, { target, ctx, cat, sujets, appliquer
 /** Les objets, l'argent et les armes. */
 export const OPS_DES_OBJETS = {
   ap: (o, { target, ctx, cat, ref, sujets, sortie, appliquer }) => {
-    // Signe PRÉSERVÉ : un `amount` négatif RETIRE des PA (VDM 05). Le plancher 0 est celui du TOTAL,
+    // Signe PRÉSERVÉ : un `amount` négatif RETIRE des PA (VDM 28-33). Le plancher 0 est celui du TOTAL,
     // appliqué par `effectiveArmourAt` — jamais à la pose.
     // CRB 021 l.592 ; CRB 087 l.38
     const bouclier = typeof o.amount === 'object' && 'paDuBouclier' in o.amount ? bouclierQuiCompte(ref, undefined, 'melee', cat) : undefined;
@@ -280,7 +280,7 @@ export const OPS_DES_OBJETS = {
         recevoirLObjet(target, munitions, cat);
         emettre(target, faitDePossession(target, objetPossede(munitions), unitesDeLObjet(munitions)));
       } else recomputeLoadout(target, cat);
-      appliquer({ op: o.op, qualities: objet.identified === false ? [] : posees }, undefined, objetTenu(objet)); // ADE II 04 l.154
+      appliquer({ op: o.op, qualities: objet.identified === false ? [] : posees }, undefined, objetTenu(objet)); // ADE II 21 l.154
     }
   },
   revelerLeDefaut: (o, { target, ctx, cat, sortie, auMoinsUnObjetEnJeu }) => {
@@ -385,7 +385,7 @@ export const OPS_DES_OBJETS = {
     }
   },
   removeShipPoste: (o, { target, ctx, cat, emettre, lecteurDe }, rang) => {
-    // MDG 13 l.763 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
+    // MDG 70 l.111 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
     const candidats = postesDeLaFamille(target, o.familles, cat);
     if (candidats.length) {
       const lost = candidats[candidats.length > 1 ? lecteurDe(rang, desDeclaresDe(o, target, ctx))('poste') - 1 : 0];
@@ -430,7 +430,7 @@ export const OPS_DES_OBJETS = {
   giveTrapping: (o, a, rang) => {
     const { target, ctx, cat, sujets, source, emettre, mettreEnJeu, lecteurDe } = a;
     const n = Math.max(1, Math.floor(((o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.parDR)) / (o.parTranche ?? 1)));
-    const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, sujets, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, sujets, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, sujets, ctx)) };
+    const price = o.montant && fromBrass(Math.round(formuleDuCtx(o.montant.brass, sujets, ctx)));
     const tombe = (champ: 'cible' | 'famille' | 'niveau' | 'sort' | ChampDuGrimoire): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
     const spec = o.sortTire ? tirerLeSort(o.sortTire, tombe, cat) : o.target ? cibleTiree(o.target.id, tombe('cible'), cat) : o.objet?.spec;
     let unites = 0;
@@ -441,7 +441,7 @@ export const OPS_DES_OBJETS = {
       if (o.aLUnite) objet.qty = n;
       if (o.replique) objet.replique = true;
       if (o.provenance === 'nature') objet.sauvage = true;
-      else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
+      else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 104 l.102
       const recu = recevoirLObjet(target, objet, cat).uid;
       if (o.jusquAuTerme) reprendreAuTerme(target, { op: 'objetPerdu', tirage: 'designe', objet: recu }, ctx);
       a.lot = [...a.lot, recu];
@@ -500,7 +500,7 @@ export const OPS_DES_OBJETS = {
       appliquer(appliquee, ...tenir(weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, appliquee.range, source, forme, uid, cat))));
     }
   },
-  // ZI 13 l.406
+  // ZI 46 l.142
   piecesMaintenues: (o, { target, ctx, cat, appliquer }) => {
     const enc = maintenirLesPieces(target, o.enc, ctx.idNeuf, cat);
     if (enc) appliquer({ ...o, enc });
@@ -550,14 +550,14 @@ export const OPS_DES_OBJETS = {
   },
   disarm: (o, { target, ctx, cat, resoudreTrapping, sortie, emettre, absorber, lecteurDe }, rang) => {
     // L'arme que vise le coup (`armeVisee`), sinon la main RÉSOLUE depuis la localisation du coup courant (convention
-    // DROITIER, `handAmputated`) ; `corps`/absente : AA 07 l.144.
+    // DROITIER, `handAmputated`) ; `corps`/absente : AA 46 l.75.
     const visee = ctx.armeVisee;
     const declares = desDeclaresDe(o, target, ctx);
     const tenue = visee
       ? (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && w.uid === visee.uid)
       : armeDeLaMain(target, mainDuBras(o.localisation ?? ctx.location) ?? (declares.length ? MAINS[lecteurDe(rang, declares)('main') - 1] : 'main'));
     if (tenue && fixeeALaMain(target, tenue, resoudreTrapping, cat)) {
-      // ADE II 02 l.735.
+      // ADE II 12 l.93.
       sortie.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));
     } else if (!tenue) {
       sortie.push(entreeSansObjet(target, { op: 'disarm' }));

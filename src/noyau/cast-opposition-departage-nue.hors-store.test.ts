@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *
  * Le lanceur porte sa nue depuis `evaluateCasting` (`castingBaseValue`) ; ce cas verrouille celle de
  * la CIBLE (`skillBaseValue`), sans laquelle le départage retombait sur les deux CIBLES modifiées —
- * l'Avantage du lanceur (`LDB 46 l.123-125`) et les États de la cible décidant à la place du RAW.
+ * l'Avantage du lanceur (`LDB 46 l.126-128`) et les États de la cible décidant à la place du RAW.
  */
 describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des DEUX camps', () => {
   /** Sorcier (Langue (Magick) NUE 44) chargé de 3 Avantage → valeur TESTÉE 74. Cible de Force Mentale

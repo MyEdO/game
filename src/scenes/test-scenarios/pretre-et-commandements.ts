@@ -130,7 +130,7 @@ const sceneDesAdversaires = (cat: Catalogue): Scene => avecRencontres(buildScene
   victoryCondition: { type: 'surviveRounds', rounds: 3 },
 }]);
 
-/** Aucune déroute avant la dernière perte : chaque adversaire attend le geste de son prêtre. MSRC 14 l.163-165 */
+/** Aucune déroute avant la dernière perte : chaque adversaire attend le geste de son prêtre. MSRC 43 l.72-74 */
 const construireScene = (cat: Catalogue): Scene => {
   const scene = sceneDesAdversaires(cat);
   return { ...scene, encounters: scene.encounters.map((e) => ({ ...e, deroute: { premierTest: 100, difficulty: 'accessible' } })) };

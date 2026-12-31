@@ -22,7 +22,7 @@ const sort = (id: string) => ({
   range: { kind: 'distance' as const, value: 6, unite: 'm' as const }, target: { kind: 'count' as const, n: 1 }, duration: { kind: 'rounds' as const, value: 3 }, desc: '', source,
 });
 const CAT = catalogueDeTest({ ...LIVRE_DES_COMPETENCES, 'spells.json': [sort('sort-a'), sort('sort-b')] });
-const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e' });
+const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e', 'traits.json': [{ id: 'trait-a', type: 'traits', label: 'Trait A', source }] });
 
 const TALENT = 'talent-de-fixture';
 const CAT_ENTIER = catalogueAvec({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de fixture', source, max: 3, test: null }] });
@@ -87,7 +87,7 @@ describe('une liste passive porte ses quantités en nombre', () => {
   });
 });
 
-describe('deux Sorts qui donnent des DR au même Test ne s’additionnent pas (LDB 46 l.119)', () => {
+describe('deux Sorts qui donnent des DR au même Test ne s’additionnent pas (LDB 46 l.122)', () => {
   const global = (amount: number) => ({ op: 'testMod', amount, unite: 'dr' }) as GameOp;
   const borne = (amount: number) => ({ op: 'testMod', amount, unite: 'dr', skills: [{ id: 'charme' }] }) as GameOp;
   const drs = (c: Combatant, skill: string) => [...drDesEffets(c, { skill: { id: skill } }, CAT_5E), ...drPassifs(c, { skill: { id: skill } }, CAT_5E)].map((l) => l.dr);

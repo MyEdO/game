@@ -1,0 +1,11 @@
+*Pages PDF 14*
+
+## <span id="page-13-0" data-folio="13"></span>UBERSREIK GUIDE DU VISITEUR • •
+
+*« On affirme que si l'on s'assoit assez longtemps au bord de la rivière, on voit passer le corps de tous ses ennemis. Eh bien, j'ai vu toutes sortes de choses flotter sur la Teufel. Les corps ne sont pas ce qu'il y a de pire… »*
+
+> – Grand-mère Rugger, propriétaire de la pension la moins chère d'Ubersreik.
+
+Ubersreik est une ville offrant une multitude de panoramas merveilleux, des tours élancées de la forteresse de Roche Noire aux flots rouges de la rivière Teufel, en passant par la célèbre statue de l'empereur Magnus le Pieux, qui fait face au monument le plus réputé de la ville fortifiée, le pont d'Ubersreik. Connue comme le carrefour du Reikland, Ubersreik protège l'un des points d'accès les plus importants de l'Empire depuis la Bretonnie. En tant que plaque tournante commerciale, la ville florissante dispose d'une industrie de services en pleine expansion, avec des auberges et des pensions adaptées à toutes les catégories de marchands, de voyageurs et de fêtards. De même, on y trouve des boutiques et des comptoirs de commerce proposant une grande variété de produits légaux ou interdits. La ville est tellement habituée à accueillir des étrangers qu'ils sont presque toujours bienvenus, pour peu qu'ils aient quelque chose à acheter, à vendre, ou qu'ils soient là pour dépenser leur argent. Les habitants sont conscients que leur prospérité repose sur la libre circulation des marchandises et des voyageurs, en supposant que les taxes appropriées soient payées, bien sûr. C'est la raison pour laquelle les étrangers sont si bien accueillis.
+
+De longues colonnes de personnes cherchant à parvenir à Ubersreik sont fréquentes aux heures de pointe, le matin et en début de soirée. Un accès rapide est possible pour ceux qui ont les bons documents, les nobles, les sorciers des différents Collèges de Magie, les diligences enregistrées et les membres des guildes de la ville. Les autres doivent attendre. Il est courant de voir des camelots et des marchands ambulants vendre des babioles, des objets sacrés, des parchemins de prière et des spécialités locales à ceux qui font la queue avec quelques pièces en poche.

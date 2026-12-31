@@ -38,6 +38,9 @@ import { prendreToutLeMouvement } from '../../mount';
 import { echelleDe } from '../../../geometry/grid';
 import { pnjsEnVue } from '../../visionDuGroupe';
 import { lancerLeGesteOffert } from '../../consumableFlow';
+import { ouvrirLaReparation } from '../../reparationDesStructures';
+import { isStructure } from '../../../engine/structures';
+import { isVehicle } from '../../../engine/coque';
 import { hebergerLePnjGarde } from '../../combatPlacement';
 import { decorVise } from '../../monde/decorVise';
 import { drainPendingLog } from '../../effets/journal';
@@ -45,7 +48,7 @@ import { checkBattleOver } from '../finDeCombat';
 import type { Combatant } from '../../../engine/types';
 
 /** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
- *  joueur tranche. Faux quand rien n'a bougé. AA 09 l.63 ; LDB 15 l.43-49 */
+ *  joueur tranche. Faux quand rien n'a bougé. AA 67 l.48 ; LDB 15 l.43-49 */
 function laMontureLEmporte(get: Get, set: Set, id: string): boolean {
   const { battle } = get();
   const cavalier = inBattleId(battle, id);
@@ -126,7 +129,7 @@ export function gestesDuTour(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits
-     *  (`ouvrirLActionDePlus`). ADE II 04 l.238 */
+     *  (`ouvrirLActionDePlus`). ADE II 21 l.236 */
     prendreLActionDePlus: () => {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
@@ -134,7 +137,7 @@ export function gestesDuTour(get: Get, set: Set) {
       rendreLAction(active, 'action-de-plus');
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // AA 11 l.38
+    // AA 84 l.37
     acheterUneAction: () => {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
@@ -149,7 +152,7 @@ export function gestesDuTour(get: Get, set: Set) {
     },
     lancerLeCombat: (encounterId, onVictory, opts) => ouvrirUnCombat(get, set, encounterId, onVictory, opts),
     faireEntrerLaRencontre: (encounterId) => faireEntrerLaRencontre(get, set, encounterId),
-    /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.487),
+    /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.485),
      *  l'actif à sa barre, un défenseur à sa modale, le porteur d'un jet de Psychologie dans sa fenêtre
      *  (`fenetreDeDetermination`), un acteur de l'IA Brisé qui se ressaisit : verdict `refusDeDetermination`, celui de
      *  l'immunité `refusDImmunite`, dit au siège qui pilote le porteur (`controlsCombatant`), muet pour un acteur de
@@ -194,9 +197,11 @@ export function gestesDuTour(get: Get, set: Set) {
         if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
         return;
       }
-      const offert = garanti(gestesAuGreDe(s.battle?.combatants ?? [], porteur, s.catalogue).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
+      const offert = garanti(gestesAuGreDe(s, porteur, s.catalogue).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
       const { cout } = offert.effet.gesteOffert;
-      if (s.battle && offert.coque) consignerLeGesteGratuit(offert.coque, offert.ref, s.battle.round);
+      const { coque } = offert;
+      if (!s.battle && coque && isStructure(coque)) return ouvrirLaReparation(get, set, porteur, coque);
+      if (s.battle && coque && isVehicle(coque)) consignerLeGesteGratuit(coque, offert.ref, s.battle.round);
       if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
       else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);
       else if (s.battle) set({ battle: { ...markActed(get, set), action: null } });

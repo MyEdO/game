@@ -155,7 +155,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o);
   },
   corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
-    // VDM 05 l.269
+    // VDM 33 l.39
     if (o.easeSteps != null) {
       target.activeEffects = target.activeEffects ?? [];
       const duree = durationFromCtx(ctx);
@@ -173,7 +173,7 @@ export const OPS_DE_L_ESPRIT = {
       appliquer(o, durationFromCtx(ctx));
       return;
     }
-    // LDB 19 l.29 ; VDM 05 l.269
+    // LDB 19 l.29 ; VDM 33 l.39
     const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
     if (ctx.onCorruptionExposure) {
@@ -243,7 +243,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o, duree);
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
-    // EDOC 13 l.276 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
+    // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
     // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur, hors `tantQuePsych`, que la rencontre n'outrepasse pas.
     const borne = o.tantQuePsych && { tantQuePsych: o.tantQuePsych.id, finDeRencontre: true as const };
     const dur = o.duration === 'permanent' || borne ? { scale: 'permanent' as const } : durationFromCtx(ctx);

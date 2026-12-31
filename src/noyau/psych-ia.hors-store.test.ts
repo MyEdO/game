@@ -71,13 +71,13 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     return { e, H };
   };
 
-  it('un ennemi qui ne suit pas les règles de Personnage ne mémorise pas sa Terreur (ADE II 09 l.9)', () => {
+  it('un ennemi qui ne suit pas les règles de Personnage ne mémorise pas sa Terreur (ADE II 31 l.5)', () => {
     const { e } = ennemiTerrifie(undefined);
     expect(e.terreursSubies).toBeUndefined();
     expect((e.psychTraits ?? []).filter((p) => p.type === 'phobie')).toEqual([]);
   });
 
-  it('un ennemi qui suit les règles de Personnage (`followsCharacterRules`) la mémorise (ADE II 09 l.9)', () => {
+  it('un ennemi qui suit les règles de Personnage (`followsCharacterRules`) la mémorise (ADE II 31 l.5)', () => {
     const { e, H } = ennemiTerrifie(true);
     const phobies = (e.psychTraits ?? []).filter((p) => p.type === 'phobie');
     expect(phobies).toHaveLength(1);
@@ -85,7 +85,7 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     expect(e.terreursSubies).toEqual([]);
   });
 
-  it('un héros sous contrôle de l’IA est un Personnage : sa Terreur subie se mémorise (ADE II 09 l.9)', () => {
+  it('un héros sous contrôle de l’IA est un Personnage : sa Terreur subie se mémorise (ADE II 31 l.5)', () => {
     banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true }));
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();

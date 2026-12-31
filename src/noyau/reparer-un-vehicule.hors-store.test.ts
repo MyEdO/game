@@ -1,6 +1,6 @@
 /**
  * RÉPARER UN VÉHICULE POSSÉDÉ : ses Critiques, ses États et ses Blessures, en route et à l'atelier d'une ville, par le groupe ou
- * l'artisan, puis repartir. Joué sur une patache attelée et un char à vapeur de fixture, abîmés en voyage. EDOC 07 l.253-286,
+ * l'artisan, puis repartir. Joué sur une patache attelée et un char à vapeur de fixture, abîmés en voyage. EDOC 044 l.72-105,
  * l.334-355 ; EW 17 l.24-36 ; EW 19 l.135-139 ; DPG 28 l.25 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -321,7 +321,7 @@ describe('ce que le livre fait du véhicule cassé', () => {
   const ici = () => positionDuGroupe(g())?.lieu;
   const journal = (verbe: string) => g().journal.filter((e) => e.sorte === 'geste' && e.geste.verbe === verbe).length;
 
-  it('renversé, il se débarrasse de son chargement (EDOC 07 l.343)', () => {
+  it('renversé, il se débarrasse de son chargement (EDOC 047 l.34)', () => {
     arriverAbime({ critiques: ['roues'], cargo: [LOT] });
     expect(char().cargo).toMatchObject([{ enc: 12 }]);
     banc = ouvrirLeBanc();
@@ -388,7 +388,7 @@ describe('ce que le livre fait du véhicule cassé', () => {
   });
 });
 
-describe('le forgeron d’une auberge relais (EDOC 07 l.355)', () => {
+describe('le forgeron d’une auberge relais (EDOC 047 l.46)', () => {
   const SIENNES = ['fortune/essieu-brise/artisan', 'fortune/artisan'];
   it.each([['auberge', true], ['forgeron', true], ['temple', false]] as const)('au village, %s : le rafistolage payé s’offre (%s)', (service, offert) => {
     arriverAbime({ critiques: ['roues'], sait: [], services: [service] });

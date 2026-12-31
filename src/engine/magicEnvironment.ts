@@ -1,5 +1,5 @@
 /**
- * Magie ENVIRONNEMENTALE (`VDM 14`, folios 189-207 ; EER 040 l.15 ; EER 084 l.7-423) — POINT DE LECTURE UNIQUE des modificateurs de
+ * Magie ENVIRONNEMENTALE (`VDM 84`, folios 189-207 ; EER 040 l.15 ; EER 084 l.7-423) — POINT DE LECTURE UNIQUE des modificateurs de
  * Test apportés par l'état magique du LIEU : palier de Saturation environnementale et phénomènes
  * arcaniques présents (ligne de force, pierre gardienne, nexus, appui arcanique, Tempête, Corruption).
  *
@@ -48,7 +48,7 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
   poses?: readonly ArcaneOccurrence[];
   /** Ceux dont le bonus d'Incantation et de Focalisation est neutralisé. HEPG 42 l.81 */
   neutralises?: readonly string[];
-  /** Le dé du Flux magique du Round, à la table de la Tempête du lieu. VDM 14 l.94 */
+  /** Le dé du Flux magique du Round, à la table de la Tempête du lieu. VDM 85 l.84 */
   flux?: number;
   /** Nul ne choisit le Flux depuis un appui arcanique. HEPG 42 l.71 */
   fluxSansMaitre?: true;
@@ -56,7 +56,7 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
 
 /** Le palier de Saturation d'une région à la minute `minute`, déclarée `depart` à la minute 0 : un niveau de plus par an, puis l'effet de chacun
  *  de ses `phenomenes` ouverts que nul autre ne retient (`saufAvec`), entre le plus bas palier et le plus haut qui ne corrompt pas ; un
- *  palier corrompu demeure. VDM 14 l.13-22, l.46, l.111, l.137, l.212 */
+ *  palier corrompu demeure. VDM 85 l.3-12, l.37, l.101 ; VDM 86 l.22 ; VDM 87 l.9 */
 export function saturationDeLaRegion(depart: string, phenomenes: ReadonlySet<string>, minute: number, cat: Catalogue): string {
   const paliers = [...cat['arcane-phenomena.json'].saturationLevels].filter((p) => !p.corrupts).sort((a, b) => a.ordre - b.ordre);
   const rang = paliers.findIndex((p) => p.id === depart);
@@ -93,14 +93,14 @@ export function ventExige(spell: SpellDomainRef, env: MagicEnvironment, caster: 
     phenomene.seulsSesVents && occ.ventsDeMagie?.length && !occ.ventsDeMagie.some((v) => v === domaine) ? [occ.ventsDeMagie[0]] : [])[0] ?? null;
 }
 
-/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.775-787 */
+/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 21 l.154-166 */
 export function sousLePrisme<S extends SpellDomainRef>(spell: S, { refraction: r }: MagicEnvironment): S {
   if (!r) return spell;
   const recu = (id: string): string => (id === r.vers.id ? r.de.id : r.echange && id === r.de.id ? r.vers.id : id);
   return { ...spell, ...(spell.domain && { domain: { id: recu(spell.domain.id) } }), ...(spell.ventsDeMagie && { ventsDeMagie: spell.ventsDeMagie.map(recu) }) };
 }
 
-/** Les Vents dominants du lieu, son prisme compris. VDM 03 l.775-787 */
+/** Les Vents dominants du lieu, son prisme compris. VDM 21 l.154-166 */
 export const ventsDominants = ({ dominantWinds, refraction: r }: MagicEnvironment): readonly string[] | undefined =>
   dominantWinds?.flatMap((v) => (r && v === r.de.id ? (r.echange ? [r.vers.id] : [v, r.vers.id]) : r?.echange && v === r.vers.id ? [r.de.id] : [v]));
 
@@ -126,7 +126,7 @@ function scopeMatches(
 }
 
 /** Les Vents déclarés par le site RESTREIGNENT le modificateur qui porte `windRestricted`
- *  (`VDM 14` l.161) : il vaut seulement pour ces Domaines. Un modificateur sans ce drapeau est
+ *  (`VDM 86 l.46) : il vaut seulement pour ces Domaines. Un modificateur sans ce drapeau est
  *  insensible aux Vents du site — une portée fermée ne s'ouvre JAMAIS par cette voie. */
 function windRestrictionHolds(
   mod: PhenomenonTestMod,
@@ -157,7 +157,7 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
 }
 
 /** Ce que chaque phénomène ouvert du lieu ajoute d'office aux Tests de magie de sa portée : le DR le plus fort de ses modificateurs, et les Vents
- *  dont il aide la Focalisation. EDOC 13 l.215 */
+ *  dont il aide la Focalisation. EDOC 098 l.46 */
 export function aidesDuLieu(env: MagicEnvironment, cat: Catalogue): { vents: readonly string[]; dr: number }[] {
   return phenomenesOuverts(env, cat).flatMap(({ phenomene, occ }) => (phenomene.testMods ?? [])
     .filter((m) => m.surReussite !== true && m.scope?.focalisation?.length && modDR(m, occ.dr) > 0)
@@ -172,7 +172,7 @@ const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
  * palier ou phénomène dont la portée tient. `part` : ce qui vaut toujours, ou ce qui ne compte que sur un Test réussi
  * (`surReussite`). Aucune pour une Prière, dont le Test n'est ni de Langue (Magick) ni de Focalisation.
- * VDM 14 l.26 ; EER 040 l.15 ; EER 084 l.7 ; LDB 40 l.13
+ * VDM 85 l.16 ; EER 040 l.15 ; EER 084 l.7 ; LDB 40 l.13
  */
 export function lignesDuLieu(
   spell: SpellDomainRef,
@@ -198,26 +198,26 @@ export function lignesDuLieu(
 }
 
 /**
- * Modificateurs de NIVEAU D'INCANTATION apportés par le LIEU (`VDM 14 l.353`, l.437, l.489) : les `niMods` des
+ * Modificateurs de NIVEAU D'INCANTATION apportés par le LIEU (`VDM 89 l.29`, VDM 91 l.56, VDM 93 l.27) : les `niMods` des
  * phénomènes présents que leur règle ouvre. Le calcul lui-même vit dans `effectiveCastingNumber`.
  */
 export function environmentNIMods(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): CastingNumberMod[] {
   return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.niMods ?? []);
 }
 
-/** Les chiffres du dé que portent les phénomènes du lieu que leur règle ouvre. EDOC 13 l.258 */
+/** Les chiffres du dé que portent les phénomènes du lieu que leur règle ouvre. EDOC 101 l.13 */
 export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): PorteurDeChiffres[] {
   return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.chiffres ? [{ chiffres: phenomene.chiffres, source: { kind: 'phenomene', id: phenomene.id } }] : []);
 }
 
 /** L'Incantation Critique est-elle ÉLARGIE aux réussites finissant par 0 (Jonction saturée,
- *  `VDM 14` folio 198) par l'un des phénomènes présents que sa règle ouvre ? */
+ *  `VDM 87` folio 198) par l'un des phénomènes présents que sa règle ouvre ? */
 export function environmentWidensCrit(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): boolean {
   return phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.critOnTens === true);
 }
 
 /** La table du Flux magique de la Tempête qui souffle au lieu, et la Difficulté du Test par lequel qui y tient un appui arcanique le
- *  choisit ; `null` sans Tempête. VDM 14 l.94 ; HEPG 42 l.71 */
+ *  choisit ; `null` sans Tempête. VDM 85 l.84 ; HEPG 42 l.71 */
 export function fluxDuLieu(env: MagicEnvironment, cat: Catalogue): { tableId: string; controle?: Difficulty } | null {
   const ouverts = phenomenesOuverts(env, cat).map(({ phenomene }) => phenomene);
   const tempete = ouverts.find((p) => p.fluxTableId);
@@ -226,7 +226,7 @@ export function fluxDuLieu(env: MagicEnvironment, cat: Catalogue): { tableId: st
   return { tableId: tempete.fluxTableId.id, ...(tenu && tempete.controlFlux ? { controle: tempete.controlFlux.difficulty } : {}) };
 }
 
-/** Le Flux magique du Round favorise-t-il `spell`, au Domaine où `caster` le lance ? Jamais une Prière. VDM 14 l.94 */
+/** Le Flux magique du Round favorise-t-il `spell`, au Domaine où `caster` le lance ? Jamais une Prière. VDM 85 l.84 */
 export function favoriDuFlux(spell: SpellDomainRef, env: MagicEnvironment, caster: Combatant, cat: Catalogue): boolean {
   const lieu = env.flux === undefined || isPrayerFamily(spell.famille) ? null : fluxDuLieu(env, cat);
   if (!lieu) return false;

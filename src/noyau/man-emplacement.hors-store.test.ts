@@ -16,17 +16,20 @@ import {
   isCrewQualified,
 } from './monde/shipPostes';
 import { firedWeapon } from './combat/arme';
+import { jouerLOffre, offreDuGeste } from './combat/tourPilote';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { resolveAttack } from './combat/resolution';
 import { buildAiInput } from './combat/vueIA';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { availableAttacks } from './combatManeuvers';
+import { hoverTargeting } from './targeting';
 import { chooseEnemyAction } from './monde/ai';
 import type { EnemyTurnInput } from './monde/ai/contrat';
 import { hydratePoste } from '../engine/items/postes';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { poserLEtat } from '../engine/conditions';
+import { loseWounds, poserLEtat } from '../engine/conditions';
 import { crewedPenalty } from '../engine/crewedWeapon';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -45,7 +48,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * « SERVIR CETTE PIÈCE » (manning runtime, MDG 12-13) — l'action de combat KIND-AGNOSTIQUE par laquelle
+ * « SERVIR CETTE PIÈCE » (manning runtime, MDG 54-70) — l'action de combat KIND-AGNOSTIQUE par laquelle
  * tout combattant (héros / PNJ / ennemi) ADJACENT à un emplacement portant un poste NON servi en devient le
  * chef : il prend la tête de l'équipage (`crewIds[0]`), pose le lien `mannedPoste`, et l'arme de siège dérivée
  * apparaît dans ses `weapons` (taguée `mountSide`). RÉUTILISE la logique de service d'`applyShipPostes`
@@ -79,7 +82,7 @@ const mkEnemyTarget = (id: string, x: number, y: number, E = 30, wounds = 60): C
 /** Emplacement AU SOL : une SceneEntity NON-navire qui PORTE la pièce (`postes`). */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 5 }): Combatant =>
   combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', camp: 'ennemis', pos, conditions: [], weapons: [],
-    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 10 l.136-193) : 0 Blessure, immune
+    bodyShape: 'engin', characteristics: { ...CHARS(0), endurance: 50 }, inert: true, wounds: blessuresDeBase(35), advantage: elanFixe(0), postes: [poste] });
 
 const mkPoste = (engineId: string, crewIds: string[] = [], side?: FireArc): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds, side }, idsDeTest('it'));
@@ -87,6 +90,12 @@ const mkPoste = (engineId: string, crewIds: string[] = [], side?: FireArc): Ship
 const groundScene = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'jour', metresPerTile: 2,
     layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
+
+const input = (enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput> = {}): EnemyTurnInput => ({
+  enemy, heroes, scene: emptyScene('scene-test', 12, 12),
+  env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) },
+  movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra,
+});
 
 const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string> = {}): (() => JeuDuNoyau) =>
   (() => ({ suspendedCascades: [], scene: sc, battle: { combatants, movementUsed: 0 }, facing, catalogue: banc.getState().catalogue, gameTime: 0, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
@@ -135,7 +144,7 @@ describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT c
     const poste = mkPoste('baliste', ['chef']);
     const emplacement = mkEmplacement(poste);
     const chef = mkActor('chef', 'neutre', { x: 5, y: 6 });
-    const other = mkActor('other', 'groupe', { x: 6, y: 5 });
+    const other = mkActor('other', 'neutre', { x: 6, y: 5 });
     const all = [emplacement, chef, other];
     applyShipPostes(all); // chef devient le servant (mannedPoste posé)
     expect(isPosteManned(poste, all)).toBe(true);
@@ -187,7 +196,7 @@ describe('(C) Release — « Quitter la pièce » libère le poste pour un autre
     const poste = mkPoste('baliste');
     const emplacement = mkEmplacement(poste);
     const chef = mkActor('chef', 'groupe', { x: 5, y: 6 });
-    const other = mkActor('other', 'ennemis', { x: 6, y: 5 });
+    const other = mkActor('other', 'groupe', { x: 6, y: 5 });
     const all = [emplacement, chef, other];
 
     serveAtPoste(PASSE, chef, poste, all);
@@ -267,12 +276,6 @@ describe('(D) Affordance joueur — store `servirLePoste` / `quitterLePoste`', (
 // (E) AFFORDANCE IA — l'énumération d'actions d'un combattant IA adjacent inclut « Servir cette pièce ».
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
-  const input = (enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput> = {}): EnemyTurnInput => ({
-    enemy, heroes, scene: emptyScene('scene-test', 12, 12),
-    env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) },
-    movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra,
-  });
-
   it('`servablePostes` voit le poste pour un ENNEMI adjacent (énumération kind-agnostique)', () => {
     const poste = mkPoste('baliste');
     const enemy = mkActor('e', 'ennemis', { x: 5, y: 6 });
@@ -289,7 +292,7 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
       party: [], partyPos: { x: 0, y: 0 }, facing: {}, scene: groundScene() as never, gameTime: 0, lightLevel: 1,
     });
     const aiInput = buildAiInput(enemy, banc.getState);
-    expect(aiInput.servablePostes).toEqual([{ hullId: 'emplacement', posteUid: poste.item.uid }]);
+    expect(aiInput.servablePostes).toEqual([poste.item.uid]);
   });
 
   it('`chooseEnemyAction` PEUT retourner `manPoste` (faute d’attaque/approche jouable)', () => {
@@ -297,9 +300,9 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
     enemy.movement = 0; // immobile → aucune approche ; sans arme → aucune attaque
     const far = mkEnemyTarget('hero', 1, 1);
     far.camp = 'groupe' as never;
-    const action = chooseEnemyAction(input(enemy, [far], { servablePostes: [{ hullId: 'emplacement', posteUid: 'baliste-x' }] }));
+    const action = chooseEnemyAction(input(enemy, [far], { servablePostes: ['baliste-x'] }));
     expect(action.kind).toBe('servirLePoste');
-    expect(action).toMatchObject({ hullId: 'emplacement', posteUid: 'baliste-x' });
+    expect(action).toMatchObject({ posteUid: 'baliste-x' });
   });
 
   it('le tour de l’IA prend la pièce sans dépenser l’Action, puis re-décide (LDB 13 l.106, arbitrage #3595)', () => {
@@ -331,7 +334,7 @@ describe('(E) Affordance IA — un combattant IA adjacent PEUT servir', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────
-// (F) ÉQUIPE — « Arme d'équipe (Indice) » (AA 10 l.230-232) : on REJOINT une pièce en SUPPORT (pas un
+// (F) ÉQUIPE — « Arme d'équipe (Indice) » (AA 79 l.5-7) : on REJOINT une pièce en SUPPORT (pas un
 //     remplacement-takeover). RAW : « ils peuvent nommer l'un d'entre eux pour effectuer le Test » (le CHEF =
 //     `crewIds[0]`, seul à tirer) ; « les membres supplémentaires n'ont aucun impact sur l'efficacité… mais
 //     peuvent aider à la déplacer ou compenser les pertes » (support = `crewIds[1..]`, compte dans l'Indice).
@@ -456,13 +459,77 @@ describe('(G) Token — `serveTargetPoste` + clic-pièce rejoignent l’équipe 
   });
 });
 
+describe('(G bis) La pièce se vise, se brise et libère ses servants (#1595)', () => {
+  const engager = (combatants: Combatant[], selectedAttack?: string) => banc.setState({
+    battle: { combatants, order: ['hero'], turn: 0, round: 1, acted: false, movementUsed: 0, action: null, log: [], crewActed: {}, selectedAttack } as never,
+    party: combatants.filter((c) => c.camp === 'groupe'), facing: {}, scene: groundScene() as never,
+    pendingCleave: null, pendingDualStrike: null, pendingCascade: null,
+  });
+  const arme = (c: Combatant): Combatant => { c.weapons = [{ label: 'Hache', type: 'melee', uid: 'hache', damage: { plusBF: true, flat: 4 }, qualities: [] }]; return c; };
+
+  it('servie par l’adversaire, elle ne se rejoint pas et se frappe', () => {
+    const poste = mkPoste('baliste');
+    const hull = mkEmplacement(poste);
+    const hero = arme(mkActor('hero', 'groupe', { x: 5, y: 6 })), chef = mkActor('chef', 'ennemis', { x: 5, y: 4 });
+    const all = [hull, hero, chef];
+    serveAtPoste(PASSE, chef, poste, all);
+    expect(servablePostes(groundScene(), hero, all)).toHaveLength(0);
+    expect(servablePostes(groundScene(), mkActor('renfort', 'ennemis', { x: 4, y: 4 }), all)).toHaveLength(1);
+    engager(all);
+    expect(hoverTargeting(banc.getState, hero, hull)).toMatchObject({ kind: 'ok', title: hero.weapons[0].label });
+  });
+
+  it('sans servant, le clic la sert ; sous une attaque armée, il la frappe', () => {
+    const hull = mkEmplacement(mkPoste('baliste'));
+    const hero = arme(mkActor('hero', 'groupe', { x: 5, y: 6 }));
+    engager([hull, hero]);
+    expect(hoverTargeting(banc.getState, hero, hull)).toMatchObject({ kind: 'ok', line: 'solid', base: 0 });
+    engager([hull, hero], 'arme');
+    expect(hoverTargeting(banc.getState, hero, hull)).toMatchObject({ kind: 'ok', title: hero.weapons[0].label });
+  });
+
+  it('un héros au pilote frappe la pièce sans servant qu’il vise, sans la servir', () => {
+    const hull = mkEmplacement(mkPoste('baliste'));
+    engager([hull, arme(mkActor('hero', 'groupe', { x: 5, y: 6 }))]);
+    const hero = () => banc.getState().battle!.combatants.find((c) => c.id === 'hero')!;
+    jouerLOffre(banc.getState, offreDuGeste(banc.getState, hero(), undefined), hull);
+    expect(hero().mannedPoste).toBeUndefined();
+    expect(banc.getState().pendingCascade).not.toBeNull();
+  });
+
+  it('l’IA frappe l’homme debout à son contact, pas la pièce qu’un coup achèverait', () => {
+    const enemy = arme(mkActor('e', 'ennemis', { x: 5, y: 6 }));
+    const hull = { ...mkEmplacement(mkPoste('baliste')), camp: 'groupe' as const }, hero = arme(mkActor('hero', 'groupe', { x: 5, y: 7 }));
+    hull.wounds = { ...hull.wounds, current: 1 };
+    expect(chooseEnemyAction(input(enemy, [hull, hero]))).toMatchObject({ targetId: 'hero' });
+    expect(chooseEnemyAction(input(enemy, [hull]))).toMatchObject({ targetId: 'emplacement' });
+  });
+
+  it('à 0 Blessure, elle est détruite et son chef ne la tient plus', () => {
+    const poste = mkPoste('baliste');
+    const hull = mkEmplacement(poste);
+    const hero = mkActor('hero', 'groupe', { x: 5, y: 6 }), chef = mkActor('chef', 'ennemis', { x: 5, y: 4 });
+    const all = [hull, hero, chef];
+    serveAtPoste(PASSE, chef, poste, all);
+    engager(all);
+    loseWounds(hull, 34, 'hero', [], null);
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(chef.mannedPoste).toBe(poste);
+    loseWounds(hull, 1, 'hero', [], null);
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    expect(hull).toMatchObject({ dead: true, postes: [] });
+    expect(chef.mannedPoste).toBeUndefined();
+    expect(chef.weapons.some((w) => w.uid === poste.item.uid)).toBe(false);
+  });
+});
+
 // ───────────────────────────────────────────────────────────────────────────────────────────────
-// (H) QUALIFICATION D'ÉQUIPE — « Compétence Projectiles APPROPRIÉE » (AA 10 l.230/253) : seul un servant
+// (H) QUALIFICATION D'ÉQUIPE — « Compétence Projectiles APPROPRIÉE » (AA 79 l.5/28) : seul un servant
 //     possédant la Projectiles du GROUPE de la pièce compte dans l'effectif ; un servant à Arc sur une baliste
-//     (Groupe Arbalète) « n'est pas considéré comme un membre de l'équipe » (Exemple 1, AA 10 l.253). Les corps
-//     supplémentaires non qualifiés AIDENT (déplacent/compensent) mais NE comptent PAS (AA 10 l.232).
+//     (Groupe Arbalète) « n'est pas considéré comme un membre de l'équipe » (Exemple 1, AA 79 l.28). Les corps
+//     supplémentaires non qualifiés AIDENT (déplacent/compensent) mais NE comptent PAS (AA 79 l.7).
 // ───────────────────────────────────────────────────────────────────────────────────────────────
-describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe de la pièce compte (AA 10 l.228-247)', () => {
+describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe de la pièce compte (AA 79 l.3-22)', () => {
   const proj = (spec: string) => [{ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances: 10 }] as never;
 
   it('chef QUALIFIÉ (Arbalète) compte (=1) ; +1 renfort qualifié → effectif 2 (=Indice, plus de sous-effectif)', () => {
@@ -476,7 +543,7 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
     expect(servingCrewPresent(chef, all)).toBe(2); // 2 qualifiés = Indice → effectif complet 2/2
   });
 
-  it('renfort NON qualifié (Arc sur une baliste-Arbalète) → occupe la pièce mais N’augmente PAS l’effectif (Exemple 1, AA 10 l.253)', () => {
+  it('renfort NON qualifié (Arc sur une baliste-Arbalète) → occupe la pièce mais N’augmente PAS l’effectif (Exemple 1, AA 79 l.28)', () => {
     const poste = mkPoste('baliste');
     const chef = mkActor('chef', 'neutre', { x: 5, y: 6 }); chef.skills = proj('arbalete');
     const archer = mkActor('archer', 'neutre', { x: 6, y: 5 }); archer.skills = proj('arc'); // mauvais Groupe
@@ -487,7 +554,7 @@ describe('(H) Qualification — seul l’équipage avec la Projectiles du Groupe
     expect(servingCrewPresent(chef, all)).toBe(1); // … mais ne compte PAS (Arc ≠ Arbalète)
     const { qualified, aides } = posteCrewSplit(poste, all);
     expect(qualified.map((c) => c.id)).toEqual(['chef']);
-    expect(aides.map((c) => c.id)).toEqual(['archer']); // corps présent qui « aide » (AA 10 l.232), greyé dans le tooltip
+    expect(aides.map((c) => c.id)).toEqual(['archer']); // corps présent qui « aide » (AA 79 l.7), greyé dans le tooltip
   });
 
   it('chef NON qualifié (Arc seul) → effectif 0 malgré un chef présent (le cas « Chef + 0 effectif » à expliquer)', () => {

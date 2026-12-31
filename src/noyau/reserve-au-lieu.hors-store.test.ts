@@ -107,7 +107,7 @@ const hero = (id: string, p: Partial<Combatant> = {}): Combatant =>
   }) as Combatant);
 
 const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!], ...p });
-/** Un blessé dont le Test de récupération réussit : la nuit au logis ne lui rend rien d'autre. LDB 18 l.296 */
+/** Un blessé dont le Test de récupération réussit : la nuit au logis ne lui rend rien d'autre. LDB 18 l.294 */
 const blesse = (id: string) => hero(id, { wounds: blessuresDeBase(12, 3), skills: [{ id: 'resistance', advances: 60, characteristic: 'endurance' }] });
 const rations = (h: Combatant) => (h.items ?? []).filter((i) => isRation(i)).length;
 
@@ -427,7 +427,7 @@ describe('le logement de la réserve', () => {
     } finally { partie.fermer(); }
   });
 
-  it('à l’aube, le candidat hors du groupe roule sa récupération d’office à son instant, et le membre joue sa bande seul (LDB 18 l.296)', () => {
+  it('à l’aube, le candidat hors du groupe roule sa récupération d’office à son instant, et le membre joue sa bande seul (LDB 18 l.294)', () => {
     const partie = partieAvecUnCandidat([blesse('membre')], blesse('candidat'));
     try {
       expect(partie.installerLeReserviste('membre', a('logis')).refus).toBeUndefined();
@@ -583,7 +583,7 @@ describe('le logement de la réserve', () => {
     expect(membre(banc, 'membre').lieu).toBeNull();
   });
 
-  it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 04 l.246)', () => {
+  it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 23 l.56)', () => {
     const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     banc.getState().installerLeMembre('dormeur', a('asile'));
@@ -625,6 +625,27 @@ describe('le logement de la réserve', () => {
     expect(extenue(membre(banc, 'aLAbri').heros) - extenue(membre(banc, 'temoinAbri').heros)).toBe(1);
     expect(extenue(membre(banc, 'auVillage').heros) - extenue(membre(banc, 'temoinVillage').heros)).toBe(0);
     expect(banc.getState().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(true);
+  });
+
+  it('ce que le réveil pose court depuis l’aube, que l’horloge s’y arrête ou la franchisse d’un bond', () => {
+    const aube = aubeApresNuits(0, 1);
+    const etats = (apresLAube: number, arretALAube: boolean) => {
+      const reveur = hero('reveur');
+      attacherLaMutation(reveur, { ...findMutationById('reves-chaotiques')!, roll: 1 }, [], []);
+      const banc = bancALaReserve([hero('temoin')], [reveur]);
+      banc.getState().installerLeMembre('reveur', a('relais'));
+      const arrivee = aube + apresLAube;
+      const pas = arretALAube ? [aube, arrivee] : [arrivee];
+      for (const minute of pas) {
+        banc.getState().avancerLeTemps(minute - banc.getState().gameTime);
+        draineCascade(banc.getState);
+      }
+      return membre(banc, 'reveur').heros.conditions;
+    };
+    for (const [apresLAube, value] of [[60, 1], [180, 0]] as const) {
+      expect(etats(apresLAube, false), `${apresLAube} minutes après l’aube`).toEqual(etats(apresLAube, true));
+      expect(etats(apresLAube, false).reduce((n, c) => n + (c.id === 'extenue' ? c.value : 0), 0)).toBe(value);
+    }
   });
 });
 
@@ -806,7 +827,7 @@ function campe(membres: Combatant[], d100: readonly number[], catalogue?: Catalo
   return banc;
 }
 
-describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne § 3.17, LDB 09 l.554, MyEdO/game#6112, MyEdO/game#5859)', () => {
+describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne § 3.17, LDB 09 l.552, MyEdO/game#6112, MyEdO/game#5859)', () => {
   it('chaque campeur debout non pourvu fait son Test, du meilleur au moins bon ; un succès à DR d pourvoit son testeur et d campeurs, qui ne testent pas', () => {
     const banc = campe([campeurA('c30', 30), campeurA('c40', 40), campeurA('c25', 25), campeurA('c35', 35)], [60, 35]);
     expect(testeursDuCamp(banc), 'c40 réussit à DR 0, c35 à DR 2').toEqual([['camp', 'c40'], ['camp', 'c35']]);
@@ -850,7 +871,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect([dayIndex(banc.getState().gameTime), herosDe(banc, 'dehors').hunger?.days ?? 0], 'trois jours, aucun de Faim').toEqual([3, 0]);
   });
 
-  it('le testeur mort avant son Test n’en tire ni ration ni Exténué, et le campeur suivant teste (LDB 09 l.554)', () => {
+  it('le testeur mort avant son Test n’en tire ni ration ni Exténué, et le campeur suivant teste (LDB 09 l.552)', () => {
     const banc = bancAuLieu([hero('temoin')], [campeurA('mort', 40), campeurA('suivant', 30)]);
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     herosDe(banc, 'mort').dead = true;
@@ -923,7 +944,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(hasCondition(herosDe(banc, 'seul'), 'extenue')).toBe(true);
   });
 
-  it('le testeur blessé et nourri garde l’Exténué de son camp manqué : la récupération de sa nuit se joue avant le camp (LDB 16 l.92 ; LDB 09 l.554)', () => {
+  it('le testeur blessé et nourri garde l’Exténué de son camp manqué : la récupération de sa nuit se joue avant le camp (LDB 16 l.92 ; LDB 09 l.552)', () => {
     const banc = bancAuLieu([hero('temoin')], [], catalogueDuBanc({ 'campement-difficulte': 'tresDifficile' }));
     seedBattleRng(2);
     const fragile = { intelligence: 5, endurance: 1 };

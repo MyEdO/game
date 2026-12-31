@@ -1,4 +1,4 @@
-/** Le lanceur d'un Sort « + » le prolonge à sa fin : un Test pour tous ses porteurs et toutes ses zones. LDB 47 l.311 ; LRCC 23 l.107 */
+/** Le lanceur d'un Sort « + » le prolonge à sa fin : un Test pour tous ses porteurs et toutes ses zones. LDB 47 l.309 ; LRCC 23 l.107 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, naitreDOffice } from '../cascade.testkit';

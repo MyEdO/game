@@ -1,6 +1,6 @@
 /**
  * LES AFFAIRES D'UNE VILLE (MyEdO/game#7769) : un lieu gouverné lève son impôt, paie son Guet, voit naître ses affaires et les tranche à
- * l'échéance, sans joueur ; la décision change la ville ; une prise suspend son gouvernement. EERC 102 ; EERC 108 ; EDOC 05 l.238-240
+ * l'échéance, sans joueur ; la décision change la ville ; une prise suspend son gouvernement. EERC 102 ; EERC 108 ; EDOC 027 l.5-7
  */
 import { describe, expect, it } from 'vitest';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
@@ -82,7 +82,7 @@ const etat = (o: PartieAuGroupe) => o.partie.etat();
 const tranchees = (o: PartieAuGroupe) => faits(o, 'affaire-tranchee').map((f) => `${f.affaire.id}:${f.issue.id}:${f.par}`);
 
 describe('une ville sans joueur se gouverne', () => {
-  it('les rues entretenues se paient ; laissées, elles ne coûtent rien et fâchent les habitants (MCLB 02 l.2303)', () => {
+  it('les rues entretenues se paient ; laissées, elles ne coûtent rien et fâchent les habitants (MCLB 30 l.38)', () => {
     const tenues = ville(CONSEIL, { caisse: 1e5 }), laissees = ville(CONSEIL, { caisse: 1e5, rues: 'laissees' });
     fermer(tenues, () => fermer(laissees, () => {
       tour(tenues);
@@ -279,7 +279,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     ville(g, v, { heros: { career: 'marchand', careerLevel: 2, or, talents } });
   const orDe = (o: PartieAuGroupe) => toBrass(bourseOf(etat(o).party[0]));
 
-  it('soudoyée, une voix dit son prix, plus cher quand l’issue la dessert, et le Suborneur le rabat ; payée, elle soutient (LDB 09 l.541 ; DSLF 096 l.7-18)', () => {
+  it('soudoyée, une voix dit son prix, plus cher quand l’issue la dessert, et le Suborneur le rabat ; payée, elle soutient (LDB 09 l.539 ; DSLF 096 l.7-18)', () => {
     const DEUX: Gouvernement = { ...ELU, sieges: [...ELU.sieges, { id: 'octroi', label: 'L’octroi', penchants: { impot: 2 } }, { id: 'chapitre', label: 'Le chapitre', poids: 3, penchants: { foi: 2 } }] };
     const verse = (voix: string, talents: { talentId: string; times: number }[] = []) => {
       const o = beauParleur({ affaires }, { g: DEUX, talents });
@@ -414,7 +414,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     expect(ligne('marchand', 'mensonge') - ligne('mendiant', 'mensonge')).toBe(10);
   });
 
-  it('la salle démasque moins bien un visage difforme, qui ne change rien à un discours (EDOC 12 l.116)', () => {
+  it('la salle démasque moins bien un visage difforme, qui ne change rien à un discours (EDOC 084 l.65)', () => {
     const contre = (facon: 'mensonge' | 'discours', mutations: unknown[]) => {
       const o = ville(ELU, { affaires }, { heros: { career: 'marchand', careerLevel: 2 } });
       Object.assign(etat(o).party[0], { mutations });
@@ -424,7 +424,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     expect((['mensonge', 'discours'] as const).map((f) => contre(f, [DIFFORME]) - contre(f, []))).toEqual([-20, 0]);
   });
 
-  it('un mensonge gagne la voix ; démasqué, la rend hostile ; le Menteur n’a personne contre lui (CRB 028 l.38 ; LDB 10 l.796)', () => {
+  it('un mensonge gagne la voix ; démasqué, la rend hostile ; le Menteur n’a personne contre lui (CRB 028 l.38 ; LDB 10 l.792)', () => {
     const essai = (de: number, talents: { talentId: string; times: number }[] = [], adverse = 96) => {
       const o = beauParleur({ affaires }, { talents });
       return fermer(o, () => {

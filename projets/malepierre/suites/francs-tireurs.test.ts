@@ -1,5 +1,5 @@
 /** Les francs-tireurs de Mordheim (MyEdO/game#5215) : leurs fiches et leurs primes, ce que chaque faction en engage, la
- *  recherche d'un personnage célèbre dans un camp (Test de Ragot, LDB 23 l.118 ; CRB 027 l.42), et l'IA qui les paie. */
+ *  recherche d'un personnage célèbre dans un camp (Test de Ragot, LDB 23 l.116 ; CRB 027 l.42), et l'IA qui les paie. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   candidatsOfferts, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, MINUTES_PER_DAY, paquetDuJeu, placeDuHeros, toBrass, type SaveGame,

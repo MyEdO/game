@@ -1,6 +1,6 @@
 /**
  * Un familier créé naît en Personnage par la même `naitreEnPersonnage` que l'animal : 3 Compétences à +5, 3 à +3, tous ses
- * Talents, chaque « A ou B » au choix du joueur, son Vent imposé par sa création. VDM 13 l.382-440, l.532 ; VDM 02 l.788 ; #7465
+ * Talents, chaque « A ou B » au choix du joueur, son Vent imposé par sa création. VDM 83 l.23-81, l.173 ; VDM 13 l.24 ; #7465
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -18,7 +18,7 @@ type Bete = Possession & { nature: 'bete' };
 
 const cat = catalogueDuBanc();
 
-/** Le Domaine d'un maître du Domaine du Feu. VDM 13 l.386 */
+/** Le Domaine d'un maître du Domaine du Feu. VDM 83 l.27 */
 const FEU = { domaine: 'feu' };
 const AQSHY = { id: 'focalisation', spec: FEU.domaine };
 const beteDe = (id: string): Bete => ({ uid: 'pos-cree', nature: 'bete', ownerId: 'maitre', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } });
@@ -27,7 +27,7 @@ const naitre = (id: string, choix: Partial<ChoixDeNaissance> = {}, des = sourceD
   naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...choix }, des, cat, FEU);
 const talentsDe = (b: Bete) => b.corps!.talents!.map((t) => refKey(t.talentId, t.spec));
 
-/** Variations du livre, dans l'ordre CC, CT, F, E, I, Ag, Dex, Int, FM, Soc : `[d10, part fixe]`. VDM 13 l.401-415 */
+/** Variations du livre, dans l'ordre CC, CT, F, E, I, Ag, Dex, Int, FM, Soc : `[d10, part fixe]`. VDM 83 l.42-56 */
 const SORTS = [[2, 10], [2, 10], [2, 10], [2, 10], [2, 20], [2, 20], [2, 20], [1, 30], [1, 30], [2, 10]];
 const LIVRE = {
   'familier-de-combat': {
@@ -50,7 +50,7 @@ const LIVRE = {
 const CARS = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite'];
 
 describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre) => {
-  it('tire les Caractéristiques, le Destin et la Résilience du livre (l.401-418)', () => {
+  it('tire les Caractéristiques, le Destin et la Résilience du livre (VDM 83 l.42-59)', () => {
     for (const face of [1, 10])
       expect(neAuxFaces(() => face, (des) => naitre(id, {}, des)).charsRolled).toEqual(tableTotale(CARS, (_, i) => livre.variations[i][0] * face + livre.variations[i][1]));
     const nee = naitre(id);
@@ -58,14 +58,14 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
     expect(projeterLaBete(nee, undefined, cat).characteristics).toEqual(nee.charsRolled);
   });
 
-  it('a trois Compétences à +5, trois à +3, et tous ses Talents, le Vent compris (l.424-440)', () => {
+  it('a trois Compétences à +5, trois à +3, et tous ses Talents, le Vent compris (VDM 83 l.65-81)', () => {
     const nee = naitre(id);
     expect(especeDe(id).skills).toHaveLength(livre.competences);
     expect(nee.corps!.skills!.map((s) => s.advances)).toEqual([5, 5, 5, 3, 3, 3]);
     expect(talentsDe(nee)).toEqual(livre.talents);
   });
 
-  it('offre chaque « A ou B », une alternative à la fois, et naît de l’autre option (l.424)', () => {
+  it('offre chaque « A ou B », une alternative à la fois, et naît de l’autre option (VDM 83 l.65)', () => {
     const pris: string[] = [];
     const offertes: string[][] = [];
     for (let s = emplacementDeNaissance(beteDe(id), pris, cat, FEU); s; s = emplacementDeNaissance(beteDe(id), pris, cat, FEU)) {
@@ -97,12 +97,12 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
     for (const [cas, choix] of refuses) expect(() => naitre(id, choix), cas).toThrow(/Naissance du familier/);
   });
 
-  it('n’offre que la Focalisation de son Vent (l.386)', () => {
+  it('n’offre que la Focalisation de son Vent (VDM 83 l.27)', () => {
     const options = emplacementDeNaissance(beteDe(id), [], cat, FEU)!.options.map(parseRefKey);
     expect(options.filter((r) => r.id === 'focalisation')).toEqual(especeDe(id).interdits!.skills.some((r) => r.id === 'focalisation') ? [] : [AQSHY]);
   });
 
-  it('s’interdit ce que le livre lui refuse, et n’en reçoit rien à sa naissance (l.440, l.532 ; VDM 02 l.788)', () => {
+  it('s’interdit ce que le livre lui refuse, et n’en reçoit rien à sa naissance (VDM 83 l.81, VDM 83 l.173 ; VDM 13 l.24)', () => {
     const { interdits, skills, talents } = especeDe(id);
     const cle = (r: { id: string; spec?: string; choix?: unknown }) => (r.choix === 'toutes' ? `${r.id}|*` : refKey(r.id, r.spec));
     const cles = { skills: interdits!.skills.map(cle), talents: interdits!.talents.map(cle) };
@@ -111,7 +111,7 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
     expect([...interdits!.skills.filter((r) => skills.some((a) => vise(r, a))), ...interdits!.talents.filter((r) => talents.some((a) => vise(r, a)))]).toEqual([]);
   });
 
-  it('est Petit, à (2 × BE) + BFM Blessures (l.415)', () => {
+  it('est Petit, à (2 × BE) + BFM Blessures (VDM 83 l.56)', () => {
     const c = projeterLaBete(naitre(id), undefined, cat);
     expect(c.size).toBe('petite');
     expect(c.wounds.max).toBeGreaterThan(0);

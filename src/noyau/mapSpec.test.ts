@@ -21,7 +21,7 @@ import { garanti } from '../lib/garanti';
 
 const source = { book: 'livre-de-base', page: 1 };
 const canonDeTest = {
-  id: 'canon-petit', type: 'siege-engines', label: 'Canon du plan de test',
+  id: 'canon-petit', type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Canon du plan de test',
   categorie: 'distance', subType: { id: 'armes-de-siege' }, siegeFootprint: 2,
   availability: 'limitee', qualities: [], price: { gold: 0, silver: 0, brass: 0 }, source,
 } satisfies NonNullable<LivreDeTest['siege-engines.json']>[number];
@@ -673,7 +673,7 @@ describe('buildScene — encounters `hidden` (embuscade : entités invisibles ju
   });
 });
 
-describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrabilité/Menace/Terrain, AA 11 l.53-65)', () => {
+describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrabilité/Menace/Terrain, AA 84 l.51-63)', () => {
   const s = buildScene({
     id: 'adv', label: 'ADV', size: [10, 6], terrain: 'herbe', heroStart: [1, 3],
     encounters: [{
@@ -1510,7 +1510,7 @@ describe('buildScene juge les arêtes sous le catalogue passé (#5070)', () => {
   const STRUCTURE = 'structure-du-livre-de-test';
   /** La structure que seule la suite déclare. */
   const structure: NonNullable<LivreDeTest['structures.json']>[number] = {
-    id: STRUCTURE, type: 'structures', label: STRUCTURE, kind: 'porte', char: { BE: 2, B: 8 }, traits: [], size: 'grande', source: { book: 'LDB', page: 1 },
+    id: STRUCTURE, type: 'structures', label: STRUCTURE, kind: 'porte', char: { BE: 2, B: 8 }, traits: [], metier: { id: 'metier', spec: 'charpentier' }, size: 'grande', source: { book: 'LDB', page: 1 },
   };
   const spec: MapSpec = { id: 'arete', label: 'Arête', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, structure: STRUCTURE }] };
 

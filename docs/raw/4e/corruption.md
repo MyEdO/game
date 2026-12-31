@@ -113,9 +113,9 @@ L'option « Embrasser les Ombres » (encart) encourage le MJ à enjoliver narrat
 
 #### Gagner de la Corruption › Étudier le Liber Chaotica
 
-**Recherche de savoir** dans ce livre interdit : un seul Test d'Intelligence Accessible (+20). C'est une exposition mineure. À −6 DR ou pire, tire aussitôt une mutation mentale. (ADE II 07 l.151)
+**Recherche de savoir** dans ce livre interdit : un seul Test d'Intelligence Accessible (+20). C'est une exposition mineure. À −6 DR ou pire, tire aussitôt une mutation mentale. (ADE II 25 l.147)
 
-**Le garder est dangereux** : les répurgateurs brûlent ses lecteurs, et les cultistes tuent pour l'avoir. (ADE II 07 l.153)
+**Le garder est dangereux** : les répurgateurs brûlent ses lecteurs, et les cultistes tuent pour l'avoir. (ADE II 25 l.149)
 
 #### Gagner de la Corruption › Exposition modérée
 
@@ -228,12 +228,12 @@ Exemples d'Expositions Majeures :
 #### Muter › Les Talents qui aident
 
 - ***Âme pure*** : ta limite avant de faire le Test monte de 1 par fois où tu as pris ce Talent. (LDB 10 l.56)
-- ***Résistance (Mutation)*** : tu réussis d'office ton premier Test de la séance contre une mutation. (LDB 10 l.1020)
+- ***Résistance (Mutation)*** : tu réussis d'office ton premier Test de la séance contre une mutation. (LDB 10 l.1016)
 
 ### Preuves
 
 > « Votre âme est pure, très résistante aux déprédations du Chaos. Vous pouvez gagner un nombre de Points de Corruption supplémentaires égal à votre niveau d'Âme pure avant d'avoir à effectuer un Test pour savoir si vous êtes corrompu. »
-> — LDB 10 (Talents) l.37
+> — LDB 10 (Talents) l.36
 
 **Maxi** : Bonus de Force Mentale.
 
@@ -282,8 +282,8 @@ Quand le Test de Résistance au seuil est raté :
 
 #### Muter › Ogres et gnomes
 
-- **Un ogre** : le corps sur 01–10, l'esprit au-delà. (ADE II 02 l.176-177)
-- **Un gnome** : comme un humain. (NADJ 15 l.174)
+- **Un ogre** : le corps sur 01–10, l'esprit au-delà. (ADE II 08 l.75-76)
+- **Un gnome** : comme un humain. (NADJ 53 l.5)
 
 ### Preuves
 
@@ -297,12 +297,12 @@ Quand le Test de Résistance au seuil est raté :
 - Les **Humains** mutent à 50/50.
 - Les **Halflings** mutent principalement mentalement (10 % physique).
 
-- Les **Ogres** : Corps 01–10, Esprit 11–00 (`ADE II 02 l.172-177`).
-- Les **Gnomes** « mutent de la même manière que les humains » (`NADJ 15 l.174`).
+- Les **Ogres** : Corps 01–10, Esprit 11–00 (`ADE II 08 l.71-76`).
+- Les **Gnomes** « mutent de la même manière que les humains » (`NADJ 53 l.5`).
 
 Données : `src/data/mutation-nature.json`, un document par race (`refChar` de l'espèce), dé `d100`.
 
-**Sources RAW** : `LDB 19 l.76-81` ; `ADE II 02 l.172-177` ; `NADJ 15 l.174`
+**Sources RAW** : `LDB 19 l.76-81` ; `ADE II 08 l.71-76` ; `NADJ 53 l.5`
 
 ---
 
@@ -499,12 +499,12 @@ Effets :
 
 #### Mutations physiques › Mutations de L'Ennemi dans l'Ombre
 
-- **Chair nécrosée** : tu fais Peur 3, −20 de Sociabilité. (EDO 11 l.184)
-- **Crétin** : −40 d'Intelligence, jusqu'à 10 au plus bas, et le Trait *Stupide*. (EDO 11 l.190)
-- **Écailles épineuses** : −10 de Dextérité et de Sociabilité, +1 Point d'Armure partout. Il ne sert pas à dévier un Critique. (EDO 11 l.196)
-- **Pattes (Chèvre)** : +1 Mouvement. (EDO 11 l.204)
-- **Tête bestiale (Chien)** : −20 de Sociabilité, −10 d'Intelligence, le Talent *Sens aiguisé* (Odorat) et le Trait *Morsure* +5. (EDO 11 l.210)
-- **Tête pointue** : −5 d'Intelligence, −10 de Sociabilité, +1 Point d'Armure à la tête. Seuls les couvre-chefs faits pour toi te vont. (EDO 11 l.216)
+- **Chair nécrosée** : tu fais Peur 3, −20 de Sociabilité. (EDO 82 l.15)
+- **Crétin** : −40 d'Intelligence, jusqu'à 10 au plus bas, et le Trait *Stupide*. (EDO 82 l.21)
+- **Écailles épineuses** : −10 de Dextérité et de Sociabilité, +1 Point d'Armure partout. Il ne sert pas à dévier un Critique. (EDO 82 l.27)
+- **Pattes (Chèvre)** : +1 Mouvement. (EDO 82 l.35)
+- **Tête bestiale (Chien)** : −20 de Sociabilité, −10 d'Intelligence, le Talent *Sens aiguisé* (Odorat) et le Trait *Morsure* +5. (EDO 82 l.41)
+- **Tête pointue** : −5 d'Intelligence, −10 de Sociabilité, +1 Point d'Armure à la tête. Seuls les couvre-chefs faits pour toi te vont. (EDO 82 l.47)
 
 ### Preuves
 
@@ -528,7 +528,7 @@ Ces mutations sont associées aux créatures de la campagne (mutants du Chapitre
 - **Fin** : quand le frénétique tombe à 1 Blessure ou moins.
 - **Code** : `declencheur-de-frenesie` (`src/data/mutations.json`), classée physique (valeur maison, le livre ne le dit pas). Son pouvoir actif est une dette ouverte : #7422.
 
-**Sources RAW** : `EDO App.2 l.183-216`, `EERC 024 l.19-21`
+**Sources RAW** : `EDO 82 l.14-47`, `EERC 024 l.19-21`
 
 ---
 
@@ -538,10 +538,10 @@ Ces mutations sont associées aux créatures de la campagne (mutants du Chapitre
 
 #### Muter › Les tableaux des dieux du Chaos
 
-Ils offrent plus de mutations que ceux du livre de base, pour un mutant que le MJ crée. (EDOC 12 l.58)
+Ils offrent plus de mutations que ceux du livre de base, pour un mutant que le MJ crée. (EDOC 084 l.7)
 
-- **Un dieu du Chaos est derrière la mutation** : tire sur le tableau de ce dieu. (EDOC 12 l.58)
-- **Peu importe lequel** : tire sur celui de tous les dieux. (EDOC 12 l.58)
+- **Un dieu du Chaos est derrière la mutation** : tire sur le tableau de ce dieu. (EDOC 084 l.7)
+- **Peu importe lequel** : tire sur celui de tous les dieux. (EDOC 084 l.7)
 
 #### Mutations physiques › Physiques, tous les dieux
 
@@ -565,33 +565,33 @@ Table : mutationTables/edoc-phys-tzeentch
 
 #### Mutations physiques › Tête bestiale
 
-**Tous les dieux** (EDOC 12 l.158)
+**Tous les dieux** (EDOC 084 l.107)
 
 Table : mutationTables/edoc-tete-bestiale-toute
 
-**Khorne** (EDOC 12 l.156)
+**Khorne** (EDOC 084 l.105)
 
 Table : mutationTables/edoc-tete-bestiale-khorne
 
-**Nurgle** (EDOC 12 l.156)
+**Nurgle** (EDOC 084 l.105)
 
 Table : mutationTables/edoc-tete-bestiale-nurgle
 
-**Slaanesh** (EDOC 12 l.156)
+**Slaanesh** (EDOC 084 l.105)
 
 Table : mutationTables/edoc-tete-bestiale-slaanesh
 
-**Tzeentch** (EDOC 12 l.156)
+**Tzeentch** (EDOC 084 l.105)
 
 Table : mutationTables/edoc-tete-bestiale-tzeentch
 
 #### Mutations physiques › Cacher une mutation
 
-**Pour ces mutations des tableaux par dieu** : (EDOC 12 l.141)
+**Pour ces mutations des tableaux par dieu** : (EDOC 084 l.90)
 
-- **Des vêtements la cachent** : Pattes, Grandes oreilles, Visage sans traits, Exophtalmie, Carapace, Bouche supplémentaire, Tentacule épais, Branchies, Œil unique, Visage difforme, Tête de mort, Peau hérissée de pointes, Mains et pieds à ventouses, Queue, Écailles épineuses, Trois yeux, Pieds palmés, Groin poilu, Ailes. (EDOC 12 l.143)
-- **Rien ne la cache** : Bec, Tête bestiale, Extrémités armées, Pattes d'oiseau, Peau ardente, Griffes, Nuage de mouches, Crête sur la tête, Doigts distendus, Mauvais œil, Œil pédonculé, Fourrure, Peau brillante, Sans tête, Sauteur, Langue pendante, Longs bras, Longues jambes, Long cou, Bras multiples, Jambes multiples, Crétin, Couleurs changeantes, Court sur pattes, Peau transparente, Bicéphale, Cornes asymétriques, Peau étrange. (EDOC 12 l.147)
-- **Pattes** : il te faut un Test d'Athlétisme Complexe (−10) pour marcher à une allure normale. (EDOC 12 l.145)
+- **Des vêtements la cachent** : Pattes, Grandes oreilles, Visage sans traits, Exophtalmie, Carapace, Bouche supplémentaire, Tentacule épais, Branchies, Œil unique, Visage difforme, Tête de mort, Peau hérissée de pointes, Mains et pieds à ventouses, Queue, Écailles épineuses, Trois yeux, Pieds palmés, Groin poilu, Ailes. (EDOC 084 l.92)
+- **Rien ne la cache** : Bec, Tête bestiale, Extrémités armées, Pattes d'oiseau, Peau ardente, Griffes, Nuage de mouches, Crête sur la tête, Doigts distendus, Mauvais œil, Œil pédonculé, Fourrure, Peau brillante, Sans tête, Sauteur, Langue pendante, Longs bras, Longues jambes, Long cou, Bras multiples, Jambes multiples, Crétin, Couleurs changeantes, Court sur pattes, Peau transparente, Bicéphale, Cornes asymétriques, Peau étrange. (EDOC 084 l.96)
+- **Pattes** : il te faut un Test d'Athlétisme Complexe (−10) pour marcher à une allure normale. (EDOC 084 l.94)
 
 #### Mutations mentales › Mentales, tous les dieux
 
@@ -615,7 +615,7 @@ Table : mutationTables/edoc-mental-tzeentch
 
 #### Mutations mentales › Obsessions
 
-**Pour les mutations *Haine sporadique* et *Terribles phobies***, lance 2d10. (EDOC 12 l.217, EDOC 12 l.241)
+**Pour les mutations *Haine sporadique* et *Terribles phobies***, lance 2d10. (EDOC 084 l.166, EDOC 084 l.183)
 
 | 2d10 | Obsession |
 |---|---|
@@ -639,14 +639,14 @@ Table : mutationTables/edoc-mental-tzeentch
 | 19 | Richesse |
 | 20 | Bonheur |
 
-(EDOC 12 l.170-197)
+(EDOC 084 l.119-146)
 
 ### Preuves
 
 Le Compagnon de *L'Ennemi dans l'Ombre* (Chapitre 8 : Les mutants dans l'Empire) introduit des tables complètes de mutations **par Puissance de la Ruine** (Khorne / Nurgle / Slaanesh / Tzeentch / Toute Puissance). Ces tables remplacent ou complètent les tables LDB 19 pour les créations de PNJ mutants contextualisés.
 
 > « Le tableau ci-après introduit de nombreuses nouvelles mutations simples, et propose cinq colonnes pour un jet de dés aléatoire : une pour chacune des Puissances de la Ruine, et une cinquième si l'identité de la Puissance n'est pas cruciale. »
-> — EDOC 8
+> — EDOC 048-054
 
 **Note importante** : les notes de bas de tableau indiquent trois niveaux de dissimulation :
 1. Mutation dissimulable seulement par des vêtements.
@@ -683,7 +683,7 @@ Le Compagnon de *L'Ennemi dans l'Ombre* (Chapitre 8 : Les mutants dans l'Empire)
 | 38–39 | — | 41–43 | 41 | 45 | Œil pédonculé [3] | Voit par dessus ou autour des obstacles |
 | 40 | — | 44–46 | 42–44 | 46–47 | Tentacule épais [1] | Gagne le Trait de créature Tentacules |
 | 41–43 | — | 47–51 | — | 48 | Odeur pestilentielle | Gagne le Trait de créature Perturbant |
-| 44 | 44 | 52 | 45–46 | 49 | Fourrure [3] | Ne souffre plus de l'Exposition aux climats froids ; effets de l'Exposition aux climats chauds doublés (LDB 18 l.326-334) |
+| 44 | 44 | 52 | 45–46 | 49 | Fourrure [3] | Ne souffre plus de l'Exposition aux climats froids ; effets de l'Exposition aux climats chauds doublés (LDB 18 l.324-332) |
 | 45–47 | — | 53–54 | 47–48 | 50 | Branchies [1] | Peut respirer sous l'eau |
 | 48 | 45–47 | — | 49–50 | 51–52 | Peau brillante [3] | Équivaut à la lueur d'une chandelle |
 | 49 | 48–50 | 55–56 | — | 53 | Sans tête [3] | Gagne le Trait de créature Peur 2 ; les coups portés à la tête sont considérés comme ratés |
@@ -725,7 +725,7 @@ Le Compagnon de *L'Ennemi dans l'Ombre* (Chapitre 8 : Les mutants dans l'Empire)
 2. Test d'**Athlétisme Complexe (-10)** pour marcher à allure normale (Pattes).
 3. Mutation **non dissimulable**.
 
-**Sources RAW** : `EDOC 12 l.63-147`
+**Sources RAW** : `EDOC 084 l.12-96`
 
 ### Tableau Tête Bestiale (d100, sous-table)
 
@@ -744,7 +744,7 @@ Utilisée quand la table physique étendue indique « Tête bestiale ». Lance s
 | 81–95 | 81–99 | — | 76–80 | 81–90 | Loup | +1 PA à la tête ; gagne le Trait de créature Morsure +6 ; gagne le Talent Sens aiguisé (Odorat) |
 | 96–00 | 00 | 96–00 | 81–00 | 91–00 | Serpent | +1 PA à la tête ; gagne les Traits de créature Morsure +3 et Venin (Accessible) |
 
-**Sources RAW** : `EDOC 12 l.150-163`
+**Sources RAW** : `EDOC 084 l.99-112`
 
 ### Table Mentale étendue (d100, par dieu)
 
@@ -787,7 +787,7 @@ Utilisée quand la table physique étendue indique « Tête bestiale ». Lance s
 
 ### Tableau des Obsessions
 
-Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12 l.234`) :
+Jet 2d10, pour Haine sporadique (`EDOC 084 l.166`) et Terribles phobies (`EDOC 084 l.183`) :
 
 | 2d10 | Obsession | 2d10 | Obsession |
 |---|---|---|---|
@@ -802,7 +802,7 @@ Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12
 | 10 | Halflings | 20 | Bonheur |
 | 11 | Humains | | |
 
-**Sources RAW** : `EDOC 12 l.170-239`
+**Sources RAW** : `EDOC 084 l.119-188`
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecorruptiontableau-des-obsessions)
 
@@ -811,24 +811,24 @@ Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12
 ## Magie du Chaos — gain de Corruption à l'apprentissage (LDB Talents)
 
 > « Par accident ou à dessein, vous avez cédé une partie de votre âme à l'un des Dieux Sombres, et pouvez à présent pratiquer les infâmes magies du Chaos. Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi et vous gagnez un Point de Corruption lorsque le Sort s'insinue dans votre esprit. Lorsque vous prenez ce Talent, vous apprenez un autre Sort du Domaine choisi et gagnez un Point de Corruption. »
-> — LDB 10 l.707-709
+> — LDB 10 l.703-705
 
 Le Talent **Magie du Chaos (Domaine)** coûte 100 PX par prise et confère **+1 Point de Corruption à chaque apprentissage**.
 
-**Sources RAW** : `LDB 10 l.703-711`
+**Sources RAW** : `LDB 10 l.699-707`
 
 ---
 
 ## Talent Résistance (Mutation) — LDB 10
 
 > « Votre forte constitution vous permet de survivre plus facilement à une menace spécifique. Vous pouvez réussir automatiquement le premier Test pour résister à la menace spécifiée, telle que Magie, Poison, Maladie, Mutation, à chaque séance de jeu. »
-> — LDB 10 l.1020
+> — LDB 10 l.1016
 
 **Maxi** : Bonus d'Endurance.
 
 Quand la menace choisie est **Mutation** : réussir automatiquement le premier Test de Résistance au seuil par séance de jeu. Si le DR requis est important, utiliser le Bonus d'Endurance comme DR.
 
-**Sources RAW** : `LDB 10 l.1016-1020`
+**Sources RAW** : `LDB 10 l.1012-1016`
 
 ---
 
@@ -861,7 +861,7 @@ Quand la menace choisie est **Mutation** : réussir automatiquement le premier T
 | Mods passifs via collecteur unifié passiveMods | `passive: GameOp[]` sur `Mutation` (mutations.json) | **OK** |
 | Traits de créature via mutation (Tentacule, Stupide…) | `attachMutation` → copie `m.traits` sur `c.traits` | **OK** |
 | Traits psychologiques via mutation (Frénésie) | `attachMutation` → `grantPsychTrait` de `m.passive` | **OK** |
-| Pulsions de haine : Animosité envers « tous ceux qui ne sont pas de votre race » (LDB 19 l.152 ; EDOC 12 l.219) | `grantPsychTrait` `animosite` sur le Groupe relatif `autres-races` (`relatif: autresRacesQueLePorteur`, `vise`) ; les Races sont les Groupes à marqueur `race` (`racesDe`, `src/engine/groups.ts`) | **OK** |
+| Pulsions de haine : Animosité envers « tous ceux qui ne sont pas de votre race » (LDB 19 l.152 ; EDOC 084 l.168) | `grantPsychTrait` `animosite` sur le Groupe relatif `autres-races` (`relatif: autresRacesQueLePorteur`, `vise`) ; les Races sont les Groupes à marqueur `race` (`racesDe`, `src/engine/groups.ts`) | **OK** |
 | Sombres Murmures (LDB 19 l.95-105 — choix OPTIONNEL, refuser garde le PC) | `DialogueChoice.flow` porte `{ op: 'corruption', amount: -1 }` (`src/engine/ops/esprit.ts`) ; le choix EST le dialogue d'auteur (accepter/refuser), rien de plus au moteur | **OK** |
 | Absolution (LDB 19 l.167-178 ; l.171 : « Les limites précises de ce qui peut être nécessaire pour perdre de la Corruption sont laissées à l'appréciation du MJ ») | quantité AUTHORABLE : `{ op: 'corruption', amount: -n }` (`applyOps`, `src/engine/ops/esprit.ts`) décrémente `corruption`, plancher 0, sans passer par `ctx.onCorruption` (pas de seuil/mutation sur un retrait) ; éditable au Compendium Godot | **OK** |
 
@@ -869,9 +869,9 @@ Quand la menace choisie est **Mutation** : réussir automatiquement le premier T
 
 #3045 : lectures recommandées et révisables.
 
-- **Qui est d'une autre race** : lecture littérale de `LDB 19 l.152`, « tous ceux qui ne sont pas de votre race ». Toute source qui ne porte aucune des Races du porteur est visée, une source sans Race comprise (une bête, un démon). Lecture contraire, citable (`EDOC 12 l.219`, « envers toutes autres races ») : seules les sources qui portent une autre Race.
+- **Qui est d'une autre race** : lecture littérale de `LDB 19 l.152`, « tous ceux qui ne sont pas de votre race ». Toute source qui ne porte aucune des Races du porteur est visée, une source sans Race comprise (une bête, un démon). Lecture contraire, citable (`EDOC 084 l.168`, « envers toutes autres races ») : seules les sources qui portent une autre Race.
 - **Un porteur sans Race** : il n'a aucune Race à partager, donc il vise toute source sauf lui-même. C'est la même lecture littérale de `LDB 19 l.152`, appliquée à un porteur sans marqueur `race`. Lecture contraire : un porteur sans Race ne vise personne.
-- **Quels Groupes sont des Races** (marqueur `race`, `groups.json`) : ceux qu'un livre nomme race. `humain` (`LDB 05 l.5`, `ADE II 09 l.15`) ; `nain` et `elfe` (`ADE II 09 l.15`, `LDB 05 l.37`, `LDB 05 l.214`) ; `halfling` (`LDB 05 l.214`, `ADE I 02 l.259`) ; `gnome` (`NADJ 14 l.64`, `NADJ 15 l.116`) ; `ogre` (`ADE II 02 l.200`) ; `peau-verte` (`LDB 45 l.24`, « les races peuplant l'Empire comme les peaux-vertes »), seul Groupe qui couvre aussi « les orcs » de `ADE II 09 l.15`, et gobelins et snotlings (`creatures.json`) ; `skaven` (`LDB 84 l.69`, « une race malveillante d'hommes-rats ») ; `homme-bete` (`LDB 83 l.11`, « devant toutes les autres races »). Non marqués : `tileen`, une nation, et `teutogen`, des clans humains (`Middenheim 01 l.49`) ; `elfe-noir`, qu'aucun passage VF ne nomme race, Groupe porté par aucune créature, seulement Cible d'une Animosité. Lecture contraire : un Groupe `orque` distinct (catalogue A1).
+- **Quels Groupes sont des Races** (marqueur `race`, `groups.json`) : ceux qu'un livre nomme race. `humain` (`LDB 05 l.5`, `ADE II 32 l.5`) ; `nain` et `elfe` (`ADE II 32 l.5`, `LDB 05 l.37`, `LDB 05 l.214`) ; `halfling` (`LDB 05 l.214`, `ADE I 15 l.230`) ; `gnome` (`NADJ 50 l.9`, `NADJ 52 l.5`) ; `ogre` (`ADE II 08 l.99`) ; `peau-verte` (`LDB 45 l.24`, « les races peuplant l'Empire comme les peaux-vertes »), seul Groupe qui couvre aussi « les orcs » de `ADE II 32 l.5`, et gobelins et snotlings (`creatures.json`) ; `skaven` (`LDB 84 l.69`, « une race malveillante d'hommes-rats ») ; `homme-bete` (`LDB 83 l.11`, « devant toutes les autres races »). Non marqués : `tileen`, une nation, et `teutogen`, des clans humains (`Middenheim 05 l.5`) ; `elfe-noir`, qu'aucun passage VF ne nomme race, Groupe porté par aucune créature, seulement Cible d'une Animosité. Lecture contraire : un Groupe `orque` distinct (catalogue A1).
 
 ### Note : « Écailles Épineuses » — version LDB vs EDOC
 

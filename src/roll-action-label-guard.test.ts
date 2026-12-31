@@ -25,7 +25,7 @@ import { fr } from './i18n/messages/fr';
 
 /** Les deux signes RÉSERVÉS du libellé composé : parenthèse (compétence dérivée) et tiret long
  *  (séparateur acteur/action). La ponctuation restante n'est PAS traquée ici — un nom de règle cité
- *  au Source en porte (« Ça va lâcher, capitaine ! », MDG 13 l.121). */
+ *  au Source en porte (« Ça va lâcher, capitaine ! », MDG 62 l.11). */
 const RESERVED = /[()—]/;
 
 /** Les trois ANCRES du slot ACTION. Celle d'`openSkillTest(get, set, { … label: … })` lit le `label:` de
@@ -402,7 +402,7 @@ function concatOperand(src: string, from: number): string {
   return src.slice(from);
 }
 
-/** Le Test de Navigation (MDG 13 l.18-19) : nom de famille du Test de Voile/Ramer, qu'une parenthèse
+/** Le Test de Navigation (MDG 60 l.8-9) : nom de famille du Test de Voile/Ramer, qu'une parenthèse
  *  écrite en dur substitue à la Compétence réellement lancée. */
 const TEST_DE_NAVIGATION = norm((fr as Record<string, string>)['sv.navigation']);
 

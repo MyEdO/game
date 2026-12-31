@@ -1,6 +1,6 @@
 /**
  * `attrMod` de Blessures d'un Trait du statbloc (`statblockToCombatant`) : un B explicite est réputé final,
- * Traits compris (LDB 77 l.91-95 ; #1463) ; sans B, la formule reçoit l'`attrMod` dès le spawn.
+ * Traits compris (LDB 77 l.89-93 ; #1463) ; sans B, la formule reçoit l'`attrMod` dès le spawn.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { statblockToCombatant } from './spawn';

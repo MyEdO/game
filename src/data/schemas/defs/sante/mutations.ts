@@ -21,11 +21,11 @@ const doc = document(
     kind: mutationKindSchema,
     passive: passifsDe(mecaniqueDe({ 'charMod.min': 'admis', attaquesGratuites: 'admis' }).gameOp).optional(),
     effects: z.array(triggeredEffectSchema).optional(),
-    /** Les Localisations tirées quand la mutation se gagne (`localisationsDeLaMutation`). LDB 19 l.124, l.131 ; EDOC 12 l.78 */
+    /** Les Localisations tirées quand la mutation se gagne (`localisationsDeLaMutation`). LDB 19 l.124, l.131 ; EDOC 084 l.27 */
     localisations: z.number().int().min(1).max(LOCALISATIONS_DE_COUP.length).optional(),
-    /** Ses Localisations tirées diffèrent (`attachMutation`). EDOC 12 l.78 */
+    /** Ses Localisations tirées diffèrent (`attachMutation`). EDOC 084 l.27 */
     localisationsDistinctes: z.literal(true).optional(),
-    /** Elle échappe au regard sous une tenue portée au corps. VDM 04 l.533 ; EDOC 12 l.143 */
+    /** Elle échappe au regard sous une tenue portée au corps. VDM 27 l.278 ; EDOC 084 l.92 */
     sousLaTenue: z.literal(true).optional(),
     /** Les formes de la tête que la Mutation donne à son porteur dessiné (#4413). */
     formesDeTete: formesDeTeteSchema.optional(),

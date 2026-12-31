@@ -1,7 +1,7 @@
 /**
  * Matière de l'Armure du Trait (#1463) : les règles qui contournent une matière la lisent sur le Trait comme sur
- * une pièce portée. LDB 62 l.270 (Perforante) ; LDB 48 l.106 (Cieux) ; LDB 46 l.150-152 (Repousser les Vents) ;
- * LDB 85 l.39. Profils de fixture : MCLB 04 l.40 (Armure (Peau) 2), EDO 02 l.284 (Armure (Chemise de mailles) 2).
+ * une pièce portée. LDB 62 l.268 (Perforante) ; LDB 48 l.106 (Cieux) ; LDB 46 l.153-155 (Repousser les Vents) ;
+ * LDB 85 l.39. Profils de fixture : MCLB 39 l.18 (Armure (Peau) 2), EDO 19 l.78 (Armure (Chemise de mailles) 2).
  */
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
@@ -30,7 +30,7 @@ const source = { book: 'livre-de-base', page: 338 } as const;
 const reglesDIncantation = [
   {
     id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', group: 'Magie',
-    ref: 'VDM 02 l.5-7', kind: 'flag', default: false,
+    citation: 'VDM 10 l.5-7', kind: 'flag', default: false,
   },
 ] as const;
 const livreDIncantation = { 'reglesOptionnelles.json': reglesDIncantation, 'regles.json': REGLES_DE_MAGIE, 'surincantation.json': TABLES_DE_SURINCANTATION } satisfies LivreDeTest;
@@ -106,7 +106,7 @@ const SANS_MATIERE: TraitInstance = { id: 'armure', value: 2 };
 const blessures = (c: Combatant, perforante: boolean): number => woundsFromHit(arme(perforante), c, 'corps', 100, 0, 1, undefined);
 const be = (c: Combatant): number => bonus(c.characteristics.endurance);
 
-describe('Perforante contre l’Armure du Trait (LDB 62 l.270)', () => {
+describe('Perforante contre l’Armure du Trait (LDB 62 l.268)', () => {
   it('la peau n’est pas du métal : tous ses PA sont ignorés', () => {
     const enfant = profil(PEAU);
     expect(effectiveArmourAt(enfant, 'corps')).toBe(2);
@@ -137,7 +137,7 @@ describe('Projectile du Domaine des Cieux contre l’Armure du Trait (LDB 48 l.1
   });
 });
 
-describe('Repousser les Vents : le Trait Armure d’une matière d’armure est une armure portée (LDB 46 l.150-152)', () => {
+describe('Repousser les Vents : le Trait Armure d’une matière d’armure est une armure portée (LDB 46 l.153-155)', () => {
   const sorcier = (spec: string): CreatureData['talents'] => [{ id: 'magie-des-arcanes', spec } as never];
   it('un PNJ à Trait Armure de métal subit −1 DR par PA', () => {
     expect(armourCastDRPenalty(profil(MAILLES, sorcier('feu')), 'feu', undefined, cat)).toBe(2);

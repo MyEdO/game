@@ -1,4 +1,4 @@
-/** Un gabarit de créature qui cesse, et la faim qu'il fait vivre au personnage de la scène qui le porte. TT 10 l.195 ; LDB 18 l.337-343 */
+/** Un gabarit de créature qui cesse, et la faim qu'il fait vivre au personnage de la scène qui le porte. TT 10 l.195 ; LDB 18 l.335-341 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';

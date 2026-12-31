@@ -6,11 +6,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 119,
-      "note": "MDG 13 l.728"
+      "note": "MDG 70 l.77"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "70",
       "parts": [
         {
           "kind": "cellule",
@@ -30,11 +30,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 118,
-      "note": "MDG 13 l.712"
+      "note": "MDG 70 l.62"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "70",
       "parts": [
         {
           "kind": "cellule",
@@ -57,11 +57,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.303"
+      "note": "MDG 56 l.107"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -81,11 +81,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.749"
+      "note": "MDG 70 l.97"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "70",
       "parts": [
         {
           "kind": "cellule",
@@ -108,11 +108,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.94"
+      "note": "MSRC 29 l.51"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -228,11 +228,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 26,
-      "note": "EDOC 07 l.190, l.204, l.223"
+      "note": "EDOC 044 l.9, l.23, l.42"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -255,11 +255,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.311"
+      "note": "MDG 56 l.115"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",

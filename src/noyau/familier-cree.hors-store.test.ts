@@ -1,7 +1,7 @@
 /**
  * #7465 — le familier créé (Trait `familier-cree`) : les États Empoisonné, Exténué et Hémorragique, les maladies et les
  * plaies infectées ne le touchent que de source magique, seule la magie d'un Sort ou d'un objet le soigne, et le repos.
- * VDM 13 l.514-518, l.548-550
+ * VDM 83 l.155-159, l.189-191
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -77,7 +77,7 @@ function denouerLExposition(c: Combatant): number {
   return dus.length;
 }
 
-describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 13 l.514-518)', (fiche) => {
+describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 83 l.155-159)', (fiche) => {
   it.each(MAGIQUES)('%s le touche', (...source) => {
     for (const id of ETATS) { const c = bete(fiche); jouer(c, [poser(id)], source); expect([id, pions(c, id) > 0]).toEqual([id, true]); }
     const contracte = bete(fiche);
@@ -106,14 +106,14 @@ describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 13 l
   });
 });
 
-it('l’État refusé se dit, une fois, sans autre changement (VDM 13 l.514)', () => {
+it('l’État refusé se dit, une fois, sans autre changement (VDM 83 l.155)', () => {
   const c = bete(FICHES[0]);
   const dit = jouer(c, [poser('empoisonne')], REMEDE);
   expect(dit).toMatchObject([{ sorte: 'sansObjet', raison: { op: 'condition', etat: 'empoisonne', magieSeule: true } }]);
   expect(humanizeSansObjet({ op: 'condition', etat: 'empoisonne', magieSeule: true }, dataLabel(c.label), CAT)).toBe(`${c.label} ne subit pas Empoisonné : seule la magie peut le lui infliger.`);
 });
 
-describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)', () => {
+describe('les suites d’un mal magique en viennent aussi (VDM 83 l.155, l.159)', () => {
   it('l’Hémorragique magique qui sort laisse Exténué ; Sonné, non', () => {
     const c = bete(FICHES[1]);
     jouer(c, [poser('hemorragique')], SORT);
@@ -140,7 +140,7 @@ describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)'
   });
 });
 
-describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 13 l.548-550)', () => {
+describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 83 l.189-191)', () => {
   const SOIN: GameOp = { op: 'heal', amount: 2 };
   const blesse = (c: Combatant): Combatant => { c.wounds.current = 1; return c; };
 
@@ -183,7 +183,7 @@ describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 13 l.548-550
     expect(refusDuPatient({ party: [c], battle: null, catalogue: CAT } as unknown as Parameters<typeof refusDuPatient>[0], c.id)?.motif).toBe('soinMagiqueSeul');
   });
 
-  it('une potion magique le soigne, un remède de plantes non (VDM 12 l.110-112, LDB 72 l.24)', () => {
+  it('une potion magique le soigne, un remède de plantes non (VDM 75 l.3-5, LDB 72 l.24)', () => {
     for (const [id, pb] of [['panacea-universalis', 3], ['potion-de-guerison', 1]] as const) {
       const c = blesse(bete(FICHES[1]));
       jouer(c, [SOIN], [id, () => ({ source: { kind: 'objet', id } })]);

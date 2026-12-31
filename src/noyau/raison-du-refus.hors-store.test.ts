@@ -457,9 +457,9 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   inventionSansRecette: [{ objet: { id: 'corde' } }],
   ouvrageHorsDuRegistre: [{ objet: { id: 'corde' } }],
   sortHorsCommande: [{ sort: { id: 'reanimation' } }],
-  qualiteInadmise: [{ qualite: { id: 'ardente' } }],
-  qualiteDejaLa: [{ qualite: { id: 'ardente' } }],
-  runeHorsForme: [{ qualite: { id: 'ardente' } }],
+  qualiteInadmise: [{ qualite: { id: 'solide' } }],
+  qualiteDejaLa: [{ qualite: { id: 'solide' } }],
+  runeHorsForme: [{ qualite: { id: 'solide' } }],
   artefactSansCeGroupe: [{ objet: { id: 'anneau-de-protection' } }],
   orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
   rituelNoFormula: [{ sort: { id: 'drain' } }],
@@ -720,14 +720,6 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       { motif: 'focusBlocked', par: dataLabel(vue.label) },
       null,
     ]);
-  });
-
-  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
-    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
-    poserLeCombat(banc, [navire], navire.id);
-    const battle = { ...banc.getState().battle!, acted: true };
-    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
-      .toEqual({ ok: false, reason: { motif: 'actionSpent' } });
   });
 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {

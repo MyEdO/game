@@ -1,5 +1,5 @@
 /**
- * La Taille d'un lieu du Codex se pose avec sa provenance : le livre et la page, ou la raison maison. MSRC 13 l.44-50 ;
+ * La Taille d'un lieu du Codex se pose avec sa provenance : le livre et la page, ou la raison maison. MSRC 40 l.43-49 ;
  * MyEdO/game#5628
  */
 import { describe, expect, it } from 'vitest';

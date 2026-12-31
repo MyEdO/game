@@ -1,8 +1,8 @@
 /** Les clauses qu'un seul Sort porte, jouées au point que lit chaque règle : mutation tirée selon l'espèce, Détermination qui
  *  paie un choix, fuite sans riposte, aura des Engagés, Vision nocturne doublée, soin doublé, Talent ouvert à la Carrière,
  *  Caractéristiques copiées face à la cible, direction révélée.
- *  LDB 19 l.76-83 ; EDOC 13 l.430 ; AA 06 l.507 ; LDB 48 l.530 ; MSRC 17 l.149 ; VDM 02 l.290 ; LDB 42 l.86 ;
- *  DSLF 022 l.37 ; LDB 47 l.241-247 ; RM 48 l.315 */
+ *  LDB 19 l.76-83 ; EDOC 104 l.39 ; AA 40 l.45 ; LDB 48 l.528 ; MSRC 61 l.27 ; VDM 11 l.27 ; LDB 42 l.86 ;
+ *  DSLF 022 l.37 ; LDB 47 l.239-245 ; RM 48 l.315 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -67,7 +67,7 @@ describe('`rollMutation` selon l’espèce (LDB 19 l.76-83)', () => {
   });
 });
 
-describe('un choix payé d’un Point de Détermination (EDOC 13 l.430)', () => {
+describe('un choix payé d’un Point de Détermination (EDOC 104 l.39)', () => {
   const etat = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id } }] } }) as Flow;
   const CHOIX = (par?: 'cible') => ({
     kind: 'choix', ...(par ? { par } : {}), invite: 'Résister',
@@ -120,7 +120,7 @@ describe('un choix payé d’un Point de Détermination (EDOC 13 l.430)', () => 
   });
 });
 
-describe('`fuiteSansRiposte` (AA 06 l.507)', () => {
+describe('`fuiteSansRiposte` (AA 40 l.45)', () => {
   it.each([[true, 0, 40], [false, 2, null]] as const)('sous l’effet %s : Avantage de l’adversaire %i', (sous, gagne, blessures) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
@@ -141,7 +141,7 @@ describe('`fuiteSansRiposte` (AA 06 l.507)', () => {
   });
 });
 
-describe('`aura` aux `engages` (LDB 48 l.530)', () => {
+describe('`aura` aux `engages` (LDB 48 l.528)', () => {
   it('ne touche que l’adversaire Engagé du porteur', () => {
     const banc = ouvrirLeBanc();
     const a = (id: string, camp: 'groupe' | 'ennemis', x: number, engagedWith: string[] = []) => combattantDeTest({ id, camp, pos: { x, y: 5 }, engagedWith });
@@ -152,7 +152,7 @@ describe('`aura` aux `engages` (LDB 48 l.530)', () => {
   });
 });
 
-describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
+describe('`visionNocturne` portée par un effet (MSRC 61 l.27)', () => {
   const portee = (c: Combatant) => { const s = { ...emptyScene('nuit'), metresPerTile: 2 }; const v = spectateurDe(s, 0, [c], { x: 1, y: 1, z: 0 }, CAT); return [v.darkTiles, v.extensionTiles]; };
   const nyctalope = () => combattantDeTest({ talents: [{ talentId: 'vision-nocturne', times: 1 }] });
   it('le `facteur` double celle qu’il possède, et ne donne rien à qui n’en a pas', () => {
@@ -171,7 +171,7 @@ describe('`visionNocturne` portée par un effet (MSRC 17 l.149)', () => {
   });
 });
 
-describe('`gainMultiplie` sur le soin (VDM 02 l.290)', () => {
+describe('`gainMultiplie` sur le soin (VDM 11 l.27)', () => {
   const blesse = () => combattantDeTest({ wounds: blessuresDeBase(12, 2) });
   it('double le soin d’une op et le regain direct, au plus jusqu’au maximum, et ne touche pas une perte', () => {
     const c = blesse();
@@ -221,7 +221,7 @@ describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   });
 });
 
-describe('`reveler` une direction (LDB 47 l.241-247 ; RM 48 l.315)', () => {
+describe('`reveler` une direction (LDB 47 l.239-245 ; RM 48 l.315)', () => {
   const dites = (scene: object, vers: 'nord' | 'cible', posDeLaCible?: { x: number; y: number }) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());

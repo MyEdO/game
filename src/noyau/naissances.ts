@@ -122,7 +122,7 @@ export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readon
 }
 
 /** Fait naître à son acquisition l'individu de la bête ou du serviteur possédé `uid` : sa dotation va dans son sac à la graine, puis aux
- *  faces de ses dés, qui se gardent sur sa possession (`conclure`). LDB 77 l.109 ; #7589 ; #6267 ; #6536 */
+ *  faces de ses dés, qui se gardent sur sa possession (`conclure`). LDB 77 l.107 ; #7589 ; #6267 ; #6536 */
 export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void {
   conclure(get, set, { bete: uid }, new Map(), false, []);
   const etapes = etapesDeLaNaissance(get, { bete: uid }, new Map());

@@ -203,7 +203,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 14,
-      "note": "ZI 01 l.158"
+      "note": "ZI 07 l.51"
     },
     "associatedSkills": [
       "escalade",
@@ -221,13 +221,13 @@
             "id": "survie-en-exterieur"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "araignee-geante-tt"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du chamane gobelin des forêts qui la sert (ZI 01 : Arboricole, Bénédictions de La Chasse et de Sauvagerie). Serviteur divin : l’araignée, sa forme (LDB 40 l.93)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du chamane gobelin des forêts qui la sert (ZI 07 : Arboricole, Bénédictions de La Chasse et de Sauvagerie). Serviteur divin : l’araignée, sa forme (LDB 40 l.91)."
   },
   {
     "id": "dyrath",
@@ -319,7 +319,7 @@
     ],
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -359,7 +359,7 @@
         "activites": [
           "vol-a-la-tire"
         ],
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit de son domaine."
       },
       {
         "id": "marchandage",
@@ -370,13 +370,13 @@
             "id": "marchandage"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "corneille"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Voyage, Commerce, Vol » et des Adorateurs « Marchands, mendiants, voleurs ». Serviteur divin : l’oiseau du bestiaire le plus proche de sa pie (LDB 40 l.93)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Voyage, Commerce, Vol » et des Adorateurs « Marchands, mendiants, voleurs ». Serviteur divin : l’oiseau du bestiaire le plus proche de sa pie (LDB 40 l.91)."
   },
   {
     "id": "grand-pere-reik",
@@ -550,7 +550,7 @@
     "serviteur": {
       "id": "maistre-marchand-habitants-des-villes"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de son commerce et des vertus qu’il prise, esprit et négoce (ADE3 31). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 31 l.25). Serviteur divin : un dévot défunt, marchand (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de son commerce et des vertus qu’il prise, esprit et négoce (ADE3 31). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 31 l.25). Serviteur divin : un dévot défunt, marchand (LDB 40 l.91).",
     "commandements": [
       {
         "id": "rumeurs",
@@ -572,7 +572,7 @@
             "id": "marchandage"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit de son domaine."
       }
     ]
   },
@@ -906,7 +906,7 @@
     ],
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -947,7 +947,7 @@
             "id": "discretion"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit de son domaine."
       },
       {
         "id": "entrainement",
@@ -957,13 +957,13 @@
           "entrainement-au-combat",
           "entrainement-au-combat-5e"
         ],
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "gnome-crb"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Ombres, Vengeance » et des Adorateurs « Assassins, victimes d'injustice ». Serviteur divin : une dévote défunte (LDB 40 l.93)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Ombres, Vengeance » et des Adorateurs « Assassins, victimes d'injustice ». Serviteur divin : une dévote défunte (LDB 40 l.91)."
   },
   {
     "id": "manann",
@@ -1056,7 +1056,7 @@
     "serviteur": {
       "id": "triton"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Mers, océans » et des Adorateurs « Marins, pêcheurs ». Serviteur divin : un seigneur de ses mers (LDB 40 l.93)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Mers, océans » et des Adorateurs « Marins, pêcheurs ». Serviteur divin : un seigneur de ses mers (LDB 40 l.91)."
   },
   {
     "id": "mathlann",
@@ -1229,7 +1229,7 @@
     "serviteur": {
       "id": "garde-noir-de-morr"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Mort et rêves » et des Adorateurs « Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques ». Serviteur divin : un dévot défunt, de sa Garde noire (LDB 40 l.93)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Mort et rêves » et des Adorateurs « Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques ». Serviteur divin : un dévot défunt, de sa Garde noire (LDB 40 l.91)."
   },
   {
     "id": "myrmidia",
@@ -1297,7 +1297,7 @@
     "serviteur": {
       "id": "aigle-geant"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 28 l.37-41 ; AA 06 l.223). Serviteur divin : l’aigle que nomme le livre (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 28 l.37-41 ; AA 31 l.15). Serviteur divin : l’aigle que nomme le livre (LDB 40 l.91).",
     "commandements": [
       {
         "id": "sans-defense",
@@ -1628,7 +1628,7 @@
     "serviteur": {
       "id": "chat-sauvage"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 29 l.40-41). Serviteur divin : le chat, son animal (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 29 l.40-41). Serviteur divin : le chat, son animal (LDB 40 l.91).",
     "commandements": [
       {
         "id": "violence",
@@ -1967,7 +1967,7 @@
     "serviteur": {
       "id": "grande-pretresse-de-rhya"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 30 l.39). Serviteur divin : une dévote défunte (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 30 l.39). Serviteur divin : une dévote défunte (LDB 40 l.91).",
     "commandements": [
       {
         "id": "violence",
@@ -2061,7 +2061,7 @@
     ],
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -2103,13 +2103,13 @@
             "id": "divertissement"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "gnome-crb"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Divertissement, Espionnage, Tromperie » et des Adorateurs « Charlatans, amuseurs, espions ». Serviteur divin : un dévot défunt (LDB 40 l.93)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Divertissement, Espionnage, Tromperie » et des Adorateurs « Charlatans, amuseurs, espions ». Serviteur divin : un dévot défunt (LDB 40 l.91)."
   },
   {
     "id": "shallya",
@@ -2167,7 +2167,7 @@
     "serviteur": {
       "id": "pretresse-de-shallya"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 31 l.36-39). Serviteur divin : une dévote défunte (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 31 l.36-39). Serviteur divin : une dévote défunte (LDB 40 l.91).",
     "commandements": [
       {
         "id": "violence",
@@ -2383,7 +2383,7 @@
     "serviteur": {
       "id": "griffon"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire. Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 32 l.26). Serviteur divin : le griffon, symbole de son Empire (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire. Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 32 l.26). Serviteur divin : le griffon, symbole de son Empire (LDB 40 l.91).",
     "commandements": [
       {
         "id": "nain",
@@ -2582,7 +2582,7 @@
     "serviteur": {
       "id": "repurgateur"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la juste vengeance et de la traque des corrompus que prêche son culte (ADE3 43). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 45 l.8). Serviteur divin : un dévot défunt, chasseur de corrompus (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la juste vengeance et de la traque des corrompus que prêche son culte (ADE3 43). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 45 l.8). Serviteur divin : un dévot défunt, chasseur de corrompus (LDB 40 l.91).",
     "commandements": [
       {
         "id": "amusement",
@@ -2644,7 +2644,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -2679,7 +2679,7 @@
     "serviteur": {
       "id": "requins"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 11). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (MDG 11 l.72-74). Pénitence : la nage est de son culte (MDG 11 l.82). Serviteur divin : le requin, sa forme (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 51-53). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (MDG 51 l.71-73). Pénitence : la nage est de son culte (MDG 51 l.81). Serviteur divin : le requin, sa forme (LDB 40 l.91).",
     "commandements": [
       {
         "id": "force",
@@ -2767,7 +2767,7 @@
     "serviteur": {
       "id": "grand-cerf"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 33 l.45-47). Serviteur divin : le cerf de ses forêts (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 33 l.45-47). Serviteur divin : le cerf de ses forêts (LDB 40 l.91).",
     "commandements": [
       {
         "id": "bete",
@@ -3033,7 +3033,7 @@
     "serviteur": {
       "id": "loup-blanc"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 34 l.41-43). Serviteur divin : le loup blanc que nomme le livre (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 34 l.41-43). Serviteur divin : le loup blanc que nomme le livre (LDB 40 l.91).",
     "commandements": [
       {
         "id": "armes-indignes",
@@ -3242,7 +3242,7 @@
     "serviteur": {
       "id": "hiboux-geants"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 35 l.32-35). Serviteur divin : la chouette, son symbole (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 35 l.32-35). Serviteur divin : la chouette, son symbole (LDB 40 l.91).",
     "commandements": [
       {
         "id": "violence",
@@ -3384,7 +3384,7 @@
     "serviteur": {
       "id": "homme-arbre"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du respect de la nature, des lieux sacrés à retrouver et des traditions à garder (ADE3 51-52). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 52 l.5-6). Serviteur divin : l’esprit des forêts anciennes (LDB 40 l.93).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du respect de la nature, des lieux sacrés à retrouver et des traditions à garder (ADE3 51-52). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 52 l.5-6). Serviteur divin : l’esprit des forêts anciennes (LDB 40 l.91).",
     "commandements": [
       {
         "id": "bete",
@@ -4498,10 +4498,10 @@
             "id": "mort-vivant"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit du repos des morts que ses fidèles lui demandent."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.95), déduit du repos des morts que ses fidèles lui demandent."
       }
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des marais, et du secours qu’y cherchent les malades et les endeuillés (SYL 11 l.13-19). Serviteur divin : l’anguille, son emblème (LDB 40 l.93)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des marais, et du secours qu’y cherchent les malades et les endeuillés (SYL 11 l.13-19). Serviteur divin : l’anguille, son emblème (LDB 40 l.91)."
   },
   {
     "id": "vaul",

@@ -80,7 +80,7 @@ function roundSuivant(get: Get, step: CascadeStep, bande: BandRowsSpec) {
   return { suite: [], insert: [garanti(suivante, step.id, 'Round suivant de l’étape')] };
 }
 
-/** La bande où chaque héros de `heros` frappe la porte `porte`. EDO 11 l.89-95 */
+/** La bande où chaque héros de `heros` frappe la porte `porte`. EDO 80 l.11-17 */
 const bandeDeLaPorte = (get: Get, label: CascadeStep['label'], porte: PorteAEnfoncer, heros: readonly string[], meta: CascadeStep['meta']) => ({
   kind: ENFONCER_LA_PORTE, label, icon: 'action/enfoncer', difficulty: 'intermediaire', stake: stakeRef('flux', 'enfoncer-une-porte', undefined, get().catalogue), annulable: { par: garanti(heros[0], ENFONCER_LA_PORTE, 'héros qui frappe la porte') }, aLaMain: true, meta: { ...meta, porte },
   porteurs: heros.map((id) => {
@@ -109,7 +109,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
 }
 
 /** Les réglages que chaque rangée encore à lancer de l'étape courante laisse à son porteur : sa voie parmi celles qu'il peut
- *  tenter, l'arme dont il frappe la porte ; `null` sans aucun. PUR. LDB 12 l.195 ; EDOC 08 l.27 ; EDO 11 l.93 */
+ *  tenter, l'arme dont il frappe la porte ; `null` sans aucun. PUR. LDB 12 l.195 ; EDOC 050 l.9 ; EDO 80 l.15 */
 export function fenetreDesRangees(s: Jeu & Partial<CatalogueDeLaPartie>): { voies: ChoixNomme<IdDeVoie>[]; armes: ChoixNomme[] } | null {
   const cat = catalogueDu(s);
   const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
@@ -131,7 +131,7 @@ export function fenetreDesRangees(s: Jeu & Partial<CatalogueDeLaPartie>): { voie
 export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglages, 'cascadeEnBande'> {
   return {
     cascadeEnBande: {
-      /** LDB 12 l.195 ; EDOC 08 l.27 */
+      /** LDB 12 l.195 ; EDOC 050 l.9 */
       voie: (voie, pid) => {
         const pc = garanti(get().pendingCascade, 'voie', 'séquence de la rangée');
         const etape = pc.participants[pc.cursor];
@@ -143,7 +143,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         }
         poserLaCourante(get, set, { ...etape, participants: etape.participants?.map((r) => (r === rangee ? reglee : r)) });
       },
-      /** L'arme dont le héros `heroId` frappe la porte, parmi `armesDEnfoncement`, ou ses mains nues (`null`). EDO 11 l.93 */
+      /** L'arme dont le héros `heroId` frappe la porte, parmi `armesDEnfoncement`, ou ses mains nues (`null`). EDO 80 l.15 */
       arme: (uid, pid) => {
         const heroId = garanti(pid, 'arme', 'rangée de la porte');
         const pc = garanti(get().pendingCascade, 'arme', 'séquence de la porte');
@@ -237,7 +237,7 @@ export const TABLES = {
     },
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
      *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) le remet à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
-     *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 15 l.273-285 ; ADE3 24 l.17-24 */
+     *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 80 l.11-23 ; ADE3 24 l.17-24 */
     [TEST_ETENDU]: (get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées du Test étendu');
@@ -262,7 +262,7 @@ export const TABLES = {
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
     },
     /** Un Round à enfoncer la porte : elle cède, ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme.
-     *  EDO 11 l.89-95 ; VDM 03 l.750 */
+     *  EDO 80 l.11-17 ; VDM 21 l.129 */
     [ENFONCER_LA_PORTE]: (get, set, step) => {
       const porte = garanti(step.meta?.porte, step.id, 'porte de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées de la porte');
@@ -285,7 +285,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
-     *  paliers de DR, MSRC 16 l.146), donc elle attend le dé comme le reste. */
+     *  paliers de DR, MSRC 56 l.9), donc elle attend le dé comme le reste. */
     issueDuTest: (get, set, { actorId, verbe: _verbe, ...issue }) => {
       const fired = jouerLIssueDuTest(get, actorId, { ...issue, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });

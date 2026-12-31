@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { gods, cultIds, blessingsOf, miraclesOf, findGodById, findSpellById, godLabel, SPEC_SOURCES } from './index';
+import {
+  gods,
+  cultIds,
+  blessingsOf,
+  miraclesOf,
+  findGodById,
+  findSpellById,
+  SPEC_SOURCES,
+} from './index';
 import { validateDataset } from './schemas/validate';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { slugId } from './schemas/slug';
@@ -13,7 +21,7 @@ import { slugId } from './schemas/slug';
 describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
   const aspects = gods.filter((g) => g.aspectDe);
   const dieux = gods.filter((g) => !g.aspectDe);
-  /** Un dieu dont chaque Miracle ne s'apprend que dans un Groupe (`onlyGroups`). Lustria 35 l.97 */
+  /** Un dieu dont chaque Miracle ne s'apprend que dans un Groupe (`onlyGroups`). Lustria 35 l.103 */
   const reserve = (g: (typeof gods)[number]): boolean => g.miracles.every((id) => !!findSpellById(id)?.onlyGroups);
 
   it('id/label : ids uniques slugifiés, label présent, desc non vide, source présente', () => {
@@ -56,7 +64,7 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
       expect(dieu?.blessings, a.id).toHaveLength(6);
     }
   });
-  it('fiches de saveur : 0 Bénédiction ET 0 Miracle (LDB 37 l.17 / 36 l.9), ou des Miracles que seuls des Groupes prient (Lustria 35 l.97) — et il en existe', () => {
+  it('fiches de saveur : 0 Bénédiction ET 0 Miracle (LDB 37 l.17 / 36 l.9), ou des Miracles que seuls des Groupes prient (Lustria 35 l.103) — et il en existe', () => {
     const flavor = dieux.filter((g) => g.blessings.length === 0);
     expect(flavor.length).toBeGreaterThan(0);
     for (const g of flavor) expect(g.miracles.length === 0 || reserve(g), g.id).toBe(true);
@@ -66,15 +74,13 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
     expect(cultIds()).toEqual(expect.arrayContaining(dieux.filter((g) => (g.miracles.length > 0 && !reserve(g)) || g.prieresAuChoix).map((g) => g.id)));
     expect(aspects.filter((g) => cultIds().includes(g.id))).toEqual([]);
   });
-  it('façade : blessingsOf/miraclesOf rendent les IDS de sort du culte, godLabel son libellé ; culte inconnu → [] / l’id', () => {
+  it('façade : blessingsOf/miraclesOf rendent les IDS de sort du culte ; culte inconnu → []', () => {
     for (const g of gods) {
       expect(findGodById(g.id), g.id).toBe(g);
       expect(blessingsOf(g.id), g.id).toEqual(g.blessings);
       expect(miraclesOf(g.id), g.id).toEqual(g.miracles);
-      expect(godLabel(g.id), g.id).toBe(g.label);
     }
     expect(blessingsOf('inexistant-xyz')).toEqual([]);
     expect(miraclesOf('inexistant-xyz')).toEqual([]);
-    expect(godLabel('inexistant-xyz')).toBe('inexistant-xyz');
   });
 });

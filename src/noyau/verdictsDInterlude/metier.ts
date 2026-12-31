@@ -31,7 +31,7 @@ import type { EtatDInterlude } from './etat';
 import { atelierAccessible, valeurDeLaVoie, voieALAtelier } from './ouvrages';
 
 /** Le Métier d'un ouvrage, le meilleur de l'artisan ; les voies de son Test, une par Métier qui y convient, ce que la forme préparée, l'atelier de l'Entreprise de l'artisan et un objet de son sac ou de la scène y ajoutent (`surLaCible`) ; et
- *  s'il en fournit les matériaux ; `faveur`, celle qu'engager l'ouvrage doit à qui prête son atelier. LDB 23 l.76 ; ADE3 11 l.19 ; DPG 26 l.43 ; DPG 33 l.7 */
+ *  s'il en fournit les matériaux ; `faveur`, celle qu'engager l'ouvrage doit à qui prête son atelier. LDB 23 l.74 ; ADE3 11 l.19 ; DPG 26 l.43 ; DPG 33 l.7 */
 export interface MetierDeLOuvrage { metier: RefDesignee; voies: VoieDuMetier[]; materiauxOfferts: boolean; faveur?: FavorLevel }
 
 /** Une voie du Test d'un ouvrage : la Compétence Métier, et ses modificateurs. */
@@ -49,8 +49,8 @@ export const concoctionEnCours = (s: Pick<Jeu, 'interlude'>, h: Combatant, activ
  *  que nomment les formes ou le Groupe de l'ouvrage, à leur modificateur (`metiersDeLOuvrage`), la meilleure
  *  (`valeurDeLaVoie`) et les autres dont il a les outils, siens ou d'un atelier de son Entreprise (`ateliersDuHeros`), et un atelier
  *  (celui-là, ou `atelierAccessible`), aucun par le Talent `parTalent`, au seul Métier et au seul ouvrage qu'il vise, ou ceux du Métier que nomme l'Activité (`outilsDe`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
- *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
- *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 13 l.446, l.456, l.467 ; CRB 021 l.149 ; DPG 33 l.7 */
+ *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.74 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
+ *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 47 l.15, l.25, l.35 ; CRB 021 l.149 ; DPG 33 l.7 */
 export function metierDeLOuvrage(
   s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, ouvrage: string | undefined, parTalent?: string,
 ): MetierDeLOuvrage | { refus: RaisonDuRefus } {
@@ -86,7 +86,7 @@ export function metierDeLOuvrage(
     : { motif: 'craftNoSkill', qui: nomDe(h) } };
 }
 
-/** Le modificateur `value` du Métier qui prépare une forme sans être le sien, sous sa règle. ZI 13 l.446, l.456 */
+/** Le modificateur `value` du Métier qui prépare une forme sans être le sien, sous sa règle. ZI 47 l.15, l.25 */
 const modDeLaPreparation = (value: number, cat: Catalogue): ModLine =>
   ({ label: refLabel('regles', { id: 'preparation-alchimique' }, undefined, cat), value, famille: 'circonstance', ref: { category: 'regles', id: 'preparation-alchimique' } });
 
@@ -114,7 +114,7 @@ function modDeLObjetDOuvrage(s: EtatDInterlude, h: Combatant, skill: RefDesignee
   return meilleur ? [meilleur] : [];
 }
 
-/** Refus de tenir le Métier de l'ouvrage `ouvrage` de `def` (`metierDeLOuvrage`). LDB 23 l.76 ; ADE II 04 l.98 */
+/** Refus de tenir le Métier de l'ouvrage `ouvrage` de `def` (`metierDeLOuvrage`). LDB 23 l.74 ; ADE II 21 l.98 */
 export const refusDuMetier = (s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, ouvrage: string | undefined, parTalent?: string): RaisonDuRefus | null => {
   const lu = metierDeLOuvrage(s, h, def, ouvrage, parTalent);
   return 'refus' in lu ? lu.refus : null;

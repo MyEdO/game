@@ -1,4 +1,5 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { TempsDApresCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
@@ -69,7 +70,7 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
   if (apresCoup && !apresCoup.suivant.maladresseDecidee && proposerDAnnulerLaMaladresse(get, set, porteur, arme, { ...apresCoup.suivant, depuis: apresCoup.temps, maladresseDecidee: true })) return true;
   const deLAlea = maladresseDeLAlea(get(), porteur);
-  if (deLAlea) jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: deLAlea.ops } }, deLAlea.source); // ADE II 08 l.318
+  if (deLAlea) jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: deLAlea.ops } }, deLAlea.source); // ADE II 29 l.209
   if (estATirer(maladresse) && maladresse.tableau === 'oups' && maladresseAuPassage(get, set, porteur)) return false;
   return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
@@ -115,7 +116,7 @@ export function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): Ent
 }
 
 /** L'Incident de Tir du coup sur `target` : la Maladresse du jet en cause un, celui de l'attaquant ou celui d'une pièce de bordée
- *  (`JetDePiece`), qu'aucun effet n'ignore, ou, d'une arme qui le veut, tout tir manqué, ou l'arme au bout de sa surchauffe. LDB 14 l.34 ; CRB 036 l.102 ; DPG 27 l.42 ; MDG 14 l.128 ; LRCC 21 l.167 */
+ *  (`JetDePiece`), qu'aucun effet n'ignore, ou, d'une arme qui le veut, tout tir manqué, ou l'arme au bout de sa surchauffe. LDB 14 l.34 ; CRB 036 l.102 ; DPG 27 l.42 ; MDG 73 l.73 ; LRCC 21 l.167 */
 export function incidentDuCoup(s: ReturnType<Get>, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult): ReturnType<typeof incidentDeTir> {
   const cat = s.catalogue;
   const { attackerDetail } = res.echangeVise ?? res;
@@ -125,7 +126,7 @@ export function incidentDuCoup(s: ReturnType<Get>, attacker: Combatant, target: 
   const maladroit = attackerDetail ? attackerFumbled(res, weapon, attacker, cat) : !!jet && testMaladroit(jet, weapon, undefined, cat);
   if (!jet || !((maladroit && !hasActiveFlag(attacker, 'maladresseIgnoree')) || (!res.hit && rateATousSesEchecs(weapon, cat)))) return null;
   const portee = weapon.type === 'distance' ? porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attacker, weapon, cat) : null;
-  const auLoin = portee != null && !!attacker.pos && !!target.pos && !belowMinRangeBand(distanceDeCombat(s.scene, attacker, target, cat), portee, 'longue', sceneMetresPerTile(s.scene), attacker, target, cat);
+  const auLoin = portee != null && !!attacker.pos && !!target.pos && !belowMinRangeBand(distanceDeCombat(s.scene, attacker, target, cat, voileDuLieu(s, attacker)), portee, 'longue', sceneMetresPerTile(s.scene), attacker, target, cat);
   return incidentDeTir(weapon, jet.roll, cat, auLoin);
 }
 
@@ -150,7 +151,7 @@ export function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, r
 /** Joue et paie la manœuvre `def` d'`attaquant` : sa gratuite comptée à son id, `avantage` dépensé, son Mouvement donné
  *  (`mouvement`), son délai posé (`poserLeDelai`), son prix pris à la réserve du véhicule (`cout`), le tir de sa pièce servi (`servirLeTir`), l'Action prise si elle est la sienne, avant ce qu'elle accorde, et la Maladresse de ce tir ensuite. `atk` : son Test jeté, `null` sans
  *  Test. Une manœuvre offerte (`offreDeManoeuvre`) consume son offre, puis joue le Flow qui la suit. Clôt par `checkBattleOver`, que la fermeture d'une fenêtre ouverte porte. LDB 85 l.237, l.290, l.318 ; CRB 115 l.374 ;
- *  EW 19 l.5-7, l.66 ; LDB 14 l.19 ; ZI 13 l.619 */
+ *  EW 19 l.5-7, l.66 ; LDB 14 l.19 ; ZI 47 l.183 */
 export function jouerLaManoeuvre(get: Get, set: SetFn, passe: LaissezPasser, attaquant: Combatant, { def, indice }: Pick<CreatureAttack, 'def' | 'indice'>, atk: TestResult | null, avantage: number, cible?: Combatant): void {
   if (def.activation !== 'action') attaquant.freeAttacksThisTurn = { ...attaquant.freeAttacksThisTurn, [def.id]: (attaquant.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
   if (def.movement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });

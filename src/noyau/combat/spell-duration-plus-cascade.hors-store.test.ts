@@ -15,7 +15,7 @@ import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
 import { jetsEnVue } from '../jetsEnVue';
 
-/** Un sort de fixture à Durée « + » en Rounds. LDB 47 l.311 */
+/** Un sort de fixture à Durée « + » en Rounds. LDB 47 l.309 */
 const ARME = sortDeTest('arme-prolongeable', { label: 'Arme prolongeable', duration: { kind: 'rounds', value: 1, plus: true } });
 poserLesSorts(ARME);
 
@@ -26,7 +26,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Durée « + » de fin de Round (LDB 47 l.311, #543), voie HÉROS manuel : offre opt-in (« vous pouvez »)
+ * Durée « + » de fin de Round (LDB 47 l.309, #543), voie HÉROS manuel : offre opt-in (« vous pouvez »)
  * → étape de CHOIX `sortProlongeChoix` (Oui/Renoncer) ; Oui pousse le Test de Force Mentale
  * (`sortProlongeTest`) dans la MÊME cascade. Jumeau structurel de `round-upkeep-cascade.hors-store.test.ts`.
  */
@@ -84,7 +84,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
   /**
    * Le Test poussé par l'applier est MINTÉ (`pushMono`) : sa base est la Caractéristique NUE, et l'État comme l'aura
    * sortent en lignes nommées. Le porteur a 2 Exténué (−10 par pion) et subit l'aura −20 du voisin : deux pools, sommés.
-   * LDB 14 l.95 ; LDB 85 l.262
+   * LDB 14 l.93 ; LDB 85 l.262
    */
   it('le Test poussé part de la Force Mentale NUE, l’État et l’aura en lignes nommées', () => {
     const { H } = setup();
@@ -104,7 +104,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     expect(test.base).toBe(H.characteristics['force-mentale']);
     expect(test.mods?.filter((m) => m.value === -20).map((m) => m.ref?.id).sort()).toEqual(['extenue', 'perturbant']);
     expect((test.base ?? 0) + (test.mods ?? []).reduce((t, m) => t + m.value, 0), 'base + Σ mods = cible').toBe(test.target);
-    expect(test.difficulty, 'aucune Difficulté n’est indiquée (LDB 47 l.311) → Intermédiaire').toBe('intermediaire');
+    expect(test.difficulty, 'aucune Difficulté n’est indiquée (LDB 47 l.309) → Intermédiaire').toBe('intermediaire');
     expect({ actorId: test.actorId, stake: !!test.stake })
       .toEqual({ actorId: H.id, stake: true });
   });
@@ -175,7 +175,7 @@ const sortDe = (casterId: string, characteristic: ActiveEffect['characteristic']
   sourceSpellId: ARME.id, spell: { spellId: ARME.id, ni: 4, casterId, label: ARME.label },
 });
 
-/** Un Sort = (sort, lanceur), l'identité de `isFromSpell` (LDB 47 l.311 : « lorsque le Sort doit prendre fin »). */
+/** Un Sort = (sort, lanceur), l'identité de `isFromSpell` (LDB 47 l.309 : « lorsque le Sort doit prendre fin »). */
 describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', () => {
   function setup(effets: ActiveEffect[]) {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });

@@ -1,7 +1,7 @@
 /**
  * L'ÉLECTION DU PORTEUR EST UN CHOIX D'ÉCRAN — elle se joue chez l'ÉMETTEUR (#1411).
  *
- * Mode Dissiper (LDB 46 l.158-162), spec HUD §1d : le clic-token élit le PORTEUR, il reste à choisir
+ * Mode Dissiper (LDB 46 l.161-165), spec HUD §1d : le clic-token élit le PORTEUR, il reste à choisir
  * LEQUEL de ses Sorts dissiper — c'est le panneau-paramètre de la console qui le demande. Rien n'est
  * engagé par cette élection : elle vit à la racine du store (`dispelCarrierId`), hors `battle`, et le
  * snapshot de l'hôte l'efface (`coop.instantaneDeLaCoop`).

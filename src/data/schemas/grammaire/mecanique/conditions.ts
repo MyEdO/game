@@ -8,6 +8,7 @@ import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
 import { charKeySchema } from '../valeurs/profil';
 import { combatFeatureSchema } from '../valeurs/combat';
+import { moneySchema } from '../valeurs/monnaie';
 import { ouReserve, drLuSchema } from '../valeurs/plages';
 import { ruleValueSchema } from '../valeurs/variantes';
 import { formuleSansTirageSchema } from '../valeurs/formules';
@@ -23,6 +24,8 @@ import type { PorteeLocale, RefDesignee, RegimeDePorteur } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { kindsHors, sujetsNonGarantis, CONDITIONS_RESERVEES } from './regimes';
 import {
+  etatDeCampagneSchema,
+  valeurDEtatSchema,
   herosDeLEtatSchema,
   porteeDeCotisationSchema,
   provenanceDObjetSchema,
@@ -132,7 +135,7 @@ const variantesDeHas = {
   psych: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('psych'), ref: ref('psychology') }), metaDeHas), 'hasConditionDe', 'has.psych'),
   immunity: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('immunity'), ref: ref('damageType') }), metaDeHas), 'hasConditionDe', 'has.immunity'),
   arme: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('arme'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.arme'),
-  /** La Spécialisation nommée, sinon une au moins, possédée (`ActorView.possede`). ADE II 04 l.162 ; EW 18 l.9 */
+  /** La Spécialisation nommée, sinon une au moins, possédée (`ActorView.possede`). ADE II 21 l.162 ; EW 18 l.9 */
   skill: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('skill'), ref: refOuSpec('skill') }), metaDeHas), 'hasConditionDe', 'has.skill'),
   /** Un objet possédé, porté ou rangé (`ActorView.possessions`). HEPG 40 l.5 */
   possession: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('possession'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.possession'),
@@ -141,12 +144,12 @@ const variantesDeHas = {
   /** Une séquelle durable de l'acteur (`ActorView.sequelles`). HEPG 45 l.55 */
   sequelle: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('sequelle'), ref: ref('trauma') }), metaDeHas), 'hasConditionDe', 'has.sequelle'),
   /** Un effet durable qui agit sur l'acteur (`ActorView.effetsDurables`), celui qui désigne `surLeSort`, `localisation` ou `groupe` quand ils sont dits.
-   *  HEPG 45 l.55 ; HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 02 l.269 */
+   *  HEPG 45 l.55 ; HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 */
   effet: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('effet'), effet: effetDurableSchema, surLeSort: ref('spell').optional(), localisation: hitLocationSchema.optional(), groupe: groupeDeLEffetSchema.optional() }), { kind: metaDeHas.kind, who: metaDeHas.who, what: metaDeHas.what, effet: { label: 'effet durable' }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, localisation: { label: 'Localisation que l’effet désigne' }, groupe: META_DU_GROUPE_DE_L_EFFET }), 'hasConditionDe', 'has.effet'),
 };
 
 /** Condition `has` : `what` désigne le catalogue de sa référence ; `regimeDuTalent`, si celle d'un Talent admet l'argument de l'option
- *  englobante (`choix`, rempli par `avecLArgument`). VDM 11 l.475 */
+ *  englobante (`choix`, rempli par `avecLArgument`). VDM 69 l.237 */
 const hasConditionDe = (regimeDuTalent: RegimeDePorteur) => z.discriminatedUnion('what', [
   variantesDeHas.group,
   marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('talent'), ref: refOuSpec<'talent', Record<never, never>>('talent', undefined, regimeDuTalent === 'specSeule' ? 'specSeule' : 'question') }), metaDeHas), 'hasConditionDe', 'has.talent'),
@@ -203,10 +206,10 @@ const conditionDeCompetenceSchema = refOuSpec('skill', {
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
-/** `{ kind: 'talent' }` — un héros du groupe porte le Talent (Béni (Manann) : MDG 15 l.156). */
+/** `{ kind: 'talent' }` — un héros du groupe porte le Talent (Béni (Manann) : MDG 79 l.77). */
 const conditionDeTalentSchema = refOuSpec('talent', {
   kind: nommerNoeud(z.literal('talent'), { nom: 'type' }),
-  /** AA 12 l.43 ; HEPG 45 l.71 */
+  /** AA 85 l.42 ; HEPG 45 l.71 */
   rang: nommerNoeud(z.number().int().min(2).optional(), { nom: 'rang au moins' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
   portee: nommerNoeud(porteeDeCotisationSchema.optional(), { nom: 'Cotisation de la compagnie' }),
@@ -239,7 +242,7 @@ const conditionDeMotivationSchema = ref(idDe('motivation', undefined, { nue: tru
 });
 
 /** `{ kind: 'classeDeCarriere' }` — un héros du groupe est de l'une des Classes `classes` (`classesDeCarriere`) : celle de
- *  sa carrière courante, ou, `depuis: 'toujours'`, de l'une de ses carrières. LDB 23 l.197 ; AA 12 l.5 */
+ *  sa carrière courante, ou, `depuis: 'toujours'`, de l'une de ses carrières. LDB 23 l.195 ; AA 85 l.5 */
 const conditionDeClasseSchema = marquerProduit(nommerChamps(z.strictObject({
   kind: z.literal('classeDeCarriere'),
   classes: refs('classe', { min: 1 }),
@@ -254,7 +257,7 @@ export const capaciteDeCombatSchema = z.lazy(() => {
   return enumNomme(tableTotale(capacites, (cle) => champs[cle].label));
 });
 
-/** EDOC 13 l.234, l.262-266 */
+/** EDOC 100 l.9, EDOC 102 l.5, EDOC 103 l.3-5 */
 export const domaineDuChaosSchema = enumNomme({
   nurgle: 'Nurgle',
   slaanesh: 'Slaanesh',
@@ -288,14 +291,14 @@ export const creneauHoraireSchema = () => marquerProduit(nommerChamps(z.strictOb
   beforeHour: z.number().optional(),
   beforeMinute: z.number().optional(),
 }), { afterHour: { label: "après cette heure" }, afterMinute: { label: "après cette minute" }, beforeHour: { label: "avant cette heure" }, beforeMinute: { label: "avant cette minute" } }), 'creneauHoraireSchema', 'creneau');
-/** Condition `astreVisible` : l'astre, ou celui de l'argument de la Qualité, est dans le ciel et le porteur en plein air. ADE II 04 l.167 */
+/** Condition `astreVisible` : l'astre, ou celui de l'argument de la Qualité, est dans le ciel et le porteur en plein air. ADE II 21 l.167 */
 export const conditionAstreVisibleSchema = marquerProduit(nommerChamps(z.strictObject({
   kind: z.literal('astreVisible'),
   astre: ref(ouReserve(idDe('astre', undefined, { nue: true }), ARG_TEMPLATE)),
 }), { kind: { label: 'type' }, astre: { label: 'astre' } }, { typeNomme: 'ConditionAstreVisible' }), 'conditionDe', 'condition.astreVisible');
 export type ConditionAstreVisible = z.output<typeof conditionAstreVisibleSchema>;
 
-/** Condition réservée `respectDesExigences` : le porteur respecte les exigences du dieu depuis `jours` jours. ADE II 04 l.159 */
+/** Condition réservée `respectDesExigences` : le porteur respecte les exigences du dieu depuis `jours` jours. ADE II 21 l.159 */
 export const conditionRespectDesExigencesSchema = marquerProduit(nommerChamps(z.strictObject({
   kind: z.literal('respectDesExigences'),
   dieu: ref(ouReserve(idDe('god', undefined, { nue: true }), ARG_TEMPLATE)),
@@ -320,17 +323,17 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       kind: z.literal('time'),
       window: creneauHoraireSchema(),
     }), { kind: { label: "type"  }, window: { label: "créneau horaire" } }), 'conditionDe', 'condition.time')),
-    // EDOC 08 l.163 ; MDG 15 l.289 ; EDOC 13 l.363, l.493
+    // EDOC 053 l.37 ; MDG 80 l.27 ; EDOC 103 l.102, EDOC 104 l.102
     variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema.optional(), count: z.number().optional(), portee: porteeDeCotisationSchema.optional(), duTrajet: z.literal(true).optional(), provenance: provenanceDObjetSchema.optional() }).refine((c) => !!c.objet || !!c.provenance, { path: ['objet'], message: 'Condition « hasItem » : l’objet possédé, ou la provenance de n’importe quel objet.' }), { kind: { label: "type"  }, objet: { label: "objet", hint: "Absent : tout objet de cette provenance" }, count: { label: "nombre" }, ...metaDeLaCotisation, duTrajet: { label: "dont le sujet est le trajet en cours" }, provenance: { label: "pris au corps", hint: "Le lanceur doit tenir un exemplaire venu de la cible" } }), 'conditionDe', 'condition.hasItem')),
     variante('Bourse ≥', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('money'),
       portee: porteeDeCotisationSchema.optional(),
-      atLeast: marquerProduit(nommerChamps(z.strictObject({ gold: z.number().optional(), silver: z.number().optional(), brass: z.number().optional() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast'),
+      atLeast: marquerProduit(nommerChamps(moneySchema.partial(), metaDesChamps(moneySchema, { exigees: true })), 'conditionDe', 'condition.money.atLeast'),
     }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, ...metaDeLaCotisation }), 'conditionDe', 'condition.money')),
     // CRB 047 l.85 ; LDB 22 l.12
     variante('Activités du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activitesDuGroupe'), atLeast: z.number().int().positive(), who: partySelectorSchema.optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  } }), 'conditionDe', 'condition.activitesDuGroupe')),
     variante('Héros mort', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('partyDead'), who: partySelectorSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.partyDead')),
-    variante('État de campagne', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etat'), etat: z.string().min(1, 'Condition « etat » : nommez l’état de campagne lu.'), value: z.string().optional() }), { kind: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.etat')),
+    variante('État de campagne', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etat'), etat: etatDeCampagneSchema, value: valeurDEtatSchema.optional() }), { kind: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.etat')),
     variante('Compétence du groupe', conditionDeCompetenceSchema),
     variante('Talent du groupe', conditionDeTalentSchema),
     // MyEdO/game#7492
@@ -382,22 +385,22 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Avance d’Avantage (sur tous les engagés)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engagedAdvantageLead'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.engagedAdvantageLead')),
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
-    // ADE II 04 l.367 ; VDM 08 l.522-534
+    // ADE II 21 l.365 ; VDM 51 l.284-296
     variante('Éclairage de la case', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('eclairage'), who: actorRefSchema, objet: z.string().min(1).optional(), est: listeSansCle(z.array(enumNomme({ plein: 'la pleine lumière', penombre: 'la pénombre', noir: 'le noir' })).min(1)) }), { kind: { label: "type" }, who: { label: "acteur" }, objet: { label: 'l’objet posé, à la place de l’acteur', texte: { regime: 'technique' } }, est: { label: "éclairages" } }), 'conditionDe', 'condition.eclairage')),
-    // LDB 48 l.780-787
+    // LDB 48 l.776-783
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
-    // LDB 19 l.155 ; EDOC 12 l.225-227
+    // LDB 19 l.155 ; EDOC 084 l.174-176
     variante('Seul', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('seul') }), { kind: { label: "type" } }), 'conditionDe', 'condition.seul')),
-    // MDG 10 l.284
+    // MDG 50 l.55
     variante('Le navire calcule l’Humeur de Manann', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('calculDHumeur') }), { kind: { label: "type" } }), 'conditionDe', 'condition.calculDHumeur')),
-    // VDM 15 l.335-339 ; VDM 12 l.147
+    // VDM 97 l.101-105 ; VDM 75 l.40
     variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
     // HEPG 47 l.228 ; Lustria 53 l.136
     variante('Phénomène de la magie du lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('phenomene'), est: refs('phenomeneArcanique', { min: 1 }), kmALaRonde: formuleSansTirageSchema.optional() }), { kind: { label: "type" }, kmALaRonde: { label: "à la ronde (km)", hint: "Vide : au lieu même", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, est: { label: "phénomènes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.phenomene')),
-    // LDB 48 l.335-365 ; LDB 42 l.159-165 ; VDM 10 l.412
-    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle', decor: 'un décor' }), /** EDOC 12 l.224 */ decors: refs('prop', { min: 1 }).optional(), feuMaxM: z.number().positive().optional(), /** VDM 10 l.311 ; VDM 07 l.299 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
+    // LDB 48 l.333-363 ; LDB 42 l.157-163 ; VDM 63 l.164
+    variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle', decor: 'un décor' }), /** EDOC 084 l.173 */ decors: refs('prop', { min: 1 }).optional(), feuMaxM: z.number().positive().optional(), /** VDM 63 l.63 ; VDM 45 l.64 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
       .refine((c) => c.feuMaxM === undefined || c.vers === 'feu', { path: ['feuMaxM'], message: '« feuMaxM » borne un feu : écrire « vers: feu ».' })
       .refine((c) => (c.vers === 'decor') === (c.decors !== undefined) && (c.vers !== 'decor' || (c.auContact && !c.who)), { path: ['decors'], message: '« decors » nomme les décors à portée de main : écrire « vers: decor » et « auContact ».' })
       .refine((c) => !c.auContact || (c.vers !== 'point' && c.feuMaxM === undefined && !c.who), { path: ['auContact'], message: '« auContact » se dit d’un décor, d’un feu du décor ou du lanceur : écrire « vers: decor », « vers: feu » ou « vers: caster », sans « feuMaxM » ni « who ».' }), { auContact: { label: "à portée de main", hint: "Un décor, un feu du décor ou le lanceur, où qu’il se tourne" }, decors: { label: 'décors', texte: { regime: 'technique' } }, who: { label: "qui regarde", hint: "Vide : la cible" }, feuMaxM: { label: "largeur de la flamme au plus (m)", hint: "Vide : tous les feux" }, kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
@@ -405,28 +408,28 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged'), auDebutDuTour: z.literal(true).optional() }), { kind: { label: "type"  }, auDebutDuTour: { label: 'au début de son Tour', hint: 'Lu par la seule ouverture d’une manœuvre' } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
     variante('Le Momentum en jeu à la pose de l’État', reservee('elanEnJeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('elanEnJeu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.elanEnJeu'))),
-    // Sans `etat` : l'événement est causé par ce sort, de ce lanceur ; avec : la cible porte un pion de l'État dû à lui. EDOC 13 l.443
+    // Sans `etat` : l'événement est causé par ce sort, de ce lanceur ; avec : la cible porte un pion de l'État dû à lui. EDOC 104 l.52
     variante('Par ce Sort', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('parCeSort'), etat: ref('etat').optional() }), { kind: { label: "type"  }, etat: { label: "État dû au sort" } }), 'conditionDe', 'condition.parCeSort')),
     variante('Astre visible, en plein air', conditionAstreVisibleSchema),
     // CRB 071 l.507 ; CRB 074 l.11, l.39
     variante('Le Sort en jeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sortEnJeu'), est: enumNomme({ durable: 'À durée', protecteur: 'De protection' }) }), { kind: { label: "type" }, est: { label: "nature" } }), 'conditionDe', 'condition.sortEnJeu')),
-    // ADE II 04 l.161
+    // ADE II 21 l.161
     variante('Objet identifié par un porteur qui parle', reservee('objetIdentifie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetIdentifie') }), { kind: { label: "type" } }), 'conditionDe', 'condition.objetIdentifie'))),
     variante('Exigences d’un dieu respectées', reservee('respectDesExigences', conditionRespectDesExigencesSchema)),
-    // EDOC 08 l.50, l.92
+    // EDOC 052 l.5, l.45
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
     // Lustria 83 l.60, l.72 ; LSS 36 l.21
     variante('Issue d’une Activité de l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('issueDEtape'), issue: stageOutcomeSchema }), { kind: { label: "type" }, issue: { label: "issue obtenue" } }), 'conditionDe', 'condition.issueDEtape')),
-    // EDOC 08 l.230
+    // EDOC 054 l.51
     variante('Dernière Étape du voyage', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('derniereEtape') }), { kind: { label: "type" } }), 'conditionDe', 'condition.derniereEtape')),
-    // EDOC 08 l.228
+    // EDOC 054 l.49
     variante('Activité tentée à l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activiteDEtape'), activite: ref('activity') }), { kind: { label: "type" }, activite: { label: "Activité" } }), 'conditionDe', 'condition.activiteDEtape')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
-    // Définie par la règle `legitime-defense`. LDB 14 l.102 ; LDB 40 l.25-31
+    // Définie par la règle `legitime-defense`. LDB 14 l.100 ; LDB 40 l.25-31
     variante('En légitime défense', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('legitimeDefense') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.legitimeDefense')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Test d’une action', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDAction'), action: ref('action') }), { kind: { label: "type" }, action: { label: "action" } }), 'conditionDe', 'condition.testDAction')),
-    // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.864, l.915 ; DSLF 118 l.17 ; DSLF 121 l.13-15
+    // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.860, l.911 ; DSLF 118 l.17 ; DSLF 121 l.13-15
     variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity'), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional() }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.testDActivite')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
     // MyEdO/game#5275
@@ -440,22 +443,22 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Camp / relation', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('relation'), who: actorRefSchema, is: relationOrCampSchema }), { kind: { label: "type"  }, who: { label: "acteur"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.relation')),
     variante('Possède (Groupe, Talent, Trait…) ou subit', regimeDuTalent === 'specSeule' ? hasConditionSchema : hasConditionDe(regimeDuTalent)),
     variante('Domaine du Chaos du lanceur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('casterChaosDomain'), is: domaineDuChaosSchema }), { kind: { label: "type"  }, is: { label: "domaine" } }), 'conditionDe', 'condition.casterChaosDomain')),
-    /** VDM 12 l.50 */
+    /** VDM 73 l.13 */
     variante('Domaine de l’objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('domaineDeLObjet'), parmi: refs('domain', { min: 1 }) }), { kind: { label: "type" }, parmi: { label: "domaines", texte: { regime: "technique" } } }), 'conditionDe', 'condition.domaineDeLObjet')),
-    // VDM 02 l.300
+    // VDM 11 l.37
     variante('Qualité de l’objet visé', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetVise'), est: refs('quality', { min: 1 }) }), { kind: { label: "type" }, est: { label: "qualités", texte: { regime: "technique" } } }), 'conditionDe', 'condition.objetVise')),
     variante('Atteinte VISIBLE (apparence)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('visiblePassive'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.visiblePassive')),
-    /** AA 10 l.96 ; VDM 04 l.262 */
+    /** AA 77 l.5 ; VDM 27 l.11 */
     variante('Est un ouvrage de guerre', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ouvrage'), who: actorRefSchema, sortes: z.array(ouvrageSchema).min(1) }), { kind: { label: "type"  }, who: { label: "acteur"  }, sortes: { label: "sortes" } }), 'conditionDe', 'condition.ouvrage')),
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema, voiles: z.literal(true).optional() }), { kind: { label: "type"  }, who: { label: "acteur"  }, voiles: { label: "à voiles" } }), 'conditionDe', 'condition.navire')),
     variante('Est un personnage joueur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('personnageJoueur'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.personnageJoueur')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
     variante('Immunisé à la Psychologie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('immunitePsychologique'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.immunitePsychologique')),
-    // LDB 48 l.393
+    // LDB 48 l.391
     variante('Est profane', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('profane'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.profane')),
     variante('L’interlocuteur est de l’un des Groupes, ou celui que le Sort vise', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
-      /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 08 l.548 */
+      /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 51 l.310 */
       cibleDuSort: z.union([variante('La cible du Sort', z.literal(true)), variante('Son id', z.string())]).optional(),
     }).superRefine((c, ctx) => {
       if ((c.groupes === undefined) === (c.cibleDuSort === undefined)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: 'interlocuteur : exactement l’un de `groupes` et `cibleDuSort`.' });
@@ -496,9 +499,9 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     })), { kind: { label: "type" }, rangee: { label: "Événement tiré par un héros", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlude')),
     // Lustria 86 l.38
     variante('Mécène d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mecene'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.mecene')),
-    // EDOC 08 l.25 ; MyEdO/game#6498
+    // EDOC 050 l.7 ; MyEdO/game#6498
     variante('Mouvement du groupe en route', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mouvementDuGroupe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.mouvementDuGroupe')),
-    // EDOC 08 l.25 ; MyEdO/game#6498
+    // EDOC 050 l.7 ; MyEdO/game#6498
     variante('Groupe en route tout en selle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('groupeEnSelle') }), { kind: { label: "type" } }), 'conditionDe', 'condition.groupeEnSelle')),
     // Lustria 83 l.56
     variante('Suivi d’une bête à un Trait', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('beteAuTrait'), trait: ref('trait') }), { kind: { label: "type" }, trait: { label: "Trait de la bête" } }), 'conditionDe', 'condition.beteAuTrait')),
@@ -508,7 +511,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Faveur due par le groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('faveurDue'), niveaux: z.array(favorLevelSchema).min(1), auHeros: z.literal(true).optional(), continent: z.literal(true).optional() }), { kind: { label: "type" }, niveaux: { label: "niveaux" }, auHeros: { label: "due au héros" }, continent: { label: "sur le continent du lieu" } }), 'conditionDe', 'condition.faveurDue')),
     // ADE3 09 l.5, l.11, l.79
     variante('Le héros gère une Entreprise', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('gereUneEntreprise'), niveau: z.number().int().min(2).optional(), developpee: z.literal(true).optional(), sorte: ref('serviceDeLieu').optional(), investi: z.number().int().min(1).optional(), marque: marqueLueSchema.optional(), gagnant: z.string().min(1).optional(), employes: z.literal(true).optional(), rival: etatDuRivalSchema.optional() }), { kind: { label: "type" }, niveau: { label: "de niveau au moins" }, developpee: { label: "déjà développée" }, sorte: { label: "de la sorte" }, investi: { label: "où il a versé au moins (sous de cuivre)" }, marque: { label: "sous la marque" }, gagnant: { label: "après des Revenus par la Source", texte: { regime: "technique" } }, employes: { label: "qui a des employés" }, rival: { label: "son concurrent en ville" } }), 'conditionDe', 'condition.gereUneEntreprise')),
-    // LDB 40 l.50, l.97
+    // LDB 40 l.50, l.95
     variante('Le héros a une pénitence à faire', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('penitenceAFaire') }), { kind: { label: "type" } }), 'conditionDe', 'condition.penitenceAFaire')),
     // HEPG 51
     variante('Intrigue ouverte', marquerProduit(nommerChamps(z.strictObject({
@@ -516,7 +519,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     }).check(controleDesMethodesDIntrigue), {
       kind: { label: 'type' }, objectif: { label: 'objectif', texte: { regime: 'technique' } }, acte: { label: 'acte permis' }, adhesion: { label: 'adhésion au moins' }, complexite: { label: 'complexité au moins' },
     }), 'conditionDe', 'condition.intrigue')),
-    // LDB 23 l.54-56 ; ADE3 11 l.29
+    // LDB 23 l.52-54 ; ADE3 11 l.29
     variante('Le héros doit un devoir cet intermède', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('devoirDIntermede') }), { kind: { label: "type" } }), 'conditionDe', 'condition.devoirDIntermede')),
     // DPG 33 l.49
     variante('L’ouvrage du héros est inachevé et sans défaut', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ouvrageSansDefaut') }), { kind: { label: "type" } }), 'conditionDe', 'condition.ouvrageSansDefaut')),
@@ -597,7 +600,7 @@ export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
 export const conditionDeRencontreSchema = conditionDe({ 'condition.lieuTenu': 'admis' });
 
 /** La Condition sous laquelle la magie d'un objet s'éveille (`qualities.json`, `magieSi`), jugée sur l'objet et son porteur
- *  par `synchroniserLaMagieDesObjets`. ADE II 04 l.159-167 */
+ *  par `synchroniserLaMagieDesObjets`. ADE II 21 l.159-167 */
 export const conditionDeMagieSchema = conditionAuxKinds(new Set<Condition['kind']>(['astreVisible', 'objetIdentifie', 'respectDesExigences', 'time', 'always', 'all', 'any', 'not']),
   (hors) => `magie d'un objet : la Condition « ${hors.join(' », « ')} » lit un état que le jugement de l'objet ne porte pas (\`etatDeLaMagie\`, src/engine/magieDesObjets.ts).`,
   conditionDe({ 'condition.objetIdentifie': 'admis', 'condition.respectDesExigences': 'admis' }));

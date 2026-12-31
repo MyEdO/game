@@ -32,7 +32,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * « Commerce fluvial (le Reik) » — le commerce de cargaison MSRC 13 rendu JOUABLE. Vérifie (1) que la
+ * « Commerce fluvial (le Reik) » — le commerce de cargaison MSRC 40 rendu JOUABLE. Vérifie (1) que la
  * carte porte les VRAIES localités marchandes de l'Index géographique avec leurs indices verbatim, et
  * (2) la BOUCLE complète du marchand : acheter à Grünburg → descendre le Reik en barge (sa cargaison persiste)
  * → revendre à Altdorf (Florissant R 5, +10 %) avec PROFIT (l.11-13, l.150-156).
@@ -47,7 +47,7 @@ function launch() {
 }
 
 /** Descend le fleuve par une route de barge jusqu'à l'arrivée (travelPlan retombé à null). Route directe
- *  ≤ 48 km → une seule journée, pas de halte ; on gère quand même une éventuelle nuit de relais, et on force un barrage rencontré (MSRC 7 l.128). */
+ *  ≤ 48 km → une seule journée, pas de halte ; on gère quand même une éventuelle nuit de relais, et on force un barrage rencontré (MSRC 31 l.11). */
 function drainCascade(poser?: PoseDe): void {
   draineCascade(get, 200, poser, () => 'forcer');
 }
@@ -67,12 +67,12 @@ function bargeTo(routeId: string, destPlaceId: string, poser?: PoseDe): void {
   terminerLeVoyage(destPlaceId, poser);
 }
 
-describe('Scénario Commerce fluvial — carte fidèle à l’Index géographique (MSRC 13)', () => {
+describe('Scénario Commerce fluvial — carte fidèle à l’Index géographique (MSRC 40)', () => {
   it('est dans la section Marché, avec les VRAIES localités du Reik et leurs indices verbatim', () => {
     expect(scen.category).toBe('marche');
     const places = scenConstruit.worldMap!.places;
     const place = (id: string) => places.find((p) => p.id === `p-${id}`)!;
-    // Indices recopiés de l'Index (l.187 Altdorf, l.227 Kemperbad, l.221 Grünburg, l.237 Ubersreik).
+    // Indices recopiés de l'Index (MSRC 40 l.182 Altdorf, MSRC 40 l.221 Kemperbad, MSRC 40 l.215 Grünburg, MSRC 40 l.231 Ubersreik).
     expect(place('altdorf')).toMatchObject({ taille: 4, richesse: 5, market: { produits: ['commerce-terre'] } });
     expect(place('kemperbad')).toMatchObject({ taille: 3, richesse: 4, market: { wineBonusEchelons: 2 } });
     expect(place('grunburg')).toMatchObject({ taille: 3, richesse: 2, market: { produits: ['commerce-terre'] } });
@@ -80,7 +80,7 @@ describe('Scénario Commerce fluvial — carte fidèle à l’Index géographiqu
     // Chaque Lieu de la carte a un marché (LandMarketProfile) et est relié par barge.
     expect(places.every((p) => p.market)).toBe(true);
     expect(scenConstruit.worldMap!.routes.every((r) => r.modes.includes('barge-fluviale'))).toBe(true);
-    // Les Hameaux (Taille 1) restent hors carte mais dans les données (l.139).
+    // Les Hameaux (Taille 1) restent hors carte mais dans les données (MSRC 40 l.136).
     expect(REIK_INDEX.some((e) => e.taille === 1)).toBe(true);
     expect(places.some((p) => p.id === 'p-furtild')).toBe(false);
   });
@@ -112,7 +112,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
   beforeEach(launch);
 
   it('achète une cargaison à Grünburg, descend le Reik avec la cargaison en cale et la revend plus cher à Altdorf', () => {
-    // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, l.131).
+    // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, MSRC 40 l.128).
     distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 });
     expect(get().scene?.id).toBe('quai-grunburg');
 
@@ -130,7 +130,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     const buyEnc = Math.min(carrierFreeEnc(primaryCargoCarrier(get())!), offer.enc);
     const purseBeforeBuy = toBrass(partyMoneyTotal(get));
     acheterAuMarche(get, 'marcheDeTerre', carrierId, offer.cargoId, buyEnc);
-    draineCascadeDifferee(get, () => banc.reprendreTout()); // le Marchandage de la halle (MSRC 13 l.127)
+    draineCascadeDifferee(get, () => banc.reprendreTout()); // le Marchandage de la halle (MSRC 40 l.124)
     const spent = purseBeforeBuy - toBrass(partyMoneyTotal(get));
     expect(spent).toBeGreaterThan(0);
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1);
@@ -144,7 +144,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf'); // arrivé à la capitale
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1); // cargaison PERSISTÉE pendant le voyage
 
-    // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, l.156) ──
+    // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, MSRC 40 l.152) ──
     seedBattleRng(3);
     get().ouvrirLeMarche();
     get().jetValider('cascade');
@@ -156,13 +156,13 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     draineCascadeDifferee(get, () => banc.reprendreTout());
     const earned = toBrass(partyMoneyTotal(get)) - purseBeforeSell;
     expect(earned).toBeGreaterThan(0);
-    // La cargaison a rapporté PLUS qu'elle n'a coûté à l'achat → profit prouvé (boucle MSRC 13 l.11-13).
+    // La cargaison a rapporté PLUS qu'elle n'a coûté à l'achat → profit prouvé (boucle MSRC 40 l.11-13).
     expect(earned).toBeGreaterThan(spent);
     expect(primaryCargoCarrier(get())!.cargo.length ?? 0).toBe(0); // lot vendu en entier
   });
 });
 
-describe('Scénario Commerce fluvial — réparation permanente à la cale sèche (MSRC 7 l.109-111)', () => {
+describe('Scénario Commerce fluvial — réparation permanente à la cale sèche (MSRC 30 l.5-7)', () => {
   const ROUTE = 'r-grunburg-altdorf';
   const CRITIQUE = 'coque-abimee';
   const REPARATIONS = ['reparerLeNavire', 'reparerParLeGroupe'] as const;
@@ -384,13 +384,13 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
 /**
  * #2545 — la descente COMMANDÉE (`{ cadence: 'commande' }`) se résout sans fenêtre par
  * jet : le jour se joue d'un bloc (`runCascadeImmediate`) et le dé d'Exposition hydrique comme son Test
- * (MSRC 16 l.5-13) sont des Tests de route sous ordres (`voyageCadence.KINDS_SOUS_ORDRES`). Aucune
+ * (MSRC 53 l.5-9, MSRC 54 l.3-5) sont des Tests de route sous ordres (`voyageCadence.KINDS_SOUS_ORDRES`). Aucune
  * fenêtre n'en montre les dés : chacun laisse sa ligne au journal.
  */
 describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#2545)', () => {
   beforeEach(launch);
 
-  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage (MSRC 7 l.128) :
+  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage (MSRC 31 l.11) :
    *  rend chaque fenêtre de JET rencontrée ; les décisions tranchées s'accumulent dans `decisions`. */
   function descendre(cadence: VoyageCadence, decisions: string[] = []): string[] {
     drainCascade(); // l'entrée de scène du lanceur (affichage, aucun jet)
@@ -410,7 +410,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     return fenetres;
   }
 
-  /** Le barrage de la descente (MSRC 7 l.128) POSÉ : sa chance d'auteur sur la route, donnée éditable, passe à 100 %. */
+  /** Le barrage de la descente (MSRC 31 l.11) POSÉ : sa chance d'auteur sur la route, donnée éditable, passe à 100 %. */
   function barragePose(): void {
     const wm = get().worldMap!;
     banc.setState({ worldMap: { ...wm, routes: wm.routes.map((r) => (r.id !== 'r-grunburg-altdorf' ? r
@@ -431,7 +431,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
       banc.setState({ ecrireAuJournal: puits });
     }
     expect(decisions.length, 'le barrage posé est rencontré').toBeGreaterThan(0);
-    expect(new Set(decisions), 'le barrage (MSRC 7 l.128) est la seule décision de la descente').toEqual(new Set(['fleuveChoixDObstacle']));
+    expect(new Set(decisions), 'le barrage (MSRC 31 l.11) est la seule décision de la descente').toEqual(new Set(['fleuveChoixDObstacle']));
     expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf');
     const jours = entrees.filter((e) => e.sorte === 'donnee' && e.detail?.nature === 'ventDuFleuve').length; // une annonce du vent par jour de descente
     expect(jours, `journal :\n${journal.join('\n')}`).toBeGreaterThan(1);
@@ -442,7 +442,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     const expositions = desDExposition.filter((e) => e.contexte?.id === 'seuil' && e.contexte.verdict === 'exposition').length;
     expect(expositions).toBeGreaterThan(0);
     expect(jets.filter((e) => jetDe({ skill: 'resistance' }).asymmetricMatch(e)).length).toBe(expositions * get().party.length);
-    // MSRC 5 l.13, l.17 ; #2588 (issuecomment-6124973279).
+    // MSRC 12 l.7, MSRC 13 l.3 ; #2588 (issuecomment-6124973279).
     expect(jets.filter((e) => jetDe({ characteristic: 'agilite' }).asymmetricMatch(e)), 'le barreur a Voile : aucune Agilité').toEqual([]);
   });
 

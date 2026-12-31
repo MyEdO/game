@@ -28,11 +28,11 @@ import { caracteristiqueInexistante, type PorteurDeProfil } from './caracteristi
 import { liveMorphRef } from './formeDEmprunt';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
- *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
+ *  dessous : `max(mod, min(0, plancher − base))`. EDO 82 l.21 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
 export const malusAuPlancher = (mod: number, plancher: number, base: number): number => Math.max(mod, Math.min(0, plancher - base));
 
 /** Le modificateur `mod` posé sur `base`, borné pour que la valeur obtenue ne descende pas sous `min` ni ne passe `max`,
- *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 11 l.418 ; VDM 09 l.498 */
+ *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 69 l.180 ; VDM 57 l.262 */
 export function modEntreBornes(mod: number, { min, max }: { min?: number; max?: number }, base: number): number {
   if (mod < 0) return min === undefined ? mod : malusAuPlancher(mod, min, base);
   return max === undefined ? mod : Math.max(0, Math.min(mod, max - base));
@@ -72,8 +72,8 @@ export function caracInitiale(c: Combatant, key: CharKey, cat: Catalogue = catal
 }
 
 /** Pool de NON-CUMUL d'une contribution, déduit de l'id STABLE de son entité source lu au catalogue :
- *  Prière → `priere:<id>` (LDB 40 l.19), Sort → `sort` (LDB 46 l.119), règle optionnelle → `regle:<id>` (GMB 23 l.23),
- *  autre catégorie → hors pool, sommée (LDB 14 l.95). */
+ *  Prière → `priere:<id>` (LDB 40 l.19), Sort → `sort` (LDB 46 l.122), règle optionnelle → `regle:<id>` (GMB 23 l.23),
+ *  autre catégorie → hors pool, sommée (LDB 14 l.93). */
 export function poolDeNonCumul(ref: CodexTarget | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   if (ref?.category === 'reglesOptionnelles') return `regle:${ref.id}`;
   if (ref?.category !== 'spells') return undefined;
@@ -86,7 +86,7 @@ export function effectPool(e: ActiveEffect, cat: Catalogue = catalogueDuProcessu
 }
 
 /** `c` est-il sans la Caractéristique `key` en ce moment : elle n'existe pas à son profil (`caracteristiqueInexistante`), et
- *  la forme qu'il emprunte (`liveMorphRef`) ne la lui donne pas ? VDM 11 l.459 */
+ *  la forme qu'il emprunte (`liveMorphRef`) ne la lui donne pas ? VDM 69 l.221 */
 export const caracteristiqueAbsente = (c: Combatant, key: CharKey, cat: Catalogue): boolean =>
   caracteristiqueInexistante(c, key, cat) && typeof entreeDe('creatures', liveMorphRef(c), cat)?.char[key] !== 'number';
 
@@ -134,7 +134,7 @@ export function malusDAgiliteDEncombrement(c: Combatant, cat: Catalogue = catalo
 }
 
 /** Contributions RETENUES d'une liste à pools de non-cumul : chaque pool garde son meilleur bonus et sa
- *  pire pénalité (`poolDeNonCumul`), sommés sur leur lancer (`parLancement`) ; hors pool, tout est retenu (LDB 14 l.95). Les nulles tombent. */
+ *  pire pénalité (`poolDeNonCumul`), sommés sur leur lancer (`parLancement`) ; hors pool, tout est retenu (LDB 14 l.93). Les nulles tombent. */
 export function retenirParPool<T extends { value: number; pool?: string; lancement?: string }>(entries: readonly T[]): T[] {
   const retained: T[] = [];
   const pools = new Map<string, T[]>();
@@ -167,7 +167,7 @@ export function effectiveChar(c: Combatant, key: CharKey, cat: Catalogue = catal
 }
 
 /** La Caractéristique `key` de `c` sans les effets actifs du pool de non-cumul `pool` : celle qu'un modificateur de ce pool
- *  vient changer. LDB 46 l.119 */
+ *  vient changer. LDB 46 l.122 */
 export function caracHorsDuPool(c: Combatant, key: CharKey, pool: string | undefined, cat: Catalogue): number {
   return charRetenue(c, key, (e) => pool === undefined || effectPool(e, cat) !== pool, cat, passiveMods(c, cat));
 }
@@ -237,19 +237,19 @@ export function charModLines(c: Combatant, key: CharKey, cat: Catalogue = catalo
 }
 
 /** `attaque` : l'arme de l'attaque mitigée, qui retient les PA d'effet réservés à son type ou à sa matière (`apContre`) ; absent, hors
- *  attaque d'arme, ils ne comptent pas. LDB 47 ; VDM 05 ; LDB 85 l.39 ; LDB 48 l.134. */
+ *  attaque d'arme, ils ne comptent pas. LDB 47 ; VDM 32 ; LDB 85 l.39 ; LDB 48 l.134. */
 export function effectiveArmourAt(
   c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(), attaque?: ArmeMitigee,
 ): number {
   let ap = armourPhysiqueAt(c, location, cat);
   for (const e of effetsDArmureContre(c, attaque)) if (!e.apNonCumules) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
   ap += excedentDePA(c, location, attaque, cat);
-  // Plancher 0 du TOTAL : un `apAll`/`apAt` NÉGATIF (op `ap` de retrait — VDM 05) érode l'armure portée
+  // Plancher 0 du TOTAL : un `apAll`/`apAt` NÉGATIF (op `ap` de retrait — VDM 33) érode l'armure portée
   // sans jamais la rendre négative.
   return Math.max(0, ap);
 }
 
-/** Points de Blessure d'un profil (`woundsForSize`) : LDB 05 l.365, LDB 85 l.391-401, CRB 115 l.262-272 ; `traits` : LDB 85 l.142
+/** Points de Blessure d'un profil (`woundsForSize`) : LDB 06 l.49, LDB 85 l.391-401, CRB 115 l.262-272 ; `traits` : LDB 85 l.142
  *  (Fabriqué), LDB 85 l.130 (Endurant), ADE3 68 l.9, l.35, l.37 (`bonusWoundsBFM`). */
 export function maxWounds(
   chars: Characteristics, size: SizeCategory = 'moyenne', traits: TraitList | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -267,7 +267,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
   return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
-/** Parts du maximum des Blessures (LDB 05 l.1000, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
+/** Parts du maximum des Blessures (LDB 06 l.682, LDB 10 l.382, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
  *  `derive` (`maxWounds` sur `charDesBlessures`, à `tailleCourante`), `facteur` (`facteurDesBlessures`), `plats`
  *  (`attrMod{wounds}` de `passiveMods` et des effets actifs). `passiveMods` collecté une fois par évaluation (#5982). */
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
@@ -299,7 +299,7 @@ export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalog
 }
 
 /**
- * Réconciliation des Blessures (LDB 05 l.1000, LDB 48 l.23) : `wounds.max` recalé sur `effectiveMaxWounds`.
+ * Réconciliation des Blessures (LDB 06 l.682, LDB 48 l.23) : `wounds.max` recalé sur `effectiveMaxWounds`.
  * Les Points perdus se conservent, plancher 0 (LDB 48 l.27) : la part perdue sous 0 par une baisse du
  * maximum reste dans `perduesSousZero` tant que le courant est 0, et s'éteint dès qu'il remonte au-dessus.
  * PURE et IDEMPOTENTE : rend l'objet `wounds` reçu quand rien ne bouge.

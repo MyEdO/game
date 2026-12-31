@@ -50,7 +50,7 @@ const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
 function etatDeCharge(chargeur: Combatant, charge: Combatant) {
   chargeur.pos = { x: 4, y: 0 };
   charge.pos = { x: 0, y: 0 };
-  // LDB 10 l.500
+  // LDB 10 l.498
   charge.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
   charge.characteristics.initiative = 99;
   const tiers = [chargeur, charge].some((c) => c.id === 'h2') ? 'allie' : 'h2';
@@ -178,7 +178,7 @@ describe('#3058 — coop : le tour d’IA de l’hôte charge un porteur de Frap
       const { recus, guest } = liaison;
       guest.close();
       const log = banc.getState().battle!.log;
-      expect(defense, 'LDB 10 l.500').toBeDefined();
+      expect(defense, 'LDB 10 l.498').toBeDefined();
       expect(decisionsDuTour(c.id), 'une décision').toBe(1);
       expect(frappesDuTour(c.id, log), 'une frappe').toBe(1);
       expect(banc.getState().battle!.turn, 'le tour a avancé').toBe(1);
@@ -208,7 +208,7 @@ describe('#3157 — l’hôte seul exécute le tour automatique', () => {
     expect({ decisions, armements: tour.armements, frappes, tours: tour.tours }, 'tour autoritaire').toEqual({
       decisions: 1, armements: 1, frappes: 1, tours: [0, 1],
     });
-    expect(tour.defense, 'LDB 10 l.500').toBe('h2');
+    expect(tour.defense, 'LDB 10 l.498').toBe('h2');
     if (genre === 'groupe') {
       expect(tour.contestation, 'l’intention tardive ne termine pas le tour').toEqual({ avant: 0, apres: 0 });
       expect(liaison.refus).toHaveLength(1);

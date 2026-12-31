@@ -1,4 +1,4 @@
-/** La prolongation des Sorts « + » à leur fin : une offre par Sort lancé, son lanceur pour la tenter. LDB 47 l.311 ; LRCC 23 l.107 */
+/** La prolongation des Sorts « + » à leur fin : une offre par Sort lancé, son lanceur pour la tenter. LDB 47 l.309 ; LRCC 23 l.107 */
 import { isOutOfAction, pendingPlusExtensions, prolongationDue, resolvePlusExtension, type ProlongationEnAttente } from '../../engine/conditions';
 import { lancerDe } from '../../engine/dispel';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -48,7 +48,7 @@ function porteursDesFins(get: Get, set: SetFn, minute: number): Combatant[] {
   return [...new Set([...suivis, ...(coque ? [coqueParId(s, coque.id) ?? coque] : []), ...s.pnjsHeberges.map((h) => h.fiche)])];
 }
 
-/** Les Sorts « + » qui prennent fin à la minute `minute`, un par (sort, lanceur). LDB 47 l.311 */
+/** Les Sorts « + » qui prennent fin à la minute `minute`, un par (sort, lanceur). LDB 47 l.309 */
 function sortsAProlonger(get: Get, set: SetFn, minute: number): SortAProlonger[] {
   const sorts: SortAProlonger[] = [];
   const duSort = (sourceSpellId: string, casterId: string | undefined, label: string, porteur?: Combatant): SortAProlonger => {
@@ -68,7 +68,7 @@ function sortsAProlonger(get: Get, set: SetFn, minute: number): SortAProlonger[]
   return sorts;
 }
 
-/** Celui qui tente de prolonger `sort` : son lanceur en jeu et en état d'agir. LDB 47 l.311 ; LDB 16 l.113 */
+/** Celui qui tente de prolonger `sort` : son lanceur en jeu et en état d'agir. LDB 47 l.309 ; LDB 16 l.113 */
 function lanceurDe(get: Get, set: SetFn, { casterId, porteurs }: SortAProlonger): Combatant | undefined {
   const s = get();
   const garde = casterId === undefined || s.battle ? undefined : fichesGardees(s).find((g) => g.fiche.id === casterId);
@@ -78,7 +78,7 @@ function lanceurDe(get: Get, set: SetFn, { casterId, porteurs }: SortAProlonger)
   return lanceur && !isOutOfAction(lanceur, s.catalogue) ? lanceur : undefined;
 }
 
-/** Test de prolongation du Sort, celui que sa Durée nomme (`duration.plus`) ou celui de Force Mentale. LDB 47 l.311 ; ADE3 56 l.21 */
+/** Test de prolongation du Sort, celui que sa Durée nomme (`duration.plus`) ou celui de Force Mentale. LDB 47 l.309 ; ADE3 56 l.21 */
 function testDeProlongation({ sourceSpellId }: SortAProlonger, cat: Catalogue): { test: TestDesigne; difficulty: Difficulty } {
   const duree = entreeDe('spells', sourceSpellId, cat)?.duration;
   const plus = duree?.kind === 'rounds' || duree?.kind === 'clock' ? duree.plus : undefined;
@@ -90,7 +90,7 @@ const cleDuSort = ({ sourceSpellId, casterId }: SortAProlonger): string => (cast
 
 const metaDe = ({ sourceSpellId, casterId }: SortAProlonger, minute: number) => ({ sourceSpellId, casterId, minute, differeLaSuite: true });
 
-/** Le Test de `lanceur` qui prolonge `sort`. LDB 47 l.311 */
+/** Le Test de `lanceur` qui prolonge `sort`. LDB 47 l.309 */
 function etapeDuTest(lanceur: Combatant, sort: SortAProlonger, minute: number, rang: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
   const { test, difficulty } = testDeProlongation(sort, catalogue);
   return monoStep({
@@ -101,7 +101,7 @@ function etapeDuTest(lanceur: Combatant, sort: SortAProlonger, minute: number, r
   }, catalogue);
 }
 
-/** Le choix de `lanceur` : tenter de prolonger `sort`, ou le laisser finir. LDB 47 l.311 */
+/** Le choix de `lanceur` : tenter de prolonger `sort`, ou le laisser finir. LDB 47 l.309 */
 function etapeDuChoix(lanceur: Combatant, sort: SortAProlonger, minute: number, catalogue: Catalogue): BuiltCascadeStep | undefined {
   return choiceStep({
     id: `sortProlongeChoix-${lanceur.id}-${cleDuSort(sort)}`, kind: 'sortProlongeChoix', actorId: lanceur.id,
@@ -112,7 +112,7 @@ function etapeDuChoix(lanceur: Combatant, sort: SortAProlonger, minute: number, 
   });
 }
 
-/** `sort` dure un Round de plus (`tenu`) ou prend fin, sur tous ses porteurs et dans toutes ses zones ; rend le journal. LDB 47 l.311 */
+/** `sort` dure un Round de plus (`tenu`) ou prend fin, sur tous ses porteurs et dans toutes ses zones ; rend le journal. LDB 47 l.309 */
 function trancher(get: Get, set: SetFn, sort: SortAProlonger, minute: number, tenu: boolean): EntreeDuJournal[] {
   const { battle, catalogue } = get();
   const lignes: EntreeDuJournal[] = [];
@@ -132,7 +132,7 @@ function trancher(get: Get, set: SetFn, sort: SortAProlonger, minute: number, te
 }
 
 /** Les fins de Sort « + » de la minute `minute` : ce que personne ne tente finit, ce que l'IA tient se teste sur place, et le choix de
- *  chaque lanceur piloté est rendu en étape, avec le journal de ce qui a fini. LDB 47 l.311 ; LDB 16 l.113 */
+ *  chaque lanceur piloté est rendu en étape, avec le journal de ce qui a fini. LDB 47 l.309 ; LDB 16 l.113 */
 export function etapesDesProlongations(get: Get, set: SetFn, minute: number): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
   const { catalogue } = get();
   const etapes: BuiltCascadeStep[] = [], tests: BuiltCascadeStep[] = [], journal: EntreeDuJournal[] = [];
@@ -146,7 +146,7 @@ export function etapesDesProlongations(get: Get, set: SetFn, minute: number): { 
   return { etapes, journal };
 }
 
-/** Une zone d'un Sort « + » s'épuise-t-elle d'ici la minute `fin` dans la scène du groupe ? LDB 47 l.311 */
+/** Une zone d'un Sort « + » s'épuise-t-elle d'ici la minute `fin` dans la scène du groupe ? LDB 47 l.309 */
 export const zoneAProlongerDIci = (get: Get, fin: number): boolean => zonesEnJeu(get()).some((z) => aProlonger(z, fin, get().catalogue));
 
 /** Le Sort visé par `step`, par les ids stables de son sort et de son lanceur, et la minute de sa fin. */

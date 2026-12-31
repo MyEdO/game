@@ -19,7 +19,7 @@ import { effetsAgissants } from './suspension';
 import { estLEffet } from './cibleDesignee';
 
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
- *  d'une case (`casesDansLaPortee`). LDB 62 l.163-164 ; CRB 086 l.42-43 ; LDB 15 l.12 */
+ *  d'une case (`casesDansLaPortee`). LDB 62 l.161-162 ; CRB 086 l.42-43 ; LDB 15 l.12 */
 export function reachTiles(weapon: Weapon | null | undefined, echelle: Echelle): number {
   const rang = weapon?.type === 'melee' ? rangAuBenefice(weapon) : null;
   const id = rang === null ? null : REACH_IDS[rang];
@@ -27,20 +27,20 @@ export function reachTiles(weapon: Weapon | null | undefined, echelle: Echelle):
 }
 
 /** Rang d'Allonge du combat de MÊLÉE d'un combattant, lu sur l'arme de mêlée qu'il emploie, « Personnelle » sans arme
- *  de mêlée ; `null` pour une arme à distance, une Allonge absente ou « Variable ». LDB 62 l.28, l.31, l.158 */
+ *  de mêlée ; `null` pour une arme à distance, une Allonge absente ou « Variable ». LDB 62 l.28, l.31, l.156 */
 export function meleeReachRank(weapon: Weapon | null | undefined): number | null {
   if (!weapon) return REACH_IDS.indexOf('personnelle');
   return weapon.type === 'melee' ? reachRankOf(weapon.reach) : null;
 }
 
-/** Le rang d'Allonge de `weapon` là où il sert son porteur (`Weapon.allongeEnPlus`) : sa portée et la comparaison des armes. EDOC 12 l.85 */
+/** Le rang d'Allonge de `weapon` là où il sert son porteur (`Weapon.allongeEnPlus`) : sa portée et la comparaison des armes. EDOC 084 l.34 */
 function rangAuBenefice(weapon: Weapon | null | undefined): number | null {
   const rang = meleeReachRank(weapon);
   return rang === null ? null : Math.min(rang + (weapon?.allongeEnPlus ?? 0), REACH_IDS.length - 1);
 }
 
 /** `longue` a-t-elle une Allonge supérieure à `courte`, ou égale quand elle seule prime à égalité (`allongeAEgalite`) ? Faux dès qu'un
- *  rang est `null` (`meleeReachRank`). LDB 62 l.172, l.176 ; CRB 086 l.47 ; EDOC 12 l.107 */
+ *  rang est `null` (`meleeReachRank`). LDB 62 l.170, l.174 ; CRB 086 l.47 ; EDOC 084 l.56 */
 export function armePlusLongue(longue: Weapon | null | undefined, courte: Weapon | null | undefined): boolean {
   const a = rangAuBenefice(longue);
   const b = rangAuBenefice(courte);
@@ -48,7 +48,7 @@ export function armePlusLongue(longue: Weapon | null | undefined, courte: Weapon
 }
 
 /** L'arme est-elle plus longue que Courte ? Lu par l'éligibilité de l'action (`auContactEligible`) et la transformation
- *  du profil d'arme (`effectiveWeapon`) ; faux pour un rang `null`. LDB 62 l.176 */
+ *  du profil d'arme (`effectiveWeapon`) ; faux pour un rang `null`. LDB 62 l.174 */
 export function longerThanShort(weapon: Weapon | null | undefined): boolean {
   const r = meleeReachRank(weapon ?? undefined);
   return r != null && r > REACH_IDS.indexOf('courte');
@@ -93,7 +93,7 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
- *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.399 ; ZI 13 l.662 */
+ *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.225 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
@@ -113,7 +113,7 @@ export function avertirLeDetourne(a: Combatant, cible: Pick<Combatant, 'id'>): v
   for (const { detournement } of avertissements(a, cible.id)) if (detournement) detournement.averti = true;
 }
 
-/** `c` a-t-il oublié la personne `id` : un effet « souvenir effacé » le détourne d'elle. LDB 48 l.53 ; LDB 48 l.830 */
+/** `c` a-t-il oublié la personne `id` : un effet « souvenir effacé » le détourne d'elle. LDB 48 l.53 ; LDB 48 l.826 */
 export const oublie = (c: Pick<Combatant, 'activeEffects' | 'pos'>, id: string): boolean =>
   effetsAgissants(c).some((e) => estLEffet(e, 'souvenir-efface') && e.detournement?.de === id);
 
@@ -153,7 +153,7 @@ export function markAttacked(a: Combatant, b: Combatant): void {
 }
 
 /** Retire le lien Engagé A↔B des deux côtés (désengagement réussi, ou cible hors d'action). Le lien
- *  « au contact » A↔B (LDB 62 l.176) est un SOUS-ENSEMBLE de l'Engagement → purgé de pair. */
+ *  « au contact » A↔B (LDB 62 l.174) est un SOUS-ENSEMBLE de l'Engagement → purgé de pair. */
 export function disengageFrom(a: Combatant, b: Combatant): void {
   if (a.engagedWith) a.engagedWith = a.engagedWith.filter((id) => id !== b.id);
   if (b.engagedWith) b.engagedWith = b.engagedWith.filter((id) => id !== a.id);
@@ -163,13 +163,13 @@ export function disengageFrom(a: Combatant, b: Combatant): void {
 /** Retire `id` (combattant qui vient d'être neutralisé) de TOUS les liens d'Engagement, des deux côtés.
  *  À appeler DÈS qu'une cible tombe hors d'action : on ne reste pas Engagé avec une cible morte (LDB 13).
  *  Sans cela, l'Engagement avec le cadavre persisterait jusqu'au franchissement de Round (decayEngagement).
- *  Purge AUSSI le lien « au contact » (sous-ensemble de l'Engagement, LDB 62 l.176). `all` restreint aux combattants
+ *  Purge AUSSI le lien « au contact » (sous-ensemble de l'Engagement, LDB 62 l.174). `all` restreint aux combattants
  *  d'un camp : ses liens avec les autres demeurent (combattant que l'allégeance y range). */
 export function clearEngagementOf(all: Combatant[], id: string): void {
   for (const c of all) {
     if (c.engagedWith?.length) c.engagedWith = c.engagedWith.filter((x) => x !== id);
     if (c.contactWith?.length) c.contactWith = c.contactWith.filter((x) => x !== id);
-    // Empoignade (LDB 14 l.159) : une cible hors d'action ne lutte plus → on lève aussi ses liens.
+    // Empoignade (LDB 14 l.157) : une cible hors d'action ne lutte plus → on lève aussi ses liens.
     if (c.grapplingWith?.length) c.grapplingWith = c.grapplingWith.filter((x) => x !== id);
   }
   const self = all.find((c) => c.id === id);
@@ -178,13 +178,13 @@ export function clearEngagementOf(all: Combatant[], id: string): void {
   for (const lien of ['engagedWith', 'contactWith', 'grapplingWith'] as const) self[lien] = (self[lien] ?? []).filter((x) => !leves.has(x));
 }
 
-/** Deux combattants sont-ils « au contact » (LDB 62 l.176) ? Relation SYMÉTRIQUE (posée par paire) — un
+/** Deux combattants sont-ils « au contact » (LDB 62 l.174) ? Relation SYMÉTRIQUE (posée par paire) — un
  *  seul côté suffit donc à la lire. Pure. */
 export function areInContact(a: Combatant, b: Combatant): boolean {
   return !!a.contactWith?.includes(b.id) || !!b.contactWith?.includes(a.id);
 }
 
-/** Pose « au contact » symétriquement (LDB 62 l.176). Idempotent. À n'appeler qu'entre deux combattants
+/** Pose « au contact » symétriquement (LDB 62 l.174). Idempotent. À n'appeler qu'entre deux combattants
  *  Engagés (le contact est un sous-ensemble de l'Engagement) — le vainqueur du Test opposé l'a choisi. */
 export function setContact(a: Combatant, b: Combatant): void {
   for (const [x, y] of [[a, b], [b, a]] as const) {
@@ -220,7 +220,7 @@ export function decayEngagement(all: Combatant[]): void {
         return autre !== undefined && resteEngageAuRoundSuivant(c, autre);
       });
     }
-    // « Au contact » (LDB 62 l.176) est un SOUS-ENSEMBLE de l'Engagement : un lien dont l'Engagement
+    // « Au contact » (LDB 62 l.174) est un SOUS-ENSEMBLE de l'Engagement : un lien dont l'Engagement
     // vient de tomber tombe aussi. On le restreint aux ids encore Engagés.
     if (c.contactWith?.length) {
       const eng = new Set(c.engagedWith ?? []);

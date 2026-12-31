@@ -1,4 +1,4 @@
-/** Les Défauts qu'une altération d'arme empire. VDM 05 l.326 */
+/** Les Défauts qu'une altération d'arme empire. VDM 33 l.96 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { applyEnchants } from '../weaponDamage';

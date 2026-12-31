@@ -1,10 +1,10 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** ADE II 8 ; AA ; AA 10 l.26-92 ; ADE II ; ADE II 89 ; AA 119-120 */
+/** ADE II 26-29 ; AA ; AA 76 l.17-82 ; ADE II ; ADE II 89 ; AA 119-120 */
 import { z } from 'zod';
 import { couvertDifficultySchema } from '../../grammaire/valeurs/difficulte';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
 import { document } from '../../grammaire/document';
-import { ref } from '../../grammaire/ref';
+import { ref, refOuSpec } from '../../grammaire/ref';
 
 export const file = 'structures.json';
 export const famille = 'entite';
@@ -19,9 +19,9 @@ const doc = document(
     /** RENDU (pas règle) : fortification de siège (rempart de pierre) vs cloison ordinaire. */
     fortified: z.boolean().optional(),
     char: nommerChamps(z.strictObject({ BE: z.number(), B: z.number() }), { BE: { label: 'Bonus d’Endurance' }, B: { label: 'Blessures' } }),
-    /** ADE II 8 */
+    /** ADE II 26-29 */
     traits: z.array(ref('trait')),
-    /** AA ; AA 10 l.28-52 ; ADE II */
+    /** AA ; AA 76 l.19-43 ; ADE II */
     enc: z.number().optional(),
     encLimit: z.number().optional(),
     couvertPenalty: couvertDifficultySchema.optional(),
@@ -31,7 +31,9 @@ const doc = document(
     renforcee: ref('structure').optional(),
     /** LDB 13 l.114 ; #4105 */
     arreteLeCoup: z.literal(true).optional(),
-    /** AA 10 l.98 ; LDB 85 l.344 */
+    /** AA 77 l.39 */
+    metier: refOuSpec('skill'),
+    /** AA 77 l.7 ; LDB 85 l.344 */
     size: sizeCategorySchema,
   },
   {
@@ -55,6 +57,7 @@ const doc = document(
       label: 'Arrête le coup de corps à corps',
       hint: 'Ne se pose qu’à « vrai », sur une Structure qui laisse voir à travers : tant qu’elle tient, nul n’est au contact par-dessus',
     },
+    metier: { label: 'Métier qui la répare', hint: 'Celui de sa matière : Charpentier pour le bois, Maçon pour la pierre' },
     size: {
       label: 'Taille de la Structure',
       hint: 'Compte son Bonus d’Endurance une fois de plus par catégorie au-dessus de l’attaquant ; exige un arbitrage maison',
@@ -81,7 +84,7 @@ const doc = document(
           ctx.addIssue({
             code: 'custom',
             path: ['maison'],
-            message: `${e.id} : \`taille\` sans \`maison\` — aucune table de source n’imprime la Taille d’une Structure (AA 10 l.98 la laisse à déterminer), l’arbitrage se nomme.`,
+            message: `${e.id} : \`taille\` sans \`maison\` — aucune table de source n’imprime la Taille d’une Structure (AA 77 l.7 la laisse à déterminer), l’arbitrage se nomme.`,
           });
       }),
   },

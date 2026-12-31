@@ -1,6 +1,6 @@
 /**
  * LES DÉS D'UN RECALCUL DE JAUGE À LA PORTE : une étape de dé par facteur que le recalcul périodique d'une jauge tire
- * (`engine/jauges.recalculer`), sur la fiche d'un personnage, au navire de campagne ou à un lieu. MDG 14 l.143 ; #7587 ; #7672
+ * (`engine/jauges.recalculer`), sur la fiche d'un personnage, au navire de campagne ou à un lieu. MDG 74 l.13 ; #7587 ; #7672
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { totalSigne } from '../engine/dice';
@@ -25,7 +25,7 @@ export const GENRES_D_ETAPE = ['echeance-de-jauge'] as const;
 
 export type DeDuRecalcul = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'echeance-de-jauge' }>;
 
-/** Les dés que `recalcul` attend encore, un par facteur dû. MDG 14 l.143 */
+/** Les dés que `recalcul` attend encore, un par facteur dû. MDG 74 l.13 */
 export const desDuRecalcul = ({ jauge, dus, acquis, etat }: Pick<RecalculDeJauge, 'jauge' | 'dus' | 'acquis' | 'etat'>): DeDuRecalcul[] => dus.map((facteur) => ({
   kind: 'echeance-de-jauge', label: stepPrecision(dataLabel(jauge.label), dataLabel(facteur.label)), de: { spec: facteur.effet.dice },
   meta: { jaugeRecalculee: jauge.id, facteurDeJauge: facteur.id, echeanceDuRecalcul: etat.depuis, acquisDuRecalcul: acquis },
@@ -38,7 +38,7 @@ export const etapeDuRecalcul = (id: string, porteurId: string, { label, de, meta
     label: dataLabel(label), spec: de.spec, meta: { ...meta, ...(day === undefined ? {} : { day }) } as CascadeStepMeta,
   });
 
-/** Ouvre au monde, dans leur propre séquence, les `des` d'un recalcul du navire de campagne. MDG 14 l.143 */
+/** Ouvre au monde, dans leur propre séquence, les `des` d'un recalcul du navire de campagne. MDG 74 l.13 */
 export function ouvrirLeRecalculDuNavire(get: Get, set: Set, des: readonly DeDuRecalcul[]): void {
   if (!des.length) return;
   ouvrirAuSlotLibre(get, set, () => {
@@ -53,7 +53,7 @@ const effetTombe = (step: CascadeStep, jauge: Jauge): number =>
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    // MDG 14 l.143
+    // MDG 74 l.13
     'echeance-de-jauge': (get, set, step, hero, { steps }) => {
       if (!step.de?.result) return;
       const { catalogue: cat, vessel, postesDesLieux } = get();

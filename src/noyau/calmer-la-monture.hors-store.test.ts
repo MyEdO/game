@@ -1,4 +1,4 @@
-/** La monture Brisée : le Test du cavalier pour la calmer, et la fuite où elle l'emporte, sous les deux cœurs. AA 09 l.61-63 */
+/** La monture Brisée : le Test du cavalier pour la calmer, et la fuite où elle l'emporte, sous les deux cœurs. AA 67 l.46-48 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -28,7 +28,7 @@ const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
 
-describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur, catalogue) => {
+describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur, catalogue) => {
   let banc: Banc;
   let cat: Catalogue;
   let cavalier: Combatant;
@@ -148,7 +148,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
     if (coeur === '4e') expect(cavalier.mountId).toBeUndefined();
   });
 
-  if (coeur === '4e') it('au sol libre, la zone offerte est celle de la fuite (l.63)', () => {
+  if (coeur === '4e') it('au sol libre, la zone offerte est celle de la fuite (AA 67 l.48)', () => {
     selle('groupe', 1, { libre: true });
     const contours = [...solDuTour(banc.getState, true)!.portees({ ...CENTRE, z: 0 })].map((p) => p.contour);
     const dessines = Array.from({ length: 48 * 48 }, (_, i) => ({ x: (i % 48) / 2, y: Math.floor(i / 48) / 2 })).filter((p) => contours.some((c) => dansLeContour(p, c)));
@@ -157,7 +157,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
     expect(dessines.filter((p) => ecart(p) < ecart(CENTRE) - 1)).toEqual([]);
   });
 
-  if (coeur === '4e') describe('le joueur finit son tour en selle d’une monture Brisée (l.63)', () => {
+  if (coeur === '4e') describe('le joueur finit son tour en selle d’une monture Brisée (AA 67 l.48)', () => {
     it.each([0, 1])('elle emporte le couple loin de l’adversaire, avant que le tour ne passe (cavalier Brisé : %i)', (briseDuCavalier) => {
       selle('groupe', 3);
       if (briseDuCavalier) poserLEtat(cavalier, COND.brise, briseDuCavalier, cat);

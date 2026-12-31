@@ -1,4 +1,4 @@
-/** LDB 05 l.514-531 ; CRB 006 l.31-54 */
+/** LDB 06 l.198-215 ; CRB 006 l.31-54 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, rangeeDeTable } from '../../grammaire/valeurs/plages';

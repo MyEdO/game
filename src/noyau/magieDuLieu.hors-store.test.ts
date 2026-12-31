@@ -1,4 +1,4 @@
-/** La magie du lieu : celle de la scène où se tient le groupe, sur celle de sa région. VDM 14 l.7-24 ; EER 084 l.7 ; LDB 23 l.5 */
+/** La magie du lieu : celle de la scène où se tient le groupe, sur celle de sa région. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -90,7 +90,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
     expect(magieDuLieu(get(), LANCEUR)).toEqual(etatMagique(1));
   });
 
-  describe('la magie de la région (VDM 14 l.13-24, l.111)', () => {
+  describe('la magie de la région (VDM 85 l.3-14, l.101)', () => {
     const ouvrirEnRegion = (magie: Region['magie'], scenes: Scene[] = [scene('depart'), scene('arrivee')]) => {
       const c = carte({ km: 60 });
       banc.recomposer(catalogueDeTest({ ...livreDe(get().catalogue), coeur: '4e', regles: { ...get().catalogue.composition.regles, 'magie-vdm-environnementale': true } }));

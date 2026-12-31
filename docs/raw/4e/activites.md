@@ -50,14 +50,14 @@
   - [Réputation (Citadins, Courtisans, Lettrés)](#réputation-citadins-courtisans-lettrés)
   - [Semer la Dissension (Citadins, Ruraux)](#semer-la-dissension-citadins-ruraux)
 - [Activités de Guerrier — AA Annexe II](#activités-de-guerrier--aa-annexe-ii)
-- [Activités de Bataille — ADE II 8](#activités-de-bataille--ade-ii-8)
-- [Activités de Voyage — EDOC 5](#activités-de-voyage--edoc-5)
+- [Activités de Bataille — ADE II 28](#activités-de-bataille--ade-ii-28)
+- [Activités de Voyage — EDOC 053](#activités-de-voyage--edoc-053)
 - [Nouvelle Activité : Convalescence — ADE II Annexe I](#nouvelle-activité--convalescence--ade-ii-annexe-i)
 - [Règles optionnelles connexes](#règles-optionnelles-connexes)
 - [Voir aussi](#voir-aussi)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
-- **Activités en mer (MDG 15)** — 1 Activité/Personnage par semaine de 8 jours à bord ; règles d'interlude *Argent à gaspiller / Avec le pouvoir / Amélioration elfique* suspendues ; liste LDB/AA réalisable ; *Semer la dissension* contre les officiers = −2d10 Moral.
+- **Activités en mer (MDG 80)** — 1 Activité/Personnage par semaine de 8 jours à bord ; règles d'interlude *Argent à gaspiller / Avec le pouvoir / Amélioration elfique* suspendues ; liste LDB/AA réalisable ; *Semer la dissension* contre les officiers = −2d10 Moral.
 - **Commerce d'opportunité** — investir jusqu'à la valeur d'Encombrement libre en CO ; Test étendu de Marchandage Complexe (−10), 10 DR, 3 tentatives ; gains −tout / −moitié / +10 % / +20 %.
 - **Cartographie** — Métier (Cartographe) Complexe (−10), 2 ports ; carte = DR en CO + 2 DR d'Orientation ; option Planque (découverte sur 50 ou moins).
 - **Entraînement d'équipage** — Commandement Difficile (−20) + Compétence Difficile (−20) ; +DR(Commandement) à l'équipage PNJ, plafonné aux Augmentations de l'instructeur ; 2 pistoles d'argent/membre.
@@ -74,7 +74,7 @@
 
 ## Cadre général « Entre deux aventures »
 
-**Source :** LDB 22 l.3-5, LDB 23 l.1-11.
+**Source :** LDB 22 l.3-5, LDB 23 l.3-11.
 
 ### Règle
 
@@ -283,7 +283,7 @@ Valeur maison (MyEdO/game#7618) : un Test de Compétence sociale est un Test de 
 **À la fin de tes Activités, il ne te reste rien** de l'argent de la dernière aventure. À toi de raconter où il est passé. (LDB 23 l.15, LDB 23 l.17)
 
 - **Pour en garder** : l'Activité *Opérations bancaires*. (LDB 23 l.19)
-- **Pour en avoir à la prochaine aventure** : l'Activité *Revenus*. Elle paie après que le reste a disparu. (LDB 23 l.19, LDB 23 l.191)
+- **Pour en avoir à la prochaine aventure** : l'Activité *Revenus*. Elle paie après que le reste a disparu. (LDB 23 l.19, LDB 23 l.189)
 
 ### Preuves
 
@@ -291,7 +291,7 @@ Valeur maison (MyEdO/game#7618) : un Test de Compétence sociale est un Test de 
 > lequel vous avez terminé la dernière aventure. […] tout l'argent restant à votre Personnage est
 > considéré dépensé. En totalité. »
 
-L'argent non sécurisé (voir *Opérations Bancaires*) disparaît avant la prochaine aventure. Les Revenus sont crédités **après** le gaspillage (LDB 23 l.191 : « vous est seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »).
+L'argent non sécurisé (voir *Opérations Bancaires*) disparaît avant la prochaine aventure. Les Revenus sont crédités **après** le gaspillage (LDB 23 l.189 : « vous est seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »).
 
 Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivée par défaut (LDB 21 l.108-110 ; arbitrage du 2026-12-18, verbatim au champ `maison`, MyEdO/game#7129) : sans elle, la clôture de l'interlude paie les intérêts d'Entreprise (ADE3 07 l.19), et chaque jour de son repos la compagnie de chaque héros paie le coût d'un jour de son Statut tenu (LDB 57 l.36), ou le héros passe à l'entretien ordinaire. Le travail au tour de campagne n'est pas un entre-deux : il n'y a ni gaspillage ni clôture.
 
@@ -301,7 +301,7 @@ Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivé
 
 ## Devoirs et Responsabilités
 
-**Source :** LDB 23 l.22-56.
+**Source :** LDB 23 l.22-54.
 
 ### Règle
 
@@ -311,7 +311,7 @@ Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivé
 
 #### Les devoirs › Elfes
 
-**Une Activité part toujours** à garder le contact avec les tiens, si l'attente dure trois semaines ou plus. (LDB 23 l.56)
+**Une Activité part toujours** à garder le contact avec les tiens, si l'attente dure trois semaines ou plus. (LDB 23 l.54)
 
 ### Preuves
 
@@ -332,16 +332,16 @@ Le Statut inférieur entraîne des Revenus moindres lors des futures Activités.
 
 ### Amélioration Elfique / Prestige Elfique
 
-**Source :** LDB 23 l.40-56.
+**Source :** LDB 23 l.40-54.
 
 Les Personnages **elfes** doivent entreprendre **1 Activité** supplémentaire pour maintenir le contact avec les leurs (rapports aux agents d'Ulthuan ou aux espions du roi asraï). Cette Activité n'offre aucun avantage mécanique.
 
-**Restriction :** les elfes ne perdent cette Activité **que si la durée entre deux aventures est d'au moins trois semaines** (LDB 23 l.56). Un elfe dispose donc toujours d'au moins deux Activités.
+**Restriction :** les elfes ne perdent cette Activité **que si la durée entre deux aventures est d'au moins trois semaines** (LDB 23 l.54). Un elfe dispose donc toujours d'au moins deux Activités.
 
 > « Évidemment, si vous pensez que cela pénalise injustement un Personnage elfe, ou rend le jeu moins
-> amusant, n'hésitez pas à ignorer une ou deux restrictions. » — LDB 23 l.54.
+> amusant, n'hésitez pas à ignorer une ou deux restrictions. » — LDB 23 l.52.
 
-**Règle optionnelle :** flag `interlude-devoir-elfique` (`src/engine/policy.ts` l.342-348).
+**Règle optionnelle :** flag `interlude-devoir-elfique` (`src/engine/policy.ts`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesamelioration-elfique-prestige-elfique)
 
@@ -349,13 +349,13 @@ Les Personnages **elfes** doivent entreprendre **1 Activité** supplémentaire p
 
 ## Activités Répandues (LDB 23)
 
-**Source :** LDB 23 l.59-250.
+**Source :** LDB 23 l.57-248.
 
 ### Règle
 
 #### Argent et réputation › Revenus
 
-**Travaille à ton métier.** Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.110, LDB 08 l.120, LDB 23 l.191)
+**Travaille à ton métier.** Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.110, LDB 08 l.120, LDB 23 l.189)
 
 | Statut | Gain, par point de Standing |
 |---|---|
@@ -369,41 +369,41 @@ Raté, tu gagnes la moitié. À −6 DR ou pire, rien. (LDB 08 l.110)
 
 #### Argent et réputation › Opérations bancaires
 
-**À la banque**, à partir du Statut Argent. Choisis un taux de 1 à 10 %, ou lance 1d10. (LDB 23 l.168)
+**À la banque**, à partir du Statut Argent. Choisis un taux de 1 à 10 %, ou lance 1d10. (LDB 23 l.166)
 
-- **Pour retirer**, il faut une autre Activité *Opérations bancaires*, tout de suite ou plus tard. (LDB 23 l.168)
-- **Lance alors 1d100.** Au taux ou en dessous, la banque a fait faillite et tu perds tout. Au-dessus, tu reprends ta mise et les intérêts. (LDB 23 l.168)
+- **Pour retirer**, il faut une autre Activité *Opérations bancaires*, tout de suite ou plus tard. (LDB 23 l.166)
+- **Lance alors 1d100.** Au taux ou en dessous, la banque a fait faillite et tu perds tout. Au-dessus, tu reprends ta mise et les intérêts. (LDB 23 l.166)
 
-**Dans une planque**, pour tous. Pas d'intérêts, et tu la vides sans Activité avant une aventure. Lance 1d100 : à 10 ou moins, on t'a tout volé. (LDB 23 l.170)
+**Dans une planque**, pour tous. Pas d'intérêts, et tu la vides sans Activité avant une aventure. Lance 1d100 : à 10 ou moins, on t'a tout volé. (LDB 23 l.168)
 
 #### Apprendre › Entraînement
 
-**Une Augmentation hors de ta Carrière**, avec un tuteur. En plus des PX, paie-le : (LDB 23 l.134)
+**Une Augmentation hors de ta Carrière**, avec un tuteur. En plus des PX, paie-le : (LDB 23 l.132)
 
-- **Caractéristique ou Compétence de base** : autant de sous que de PX, et 1d10 sous. (LDB 23 l.136)
-- **Compétence avancée** : le double. (LDB 23 l.136)
+- **Caractéristique ou Compétence de base** : autant de sous que de PX, et 1d10 sous. (LDB 23 l.134)
+- **Compétence avancée** : le double. (LDB 23 l.134)
 
-Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il voudra une Faveur Importante. (LDB 23 l.153)
+Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il voudra une Faveur Importante. (LDB 23 l.151)
 
 #### Apprendre › Apprentissage particulier
 
-**Un Talent hors de ta Carrière**, avec un tuteur. (LDB 23 l.68, LDB 23 l.70)
+**Un Talent hors de ta Carrière**, avec un tuteur. (LDB 23 l.66, LDB 23 l.68)
 
-- **Prix** : les PX du Talent, et 2d10 pistoles par tranche de 100 PX. (LDB 23 l.72)
-- **Test Difficile (−20)** de la Caractéristique ou de la Compétence la plus proche du Talent. (LDB 23 l.72)
-- **Raté**, les PX et l'argent sont perdus. Tu gagnes +10 par échec si tu réessaies une autre fois. (LDB 23 l.68, LDB 23 l.72)
+- **Prix** : les PX du Talent, et 2d10 pistoles par tranche de 100 PX. (LDB 23 l.70)
+- **Test Difficile (−20)** de la Caractéristique ou de la Compétence la plus proche du Talent. (LDB 23 l.70)
+- **Raté**, les PX et l'argent sont perdus. Tu gagnes +10 par échec si tu réessaies une autre fois. (LDB 23 l.66, LDB 23 l.70)
 
 #### Dresser › Dressage
 
-**Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+20). (LDB 23 l.130)
+**Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+20). (LDB 23 l.128)
 
 #### Apprendre › Changement de Carrière
 
-**N'importe quel niveau qui colle à ton histoire**, avec l'accord du MJ. Gratuit si ton niveau est fini, 100 PX sinon. (LDB 23 l.108)
+**N'importe quel niveau qui colle à ton histoire**, avec l'accord du MJ. Gratuit si ton niveau est fini, 100 PX sinon. (LDB 23 l.106)
 
 #### Les Faveurs › Ce que tu dois
 
-On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (LDB 23 l.141, LDB 23 l.143)
+On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (LDB 23 l.139, LDB 23 l.141)
 
 | Faveur | Ce qu'elle demande | Pour s'en acquitter |
 |---|---|---|
@@ -411,9 +411,9 @@ On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (LDB 23 
 | Majeure | Jusqu'à plusieurs semaines, avec des risques | Deux Activités de suite ou plus, si le MJ est d'accord |
 | Importante | Des mois, au péril de ta vie | Une aventure entière |
 
-(LDB 23 l.147-151)
+(LDB 23 l.145-149)
 
-**La refuser** fait baisser ton Statut de 1, si cela se sait. Et la personne peut se venger. (LDB 23 l.141)
+**La refuser** fait baisser ton Statut de 1, si cela se sait. Et la personne peut se venger. (LDB 23 l.139)
 
 ### Preuves
 
@@ -421,13 +421,13 @@ On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (LDB 23 
 > de trois Activités** au total, et ce, quelle que soit la durée de la période entre deux aventures. »
 > — LDB 23 l.5.
 
-N'importe quel Personnage peut tenter n'importe quelle Activité de Classe, mais hors de sa Classe la Difficulté monte d'un Niveau (LDB 23 l.197).
+N'importe quel Personnage peut tenter n'importe quelle Activité de Classe, mais hors de sa Classe la Difficulté monte d'un Niveau (LDB 23 l.195).
 
 ---
 
 ### Apprentissage Particulier
 
-**Source :** LDB 23 l.67-72.
+**Source :** LDB 23 l.65-70.
 
 Apprendre un Talent **en dehors de sa Carrière**, avec un tuteur. Nécessite un tuteur (chercher via *Consulter un expert* si le Talent est obscur ou hors grande ville).
 
@@ -444,7 +444,7 @@ Apprendre un Talent **en dehors de sa Carrière**, avec un tuteur. Nécessite un
 
 ### Changement de Carrière
 
-**Source :** LDB 23 l.105-108.
+**Source :** LDB 23 l.103-106.
 
 Avec accord du MJ :
 - Carrière actuelle **achevée** → changement gratuit vers tout Niveau compatible.
@@ -458,7 +458,7 @@ Le temps illustre présentations, pots-de-vin, licences, etc.
 
 ### Dressage
 
-**Source :** LDB 23 l.129-130.
+**Source :** LDB 23 l.127-128.
 
 Test **Dressage Accessible (+20)**. Succès → ajouter 1 Compétence à un animal, choisie parmi les Traits **Dressé** (LDB 85 p.339).
 
@@ -468,7 +468,7 @@ Test **Dressage Accessible (+20)**. Succès → ajouter 1 Compétence à un anim
 
 ### Entraînement
 
-**Source :** LDB 23 l.133-136.
+**Source :** LDB 23 l.131-134.
 
 S'entraîner dans une Compétence ou Caractéristique **en dehors de la Carrière**, avec tuteur.
 
@@ -482,7 +482,7 @@ S'entraîner dans une Compétence ou Caractéristique **en dehors de la Carrièr
 
 ### Faites-moi une Faveur !
 
-**Source :** LDB 23 l.140-151.
+**Source :** LDB 23 l.138-149.
 
 Système transversal aux Activités : une **Faveur** est un engagement futur accepté en échange d'une aide immédiate. Briser une Faveur : réputation ternie, Niveau réduit de 1 (minimum 0) si la rumeur se répand.
 
@@ -500,7 +500,7 @@ Système transversal aux Activités : une **Faveur** est un engagement futur acc
 
 ### Opérations Bancaires
 
-**Source :** LDB 23 l.165-176.
+**Source :** LDB 23 l.163-174.
 
 Permettent de **sauver des fonds** pour la prochaine aventure (sinon perdus selon *Argent à gaspiller*). Deux options :
 
@@ -522,11 +522,11 @@ Permettent de **sauver des fonds** pour la prochaine aventure (sinon perdus selo
 
 ### Revenus
 
-**Source :** LDB 23 l.187-193 + LDB 08 l.106-122 (table Gagner de l'argent grâce au Statut).
+**Source :** LDB 23 l.185-191 + LDB 08 l.106-122 (table Gagner de l'argent grâce au Statut).
 
 Gagner de l'argent entre aventures selon le Statut. Le Personnage décrit brièvement son activité (chasse les primes, patrouille, touche une rente…).
 
-Les Revenus ne sont crédités **qu'après** le gaspillage (LDB 23 l.191), sous la règle `argent-a-gaspiller` ; sans elle, ils s'ajoutent à la bourse gardée. Certains événements du Tableau peuvent directement modifier les Revenus (+/−%).
+Les Revenus ne sont crédités **qu'après** le gaspillage (LDB 23 l.189), sous la règle `argent-a-gaspiller` ; sans elle, ils s'ajoutent à la bourse gardée. Certains événements du Tableau peuvent directement modifier les Revenus (+/−%).
 
 **Revenus par Statut** (LDB 08 l.110-122) :
 
@@ -551,21 +551,21 @@ Un Courtisan démasqué dans une intrigue n’en prend plus tant que sa réputat
 
 ## Artisanat
 
-**Source :** LDB 23 l.75-103.
+**Source :** LDB 23 l.73-101.
 
 ### Règle
 
 #### Fabriquer soi-même › Ce qu'il faut
 
-- **La Compétence Métier** qui convient à l'objet. (LDB 23 l.76)
-- **Les outils du métier** : 3 CO. (LDB 23 l.76, LDB 69 l.10)
-- **Un atelier** où travailler. Le tien coûte 80 CO. (LDB 23 l.76, LDB 69 l.9)
-- **Les matières premières**, achetées avant de commencer : en général un quart du prix de l'objet. Selon ce que tu fabriques, le MJ peut changer ce prix. (LDB 23 l.76)
+- **La Compétence Métier** qui convient à l'objet. (LDB 23 l.74)
+- **Les outils du métier** : 3 CO. (LDB 23 l.74, LDB 69 l.10)
+- **Un atelier** où travailler. Le tien coûte 80 CO. (LDB 23 l.74, LDB 69 l.9)
+- **Les matières premières**, achetées avant de commencer : en général un quart du prix de l'objet. Selon ce que tu fabriques, le MJ peut changer ce prix. (LDB 23 l.74)
 
 #### Fabriquer soi-même › Le Test
 
-1. **Prends l'Activité *Artisanat*.** Chacune donne un jet. (LDB 23 l.102)
-2. **Fais un Test étendu de Métier.** Le MJ fixe sa Difficulté, le plus souvent d'après la Disponibilité de l'objet : (LDB 23 l.78)
+1. **Prends l'Activité *Artisanat*.** Chacune donne un jet. (LDB 23 l.100)
+2. **Fais un Test étendu de Métier.** Le MJ fixe sa Difficulté, le plus souvent d'après la Disponibilité de l'objet : (LDB 23 l.76)
 
 | Disponibilité | Difficulté |
 |---|---|
@@ -574,9 +574,9 @@ Un Courtisan démasqué dans une intrigue n’en prend plus tant que sa réputat
 | Rare | Complexe (−10) |
 | Exotique | Très difficile (−30) |
 
-(LDB 23 l.80-85)
+(LDB 23 l.78-83)
 
-3. **Cumule les DR** jusqu'au total, que le MJ fixe d'après le prix de l'objet : (LDB 23 l.87)
+3. **Cumule les DR** jusqu'au total, que le MJ fixe d'après le prix de l'objet : (LDB 23 l.85)
 
 | Prix en | DR à réunir |
 |---|---|
@@ -584,25 +584,25 @@ Un Courtisan démasqué dans une intrigue n’en prend plus tant que sa réputat
 | Argent | 10 |
 | Or | 15 ou plus |
 
-(LDB 23 l.89-93)
+(LDB 23 l.87-91)
 
-**Avec des Défauts et des Atouts** : chaque Défaut divise ce total par deux, puis chaque Atout ajoute 5. (LDB 23 l.95)
+**Avec des Défauts et des Atouts** : chaque Défaut divise ce total par deux, puis chaque Atout ajoute 5. (LDB 23 l.93)
 
-**Pas fini ?** Garde l'ouvrage chez toi, ou emporte-le en aventure si c'est possible. (LDB 23 l.102)
+**Pas fini ?** Garde l'ouvrage chez toi, ou emporte-le en aventure si c'est possible. (LDB 23 l.100)
 
 #### Fabriquer soi-même › En pleine aventure
 
-**Avec du temps, de quoi travailler et la Compétence**, pas de Test : tu fais ton métier. (LDB 09 l.354)
+**Avec du temps, de quoi travailler et la Compétence**, pas de Test : tu fais ton métier. (LDB 09 l.352)
 
-**Test de Métier** si tu te presses, si les conditions sont mauvaises, ou si tu veux inventer ou soigner l'ouvrage. (LDB 09 l.354)
+**Test de Métier** si tu te presses, si les conditions sont mauvaises, ou si tu veux inventer ou soigner l'ouvrage. (LDB 09 l.352)
 
-C'est souvent un Test étendu. Le total de DR et le temps suivent l'ampleur de l'ouvrage. (LDB 09 l.356)
+C'est souvent un Test étendu. Le total de DR et le temps suivent l'ampleur de l'ouvrage. (LDB 09 l.354)
 
 #### Fabriquer soi-même › Sans atelier, sans matières premières
 
-**Concocter** : une Activité *Artisanat* gratuite, sans atelier, pour une potion ou un remède d'apothicaire. (LDB 10 l.241) <!-- id: concocter -->
+**Concocter** : une Activité *Artisanat* gratuite, sans atelier, pour une potion ou un remède d'apothicaire. (LDB 10 l.239) <!-- id: concocter -->
 
-**Concocter** : une Activité *Artisanat* ou *Brasser une potion* gratuite, sans atelier ni laboratoire, avec Métier (Apothicaire) ou Métier (Alchimiste). (VDM 12 l.419) <!-- 4e --> <!-- remplace: concocter -->
+**Concocter** : une Activité *Artisanat* ou *Brasser une potion* gratuite, sans atelier ni laboratoire, avec Métier (Apothicaire) ou Métier (Alchimiste). (VDM 75 l.312) <!-- 4e --> <!-- remplace: concocter -->
 
 **Un atelier d'artisan en entreprise** : les matières premières ne coûtent rien pour le Métier choisi, sauf pour une invention. (ADE3 11 l.19)
 
@@ -610,7 +610,7 @@ C'est souvent un Test étendu. Le total de DR et le temps suivent l'ampleur de l
 
 Créer de l'équipement du Guide de l'équipement (LDB 11) si le Personnage possède la Compétence Métier appropriée, avec outils et atelier adéquats.
 
-**Matériaux :** coûtent **un quart du prix** de l'équipement (à acheter avant l'Activité — LDB 23 l.76).
+**Matériaux :** coûtent **un quart du prix** de l'équipement (à acheter avant l'Activité — LDB 23 l.74).
 
 **Test étendu de Métier** — Difficulté selon Disponibilité :
 
@@ -641,17 +641,17 @@ Chaque Activité *Artisanat* = un lancer de Test étendu. Le travail inachevé s
 
 ## Consulter Un Expert
 
-**Source :** LDB 23 l.111-126.
+**Source :** LDB 23 l.109-124.
 
 ### Règle
 
 #### Faire faire › Trouver qui sait le faire
 
-**Tu connais déjà quelqu'un** : pas besoin de le chercher, si le MJ est d'accord. (LDB 23 l.118)
+**Tu connais déjà quelqu'un** : pas besoin de le chercher, si le MJ est d'accord. (LDB 23 l.116)
 
-1. **Prends l'Activité *Consulter un expert*.** Test de Ragot (+0), selon la taille du lieu. (LDB 23 l.118)
-2. **Raté** : tu tombes sur un prétendu spécialiste, et le MJ décide de ce que valent ses conseils. (LDB 23 l.118)
-3. **Réussi : décide-le à te recevoir**, par un Test de Charme, un don, ou une Faveur plus ou moins grande à rendre un jour. (LDB 23 l.120)
+1. **Prends l'Activité *Consulter un expert*.** Test de Ragot (+0), selon la taille du lieu. (LDB 23 l.116)
+2. **Raté** : tu tombes sur un prétendu spécialiste, et le MJ décide de ce que valent ses conseils. (LDB 23 l.116)
+3. **Réussi : décide-le à te recevoir**, par un Test de Charme, un don, ou une Faveur plus ou moins grande à rendre un jour. (LDB 23 l.118)
 
 ### Preuves
 
@@ -664,13 +664,13 @@ Sur succès d'une consultation de savoir : gagne une **Relance Experte** (utilis
 
 Une relation établie avec un expert = consultable gratuitement (sans Activité) lors des futurs interludes.
 
-> « Le Personnage peut bien sûr refuser de traiter avec une source aussi douteuse, mais vous ne saurez jamais si vous avez trouvé la perle rare. » — LDB 23 l.118
+> « Le Personnage peut bien sûr refuser de traiter avec une source aussi douteuse, mais vous ne saurez jamais si vous avez trouvé la perle rare. » — LDB 23 l.116
 
-**Lecture du jeu.** Le Test de Ragot se tire caché : le journal dit « jet caché », sans dé ni issue, et rien ne le relance. Réussi ou raté, il fait connaître un expert nommé, avec un métier et une Relance experte. Celle d'un beau parleur trompe : elle garde le pire de deux dés, sans le dire, et il trompe encore à chaque consultation. L'expert connu se consulte ensuite sans dépenser d'Activité (`LDB 23 l.126`) ; en chercher un autre redemande le Test et l'Activité, et le nouveau prend la place du précédent. « Engager votre expert » le fait entrer au groupe, à gages → [`economie.md`](economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger).
+**Lecture du jeu.** Le Test de Ragot se tire caché : le journal dit « jet caché », sans dé ni issue, et rien ne le relance. Réussi ou raté, il fait connaître un expert nommé, avec un métier et une Relance experte. Celle d'un beau parleur trompe : elle garde le pire de deux dés, sans le dire, et il trompe encore à chaque consultation. L'expert connu se consulte ensuite sans dépenser d'Activité (`LDB 23 l.124`) ; en chercher un autre redemande le Test et l'Activité, et le nouveau prend la place du précédent. « Engager votre expert » le fait entrer au groupe, à gages → [`economie.md`](economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger).
 
-**[au MJ]** Valeurs maison. Le livre donne « carte blanche » au MJ sur le conseil du beau parleur (`LDB 23 l.118`) : c'est la relance trompeuse, et il ouvre comme un vrai les Activités qui exigent un expert. Qui l'on trouve se tire à 1d4 plus la taille du lieu, de 1 pour un hameau à 4 pour une grande ville : jusqu'à 4 un herboriste, 5 ou 6 un apothicaire, au-delà un érudit, tous de troisième Niveau (table `experts`). L'expert ne demande rien pour parler (`LDB 23 l.120`).
+**[au MJ]** Valeurs maison. Le livre donne « carte blanche » au MJ sur le conseil du beau parleur (`LDB 23 l.116`) : c'est la relance trompeuse, et il ouvre comme un vrai les Activités qui exigent un expert. Qui l'on trouve se tire à 1d4 plus la taille du lieu, de 1 pour un hameau à 4 pour une grande ville : jusqu'à 4 un herboriste, 5 ou 6 un apothicaire, au-delà un érudit, tous de troisième Niveau (table `experts`). L'expert ne demande rien pour parler (`LDB 23 l.118`).
 
-**Omission documentée.** Le Magister des Collèges de Magie (`LDB 23 l.122`) n'est pas dans la table : ses sorts ne se tirent pas. L'Érudit de Verena y est l'Érudit, aucune Carrière ne portant ce métier.
+**Omission documentée.** Le Magister des Collèges de Magie (`LDB 23 l.120`) n'est pas dans la table : ses sorts ne se tirent pas. L'Érudit de Verena y est l'Érudit, aucune Carrière ne portant ce métier.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesconsulter-un-expert)
 
@@ -678,23 +678,23 @@ Une relation établie avec un expert = consultable gratuitement (sans Activité)
 
 ## Invention !
 
-**Source :** LDB 23 l.154-162.
+**Source :** LDB 23 l.152-160.
 
 ### Règle
 
 #### Inventer › Le plan
 
-1. **Choisis les objets à combiner** : deux pistolets pour un pistolet à répétition, des pigeons et des bombes pour des pigeons-bombardiers. (LDB 23 l.157)
-2. **Dépense 1 Activité** et fais un Test de Métier (Ingénieur). Le MJ fixe la Difficulté selon l'extravagance. (LDB 23 l.157)
-3. **Réussi** : le plan est prêt. Chaque DR donne +1 DR à la construction. (LDB 23 l.157)
+1. **Choisis les objets à combiner** : deux pistolets pour un pistolet à répétition, des pigeons et des bombes pour des pigeons-bombardiers. (LDB 23 l.155)
+2. **Dépense 1 Activité** et fais un Test de Métier (Ingénieur). Le MJ fixe la Difficulté selon l'extravagance. (LDB 23 l.155)
+3. **Réussi** : le plan est prêt. Chaque DR donne +1 DR à la construction. (LDB 23 l.155)
 
 #### Inventer › La construction
 
-**De tes mains**, par *Artisanat* : Test Très difficile (−30), et le total de DR habituel. Il faut la Compétence de chaque objet combiné. Les matières premières coûtent deux fois le prix de tous ces objets, avec la Disponibilité du plus rare. (LDB 23 l.159)
+**De tes mains**, par *Artisanat* : Test Très difficile (−30), et le total de DR habituel. Il faut la Compétence de chaque objet combiné. Les matières premières coûtent deux fois le prix de tous ces objets, avec la Disponibilité du plus rare. (LDB 23 l.157)
 
-**Par un autre**, par *Passer commande* : six fois le prix de tous ces objets. Il faut sans doute chercher un expert avant. (LDB 23 l.159, LDB 23 l.162)
+**Par un autre**, par *Passer commande* : six fois le prix de tous ces objets. Il faut sans doute chercher un expert avant. (LDB 23 l.157, LDB 23 l.160)
 
-**Ce que fait l'invention** : le MJ en fixe les règles. (LDB 23 l.162)
+**Ce que fait l'invention** : le MJ en fixe les règles. (LDB 23 l.160)
 
 ### Preuves
 
@@ -712,19 +712,19 @@ En deux étapes :
 
 ## Passer Commande
 
-**Source :** LDB 23 l.179-184.
+**Source :** LDB 23 l.177-182.
 
 ### Règle
 
 #### Faire faire › Commander
 
-**Pour un objet Exotique ou très spécial**, qui n'est jamais en stock. (LDB 23 l.180, LDB 23 l.182)
+**Pour un objet Exotique ou très spécial**, qui n'est jamais en stock. (LDB 23 l.178, LDB 23 l.180)
 
-1. **Trouve un fournisseur** capable de l'avoir ou de le fabriquer. (LDB 23 l.182, LDB 23 l.184)
-2. **Prends l'Activité *Passer commande*** et paie. Un seul objet Exotique par Activité. (LDB 23 l.182)
-3. **L'objet t'attend** après ta prochaine aventure. (LDB 23 l.182)
+1. **Trouve un fournisseur** capable de l'avoir ou de le fabriquer. (LDB 23 l.180, LDB 23 l.182)
+2. **Prends l'Activité *Passer commande*** et paie. Un seul objet Exotique par Activité. (LDB 23 l.180)
+3. **L'objet t'attend** après ta prochaine aventure. (LDB 23 l.180)
 
-**Plus rare encore** (commande spéciale à la Guilde des Ingénieurs, poison virulent, objet ensorcelé) : au moins deux Activités *Passer commande* de suite, avec l'accord du MJ. Le prix va de très élevé à faramineux. Il peut y falloir une Faveur, ou une aventure entière. (LDB 23 l.100)
+**Plus rare encore** (commande spéciale à la Guilde des Ingénieurs, poison virulent, objet ensorcelé) : au moins deux Activités *Passer commande* de suite, avec l'accord du MJ. Le prix va de très élevé à faramineux. Il peut y falloir une Faveur, ou une aventure entière. (LDB 23 l.98)
 
 ### Preuves
 
@@ -732,7 +732,7 @@ Acquérir des objets de rareté **Exotique** (ou très spécialisés, jamais en 
 
 **Coût :** prix de l'objet à la commande.
 
-**Délai :** l'objet est livré **après la prochaine aventure** (= au début de l'interlude suivant, LDB 23 l.182).
+**Délai :** l'objet est livré **après la prochaine aventure** (= au début de l'interlude suivant, LDB 23 l.180).
 
 Un seul objet Exotique par Activité *Passer commande*.
 
@@ -742,15 +742,15 @@ Un seul objet Exotique par Activité *Passer commande*.
 
 ## Activités de Classe (LDB 23)
 
-**Source :** LDB 23 l.196-250.
+**Source :** LDB 23 l.194-248.
 
 ### Règle
 
 #### Argent et réputation › Réputation
 
-**Pour les Citadins, les Courtisans et les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+**Pour les Citadins, les Courtisans et les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.195)
 
-Dépense le plus que *Revenus* pourrait te rapporter : 40 sous si tu gagnes 4d10 sous. Puis fais un Test Intermédiaire (+0) de la Compétence qui te fait gagner de l'argent. (LDB 23 l.230, LDB 23 l.234)
+Dépense le plus que *Revenus* pourrait te rapporter : 40 sous si tu gagnes 4d10 sous. Puis fais un Test Intermédiaire (+0) de la Compétence qui te fait gagner de l'argent. (LDB 23 l.228, LDB 23 l.232)
 
 | DR | Ton Standing, pendant la prochaine aventure |
 |---|---|
@@ -759,58 +759,58 @@ Dépense le plus que *Revenus* pourrait te rapporter : 40 sous si tu gagnes 4d10
 | Raté | Rien |
 | −6 ou moins | −1 |
 
-(LDB 23 l.234)
+(LDB 23 l.232)
 
 #### Se renseigner et agir › Dernières nouvelles
 
-**Pour les Itinérants et les Riverains.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+**Pour les Itinérants et les Riverains.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.195)
 
-Test de Ragot Intermédiaire (+0). Réussi, une rumeur intéressante, et une de plus par DR. À −4 DR ou pire, une fausse que tu crois vraie. (LDB 23 l.201, LDB 23 l.203)
+Test de Ragot Intermédiaire (+0). Réussi, une rumeur intéressante, et une de plus par DR. À −4 DR ou pire, une fausse que tu crois vraie. (LDB 23 l.199, LDB 23 l.201)
 
 #### Se renseigner et agir › Observer une cible
 
-**Pour les Roublards.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+**Pour les Roublards.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.195)
 
-Test de Perception Intermédiaire (+0). Réussi, tu peux inverser les dés d'un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (LDB 23 l.213, LDB 23 l.218)
+Test de Perception Intermédiaire (+0). Réussi, tu peux inverser les dés d'un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (LDB 23 l.211, LDB 23 l.216)
 
 #### Se renseigner et agir › Recherche de savoir
 
-**Pour les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+**Pour les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.195)
 
-Il faut une bibliothèque, des archives ou un temple de Verena. Test de Savoir Accessible (+20) sur le sujet, ou d'Intelligence Complexe (−10) si tu n'as pas ce Savoir et que tu sais lire. (LDB 23 l.222, LDB 23 l.224, LDB 23 l.226)
+Il faut une bibliothèque, des archives ou un temple de Verena. Test de Savoir Accessible (+20) sur le sujet, ou d'Intelligence Complexe (−10) si tu n'as pas ce Savoir et que tu sais lire. (LDB 23 l.220, LDB 23 l.222, LDB 23 l.224)
 
-- **Réussi** : une information utile ou cachée, et une de plus par DR. (LDB 23 l.226)
-- **À −4 DR ou pire** : une fausse, que tu crois vraie. (LDB 23 l.226)
+- **Réussi** : une information utile ou cachée, et une de plus par DR. (LDB 23 l.224)
+- **À −4 DR ou pire** : une fausse, que tu crois vraie. (LDB 23 l.224)
 
 #### Se renseigner et agir › Semer la dissension
 
-**Pour les Citadins et les Ruraux.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+**Pour les Citadins et les Ruraux.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.195)
 
-Deux Activités pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (LDB 23 l.238, LDB 23 l.240)
+Deux Activités pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (LDB 23 l.236, LDB 23 l.238)
 
-1. **Test de Ragot Accessible (+20)** pour savoir qui compte en ville. (LDB 23 l.242)
-2. **Test de Charme**, selon la cible : Facile (+40) contre un noble cruel, Difficile (−20) contre un hospice de Shallya. (LDB 23 l.242)
-3. **À la prochaine aventure**, un Test de Charme rassemble la foule contre elle. Le MJ fixe sa Difficulté. (LDB 23 l.244)
+1. **Test de Ragot Accessible (+20)** pour savoir qui compte en ville. (LDB 23 l.240)
+2. **Test de Charme**, selon la cible : Facile (+40) contre un noble cruel, Difficile (−20) contre un hospice de Shallya. (LDB 23 l.240)
+3. **À la prochaine aventure**, un Test de Charme rassemble la foule contre elle. Le MJ fixe sa Difficulté. (LDB 23 l.242)
 
-- **Réussi** : la foule insulte la cible et lui jette des légumes. À +4 DR ou plus, elle peut lyncher ou incendier. (LDB 23 l.246)
-- **Raté** : personne ne bouge, et la cible peut l'apprendre. (LDB 23 l.246)
-- **Contre une autre cible**, le Test est plus dur de deux crans. (LDB 23 l.248)
+- **Réussi** : la foule insulte la cible et lui jette des légumes. À +4 DR ou plus, elle peut lyncher ou incendier. (LDB 23 l.244)
+- **Raté** : personne ne bouge, et la cible peut l'apprendre. (LDB 23 l.244)
+- **Contre une autre cible**, le Test est plus dur de deux crans. (LDB 23 l.246)
 
 #### Se battre › Entraînement au combat
 
-**Pour les Guerriers et les Itinérants.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+**Pour les Guerriers et les Itinérants.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.195)
 
-Test Intermédiaire (+0) d'une Compétence de Corps à corps ou de Projectiles. Réussi, tu peux inverser les dés d'un Test de cette Compétence pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (LDB 23 l.207, LDB 23 l.209)
+Test Intermédiaire (+0) d'une Compétence de Corps à corps ou de Projectiles. Réussi, tu peux inverser les dés d'un Test de cette Compétence pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (LDB 23 l.205, LDB 23 l.207)
 
 ### Preuves
 
-Hors Classe spécifiée : Difficulté +1 Niveau (Difficile au lieu de Complexe, etc. — LDB 23 l.197).
+Hors Classe spécifiée : Difficulté +1 Niveau (Difficile au lieu de Complexe, etc. — LDB 23 l.195).
 
 ---
 
 ### Dernières Nouvelles (Itinérants, Riverains)
 
-**Source :** LDB 23 l.200-203 + l.197-198 (le texte est split dans le source OCR).
+**Source :** LDB 23 l.198-201 + l.195-196 (le texte est split dans le source OCR).
 
 Apprendre des rumeurs de loin. Test **Ragot Intermédiaire (+0)**.
 
@@ -823,7 +823,7 @@ Apprendre des rumeurs de loin. Test **Ragot Intermédiaire (+0)**.
 
 ### Entraînement au Combat (Guerriers, Itinérants)
 
-**Source :** LDB 23 l.206-209.
+**Source :** LDB 23 l.204-207.
 
 S'entraîner avec les armes connues. Test **Compétence (Corps à corps ou Projectiles) Intermédiaire (+0)**.
 
@@ -837,7 +837,7 @@ Peut être entrepris plusieurs fois (une inversion par Activité réussie).
 
 ### Observer Une Cible (Roublards)
 
-**Source :** LDB 23 l.211-221.
+**Source :** LDB 23 l.209-219.
 
 Surveiller une cible (marchand, temple, personnalité) pour bénéficier d'un avantage lors d'une future action criminelle ou d'escroquerie.
 
@@ -854,7 +854,7 @@ Test **Perception Intermédiaire (+0)** (Difficulté modifiée selon la cible).
 
 ### Recherche de Savoir (Lettrés)
 
-**Source :** LDB 23 l.222-227.
+**Source :** LDB 23 l.220-225.
 
 Étendre ses connaissances sur un sujet spécifique (bataille, événement, individu…). Requiert accès à une bibliothèque, des archives de forteresse naine, des registres de Guilde ou un Temple de Verena.
 
@@ -869,7 +869,7 @@ Test **Savoir Accessible (+20)** (spécialisation appropriée). Sans la bonne sp
 
 ### Réputation (Citadins, Courtisans, Lettrés)
 
-**Source :** LDB 23 l.229-234.
+**Source :** LDB 23 l.227-232.
 
 Dépenser de l'argent pour augmenter son Standing de +1 pour la prochaine aventure (bonus temporaire).
 
@@ -886,7 +886,7 @@ Dépenser de l'argent pour augmenter son Standing de +1 pour la prochaine aventu
 
 ### Semer la Dissension (Citadins, Ruraux)
 
-**Source :** LDB 23 l.237-249.
+**Source :** LDB 23 l.235-247.
 
 Créer des troubles sociaux contre un individu, groupe ou institution. Requiert **deux Activités** (compte aussi comme *Revenus* pour les Agitateurs).
 
@@ -904,7 +904,7 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 - Succès Impressionnant/Stupéfiant → lynchage ou incendie possible.
 - Échec → pas de révolte ; Échec de plusieurs DR → la cible apprend vos actions.
 
-**[au MJ]** Valeurs maison (MyEdO/game#7084) : la foule se rassemble sur une place, Test Intermédiaire (+0), ou dans une taverne, Test Accessible (+20), et cela prend une heure. Les deux Niveaux de plus contre une autre cible sont du livre (`LDB 23 l.248`).
+**[au MJ]** Valeurs maison (MyEdO/game#7084) : la foule se rassemble sur une place, Test Intermédiaire (+0), ou dans une taverne, Test Accessible (+20), et cela prend une heure. Les deux Niveaux de plus contre une autre cible sont du livre (`LDB 23 l.246`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitessemer-la-dissension-citadins-ruraux)
 
@@ -912,13 +912,13 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 
 ## Activités de Guerrier — AA Annexe II
 
-**Source :** AA 12 l.5-143 (Annexe II — Activités de Guerrier).
+**Source :** AA 85 l.5-141 (Annexe II — Activités de Guerrier).
 
 ### Règle
 
 #### Se battre › Tir parfait de Fanmaris
 
-Test de Projectiles (Arc) Complexe (−10). Réussi, une fois pendant la prochaine aventure, après un Round à viser, ton tir gagne tout ce que ses DR permettent : (AA 12 l.9)
+Test de Projectiles (Arc) Complexe (−10). Réussi, une fois pendant la prochaine aventure, après un Round à viser, ton tir gagne tout ce que ses DR permettent : (AA 85 l.9)
 
 | DR du tir | Il gagne |
 |---|---|
@@ -927,51 +927,51 @@ Test de Projectiles (Arc) Complexe (−10). Réussi, une fois pendant la prochai
 | +4 à +5 | Un Coup Critique |
 | +6 | Dévastatrice. Si l'arme l'est déjà, Percutante |
 
-(AA 12 l.11-16)
+(AA 85 l.11-16)
 
-**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 85 l.5)
 
 #### Se battre › Défense de Leitdorf
 
-Test de Corps à corps Complexe (−10). Réussi, une fois pendant la prochaine aventure, après au moins un Round Engagé, attaque à −10. L'adversaire se défend sans ses Talents ni ses Augmentations. (AA 12 l.28, AA 12 l.30)
+Test de Corps à corps Complexe (−10). Réussi, une fois pendant la prochaine aventure, après au moins un Round Engagé, attaque à −10. L'adversaire se défend sans ses Talents ni ses Augmentations. (AA 85 l.28, AA 85 l.30)
 
-- **Tu gagnes** : tu subis aussi 1d10 Dégâts, sans compter ton armure. (AA 12 l.30)
-- **Il gagne** : il t'inflige un Coup Critique. (AA 12 l.30)
+- **Tu gagnes** : tu subis aussi 1d10 Dégâts, sans compter ton armure. (AA 85 l.30)
+- **Il gagne** : il t'inflige un Coup Critique. (AA 85 l.30)
 
-**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 85 l.5)
 
 #### Se battre › Méthode Alcatani
 
-Il faut *Coude-à-coude* 2. Test de Commandement Complexe (−10). Par DR, un Personnage gagne un rang de *Coude-à-coude* pour la prochaine aventure, sans dépasser le tien. *Exaltant* multiplie leur nombre. (AA 12 l.35, AA 12 l.41, AA 12 l.43)
+Il faut *Coude-à-coude* 2. Test de Commandement Complexe (−10). Par DR, un Personnage gagne un rang de *Coude-à-coude* pour la prochaine aventure, sans dépasser le tien. *Exaltant* multiplie leur nombre. (AA 85 l.34, AA 85 l.40, AA 85 l.42)
 
-**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 85 l.5)
 
 #### Argent et réputation › Vendre tes aventures
 
-Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire (+0). Réussi, 2d10 pistoles, et tu peux inverser les dés d'un Test de Charme ou de Narration pendant la prochaine aventure. (AA 12 l.49)
+Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire (+0). Réussi, 2d10 pistoles, et tu peux inverser les dés d'un Test de Charme ou de Narration pendant la prochaine aventure. (AA 85 l.48)
 
-**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 85 l.5)
 
 #### Faire faire › Remaniement du contremaître
 
-**Un objet de qualité, contre une mission dangereuse.** (AA 12 l.53)
+**Un objet de qualité, contre une mission dangereuse.** (AA 85 l.52)
 
-1. **Choisis une Possession et ses Atouts.** Prix final de 20 CO au plus, sauf avis du MJ. (AA 12 l.55)
-2. **Test de Ragot Intermédiaire (+0)** pour trouver qui te confiera la mission. (AA 12 l.57)
-3. **Test de Corps à corps ou de Projectiles Complexe (−10).** Tu as l'objet dans tous les cas, et une Blessure critique au hasard. Ton armure ne peut pas la dévier. (AA 12 l.59)
+1. **Choisis une Possession et ses Atouts.** Prix final de 20 CO au plus, sauf avis du MJ. (AA 85 l.54)
+2. **Test de Ragot Intermédiaire (+0)** pour trouver qui te confiera la mission. (AA 85 l.56)
+3. **Test de Corps à corps ou de Projectiles Complexe (−10).** Tu as l'objet dans tous les cas, et une Blessure critique au hasard. Ton armure ne peut pas la dévier. (AA 85 l.58)
 
-- **Réussi** : retire 20 au jet de la Blessure critique, 01 au moins. (AA 12 l.59)
-- **Raté** : ajoute-lui le prix de l'objet en CO. (AA 12 l.59)
+- **Réussi** : retire 20 au jet de la Blessure critique, 01 au moins. (AA 85 l.58)
+- **Raté** : ajoute-lui le prix de l'objet en CO. (AA 85 l.58)
 
-**La mission au hasard**, en trois jets. D'abord, où aller : (AA 12 l.66)
+**La mission au hasard**, en trois jets. D'abord, où aller : (AA 85 l.64)
 
 Table : effectTables/contremaitre-lieu
 
-Puis quoi trouver : (AA 12 l.66)
+Puis quoi trouver : (AA 85 l.64)
 
 Table : effectTables/contremaitre-objectif
 
-Et pour qui : (AA 12 l.66)
+Et pour qui : (AA 85 l.64)
 
 Table : effectTables/contremaitre-personnalite
 
@@ -994,9 +994,9 @@ Table : effectTables/contremaitre-personnalite
 
 ---
 
-## Activités de Bataille — ADE II 8
+## Activités de Bataille — ADE II 28
 
-**Source :** ADE II 08 l.89-131.
+**Source :** ADE II 28 l.33-54, ADE II 29 l.3-22.
 
 > « Cette section comprend des Activités supplémentaires auxquelles peuvent s'adonner les Personnages
 > *Entre deux aventures*. Le MJ décide du temps que les Personnages ont à leur disposition et, comme à
@@ -1016,25 +1016,25 @@ Contexte : préparation d'une bataille (siège, campagne militaire). Les Activit
 
 **Option coût de la guerre** : entretien = Σ Statuts des soldats/jour (réduction 50 % → −10 à tous les Tests de Puissance ; aucun entretien → armée se disperse en 2 jours).
 
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesactivites-de-bataille-ade-ii-8)
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesactivites-de-bataille-ade-ii-28)
 
 ---
 
-## Activités de Voyage — EDOC 5
+## Activités de Voyage — EDOC 053
 
-**Source :** EDOC 8 l.129-180.
+**Source :** EDOC 053 l.3-54.
 
 > « En parcourant les routes de l'Empire, les Personnages se retrouveront avec une quantité surprenante
 > de temps libre. […] chaque Personnage bénéficie d'une Activité par Étape de son voyage. »
 
 Les Activités de voyage durent toute une Étape de voyage et restent **fatigantes** : un Test raté → État *Exténué*.
 
-À la discrétion du MJ, les Activités LDB 23 peuvent s'effectuer en voyage (EDOC 8 l.135).
+À la discrétion du MJ, les Activités LDB 23 peuvent s'effectuer en voyage (EDOC 053 l.9).
 
 | Activité | Test | Effet |
 |----------|------|-------|
 | **Plein Air** | Survie en extérieur Intermédiaire (+0), −10/degré de météo défavorable | Succès → le groupe n'a pas à tester l'Exposition due à la météo pendant cette Étape |
-| **Approvisionnement** | Survie en extérieur (voir LDB 9 l.558-565) | Se réapprovisionner en nourriture/eau |
+| **Approvisionnement** | Survie en extérieur (voir LDB 9 l.556-563) | Se réapprovisionner en nourriture/eau |
 | **Recueillir des Informations** | Ragot Intermédiaire (+0) | DR questions auxquelles le MJ répond sincèrement selon les habitants |
 | **Rester aux Aguets** | Perception Intermédiaire (+0) | Succès → groupe non surpris pendant cette Étape |
 | **Établir des Cartes** | Test étendu : Métier (Cartographe) **ou** Art (Dessin) — DR requis = 2 × nombre d'Étapes | Carte terminée → Savoir/Orientation lors d'un voyage futur Accessible (+20) au lieu de (+0) |
@@ -1042,24 +1042,24 @@ Les Activités de voyage durent toute une Étape de voyage et restent **fatigant
 | **Récupérer** | — (automatique si aucun État *Exténué* pendant l'Étape) | Cette Étape compte comme « repos » pour la guérison des Blessures |
 | **Monter Un Camp** | Survie en extérieur **ou** Guérison Intermédiaire (+0) | Le joueur répartit les DR entre le retrait d'un *Exténué* et les soins. Voir [Activités de Voyage](deplacement.md#activités-de-voyage-1-par-étape) pour le calcul du soin (LDB 09 l.260). |
 
-Note sur les Revenus en voyage : l'Activité *Revenus* (LDB 23) n'est **pas adaptée** pour la plupart des Carrières en voyage — sauf juges/huissiers itinérants, chasseurs, éclaireurs, cochers (EDOC 8 l.167).
+Note sur les Revenus en voyage : l'Activité *Revenus* (LDB 23) n'est **pas adaptée** pour la plupart des Carrières en voyage — sauf juges/huissiers itinérants, chasseurs, éclaireurs, cochers (EDOC 053 l.41).
 
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesactivites-de-voyage-edoc-5)
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesactivites-de-voyage-edoc-053)
 
 ---
 
 ## Nouvelle Activité : Convalescence — ADE II Annexe I
 
-**Source :** ADE II 09 l.32-33.
+**Source :** ADE II 34 l.10-11.
 
 ### Règle
 
 #### Gagner ou perdre un Trait › Convalescence
 
-**Une Activité entre deux aventures**, dans un hospice, un temple ou un monastère. Fais un Test de Calme Très Difficile (−30), plus facile si les soins sont bons. (ADE II 9 l.29, ADE II 9 l.33)
+**Une Activité entre deux aventures**, dans un hospice, un temple ou un monastère. Fais un Test de Calme Très Difficile (−30), plus facile si les soins sont bons. (ADE II 34 l.7, ADE II 34 l.11)
 
-- **Réussi** : retire un Trait Psychologique de ton choix. (ADE II 9 l.33)
-- **Raté** : à ta prochaine aventure, tu peux inverser un Test de Calme fait pour résister à ce Trait. (ADE II 9 l.33)
+- **Réussi** : retire un Trait Psychologique de ton choix. (ADE II 34 l.11)
+- **Raté** : à ta prochaine aventure, tu peux inverser un Test de Calme fait pour résister à ce Trait. (ADE II 34 l.11)
 
 ### Preuves
 
@@ -1074,16 +1074,16 @@ Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : su
 
 ---
 
-## Identifier un artefact magique — ADE II 04
+## Identifier un artefact magique — ADE II 21
 
-**Source :** ADE II 04 l.39-52.
+**Source :** ADE II 21 l.39-52.
 
 ### Règle
 
 #### Trouver un objet magique › L'identifier
 
-- **Avec le Talent *Détection d'artefact*** : touche l'objet et fais un Test d'Intuition. (ADE II 04 l.41)
-- **Sinon** : une semaine par essai, en général dans un laboratoire ou une bonne bibliothèque, et un Test de Savoir (Magie) Intermédiaire (+0). (ADE II 04 l.41)
+- **Avec le Talent *Détection d'artefact*** : touche l'objet et fais un Test d'Intuition. (ADE II 21 l.41)
+- **Sinon** : une semaine par essai, en général dans un laboratoire ou une bonne bibliothèque, et un Test de Savoir (Magie) Intermédiaire (+0). (ADE II 21 l.41)
 
 | DR | Ce que tu apprends |
 |---|---|
@@ -1096,28 +1096,28 @@ Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : su
 | −4 à −5 | Pareil, et tu lui crois une Particularité qu'il n'a pas |
 | −6 ou moins | Pareil, et tu lui en crois deux ou plus |
 
-(ADE II 04 l.43-52)
+(ADE II 21 l.43-52)
 
 ### Preuves
 
-> « Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant. » — `ADE II 04 l.41`
+> « Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant. » — `ADE II 21 l.41`
 
-Table des résultats (`ADE II 04 l.43-52`) :
+Table des résultats (`ADE II 21 l.43-52`) :
 
 | DR | Résultat | Conséquences | Réf |
 |---|---|---|---|
-| +6 ou plus | Succès Stupéfiant | « Le Personnage est capable d'identifier parfaitement l'objet et de découvrir toutes ses Particularités. » | `ADE II 04 l.45` |
-| +4 à +5 | Succès Impressionnant | « Le Personnage est capable d'identifier l'objet et sait s'il a des Particularités. Cependant, le MJ peut choisir de ne pas divulguer les détails d'une Particularité. » | `ADE II 04 l.46` |
-| +2 à +3 | Succès | « Le Personnage est capable d'identifier l'objet. Même s'il a conscience des Particularités visibles, il ne voit pas celles qui sont cachées. » | `ADE II 04 l.47` |
-| 0 à +1 | Succès Minime | « Le Personnage est capable d'identifier l'objet et découvre une Particularité cachée. » | `ADE II 04 l.48` |
-| 0 à -1 | Échec Minime | « Le Personnage est incapable d'identifier l'objet, mais a conscience de son échec. Il ne se trompe pas sur la nature de l'artefact. Il reconnaît les Particularités évidentes. » | `ADE II 04 l.49` |
-| -2 à -3 | Échec | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes. » | `ADE II 04 l.50` |
-| -4 à -5 | Échec Impressionnant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes, mais soupçonne également que l'objet possède une Particularité qu'il n'a pas réellement. » | `ADE II 04 l.51` |
-| -6 ou moins | Échec Stupéfiant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il a conscience des Particularités évidentes, mais soupçonne également que l'objet possède au moins deux Particularités qu'il n'a pas réellement. » | `ADE II 04 l.52` |
+| +6 ou plus | Succès Stupéfiant | « Le Personnage est capable d'identifier parfaitement l'objet et de découvrir toutes ses Particularités. » | `ADE II 21 l.45` |
+| +4 à +5 | Succès Impressionnant | « Le Personnage est capable d'identifier l'objet et sait s'il a des Particularités. Cependant, le MJ peut choisir de ne pas divulguer les détails d'une Particularité. » | `ADE II 21 l.46` |
+| +2 à +3 | Succès | « Le Personnage est capable d'identifier l'objet. Même s'il a conscience des Particularités visibles, il ne voit pas celles qui sont cachées. » | `ADE II 21 l.47` |
+| 0 à +1 | Succès Minime | « Le Personnage est capable d'identifier l'objet et découvre une Particularité cachée. » | `ADE II 21 l.48` |
+| 0 à -1 | Échec Minime | « Le Personnage est incapable d'identifier l'objet, mais a conscience de son échec. Il ne se trompe pas sur la nature de l'artefact. Il reconnaît les Particularités évidentes. » | `ADE II 21 l.49` |
+| -2 à -3 | Échec | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes. » | `ADE II 21 l.50` |
+| -4 à -5 | Échec Impressionnant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes, mais soupçonne également que l'objet possède une Particularité qu'il n'a pas réellement. » | `ADE II 21 l.51` |
+| -6 ou moins | Échec Stupéfiant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il a conscience des Particularités évidentes, mais soupçonne également que l'objet possède au moins deux Particularités qu'il n'a pas réellement. » | `ADE II 21 l.52` |
 
 **Voir aussi** : [Tester des objets magiques (ACE)](#tester-des-objets-magiques-ace), [Détection d'artefact](talents.md).
 
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesidentifier-un-artefact-magique-ade-ii-04)
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesidentifier-un-artefact-magique-ade-ii-21)
 
 ---
 
@@ -1125,10 +1125,10 @@ Table des résultats (`ADE II 04 l.43-52`) :
 
 | Règle | Source | Flag / Note |
 |-------|--------|-------------|
-| Tout le chapitre est optionnel | LDB 22 l.4 | flag `interlude-actif` (`policy.ts`) |
-| Prestige Elfique / Devoir elfique | LDB 23 l.54-56 | flag `interlude-devoir-elfique` (`policy.ts`) |
-| Revenus : restriction Investir aux Statuts Or/Argent | LDB 23 l.168 | Non vérifiée côté code (arbitrage jeu-sans-MJ) |
-| Activités LDB 23 pendant un voyage | EDOC 8 l.135 | À discrétion du MJ |
+| Tout le chapitre est optionnel | LDB 22 l.5 | flag `interlude-actif` (`policy.ts`) |
+| Prestige Elfique / Devoir elfique | LDB 23 l.52-54 | flag `interlude-devoir-elfique` (`policy.ts`) |
+| Revenus : restriction Investir aux Statuts Or/Argent | LDB 23 l.166 | Non vérifiée côté code (arbitrage jeu-sans-MJ) |
+| Activités LDB 23 pendant un voyage | EDOC 053 l.9 | À discrétion du MJ |
 
 ---
 
@@ -1148,41 +1148,41 @@ Table des résultats (`ADE II 04 l.43-52`) :
 
 <!-- MDG-INTEGRATION -->
 
-## Activités en mer — MDG 15
+## Activités en mer — MDG 80
 
-**Source :** MDG 15 l.17, MDG 15 l.265-271.
+**Source :** MDG 78 l.17, MDG 80 l.3-9.
 
 Cadre spécifique aux **longs voyages maritimes** : les Activités s'intercalent dans la boucle de voyage (vitesse du navire, Humeur de Manann, événements de bord tous les 1d10 jours) au rythme d'**une Activité par semaine complète passée à bord**.
 
-> « Pour chaque semaine complète de voyage, une Activité à bord peut être entreprise. » — `MDG 15 l.17`
+> « Pour chaque semaine complète de voyage, une Activité à bord peut être entreprise. » — `MDG 78 l.17`
 
 Le détail : chaque Personnage dispose d'**une Activité par semaine de 8 jours** de voyage. Ces Activités, parce qu'elles se déroulent en mer, **échappent aux règles d'interlude habituelles** *Argent à gaspiller*, *Avec le pouvoir*… et *Amélioration elfique*.
 
-> « Pour chaque semaine (8 jours) de voyage en mer, chaque Personnage a l'occasion d'effectuer une Activité. Comme elles ont lieu sur les flots, ces Activités ne sont pas soumises aux règles *Argent à gaspiller*, *Avec le pouvoir*… et *Amélioration elfique* (voir page de **WFJDR**, page 195). » — `MDG 15 l.267`
+> « Pour chaque semaine (8 jours) de voyage en mer, chaque Personnage a l'occasion d'effectuer une Activité. Comme elles ont lieu sur les flots, ces Activités ne sont pas soumises aux règles *Argent à gaspiller*, *Avec le pouvoir*… et *Amélioration elfique* (voir page de **WFJDR**, page 195). » — `MDG 80 l.5`
 
 **Activités LDB/AA réalisables à bord** (sous réserve d'installations et d'instructeurs adaptés) : *Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension*, plus toutes les Activités d'entraînement du supplément *Aux Armes !*.
 
-> « Les Activités suivantes peuvent être entreprises, à condition que des installations et des instructeurs adaptés soient disponibles : *Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension* et toutes les Activités impliquant un entraînement du supplément **Aux Armes !**. » — `MDG 15 l.269`
+> « Les Activités suivantes peuvent être entreprises, à condition que des installations et des instructeurs adaptés soient disponibles : *Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension* et toutes les Activités impliquant un entraînement du supplément **Aux Armes !**. » — `MDG 80 l.7`
 
 **Cas particulier — *Semer la dissension* à bord** : une Activité *Semer la dissension* réussie et **dirigée contre les officiers du navire** coûte **2d10 de Moral** à l'équipage.
 
-> « Une Activité *Semer la dissension* réussie cause une perte de 2d10 de Moral si elle est dirigée contre les officiers du navire. » — `MDG 15 l.271`
+> « Une Activité *Semer la dissension* réussie cause une perte de 2d10 de Moral si elle est dirigée contre les officiers du navire. » — `MDG 80 l.9`
 
 À ces Activités importées s'ajoutent **quatre Activités propres à la mer** (ci-dessous) : *Commerce d'opportunité*, *Cartographie*, *Entraînement d'équipage* et *Entretien du navire*.
 
 **Voir aussi** : [Activités Répandues (LDB 23)](#activités-répandues-ldb-23) (Apprentissage particulier, Artisanat, Entraînement, Invention !), [Activités de Classe (LDB 23)](#activités-de-classe-ldb-23) (Recherche de savoir, Semer la dissension, Entraînement au combat), [Activités de Guerrier — AA Annexe II](#activités-de-guerrier--aa-annexe-ii), [Commerce d'opportunité (en mer)](#commerce-dopportunité-en-mer), [Cartographie (Activité en mer)](#cartographie-activité-en-mer), [Entraînement d'équipage](#entraînement-déquipage), [Entretien du navire](#entretien-du-navire).
 
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesactivites-en-mer-mdg-15)
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesactivites-en-mer-mdg-80)
 
 ---
 
 ## Commerce d'opportunité (en mer)
 
-**Source :** MDG 15 l.273-285.
+**Source :** MDG 80 l.11-23.
 
 Activité de spéculation rapide lors d'une escale appropriée. Le Personnage **investit jusqu'à l'équivalent en couronnes d'or de la valeur d'Encombrement disponible et non surchargé** de son navire, puis résout un **Test étendu de Marchandage Complexe (−10) nécessitant 10 DR, en au maximum trois tentatives**.
 
-> « Vous pouvez investir jusqu'à l'équivalent de la valeur totale d'Encombrement disponible et non surchargé de votre bateau en couronnes d'or. Effectuez un Test étendu de **Marchandage Complexe (–10)** nécessitant 10 DR et autorisant jusqu'à trois tentatives. » — `MDG 15 l.275`
+> « Vous pouvez investir jusqu'à l'équivalent de la valeur totale d'Encombrement disponible et non surchargé de votre bateau en couronnes d'or. Effectuez un Test étendu de **Marchandage Complexe (–10)** nécessitant 10 DR et autorisant jusqu'à trois tentatives. » — `MDG 80 l.13`
 
 | Résultat du Test étendu | Conséquences |
 |-------------------------|--------------|
@@ -1191,9 +1191,9 @@ Activité de spéculation rapide lors d'une escale appropriée. Le Personnage **
 | **Succès** | Vous récupérez toutes les couronnes d'or investies **+10 %**. |
 | **Succès de 6 DR** | Vous récupérez toutes les couronnes d'or investies **+20 %**. |
 
-*Exemple verbatim* : « vous disposez de 200 points d'Encombrement disponibles sur votre bateau, donc vous investissez 200 couronnes d'or, puis vous effectuez vos 3 tentatives et vous réussissez. Vous gagnez 220 couronnes d'or. » (`MDG 15 l.285`)
+*Exemple verbatim* : « vous disposez de 200 points d'Encombrement disponibles sur votre bateau, donc vous investissez 200 couronnes d'or, puis vous effectuez vos 3 tentatives et vous réussissez. Vous gagnez 220 couronnes d'or. » (`MDG 80 l.23`)
 
-**Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [`economie.md`](economie.md) (Marchandage, couronnes d'or, Encombrement).
+**Voir aussi** : [Activités en mer — MDG 80](#activités-en-mer--mdg-80), [`economie.md`](economie.md) (Marchandage, couronnes d'or, Encombrement).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitescommerce-d-opportunite-en-mer)
 
@@ -1201,20 +1201,20 @@ Activité de spéculation rapide lors d'une escale appropriée. Le Personnage **
 
 ## Cartographie (Activité en mer)
 
-**Source :** MDG 15 l.287-291.
+**Source :** MDG 80 l.25-29.
 
 Dessiner une carte revendable et utile à l'orientation. **Test de Métier (Cartographe) Complexe (−10)** en désignant **deux ports**. En cas de succès, la carte vaut en CO le **nombre de DR obtenus** et accorde **+2 DR aux Tests d'Orientation** lorsqu'on voyage entre les deux ports désignés.
 
-> « Effectuez un Test de **Métier (Cartographe) Complexe (–10)** et désignez deux ports. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation. » — `MDG 15 l.289`
+> « Effectuez un Test de **Métier (Cartographe) Complexe (–10)** et désignez deux ports. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation. » — `MDG 80 l.27`
 
 Lecture maison, révisable : les « deux ports désignés » sont ceux du voyage en cours. La carte a pour sujet la route
 maritime de ce voyage, et ses +2 DR ne valent que sur elle.
 
 **Option Planque** : pendant la confection de la carte, on peut tenter **gratuitement** l'Activité *Opérations bancaires : Planque* pour cacher un butin à un endroit indiqué sur la carte. Le trésor est sûr tant qu'on conserve la carte, mais si elle tombe en de mauvaises mains, le butin est **découvert sur un 50 ou moins** (au lieu du 10 ou moins habituel) au lancer d'1d100.
 
-> « si quelqu'un met la main dessus, il est découvert sur un 50 ou moins plutôt que le 10 ou moins habituel sur le lancer d'1d100. » — `MDG 15 l.291`
+> « si quelqu'un met la main dessus, il est découvert sur un 50 ou moins plutôt que le 10 ou moins habituel sur le lancer d'1d100. » — `MDG 80 l.29`
 
-**Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [Opérations Bancaires](#opérations-bancaires) (Planque, découverte sur 10 ou moins), [Activités de Voyage — EDOC 5](#activités-de-voyage--edoc-5) (Établir des Cartes — équivalent terrestre).
+**Voir aussi** : [Activités en mer — MDG 80](#activités-en-mer--mdg-80), [Opérations Bancaires](#opérations-bancaires) (Planque, découverte sur 10 ou moins), [Activités de Voyage — EDOC 053](#activités-de-voyage--edoc-053) (Établir des Cartes — équivalent terrestre).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitescartographie-activite-en-mer)
 
@@ -1222,17 +1222,17 @@ maritime de ce voyage, et ses +2 DR ne valent que sur elle.
 
 ## Entraînement d'équipage
 
-**Source :** MDG 15 l.293-299.
+**Source :** MDG 80 l.31-37.
 
 Former l'équipage (PNJ) dans une **Compétence utile à la gestion du bateau**. **Test de Commandement Difficile (−20)** suivi d'un **Test Difficile (−20) dans la Compétence à enseigner**. En cas de succès, le score de l'équipage dans cette Compétence augmente du **nombre de DR obtenus au Test de Commandement** ; coût : **2 pistoles d'argent par membre entraîné** (frais et grog). Le score enseigné **ne peut dépasser les propres Augmentations** de l'instructeur, et **seuls les PNJ** profitent de l'Activité.
 
-> « Effectuez un Test de **Commandement Difficile (–20)** suivi d'un Test **Difficile (–20)** dans la Compétence à entraîner. En cas de succès, augmentez le score de l'équipage dans la Compétence que vous lui avez apprise d'un nombre égal au nombre de DR obtenus sur le Test de Commandement et dépensez 2 pistoles d'argent en frais et en grog de félicitations par membre de l'équipage entraîné. » — `MDG 15 l.295`
+> « Effectuez un Test de **Commandement Difficile (–20)** suivi d'un Test **Difficile (–20)** dans la Compétence à entraîner. En cas de succès, augmentez le score de l'équipage dans la Compétence que vous lui avez apprise d'un nombre égal au nombre de DR obtenus sur le Test de Commandement et dépensez 2 pistoles d'argent en frais et en grog de félicitations par membre de l'équipage entraîné. » — `MDG 80 l.33`
 
-> « Vous ne pouvez pas augmenter un score de Compétence au-delà de vos propres Augmentations dans cette Compétence. Seuls les PNJ peuvent gagner des Augmentations grâce à cette Activité. » — `MDG 15 l.295`
+> « Vous ne pouvez pas augmenter un score de Compétence au-delà de vos propres Augmentations dans cette Compétence. Seuls les PNJ peuvent gagner des Augmentations grâce à cette Activité. » — `MDG 80 l.33`
 
-*Exemple verbatim* : « un Personnage possédant 9 Augmentations dans Projectiles (Poudre noire) pourrait servir d'instructeur à un équipage de 30 personnes. Il obtient 5 DR sur son Test de Commandement et réussit son Test de Projectiles (Poudre noire), ce qui fait grimper la Compétence Projectiles (Poudre noire) de l'équipage de 5 Augmentations et lui fait payer 60 pistoles d'argent. » (`MDG 15 l.297`)
+*Exemple verbatim* : « un Personnage possédant 9 Augmentations dans Projectiles (Poudre noire) pourrait servir d'instructeur à un équipage de 30 personnes. Il obtient 5 DR sur son Test de Commandement et réussit son Test de Projectiles (Poudre noire), ce qui fait grimper la Compétence Projectiles (Poudre noire) de l'équipage de 5 Augmentations et lui fait payer 60 pistoles d'argent. » (`MDG 80 l.35`)
 
-**Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [Entraînement](#entraînement) (Activité d'Augmentation LDB 23).
+**Voir aussi** : [Activités en mer — MDG 80](#activités-en-mer--mdg-80), [Entraînement](#entraînement) (Activité d'Augmentation LDB 23).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesentrainement-d-equipage)
 
@@ -1240,25 +1240,25 @@ Former l'équipage (PNJ) dans une **Compétence utile à la gestion du bateau**.
 
 ## Entretien du navire
 
-**Source :** MDG 15 l.301-305.
+**Source :** MDG 80 l.39-43.
 
-**Preuve d’implémentation :** MDG 15 l.303
+**Preuve d’implémentation :** MDG 80 l.41
 
 Réparer l'usure du vaisseau (planches pourries, voiles, coque incrustée). **De préférence au port** ; en mer, **pénalité supplémentaire de −20** ; un port doté de vastes installations de construction navale donne **+20**.
 
 **Usure générale** — **Test de Métier (Charpentier *ou* Constructeur de navires) Intermédiaire (+0)**. Succès → dépenser un Encombrement de **pièces détachées de navire égal à la Taille du navire** et retirer les effets de l'événement de bord *Usure*.
 
-> « effectuez un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Intermédiaire (+0)**. En cas de succès, vous dépensez un nombre de points d'Encombrement de pièces détachées de navire égal à la Taille de votre navire et vous retirez les effets de l'événement de bord Usure. » — `MDG 15 l.303`
+> « effectuez un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Intermédiaire (+0)**. En cas de succès, vous dépensez un nombre de points d'Encombrement de pièces détachées de navire égal à la Taille de votre navire et vous retirez les effets de l'événement de bord Usure. » — `MDG 80 l.41`
 
 **Réparer les Blessures du navire** : **2 points d'Encombrement de pièces détachées par tranche de 5 Blessures** restaurées.
 
-> « vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 15 l.305`
+> « vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 80 l.43`
 
 **Réparer une Blessure Critique** : **Test de Métier (Charpentier *ou* Constructeur de navires) Difficile (−20)**. Succès → dépenser un Encombrement de pièces détachées **et de bois égal à la Taille du navire** et retirer la Blessure Critique.
 
-> « Si votre navire a subi des Blessures Critiques, vous pouvez les réparer en effectuant un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Difficile (–20)**. » — `MDG 15 l.305`
+> « Si votre navire a subi des Blessures Critiques, vous pouvez les réparer en effectuant un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Difficile (–20)**. » — `MDG 80 l.43`
 
-**Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [Artisanat](#artisanat) (Métier, Test étendu).
+**Voir aussi** : [Activités en mer — MDG 80](#activités-en-mer--mdg-80), [Artisanat](#artisanat) (Métier, Test étendu).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesentretien-du-navire)
 
@@ -1268,11 +1268,11 @@ Réparer l'usure du vaisseau (planches pourries, voiles, coque incrustée). **De
 
 ## Activités à Altdorf — ACE Annexe I
 
-**Source :** ACE 12 l.3-7.
+**Source :** ACE 93 l.3-7.
 
 Annexe I de **Aldorf, la Couronne de l'Empire (ACE)** : cinq nouvelles Activités d'interlude, réservées à la capitale impériale. Gate géographique STRICT — contrairement aux Activités Répandues/de Classe (LDB 23), ces cinq-là ne sont proposables qu'au lieu Altdorf de la carte du monde.
 
-> « Elle offre donc aux Personnages tout le loisir de s'adonner à différentes activités entre deux aventures. Dans la section suivante se trouve une liste d'Activités potentielles pour les Personnages. Elles fonctionnent avec les règles de **WFJDR**, p. 195. » — `ACE 12 l.7`
+> « Elle offre donc aux Personnages tout le loisir de s'adonner à différentes activités entre deux aventures. Dans la section suivante se trouve une liste d'Activités potentielles pour les Personnages. Elles fonctionnent avec les règles de **WFJDR**, p. 195. » — `ACE 93 l.7`
 
 Les cinq Activités : *Pénitence*, *Entraînement avec une arme inhabituelle*, *Tester des objets magiques*, *Mécénat*, *Recherche universitaire* (détail dans les sous-sections ci-dessous).
 
@@ -1284,23 +1284,23 @@ Les cinq Activités : *Pénitence*, *Entraînement avec une arme inhabituelle*, 
 
 ## Pénitence (ACE)
 
-**Source :** ACE 12 l.9-15.
+**Source :** ACE 93 l.9-15.
 
 ### Règle
 
 #### Péché et Colère des dieux › Pénitence entre deux aventures
 
-**Pour perdre des Points de Péché**, après un pèlerinage. Test de Prière Accessible (+20) : (ACE 12 l.13, ACE 12 l.15)
+**Pour perdre des Points de Péché**, après un pèlerinage. Test de Prière Accessible (+20) : (ACE 93 l.13, ACE 93 l.15)
 
-- **Réussi** : 1 Point de Péché en moins, ou 2 à +4 DR ou plus. (ACE 12 l.15)
-- **Raté** : Exténué, le premier jour de la prochaine aventure. (ACE 12 l.15)
-- **Maladresse** : lance plutôt sur la table de la Colère des dieux. (ACE 12 l.15)
+- **Réussi** : 1 Point de Péché en moins, ou 2 à +4 DR ou plus. (ACE 93 l.15)
+- **Raté** : Exténué, le premier jour de la prochaine aventure. (ACE 93 l.15)
+- **Maladresse** : lance plutôt sur la table de la Colère des dieux. (ACE 93 l.15)
 
 ### Preuves
 
 Pèlerinage à Altdorf (ou parcours des chemins saints si déjà sur place) pour se défaire de Points de Péché accumulés.
 
-> « Après un pèlerinage adéquat, faites un Test de **Prière Accessible (+20)**. Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux. Si vous échouez ce Test, vous subissez 1 État *Exténué* le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle. Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (**WFJDR**, p. 218) à la place. » — `ACE 12 l.15`
+> « Après un pèlerinage adéquat, faites un Test de **Prière Accessible (+20)**. Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux. Si vous échouez ce Test, vous subissez 1 État *Exténué* le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle. Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (**WFJDR**, p. 218) à la place. » — `ACE 93 l.15`
 
 - Test **Prière Accessible (+20)**.
 - Succès (+4 DR ou mieux) → **−2** Points de Péché ; succès (0 à +3 DR) → **−1** Point de Péché.
@@ -1315,19 +1315,19 @@ Pèlerinage à Altdorf (ou parcours des chemins saints si déjà sur place) pour
 
 ## Entraînement avec une arme inhabituelle (ACE)
 
-**Source :** ACE 12 l.17-21.
+**Source :** ACE 93 l.17-21.
 
 ### Règle
 
 #### Se battre › Arme inhabituelle
 
-**Pour maîtriser une arme très particulière.** Test de Corps à corps ou de Projectiles Complexe (−10), selon l'arme. Raté, tu réessaieras après la prochaine aventure. (ACE 12 l.19, ACE 12 l.21)
+**Pour maîtriser une arme très particulière.** Test de Corps à corps ou de Projectiles Complexe (−10), selon l'arme. Raté, tu réessaieras après la prochaine aventure. (ACE 93 l.19, ACE 93 l.21)
 
 ### Preuves
 
 Maîtriser une arme trop singulière pour un usage immédiat (ex. l'arme de Harald l'Infâme) exige un entraînement dédié.
 
-> « Après ce difficile entraînement, faites un Test de **Corps à corps** ou de **Projectiles Complexe (−10)** selon la spécialisation de l'arme que vous tentez de maîtriser. Si le Test réussit, vous avez maîtrisé l'arme. Si vous échouez, le Personnage devra attendre le prochain moment de pause après une aventure pour recommencer. » — `ACE 12 l.21`
+> « Après ce difficile entraînement, faites un Test de **Corps à corps** ou de **Projectiles Complexe (−10)** selon la spécialisation de l'arme que vous tentez de maîtriser. Si le Test réussit, vous avez maîtrisé l'arme. Si vous échouez, le Personnage devra attendre le prochain moment de pause après une aventure pour recommencer. » — `ACE 93 l.21`
 
 - Test **Corps à corps** ou **Projectiles Complexe (−10)**, selon la catégorie de l'arme visée.
 - Succès → arme maîtrisée (lève le prérequis `requiresMastery`).
@@ -1339,13 +1339,13 @@ Maîtriser une arme trop singulière pour un usage immédiat (ex. l'arme de Hara
 
 ## Tester des objets magiques (ACE)
 
-**Source :** ACE 12 l.23-42.
+**Source :** ACE 93 l.23-42.
 
 ### Règle
 
 #### Trouver un objet magique › Comprendre comment il marche
 
-**Quand il lui faut un code, un geste ou une énigme** : Test de Recherche Complexe (−10). (ACE 12 l.27, ACE 12 l.29)
+**Quand il lui faut un code, un geste ou une énigme** : Test de Recherche Complexe (−10). (ACE 93 l.27, ACE 93 l.29)
 
 | DR | Ce que tu apprends |
 |---|---|
@@ -1354,15 +1354,15 @@ Maîtriser une arme trop singulière pour un usage immédiat (ex. l'arme de Hara
 | −0 à −3 | Rien d'utile |
 | −4 ou moins | Rien, et un Test contre une Exposition mineure à la Corruption |
 
-(ACE 12 l.33-42)
+(ACE 93 l.33-42)
 
 ### Preuves
 
 Étudier un artefact magique dont l'activation n'est pas évidente (code secret, geste, énigme), via la Compétence Recherche — risqué en cas d'échec sévère.
 
-> « Ce qu'ils apprennent dépend du résultat d'un Test de **Recherche Complexe (−10)**. » — `ACE 12 l.29`
+> « Ce qu'ils apprennent dépend du résultat d'un Test de **Recherche Complexe (−10)**. » — `ACE 93 l.29`
 
-Table des résultats (`ACE 12 l.31-42`) :
+Table des résultats (`ACE 93 l.31-42`) :
 
 | DR | Résultat | Information apprise |
 |---|---|---|
@@ -1379,13 +1379,13 @@ Table des résultats (`ACE 12 l.31-42`) :
 
 ## Mécénat (ACE)
 
-**Source :** ACE 12 l.45-49, ACE 12 l.57-65 (table).
+**Source :** ACE 93 l.45-49, ACE 93 l.57-65 (table).
 
 ### Règle
 
 #### Argent et réputation › Mécénat
 
-**Payer un auteur de théâtre**, au lieu de placer ton argent. Une Activité *Opérations bancaires* pour donner 5 CO ou plus, une autre pour les reprendre. Fais alors un Test d'Évaluation Intermédiaire (+0) : (ACE 12 l.49)
+**Payer un auteur de théâtre**, au lieu de placer ton argent. Une Activité *Opérations bancaires* pour donner 5 CO ou plus, une autre pour les reprendre. Fais alors un Test d'Évaluation Intermédiaire (+0) : (ACE 93 l.49)
 
 | DR | Ce que tu récupères | Et à la prochaine aventure |
 |---|---|---|
@@ -1396,15 +1396,15 @@ Table des résultats (`ACE 12 l.31-42`) :
 | −3 à −5 | Rien | Un noble offensé veut te provoquer en duel |
 | −6 ou moins | Rien | Un inspecteur du fisc ou un répurgateur te surveille |
 
-(ACE 12 l.57-65)
+(ACE 93 l.57-65)
 
 ### Preuves
 
 Variante d'Opération Bancaire (ch.23) pratiquée à Altdorf : sponsoriser un dramaturge prometteur plutôt qu'épargner.
 
-> « Comme pour n'importe quel investissement, vous devez réaliser deux Opérations : une première quand vous donnez votre argent (au moins 5 CO) et une seconde quand vous essayez de le récupérer. Quand vous tentez de récupérer votre investissement, faites un Test d'**Évaluation Intermédiaire (+0)** pour voir si vous avez été capable de trouver un auteur de talent, et consultez le tableau ci-contre pour déterminer le résultat. » — `ACE 12 l.49`
+> « Comme pour n'importe quel investissement, vous devez réaliser deux Opérations : une première quand vous donnez votre argent (au moins 5 CO) et une seconde quand vous essayez de le récupérer. Quand vous tentez de récupérer votre investissement, faites un Test d'**Évaluation Intermédiaire (+0)** pour voir si vous avez été capable de trouver un auteur de talent, et consultez le tableau ci-contre pour déterminer le résultat. » — `ACE 93 l.49`
 
-Table des résultats (`ACE 12 l.57-65`) :
+Table des résultats (`ACE 93 l.57-65`) :
 
 | DR | Résultat |
 |---|---|
@@ -1423,21 +1423,21 @@ Table des résultats (`ACE 12 l.57-65`) :
 
 ## Recherche universitaire (ACE)
 
-**Source :** ACE 12 l.51-55, ACE 12 l.67.
+**Source :** ACE 93 l.51-55, ACE 93 l.55.
 
 ### Règle
 
 #### Se renseigner et agir › Recherche universitaire
 
-**Au Collège de magie**, pour apprendre un sort moins cher. Test de Recherche Intermédiaire (+0) : chaque DR retire 100 PX à son prix, qui reste de 100 PX au moins. Achète-le tout de suite. Inutile tant que tu connais moins de sorts que ton Bonus d'Intelligence. (ACE 12 l.53, ACE 12 l.55, ACE 12 l.67)
+**Au Collège de magie**, pour apprendre un sort moins cher. Test de Recherche Intermédiaire (+0) : chaque DR retire 100 PX à son prix, qui reste de 100 PX au moins. Achète-le tout de suite. Inutile tant que tu connais moins de sorts que ton Bonus d'Intelligence. (ACE 93 l.53, ACE 93 l.55, ACE 93 l.55)
 
 ### Preuves
 
 Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf pour mémoriser un sort à moindre coût.
 
-> « Une fois au Collège, réalisez un Test de **Recherche Intermédiaire (+0)**. Chaque +DR vous permet de mémoriser un sort pour 100PX de moins que son prix normal (pour un minimum de 100PX). Pour bénéficier de cette réduction, vous devez acheter le sort immédiatement. » — `ACE 12 l.55`
+> « Une fois au Collège, réalisez un Test de **Recherche Intermédiaire (+0)**. Chaque +DR vous permet de mémoriser un sort pour 100PX de moins que son prix normal (pour un minimum de 100PX). Pour bénéficier de cette réduction, vous devez acheter le sort immédiatement. » — `ACE 93 l.55`
 
-> « inutile pour les nouveaux sorciers qui n'ont pas encore appris un nombre de sorts égal à leur Bonus d'Intelligence, mais les sorciers plus expérimentés bénéficient grandement de ces visites, qui leur permettent de rafraîchir leurs connaissances. » — `ACE 12 l.67`
+> « inutile pour les nouveaux sorciers qui n'ont pas encore appris un nombre de sorts égal à leur Bonus d'Intelligence, mais les sorciers plus expérimentés bénéficient grandement de ces visites, qui leur permettent de rafraîchir leurs connaissances. » — `ACE 93 l.55`
 
 - Test **Recherche Intermédiaire (+0)**.
 - Chaque +DR → −100 PX sur le prix du prochain sort mémorisé (plancher 100 PX).

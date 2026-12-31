@@ -1,4 +1,4 @@
-/** LDB 18 l.346 ; LDB 41 */
+/** LDB 18 l.344 ; LDB 41 */
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
@@ -42,7 +42,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => cat
   ],
   'trappings.json': [contenant('outre-de-test'), contenant('seau-de-test')],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée d’un Round (secondes)', ref: 'LDB 13 l.13',
+    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée d’un Round (secondes)', citation: 'LDB 13 l.13',
     group: 'Combat', kind: 'param', default: 10, min: 1, max: 60,
   }],
   regles,
@@ -61,7 +61,7 @@ function mk(over: Partial<Combatant> = {}): Combatant {
   }) as unknown as Combatant;
 }
 
-describe('suffocationTick — Noyade et Suffocation (LDB 18 l.346)', () => {
+describe('suffocationTick — Noyade et Suffocation (LDB 18 l.344)', () => {
   it('perd 1 PB par Round de suffocation', () => {
     const c = mk();
     suffocationTick(c, cat);
@@ -83,7 +83,7 @@ describe('suffocationTick — Noyade et Suffocation (LDB 18 l.346)', () => {
     suffocationTick(c, cat); // 0 → mort
     expect(inDeathCondition(c, cat)).toBe(true);
   });
-  it('BE 0 : la mort suit l’Inconscient sans Round de grâce (LDB 18 l.346, #1817)', () => {
+  it('BE 0 : la mort suit l’Inconscient sans Round de grâce (LDB 18 l.344, #1817)', () => {
     const c = mk(blessuresSurLeProfil({ wounds: blessuresDeBase(12, 1), characteristics: { ...mk().characteristics, endurance: 9 } }));
     suffocationTick(c, cat);
     expect(hasCondition(c, 'inconscient', cat)).toBe(true);
@@ -116,7 +116,7 @@ describe('suffocationTick — Noyade et Suffocation (LDB 18 l.346)', () => {
   });
 });
 
-describe('la suffocation se dit par ses faits de privation d’air, et sa perte par le fait de Blessures sous sa source (LDB 18 l.344-346 ; #6952)', () => {
+describe('la suffocation se dit par ses faits de privation d’air, et sa perte par le fait de Blessures sous sa source (LDB 18 l.342-344 ; #6952)', () => {
   it('Round de 10 s, 20 s de souffle, 3 PB : le souffle qui reste, l’air qui manque, puis la perte', () => {
     const c = mk({ wounds: blessuresDeBase(12, 3), breathHoldSeconds: 20 });
     const H = { cible: c.id, camp: 'groupe' } as const;
@@ -129,7 +129,7 @@ describe('la suffocation se dit par ses faits de privation d’air, et sa perte 
   });
 });
 
-describe('Rétention de souffle (LDB 18 l.346) : BE×10 s avant suffocation si préparé', () => {
+describe('Rétention de souffle (LDB 18 l.344) : BE×10 s avant suffocation si préparé', () => {
   it('BE×10 secondes de souffle (BE 3 → 30 s)', () => {
     expect(breathHoldSeconds(mk(), cat)).toBe(30);
   });
@@ -166,7 +166,7 @@ describe('Rétention de souffle (LDB 18 l.346) : BE×10 s avant suffocation si p
   });
 });
 
-describe('Créature marine hors de l’eau — pont offTerrain→suffocation (MDG 16 l.19, #477)', () => {
+describe('Créature marine hors de l’eau — pont offTerrain→suffocation (MDG 82 l.19, #477)', () => {
   const marine = (over: Partial<Combatant> = {}): Combatant => mk(blessuresSurLeProfil({
     camp: 'ennemis',
     traits: [{ id: 'trait-amphibie-de-test' }],

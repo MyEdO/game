@@ -155,7 +155,7 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     expect(banc.getState().battle!.combatants.find((c) => c.id === heroId)!.criticalWounds ?? 0).toBe(attendu);
   });
 
-  it('fin de Round : la perte de l’Engagé et l’Avantage qu’elle emporte vont au journal de combat (LDB 85 l.253 ; LDB 14 l.219)', () => {
+  it('fin de Round : la perte de l’Engagé et l’Avantage qu’elle emporte vont au journal de combat (LDB 85 l.253 ; LDB 14 l.217)', () => {
     const { scene, nueeId } = nueeScene();
     const { battle, heroId } = startNuee(scene);
     const hero = battle.combatants.find((c) => c.id === heroId)!;

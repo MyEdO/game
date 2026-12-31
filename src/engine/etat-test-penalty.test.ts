@@ -250,16 +250,16 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
   });
 });
 
-describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
+describe('pools distincts, sommés entre eux (LDB 14 l.93)', () => {
   const effet = (id: string, kind: 'sort' | 'objet', testMod: number) => ({ label: id, bonus: 0, duration: { scale: 'rounds', left: 3 }, source: { kind, id }, testMod });
-  it('testMod global de Sorts : la pire pénalité seule (LDB 46 l.119)', () => {
+  it('testMod global de Sorts : la pire pénalité seule (LDB 46 l.122)', () => {
     const c = mk(); c.activeEffects = [effet('s1', 'sort', -10), effet('s2', 'sort', -20)] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-20);
     expect(testStatePenalty(c, { id: 'charme' }, {}, cat)).toBe(-20);
   });
-  it('l’aura d’un Sort s’ajoute à celle d’un Trait, et entre dans le pool des Sorts (LDB 46 l.119 ; LDB 85 l.262)', () => {
+  it('l’aura d’un Sort s’ajoute à celle d’un Trait, et entre dans le pool des Sorts (LDB 46 l.122 ; LDB 85 l.262)', () => {
     const c = mk();
-    const auraDe = (category: string, id: string) => ({ op: { op: 'testMod', amount: -20 }, src: { category, id } });
+    const auraDe = (category: string, id: string) => ({ op: { op: 'testMod', amount: -20 }, label: id, src: { category, id } });
     c.passifsProjetes = [auraDe('traits', 'perturbant'), auraDe('spells', 's1')] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-40);
     c.activeEffects = [effet('s2', 'sort', -10)] as never;

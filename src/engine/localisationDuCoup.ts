@@ -9,7 +9,7 @@ import { MAINS, type BodyShape, type Combatant } from './types';
 const tablesDuCorps = (cat: Catalogue) => garanti(cat['localisation.json'], 'localisation', 'table de localisation');
 
 /** La forme dont un corps de forme `shape` lit la table : la sienne si elle en a une, ouverte par sa règle optionnelle, sinon celle
- *  de l'humanoïde. LDB 76 l.15-29 ; AA 09 l.92-106 */
+ *  de l'humanoïde. LDB 76 l.15-29 ; AA 68 l.29-43 */
 export function formeDeLocalisation(shape: BodyShape, cat: Catalogue): BodyShape {
   const { shapes, formesOptionnelles } = tablesDuCorps(cat);
   const regle = formesOptionnelles?.[shape];
@@ -25,7 +25,7 @@ export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoi
 }
 
 /** La Localisation de `cible` qu'atteint un coup dont le jet inversé est `reversed` : celle de sa forme, ou celle vers laquelle une
- *  de ses capacités détourne la première moitié de cette plage (op `coupsDetournes`). EDOC 12 l.109 */
+ *  de ses capacités détourne la première moitié de cette plage (op `coupsDetournes`). EDOC 084 l.58 */
 export function localisationTouchee(reversed: number, cible: Combatant, cat: Catalogue): HitLocation {
   const rangee = rangeeTouchee(reversed, cible.bodyShape, cat);
   const detour = opsDuPorteur(cible, 'coupsDetournes', cat).find((o) => o.de === rangee.localisation);

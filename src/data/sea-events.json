@@ -10,7 +10,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.128, « Longs voyages » — ÉVÉNEMENTS EN MER, événement tous les 1d10 jours + événement de port sous 2d10 heures (l.89)"
+      "note": "MDG 79 l.50, « Longs voyages » — ÉVÉNEMENTS EN MER, événement tous les 1d10 jours + événement de port sous 2d10 heures (l.11)"
     }
   },
   "boardEvents": {
@@ -26,7 +26,7 @@
         "label": "Triton !",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -113,7 +113,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -123,7 +123,7 @@
         "label": "Maelstrom",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -153,7 +153,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -163,7 +163,7 @@
         "label": "Puissant monstre marin",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -252,7 +252,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         },
         "maison": "La créature repoussée compte comme vaincue, chacune est repoussée seule, aucun Test de Surprise (consigne utilisateur 2026-11-07)."
       },
@@ -263,7 +263,7 @@
         "label": "Ouragan",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -313,7 +313,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -323,7 +323,7 @@
         "label": "Puissant vortex",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -353,7 +353,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -363,7 +363,7 @@
         "label": "Némésis",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -378,7 +378,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         },
         "maison": "La némésis est le personnage d'une campagne, et aucune campagne du jeu n'en authore : l'événement se raconte sans mécanique."
       },
@@ -389,7 +389,7 @@
         "label": "Langskip skaeling",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -423,7 +423,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -433,7 +433,7 @@
         "label": "Bateau endommagé",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -462,7 +462,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -472,7 +472,7 @@
         "label": "Culte de la personnalité",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -555,7 +555,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -565,7 +565,7 @@
         "label": "Infestation de rats géants",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -701,7 +701,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -711,7 +711,7 @@
         "label": "Monstre marin",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -805,7 +805,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         },
         "maison": "La créature repoussée compte comme vaincue, chacune est repoussée seule, aucun Test de Surprise (consigne utilisateur 2026-11-07)."
       },
@@ -816,7 +816,7 @@
         "label": "Pénurie de nourriture",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -844,7 +844,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -854,7 +854,7 @@
         "label": "Cogue pirate",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -921,7 +921,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -931,7 +931,7 @@
         "label": "Infestation de rats",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1037,7 +1037,7 @@
                               {
                                 "id": "taille",
                                 "arg": "tresPetite",
-                                "maison": "rat ordinaire entre souris (Minuscule) et chat (Très petite), plus petit que le rat géant (Petite), LDB 85 l.348-351 ; MDG 15 ne donne pas la Taille"
+                                "maison": "rat ordinaire entre souris (Minuscule) et chat (Très petite), plus petit que le rat géant (Petite), LDB 85 l.348-351 ; MDG 78-81 ne donne pas la Taille"
                               }
                             ]
                           }
@@ -1059,7 +1059,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -1069,7 +1069,7 @@
         "label": "Figure de proue prophétique",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1106,7 +1106,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -1116,7 +1116,7 @@
         "label": "Collision soudaine",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1146,7 +1146,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -1156,7 +1156,7 @@
         "label": "Infestation de crabes boxeurs",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1186,7 +1186,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -1196,7 +1196,7 @@
         "label": "Calme plat",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1234,7 +1234,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -1244,7 +1244,7 @@
         "label": "Vaisseau fantôme (littéralement)",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1311,7 +1311,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 131,
-          "note": "MDG 15 l.131-153, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+          "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
         }
       },
       {
@@ -1321,7 +1321,7 @@
         "label": "Vaisseau de pestiférés",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1437,9 +1437,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         },
-        "maison": "Une caisse = 1 Enc (MDG 12 l.37 ne la chiffre pas) ; monter à bord : « non » par défaut ; le butin s'embarque sans volontaire (consigne utilisateur 2026-11-07)."
+        "maison": "Une caisse = 1 Enc (MDG 54 l.37 ne la chiffre pas) ; monter à bord : « non » par défaut ; le butin s'embarque sans volontaire (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 28,
@@ -1448,7 +1448,7 @@
         "label": "Vents inhabituels",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1482,7 +1482,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -1492,7 +1492,7 @@
         "label": "Présage divin",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1611,7 +1611,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -1621,7 +1621,7 @@
         "label": "Bruine",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1662,7 +1662,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -1672,7 +1672,7 @@
         "label": "Usure",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1708,7 +1708,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -1718,7 +1718,7 @@
         "label": "Navigation ordinaire",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1733,7 +1733,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -1743,7 +1743,7 @@
         "label": "Message dans une bouteille",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1791,9 +1791,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         },
-        "maison": "Le naufragé sert dès son sauvetage, MDG 15 l.160 ne chiffrant pas son rétablissement ; au terme de l'an sans paie, il rejoint l'équipage pour une paie normale, déduit de MDG 15 l.164. Marin → vigie (profil « Marin », MDG 14 l.316). #2853"
+        "maison": "Le naufragé sert dès son sauvetage, MDG 79 l.81 ne chiffrant pas son rétablissement ; au terme de l'an sans paie, il rejoint l'équipage pour une paie normale, déduit de MDG 79 l.85. Marin → vigie (profil « Marin », MDG 77 l.33). #2853"
       },
       {
         "min": 85,
@@ -1802,7 +1802,7 @@
         "label": "Autres voyageurs",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1868,9 +1868,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         },
-        "maison": "MDG 15 l.161 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.257), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.171), car un péril se heurte PENDANT un événement de bord ; aucun étal ne s'ouvre en mer, le livre ne disant ni ce qui se vend ni à quel prix, et la menace n'est pas jouée (consigne utilisateur 2026-11-07)."
+        "maison": "MDG 79 l.82 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.177), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.92), car un péril se heurte PENDANT un événement de bord ; aucun étal ne s'ouvre en mer, le livre ne disant ni ce qui se vend ni à quel prix, et la menace n'est pas jouée (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 89,
@@ -1879,7 +1879,7 @@
         "label": "Débris marins",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1926,7 +1926,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -1936,7 +1936,7 @@
         "label": "Rafale de Ghyran",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -1988,7 +1988,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -1998,7 +1998,7 @@
         "label": "Canot de sauvetage",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2125,9 +2125,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         },
-        "maison": "Chaque rescapé entre à un rôle dont le profil est le sien (MDG 14 l.316, l.342, l.355, l.368) : Nautonier → cuisinier, Médecin de bord → chirurgien ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; le chat est narratif (consigne utilisateur 2026-11-07)."
+        "maison": "Chaque rescapé entre à un rôle dont le profil est le sien (MDG 77 l.33, l.59, l.72, l.85) : Nautonier → cuisinier, Médecin de bord → chirurgien ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; le chat est narratif (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 103,
@@ -2136,7 +2136,7 @@
         "label": "Beau temps",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2174,7 +2174,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -2184,7 +2184,7 @@
         "label": "Bonne humeur",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2221,7 +2221,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -2231,7 +2231,7 @@
         "label": "Île inconnue",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2316,9 +2316,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         },
-        "maison": "MDG 15 l.167 ne chiffre ni l'eau, ni les vivres, ni les dangers : 2d10 tonneaux (l.154), 1d10 jours de vivres (l.174), les bas-fonds heurtés sur 1-2 au d10 (consigne utilisateur 2026-11-07)."
+        "maison": "MDG 79 l.88 ne chiffre ni l'eau, ni les vivres, ni les dangers : 2d10 tonneaux (l.75), 1d10 jours de vivres (l.95), les bas-fonds heurtés sur 1-2 au d10 (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 121,
@@ -2327,7 +2327,7 @@
         "label": "Vaisseau fantôme (figurativement)",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2374,7 +2374,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -2384,7 +2384,7 @@
         "label": "Ciel dégagé",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2425,7 +2425,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -2435,7 +2435,7 @@
         "label": "Vents favorables",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2464,9 +2464,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         },
-        "maison": "MDG 15 ne borne pas la durée : jusqu'au prochain événement de bord (consigne utilisateur 2026-11-07)."
+        "maison": "MDG 79 ne borne pas la durée : jusqu'au prochain événement de bord (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 135,
@@ -2475,7 +2475,7 @@
         "label": "Marsouin amical",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2514,9 +2514,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         },
-        "maison": "Les périls écartés sont Rocher et Bas-fonds (MDG 13 l.491-497), Collision soudaine comprise, pendant 1d10 jours (consigne utilisateur 2026-11-07)."
+        "maison": "Les périls écartés sont Rocher et Bas-fonds (MDG 67 l.29-35), Collision soudaine comprise, pendant 1d10 jours (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 141,
@@ -2525,7 +2525,7 @@
         "label": "Présage divin",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2609,7 +2609,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -2619,7 +2619,7 @@
         "label": "Chance du navigateur",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2659,7 +2659,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       },
       {
@@ -2669,7 +2669,7 @@
         "label": "Manne de Manann",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2718,7 +2718,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
-          "note": "MDG 15 l.154-174, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
         }
       }
     ]
@@ -2736,7 +2736,7 @@
         "label": "Embrigadement",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -2945,7 +2945,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -2955,7 +2955,7 @@
         "label": "Prêtre de Manann",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3038,7 +3038,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -3048,7 +3048,7 @@
         "label": "Contrôle à quai",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3181,9 +3181,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
-        "maison": "Toute la cargaison est déclarée, aucune règle ne disant comment la cacher (l.247) ; les droits de 10 % s'arrondissent à l'inférieur (consigne utilisateur 2026-11-07)."
+        "maison": "Toute la cargaison est déclarée, aucune règle ne disant comment la cacher (MDG 79 l.167) ; les droits de 10 % s'arrondissent à l'inférieur (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 4,
@@ -3192,7 +3192,7 @@
         "label": "Tempête",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3250,7 +3250,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -3260,7 +3260,7 @@
         "label": "Port désert",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3333,9 +3333,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
-        "maison": "Le butin : 1d10 jours de vivres (l.235), de la nourriture préservée (l.249 ne type pas les provisions), et 1d100 Enc de cargaison (l.209) (consigne utilisateur 2026-11-07)."
+        "maison": "Le butin : 1d10 jours de vivres (MDG 79 l.95), de la nourriture préservée (l.168 ne type pas les provisions), et 1d100 Enc de cargaison (l.83) (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 6,
@@ -3344,7 +3344,7 @@
         "label": "Gangs des quais",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3377,7 +3377,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -3387,7 +3387,7 @@
         "label": "La tache noire",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3402,7 +3402,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
         "maison": "Le capitaine ennemi est le personnage d'une campagne, et aucune campagne du jeu n'en authore : l'événement se raconte sans mécanique."
       },
@@ -3413,7 +3413,7 @@
         "label": "Pénuries",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3440,9 +3440,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
-        "maison": "MDG 15 l.251 ne borne pas la pénurie : elle dure jusqu'au départ du navire. La cargaison de commerce (l.320), tirée de la colonne Production, n'est pas en vente ; le port garde sa mention Commerce pour la vente (l.359-390) (consigne utilisateur 2026-11-07)."
+        "maison": "MDG 79 l.171 ne borne pas la pénurie : elle dure jusqu'au départ du navire. La cargaison de commerce (MDG 81 l.15), tirée de la colonne Production, n'est pas en vente ; le port garde sa mention Commerce pour la vente (l.53-84) (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 9,
@@ -3451,7 +3451,7 @@
         "label": "Pas d'événement",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3466,7 +3466,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -3476,7 +3476,7 @@
         "label": "Constructeur de navires itinérant",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3510,9 +3510,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
-        "maison": "Le constructeur répare à son meilleur Métier, Constructeur de navires 68 contre Charpentier 72 − 10 (MDG 13 l.639) ; les 1d10 jours de la réparation se tirent à l'escale, et l'installation d'une Amélioration reste immédiate (consigne utilisateur 2026-11-07)."
+        "maison": "Le constructeur répare à son meilleur Métier, Constructeur de navires 68 contre Charpentier 72 − 10 (MDG 69 l.5) ; les 1d10 jours de la réparation se tirent à l'escale, et l'installation d'une Amélioration reste immédiate (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 14,
@@ -3521,7 +3521,7 @@
         "label": "Trop beau pour être vrai ?",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3551,9 +3551,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
-        "maison": "MDG 15 l.254 : l'offre vaut jusqu'au départ du navire ; le Marchandage s'applique au prix remisé ; tant qu'il reste du lot, il tient la place de l'offre ordinaire de la même cargaison, une offre par cargaison à l'étal ; l'invitation à quitter le port n'est pas jouée (consigne utilisateur 2026-11-07)."
+        "maison": "MDG 79 l.174 : l'offre vaut jusqu'au départ du navire ; le Marchandage s'applique au prix remisé ; tant qu'il reste du lot, il tient la place de l'offre ordinaire de la même cargaison, une offre par cargaison à l'étal ; l'invitation à quitter le port n'est pas jouée (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 15,
@@ -3562,7 +3562,7 @@
         "label": "Beau temps",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3609,7 +3609,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -3619,7 +3619,7 @@
         "label": "Passager clandestin",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3872,9 +3872,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
-        "maison": "Chacun entre au rôle dont le profil est le sien (MDG 14 l.305, l.316, l.329, l.342, l.355, l.368) : Mousse → mousse, Nautonier → cuisinier, Médecin de bord → chirurgien, Mercenaire expérimenté → artilleur ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; les 1d10 jours du passager non repéré courent depuis l'escale (consigne utilisateur 2026-11-07)."
+        "maison": "Chacun entre au rôle dont le profil est le sien (MDG 77 l.22, l.33, l.46, l.59, l.72, l.85) : Mousse → mousse, Nautonier → cuisinier, Médecin de bord → chirurgien, Mercenaire expérimenté → artilleur ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; les 1d10 jours du passager non repéré courent depuis l'escale (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 17,
@@ -3883,7 +3883,7 @@
         "label": "Rumeurs commerciales",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3938,7 +3938,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -3948,7 +3948,7 @@
         "label": "Fête de Manann",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -3986,7 +3986,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -3996,7 +3996,7 @@
         "label": "Offre de mission",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -4040,7 +4040,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
         "maison": "Le port de livraison est tiré parmi les ports de la carte hors l'escale, et le colis n'a ni Encombrement ni autre mécanique."
       },
@@ -4051,7 +4051,7 @@
         "label": "Bonne pêche",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -4081,7 +4081,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         }
       },
       {
@@ -4091,7 +4091,7 @@
         "label": "Saturation de produits",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "79",
           "parts": [
             {
               "kind": "cellule",
@@ -4118,9 +4118,9 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
-          "note": "MDG 15 l.238-262, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+          "note": "MDG 79 l.158-182, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
         },
-        "maison": "MDG 15 l.261 ne borne pas la saturation : elle dure jusqu'au départ du navire ; la mention Commerce n'est pas une marchandise et reste en Production (consigne utilisateur 2026-11-07)."
+        "maison": "MDG 79 l.181 ne borne pas la saturation : elle dure jusqu'au départ du navire ; la mention Commerce n'est pas une marchandise et reste en Production (consigne utilisateur 2026-11-07)."
       }
     ]
   },
@@ -4137,7 +4137,7 @@
         "label": "Voyage désastreux",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "78",
           "parts": [
             {
               "kind": "cellule",
@@ -4191,7 +4191,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 128,
-          "note": "MDG 15 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
+          "note": "MDG 78 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
         }
       },
       {
@@ -4201,7 +4201,7 @@
         "label": "Voyage éreintant",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "78",
           "parts": [
             {
               "kind": "cellule",
@@ -4250,7 +4250,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 128,
-          "note": "MDG 15 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
+          "note": "MDG 78 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
         }
       },
       {
@@ -4260,7 +4260,7 @@
         "label": "Voyage difficile",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "78",
           "parts": [
             {
               "kind": "cellule",
@@ -4309,7 +4309,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 128,
-          "note": "MDG 15 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
+          "note": "MDG 78 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
         }
       },
       {
@@ -4319,7 +4319,7 @@
         "label": "Voyage sans encombre",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "78",
           "parts": [
             {
               "kind": "cellule",
@@ -4347,7 +4347,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 128,
-          "note": "MDG 15 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
+          "note": "MDG 78 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
         }
       },
       {
@@ -4357,7 +4357,7 @@
         "label": "Voyage parfait",
         "descRef": {
           "book": "mer-des-griffes",
-          "ch": "15",
+          "ch": "78",
           "parts": [
             {
               "kind": "cellule",
@@ -4372,14 +4372,14 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 128,
-          "note": "MDG 15 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
+          "note": "MDG 78 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
         }
       }
     ],
     "source": {
       "book": "mer-des-griffes",
       "page": 128,
-      "note": "MDG 15 l.21-28, « Longs voyages » — Longs voyages très rapides"
+      "note": "MDG 78 l.21-28, « Longs voyages » — Longs voyages très rapides"
     }
   }
 }

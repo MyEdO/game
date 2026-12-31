@@ -4,7 +4,7 @@
  * pose sur les profils du guide qui l'impriment. Second chantier après `2026-11-08-3666-sorts-guide-frenchy.mjs`.
  *
  * GESTES, chacun sur sa seule forme d'avant (#3080) :
- *  1. `spells.json` : `NEUFS`, absents du catalogue — Sanctuaire adresse le bloc de MSR 08 (`prouver`), Crue Mortelle porte
+ *  1. `spells.json` : `NEUFS`, absents du catalogue — Sanctuaire adresse le bloc de MSR 54 (`prouver`), Crue Mortelle porte
  *     la cellule « Effet » du guide, p. 503, VERBATIM (extraction de `31b6c588b4^`) ;
  *  2. `gods.json` : Sanctuaire entre aux Miracles de Sigmar ;
  *  3. `spells.json` : `SANS_LE_BATON`, le NI, la Portée et la Durée que le guide imprime pour le seul lanceur de sa table (son bâton, son
@@ -30,7 +30,7 @@ const IMPIES = { kind: 'any', of: [duGroupe('mort-vivant'), duGroupe('demon')] }
 const SANCTUAIRE = {
   id: 'sanctuaire', type: 'spells', label: 'Sanctuaire', famille: 'invocation', ecole: 'Invocation', subType: 'Sigmar', cn: null,
   range: { kind: 'self' },
-  target: { kind: 'area', span: 'radius', metres: { charOf: 'sociabilite' }, maison: 'Le Miracle est centré sur qui l’invoque : sa Portée, (Sociabilité) mètres, est le rayon de sa Zone d’Effet (MSR 08 l.313).' },
+  target: { kind: 'area', span: 'radius', metres: { charOf: 'sociabilite' }, maison: 'Le Miracle est centré sur qui l’invoque : sa Portée, (Sociabilité) mètres, est le rayon de sa Zone d’Effet (MSR 54 l.179).' },
   duration: { kind: 'rounds', value: { bonusOf: 'sociabilite' } },
   desc: "Vous faites appel à la juste puissance de Sigmar pour juger les personnes malfaisantes et les éloigner de votre présence. Les Personnages se trouvant dans la zone d'effet du Miracle bénéficient d'un bonus de +20 pour résister à la Peur et à la Terreur. Aucun mort-vivant ni aucune créature démoniaque ne peut entrer dans la zone ni attaquer ceux qui s'y trouvent. Les créatures qui se trouvent dans la Portée de ce Miracle au moment de l'invocation tenteront de s'en éloigner. Ce miracle est centré sur le Personnage qui l'a invoqué. Pendant sa durée, il ne peut ni bouger ni effectuer d'autres actions que de condamner vigoureusement les personnes malveillantes au nom de Sigmar.",
   effects: suite(ops('caster',
@@ -40,9 +40,9 @@ const SANCTUAIRE = {
     ] },
     { op: 'zone', shape: 'disc', who: IMPIES, barriere: {}, passive: [{ op: 'tourImpose', geste: 'fuir' }] },
     { op: 'restriction', gating: { action: 'none', movement: 'none' } })),
-  source: { book: 'mort-sur-le-reik', page: 78, note: 'MSR 08 l.311' },
+  source: { book: 'mort-sur-le-reik', page: 78, note: 'MSR 54 l.177' },
 };
-const ADRESSE_DU_SANCTUAIRE = { ch: '08', sec: 'nouveau-miracle-de-sigmar-sanctuaire', secOcc: 1, b0: 2, b1: 2 };
+const ADRESSE_DU_SANCTUAIRE = { ch: '54', sec: 'nouveau-miracle-de-sigmar-sanctuaire', secOcc: 1, b0: 2, b1: 2 };
 
 const note = (journal, ligne) => `NI et Domaine : The Enemy Within - Developer Diary #${journal}, l.${ligne} ; le guide imprime le NI bâton compris`;
 const sol = (terrain, sur) => ({ op: 'zone', shape: 'disc', radiusM: 1000, sol: { terrain: { id: terrain }, sur: { id: sur } } });

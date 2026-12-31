@@ -519,7 +519,7 @@ export interface Espace {
   /** Un plancher, une paroi pleine ou une porte fermée sépare-t-il deux corps posés ? */
   separe(a: PiedPose, b: PiedPose): boolean;
   /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris ; `sansStructure`, le bâti
-   *  arrête sans couvrir. LDB 13 l.114 ; AA 10 l.23 */
+   *  arrête sans couvrir. LDB 13 l.114 ; AA 76 l.15 */
   regard(oeil: PiedPose, cible: PiedPose & Pick<Silhouette, 'cotes' | 'rayonM'>, sur?: { corps?: readonly CorpsEnPlace[]; voiles?: readonly Voile[]; sansStructure?: boolean }): VueDUnPoint;
   /** Les portes qu'un corps posé touche à `porteeM` mètres au plus. */
   portesAPortee(p: PiedPose, porteeM: number): PorteDuBati[];

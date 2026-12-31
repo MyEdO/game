@@ -1,0 +1,48 @@
+*Pages PDF 192-193*
+
+# <span id="page-191-0" data-folio="189"></span>**NEUESGELDT**
+
+Le quartier de Neuesgeldt jouit d'une tradition commerciale ancienne. Déjà à l'époque préimpériale, un comptoir de commerce très actif occupait la place, en face de ce qui est aujourd'hui le siège de la Guilde des Marchands. Avec l'expansion progressive d'Altdorf, les marchés se sont rapprochés du Reik, et Neuesgeldt est devenu un quartier d'artisanat. Aujourd'hui, une poignée d'artisans y ont encore leurs ateliers, mais le quartier a surtout été envahi par les bureaux et les maisons de ville modernes de marchands « nouveaux riches ». Les familles de marchands plus anciennes possèdent généralement des manoirs gothiques sur la Rive Sud.
+
+Neuesgeldt est un endroit relativement calme la plupart du temps, car le gros du commerce se fait à la Bourse des Matières premières du quartier de Grandmarkt. L'auberge-relais Le Comptoir de commerce et la taverne de la Balance penchée s'adressent exclusivement aux marchands de passage. Les nobles évitent Neuesgeldt, qu'ils considèrent comme un quartier de la classe moyenne, et limitent leurs interactions avec les marchands aux emprunts et aux prêts d'argent. Il arrive néanmoins que Neuesgeldt, ou plus spécifiquement les arrière-salles enfumées de la Guilde des Marchands, accueillent de grandes diètes régionales qui rassemblent des nobles de tout le Reikland pour négocier les lois sur les tarifs et les impôts.
+
+# **Les frères Briechs de la Schwarzwasserstrasse**
+
+Les frères Briechs sont les tailleurs les plus prospères d'une ville elle-même célèbre pour sa mode raffinée. L'atelier de tissage familial est désormais un bureau et un atelier de conception sous la supervision de la jeune sœur des frères Briechs, Annalise. La confection de vêtements est sous-traitée à des artisans de la banlieue d'Altdorf qui utilisent les modèles des Briechs. L'entreprise exécute de grosses commandes de manteaux pour la Garde et d'uniformes régimentaires pour l'armée. Les deux frères, Gerold et Anshelm, sont rarement présents dans leurs maisons de Neuesgeldt, car ils sont souvent en voyage d'affaires.
+
+Les nobles d'Altdorf considèrent la maison Briechs comme un tailleur de la classe moyenne, alors qu'en réalité, les styles les plus en vogue dans la cité sont tous des créations d'Annalise. Les frères Briechs font d'ailleurs appel à des courtiers afin de présenter aux autres cours nobles du Reikland les dernières tendances d'Altdorf. La société Breichs possède un bureau à la Guilde des Marchands, bien qu'ils ne soient pas marchands de profession. Ces dernières années, des marchands rivaux ont profité du succès des Breichs en débauchant leurs tailleurs et en volant leurs modèles.
+
+### UNE HISTOIRE DE BAS DE LAINE
+
+- L'un des premiers courtiers de l'entreprise, la société des Marchands de laine Jaeger, est désormais son principal concurrent. Usant de la corruption et de marchandages sournois, Gustav Jaeger est parvenu à obtenir le monopole de l'approvisionnement local en laine. Gerold et Anshelm sont prêts à payer grassement quiconque les aidera à obtenir des preuves de la manipulation illégale du marché par la société de Jaeger. Des agents ont été recrutés pour surveiller quotidiennement la Bourse des matières premières afin de s'assurer que Gustav ne tonde la laine sur le dos de personne.
+
+<span id="page-192-0" data-folio="190"></span># **Le siège de la Guilde des Marchands**
+
+La Guilde des Marchands, Négociants & Courtiers occupe plusieurs bâtiments adjacents, plus ou moins reliés entre eux. Au centre de ce complexe tentaculaire se trouve l'immense bâtiment à colombages de l'Ancienne maison de guilde. Au fil du temps, la guilde a acquis les maisons de ville voisines et les a reliées à son siège par des constructions de fortune. Le rez-de-chaussée de l'Ancienne maison de guilde est une grande salle à colonnades, au mobilier richement orné et aux fauteuils douillets, qui sert à recevoir les marchands et les agents commerciaux en visite. Les trois étages supérieurs contiennent les bureaux des maîtres de guilde de la ville, ainsi que ceux de leurs employés et de leurs scribes.
+
+Les maîtres de la Guilde des Marchands d'Altdorf sont des notables puissants qui possèdent des biens en ville. La guilde représente également des marchands d'autres villes situées dans la région de l'estuaire du Reik (Carroburg, Ubersreik, Bögenhafen et Helmgart). Les marchands associés de l'Alliance pour la Valorisation de l'Association des Reiklanders Entrepreneurs ont le droit d'adhérer à la fois à la guilde d'Altdorf et à la guilde des marchands de leur ville. Les bureaux et salles de réunion des membres associés de la guilde se trouvent au milieu d'un vaste labyrinthe de couloirs et d'escaliers faiblement éclairés.
+
+# COMMERCE DÉLOYAL
+
+- Plusieurs maîtres de guilde influents craignent que l'Alliance pour la Valorisation de l'Association des Reiklanders Entrepreneurs n'entrave le succès économique d'Altdorf. Ces marchands sont en effet très protecteurs de l'estuaire du Reik, riche et débordant d'activité, et ils glorifient les anciens négociants-pionniers Unberogens qui furent à l'origine de la fondation de Reikdorf. En conséquence, les marchands qui souhaitent devenir membres de la guilde sont systématiquement interrogés par le comité des maîtres de guilde afin de vérifier leur loyauté. Les nouveaux membres peuvent aussi être pris en filature par un espion de la guilde lorsqu'ils font du commerce à Bögenhafen, Ubersreik ou Kemperbad.
+- Les échanges commerciaux entre Altdorf et le freistadt de Kemperbad sont rentables, mais politiquement sensibles. L'Empereur est mécontent que les barons du commerce de Kemperbad permettent aux marchands d'Auerswald et de Grünburg d'utiliser la ville comme un paradis fiscal. « L'enclave de Kemperbad » domine le commerce entre Altdorf et Nuln grâce à des exemptions tarifaires sélectives. Un plénipotentiaire impérial pourrait proposer à des compagnons commerçants de travailler comme agents secrets à Kemperbad.
+
+# LE MOUTON NOIR
+
+- Lorsque Félix rend visite à sa famille à Altdorf, il laisse derrière lui des poèmes décrivant ses aventures avec le nain Gotrek. Gustav ne croit pas la moitié des récits de son fils, mais Otto a signé un accord avec l'Altdorf Spieler pour publier les poèmes de Félix sous forme d'anthologies reliées. Le premier tirage a rencontré un certain succès à Altdorf. Les aventuriers en herbe étudient religieusement le volume, intitulé *Mes voyages avec Gotrek (Premiers épisodes)*. Félix, lui, n'est pas encore au courant du projet de publication de son frère...
+
+# **Le sanctuaire d'Handrich**
+
+Le culte de Handrich se développe rapidement à Neuesgeldt. Chaque Marktag, à l'aube, les marchands se rendent dans une petite chapelle circulaire pour y faire leurs offrandes ; nombre d'entre eux en profitent pour conclure des marchés tout en faisant la queue devant la chapelle. Trois arches en constituent l'entrée, et permettent d'accéder facilement à la statue d'Handrich. Les fidèles jettent des pièces d'or et d'argent dans des paniers de quête au pied de la statue dodue et souriante. La Guilde des Marchands économise les dons pour pouvoir faire construire un temple plus grand dans un futur proche.
+
+Bien que Handrich (ou Hændryk, comme l'appellent les adeptes wastelanders) soit un jeune dieu originaire de Marienburg, la plupart des marchands d'Altdorf lui dédient un petit sanctuaire dans leur maison. Le prêtre en chef du culte d'Handrich à Altdorf est Nijs Rothemuur, un négociant en produits exotiques dont le père est membre du Directorat de Marienburg. Nijs a gagné en influence à Altdorf grâce aux contacts hauts elfes de son père et a décidé de s'installer en ville. La rumeur dit que sa famille descendrait en ligne directe d'Handrich lui-même.
+
+### INVESTISSEMENT DIVIN
+
+- D'après certaines légendes, Handrich serait le frère de Ranald le Farceur. Techniquement, la Guilde des Marchands interdit l'adoration de Ranald ; cependant, Handrich accorderait prétendument la fortune aux négociants peu scrupuleux qui croisent les doigts lorsqu'ils lui font leurs offrandes. Nijs Rothemuur a pris connaissance de cette pratique hérétique. Les contrevenants qu'il dénonce à la Guilde des Marchands risquent de perdre leur licence commerciale. La Confrérie de Ranald, quant à elle, jauge secrètement les fidèles du sanctuaire afin de trouver des partenaires commerciaux potentiels.
+
+# **Les Marchands de laine Jaeger**
+
+Gustav Jaeger est le père du tristement célèbre aventurier et poète Félix Jaeger. La maison familiale dans laquelle Félix a grandi est située à l'étage des bureaux de la société. Après de modestes débuts dans le commerce de la laine, l'entreprise de Gustav s'est étendue à Nuln et s'est diversifiée sur d'autres marchés. Le frère aîné de Félix, Otto, dirige la branche de Nuln sous le nom de Jaeger & Fils. Cette riche famille de marchands possède plusieurs bateaux et caravanes, et loue deux entrepôts dans le quartier des Quais.
+
+Le courtage de la vente de laine brute aux ateliers de tissage n'est pas la plus lucrative des activités, mais il a permis à Gustav de contrôler le marché local de la laine. En vérité, il réalise ses principaux bénéfices en sous-traitant des confectionneurs pour produire des vêtements en laine de qualité pour la classe supérieure d'Altdorf. Il fut un temps où Gustav lui-même aspirait à la noblesse. Il a même inscrit ses fils à l'université d'Altdorf, payant au passage leurs exorbitants frais de scolarité. Cependant, alors qu'il était un jeune étudiant, Félix a fait honte à sa famille en se battant en duel et en devenant un agitateur. Malgré cela, Gustav se réjouit toujours des visites sporadiques de son fils rebelle.

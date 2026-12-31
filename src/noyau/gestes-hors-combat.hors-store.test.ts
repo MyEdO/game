@@ -179,7 +179,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
 });
 
 describe('simulerAchatsDeProgression', () => {
-  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 02 l.397-401 ; LDB 10 l.70', () => {
+  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 10 l.290-294 ; LDB 10 l.70', () => {
     avecGroupe([heros('cartographe', { xp: 130, talents: [], skills: [], charAdvances: {}, careerSlotChoices: {} })], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];
@@ -238,7 +238,7 @@ describe('simulerAchatsDeProgression', () => {
     });
   });
 
-  it('offre et achète Chant inconnu quand Oreille absolue l’ajoute à la carrière. LDB 10 l.891', () => {
+  it('offre et achète Chant inconnu quand Oreille absolue l’ajoute à la carrière. LDB 10 l.887', () => {
     avecGroupe([heros('soldat', { talents: [{ talentId: 'oreille-absolue', times: 1 }], skills: [], xp: 10 })], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];
@@ -255,7 +255,7 @@ describe('simulerAchatsDeProgression', () => {
 });
 
 describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
-  /** Un sorcier à Magie mineure, deux sorts offerts à la prise, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.715-719). */
+  /** Un sorcier à Magie mineure, deux sorts offerts à la prise, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.711-715). */
   const sorcier = (xp: number): Combatant => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = ['flechette', 'choc'];
@@ -283,7 +283,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
     });
   });
 
-  it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.705-709)', () => {
+  it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.701-705)', () => {
     const domaine = chaosSpellsOf('nurgle');
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
@@ -303,7 +303,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   });
 });
 
-describe('un Rituel par la Magie du Chaos (VDM 02 l.381-383)', () => {
+describe('un Rituel par la Magie du Chaos (VDM 12 l.23-25)', () => {
   it('ne coûte que ses PX : ni prise du Talent, ni Corruption, le Talent au Maxi, et la prise gratuite reste due', () => {
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000, corruption: 0 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
@@ -607,7 +607,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     };
     banc.setState({ party });
     banc.getState().chargerLeProjet({ scenes: [place, { ...hospice, entities: [...hospice.entities, soeur(true)] }], entryId: entree, worldMap: carte, projet: null });
-    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), waterLitres: 1000 } });
+    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), waterLitres: 1000, crew: [{ role: 'mousse', count: 15 }] } });
     const duree = () => banc.getState().party.find((h) => h.id === 'malade')!.diseases![0].minutesLeft;
     const unJour = () => { banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY); draineCascade(banc.getState); };
     return { banc, duree, unJour };

@@ -20,7 +20,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *    PAS offert : le Soldat sert déjà l'unique pièce du banc (`servablePostes` écarte son propre poste).
  *
  * Le Soldat est CHEF du bélier (`crewIds[0]`) : c'est lui l'actif qui voit les quatre gestes. Les 5
- * servants PNJ (IA) complètent l'Équipe de 6 (ADE II 8 l.233) — sans eux, « Pousser » serait offert
+ * servants PNJ (IA) complètent l'Équipe de 6 (ADE II 29 l.124) — sans eux, « Pousser » serait offert
  * mais REFUSÉ (gate `equipage-suffisant`), ce qui est l'autre moitié de la recette.
  */
 const RAM_POS = { x: 6, y: 6 };

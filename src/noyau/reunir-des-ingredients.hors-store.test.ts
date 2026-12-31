@@ -3,7 +3,7 @@
  * (`specsSource`) ; la composition choisit la potion visée (`ouvrage`), son Test est modifié par la Difficulté des
  * ingrédients de la potion, et sa réussite donne l'objet spécialisé par la potion. Sous la règle maison
  * `ingredients-a-proximite`, seule une potion dont un milieu ou un palier de Saturation se trouve là où se tient le groupe est admise.
- * VDM 12 l.147, l.149, l.362 ; VDM 02 l.800
+ * VDM 75 l.40, l.42, l.255 ; VDM 13 l.36
  *
  * Activité, objets, potions, milieux, carte et herboriste DÉCLARÉS par la suite.
  */
@@ -91,8 +91,8 @@ const recus = (banc: Banc, h: Combatant) => (banc.getState().party.find((x) => x
   .filter((it) => it.trappingId === INGREDIENTS || it.trappingId === CORDE)
   .map((it) => ({ objet: it.trappingId, spec: it.spec, nom: itemLabel(it, banc.getState().catalogue) }));
 
-describe('Réunir des ingrédients (VDM 12 l.362)', () => {
-  it('règle active : seule la potion dont un milieu se trouve là où se tient le groupe est admise (VDM 02 l.800)', () => {
+describe('Réunir des ingrédients (VDM 75 l.255)', () => {
+  it('règle active : seule la potion dont un milieu se trouve là où se tient le groupe est admise (VDM 13 l.36)', () => {
     const { banc, h } = cueillette(true);
     expect(potionsOffertes(banc, h)).toEqual([
       { potion: DES_BOIS, libelle: 'Potion des bois', admise: true },
@@ -101,7 +101,7 @@ describe('Réunir des ingrédients (VDM 12 l.362)', () => {
     ]);
   });
 
-  it('une potion des lieux saturés est admise là où la région a l’un de ses paliers (VDM 12 l.548)', () => {
+  it('une potion des lieux saturés est admise là où la région a l’un de ses paliers (VDM 75 l.441)', () => {
     const { banc, h } = cueillette(true);
     const admise = (saturationLevelId: 'normale' | 'elevee') => {
       banc.setState({ gameTime: 0, worldMap: { ...CARTE, regions: CARTE.regions!.map((r) => ({ ...r, magie: { saturationLevelId } })) } });
@@ -120,7 +120,7 @@ describe('Réunir des ingrédients (VDM 12 l.362)', () => {
     expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, h.id)).toEqual({ motif: 'specialisationDOuvrageAChoisir', source: 'Potion' });
   });
 
-  it('le Test porte la Difficulté des ingrédients ; sa réussite donne les ingrédients de la potion, et l’autre objet tel quel (VDM 12 l.149)', () => {
+  it('le Test porte la Difficulté des ingrédients ; sa réussite donne les ingrédients de la potion, et l’autre objet tel quel (VDM 75 l.42)', () => {
     const { banc, h } = cueillette(true);
     pratiquer(banc.getState, h.id, ACTIVITE, { ouvrage: DES_BOIS });
     expect(testOuvert(banc.getState())?.mods).toContainEqual(expect.objectContaining({ label: 'Potion des bois', value: -20 }));

@@ -1,5 +1,5 @@
 /** Les munitions magiques : la volée qui se divise en vol, et la munition retrouvée après un tir manqué.
- *  ADE II 04 l.278, l.287 ; MyEdO/game#739 */
+ *  ADE II 21 l.276, l.285 ; MyEdO/game#739 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -65,7 +65,7 @@ const de = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((
 const tirs = (banc: Banc) => banc.getState().battle!.log.filter((l) => l.kind === 'tir').map((l) => l.targetId);
 const munitions = (banc: Banc) => de(banc, 'h').items!.find((i) => i.uid === 'fleches')?.qty;
 
-describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (nom, cat) => {
+describe.each(COEURS)('la volée (ADE II 21 l.285), cœur %s', (nom, cat) => {
   it('le dé dit le nombre des projectiles, le tir compris ; une seule munition part', () => {
     const banc = tirer(cat, ['volee-fx'], touche, { seule: true });
     expect(tirs(banc)).toEqual(['cible']);
@@ -137,7 +137,7 @@ describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (nom, cat) => {
   });
 });
 
-describe.each(COEURS)('la munition magique qui manque sa cible (ADE II 04 l.278), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('la munition magique qui manque sa cible (ADE II 21 l.276), cœur %s', (_nom, cat) => {
   const seuil = (banc: Banc) => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'recuperationDeMunition')?.target;
   const auSol = (banc: Banc) => (banc.getState().scene?.entities ?? []).filter((e) => e.pos.x === 4 && e.pos.y === 1).length;
 

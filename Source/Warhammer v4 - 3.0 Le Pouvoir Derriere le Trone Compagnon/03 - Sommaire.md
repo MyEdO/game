@@ -2,7 +2,7 @@
 
 ## <span id="page-4-0" data-folio="2"></span>SOMMAIRE
 
-| PRÉFACE : UN PEU D'HISTOIRE 3                                                            | QUELQUES PERSONNAGES<br>IMPORTANTS 52                         |
+| PRÉFACE : UN PEU D'HISTOIRE 3                                                            | QUELQUES PERSONNAGES IMPORTANTS 52                            |
 |------------------------------------------------------------------------------------------|---------------------------------------------------------------|
 | INTRODUCTION6                                                                            | Rôle 53                                                       |
 |                                                                                          | Lieux 53                                                      |
@@ -32,7 +32,7 @@
 | Dévorer le monde 30                                                                      | Les Amants en fuite 84                                        |
 | Cadeau ! 30                                                                              | LE CHANGELIN85                                                |
 | Golthog, l'ogre mercenaire 31                                                            |                                                               |
-| LE SCEPTRE DE JADE : GUIDE DU<br>MENEUR DE JEU 32<br>Slaanesh, le Prince des Ténèbres 32 | LE RITUEL86<br>Contexte 86<br>Trace de griffes 87             |
+| LE SCEPTRE DE JADE : GUIDE DU MENEUR DE JEU 32<br>Slaanesh, le Prince des Ténèbres 32    | LE RITUEL86<br>Contexte 86<br>Trace de griffes 87             |
 | Organisation 33                                                                          | En haut, en bas 87                                            |
 | Symbole 33                                                                               | La Maison 87                                                  |
 | Méthodes 33                                                                              |                                                               |

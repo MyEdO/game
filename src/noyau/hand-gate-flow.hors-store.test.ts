@@ -1,6 +1,6 @@
 /**
  * Main ensanglantée : l'étape `mainEnsanglantee` d'un Test de Dextérité Accessible avant le coup, la même pour le joueur et
- * pour la machine. Réussi, le coup retenu part ; raté, l'objet glisse et le porteur renonce à ce coup. AA 07 l.117
+ * pour la machine. Réussi, le coup retenu part ; raté, l'objet glisse et le porteur renonce à ce coup. AA 46 l.49
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -152,7 +152,7 @@ describe('attaque déclarée de la machine : la même étape, jouée d’office'
 
 // Le tireur porte un ARC (Recharge 0) : l'état de charge vit sur l'ARME, et `canPreemptRanged`
 // (« arme à distance CHARGÉE », LDB 10) répond OUI pour une arme SANS cycle de charge — elle est prête par
-// nature (rien à recharger, LDB 62 l.335) : la fixture n'a rien à poser.
+// nature (rien à recharger, LDB 62 l.333) : la fixture n'a rien à poser.
 describe('Tir rapide de la machine : la même étape avant le tir', () => {
   const BOW = (uid: string): Weapon => ({ uid, label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [] } as unknown as Weapon);
   const BOW_ITEM = (uid: string): ItemInstance => ({ uid, label: 'Arc', kind: 'distance', qualities: [] } as unknown as ItemInstance);

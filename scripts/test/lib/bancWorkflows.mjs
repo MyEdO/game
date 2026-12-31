@@ -105,7 +105,7 @@ const avecChapitresForges = (fn) => avecLivresForges({
 }, fn);
 /** Les args du workflow, PROJETÉS par le lanceur réel (`argsDeDossierDeChapitre`, `scripts/raw/workflow-args.mjs`) :
  *  familles, préfixes et formes d'entrée viennent de `ficheDeDossier`, jamais d'une recopie du banc. */
-const argsDossier = (compagnons = []) => avecChapitresForges((lecteur) => argsDeDossierDeChapitre('EDO', '01', { worktree: ARBRE, date: DATE, commit: COMMIT, compagnons, lecteur }));
+const argsDossier = (compagnons = []) => avecChapitresForges((lecteur) => argsDeDossierDeChapitre('EDO', '01', { fichiers: '01', worktree: ARBRE, date: DATE, commit: COMMIT, compagnons, lecteur }));
 const ARGS_DOSSIER = argsDossier();
 const { id: _idDeD1, ...ENTREE_D1 } = D1;
 /** Ce que les lentilles rendent : des entrées SANS id, le script les numérote. */

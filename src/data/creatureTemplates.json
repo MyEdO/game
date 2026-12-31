@@ -1466,7 +1466,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -1998,7 +1999,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -3201,7 +3203,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 17,
-      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.773)"
+      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 13 l.20)"
     },
     "characteristics": {
       "endurance": 15,
@@ -3287,7 +3289,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -3308,7 +3311,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 17,
-      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.773)"
+      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 13 l.20)"
     },
     "characteristics": {
       "capacite-de-combat": 10,
@@ -3429,7 +3432,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -3536,7 +3540,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -3789,7 +3794,7 @@
     "source": {
       "book": "night-parade",
       "page": 8,
-      "note": "TNP 07 l.7-21, Liche Corpsemaster ; « Arcane Magic, Dark Magic (Necromancy) » : un seul Domaine, la Nécromancie ; TNP 12 l.5, Ride (Corpse Cart) ; Focalisation au Dhar de la Magie noire (LDB 45 l.109)"
+      "note": "TNP 07 l.7-21, Liche Corpsemaster ; « Arcane Magic, Dark Magic (Necromancy) » : un seul Domaine, la Nécromancie ; TNP 12 l.5, Ride (Corpse Cart) ; Focalisation au Dhar de la Magie noire (LDB 45 l.95)"
     },
     "characteristics": {
       "capacite-de-combat": 10,
@@ -5303,7 +5308,7 @@
         "id": "robes"
       },
       {
-        "texte": "Objet magique"
+        "wildcard": "objetMagique"
       }
     ],
     "spells": {
@@ -5508,7 +5513,7 @@
         "id": "robes"
       },
       {
-        "texte": "Objet magique"
+        "wildcard": "objetMagique"
       }
     ],
     "spells": {
@@ -6983,10 +6988,12 @@
     ],
     "dotations": [
       {
-        "texte": "Chaînes"
+        "id": "menottes",
+        "spec": "chaînes"
       },
       {
-        "texte": "Haillons"
+        "id": "vetements",
+        "spec": "haillons"
       }
     ]
   },
@@ -7209,7 +7216,8 @@
         "pick": 1,
         "of": [
           {
-            "texte": "Cravache"
+            "id": "arme-improvisee",
+            "spec": "cravache"
           },
           {
             "id": "fouet"
@@ -7393,7 +7401,8 @@
     },
     "dotations": [
       {
-        "texte": "Diadème"
+        "id": "bijoux",
+        "spec": "diadème"
       },
       {
         "id": "arme-simple"
@@ -7625,10 +7634,12 @@
     },
     "dotations": [
       {
-        "texte": "Bâton de fonction noir"
+        "id": "baton-de-combat",
+        "spec": "noir, de fonction"
       },
       {
-        "texte": "Diadème"
+        "id": "bijoux",
+        "spec": "diadème"
       },
       {
         "id": "arme-simple"
@@ -9647,7 +9658,7 @@
     "source": {
       "book": "rat-cornu",
       "page": 8,
-      "note": "LRC 008 l.101-103"
+      "note": "LRC 008 l.97-99"
     },
     "descRef": {
       "book": "rat-cornu",
@@ -9675,7 +9686,7 @@
     "seulement": [
       "vermine-de-choc"
     ],
-    "maison": "Trois globes par porteur, le nombre des groupes armés du clan (LRC 008 l.103), pour les gardes de Karak Skygg (LRC 093 l.29)."
+    "maison": "Trois globes par porteur, le nombre des groupes armés du clan (LRC 008 l.99), pour les gardes de Karak Skygg (LRC 093 l.29)."
   },
   {
     "id": "technomage-en-armure-legere",
@@ -9749,6 +9760,6 @@
     "seulement": [
       "technomage-lrc"
     ],
-    "maison": "Le pistolet prend le profil de celui des chefs du clan (LRC 008 l.73)."
+    "maison": "Le pistolet prend le profil de celui des chefs du clan (LRC 008 l.69)."
   }
 ]

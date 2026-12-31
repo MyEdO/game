@@ -1,4 +1,4 @@
-/** L'Effort supplémentaire : l'Avantage de la réserve du camp, dépensé avant un Test pour le rendre plus facile. AA 11 l.36 */
+/** L'Effort supplémentaire : l'Avantage de la réserve du camp, dépensé avant un Test pour le rendre plus facile. AA 84 l.35 */
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -25,14 +25,14 @@ const REGLE = 'depenses-d-avantage';
 const RANGEE = 'effort-supplementaire';
 const CAUSE = `regles/${REGLE}/${RANGEE}`;
 
-/** L'Avantage du premier bonus ; chaque Avantage de plus en ajoute un. AA 11 l.36 */
+/** L'Avantage du premier bonus ; chaque Avantage de plus en ajoute un. AA 84 l.35 */
 export const PRIX_DE_L_EFFORT = 2;
 
-/** Le bonus de cible d'un Effort de `avantage` Avantages. AA 11 l.36 */
+/** Le bonus de cible d'un Effort de `avantage` Avantages. AA 84 l.35 */
 export const bonusDeLEffort = (avantage: number, cat: Catalogue): number =>
   (avantage < PRIX_DE_L_EFFORT ? 0 : (avantage - PRIX_DE_L_EFFORT + 1) * garanti(rangeeDeRegle(REGLE, RANGEE, cat)?.value, CAUSE, 'bonus de l’Effort supplémentaire'));
 
-/** La source d'un Effort de `avantage` Avantages, sur la cible du Test qu'il aide. AA 11 l.36 */
+/** La source d'un Effort de `avantage` Avantages, sur la cible du Test qu'il aide. AA 84 l.35 */
 export const sourceDeLEffort = (avantage: number, cat: Catalogue): LigneDeSource => ({
   label: garanti(rangeeDeRegle(REGLE, RANGEE, cat), CAUSE, 'bonus de l’Effort supplémentaire').label, famille: 'jet', ref: { category: 'regles', id: REGLE },
   sens: 'modificateur', cause: CAUSE, leve: { valeur: -bonusDeLEffort(avantage, cat), dr: 0 },
@@ -41,7 +41,7 @@ export const sourceDeLEffort = (avantage: number, cat: Catalogue): LigneDeSource
 /** La cible `cible` porte-t-elle un Effort supplémentaire ? */
 export const sousEffort = (cible: Pick<Cible, 'sources'>): boolean => cible.sources.some((x) => x.cause === CAUSE);
 
-/** Paie l'Effort de `avantage` Avantages de `porteur` à son Test lancé, qui ne lui en rapporte pas. AA 11 l.36 */
+/** Paie l'Effort de `avantage` Avantages de `porteur` à son Test lancé, qui ne lui en rapporte pas. AA 84 l.35 */
 export function payerLEffort(get: Get, set: Set, porteur: Combatant, avantage: number): void {
   const prix = campSpend(get, porteur, avantage);
   porteur.sansGainDElan ??= 'test';
@@ -49,7 +49,7 @@ export function payerLEffort(get: Get, set: Set, porteur: Combatant, avantage: n
 }
 
 /** L'étape courante que l'actif peut aider d'un Effort, et ce que sa réserve lui offre : son propre Test, à son Tour, dé non jeté, en mode
- *  groupe. AA 11 l.30, l.36 */
+ *  groupe. AA 84 l.29, l.35 */
 function effortOuvert(s: Jeu & Partial<CatalogueDeLaPartie>): { etape: CascadeStep; avantage: number } | null {
   const { pendingCascade: pc, battle } = s;
   const etape = pc?.participants[pc.cursor];

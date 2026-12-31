@@ -1,7 +1,7 @@
 /**
  * La course-poursuite en mer (#4411) : une cogue pirate en chasse pendant la traversée. La manche du jour, le Test
- * d'équipage poste après poste, la sommation et le tribut à Stromfels (MDG 13 l.353-402, l.419 ; MDG 14 l.19-39,
- * l.67-71 ; MDG 15 l.147 ; le pillage, valeur maison `pirate-pillage-pct`) (`../../combat-suite.md`, sections
+ * d'équipage poste après poste, la sommation et le tribut à Stromfels (MDG 65 l.3-52, l.68 ; MDG 72 l.15-34,
+ * MDG 73 l.13-17 ; MDG 79 l.68 ; le pillage, valeur maison `pirate-pillage-pct`) (`../../combat-suite.md`, sections
  * `course-poursuite-en-mer*`).
  */
 import type { Element } from '../../../../../../src/hote/elements.ts';
@@ -26,7 +26,7 @@ const chasse = (distance: number, recit: string): Element[] => [
   ...evenement('En mer · Course-poursuite', `Une voile noire grossit dans le sillage : la Cogue pirate a pris la chasse. ${recit}`),
 ];
 const STERNE = navire('La Sterne', [['coque', 'Coque', '50 / 50', 1], ['moral', 'Moral', '75', 0.75], ['eau', 'Eau douce', '2 900 L'], ['vivres', 'Vivres', '735 rations']]);
-/** Le Test d'équipage, rôle après rôle (MDG 14 l.67-71). */
+/** Le Test d'équipage, rôle après rôle (MDG 73 l.13-17). */
 type Tour = Pick<NonNullable<Parameters<typeof enBande>[3]>, 'tombe' | 'gestes'>;
 const equipage = (bjorn: Tour, aldric: Tour, mira: Tour): Portes => ({
   bjorn: enBande('bjorn', 'Voile', 45, { poste: 'Mousse', ...bjorn }), mira: enBande('mira', 'Voile', 36, { poste: 'Timonier', ...mira }),

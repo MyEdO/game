@@ -9,7 +9,7 @@
   "source": {
     "book": "ennemi-dans-l-ombre-compagnon",
     "page": 25,
-    "note": "EDOC 07 l.148"
+    "note": "EDOC 043 l.13"
   },
   "entries": [
     {
@@ -19,7 +19,7 @@
       "label": "Sangle cassée",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "043",
         "parts": [
           {
             "kind": "blocs",
@@ -52,7 +52,7 @@
       "label": "Perte d'un fer",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "043",
         "parts": [
           {
             "kind": "blocs",
@@ -90,7 +90,7 @@
       "label": "Boiteux",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "043",
         "parts": [
           {
             "kind": "blocs",
@@ -185,7 +185,7 @@
           }
         }
       },
-      "maison": "EDOC 07 l.159 fait payer 1d10 Blessures à « toute tentative » de forcer l’animal boiteux, sans dire combien dure une tentative. Valeur maison (2026-12-25, MyEdO/game#7478), révisable : une tentative par jour ; le prix se paie au plus une fois par jour, en route chaque jour où la bête est forcée ou emmenée chargée (le jour de retard de l’Étape n’en est pas un), hors voyage quand le joueur la force."
+      "maison": "EDOC 043 l.24 fait payer 1d10 Blessures à « toute tentative » de forcer l’animal boiteux, sans dire combien dure une tentative. Valeur maison (2026-12-25, MyEdO/game#7478), révisable : une tentative par jour ; le prix se paie au plus une fois par jour, en route chaque jour où la bête est forcée ou emmenée chargée (le jour de retard de l’Étape n’en est pas un), hors voyage quand le joueur la force."
     },
     {
       "min": 99,
@@ -194,7 +194,7 @@
       "label": "Patte (Jambe) brisée",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "043",
         "parts": [
           {
             "kind": "blocs",

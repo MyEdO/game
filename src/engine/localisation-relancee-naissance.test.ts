@@ -8,7 +8,7 @@ import type { Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { desDe } from './dice.testkit';
 
-/** Le verdict de relance naît avec la touche (`applyHit`), sans dé : la nouvelle Localisation reste à tirer. LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
+/** Le verdict de relance naît avec la touche (`applyHit`), sans dé : la nouvelle Localisation reste à tirer. LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 
@@ -58,7 +58,7 @@ describe('T2 — le verdict de relance est posé dès la sortie de `resolveMelee
     expect(des.tires()).toBe(1);
   });
 
-  it('`aa`, cible déjà à 0 sans double : la nouvelle Localisation est à tirer (AA 07 l.25, l.32)', () => {
+  it('`aa`, cible déjà à 0 sans double : la nouvelle Localisation est à tirer (AA 45 l.5, l.11)', () => {
     const des = desScriptes(23);
     const res = frappe(des, aZero);
     expect(res.critical).toBe(false);

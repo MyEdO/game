@@ -134,7 +134,7 @@ describe('#5663 — `attaquesSubies` n’est exprimable que seule dans une feuil
   });
 });
 
-describe('#7079 — l’op `infestation` vise un type de Test d’équipage qui déclare ses heures par Test (MDG 14 l.100)', () => {
+describe('#7079 — l’op `infestation` vise un type de Test d’équipage qui déclare ses heures par Test (MDG 73 l.45)', () => {
   const ROLE = 'role-de-l-equipage-de-la-fixture-7079';
   const AVEC = 'type-a-heures-de-la-fixture-7079';
   const SANS = 'type-sans-heures-de-la-fixture-7079';

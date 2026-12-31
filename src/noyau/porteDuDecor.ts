@@ -1,5 +1,5 @@
 /** LA PORTE OU LE CONTENANT qu'un sort déverrouille ou referme (op `porteDuDecor`), à son état dans les drapeaux de la scène
- *  (`defaireLesVerrous`, `setDoorOpen`, `basculerLaPorteBatie`). LDB 42 l.181 ; LDB 47 l.107, l.267 */
+ *  (`defaireLesVerrous`, `setDoorOpen`, `basculerLaPorteBatie`). LDB 42 l.179 ; LDB 47 l.107, l.265 */
 import type { OpsCtx } from '../engine/ops/contexte';
 import { DIFFICULTY_LADDER } from '../engine/tests';
 import { t } from '../i18n';

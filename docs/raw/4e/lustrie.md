@@ -110,7 +110,7 @@ Ambitions de groupe suggérées, recopiées verbatim (VO) :
 | Call of the Old Ones | Long-term | Thwart the summoning of Matanugrek, Daemon Queen of Nurgle. | Lustria 81 l.80 |
 | Call of the Old Ones | Long-term | Break the telepathic link with the Slann, and escape Lustria. | Lustria 81 l.81 |
 
-Entrée de l'Atlas 4e qui correspond : [Ambitions](creation.md#ambitions) (Ambitions de groupe) et [Étape 7 — Groupe](creation.md#étape-7--groupe), où le groupe choisit une Ambition à court et une à long terme : « Tous les Joueurs du groupe doivent également discuter des objectifs communs, et choisir une Ambition à court et à long terme. » (LDB 05 l.812).
+Entrée de l'Atlas 4e qui correspond : [Ambitions](creation.md#ambitions) (Ambitions de groupe) et [Étape 7 — Groupe](creation.md#étape-7--groupe), où le groupe choisit une Ambition à court et une à long terme : « Tous les Joueurs du groupe doivent également discuter des objectifs communs, et choisir une Ambition à court et à long terme. » (LDB 06 l.494).
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriecadres-de-groupe-party-frameworks)
 
@@ -150,7 +150,7 @@ Les saisons des plaines Culchan sont inversées par rapport au Vieux Monde (Lust
 
 > « SLs from Channelling (Ghyran) Tests are doubled on the rivers and in the swamps, but a Critical Channelling results in a Major Miscast rather than a Minor Miscast. If you have the *Aethyric Attunement* Talent, roll on the Minor Miscast Table instead. » — Lustria 82 l.35
 
-Entrées de l'Atlas 4e qui correspondent : [Focalisation Critique](magie.md#focalisation-critique), dont la règle de base renvoie aux Incantations imparfaites mineures, avec l'exception du Talent Harmonisation aethyrique (*Aethyric Attunement*) : « Incantations Imparfaites Mineures (voir p.234),sauf si vous possédez le Talent Harmonisation aethyrique » (LDB 46 l.136). Talent : [Harmonisation aethyrique](talents.md#harmonisation-aethyrique).
+Entrées de l'Atlas 4e qui correspondent : [Focalisation Critique](magie.md#focalisation-critique), dont la règle de base renvoie aux Incantations imparfaites mineures, avec l'exception du Talent Harmonisation aethyrique (*Aethyric Attunement*) : « Incantations Imparfaites Mineures (voir p.234),sauf si vous possédez le Talent Harmonisation aethyrique » (LDB 46 l.139). Talent : [Harmonisation aethyrique](talents.md#harmonisation-aethyrique).
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriehabitats-de-lustrie-et-focalisation-ghur-ghyran)
 
@@ -247,7 +247,7 @@ Notes de la table (Lustria 82 l.112-122) :
 
 > « Any cultures with options or obligations to swap one Career for another retain those rules in Lustria (for example, Tilean Soldiers may choose to be a Pikeman, per **Up in Arms** page 56). » — Lustria 82 l.112
 
-Le renvoi *Up in Arms* page 56 vise [Personnages tiléens](creation.md#personnages-tiléens-verbatim) (AA, folio 56 à AA 05 l.128). Elle s'ouvre ainsi : « Quand vous générez une Carrière pour un Personnage tiléen » (AA 05 l.135).
+Le renvoi *Up in Arms* page 56 vise [Personnages tiléens](creation.md#personnages-tiléens-verbatim) (AA, folio 56 à AA 24 l.17). Elle s'ouvre ainsi : « Quand vous générez une Carrière pour un Personnage tiléen » (AA 24 l.23).
 
 > « Thanks to the endurance of Skeggi, the Norse have more successfully preserved the culture of their homeland in Lustria. **See Sea of Claws** for Norse Character rules. » — Lustria 82 l.114
 
@@ -259,7 +259,7 @@ Le renvoi *Up in Arms* page 56 vise [Personnages tiléens](creation.md#personnag
 
 > « Norse Seamen are always substituted with the Sailor Career in **Sea of Claws**. » — Lustria 82 l.122
 
-*Sea of Claws* est la VO de MDG. Entrées de l'Atlas qui correspondent : [Origines norses et Personnages norses](carrieres.md#origines-norses-et-personnages-norses-mdg) et [Tableau des Classes et Carrières — Origines nordiques](creation.md#tableau-des-classes-et-carrières--origines-nordiques-verbatim) ; [Classe Côtier](carrieres.md#classe-côtier-mdg), « La Classe Côtier est une nouvelle Classe à utiliser dans **Warhammer Fantasy le Jeu de Rôle**, qui représente les Carrières suivies par les gens vivant près des littoraux du Vieux Monde. La Classe Côtier et celle des Riverains ont beaucoup en commun et certaines Carrières appartiennent aux deux Classes, par exemple Nautonier, Marin et Naufrageur. » (MDG 09 l.7). L'appariement des noms VO *Beachcomber*, *Sailor* aux Carrières Côtier VF n'est fait par aucun passage lu.
+*Sea of Claws* est la VO de MDG. Entrées de l'Atlas qui correspondent : [Origines norses et Personnages norses](carrieres.md#origines-norses-et-personnages-norses-mdg) et [Tableau des Classes et Carrières — Origines nordiques](creation.md#tableau-des-classes-et-carrières--origines-nordiques-verbatim) ; [Classe Côtier](carrieres.md#classe-côtier-mdg), « La Classe Côtier est une nouvelle Classe à utiliser dans **Warhammer Fantasy le Jeu de Rôle**, qui représente les Carrières suivies par les gens vivant près des littoraux du Vieux Monde. La Classe Côtier et celle des Riverains ont beaucoup en commun et certaines Carrières appartiennent aux deux Classes, par exemple Nautonier, Marin et Naufrageur. » (MDG 39 l.7). L'appariement des noms VO *Beachcomber*, *Sailor* aux Carrières Côtier VF n'est fait par aucun passage lu.
 
 **Défauts de la table au Source** (cités tels quels, non corrigés) :
 
@@ -471,7 +471,7 @@ Les quatre dernières supposent la Classe Seafarer de *Sea of Claws* (Lustria 82
 
 > « Players with access to the Seafarer Class in **Sea of Claws** may also choose to apply the following substitutes for their Ogre Character: » — Lustria 82 l.379
 
-Entrée de l'Atlas 4e qui correspond : [Tableau des Races aléatoires avec l'Ogre](creation.md#tableau-des-races-aléatoires-avec-logre). Le tableau visé existe en VF, *Tableau des Classes et Carrières aléatoires* des ogres, au folio 18 (titre à ADE II 02 l.128). Il porte Mendiant `02-03` (ADE II 02 l.133), Chasseur de primes `52-54` (ADE II 02 l.142), Colporteur `55-61` (ADE II 02 l.143), Saltimbanque `62-64` (ADE II 02 l.144), Débardeur `66-68` (ADE II 02 l.146) et Marin `69` (ADE II 02 l.147). Les appariements Beggar/Mendiant, Bounty Hunter/Chasseur de primes, Pedlar/Colporteur, Entertainer/Saltimbanque, Stevedore/Débardeur et Seaman/Marin sont des rapprochements de noms. L'Atlas n'a pas encore d'entrée pour ce tableau.
+Entrée de l'Atlas 4e qui correspond : [Tableau des Races aléatoires avec l'Ogre](creation.md#tableau-des-races-aléatoires-avec-logre). Le tableau visé existe en VF, *Tableau des Classes et Carrières aléatoires* des ogres, au folio 18 (titre à ADE II 08 l.27). Il porte Mendiant `02-03` (ADE II 08 l.32), Chasseur de primes `52-54` (ADE II 08 l.41), Colporteur `55-61` (ADE II 08 l.42), Saltimbanque `62-64` (ADE II 08 l.43), Débardeur `66-68` (ADE II 08 l.45) et Marin `69` (ADE II 08 l.46). Les appariements Beggar/Mendiant, Bounty Hunter/Chasseur de primes, Pedlar/Colporteur, Entertainer/Saltimbanque, Stevedore/Débardeur et Seaman/Marin sont des rapprochements de noms. L'Atlas n'a pas encore d'entrée pour ce tableau.
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriepersonnages-ogres-en-lustrie)
 
@@ -487,7 +487,7 @@ Entrée de l'Atlas 4e qui correspond : [Tableau des Races aléatoires avec l'Ogr
 
 > « However, this means you have the option to choose 2 Skills not to Advance, if you so wish. » — Lustria 82 l.472
 
-Entrée de l'Atlas 4e qui correspond : [10 Compétences de départ (VDM)](carrieres.md#10-compétences-de-départ-vdm), même règle en VF : « Vous noterez que plutôt que d'avoir 8 Compétences disponibles à choisir au premier Niveau de Carrière, ceux de ce livre en ont 10. » (VDM 03 l.35). Seuil de progression en VF : « Pour progresser vers un nouveau Niveau de Carrière, vous devez augmenter au moins 8 de ces Compétences, comme indiqué dans le **Livre de Règles de WFJDR**. Vous pouvez donc en choisir 2 à ne pas augmenter. » (VDM 03 l.37).
+Entrée de l'Atlas 4e qui correspond : [10 Compétences de départ (VDM)](carrieres.md#10-compétences-de-départ-vdm), même règle en VF : « Vous noterez que plutôt que d'avoir 8 Compétences disponibles à choisir au premier Niveau de Carrière, ceux de ce livre en ont 10. » (VDM 14 l.35). Seuil de progression en VF : « Pour progresser vers un nouveau Niveau de Carrière, vous devez augmenter au moins 8 de ces Compétences, comme indiqué dans le **Livre de Règles de WFJDR**. Vous pouvez donc en choisir 2 à ne pas augmenter. » (VDM 14 l.37).
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriedix-competences-au-premier-niveau-de-carriere)
 
@@ -549,7 +549,7 @@ Modificateurs appliqués au nombre de base (Lustria 83 l.13-17) :
 
 > « - Finally, one Character may attempt a **Difficult (−10) Navigation** or **Lore (Lustria)** Test before the expedition begins, with a +20 modifier if they have a recent, accurate map. On a success, decrease the number of Stages by one, to a minimum of one. » — Lustria 83 l.17
 
-Entrées de l'Atlas 4e qui correspondent : [Système par Étapes (EDOC — optionnel)](deplacement.md#système-par-étapes-edoc--optionnel) et [Nombre d'Étapes](deplacement.md#nombre-détapes). Écarts d'édition, cités côte à côte : EDOC divise par deux pour un Mouvement de 6 ou plus, « Si tous les Personnages ont la chance de posséder des montures avec un Mouvement de 6 ou plus, le nombre total d'Étapes est réduit de moitié pour atteindre un résultat minimum de 1. » (EDOC 08 l.25). Son Test de réduction est Intermédiaire : « Les Personnages peuvent tenter de réduire encore ce nombre avec un Test d'**Orientation intermédiaire (+0)** ou un Test de **Savoir**. » (EDOC 08 l.27).
+Entrées de l'Atlas 4e qui correspondent : [Système par Étapes (EDOC — optionnel)](deplacement.md#système-par-étapes-edoc--optionnel) et [Nombre d'Étapes](deplacement.md#nombre-détapes). Écarts d'édition, cités côte à côte : EDOC divise par deux pour un Mouvement de 6 ou plus, « Si tous les Personnages ont la chance de posséder des montures avec un Mouvement de 6 ou plus, le nombre total d'Étapes est réduit de moitié pour atteindre un résultat minimum de 1. » (EDOC 050 l.7). Son Test de réduction est Intermédiaire : « Les Personnages peuvent tenter de réduire encore ce nombre avec un Test d'**Orientation intermédiaire (+0)** ou un Test de **Savoir**. » (EDOC 050 l.9).
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustrieexpedition-dans-la-jungle-etapes)
 
@@ -651,11 +651,11 @@ Joué : les deux saisons et les six temps vivent dans `weather.json`, tirés par
 - Vapeurs persistantes : leurs pénalités tiennent de 5 h à 9 h, valeur maison (`creneau`), le livre ne donnant pas d'heure, « A thin coating of mist persists in the early hours of the day. » (Lustria 83 l.48) ; une Étape joue ses périls dans la brume, à toute heure.
 - Visibilité réduite : au-delà de 25 m, rien ne se voit, pour les deux camps, et ni tir, ni bordée, ni Sort ne part ; sous la Pluie torrentielle et la Tempête, « near zero » vaut 5 m, valeur maison (`visibiliteM`).
 - Poudre exposée : la charge de l'arme à poudre tenue à l'ouverture d'un combat est perdue, toutes les munitions en chambre comprises ; la réserve au sac reste au sec, valeur maison.
-- Averses : −1 DR au Test de Contraction ; Pluie torrentielle : −10 sur sa cible (`contraction`), ajouté au −10 des Tests physiques (LDB 14 l.95).
-- Pluie torrentielle et Tempête tropicale : chaque voyageur suivi d'une bête au Trait *Nerveux*, montée ou non, fait un Test ; manqué, une de ces bêtes s'enfuit et se cherche comme celle d'EDOC 08 l.233, valeur maison, Lustria 83 l.56 ne disant pas la suite.
+- Averses : −1 DR au Test de Contraction ; Pluie torrentielle : −10 sur sa cible (`contraction`), ajouté au −10 des Tests physiques (LDB 14 l.93).
+- Pluie torrentielle et Tempête tropicale : chaque voyageur suivi d'une bête au Trait *Nerveux*, montée ou non, fait un Test ; manqué, une de ces bêtes s'enfuit et se cherche comme celle d'EDOC 054 l.54, valeur maison, Lustria 83 l.56 ne disant pas la suite.
 - Tempête tropicale : la suite se joue après l'Activité, une fois par Étape (`consequence`) ; seul *Trouver un abri* est offert (`activitesSeules`) ; l'Étape de plus coûte un jour sur place, valeur maison, ou la durée d'une Étape sous `voyage-etapes-duree`.
 
-Entrées de l'Atlas 4e qui correspondent : [Météo par Étape](deplacement.md#météo-par-étape) (EDOC) ; le renvoi `**WFRP** page 181` de Stifling Humidity tombe sur [12. Exposition (chaleur et froid)](traumatisme.md#12-exposition-chaleur-et-froid), même folio en VF (LDB 18 l.288 en ouvre l'ancre) : « **Chaleur :** sur un premier échec, vous subissez une pénalité de -10 en **Intelligence** et en **Force Mentale**, et vous gagnez un État *Exténué*. Le deuxième échec réduit toutes les autres caractéristiques de -10 % et vous gagnez un second État *Exténué*. À partir du troisième échec, vous subissez 1d10 Dégâts, qui ignore les PA, avec un minimum de 1 Blessure perdue. » (LDB 18 l.330).
+Entrées de l'Atlas 4e qui correspondent : [Météo par Étape](deplacement.md#météo-par-étape) (EDOC) ; le renvoi `**WFRP** page 181` de Stifling Humidity tombe sur [12. Exposition (chaleur et froid)](traumatisme.md#12-exposition-chaleur-et-froid), même folio en VF (LDB 18 l.286 en ouvre l'ancre) : « **Chaleur :** sur un premier échec, vous subissez une pénalité de -10 en **Intelligence** et en **Force Mentale**, et vous gagnez un État *Exténué*. Le deuxième échec réduit toutes les autres caractéristiques de -10 % et vous gagnez un second État *Exténué*. À partir du troisième échec, vous subissez 1d10 Dégâts, qui ignore les PA, avec un minimum de 1 Blessure perdue. » (LDB 18 l.328).
 
 Défauts au Source : « **Difficulty (−10) Endurance** » (Lustria 83 l.40) pour *Difficult* ; la colonne s'intitule `Wet Season` (Lustria 83 l.29) quand le texte dit *Flood season* (Lustria 83 l.23), et `'Dry' Season` porte des guillemets (Lustria 83 l.29).
 
@@ -739,10 +739,10 @@ Test **Difficult (−10) Outdoor Survival** (Lustria 83 l.76) :
 
 > « Make a **Difficult (−10)** Test of a Skill you'd have an opportunity to practise during a jungle expedition — Outdoor Survival, Trade (Herbalism), Set Traps, etc. If you succeed, you may choose to reverse one Test roll of that Skill during the expedition or the rest of the adventure. » — Lustria 83 l.92
 
-Joué : les routes du profil `lustrie` offrent leurs propres Activités (`profils`), à la place de celles d'EDOC 08.
+Joué : les routes du profil `lustrie` offrent leurs propres Activités (`profils`), à la place de celles d'EDOC 053.
 
 - L'échec d'un Test coûte un État *Exténué*. Le repos ne l'ôte ni en route ni à un site à explorer (`fatigueTenace`) ; une colonie, si.
-- Une Étape résume ses journées (Lustria 83 l.17), valeur maison du profil `lustrie` (`journeesResumees`) : les nuits du trajet n'ouvrent aucun Test de camp (LDB 09 l.554), « N'importe qui peut planter une tente ou déployer une couverture. » (EDOC 08 l.180), l'effort de la route se joue aux Activités ; la Faim s'éprouve une fois à la fin de l'Étape (Lustria 83 l.119), pour qui la finit à jeun ; le fourrage réussi nourrit pour toute l'Étape (Lustria 83 l.76). Les nuits passées à un site gardent leur Test de camp.
+- Une Étape résume ses journées (Lustria 83 l.17), valeur maison du profil `lustrie` (`journeesResumees`) : les nuits du trajet n'ouvrent aucun Test de camp (LDB 09 l.552), « N'importe qui peut planter une tente ou déployer une couverture. » (EDOC 053 l.54), l'effort de la route se joue aux Activités ; la Faim s'éprouve une fois à la fin de l'Étape (Lustria 83 l.119), pour qui la finit à jeun ; le fourrage réussi nourrit pour toute l'Étape (Lustria 83 l.76). Les nuits passées à un site gardent leur Test de camp.
 - *Forage for Food* : trois Activités, recherche, chasse et piégeage, selon ce que porte le héros ; aux échecs Impressionnant et Stupéfiant, l'État *Empoisonné* remplace l'*Exténué*.
 - *Keep Watch* : le dé de la Rencontre s'inverse d'office, une fois par Étape, valeur maison ; seulement au d100 de la table de jungle.
 - *Map the Route* : la carte achevée naît au sac, au prix de 1 couronne d'or ; elle vaut +20 au Test de départ du même trajet.
@@ -759,11 +759,11 @@ Joué : les routes du profil `lustrie` offrent leurs propres Activités (`profil
 
 > « Note that the With Great Power… and Elf Improvement rules that reduce the use of Endeavours between adventures (**WFRP** page 195) do not apply in the middle of jungle expeditions. » — Lustria 83 l.100
 
-Entrées de l'Atlas 4e qui correspondent : [Activités de Voyage (1 par Étape)](deplacement.md#activités-de-voyage-1-par-étape) et [Activités de Voyage — EDOC 5](activites.md#activités-de-voyage--edoc-5), où l'échec rend aussi *Exténué* : « Si un Personnage échoue à un Test pendant une Activité, il reçoit un État *Exténué*. » (EDOC 08 l.133). États : [Exténué](etats.md#exténué), [Empoisonné](etats.md#empoisonné), [Surpris](etats.md#surpris). Compétences : [Survie en extérieur (Int) — Base](competences.md#survie-en-extérieur-int--base), [Guérison (Int) — Avancée](competences.md#guérison-int--avancée). Devoirs : [Avec le pouvoir (Niveaux 3-4)](activites.md#avec-le-pouvoir-niveaux-3-4), [Amélioration Elfique / Prestige Elfique](activites.md#amélioration-elfique--prestige-elfique).
+Entrées de l'Atlas 4e qui correspondent : [Activités de Voyage (1 par Étape)](deplacement.md#activités-de-voyage-1-par-étape) et [Activités de Voyage — EDOC 053](activites.md#activités-de-voyage--edoc-053), où l'échec rend aussi *Exténué* : « Si un Personnage échoue à un Test pendant une Activité, il reçoit un État *Exténué*. » (EDOC 053 l.7). États : [Exténué](etats.md#exténué), [Empoisonné](etats.md#empoisonné), [Surpris](etats.md#surpris). Compétences : [Survie en extérieur (Int) — Base](competences.md#survie-en-extérieur-int--base), [Guérison (Int) — Avancée](competences.md#guérison-int--avancée). Devoirs : [Avec le pouvoir (Niveaux 3-4)](activites.md#avec-le-pouvoir-niveaux-3-4), [Amélioration Elfique / Prestige Elfique](activites.md#amélioration-elfique--prestige-elfique).
 
-Renvois de folio : *Fatigued* `**WFRP** page 169` (Lustria 83 l.66) tombe en VF sur un titre *Exténué* au folio 168 (LDB 16 l.86, ancre 168 à LDB 16 l.50) ; *Gathering Food and Herbs* `**WFRP** page 127` (Lustria 83 l.76) tombe en VF au folio 131, que l'EDOC cite lui-même : « Effectuez un Test de **Survie en extérieur** comme indiqué à la page 131 du **Livre de Règles** » (EDOC 08 l.145) ; le soin de Make Camp `**WFRP** page 123` (Lustria 83 l.88) tombe sur Guérison, même folio (LDB 09 l.254). Les Activités `**WFRP** pages 196–201` et la règle `**WFRP** page 195` (Lustria 83 l.100) tombent sur LDB 23, aux mêmes folios (ancre 195 à LDB 23 l.3).
+Renvois de folio : *Fatigued* `**WFRP** page 169` (Lustria 83 l.66) tombe en VF sur un titre *Exténué* au folio 168 (LDB 16 l.86, ancre 168 à LDB 16 l.50) ; *Gathering Food and Herbs* `**WFRP** page 127` (Lustria 83 l.76) tombe en VF au folio 131, que l'EDOC cite lui-même : « Effectuez un Test de **Survie en extérieur** comme indiqué à la page 131 du **Livre de Règles** » (EDOC 053 l.19) ; le soin de Make Camp `**WFRP** page 123` (Lustria 83 l.88) tombe sur Guérison, même folio (LDB 09 l.254). Les Activités `**WFRP** pages 196–201` et la règle `**WFRP** page 195` (Lustria 83 l.100) tombent sur LDB 23, aux mêmes folios (ancre 195 à LDB 23 l.3).
 
-Écarts d'édition, cités côte à côte : Keep Watch est Difficile ici (Lustria 83 l.80), Intermédiaire en EDOC, « En réussissant un Test de **Perception Intermédiaire (+0)**, les Personnages ne peuvent pas être surpris pendant cette étape de leur voyage. » (EDOC 08 l.157). Map the Route donne +20 au retour et une carte à 1 couronne (Lustria 83 l.84), l'EDOC un Test Accessible, « Une carte appropriée d'une région rend les Tests de **Savoir** ou d'**Orientation** lors d'un voyage **Accessible (+20)**, plutôt qu'**Intermédiaire (+0)** (page 31). Les cartes peuvent se négocier à partir d'une pistole pour des lignes mal esquissées, jusqu'à des dizaines ou des centaines de couronnes pour des œuvres d'art particulièrement léchées (bien qu'il soit peu probable qu'elles soient achevées durant le voyage). » (EDOC 08 l.163). Make Camp est Difficile ici (Lustria 83 l.88), Intermédiaire en EDOC, « Effectuez un Test de **Survie en extérieur** ou de **Guérison Intermédiaire (+0)**. Chaque DR de l'un ou l'autre de ces Tests peut être dépensé pour retirer les État *Exténué* d'un Personnage ou pour le guérir (voir page 123 du **Livre de Règles**). » (EDOC 08 l.180).
+Écarts d'édition, cités côte à côte : Keep Watch est Difficile ici (Lustria 83 l.80), Intermédiaire en EDOC, « En réussissant un Test de **Perception Intermédiaire (+0)**, les Personnages ne peuvent pas être surpris pendant cette étape de leur voyage. » (EDOC 053 l.31). Map the Route donne +20 au retour et une carte à 1 couronne (Lustria 83 l.84), l'EDOC un Test Accessible, « Une carte appropriée d'une région rend les Tests de **Savoir** ou d'**Orientation** lors d'un voyage **Accessible (+20)**, plutôt qu'**Intermédiaire (+0)** (page 31). Les cartes peuvent se négocier à partir d'une pistole pour des lignes mal esquissées, jusqu'à des dizaines ou des centaines de couronnes pour des œuvres d'art particulièrement léchées (bien qu'il soit peu probable qu'elles soient achevées durant le voyage). » (EDOC 053 l.37). Make Camp est Difficile ici (Lustria 83 l.88), Intermédiaire en EDOC, « Effectuez un Test de **Survie en extérieur** ou de **Guérison Intermédiaire (+0)**. Chaque DR de l'un ou l'autre de ces Tests peut être dépensé pour retirer les État *Exténué* d'un Personnage ou pour le guérir (voir page 123 du **Livre de Règles**). » (EDOC 053 l.54).
 
 Défauts au Source : `Trade (Cartography)` (Lustria 83 l.84) quand la Carrière Trailblazer écrit *Trade (Cartographer)* (Lustria 82 l.412) ; `Set Traps` (Lustria 83 l.92) contre `Set Trap` (Lustria 83 l.115) ; Repair a Boat nomme les outils *(Shipwright, Carpenter, etc.)* mais teste *Trade (Boatbuilding or Carpentry)* (Lustria 83 l.96).
 
@@ -852,7 +852,7 @@ Table recopiée verbatim (VO) :
 | 91-95 | Bad Omens: A dreadful discovery of explorer corpses, sacrificial altars, or other dire warnings spook the Characters. Every Character must succeed on an Average (+20) Cool Test or they are unable to spend Fortune Points for the rest of the adventure. | Lustria 83 l.126 |
 | 96-100 | Wards of Disorientation: The magical enchantment of the Old Ones attempts to deter the Characters as gently as possible. Every Character makes a Challenging (+0) Cool Test. If every Character fails, extend the length of the expedition by 1 Stage. Characters must also check to avoid contracting Thought Fog (page 187). | Lustria 83 l.127 |
 
-Renvois de la table : *Poxes of the Cauldron Table* (page 57) vise la table de Lustria 26 (titre THE CAULDRON OF A THOUSAND POXES à Lustria 26 l.39, table *THE POXES OF THE CAULDRON* à Lustria 26 l.43, folio 57) ; *Thought Fog* (page 187) vise Lustria 79 l.107 ; *Starvation* (WFRP page 181) tombe sur [13. Faim et Soif](traumatisme.md#13-faim-et-soif), « **Nourriture :** lorsque vous n'avez plus de nourriture, vous devez effectuer un Test de Résistance tous les deux jours. » (LDB 18 l.342). *Frenzy* (WFRP page 190) tombe sur [Frénésie](psychologie.md#frénésie), même folio en VF (ancre 190 à LDB 21 l.3) ; *Drowning* tombe sur [14. Noyade et Suffocation](traumatisme.md#14-noyade-et-suffocation). Rencontres EDOC : [Rencontres d'Étape](deplacement.md#rencontres-détape), « Bien que chaque groupe soit différent, il est rarement conseillé d'utiliser plus d'une Rencontre au cours d'une Étape d'un voyage. » (EDOC 09 l.5).
+Renvois de la table : *Poxes of the Cauldron Table* (page 57) vise la table de Lustria 26 (titre THE CAULDRON OF A THOUSAND POXES à Lustria 26 l.39, table *THE POXES OF THE CAULDRON* à Lustria 26 l.43, folio 57) ; *Thought Fog* (page 187) vise Lustria 79 l.107 ; *Starvation* (WFRP page 181) tombe sur [13. Faim et Soif](traumatisme.md#13-faim-et-soif), « **Nourriture :** lorsque vous n'avez plus de nourriture, vous devez effectuer un Test de Résistance tous les deux jours. » (LDB 18 l.340). *Frenzy* (WFRP page 190) tombe sur [Frénésie](psychologie.md#frénésie), même folio en VF (ancre 190 à LDB 21 l.3) ; *Drowning* tombe sur [14. Noyade et Suffocation](traumatisme.md#14-noyade-et-suffocation). Rencontres EDOC : [Rencontres d'Étape](deplacement.md#rencontres-détape), « Bien que chaque groupe soit différent, il est rarement conseillé d'utiliser plus d'une Rencontre au cours d'une Étape d'un voyage. » (EDOC 054 l.58).
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustrieexpedition-dans-la-jungle-rencontres)
 
@@ -941,9 +941,9 @@ Table des bateaux recopiée verbatim (VO) :
 | Large Barge | 445 | 3 | 30 | 45 | 90 | 500 |  | Lustria 83 l.157 |
 | Patrol Boat | 655 | 4 | 25 | 60 (+1 Armour) | 120 | 80 | Expected crew of 15 | Lustria 83 l.158 |
 
-Entrées de l'Atlas 4e qui correspondent : [Navigation fluviale — Tests de Navigation (MSRC)](deplacement.md#navigation-fluviale--tests-de-navigation-msrc) et [Réparer des bateaux (MSRC)](deplacement.md#réparer-des-bateaux-msrc) (*Death on the Reik Companion* est la VO du MSRC). Les Critiques de bateau et les vents que le texte renvoie à ce compagnon sont au MSRC (MSRC 07 l.72-74 ; MSRC 07 l.21).
+Entrées de l'Atlas 4e qui correspondent : [Navigation fluviale — Tests de Navigation (MSRC)](deplacement.md#navigation-fluviale--tests-de-navigation-msrc) et [Réparer des bateaux (MSRC)](deplacement.md#réparer-des-bateaux-msrc) (*Death on the Reik Companion* est la VO du MSRC). Les Critiques de bateau et les vents que le texte renvoie à ce compagnon sont au MSRC (MSRC 29 l.29-31 ; MSRC 28 l.5).
 
-*Boat Handling* est le Test générique du compagnon auquel le texte renvoie (Lustria 83 l.133). En VF, ce compagnon (MSRC) l'appelle Test de **Navigation** : « Dans un souci de concision, on regroupe ces Tests sous l'appellation Test de **Navigation** dans ce chapitre, à la place de Voile ou Ramer selon le bateau. » (MSRC 07 l.11).
+*Boat Handling* est le Test générique du compagnon auquel le texte renvoie (Lustria 83 l.133). En VF, ce compagnon (MSRC) l'appelle Test de **Navigation** : « Dans un souci de concision, on regroupe ces Tests sous l'appellation Test de **Navigation** dans ce chapitre, à la place de Voile ou Ramer selon le bateau. » (MSRC 27 l.5).
 
 Défauts au Source : `Boat Handling Sail Test` (Lustria 83 l.143) juxtapose deux noms ; `A Characters must` (Lustria 83 l.145) ; en-tête `Lenghth (Feet)` (Lustria 83 l.150).
 
@@ -1140,7 +1140,7 @@ Leurs conséquences renvoient à celles de l'or (Lustria 85 l.33).
 
 > « Whole armies will not hesitate to assault colonies that harbour stolen Stelae, whilst if a Sacred Plaque is taken, they will cross oceans to recover it. In some cases, even if an army is defeated, another may be despatched. » — Lustria 85 l.51
 
-Entrées de l'Atlas 4e qui correspondent : [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur) et [Négociateur](talents.md#négociateur), « Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires. » (LDB 10 l.818). Le texte ne donne pas de folio WFRP pour ces renvois (Lustria 85 l.7).
+Entrées de l'Atlas 4e qui correspondent : [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur) et [Négociateur](talents.md#négociateur), « Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires. » (LDB 10 l.814). Le texte ne donne pas de folio WFRP pour ces renvois (Lustria 85 l.7).
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriecites-temples-butin-et-consequences)
 
@@ -1292,7 +1292,7 @@ Achète et vends comme en mer ou sur un fleuve, avec ces ports : (Lustria 86 l.5
 
 > « Characters who court this influence owe their patron a Significant Favour (**WFRP** page 198); if they ever displease their patron, the colony loses its Established Reputation. » — Lustria 86 l.38
 
-Le renvoi *Significant Favour* `**WFRP** page 198` vise [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-) ; en VF la définition tombe au folio 197 (LDB 23 l.151, avant l'ancre 198) : « **Une Faveur Importante** est relativement rare et impliquera presque certainement de risquer votre vie. » (LDB 23 l.151).
+Le renvoi *Significant Favour* `**WFRP** page 198` vise [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-) ; en VF la définition tombe au folio 197 (LDB 23 l.149, avant l'ancre 198) : « **Une Faveur Importante** est relativement rare et impliquera presque certainement de risquer votre vie. » (LDB 23 l.149).
 
 Exportations, suite de l'encadré *Imports and Exports* (colonne droite du folio 211, Lustria 86 l.40) :
 
@@ -1302,7 +1302,7 @@ Exportations, suite de l'encadré *Imports and Exports* (colonne droite du folio
 
 > « As always, the costs listed here may be modified slightly using the Haggle Skill (**WFRP** page 291) and the *Dealmaker* Talent (**WFRP** page 135). » — Lustria 86 l.40
 
-Renvois : Marchandage `**WFRP** page 291` tombe sur [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur), même folio en VF (LDB 59 l.37) ; *Dealmaker* `**WFRP** page 135` tombe en VF sur [Négociateur](talents.md#négociateur) au folio 142 (LDB 10 l.812), folio non concordant.
+Renvois : Marchandage `**WFRP** page 291` tombe sur [Marchandage — Test opposé, réductions, Négociateur](economie.md#marchandage--test-opposé-réductions-négociateur), même folio en VF (LDB 59 l.37) ; *Dealmaker* `**WFRP** page 135` tombe en VF sur [Négociateur](talents.md#négociateur) au folio 142 (LDB 10 l.808), folio non concordant.
 
 **Encadré *Colonial Trade*** (Lustria 86 l.50-52) :
 
@@ -1324,7 +1324,7 @@ Nouvelles colonies (Lustria 86 l.64) :
 
 > « A colony with at least 5 Colony Structures increases its Size to 2; a colony with an Established Reputation (per Capitols, page 212) increases its Wealth to 2. » — Lustria 86 l.64
 
-Entrées de l'Atlas 4e qui correspondent : [Commerce maritime (MDG)](deplacement.md#commerce-maritime-mdg), folio 135 de MDG concordant avec *Sea of Claws* 135–139 (MDG 15 l.307-308), « Le commerce est le moteur principal des voyages en mer. Les bénéfices colossaux qu'il génère sont la seule chose qui permet de payer le coût monstrueux de la gestion d'un vaisseau. Il est composé de deux actes différents : acheter une cargaison et la vendre. » (MDG 15 l.310) ; [Commerce de cargaison (MSRC Compagnon ch.11)](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), chapitre 11 du MSRC (MSRC 13 l.3), première ancre au folio 71 (MSRC 13 l.19) pour les pages 70–78 de la VO.
+Entrées de l'Atlas 4e qui correspondent : [Commerce maritime (MDG)](deplacement.md#commerce-maritime-mdg), folio 135 de MDG concordant avec *Sea of Claws* 135–139 (MDG 81 l.3), « Le commerce est le moteur principal des voyages en mer. Les bénéfices colossaux qu'il génère sont la seule chose qui permet de payer le coût monstrueux de la gestion d'un vaisseau. Il est composé de deux actes différents : acheter une cargaison et la vendre. » (MDG 81 l.5) ; [Commerce de cargaison (MSRC Compagnon ch.11)](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), chapitre 11 du MSRC (MSRC 40 l.3), première ancre au folio 71 (MSRC 40 l.19) pour les pages 70–78 de la VO.
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriecolonie-importations-exportations-et-commerce-colonial)
 
@@ -1519,7 +1519,7 @@ Table recopiée verbatim (VO), titres d'Événement et texte, ancres de folio 21
 | 95–98: Tribute | Power has its privileges. A trading venture or jungle expedition defies expectations by succeeding, and the people in charge take a cut. If your colony has a Capitol, and you have installed yourself or an ally as colony leader, you and your allies gain 5 gold crowns each. | Lustria 87 l.137-139 |
 | 99–100: Favour of the Heavens | The devotion of the colony pleases its divine patron — somebody up there likes you! Characters gain +20 on Pray Tests to activate Blessings provided by Monuments for the duration of the next adventure. | Lustria 87 l.141-143 |
 
-Renvois : *Poxes of the Cauldron Table* (page 57) vise Lustria 26 (titre à Lustria 26 l.39, table *THE POXES OF THE CAULDRON* à Lustria 26 l.43, folio 57) ; Activités VF nommées : [Revenus](activites.md#revenus) (*Income*), [Dernières Nouvelles (Itinérants, Riverains)](activites.md#dernières-nouvelles-itinérants-riverains) (*The Latest News*), [Semer la Dissension (Citadins, Ruraux)](activites.md#semer-la-dissension-citadins-ruraux) (*Foment Dissent*), réservée en VF aux Citadins et Ruraux, « Si vous cherchez à créer des troubles sociaux, entreprenez l'Activité *Semer la dissension*. » (LDB 23 l.240) ; Faveurs : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
+Renvois : *Poxes of the Cauldron Table* (page 57) vise Lustria 26 (titre à Lustria 26 l.39, table *THE POXES OF THE CAULDRON* à Lustria 26 l.43, folio 57) ; Activités VF nommées : [Revenus](activites.md#revenus) (*Income*), [Dernières Nouvelles (Itinérants, Riverains)](activites.md#dernières-nouvelles-itinérants-riverains) (*The Latest News*), [Semer la Dissension (Citadins, Ruraux)](activites.md#semer-la-dissension-citadins-ruraux) (*Foment Dissent*), réservée en VF aux Citadins et Ruraux, « Si vous cherchez à créer des troubles sociaux, entreprenez l'Activité *Semer la dissension*. » (LDB 23 l.238) ; Faveurs : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
 
 Défauts au Source : `discretely` (Lustria 87 l.63).
 
@@ -1595,7 +1595,7 @@ Les limites *With Great Power…* et *Elf Improvement* s'appliquent (Lustria 88 
 
 > « Periods of downtime in Lustria are affected by the With Great Power… and Elf Improvement rules, reducing the number of Endeavours Characters can take between adventures as normal (see **WFRP** page 195). » — Lustria 88 l.7
 
-Entrées de l'Atlas 4e qui correspondent : [Avec le pouvoir (Niveaux 3-4)](activites.md#avec-le-pouvoir-niveaux-3-4) et [Amélioration Elfique / Prestige Elfique](activites.md#amélioration-elfique--prestige-elfique), « Entre les aventures, les Personnages elfes doivent entreprendre une Activité entretenant le contact avec ceux de leur race » (LDB 23 l.56).
+Entrées de l'Atlas 4e qui correspondent : [Avec le pouvoir (Niveaux 3-4)](activites.md#avec-le-pouvoir-niveaux-3-4) et [Amélioration Elfique / Prestige Elfique](activites.md#amélioration-elfique--prestige-elfique), « Entre les aventures, les Personnages elfes doivent entreprendre une Activité entretenant le contact avec ceux de leur race » (LDB 23 l.54).
 
 Pas de banque en Lustrie, donc pas d'option *Investing* ; les autres Activités restent possibles sauf décision du MJ (Lustria 88 l.9) :
 
@@ -1607,7 +1607,7 @@ Pas de banque en Lustrie, donc pas d'option *Investing* ; les autres Activités 
 
 > « Most of the conveniences of the Old World can still be found in Lustria, for Characters willing to pay an inflated price. » — Lustria 88 l.9
 
-Entrée VF : [Opérations Bancaires](activites.md#opérations-bancaires), au folio 199 en VF (titre à LDB 23 l.164, ancre 199 à LDB 23 l.162), folio non concordant avec `**WFRP** page 196`. Elle porte : « **Investir :** vous devez être des échelons sociaux Or et Argent pour épargner dans une banque. Votre argent sera relativement en sécurité et devrait générer des intérêts. » (LDB 23 l.168).
+Entrée VF : [Opérations Bancaires](activites.md#opérations-bancaires), au folio 199 en VF (titre à LDB 23 l.162, ancre 199 à LDB 23 l.160), folio non concordant avec `**WFRP** page 196`. Elle porte : « **Investir :** vous devez être des échelons sociaux Or et Argent pour épargner dans une banque. Votre argent sera relativement en sécurité et devrait générer des intérêts. » (LDB 23 l.166).
 
 **Deforestation** (Lustria 88 l.11-19) :
 
@@ -1647,7 +1647,7 @@ Entrée VF : [Opérations Bancaires](activites.md#opérations-bancaires), au fol
 
 > « For purposes of this Endeavour, the Character may count their Status as Silver 3. » — Lustria 88 l.52
 
-Activité VF de référence : [Revenus](activites.md#revenus), revenu fixé par le Statut, « qui correspond à votre revenu standard déterminé par votre Statut » (LDB 23 l.191).
+Activité VF de référence : [Revenus](activites.md#revenus), revenu fixé par le Statut, « qui correspond à votre revenu standard déterminé par votre Statut » (LDB 23 l.189).
 
 **Patrolling the Border** (Lustria 88 l.54-60) :
 

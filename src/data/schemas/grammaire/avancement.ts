@@ -14,7 +14,6 @@
  */
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
-import { structureDuDomaine } from './interne/domaine';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs/enums';
 import {
   idDe,
@@ -31,7 +30,7 @@ import {
   specRef,
 } from './ref';
 
-/** LDB 05 l.484, l.514-531 */
+/** LDB 06 l.168, l.198-215 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
 export type TirageDeTalents = z.output<typeof tirage>;
 
@@ -48,7 +47,7 @@ export function avancement<T extends TypeEntite>(type: T, options: readonly z.Zo
   return unionDeFormes([reference, pick(type, options), ...options]);
 }
 
-/** LDB 05 l.484, l.514-531 */
+/** LDB 06 l.168, l.198-215 */
 export const talentDEspece = avancement('talent', [tirage]);
 
 /** Un emplacement d'avancement de `type`, à la sortie du parse (`avancement`). */
@@ -63,17 +62,17 @@ export function rangDeLEmplacement(emplacements: readonly object[], cible: RefAS
   });
 }
 
-/** EDOC 13 l.143 */
-export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
+/** EDOC 095 l.13 */
+export const mutationALEntreeDeNiveauSchema = nommerChamps(
   z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
-), { raison: 'le risque de mutation d’une carrière à l’entrée de ses Niveaux, que seule la carrière déclare', ticket: 6002 });
+);
 
 /** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */
-export const talentBorneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const talentBorneSchema = nommerChamps(z.strictObject({
   talent: specRef('talent'),
   spells: refs('spell', { min: 1 }),
 }), {
   talent: { label: 'Talent' },
   spells: { label: 'Sorts', hint: 'Les seuls Sorts que le Talent ouvre' },
-}), { raison: 'les Sorts dont une carrière borne un Talent, que seule la carrière déclare', ticket: 7376 });
+});

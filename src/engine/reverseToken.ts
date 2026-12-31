@@ -1,7 +1,7 @@
 /**
- * Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (LDB 23 l.209 « Entraînement
- * au Combat » / l.218 « Observer une cible ») : posé par l'op `grantReverseToken` (`ActiveEffect.reverseToken`,
- * `duration:{scale:'adventure'}`) — MÊME canal que `statusMod` (Réputation, l.228-234), purgé s'il n'est
+ * Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (LDB 23 l.207 « Entraînement
+ * au Combat » / l.216 « Observer une cible ») : posé par l'op `grantReverseToken` (`ActiveEffect.reverseToken`,
+ * `duration:{scale:'adventure'}`) — MÊME canal que `statusMod` (Réputation, l.226-232), purgé s'il n'est
  * jamais consommé à l'ouverture de l'interlude suivant (`purgeAdventureEffects`).
  *
  * « Inverser un Test » (LDB 12 l.42) = intervertir le chiffre des unités et des dizaines du d100
@@ -10,7 +10,7 @@
  *  - le Talent PERMANENT (`talentReverseFailed`, LDB 10 — Chat de gouttière/Lecture rapide/Noctambule/
  *    Pansement de fortune/Pharmacologie/Pilote/Sociable/Studieux ; Trait À sang-froid, LDB 85 l.13) : « inverser un Test RATÉ si cela
  *    entraîne un succès » — gate STRICTE (jet actuellement raté ET le renversé réussit).
- *  - le jeton d'Activité (LDB 23 l.209/218) : « vous pouvez inverser un Test [de la Compétence
+ *  - le jeton d'Activité (LDB 23 l.207/216) : « vous pouvez inverser un Test [de la Compétence
  *    associée / concernant votre cible] » — AUCUNE restriction d'échec ni de conversion. Offert dès
  *    que le jeton matche le Test, réussi OU raté ; son application PERMUTE toujours, le choix
  *    appartenant au joueur (#558) — elle peut donc dégrader un succès existant, assumé par le clic.
@@ -85,9 +85,9 @@ function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | u
   return q.skill ? effectiveSkillCharKey(c, { skill: q.skill }, undefined, cat) : q.characteristic;
 }
 
-/** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :
+/** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.207/216 :
  *  « pendant votre prochaine aventure »). Activité, puis sort (Lustria 88 l.27), puis contexte (un jeton à contexte ne vaut que dans ce
- *  contexte, ADE II 09 l.33), puis Compétence : `skill` absent sur le jeton = tout Test (l.215) ; sinon
+ *  contexte, ADE II 34 l.11), puis Compétence : `skill` absent sur le jeton = tout Test (LDB 23 l.213) ; sinon
  *  match STRUCTURÉ par id (comme `talentReverseFailed`). */
 function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: Catalogue): boolean {
   if (tok.entreDeuxAventures ? !q.horsAventure : q.horsAventure) return false;
@@ -134,7 +134,7 @@ export interface JetonPorte { porteur: Combatant; effet: ActiveEffect }
 /** Le jeton qui couvre le Test `q` de `c`, porté par lui ou cessible par l'un de ses alliés (`ReverseQuery.allies`), les
  *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« tout Test ») ne se brûle pas là où un jeton
  *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement ; `rate` : le Test est raté, ce qu'exige un jeton payant
- *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 13 l.654 */
+ *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 47 l.217 */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, { unique = false, rate = false }: { unique?: boolean; rate?: boolean } = {}): JetonPorte | undefined {
   let best: JetonPorte | undefined;
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
@@ -161,7 +161,7 @@ function depenserLeJeton({ porteur, effet }: JetonPorte, recueil: Applique, cat:
 }
 
 /** Un effet de `c` change-t-il le dé au choix de son joueur là même où inverser est l'Avantage du jet : une inversion payée de
- *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 13 l.654 ; DPG 34 l.447 */
+ *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 47 l.217 ; DPG 34 l.447 */
 export const inverseSansAvantage = (c: Combatant): boolean =>
   effetsAgissants(c).some(({ reverseToken: j }) => j?.coutEnChance !== undefined || j?.comptePour !== undefined);
 
@@ -190,7 +190,7 @@ export function deCompte(c: Combatant, q: ReverseQuery, cat: Catalogue): number 
 }
 
 /** Le Test naturel que l'inversion pose et sa voie, le `jeton` qu'elle dépense ou une voie gratuite, `null` si aucune n'est
- *  offerte. Le jeton est LIBRE (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition), sauf le payant, qui veut
+ *  offerte. Le jeton est LIBRE (LDB 23 l.207/216 « vous pouvez inverser un Test », sans condition), sauf le payant, qui veut
  *  un Test raté ; la capacité `libre` (DPG 21 l.205), un passif du porteur ou de l'arme le sont aussi. Là où inverser est
  *  l'Avantage du jet, seuls le dé compté et le payant s'offrent ici. DPG 34 l.103, l.249 */
 function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; jeton?: JetonPorte } | null {

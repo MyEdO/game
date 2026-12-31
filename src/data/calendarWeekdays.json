@@ -5,7 +5,7 @@
     "label": "Wellentag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -20,7 +20,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   },
   {
@@ -29,7 +29,7 @@
     "label": "Aubentag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -44,7 +44,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   },
   {
@@ -53,7 +53,7 @@
     "label": "Marktag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -68,7 +68,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   },
   {
@@ -77,7 +77,7 @@
     "label": "Backertag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -92,7 +92,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   },
   {
@@ -101,7 +101,7 @@
     "label": "Bezahltag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -116,7 +116,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   },
   {
@@ -125,7 +125,7 @@
     "label": "Konistag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -140,7 +140,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   },
   {
@@ -149,7 +149,7 @@
     "label": "Angestag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -164,7 +164,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   },
   {
@@ -173,7 +173,7 @@
     "label": "Festag",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "12",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -188,7 +188,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
-      "note": "Calendrier Impérial — Jours, EDO 12 l.19-30"
+      "note": "Calendrier Impérial — Jours, EDO 84 l.11-22"
     }
   }
 ]

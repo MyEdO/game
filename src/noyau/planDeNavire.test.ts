@@ -522,12 +522,12 @@ describe('la coque d’un navire posé, sous ses ponts (#4106)', () => {
     expect(tenables).toEqual([]);
   });
 
-  it('a-bord-de-la-barge : un humain en (7,3,0) atteint chaque case de la cale sous le pont, un pas par case (ADE II 02 l.608)', () => {
+  it('a-bord-de-la-barge : un humain en (7,3,0) atteint chaque case de la cale sous le pont, un pas par case (ADE II 11 l.29)', () => {
     const s = sceneDeScenarioPosee('a-bord-de-la-barge', CAT);
     const atteintes = reachable(s, { x: 7, y: 3, z: 0 }, 2, { blocked: new Set<string>(), foot: 1 }, CAT);
     const cale = { '7,3': 0, '8,3': 1, '7,4': 1, '7,2': 1, '9,3': 2, '6,4': 2, '6,2': 2 };
     expect(Object.fromEntries([...atteintes].filter(([k]) => k.split(',').length === 2))).toEqual(cale);
-    const plusBasQueLHumain = Object.keys(cale).map((k) => k.split(',').map(Number)).filter(([x, y]) => vide(s, { x, y, z: 0 }) < 1.75); // LDB 05 l.724
+    const plusBasQueLHumain = Object.keys(cale).map((k) => k.split(',').map(Number)).filter(([x, y]) => vide(s, { x, y, z: 0 }) < 1.75); // LDB 06 l.408
     expect(plusBasQueLHumain).toHaveLength(Object.keys(cale).length);
   });
 });

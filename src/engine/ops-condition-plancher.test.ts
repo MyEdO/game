@@ -1,5 +1,5 @@
 /**
- * #5927 manque 5 — l'op `condition` ne pose rien pour une valeur résolue ≤ 0 (LDB 48 l.363), `removeCondition` ne
+ * #5927 manque 5 — l'op `condition` ne pose rien pour une valeur résolue ≤ 0 (LDB 48 l.361), `removeCondition` ne
  * retire rien ; un « par niveau d'échec » garde 1 État à −0 (LDB 12 l.94) ; l'espérance d'une valeur liée est celle
  * de sa définition ; la Condition `compare` admet une valeur liée.
  */

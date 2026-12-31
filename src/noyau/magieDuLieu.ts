@@ -1,7 +1,7 @@
 /**
  * LA MAGIE DU LIEU : l'état magique là où se tient le groupe, que lisent l'Incantation, la Focalisation et la
  * Dissipation. C'est celui que déclare la scène où il se tient, sur la Saturation et les Vents de sa région, axe par axe, la scène
- * l'emportant (MyEdO/game#5492). VDM 14 l.7-24 ; EER 084 l.7
+ * l'emportant (MyEdO/game#5492). VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7
  */
 import type { Jeu } from './etat';
 import { saturationDeLaRegion, type MagicEnvironment } from '../engine/magicEnvironment';
@@ -56,7 +56,7 @@ export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
 type EtatDeLaRegion = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'scene' | 'gameTime'> & { readonly catalogue?: Catalogue };
 
 /** La magie de la plus proche région qui en déclare une (`Region.magie`), là où se tient le groupe : ses Vents, et sa Saturation du moment, que font
- *  évoluer ses phénomènes et ceux des scènes de ses lieux (`saturationDeLaRegion`). VDM 14 l.13-24 */
+ *  évoluer ses phénomènes et ceux des scènes de ses lieux (`saturationDeLaRegion`). VDM 85 l.3-14 */
 export function magieDeLaRegion(etat: EtatDeLaRegion): Pick<MagicEnvironment, 'saturationLevelId' | 'dominantWinds'> {
   const region = lignee(etat.worldMap, regionDe(etat.worldMap, ouSeTient(etat))).find((r) => r.magie);
   if (!region?.magie) return {};

@@ -38,7 +38,7 @@ function refusDeLEntree(s: Jeu & Partial<CatalogueDeLaPartie> & { battle: Battle
 
 /** Refus de `porteur` de se remettre de `affliction` (`seRemettre`), hors de l'entrée du registre qui la traite, l'une de ses deux voies
  *  (`autrement`). `coqueId` : le véhicule qui la porte, au tour de `porteur` ou à celui du véhicule quand il n'en a pas. LDB 16 l.66,
- *  l.84 ; MDG 13 l.489, l.586, l.674 */
+ *  l.84 ; MDG 67 l.27, MDG 68 l.24, MDG 70 l.25 */
 export function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string, coqueId?: string, autrement = false): RaisonDuRefus | null {
   const { battle } = s;
   if (!battle) return { motif: 'personneNAgit' };
@@ -53,11 +53,11 @@ const presentsHorsCombat = (s: Jeu): readonly Combatant[] => (s.battle ? s.party
 
 /** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
  *  son porteur en état d'agir ; un geste à cumul qui prend ses minutes, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
- *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 04 l.211 */
+ *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 10 l.113 */
 export function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, id: string, cibleId: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { battle } = s;
-  const portes = gestesAuGreDe(battle?.combatants ?? [], porteur, cat);
+  const portes = gestesAuGreDe(s, porteur, cat);
   const offert = portes.find((g) => g.id === id);
   if (!offert) return { motif: 'effetSansGesteOffert' };
   const cout = offert.effet.gesteOffert.cout ?? 'action';
@@ -68,24 +68,24 @@ export function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>,
   return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), porteur, offert, cat, s.gameTime, presentsHorsCombat(s)).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
 }
 
-/** Les gestes que les effets de `porteurId` et de la coque qui le porte lui offrent (`gestesAuGreDe`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
+/** Les gestes offerts à `porteurId` (`gestesAuGreDe`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
 export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<GesteOffertPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
   const porteur = actorIn(s, porteurId);
-  return porteur ? gestesAuGreDe(s.battle?.combatants ?? [], porteur, catalogueDu(s)).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), s.gameTime, presentsHorsCombat(s)).map((cible) => ({
+  return porteur ? gestesAuGreDe(s, porteur, catalogueDu(s)).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), s.gameTime, presentsHorsCombat(s)).map((cible) => ({
     id: offert.id, ref: offert.ref, libelle: cible ? t('offre.gesteSurCible', { geste: offert.effet.label, cible: nomDe(cible) }) : offert.effet.label,
     geste: { verbe: 'jouerLeGesteOffert' as const, args: [porteurId, offert.id, ...(cible ? [cible.id] : [])] }, refus: refusDeJouerLeGesteOffert(s, porteur, offert.id, cible?.id),
   }))) : [];
 }
 
 /** Ouvre l'étape du Test, ou de l'`autrement`, qui retire l'État `etat` de l'actif `active` (`etapeDeLiberation`).
- *  LDB 16 l.66, l.84 ; EDOC 07 l.180-182 */
+ *  LDB 16 l.66, l.84 ; EDOC 043 l.45-47 */
 export function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: string, autrement: boolean): void {
   const step = etapeDeLiberation(get, active, etat, { id: idDansLaSequence(get, 'liberation'), annulable: { par: active.id } }, autrement);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 
 /** `marin` avance l'ouvrage d'un Critique du véhicule `coque` (`etapeDeLOuvrage`), ou combat son État `etat` : une Action de plus au compte des Rounds que l'État demande (`tache`), le
- *  dernier ouvrant son Test (`etapeDeRecuperation`). MDG 13 l.489, l.586, l.674, l.690 */
+ *  dernier ouvrant son Test (`etapeDeRecuperation`). MDG 67 l.27, MDG 68 l.24, MDG 70 l.25, l.41 */
 export function secourirLaCoque(get: Get, set: Set, marin: Combatant, etat: string, coque: Combatant): void {
   const { catalogue } = get();
   const entite = garanti(entiteDAction(collectionDuCatalogue('actions', catalogue).find((a) => a.candidates === 'etats-de-la-coque')?.id), etat, 'action de secours');

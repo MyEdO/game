@@ -1,12 +1,12 @@
 """Données du mobilier de la Chapelle d'Ulric d'Ubersreik (#7264) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front, le fidèle devant.
 
-D'après le Livre d'Ubersreik, ch. 05 l.131-133 (« une flamme brûle jour et nuit à côté de l'immense statue », un temple austère « qui
+D'après BIU 17 l.9-11 (« une flamme brûle jour et nuit à côté de l'immense statue », un temple austère « qui
 ressemble plus à une forteresse », les Chevaliers du Loup Blanc en garnison) : `flamme-d-ulric`, `tete-de-loup-de-pierre`,
 `depouille-de-loup-blanc`, `marteaux-du-loup-blanc`."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.130-137", "prototype de la ville : la Chapelle d’Ulric")
+REFERENCES = ("BIU 17 l.7-14", "prototype de la ville : la Chapelle d’Ulric")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

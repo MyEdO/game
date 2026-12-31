@@ -47,9 +47,7 @@ Les elfes, même ceux habitant à l'intérieur des frontières de l'Empire, ne s
 Les elfes sylvains de la forêt de Loren sont encore plus distants ; presque mythiques, rarement aperçus, et lorsqu'ils apparaissent, les Asrai ont toujours leurs propres préoccupations qu'ils ne partagent pas avec les autres.
 
 
-<span id="page-197-0" data-folio="196"></span>
-
-# PRESTIGE ELFIQUE
+# <span id="page-197-0" data-folio="196"></span>PRESTIGE ELFIQUE
 
 Vous remarquerez que les Personnages elfes de haut rang qui ne veulent pas perdre de Niveau de Carrière ne seront capables d'entreprendre qu'une seule Activité libre. Ceci est intentionnel et conçu pour compenser certains des avantages reçus par les Personnages elfes, tout en illustrant le temps prolongé nécessaire aux elfes à la si longue espérance de vie pour s'adapter au changement. Évidemment, si vous pensez que cela pénalise injustement un Personnage elfe, ou rend le jeu moins amusant, n'hésitez pas à ignorer une ou deux restrictions.
 

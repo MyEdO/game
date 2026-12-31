@@ -1,7 +1,7 @@
 /**
  * Ce que joue une mutation au fil du jeu : le lieu et la solitude, l'échec d'un Test de Force Mentale, le réveil, la Frénésie, l'État
  * Brisé, la Corruption reçue ou provoquée, la saleté, la lumière, la fuite, le regard, le Sort sans Test.
- * LDB 19 l.126-158 ; EDOC 12 l.87-227. #8033
+ * LDB 19 l.126-158 ; EDOC 084 l.36-176. #8033
  * Fixtures : une mutation par effet, chacune de la forme que la donnée porte.
  */
 import { describe, expect, it } from 'vitest';
@@ -79,7 +79,7 @@ const effetDurableActif = (c: Combatant, effet: string): boolean => (c.activeEff
 const traits = (c: Combatant, b: Banc): string[] => traitsPortes(c, cat(b)).map((t) => t.id);
 const SEUL = [{ op: 'tantQue', when: { kind: 'seul' }, passive: [{ op: 'testMod', amount: -10 }, { op: 'grantTrait', trait: { id: 'stupide' } }] }];
 
-describe('Seul (LDB 19 l.155 ; EDOC 12 l.225-227)', () => {
+describe('Seul (LDB 19 l.155 ; EDOC 084 l.174-176)', () => {
   const calme = (b: Banc) => testValue(lu(b, 'm'), { skill: { id: 'calme' } }, undefined, cat(b));
 
   it('en combat, sans un des siens debout ; hors combat, sans un compagnon', () => {
@@ -97,7 +97,7 @@ describe('Seul (LDB 19 l.155 ; EDOC 12 l.225-227)', () => {
   });
 });
 
-describe('Un Test de Force Mentale raté (LDB 19 l.158 ; EDOC 12 l.207, l.221, l.232)', () => {
+describe('Un Test de Force Mentale raté (LDB 19 l.158 ; EDOC 084 l.156, l.170, l.181)', () => {
   const rate = (id: Declenchee, skill: string, de = 97, enCombat = true): Banc => {
     const b = ouvrir('4e', [avec(id), loin()], enCombat);
     runCombatFlow({ get: b.getState, set: b.setState, target: lu(b, 'm'), caster: lu(b, 'm'), label: 'Fixture' },
@@ -129,7 +129,7 @@ describe('Au fil du temps', () => {
     expect(stacks(lu(b, 'm'), 'extenue')).toBe(0);
   });
 
-  it('Exténué à chaque semaine sans Corruption reçue ni provoquée, délivré dès qu’elle vient (EDOC 12 l.218)', () => {
+  it('Exténué à chaque semaine sans Corruption reçue ni provoquée, délivré dès qu’elle vient (EDOC 084 l.167)', () => {
     const b = ouvrir('4e', [avec('sublime'), pion('ami', 'groupe', 7)], false);
     const semaine = () => { b.getState().avancerLHorloge(8 * MINUTES_PER_DAY); jouer(b); return stacks(lu(b, 'm'), 'extenue'); };
     expect(semaine()).toBeGreaterThan(0);
@@ -140,7 +140,7 @@ describe('Au fil du temps', () => {
     expect(stacks(lu(b, 'm'), 'extenue'), 'provoquée chez un autre').toBe(0);
   });
 
-  it('la semaine où la mutation vient ne l’épuise pas (EDOC 12 l.218)', () => {
+  it('la semaine où la mutation vient ne l’épuise pas (EDOC 084 l.167)', () => {
     const b = ouvrir('4e', [pion('m', 'groupe', 5, { corruption: 5 }), pion('ami', 'groupe', 7)], false);
     applyMutation(b.getState, b.setState, lu(b, 'm'), {}, undefined, 'sublime' as never);
     jouer(b);
@@ -151,7 +151,7 @@ describe('Au fil du temps', () => {
     expect(stacks(lu(b, 'm'), 'extenue')).toBeGreaterThan(0);
   });
 
-  it('la Corruption que son Trait donne en fin de rencontre est de son fait (EDOC 12 l.218)', () => {
+  it('la Corruption que son Trait donne en fin de rencontre est de son fait (EDOC 084 l.167)', () => {
     const b = ouvrir('4e', [mutant({ ...mutation('sublime'), passive: [{ op: 'grantTrait', trait: { id: 'corruption', arg: 'mineure' } }] } as Mutation), pion('ami', 'groupe', 7), loin()]);
     ouvrirLaFinDeRencontre(b.getState, b.setState, b.getState().battle!.combatants);
     jouer(b, { de: 97 });
@@ -160,7 +160,7 @@ describe('Au fil du temps', () => {
 });
 
 describe('Ses états', () => {
-  it('en Frénésie, une mutation de plus, le temps de la Frénésie (EDOC 12 l.135)', () => {
+  it('en Frénésie, une mutation de plus, le temps de la Frénésie (EDOC 084 l.84)', () => {
     const apres = (finir: (b: Banc) => void) => {
       const b = ouvrir('4e', [avec('frenesie'), loin()]);
       frappe(b, 'm', 'm', { op: 'beginPsych', psychType: { id: 'frenesie' }, active: true });
@@ -176,7 +176,7 @@ describe('Ses états', () => {
     expect(apres((b) => finalizeBattle(b.getState, b.setState)), 'la rencontre finie').toEqual(['frenesie']);
   });
 
-  it('Brisé, l’immunité psychologique, puis 1d10 Brisé qui ne la relancent pas (EDOC 12 l.213)', () => {
+  it('Brisé, l’immunité psychologique, puis 1d10 Brisé qui ne la relancent pas (EDOC 084 l.162)', () => {
     const IMMUN = [{ op: 'tantQue', when: { kind: 'effetDurable', id: 'esprit-aneanti' }, passive: [{ op: 'grantTrait', trait: { id: 'immunite-psychologique' } }] }];
     const b = ouvrir('4e', [mutant(mutation('aneanti', IMMUN)), loin()]);
     frappe(b, 'm', 'm', { op: 'condition', id: { id: 'brise' }, value: 1 });
@@ -187,7 +187,7 @@ describe('Ses états', () => {
     expect(stacks(lu(b, 'm'), 'brise')).toBeGreaterThan(avant);
   });
 
-  it('soumis à un état psychologique, le Trait Corruption (EDOC 12 l.209)', () => {
+  it('soumis à un état psychologique, le Trait Corruption (EDOC 084 l.158)', () => {
     const MODELE = [{ op: 'tantQue', when: { kind: 'has', who: 'target', what: 'psych', ref: { id: 'frenesie' } }, passive: [{ op: 'grantTrait', trait: { id: 'corruption', arg: 'mineure' } }] }];
     const b = ouvrir('4e', [mutant(mutation('modele', MODELE)), loin()]);
     expect(traits(lu(b, 'm'), b)).toEqual([]);
@@ -195,7 +195,7 @@ describe('Ses états', () => {
     expect(traits(lu(b, 'm'), b)).toEqual(['corruption']);
   });
 
-  it('il ne fuit pas de lui-même (EDOC 12 l.222)', () => {
+  it('il ne fuit pas de lui-même (EDOC 084 l.171)', () => {
     const refus = (passive: object[], brise = false) => {
       const b = ouvrir('4e', [mutant(mutation('masochiste', passive), 5, brise ? { conditions: [{ id: 'brise', value: 1 }] } : {}), pion('e', 'ennemis', 6)]);
       const { battle, scene } = b.getState();
@@ -208,7 +208,7 @@ describe('Ses états', () => {
 });
 
 describe('Ses pattes et sa peau', () => {
-  it('sans son Test d’Athlétisme, il marche à demi-allure ce tour (EDOC 12 l.145)', () => {
+  it('sans son Test d’Athlétisme, il marche à demi-allure ce tour (EDOC 084 l.94)', () => {
     const allure = (de: number) => {
       const b = ouvrir('4e', [avec('pattes'), loin()]);
       finDuRound(b);
@@ -221,7 +221,7 @@ describe('Ses pattes et sa peau', () => {
   it.each([
     ['à la tête', 90, [-1, ['marque-a-la-tete']]],
     ['à la jambe', 99, [0, ['marque-ailleurs']]],
-  ] as const)('la cicatrice d’un symptôme fini %s, son effet avec elle ; qui la refuse ne perd rien (LDB 19 l.127 ; LDB 20 l.163)', (_lieu, d100, gardee) => {
+  ] as const)('la cicatrice d’un symptôme fini %s, son effet avec elle ; qui la refuse ne perd rien (LDB 19 l.127 ; LDB 20 l.157)', (_lieu, d100, gardee) => {
     const fin = (passive: object[]) => {
       const b = ouvrir('4e', [mutant(mutation('beau', passive)), pion('ami', 'groupe', 7)], false);
       b.setState({ lastUpkeepDay: dayIndex(b.getState().gameTime) });
@@ -240,7 +240,7 @@ describe('Ses pattes et sa peau', () => {
 describe('Là où il se tient', () => {
   const latrines = { id: 'l', kind: 'prop', decor: { id: 'latrines' }, pos: { x: 9, y: 5 } } as SceneEntity;
 
-  it('confronté à la saleté, la Nausée, une fois (EDOC 12 l.224)', () => {
+  it('confronté à la saleté, la Nausée, une fois (EDOC 084 l.173)', () => {
     const b = ouvrir('4e', [avec('repugnance'), loin()], true, { entities: [latrines] });
     const nausees = () => activeSymptoms(lu(b, 'm')).filter((s) => s.inst.symptom === 'nausee').length;
     mener(b, 'm', 6, 50);
@@ -252,7 +252,7 @@ describe('Là où il se tient', () => {
     expect(nausees(), 'pas deux fois').toBe(1);
   });
 
-  it('il respire sous l’eau, pas ailleurs (EDOC 12 l.100)', () => {
+  it('il respire sous l’eau, pas ailleurs (EDOC 084 l.49)', () => {
     const b = ouvrir('4e', [mutant(mutation('branchies', [{ op: 'tantQue', when: { kind: 'terrain', who: 'target', est: ['eau'] }, passive: [{ op: 'noBreath' }] }])), loin()]);
     const respire = () => porteLOp(lu(b, 'm'), 'noBreath', cat(b));
     expect(respire()).toBe(false);
@@ -269,7 +269,7 @@ describe('Là où il se tient', () => {
     expect(combatantLights(mutant(mutation('nue')), 1)).toEqual([]);
   });
 
-  it('son œil voit par-delà l’obstacle, à deux mètres autour de lui (EDOC 12 l.90)', () => {
+  it('son œil voit par-delà l’obstacle, à deux mètres autour de lui (EDOC 084 l.39)', () => {
     const mur = Array.from({ length: 3 }, (_, i) => ({ x: 5, y: 4 + i, side: 'E' }));
     const vue = (passive: object[], enCombat: boolean) => {
       const b = ouvrir('4e', [mutant(mutation('oeil', passive, 'physique')), loin()], enCombat, { walls: mur } as never);

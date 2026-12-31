@@ -416,7 +416,7 @@ describe('Cascade séquentielle influençable', () => {
     expect(stepReady(banc.getState().pendingCascade!.participants[0], banc.getState())).toBe(false); // h2 pas encore lancé
     banc.getState().jetLancer('cascadeEnBande', h2.id);
     expect(stepReady(banc.getState().pendingCascade!.participants[0], banc.getState())).toBe(true);
-    banc.getState().jetValider('cascade'); // agrège (essentiel ×2, MDG 14 l.19) puis applique
+    banc.getState().jetValider('cascade'); // agrège (essentiel ×2, MDG 72 l.15) puis applique
     expect(applied).toHaveLength(1);
     expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().journal.some((l) => texteRedige(l).startsWith('Progression → DR'))).toBe(true);

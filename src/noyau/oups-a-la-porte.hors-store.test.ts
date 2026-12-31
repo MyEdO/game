@@ -5,7 +5,7 @@
  * *Indice* Points de Dégâts avant de subir des pénalités […] et gagner un Test de Sauvegarde de 9+ sur
  * un lancer de 1d10 contre une cassure instantanée, issue de sources comme Lame piégée […] Chaque fois
  * qu'il est pris, le Test de Sauvegarde est amélioré de 1 (par exemple de 9+ à 8+). »
- * `LDB 60 l.50` (Bâclé) ; `LDB 62 l.280` (Piège-lame) ; `AA 10 l.264` (Salve : « Si l'arme subit un
+ * `LDB 60 l.50` (Bâclé) ; `LDB 62 l.278` (Piège-lame) ; `AA 79 l.38` (Salve : « Si l'arme subit un
  * Incident de tir à n'importe quel moment du processus, déterminez-en les effets puis faites un jet
  * dans le tableau suivant. »).
  *
@@ -178,11 +178,11 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     expect(hero.wounds.max - hero.wounds.current).toBe(8);
     expect(brisee(arme), 'l’arme est détruite').toBe(true);
     const seulCalme = makeRNG(7);
-    seulCalme.int(1, 100); // LDB 62 l.99, l.227
+    seulCalme.int(1, 100); // LDB 62 l.99, l.225
     expect(battleRng().int(1, 1000), 'aucun tirage du RNG de combat hors le Test de Calme de la cible').toBe(seulCalme.int(1, 1000));
   });
 
-  it('jet 98, pistolet Dangereux : Maladresse hors double (LDB 62 l.315), paire → Dégâts de l’arme + 8 (unités, pas dizaines)', () => {
+  it('jet 98, pistolet Dangereux : Maladresse hors double (LDB 62 l.313), paire → Dégâts de l’arme + 8 (unités, pas dizaines)', () => {
     const arme = { ...pistolet(), qualities: [{ id: 'dangereuse' }] } as unknown as Weapon;
     const hero = tirRateSur(98, arme);
     expect(etapesDeMaladresse(), 'aucune étape de Maladresse').toEqual([]);
@@ -252,7 +252,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     expect(blessesDe(seul)).toEqual(['a']);
   });
 
-  it('un canon de siège (Groupe poudre-noire, AA 10 l.150) : jet pair → raté', () => {
+  it('un canon de siège (Groupe poudre-noire, AA 78 l.17) : jet pair → raté', () => {
     const canon = { ...armeDePosteDeTest('canon-petit'), uid: 'canon' };
     tirRateSur(66, canon);
     expect(etapesDeMaladresse()).toEqual([]);
@@ -292,12 +292,12 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
   const fleau = (): Weapon =>
     ({ uid: 'fleau', label: 'Fléau', type: 'melee', damage: { plusBF: true, flat: 5 }, qualities: [{ id: 'dangereuse' }] }) as unknown as Weapon;
 
-  it('esquive ratée sur 39, arme Dangereuse en main : le jet n’emploie pas l’arme, aucune Maladresse (LDB 62 l.315)', () => {
+  it('esquive ratée sur 39, arme Dangereuse en main : le jet n’emploie pas l’arme, aucune Maladresse (LDB 62 l.313)', () => {
     defenseRateeSur(39, 'esquive', fleau());
     expect(etapesDeMaladresse()).toEqual([]);
   });
 
-  it('parade ratée sur 39 avec l’arme Dangereuse : Maladresse (LDB 62 l.315)', () => {
+  it('parade ratée sur 39 avec l’arme Dangereuse : Maladresse (LDB 62 l.313)', () => {
     const hero = defenseRateeSur(39, 'parade', fleau());
     expect(etapesDeMaladresse().map((st) => st.actorId)).toEqual([hero.id]);
   });
@@ -584,7 +584,7 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
   const piece = (): Weapon =>
     ({ label: 'Batterie', type: 'distance', damage: { plusBF: false, flat: 12 }, chambered: 3, qualities: [{ id: 'salve', value: 9 }, { id: 'solide', value: 1 }] }) as unknown as Weapon;
 
-  // UNE sauvegarde Solide par Incident de tir : #1508 (commentaire du 2026-09-26) ; `AA 10 l.264`, `l.274-276`, `LDB 14 l.34`, `LDB 60 l.30`.
+  // UNE sauvegarde Solide par Incident de tir : #1508 (commentaire du 2026-09-26) ; `AA 79 l.38`, `l.48-50`, `LDB 14 l.34`, `LDB 60 l.30`.
   it('deux dés dans l’ordre : Sauvegarde Solide de l’Incident, puis TABLE de Salve — la sauvegarde réussie COUVRE la destruction du tableau', () => {
     const arme = piece();
     const hero = mk('groupe', 'canonnier', { weapons: [arme] });
@@ -594,7 +594,7 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
     expect(hero.wounds.current, 'aucune Blessure avant les dés').toBe(30);
     poser(9); // l'arme tient l'Incident de tir
     const table = etapeCourante()!;
-    expect(table.table?.tableId, 'le 2ᵉ dé est la TABLE (AA 10 l.264), pas un dé nu').toBe('artillerie-salve-incident');
+    expect(table.table?.tableId, 'le 2ᵉ dé est la TABLE (AA 79 l.38), pas un dé nu').toBe('artillerie-salve-incident');
     expect(stepInteraction(table)).toBe('table');
     poser(2); // ligne 1-4 « Bras principal » : « La pièce d’artillerie est détruite »
     expect(etapeCourante(), 'aucune 2ᵉ sauvegarde : UNE par Incident').toBeUndefined();
@@ -611,7 +611,7 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
     setBattle([hero], [hero]);
     applyOups(banc.getState, banc.setState, hero, arme, INCIDENT);
     poser(1); // 1 < 9 : la Sauvegarde Solide de l’Incident a MANQUÉ — la pièce est brisée
-    expect(etapeCourante()!.id, 'la table de Salve se tire quand même (AA 10 l.264)').toContain('salve-table');
+    expect(etapeCourante()!.id, 'la table de Salve se tire quand même (AA 79 l.38)').toContain('salve-table');
     poser(2); // ligne 1-4 : « La pièce d’artillerie est détruite » — une pièce DÉJÀ détruite
     expect(etapeCourante(), 'aucune 2ᵉ Sauvegarde Solide : `LDB 60 l.30` n’en accorde qu’une par cassure').toBeUndefined();
     expect(brisee(arme), 'la pièce est bien brisée').toBe(true);
@@ -840,7 +840,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
 });
 
 describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction si', () => {
-  /** Le DR net d'un Succès Stupéfiant. LDB 62 l.280 */
+  /** Le DR net d'un Succès Stupéfiant. LDB 62 l.278 */
   const STUPEFIANT = 6;
   const monte = (): { defenseur: Combatant; attaquant: Combatant; bt: BladeTrapFreeze } => {
     const lame = { uid: 'w1', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } as unknown as Weapon;
@@ -858,7 +858,7 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
     expect(tientEncore(), 'rien n’est joué avant le dé').toBe(true);
     expect(etapeCourante()!.actorId, 'le dé appartient au porteur de la lame').toBe(attaquant.id);
     poser(9);
-    expect(attaquant.weapons.some((w) => w.uid === 'w1'), 'la lame est arrachée quoi qu’il arrive (l.280)').toBe(false);
+    expect(attaquant.weapons.some((w) => w.uid === 'w1'), 'la lame est arrachée quoi qu’il arrive (l.278)').toBe(false);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'mercenaire')!.weapons.map(isUnarmed), 'désarmé : les Mains nues, rien d’autre (LDB 62 l.28)').toEqual([true]);
   });
 
@@ -947,7 +947,7 @@ describe('Épée + Cornes : l’épée casse → Mains nues, pour un statbloc co
   });
 });
 
-// `LDB 62 l.280` (Piège-lame, « Si vous l'emportez ») : l'arme arrachée quitte les mains (`engine/items.lacherLArme`).
+// `LDB 62 l.278` (Piège-lame, « Si vous l'emportez ») : l'arme arrachée quitte les mains (`engine/items.lacherLArme`).
 describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues', () => {
   it('le Piège-lame arrache la lame, l’attaque suivante ne lève pas', () => {
     const lame = ({ uid: 'lame-e', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }) as unknown as Weapon;
@@ -962,7 +962,7 @@ describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues'
   });
 });
 
-// `LDB 62 l.135` (Dégât d'arme) : l'arme TENUE se re-dérive de son objet source (`engine/items.rederiverLArmeTenue`),
+// `LDB 62 l.133` (Dégât d'arme) : l'arme TENUE se re-dérive de son objet source (`engine/items.rederiverLArmeTenue`),
 // la pièce du poste par `mannedPosteWeapon` — les armes du statbloc restent en main.
 describe('pièce SERVIE abîmée d’un Dégât : le chef de statbloc tient la pièce abîmée', () => {
   it('l’arme de la pièce porte le Dégât, et l’épée du statbloc est toujours là', () => {
@@ -981,7 +981,7 @@ describe('pièce SERVIE abîmée d’un Dégât : le chef de statbloc tient la p
   });
 });
 
-// `LDB 62 l.280` (Piège-lame), CRB 036 l.80 : la lame arrachée d'un HÉROS quitte TOUS ses sets et tombe au sol (`engine/items.laisserTomber`).
+// `LDB 62 l.278` (Piège-lame), CRB 036 l.80 : la lame arrachée d'un HÉROS quitte TOUS ses sets et tombe au sol (`engine/items.laisserTomber`).
 describe('héros désarmé par Piège-lame : la lame quitte tous les sets et tombe à sa case', () => {
   it('aucun set ne la référence, recomputeLoadout ne la rend pas, l’objet gît au sol', () => {
     const objet = { ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'lame-h', equipped: true };
