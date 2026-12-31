@@ -1,18 +1,17 @@
 /**
- * LES ARMES DESSINÉES d'un porteur, sans art (#2097, #2948) : la seule attribution des mains (`mainsDesArmes`), les armes
- * tenues et rangées d'un combattant (`armesDuCombattant`, que lit ce qu'il porte, `porteeDuCombattant`), les armes
+ * LES ARMES DESSINÉES d'un porteur, sans art (#2097, #2948) : les armes tenues, chacune à sa main (`mainsDesArmes`), et rangées d'un
+ * combattant (`armesDuCombattant`, que lit ce qu'il porte, `porteeDuCombattant`), les armes
  * qu'une entité de scène déclare (`armesDEntite`, l'éditeur), son emblème (`emblemeDe`) et la forme qu'une arme donne à
  * lire (`armeDeDessin`), keyés par ids stables.
  */
-import { MAINS, type Combatant, type Weapon, type Main } from '../engine/types';
+import type { Combatant, Weapon, Main } from '../engine/types';
 import { apparencesCandidates, apparencesObjetsDe, deciderApparencesDesArmes } from '../engine/items/apparence';
-import { armesRangees, estUneVraieArme, objetsDeLInventaire, peutEtreTenu } from '../engine/items/armesDuPorteur';
+import { armesRangees, mainsDesArmes, objetsDeLInventaire, peutEtreTenu, type ArmeTenue } from '../engine/items/armesDuPorteur';
 import { weaponFromItem, estUnProfilAjoute } from '../engine/items/lots';
-import { weaponHands, type ContexteDeManiement } from '../engine/items/maniement';
+import type { ContexteDeManiement } from '../engine/items/maniement';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { isShieldItem } from '../engine/items/arme';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
-import { estDefensive } from '../engine/qualities/dispatch';
 import { factionDe } from '../engine/groups';
 import { priestCult } from '../engine/magic';
 import { renderWeaponsFromTraits, traitsDevantLEquipement } from '../engine/creatureEquip';
@@ -22,7 +21,6 @@ import type { TraitPose } from '../data/schemas/grammaire/reference';
 import type { EntityAppearance } from '../engine/authoringAppearance';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { maniementDeLaForme } from './animation';
 import { enrolledEntityIds, type Scene, type SceneEntity } from './monde/scene';
 import { emblemeDuPorteur, type EmblemeResolu } from './apparence/gardeRobe';
 import { sourceDeLaGraine } from './rollSeam';
@@ -47,38 +45,6 @@ function projeter<T extends object, K extends keyof T>(src: T, cles: readonly K[
 export function armeDeDessin(w: Weapon, maniement: ContexteDeManiement = {}, cat: Catalogue = catalogueDuProcessus()): ArmeDeDessin {
   const [{ hand, mains }] = mainsDesArmes([w], maniement, cat).tenues;
   return { ...projeter(w, CLES_ARME), hands: mains, candidats: apparencesCandidates(w, cat), bouclier: isShieldItem(w), hand };
-}
-
-/** Une arme de statbloc, sans latéralité propre (`hands` à son défaut), se tient à deux quand sa forme dessinée est lourde. */
-const tenueParSaForme = (w: Weapon, cat: Catalogue): boolean =>
-  w.trappingId === undefined && w.shape !== undefined && maniementDeLaForme(w.shape.id, cat) === 'lourde2m';
-
-type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
-
-/** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution
- *  des mains. Les mains explicites passent d'abord ; une arme naturelle ou les mains nues (`estUneVraieArme`) ne
- *  réservent aucune main ; une seconde arme sans main explicite ne se tient que Défensive ou avec `deuxArmes`, l'usage
- *  de ses deux armes. */
-function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement, cat: Catalogue, deuxArmes = false): { tenues: ArmeTenue[]; surplus: Weapon[] } {
-  const libres = new Set<Main>(MAINS);
-  const tenues: (ArmeTenue & { position: number })[] = [];
-  const surplus: { position: number; arme: Weapon }[] = [];
-  /** Seul de son set, un bouclier est à la main principale ; il la cède à l'arme que son porteur a sans l'y ranger. */
-  const cedeLaMain = (w: Weapon) => isShieldItem(w) && w.hand === 'main' && weapons.some((a) => a.hand === undefined && !isShieldItem(a) && estUneVraieArme(a));
-  const priorites = weapons.map((w, position) => ({ w, position })).sort((a, b) => Number(a.w.hand === undefined) - Number(b.w.hand === undefined));
-  for (const { w, position } of priorites) {
-    const mains = tenueParSaForme(w, cat) ? 2 : weaponHands(w, maniement, cat);
-    const vraie = estUneVraieArme(w);
-    const hand = (cedeLaMain(w) ? undefined : w.hand) ?? (isShieldItem(w) ? 'secondaire' : !vraie || libres.has('main') ? 'main' : 'secondaire');
-    if (!vraie) { tenues.push({ position, arme: w, hand, mains }); continue; }
-    const seconde = hand === 'secondaire' && w.hand === undefined && !isShieldItem(w) && !estDefensive(w, cat);
-    if (!libres.has(hand) || (mains === 2 && libres.size !== 2) || (seconde && !deuxArmes)) { surplus.push({ position, arme: w }); continue; }
-    tenues.push({ position, arme: w, hand, mains });
-    libres.delete(hand);
-    if (mains === 2) libres.clear();
-  }
-  const parPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
-  return { tenues: tenues.sort(parPosition).map(({ arme, hand, mains }) => ({ arme, hand, mains })), surplus: surplus.sort(parPosition).map((s) => s.arme) };
 }
 
 /** L'emblème d'un porteur : celui de son apparence d'auteur, sinon celui de sa créature, sinon celui de la faction dont

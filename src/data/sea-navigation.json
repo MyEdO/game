@@ -732,6 +732,18 @@
         "id": "brouillard-labyrinthe",
         "label": "Bancs d'un épais brouillard, formations rocheuses labyrinthiques",
         "distance": 10,
+        "auLarge": [
+          {
+            "visibilite": {
+              "id": "brouillard"
+            }
+          },
+          {
+            "visibilite": {
+              "id": "puree-de-pois"
+            }
+          }
+        ],
         "source": {
           "book": "mer-des-griffes",
           "page": 109,
@@ -752,6 +764,13 @@
         "id": "brume-rochers",
         "label": "Légère brume, beaucoup de rochers et de bancs de sables à proximité",
         "distance": 50,
+        "auLarge": [
+          {
+            "visibilite": {
+              "id": "brume"
+            }
+          }
+        ],
         "source": {
           "book": "mer-des-griffes",
           "page": 109,
@@ -762,6 +781,13 @@
         "id": "haute-mer-houleuse",
         "label": "Haute, mer un peu houleuse",
         "distance": 70,
+        "auLarge": [
+          {
+            "visibilite": {
+              "id": "degage"
+            }
+          }
+        ],
         "source": {
           "book": "mer-des-griffes",
           "page": 109,
@@ -772,6 +798,16 @@
         "id": "haute-mer-degagee",
         "label": "Haute, mer d'huile, temps dégagé",
         "distance": 100,
+        "auLarge": [
+          {
+            "visibilite": {
+              "id": "degage"
+            },
+            "vent": {
+              "id": "calme-plat"
+            }
+          }
+        ],
         "source": {
           "book": "mer-des-griffes",
           "page": 109,
@@ -856,12 +892,12 @@
       "note": "MDG 65 l.11, « Navigation maritime » — COURSE-POURSUITE, 1 point de Distance = 10 mètres"
     },
     "voileSansProfil": 51,
-    "maison": "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 79 l.62, l.68 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 77 l.38). Au tour de campagne, un navire qui guette une route de mer attend aux criques de la côte : sa proie lui échappe à la Distance de cette rangée ; elle part à 100 mètres devant lui, à 200 si elle l’a repéré (MDG 65 l.11 laisse ce nombre au Meneur). Chaque manche vaut dix Rounds (MDG 65 l.5), nul ne tire avant l’abordage, et le vent, le même pour les deux, ne compte pas (MyEdO/game#8024).",
+    "roundsParManche": 10,
+    "maison": "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 79 l.62, l.68 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 77 l.38). Au tour de campagne, un navire qui guette une route de mer attend aux criques de la côte : sa proie lui échappe à la Distance de cette rangée ; elle part à 100 mètres devant lui, à 200 si elle l’a repéré (MDG 65 l.11 laisse ce nombre au Meneur). Au large, un ciel dégagé vaut une mer un peu houleuse, et une mer d’huile par calme plat. Chaque manche vaut dix Rounds (MDG 65 l.5) et les manches s’enchaînent jusqu’à l’issue ; nul ne tire avant l’abordage. Au large, le vent du jour vaut pour les deux bords, le poursuivant à la même allure que sa proie, et des voiles qu’il ne meut pas gardent un M de 1 ; au guet, il ne compte pas (MyEdO/game#8024).",
     "guet": {
       "echappement": "faible-lumiere-fjords",
       "surprise": 10,
-      "reperee": 20,
-      "rounds": 10
+      "reperee": 20
     }
   },
   "reparation": {

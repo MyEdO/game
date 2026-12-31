@@ -4,7 +4,7 @@ courbe sous la calotte."""
 import math
 
 import geometrie
-from gestes import Gestes, P
+from gestes import Gestes, P, tenture
 from marbre import colombe_de_marbre, colonne, drapee, piedestal
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
@@ -198,17 +198,6 @@ def vasque_des_larmes(g):
 
 
 # l'étoffe et le bois
-def tenture(g, mat, a, b, haut, bas, creux, plis, e=.014, serre=None):
-    """Un rideau plissé de `a` à `b` (x, front), serré à mi-hauteur par une embrasse vers la part `serre` de sa largeur."""
-    n = plis * 6; dx, df = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, df); u, w = dx / L, df / L; rangs = []
-    for i in range(9):
-        t = i / 8; z = haut + (bas - haut) * t; r = 1. if serre is None else 1 - .62 * math.exp(-((t - .56) / .2) ** 2) - .25 * max(0, t - .7); rang = []
-        for j in range(n + 1):
-            s = j / n; q = s if serre is None else serre + (s - serre) * r; o = creux * (.45 + .55 * t) * math.cos(TOUR * j / 6 + .3 * math.sin(3 * t + j * .4)); rang.append((a[0] + dx * q - w * o, a[1] + df * q + u * o, z + .008 * math.cos(j * 1.1) * (i == 8)))
-        rangs.append(rang)
-    g.nappe(mat, rangs, (-w * e, u * e, 0))
-
-
 def alcove_a_rideaux(g):
     """Le bâti d'un lit de malade : quatre poteaux, ses tringles, ses rideaux bleus, tirés d'un côté."""
     L, F0, F1, H = 1.22, -1.12, 1.12, 2.3

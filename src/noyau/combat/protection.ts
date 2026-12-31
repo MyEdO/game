@@ -20,6 +20,8 @@ import { membreAuTest, possesses } from '../../engine/skills';
 import { porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
+import { recoursContreLaSurprise } from '../../engine/combatFeatures/dispatch';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { decelableEnEmbuscade } from '../../engine/perception';
 import { bandeDe, type CampDeLaRencontre } from '../../engine/relations';
 import { isOutOfAction, COND } from '../../engine/conditions';
@@ -100,8 +102,8 @@ export const campEmbusque = (surpris: CampDeLaRencontre, embuscade?: CampDeLaRen
  *  une rangée influençable par guetteur dans la MÊME fenêtre) ; les autres (ennemi embusqué, héros en cadence
  *  auto) passent par l'exécuteur cadence-aware (`runCombatFlow`, jet inline) avec le MÊME freeze en
  *  `opposedFreeze`. L'embusqueur (`sneak`) est le `caster` ; Furtif (LDB 85 l.152-154) est compté à la porte des jets.
- *  Sur défaite d'un guetteur (branche `echec`) : Vigilance (talent, LDB 10) interpose un Test de Perception
- *  (+0) pour ignorer la Surprise, sinon l'État `Surpris` — la branche est jouée PAR RANGÉE, donc ce second
+ *  Sur défaite d'un guetteur (branche `echec`) : chaque recours de ses Talents (`recoursContreLaSurprise`) interpose
+ *  son Test pour ignorer la Surprise, sinon l'État `Surpris` — la branche est jouée PAR RANGÉE, donc ce second
  *  Test n'est appendu à la cascade que pour le porteur concerné. Appelée APRÈS la pose du `battle` (sujet
  *  HORS-TOUR : Round 1 pas encore commencé) ; à la fermeture de la cascade, `resumeSuspendedAI` est un no-op
  *  (turn -1 = aucun acteur). Les lignes inline partent dans la file différée → drainées ici. */
@@ -134,25 +136,25 @@ export function applySurprise(get: Get, set: SetFn, surpris: CampDeLaRencontre, 
   const flaire = (garde: Combatant): boolean => ambushers.some((c) => decelableEnEmbuscade(garde, c, cat));
   const decelables = ambushers.filter((c) => surprised.some((garde) => decelableEnEmbuscade(garde, c, cat)));
   const sneak = garanti(membreAuTest(decelables.length ? decelables : ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
-  // Conséquence d'une défaite du guetteur : l'État Surpris. Vigilance (talent `vigilance`) interpose AVANT un
-  // Test de Perception (+0) cadence-aware — réussite = pas de Surprise, échec = Surpris.
-  // `sense` NON posé sur les deux Tests ci-dessous (Surprise ET Vigilance) — DÉCISION, pas un oubli :
+  // Conséquence d'une défaite du guetteur : l'État Surpris, qu'interpose chaque recours de ses Talents (`recoursContreLaSurprise`).
+  // `sense` NON posé sur les Tests ci-dessous (Surprise ET recours) — DÉCISION, pas un oubli :
   // LDB 13 l.53-59 mélange des déclencheurs visuels ET auditifs (dans le noir/sous un épais brouillard = la vue est
   // spécifiquement défaite, l'ouïe reste le dernier recours ; détonations/rixe = indices sonores). Un guetteur
   // Sourd reste donc VULNÉRABLE par défaut (`senseMatches`, trauma.ts : sens du Test inconnu → pénalité
   // appliquée, conservateur) plutôt qu'exempté en bloc — cohérent avec les scénarios d'embuscade cités.
   const surprise: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: COND.surpris }, value: 1 }] } };
-  const onLose: Flow = {
-    kind: 'si', condition: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'vigilance' } },
-    alors: testFlow<Effect>({ skill: { id: 'perception' }, difficulty: 'intermediaire', label: 'Vigilance', stake: combatStakeRef('embuscade-vigilance', undefined, cat) }, EMPTY_FLOW, surprise),
-    sinon: surprise,
-  };
   // Embusqueur (Discrétion, FIGÉE comme attaquant opposé) vs guetteurs (Perception, les défenseurs qui jettent).
   const difficulty: Difficulty = 'intermediaire';
   const opposition: NonNullable<FlowTest['opposed']> = { attacker: 'agilite', attackerSkill: { id: 'discretion' } };
   const test: TestAEnjeu = {
-    skill: { id: 'perception' }, difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
+    skill: { id: 'perception' }, contexte: 'embuscade', difficulty, label: 'Surprise', stake: combatStakeRef('embuscade-reperer', undefined, cat), opposed: opposition,
   };
+  const recours = new Map(surprised.flatMap((c) => recoursContreLaSurprise(c, cat).map((r) => [r.source.id, r] as const)));
+  const onLose = [...recours.values()].reduceRight<Flow>((suite, { source, skill, difficulty: seuil, oppose }) => ({
+    kind: 'si', condition: { kind: 'has', who: 'target', what: 'talent', ref: { id: source.id } },
+    alors: testFlow<Effect>({ skill: { ...skill }, contexte: 'embuscade', difficulty: seuil, label: refLabel('talents', { id: source.id }, undefined, cat), stake: combatStakeRef('embuscade-surprise-ignoree', undefined, cat), ...(oppose ? { opposed: opposition } : {}) }, EMPTY_FLOW, suite),
+    sinon: suite,
+  }), surprise);
   const branches = { onSuccess: EMPTY_FLOW, onFail: onLose }; // le guetteur résiste → pas de Surprise
   // UN SEUL jet d'embusqueur pour toute l'embuscade (l.77) : tiré ici, partagé par la bande et les inlines.
   const whenHolds = conditionsTenues(get());
@@ -161,7 +163,8 @@ export function applySurprise(get: Get, set: SetFn, surpris: CampDeLaRencontre, 
   const aT = rollFrozenOpposedAttacker(sneak, { ...sujetDeLOpposition(opposition), ...(aLOuie ? { contexte: 'aLOuie' as const } : {}) }, difficulty, whenHolds, cat);
   const veille = sentinelleQuiAlerte(get, surprised.filter(flaire), sneak, { aT, test: { skill: { id: 'discretion' } } }, difficulty, cat);
   enfilerAuJournal(get, set, veille.entrees, sneak.id);
-  const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));
+  const avertis = surprised.filter((c) => flaire(c) && recoursContreLaSurprise(c, cat).some((r) => r.reussitLeTestAccorde));
+  const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !avertis.includes(c) && !voyants.some((v) => v.garde === c));
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée.
   const bande = aSurprendre.filter((c) => flaire(c) && surfaceDuJet(get, c.id));

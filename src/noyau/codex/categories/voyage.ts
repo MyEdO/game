@@ -138,6 +138,7 @@ export const CATEGORIES_VOYAGE = {
           fact(tr('codex.fiche.savoirVoiesFluviales'), montantAffiche({ dr: n.savoirVoiesFluvialesDR })),
           fact(tr('codex.fiche.difficulteDeBase'), libelleDeDifficulte(n.navBaseDifficulty, coeurDeLaPartie(cat))),
           fact(tr('codex.fiche.difficulteDeLouvoyer'), libelleDeDifficulte(n.tackDifficulty, coeurDeLaPartie(cat))),
+          fact(tr('codex.fiche.barreurSansVoile'), tr('codex.fiche.ralentissementDuBarreur', { difficulte: libelleDeDifficulte(n.barreurSansVoile.difficulty, coeurDeLaPartie(cat)), echec: avecSigne(n.barreurSansVoile.echecPct), spectaculaire: avecSigne(n.barreurSansVoile.echecSpectaculaire.pct), dr: avecSigne(n.barreurSansVoile.echecSpectaculaire.maxDR) })),
         ),
         sections: () => sections(
           {
@@ -495,7 +496,7 @@ export const CATEGORIES_VOYAGE = {
               { t: 'kv', k: tr('codex.fiche.competenceDuMarchand'), v: competenceDuMarchand(achat.competenceDuMarchand) },
               { t: 'kv', k: tr('codex.fiche.competenceDansUnGrandPort'), v: competenceDuMarchand(achat.competenceGrandPort) },
               { t: 'kv', k: tr('codex.fiche.drDuVendeurPourAchatPartiel'), v: avecSigne(achat.drVendeurAchatPartiel) },
-              { t: 'kv', k: tr('codex.fiche.drDuVendeurPourSurplus'), v: avecSigne(achat.drVendeurSurplus) },
+              { t: 'kv', k: tr('codex.fiche.drDeLAcheteurPourSurplus'), v: avecSigne(achat.drAcheteurSurplus) },
             ],
           },
           {

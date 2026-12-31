@@ -7,6 +7,7 @@ import type { RituelEnCours } from '../pendings/incantation';
 import type { Combatant, Weapon, EffectSource, LigneDeSource } from '../../engine/types';
 import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
+import { porteurEnVue } from '../visionDuGroupe';
 import type { Applique } from '../../engine/faits';
 import type { ModLine } from '../../engine/combat';
 import { attackTestOf, tirInterdit } from '../../engine/combat';
@@ -222,7 +223,7 @@ function finirLaRecharge(
   const sansTour = (piece?.crewIds ?? []).filter((id) => !battle.order.includes(id));
   if (coque && sansTour.length) set({ battle: { ...get().battle!, crewActed: withCrewActed(get().battle!.crewActed, coque.id, sansTour) } });
   bus.emit(EVT.SCENE_DIRTY);
-  const commun = { sorte: 'etendu', porteur: nomDe(porteur), objet: dataLabel(arme.label), cumul: avance.cumul, cible: avance.indice } as const;
+  const commun = { sorte: 'etendu', porteur: nomDe(porteur), objet: porteurEnVue(get(), porteur.id) ? dataLabel(arme.label) : tr('vision.armeHorsDeVue'), cumul: avance.cumul, cible: avance.indice } as const;
   const entree: EntreeDuJournal = avance.unite ? { ...commun, test: 'rechargeEnActions' } : { ...commun, test: 'recharge' };
   return [entree, ...faits];
 }

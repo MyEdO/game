@@ -2056,7 +2056,7 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
   const m = garanti(merchant, 'marchand', 'échoppe ouverte');
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'marchandage');
   const pnj = ficheDuMarchand(s, m);
-  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: dataLabel(arch.label), valeur: arch.bargainSkill }, sansLesHais(s, pnj, porteursDeLaVisite(s, m)));
+  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: pnj && entiteDuMarchand(s, m)?.label ? nomDe(pnj) : dataLabel(arch.label), valeur: arch.bargainSkill }, sansLesHais(s, pnj, porteursDeLaVisite(s, m)));
 }
 
 /** Ce que fait le Marchandage jeté `step`, le groupe défendant contre le jet figé de l'opposant (`VAINQUEUR_DU_GROUPE`) :

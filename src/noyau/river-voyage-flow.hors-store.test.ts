@@ -522,20 +522,22 @@ describe('devis et départ fluviaux', () => {
 describe('jour fluvial sans personne qui sache : les refus sont des entrées `refus`', () => {
   beforeEach(() => launch());
 
-  it('ni Navigation ni réparation du gréement possibles : refus du groupe, dérive au journal, relevé sans réparateur', () => {
+  it('ni Navigation ni réparation du gréement possibles : refus du groupe, relevé sans réparateur ; l’Agilité tient la barre', () => {
     const r = get().worldMap!.routes[0];
     const plan = garanti(planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), r, 'barge-fluviale'), r.id, 'plan fluvial');
     set({ travelPlan: plan });
     poserSurLaCoqueDuTrajet(banc, 'derive');
     set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'ramer' && s.id !== 'voile' && s.id !== 'metier') })) });
     const competence = propulsionsDuNavire(plan.vehicle!.creatureId, plan.vehicle!.upgrades, 'fluvial', get().catalogue)[0].competence;
-    const { log } = buildRiverDayCascade(get, set, r);
+    const { log, steps } = buildRiverDayCascade(get, set, r);
     const refus = log.filter((e) => e.sorte === 'refus');
     expect(refus).toEqual([
       { sorte: 'refus', raison: { motif: 'reparationNonTentable', reparation: 'greement' } },
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { skill: competence } } },
     ]);
-    expect(get().travelPlan?.river?.day).toMatchObject({ sansReparateur: true, sansBarreur: true });
+    expect(steps.map((s) => s.kind)).toContain('fleuveBarreurSansVoile');
+    expect(get().travelPlan?.river?.day).toMatchObject({ sansReparateur: true });
+    expect(get().travelPlan?.river?.day).not.toHaveProperty('sansBarreur');
   });
 });
 
@@ -1191,6 +1193,29 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 27 l.7)', () 
       set({ pendingRest: null, pendingCascade: null, travelPlan: { ...plan, river: { ...plan.river!, windForce: force, windDir: dir } } });
     };
 
+    it('un voilier dont personne n’a la Voile va au vent, 20 % moins vite sur l’Agilité ratée du barreur, deux fois moins à −6 DR ; rien à la rame (MSRC 27 l.11 ; #2588 Q3)', () => {
+      const matin = () => {
+        sousLeVent('leger', 'arriere', 500);
+        set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'voile') })) });
+        return buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.filter((s) => s.kind === 'fleuveBarreurSansVoile');
+      };
+      const parcourus = (sl: number) => {
+        const [agilite] = matin();
+        const joue = { ...agilite, result: { roll: 50, target: 30, sl: drFixe(sl), success: verdictFixe(sl >= 0) } };
+        applierDe('fleuveBarreurSansVoile')!(get, set, joue, undefined, { steps: [joue], index: 0 });
+        const { baseKm, pourcentageDuVent } = get().travelPlan!.river!.day!;
+        continueRiverDayAfterCascade(get, set);
+        return Math.round((1000 * get().travelPlan!.kmDone) / (baseKm * (1 + pourcentageDuVent / 100))) / 10;
+      };
+      const [agilite] = matin();
+      expect(agilite).toMatchObject({ teste: { characteristic: 'agilite' }, difficulty: 'intermediaire' });
+      expect([1, -1, -5, -6].map(parcourus)).toEqual([100, 80, 80, 50]);
+      set({ travelPlan: { ...get().travelPlan!, vehicle: { ...get().travelPlan!.vehicle!, upgrades: [{ id: 'propulsion-a-vapeur' }] } } });
+      expect(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.map((s) => s.kind)).not.toContain('fleuveBarreurSansVoile');
+      sousLeVent('leger', 'arriere', 500);
+      expect(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.map((s) => s.kind), 'un barreur qui a Voile ne le lance pas').not.toContain('fleuveBarreurSansVoile');
+    });
+
     it('le gréement perdu dans la journée pèse −20 sur l’évitement du péril qui suit (MSRC 28 l.25)', () => {
       sousLeVent('tres-fort', 'contraire', 500, { riverPerils: [{ perilId: 'debris', chance: 100 }] });
       const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
@@ -1454,6 +1479,22 @@ describe('Navigation du jour — Difficulté déclarée, malus NOMMÉS (#1112)',
     expect(inexplique(nav)).toBe(0);
   });
 
+  it('revenue percée d’un combat, la coque se calfate avant que le jour se barre : la brèche ne pèse ni à la barre, ni sur la distance (MSRC 29 l.57-61)', () => {
+    launch(false, 45);
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
+    const auCalme = () => set({ travelPlan: { ...plan, vehicle: structuredClone(plan.vehicle), river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    auCalme();
+    buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
+    const { baseKm } = get().travelPlan!.river!.day!;
+    auCalme();
+    poserSurLaCoqueDuTrajet(banc, 'coque-percee', null, 12);
+    const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
+    expect(steps[0].kind).toBe('fleuveReparationDeBreche');
+    const nav = garanti(steps.find((s) => s.kind === 'fleuveNavigation'), 'navigation', 'étape');
+    expect((nav.mods ?? []).filter((m) => m.ref?.id === 'coque-percee')).toEqual([]);
+    expect(get().travelPlan!.river!.day!.baseKm).toBe(baseKm);
+  });
+
   it.each([['bouteur', 20], ['greement-de-course', -10]] as const)('%s : %i nommé dans la cible de la Navigation du jour (MSRC 39 l.65, l.135)', (id, value) => {
     launch(false, 45);
     const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
@@ -1605,7 +1646,7 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
       expect(f.source.book).toBe('mort-sur-le-reik-compagnon');
       expect(f.source.page).toBeGreaterThan(0);
       const chapitre = /^MSRC (\d+) l\.\d+(?:-\d+)?$/.exec(f.source.note ?? '')?.[1];
-      expect(['24', '28', '29', '30', '31'], 'un chapitre du voyage ou des écluses').toContain(chapitre);
+      expect(['24', '27', '28', '29', '30', '31'], 'un chapitre du voyage ou des écluses').toContain(chapitre);
       expect(f.descRef).toMatchObject({ book: f.source.book, ch: chapitre });
       expect(f.desc?.length, 'le verbatim est résolu à la Source').toBeGreaterThan(60);
     }
@@ -1969,7 +2010,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     it('la brèche non colmatée fuit encore au voyage suivant ; colmatée, elle ne fuit plus et garde ses suites', () => {
       subir('coque');
       expect(get().vessel!.criticals).toEqual(['coque-fluvial']);
-      const fuite = () => stacks(voyageShip(get, 'fluvial')!.hull, 'voie-d-eau', get().catalogue);
+      const fuite = () => stacks(voyageShip(get, 'fluvial')!.hull, 'coque-percee', get().catalogue);
       expect(fuite()).toBe(1);
       jouer('fleuveReparationDeBreche', reussi);
       expect(get().vessel!.criticals).toEqual([]);
@@ -1977,8 +2018,19 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       set({ travelPlan: null });
       embarquer();
       expect(coque().critEntriesSuffered).toEqual([]);
-      expect(stacks(coque(), 'voie-d-eau', get().catalogue)).toBe(0);
+      expect(stacks(coque(), 'coque-percee', get().catalogue)).toBe(0);
       expect(reparationTemporaireTient(get().vessel!)).toBe(true);
+    });
+
+    it('deux brèches : la première colmatée appelle le calfatage de la seconde (MSRC 29 l.59)', () => {
+      subir('coque');
+      subir('coque');
+      expect(get().vessel!.criticals).toEqual(['coque-fluvial', 'coque-fluvial']);
+      const { insert } = jouer('fleuveReparationDeBreche', reussi)!;
+      expect(insert!.map((s) => s.kind)).toEqual(['fleuveReparationDeBreche']);
+      expect([get().vessel!.criticals, stacks(coque(), 'coque-percee', get().catalogue)]).toEqual([['coque-fluvial'], 1]);
+      expect(jouer('fleuveReparationDeBreche', reussi)!.insert).toEqual([]);
+      expect(get().vessel!.criticals).toEqual([]);
     });
 
     it('la commande réparée oublie le Critique qui l’avait ôtée, et lui seul', () => {

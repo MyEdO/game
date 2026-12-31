@@ -19,7 +19,8 @@ import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { messageDApparenceDObjet } from '../../data/schemas/catalogue/apparences';
 import type { EntityAppearance } from '../authoringAppearance';
-import { LOCALISATIONS_DE_COUP } from '../localisations';
+import { partiePerdue } from '../bras';
+import { brasDeLaMain, LOCALISATIONS_DE_COUP } from '../localisations';
 import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import { bouclierSangle, estDefensive, maniementAvecSangle, peutSeSangler } from '../qualities/dispatch';
@@ -67,9 +68,9 @@ import {
   PREFIXE_DE_SET,
 } from './lots';
 import { mannedPosteWeapon } from './postes';
-import { contexteDuPorteur, weaponHands, mainsDuPorteur, isOffHandEligible } from './maniement';
+import { contexteDuPorteur, weaponHands, mainsDuPorteur, maniementDeLaForme, isOffHandEligible } from './maniement';
 import type { ProfilDArmePorte } from './profilEffectif';
-import { appliquerProfilDuTrait, objetAuProfilEffectif } from './profilEffectif';
+import { objetAuProfilEffectif } from './profilEffectif';
 import { deciderApparencesDesArmes } from './apparence';
 import { wornArmourPoints, armureEnVigueur } from './armure';
 import { totalEncumbrance } from './charge';
@@ -213,6 +214,38 @@ export function estUneVraieArme(w: Weapon): boolean {
   return !w.natural && !isUnarmed(w);
 }
 
+/** Une arme de statbloc, sans latéralité propre (`hands` à son défaut), se tient à deux quand sa forme dessinée est lourde. */
+const tenueParSaForme = (w: Weapon, cat: Catalogue): boolean =>
+  w.trappingId === undefined && w.shape !== undefined && maniementDeLaForme(w.shape.id, cat) === 'lourde2m';
+
+export type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
+
+/** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution
+ *  des mains. Les mains explicites passent d'abord ; une arme naturelle ou les mains nues (`estUneVraieArme`) ne
+ *  réservent aucune main ; une seconde arme sans main explicite ne se tient que Défensive ou avec `deuxArmes`, l'usage
+ *  de ses deux armes. */
+export function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement, cat: Catalogue, deuxArmes = false): { tenues: ArmeTenue[]; surplus: Weapon[] } {
+  const libres = new Set<Main>(MAINS);
+  const tenues: (ArmeTenue & { position: number })[] = [];
+  const surplus: { position: number; arme: Weapon }[] = [];
+  /** Seul de son set, un bouclier est à la main principale ; il la cède à l'arme que son porteur a sans l'y ranger. */
+  const cedeLaMain = (w: Weapon) => isShieldItem(w) && w.hand === 'main' && weapons.some((a) => a.hand === undefined && !isShieldItem(a) && estUneVraieArme(a));
+  const priorites = weapons.map((w, position) => ({ w, position })).sort((a, b) => Number(a.w.hand === undefined) - Number(b.w.hand === undefined));
+  for (const { w, position } of priorites) {
+    const mains = tenueParSaForme(w, cat) ? 2 : weaponHands(w, maniement, cat);
+    const vraie = estUneVraieArme(w);
+    const hand = (cedeLaMain(w) ? undefined : w.hand) ?? (isShieldItem(w) ? 'secondaire' : !vraie || libres.has('main') ? 'main' : 'secondaire');
+    if (!vraie) { tenues.push({ position, arme: w, hand, mains }); continue; }
+    const seconde = hand === 'secondaire' && w.hand === undefined && !isShieldItem(w) && !estDefensive(w, cat);
+    if (!libres.has(hand) || (mains === 2 && libres.size !== 2) || (seconde && !deuxArmes)) { surplus.push({ position, arme: w }); continue; }
+    tenues.push({ position, arme: w, hand, mains });
+    libres.delete(hand);
+    if (mains === 2) libres.clear();
+  }
+  const parPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
+  return { tenues: tenues.sort(parPosition).map(({ arme, hand, mains }) => ({ arme, hand, mains })), surplus: surplus.sort(parPosition).map((s) => s.arme) };
+}
+
 /** La vraie arme que `c` tient de la main `main`, une arme à deux mains comprise. */
 export const armeDeLaMain = (c: Pick<Combatant, 'weapons'>, main: Main): Weapon | undefined =>
   (c.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && (w.hands === 2 || (w.hand === 'secondaire') === (main === 'secondaire')));
@@ -290,9 +323,9 @@ export const peutEtreTenu = (i: GabaritDObjet, cat: Catalogue = catalogueDuProce
 
 /** Ajoute à `weapons` les armes de `c` qu'aucun de ses objets ne porte : `profil`, celles de ses Traits
  *  (`armesDuProfil`), puis les armes naturelles de ses mutations et de ses effets actifs, et la pièce du poste qu'il sert
- *  en chef. */
+ *  en chef. Une arme à deux mains du profil n'y entre que pour qui a l'usage de ses deux mains (`deuxMainsUtilisables`). LDB 18 l.261 */
 export function ajouterLesArmesSansObjet(c: Combatant, weapons: Weapon[], profil: readonly Weapon[], cat: Catalogue): void {
-  weapons.push(...profil);
+  weapons.push(...profil.filter((w) => !estUneVraieArme(w) || w.hands !== 2 || deuxMainsUtilisables(c, cat)));
   for (const mutation of c.mutations ?? []) for (const op of mutation.passive ?? []) {
     if (op.op !== 'grantNaturalWeapon') continue;
     const flat = typeof op.damage === 'number' ? op.damage : 0;
@@ -396,25 +429,31 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   const setHoldsWeapon = tientUneArme(weapons);
   for (const w of [...weapons]) weapons.push(...profilsAjoutes(w, cat));
 
-  // LDB 73 l.19
+  // LDB 73 l.19 ; LDB 60 l.50
+  const mainsPerdues = MAINS.filter((m) => c.traumas?.some((t) => t.location === brasDeLaMain(m) && partiePerdue(t, cat) === 'main'));
   for (const i of items) {
     const dw = i.equipped && !i.destroyed ? i.derivedWeapon : undefined;
-    if (dw) weapons.push({
-      hand: 'main',
-      ...appliquerProfilDuTrait(dw, profilDe(i), cat),
+    if (!dw) continue;
+    const remplacee = i.prosthesisTraining && mainsPerdues.shift();
+    const objet: ItemInstance = {
+      ...i, ...dw, trappingId: undefined, kind: dw.type, qualities: [...dw.qualities, ...i.qualities],
       ...(i.shape ? { shape: i.shape } : {}), // #5409
-      uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
+      damageTaken: i.damageTaken, uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
+    };
+    weapons.push({
+      ...weaponFromItem(objet, remplacee ?? 'main', undefined, profilDe(i), cat),
       derivedFromItem: i.uid,
       ...(i.trappingId ? { source: tuSi(i.nomTu !== undefined, { kind: 'objet' as const, id: i.trappingId }) } : {}),
     });
   }
-  const profil = armesDuProfil(c.traits ?? [], c.size, cat);
+  const profil = armesDuProfil(c.traits ?? [], c.size, cat, weapons);
   deciderApparencesDesArmes(trappingDuCatalogue(cat), profil, c.appearanceOverride, c.creatureId, undefined, cat);
   ajouterLesArmesSansObjet(c, weapons, profil, cat);
+  const profilTientUneArme = tientUneArme(profil.filter((w) => weapons.includes(w)));
 
   weapons.splice(0, weapons.length, ...armesAlterees(c, weapons, cat));
   // LDB 62 l.28 · LDB 85 l.31 · #1348
-  mainsNuesSiDesarme(c, weapons, setHoldsWeapon || tientUneArme(profil), cat);
+  mainsNuesSiDesarme(c, weapons, setHoldsWeapon || profilTientUneArme, cat);
 
   const armour = wornArmourPoints(items, undefined, cat);
   // LDB 19

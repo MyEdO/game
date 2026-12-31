@@ -27,6 +27,7 @@ import {
   entrePoints,
   HAUTEUR_DE_GARDE_CORPS_M,
   HAUTEUR_DE_TETE_M,
+  PLANCHER_M,
   tremiesDe,
   type Paroi,
   type PlanDuBatiment,
@@ -122,6 +123,14 @@ export function planchesDuMur([debut, fin, bas, haut]: readonly [number, number,
 }
 /** Ce que l'image d'une planche couvre (m). */
 export const PLANCHE_IMAGEE_M = 1.7;
+
+/** De combien (m) le mur d'une cave s'arrête en deçà du nu de sa maison, que la pente peut mettre au jour. */
+const RETRAIT_SOUS_TERRE_M = 0.02;
+/** Le mur de pierre d'une cave que la terre touche au dos : sa seule moitié du côté `dedans`. */
+function murDeTerre(a: AtelierDeBati, { a: p, b: q, epaisseur, bas, haut: plafond, matiere = 'mortar' }: Paroi, dedans: number) {
+  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], ep = epaisseur / 2 - RETRAIT_SOUS_TERRE_M;
+  a.box(l / 2, (bas + haut) / 2, dedans * (epaisseur / 2 - ep / 2), l, haut - bas, ep, mat, teinte);
+}
 
 /** Une cloison entre deux poteaux, qui ferment ses angles. */
 function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi, delabrement?: Delabrement) {
@@ -371,6 +380,13 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
   const volees = new Set(plan.volees.map((v) => v.passage));
+  const caves = plan.planchers.filter((c) => c.niveau < 0);
+  /** Le côté de la seule cave que borde la paroi, 0 entre deux caves ; son premier axe va de `a` à `b`. */
+  const coteDeLaCave = ({ a: p, b: q, epaisseur }: Paroi) => {
+    const l = Math.hypot(q.x - p.x, q.y - p.y), m = entrePoints(p, q, 0.5), e = epaisseur / 2 + 0.05;
+    const [d, g] = [1, -1].map((s) => caves.some((c) => dansLeContour({ x: m.x - s * e * (q.y - p.y) / l, y: m.y + s * e * (q.x - p.x) / l }, c.contour)));
+    return d === g ? 0 : d ? 1 : -1;
+  };
   for (const c of plan.planchers) if (c.releve) estrade(a, c, c.sol - c.pieces[0].releveM!, delabrement);
   for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee, aCiel } of plan.planchers.filter((c) => !c.releve)) {
     // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
@@ -379,7 +395,9 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
       continue;
     }
     for (const p of parois) {
-      if (p.nature === 'cloison') cloison(a, p, delabrement);
+      const dedans = niveau < 0 && p.nature === 'cloison' && !p.baies.length && enPierre(p.matiere ?? 'mortar') ? coteDeLaCave(p) : 0;
+      if (dedans) murDeTerre(a, p, dedans);
+      else if (p.nature === 'cloison') cloison(a, p, delabrement);
       if (p.creve) bordCreve(a, p, p.creve);
       else if (p.nature === 'gardeCorps') gardeCorps(a, p, delabrement ? (b, ...bouts) => escaliersEnRuine(b, delabrement, graineDe(p.a, p.bas)).rampe(...bouts) : undefined);
     }
@@ -392,15 +410,15 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
       }
       else if (voutee) voute(a, { contour, sol, plafond }, autour, percent, PAREMENTS.stone.teinte);
       else {
-        if (delabrement) plancherEnRuine(a, contour, plafond - 0.14 + SOUS_FACE_M, SOUS_FACE_M, percent, [], graineDe(contour[0], sol), true);
+        if (delabrement) plancherEnRuine(a, contour, plafond - PLANCHER_M + SOUS_FACE_M, SOUS_FACE_M, percent, [], graineDe(contour[0], sol), true);
         else {
-          plancherPerce(a, contour, plafond - 0.14, percent);
-          soliver(a, contour, plafond - 0.14, percent);
+          plancherPerce(a, contour, plafond - PLANCHER_M, percent);
+          soliver(a, contour, plafond - PLANCHER_M, percent);
         }
-        revetirLaCave(a, { contour, sol, plafond }, autour, plafond - 0.14, PAREMENTS.stone.teinte);
+        revetirLaCave(a, { contour, sol, plafond }, autour, plafond - PLANCHER_M, PAREMENTS.stone.teinte);
       }
     }
-    else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
+    else if (!portee && niveau > 0) for (const y of [sol, sol - PLANCHER_M]) plancherPerce(a, contour, y, trous);
   }
   for (const v of plan.volees) {
     if (!v.bois) volee(a, v, murs, delabrement);
