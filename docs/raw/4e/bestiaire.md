@@ -38,6 +38,7 @@
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 - [Gabarits d'esprits des bois (Salzenmund)](#gabarits-desprits-des-bois-salzenmund)
+- [Pestigors et gardes de manoir (AU3)](#pestigors-et-gardes-de-manoir-au3)
 - [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 28 l.81`, `EW 05 l.31`, `TNP 03 l.9`
 - [Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)](#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
 
@@ -848,6 +849,18 @@ Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
 Le Malicieux et le Désespoir portent des Compétences imprimées sous leur Caractéristique : Focalisation 56 et 60 pour une Force Mentale de 73, Charme 47 pour une Sociabilité de 51 (Salzenmund 59 l.55, Salzenmund 59 l.89).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-d-esprits-des-bois-salzenmund)
+
+## Pestigors et gardes de manoir (AU3)
+
+**Source RAW** : `AU3 25 l.205-215`, `AU3 24 l.115-127` (VO)
+
+Les profils sont au catalogue (`src/data/creatures.json` : `pestigor`, `garde-de-manoir-noble`). Un pestigor est un Homme-bête de Nurgle :
+
+> « These are filthy, bloated beasts with matted fur and countless suppurating wounds. » — `AU3 25 l.205`
+
+Les gardes d'un manoir noble tournent par patrouilles de quatre :
+
+> « Each patrol has a guard with a crossbow and silver horn, which they blow to alert the household if necessary. » — `AU3 24 l.115`
 
 ## Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)
 
