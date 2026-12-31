@@ -15,8 +15,8 @@ import { giveTrappingLabel } from '../../../../engine/items/don';
 import { familleDuSortTireSchema } from '../../../../data/schemas/grammaire/valeurs/objets';
 import { cibleLisible, mentionDeLObjetVise } from '../noms';
 import { formatMoney, fromBrass } from '../../../../engine/money';
-import { SIZE_LABEL } from '../../../../engine/size';
 import type { MotsDesOps } from '../../humanize';
+import { sizeCategorySchema } from '../../../../data/schemas/grammaire/valeurs/profil';
 
 /** Le Test des ops `inapercu` et `percer`, à qui il s'oppose et le Talent qu'il exige. */
 export function testDeReperageLisible(r: NonNullable<Extract<GameOp, { op: 'inapercu' }>['reperage']>, cat: Catalogue): string {
@@ -104,7 +104,7 @@ export const MOTS_DES_OBJETS = {
   },
   reparerUnObjet: (o, cat) => o.quality ? t('codex.op.reparerUnObjet', { qualite: refLabel('qualities', o.quality, undefined, cat) }) : t('codex.op.reparerUnObjet.etat'),
   revelerLeDefaut: (o) => t('codex.op.defautDeRune', { issue: t(`rune.defaut.${o.issue}`) }),
-  taillerLObjet: (o) => o.pour ? t('codex.op.objetTaille', { taille: SIZE_LABEL[o.pour] }) : t(o.armures ? 'codex.op.objetTaille.armure' : 'codex.op.objetTaille.porteur'),
+  taillerLObjet: (o) => o.pour ? t('codex.op.objetTaille', { taille: libelleDeValeur(sizeCategorySchema, o.pour) }) : t(o.armures ? 'codex.op.objetTaille.armure' : 'codex.op.objetTaille.porteur'),
   poserDesQualites: (o, cat) => {
     if (o.auChoix) return t(o.auChoix === 'atout' ? 'codex.op.qualite.pose.atoutAuChoix' : 'codex.op.qualite.pose.defautAuChoix');
     return o.qualities?.length ? t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.target) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat) })) + (o.defaut ? t('codex.op.qualite.pose.defaut') : '') : t('codex.op.qualite.pose.aCacher');

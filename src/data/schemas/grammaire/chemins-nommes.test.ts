@@ -172,11 +172,11 @@ describe('chemins nommés par leur schéma', () => {
     for (const schema of [etendu, partiel, affine, original.optional(), z.lazy(() => original), original.pipe(z.transform(v => v))]) {
       expect(cheminLisible(lieuDe(schema, undefined, ['texte'], cat))).toBe('texte');
     }
-    const doc = document('jouet', 'config', { contenu: original }, { contenu: { label: 'contenu' } }, { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } });
+    const doc = document('jouet', 'config', { contenu: original }, { contenu: { label: 'contenu' } }, { codex: { exempt: { raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } });
     for (const schema of [doc.entree, doc.entreePartielle]) expect(cheminLisible(lieuDe(schema, {}, ['contenu', 'texte'], cat))).toBe('contenu › texte');
   });
   it('reprend les noms des seuls champs republiables dans la variante finale', () => {
-    const doc = document('jouet', 'config', { contenu: z.string(), autre: z.number() }, { contenu: { label: 'texte republié' }, autre: { label: 'autre quantité' } }, { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } }, { variantes: ['contenu'] });
+    const doc = document('jouet', 'config', { contenu: z.string(), autre: z.number() }, { contenu: { label: 'texte republié' }, autre: { label: 'autre quantité' } }, { codex: { exempt: { raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } }, { variantes: ['contenu'] });
     for (const schema of [doc.entree, doc.entreePartielle]) {
       expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'contenu'], cat))).toBe('Variantes 1 › texte republié');
       expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'when'], cat))).toBe('Variantes 1 › condition');

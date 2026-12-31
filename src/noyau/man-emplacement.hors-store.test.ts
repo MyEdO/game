@@ -16,6 +16,7 @@ import {
   isCrewQualified,
 } from './monde/shipPostes';
 import { firedWeapon } from './combat/arme';
+import { hasQuality } from '../engine/qualities/dispatch';
 import { jouerLOffre, offreDuGeste } from './combat/tourPilote';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { resolveAttack } from './combat/resolution';
@@ -371,7 +372,7 @@ describe('(F) Équipe — REJOINDRE une pièce servie en renfort (chef = seul ti
     expect(servingCrewPresent(chef, all)).toBe(2);
     const wFull = firedWeapon((id) => entreeDe('trappings', id, banc.getState().catalogue), banc.getState().scene, chef, cible, poste.item.uid, all);
     expect(wFull.reload).toBe(3); // effectif complet → recharge normale (pas de ×2)
-    expect(wFull.qualities.some((q) => q.id === 'arme-d-equipe')).toBe(false); // équipage RÉEL résolu → retirée
+    expect(hasQuality(wFull, 'arme-d-equipe')).toBe(false); // équipage RÉEL résolu → retirée
     // le support s'en va → présents 1 < Indice 2 : sous-effectif
     leaveChef(renfort, poste, all);
     expect(servingCrewPresent(chef, all)).toBe(1);

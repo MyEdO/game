@@ -68,7 +68,7 @@ import { redigerLEntree, verdictDuTirage } from '../journal';
 import { avitaillement, escale } from '../escale';
 import { textesDuChapitre } from '../chapitre';
 import { apercuDuRenvoyable } from '../ficheDePnj';
-import { jauge, ligne, puce, boutonDuNoyau } from '../elements';
+import { jauge, ligne, places, puce, boutonDuNoyau } from '../elements';
 import type { Bouton, Choix, Element, Entite, Jet, Ligne, Plan, Puce } from '../elements';
 import type { FaitVisible } from './etape';
 import { puceDuFait, revelationDeLEtape, issueDeLEtape, corruptionEnJeu } from './etape';
@@ -157,8 +157,8 @@ const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'att
 function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | undefined): Element[] {
   const cible = jeteur(etat, a.cibleId);
   const inversion = a.influences.inversion?.apercu ?? null;
-  const jetDAttaque = lecture?.lignes.find((l) => l.id === 'attaquant');
-  const jetDeDefense = lecture?.lignes.find((l) => l.id === 'defenseur');
+  const rangees = places(lecture?.lignes ?? []);
+  const [jetDAttaque, jetDeDefense] = [rangees.get('attaquant'), rangees.get('defenseur')];
   const defense = jetDeDefense?.genre === 'test' ? jetDuDuel(etat, 'defense', jetDeDefense) : null;
   const defenseAnnoncee = defense && jetDeDefense?.genre === 'test' && jetDeDefense.etat === 'aJouer'
     ? { ...defense, detail: difficulteDuJet(jetDeDefense.composition) } : defense;

@@ -68,7 +68,7 @@ import { planClimb } from './monde/climbMove';
 import { barreAuGroupe, gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
 import { evDuGeste, prolonger } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { effectiveTalents } from '../engine/talentEffects';
+import { hasTalent } from '../engine/canauxDeMagie';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { nomDe } from '../engine/nom';
@@ -316,7 +316,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
     // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
-    const hasGrimpeur = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0);
+    const hasGrimpeur = hasTalent(mover, 'grimpeur', cat);
     const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
     const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(scene, battle, mover, appui, get().catalogue) : undefined;
     const surEchelle = escalade.seg.climb?.kind === 'ladder';

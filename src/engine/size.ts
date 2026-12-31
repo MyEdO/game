@@ -52,17 +52,6 @@ export const sizeVehicleEnc = (cat: Catalogue): Record<SizeCategory, number> => 
 /** PX que chaque Taille ajoute à la valeur d'un combattant, au catalogue `cat`. MyEdO/game#6609 */
 export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).value;
 
-/** Libellés des 7 catégories — graphies de la table du LDB 85 l.348-354. */
-export const SIZE_LABEL: Record<SizeCategory, string> = {
-  minuscule: 'Minuscule',
-  tresPetite: 'Très petite',
-  petite: 'Petite',
-  moyenne: 'Moyenne',
-  grande: 'Grande',
-  enorme: 'Énorme',
-  monstrueuse: 'Monstrueuse',
-};
-
 /** Taille effective (défaut Moyenne : standard implicite des espèces jouables, LDB 14 l.126). */
 export const effectiveSize = (size?: SizeCategory): SizeCategory => size ?? 'moyenne';
 

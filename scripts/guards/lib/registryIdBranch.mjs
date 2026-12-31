@@ -426,7 +426,7 @@ export function countRegistryIdBranch(rel, contenu) {
   return scanRegistryIdBranch(rel, contenu).length;
 }
 
-// ── CLIQUET ANTI-ÉVASION : la forme BRUTE, sans aucune condition de liaison (#1318) ───────
+// ── ANTI-ÉVASION : la forme BRUTE, sans aucune condition de liaison (#1318) ───────
 
 /**
  * Scan de la forme BRUTE « <champ d'identité> === '<littéral>' » : une (in)égalité dont un côté est un
@@ -436,10 +436,9 @@ export function countRegistryIdBranch(rel, contenu) {
  *
  * CE QU'IL MESURE : l'ÉVASION, pas la doctrine. Le garde principal ne mord que sur une liaison
  * générique ; réécrire `if (id === 'x')` en `xs.some((t) => t.id === 'x')` l'éteint sans rien
- * assainir. Ce site-là reste compté ICI, comme y sont comptées les formes que le garde principal
- * laisse hors champ à raison (lookup par id stable, entrée tenue par une constante de module) : y
- * figurer n'est pas une faute, mais le COMPTE ne doit jamais monter, et chaque lot d'assainissement
- * doit le faire descendre. Un site qui quitte le garde principal SANS descendre ici est une évasion.
+ * assainir. Ce site-là reste vu ICI, comme les formes que le garde principal laisse hors champ
+ * (lookup par id stable, entrée tenue par une constante de module) : elles se lisent par la
+ * primitive de leur famille. Aucun site n'y est admis (`src/registry-id-branch-guard.test.ts`).
  *
  * SA COUVERTURE : le critère est le NOM du champ (`ID_NAME_RX`) sur un nœud d'égalité, dont l'AUTRE
  * côté désigne une entrée — littéral, OU constante de MODULE du même fichier initialisée par un

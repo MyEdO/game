@@ -289,6 +289,7 @@ const NOMMES = [
   'base|avancee',
   // `givePossessionSchema.nature` (`effets.ts`) : la nature de la possession donnée, MDG 74 l.13 ; Lustria 88 l.33.
   'bete|serviteur|vehicule|navire',
+  'bete|vehicule-terrestre|navire|engin',
   'blessures|traumatisme|chirurgie|reeducation|infection|maladie|incision|aideMedicale',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
@@ -879,7 +880,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|vehicule-terrestre|navire|engin',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',

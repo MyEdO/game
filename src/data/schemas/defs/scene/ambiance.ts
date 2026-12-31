@@ -78,7 +78,7 @@ const doc = document(
   },
   {
     codex: {
-      exempt: { kind: 'vocabulaire-app-interne', raison: 'configuration de lumière, visibilité et météo des regards.' },
+      exempt: { raison: 'configuration de lumière, visibilité et météo des regards.' },
     },
     edit: { none: 'aucune catégorie Codex ne l’expose, donc aucun formulaire d’atelier ne l’édite' },
   },

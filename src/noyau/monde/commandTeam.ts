@@ -40,9 +40,7 @@ import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-
-/** id du Défaut « Arme d'équipe » (registre de qualités) — même littéral que `engine/crewedWeapon`. */
-const ARME_D_EQUIPE = 'arme-d-equipe';
+import { hasQuality } from '../../engine/qualities/dispatch';
 
 /** Portée de voix de commandement EFFECTIVE, en mètres (règle `combat-portee-voix-m`). */
 export function voiceCommandRangeM(): number {
@@ -59,9 +57,9 @@ export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): bo
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
  *  pièce SERVIE (`mannedPoste.item`), source de vérité de l'équipement — pas l'arme déjà dégradée au tir. */
-export function servesTeamWeapon(c: Combatant): boolean {
+export function servesTeamWeapon(c: Combatant, cat: Catalogue): boolean {
   const item = c.mannedPoste?.item;
-  return !!item && (item.qualities ?? []).some((q) => q.id === ARME_D_EQUIPE);
+  return hasQuality(item, 'arme-d-equipe', cat);
 }
 
 /** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, pas un objet inanimé (`isInanimate`), encore en
@@ -94,13 +92,13 @@ export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatan
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une
  *  Arme d'équipe. SOURCE UNIQUE de l'éligibilité de l'affordance du joueur. PURE. */
-export function teamCommandTargets(scene: Scene | null, commander: Combatant, combatants: Combatant[]): Combatant[] {
-  return alliesAPorteeDeVoix(scene, commander, combatants).filter(servesTeamWeapon);
+export function teamCommandTargets(scene: Scene | null, commander: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return alliesAPorteeDeVoix(scene, commander, combatants).filter((c) => servesTeamWeapon(c, cat));
 }
 
 /** `commander` peut-il lancer l'action « Diriger l'équipe » ? (porte le Talent ET ≥ 1 chef dirigeable à portée). */
-export function canAidTeam(scene: Scene | null, commander: Combatant, combatants: Combatant[]): boolean {
-  return hasCommandTeam(commander) && teamCommandTargets(scene, commander, combatants).length > 0;
+export function canAidTeam(scene: Scene | null, commander: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return hasCommandTeam(commander, cat) && teamCommandTargets(scene, commander, combatants, cat).length > 0;
 }
 
 /** Une capacité de chef que lit le lien `commandePar` : qui la porte, et si le chef la tient encore pour `commande`. */

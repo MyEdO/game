@@ -17,9 +17,7 @@ export interface RouteObjet {
 
 /** Exemption d'exposition au Codex, telle que déclarée par le def. */
 export interface ExemptionCodex {
-  readonly kind: 'vocabulaire-app-interne' | 'dette';
   readonly raison: string;
-  readonly ticket?: string;
 }
 
 /** Tables dérivées d'un jeu de defs — ce que `deriveExposition` rend, et rien d'autre. */

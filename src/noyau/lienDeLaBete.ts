@@ -32,7 +32,7 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, encDePortage, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
-import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
+import { sizeFromTraits, type SizeCategory } from '../engine/size';
 import { valeurDeLaReserve, varierLIndice } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
@@ -55,6 +55,7 @@ import { apprendreLeTrait, desapprendreLeTrait, detruireLaPossession, inscrireLa
 import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { sizeCategorySchema } from '../data/schemas/grammaire/valeurs/profil';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -149,7 +150,7 @@ function choisirOuNaitre(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
   const suivant = emplacementDeNaissance(bete, pris, cat, creation);
   if (!suivant) return naitre(get, set, naissance, choixDesEmplacements(bete, pris, cat, creation));
   const { emplacement, options, defaut } = suivant;
-  const libelle = (cle: string): string => (emplacement === 'taille' ? SIZE_LABEL[cle as SizeCategory]
+  const libelle = (cle: string): string => (emplacement === 'taille' ? libelleDeValeur(sizeCategorySchema, cle as SizeCategory)
     : refLabel(emplacement === 'talents' ? 'talents' : 'skills', parseRefKey(cle), undefined, cat));
   poserLeChoix(get, set, bete, naissance, {
     kind: 'choixDeNaissance', label: t(`step.choixDeNaissance.${emplacement}`, { animal: dataLabel(possessionLabel(bete, cat)) }),

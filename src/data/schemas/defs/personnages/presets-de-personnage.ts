@@ -157,7 +157,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'presets de personnage entier des éléments 3D (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : ils s’éditent au fichier `src/data/presets-de-personnage.json`',
       },

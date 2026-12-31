@@ -277,12 +277,13 @@ export type DocumentARangees<L> = EnveloppeDocument & { entries: L[] };
 
 /**
  * Ce que le CODEX expose de ce document : les clés de catégorie sous lesquelles le joueur le trouve
- * (`src/noyau/codex/registry.ts`), ou une EXEMPTION motivée. Déclarée au handle ; la DÉRIVATION des
+ * (`src/noyau/codex/registry.ts`), ou une EXEMPTION motivée,
+ * réservée à un vocabulaire interne à l'application : une exposition due se fait, elle ne s'exempte pas. Déclarée au handle ; la DÉRIVATION des
  * tables du Codex à partir de ces déclarations vit dans `src/data/schemas/exposition-derivee.ts` (#1472).
  */
 export type ExpositionCodex =
   | { readonly keys: readonly string[] }
-  | { readonly exempt: { readonly kind: 'vocabulaire-app-interne' | 'dette'; readonly raison: string; readonly ticket?: string } };
+  | { readonly exempt: { readonly raison: string } };
 
 type ExpositionEditHorsNiche =
   | { readonly dataset: string }

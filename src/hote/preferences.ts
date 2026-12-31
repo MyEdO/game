@@ -40,3 +40,6 @@ export const gainDuSon = (son: SonDEffet): number =>
 
 /** Le facteur auquel un hôte déroule les pas d'un combat qu'il montre (`combat-vitesse`). */
 export const vitesseDuCombat = (): number => Number(preferenceDef('combat-vitesse')!.get());
+
+/** Le joueur a-t-il confié ses combats à la cadence automatique (`combat-cadence`) ? */
+export const combatAutomatique = (): boolean => preferenceDef('combat-cadence')!.get() === 'auto';

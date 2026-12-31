@@ -169,7 +169,7 @@ describe('document() — enveloppe posée par la fabrique', () => {
       'config',
       { max: z.number() },
       { max: { label: 'Max' } },
-      { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'vocabulaire du moteur, jamais lu par le joueur' } }, edit: { none: 'dérivé' } },
+      { codex: { exempt: { raison: 'vocabulaire du moteur, jamais lu par le joueur' } }, edit: { none: 'dérivé' } },
     );
     expect(exempte.exposition.edit).toEqual({ none: 'dérivé' });
   });
@@ -181,7 +181,7 @@ describe('document() — enveloppe posée par la fabrique', () => {
         'config',
         { max: z.number() },
         { max: { label: 'Max' } },
-        { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'interne' } }, edit: { none: 'dérivé' } },
+        { codex: { exempt: { raison: 'interne' } }, edit: { none: 'dérivé' } },
       ),
     ).toThrow(/`exempt` motivé \(raison ≥ 10 caractères\)/);
     // Le blanc ne compte pas : la raison se mesure ébrechée.
@@ -191,7 +191,7 @@ describe('document() — enveloppe posée par la fabrique', () => {
         'config',
         { max: z.number() },
         { max: { label: 'Max' } },
-        { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: '   interne   ' } }, edit: { none: 'dérivé' } },
+        { codex: { exempt: { raison: '   interne   ' } }, edit: { none: 'dérivé' } },
       ),
     ).toThrow(/`exempt` motivé \(raison ≥ 10 caractères\)/);
   });

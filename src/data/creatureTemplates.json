@@ -7393,6 +7393,10 @@
       },
       {
         "id": "sixieme-sens"
+      },
+      {
+        "id": "pacte-d-ame",
+        "spec": "hekarti"
       }
     ],
     "spells": {
@@ -7626,6 +7630,18 @@
       },
       {
         "id": "sixieme-sens"
+      },
+      {
+        "id": "pacte-d-ame",
+        "spec": "hekarti"
+      },
+      {
+        "id": "pacte-d-ame",
+        "choix": [
+          "demon-de-slaanesh",
+          "demon-de-tzeentch",
+          "demon-sans-allegeance"
+        ]
       }
     ],
     "spells": {
@@ -7648,7 +7664,7 @@
         "id": "robes"
       }
     ],
-    "maison": "Le gabarit tire ses Sorts d’un seul Domaine au choix ; le livre permet d’en mêler plusieurs. Les deux Talents Pacte d’âme (TOS 17 l.291) relèvent de la Magie noire (TOS 27)."
+    "maison": "Le gabarit tire ses Sorts d’un seul Domaine au choix ; le livre permet d’en mêler plusieurs."
   },
   {
     "id": "guerrier-elfe-noir",

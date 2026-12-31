@@ -20,7 +20,8 @@ import {
   libelleDeLaCible,
   refLabel,
   codexLookupById,
-  SIZE_LABEL,
+  sizeCategorySchema,
+  libelleDeValeur,
   libelleDeSequelle,
   traumaFicheById,
   testSkillLabel,
@@ -62,7 +63,6 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { signalDuPortSchema } from '../data/schemas/defs/mer/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { avecSigne } from '../lib/avecSigne';
@@ -183,7 +183,7 @@ export function texteDuCritiqueDeStructure(c: CritiqueDeStructure): string {
 /** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 77 l.7 */
 function libelleDeMitigation(touche: ToucheDuCoup): string {
   const s = touche.structure;
-  if (s) return t('touche.mitigationStructure', { be: s.be, mult: s.mult, taille: SIZE_LABEL[s.taille], tailleAttaquant: SIZE_LABEL[s.tailleAttaquant], total: s.be * s.mult });
+  if (s) return t('touche.mitigationStructure', { be: s.be, mult: s.mult, taille: libelleDeValeur(sizeCategorySchema, s.taille), tailleAttaquant: libelleDeValeur(sizeCategorySchema, s.tailleAttaquant), total: s.be * s.mult });
   const m = touche.mitigation;
   const termes = m === 'sans' ? [] : [m.be === 'deduit' ? t('touche.mitigationBE') : null, m.pa === 'touches' ? t('touche.mitigationPA') : null].filter((x) => x !== null);
   return termes.length ? listeEt(termes) : t('touche.mitigationNulle');

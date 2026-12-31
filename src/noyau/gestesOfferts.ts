@@ -576,7 +576,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
   'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
-  'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no({ motif: 'noTeamToAid' })),
+  'equipe-a-aider': (ctx) => (canAidTeam(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDu(ctx)) ? ok : no({ motif: 'noTeamToAid' })),
   /** À descendre : en selle, ou à bord d'un véhicule sans ponts (`corpsQuiPorte`), hors d'une station `posee`. */
   monte: (ctx) => (corpsQuiPorte(ctx.battle.combatants, ctx.active) !== ctx.active && !stationTenue(ctx.battle.combatants, ctx.active, catalogueDu(ctx))?.posee ? ok : no({ motif: 'notMounted' })),
   /** La monture du porteur a l'État que l'entrée déclare. AA 67 l.48 */

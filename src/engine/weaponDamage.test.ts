@@ -14,6 +14,7 @@ import {
   improvisedProfile,
   solideSaveThreshold,
 } from './weaponDamage';
+import { resolveQualities } from './qualities/dispatch';
 import { recomputeLoadout } from './items/armesDuPorteur';
 import { damageString } from './items/arme';
 import { itemFromTrappingById } from './items/gabarit';
@@ -211,7 +212,7 @@ describe('effectiveWeapon — Lance-harpon, corde séparée (ADE II 12 l.75, mod
   it('ctx.harpoonRopeCut : Portée → 60, Immobilisante perdue, Recharge(2) conservée', () => {
     const eff = effectiveWeapon(harpoon(), { harpoonRopeCut: true }, cat);
     expect(eff.range).toBe(60);
-    expect(eff.qualities).toEqual([{ id: 'recharge', value: 2 }]);
+    expect(resolveQualities(eff, cat).map(({ id, indice }) => ({ id, indice }))).toEqual([{ id: 'recharge', indice: 2 }]);
   });
 });
 

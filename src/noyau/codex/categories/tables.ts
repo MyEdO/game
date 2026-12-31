@@ -49,7 +49,7 @@ import type { RuleValue } from '../../../engine/policy';
 import { file as fichierDisponibilite } from '../../../data/schemas/defs/objets/disponibilite';
 import * as surincantation from '../../../data/schemas/defs/magie/surincantation';
 import { file as fichierTailles } from '../../../data/schemas/defs/creatures/sizes';
-import { SIZE_LABEL, SIZE_ORDER, type SizeCategory } from '../../../engine/size';
+import { SIZE_ORDER, type SizeCategory } from '../../../engine/size';
 import { file as fichierRecolte } from '../../../data/schemas/defs/objets/recolte';
 import {
   conservationSchema,
@@ -92,6 +92,7 @@ import { porteurDuDeDeCarrieres } from '../../../data/schemas/catalogue/carriere
 import { file as fichierReglesOptionnelles } from '../../../data/schemas/defs/regles/reglesOptionnelles';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 import { type TableauDeCouleur, deDuTableauDeCouleur, documentDuTableau } from '../../../data/schemas/catalogue/creation';
+import { sizeCategorySchema } from '../../../data/schemas/grammaire/valeurs/profil';
 
 
 /** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
@@ -246,7 +247,7 @@ export const CATEGORIES_TABLES = {
       const cats = (Object.keys(SIZE_ORDER) as SizeCategory[]).sort((a, b) => SIZE_ORDER[a] - SIZE_ORDER[b]);
       const table = (title: string, t: Record<string, number>, fmt: (n: number) => string): CodexSection => ({
         title, layout: 'list',
-        rows: cats.map((c) => ({ t: 'kv', k: SIZE_LABEL[c], v: fmt(t[c]) }) as CodexRow),
+        rows: cats.map((c) => ({ t: 'kv', k: libelleDeValeur(sizeCategorySchema, c), v: fmt(t[c]) }) as CodexRow),
       });
       return [{
         id: s.id, label: tr('codex.fiche.taillesBarresParCategorie'),

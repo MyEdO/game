@@ -256,7 +256,7 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
       // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
       // Cible : héros désigné, sinon le premier sachant Prier (le Péché vise un Bienheureux).
       const amount = Math.max(1, e.amount ?? 1);
-      const cible = env.hero(e.heroId, premierPriant);
+      const cible = env.hero(e.heroId, (heros) => premierPriant(heros, env.get().catalogue));
       if (!cible) return;
       const apres = { ...cible };
       const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, auteurId: null, now: env.get().gameTime });

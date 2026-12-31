@@ -5,6 +5,8 @@ import { crewedPenalty, crewedFireWeapon } from './crewedWeapon';
 import { attackModifiers } from './modificateursDAttaque';
 import { ligneDe } from './modLine.testkit';
 import type { Weapon, Combatant } from './types';
+import { hasQuality, resolveQualities } from './qualities/dispatch';
+import type { QualityId } from './qualities/ids';
 
 /**
  * ARME D'ÉQUIPE — sous-effectif (MDG 58 l.13-25), GÉNÉRAL (sièges au sol comme naval). Pénalités
@@ -44,7 +46,7 @@ const catalogueAvecEquipage = catalogueDeTest({
 const cannon = (over: Partial<Weapon> = {}): Weapon =>
   ({ label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100,
     qualities: [{ id: 'arme-d-equipe', value: 3 }], subType: 'poudre-noire', reload: 3, ...over }) as Weapon;
-const hasQ = (w: Weapon, id: string) => w.qualities.some((q) => q.id === id);
+const hasQ = (w: Weapon, id: QualityId) => hasQuality(w, id, catalogueAvecEquipage);
 
 describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tirée (MDG 58 l.13-25)', () => {
   it('équipage complet (présents ≥ Indice) → arme NETTE : Arme d’équipe retirée, aucun Défaut, recharge normale', () => {
@@ -91,7 +93,7 @@ describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tir
     const premierTir = crewedFireWeapon(canon, 1, catalogueEquipageFixture);
     expect(premierTir.reload).toBe(6);
     expect(premierTir.crewedTohitPenalty).toBe(-17);
-    expect(premierTir.qualities).toEqual([{ id: 'imprecise' }]);
+    expect(resolveQualities(premierTir, catalogueEquipageFixture).map((q) => q.id)).toEqual(['imprecise']);
     expect(canon).toEqual(avant);
 
     expect(crewedFireWeapon(canon, 1, catalogueSansEquipage)).toBe(canon);

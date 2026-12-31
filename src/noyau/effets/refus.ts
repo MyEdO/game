@@ -24,7 +24,7 @@ import { porteursDeLaCompagnie } from '../monde/combatants';
 import { batailleEnCours, membresAttendus } from '../objectifDeBataille';
 import { bateauVise, navireVise, referentDeScene } from '../navireOps';
 import { marinsDuRole } from '../../engine/shipCritical';
-import { effectiveTalents } from '../../engine/talentEffects';
+import { hasTalent } from '../../engine/canauxDeMagie';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros, refusAutreLieu, refusEnRoute } from '../compagnies';
@@ -159,4 +159,4 @@ export const lieuDuPort = (s: Pick<Jeu, 'worldMap'>, lieu: IdDeLieu) => (s.world
 export const refusDeLaChute = (s: Pick<Jeu, 'scene'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'fall' }>): RaisonDuRefus | null =>
   (e.to && s.scene && !groupePosable(s.scene, e.to, catalogueDu(s)) ? { motif: 'atterrissageImpossible' } : null);
 
-export const estBeni = (h: Combatant, cat: Catalogue) => effectiveTalents(h, cat).some((x) => x.talentId === 'beni' && (x.times ?? 1) >= 1);
+export const estBeni = (h: Combatant, cat: Catalogue) => hasTalent(h, 'beni', cat);

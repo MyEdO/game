@@ -34,6 +34,7 @@ import type { RaisonDuRefus } from './raisonsDuRefus';
 
 import { horsDuCulte, interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { augmentationsDe } from './skills';
 
 export {
   acquerirTalent,
@@ -451,7 +452,7 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
   const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? bareme?.domaineSuivant;
   if (held.normal.length > 0 && seuils) {
     const prev = held.normal[held.normal.length - 1];
-    const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
+    const advances = augmentationsDe(hero, { id: 'focalisation', spec: prev }, cat);
     const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
     const { spells: sorts, augmentations = 0 } = seuils;
     if (advances < augmentations || known < sorts) {

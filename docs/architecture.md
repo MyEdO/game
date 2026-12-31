@@ -789,9 +789,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             lui-même ses clics, qui ne remontent pas à la page), `mainDuJoueur.ts` (`poserLaMain`,
                             `retirerLaMain` : sur le dernier pas posé de la source vivante, les cases atteignables et
                             les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),
-                            `cadence.ts` (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat,
-                            dessiné et joué par les réglages communs, dans l'en-tête de l'écran de combat en source vivante comme sur la page
-                            d'un projet hors combat), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
+                            `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
                             et les symboles des plans (`dessinDeLIcone` de `src/hote/icones.ts`, `motifsDesPlans` de `src/hote/elements.ts`),

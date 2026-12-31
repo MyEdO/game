@@ -212,10 +212,10 @@ function downgradeTornMuscle(t: Trauma, leftDays: number): EtapeDeConvalescence 
   if (t.crb && t.kind === 'dechirure' && t.severity === 'majeur' && t.recoveryTotal != null) {
     return (t.recoveryDays ?? 0) > t.recoveryTotal / 2 && leftDays <= t.recoveryTotal / 2 ? { etape: 'remission', crb: true } : null;
   }
-  const esq = opsOfType(t.ops ?? [], 'skillMod').find((o) => o.skill.id === 'esquive');
-  if (t.kind !== 'dechirure' || t.severity !== 'majeur' || esq?.mod !== -20 || t.recoveryTotal == null) return null;
+  const penalite = opsOfType(t.ops ?? [], 'skillMod').find((o) => o.mod === -20);
+  if (t.kind !== 'dechirure' || t.severity !== 'majeur' || !penalite || t.recoveryTotal == null) return null;
   if (leftDays > t.recoveryTotal / 2) return null; // pas encore à la mi-durée
-  esq.mod = -10; // rémission partielle (LDB 18 l.229)
+  penalite.mod = -10; // rémission partielle (LDB 18 l.229)
   return { etape: 'remission' };
 }
 

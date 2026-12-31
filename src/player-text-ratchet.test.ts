@@ -144,12 +144,8 @@ export function recense(
  * imbriqué (`dataLabel(refLabel('skills', …))`) ou une clé d'index (`CHAR_LABELS['intelligence']`)
  * n'est pas du texte joueur, et une dégradation d'UNE lettre (`'?'`, `'A'`) n'est pas de la prose.
  *
- * ANGLE MORT ASSUMÉ, et il est STRUCTUREL : ce cliquet ne voit que les littéraux écrits AU CALL-SITE. Une
- * CARTE FR en dur vivant dans `src/engine` — l'étalon de classe est `SIZE_LABEL`
- * (`engine/size.ts`, littéraux nus) — passée à `dataLabel` en repli est BLANCHIE sans un
- * mot : l'argument est une expression, pas une chaîne. C'est voulu (un repli dérivé du catalogue est
- * licite, cf. le JSDoc de `dataLabel`), mais ça veut dire qu'une telle carte reste du FR hors catalogue,
- * et que seule sa relecture la tient.
+ * COUVERTURE : les littéraux écrits AU CALL-SITE. Une table FR en dur passée à `dataLabel` se tient à
+ * `src/data/schemas/grammaire/records-de-libelles.test.ts`.
  * PÉRIMÈTRE MESURÉ (2026-08-30) : `CHAR_LABELS` (`engine/types.ts`) et `DEFENSE_LABEL`
  * (`engine/modificateursDAttaque.ts`) ne sont PAS de cette classe — ils sont bâtis entièrement sur `t('char.*')` /
  * `t('defense.*')`, donc AU catalogue.

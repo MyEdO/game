@@ -22,7 +22,7 @@ import type { Combatant, ItemInstance } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';
 import { carteEcrite, type CarteEcrite, type WorldMap } from '../../noyau/worldMap';
-import { renforcerCompetence, type TestScenario } from './_shared';
+import { renforcerCompetence, scenesDepuis, type TestScenario } from './_shared';
 import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -264,8 +264,7 @@ export const scenario: TestScenario = {
     const max = barge.hull!.char.B;
     return {
       party: traders(idNeuf, cat),
-      scene: scenes.find((s) => s.id === `quai-${START_ID}`)!,
-      extraScenes: scenes.filter((s) => s.id !== `quai-${START_ID}`),
+      ...scenesDepuis(scenes, `quai-${START_ID}`),
       worldMap: carte,
       // Adaptation du scénario. La barge commence avec 8 Dégâts et un Moral de 75.
       vessel: { vehicleId: barge.id, wounds: { current: max - 8, max } },

@@ -10,7 +10,7 @@ import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { contexteDuSujet, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
+import { contexteDuSujet, hasSkillAdvance, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -168,7 +168,7 @@ export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Co
 }
 
 /** L'index du premier de `heros` qui sait Prier, que vise un Péché sans coupable nommé. LDB 40 l.25 */
-export const premierPriant = (heros: readonly Combatant[]): number => Math.max(0, heros.findIndex((h) => h.skills.some((sk) => sk.id === 'priere' && sk.advances >= 1)));
+export const premierPriant = (heros: readonly Combatant[], cat: Catalogue): number => Math.max(0, heros.findIndex((h) => hasSkillAdvance(h, { id: 'priere' }, cat)));
 
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose

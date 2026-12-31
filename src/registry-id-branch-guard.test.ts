@@ -33,62 +33,17 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 
 /**
- * CLIQUET — la forme BRUTE « <champ d'identité> === '<littéral>' », sans aucune condition de
- * liaison (`scanRawIdEqualities`). Il ne mesure PAS la doctrine : les formes que le garde principal
- * laisse hors champ à raison (lookup par id stable dans un `.find`/`.some`, entrée tenue par une
- * constante de module) sont ici comptées, et y figurer n'est pas une faute. Ce qu'il verrouille, c'est
- * l'ÉVASION : `if (id === 'x')` réécrit en `xs.some((t) => t.id === 'x')` éteint le garde principal
- * sans rien assainir — le compte brut, lui, ne bouge pas et la fuite se voit.
+ * La forme BRUTE « <champ d'identité> === '<littéral>' », sans condition de liaison (`scanRawIdEqualities`) : elle ferme
+ * l'ÉVASION, `if (id === 'x')` réécrit en `xs.some((t) => t.id === 'x')`, qui éteint le garde principal sans rien
+ * assainir. Un porteur se lit par sa primitive (`hasTalent`, `hasTraitKey`, `hasQuality`, `hasCondition`, `estLEffet`,
+ * `hasSkillAdvance`, `augmentationsDe`, `refCouvre`), une entrée par son id (`entreeDe`), un comportement par un champ
+ * déclaré de sa donnée.
  *
- * SA COUVERTURE, ET RIEN DE PLUS : le seul critère est le NOM du champ (`id`/`xxxId`/`ref`/`xxxRef`/
- * `book`) sur un nœud d'ÉGALITÉ. Un alias RENOMMÉ (`const cle = t.id; cle === 'x'`) échappe aux DEUX
- * gardes — angle mort mesuré et ASSERTÉ en test ci-dessous, avec les autres (destructuration
- * renommée, `switch`/`includes`, `Object.is`, gabarit à substitution, champ hors convention). Ce
- * cliquet borne l'évasion la plus PROBABLE (déplacer le site dans un prédicat), pas toutes.
- *
- * Deux sens : une hausse est nominative (un branchement brut de plus),
- * une baisse non répercutée est « périmée » (le compte doit descendre dans ce fichier). Ce compte NE
- * DOIT JAMAIS MONTER, et chaque lot d'assainissement doit le faire DESCENDRE.
- * La mesure se fait par NŒUD : deux comparaisons sur une même ligne pèsent 2.
- *
- * COUVERTURE : la mesure brute résout les CONSTANTES DE MODULE (`const X = 'lit'` → `=== X`) — la
- * factorisation d'un littéral en constante n'assainit pas un site et ne le masque pas.
+ * COUVERTURE : le NOM du champ (`id`/`xxxId`/`ref`/`xxxRef`/`book`) sur un nœud d'ÉGALITÉ, et les CONSTANTES DE MODULE
+ * résolues (`const X = 'lit'` → `=== X`). Un alias RENOMMÉ (`const cle = t.id; cle === 'x'`) échappe aux DEUX gardes :
+ * angle mort mesuré et ASSERTÉ en test ci-dessous, avec les autres (destructuration renommée, `switch`/`includes`,
+ * `Object.is`, gabarit à substitution, champ hors convention).
  */
-const RAW_KNOWN: Record<string, number> = {
-  'src/engine/careerSlots.ts': 1, // reste `s.id === 'focalisation'` (lookup par id stable)
-  'src/engine/corruption.ts': 2,
-  'src/engine/crewedWeapon.ts': 1,
-  'src/engine/drunkenness.ts': 1,
-  'src/engine/engagement.ts': 2,
-  'src/engine/psychology.ts': 1,
-  'src/engine/seaNavigation.ts': 1,
-  'src/engine/trauma.ts': 2, // LDB 18
-  'src/engine/evolutionDesTraumas.ts': 1, // LDB 18
-  'src/engine/weaponDamage.ts': 1,
-  'src/engine/windsOfMagic.ts': 1,
-  'src/noyau/effets/branches.ts': 1,
-  'src/noyau/effets/refus.ts': 1,
-  'src/noyau/combatManeuvers.ts': 1,
-  'src/noyau/gesteDArete.ts': 1, // `talentId === 'grimpeur'` (LDB 15 l.57)
-  // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `q.id === ARME_D_EQUIPE`
-  // est un lookup par id stable d'une Qualité au registre — même patron que `healing`/`careerSlots`.
-  'src/noyau/monde/commandTeam.ts': 1,
-  'src/noyau/verdictsDInterlude/voiesDuTest.ts': 1,
-  // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `PINNED_SEL`
-  // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une
-  // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
-  // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
-  'src/hote/ecran/fenetreDeJet.ts': 2,
-  'hotes/pions/cadence.ts': 1,
-  'projets/jeu-de-role/scenarios/arene.ts': 2,
-  'projets/roguelite/balayage.ts': 1,
-  'projets/roguelite/equilibrage.ts': 1,
-  'projets/roguelite/src/jeu/boutiques.ts': 1,
-  'projets/roguelite/src/jeu/expedition.ts': 1,
-};
-
-/** Plafond BRUT global du jour (= somme de `RAW_KNOWN`). */
-const RAW_CEILING = Object.values(RAW_KNOWN).reduce((s, n) => s + n, 0);
 
 /** Les DEUX détecteurs passent sur le MÊME corpus, fichier par fichier et l'un après l'autre : un
  *  seul parcours de dossiers (`readCorpus`, primitive unique de marche de corpus source — les tests
@@ -125,7 +80,7 @@ function findingsIn(dirs: string[]): { rel: string; line: number; detail: string
   return analyse(dirs).principal;
 }
 
-/** MÊME corpus, MÊMES exclusions, détecteur BRUT (`scanRawIdEqualities`) — le cliquet anti-évasion. */
+/** MÊME corpus, MÊMES exclusions, détecteur BRUT (`scanRawIdEqualities`) */
 function rawFindingsIn(dirs: string[]): { rel: string; line: number; detail: string }[] {
   return analyse(dirs).brut;
 }
@@ -418,7 +373,7 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
       [scanRegistryIdBranch('fixture.ts', src).length, scanRawIdEqualities('fixture.ts', src).length];
 
     // (1) ALIAS RENOMMÉ dans un prédicat : l'évasion COMPLÈTE — le nom porteur a changé, les deux
-    //     détecteurs sont aveugles. C'est la limite haute de ce cliquet.
+    //     détecteurs sont aveugles. C’est la limite haute de cette garde.
     expect(mesure("const has = (defs: E[]) => defs.some((t) => {\n  const cle = t.id;\n  return cle === 'commerce';\n});")).toEqual([0, 0]);
     // (2) …et hors prédicat, même aveuglement.
     expect(mesure("const noyau = REG[0];\nconst cle = noyau.id;\nconst x = cle === 'commerce';")).toEqual([0, 0]);
@@ -449,25 +404,11 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
     expect(mesure("function svc(s: S) { return s.kind === 'auberge'; }")).toEqual([0, 0]);
   });
 
-  it('CLIQUET BRUT : la forme « id === littéral » ne monte jamais, et toute baisse se répercute', () => {
-    const findings = rawFindingsIn(SCAN_DIRS);
-    const perFile: Record<string, number> = {};
-    for (const f of findings) perFile[f.rel] = (perFile[f.rel] ?? 0) + 1;
-
-    const worse = Object.entries(perFile)
-      .filter(([rel, n]) => n > (RAW_KNOWN[rel] ?? 0))
-      .map(([rel, n]) => `${rel}: ${n} (plafond ${RAW_KNOWN[rel] ?? 0})\n` + findings.filter((f) => f.rel === rel).map((f) => `    ${f.rel}:${f.line} ${f.detail}`).join('\n'));
+  it('la forme brute « id === littéral » n’a aucun site', () => {
     expect(
-      worse,
-      'Comparaison BRUTE d’un champ d’identité à un littéral — ce compte ne monte jamais : un site ' +
-        'déplacé dans un `.find`/`.some` pour échapper au garde principal reste compté ICI :\n' + worse.join('\n'),
+      rawFindingsIn(SCAN_DIRS).map((f) => `${f.rel}:${f.line} ${f.detail}`),
+      'Comparaison d’un champ d’identité à un littéral : lis le porteur par sa primitive (`hasTalent`, `hasTraitKey`, ' +
+        '`hasQuality`, `hasCondition`, `estLEffet`, `hasSkillAdvance`…) ou le comportement par un champ déclaré de la donnée.',
     ).toEqual([]);
-
-    const better = Object.entries(RAW_KNOWN).filter(([rel, n]) => (perFile[rel] ?? 0) < n).map(([rel, n]) => `${rel}: ${perFile[rel] ?? 0} < ${n}`);
-    expect(
-      better,
-      'Mesure brute PÉRIMÉE : abaisser ces comptes dans RAW_KNOWN (le plafond descend, jamais l’inverse) :\n' + better.join('\n'),
-    ).toEqual([]);
-    expect(findings.length).toBe(RAW_CEILING);
   });
 });

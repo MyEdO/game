@@ -7,7 +7,7 @@
  * fin de Round si aucune attaque échangée. Tout vient de la Source (aucune invention).
  */
 import type { ActiveEffect, Combatant, Weapon } from './types';
-import { REACH_IDS, reachRankOf } from './items/arme';
+import { CONTACT_DE_L_ALLONGE, REACH_IDS, reachRankOf } from './items/arme';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './poseDesEtats';
@@ -25,9 +25,8 @@ import { opsDuPorteur } from './trauma';
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.161-162 ; CRB 086 l.42-43 ; LDB 15 l.12 */
 export function reachTiles(weapon: Weapon | null | undefined, echelle: Echelle): number {
-  const rang = weapon?.type === 'melee' ? rangAuBenefice(weapon) : null;
-  const id = rang === null ? null : REACH_IDS[rang];
-  return casesDansLaPortee(id === 'tres-longue' ? 4 : id === 'considerable' ? 6 : 2, echelle);
+  const rang = (weapon?.type === 'melee' ? rangAuBenefice(weapon) : null) ?? REACH_IDS.indexOf('personnelle');
+  return casesDansLaPortee(CONTACT_DE_L_ALLONGE[REACH_IDS[rang]!], echelle);
 }
 
 /** Rang d'Allonge du combat de MÊLÉE d'un combattant, lu sur l'arme de mêlée qu'il emploie, « Personnelle » sans arme

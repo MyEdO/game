@@ -31,6 +31,7 @@ import { emporterLesSortants } from './compositionDuGroupe';
 import { attendreUnAbsent } from './retraitDuJeu';
 import type { PendingCascade } from './pendings/cascade';
 import { bandesDesJoueurs } from './sieges';
+import { resetFields } from './stateFields';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
@@ -58,14 +59,9 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
     // l'issue juste : le groupe est anéanti, il n'y a plus personne à qui appliquer une suite. La
     // VICTOIRE, elle, ne purge pas — elle reprend par la couture universelle (`resumeSuspendedCascade`,
     // sortie de la victoire, `sortiesDIssueDeCombat`).
-    pendingRest: null,
-    pendingCascade: null,
-    suspendedCascades: [],
-    sequence: null,
+    ...resetFields('aneantissement'),
     travelPlan: null,
     travelRecap: null,
-    pendingSeaActivities: null,
-    pendingShoreLeave: null,
   });
   return true;
 }

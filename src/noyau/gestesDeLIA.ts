@@ -374,7 +374,7 @@ const transmettreAuRang: ValeurDuGeste = (x) => [{ valeur: donDElan(x, alliesDuR
 /** L'équipe tire à la valeur de son commandant. AA 86 l.29-35 */
 const dirigerLEquipe: ValeurDuGeste = (x) => {
   const sienne = combatValue(x.moi, 'distance', undefined, x.cat);
-  const gain = teamCommandTargets(x.s.scene, x.moi, x.battle.combatants).reduce((n, chef) => {
+  const gain = teamCommandTargets(x.s.scene, x.moi, x.battle.combatants, x.cat).reduce((n, chef) => {
     const valeur = combatValue(chef, 'distance', chef.weapons.find((w) => w.uid === chef.mannedPoste?.item.uid), x.cat);
     return n + x.coup(chef, x.foe) * Math.max(0, sienne - valeur) / Math.max(1, valeur);
   }, 0);

@@ -11,6 +11,8 @@ import { modDeLaPiece, sourceDuHeros } from '../entreprises';
 import type { EtatDeLAtelier } from '../entreprises';
 import type { SourceAtteinte } from '../../engine/croissances';
 import { aidantsEligibles, employesQuiAssistent, soutienDe, soutienMod } from '../../engine/skills';
+import { competencesTenues } from '../../engine/competencesTenues';
+import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { RefusNonTentable } from '../../engine/raisonsDuRefus';
 import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { laBeteHorsRencontre } from '../monde/spawn';
@@ -255,7 +257,7 @@ function voiesDuTest(
       return reparation ? { voies: [{ test: { skill: reparation.metier } }], ...contexteDuTravail(travail) } : undefined;
     }
     case 'knowledgeResearch': {
-      const savoirs = h.skills.filter((k) => k.id === 'savoir' && (k.advances ?? 0) > 0);
+      const savoirs = competencesTenues(h).filter((k) => refCouvre({ id: 'savoir' }, k) && k.advances > 0);
       return {
         voies: savoirs.length
           ? savoirs.map((k) => ({ test: { skill: { id: k.id, ...(k.spec ? { spec: k.spec } : {}) } } }))

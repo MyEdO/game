@@ -168,8 +168,7 @@ import {
 export function selectedAttackOption(scene: Scene | null, active: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): AttackOption | undefined {
   if (battle.action !== null) return undefined; // l'attaque ne vit qu'en mode neutre (cast/heal/… = leurs propres modes)
   const opts = availableAttacks(scene, active, battle, cat);
-  const want = battle.selectedAttack ?? 'arme';
-  return opts.find((o) => o.id === want) ?? opts.find((o) => o.id === 'arme'); // armée, repli sur l'Arme si périmée
+  return opts.find((o) => o.id === battle.selectedAttack) ?? opts.find((o) => o.kind === 'arme');
 }
 
 /** Le Test de l'attaquant `attacker` à la manœuvre `a`, `avantage` dépensé : la Compétence de son `stat`, sinon CC ou CT, sur le

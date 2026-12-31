@@ -49,7 +49,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'plan d’art des corps 3D, et la table de Localisation de chaque espèce — aucune catégorie du Codex ne l’expose, il s’édite au fichier `src/data/planDeBestiaire.json`',
       },
     },

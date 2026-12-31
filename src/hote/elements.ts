@@ -768,3 +768,6 @@ export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton 
     }
   });
 }
+
+/** Les éléments (ou les rangées) d'une zone, chacun à sa place : son id, unique dans sa zone. */
+export const places = <E extends { id: string }>(zone: readonly E[]): ReadonlyMap<string, E> => new Map(zone.map((e) => [e.id, e]));

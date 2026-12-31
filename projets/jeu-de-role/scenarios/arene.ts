@@ -1,7 +1,7 @@
 import { contexteDeNaissanceDObjet, itemFromTrappingById, paquetDuJeu, type FabriqueDId } from '../../../src/noyau/index';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { areneCampaign } from '../campagnes';
-import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
+import { scenesDepuis, type TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 /**
  * Arène 2.0 — recette de la campagne vitrine : on démarre AU BOURG (et non en zone 1) avec le
@@ -29,8 +29,7 @@ export const scenario: TestScenario = {
     const { scenes, worldMap, narratif } = paquetDuJeu(areneCampaign);
     return {
       party: groupe(idNeuf),
-      scene: scenes.find((s) => s.id === 'arene-hub')!,
-      extraScenes: scenes.filter((s) => s.id !== 'arene-hub'),
+      ...scenesDepuis(scenes, 'arene-hub'),
       worldMap,
       narratif,
     };

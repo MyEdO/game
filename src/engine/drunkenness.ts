@@ -20,13 +20,14 @@ import { bonus, effectiveChar } from './characteristics';
 import type { DiceSpec } from './dice';
 import { DRUNK_CARACS, malusDIvresse, porteurDIvresse, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { suspendSource } from './suspension';
+import { estLEffet } from './cibleDesignee';
 import { t } from '../i18n';
 
 export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, porteurDIvresse } from './passifsDIvresse';
 
 /** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
 export const EFFET_D_IVRESSE = 'ivresse';
-const estDeLIvresse = (e: ActiveEffect): boolean => e.effectId === EFFET_D_IVRESSE;
+const estDeLIvresse = (e: ActiveEffect): boolean => estLEffet(e, EFFET_D_IVRESSE);
 
 /** CRB 028 l.212 ; CRB 024 l.108 */
 const ECHEC_RETENTISSANT = -5;

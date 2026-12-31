@@ -39,6 +39,7 @@ import { opAvecLArgument } from './marcheDuFlux';
 import { type FlowTestNode } from './flowCore';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
+import { estLEffet } from './cibleDesignee';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { cibleEnVue, entreeDuCodex, libelleDeLaCible } from '../data/schemas/catalogue/libelles';
@@ -293,8 +294,8 @@ export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: s
  *  — le marqueur « (2M) » de la donnée est UNIFORME mêlée ET distance (Arc/Arbalète/Arquebuse/Tromblon),
  *  donc les armes à distance bimanuelles SONT couvertes. */
 export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  // Crochet PORTÉ et ENTRAÎNÉ (400 PX, LDB 73) : rachète entièrement la pénalité « deux mains ».
-  if ((c.items ?? []).some((i) => i.trappingId === 'crochet' && i.equipped && i.prosthesisTrained)) return false;
+  // LDB 73 l.19
+  if (c.items?.some((i) => i.equipped && i.prosthesisTrained && i.prosthesisTraining?.some((palier) => palier.reduces))) return false;
   if (effetsAgissants(c).some((e) => e.membreInutilisable)) return true;
   return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands < 2);
 }
@@ -525,7 +526,7 @@ const DETERMINATION_CANCELLER_ID = 'determination-crit';
 /** LDB 17 l.60 */
 export const annulateurDeSequelles = Object.freeze({
   id: DETERMINATION_CANCELLER_ID,
-  designe: (e: Pick<ActiveEffect, 'effectId'>): boolean => e.effectId === DETERMINATION_CANCELLER_ID,
+  designe: (e: Pick<ActiveEffect, 'effectId'>): boolean => estLEffet(e, DETERMINATION_CANCELLER_ID),
 });
 
 /** Le `kind` est-il ADDITIF (sommé dans la BASE : mutation/qualité, corps/équipement permanent) plutôt que

@@ -38,7 +38,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import { progressionMovement } from './shipNavigation';
 import type { Combatant, Difficulty } from './types';
-import { testValue } from './skills';
+import { hasSkillAdvance, testValue } from './skills';
 
 type FicheDeNavigation = Catalogue['sea-navigation.json'];
 
@@ -62,9 +62,8 @@ export const reparationMaritime = (cat: Catalogue): FicheDeNavigation['reparatio
  *  de Compétence » (36 → +3). 0 si la Compétence n'est pas ACQUISE (le bonus récompense une formation,
  *  pas une Int nue — un score sans avance ne « possède » pas la Compétence). PUR. */
 export function savoirOceansBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const adv = (c.skills ?? []).find((s) => s.id === 'savoir' && s.spec === 'oceans')?.advances ?? 0;
-  if (adv <= 0) return 0;
-  return Math.floor(testValue(c, { skill: { id: 'savoir', spec: 'oceans' } }, undefined, cat) / 10);
+  const skill = { id: 'savoir', spec: 'oceans' } as const;
+  return hasSkillAdvance(c, skill, cat) ? Math.floor(testValue(c, { skill }, undefined, cat) / 10) : 0;
 }
 
 // ── Forcer le rythme & Épuisement (MDG 61 l.58-72) ─────────────────────────────────────────────────────

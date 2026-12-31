@@ -1,5 +1,5 @@
 /**
- * CLIQUET des Records de libellés de VALEURS (#1694) — banc SŒUR de `valeurs-de-champ.test.ts`.
+ * GARDE des Records de libellés de VALEURS (#1694) — banc SŒUR de `valeurs-de-champ.test.ts`.
  *
  * QUESTION : quel littéral d'objet du dépôt REDÉCLARE, hors de la grammaire, le nom FR des options
  * d'un vocabulaire d'enum déjà porté par le registre — c'est-à-dire une SECONDE vérité à côté du
@@ -18,9 +18,8 @@
  * Une RÈGLE, jamais une liste d'exceptions : « VALEUR = texte FR » — aucune valeur ne doit
  * ressembler à un identifiant (point/slash/underscore, camelCase, PascalCase composé, kebab minuscule,
  * sigle d'une lettre) et au moins une doit porter une marque de texte FR (espace, accent, apostrophe,
- * mot capitalisé). Le « mot capitalisé » ne tient AUCUNE ligne du stock vivant : mesuré en neutralisant
- * `MOT_CAPITALISE`, les 7 lignes du STOCK restent VUES (aucune ne dépend de lui). Ce qu'il tient est la
- * COUVERTURE, et cela se mesure aux contrôles positifs : sans lui, les deux fixtures dont les libellés
+ * mot capitalisé). Le « mot capitalisé » tient une
+ * COUVERTURE, mesurée aux contrôles positifs : sans lui, les deux fixtures dont les libellés
  * sont des mots capitalisés NUS (sans accent, sans espace, sans apostrophe — `{ physique: 'Physique',
  * mentale: 'Mentale' }` et sa forme TABLE) cessent d'être vues ; un Record de cette forme
  * échapperait au détecteur. Cette règle écarte aussi les tables clé→clé mesurées au design
@@ -138,20 +137,7 @@ export function recordsDeLibelles(fichiers: readonly Fichier[], vocabulaires: re
 const sourcesDuDepot = (): Fichier[] =>
   readCorpus(['src/engine', 'src/noyau', 'src/data']).map(({ rel, text }) => ({ chemin: rel, source: text }));
 
-/**
- * STOCK NOMINATIF GELÉ, par `fichier:symbole` — les Records de libellés de valeurs qui vivaient déjà
- * hors de la grammaire quand le cliquet est né. Aucune DETTE NEUVE n'y entre : nommer un vocabulaire
- * par `enumNomme` retire sa ligne d'ici ; les lignes restantes portent leur raison au ticket #1714.
- */
-const STOCK: readonly string[] = [
-  'src/engine/size.ts:SIZE_LABEL',
-  'src/noyau/codex/mots/conditions.ts:FIELD',
-  'src/noyau/codex/mots/conditions.ts:REL_PLAYER',
-  'src/noyau/codex/mots/conditions.ts:negTable',
-  'src/noyau/codex/mots/conditions.ts:table',
-].sort();
-
-describe('cliquet — un libellé de valeur vit sur le NŒUD, jamais dans un Record', () => {
+describe('un libellé de valeur vit sur le NŒUD, jamais dans un Record', () => {
   const vocabulaires = vocabulairesDuRegistre();
   const fichiers = detenteur(() => sourcesDuDepot());
   const detectes = recordsDeLibelles(fichiers(), vocabulaires);
@@ -161,18 +147,8 @@ describe('cliquet — un libellé de valeur vit sur le NŒUD, jamais dans un Rec
     expect(fichiers().length).toBeGreaterThan(300);
   });
 
-  it('aucun Record de libellés de valeurs hors du stock gelé', () => {
-    const hors = detectes.filter((r) => !STOCK.includes(r));
-    expect(hors, `Record de libellés NEUF : le libellé se pose au def par enumNomme (grammaire/valeurs/enums.ts)`).toEqual(
-      [],
-    );
-  });
-
-  it('le stock ne grandit pas — il DÉCROÎT (une ligne éteinte se retire d’ici)', () => {
-    expect(new Set(STOCK).size).toBe(STOCK.length);
-    expect(detectes.length).toBeLessThanOrEqual(STOCK.length);
-    const eteints = STOCK.filter((r) => !detectes.includes(r));
-    expect(eteints, 'ces lignes du stock n’existent plus : les retirer du STOCK').toEqual([]);
+  it('aucun Record de libellés de valeurs', () => {
+    expect(detectes, 'Record de libellés : le libellé se pose au def par enumNomme (grammaire/valeurs/enums.ts), une phrase du Codex au catalogue des messages (`t()`)').toEqual([]);
   });
 
   it('contrôle positif : un Record injecté dans une COPIE de source est VU', () => {

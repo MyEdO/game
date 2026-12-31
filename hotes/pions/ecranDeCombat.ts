@@ -29,7 +29,6 @@ import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
-import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
 import { FICHE_NEUVE, idDuRang, montrerLaZone, pageAuClic, porteurDuClicDroit, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { offrirLesAretes, offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
@@ -48,7 +47,7 @@ import { bornesDuZoom, PIED_DU_PION, PLUS_PRES, poserALEchelle, type SolDuCombat
 import { dureeDesEffets } from './tempsDesEffets';
 import { buste } from './figures';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
-import { vitesseDuCombat } from '../../src/hote/preferences';
+import { combatAutomatique, vitesseDuCombat } from '../../src/hote/preferences';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { type Son } from '../kit/sons';

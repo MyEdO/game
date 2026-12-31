@@ -36,8 +36,7 @@ import { navireIntact, sommeDesModificateurs } from '../../engine/seaVoyage';
 
 /** Notifie les abonnés d'une mutation IN-PLACE d'un membre de `party` (héros/`diseases`) — les
  *  appliers de maladie de mer (Scorbut, Mal de mer, Tonneau d'eau) mutent `hero` par référence
- *  puis appellent CECI pour faire recopier l'array (`set-scan-guard.test.ts` : SOURCE UNIQUE au
- *  lieu d'un `set({ party: [...get().party] })` littéral dupliqué à chaque applier). */
+ *  puis appellent CECI pour faire recopier l'array. */
 export function touchParty(get: Get, set: Set): void {
   set({ party: [...get().party] });
 }

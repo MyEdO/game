@@ -27,7 +27,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           "manifeste TOOLING (#487) éditorial du champ Implémente de l'Atlas RAW (id/ticket/bloque) — vocabulaire app-interne.",
       },

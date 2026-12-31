@@ -55,7 +55,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'registre des racines d’identité et des variantes d’apparence des objets, édité dans `src/data/apparences.json`',
       },

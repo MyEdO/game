@@ -23,6 +23,11 @@ export const REACH_IDS = ['personnelle', 'tres-courte', 'courte', 'moyenne', 'lo
 /** L'id d'une Allonge, parmi `REACH_IDS`. */
 export type ReachId = (typeof REACH_IDS)[number];
 
+/** Le contact de chaque Allonge, en mètres. LDB 62 l.161-162 ; CRB 086 l.42-43 ; LDB 15 l.12 */
+export const CONTACT_DE_L_ALLONGE: Readonly<Record<ReachId, number>> = {
+  personnelle: 2, 'tres-courte': 2, courte: 2, moyenne: 2, longue: 2, 'tres-longue': 4, considerable: 6,
+};
+
 /** Id d'axe porté par le champ d'authoring `Weapon.reach` (`ReachValue`) — dérivation mécanique du
  *  texte par la primitive `slugId` (couture texte→id du CHARGEMENT), aucune table de correspondance.
  *  `null` = Allonge absente OU hors de l'axe : « Variable » de l'Arme improvisée (LDB 62 l.31) n'a pas

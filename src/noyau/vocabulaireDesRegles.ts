@@ -98,7 +98,8 @@ export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/crit
 export { critiquesEnVigueur, entreeDuCritiqueDeNavire, estRafistole } from '../engine/critiquesAuRegistre';
 export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
-export { SIZE_LABEL, sizeGap } from '../engine/size';
+export { sizeGap } from '../engine/size';
+export { sizeCategorySchema } from '../data/schemas/grammaire/valeurs/profil';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/modeDeCombat';
 export type { IssueDuCamp, IssuesDesCamps } from '../engine/toucheResolue';
 export { strandingPenalty } from '../engine/seaPerils';
@@ -143,7 +144,8 @@ export {
 } from '../engine/dice';
 export { chebyshev } from '../engine/grid';
 export { hasCondition, isActionLocked } from '../engine/conditions';
-export { isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat } from '../engine/poseDesEtats';
+export { hasTalent } from '../engine/canauxDeMagie';
+export { isOutOfAction, limiteDeCritiques, raisonVerrouDe, raisonVerrouEtat } from '../engine/poseDesEtats';
 export { refusDeDetermination } from '../engine/porteeDUnTest';
 export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';

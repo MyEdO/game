@@ -59,6 +59,7 @@ import {
   traitSuspendu,
 } from './suspension';
 import { COND } from './etatsNommes';
+import { estLEffet } from './cibleDesignee';
 
 export { PSY } from './psych/registry';
 
@@ -591,7 +592,7 @@ const EFFET_IMMUNITE_PSY = 'determination-psych';
 export function spendResolveForPsychImmunity(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const depense = varierLaReserve(c, 'determination', -1);
   if (!depense) return null;
-  removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY, a, cat);
+  removeActiveEffects(c, (e) => estLEffet(e, EFFET_IMMUNITE_PSY), a, cat);
   const rounds = 2;
   const effet: ActiveEffect = { label: t('effet.determination.psychologie'), effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: rounds }, psychImmune: true };
   applyActiveEffect(c, effet, a, cat);

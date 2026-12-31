@@ -144,7 +144,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || isOutOfAction(active, get().catalogue) || !canTakeAction(active, get().catalogue) || !hasCommandTeam(active, get().catalogue)) return;
-      const chiefs = teamCommandTargets(get().scene, active, battle.combatants);
+      const chiefs = teamCommandTargets(get().scene, active, battle.combatants, get().catalogue);
       if (!chiefs.length) return;
       const onSuccess: Flow = { kind: 'sequence', etapes: chiefs.map((c) => lierAuChef(c, active)) };
       const b = markActed(get, set);

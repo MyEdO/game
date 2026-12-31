@@ -2,6 +2,7 @@
  * La forge et l'hospice : équipement, potions et remèdes.
  */
 import {
+  hasTalent,
   refusDUsage,
   refusEmplacementDeMain,
   qualitesDesPieces,
@@ -214,7 +215,7 @@ function acheter(e: PartieDuRoguelite, h: Heros, ou: Echoppe, id: string, ceder:
 
 /** Le héros sait-il se battre à deux armes (Talent Maniement de deux armes) ? Sinon, la main secondaire ne tient qu'un
  *  bouclier ou ce qu'il portait déjà. */
-export const manieDeuxArmes = (h: Heros): boolean => (h.c.talents ?? []).some((t) => t.talentId === 'maniement-de-deux-armes');
+export const manieDeuxArmes = (h: Heros): boolean => hasTalent(h.c, 'maniement-de-deux-armes');
 const estUnBouclier = (armeId: string) => !!articleDuCatalogue(armeId).bouclier;
 
 /** Ce que la forge prépare pour mettre l'arme `armeId` en main du héros : son prix, le set et la main qui la tiendront,
