@@ -42,6 +42,7 @@ import { finDeSaison } from '../engine/travelStages';
 import { AVAILABILITIES, type ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest } from './testDeScene.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -49,9 +50,9 @@ const poser = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { ...CONTEXTE
 
 describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-  const touche = (woundsLost: number): AttackResult => ({
-    hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  const touche = (woundsLost: number): AttackResult => (naitreLaTouche({
+    attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'));
   let banc: Banc;
   let H: Combatant;
   let E: Combatant;

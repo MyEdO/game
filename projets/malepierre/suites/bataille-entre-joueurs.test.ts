@@ -87,6 +87,7 @@ import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
 import { fixtureText } from '../../../src/i18n/fixtureText';
 import { issueEnVue, pertesEnVue } from '../../../src/noyau/blocs';
 import { enTexte } from '../../../src/lib/enTexte';
+import { naitreLaTouche } from '../../../src/engine/combat';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -932,7 +933,7 @@ describe('la bataille entre deux joueurs', () => {
     const { banc, carl, cible } = carlALAttaque(presence);
     banc.setState({ ...attaquePosee({
       attackerId: carl, targetId: cible, location: null, tirImmobile: true, weaponUid: 'arc', defenseEnv: { parade: [], esquive: [] },
-      result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
+      result: naitreLaTouche({ attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'),
     } as never) });
     banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.movementUsed > 0).toBe(joueur);
@@ -964,7 +965,7 @@ describe('la bataille entre deux joueurs', () => {
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === carl ? { ...c, psychState: [{ type: 'frenesie' }], talents: [...c.talents, { talentId: 'frenesie', times: 1 }] } : c)) } } as never);
     banc.setState({ ...attaquePosee({
       attackerId: carl, targetId: cible, location: null, weaponUid: 'epee', defenseEnv: { parade: [], esquive: [] },
-      result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
+      result: naitreLaTouche({ attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'),
     } as never) });
     banc.getState().jetValider('cascade');
     expect(de(carl).freeAttacksThisTurn?.arme).toBe(1);

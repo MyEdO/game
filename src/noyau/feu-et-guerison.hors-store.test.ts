@@ -36,6 +36,7 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { jeuDeCritique, resolveCritique } from '../engine/critical';
+import { naitreLaTouche } from '../engine/combat';
 
 const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, source: sourceDuCoeur('4e'), ...champs });
 const FAROUCHE = trait('farouche-de-test', { effects: [{ trigger: 'onWoundLoss', on: 'soi', flow: {
@@ -53,10 +54,10 @@ const sous = (coeur: '4e' | '5e'): Catalogue => composer(
 );
 const enFlammes = { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } };
 const lame = (deFeu: boolean): Weapon => ({ uid: 'lame', id: 'lame', label: 'Lame', type: 'melee', damage: 0, qualities: [], ...(deFeu ? { onHitEffects: [enFlammes] } : {}) }) as unknown as Weapon;
-const coup = (woundsLost: number): AttackResult => ({
-  hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: woundsLost + 5, woundsLost,
+const coup = (woundsLost: number): AttackResult => (naitreLaTouche({
+  attackerRoll: 21, netSL: 1, location: 'corps', damage: woundsLost + 5, woundsLost,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'gardee'));
 const SOIN: GameOp = { op: 'heal', amount: 50, saufLeFeu: true };
 const GUERIR: GameOp = { op: 'cureCriticalWound', count: 5, regeneration: true };
 

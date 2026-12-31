@@ -41,13 +41,13 @@ describe('optionals composés — application au spawn (moteur)', () => {
     const c = findCreatureById('grand-loup')!;
     const swap = c.optionals.find((o): o is OptionalSwap => isOptionalNote(o) && o.note === 'swap')!;
     const wolf = creatureToCombatant(c, 'w1', sourceDeLaGraine, at, { optionals: [swap] });
-    expect(hasTraitKey(wolf.traits, 'bestial')).toBe(false);
-    expect(hasTraitKey(wolf.traits, 'territorial')).toBe(false);
+    expect(hasTraitKey(wolf, 'bestial')).toBe(false);
+    expect(hasTraitKey(wolf, 'territorial')).toBe(false);
     expect(wolf.characteristics.sociabilite).toBe(15); // Soc « – » (0) + 15
     expect(wolf.size).toBe('grande');
     // Sans la variante : Bestial reste et Soc demeure inexistante (0).
     const plain = creatureToCombatant(c, 'w0', sourceDeLaGraine, at);
-    expect(hasTraitKey(plain.traits, 'bestial')).toBe(true);
+    expect(hasTraitKey(plain, 'bestial')).toBe(true);
     expect(plain.characteristics.sociabilite).toBe(0);
   });
 
@@ -55,7 +55,7 @@ describe('optionals composés — application au spawn (moteur)', () => {
     const c = findCreatureById('griffon-zoo-imperial')!;
     const swap = c.optionals.find((o): o is OptionalSwap => isOptionalNote(o) && o.note === 'swap')!;
     const g = creatureToCombatant(c, 'g1', sourceDeLaGraine, at, { optionals: [swap] });
-    expect(hasTraitKey(g.traits, 'bestial')).toBe(false);
+    expect(hasTraitKey(g, 'bestial')).toBe(false);
     expect(g.characteristics.sociabilite).toBe(20); // Soc « – » (0) + 20
     expect(g.size).toBe('enorme'); // Trait Taille (Énorme) conservé
   });
@@ -64,7 +64,7 @@ describe('optionals composés — application au spawn (moteur)', () => {
     const c = findCreatureById('vouivre-zoo-imperial')!;
     const swap = c.optionals.find((o): o is OptionalSwap => isOptionalNote(o) && o.note === 'swap')!;
     const v = creatureToCombatant(c, 'v1', sourceDeLaGraine, at, { optionals: [swap] });
-    expect(hasTraitKey(v.traits, 'bestial')).toBe(false);
+    expect(hasTraitKey(v, 'bestial')).toBe(false);
     expect(v.characteristics.initiative).toBe(35); // I 15 imprimé + 20
     expect(v.characteristics.intelligence).toBe(30); // Int 10 imprimé + 20
     expect(v.characteristics.sociabilite).toBe(20); // Soc « – » (0) + 20
@@ -74,7 +74,7 @@ describe('optionals composés — application au spawn (moteur)', () => {
     expect(testValue(v, { skill: { id: 'discretion', spec: 'rurale' } })).toBe(65); // valeur de Test IMPRIMÉE (verbatim)
     // Sans la variante : Bestial reste, Taille (Énorme), B=84 (livre), pas de Discrétion.
     const plain = creatureToCombatant(c, 'v0', sourceDeLaGraine, at);
-    expect(hasTraitKey(plain.traits, 'bestial')).toBe(true);
+    expect(hasTraitKey(plain, 'bestial')).toBe(true);
     expect(plain.size).toBe('enorme');
     expect(plain.wounds.max).toBe(84);
     expect(plain.skills.some((s) => s.id === 'discretion')).toBe(false);

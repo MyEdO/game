@@ -20,6 +20,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Condition } from '../engine/flowCore';
 import type { Combatant, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,10 +56,10 @@ function combatAvecPorteur(condition?: Condition): { H: Combatant; E: Combatant 
   return { H, E };
 }
 
-const TOUCHE: AttackResult = {
-  hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1,
+const TOUCHE: AttackResult = naitreLaTouche({
+  attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 const enCombat = (c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
 const frappe = (E: Combatant, H: Combatant, weapon: Weapon, res: AttackResult = TOUCHE) => applyAttackResult(banc.getState, banc.setState, E, H, weapon, res, { suite: { passe: PASSE } });
 

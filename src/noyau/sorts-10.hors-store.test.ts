@@ -52,6 +52,7 @@ import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { enTexte } from '../lib/enTexte';
+import { naitreLaTouche } from '../engine/combat';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -470,9 +471,9 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
     const b = ouvrir('4e', [mage({ items: [objet('dague')], loadouts: [{ id: 's', main: 'dague' }], activeLoadoutId: 's' }), ennemi({}, 6), loin()]);
     const frapper = () => {
       const avant = blessuresPerdues(b, 'e');
-      lesDesA(de, de, () => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), lu(b, 'mage').weapons[0], {
-        hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-      }, { suite: { passe: PASSE } }));
+      lesDesA(de, de, () => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), lu(b, 'mage').weapons[0], naitreLaTouche({
+        attackerRoll: 30, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      }, 'gardee'), { suite: { passe: PASSE } }));
       draineCascade(b.getState, 20, () => de);
       return [blessuresPerdues(b, 'e') - avant, /"resistance"[^}]*}},"difficulte":"(\w+)"/.exec(JSON.stringify(b.getState().battle!.log))?.[1]];
     };

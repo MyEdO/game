@@ -945,7 +945,7 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
   }
 }
 
-/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 */
+/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 ; VDM 85 l.103 */
 function texteDeLEtapeDuSort(e: EtapeDuSort): string {
   switch (e.etape) {
     case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
@@ -953,6 +953,7 @@ function texteDeLEtapeDuSort(e: EtapeDuSort): string {
     case 'rebond': return t('journal.etapeDuSort.rebond', { sort: refLabel('spells', e.sort), name: e.cible.nom });
     case 'colere': return t('journal.etapeDuSort.colere', { name: e.lanceur.nom, unites: e.unites, peche: e.peche });
     case 'prixDeSurincantation': return t('journal.etapeDuSort.prixDeSurincantation', { name: e.lanceur.nom, source: libelleDeLEntite(e.source) });
+    case 'tempete': return t(`journal.etapeDuSort.tempete.${e.axe}`, { name: e.lanceur.nom, dr: e.dr });
   }
 }
 

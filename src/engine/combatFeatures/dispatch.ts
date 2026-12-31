@@ -37,7 +37,7 @@ import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
 import type { RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs/poursuite';
 import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
-import { effetsAgissants, passifsPosesSur } from '../suspension';
+import { effetsAgissants, passifsPosesSur, traitsAgissants } from '../suspension';
 import { groupMatch } from '../groups';
 import { toBrass } from '../money';
 import { viseLeTest } from '../talentsPossedes';
@@ -312,7 +312,7 @@ export function contreSurDefenseGagnee(
 ): ContreSurDefense | null {
   const fast = canStrikeFirst(parryWeapon ? [parryWeapon] : [], cat);
   const porteuses: { cap: Pick<CombatFeature, 'counterOnDefenseWin' | 'counterRequiresFastParry' | 'counterDeclaredPerLevel'>; niveau: number }[] = [
-    ...(c.traits ?? []).map((t) => ({ cap: entreeDe('traits', t.id, cat)?.capabilities ?? {}, niveau: 1 })),
+    ...traitsAgissants(c).map((t) => ({ cap: entreeDe('traits', t.id, cat)?.capabilities ?? {}, niveau: 1 })),
     ...featuresOf(c, cat).map(({ def, ctx }) => ({ cap: def, niveau: ctx.level })),
   ];
   let plafond = 0;
@@ -653,7 +653,7 @@ export function maxEncumbranceFactor(capabilities: { encumbranceFactor?: number 
  *  Bonus d'Endurance), porté par le Trait RACIAL (`capabilities.encumbranceFactor`, Ogre) — composé par
  *  `items.maxEncumbrance`. 1 = aucune capacité de ce type (aucun effet sur `maxEncumbrance`). */
 export function traitEncumbranceFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return maxEncumbranceFactor((c.traits ?? []).map((t) => ({
+  return maxEncumbranceFactor(traitsAgissants(c).map((t) => ({
     encumbranceFactor: entreeDe('traits', t.id, cat)?.capabilities?.encumbranceFactor,
   })));
 }

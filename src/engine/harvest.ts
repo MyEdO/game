@@ -41,13 +41,13 @@ export function harvestSizeOf(
 
 /** ZI 46 l.64 */
 export function testsDeRecolte(creature: { traits?: TraitsDesignes }, cat: Catalogue = catalogueDuProcessus()): TestDesigne[] {
-  return cat['recolte.json'].tests.flatMap(({ trait, ...skill }) => (!trait || hasTraitKey(creature.traits, trait.id) ? [{ skill }] : []));
+  return cat['recolte.json'].tests.flatMap(({ trait, ...skill }) => (!trait || hasTraitKey(creature, trait.id) ? [{ skill }] : []));
 }
 
 /** Les Tests, au choix, qui conservent les pièces de `creature`. ZI 46 l.127-129 */
 export function testsDeConservation(creature: { traits?: TraitsDesignes }, cat: Catalogue): (TestDesigne & { difficulty: Difficulty })[] {
   return cat['recolte.json'].conservation.tests.flatMap(({ trait, sauf, difficulty, ...skill }) =>
-    ((!trait || hasTraitKey(creature.traits, trait.id)) && !(sauf && hasTraitKey(creature.traits, sauf.id)) ? [{ skill, difficulty }] : []));
+    ((!trait || hasTraitKey(creature, trait.id)) && !(sauf && hasTraitKey(creature, sauf.id)) ? [{ skill, difficulty }] : []));
 }
 
 type Recolte = NonNullable<ItemInstance['recolte']>;

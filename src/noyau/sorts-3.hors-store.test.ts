@@ -43,7 +43,7 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
@@ -215,9 +215,9 @@ describe('Aqshy, le Domaine du Feu', () => {
     const coute = (grapple: boolean) => {
       const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 6), loin()]);
       lancer(b, 'corps-de-feu', { dr: 2 });
-      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, 'mage'), unarmedWeapon(), {
-        hit, attackerRoll: 40, netSL: hit ? 2 : -2, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: hit ? TOUCHE_DE_TEST : MANQUE_DE_TEST,
-      }, { suite: { passe: PASSE, grapple } });
+      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, 'mage'), unarmedWeapon(), coupDeTest(hit, {
+        attackerRoll: 40, netSL: hit ? 2 : -2, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: hit ? TOUCHE_DE_TEST : MANQUE_DE_TEST,
+      }), { suite: { passe: PASSE, grapple } });
       draineCascade(b.getState, 20);
       return perdues(b, 'e');
     };

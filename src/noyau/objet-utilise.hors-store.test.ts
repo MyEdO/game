@@ -27,6 +27,7 @@ import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { naitreLaTouche } from '../engine/combat';
 
 const OUTIL = 'talisman-de-test';
 const outil = {
@@ -73,13 +74,13 @@ const enCombat = (c: Combatant) => {
   });
 };
 const acteur = (id: string): Combatant => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
-const TOUCHE: AttackResult = { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
+const TOUCHE: AttackResult = naitreLaTouche({ attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
 const RATE = { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, issue: MANQUE_DE_TEST } as AttackResult;
 const griffe = { label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], natural: true } as unknown as Combatant['weapons'][number];
-const attaquer = (res = RATE, arme = acteur('h').weapons[0]) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), arme, res, { suite: { passe: PASSE } }); };
+const attaquer = (res: AttackResult = RATE, arme = acteur('h').weapons[0]) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), arme, res, { suite: { passe: PASSE } }); };
 /** L'attaque de l'arme augmentée de la munition `f`, comme `firedWeapon` la rend. */
 const tirerLaMunition = (res: AttackResult) => attaquer(res, weaponWithAmmo(acteur('h').weapons[0], acteur('h').items!.find((i) => i.uid === 'f')!, banc.getState().catalogue));
-const encaisser = (res = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
+const encaisser = (res: AttackResult = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
 const user = () => banc.getState().utiliserLObjet('o');
 const tables = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.kind === 'tableDIncantationImparfaite' ? [e.table!.tableId] : []));
 const tests = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.target != null ? [e.kind] : []));

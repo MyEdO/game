@@ -68,7 +68,7 @@ import {
 } from './critique';
 import { type FenetreDuCoup, confierAuCoup, coupRetenu, livrerLesEffets, remplacerLaFenetre, retenirLesEffets, sousLeCoup } from './effetsDuCoup';
 import { MAIN_RENDUE, type SignalDeSuite, jouerFlowEntier } from '../effets/marche';
-import { type AttackResult, critiqueIgnore, localisationsAbsentes, sansLesCritiquesIgnores } from '../../engine/combat';
+import { type AttackResult, critiqueIgnore, localisationsAbsentes, naitreLaTouche, sansLesCritiquesIgnores } from '../../engine/combat';
 import { nomDe } from '../../engine/nom';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { encaisserLaToucheSansJet } from './toucheSansJet';
@@ -179,10 +179,10 @@ export function applyCoupCritiqueSec(
     return;
   }
   // LDB 14 l.3 ; LDB 85 l.98 ; CRB 025 l.25
-  const res: AttackResult = {
-    hit: true, attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
+  const res = naitreLaTouche({
+    attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
     issue: { genre: 'touche', attaquant: auteur ? nomDe(auteur) : dataLabel(ctx.weaponObj.label), cible: nomDe(victim), forme: victim.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
-  };
+  }, 'gardee');
   const cle = (n: number): string => (get().critiquesSuspendus.some((c) => c.etapeId === `echangePerdu-${victim.id}-${n}`) ? cle(n + 1) : `echangePerdu-${victim.id}-${n}`);
   const echange = cle(0);
   suspendreLeCritique(set, echange, victim.id, avantLeCoup);

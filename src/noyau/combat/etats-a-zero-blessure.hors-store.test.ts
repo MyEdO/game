@@ -22,6 +22,7 @@ import { faitsDe } from '../../engine/faits';
 import { critEntryCodexCategory } from '../../engine/critical';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { naitreLaTouche } from '../../engine/combat';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -64,7 +65,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = hardi();
     const g = gobelinSaignant();
     combat([h, g]);
-    const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = naitreLaTouche({ attackerRoll: 30, netSL: 3, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.cible === g.id)).toEqual([
@@ -79,7 +80,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const g = gobelinSaignant();
     combat([h, g]);
     // Dé 33 : un double, Critique « Entaille douloureuse » dont le Test de Résistance raté pose l'Inconscient.
-    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = naitreLaTouche({ attackerRoll: 33, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     const gobelin = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;

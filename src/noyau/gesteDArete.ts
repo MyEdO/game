@@ -351,13 +351,13 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
     const hasGrimpeur = estGrimpeur(mover, cat);
-    const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
+    const autoClimb = !!battle && hasAutoClimb(mover, cat);
     const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(scene, battle, mover, appui, get().catalogue) : undefined;
     const surEchelle = escalade.seg.climb?.kind === 'ladder';
     const echelle = echelleDe(scene), fuit = !!battle && fuitSonAdversaire(battle, mover, to, echelle);
     const marche = battle ? echelleDeMarche(battle, mover, echelle, cat) : echelle;
     // LDB 85 l.162 · LDB 15 l.55 · CRB 032 l.13
-    const cost = !battle ? 0 : hasClimbFullSpeed(mover.traits, cat) ? 1 : retour ? climbMovementCost(gravis, marche) : mouvementDEscalade(scene, from, to, marche) - climbMovementCost(gravis, marche);
+    const cost = !battle ? 0 : hasClimbFullSpeed(mover, cat) ? 1 : retour ? climbMovementCost(gravis, marche) : mouvementDEscalade(scene, from, to, marche) - climbMovementCost(gravis, marche);
     const reste = !battle || refusDuMouvement(battle, mover, echelle, cat, true) ? 0 : movementRemaining(battle, mover, echelle, cat, fuit);
     const parAction = !!battle && !autoClimb && (!surEchelle || (reste <= 0 && cost > 0));
     const plan = planClimb(scene, from, to, hasGrimpeur, {

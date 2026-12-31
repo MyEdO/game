@@ -28,6 +28,7 @@ import { rollTableStep } from './cascade';
 import { aucunDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 const source = { book: 'core-rulebook-5e', page: 173 };
 const tables = (['corps', 'tete', 'bras', 'jambe'] as const).map((localisation) => ({
@@ -65,10 +66,10 @@ it('le dé posé suit la bonne table une seule fois, même au-delà de 100', () 
 
 it('le dépassement du corps puis le double à la tête gardent chacun leur lieu et leur dé à la reprise', () => {
   const { banc, attaquant, cible } = duel();
-  const res: AttackResult = {
-    hit: true, attackerRoll: 44, netSL: 1, location: 'corps', critLocation: 'tete', damage: 8, woundsLost: 5,
+  const res: AttackResult = naitreLaTouche({
+    attackerRoll: 44, netSL: 1, location: 'corps', damage: 8, woundsLost: 5,
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
-  };
+  }, 'tete');
   applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res, { suite: { passe: PASSE } });
   const etapes = draineEtapes(banc.getState, 30, poseSurDeNonTombe(5));
   expect(etapes.filter((e) => e.critSeverity).map((e) => [e.table?.tableId, e.table?.mod])).toEqual([
@@ -208,10 +209,10 @@ it('prévision et résolution rouvrent seulement les plaies antérieures du lieu
 it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double à %s ne rouvrent chaque plaie qu’une fois, même à zéro PB', (lieu) => {
   const { banc, cat, cible, attaquant } = duel();
   poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2, 'degats'), plaie('jambeG'), plaie('jambeD')]);
-  const res: AttackResult = {
-    hit: true, attackerRoll: 44, netSL: 1, location: 'corps', critLocation: lieu, damage: 8, woundsLost: 5,
+  const res: AttackResult = naitreLaTouche({
+    attackerRoll: 44, netSL: 1, location: 'corps', damage: 8, woundsLost: 5,
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
-  };
+  }, lieu);
   const get = banc.getState;
   const crit = critiqueAuDe(cible, lieu, 50, get().catalogue);
   const premier = critiqueAuDe(cible, 'corps', 50, get().catalogue, { overkill: 2 });

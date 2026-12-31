@@ -118,7 +118,7 @@ import {
   quiSEcoule,
   suiviDeLaSuspension,
   suspendLeTemps,
-  tempsSuspendu,
+  tempsSuspendu, traitsAgissants,
 } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
@@ -731,7 +731,7 @@ const exceptionsDesTraits = memoParIdentite((cat: Catalogue) => {
 });
 
 /** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 83 l.151 */
-export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c.traits ?? [])
+export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => traitsAgissants(c)
   .flatMap((x) => exceptionsDesTraits(cat).get(x.id) ?? [])
   .find((x) => x.etat.id === id && effectiveTalents(c, cat).some((y) => y.talentId === x.talent.id));
 
@@ -741,7 +741,7 @@ export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c
  *  l'entretien hors combat et l'IA. LDB 85 l.134, l.174 ; VDM 83 l.151 */
 export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): number {
   const inst = c.conditions?.find((x) => x.id === id);
-  if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
+  if (!inst || degatsDeLEtatIgnores(c, id, cat)) return 0;
   const epargne = !!exceptionDeLEtat(c, id, cat);
   const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
   const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre' }, cat));
@@ -973,7 +973,7 @@ export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boo
 
 /** Un Trait de `c` réserve-t-il l'État `id` aux sources magiques (`etatsDeSourceMagique`) ? VDM 83 l.155 */
 export const etatReserveALaMagie = (c: Combatant, id: string, cat: Catalogue): boolean =>
-  (c.traits ?? []).some((x) => entreeDe('traits', x.id, cat)?.capabilities?.etatsDeSourceMagique?.some((e) => e === id));
+  traitsAgissants(c).some((x) => entreeDe('traits', x.id, cat)?.capabilities?.etatsDeSourceMagique?.some((e) => e === id));
 
 /** `entite` est-elle un mal que `c` ne porte que de magie : une maladie, un symptôme, un État réservé
  *  (`etatReserveALaMagie`) ? Ses suites en viennent aussi. VDM 83 l.155, l.159 */
@@ -985,7 +985,7 @@ export const suiteDUnMalMagique = (c: Combatant, entite: EffectSource | undefine
 export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
   return [
     ...passiveMods(c, cat).map((m) => m.op),
-    ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
+    ...traitsAgissants(c).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
     ...(c.items ?? []).flatMap((it) => it.passive ?? []),
   ];
 }
@@ -2352,7 +2352,7 @@ export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (isVehicle(c)) return ETATS_HORS_DE_COMBAT.vehicule.some((id) => porteEtat(c, id)); // MDG 70 l.23 ; EER 014 l.109
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
-    || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362
+    || (c.wounds?.current <= 0 && traitCapability(c, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362
 }
 
 /** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */
@@ -2361,7 +2361,7 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** Nulle attaque ne peut prendre `c` pour cible : un Trait le dit, ou son temps est suspendu. VDM 57 l.197 ; ADE3 47 l.57 */
-export const inattaquable = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c);
+export const inattaquable = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c, 'inattaquable', cat) || tempsSuspendu(c);
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.197 */
@@ -2380,7 +2380,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
   if (pb != null && c.wounds.current < pb) delete c.soinJusqua; // LDB 43 l.20
   // CRB 038 l.31. Toute perte effective expose une fois dans la journée, même sans Critique.
   if (pb != null && c.wounds.current < pb && !isInanimate(c) && plaiesOuvertesActives(cat)
-    && !traitCapability(c.traits, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 83 l.159
+    && !traitCapability(c, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 83 l.159
   // CRB 038 l.17. Les coups et les pertes hors attaque passent tous par la bascule.
   // Une scène ou un combat sans perte ne rend pas un jet déjà consommé.
   if (!cause && pb != null && c.wounds.current < pb && !c.perteDePBDansLaRencontre && regimeDesBlessures(cat).regime === 'crb') {

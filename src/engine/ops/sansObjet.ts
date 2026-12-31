@@ -407,7 +407,7 @@ export const armuresARajuster = (c: Combatant, o: OpDeTaille): ItemInstance[] =>
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
-  if (estUnSoin(o) && traitCapability(c.traits, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
+  if (estUnSoin(o) && traitCapability(c, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
   switch (o.op) {
     // Une pose récurrente (`perRound`) est jugée à chaque Round, par l'op littérale qu'elle rejoue.
     case 'condition': return !o.perRound && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;

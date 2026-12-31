@@ -39,6 +39,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { critiquesDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -397,7 +398,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
   const weapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
   // Dépassement (≠ double) : woundsLost > PB courants, `critical:false`.
   const overkillRes = (): AttackResult =>
-    ({ hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
+    (naitreLaTouche({ attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'));
 
   it('héros blindé subissant un dépassement → SUSPEND (étape `melee`)', () => {
     const e = mk('ennemis', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
@@ -567,7 +568,7 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
     const h = mk('groupe', 'h1', { aiControlled: true, armour: uniformArmour(3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, gourdin,
-      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
+      naitreLaTouche({ attackerRoll: 44, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'corps'), { suite: { passe: PASSE } });
     expect(armourSum(live('h1')), 'l’automate a dévié').toBe(17);
     const reveles = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.reveal?.title === tr('cf.titreDuCritiqueDevie'));
     expect(reveles).toHaveLength(1);

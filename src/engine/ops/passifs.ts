@@ -18,7 +18,7 @@ import {
 } from '../types';
 import { opsDuPorteur, passifsAvecLesTraits, passiveMods, passivePartLine, sousLesPools, traumaPassiveMods } from '../trauma';
 import { passifsDesJaugesDuPersonnage } from '../jauges';
-import { effetsAgissants, memeSource, passifsSousCondition } from '../suspension';
+import { effetsAgissants, memeSource, passifsSousCondition, traitsAgissants } from '../suspension';
 import { t } from '../../i18n';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { traitPassiveMods } from '../traits/dispatch';
@@ -65,7 +65,7 @@ function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
  *  (`passifsADR`), ceux que lui projettent les auras et les rôles à bord (`passifsProjetes`). */
 function drDesOps(c: Combatant, drDe: (op: GameOp) => number, cat: Catalogue): LigneDeDR[] {
   return drDesPassifs([
-    ...traitPassiveMods(c.traits, cat), ...passifsADR(c, cat),
+    ...traitPassiveMods(traitsAgissants(c), cat), ...passifsADR(c, cat),
     ...(c.passifsProjetes ?? []).map((m): PassiveMod => (m.src ? m : { ...m, label: t('cond.natureAura') })),
   ], drDe, cat);
 }
@@ -131,7 +131,7 @@ function offTerrainOps(c: Combatant, cat: Catalogue): Extract<GameOp, { op: 'off
  *  `jetDeTraitDivise` qui nomme ce Trait, 1 sans elle. TT 10 l.167 */
 export function diviseurDuJetDeTrait(c: Combatant, source: EffectSource | undefined, cat: Catalogue): number {
   if (source?.kind !== 'trait') return 1;
-  for (const t of c.traits ?? []) {
+  for (const t of traitsAgissants(c)) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'jetDeTraitDivise' && op.trait.id === source.id) return op.parTranche;
   }
   return 1;
@@ -239,7 +239,7 @@ export function incomingAttackLines(
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
   }
-  for (const t of cible.traits ?? []) {
+  for (const t of traitsAgissants(cible)) {
     const trait = entreeDe('traits', t.id, cat);
     const parUnite = new Map<Apport['unite'], Apport>();
     for (const op of trait?.passive ?? []) {

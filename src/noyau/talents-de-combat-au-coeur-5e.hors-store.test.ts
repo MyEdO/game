@@ -14,7 +14,7 @@ import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { effectiveWeapon } from '../engine/weaponDamage';
 import { resolveMelee, type AttackResult, type RollBreakdown } from '../engine/combat';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, coupDeTest } from '../engine/journal.testkit';
 import { estJete } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
@@ -82,8 +82,8 @@ function duel(mainsNues = false, cat = CAT): { H: Combatant; E: Combatant } {
 }
 const jet = (success: boolean, roll: number, mode?: 'parade' | 'esquive'): RollBreakdown =>
   ({ roll, success: verdictFixe(success), sl: drFixe(success ? 1 : -1), ...(mode ? { mode } : {}) }) as RollBreakdown;
-const coup = (touche: boolean, over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: touche, attackerRoll: 21, defenderRoll: touche ? 87 : 12, defenderDetail: jet(!touche, touche ? 87 : 12, 'parade'), netSL: touche ? 1 : -1, location: 'corps',
+const coup = (touche: boolean, over: Partial<AttackResult> = {}): AttackResult => coupDeTest(touche, {
+  attackerRoll: 21, defenderRoll: touche ? 87 : 12, defenderDetail: jet(!touche, touche ? 87 : 12, 'parade'), netSL: touche ? 1 : -1, location: 'corps',
   damage: touche ? 9 : 0, woundsLost: touche ? 1 : 0, critical: false, advantageTo: touche ? 'attaquant' : 'defenseur', defenderDefeated: false,
   issue: issueDuCoupDeTest(touche), attackerDetail: jet(touche, 21), ...over,
 });

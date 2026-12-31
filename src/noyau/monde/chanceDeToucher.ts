@@ -60,6 +60,7 @@ import { attackDRAdjust, craftTestDRAdjust, parryDRAdjust, qualityDamageStep, vs
 import { wardSaves } from '../../engine/traits/dispatch';
 import { toucheeDOffice } from '../../engine/structures';
 import { mesureDesFiches } from '../../engine/fichesFigees';
+import { traitsAgissants } from '../../engine/suspension';
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 export const AVG_DR = 1;
@@ -108,7 +109,7 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
 export function chanceDePasserLesSauvegardes(attacker: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue): number {
   const source = { ...sourceDuCoup(weapon, attacker, cat), magique: vientDeMagie(target, { weapon, caster: attacker }, cat) };
   return incomingDamageNullified(target, source, cat) ? 0
-    : wardSaves([...(target.traits ?? []), ...traitsContre(target, source, cat)], cat, source.magique).reduce((n, seuil) => n * Math.max(0, Math.min(1, (seuil - 1) / 10)), 1);
+    : wardSaves({ traits: [...traitsAgissants(target), ...traitsContre(target, source, cat)] }, cat, source.magique).reduce((n, seuil) => n * Math.max(0, Math.min(1, (seuil - 1) / 10)), 1);
 }
 
 /** Une issue d'un jet, et la part des dés qui la donnent. */

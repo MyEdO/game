@@ -211,21 +211,21 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
 /** La bête `p` partage-t-elle avec son propriétaire toute Exposition à la Corruption (Trait `corruptionPartagee`) ?
  *  ADE3 70 l.47 */
 export const partageLaCorruption = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
-  !p.destroyed && traitCapability(profilDeLaBete(p, cat).traits, 'corruptionPartagee', cat);
+  !p.destroyed && traitCapability(profilDeLaBete(p, cat), 'corruptionPartagee', cat);
 
 /** La possession `p` n'est-elle que de son propriétaire (Trait `lienAuMaitre`) : elle ne se cède pas, part avec lui et reçoit
  *  comme elle sert les auras au `maitre` ? ADE3 70 l.27, l.49 ; VDM 83 l.15 */
 export const estLieeAuMaitre = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
-  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienAuMaitre', cat);
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat), 'lienAuMaitre', cat);
 
 /** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) : la mort de l'un éprouve l'autre,
  *  et la bête survit à son maître ? ADE3 70 l.49 */
 export const partageLaVie = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
-  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienDeVie', cat);
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat), 'lienDeVie', cat);
 
 /** La bête `p` sans les Traits appris qui la lient à la vie de son propriétaire (`lienDeVie`). ADE3 70 l.49 */
 export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalogue): Possession =>
-  ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability([{ id }], 'lienDeVie', cat)) });
+  ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability({ traits: [{ id }] }, 'lienDeVie', cat)) });
 
 /** Les champs de l'état de corps que garde une bête ou un serviteur possédé d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, ses maladies et ses immunités,

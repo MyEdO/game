@@ -70,7 +70,7 @@ export function encombrementPorte(i: GabaritDObjet, porteur: PorteurDeCharge | u
   const worn = !!i.equipped && isWearable(i, cat) && !(porteur && essaiPour(i, porteur, cat) === 'mal');
   const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : Math.max(enc, qualiteACapacite(i, 'encTransporteMin', cat)?.qualite.caps?.encTransporteMin ?? 0);
   const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
-  const double = traitCapability(porteur?.traits, 'encombrementDouble', cat) && i.possessionDeDepart !== porteur?.id && !estMagique(i, cat);
+  const double = traitCapability(porteur, 'encombrementDouble', cat) && i.possessionDeDepart !== porteur?.id && !estMagique(i, cat);
   return (Math.max(0, eff) + moneyEnc) * (double ? 2 : 1);
 }
 

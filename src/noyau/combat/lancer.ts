@@ -11,7 +11,7 @@ import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
-import { toucheAuJetPose } from '../../engine/combat';
+import { naitreLaTouche, toucheAuJetPose } from '../../engine/combat';
 import type { AttackResult } from '../../engine/combat';
 import { campAdvantageHooks } from './advantagePool';
 import { encDeLObjet } from '../../engine/qualities/dispatch';
@@ -320,8 +320,8 @@ export interface ToucheAppliquee {
 /** La touche d'un Projectile magique dans le vocabulaire partagé des touches (`AttackResult`), décisions de ses fenêtres
  *  comprises : l'attaque est MAGIQUE, elle n'a pas d'arme. */
 export function coupDuProjectile({ mres, critLocation, sauvegarde, destin, absorption, amorti, report }: ToucheDeProjectile, issue: NonNullable<MissileResult['issue']>): AttackResult {
-  return {
-    hit: true, attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
+  return naitreLaTouche({
+    attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
     advantageTo: null, defenderDefeated: false, issue,
     ...(mres.location ? { location: mres.location } : {}),
     ...(mres.emplacement ? { emplacement: mres.emplacement } : {}),
@@ -329,13 +329,12 @@ export function coupDuProjectile({ mres, critLocation, sauvegarde, destin, absor
     ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
     ...(mres.incidents ? { incidents: mres.incidents } : {}),
     ...(mres.degatsTransferes ? { degatsTransferes: true } : {}),
-    ...(critLocation ? { critLocation } : {}),
     ...(sauvegarde ? { sauvegarde } : {}),
     ...(destin ? { destin } : {}),
     ...(absorption !== undefined ? { absorption } : {}),
     ...(amorti !== undefined ? { amorti } : {}),
     ...(report !== undefined ? { report } : {}),
-  };
+  }, critLocation ?? 'gardee');
 }
 
 /** Les effets de la touche d'un Projectile, ses Blessures critiques jouées : ceux du Sort sur la cible, le drain du lanceur, les
@@ -396,7 +395,7 @@ export function atteinteDuSort(
   if (p.contactManque) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'contactManque', sort: spell.id })]);
   if (p.resiste) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'sortResiste', sort: spell.id })]);
   if (prayerBannedOn(cible, caster, spell, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'priereInterdite', sort: spell.id })]);
-  if (immuniseAuSort(cible.traits, { famille: spell.famille, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
+  if (immuniseAuSort(cible, { famille: spell.famille, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
   const subi = auDomaineDuLancement(caster, spell, cat);
   const drMod = spellDRModFor(cible, p.zoneTalentMod, cat, subi);
   const lignes = drMod === 0 ? [] : [entreeDEtapeDuSort({ etape: 'resistanceALaMagie', cible: { id: cible.id, nom: nomDe(cible) }, reduction: -drMod })];

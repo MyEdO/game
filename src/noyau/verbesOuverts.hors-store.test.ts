@@ -34,6 +34,7 @@ import { LIGNE_D_ANIMOSITE, cascadeDuTest, type TestEcrit } from './testDeScene.
 import { defensePosee } from './defenseReactive.testkit';
 import { attaquePosee } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -58,10 +59,10 @@ const bd = (label: string, roll: number, target: number): RollBreakdown => {
   const t = evaluateTest(roll, cibleDuTest(target));
   return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success, difficulty: 'intermediaire' };
 };
-const COUP: AttackResult = {
-  hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+const COUP: AttackResult = naitreLaTouche({
+  attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: bd('Esquive', 60, 40),
-};
+}, 'gardee');
 
 const attaque = (result: AttackResult | null = null): AttaqueDue => (result ? { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result: null });
 const defense = (jete: boolean, def = tr(60, 40)): PatchDePartie => defensePosee({

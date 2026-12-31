@@ -31,7 +31,7 @@ import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
 import { fireTriggers } from './triggeredEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { attackModifiers, ligneDeLocalisationVisee, psychDRAdjust } from '../engine/combat';
+import { attackModifiers, ligneDeLocalisationVisee, psychDRAdjust, naitreLaTouche } from '../engine/combat';
 import { elanFixe } from '../engine/elan.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -600,9 +600,9 @@ describe('Fureur d’Ulric au cœur 5e (CRB 067 l.436)', () => {
     };
     return { gratuites, coups: [coup(), coup()] };
   };
-  const toucherSansJouer = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'cible'), armeDeTest('epee'), {
-    hit: true, attackerRoll: 32, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  const toucherSansJouer = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'cible'), armeDeTest('epee'), naitreLaTouche({
+    attackerRoll: 32, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
   it('la Frénésie perd son attaque gratuite et sa première touche du tour ajoute 1d10 Dégâts, relancé et ajouté à chaque 10', () => {
     expect(furieux([4])).toEqual({ gratuites: 0, coups: [7, 3] });
     expect(furieux([10, 10, 2]).coups).toEqual([25, 3]);

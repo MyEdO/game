@@ -158,6 +158,6 @@ describe('Gardée — l’Indice de l’instance passe à la Protection (RM 05 l
     const plastron = itemFromTrappingById('plastron', idsDeTest)!;
     const c = wearer([{ ...plastron, equipped: true, qualities: [...plastron.qualities, { id: 'gardee', value: indice }] }]);
     recomputeLoadout(c);
-    expect(wardSaves(c.traits ?? [])).toEqual([indice]);
+    expect(wardSaves({ traits: c.traits ?? [] })).toEqual([indice]);
   });
 });

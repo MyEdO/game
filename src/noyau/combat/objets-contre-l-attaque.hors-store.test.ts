@@ -24,6 +24,7 @@ import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { naitreLaTouche } from '../../engine/combat';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -44,9 +45,9 @@ const catalogue = catalogueAvec({
 });
 const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-const touche = (woundsLost: number): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+const touche = (woundsLost: number): AttackResult => (naitreLaTouche({
+  attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+}, 'gardee'));
 
 /** Un héros à 30 Blessures porteur de `trappingId`, face à un ennemi, en combat. */
 function combat(trappingId: string): { banc: Banc; ennemi: Combatant; porteur: () => Combatant } {

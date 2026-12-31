@@ -60,11 +60,11 @@ const ok: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCrit
 describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (#18)', () => {
   it('capability lue PAR ID : domainesImmunises → ["bete"] ; immuneToSpellDomain gate par Domaine', () => {
     const ghur = [{ id: 'manifestation-de-ghur' }];
-    expect(domainesImmunises(ghur)).toEqual(['bete']);
-    expect(immuneToSpellDomain(ghur, 'bete')).toBe(true);
-    expect(immuneToSpellDomain(ghur, 'feu')).toBe(false);
-    expect(immuneToSpellDomain(ghur, null)).toBe(false);
-    expect(immuneToSpellDomain([], 'bete')).toBe(false);
+    expect(domainesImmunises({ traits: ghur })).toEqual(['bete']);
+    expect(immuneToSpellDomain({ traits: ghur }, 'bete')).toBe(true);
+    expect(immuneToSpellDomain({ traits: ghur }, 'feu')).toBe(false);
+    expect(immuneToSpellDomain({ traits: ghur }, null)).toBe(false);
+    expect(immuneToSpellDomain({ traits: [] }, 'bete')).toBe(false);
   });
 
   it('un Sort du Domaine de la Bête N’applique AUCUN effet au porteur de Manifestation de Ghur', () => {

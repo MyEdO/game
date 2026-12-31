@@ -67,6 +67,7 @@ import {
   niSansFocalisation,
   porteeDeLaVisee,
 } from '../../engine/magic';
+import { surincantationDueALaTempete } from './tempeteDuSort';
 import { agitApresSaPose, centreDirectDeLaZone, deDuSortDu, dureeDuLancer, pousserLeDeDuSort, sourceDuSort, toucheSansJet } from './lancer';
 import { echelleDe, echelleDuFait } from '../../geometry/grid';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
@@ -186,8 +187,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   const ancrage = ancreDeLaZdE(spell);
   const res = pc.result;
   if (ancrage === 'target' || !castAfterCrit(res, pc.critChoice)) return;
-  // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163
-  if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue)) {
+  // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163 ; VDM 85 l.103
+  if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue) || surincantationDueALaTempete(get(), pc, caster, spell)) {
     poser();
     get().jetValider('cascade');
     return;

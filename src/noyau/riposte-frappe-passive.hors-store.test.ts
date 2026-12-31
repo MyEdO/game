@@ -10,7 +10,7 @@ import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { seedBattleRng } from './battleRng';
-import { resolveMeleePassive, type AttackResult } from '../engine/combat';
+import { resolveMeleePassive, type AttackResult, naitreLaTouche } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
@@ -286,11 +286,11 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
 describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CRB 021 l.524-526)', () => {
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); });
   const tient = (id: string, uid: string): boolean => cur(id).weapons.some((w) => w.uid === uid);
-  const toucheADR4: AttackResult = {
-    hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 4, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 5, mods: [] },
-    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
-  } as unknown as AttackResult;
+  const toucheADR4: AttackResult = naitreLaTouche({
+    attackerRoll: 12, defenderRoll: 64, netSL: 4, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 5, mods: [] } as never,
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' } as never,
+  }, 'gardee');
 
   it('la Riposte à 4 DR du défenseur armé du Désarmement blesse sans désarmer', () => {
     monte({ pbAttaquant: 30 });
@@ -325,11 +325,11 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
 
 describe('témoin 4e : le mode de touche armé vise l’attaque de l’Action, la Riposte ne le joue ni ne le consomme', () => {
   const MARTEAU = arme('marteau', 4, [{ id: 'rapide' }, { id: 'perturbante' }]);
-  const toucheADR2: AttackResult = {
-    hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 2, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 3, mods: [] },
-    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
-  } as unknown as AttackResult;
+  const toucheADR2: AttackResult = naitreLaTouche({
+    attackerRoll: 12, defenderRoll: 64, netSL: 2, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 3, mods: [] } as never,
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' } as never,
+  }, 'gardee');
 
   it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1033 ; LDB 62 l.270-272)', () => {
     monte({ pbAttaquant: 30, armes: [MARTEAU] });

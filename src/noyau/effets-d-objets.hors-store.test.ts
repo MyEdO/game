@@ -221,7 +221,7 @@ describe('les effets permanents au n-ième usage (TOS 21 l.23)', () => {
   const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'baume-de-fixture', label: 'Baume', permanentAuNiemeUsage: 2, consumableDuration: { heures: 1 }, consumable: ops({ op: 'grantTrait', trait: { id: 'insensible-a-la-douleur' } }) }] });
   it.each([['vrasha', 10], ['baume-de-fixture', 2]])('%s : ses effets passent, sauf au %i-ième usage du même personnage', (id, n) => {
     const banc = banc5e(Array.from({ length: n }, (_, i) => objet(id, `v${i}`, {}, cat)), {}, cat, [objet(id, 'w', {}, cat)]);
-    const garde = (h: string) => hasTrait(de(banc, h).traits, 'insensible-a-la-douleur');
+    const garde = (h: string) => hasTrait(de(banc, h), 'insensible-a-la-douleur');
     for (let i = 0; i < n; i++) {
       user(banc, `v${i}`);
       passer(banc, 11 * 60);

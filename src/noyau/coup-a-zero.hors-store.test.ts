@@ -16,7 +16,7 @@ import { rederivePassiveAttack } from '../engine/combat';
 import { isOutOfAction, hasCondition } from '../engine/conditions';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';
 import { nomDe } from '../engine/nom';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { issue } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -44,10 +44,10 @@ const tireur = (): Combatant => {
   h.pos = { x: 5, y: 5 };
   return h;
 };
-const touche = (woundsLost: number, over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: true, attackerRoll: 41, netSL: 2, location: 'corps', damage: woundsLost, woundsLost,
+const touche = (woundsLost: number, over: Partial<AttackResult> = {}): AttackResult => coupDeTest(true, {
+  attackerRoll: 41, netSL: 2, location: 'corps', damage: woundsLost, woundsLost,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
-}) as AttackResult;
+});
 
 const poser = (combatants: Combatant[]): void => {
   banc.setState({

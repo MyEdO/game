@@ -15,6 +15,7 @@ import { redigerLEntree } from '../../hote/journal';
 import { fixtureText } from '../../i18n/fixtureText';
 import { texteRedige } from '../../hote/journal.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { naitreLaTouche } from '../../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,10 +67,10 @@ function setBattle(combatants: Combatant[]): BattleState {
 const arrowWard = (): Combatant['activeEffects'] =>
   ([{ label: 'Bouclier', bonus: 0, arrowWard: { radiusM: 4 } }] as unknown as Combatant['activeEffects']);
 
-const meleeHit = (): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
+const meleeHit = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
   critical: false, advantageTo: null, defenderDefeated: false, issue: { ...TOUCHE_DE_TEST, attaquant: fixtureText('Hardi'), cible: fixtureText('le Démon') },
-});
+}, 'gardee'));
 
 describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
   it('Démoniaque (wardSaves) : 1d10 ≥ Indice ignore le coup — état + RNG figés', () => {

@@ -525,7 +525,7 @@ describe('Trait conféré (`confereTrait`) — LDB 85 l.108 ; CRB 115 l.346 ; DS
     ])('un Trait %s confère le sien', (_cas, traits, extras) => {
       const c = ne(traits, extras);
       expect(portes(c)).toEqual([GARDE.id, TERRITOIRE.id]);
-      expect(isTerritorial(c.traits, livre)).toBe(true);
+      expect(isTerritorial(c, livre)).toBe(true);
     });
 
     it('un Trait déjà porté, ou conféré par deux voies, ne se double pas', () => {

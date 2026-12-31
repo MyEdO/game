@@ -280,14 +280,14 @@ describe('rhum tord-boyaux (MDG 93 l.37) — un Test, l’échec vaut deux verre
     expect(porteurDIvresse(h)?.ivre).toEqual({ echecs: 2, rangee: 'meilleur-ami' });
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(true);
     expect(charme(h)).toBe(sobre - 20);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(true);
+    expect(hasTrait(h, 'perturbant')).toBe(true);
 
     dessouler(h, 0, 10);
     echoirLesEffets(h, echuAHorloge(0), []);
     expect(porteurDIvresse(h)).toBeUndefined();
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(false);
     expect(charme(h)).toBe(sobre);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(false);
+    expect(hasTrait(h, 'perturbant')).toBe(false);
   });
 
   it('Test réussi : ni ivresse, ni Charme, ni Trait', () => {
@@ -295,6 +295,6 @@ describe('rhum tord-boyaux (MDG 93 l.37) — un Test, l’échec vaut deux verre
     const h = boire(7, 2, true);
     expect(alcoholFailures(h)).toBe(0);
     expect(charme(h)).toBe(sobre);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(false);
+    expect(hasTrait(h, 'perturbant')).toBe(false);
   });
 });

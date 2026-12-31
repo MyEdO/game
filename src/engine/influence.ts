@@ -16,9 +16,9 @@ import { sansVoix, sonParvient } from './voix';
 export function sensibleAuCharme(orateur: Combatant, cible: Combatant, cat: Catalogue): boolean {
   return !!regleActive('combat-charme', cat)
     && effectivelyHostile(orateur, cible) && peutTenter(cible, CALME, cat)
-    && !traitCapability(traitsPortes(orateur, cat), 'bestial', cat) && sansVoix(orateur, cat) === null && sonParvient(orateur, cible)
+    && !traitCapability({ traits: traitsPortes(orateur, cat) }, 'bestial', cat) && sansVoix(orateur, cat) === null && sonParvient(orateur, cible)
     && !groupMatch('insensibles-au-charme', groupesDe(cible, cat), cat)
-    && !isMindless(traitsPortes(cible, cat), cat) && !isFrenzied(cible)
+    && !isMindless({ traits: traitsPortes(cible, cat) }, cat) && !isFrenzied(cible)
     && !testSocialInterdit(orateur, sourceCombattant(cible), cat) && !testSocialInterdit(cible, sourceCombattant(orateur), cat)
     && !ciblesDePulsion(cible, [orateur], cat).length;
 }

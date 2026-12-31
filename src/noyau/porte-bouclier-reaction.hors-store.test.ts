@@ -23,6 +23,7 @@ import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -78,12 +79,12 @@ const defenseGagnee = (roll = 24): AttackResult => ({
 } as unknown as AttackResult);
 
 /** Parade au Bouclier, Test opposé PERDU : l'attaquant touche. */
-const defensePerdue = (): AttackResult => ({
-  hit: true, attackerRoll: 24, defenderRoll: 64, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, location: 'corps', damage: 6, woundsLost: 2,
+const defensePerdue = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 24, defenderRoll: 64, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, location: 'corps', damage: 6, woundsLost: 2,
   issue: TOUCHE_DE_TEST, parryWeapon: SHIELD,
-  defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
-  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 24, success: true, sl: 2, mods: [] },
-} as unknown as AttackResult);
+  defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' } as never,
+  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 24, success: true, sl: 2, mods: [] } as never,
+}, 'gardee'));
 
 const G = () => banc.getState();
 const S: Banc['setState'] = (e) => banc.setState(e);

@@ -10,7 +10,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { hasCondition, poserLEtat } from '../engine/conditions';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, coupDeTest } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { mouvementDeVol } from '../engine/encumbrance';
@@ -101,8 +101,8 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
 
   const jet = (success: boolean, roll: number): RollBreakdown => ({ roll, success: verdictFixe(success), sl: drFixe(success ? 1 : -1) }) as RollBreakdown;
   /** Un Test opposé de Corps à corps gagné par l'attaquant (`touche`) ou par le défenseur, de `netSL`. */
-  const coup = (touche: boolean, netSL = touche ? 2 : -2): AttackResult => ({
-    hit: touche, attackerRoll: 21, defenderRoll: 87, defenderDetail: jet(!touche, 87), netSL, location: 'corps',
+  const coup = (touche: boolean, netSL = touche ? 2 : -2): AttackResult => coupDeTest(touche, {
+    attackerRoll: 21, defenderRoll: 87, defenderDetail: jet(!touche, 87), netSL, location: 'corps',
     damage: touche ? 9 : 0, woundsLost: touche ? 1 : 0, critical: false, advantageTo: touche ? 'attaquant' : 'defenseur', defenderDefeated: false,
     issue: issueDuCoupDeTest(touche), attackerDetail: jet(touche, 21),
   });

@@ -245,7 +245,7 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
  *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
 export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;
-  return hasNoRun((monture ?? c).traits, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
+  return hasNoRun(monture ?? c, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un

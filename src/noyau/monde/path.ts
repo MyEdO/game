@@ -33,6 +33,7 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { cleDeTraversee, espaceDeLaScene, memeNiveau, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './espaceDeLaScene';
 import { type Corps, EN_DECA_M, footprintN, footprintTiles, pointDeContact, rayonDuCorps } from './footprint';
+import type { PorteurDeTraits } from '../../engine/suspension';
 
 export interface Pt {
   x: number;
@@ -428,7 +429,7 @@ function pasForce(
  * - `terrainsFermes` : terrains à `passage` où le mover ne tient pas dans sa posture (`terrainsFermesA`,
  *               `passages.ts`) — toutes les fonctions. LSS 38 l.15, l.25
  * - `traverse`: capacités de TRAVERSÉE (`TraverseCapability` — Grimpant) — `reachable`/`pathTo` seulement.
- *               Assemblée par `moveEnv` via `climbTraverseFor(mover.traits)` et l'op `traverserLesObstacles`.
+ *               Assemblée par `moveEnv` via `climbTraverseFor(mover)` et l'op `traverserLesObstacles`.
  * - `corps`, `corpsTraverses`, `rayonM` : au déplacement libre, ce que `blocked`, `noStop` et `foot` disent en cases : les
  *               corps qu'on contourne, ceux qu'on traverse sans s'y arrêter, et le rayon (m) du mover ; `corpsEcartes` :
  *               ceux qu'il dégage en arrivant (`displaceSmaller`).
@@ -450,8 +451,8 @@ export interface MoveEnv {
 
 /** `TraverseCapability` d'un mover, dérivée UNE fois de ses traits (Grimpant) — SOURCE UNIQUE consommée
  *  par `moveEnv`. undefined = aucune capacité de traversée (le sol nu byte-identique à l'ancien `MoveEnv`). */
-export function climbTraverseFor(traits: Combatant['traits'], cat: Catalogue = catalogueDuProcessus()): TraverseCapability | undefined {
-  return hasAutoClimb(traits, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(traits, cat) } : undefined;
+export function climbTraverseFor(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): TraverseCapability | undefined {
+  return hasAutoClimb(porteur, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(porteur, cat) } : undefined;
 }
 
 /** Les contraintes `env` d'un mover qui va plus vite que la Marche : les obstacles solides l'arrêtent. DPG 34 l.255 */

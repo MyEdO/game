@@ -725,15 +725,15 @@ export const paExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLoc
 const paMagiqueExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLocation | undefined): number =>
   paExterneA(termes?.filter((t) => t.magique), loc);
 
-export interface AttackResult {
-  hit: boolean;
+/** Ce que disent d'un coup la touche et le manque. */
+interface CoupPorte {
   attackerRoll: number;
   defenderRoll?: number;
   netSL: number;
   location?: HitLocation;
   /** L'emplacement de coque touché (`localisations-de-coque.json`), où porte le Critique. EDOC 047 l.25 ; EER 014 l.49, l.62 */
   emplacement?: DerivationDeTouche['emplacement'];
-  /** La nouvelle Localisation du coup, due dès sa naissance (`applyHit`, Projectile) : `aTirer`, choisie, ou tirée ; lue
+  /** La nouvelle Localisation du coup, due dès sa naissance (`naitreLaTouche`) : `aTirer`, choisie, ou tirée ; lue
    *  par `localisationRelanceeDe` et `localisationATirer` seuls ; absente = Localisation de touche.
    *  LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; LDB 17 l.68 ; #1595 c.6226467544. */
   critLocation?: NouvelleLocalisation;
@@ -823,6 +823,17 @@ export interface AttackResult {
    *  défense gagné (`toucheDuTestDeDefense`), ou touche sans jet propre (`ToucheSansJet`). LDB 10 l.1033 ; AA 86 l.79 */
   frappePassive?: true;
 }
+
+declare const NEE: unique symbol;
+/** Un coup qui touche, né par `naitreLaTouche`, relance de sa Localisation tranchée. LDB 18 l.53, l.55 ; AA 45 l.5, l.11 */
+export interface CoupQuiTouche extends CoupPorte { hit: true; readonly [NEE]: true }
+// eslint-disable-next-line murs/marques -- #2763 : la réunion de la touche et du manque, pas un second nom de la marque : `as CoupQuiTouche` reste refusé.
+export type AttackResult = CoupQuiTouche | (CoupPorte & { hit: false });
+
+/** Fait naître une touche, sa nouvelle Localisation tranchée : `relance`, ou celle de la touche (`gardee`). LDB 18 l.53, l.55 ; AA 45 l.5, l.11 */
+export const naitreLaTouche = (coup: Omit<CoupPorte, 'critLocation'>, relance: NouvelleLocalisation | 'gardee'): CoupQuiTouche =>
+  // eslint-disable-next-line murs/marques -- #2763 : l'unique cast de la marque, `naitreLaTouche` est son seul constructeur.
+  ({ ...coup, ...(relance === 'gardee' ? {} : { critLocation: relance }), hit: true }) as CoupQuiTouche;
 
 /** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.191, l.195, l.592 */
 export type SuiteDuMode = 'repousseAuBouclier' | 'repoussePerturbante' | 'desarmement' | 'battement' | 'coupBas';
@@ -2039,7 +2050,7 @@ export function rangedDefenseModes(
 }
 
 /** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
-export const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => traitCapability(defender.traits, 'bestial', cat) || !!effetActif(defender, EFFET_BATTU);
+export const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => traitCapability(defender, 'bestial', cat) || !!effetActif(defender, EFFET_BATTU);
 
 /** Meilleure défense AUTO contre un tir (cible NON-héros, ou résolution synchrone) : parmi les modes
  *  RAW autorisés (`rangedDefenseModes`), celui de plus haute valeur effective. `undefined` = aucune
@@ -2593,11 +2604,11 @@ function applyHit(
     ...(immunite ? { immunite } : {}),
   };
   if (incomingDamageNullified(defender, sourceDuCoup(weapon, attacker, cat), cat)) {
-    return jugerLaLocalisation({
-      hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
+    return jugerLaLocalisation(naitreLaTouche({
+      attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
       issue: touche,
-    }, attacker, defender, cat);
+    }, 'gardee'), attacker, defender, cat);
   }
   // Charge montée (LDB 14 l.181) : DÉGÂTS calculés avec la Force (Bonus) et la Taille de la MONTURE.
   let sb = dmgProxy?.sb ?? bonusDeForce(attacker, cat);
@@ -2645,14 +2656,12 @@ function applyHit(
   // LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544.
   const coupCritique = causeDuCoupCritique({ critical: isCritical, attackerRoll: atkBd.roll, sansPrise, ...(auPalier ? { critiqueAuPalier: true } : {}) });
   const relance = relanceLaLocalisation(defender, { coupCritique, prise: !sansPrise, current: defender.wounds.current }, undefined, cat);
-  return jugerLaLocalisation({
-    hit: true,
+  return jugerLaLocalisation(naitreLaTouche({
     attackerRoll: atkBd.roll,
     ...detailDuJet(atkBd),
     netSL: dr,
     location: loc,
     ...(emplacement ? { emplacement } : {}),
-    ...(relance ? { critLocation: derivation.fige ?? (weapon.critiqueChoisi && loc ? loc : 'aTirer') } : {}),
     damage: sansDegats ? 0 : damage,
     woundsLost,
     ...(paExterne.length ? { paExterne } : {}),
@@ -2666,7 +2675,7 @@ function applyHit(
     advantageTo: 'attaquant',
     defenderDefeated: defeated,
     issue: touche,
-  }, attacker, defender, cat);
+  }, relance ? derivation.fige ?? (weapon.critiqueChoisi && loc ? loc : 'aTirer') : 'gardee'), attacker, defender, cat);
 }
 
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.

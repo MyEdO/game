@@ -127,18 +127,18 @@ export function effectiveSkillCharKey(
   cat: Catalogue = catalogueDuProcessus(),
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
-  if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
+  if (explicit) return caracteristiqueSubstituee(c, explicit, cat);
   const sk = ref ? competencesTenues(c).find((s) => competenceCouverte(ref, s, cat)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat, c.species) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
-  return caracteristiqueSubstituee(c.traits, ck, cat);
+  return caracteristiqueSubstituee(c, ck, cat);
 }
 
 /** Le DR auquel un Trait de `c` réussit d'office le Test `sujet` (`reussiteDOffice`), `null` quand son dé se jette : la
  *  Caractéristique effective du Test n'est pas des siennes, ou le profil dont `c` est l'instance porte ce Trait et
  *  l'imprime. LDB 85 l.142 ; CRB 115 l.70 ; CRB 106 l.183 ; MyEdO/game#7422 */
 export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogue): number | null {
-  const trait = traitALaCapacite(c.traits, 'reussiteDOffice', cat)?.id;
+  const trait = traitALaCapacite(c, 'reussiteDOffice', cat)?.id;
   const reussite = entreeDe('traits', trait, cat)?.capabilities?.reussiteDOffice;
   if (!reussite) return null;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);

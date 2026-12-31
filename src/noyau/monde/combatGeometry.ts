@@ -276,7 +276,7 @@ export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combata
   const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
   const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
-  const climb = climbTraverseFor(mover.traits);
+  const climb = climbTraverseFor(mover);
   const traverse = solides ? { ...climb, solides } : climb;
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, mover.altitude, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);

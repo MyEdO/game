@@ -211,8 +211,11 @@ import {
   corruptionDuTirage,
 } from './imparfaite';
 import { conclureLInscription } from './lancer';
+import { gonflerLeSort, retenirLAxe } from './tempeteDuSort';
+import { windsModFromRoll } from '../../engine/windsOfMagic';
 import type { CibleDeLaSerie } from './attaque';
 import { reglerLIncantation } from '../etapeDIncantation';
+import { traitsAgissants } from '../../engine/suspension';
 
 /**
  * APPLIER d'une étape de la grappe d'une Maladresse ou d'une CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
@@ -265,7 +268,7 @@ const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'deDuLieuAuLancement', 'axeDeLaTempete', 'drDeLaTempete', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure', 'debrisDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
@@ -560,7 +563,7 @@ export const TABLES = {
       const paye = [...applique, ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe), ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];
       if (statuQuo || !success) return { applique: paye };
       const detourne = refusDuDetourne(get, actor, foe); // LDB 09 l.219
-      const duTrait = detourne ? [] : (actor.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.issuesDEmpoignade ?? []);
+      const duTrait = detourne ? [] : traitsAgissants(actor).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.issuesDEmpoignade ?? []);
       const issues: readonly IssueDEmpoignade[] = duTrait.length ? duTrait : ['degats', 'empetrer', 'liberer'];
       const choix = choiceStep({
         id: idDansLaSequence(get, 'issueDEmpoignade'), kind: 'issueDEmpoignade', label: tr('fenetre.empoignade'), actorId: actor.id,
@@ -952,8 +955,24 @@ export const TABLES = {
       };
     }),
     ventsDuLancement: (get, set, step) => {
-      poserLIncantationRetenue(get, set, step, garanti(step.table?.result, step.id, 'Vents tirés').roll);
+      const { roll } = garanti(step.table?.result, step.id, 'Vents tirés');
+      poserLIncantationRetenue(get, set, step, { vents: { roll, mod: windsModFromRoll(roll, get().catalogue) } });
       return undefined;
+    },
+    // VDM 87 l.63, l.69
+    deDuLieuAuLancement: (get, set, step) => {
+      const de = garanti(step.de?.result, step.id, 'dé du lieu').total;
+      poserLIncantationRetenue(get, set, step, { desDuLieu: { [garanti(step.meta?.phenomene, step.id, 'phénomène')]: de } });
+      return undefined;
+    },
+    // VDM 85 l.103
+    axeDeLaTempete: (get, set, step) => {
+      const de = step.de?.result?.total;
+      return de === undefined ? undefined : void retenirLAxe(get, set, de);
+    },
+    drDeLaTempete: (get, set, step) => {
+      const de = step.de?.result?.total;
+      return de === undefined ? undefined : { applique: gonflerLeSort(get, set, de) };
     },
     /**
      * La LIGNE tirée (`result.id` via le dé posé, jamais un re-lookup local) résout le contrecoup. Une

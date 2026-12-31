@@ -227,7 +227,7 @@ export const gesteVersLaPorte = (ia: Marche, { vers }: Approche, target: Combata
 /** Le Tour laisse-t-il de quoi jouer `f` : le Mouvement de tout le geste, l'Action d'une paroi, ou l'un des deux sur une
  *  échelle, gravie en plusieurs fois ? Le Grimpant n'a que son Mouvement. LDB 15 l.55-57 ; LDB 85 l.162 */
 const grimpable = (ia: Tour, f: Franchissement): boolean => {
-  if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy.traits, ia.input.catalogue)) return f.mouvement <= ia.input.movement;
+  if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy, ia.input.catalogue)) return f.mouvement <= ia.input.movement;
   return !ia.input.sansAction || (!f.parAction && ia.input.movement > 0);
 };
 /** Les gestes d'arête (`franchissementsDeLaScene`) et les sauts ouverts que son Tour lui laisse depuis sa case. */

@@ -31,6 +31,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,12 +56,12 @@ const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'groupe', { weapons: [
 const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemis', { advantage: elanFixe(2), pos: { x: 1, y: 0 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 }, ...over });
 
 /** Le coup tranché de Hardi : touche au Corps, 3 Blessures, Test opposé gagné sur une Parade ratée sans double. */
-const TOUCHE: AttackResult = {
-  hit: true, attackerRoll: 23, defenderRoll: 75, netSL: 2, location: 'corps', damage: 7, woundsLost: 3, critical: false,
+const TOUCHE: AttackResult = naitreLaTouche({
+  attackerRoll: 23, defenderRoll: 75, netSL: 2, location: 'corps', damage: 7, woundsLost: 3, critical: false,
   advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: { target: 45, roll: 23, sl: 2, success: true } as never,
   defenderDetail: { target: 45, roll: 75, sl: -3, success: false } as never,
-};
+}, 'gardee');
 
 /** L'attaque de `attaquant` sur `cible` en attente de validation, son coup `res` tombé ; `autres` au combat. */
 function poserLAttaque(attaquant: Combatant, cible: Combatant, res: AttackResult, pools?: BattleState['advantagePools'], autres: Combatant[] = []): void {

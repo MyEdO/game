@@ -68,6 +68,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { naitreLaTouche } from '../engine/combat';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -567,8 +568,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   const CAS = ([true, false] as const).flatMap((ia) => ([true, false] as const).flatMap((protege) => [5, 95].map((de) => ({ ia, protege, de }))));
   const DE_LA_MACHINE = CAS.filter(({ ia }) => ia);
   const ARC = { ...arme('arc'), type: 'distance', subType: 'arc', range: 60, damage: { plusBF: false, flat: 4 } } as never as Weapon;
-  const TOUCHE = { hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 21, success: true, sl: drFixe(3), mods: [] } } as unknown as AttackResult;
+  const TOUCHE = naitreLaTouche({ attackerRoll: 21, netSL: 1, location: 'corps', damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 21, success: true, sl: drFixe(3), mods: [] } as never }, 'gardee');
   const PAREE = { hit: false, attackerRoll: 64, defenderRoll: 12, netSL: 4, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST, parryWeapon: arme('rapiere', [{ id: 'rapide' }]),
     defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: drFixe(5), mods: [], mode: 'parade' },
     attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: drFixe(-1), mods: [] } } as unknown as AttackResult;

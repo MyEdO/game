@@ -22,6 +22,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { BattleState } from './etat';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 /** Le talent de fixture qui réduit la Recharge (`reduitLaRecharge`). */
 const TALENT_RR = 'talent-de-test-recharge-reduite';
@@ -52,10 +53,10 @@ function tireur(id: string, camp: 'groupe' | 'ennemis', weapons: Weapon[], over:
 }
 
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
-const TOUCHE: AttackResult = {
-  hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
+const TOUCHE: AttackResult = naitreLaTouche({
+  attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 /** Un banc sous `cat`, au tour de `premier` face à `second`, hors contact. */
 function auTour(cat: Catalogue, premier: Combatant, second: Combatant): Banc {

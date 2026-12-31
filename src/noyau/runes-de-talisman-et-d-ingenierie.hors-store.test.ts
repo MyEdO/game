@@ -117,7 +117,7 @@ describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
 
 describe('talisman : Clairvoyance', () => {
   it('trois runes voient dans l’obscurité, deux non (DPG 34 l.183 ; atlas runes-naines)', () => {
-    const voit = (n: number, porte = true) => traitSeesInDark(heros([grave('amulette', 'rune-de-clairvoyance', porte, n)]).traits, cat);
+    const voit = (n: number, porte = true) => traitSeesInDark(heros([grave('amulette', 'rune-de-clairvoyance', porte, n)]), cat);
     expect([voit(2), voit(3), voit(3, false)]).toEqual([false, true, false]);
   });
 });

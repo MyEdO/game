@@ -28,6 +28,7 @@ import type { AttackResult } from '../engine/combat';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -205,10 +206,10 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
   });
 
   /** Coup CRITIQUE gagné au Test opposé, tel qu'`applyAttackResult` le reçoit du flux d'attaque. */
-  const coupCritique = (): AttackResult => ({
-    hit: true, attackerRoll: 44, netSL: 4, location: 'corps', critLocation: 'corps',
+  const coupCritique = (): AttackResult => (naitreLaTouche({
+    attackerRoll: 44, netSL: 4, location: 'corps', 
     damage: 6, woundsLost: 2, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, 'corps'));
 
   /** Draine la cascade du coup jusqu'à l'étape de CHOIX de Taillade et la rend telle qu'elle s'offre. */
   function offreDeTaillade() {

@@ -6,7 +6,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { CleDOption } from '../../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult } from '../../engine/magic';
-import type { AllocationDeSurincantation } from '../../engine/overcast';
+import type { AllocationDeSurincantation, AxeDeLaTempete } from '../../engine/overcast';
 import type { CastingNumberMod } from '../../engine/castingNumber';
 import type { SuiteDeCorruption } from '../../engine/corruption';
 import type { SupportDetail } from '../../engine/skills';
@@ -87,6 +87,11 @@ export interface IncantationDue {
     autoCenter?: PoseDeZone['centre'] };
   /** Les Vents tirés pour ce seul lancement, près d'un objet qui les attire (`exposeAuxVents`). ADE II 21 l.179 */
   vents?: WindsRoll;
+  /** Les dés des phénomènes du lieu tirés pour ce seul lancement, par id : ceux que le Round n'a pas tirés. VDM 87 l.63, l.69 */
+  desDuLieu?: Readonly<Record<string, number>>;
+  /** La Surincantation dont une Tempête de Magie gonfle le Sort lancé : l'axe tiré, puis les `dr` qu'elle y verse, déjà comptés dans
+   *  `overcast`. VDM 85 l.103 */
+  tempete?: { axe: AxeDeLaTempete; dr?: number };
   /** L'objet porté où le Sort est lu (`effectiveSpellOf`) ; absent : le Sort est lancé de mémoire. */
   support?: SupportDuSort;
   /** L'issue du Test qu'exige chaque occupant de la zone avant un acte hostile contre lui, par occupant : manqué, il n'est pas visé.

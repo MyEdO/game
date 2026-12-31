@@ -215,7 +215,7 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
     : montantAffiche({ dr: m.dr });
   const v = [
     drText,
-    m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${m.drDie.perRound ? tr('codex.fiche.parRound') : ''}` : undefined,
+    m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${tr('codex.fiche.parRound')}` : undefined,
     humanizeScopeDeMagie(m.scope, cat),
     m.windRestricted ? tr('codex.fiche.ventSDuSite') : undefined,
     m.surReussite ? tr('codex.fiche.siLeTestReussit') : undefined,
@@ -319,12 +319,10 @@ export const CATEGORIES_MAGIE = {
             phenomenonSaturationFact(p.saturation),
             fact(tr('codex.fiche.influenceMalfaisante'), p.influenceMalveillante ? 'oui (WFJDR 236)' : null),
             fact(tr('codex.fiche.incantationCritique'), p.critOnTens ? tr('codex.fiche.deuxFoisPlusProbableDoubleOu') : null),
-            fact(tr('codex.fiche.demonsInvoques'), p.daemonsDoubled ? tr('codex.fiche.nombreDouble') : null),
-            fact(tr('codex.fiche.ventRefracte'), p.singleWind ? tr('codex.fiche.unSeulALaFois') : null),
+            p.doubleLesInvocationsDe ? { label: tr('codex.fiche.invocationsDoublees'), value: refLabelAuCatalogue('traits', p.doubleLesInvocationsDe, undefined, cat), kref: { category: 'traits', id: p.doubleLesInvocationsDe.id, label: refLabelAuCatalogue('traits', p.doubleLesInvocationsDe, undefined, cat) } } : null,
             p.cancelsTraitId ? { label: tr('codex.fiche.annuleLeTrait'), value: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat), kref: { category: 'traits', id: p.cancelsTraitId.id, label: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat) } } : null,
             p.controlFlux ? fact(tr('codex.fiche.controleDuFlux'), tr('codex.fiche.testDeFocalisation', { v: libelleDeDifficulte(p.controlFlux.difficulty, coeurDeLaPartie(cat)) ?? p.controlFlux.difficulty })) : null,
             p.overcastPerSpell ? fact(tr('codex.fiche.surincantationParSort'), formatDice(p.overcastPerSpell.dice)) : null,
-            p.stonePropertySlots ? fact(tr('codex.fiche.proprietesDePierreGardienne'), String(p.stonePropertySlots.max)) : null,
             p.draws ? fact(tr('codex.fiche.tirages'), String(p.draws)) : null,
             p.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: p.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat) } } : null,
           ),

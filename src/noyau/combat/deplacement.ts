@@ -644,7 +644,7 @@ export function budgetDeCourse(battle: BattleState, active: Combatant, echelle: 
  *  élue. SOURCE UNIQUE de la zone du joueur (`computeChargeReach`) et de la décision de l'IA (`aiApproachPlan`). */
 export function budgetDeCharge(battle: BattleState, active: Combatant, cible: Combatant | null, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   const marche = mouvementDeMarche(battle, active, cat);
-  const runMult = runMultiplier((mountOf(battle, active) ?? active).traits, cat);
+  const runMult = runMultiplier(mountOf(battle, active) ?? active, cat);
   const perdus = cible ? passiveMods(cible, cat).reduce((m, { op }) => m + (op.op === 'ralentitLAssaut' ? op.metres : 0), 0) : 0;
   return chargeReach(marche, runMult, echelle, perdus);
 }

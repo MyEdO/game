@@ -203,7 +203,7 @@ import { spellIsOffensive } from './polariteDesOps';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { armureOtee, effetsAgissants, passifsRecus } from './suspension';
+import { armureOtee, effetsAgissants, passifsRecus, traitsAgissants } from './suspension';
 import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
@@ -359,7 +359,7 @@ function penaltyMatches(p: { skill: string }, skill: string): boolean {
 /** Les `castPenalty` passifs d'un Trait, d'une mutation, d'une séquelle ou d'un effet actif. MDG 34 l.56 ; VDM 69 l.229 */
 function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   const sources: { label: string; ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] }[] = [
-    ...(c.traits ?? []).map((t) => {
+    ...traitsAgissants(c).map((t) => {
       const trait = garanti(entreeDe('traits', t.id, cat), t.id, 'Trait du lanceur');
       return { label: trait.label, ops: trait.passive ?? [] };
     }),
@@ -463,7 +463,7 @@ export function priestCult(c: Combatant, cat: Catalogue = catalogueDuProcessus()
 function sourcesDePriere(c: Combatant, cat: Catalogue): { famille: 'beni' | 'invocation'; dieu?: string }[] {
   const portees = [
     ...featuresOf(c, cat).map(({ def, ctx }) => ({ famille: def.castingKind, dieu: ctx.spec })),
-    ...(c.traits ?? []).map((t) => ({ famille: entreeDe('traits', t.id, cat)?.capabilities?.castingKind, dieu: t.arg })),
+    ...traitsAgissants(c).map((t) => ({ famille: entreeDe('traits', t.id, cat)?.capabilities?.castingKind, dieu: t.arg })),
   ];
   return portees.flatMap(({ famille, dieu }) => (famille === 'beni' || famille === 'invocation' ? [{ famille, dieu }] : []));
 }
@@ -509,7 +509,7 @@ export function prayerTalentMissing(c: Combatant, spell: SpellLike, cat: Catalog
  * aucun sniff d'espèce. ADE II 13 l.15 ; Salzenmund 59 l.95
  */
 export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalogue = catalogueDuProcessus()): CharKey {
-  const duTrait = (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities)
+  const duTrait = traitsAgissants(c).map((t) => entreeDe('traits', t.id, cat)?.capabilities)
     .find((k) => k?.castingChar && (!k.castingSkill || refCouvre(k.castingSkill, test.skill)));
   return duTrait?.castingChar ?? effectiveSkillCharKey(c, { skill: test.skill }, undefined, cat);
 }
@@ -563,7 +563,7 @@ export function castPenaltyLine(c: Combatant, skill: string, sort?: string, cat:
 function sorcierDuChaos(c: Combatant, cat: Catalogue): boolean {
   const talents = casterTalents(c, cat);
   return talents.some((t) => t.kind === 'chaos')
-    || ((talents.length > 0 || traitCapability(c.traits, 'spellcaster', cat)) && groupMatch('chaos', groupesDe(c, cat).filter((g) => g !== GROUPE_DES_MUTANTS), cat));
+    || ((talents.length > 0 || traitCapability(c, 'spellcaster', cat)) && groupMatch('chaos', groupesDe(c, cat).filter((g) => g !== GROUPE_DES_MUTANTS), cat));
 }
 
 /** Le malus d'armure de `c` au Test d'un Sort lancé dans le seul Domaine `domaine`, hors des matières que ce Domaine ignore
@@ -828,8 +828,8 @@ export function sourcesDeFocalisation(c: Combatant, spell: SpellLike, lieu: Magi
  *  Langue (Magick) pour dissiper : https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717.
  *  LDB 09 l.30 ; LDB 85 l.205-207 ; LDB 76 l.9 ; LDB 46 l.159 */
 export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat)
-    || (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities).some((k) => k?.castingKind && k.castingSkill && refCouvre(k.castingSkill, skill));
+  return possesses(c, skill, cat) || traitCapability(c, 'spellcaster', cat)
+    || traitsAgissants(c).map((t) => entreeDe('traits', t.id, cat)?.capabilities).some((k) => k?.castingKind && k.castingSkill && refCouvre(k.castingSkill, skill));
 }
 
 /**
@@ -1694,7 +1694,7 @@ function objetSpellDRMod(c: Combatant, cat: Catalogue, sort: SortSubi | undefine
  *  comme `skillDRBonus`) — `amount` × Indice du trait (`LDB 85 l.302`). Négatif = réduction. PUR. */
 export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
   let n = 0;
-  for (const t of c.traits ?? []) {
+  for (const t of traitsAgissants(c)) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) {
       if (op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(op, sort)) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
     }

@@ -53,10 +53,9 @@ function classerLaDoctrine(enemy: Combatant, heroes: Combatant[], cat: Catalogue
   // sinon, il ne mène pas l'embuscade) ⇒ CET ennemi a l'initiative de la frappe d'ouverture.
   if (heroes.some((h) => hasCondition(h, COND.surpris, cat)) && !hasCondition(enemy, COND.surpris, cat)) return 'embuscade';
 
-  const traits = enemy.traits;
-  const bestial = traitCapability(traits, 'bestial', cat);
-  const mindless = isMindless(traits, cat);
-  const stupid = isStupid(traits, cat);
+  const bestial = traitCapability(enemy, 'bestial', cat);
+  const mindless = isMindless(enemy, cat);
+  const stupid = isStupid(enemy, cat);
   // Intelligence effective (garde NaN : caractéristiques absentes sur un combattant de test → on traite
   // comme « non chiffrable », donc aucun signal Int — la classification tombe sur les autres signaux/standard).
   const int = finite(effectiveChar(enemy, 'intelligence', cat), NaN);

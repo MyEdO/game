@@ -33,6 +33,7 @@ import type {
 import type { AttackResult, IncidentDuCoup, IssueDuCoup, IssueDuCamp, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
+import type { AxeDeLaTempete } from './overcast';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -423,7 +424,9 @@ export type EtapeDuSort =
   /** LDB 40 l.36, l.46 */
   | { etape: 'colere'; lanceur: Designe; unites: number; peche: number }
   /** LDB 47 l.17 */
-  | { etape: 'prixDeSurincantation'; lanceur: Designe; source: EffectSource };
+  | { etape: 'prixDeSurincantation'; lanceur: Designe; source: EffectSource }
+  /** VDM 85 l.103 */
+  | { etape: 'tempete'; lanceur: Designe; axe: AxeDeLaTempete; dr: number };
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };

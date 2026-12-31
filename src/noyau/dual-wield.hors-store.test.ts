@@ -10,7 +10,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { advanceTurn } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { openAttackCascade } from './combat/attaque';
-import { rollMeleeDefender, type AttackResult } from '../engine/combat';
+import { rollMeleeDefender, type AttackResult, naitreLaTouche } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { makeRNG, d100 } from '../engine/dice';
@@ -32,7 +32,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { ciblesDeLaDoubleFrappe } from './combat/resolution';
 import { paireDesDeuxArmes } from './combat/arme';
 import type { ItemInstance } from '../engine/types';
-import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
@@ -131,16 +131,16 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
   it('deferAttackerAdvantage=true → n’incrémente PAS l’Avantage de l’attaquant', () => {
     const { h, f1 } = setupBattle();
     poserLElan(h, 0);
-    const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    const res = naitreLaTouche({ attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
+      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE, deferAttackerAdvantage: true } });
     expect(h.advantage).toBe(0);
   });
   it('sans defer → incrémente normalement', () => {
     const { h, f1 } = setupBattle();
     poserLElan(h, 0);
-    const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    const res = naitreLaTouche({ attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
+      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE } });
     expect(h.advantage).toBe(1);
   });
@@ -164,11 +164,11 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.763-769)', () =>
 });
 
 /** Le coup jeté contre un ennemi que la machine tient : sa Parade s'est jouée au jet. LDB 14 l.13 */
-const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 2, defenderRoll: over.hit === false ? 5 : 35,
-  defenderDetail: over.hit === false ? { roll: 5, target: 30, success: true, sl: 3, mode: 'parade' } : { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' }, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
-  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
-} as unknown as AttackResult);
+const hitRes = (over: Partial<AttackResult> = {}): AttackResult => coupDeTest(over.hit ?? true, {
+  attackerRoll: 30, netSL: 2, defenderRoll: over.hit === false ? 5 : 35,
+  defenderDetail: (over.hit === false ? { roll: 5, target: 30, success: true, sl: 3, mode: 'parade' } : { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' }) as never, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
+  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 } as never, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
+});
 
 /** L'Action « des deux armes » est celle du talent (LDB 10 l.769). */
 const DEUX_ARMES: Partial<Combatant> = { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] };

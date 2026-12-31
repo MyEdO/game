@@ -37,7 +37,8 @@ import { GRAPPLE_SOURCE } from './combat/deplacement';
 import { sortirDeLOrdre } from './combat/tour';
 import { journaliser } from './combatLog';
 import { garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './combatPlacement';
-import { sceneDuLieu } from './magieDuLieu';
+import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
+import { foisDeLInvocation } from '../engine/magicEnvironment';
 import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
@@ -76,7 +77,7 @@ import { blocDuCamp, campsPresents, projeterLesBlocs } from './blocs';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sourceAuxFaces, sourceSansDe } from './rollSeam';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
@@ -227,13 +228,16 @@ function appele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpt
 const traitsAjoutes = (get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts) =>
   (summon.addTraits ?? []).flatMap(({ indiceParDR, ...trait }) => posesOctroyees({ trait, indiceParDR }, caster, [], opts, get().catalogue));
 
-/** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`). DSLF 060 l.49 */
+/** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`), les créatures
+ *  d'un Sort plus nombreuses près d'un phénomène qui les multiplie (`foisDeLInvocation`). DSLF 060 l.49 ; VDM 87 l.63 */
 function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts): number {
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = bienDuPoste(get, caster, summon);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
   const parDR = summon.countParDR && { ...summon.countParDR, amount: valeurAuDR(summon.countParDR.amount, caster, opts, get().catalogue) };
-  return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR) - manque);
+  const appelee = opts.spellId !== undefined && 'creature' in summon ? entreeDe('creatures', summon.creature.id, get().catalogue) : undefined;
+  const fois = appelee ? foisDeLInvocation((magieDuLieu(get(), caster).phenomena ?? []).map(({ id }) => id), appelee.traits, get().catalogue) : 1;
+  return Math.max(0, fois * (valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR)) - manque);
 }
 
 /** Les ids que `idDe` donne aux créatures de `summon`, nées sans dé ; `null` quand leur fiche du bestiaire en demande : ils tombent

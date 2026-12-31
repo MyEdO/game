@@ -259,11 +259,11 @@ export function maxWounds(
 
 /** Points de Blessure d'après les Bonus `b` du porteur (`maxWounds`). */
 function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
-  const parLaForce = traitCapability(traits, 'woundsUseForce', cat);
+  const parLaForce = traitCapability({ traits }, 'woundsUseForce', cat);
   const bonusDe = (k: CharKey): number => b(parLaForce && k === 'force-mentale' ? 'force' : k);
   const { termes } = blessuresDeTaille(size, cat);
   const sansBfm = termes.some((t) => t.bonus) && !termes.some((t) => t.bonus === 'force-mentale');
-  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
+  const avantTaille = (traitCapability({ traits }, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability({ traits }, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
   return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
@@ -283,7 +283,7 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
 }
 
 /** Facteur des Blessures que les Traits `traits` donnent : celui d'une Nuée, 1 sinon. LDB 85 l.253 */
-export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm(traits, cat) ? 5 : 1);
+export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm({ traits }, cat) ? 5 : 1);
 
 /** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`), entier : l'écart d'une
  *  Nuée est une fraction de son facteur. */

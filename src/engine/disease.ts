@@ -688,7 +688,7 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
   if ((c.diseases ?? []).some((d) => d.id === diseaseName && d.phase !== 'sequelle')) return sans('porteur');
-  if (!magique && 'traits' in c && traitCapability((c as Combatant).traits, 'etatsDeSourceMagique', cat)) return sans('immunise');
+  if (!magique && 'traits' in c && traitCapability(c as Combatant, 'etatsDeSourceMagique', cat)) return sans('immunise');
   const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
   if ('characteristics' in c && opsDuPorteur(c as Combatant, 'issueDuTest', cat).some(({ plancher, diseases }) => plancher !== undefined && diseases?.some((id) => id === diseaseName))) return sans('immunise'); // CRB 070 l.475

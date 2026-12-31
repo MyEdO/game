@@ -14,7 +14,7 @@ import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee, naitreLaTouche } from '../engine/combat';
 import { makeRNG } from '../engine/dice';
 import { emptyScene } from './monde/scene';
 import { ligneDe } from '../engine/modLine.testkit';
@@ -93,10 +93,10 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   const critWeapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
   // `critLocation: 'corps'` fige la localisation re-tirée du Critique (LDB 18 l.55, #80) sur la zone armée
   // → la Déviation (#43.2, gatée sur cette localisation) y est offerte/sacrifiée de façon déterministe.
-  const critRes = (): AttackResult => ({
-    hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
+  const critRes = (): AttackResult => (naitreLaTouche({
+    attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
     critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, 'corps'));
 
   it('le même coup laisse ses Blessures en attente selon le catalogue donné à son aperçu', () => {
     reglerLaPartie('combat-deviation-critique', false);
@@ -240,10 +240,10 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
     const atk = hero({ id: 'h1', pos: { x: 0, y: 0 } });
     const victim = enemy({ id: 'e1', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(20), conditions: [{ id: 'inconscient', value: 1 }] });
     setBattle([atk, victim]);
-    const res: AttackResult = {
-      hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
       critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res, { suite: { passe: PASSE } });
     expect(suspended).toBeUndefined();
     const v = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
@@ -256,10 +256,10 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
     const atk = enemy({ id: 'e1', pos: { x: 0, y: 0 } });
     const victim = hero({ id: 'h1', pos: { x: 1, y: 0 }, fate: 2, wounds: blessuresDeBase(12), conditions: [{ id: 'inconscient', value: 1 }] });
     setBattle([atk, victim]);
-    const res: AttackResult = {
-      hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
       critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res, { suite: { passe: PASSE } });
     expect(suspended, 'l’après-coup attend le choix (LDB 17 l.32)').toBe(MAIN_RENDUE);
     const v = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;

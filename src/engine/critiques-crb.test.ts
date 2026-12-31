@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { compteDuCoup, type AttackResult } from './combat';
+import { compteDuCoup, type AttackResult, naitreLaTouche } from './combat';
 import { critiquesDuCoup, jeuDeCritique, REGIMES_DE_CRITIQUE, relanceLaLocalisation } from './critical';
 import { TOUCHE_DE_TEST } from './journal.testkit';
 import type { Weapon } from './types';
@@ -35,10 +35,10 @@ describe('Blessures critiques du coup', () => {
 
   it('le double ne déplace ni les dégâts ordinaires ni le bonus du dépassement', () => {
     const arme: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: false, flat: 6 }, qualities: [] };
-    const res: AttackResult = {
-      hit: true, attackerRoll: 44, netSL: 1, critical: true, location: 'corps', critLocation: 'tete',
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 44, netSL: 1, critical: true, location: 'corps', 
       woundsLost: victime.wounds.current + 2, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
-    };
+    }, 'tete');
     const c = compteDuCoup(res, arme, combattantDeTest({ id: 'a' }), victime, 0, cat);
     expect(c).toMatchObject({ lieu: 'corps', lieuDuDouble: 'tete', compte: { blessures: res.woundsLost, relance: true } });
     expect(c.compte.critiques).toEqual([{ origine: 'depassement', overkill: 2 }, { origine: 'coup-critique', overkill: 0 }]);

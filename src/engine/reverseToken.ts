@@ -168,7 +168,7 @@ export const inverseSansAvantage = (c: Combatant): boolean =>
 /** Capacité PERMANENTE d'inverser un Test RATÉ de `c` : un Talent (LDB 10), ou le Trait À sang-froid
  *  sur un Test de Force Mentale (LDB 85 l.13). Son plafond de DR éventuel, `null` si aucune. */
 function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number; libre?: true } | null {
-  return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c.traits, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
+  return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
 }
 
 /** Le Test naturel que la voie TALENT pose (dé renversé, DR plafonné), `null` si elle n'est pas offerte :

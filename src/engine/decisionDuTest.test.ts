@@ -151,9 +151,9 @@ describe('Immunité d’un Trait au poison (CRB 040 l.23 ; LDB 85 l.174)', () =>
   const GATE: Condition = { kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } } };
 
   it('le Trait nomme ses Types au cœur de sa variante, l’argument de l’Immunité (Type) reste lu', () => {
-    expect(immunityTypes(mort.traits, sous('5e'))).toEqual(['poison']);
-    expect(immunityTypes(mort.traits, sous('4e'))).toEqual([]);
-    expect(immunityTypes([{ id: 'immunite', arg: 'feu' }, { id: MORT_VIVANT.id }], sous('5e'))).toEqual(['feu', 'poison']);
+    expect(immunityTypes(mort, sous('5e'))).toEqual(['poison']);
+    expect(immunityTypes(mort, sous('4e'))).toEqual([]);
+    expect(immunityTypes({ traits: [{ id: 'immunite', arg: 'feu' }, { id: MORT_VIVANT.id }] }, sous('5e'))).toEqual(['feu', 'poison']);
   });
 
   it('le poison gardé par l’Immunité épargne le Mort-vivant en 5e ; celui qui le vise, sans cette garde, le teste', () => {

@@ -12,6 +12,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,10 +47,10 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
   }
 
   /** Touche NON-critique, sans overkill, à la localisation `loc` (2 PB perdus). */
-  const hit = (loc: string): AttackResult => ({
-    hit: true, attackerRoll: 40, netSL: 1, location: loc as never, damage: 2, woundsLost: 2,
+  const hit = (loc: string): AttackResult => (naitreLaTouche({
+    attackerRoll: 40, netSL: 1, location: loc as never, damage: 2, woundsLost: 2,
     critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, 'gardee'));
 
   it('nouveau Dégât à la MÊME Localisation → +N États Hémorragique', () => {
     const { H, E } = setup({ uid: 't1', label: 'Dégâts artériels', location: 'corps', bleedOnReinjury: 2, needsSurgery: true });

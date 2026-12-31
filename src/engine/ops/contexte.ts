@@ -622,7 +622,7 @@ export function sansDuree<T extends OpDuree>(o: T): T extends unknown ? Omit<T, 
  *  ses gardes ; `undefined` sans garde. Lu par le joueur et par l'IA. LDB 41 l.142 ; ADE II 21 l.238 ; CRB 066 l.151 */
 export function gardeParFM(attaquant: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus()): Pick<Extract<OpPassive, { op: 'attackWardFM' }>, 'difficulty' | 'skill'> | undefined {
   return passiveMods(cible, cat)
-    .flatMap(({ op }) => (op.op === 'attackWardFM' && (!op.trait || hasTrait(attaquant.traits, op.trait.id, cat)) ? [op] : []))
+    .flatMap(({ op }) => (op.op === 'attackWardFM' && (!op.trait || hasTrait(attaquant, op.trait.id, cat)) ? [op] : []))
     .sort((a, b) => DIFFICULTY_LADDER.indexOf(b.difficulty) - DIFFICULTY_LADDER.indexOf(a.difficulty))[0];
 }
 

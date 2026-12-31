@@ -38,6 +38,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 const EXPLOSION = 'explosion-de-test';
@@ -67,17 +68,17 @@ const adversaireDebout = (banc: Banc, c: Combatant): Combatant =>
 function abattre(banc: Banc, id: string): void {
   const cible = combattant(banc, id);
   const n = cible.wounds!.current;
-  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
-    hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, naitreLaTouche({
+    attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
 }
 
 /** Une touche réelle sur `id` qui ne lui ôte aucune Blessure : la résolution franchit `checkBattleOver`. */
 function frolerSansPerte(banc: Banc, id: string): void {
   const cible = combattant(banc, id);
-  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
-    hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, naitreLaTouche({
+    attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
 }
 
 /** Un sort lancé par un adversaire de `id` sur lui, réussi ou raté selon `lance`. */
@@ -156,9 +157,9 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     const banc = rencontre();
     const ids = mutants(banc);
     const [m0] = ids;
-    applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, {
-      hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    }, { suite: { passe: PASSE } });
+    applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, naitreLaTouche({
+      attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    }, 'gardee'), { suite: { passe: PASSE } });
     expect(combattant(banc, m0!).wounds!.current).toBeGreaterThan(0);
     const bandes = draineEtapes(banc.getState, 200, (e) => (e.kind === 'deroute' ? 1 : poseSurDeNonTombe(1)(e))).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
     expect([...new Set(bandes)]).toEqual(['groupe']);

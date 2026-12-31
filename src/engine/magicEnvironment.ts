@@ -13,6 +13,7 @@
  */
 import type { z } from 'zod';
 import type { Combatant, Difficulty, LigneDeDR } from './types';
+import type { DiceSpec } from './dice';
 import type { etatMagiqueSchema } from '../data/schemas/grammaire/etatMagique';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -49,6 +50,8 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
   neutralises?: readonly string[];
   /** Le dé du Flux magique du Round, à la table de la Tempête du lieu. VDM 85 l.84 */
   flux?: number;
+  /** Le dé tiré par chaque phénomène dont le DR en dépend (`desDuLieu`), par id. VDM 87 l.63, l.69 */
+  des?: Readonly<Record<string, number>>;
   /** Nul ne choisit le Flux depuis un appui arcanique. HEPG 42 l.71 */
   fluxSansMaitre?: true;
 };
@@ -57,14 +60,39 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
  *  que le RAW laisse au site (Vents réfractés, DR choisi dans la fourchette imprimée). */
 type ArcaneOccurrence = NonNullable<z.input<typeof etatMagiqueSchema>['phenomena']>[number];
 
-/** Les phénomènes présents que leur règle ouvre, ou qu'une op a posés, chacun avec son occurrence. */
+/** Le DR que `phenomene` tient du dé `de`. VDM 87 l.63 */
+function drDuDe({ testMods }: ArcanePhenomenon, de: number | undefined): number | undefined {
+  const drDie = testMods?.find((m) => m.drDie)?.drDie;
+  return de === undefined || !drDie ? undefined : Math.ceil(de / drDie.divide);
+}
+
+/** Les phénomènes présents que leur règle ouvre, ou qu'une op a posés, chacun avec son occurrence, au DR de son dé (`des`) quand la
+ *  scène n'en écrit pas. */
 function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phenomene: ArcanePhenomenon; occ: ArcaneOccurrence }[] {
   const presents = [...(env.phenomena ?? []).map((occ) => ({ occ, pose: false })), ...(env.poses ?? []).map((occ) => ({ occ, pose: true }))];
   return presents.flatMap(({ occ, pose }) => {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
-    return phenomene && (pose || ouvertParSaRegle(phenomene, cat)) ? [{ phenomene, occ }] : [];
+    return phenomene && (pose || ouvertParSaRegle(phenomene, cat)) ? [{ phenomene, occ: { ...occ, dr: occ.dr ?? drDuDe(phenomene, env.des?.[occ.id]) } }] : [];
   });
 }
+
+/** Les dés que les phénomènes du lieu attendent encore, un par phénomène dont la scène n'écrit pas le DR. VDM 87 l.63, l.69 */
+export const desDuLieu = (env: MagicEnvironment, cat: Catalogue): { id: string; label: string; faces: number }[] =>
+  phenomenesOuverts(env, cat).flatMap(({ phenomene, occ }) => {
+    const drDie = occ.dr === undefined ? phenomene.testMods?.find((m) => m.drDie)?.drDie : undefined;
+    return drDie ? [{ id: phenomene.id, label: phenomene.label, faces: drDie.faces }] : [];
+  });
+
+/** Les dés dont le lieu surincante le Sort `spell`, `undefined` sans Tempête et pour une Prière. VDM 85 l.103 */
+export const surincantationDuLieu = (spell: SpellDomainRef, env: MagicEnvironment, cat: Catalogue): DiceSpec | undefined =>
+  (isPrayerFamily(spell.famille) ? undefined : phenomenesOuverts(env, cat).find(({ phenomene }) => phenomene.overcastPerSpell)?.phenomene.overcastPerSpell?.dice);
+
+/** Combien de fois viennent les créatures aux Traits `traits` qu'un Sort appelle parmi les phénomènes `ids`. VDM 87 l.63, l.69 */
+export const foisDeLInvocation = (ids: readonly string[], traits: readonly { id: string }[] | undefined, cat: Catalogue): number =>
+  (ids.some((id) => {
+    const p = findArcanePhenomenonById(id, cat);
+    return p?.doubleLesInvocationsDe && ouvertParSaRegle(p, cat) && traits?.some((x) => x.id === p.doubleLesInvocationsDe!.id);
+  }) ? 2 : 1);
 
 /** Le Vent dont le lieu exige le Sort `spell` et qui n'est pas le sien (`seulsSesVents`), sinon `null` ; une Prière n'en
  *  dépend pas. TOS 27 l.44 */

@@ -30,6 +30,7 @@ import { attaquePosee } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
 import { rangeeDuRole } from './equipageEnCombat.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
+import { naitreLaTouche } from '../engine/combat';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -55,10 +56,10 @@ const bd = (label: string, roll: number, target: number): RollBreakdown => {
 };
 const jet = (roll: number, target: number) => { const t = evaluateTest(roll, cibleDuTest(target)); return { roll, target, sl: t.sl, success: t.success }; };
 const RESISTANCE = { skill: { id: 'resistance' } };
-const COUP: AttackResult = {
-  hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+const COUP: AttackResult = naitreLaTouche({
+  attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: { ...bd('Esquive', 60, 40), mode: 'esquive' },
-};
+}, 'gardee');
 const ATTAQUE: AttaqueDue = { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: COUP, defenseEnv: { parade: [], esquive: [] } };
 
 /** Une cascade d'une étape. */

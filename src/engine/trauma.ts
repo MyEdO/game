@@ -64,7 +64,7 @@ import {
   effetsAgissants,
   passifsSousCondition,
   effetEnPlace,
-  malusTu,
+  malusTu, traitsAgissants,
 } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
@@ -1215,7 +1215,7 @@ function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
 export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = pertesDesPieds(c);
   let lu: boolean | undefined;
-  const insensible = (): boolean => (lu ??= isPainless(traitsPortes(c, cat), cat));
+  const insensible = (): boolean => (lu ??= isPainless({ traits: traitsPortes(c, cat) }, cat));
   for (const t of c.traumas ?? []) {
     // `label` = LA séquelle porteuse (« Fracture à la jambe ») : elle porte son nom sur le Combattant,
     // donc une composante de jet issue d'elle n'a jamais à se replier sur sa famille. Aucun `src` : les
@@ -1236,7 +1236,7 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
 /** `c` porte-t-il l'op `op` : d'un effet actif (`hasActiveFlag`), d'un passif (`passiveMods`) ou d'un Trait porté
  *  (`Combatant.traits`), inhérent compris. LDB 48 l.758 ; LDB 85 l.241 ; CRB 115 l.358 */
 export const porteLOp = (c: Readonly<Combatant>, op: 'noHunger' | 'noBreath', cat: Catalogue): boolean =>
-  hasActiveFlag(c, op) || [...passiveMods(c, cat), ...traitPassiveMods(c.traits, cat)].some((m) => m.op.op === op);
+  hasActiveFlag(c, op) || [...passiveMods(c, cat), ...traitPassiveMods(traitsAgissants(c), cat)].some((m) => m.op.op === op);
 
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 21 l.214 */
@@ -1370,7 +1370,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
  *  CRB 115 l.11, l.62 */
 export function passifsAvecLesTraits(c: Combatant, cat: Catalogue): PassiveMod[] {
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
-  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits' || m.duration !== undefined), ...traitPassiveMods(traits, cat)];
+  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits' || m.duration !== undefined), ...traitPassiveMods(traitsAgissants({ ...c, traits }), cat)];
 }
 
 /** Les passifs de `c` (`passiveMods`) et ceux qu'une aura ou une zone lui projettent. */

@@ -17,6 +17,7 @@ import { MAIN_RENDUE } from '../effets/marche';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { naitreLaTouche } from '../../engine/combat';
 
 const CAT = catalogueDuBanc();
 
@@ -30,10 +31,10 @@ const scenarioConstruit = scenario.construire(idsDeTest, CAT);
  * Un TIR venu du dehors ouvre la sauvegarde ; le MÊME coup en MÊLÉE n'en ouvre aucune.
  */
 
-const tir = (): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
+const tir = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
   critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'gardee'));
 
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as unknown as Weapon;
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;

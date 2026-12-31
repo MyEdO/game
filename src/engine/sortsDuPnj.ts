@@ -33,7 +33,7 @@ import type { NomDeDonnee } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, traitsAgissants } from './suspension';
 import { opsDuPorteur } from './trauma';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -175,7 +175,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     };
   });
   const temporaires = traitsOctroyesTemporairement(c);
-  const parTrait = (c.traits ?? []).flatMap((tr): ListeDeSorts[] => {
+  const parTrait = traitsAgissants(c).flatMap((tr): ListeDeSorts[] => {
     const cap = entreeDe('traits', tr.id, cat)?.capabilities;
     const kind = cap?.castingKind;
     const ouverture = cap?.spellcaster && temporaires.some((temporaire) => sameInstance(temporaire, tr))

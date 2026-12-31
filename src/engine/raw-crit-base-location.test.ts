@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { resolveMeleePassive, woundsAtCritLocation, type AttackResult } from './combat';
+import { resolveMeleePassive, woundsAtCritLocation, type AttackResult, naitreLaTouche } from './combat';
 import { evaluateTest, cibleDuTest } from './tests';
 import { effectiveWeapon } from './weaponDamage';
 import type { Combatant, Weapon } from './types';
@@ -21,10 +21,10 @@ const target = (): Combatant =>
   });
 
 // Coup Critique : dégâts bruts 12, jet de touche PAIR (pas de Partielle), aucun PA externe (Tir sûr / opposition).
-const crit: AttackResult = {
-  hit: true, critical: true, attackerRoll: 12, netSL: 1, location: 'corps', damage: 12,
+const crit: AttackResult = naitreLaTouche({
+  critical: true, attackerRoll: 12, netSL: 1, location: 'corps', damage: 12,
   woundsLost: 5, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 const combattant = (over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({

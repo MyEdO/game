@@ -202,7 +202,9 @@ export interface CascadeStepMeta {
   echec?: EchecDuTestDAgir;
   /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
   optionDuSort?: string;
-  /** L'incantation qui se jouera derrière l'étape `ventsDuLancement`, ses Vents tirés. ADE II 21 l.179 */
+  /** Le phénomène du lieu dont l'étape `deDuLieu` ou `deDuLieuAuLancement` tire le dé. VDM 87 l.63, l.69 */
+  phenomene?: string;
+  /** L'incantation qui se jouera derrière l'étape `ventsDuLancement`, ses Vents tirés, ou `deDuLieuAuLancement`, son dé tombé. ADE II 21 l.179 ; VDM 87 l.63 */
   incantationRetenue?: IncantationDue;
   /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.108 ; CRB 071 l.65, l.444 */
   lancerRetenu?: LancerRetenu;

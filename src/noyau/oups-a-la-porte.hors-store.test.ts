@@ -73,6 +73,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { defensePosee } from './defenseReactive.testkit';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -767,11 +768,11 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     const brute = mk('ennemis', 'brute', { pos: { x: 1, y: 0 }, weapons: [arme] });
     setBattle([hero, brute], [hero]);
     banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } }); // le siège MJ tient les dés de la brute
-    const res: AttackResult = {
-      hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 5, woundsLost: 3,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 30, netSL: 2, location: 'corps', damage: 5, woundsLost: 3,
       critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-      defenderDetail: { roll: 33, success: false, sl: -3 },
-    } as unknown as AttackResult;
+      defenderDetail: { roll: 33, success: false, sl: -3 } as never,
+    }, 'gardee');
     const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' } } });
     expect(suspendu, 'le site rend « suspendu » parce que la Maladresse est partie à la porte').toBe(MAIN_RENDUE);
     jouerLaMaladresse(banc.getState);
@@ -791,12 +792,12 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     setBattle([frappeur, rival], [frappeur]);
     // Test opposé raté des DEUX côtés sur un double (LDB 14 l.13) : l'attaquant ET le défenseur
     // ennemi bâclent le MÊME échange, chacun avec une arme Bâclé + Solide (donc un dé à la porte).
-    const res: AttackResult = {
-      hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3,
       critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-      attackerDetail: { roll: 33, success: false, sl: -2 },
-      defenderDetail: { roll: 44, success: false, sl: -3 },
-    } as unknown as AttackResult;
+      attackerDetail: { roll: 33, success: false, sl: -2 } as never,
+      defenderDetail: { roll: 44, success: false, sl: -3 } as never,
+    }, 'gardee');
     const sauvegardes = (label: string): number =>
       (banc.getState().battle?.log ?? []).filter((l) => l.entree.sorte === 'de' && l.entree.nom === label && !!l.entree.libelle?.startsWith('Sauvegarde Solide')).length;
 

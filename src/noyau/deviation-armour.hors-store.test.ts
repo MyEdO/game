@@ -20,6 +20,7 @@ import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,10 +70,10 @@ function setBattle(combatants: Combatant[]): BattleState {
 const critWeapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
 // `critLocation: 'corps'` FIGE la localisation re-tirée du Coup Critique (LDB 18 l.55, #80) sur la zone
 // armurée du fixture → la Déviation (#43.2) y sacrifie le PA de façon déterministe.
-const critRes = (): AttackResult => ({
-  hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
+const critRes = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
   critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'corps'));
 
 // Une pièce d'armure PORTÉE (héros) — `wornArmourPoints` la lit (equipped + kind:'armor' + pa + locs).
 const wornPiece = (pa: number): ItemInstance =>

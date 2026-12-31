@@ -10,6 +10,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 const SYMPTOME = 'nausee-du-banc';
 
@@ -35,11 +36,11 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     H.wounds = blessuresDeBase(20, 20, H);
     H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });
-    const esquiveRatee: AttackResult = {
-      hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 2, woundsLost: 2,
+    const esquiveRatee: AttackResult = naitreLaTouche({
+      attackerRoll: 40, netSL: 1, location: 'corps', damage: 2, woundsLost: 2,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { label: 'Esquive', mode: 'esquive', success: false, roll: 80, target: 30, sl: -5, difficulty: 'intermediaire', mods: [] } as never,
-    };
+    }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee, { suite: { passe: PASSE } });
     const sonnes = banc.getState().battle!.log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === 'sonne' ? [e.entree] : []));
     expect(sonnes).toEqual([{
@@ -62,11 +63,11 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     H.wounds = blessuresDeBase(20, 20, H);
     H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });
-    const esquiveRatee: AttackResult = {
-      hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 2, woundsLost: 2,
+    const esquiveRatee: AttackResult = naitreLaTouche({
+      attackerRoll: 40, netSL: 1, location: 'corps', damage: 2, woundsLost: 2,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { label: 'Esquive', mode: 'esquive', success: false, roll: 80, target: 30, sl: -5, difficulty: 'intermediaire', mods: [] } as never,
-    };
+    }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee, { suite: { passe: PASSE } });
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], esquiveRatee, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;

@@ -276,7 +276,7 @@ describe('lanceur ogre sans ingrédient (ADE II 13 l.13)', () => {
     const o = ogre();
     const depuis = banc.getState().journal.length;
     expect(perte(o, 'armure-aethyrique')).toBe(2);
-    const faim = traitALaCapacite(o.traits, 'castingHunger', banc.getState().catalogue);
+    const faim = traitALaCapacite(o, 'castingHunger', banc.getState().catalogue);
     expect(faim?.kind, 'le Trait porteur de la Faim').toBe('trait');
     expect(banc.getState().journal.slice(depuis).filter((e) => e.sorte === 'fait' && e.fait.genre === 'blessures'))
       .toMatchObject([{ sorte: 'fait', fait: { genre: 'blessures', cible: o.id, valeur: -2 }, source: { entite: faim } }]);

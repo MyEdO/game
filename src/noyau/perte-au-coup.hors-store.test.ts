@@ -20,16 +20,17 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 const FAROUCHE = {
   id: 'farouche-de-test', type: 'traits', label: 'Farouche', source: sourceDuCoeur('4e'),
   effects: [{ trigger: 'onWoundLoss', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'brise' } }] } } }],
 };
 const LAME = { uid: 'lame', id: 'lame', label: 'Lame', type: 'melee', damage: 0, qualities: [] } as unknown as Weapon;
-const coup = (woundsLost: number): AttackResult => ({
-  hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: woundsLost ? woundsLost + 5 : 1, woundsLost,
+const coup = (woundsLost: number): AttackResult => (naitreLaTouche({
+  attackerRoll: 21, netSL: 1, location: 'corps', damage: woundsLost ? woundsLost + 5 : 1, woundsLost,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'gardee'));
 
 describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   function duel() {

@@ -129,7 +129,7 @@ describe('champs du chapitre VDM 84-93 livrés avec les lecteurs', () => {
     expect(mod('taverne-d-uli')).toMatchObject({ dr: 1, drMax: 3 });
     expect(mod('taverne-d-uli')?.maison).toBeTruthy();
     for (const id of ['faille-du-warp', 'portail-magique']) {
-      expect(mod(id)).toMatchObject({ dr: 1, drMax: 5, drDie: { faces: 10, divide: 2, perRound: true } });
+      expect(mod(id)).toMatchObject({ dr: 1, drMax: 5, drDie: { faces: 10, divide: 2 } });
     }
     expect(findArcanePhenomenonById('grand-vortex')?.saturation?.levelsPerYear).toBe(-1);
     expect(findSaturationLevelById('corrompue')?.corrupts).toBe(true);

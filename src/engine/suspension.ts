@@ -20,6 +20,7 @@ import type { Duration } from './duration';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
 import type { CodexTarget } from './ruleRefs';
+import type { TraitList, TraitsDesignes } from './statEntry';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
 export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefined): boolean {
@@ -45,7 +46,7 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
 
 /** Le Trait `traitId` de `c` est-il suspendu, par un passif qu'un autre porteur lui projette ou par un de ses effets (op
  *  `traitSuspendu`), ou par une suspension de la source (`sourceSuspended`) ? TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
-export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
+export function traitSuspendu(c: PorteurDePassifsPoses, traitId: string): boolean {
   return sourceSuspended(c, { category: 'traits', id: traitId }) || passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
 
@@ -151,6 +152,18 @@ export function leverLaSuspension(c: Combatant, effectId: string): void {
 }
 
 type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes']?: Readonly<Combatant[K]> };
+
+/** Qui porte des Traits, et ce qui peut les suspendre ; un profil sans vie n'a que `traits`. */
+export type PorteurDeTraits = PorteurDePassifsPoses & { readonly traits?: Readonly<TraitList> };
+/** `PorteurDeTraits` dont les Traits ne se lisent que par leur désignation. */
+export type PorteurDeTraitsDesignes = PorteurDePassifsPoses & { readonly traits?: TraitsDesignes };
+
+/** Les Traits de `porteur` qui agissent : les siens, hors ceux que tait une suspension (`traitSuspendu`). Porte unique des
+ *  capacités d'un Trait (`traitCapability` et ses pairs). HEPG 47 l.99 ; TNP 23 l.25 */
+export function traitsAgissants<T extends { readonly id: string }>(porteur: PorteurDePassifsPoses & { readonly traits?: readonly T[] } | undefined): readonly T[] {
+  const traits = porteur?.traits ?? [];
+  return porteur && traits.some((t) => traitSuspendu(porteur, t.id)) ? traits.filter((t) => !traitSuspendu(porteur, t.id)) : traits;
+}
 
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */

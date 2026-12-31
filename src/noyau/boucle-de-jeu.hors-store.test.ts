@@ -35,6 +35,7 @@ import { defensePosee } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee } from './attaque.testkit';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 poserLeBancDeJeu();
 
@@ -114,14 +115,13 @@ describe('Scène, Coup Critique et Test au banc', () => {
     };
     banc.setState({ battle, mode: 'battle' });
     const weapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
-    const res: AttackResult = {
-      hit: true, attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
       // LDB 18 l.53-55 : un Coup Critique RE-TIRE la localisation (#80) ; on la PINNE à corps (le seul
       // emplacement blindé du héros) pour un test déterministe — la Déviation (LDB 63 l.30-32) sacrifie 1 PA
       // « à la localisation » du Critique, donc à corps. Sans pin, le re-tirage tomberait sur un emplacement nu.
-      critLocation: 'corps',
       critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    };
+    }, 'corps');
     const suspended = applyAttackResult(banc.getState, banc.setState, enemy, hero, weapon, res, { suite: { passe: PASSE } });
     return { enemy, hero, weapon, res, suspended };
   }
@@ -201,14 +201,14 @@ describe('Scène, Coup Critique et Test au banc', () => {
   }
 
   it('Attaque (jet = étape 0) : une touche simple clôt la séquence (jet seul → resume)', () => {
-    mkAttackSeq({ hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
+    mkAttackSeq(naitreLaTouche({ attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'));
     banc.getState().jetValider('cascade');
     expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull(); // aucune conséquence empilée → séquence finalisée
   });
 
   it('Attaque (jet = étape 0) : un Coup Critique s’empile DANS la même séquence (pas de 2ᵉ fenêtre)', () => {
-    mkAttackSeq({ hit: true, attackerRoll: 24, netSL: 4, location: 'corps', critLocation: 'corps', damage: 9, woundsLost: 4, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
+    mkAttackSeq(naitreLaTouche({ attackerRoll: 24, netSL: 4, location: 'corps', damage: 9, woundsLost: 4, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'corps'));
     banc.getState().jetValider('cascade');
     const seq = banc.getState().pendingCascade;
     expect(seq?.purpose).toBe('combat');

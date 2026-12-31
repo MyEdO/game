@@ -87,11 +87,11 @@ describe('Dressé (Guerre) — passive +10 CC (charMod, LDB 85 l.110) quand la d
 describe('Dressé (Dompté) — ignore le Trait Bestial (suppression générique, LDB 85 l.106)', () => {
   it('Bestial + Dompté → capacité `bestial` false (capacité supprimée)', () => {
     const c = mk({ traits: [{ id: 'bestial' }, { id: 'dresse-dompte' }] as never });
-    expect(traitCapability(c.traits, 'bestial')).toBe(false);
+    expect(traitCapability(c, 'bestial')).toBe(false);
   });
   it('Bestial seul → capacité `bestial` true (la suppression vient de Dompté)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
-    expect(traitCapability(c.traits, 'bestial')).toBe(true);
+    expect(traitCapability(c, 'bestial')).toBe(true);
   });
 });
 

@@ -51,6 +51,7 @@ import { defensePosee } from '../defenseReactive.testkit';
 import type { DefenseDue } from '../pendings/defense';
 import { attaqueEnCours } from './attaqueEnCours';
 import { attaquePosee } from '../attaque.testkit';
+import { naitreLaTouche } from '../../engine/combat';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -81,10 +82,10 @@ function setBattle(combatants: Combatant[]): void {
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as unknown as Weapon;
 /** La Parade manquée, jouée au jet, du défenseur que la machine tient. LDB 14 l.13 */
 const PARADE_MANQUEE = { defenderRoll: 35, defenderDetail: { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' } } as Partial<AttackResult>;
-const touche = (): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
+const touche = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
   critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'gardee'));
 
 /** Aura de Dôme portée par `gardien`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>

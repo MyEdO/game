@@ -93,6 +93,7 @@ import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
 import { castAfterCrit } from '../../engine/magic';
 import { contreSortAttendu, pousserLeContreSort } from './contreSort';
+import { pousserLaTempete, surincantationDueALaTempete } from './tempeteDuSort';
 import { ancreDuLanceur, deDuSortDu, pousserLEpreuve, pousserLeDeDuSort } from './lancer';
 import { zoneNonPosee } from '../targetingHolder';
 import { aiDriven } from '../netOwnership';
@@ -567,7 +568,7 @@ export function validationsDuCombat(get: Get, set: Set) {
 
 /** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
  *  `passerDevant`) : le Contre-sort (LDB 46 l.159), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
- *  aboutit (VDM 33 l.72 ; HEPG 42 l.163). La zone à poser attend ensuite la carte, et le Sort part. */
+ *  aboutit (VDM 33 l.72 ; HEPG 42 l.163), puis ce dont une Tempête le gonfle (VDM 85 l.103). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
   const { catalogue: cat } = get();
@@ -579,7 +580,8 @@ function cloreLIncantation(get: Get, set: Set): void {
   const option = aboutit ? epreuveDue(pc, lanceur, cat) : undefined;
   const du = candidats.length ? () => pousserLeContreSort(get, set, candidats)
     : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
-      : aboutit && deDuSortDu(joue, lanceur, cat) ? () => pousserLeDeDuSort(set, lanceur, joue, cat) : null;
+      : aboutit && deDuSortDu(joue, lanceur, cat) ? () => pousserLeDeDuSort(set, lanceur, joue, cat) :
+        aboutit && surincantationDueALaTempete(get(), pc, lanceur, joue) ? () => pousserLaTempete(get, set, lanceur, joue) : null;
   if (du) {
     reglerLIncantation(set, { counterspellRouted: true });
     if (!passerDevant(get, set, du)) cloreLIncantation(get, set);

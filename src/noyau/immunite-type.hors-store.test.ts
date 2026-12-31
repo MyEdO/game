@@ -222,7 +222,7 @@ describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17
     const { H } = setup();
     applyCast(banc.getState, banc.setState, PASSE, H, [H], livre(entreeDe('spells', 'force-du-givre', catalogueDuBanc())), lance, false);
     draineCascade(banc.getState);
-    expect(immunityTypes(vivant(H.id).traits, catalogueDuBanc())).toEqual(['froid']);
+    expect(immunityTypes(vivant(H.id), catalogueDuBanc())).toEqual(['froid']);
   });
 
   it('le Souffle (Froid) porte le Type que cette Immunité ignore', () => {
@@ -454,7 +454,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 
   it('les trois carcasses portent les trois Immunités', () => {
     for (const quoi of ['carcasse-de-vache', 'carcasse-de-mouton', 'carcasse-de-porc'])
-      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi).traits, jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
+      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi), jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
   });
 });
 

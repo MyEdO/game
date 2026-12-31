@@ -51,12 +51,12 @@ describe('pathing — Grimpant (traverse)', () => {
 
   it('climbTraverseFor : undefined sans capability (byte-identique à l’ancien MoveEnv)', () => {
     expect(climbTraverseFor(undefined)).toBeUndefined();
-    expect(climbTraverseFor([])).toBeUndefined();
-    expect(climbTraverseFor([{ id: 'vol' }])).toBeUndefined();
+    expect(climbTraverseFor({ traits: [] })).toBeUndefined();
+    expect(climbTraverseFor({ traits: [{ id: 'vol' }] })).toBeUndefined();
   });
 
   it('climbTraverseFor : Grimpant → { climb: true, climbFullSpeed: true }', () => {
-    expect(climbTraverseFor([{ id: 'grimpant' }])).toEqual({ climb: true, climbFullSpeed: true });
+    expect(climbTraverseFor({ traits: [{ id: 'grimpant' }] })).toEqual({ climb: true, climbFullSpeed: true });
   });
 
   it('non-régression : scène sans mur climb, reachable/pathTo inchangés avec ou sans traverse', () => {

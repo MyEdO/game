@@ -26,6 +26,7 @@ import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
 import { attaqueOrpheline } from './etapeDAttaque';
 import { incantationOrpheline } from './etapeDIncantation';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,7 +38,7 @@ const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number 
     weapons: [epee], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 /** Une touche d'un plus grand : elle ouvre le balayage (LDB 85 l.362). */
-const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 } as unknown as AttackResult);
+const touche = (): AttackResult => (naitreLaTouche({ cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 }, 'gardee'));
 
 /** Héros Énorme à Assaut féroce (LDB 10 l.72) au contact de trois ennemis ; `gmSeat` : le siège qui tient les ennemis. */
 function monte(gmSeat: number | undefined): Combatant {

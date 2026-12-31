@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { apresDeviations, compteDuCoup, finishMelee, rangedDefenseModes, type AttackResult, type DefenseMode } from './combat';
+import { apresDeviations, compteDuCoup, finishMelee, rangedDefenseModes, type AttackResult, type DefenseMode, naitreLaTouche } from './combat';
 import { woundsFromHit } from './woundsCalc';
 import { bouclierPorte, bouclierUtilisable } from './items/lots';
 import { equipConflicts, recomputeLoadout } from './items/armesDuPorteur';
@@ -25,6 +25,7 @@ import { compareEquip } from './equipCompare';
 import { cibleDuTest, evaluateTest } from './tests';
 import type { Combatant, HitLocation, Weapon } from './types';
 import { bouclierDeFixture, qualiteDeFixture, HAST_FX, QUALITE_SANGLE_FX, SHIELD_FX } from './bouclierDuCrb.testkit';
+import { TOUCHE_DE_TEST } from './journal.testkit';
 
 const LDB = { book: 'livre-de-base', page: 298 } as const;
 const CRB = { book: 'core-rulebook-5e', page: 306 } as const;
@@ -254,7 +255,7 @@ describe('les PA d’opposition comptent aussi au surcroît des Déviations (LDB
     const cible = combattantDeTest({ id: 'c', label: 'c', items: [{ uid: 'p1', label: 'Pièce', kind: 'armor', equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 } as never] });
     recomputeLoadout(cible);
     const woundsLost = woundsFromHit(EPEE, cible, 'corps', 7, 3, 1, undefined);
-    const res: AttackResult = { hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 7, woundsLost, critical: false, advantageTo: 'attaquant', defenderDefeated: false, paExterne: [{ montant: 3 }] } as AttackResult;
+    const res: AttackResult = naitreLaTouche({ attackerRoll: 21, netSL: 1, location: 'corps', damage: 7, woundsLost, critical: false, advantageTo: 'attaquant', defenderDefeated: false, paExterne: [{ montant: 3 }], issue: TOUCHE_DE_TEST }, 'gardee');
     const attendu = woundsFromHit(EPEE, apresDeviations(cible, 'corps', 2), 'corps', 7, 3, 1, undefined);
     expect(compteDuCoup(res, EPEE, attaquant, cible, 2).compte.blessures).toBe(attendu);
   });

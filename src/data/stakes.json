@@ -4586,6 +4586,40 @@
     }
   },
   {
+    "id": "de-du-lieu",
+    "type": "stakes",
+    "label": "Magie du lieu",
+    "cascade": "combat",
+    "template": "Le dé, divisé par deux et arrondi au supérieur, donne le bonus en DR des Tests d’Incantation lancés ici ce Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 198,
+      "note": "VDM 87 l.63, l.69"
+    }
+  },
+  {
+    "id": "surincantation-de-la-tempete",
+    "type": "stakes",
+    "label": "Surincantation de la Tempête",
+    "cascade": "combat",
+    "template": "La Tempête gonfle le Sort lancé : un axe de Surincantation tiré au hasard reçoit 2d10 DR.",
+    "form": "descripteur",
+    "rule": {
+      "id": "surincantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 192,
+      "note": "VDM 85 l.103"
+    }
+  },
+  {
     "id": "incantation-imparfaite-table",
     "type": "stakes",
     "label": "Incantation Imparfaite",

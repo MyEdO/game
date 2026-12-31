@@ -89,7 +89,7 @@ export function fuiteImposee(ia: Moyens): DecisionDeLIA | null {
 export function repliDuBlesse(ia: Moyens): DecisionDeLIA | null {
   const { enemy, cat } = ia;
   if (ia.frenzied || engage(ia)) return null;
-  const seuil = !ia.bestial ? ia.retreatBelow : isTerritorial(enemy.traits, cat) ? undefined : 1 / 2;
+  const seuil = !ia.bestial ? ia.retreatBelow : isTerritorial(enemy, cat) ? undefined : 1 / 2;
   if (seuil == null || enemy.wounds.current >= enemy.wounds.max * seuil) return null;
   const aRetirer = !ia.input.sansAction && enemy.conditions.some((e) => entreeDe('etats', e.id, cat)?.recover && pionsQuiBlessent(enemy, e.id, cat) > 0 && !raisonVerrouEtat(e, enemy, cat));
   if (aRetirer || (!ia.bestial && bouclierDuBinome(ia.input.scene, [enemy, ...ia.squad], enemy, cat))) return null;

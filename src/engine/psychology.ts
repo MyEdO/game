@@ -55,8 +55,7 @@ import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import {
-  effetsAgissants,
-  traitSuspendu,
+  effetsAgissants, traitsAgissants,
 } from './suspension';
 
 export { PSY } from './psych/registry';
@@ -277,10 +276,11 @@ function psyInspiree(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategor
     const agressif = agressifEnvers(foe, self), coque = isVehicle(foe);
     const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
-    const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
+    const agissants = traitsAgissants(foe);
+    const inspire = agissants.length < (foe.traits?.length ?? 0) ? parsePsychTraits([...agissants], cat) : foe;
     if (inspire.causesTerreur && (agressif || !coque)) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
     const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passifsSubis(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && effraie(op, self, cat) ? op.indice : 0))) // ZI 49 l.71 ; VDM 69 l.37
-      + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
+      + agissants.reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
@@ -336,7 +336,7 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
     if (d?.immuneToFromTarget?.includes(channel) && p.cible && vise(p.cible, s, 'appartenance', self, cat)) return true;
   }
   // CRB 115 l.19 ; CRB 021 l.258
-  if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
+  if (elanDe(self) > 0 && immunitesPsyAvecElan(self, cat).includes(channel)) return true;
   // ADE II 21 l.482 ; CRB 021 l.258 ; ZI 49 l.53
   if (passifsSubis(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psychTypes.includes(channel) && specVise(m.spec, s, self, cat) && specVise(m.op.groupe?.id, s, self, cat))) return !changeeEn(self, s, channel, cat);
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
@@ -636,7 +636,7 @@ export function psychologiesIgnorees(c: Combatant): readonly string[] {
  *  sous un effet de suppression des Traits psy. LDB 21 l.31 ; LDB 10 l.504 ; LDB 43 l.70 */
 export function isFrenzyCapable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (psySuspendue(c) || psychologiesIgnorees(c).includes(PSY.frenesie)) return false;
-  return traitCapability(traitsPortes(c, cat), 'frenzyCapable', cat)
+  return traitCapability({ traits: traitsPortes(c, cat) }, 'frenzyCapable', cat)
     || effectivePsychTraits(c, cat).some((p) => p.type === PSY.frenesie);
 }
 

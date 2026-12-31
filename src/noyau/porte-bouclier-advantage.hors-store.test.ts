@@ -13,6 +13,7 @@ import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,11 +50,11 @@ function setup(defenderTalents: { talentId: string; times: number }[]): { attack
 }
 
 /** Attaque où le DÉFENSEUR PERD (advantageTo 'attaquant'), a paré au Bouclier, encaisse une Blessure. */
-const loseWithShield: AttackResult = {
-  hit: true, attackerRoll: 20, defenderRoll: 75, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
+const loseWithShield: AttackResult = naitreLaTouche({
+  attackerRoll: 20, defenderRoll: 75, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, parryWeapon: SHIELD,
   defenderDetail: { target: 50, roll: 75, dr: -2 } as never,
-};
+}, 'gardee');
 const adv = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.advantage;
 
 describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.968)', () => {

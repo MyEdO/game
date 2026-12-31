@@ -13,6 +13,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque } from './attaque.testkit';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -100,8 +101,8 @@ describe('jetImposerLeResultat — choisir la valeur du dé d’un succès forc�
       battle: { combatants: [C({ id: 'A', resilience: 2 }), C({ id: 'B', camp: 'ennemis' })], log: [] } as never,
       ...attaquePosee({
         attackerId: 'A', targetId: 'B', location: null,
-        result: { hit: true, attackerRoll: 22, netSL: 2, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 22, success: true, sl: 2 } } as never,
-      }),
+        result: naitreLaTouche({ attackerRoll: 22, netSL: 2, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 22, success: true, sl: 2 } as never }, 'gardee'),
+      } as never),
     });
     banc.getState().jetImposerLeResultat('cascade', 44, idDeLAttaque(banc.getState()));
     const res = attaqueEnCours(banc.getState())!.result!;

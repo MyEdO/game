@@ -29,7 +29,7 @@ import { elanDe, poserLElan } from '../engine/elan';
 import { effectiveArmourAt } from '../engine/characteristics';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, coupDeTest } from '../engine/journal.testkit';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { effetActif, loseWounds, reconcilierLesBlessures } from '../engine/conditions';
 import { EFFET_BATTU, applyActiveEffect } from '../engine/effetsActifs';
@@ -68,8 +68,8 @@ describe('La touche sans Dégâts au cœur 5e', () => {
   const offre = (c: Combatant, actionId: string) => offres(c).find((o) => o.actionId === actionId);
   const jet = (success: boolean, roll: number): RollBreakdown => ({ roll, success: verdictFixe(success), sl: drFixe(success ? 1 : -1) }) as RollBreakdown;
   /** Une Melee Attack qui touche (Test opposé gagné, ou sans opposition) ou qui manque : 1 Blessure si elle touche. */
-  const coup = (touche: boolean, oppose = true): AttackResult => ({
-    hit: touche, attackerRoll: 21, ...(oppose ? { defenderRoll: 87, defenderDetail: jet(false, 87) } : {}), netSL: touche ? 1 : -1, location: 'corps',
+  const coup = (touche: boolean, oppose = true): AttackResult => coupDeTest(touche, {
+    attackerRoll: 21, ...(oppose ? { defenderRoll: 87, defenderDetail: jet(false, 87) } : {}), netSL: touche ? 1 : -1, location: 'corps',
     damage: touche ? 9 : 0, woundsLost: touche ? 1 : 0, critical: false, advantageTo: touche ? 'attaquant' : 'defenseur', defenderDefeated: false,
     issue: issueDuCoupDeTest(touche), attackerDetail: jet(touche, 21),
   });

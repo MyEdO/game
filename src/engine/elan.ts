@@ -190,7 +190,7 @@ export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogu
 /** `porteur` peut-il gagner de l'élan : ni privé de tout gain par une dépense (`Combatant.sansGainDElan`) ou un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
  *  fiche (`undefined`) le peut. AA 67 l.42 ; AA 84 l.35, l.37 ; LDB 10 l.362 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 57 l.197 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return !porteur || (!porteur.sansGainDElan && !priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
+  return !porteur || (!porteur.sansGainDElan && !priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur, 'pasDeGainDElan', cat)
     && !afflictionsDe(porteur, cat).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
 }
 

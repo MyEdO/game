@@ -10,7 +10,7 @@ import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { battleAreaTargets } from './combat/critique';
 import { draineEtapes } from './cascade.testkit';
 import type { AttackResult } from '../engine/combat';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { rollTest } from '../engine/tests';
@@ -291,7 +291,7 @@ describe('resolveWeaponArea — cible NAVIRE → équipage exposé (Éclats-like
 // ── Non-régression : munition simple → aucune cible secondaire ─────────────────────────────────────────────
 describe('l’aire d’un tir qui abat sa cible (LDB 62 l.252 ; AA 49 l.17)', () => {
   const touche = (o: Partial<AttackResult> = {}): AttackResult =>
-    ({ hit: true, attackerRoll: 31, netSL: 1, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...o });
+    coupDeTest(true, { attackerRoll: 31, netSL: 1, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...o });
   /** Le tireur, sa cible à une Blessure de la fin, un voisin à une case d'elle et un combattant hors de l'aire. */
   function devantLaCible() {
     const [atk, cible, voisin, loin] = [shooter(), foe('cible', 10, 0, 1), foe('voisin', 11, 0), foe('loin', 20, 0)];

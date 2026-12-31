@@ -18,6 +18,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,10 +54,10 @@ function heroAt(x: number, y: number): Combatant {
   });
 }
 
-const hitResult: AttackResult = {
-  hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
+const hitResult: AttackResult = naitreLaTouche({
+  attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.331-333)', () => {
   it('(a) un ennemi fraîchement spawné avec une arme à Recharge démarre CHARGÉ (peut tirer au tour 1, pas de softlock)', () => {

@@ -57,7 +57,7 @@ const sautAuMouvement = (cat: Catalogue) => entreeDe('regles', 'saut', cat)?.sau
 /** Le Mouvement dont `c` saute : doublé par Bond quand la fiche `saut` mesure la distance au Mouvement.
  *  LDB 15 l.76 ; LDB 85 l.63 ; CRB 032 l.39 ; CRB 115 l.37 */
 export const mouvementDeSaut = (c: Combatant, cat: Catalogue): number =>
-  effectiveMovement(c, cat) * (sautAuMouvement(cat) && hasLeap(c.traits, cat) ? 2 : 1);
+  effectiveMovement(c, cat) * (sautAuMouvement(cat) && hasLeap(c, cat) ? 2 : 1);
 
 /** Les portées de saut d'un corps de Mouvement `movement`, en cases, en portée stricte à l'échelle `echelle` :
  *  `libre` sans Test, `reussi` à la réussite du Test, `max` au DR le plus haut. LDB 15 l.76 ; CRB 032 l.39 */

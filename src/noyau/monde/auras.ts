@@ -20,7 +20,7 @@ import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { passifsDeLaFiche, resolveQualities, sourceDeLaQualite, type ResolvedQuality } from '../../engine/qualities/dispatch';
 import { campOf } from '../../engine/relations';
-import { effetsAgissants, memeSource, traitSuspendu } from '../../engine/suspension';
+import { effetsAgissants, memeSource } from '../../engine/suspension';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { opsDuPorteur, passiveMods } from '../../engine/trauma';
@@ -68,7 +68,7 @@ const subitUnEtat = (c: Combatant, cat: Catalogue): boolean =>
 export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
   const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, rangeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
   const auras = [
-    ...traitAuras(c.traits?.filter((t) => !traitSuspendu(c, t.id)), cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
+    ...traitAuras(c, cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
     ...effectiveTalents(c, cat).flatMap(({ talentId, times }) => {
       const aura = entreeDe('talents', talentId, cat)?.aura;
       return aura ? [de({ ...aura, passive: aura.passive.map((op) => auNiveau(op, times ?? 1)) }, { category: 'talents', id: talentId })] : [];

@@ -13,6 +13,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,10 +36,10 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     const { hero, enemy } = battle();
     enemy.important = true; // LDB 18 l.44 : hors Mort subite
     banc.setState({ pendingCascade: null });
-    const res: AttackResult = {
-      hit: true, attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 3, location: 'corps', critLocation: 'corps', issue: TOUCHE_DE_TEST,
-    } as AttackResult;
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',
+      defenderDefeated: false, woundsLost: 3, location: 'corps', issue: TOUCHE_DE_TEST,
+    }, 'corps');
     applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], res, { suite: { passe: PASSE } });
     // La Blessure critique se tire d'abord (étape unique, #1426) — aucun siège ne tenant l'ennemi, le
     // socle l'a résolue d'office : on la franchit, et la RÉVÉLATION riche s'appende derrière.
@@ -106,10 +107,10 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     const { hero, enemy } = battle();
     const heroNow = () => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
     hero.armour.corps = 3; // PA au corps → la déviation est possible
-    const res = {
-      hit: true, attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 3, location: 'corps', critLocation: 'corps', issue: TOUCHE_DE_TEST,
-    } as AttackResult;
+    const res = naitreLaTouche({
+      attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',
+      defenderDefeated: false, woundsLost: 3, location: 'corps', issue: TOUCHE_DE_TEST,
+    }, 'corps');
 
     // (1) Le Critique sur le héros armé SUSPEND, en posant une ÉTAPE DE CHOIX (Critique pré-tiré + options).
     banc.setState({ pendingCascade: null });

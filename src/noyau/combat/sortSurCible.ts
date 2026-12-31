@@ -112,7 +112,7 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
       sortie.push(entreeDeConsequencePerdue({ entite: { kind: 'sort', id: sort.id } }, 'cible'));
       return 0;
     }
-    if (immuniseAuSort(cible.traits, { famille: sort.famille, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
+    if (immuniseAuSort(cible, { famille: sort.famille, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
       sortie.push(entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: sort.id }));
       return 0;
     }

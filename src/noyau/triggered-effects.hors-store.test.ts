@@ -676,6 +676,7 @@ import { lesDesA } from './battleRng.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
@@ -696,7 +697,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 53
     seedBattleRng(1);
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H); // H se défend
-    const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 98, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
+    const res: AttackResult = naitreLaTouche({ attackerRoll: 20, defenderRoll: 98, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res, { suite: { passe: PASSE } });
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });

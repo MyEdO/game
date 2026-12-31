@@ -5,7 +5,6 @@ import { testScene } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { loseWounds, poserLEtat } from '../engine/conditions';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -22,6 +21,8 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -62,10 +63,10 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 67 l.41-44)', (coe
     [cavalier, monture, ennemi] = banc.getState().battle!.combatants;
     if (enSelle) mountUp(cavalier, monture, [], cat);
   }
-  const subit = (cible: Combatant) => applyAttackResult(banc.getState, banc.setState, ennemi, cible, EPEE, {
-    hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 2, damage: 2 + bonus(effectiveChar(cible, 'endurance', cat)), location: 'corps',
-    issue: { genre: 'touche' }, attackerDetail: { roll: 21, target: 50, success: true, sl: 2 },
-  } as unknown as AttackResult, { suite: { passe: PASSE } });
+  const subit = (cible: Combatant) => applyAttackResult(banc.getState, banc.setState, ennemi, cible, EPEE, naitreLaTouche({
+    attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 2, damage: 2 + bonus(effectiveChar(cible, 'endurance', cat)), location: 'corps',
+    issue: TOUCHE_DE_TEST, attackerDetail: { roll: 21, target: 50, success: true, sl: 2 } as never,
+  }, 'gardee'), { suite: { passe: PASSE } });
 
   beforeEach(() => {
     cat = catalogue();

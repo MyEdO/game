@@ -25,6 +25,7 @@ import type { Combatant, Main, Weapon } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,10 +33,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** PA sans matière connue, distincts par Localisation : la perte dit où les PA ont été lus. */
 const PA_DE_L_ATTAQUANT = { tete: 2, brasG: 1, brasD: 0, corps: 4, jambeG: 4, jambeD: 4 };
 const REUSSITE: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
-const TOUCHE: AttackResult = {
-  hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1,
+const TOUCHE: AttackResult = naitreLaTouche({
+  attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 /** Sort de fixture : la riposte de Malebouclier (LRCC 23 l.245), pour BFM Rounds. */
 const SORT_DE_FIXTURE = {

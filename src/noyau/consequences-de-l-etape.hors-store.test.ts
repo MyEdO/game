@@ -30,6 +30,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/combat';
 
 
 let banc: Banc;
@@ -70,7 +71,7 @@ function validee(id: string): CascadeStep | undefined {
 /** « Gourdin » d'Ulrich l'ennemi, sur Hilda, héroïne à 3 PB et 3 PA au Corps : un dépassement de 5 (LDB 18 l.17). */
 const gourdin: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
 const depassement = (): AttackResult =>
-  ({ hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
+  (naitreLaTouche({ attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'));
 
 /** La ligne de la table de `lieu` sans dé ni mort qui retire le plus de PB. */
 const ligneSansDe = (lieu: HitLocation, mod: number) => critTableRows('ldb', critTableKeyFor(lieu))
