@@ -6,7 +6,7 @@ import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { combatAdvanceBlocked } from './combatGate';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

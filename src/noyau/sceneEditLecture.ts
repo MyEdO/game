@@ -25,12 +25,10 @@ import {
   porteAuteur,
 } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { empriseSchema, pontonLibreSchema } from '../data/schemas/grammaire/bati';
 import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN, TRACES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import { sceneEntitySchema, sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { faceDAreteSchema } from '../data/schemas/grammaire/arete';
-import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { type PoseDeCarte, type TraceDeCarte, type ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
@@ -63,7 +61,6 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { champsDeclares, formeAuPoint, type ChoixDuContexte } from './codex/editFields';
 import { valeurNeuveDe } from './valeursNeuves';
 import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
-import { walkFlow } from '../engine/flowCore';
 import { isDoorEdgeStructure, isWallEdgeStructure } from '../engine/structures';
 import type { Combatant, StructureData } from '../engine/types';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
@@ -185,19 +182,6 @@ export type Sel =
   // Arête de mur (cloison/porte) désignée par sa forme CANONIQUE (case + N|E + couche) — éditable dans
   // l'inspecteur (type, structure destructible). Posée par l'outil murs, sélectionnée à l'outil ↖.
   | { type: 'wall'; x: number; y: number; side: WallSide; z: number };
-
-/** Combien d'EFFETS un Flow authoré porte-t-il, à TOUTE profondeur — les feuilles `effet` nichées sous
- *  un `si`, un `test` ou un `choix` comptent autant que celles de premier niveau. C'est le nombre que
- *  l'atelier annonce (pastille du dock, bouton « Effets (N) » de l'inspecteur) : un trigger dont tout
- *  l'effet vit dans une branche est un trigger qui AGIT. Distinct de `flowEffects` (moteur), qui
- *  n'énumère que le premier niveau parce que ses index CLÉENT les interactions d'entité. */
-export function flowEffectCount(flow: Flow): number {
-  let n = 0;
-  walkFlow(flow, (node) => {
-    if (node.kind === 'effet') n++;
-  });
-  return n;
-}
 
 /** Rectangle englobant l'aire d'une zone d'effet (disque → sa boîte). */
 export function effectZoneRect(area: ZoneArea): RectDeCases {
@@ -509,7 +493,7 @@ type DonneeDesRegistres = { [R in RegistreCreable]: NarratifBlock[R][number] };
 
 /** La donnée du porteur de chaque sorte de formulaire tiré du schéma : une entrée de chaque registre créable du narratif
  *  (`DonneeDesRegistres`), un écart et le narratif compris. */
-export interface DonneeDuPorteur extends DonneeDesRegistres { zone: SceneEffectZone; declencheur: Trigger; entite: SceneEntity; dialogue: Dialogue; rencontre: EncounterDef; scene: Scene; lieu: MapPlace; route: MapRoute; pose: PoseDeCarte; etendue: ZoneDeCarte; trace: TraceDeCarte; region: Region; carte: WorldMap; projet: ReglagesDuProjet; ecart: EcartDeFiche; narratif: NarratifBlock }
+export interface DonneeDuPorteur extends DonneeDesRegistres { zone: SceneEffectZone; declencheur: Trigger; entite: SceneEntity; dialogue: Dialogue; rencontre: EncounterDef; scene: Scene; lieu: MapPlace; route: MapRoute; pose: PoseDeCarte; etendue: ZoneDeCarte; trace: TraceDeCarte; region: Region; carte: WorldMap; ecart: EcartDeFiche; narratif: NarratifBlock }
 
 /** La sorte d'un porteur de formulaire tiré du schéma. */
 export type SorteDePorteur = keyof DonneeDuPorteur;
@@ -522,11 +506,8 @@ export interface CadreDuPorteur { scene: Scene; projet: Pick<ProjectDoc, 'scenes
 /** Le projet édité : le document que tient un cran de l'historique de l'éditeur. */
 export type ProjetDEdition = Omit<ProjectDoc, 'schema'>;
 
-/** Les réglages que porte le projet édité sous son identifiant. */
-export type ReglagesDuProjet = Pick<ProjetDEdition, 'id' | 'activeAxes'>;
-
 /** Le type de chaque document du projet édité où vit un porteur. */
-interface TypesDesDocuments { scene: Scene; carte: NonNullable<ProjectDoc['worldMap']>; narratif: ProjectDoc['narratif']; projet: ReglagesDuProjet }
+interface TypesDesDocuments { scene: Scene; carte: NonNullable<ProjectDoc['worldMap']>; narratif: ProjectDoc['narratif'] }
 
 /** La sorte d'un document du projet édité. */
 export type SorteDeDocument = keyof TypesDesDocuments;
@@ -543,8 +524,7 @@ export interface DocumentDuProjet<T> {
 }
 
 /** Les documents du projet édité : la scène montrée, sous son identifiant, la carte du monde et le narratif, chacun seul
- *  de sa sorte au projet, sous elle, et ses réglages (`ReglagesDuProjet`), sous `projet`, lus et écrits au projet, sous
- *  son schéma. La carte absente du projet en reçoit une vide (`emptyWorldMap`), sous un identifiant
+ *  de sa sorte au projet, sous elle. La carte absente du projet en reçoit une vide (`emptyWorldMap`), sous un identifiant
  *  qu'aucune de ses scènes ne porte : la validation range ses avertissements sous lui (`Warning.sceneId`). #3606 */
 export const DOCUMENTS: { readonly [K in SorteDeDocument]: DocumentDuProjet<TypesDesDocuments[K]> } = {
   scene: {
@@ -561,12 +541,6 @@ export const DOCUMENTS: { readonly [K in SorteDeDocument]: DocumentDuProjet<Type
     neuf: (projet, cat) => emptyWorldMap(nextEntityId('carte', projet.scenes.map((sc) => sc.id)), cat),
   },
   narratif: { id: () => 'narratif', lire: (projet) => projet.narratif, ecrire: (projet, _sceneId, narratif) => ({ ...projet, narratif }), schema: narratifSchema },
-  projet: {
-    id: () => 'projet',
-    lire: ({ id, activeAxes }) => ({ id, ...(activeAxes !== undefined ? { activeAxes } : {}) }),
-    ecrire: ({ activeAxes: _axes, ...projet }, _sceneId, { activeAxes }) => ({ ...projet, ...(activeAxes !== undefined ? { activeAxes } : {}) }),
-    schema: projetSchema,
-  },
 };
 
 /** La clé du type `T` dont la collection, présente ou non, a pour élément exactement `D`. */

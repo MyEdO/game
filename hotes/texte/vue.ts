@@ -99,7 +99,7 @@ import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
- *  de lignes au plus, donc ses caractères au plus (`caracteresAuPlus`) ;
+ *  de lignes au plus, donc ses caractères au plus ;
  *  chaque liste de la vue a son nombre d'éléments au plus, le reste se dit « +N ». */
 export const BORNES = {
   largeur: 160,
@@ -123,9 +123,6 @@ export const BORNES = {
 } as const;
 
 export type Commande = keyof typeof BORNES.lignes;
-
-/** Les caractères au plus d'une sortie texte : ses lignes au plus, chacune à la largeur, avec sa fin de ligne. */
-export const caracteresAuPlus = (commande: Commande): number => BORNES.lignes[commande] * (BORNES.largeur + 1);
 
 /** Une sortie texte bornée : un saut de ligne interne coupe une ligne en deux, chaque ligne est coupée au mot à la largeur
  *  (`coupeAuMot`), et au-delà du nombre de lignes de la commande, la dernière dit combien il en manque. */
@@ -287,7 +284,6 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
     ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : []),
   ];
 }
-
 
 /** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; le bien entré ou sorti. */
 function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {

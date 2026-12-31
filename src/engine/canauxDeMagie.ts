@@ -319,13 +319,13 @@ export function diviniteDeLaPriere(c: Combatant, spellId: string | undefined, ca
   return sortsOuverts(c, cat).find((o) => o.spell === spellId && o.dieu)?.dieu ?? priestCult(c, cat);
 }
 
-/** Compétences associées à la divinité `dieu` (`GodData.associatedSkills`, liste maison du culte) ; vide sans divinité.
+/** Compétences associées à la divinité `dieu` (`associatedSkills` de `godsDef`, liste maison du culte) ; vide sans divinité.
  *  LDB 40 l.61, l.67 */
 export function deitySkills(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
   return dieu ? garanti(entreeDe('gods', dieu, cat), dieu, 'dieu').associatedSkills : [];
 }
 
-/** Le verrou de Péché que le culte du prêtre `c` met à la famille de la Prière `spell` (`GodData.sinLocks`), son seuil franchi ;
+/** Le verrou de Péché que le culte du prêtre `c` met à la famille de la Prière `spell` (`sinLocks` de `godsDef`), son seuil franchi ;
  *  `null` sans lui. MDG 53 l.5 */
 export function prayerSinLock(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): { famille: 'beni' | 'invocation'; threshold: number; cult: string } | null {
   const fam = spell.famille;

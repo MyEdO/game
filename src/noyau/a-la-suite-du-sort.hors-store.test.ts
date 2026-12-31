@@ -21,7 +21,7 @@ import { castCommitZone } from './combat/lancement';
 import { castZoneSpell } from './combat/incantation';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { runCombatHooks } from './combatHooks';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { applyZoneCrossings } from './combatPlacement';
 import { type BattleState } from './etatDeBataille';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

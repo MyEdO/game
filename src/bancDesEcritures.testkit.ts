@@ -1,4 +1,5 @@
 /** Le banc des écritures jouées : la page, l'inspecteur et les gestes de l'auteur. */
+import { entreesDeLaFiche } from './data/schemas/source/dossier';
 import { fichesDuCommun } from './scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './noyau/index';
 import { editer, idDeLaSceneEditee, ouvrirLEdition, projetEdite, type GesteDEdition, type Segment, type SessionDEdition } from './noyau/index';
@@ -11,7 +12,6 @@ import { zonesDeLEditeur } from './hote/editeur/vues';
 import { type ZonesDeLEditeur } from './hote/editeur/zones';
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
 import { jeuDuFormulaire, marcher, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
-import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { memoParIdentite } from './lib/memoParIdentite';
@@ -44,7 +44,7 @@ const JAUGES_DU_BANC = [...['a', 'b'].map((id) => ({
 /** La session d'édition du paquet `paquet`, ouverte comme un hôte l'ouvre : le manifeste du corpus du banc (`CORPUS`) et les entrées des fiches de test servis, sous
  *  `catalogue` (celui du processus et `JAUGES_DU_BANC` à défaut). */
 export const ouvrir = (paquet: ReturnType<typeof paquetDuJeu>, catalogue: Catalogue = catalogueAvec({ 'jauges.json': JAUGES_DU_BANC } as never)): SessionDEdition =>
-  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: entreesDesFiches(fichesDuCommun) }, catalogue);
+  ouvrirLEdition(paquet, { duDepot: false, manifeste: manifesteDe(CORPUS), entreesDeFiche: fichesDuCommun.flatMap(({ abbr, nn, fiche }) => entreesDeLaFiche(abbr, nn, fiche)) }, catalogue);
 
 /** Les zones d'une session réduites à son inspecteur (`inspecteurDeLaSession`), seul lu par le jeu de ses offres, sous
  *  les préfixes d'id `branches` quand il les rend seuls. */

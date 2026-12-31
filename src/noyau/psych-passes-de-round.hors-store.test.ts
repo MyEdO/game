@@ -6,7 +6,7 @@ import { draineCascade } from './cascade.testkit';
 import { openRoundStartPsych } from './combat/psychologie';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { psychDRAdjust } from '../engine/modificateursDAttaque';
 import { cibleEnVue, ciblesDePulsion, psychBranchOps, sousPeur } from '../engine/psychology';
 import { groupesDe } from '../engine/groups';

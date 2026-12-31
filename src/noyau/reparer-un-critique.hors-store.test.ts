@@ -26,7 +26,7 @@ import type { Combatant } from '../engine/types';
 import { TIME_COST } from '../engine/timeCost';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';

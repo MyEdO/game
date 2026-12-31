@@ -9,7 +9,7 @@ import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { isWalkable, tileCollapsed, structureIsDown, type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';

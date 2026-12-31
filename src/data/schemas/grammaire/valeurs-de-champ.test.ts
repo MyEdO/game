@@ -18,7 +18,7 @@ import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages';
 import { traitCapabilitiesSchema } from '../defs/creatures/traits';
 import { schema as schemaActivites } from '../defs/regles/activities';
-import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
+import { RESOLVER_OWNER } from '../../../engine/activities';
 import { capaciteDObjetSchema } from './valeurs/armes';
 import {
   cleDesResolveurs,
@@ -968,7 +968,7 @@ describe('libellés de VALEURS — stock nominatif décroissant des VOCABULAIRES
       const registres = noeudsAuChemin(schemaActivites, undefined, chemin)
         .filter((noeud) => noeud instanceof z.ZodEnum)
         .map((noeud) => noeud.options.slice().sort());
-      expect(registres, chemin.join('.')).toEqual([ACTIVITY_RESOLVERS.slice().sort()]);
+      expect(registres, chemin.join('.')).toEqual([Object.keys(RESOLVER_OWNER).sort()]);
     }
   });
 

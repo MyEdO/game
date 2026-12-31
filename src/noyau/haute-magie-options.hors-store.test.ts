@@ -13,7 +13,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resolveAttack, resolveDualSecond } from './combat/resolution';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';

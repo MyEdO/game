@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveFreeAttacks } from './combat/gratuites';
 import { avanceEtapeCascade, jouerLaMaladresse, jouerLaFrappe } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 import type { AttackResult } from '../engine/modeDeCombat';
 import { setCadence } from '../engine/cadence';

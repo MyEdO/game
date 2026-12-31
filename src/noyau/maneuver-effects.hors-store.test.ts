@@ -17,7 +17,7 @@ import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';

@@ -525,6 +525,7 @@ describe('enjeu des étapes de voyage — data-driven, valeurs calculées (#1117
     expect(() => enjeuDe(stakeRef('voyage', 'fleuve-navigation', undefined, get().catalogue))).toThrow(/driftKm/);
     // FAIL-CLOSED à l'autre bout : demander l'enjeu d'un `kind` SANS gabarit JETTE — une étape muette
     // en silence est exactement ce que #1117 supprime.
+    // @ts-expect-error — `kind-inexistant` n'est l'id d'aucun enjeu de voyage
     expect(() => stakeRef('voyage', 'kind-inexistant', undefined, get().catalogue)).toThrow(/aucune entrée d'enjeu/);
   });
 });

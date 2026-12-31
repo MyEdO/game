@@ -2,8 +2,9 @@
  * La porte rend le statbloc copié d'un profil du bestiaire, qui rend la fiche du personnage de ce profil (MyEdO/game#5762,
  * MyEdO/game#5766), et les niveaux d'une carrière, sous un catalogue passé (MyEdO/game#5756).
  */
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { describe, expect, it } from 'vitest';
-import { entreeDe, ficheDuCombattant, levelsForCareer, statblockDeLaCreature } from './index';
+import { entreeDe, ficheDuCombattant, statblockDeLaCreature } from './index';
 import { ficheDuPersonnage } from './monde/sceneNpc';
 import type { SceneEntity } from './monde/scene';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';

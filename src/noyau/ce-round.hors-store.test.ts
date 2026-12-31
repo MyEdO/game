@@ -20,7 +20,7 @@ import { stacks } from '../engine/pionsDEtat';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';

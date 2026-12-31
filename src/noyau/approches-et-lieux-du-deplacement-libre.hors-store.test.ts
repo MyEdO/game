@@ -9,7 +9,7 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { boiteDe } from '../geometry/indexDeBoites';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario as rueDu48 } from '../scenes/test-scenarios/rue-du-48';
 import { ouvrirLeBanc } from './banc.testkit';
 import { buildAiInput } from './combat/vueIA';

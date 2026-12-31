@@ -11,7 +11,7 @@ import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene, fichesGardees } from './monde/sceneNpc';
 import { profilDeStatbloc } from './pnjPriant.testkit';

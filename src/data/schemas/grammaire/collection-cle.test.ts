@@ -4,13 +4,14 @@
  * (`descendre`), la complétude du schéma de projet, l'unicité prouvée à la porte, et la CLÉ DE
  * COLLECTION relevée par la co-descente (`collectionsDesDocuments`).
  */
+import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
 import { SCHEMA_DEFS } from '../_registry.generated';
 import { SCHEMA_DEFS_SCENES } from '../_registry-scenes.generated';
 import { DATASET_FICHIER_DERIVE } from '../exposition-derivee';
-import { DATASET_KEYS, datasetArray } from '../../overrides';
+import { DATASET_KEYS } from '../../overrides';
 import { lireDocuments } from '../../../../scripts/docs/lib/documents-de-donnee.mjs';
 import { defsDeDocument } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import { projetSchema } from '../defs-scenes/projet';
@@ -269,7 +270,7 @@ describe('clé de collection — la co-descente re-dérive les racines, les cat�
     }
     const nichees = DATASET_KEYS.flatMap((k) => {
       const fichier = DATASET_FICHIER_DERIVE[k];
-      const tableau = datasetArray(k);
+      const tableau = collectionDuCatalogue(k, catalogueDuProcessus());
       const racine = fichier === undefined ? undefined : racines.get(fichier);
       return racine === undefined || racine === tableau ? [] : [{ k, attendue: `${fichier}#${chercher(racine, tableau, '')}`, tableau }];
     });

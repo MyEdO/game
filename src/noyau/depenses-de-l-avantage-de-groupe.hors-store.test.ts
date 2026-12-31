@@ -19,7 +19,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { attackModifiers } from '../engine/modificateursDAttaque';
 import { declarerLaCharge } from './combat/gratuites';
 import { fenetreADessiner } from '../hote/gestes';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { poserLInventaire } from '../engine/items/pose';
 

@@ -21,7 +21,7 @@ import { MELEE, combatReduit, heroDuDuel, ouvrirLeDuel, reluDans } from './comba
 import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { codexLookupById } from './codex/registry';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import {
   attackModifiers,
   composeAttack,

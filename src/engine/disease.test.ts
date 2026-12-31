@@ -1,3 +1,4 @@
+import { diseasePassiveOps } from './passifsDeMaladie';
 import { enJours, persistanceDeTest, auxDes, epreuvesAuxDes, maladieAuxDes, tickDisease, vivreUnJour } from './maladie.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -13,7 +14,6 @@ import { cureDiseases } from './rest';
 import {
   contractDisease,
   diseaseBlesseCount,
-  diseasePassiveOps,
   diseasePsychTraits,
   applyContraction,
   symptomOnTick,
@@ -649,7 +649,6 @@ describe('MSRC 55 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
 });
 
 // ── Corrections coordinateur : permanence des Traits de table (MSRC 55 l.40) + rampe d'incubation (MSRC 55 l.64) ──
-import { activeDiseaseTestMod } from './disease';
 import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
@@ -673,18 +672,18 @@ describe('MSRC 55 — Vers du Reik : rampe −5/30j sur TOUTE l’infection + d�
   it('rampe pendant l’incubation (0 → −5 à 30 j → −10 à 60 j)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: enJours(200), duration: enJours(7) })!] });
     expect(c.diseases![0].phase).toBe('incubation');
-    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(0); // < 30 j : aucune tranche complète
+    expect(diseaseTestModLines(c, 'peste-noire', catalogue).mods.reduce((n, l) => n + l.value, 0)).toBe(0); // < 30 j : aucune tranche complète
     avancer(c, 30 * MINUTES_PER_DAY, seq([]), ignore);
-    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(-5); // 1 période
+    expect(diseaseTestModLines(c, 'peste-noire', catalogue).mods.reduce((n, l) => n + l.value, 0)).toBe(-5); // 1 période
     avancer(c, 30 * MINUTES_PER_DAY, seq([]), ignore);
-    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(-10); // 2 périodes
+    expect(diseaseTestModLines(c, 'peste-noire', catalogue).mods.reduce((n, l) => n + l.value, 0)).toBe(-10); // 2 périodes
   });
 
   it('la rampe NE tombe PAS à 0 en phase active (scope = infection, pas incubation seule)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 'instant', duration: enJours(7) })!] });
     c.diseases![0].infectedMinutes = 60 * MINUTES_PER_DAY; // 2 périodes accumulées, DÉJÀ en phase active
     expect(c.diseases![0].phase).toBe('active');
-    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(-10);
+    expect(diseaseTestModLines(c, 'peste-noire', catalogue).mods.reduce((n, l) => n + l.value, 0)).toBe(-10);
   });
 
   it('décroissance résiduelle −1/jour jusqu’à 0 après la mort du ver', () => {

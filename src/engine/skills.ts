@@ -11,7 +11,6 @@ import {
   CharKey,
   CHAR_LABELS,
   estCharKey,
-  montantAffiche,
   verser,
   type Difficulty,
   type LigneDeDR,
@@ -589,23 +588,6 @@ function doublee(ligne: LigneDeModificateur): LigneDeModificateur {
 function sansPenalite(ligne: LigneDeModificateur): LigneDeModificateur {
   if ('value' in ligne) return { ...ligne, value: Math.max(0, ligne.value) };
   return 'dr' in ligne ? { ...ligne, dr: Math.max(0, ligne.dr) } : ligne;
-}
-
-/** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers la source `envers` — cumulable. */
-export function socialPsychMod(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): number {
-  return socialPsychLines(tester, envers, cat).reduce((sum, l) => sum + l.value, 0);
-}
-
-/** Les lignes en valeur de `modificateursSociauxPsy`, que le monteur de jet reçoit fondues (`dansLaValeur`). */
-export function socialPsychLines(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return modificateursSociauxPsy(tester, envers, cat).mods;
-}
-
-/** Libellé lisible du malus psy social (pour la modale de Test), ou undefined si aucun. Ex. « Animosité −20 ». */
-export function socialPsychLabel(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  const m = modificateursSociauxPsy(tester, envers, cat);
-  const parts = [...m.mods, ...m.modsDR, ...m.sources].map((l) => `${l.label} ${montantAffiche(l)}`);
-  return parts.length ? parts.join(' · ') : undefined;
 }
 
 /** Un Test (compétence ou caractéristique) relève-t-il de la **Sociabilité** (LDB 21 : malus psy −20/−10) ?

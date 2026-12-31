@@ -10,7 +10,7 @@ import { skillBaseValue, testValue } from '../engine/skills';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact, MELEE } from './combatDeTest.testkit';
 import { applyEffects, runFlow } from './effets/effets';

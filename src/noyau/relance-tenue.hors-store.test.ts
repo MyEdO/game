@@ -9,7 +9,7 @@ import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { lancerLIncantation } from './combat/incantation';
 import { resolveDualSecond } from './combat/resolution';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';

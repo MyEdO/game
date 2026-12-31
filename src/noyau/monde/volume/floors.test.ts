@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { buildFloors, edgeBlends, isOverhang, capsSolid, capsSolidDirect, fogFloorZ, montantsDeLaCouche } from './floors';
-import type { Face, FloorEl } from './types';
+import { edgeBlends, isOverhang, capsSolid, capsSolidDirect, montantsDeLaCouche } from './floors';
+import type { Face } from './types';
+import { solsDeLaScene, type SolDeTest } from './floors.testkit';
 import { heightAt, isWalkable, setTileCollapsed, type Scene } from '../scene';
 import { walkNeighbors } from '../path';
 import { volumeDepuis } from './volume';
@@ -30,7 +31,7 @@ const CAT = catalogueDeTest({
 // Builder de sols du PIVOT : le franchissement vertical S'AUTO-DÉRIVE du delta de hauteur MÉTRIQUE
 // entre cases voisines (`heightAt`/`gradeBetween`). On teste ici la sortie MONDE (camera-free) :
 // faces de relief (falaise/rampe/tablier/piliers), raccords d'arêtes (`edgeBlends` → wedges),
-// surplombs (`isOverhang`, fantôme vs surplomb PLEIN) et clés stables.
+// surplombs (`isOverhang`).
 
 /** Scène 4×4 du terrain `terrain` (« plancher », bâti, par défaut) avec un tableau de hauteurs métriques à 0 partout
  *  (édité par test). */
@@ -42,16 +43,16 @@ function withHeight(terrain = 'plancher'): Scene {
 }
 const setH = (s: Scene, x: number, y: number, h: number) => { s.layers[0].height![y * 4 + x] = h; };
 
-const elAt = (els: FloorEl[], x: number, y: number, z = 0) => els.find((e) => e.key === `floor:${x},${y},${z}`);
+const elAt = (els: SolDeTest[], x: number, y: number, z = 0) => els.find((e) => e.key === `floor:${x},${y},${z}`);
 /** Faces de RELIEF (parois) d'un élément — exclut base, wedges et piliers. */
-const reliefParts = (el: FloorEl | undefined) => (el?.faces ?? []).filter((f) => f.material.domain === 'relief' && f.material.part !== 'pilier');
+const reliefParts = (el: SolDeTest | undefined) => (el?.faces ?? []).filter((f) => f.material.domain === 'relief' && f.material.part !== 'pilier');
 /** Face de BASE (losange de sol) : domaine terrain, sans `part` (≠ wedge). L'orientation « sol » n'est
  *  pas un champ → les backends la dérivent de `domain`+`part`, les tests aussi. */
 const isBaseFace = (f: Face) => f.material.domain === 'terrain' && !f.material.part;
 const estVerticale = (f: Face) => f.poly.every((p) => p.x === f.poly[0].x) || f.poly.every((p) => p.y === f.poly[0].y);
 const etendue = (f: Face) => Math.max(...f.poly.map((p) => p.h)) - Math.min(...f.poly.map((p) => p.h));
 /** Hauteur de la face horizontale de l'élément qui couvre le point (x,y). */
-function hauteurAuPoint(el: FloorEl, x: number, y: number): number | undefined {
+function hauteurAuPoint(el: SolDeTest, x: number, y: number): number | undefined {
   const dessus = el.faces.filter((f) => !estVerticale(f) && f.poly.every((p) => p.h === f.poly[0].h));
   return dessus.find((f) => {
     const xs = f.poly.map((p) => p.x), ys = f.poly.map((p) => p.y);
@@ -59,16 +60,16 @@ function hauteurAuPoint(el: FloorEl, x: number, y: number): number | undefined {
   })?.poly[0].h;
 }
 
-it('le même sol est retenu par catalogue et disparaît seulement sous le catalogue qui le déclare absent', () => {
+it('le même sol se relit au catalogue passé et disparaît seulement sous le catalogue qui le déclare absent', () => {
   const s = withHeight();
   const sansPlancher = catalogueDeTest({
     ...livreDe(CAT),
     'terrains.json': collectionDuCatalogue('terrains', CAT).map((t) => t.id === 'plancher' ? { ...t, absence: true } : t),
   });
-  const sol = buildFloors(s, undefined, undefined, CAT);
+  const sol = solsDeLaScene(s, CAT);
   expect(sol).toHaveLength(16);
-  expect(buildFloors(s, undefined, undefined, sansPlancher)).toEqual([]);
-  expect(buildFloors(s, undefined, undefined, CAT)).toBe(sol);
+  expect(solsDeLaScene(s, sansPlancher)).toEqual([]);
+  expect(solsDeLaScene(s, CAT)).toEqual(sol);
 });
 
 describe('edgeBlends (raccord d’arêtes de terrain)', () => {
@@ -106,11 +107,11 @@ describe('gradeBetween — rampe (≤ STEP_MAX) vs falaise (>STEP_MAX)', () => {
   });
 });
 
-describe('buildFloors — parois de relief auto-dérivées du dénivelé métrique', () => {
+describe('floorFaces — parois de relief auto-dérivées du dénivelé métrique', () => {
   it('un plateau de terre surélevé de +4 m porte 4 FALAISES verticales (terre en z0), en unités de grille+mètres', () => {
     const s = withHeight('terre');
     setH(s, 1, 1, 4);
-    const faces = reliefParts(elAt(buildFloors(s, undefined, undefined, CAT), 1, 1));
+    const faces = reliefParts(elAt(solsDeLaScene(s, CAT), 1, 1));
     expect(faces).toHaveLength(4);
     expect(faces.every((f) => f.material.part === 'cliff')).toBe(true);
     expect(faces.every((f) => f.material.id === 'terre')).toBe(true); // talus de terrain (couche de base)
@@ -123,7 +124,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
   it('une estrade de +0.5 m (≤ STEP_MAX) sur sol BÂTI, hors de toute volée : plate, une contremarche pleine de son terrain sur ses arêtes', () => {
     const s = withHeight(); // plancher : terrain bâti
     setH(s, 1, 1, 0.5);
-    const els = buildFloors(s, undefined, undefined, CAT);
+    const els = solsDeLaScene(s, CAT);
     expect(els.flatMap((e) => reliefParts(e))).toEqual([]); // ni falaise ni talus : on rejoint chaque voisine à pied
     const estrade = elAt(els, 1, 1)!;
     expect(estrade.faces.filter((f) => isBaseFace(f) && !estVerticale(f)).map((f) => f.poly.map((p) => p.h))).toEqual([[0.5, 0.5, 0.5, 0.5]]);
@@ -137,7 +138,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
     const s = emptyScene('scene-test', 5, 3, CAT);
     s.layers[0].tiles = new Array(15).fill('pave');
     s.layers[0].height = [0, 0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 0, 0, 0, 0, 0]; // la volée (1..3, 1), du sol (0, 1) au palier (4, 1)
-    const els = buildFloors(s, undefined, undefined, CAT);
+    const els = solsDeLaScene(s, CAT);
     for (const x of [1, 2, 3]) {
       const d = dessusDe(s, x, 1, 0, CAT);
       for (const u of [-0.45, -0.2, 0.2, 0.45]) expect(hauteurDuDessus(d, u, -0.45), `marche droite en (${x}, 1)`).toBeCloseTo(hauteurDuDessus(d, u, 0.45));
@@ -172,7 +173,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
     const s = withHeight();
     s.layers[0].tiles.fill('herbe');
     setH(s, 1, 1, 0.5);
-    const els = buildFloors(s, undefined, undefined, CAT);
+    const els = solsDeLaScene(s, CAT);
     expect(els.flatMap((e) => e.faces.filter(estVerticale))).toEqual([]);
     const sommets = elAt(els, 1, 1)!.faces.flatMap((f) => f.poly);
     expect(sommets.find((p) => p.x === 1 && p.y === 1)?.h).toBeCloseTo(0.5); // centre : la hauteur de jeu
@@ -183,7 +184,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
     const s = emptyScene('scene-test', 5, 1, CAT);
     s.layers[0].tiles = new Array(5).fill('pave');
     s.layers[0].height = [0, 0.5, 1, 1.5, 2];
-    const els = buildFloors(s, undefined, undefined, CAT);
+    const els = solsDeLaScene(s, CAT);
     for (const e of els) {
       expect(reliefParts(e).filter((f) => f.side === 'E' || f.side === 'O')).toEqual([]);
       for (const f of e.faces.filter(estVerticale)) expect(etendue(f)).toBeLessThanOrEqual(CONTREMARCHE_M + 1e-9);
@@ -192,7 +193,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
   });
 
   it('de niveau avec tous ses voisins → seule la face de BASE (matériau = id du terrain)', () => {
-    const el = elAt(buildFloors(withHeight(), undefined, undefined, CAT), 1, 1)!;
+    const el = elAt(solsDeLaScene(withHeight(), CAT), 1, 1)!;
     expect(el.faces).toHaveLength(1);
     expect(el.faces[0].material).toEqual({ domain: 'terrain', id: 'plancher' });
     expect(el.faces[0].poly.map((p) => ({ x: p.x, y: p.y }))).toEqual([
@@ -204,7 +205,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
     const s = withHeight('terre');
     setH(s, 1, 1, 4);
     setH(s, 2, 1, 4); // voisin E à la même hauteur
-    const dirs = reliefParts(elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)).map((f) => f.side);
+    const dirs = reliefParts(elAt(solsDeLaScene(s, CAT), 1, 1)).map((f) => f.side);
     expect(dirs).not.toContain('E'); // arête partagée : de niveau
     expect(dirs).toContain('S');     // bord du plateau : chute
   });
@@ -212,7 +213,7 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
   it('la case BASSE ne porte pas la paroi : c’est le RIM (haut) qui descend vers la fosse', () => {
     const s = withHeight('terre');
     setH(s, 1, 2, -2); // fosse en (1,2), Δ2 m = falaise
-    const els = buildFloors(s, undefined, undefined, CAT);
+    const els = solsDeLaScene(s, CAT);
     expect(reliefParts(elAt(els, 1, 2))).toEqual([]);                       // la fosse (plus basse) ne dessine rien
     expect(reliefParts(elAt(els, 1, 1)).some((f) => f.side === 'S')).toBe(true); // le rim (1,1) descend au sud
   });
@@ -221,17 +222,17 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
     const s = emptyScene('scene-test', 3, 3, CAT);
     s.layers.push({ z: 1, tiles: new Array(9).fill('vide') });
     s.layers[1].tiles[1 * 3 + 1] = 'plancher';
-    const els = buildFloors(s, undefined, { activeZ: 1 }, CAT);
+    const els = solsDeLaScene(s, CAT);
     expect(els.filter((e) => e.cell.z === 1)).toHaveLength(1); // seule la tuile construite
     expect(els.filter((e) => e.cell.z === 0)).toHaveLength(9);
   });
 });
 
-describe('buildFloors — bloc PLEIN d’un terrain (solidHeightM, ex. mur) : RENDU seul, combat intouché', () => {
+describe('floorFaces — bloc PLEIN d’un terrain (solidHeightM, ex. mur) : RENDU seul, combat intouché', () => {
   it('une tuile mur cernée d’herbe s’affiche comme un bloc : 4 FALAISES + dessus à solidHeightM, heightAt=0', () => {
     const s = emptyScene('scene-test', 3, 3, CAT); // tout herbe, hauteur COMBAT 0 partout
     s.layers[0].tiles[1 * 3 + 1] = 'mur'; // centre = mur (solidHeightM = 4 m)
-    const el = elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)!;
+    const el = elAt(solsDeLaScene(s, CAT), 1, 1)!;
     const cliffs = reliefParts(el);
     expect(cliffs).toHaveLength(4); // le bloc domine ses 4 voisins herbe
     expect(cliffs.every((f) => f.material.part === 'cliff')).toBe(true);
@@ -249,7 +250,7 @@ describe('buildFloors — bloc PLEIN d’un terrain (solidHeightM, ex. mur) : RE
     const s = emptyScene('scene-test', 3, 3, CAT);
     s.layers[0].tiles[1 * 3 + 1] = 'mur';
     s.layers[0].tiles[1 * 3 + 2] = 'mur'; // voisin E, même bloc
-    const dirs = reliefParts(elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)).map((f) => f.side);
+    const dirs = reliefParts(elAt(solsDeLaScene(s, CAT), 1, 1)).map((f) => f.side);
     expect(dirs).not.toContain('E'); // arête partagée entre deux murs : de niveau
     expect(dirs).toContain('O');     // bord du bloc vers l’herbe : falaise
   });
@@ -259,7 +260,7 @@ describe('buildFloors — bloc PLEIN d’un terrain (solidHeightM, ex. mur) : RE
     s.layers[0].height = new Array(9).fill(0);
     s.layers[0].tiles[1 * 3 + 1] = 'mur';
     s.layers[0].height[1 * 3 + 1] = 4; // étage surélevé de 4 m SOUS le mur
-    const base = buildFloors(s, undefined, undefined, CAT).find((e) => e.key === 'floor:1,1,0')!.faces.find(isBaseFace)!;
+    const base = solsDeLaScene(s, CAT).find((e) => e.key === 'floor:1,1,0')!.faces.find(isBaseFace)!;
     expect(base.poly[0].h).toBeGreaterThan(4 + STEP_MAX_M); // dessus = 4 m (étage) + solidHeightM (bloc)
   });
 });
@@ -270,12 +271,12 @@ describe('buildFloors — bloc PLEIN d’un terrain (solidHeightM, ex. mur) : RE
  * pour le flanc d'un bloc plein (`terrains.json › matiere`). Chaque cas pose une valeur DIFFÉRENTE du
  * défaut : un id réécrit en dur dans `floors.ts` rendrait ces cas rouges.
  */
-describe('buildFloors — la matière de relief est LUE dans la donnée (#1691)', () => {
+describe('floorFaces — la matière de relief est LUE dans la donnée (#1691)', () => {
   it('falaise d’un sol naturel : la matière est celle que la SCÈNE pose pour `cliff`', () => {
     const s = withHeight('terre');
     s.reliefDefaults = { ...s.reliefDefaults, cliff: { id: 'pierre' } }; // ≠ le défaut `terre` d'une scène neuve
     setH(s, 1, 1, 4);
-    const faces = reliefParts(elAt(buildFloors(s, undefined, undefined, CAT), 1, 1));
+    const faces = reliefParts(elAt(solsDeLaScene(s, CAT), 1, 1));
     expect(faces.length).toBeGreaterThan(0);
     expect(faces.every((f) => f.material.part === 'cliff')).toBe(true);
     expect(faces.every((f) => f.material.id === s.reliefDefaults.cliff.id)).toBe(true);
@@ -285,7 +286,7 @@ describe('buildFloors — la matière de relief est LUE dans la donnée (#1691)'
     const s = emptyScene('scene-test', 2, 2, CAT); // herbe : sol naturel
     s.layers[0].height = [0, 1, -1, 1.5]; // (1,0) rejoint (0,0) et (1,1) ; (0,1) rejoint (0,0) mais pas (1,1)
     s.reliefDefaults = { ...s.reliefDefaults, ramp: { id: 'pierre' } };
-    const talus = buildFloors(s, undefined, undefined, CAT).flatMap((e) => reliefParts(e)).filter((f) => f.material.part === 'ramp');
+    const talus = solsDeLaScene(s, CAT).flatMap((e) => reliefParts(e)).filter((f) => f.material.part === 'ramp');
     expect(talus.length).toBeGreaterThan(0);
     expect(talus.every((f) => f.material.id === s.reliefDefaults.ramp.id)).toBe(true);
   });
@@ -298,7 +299,7 @@ describe('buildFloors — la matière de relief est LUE dans la donnée (#1691)'
     s.layers[1].tiles[1 * 4 + 1] = 'terre';
     s.layers[1].height![1 * 4 + 1] = 4;
     s.reliefDefaults = { ...s.reliefDefaults, deck: { id: 'terre' }, pilier: { id: 'terre' } }; // ≠ défauts `pierre`/`pilier`
-    const el = elAt(buildFloors(s, undefined, { activeZ: 1 }, CAT), 1, 1, 1)!;
+    const el = elAt(solsDeLaScene(s, CAT), 1, 1, 1)!;
     const decks = el.faces.filter((f) => f.material.part === 'deck');
     const piliers = el.faces.filter((f) => f.material.part === 'pilier');
     expect(decks.length).toBeGreaterThan(0);
@@ -311,7 +312,7 @@ describe('buildFloors — la matière de relief est LUE dans la donnée (#1691)'
     const paroisDe = (terrain: string) => {
       const s = withHeight(terrain);
       setH(s, 1, 1, 4);
-      return elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)!.faces.filter(estVerticale).map((f) => f.material);
+      return elAt(solsDeLaScene(s, CAT), 1, 1)!.faces.filter(estVerticale).map((f) => f.material);
     };
     expect(paroisDe('plancher')).toEqual(new Array(4).fill({ domain: 'terrain', id: 'plancher' }));
     expect(paroisDe('terre')).toEqual(new Array(4).fill({ domain: 'relief', id: emptyScene('t', 1, 1, CAT).reliefDefaults.cliff.id, part: 'cliff' }));
@@ -324,13 +325,13 @@ describe('buildFloors — la matière de relief est LUE dans la donnée (#1691)'
     const attendue = terrainMatiere('mur', CAT);
     expect(attendue, '`mur` n’est plus un terrain à bloc plein porté par sa matière').toBeDefined();
     expect(s.reliefDefaults.cliff).not.toBe(attendue); // la scène dit AUTRE CHOSE : le terrain gagne
-    const faces = reliefParts(elAt(buildFloors(s, undefined, undefined, CAT), 1, 1));
+    const faces = reliefParts(elAt(solsDeLaScene(s, CAT), 1, 1));
     expect(faces.length).toBeGreaterThan(0);
     expect(faces.every((f) => f.material.id === attendue)).toBe(true);
   });
 });
 
-describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), vu d’un étage inférieur', () => {
+describe('floorFaces — TOIT d’un bloc plein (chemin de ronde sur le mur)', () => {
   /** Bloc `mur` en (1,1) à z0 (dessus 4 m) COIFFÉ d’un sol `pierre` en (1,1) à z1, hauteur 4 m coïncidente. */
   function cappedWall(): Scene {
     const s = emptyScene('scene-test', 3, 3, CAT); // z0 tout herbe (hauteur combat 0)
@@ -354,28 +355,13 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     expect(capsSolid(deck, 1, 1, 1, CAT)).toBe(false);
   });
 
-  it('vu du SOL (activeZ=0) le chemin de ronde est ÉMIS, OPAQUE (pas fantôme) et PERÇU — le dessus du mur n’est plus à nu', () => {
-    const el = elAt(buildFloors(cappedWall(), undefined, { activeZ: 0 }, CAT), 1, 1, 1);
-    expect(el).toBeDefined();                 // pas culé comme un fantôme non-surplomb
-    expect(el!.states.ghost).toBe(false);     // opaque (toit de structure solide), pas translucide
-    expect(el!.states.visible).toBe(true);    // perçu au-dessus du voile, comme le bloc qu’il coiffe
-  });
 
-  it('non-régression : un vrai surplomb (tablier sur route marchable) reste FANTÔME vu d’en bas', () => {
-    const s = emptyScene('scene-test', 3, 3, CAT);
-    s.layers[0].tiles = new Array(9).fill('plancher');
-    s.layers.push({ z: 1, tiles: new Array(9).fill('vide'), height: new Array(9).fill(0) });
-    s.layers[1].tiles[1 * 3 + 1] = 'planches';
-    s.layers[1].height![1 * 3 + 1] = 4;
-    const el = elAt(buildFloors(s, undefined, { activeZ: 0 }, CAT), 1, 1, 1)!;
-    expect(el.states.ghost).toBe(true); // surplomb flottant → fantôme (comportement inchangé)
-  });
 
   it('le DESSUS d’un bloc coiffé n’est PAS dessiné (le chemin de ronde EST la surface — pas de « double dalle »)', () => {
-    const mur = elAt(buildFloors(cappedWall(), undefined, { activeZ: 0 }, CAT), 1, 1, 0)!;
+    const mur = elAt(solsDeLaScene(cappedWall(), CAT), 1, 1, 0)!;
     expect(mur.faces.filter(isBaseFace)).toHaveLength(0);                       // dessus du bloc supprimé
     expect(reliefParts(mur).length).toBeGreaterThan(0);                         // MAIS les flancs (mur) restent
-    const walkway = elAt(buildFloors(cappedWall(), undefined, { activeZ: 0 }, CAT), 1, 1, 1)!;
+    const walkway = elAt(solsDeLaScene(cappedWall(), CAT), 1, 1, 1)!;
     expect(walkway.faces.some(isBaseFace)).toBe(true);                          // le chemin de ronde fournit LA surface
   });
 
@@ -388,10 +374,10 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     s.layers.push({ z: 1, tiles: new Array(9).fill('vide'), height: new Array(9).fill(0) });
     s.layers[1].tiles[0 * 3 + 1] = 'pierre'; s.layers[1].height![0 * 3 + 1] = 4;
     expect(capsSolidDirect(s, 1, 0, 1, CAT)).toBe(true);
-    const walkway = elAt(buildFloors(s, undefined, { activeZ: 0 }, CAT), 1, 0, 1)!;
+    const walkway = elAt(solsDeLaScene(s, CAT), 1, 0, 1)!;
     expect(reliefParts(walkway)).toHaveLength(0);          // AUCUNE paroi sur le toit du bloc
     expect(walkway.faces.some(isBaseFace)).toBe(true);     // mais bien le dessus (chemin de ronde)
-    const mur = elAt(buildFloors(s, undefined, { activeZ: 0 }, CAT), 1, 0, 0)!;
+    const mur = elAt(solsDeLaScene(s, CAT), 1, 0, 0)!;
     expect(reliefParts(mur).length).toBeGreaterThan(0);    // c'est le BLOC qui porte les parois (vers l'herbe basse)
   });
 
@@ -404,9 +390,8 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     s.layers[1].tiles[1 * 3 + 1] = 'pierre';
     s.layers[1].height![1 * 3 + 1] = 4;
     expect(capsSolid(s, 1, 1, 1, CAT)).toBe(true); // tunnel bordé de bloc plein = toit solide
-    const roof = elAt(buildFloors(s, undefined, { activeZ: 0 }, CAT), 1, 1, 1)!;
+    const roof = elAt(solsDeLaScene(s, CAT), 1, 1, 1)!;
     expect(roof.faces.filter((f) => f.material.part === 'pilier')).toHaveLength(0); // aucun montant dans le tunnel
-    expect(roof.states.ghost).toBe(false); // toit solide, opaque
   });
 
   /** Une file de `portee` cases du terrain `terrain` à z1, à 4 m, entre deux blocs `mur` à z0 ; et, s'il est dit, un
@@ -452,11 +437,11 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
   });
 });
 
-describe('buildFloors — wedges de raccord de terrain', () => {
+describe('floorFaces — wedges de raccord de terrain', () => {
   it('un voisin de plus haute précédence pose un wedge sur l’arête qui lui fait face (inset 0.4)', () => {
     const s = emptyScene('scene-test', 3, 3, CAT); // tout herbe
     s.layers[0].tiles[1 * 3 + 2] = 'pave'; // voisin E
-    const el = elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)!;
+    const el = elAt(solsDeLaScene(s, CAT), 1, 1)!;
     const wedges = el.faces.filter((f) => f.material.part === 'wedge');
     expect(wedges).toHaveLength(1);
     expect(wedges[0].side).toBe('E');
@@ -468,7 +453,7 @@ describe('buildFloors — wedges de raccord de terrain', () => {
   });
 });
 
-describe('buildFloors — surplomb (tablier au-dessus d’une surface marchable)', () => {
+describe('floorFaces — surplomb (tablier au-dessus d’une surface marchable)', () => {
   /** z0 praticable partout ; tablier 1×1 du terrain `terrain` en (1,1) à z1, 4 m, cerné de vide. */
   function deckScene(terrain = 'terre'): Scene {
     const s = emptyScene('scene-test', 4, 4, CAT);
@@ -529,7 +514,7 @@ describe('buildFloors — surplomb (tablier au-dessus d’une surface marchable)
       expect(isWalkable(effondree, 1, 1, 1, undefined, CAT)).toBe(false);
       expect(faces(effondree, 1)).toBeNull();
       expect(pieds(faces(effondree, 2))).toEqual([1, 1, 1, 1]);
-      const solAuDessus = elAt(buildFloors(effondree, undefined, { activeZ: 2 }, CAT), 1, 1, 2)!;
+      const solAuDessus = elAt(solsDeLaScene(effondree, CAT), 1, 1, 2)!;
       expect(pieds(solAuDessus.faces)).toEqual([1, 1, 1, 1]);
 
       expect(pieds(faces(s, 2))).toEqual([4, 4, 4, 4]);
@@ -551,13 +536,12 @@ describe('buildFloors — surplomb (tablier au-dessus d’une surface marchable)
       expect(isOverhang(s, 1, 1, 1, CAT)).toBe(false);
       expect(capsSolidDirect(s, 1, 1, 1, CAT)).toBe(true);
       expect(faces(s, 1).map((f) => f.material)).toEqual([{ domain: 'terrain', id: 'terre' }]);
-      expect(reliefParts(elAt(buildFloors(s, undefined, undefined, CAT), 1, 1)).length).toBeGreaterThan(0);
+      expect(reliefParts(elAt(solsDeLaScene(s, CAT), 1, 1)).length).toBeGreaterThan(0);
     });
   });
 
   it('bords sur le vide = DALLE FINE (deck, pierre) + PILIERS aux coins (dédupliqués), pas des falaises', () => {
-    const el = elAt(buildFloors(deckScene(), undefined, { activeZ: 1 }, CAT), 1, 1, 1)!;
-    expect(el.states.overhang).toBe(true);
+    const el = elAt(solsDeLaScene(deckScene(), CAT), 1, 1, 1)!;
     const decks = el.faces.filter((f) => f.material.part === 'deck');
     expect(decks).toHaveLength(4); // 4 arêtes sur le vide
     expect(decks.every((f) => f.material.id === 'pierre')).toBe(true);
@@ -571,65 +555,17 @@ describe('buildFloors — surplomb (tablier au-dessus d’une surface marchable)
   });
 
   it('tranche d’un tablier bâti : la matière de son terrain, en dalle fine (#4471)', () => {
-    const el = elAt(buildFloors(deckScene('planches'), undefined, { activeZ: 1 }, CAT), 1, 1, 1)!;
+    const el = elAt(solsDeLaScene(deckScene('planches'), CAT), 1, 1, 1)!;
     const tranches = el.faces.filter((f) => f.poly.length > 2 && estVerticale(f));
     expect(tranches.map((f) => f.material)).toEqual(new Array(4).fill({ domain: 'terrain', id: 'planches' }));
     expect(tranches[0].poly.map((p) => p.h)).toEqual([4, 4, 4 - 0.3, 4 - 0.3]);
   });
 
-  it('fantôme au-dessus de la zone active : SEULS les surplombs sont émis', () => {
-    const s = deckScene();
-    const els = buildFloors(s, undefined, { activeZ: 0 }, CAT);
-    const z1 = els.filter((e) => e.cell.z === 1);
-    expect(z1).toHaveLength(1); // le tablier seulement (les vides ne rendent rien de toute façon)
-    expect(z1[0].states.ghost).toBe(true);
-  });
 
-  it('surplomb FANTÔME si la surface du dessous est VISIBLE ; PLEIN (et au-dessus du voile) sinon', () => {
-    const s = deckScene();
-    const seen = new Set(['1,1,0']); // le sol sous le tablier est en vue
-    const ghost = elAt(buildFloors(s, seen, { activeZ: 0 }, CAT), 1, 1, 1)!;
-    expect(ghost.states).toMatchObject({ ghost: true, solidOverhang: false, visible: false });
-    const solid = elAt(buildFloors(s, new Set<string>(), { activeZ: 0 }, CAT), 1, 1, 1)!;
-    expect(solid.states).toMatchObject({ ghost: true, solidOverhang: true, visible: true });
-  });
 
-  it('à SON étage (activeZ = 1), le tablier n’est pas un fantôme', () => {
-    const el = elAt(buildFloors(deckScene(), new Set<string>(), { activeZ: 1 }, CAT), 1, 1, 1)!;
-    expect(el.states.ghost).toBe(false);
-    expect(el.states.solidOverhang).toBe(false);
-  });
 });
 
-describe('buildFloors — sélection des couches et clés', () => {
-  it('viewZ isole une seule couche (debug viewLevel)', () => {
-    const s = emptyScene('scene-test', 2, 2, CAT);
-    s.layers.push({ z: 1, tiles: new Array(4).fill('plancher') });
-    const els = buildFloors(s, undefined, { activeZ: 1, viewZ: 1 }, CAT);
-    expect(els.every((e) => e.cell.z === 1)).toBe(true);
-    expect(els).toHaveLength(4);
-  });
 
-  it('clés STABLES d’identité monde (floor:x,y,z), identiques d’un appel à l’autre', () => {
-    const s = emptyScene('scene-test', 2, 2, CAT);
-    const a = buildFloors(s, undefined, undefined, CAT).map((e) => e.key);
-    const b = buildFloors(s, undefined, undefined, CAT).map((e) => e.key);
-    expect(a).toEqual(b);
-    expect(a).toContain('floor:1,0,0');
-    expect(new Set(a).size).toBe(a.length); // aucune collision
-  });
-});
-
-describe('fogFloorZ — étage de sol effectif sous un trou', () => {
-  it('retombe sur le premier sol construit sous l’étage actif ; sans trou, rend activeZ', () => {
-    const s = emptyScene('scene-test', 2, 2, CAT);
-    s.layers.push({ z: 1, tiles: new Array(4).fill('vide') });
-    s.layers[1].tiles[0] = 'plancher'; // (0,0) construit à z1
-    expect(fogFloorZ(s, 0, 0, 1, CAT)).toBe(1); // construit à l'étage actif
-    expect(fogFloorZ(s, 1, 1, 1, CAT)).toBe(0); // trou à z1 → sol de z0
-    expect(fogFloorZ(s, 1, 1, 0, CAT)).toBe(0); // mono-niveau : activeZ
-  });
-});
 
 /** #3732 — un étage de `plancher` à 4 m sur les cases `etage`, au-dessus d'un rez de `plancher` de 10×7 cases, et les murs
  *  du rez qui ceinturent `murs`. */
@@ -643,7 +579,7 @@ function etageSur(etage: PlanRect, murs: PlanRect | null): Scene {
   if (murs) s.walls = perimeterWallSegs([murs]);
   return s;
 }
-const montants = (s: Scene) => buildFloors(s, undefined, { activeZ: 1 }, CAT).flatMap((el) => el.faces.filter((f) => f.material.part === 'pilier'));
+const montants = (s: Scene) => solsDeLaScene(s, CAT).flatMap((el) => el.faces.filter((f) => f.material.part === 'pilier'));
 
 describe('montants des tabliers (#3732)', () => {
   it('un étage posé sur les murs du rez : aucun montant', () => {

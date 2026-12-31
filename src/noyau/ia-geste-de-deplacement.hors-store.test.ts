@@ -10,7 +10,7 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { chooseEnemyAction } from './monde/ai';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { mountMovement } from './mount';
 import { reachable, tileFromKey } from './monde/path';
 import { avanceEtapeCascade } from './cascade.testkit';

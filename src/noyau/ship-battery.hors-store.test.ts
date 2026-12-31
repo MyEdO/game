@@ -14,7 +14,8 @@ import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from '../engine/vehicle';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -332,7 +333,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
   });
 
   it('dirigeable : chaque pièce porte où son dé inversé tombe, au côté d’où vient la bordée (EER 014 l.49)', () => {
-    const ship = monter({ ...vehicleCombatant(findVehicleById('dirigeable-moyen')!, 'target')!, camp: 'ennemis', pos: { x: 9, y: 5 } });
+    const ship = monter({ ...vehicleCombatant(entreeDe('vehicles', 'dirigeable-moyen', catalogueDuProcessus())!, 'target')!, camp: 'ennemis', pos: { x: 9, y: 5 } });
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, combatants: [...battle.combatants, { ...sailor('pilote'), camp: 'ennemis' }] }, facing: { ship: 'N', target: 'O' } });
     jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: [...tirs(ship, 12), ...tirs(ship, 17)] });

@@ -26,7 +26,7 @@ import { poserLEtat } from '../engine/poseDesEtats';
 import { isPersistentCondition } from '../engine/persistence';
 import { corruptionThreshold } from '../engine/corruption';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';

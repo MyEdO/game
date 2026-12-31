@@ -25,7 +25,7 @@ import { doAttack } from './combat/porterLeCoup';
 import { previewAttack } from './combat/apercu';
 import { startVisee } from './combat/etapes';
 import { willAutoResolve } from './combatAuto';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { resolveManeuver } from './combatManeuvers';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { fenetreDeDefense } from './fenetreDeDefense';

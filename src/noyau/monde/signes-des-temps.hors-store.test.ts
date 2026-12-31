@@ -10,7 +10,7 @@ import { ouvrirLeBanc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { fireRoundStartTriggers } from '../combat/roundHooks';
 import { composerLeJeu } from '../../hote/catalogue';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { bonusDeForce, caracDeProfil, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
 import { stacks } from '../../engine/pionsDEtat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';

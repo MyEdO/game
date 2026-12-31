@@ -8,7 +8,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';

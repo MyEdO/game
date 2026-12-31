@@ -25,7 +25,7 @@ import { applyEffects } from './effets/effets';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { idDuTest } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';

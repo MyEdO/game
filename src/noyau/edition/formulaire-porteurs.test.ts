@@ -1,4 +1,5 @@
 /** L’adresse de prose, la sous-référence, le Test qu’un porteur pose et le retrait d’un champ. */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { cleDuChapitre, type SourceDeLEdition } from './adresseDeProse';
@@ -15,7 +16,7 @@ import { valeurNeuveDe } from '../valeursNeuves';
 import { recordDuNoeud, type FieldDesc } from '../codex/editFields';
 import { porteurDeTestFixe, testFixeSchema } from '../../data/schemas/grammaire/mecanique/tests';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
-import { creatureSemee } from '../../data';
+import { creatureSemee } from '../effets/semis';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { CADRE_VIDE, CAT, type Condition, declencheur, type Declencheur, NARRATIF_VIDE, SANS_SOURCE } from './formulaire.testkit';
 
@@ -136,7 +137,7 @@ describe('l’adresse de prose d’un porteur hors scène : le profil d’un PNJ
     chapitres: { [cleDuChapitre(LIVRE, '01')]: parseChapitre(TEXTE) },
   };
   const ARMURES: Fragment = { kind: 'blocs', sec: 'les-armures', secOcc: 1, b0: 0, b1: 0, sum: '' };
-  const preset = { id: 'pnj-1', base: { id: creatureSemee() } };
+  const preset = { id: 'pnj-1', base: { id: creatureSemee(catalogueDuProcessus()) } };
   const cadre = (source: SourceDeLEdition): CadreDuPorteur => ({ ...CADRE_VIDE, projet: { scenes: [], narratif: { ...NARRATIF_VIDE, presetsPnj: [preset] } }, source });
 
   it('l’adresse écrite au profil d’un PNJ se scelle sur le chapitre chargé, comme sous un porteur de la scène ; sans lui, elle n’est pas offerte', () => {

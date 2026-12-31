@@ -15,7 +15,7 @@ import { document } from './document';
 import { defDe, ouverts } from './descente';
 import { enumNomme } from './valeurs/enums';
 import { fragmentBlocsSchema } from './valeurs/source';
-import { fragmentCelluleSchema, descRefSchema } from './valeurs/prose';
+import { fragmentCelluleSchema, descRefSchemaDe } from './valeurs/prose';
 import { castingNumberModSchema } from './valeurs/incantation';
 import { detailRecipeSchema } from './valeurs/variantes';
 import { combatFeatureSchema } from './valeurs/combat';
@@ -123,7 +123,7 @@ describe('chemins nommés par leur schéma', () => {
   });
   it('reprend le sens des noms au propriétaire des champs', () => {
     for (const [schema, chemin, nom] of [
-      [descRefSchema, ['ch'], 'chapitre'],
+      [descRefSchemaDe(), ['ch'], 'chapitre'],
       [fragmentBlocsSchema, ['sum'], 'empreinte'],
       [fragmentCelluleSchema, ['sum'], 'empreinte'],
       [castingNumberModSchema, ['round'], 'arrondi'],
@@ -199,7 +199,7 @@ describe('chemins nommés par leur schéma', () => {
     let refus: ProjetRefuse | undefined;
     try { parseProject(projet); } catch (erreur) { if (!(erreur instanceof ProjetRefuse)) throw erreur; refus = erreur; }
     expect(refus).toBeDefined();
-    const message = refusDeLaPorteDuProjet(refus!, 'enregistrement').message;
+    const message = refusDeLaPorteDuProjet(refus!, 'export');
     expect(message).toContain(cas === 'stade' ? 'stade « stade-0 »' : 'texte');
     expect(message).not.toMatch(/flow|steps|\.desc|\.prose/);
     const sceneWarnings = validateScene(projet.scenes);

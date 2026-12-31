@@ -141,15 +141,11 @@ export const ville = {
   'tavern.volleyLancerVise': '{jeu} — {cible}',
   'tavern.volleyViseChoix': '{who} — que visez-vous ?',
   'tavern.volleyVise': '{who} vise : {cible}.',
-  'tavern.volleyVisePoints': '{points} points — {difficulte}',
   'tavern.volleyViseOption': '{cible} — {points} points, {difficulte}',
   'tavern.volleyGainChoix': '{who} — combien marquez-vous ?',
   'tavern.volleyPoints': '{n}',
   // Unité du compteur de la SAISIE de gain libre (NADJ 62 l.7) — ce qui se compte, au pluriel.
   'tavern.volleyUnitePoints': 'points',
-  // RÉGIME RAPIDE actif (NADJ 54 l.9-11) : la règle affichée sous ce texte est le verbatim de la
-  // source, et elle décrit ce que le régime rapide ne joue pas. La fenêtre le DIT.
-  'tavern.regimeRapideNote': 'Règle optionnelle « Jeux de taverne rapides » : cette partie se résout en un seul Test opposé Intermédiaire (+0) — les règles ci-dessous ne sont pas jouées.',
   'tavern.volleyFinal': '{mien} {unite} contre {sien} en {manches} manche{sm}.',
   'tavern.sideTitre': '{jeu} — quel camp ?',
   'tavern.sideChoix': '{who} — quel camp menez-vous ?',
@@ -269,9 +265,6 @@ export const ville = {
   'entreprise.consacrer.miracle': 'Choisir le Miracle du temple',
   'entreprise.interetManque': '{entreprise} manque l’intérêt de {montant} dû à {creancier} ({impayes} manqué(s) depuis que la dette court).',
   'engendrer.affaire.etape': '{etape} : {resultat}.',
-  'cv.dormirAuberge': 'Dormir — auberge ou belle étoile',
-  'cv.dormirChezSoi': 'Dormir — chez soi',
-  'cv.camperSurPlace': 'Camper — dormir sur place jusqu’à l’aube',
   'gages.payes': 'La compagnie de {name} lui paie ses gages : {cost}.',
   'gages.depart.impaye': '{name}, impayé, quitte sa compagnie.',
   'gages.depart.escroc': '{name} a disparu avec l’argent reçu.',
@@ -314,7 +307,6 @@ export const ville = {
   'sact.entretienUnitePieces': 'points d’Encombrement de pièces détachées',
   // Le canal d'achat du plan (`noyau/delegationDuPlan.ts`, MyEdO/game#5214).
   'compagnie.duGroupe': 'Le groupe',
-  'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
   'rencontre.membreDeLaBande': 'Membre de la bande',
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
   // MDG 54 l.71-76 / MDG 81 l.13-92, MDG 77 l.11-20). « Ragot » vient de `skills.json`.
@@ -389,13 +381,6 @@ export const ville = {
   'tavern.departageDetail': 'DR {mien} contre {sien} — {departage}',
   'tavern.opposedDetail': 'DR {mien} contre {sien}',
   'tavern.extendedDetail': '{mien} DR cumulés contre {sien} en {rounds} manche{s}',
-  // Cadre de campagne (#717) — CHROME des deux écrans (boutons, bandes, zones vides) SEULEMENT : le
-  // titre, le pitch et le titre de clôture sont de la DONNÉE de campagne, ils n'entrent jamais ici.
-  'ouv.retour': 'Retour au groupe',
-  'ouv.compagnie': 'La compagnie',
-  'ouv.prendreLaRoute': 'Prendre la route',
-  'chap.ajourner': 'Plus tard',
-  'chap.masquer': 'Masquer',
   'chap.chronique': 'Ce que la route retiendra',
   'chap.objectifDe': '{porteur} : {texte}',
   'chap.chroniqueVide': 'Le chapitre se ferme sans qu’aucun objectif n’ait été soldé.',
@@ -403,7 +388,6 @@ export const ville = {
   'chap.lieuxVide': 'Aucun lieu connu au-delà de la route parcourue.',
   'chap.tombes': 'Tombés en chemin',
   'chap.tombesVide': 'Aucune perte — la compagnie est entière.',
-  'chap.poursuivre': 'Poursuivre',
   'ville.seigneurDeLaPartie': 'Votre compagnie',
   'ville.election.titre': 'Élection : {siege}',
   'ville.election.elire': 'Élire {heros}',

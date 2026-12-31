@@ -18,7 +18,7 @@ import { isOutOfAction } from '../engine/poseDesEtats';
 import type { AttackResult } from '../engine/modeDeCombat';
 import type { ReactionDeBouclier } from './pendings/test';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';

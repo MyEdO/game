@@ -15,7 +15,7 @@ import type { TriggeredEffect } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { cibleBrute, evaluateTest, jetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';

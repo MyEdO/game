@@ -14,7 +14,7 @@ import { pickActiveModalKey } from './modalArbiter';
 import { attaqueOrpheline } from './etapeDAttaque';
 import type { CascadeStep } from './pendings/cascade';
 import { setCadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import { fixtureText } from '../i18n/fixtureText';

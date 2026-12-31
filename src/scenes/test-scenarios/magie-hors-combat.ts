@@ -21,7 +21,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   size: [14, 9],
   heroStart: [2, 4],
   startMessage:
-    { texte: `Exploration (aucun combat). Cliquez une fiche de lanceur → onglet « ${t('sheet.tab.magie')} » : soignez/bénissez ` +
+    { texte: `Exploration (aucun combat). Cliquez une fiche de lanceur → onglet « ${t('ecran.statbloc.sorts')} » : soignez/bénissez ` +
     'l’allié blessé (Prêtre), puis « Focaliser » et « Lancer » un Sort d’Arcane (Sorcier). ' +
     'Les Projectiles magiques restent marqués « en combat ».' },
 }, cat);

@@ -1,5 +1,6 @@
 /** Les catégories du Codex : la magie et ses surcharges. */
 
+import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/schemas/catalogue/arcanePhenomena';
 import { voiesDuTestAuChoix } from '../../../engine/voiesDuTest';
 import { lierLesTirages } from '../../../engine/tiragesDeFlow';
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
@@ -35,7 +36,6 @@ import { libelleDAuteur, refLabel as refLabelAuCatalogue, testSkillLabel as test
 import type { Formula } from '../../../engine/ops/formules';
 import { libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
-import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/arcanePhenomena';
 import { findArcanePhenomenonById } from '../../../data/schemas/catalogue/arcanePhenomena';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../../data/schemas/defs/magie/arcane-phenomena';
@@ -72,7 +72,7 @@ const ritualSection = (r: EntreeDuDataset<'spells'>['ritual']): CodexSection | n
           ['sacrifices', 'codex.fiche.sacrifices'], ['consequences', 'codex.fiche.consequences'],
         ] as const).flatMap(([champ, libelle]): CodexRow[] => {
           const text = r[champ];
-          return text === undefined ? [] : [{ t: 'sub', label: tr(libelle) }, { t: 'text', text, porteur: { chemin: `ritual.${champ}` } }];
+          return text === undefined ? [] : [{ t: 'sub', label: tr(libelle) }, { t: 'text', text }];
         }),
       }
     : null;

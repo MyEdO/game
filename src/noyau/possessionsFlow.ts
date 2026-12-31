@@ -45,7 +45,6 @@ import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, ty
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 
-
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
  *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
 export function seedStartingPossessions(get: Get, set: Set, heros: readonly Combatant[]): void {
@@ -476,10 +475,6 @@ export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: st
 /** Possessions d'un propriétaire — inclut les détruites (l'appelant filtre s'il veut un journal). */
 export const ownedPossessions = (possessions: Possession[], ownerId: string): Possession[] =>
   possessions.filter((p) => p.ownerId === ownerId);
-
-export function possessionsByOwner(get: Get, ownerId: string): Possession[] {
-  return ownedPossessions(get().possessions, ownerId);
-}
 
 export function creerActionsDesPossessions(get: Get, set: Set) {
   return {

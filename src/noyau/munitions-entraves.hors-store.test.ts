@@ -1,6 +1,8 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { findTrappingById, type TrappingData } from '../data';
-import { datasetArray, setDataset } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { compatibleAmmo, loadedAmmo, loadWeapon } from '../engine/items/munitions';
@@ -8,7 +10,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { loadRegister, weaponLoaded } from '../engine/weaponLoad';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -18,7 +20,7 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { firedAttackBlock } from './combat/environnement';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import type { BattleState } from './etatDeBataille';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
@@ -40,7 +42,7 @@ function objetDeBanc(id: string, label: string, categorie: TrappingData['categor
 }
 
 beforeEach(() => {
-  const original = [...datasetArray('trappings')];
+  const original = [...collectionDuCatalogue('trappings', catalogueDuProcessus())];
   onTestFinished(() => setDataset('trappings', original));
   setDataset('trappings', [
     ...original,

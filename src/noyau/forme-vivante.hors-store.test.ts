@@ -10,7 +10,7 @@ import { validateScene } from './validateScene';
 import { type Scene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { emptyNarratif } from './monde/campaignNarratif';
-import type { DescRef } from '../data/schemas/grammaire/valeurs/prose';
+import type { DescRef } from '../data/schemas/source/decoupe/bloc';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { emptyScene } from './monde/sceneNeuve';
 

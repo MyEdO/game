@@ -284,7 +284,7 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
                             l'écriture (`bumperDataset`, module FEUILLE
                             `versionDataset.ts`) — l'identité du tableau ne bougeant jamais, cette version
                             est le SEUL témoin qu'un lecteur indexé peut consulter. Tout index de niveau
-                            module se bâtit donc par `indexParId`/`indexParChamp`/`memoParVersion`
+                            module se bâtit donc par `memoParVersion`
                             (#1692) ; deux gardes structurelles le tiennent : `index-vivant-guard.test.ts`
                             (aucun index figé à l'import sur un dataset du seam) et
                             `seam-ecriture-guard.test.ts` (aucun `push`/`splice` hors `overrides.ts`)
@@ -404,12 +404,11 @@ src/lib/                     Couche NEUTRE, feuille de `COUCHES`, en amont de to
 src/geometry/                Géométrie/simulation PURE, feuille de `COUCHES` (#161 : `state` en a
                             besoin pour SA PROPRE logique — curseur de combat, IA —
                             pas seulement le rendu ; zéro dépendance framework). `iso.ts` : projection
-                            isométrique (Dims, tileCenter, rotTile…) — `noyau/monde/iso.ts` la ré-importe pour
+                            isométrique (Dims, tileCenter, depth…) — `noyau/monde/iso.ts` la ré-importe pour
                             ses dérivés qui ont besoin du MONDE (WALL_H_M/isoPxToM, via noyau/monde/relief).
                             `dir8.ts` : Dir8 (8 caps grille) et son sous-ensemble cardinal Dir4 +
                             géométrie associée : rotateDir8, DIR8_DELTA, facingToward (#161, #2884 : la
-                            géométrie de cap grille n'est ni du rendu ni du monde ; `data`, `noyau`, `ui` et
-                            `gameIso` l'importent, ce dernier pour l'orientation écran).
+                            géométrie de cap grille n'est ni du rendu ni du monde).
 src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/sans-hote`,
                             `oxlint.config.mjs`) : ni entropie, ni horloge murale, ni service du
                             navigateur ; un tirage prend le `RNG` que l'appelant nomme, une quantité
@@ -467,10 +466,6 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   grimoire.ts                 apprentissage/mémorisation des sorts (coûts par Talent) + lecture au livre
   travel.ts                   voyage RAW (#T2) : vitesses km/h, 6 h/jour, marche forcée, coûts diligence/barge
   provisions.ts               rations & Faim (LDB 18 l.335-340) : consommation/jour, Tests, malus, Brouet ; lots datés de la cale (MDG 76 l.5)
-  axes.ts                      axes de forces/faiblesses (#409, mécanique MAISON) : axisScore/axesProfile/
-                                partyCoverage/dominantAxes depuis `data/axes.json` (`derivation` en ids de
-                                skills/talents) — SOURCE UNIQUE du mini-radar, du rail de composition (#417)
-                                et des « rôles » de carte (`heroRoles`, `ui/CharCard.tsx`, réconcilié dessus)
 src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'import de chaque module
                             n'atteint que `engine`, `data` et les feuilles ; `state` lui est fermé, même
                             pour un type (`COUCHES`). Modules : `etat.ts` (le type de l'état du jeu,
@@ -509,13 +504,11 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             des suites et bancs suivent les murs décrits dans la section Couches.
   pendings/                 types Pending*
   combatLog.ts                CombatEvent/CombatEventKind + CombatTone/toneOf/isImportantEvent/
-                              lastEventTone (#161 : cadence des beats, `gameIso/combatNarration` les
-                              réutilise pour l'icône/la coloration par camp, hors du périmètre `state`)
+                              lastEventTone (#161 : cadence des beats)
   mesureDesRoutes.ts        la longueur du tracé d'une route à l'échelle de sa carte, et la distance que son trajet en tire (`kmDeLaRoute`)
   worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet
   documentDeProjet.ts       format projet (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
-                            numéro de version, toute autre forme REFUSÉE — #2404 ; `activeAxes?: string[]` #409 — axes de forces/faiblesses ACTIFS de
-                            la campagne, conservés comme ids facultatifs de `data/axes.json`).
+                            numéro de version, toute autre forme REFUSÉE — #2404).
                             DONNÉES DE LIEU (#343) : le nœud `MapPlace` est LA source des services d'un lieu —
                             `port` (schéma riche + catalogue `naval-ports.json`), `market` (LandMarketProfile) et
                             `services[]`, ses ÉTABLISSEMENTS (#4277) : `id` STABLE unique dans le lieu, `kind` =
@@ -587,7 +580,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `sourcesPsyEnVue` : ces combattants et l'étiquette de la scène, `etiquetteDeScene`), et les modules qui
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
-                            campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
+                            campagne, pièces, vision, authoring ASCII (`asciiMap.ts`).
   monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 35 types exportés,
                             dont 23 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 12
                             MANUSCRITS : `Scene`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
@@ -616,7 +609,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               (places déclarées par le TYPE de décor → abord EFFECTIF, jamais partagé
                               avec une autre place de la scène), `seatIsOccupiable`/`seatPoseOf`,
                               `assignSeat`/`releaseSeat` et l'élagage (`pruneSeatAssignments`,
-                              `releaseUnavailableSeats`). PUR : aucun store, aucun rendu, aucun `gameIso`
+                              `releaseUnavailableSeats`). PUR : aucun store, aucun rendu
   monde/espaceDeLaScene.ts    ESPACE CONTINU d'une scène (#7456) : où un corps d'un rayon donné tient et par où il passe,
                               dedans et dehors, sans case, sur le bâti que la 3D dessine (`deposerLeBati`) ; `Pt.z` y
                               est l'étage, fractionnaire sur une volée ; une vis de tour lie ses paliers sans
@@ -661,9 +654,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             plans de carrière, doctrines et factions, Cible d'un Trait psychologique hors de ses Groupes, Trait
                             retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
                             `ExportDeHeros` : lecture contrôlée et élaguée, écriture, mise à jour d'une entrée,
-                            export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes
-                            `savedProjectSchema` : relecture prouvée, refusée ou indésignable, ce qu'une écriture en
-                            garde, nom d'affichage, campagne lancée d'une entrée), `formeDeLaSave.ts` (la sauvegarde : `SaveGame`, dont le `data` est
+                            export/import d'un héros), `formeDeLaSave.ts` (la sauvegarde : `SaveGame`, dont le `data` est
                             `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte), `save.ts` (`snapshotSave`, la
                             forme texte `lireSave` (la save, au format du contenu de projet du jeu qui lit, ou la
                             cause de son refus, `ObsoleteCause`) avec `exporterLaSauvegarde`,
@@ -721,11 +712,7 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             lister ; une save illisible ou d'un format refusé est rejetée et retirée à la lecture,
                             son retrait cumulé dans le témoin, que `prendreLesRetraitsDeSauvegardes` consomme pour
                             le message au joueur), `temoin.ts` (le témoin persisté d'un chargement : cumul au témoin déjà posé, prise unique ;
-                            la relecture et l'union des retraits sont à `noyau/persistance/elagage.ts`), `bibliotheque.ts`
-                            (`ouvrirLaBibliotheque` : la procédure de la bibliothèque de campagnes sur les ports `Base`
-                            et `Stockage` de l'hôte, relus à chaque appel, sous les réglages de l'hôte (borne du miroir
-                            par entrée, causes d'un stockage indisponible) ; la poignée porte le cache, les tombes en
-                            attente et les refus au geste), `coop/` (la coop sur le `Transport` que l'hôte fournit :
+                            la relecture et l'union des retraits sont à `noyau/persistance/elagage.ts`), `coop/` (la coop sur le `Transport` que l'hôte fournit :
                             `protocol.ts`, les messages et leur validation, `session.ts`, `HostSession`/`GuestSession`
                             hôte-autoritaires, l'instantané pour seul état diffusé, scènes de la campagne comprises
                             (`campaignDoc`, `appliquerLInstantane`). `salon.ts` lit les arguments des intentions
@@ -755,8 +742,8 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
 hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, zone `pions`) : la carte tactique d'une
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
-                            `src/hote/projection.ts`, en cases isométriques, chacune à la couche que le regard
-                            `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
+                            `src/hote/projection.ts`, en cases isométriques, chacune à sa couche la plus
+                            haute hors du couvercle de chaque pion (`couvercleDuGroupe`) et levée à sa
                             hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
                             la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, les flancs d'un bloc
                             de pierre appareillés des assises de l'apparence de la crête qu'il maçonne ou de celle que
@@ -909,7 +896,7 @@ hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et so
                             (`asset/transfert.ts`, `npm run godot:transfert`) les y verse au push
                             (`.github/workflows/transfert.yml`, `epingles.mjs`), puis s'efface.
 src/scenes/                 Scénarios de test et fixtures du commun (`fixtures/` : le paquet de test, `contenuDuCommun.ts`).
-                            + test-fixture.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
+                            + scene.testkit.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
 projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #4936) : `contenu.ts` (son `ContenuDUnJeu`),
                             `campagnes/<x>/<x>-projet.json` (les paquets, et le
                             `generate.mjs` voisin de ceux qui en ont un), `scenarios/`, `dossiers/<ABBR>/<NN>.json`

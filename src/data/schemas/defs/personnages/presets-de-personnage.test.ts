@@ -3,10 +3,12 @@
  * objet instanciable) résout dans son espace, la corpulence reste dans son domaine (`src/lib/corpulence.ts`), et
  * rien n'est porté deux fois, ni une pièce ni un objet tenu (D6(b)) ; un objet porté se répète en exemplaires (#3844).
  */
+import { entreeDe } from '../../catalogue/catalogue';
+import { piecesDeLObjet, ensembleDe } from '../../catalogue/garde-robe';
 import { describe, expect, it } from 'vitest';
 import { schema } from './presets-de-personnage';
 import presetsJson from '../../../presets-de-personnage.json';
-import { findEnsembleParHabille, findPresetDePersonnageById, piecesDeLObjet, trappings, trappingsInstanciables } from '../../../index';
+import { trappings, trappingsInstanciables } from '../../../index';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 
@@ -29,7 +31,7 @@ const accepte = (doc: unknown) => {
 describe('presets-de-personnage.json — preset de personnage entier (#3086)', () => {
   it('le document réel parse, et le lecteur le rend par son id', () => {
     accepte(presetsJson);
-    expect(findPresetDePersonnageById('soldat')?.tenue).toEqual({ id: 'uniforme-de-soldat' });
+    expect(entreeDe('presetsDePersonnage', 'soldat', catalogueDuProcessus())?.tenue).toEqual({ id: 'uniforme-de-soldat' });
   });
 
   it('un id de tenue, de pièce ou d’objet inconnu est refusé', () => {
@@ -56,8 +58,8 @@ describe('presets-de-personnage.json — preset de personnage entier (#3086)', (
   });
 
   it('une chose portée deux fois est refusée à l’élément qui la porte la seconde fois', () => {
-    const [chemise] = findEnsembleParHabille({ id: 'uniforme-de-soldat', type: 'tenue' })!.pieces;
-    const [cuirasse] = piecesDeLObjet('plastron');
+    const [chemise] = ensembleDe({ id: 'uniforme-de-soldat', type: 'tenue' }, catalogueDuProcessus())!.pieces;
+    const [cuirasse] = piecesDeLObjet('plastron', undefined, catalogueDuProcessus());
     const cas: [string, Record<string, unknown>, { path: string; message: string }][] = [
       ['pièce de l’ensemble de la tenue', { pieces: ['baudrier', chemise, 'brassards'] }, { path: '0.pieces.1', message: `« ${chemise} » est porté deux fois : déjà par l’ensemble de la tenue « uniforme-de-soldat ».` }],
       ['pièce en double', { pieces: ['baudrier', 'baudrier', 'brassards'] }, { path: '0.pieces.1', message: '« baudrier » est porté deux fois : déjà par pieces[0].' }],
@@ -70,7 +72,7 @@ describe('presets-de-personnage.json — preset de personnage entier (#3086)', (
   });
 
   it('un objet porté sans pièce se porte en plusieurs exemplaires (#3844)', () => {
-    expect(piecesDeLObjet('parchemin')).toEqual([]);
+    expect(piecesDeLObjet('parchemin', undefined, catalogueDuProcessus())).toEqual([]);
     accepte(avec({ objets: ['parchemin', 'parchemin', 'parchemin'] }));
   });
 });

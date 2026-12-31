@@ -17,7 +17,7 @@ import { findTrappingById } from '../data';
 import { setDesFixes } from '../engine/fixedDie';
 import { stacks } from '../engine/pionsDEtat';
 import { projeterLesEtats } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import { outiller, pratiquer, expertDeTest, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';

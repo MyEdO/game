@@ -4,7 +4,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { combatOrder, comparerLInitiative, initiativeDue } from './combatSetup';
-import { combatantSections } from './codex/registry';
 import { ficheDuCombattant } from './ficheDuPorteur';
 import { creatureToCombatant } from './monde/spawn';
 import { valeurDuCombattant } from './valeurDuCombattant';
@@ -12,7 +11,7 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { prixDuTalent } from '../engine/advancement';
 import { arcaneDomainCap } from '../engine/careerSlots';
-import { caracDeProfil, caracInitiale, effectiveChar } from '../engine/characteristics';
+import { caracDeProfil, caracInitiale, effectiveChar, caracteristiqueAbsente } from '../engine/characteristics';
 import { combattantDeTest, profilDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { maxEncumbrance } from '../engine/items/charge';
@@ -57,8 +56,6 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
   const cat = catalogue(coeur);
   const avecModeles = catalogue(coeur, modeles(coeur));
   const autre = (over: SurchargeDeCombattant): Combatant => combattantDeTest({ id: 'autre', camp: 'ennemis', ...over });
-  const lignes = (c: Combatant) => Object.fromEntries(combatantSections(c, undefined, cat).flatMap((s) => s.rows)
-    .flatMap((r) => (r.t === 'kv' && r.kref && typeof r.kref === 'object' ? [[r.kref.id, r.v]] : [])));
 
   describe.each([['un héros', () => heros()], ['une créature', () => creature(cat)]] as const)('%s', (_nom, porteur) => {
     it('l’Initiative d’ouverture, sous chaque méthode (LDB 13 l.29, l.40 ; CRB 033 l.29)', () => {
@@ -83,10 +80,6 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
       expect(maxEncumbrance(porteur(), cat)).toBe(maxEncumbrance(temoin, cat));
     });
 
-    it('le Mouvement et les Caractéristiques du Codex', () => {
-      expect(lignes(porteur())).toMatchObject({ mouvement: '5', initiative: '30', agilite: '30', force: '30' });
-    });
-
     it('la fiche : l’initiale compte le Talent, que les modificateurs ne redisent pas', () => {
       const vues = ficheDuCombattant(porteur(), () => undefined, cat).caracteristiques.filter((x) => (PORTEES as readonly CharKey[]).includes(x.cle));
       expect(vues.map((x) => [x.valeur, x.initiale, x.augmentations, x.modificateurs])).toEqual(PORTEES.map(() => [30, 30, 0, []]));
@@ -109,7 +102,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     const tir = 'capacite-de-tir';
     expect(entreeDe('creatures', 'mule', cat)?.char[tir], 'le profil imprimé').toBeNull();
     const c = autre({ creatureId: 'mule', characteristics: { [tir]: 0 }, talents: [{ talentId: plusCinq(tir), times: 1 }] });
-    expect(lignes(c)[tir]).toBe('–');
+    expect(caracteristiqueAbsente(c, tir, cat)).toBe(true);
   });
 
   it('l’initiale d’un héros ôte ses Augmentations, pas son Talent', () => {

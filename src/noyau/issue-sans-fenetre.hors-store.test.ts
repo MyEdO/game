@@ -26,7 +26,7 @@ import { rollTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { resolveManeuver } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { sleepParty } from './restFlow';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';

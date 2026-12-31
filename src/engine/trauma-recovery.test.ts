@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { dechirureFractureFicheId, tickTraumaRecovery, applyFractureEnd, hasSurgeryTrauma } from './evolutionDesTraumas';
-import { treatTrauma, hasTreatableTrauma, skillModSum, removeSurgicalTrauma, amputationWoundDesc, avecSequelles, plaieDAmputation } from './trauma';
+import { treatTrauma, hasTreatableTrauma, skillModSum, removeSurgicalTrauma, avecSequelles, plaieDAmputation } from './trauma';
 import { traumaAvecConvalescence } from './evolutionDesTraumas';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
@@ -27,7 +27,6 @@ const C = (over: Partial<Combatant>): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
   }) as Combatant);
-
 
 /** LA PORTE, côté test : `tickTraumaRecovery` ne roule plus le Test de fin de fracture (#1657 B3-3) —
  *  il le DIFFÈRE. `finDeFracture` INJECTE l'issue par la MÊME route que l'applier de nuit
@@ -172,18 +171,6 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(c.criticalWounds).toBe(0);
     expect(faitsDe(log)).toEqual([guerie(fm.traumaId!, 'jambeG')]);
     expect(hasSurgeryTrauma(c)).toBe(false);
-  });
-
-  it('parité #365 : prose migrée en donnée (traumas.json), byte-identique à l’ancien code en dur', () => {
-    // Séquelle de fracture mal ressoudée (LDB 18 l.200) — desc lue depuis la fiche.
-    const membre = C({});
-    applyFractureEnd(membre, false, 'mineur', 'jambeG', cat);
-    expect(membre.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests d’Agilité pour une blessure au Bras, à la Jambe ou au Torse.');
-    const tete = C({});
-    applyFractureEnd(tete, false, 'majeur', 'tete', cat);
-    expect(tete.traumas![0].desc).toBe('Sur un échec, vous subirez une pénalité permanente à tous vos Tests de Langue s’il s’agit d’une blessure à la tête mal guérie.');
-    // Plaie chirurgicale d'amputation (LDB 18 l.237).
-    expect(amputationWoundDesc(cat)).toBe('Toutes les amputations nécessitent d’être traitées par la chirurgie, ce qui signifie qu’une Blessure ne peut pas être soignée tant que vous n’êtes pas passé entre les mains d’un chirurgien.');
   });
 
   it('hasTreatableTrauma : faux pour une fracture hors fenêtre d’une semaine', () => {

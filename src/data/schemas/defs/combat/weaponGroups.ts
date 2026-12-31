@@ -19,7 +19,7 @@ import { varianteDePiece } from '../../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis', 'reparation'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis', 'reparation'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -219,4 +219,3 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

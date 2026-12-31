@@ -28,7 +28,7 @@ import { fenetreADessiner } from '../gestes';
 import { zonesDeLEcran } from '../ecran/ensemble';
 import { rendreLaVue } from '../../../hotes/texte/vue';
 import { t } from '../../i18n';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';

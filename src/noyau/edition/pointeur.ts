@@ -140,23 +140,10 @@ const memeCase = (a: Pt, b: Pt) => a.x === b.x && a.y === b.y;
 /** Distance (cases) sous laquelle un relâché reste un clic : la sélection ne bouge pas. */
 const SEUIL_DU_GLISSE = 0.05;
 
-/** La couche dont le plan porte le point du pointeur : celle des arêtes d'architecture en mode architecture, la
- *  couche éditée sinon. */
-export function planDuPointeur(ctx: ContexteDuPointeur): number {
-  return ctx.architecture?.z ?? ctx.z;
-}
-
 /** La case du point fractionnaire `f` et l'arête de cette case la plus proche de lui. */
 function areteDuPoint(f: Pt): { p: Pt; side: CellSide } {
   const p = { x: Math.round(f.x), y: Math.round(f.y) };
   return { p, side: nearestEdge(f.x - p.x, f.y - p.y) };
-}
-
-/** L'arête canonique que l'outil murs viserait au point `pt` (cloison ou porte), `null` pour tout autre outil. */
-export function areteVisee(ctx: ContexteDuPointeur, pt: PointDeCarte): { x: number; y: number; side: 'N' | 'E' } | null {
-  if (ctx.tool.mode !== 'arete' || (ctx.tool.paint !== 'wall' && ctx.tool.paint !== 'door')) return null;
-  const { p, side } = areteDuPoint(pt.f);
-  return canonEdge(p.x, p.y, side);
 }
 
 const gesteDOutil = (ctx: ContexteDuPointeur): GesteDOutil => ({ z: ctx.z, brush: ctx.brush, encId: ctx.encId, encRef: ctx.encRef, autres: ctx.autres });

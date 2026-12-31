@@ -12,7 +12,7 @@ import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { initialNet, type Jeu } from './etat';
 import { ficheDuPorteur } from './ficheDuPorteur';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
 import { jetsEnVue } from './jetsEnVue';
 import { texteAuSiege } from '../hote/journal';

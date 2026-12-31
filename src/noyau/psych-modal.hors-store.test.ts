@@ -7,7 +7,7 @@ import { openRoundEndCascade } from './combat/passageDuTour';
 import { FLOWS } from './rollFlowSpecs';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { poserLEtat } from '../engine/poseDesEtats';

@@ -7,7 +7,7 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { resolveRoundBoundary } from './combat/passageDuTour';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 import { areGrappling, empoigner, membreDeLaPrise } from '../engine/grapple';
 import { setCadence } from '../engine/cadence';

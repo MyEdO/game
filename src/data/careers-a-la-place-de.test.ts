@@ -5,7 +5,8 @@
  * VDM 14 l.27 ; ADE I 40 l.9-11 ; LDB 08 l.1710, l.2328, l.2391.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { findCareerById, findSpeciesById, offreDuJet, substitutionsDe, varianteDe } from '.';
+import { offreDuJet, substitutionsDe, varianteDe } from './schemas/catalogue/carrieresAleatoires';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { resetRule, setRule } from '../engine/policy';
 import { schema } from './schemas/defs/personnages/careers';
 import careersJson from './careers.json';
@@ -14,7 +15,7 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const CHEVAUCHEUR = 'creation-chevaucheur-de-blaireau';
-const espece = (id: string) => findSpeciesById(id)!;
+const espece = (id: string) => entreeDe('species', id, catalogueDuProcessus())!;
 const BENI_TILEEN = { id: 'beni', choix: ['myrmidia', 'morr', 'verena', 'shallya', 'ranald'] };
 const COLLEGES = ['hierophante', 'alchimiste', 'druide', 'astromancien', 'spirite', 'pyromancien', 'chamane', 'umbramancien'];
 
@@ -22,41 +23,41 @@ afterEach(() => resetRule(CHEVAUCHEUR));
 
 describe('substitutions du tirage de carrière, par espèce', () => {
   it('un Tiléen qui tire Flagellant peut prendre Nonne ou Prêtre (AA 24 l.25) ; un Reiklander, rien', () => {
-    expect(substitutionsDe('flagellant', espece('humains-tileens'))).toEqual(['nonne', 'pretre']);
-    expect(substitutionsDe('flagellant', espece('humains-reiklander'))).toEqual([]);
+    expect(substitutionsDe('flagellant', espece('humains-tileens'), catalogueDuProcessus())).toEqual(['nonne', 'pretre']);
+    expect(substitutionsDe('flagellant', espece('humains-reiklander'), catalogueDuProcessus())).toEqual([]);
   });
 
   it('un Middenheimer qui tire Frère Loup peut prendre Flagellant (Middenheim 54 l.11)', () => {
-    expect(substitutionsDe('frere-loup', espece('humains-middenheim'))).toEqual(['flagellant']);
+    expect(substitutionsDe('frere-loup', espece('humains-middenheim'), catalogueDuProcessus())).toEqual(['flagellant']);
   });
 
   it('Chevaucheur de blaireau à la place de Soldat : l’espèce `halflings` seule, sa règle active (ADE I 40 l.9-11)', () => {
-    expect(substitutionsDe('soldat', espece('halflings')), 'règle inactive par défaut').toEqual([]);
+    expect(substitutionsDe('soldat', espece('halflings'), catalogueDuProcessus()), 'règle inactive par défaut').toEqual([]);
     setRule(CHEVAUCHEUR, true);
-    expect(substitutionsDe('soldat', espece('halflings'))).toEqual(['chevaucheur-de-blaireau']);
-    expect(substitutionsDe('soldat', espece('halflings-cendreplaine')), 'un clan du Reikland (ADE I 14 l.11)').toEqual([]);
+    expect(substitutionsDe('soldat', espece('halflings'), catalogueDuProcessus())).toEqual(['chevaucheur-de-blaireau']);
+    expect(substitutionsDe('soldat', espece('halflings-cendreplaine'), catalogueDuProcessus()), 'un clan du Reikland (ADE I 14 l.11)').toEqual([]);
   });
 
   it('un Tiléen qui tire Soldat peut prendre Piquier (AA 24 l.27), et les variantes d’AA de sa colonne au second lancer ; un Reiklander, aucune substitution', () => {
-    expect(substitutionsDe('soldat', espece('humains-tileens'))).toEqual(['piquier']);
-    expect(offreDuJet(espece('humains-tileens'), { id: 'soldat' })).toEqual(['soldat', 'piquier']);
-    expect(varianteDe('soldat', espece('humains-tileens'))?.id).toBe('variantes-soldat');
-    expect(substitutionsDe('soldat', espece('humains-reiklander'))).toEqual([]);
+    expect(substitutionsDe('soldat', espece('humains-tileens'), catalogueDuProcessus())).toEqual(['piquier']);
+    expect(offreDuJet(espece('humains-tileens'), { id: 'soldat' }, catalogueDuProcessus())).toEqual(['soldat', 'piquier']);
+    expect(varianteDe('soldat', espece('humains-tileens'), catalogueDuProcessus())?.id).toBe('variantes-soldat');
+    expect(substitutionsDe('soldat', espece('humains-reiklander'), catalogueDuProcessus())).toEqual([]);
   });
 
   it('Nonne et Prêtre pris à la place de Flagellant bornent le Talent de carrière Béni aux cinq dieux d’AA 24 l.25', () => {
-    expect(findCareerById('nonne')?.talentALaPlaceDe).toEqual(BENI_TILEEN);
-    expect(findCareerById('pretre')?.talentALaPlaceDe).toEqual(BENI_TILEEN);
+    expect(entreeDe('careers', 'nonne', catalogueDuProcessus())?.talentALaPlaceDe).toEqual(BENI_TILEEN);
+    expect(entreeDe('careers', 'pretre', catalogueDuProcessus())?.talentALaPlaceDe).toEqual(BENI_TILEEN);
   });
 
   it('Cavalier léger et Prêtre de Myrmidia pour le Tiléen (AA 24 l.26, l.28)', () => {
-    expect(substitutionsDe('cavalier', espece('humains-tileens'))).toEqual(['cavalier-leger']);
-    expect(substitutionsDe('pretre-guerrier', espece('humains-tileens'))).toEqual(['pretre-de-myrmidia']);
+    expect(substitutionsDe('cavalier', espece('humains-tileens'), catalogueDuProcessus())).toEqual(['cavalier-leger']);
+    expect(substitutionsDe('pretre-guerrier', espece('humains-tileens'), catalogueDuProcessus())).toEqual(['pretre-de-myrmidia']);
   });
 
   it('qui tire Sorcier peut prendre l’une des 8 carrières de Collège admises à sa race (VDM 14 l.11, l.27)', () => {
-    expect(substitutionsDe('sorcier', espece('humains-reiklander'))).toEqual(COLLEGES);
-    expect(substitutionsDe('sorcier', espece('hauts-elfes'))).toEqual([]);
+    expect(substitutionsDe('sorcier', espece('humains-reiklander'), catalogueDuProcessus())).toEqual(COLLEGES);
+    expect(substitutionsDe('sorcier', espece('hauts-elfes'), catalogueDuProcessus())).toEqual([]);
   });
 });
 

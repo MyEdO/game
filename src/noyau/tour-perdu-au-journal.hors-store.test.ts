@@ -12,7 +12,7 @@ import { advanceTurn } from './combat/passageDuTour';
 import { applyOups } from './combat/oups';
 import { mountMovement } from './mount';
 import { seedBattleRng } from './battleRng';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { applyOps } from '../engine/ops';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';

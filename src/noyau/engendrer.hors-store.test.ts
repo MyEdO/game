@@ -3,6 +3,7 @@
  * réécrit ou l'affaire posée, la suite du Flow, la sauvegarde, et ses refus. MyEdO/game#7489
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { EFFECT_HANDLERS } from './effets/effets';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { entreeDeDonnee } from '../engine/journal';
@@ -36,7 +37,6 @@ import { flowFromEffects } from './monde/flow';
 import { type Scene, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { newEffect } from './valeursNeuves';
 import { scenario } from '../scenes/test-scenarios/pnj-tire-par-generateur';
 import { emptyScene } from './monde/sceneNeuve';
 
@@ -240,12 +240,12 @@ describe('le chargement', () => {
   it('un Effet neuf, au premier générateur du catalogue, ouvre le champ « entityId » d’une sortie « PNJ »', () => {
     const [premier] = CAT['generateurs.json'];
     expect(premier.sortie.genre).toBe('pnj');
-    expect(newEffect('engendrer', CAT)).toEqual({ type: 'engendrer', generateur: { id: premier.id }, entityId: { id: '' } });
+    expect(EFFECT_HANDLERS['engendrer'].make(CAT)).toEqual({ type: 'engendrer', generateur: { id: premier.id }, entityId: { id: '' } });
   });
 
   it('un Effet neuf reste valide quand le premier générateur rend une affaire ou un établissement', () => {
     for (const gen of [AFFAIRE, TAVERNE]) {
-      const neuf = newEffect('engendrer', catalogueDeTest({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [gen] }));
+      const neuf = EFFECT_HANDLERS['engendrer'].make(catalogueDeTest({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [gen] }));
       expect([neuf, fautes(neuf)]).toEqual([{ type: 'engendrer', generateur: { id: gen.id } }, []]);
     }
   });

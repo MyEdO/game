@@ -22,7 +22,7 @@ import { ouReserve } from './valeurs/plages';
 import { declarationDEnfants, descendre } from './descente';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { DEFS_DE_DOCUMENT } from '../validate';
-import { conditionIds } from '../../index';
+import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { lireDocuments } from '../../../../scripts/docs/lib/documents-de-donnee.mjs';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 
@@ -318,7 +318,7 @@ describe('GARDE DU MASQUAGE — aucun nœud ne perd au parse de mesure une réf�
 
   it('G — union dont une branche postérieure OPAQUE avale un nœud d’op atteint', () => {
     const s = z.union([z.array(gameOpSchema), z.array(z.unknown())]);
-    expect(masquagesDuTemoin(s, [{ op: 'condition', id: { id: conditionIds()[0] } }])).toEqual(['témoin AVALEMENT : témoin']);
+    expect(masquagesDuTemoin(s, [{ op: 'condition', id: { id: collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0] } }])).toEqual(['témoin AVALEMENT : témoin']);
   });
 
   it('les documents des DEUX racines n’en portent aucun (payloads de CHAQUE famille mécanique compris, re-parsés par son `gameOp`)', () => {

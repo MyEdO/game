@@ -24,7 +24,7 @@ import { opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';

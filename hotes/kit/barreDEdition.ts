@@ -2,7 +2,7 @@
 import type { ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import type { Bouton } from '../../src/hote/elements';
 import { gesteDuBouton, type DessinsDeLHote } from './elements';
-import { esc, medaillon, picto, plaque } from './kit';
+import { esc, medaillon, plaque } from './kit';
 import { segments } from './saisies';
 import { sousTitre, titre } from './textes';
 
@@ -14,16 +14,14 @@ const ICONES: Readonly<Record<string, string>> = {
 
 const edition = (b: Bouton) => 'edition' in b.jeu ? b.jeu.edition : undefined;
 
-/** Chaque segment porte le jeu du bouton de document correspondant, y compris les réglages du projet. */
-function documents(boutons: Bouton[], d: DessinsDeLHote): string {
+/** Chaque segment porte le jeu du bouton de document correspondant. */
+function documents(boutons: Bouton[]): string {
   if (!boutons.length) return '';
   const attributs = new Map<string, string>();
   const choix = boutons.map((b) => {
-    const geste = edition(b);
-    const reglages = geste?.geste === 'document' && geste.document === 'projet';
     const nom = esc(b.libelle);
-    attributs.set(b.id, `${gesteDuBouton(b)} aria-label="${nom}"${reglages ? ` data-bulle="${nom}"` : ''}`);
-    return [b.id, reglages ? picto(d.icone('interface/reglages'), 16) : nom, b.refus] as const;
+    attributs.set(b.id, `${gesteDuBouton(b)} aria-label="${nom}"`);
+    return [b.id, nom, b.refus] as const;
   });
   return segments(choix, boutons.find((b) => b.presse)?.id ?? '', (cle) => attributs.get(cle)!);
 }
@@ -54,6 +52,6 @@ export function barreDEdition(zones: Partial<ZonesDeLEditeur>, d: DessinsDeLHote
   const entete = `${medaillon(d.icone('interface/editer'), { inerte: true })}<div class="projet-edite"${ligne ? ` data-element="ligne" data-id="${esc(ligne.id)}"` : ''} data-bulle="${projet}">
     ${titre({ texte: 'Éditeur de campagne', cle: 'titre', ecran: true })}${sousTitre({ texte: projet })}</div>`;
   const estDocument = (b: Bouton) => edition(b)?.geste === 'document';
-  return `<div class="barre-d-edition">${entete}${documents(fichier.filter(estDocument), d)}<div class="espace"></div>
+  return `<div class="barre-d-edition">${entete}${documents(fichier.filter(estDocument))}<div class="espace"></div>
     ${lot(historique, d, 'historique')}${lot(presse, d, 'presse')}${lot(fichier.filter((b) => !estDocument(b)), d, 'fichier')}</div>`;
 }

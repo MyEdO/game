@@ -12,7 +12,7 @@ import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
 import { incantationEnCours } from './etapeDIncantation';

@@ -12,7 +12,7 @@ import { battleRng, poserBattleRng } from './battleRng';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { porteurParId } from './monde/combatants';
 import { MUTATION_DE_CARRIERE } from './corruptionFlow';
 import { stepReady } from './jetDeLEtape';

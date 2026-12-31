@@ -10,7 +10,7 @@ import { catalogueDeCibleInconsciente, frapper, frapperEnPrevoyant, horsBataille
 import { critiquesDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { catalogueDuBanc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { coupApplique } from '../engine/toucheResolue';
 import { hasCondition } from '../engine/conditions';

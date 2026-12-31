@@ -1,24 +1,18 @@
 /** L’écran des conversations, de l’interlude, des fiches et des décisions. */
+import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
+import { entreeDeNarration } from '../engine/journal';
+import { offertASonEdition } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { lignesDuJournal, zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
-import {
-  ACTIONS,
-  apercuDuPreview,
-  formatSpellDuration,
-  formatSpellRange,
-  formatSpellTarget,
-  entreeDeNarration,
-  type Jeu,
-  type LigneDuJournal,
-} from '../noyau/index';
+import { ACTIONS, apercuDuPreview, type Jeu, type LigneDuJournal } from '../noyau/index';
 import { catalogueDu } from '../engine/catalogueDu';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { ev } from '../noyau/combatLog';
-import { ACTIVITIES, offertASonEdition } from '../data';
+import { ACTIVITIES } from '../data';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
@@ -31,7 +25,7 @@ import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDe
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts, sortDeTest } from '../noyau/sortDeTest.testkit';
@@ -113,7 +107,7 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
     const elements = corps(banc.getState()).find((e): e is Entite => e.id === `repit/${id}`)!.elements;
     for (const [choix, resolver] of [['order', 'commande'], ['faveur', 'rachatDeFaveur']] as const) {
-      const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition))!;
+      const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition, catalogueDuProcessus()))!;
       const offre = elements.find((e): e is Choix => e.id === choix)!;
       const fiche = expect.objectContaining({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
       expect(offre.valeurs.length, choix).toBeGreaterThan(0);

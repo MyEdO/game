@@ -67,7 +67,6 @@ export { idDeLaStructure } from '../engine/structures';
 export { noeudsDuLieu } from '../engine/factions';
 export { rangeeDIvresse } from '../engine/drunkenness';
 export {
-  entreeDeNarration,
   type CampDuJet,
   type ContexteDuJet,
   type Designe,
@@ -102,7 +101,6 @@ export { sizeCategorySchema } from '../data/schemas/grammaire/valeurs/profil';
 export type { IncidentDuCoup, ToucheDuCoup } from '../engine/modeDeCombat';
 export type { IssueDuCamp, IssuesDesCamps } from '../engine/toucheResolue';
 export { strandingPenalty } from '../engine/seaPerils';
-export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
   campaignStart,
@@ -146,13 +144,12 @@ export { hasCondition, isActionLocked } from '../engine/conditions';
 export { isOutOfAction, limiteDeCritiques, raisonVerrouDe, raisonVerrouEtat } from '../engine/poseDesEtats';
 export { refusDeDetermination } from '../engine/porteeDUnTest';
 export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
-export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { domainesPratiques, spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf, manieDeuxArmes } from '../engine/combatFeatures/dispatch';
 export { reloadProgressOf } from '../engine/weaponLoad';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
-export { cibleDuJetDeCombat, cibleDuTest, auDRRequis, libellesDesDifficultes } from '../engine/tests';
+export { cibleDuJetDeCombat, cibleDuTest, auDRRequis } from '../engine/tests';
 export { type VerdictDuJet } from '../engine/paliersDeTest';
 export { TIME_COST } from '../engine/timeCost';
 export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
@@ -183,15 +180,12 @@ export type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 export {
   advancementLabel,
   bandesDe,
-  byId,
   careerLabelFor,
   conditionLabel,
   diseaseLabel,
   findQualityById,
-  findSpeciesById,
   findTrappingById,
   idDObjet,
-  races,
   skills,
   symptomLabel,
   testSkillLabel,
@@ -236,7 +230,7 @@ export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
-export { predictionDuTalent, talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
+export { predictionDuTalent, talentMaxById } from '../engine/acquisitionTalents';
 export {
   availableChars,
   candidatsDuSlot,
@@ -288,13 +282,9 @@ export { COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
 export {
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
-  NATURE_DES_MOTIFS,
   estDeNature,
-  type IdDeMotif,
 } from '../data/schemas/motifs';
-export { entreesDesFiches } from '../data/schemas/dossiers';
 export { findTeinteById, gardeRobe } from '../data/index';
-export type { LigneDeGardeRobe } from '../data/index';
 export { aLEchelleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 export { libelleDeValeur } from '../data/schemas/grammaire/meta';
 export { formeDeTeteSchema, formesDeTeteSchema, type FormesDeTete } from '../data/schemas/grammaire/valeurs/objets';
@@ -325,7 +315,6 @@ export type {
   ModLine,
 } from '../engine/types';
 export { attackTestOf, combatBaseValue, hasWeaponGroupSkill, penaliteDeMainSecondaire, weaponSkillId } from '../engine/modeDeCombat';
-export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
@@ -333,7 +322,6 @@ export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/
 export { SOUS_ENTREES } from '../data/schemas/defs-scenes/ecritures-du-narratif';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
-export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export type { FaitAccompli } from '../engine/actesReconnus';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
@@ -357,7 +345,7 @@ export {
 } from '../data/schemas/catalogue/libelles';
 export { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
-export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
+export { fauteLisible, type Faute } from '../data/schemas/validate';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { desFixes } from '../engine/fixedDie';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -383,7 +371,6 @@ export {
 } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
 export {
-  isNamed,
   levelsForCareer,
   entreesDeNiveau,
   ligneDuHeros,

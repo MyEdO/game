@@ -10,7 +10,7 @@ import { coupAuJet, coupAApplique } from './engine/toucheResolue';
 import { type CastResult } from './engine/magic';
 import { bus, EVT } from './noyau/bus';
 import { recomputeLoadout } from './engine/items/armesDuPorteur';
-import { testScene } from './scenes/test-fixture';
+import { testScene } from './scenes/scene.testkit';
 import { spawnEnemy } from './noyau/monde/spawn';
 import { type Combatant, type ItemInstance, type Weapon } from './engine/types';
 import { LOCALISATIONS_DE_COUP } from './engine/types';

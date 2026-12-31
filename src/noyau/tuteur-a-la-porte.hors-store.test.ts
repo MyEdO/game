@@ -17,7 +17,7 @@ import { cleDEntrainement, entrainementOptions, type EntrainementOption } from '
 import { type ActivityDef } from '../engine/equipageDEtape';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { pratiquer, tirerSansEffet, activiteOuverte, issueDActivite } from './interlude.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { garanti } from '../lib/garanti';
 import type { CleDeProgression } from '../engine/modeleDeProgression';
 import type { ModificateurDIntermede } from './opsDIntermede';

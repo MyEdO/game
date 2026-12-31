@@ -17,10 +17,10 @@ import { useSpellComponent } from './combat/gratuites';
 import { refusDeDesignation } from './partyFlow';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { creatureToCombatant, spawnEnemy } from './monde/spawn';
-import { findCreatureById, findSpellById } from '../data';
+import { findSpellById } from '../data';
 import { pretire } from '../data/pregens';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { itemCapability } from '../engine/capabilities';
@@ -119,7 +119,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.114)', ()
   });
 
   it('tout lanceur : une créature du bestiaire consume son composant lié', () => {
-    const orc = creatureToCombatant(findCreatureById('orc')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
+    const orc = creatureToCombatant(entreeDe('creatures', 'orc', catalogueDuProcessus())!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
     poserLInventaire(orc, [...(orc.items ?? []), lie(SPELL)]);
     expect(useSpellComponent(orc, SPELL, [], banc.getState().catalogue)).toBe(true);
     expect(composants(orc)).toEqual([]);

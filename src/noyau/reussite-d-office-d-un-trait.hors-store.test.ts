@@ -18,7 +18,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { drFixe } from '../engine/tests.testkit';
 import type { CharKey, Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc, mettreLeMJ } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';

@@ -8,6 +8,7 @@
  * noyau, le verbe d'une offre compris (`OffreEnVue.geste`). Tous les projets et hôtes lisent les gestes du brouillon
  * dans les offres de la création.
  */
+import { CLES_DE_FENETRE } from '../noyau/fenetres.testkit';
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ import { COUCHES, HOTES_DU_NOYAU, dossierDe, ligneDeProjet } from '../../scripts
 import { analyserCorpus, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import { GENERATORS, estCiblePure } from '../../scripts/docs/build-all.mjs';
 import { VERBES } from './verbes.generated';
-import { CLES_DE_FENETRE, nomsDesGestesDuBrouillon } from '../noyau/index';
+import { GESTES_DU_BROUILLON } from '../noyau/creation/pagesDeLaCreation';
 
 const RACINE = new URL('../../', import.meta.url);
 
@@ -76,7 +77,7 @@ const nommes = (ids: readonly IdDeChaine[]): { mot: string; ligne: number }[] =>
 
 function gestesDuBrouillonNommes(fichiers: readonly FichierSource[]): string[] {
   const ts = typescript();
-  const noms = new Set<string>(nomsDesGestesDuBrouillon);
+  const noms = new Set<string>(Object.keys(GESTES_DU_BROUILLON));
   const sansEnveloppe = (expression: Expression) => {
     while (ts.isParenthesizedExpression(expression) || ts.isAssertionExpression(expression)
       || ts.isSatisfiesExpression(expression) || ts.isNonNullExpression(expression)) expression = expression.expression;
@@ -150,7 +151,7 @@ describe('l’hôte ne nomme aucun verbe ni aucune fenêtre en dur', () => {
   });
 
   it('témoin : une construction du brouillon se distingue de la lecture d’une option et des autres protocoles', () => {
-    const [nom] = nomsDesGestesDuBrouillon;
+    const [nom] = Object.keys(GESTES_DU_BROUILLON);
     const rel = 'projets/fixture/recrue.ts';
     const text = [
       `const geste = { geste: '${nom}', args: [] };`,

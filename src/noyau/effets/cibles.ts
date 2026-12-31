@@ -81,6 +81,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue, et `runFlow` sur la `suiteDesRevenus` d'une carrière
  *    (`appliquerLActivite`, `interlude/resolution.ts`) — le marcheur de scène sous son porteur
  *    (`makeEffectEnv`).
+ * @internal
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -93,8 +94,6 @@ export const CIBLES_PAR_RACINE = {
   consequenceDeRangee: CIBLES_D_EFFET_DE_SCENE,
   offre: CIBLES_D_EFFET_DE_SCENE,
 } as const;
-export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;
-export type RacineDeCatalogue = Exclude<RacineDEffet, 'scene'>;
 
 /** `on` (défaut `groupe`) appartient-il au vocabulaire de scène ? Garde de type : le handler narrowe
  *  dessus avant d'appeler `env.targets`. */

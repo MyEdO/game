@@ -92,7 +92,7 @@ const lireAuSchema = <T>(schema: Parameters<typeof validateDocument>[0], brut: u
   return fautes ? { ok: false, fautes: fautes.map(({ chemin, message }) => ({ chemin: [...chemin], message })) } : { ok: true, valeur: brut as T };
 };
 
-/** `brut` lu au schéma de la composition (`compositionSchema`, ses règles comprises), sous `cat`. */
+/** `brut` lu au schéma de la composition (`compositionSchema`, ses règles comprises), sous `cat`. @internal */
 export const lireComposition = (brut: unknown, cat: Catalogue = catalogueDuProcessus()): LectureAuSchema<Composition> => lireAuSchema(compositionSchema, brut, cat);
 
 export const lireCoiffureEtPieces = (brut: unknown, cat: Catalogue): LectureAuSchema<CoiffureEtPieces> =>

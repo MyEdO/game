@@ -20,7 +20,7 @@ import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { findTableEntry } from '../engine/tables';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t as tr } from '../i18n';
 import { locationLabel, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

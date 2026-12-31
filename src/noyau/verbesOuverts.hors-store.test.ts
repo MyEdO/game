@@ -17,7 +17,7 @@ import {
   type Jeu,
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';

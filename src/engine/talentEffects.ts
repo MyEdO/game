@@ -46,7 +46,6 @@ export {
   effectiveTalents,
   talentPassiveMods,
   traitsPortes,
-  talentsOctroyes,
 } from './talentsPossedes';
 
 /**
@@ -124,11 +123,6 @@ export function fortuneMax(hero: Combatant, cat: Catalogue = catalogueDuProcessu
 /** Maximum de Détermination. LDB 17 l.53 ; CRB 116 l.35 */
 export function resolveMax(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return maxDeLaReserve(hero, modeleDe(hero).reserves.determination, cat);
-}
-
-/** Résilience de `hero`. LDB 17 l.49-53 ; CRB 116 l.35 */
-export function resilienceDe(hero: Combatant): number {
-  return hero[modeleDe(hero).reserves.resilience] ?? 0;
 }
 
 /** Détermination de `hero`. LDB 17 l.53 ; CRB 116 l.35 */

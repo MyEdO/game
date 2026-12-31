@@ -27,7 +27,7 @@ import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { checkBattleOver } from './combat/finDeCombat';
 import { availableAttacks, refusDeLaManoeuvre, refusDeLaPiece } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { lieuxVisables } from './fenetreDAttaque';
 import { chooseEnemyAction } from './monde/ai';
 import type { SceneEntity } from './monde/scene';

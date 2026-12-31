@@ -20,7 +20,7 @@ import { remplacerParLeTraitPsy } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
@@ -107,7 +107,7 @@ const CALME_D_AMBITION = 'calmeDAmbition';
 
 /** Le Test de Calme `kind` de `c`, dont l'Échec lui fait acquérir un Trait psy ; aucun, règle `psycho-acquisition-optionnelle`
  *  éteinte. ADE II 32 l.5, ADE II 33 l.7 */
-function testerLeCalme(get: Get, set: Set, c: Combatant, etape: Pick<MonoSpec, 'label' | 'meta'> & { difficulty: Difficulty; kind: typeof GENRES_D_ETAPE[number]; enjeu: string }): void {
+function testerLeCalme(get: Get, set: Set, c: Combatant, etape: Pick<MonoSpec, 'label' | 'meta'> & { difficulty: Difficulty; kind: typeof GENRES_D_ETAPE[number]; enjeu: GenreDEnjeu<'flux'> }): void {
   const { catalogue } = get();
   if (!acquisitionPsychoActive(catalogue)) return;
   const { enjeu, ...spec } = etape;

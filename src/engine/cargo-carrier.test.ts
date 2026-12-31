@@ -1,9 +1,16 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  type CargoCarrier, type CargoLot,
-  carrierUsedEnc, carrierFreeEnc, carrierCanLoad, loadCargo, unloadCargo,
-  carriersColocated, transferCargo, splitCargo, removeCargo,
+  type CargoCarrier,
+  type CargoLot,
+  carrierUsedEnc,
+  carrierFreeEnc,
+  carrierCanLoad,
+  loadCargo,
+  carriersColocated,
+  transferCargo,
+  splitCargo,
+  removeCargo,
 } from './cargo';
 import { lieuDeTest } from './lieuDeTest.testkit';
 
@@ -48,12 +55,6 @@ describe('CargoCarrier — arithmétique d’Enc (#327 lot B)', () => {
     expect(carrier).toBe(c);
   });
 
-  it('unloadCargo retire au fil des lots (décharge partielle/totale)', () => {
-    const c = mkCarrier({ cargo: [lot('a', 'vin', 4), lot('b', 'vin', 3), lot('c', 'sel', 2)] });
-    const { carrier, removed } = unloadCargo(c, 'vin', 5);
-    expect(removed).toBe(5);
-    expect(carrier.cargo).toEqual([lot('b', 'vin', 2), lot('c', 'sel', 2)]);
-  });
 });
 
 describe('CargoCarrier — co-localisation (décision 5)', () => {

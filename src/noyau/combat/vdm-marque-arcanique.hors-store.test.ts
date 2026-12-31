@@ -16,8 +16,8 @@ import { createHero } from '../../engine/character';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hasTalent, testDuLancement } from '../../engine/canauxDeMagie';
 import { effectiveTalents } from '../../engine/talentEffects';
-import { testScene } from '../../scenes/test-fixture';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant } from '../../engine/types';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { skillDRBonus, talentTestSLBonus } from '../../engine/drDuPorteur.testkit';
 import {

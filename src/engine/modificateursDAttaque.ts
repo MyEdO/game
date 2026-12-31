@@ -663,13 +663,6 @@ export function lignesDuRound(c: Combatant, ck: CharKey | undefined, skill: RefD
   return [...(elan ? [elan] : []), ...lignesDuCiel(c.ciel, { ck, skill }, cat)];
 }
 
-/** Somme des modificateurs de base d'un Test de combat « brut » — la VALEUR que roule le résolveur.
- *  SOURCE UNIQUE partagée avec `baseTestModLines` (l'affichage et le jet ne peuvent pas diverger).
- *  Réutiliser ; ne pas recalculer l'Avantage au site. */
-export function baseTestMods(c: Combatant, ck: CharKey | undefined = undefined, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): number {
-  return baseTestModLines(c, ck, ctx, cat).reduce((s, l) => s + l.value, 0);
-}
-
 /** Cible sans défense possible face à une attaque. LDB 16 l.113 ; CRB 036 l.183 */
 export const isHelplessTarget = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => tenuSansDefense(c, cat);
 

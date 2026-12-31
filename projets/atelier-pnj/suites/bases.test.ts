@@ -2,8 +2,9 @@
 /** Les bases du PNJ dans la saisie de l'atelier : le segment des bases et la glose de celle choisie en tête du seul
  *  onglet Origine, qui ne montre que les blocs et les champs de la base choisie ; aucun bloc ne
  *  paraît pour seulement dire qu'il est sans objet ; l'onglet Identité porte les champs de l'identité. MyEdO/game#6541 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
+import { entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
 import { avecApparenceTiree, figureDuPersonnage, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { LONGUEURS, SANS_COMPLEMENT, sortesDecrites, termeDuCodex } from '../../../src/hote/ficheDePnj';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, page, presser } from './page.testkit';

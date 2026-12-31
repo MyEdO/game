@@ -1,7 +1,7 @@
 /**
  * #1262 V1 lot 5c — POSSESSION des BANDES, SÉQUENCES et étapes de combat (`combat/`). Même défaut
  * de fond que les lots précédents, sur les quatre derniers producteurs seat-locaux : la composition
- * lisait l'affordance LOCALE (`humanControlled`/`pilotedByHuman` — « qui a la main devant CET écran »)
+ * lisait l'affordance LOCALE (`pilotedByHuman` — « qui a la main devant CET écran »)
  * au lieu de la SURFACE (`surfaceOf`/`jetSurfaced` — « un siège humain QUELCONQUE tient ce porteur »).
  * Conséquences mesurées AVANT ce lot, chez l'hôte, pour le héros d'un invité :
  *  - Surprise : hors de la bande, donc son Test opposé roulé par la voie inline ;
@@ -32,11 +32,11 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
-import { humanControlled, pilotedByHuman } from './netOwnership';
+import { pilotedByHuman } from './netOwnership';
 import { seatOwns, jetSurfaced } from './sieges';
 import { setCadence } from '../engine/cadence';
 import { tickCombatAuto } from './combatAuto';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon, HitLocation, ArmourPoints } from '../engine/types';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { MAIN_RENDUE } from './effets/marche';
@@ -89,7 +89,7 @@ beforeEach(() => {
 describe('#1262 lot 5c — la BANDE se compose sur la SURFACE, pas sur l’écran de l’hôte', () => {
   it('Surprise (LDB 13 l.67) : DEUX guetteurs de sièges DIFFÉRENTS → une seule fenêtre, partagée', () => {
     const { H } = setupCoop({ heros: 2, invites: [1] }); // H[0] à l'hôte, H[1] à l'invité
-    expect(humanControlled(g(), H[1]), 'chez l’hôte, il ne pilote pas le héros de l’invité…').toBe(false);
+    expect(pilotedByHuman(g(), H[1]), 'chez l’hôte, il ne pilote pas le héros de l’invité…').toBe(false);
     expect(surfaceOf(g, H[1].id), '…mais un siège humain le tient').toBe(true);
 
     applySurprise(g, banc.setState, 'groupe'); // les ennemis embusquent : les héros sont les guetteurs

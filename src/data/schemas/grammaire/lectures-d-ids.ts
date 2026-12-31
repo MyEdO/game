@@ -278,7 +278,7 @@ export const refMorteLocale = (portee: PorteeLocale, id: string): string =>
  *  `espaces-contrat.test.ts` exige à l'INDEX DES IDS. */
 export const DESIGNATIONS = new Set<string>();
 
-/** Chaque désignation construite, en clé d'espace (la valeur nommée résolue par `cleDeSousListe`). */
+/** Chaque désignation construite, en clé d'espace (la valeur nommée résolue par `cleDeSousListe`). @internal */
 export function espacesDesignes(lire: LectureDIds): string[] {
   return [...DESIGNATIONS].map((d) => {
     const [espace, valeur] = d.split('\u0000');

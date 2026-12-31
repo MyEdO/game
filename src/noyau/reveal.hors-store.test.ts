@@ -12,7 +12,7 @@ import { registerScene } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { parseSceneDeProjet } from './documentDeProjet';
 import { cleDeFixture } from './noyau.testkit';

@@ -8,6 +8,8 @@
  *  - Mécénat : dépôt ≥ 5 CO, retrait par Test d'Évaluation (bandes payoutPct) ;
  *  - Recherche universitaire : mémorisation avec remise (achat immédiat).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -18,9 +20,9 @@ import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { hasCondition } from '../engine/conditions';
-import { chaosSpellsOf, findSpeciesById, findSpellById, spells } from '../data';
+import { findSpellById, spells } from '../data';
 import { prixDuSort } from './depenseDePx';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
@@ -38,7 +40,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', () => {
   beforeEach(() => {
-    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', speciesSkillAdvances: speciesSkillDefaults(findSpeciesById('humains-reiklander')!), label: 'A', seed: 1 });
+    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', speciesSkillAdvances: speciesSkillDefaults(entreeDe('species', 'humains-reiklander', catalogueDuProcessus())!), label: 'A', seed: 1 });
     // Prière et Recherche sont avancées : le héros les a apprises pour tenter Pénitence et l'étude (LDB 09 l.30).
     a.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 5 }, { id: 'recherche', characteristic: 'intelligence', advances: 5 });
     banc.setState({ party: [a] });
@@ -243,7 +245,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 93 l.55 ; LDB 10 l.701-705)', () => {
     const h = hero();
     h.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
-    const tzeentch = chaosSpellsOf('tzeentch');
+    const tzeentch = (entreeDe('gods', 'tzeentch', catalogueDuProcessus())?.chaosSpells ?? []);
     h.spells = [tzeentch[0]];
     h.xp = 500;
     h.corruption = 0;

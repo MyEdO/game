@@ -12,7 +12,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { talentsAjoutesALaCarriere } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { projeter } from '../hote/projection';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { combatReduit } from './combatDeTest.testkit';

@@ -4,8 +4,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 import { cibleImposee } from './refusDuTour';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { testScene } from '../scenes/scene.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { poserLesBlessures } from '../engine/characteristics';
 

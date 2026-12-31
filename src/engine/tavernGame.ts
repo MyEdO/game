@@ -24,14 +24,12 @@ export function tavernFastRegime(cat: Catalogue = catalogueDuProcessus()): boole
 
 /** NADJ 54 l.11 */
 export function fastTavernGame(g: TavernGame): TavernGame {
-  const test: Pick<TavernGame, 'skill' | 'characteristic'> = g.fastSkill ?? { skill: g.skill ?? { id: 'pari' } };
   return {
     id: g.id,
     type: g.type,
     label: g.label,
     desc: g.desc,
-    ...(test.skill ? { skill: test.skill } : {}),
-    ...(test.characteristic ? { characteristic: test.characteristic } : {}),
+    skill: g.skill ?? { id: 'pari' },
     mode: 'oppose',
     source: g.source,
   };

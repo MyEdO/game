@@ -1,3 +1,4 @@
+import { buildNightCascade } from './restFlow.testkit';
 import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -7,7 +8,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { beginShipwreck } from './shipwreck';
-import { buildNightCascade, deferredUpkeepSteps } from './restFlow';
+import { deferredUpkeepSteps } from './restFlow';
 import { type PendingRest } from './chambresDuRepos';
 import { runDailyUpkeep } from './upkeep';
 import type { DeferredUpkeepTest } from './entretien/tests';

@@ -13,7 +13,7 @@ let partages: JugementsPartages | null = null;
 /** Le partage en vigueur, `null` sans partage. */
 export const jugementsPartages = (): JugementsPartages | null => partages;
 
-/** Pose le partage `p` ; `null` n'en laisse aucun. */
+/** Pose le partage `p` ; `null` n'en laisse aucun. @internal */
 export function partagerLesJugements(p: JugementsPartages | null): void {
   partages = p;
 }

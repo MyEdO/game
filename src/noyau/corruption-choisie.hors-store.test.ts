@@ -5,6 +5,8 @@
  *
  * Talent et mutations DÉCLARÉS par la suite.
  */
+import { willAutoResolve } from './combatAuto';
+import { tenuParUnHumain } from './sieges';
 import { describe, expect, it } from 'vitest';
 import { battleRng, poserBattleRng } from './battleRng';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
@@ -23,7 +25,6 @@ import { tableStep } from './etapesATable';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { tablesDeCiblesSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { fenetreSansTemoin } from './combatAuto';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import { stepReady } from './jetDeLEtape';
@@ -123,7 +124,7 @@ describe('Corruption choisie : deux jets de mutation, le porteur garde l’un (M
         const cur = curseur(banc);
         return {
           genre: cur.kind, possesseur: cur.actorId, pret: stepReady(cur, banc.getState()), fenetreDe: modalOwnerOf(banc.getState()),
-          sansTemoin: fenetreSansTemoin(banc.getState(), cur.actorId!),
+          sansTemoin: (!tenuParUnHumain(banc.getState(), cur.actorId!) || willAutoResolve(banc.getState())),
           jets: cur.deuxJets?.jets.map((j) => j.roll), options: cur.options?.map((o) => o.key), defaut: cur.defaultChoice,
         };
       });

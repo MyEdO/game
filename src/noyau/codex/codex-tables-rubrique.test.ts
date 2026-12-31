@@ -16,10 +16,11 @@
  *    apparaît nominativement dans « entrées de tables.json sans rubrique au Compendium ».
  *  - retirer l'entrée `mendier-ennuis` de `tables.json` → la non-vacuité tombe.
  */
+import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { describe, it, expect } from 'vitest';
 import { CODEX, categoryByKey, codexLookupById } from './registry';
-import { effectTables, rangeesNommees } from '../../data/effectTables';
-import { resolveStake } from '../../data';
+import { effectTables } from '../../data/effectTables';
+import { resolveStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -74,13 +75,13 @@ describe('Codex — les rangées tirées ont leur fiche, et l’enjeu de leurs T
     const rubrique = CODEX.find((c) => c.key === 'effectTableRows');
     expect(rubrique, 'rubrique « Rangées tirées » absente du Codex').toBeTruthy();
     const ids = new Set(rubrique!.items.map((i) => i.id));
-    const rangees = rangeesNommees();
+    const rangees = rangeesNommees(catalogueDuProcessus());
     expect(rangees.length, 'non-vacuité').toBeGreaterThan(0);
     expect(rangees.map((r) => r.rangee.id).filter((id) => !ids.has(id)), 'rangées nommées sans fiche').toEqual([]);
     const renvois: [string, ReturnType<typeof resolveStake>['rule']][] = [];
     for (const { rangee } of rangees) {
       const flux = consequenceDeLaRangee(rangee);
-      if (flux) reecrireFlow(flux, (n) => { if (n.kind === 'test') renvois.push([rangee.id, resolveStake(n.test.stake!).rule]); return n; });
+      if (flux) reecrireFlow(flux, (n) => { if (n.kind === 'test') renvois.push([rangee.id, resolveStake(n.test.stake!, catalogueDuProcessus()).rule]); return n; });
     }
     expect(renvois.length, 'non-vacuité : des rangées portent un Test').toBeGreaterThan(0);
     expect(renvois.filter(([id, rule]) => rule?.category !== 'effectTableRows' || rule.id !== id)).toEqual([]);

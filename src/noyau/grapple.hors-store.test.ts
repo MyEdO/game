@@ -6,7 +6,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { availableAttacks } from './effetsDeManoeuvre';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';

@@ -22,7 +22,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
 import { validateScene } from './validateScene';
 import type { WorldMap } from './worldMap';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { Possession } from '../engine/possession';

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { tileAt, type Scene } from '../monde/scene';
 import { setEdgeWall } from '../sceneEdit/murs';
 import type { Layers, Tool } from '../sceneEditLecture';
-import { appuyer, areteVisee, glisser, planDuPointeur, relacher, saisirLaPoignee, type ContexteDuPointeur, type PointDeCarte } from './pointeur';
+import { appuyer, glisser, relacher, saisirLaPoignee, type ContexteDuPointeur, type PointDeCarte } from './pointeur';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { emptyScene } from '../monde/sceneNeuve';
 
@@ -68,16 +68,6 @@ describe('pointeur de l’éditeur', () => {
     expect(r.sel).toEqual({ type: 'trigger', id: r.scene!.triggers[0].id });
   });
 
-  it('l’outil murs vise l’arête la plus proche du point, depuis sa case', () => {
-    const c = ctx({ mode: 'arete', paint: 'wall' });
-    const pt = au(2, 1, { x: 2.05, y: 0.6 });
-    expect(areteVisee(c, pt)).toEqual({ x: 2, y: 1, side: 'N' });
-    const a = appuyer(vide(), c, pt);
-    expect(a.cran).toBe(true);
-    expect(a.scene!.walls).toEqual([expect.objectContaining({ x: 2, y: 1, side: 'N' })]);
-    expect(areteVisee(ctx({ mode: 'selection' }), pt)).toBeNull();
-  });
-
   it('en sélection, une arête de mur proche l’emporte sur la case', () => {
     const scene = setEdgeWall(vide(), 2, 1, 'N', 0, 'wall');
     expect(appuyer(scene, ctx({ mode: 'selection' }), au(2, 1, { x: 2, y: 0.55 })).sel).toEqual({ type: 'wall', x: 2, y: 1, side: 'N', z: 0 });
@@ -114,8 +104,4 @@ describe('pointeur de l’éditeur', () => {
     expect([g.volee, g.scene]).toEqual([{ x: 1, y: 2 }, undefined]);
   });
 
-  it('en mode architecture, le plan du pointeur est celui de ses arêtes', () => {
-    expect(planDuPointeur(ctx({ mode: 'selection' }, { z: 0, architecture: { z: 1, action: 'selection', bodyId: null } }))).toBe(1);
-    expect(planDuPointeur(ctx({ mode: 'selection' }, { z: 0 }))).toBe(0);
-  });
 });

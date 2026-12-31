@@ -10,7 +10,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Jeu } from './etat';

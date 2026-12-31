@@ -14,7 +14,7 @@ import type { ConditionInstance, Combatant } from '../engine/types';
 import { projeterLesEtats } from '../engine/conditions';
 import { stacks } from '../engine/pionsDEtat';
 import { garanti } from '../lib/garanti';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';

@@ -32,7 +32,6 @@ describe('documentDeProjet — l’enveloppe UNIQUE du document de projet', () =
   it('une clé optionnelle NON fournie n’est pas écrite (absente, jamais `undefined`)', () => {
     const doc = documentDeProjet(IDENTITE, SCENES(), { narratif: emptyNarratif() });
     expect('worldMap' in doc, 'aucune carte fournie').toBe(false);
-    expect('activeAxes' in doc, 'aucun axe fourni').toBe(false);
   });
 
   it('une carte NULLE vaut ABSENTE (l’éditeur porte `worldMap: WorldMap | null`)', () => {
@@ -43,13 +42,11 @@ describe('documentDeProjet — l’enveloppe UNIQUE du document de projet', () =
   it('les clés optionnelles FOURNIES sont écrites, à leur rang, après `scenes`', () => {
     const doc = documentDeProjet(IDENTITE, SCENES(), {
       worldMap: { id: 'monde-banc', label: 'Monde du banc', places: [], routes: [] },
-      activeAxes: ['negoce'],
       narratif: emptyNarratif(),
     });
     expect(Object.keys(doc)).toEqual(
-      ['id', 'type', 'label', 'versionContenu', 'maison', 'narratif', 'scenes', 'worldMap', 'activeAxes'],
+      ['id', 'type', 'label', 'versionContenu', 'maison', 'narratif', 'scenes', 'worldMap'],
     );
-    expect(doc.activeAxes).toEqual(['negoce']);
   });
 
   it('ce qu’il construit repasse la porte `parseProject` — écrire et relire ont un seul propriétaire', () => {

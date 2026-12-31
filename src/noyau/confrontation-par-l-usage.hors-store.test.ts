@@ -18,7 +18,7 @@ import { parsePsychTraits } from '../engine/psych/registry';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 const source = { book: 'LDB', page: 0 };
 const MANIE = 'manie-de-test', DU_PREMIER = 'premier-de-test', DU_SECOND = 'second-de-test', FIOLE = 'fiole-de-test';

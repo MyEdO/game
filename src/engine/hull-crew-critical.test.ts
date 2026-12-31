@@ -6,7 +6,7 @@ import { appliquerCritiqueDeNavire, exposedCrew } from './shipCritical';
 import { critiqueLu } from './shipCritical.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from './vehicle';
-import { findVehicleById } from '../data';
+
 import { stacks } from './pionsDEtat';
 import { usesSuddenDeath, isOutOfAction, poserLEtat } from './poseDesEtats';
 import { applyZeroWounds, tickDeath, hasCondition } from './conditions';
@@ -23,7 +23,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
   armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
 })) as unknown as Combatant;
 
-const hull = () => vehicleCombatant(findVehicleById('cogue')!)!; // rig 'voile'
+const hull = () => vehicleCombatant(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!)!; // rig 'voile'
 
 /** La rangée 8 de la Coque (Éclats 6, Voie d'eau) appliquée à `ship` et `crew`. */
 const voieDEau = (ship: Combatant, crew: Combatant[]) => appliquerCritiqueDeNavire(ship, crew, critiqueLu('navire', 'coque', 8), idsDeTest, null, { shrapnelHit: entreeDe('tablesDeCoque', 'navire', catalogueDuProcessus())!.shrapnelHit });

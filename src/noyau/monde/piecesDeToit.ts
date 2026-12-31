@@ -45,7 +45,7 @@ const TRONCON_MAX = 1.5;
 export interface PieceDeToitPosee {
   /** Sa clé : `<pièce>|<groupe de nappes>|<bout>|<bout>`. */
   cle: string;
-  /** La nappe dont elle tombe (`nappeKey`), levée avec elle (`toitsLeves`). */
+  /** La nappe dont elle tombe (`nappeKey`), levée avec elle (`RoofEl.roofOccupied`). */
   nappe: string;
   /** Les cases `{ x, y, z }` qu'elle traverse, celles de sa vision. */
   cases: Required<Pt>[];

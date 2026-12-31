@@ -16,11 +16,11 @@ import { choixProposes, naitreEnPersonnage } from '../engine/naissanceDuFamilier
 import type { Possession } from '../engine/possession';
 import type { Combatant, TalentInstance } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { finalizeBattle } from './combat/victoire';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { buildAdvancementView, offresDeSort } from './monde/advancement';
 import { inBattleId, porteurParId } from './monde/combatants';

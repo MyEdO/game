@@ -13,9 +13,10 @@
  *
  * NADJ 61 l.7-9.
  */
+import { DRUNK_CARACS, alcoholFailures } from '../engine/passifsDIvresse';
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
-import { alcoholFailures, DRUNK_CARACS, isDrunk } from '../engine/drunkenness';
+import { isDrunk } from '../engine/drunkenness';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';

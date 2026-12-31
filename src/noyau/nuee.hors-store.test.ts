@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { engage } from '../engine/engagement';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat';
 import type { CustomStatblock } from '../engine/statblock';

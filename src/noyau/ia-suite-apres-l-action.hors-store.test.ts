@@ -14,7 +14,7 @@ import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { chebyshev } from '../engine/grid';
 import { refusDeCharge } from './refusDuTour';
 import { defenseEnCours } from './combat/oppositionDuCoup';

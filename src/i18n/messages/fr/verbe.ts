@@ -184,7 +184,6 @@ export const verbe = {
   'verbe.activitesEnMer.investir': 'Mise (CO)',
   'verbe.activitesEnMer.cacher': 'Planque gratuite (CO)',
   'verbe.activitesEnMer.valider': 'Valider la semaine',
-  'verbe.setPendingCampaign': 'Campagne',
   'verbe.viseeDeSiege.fermer': 'Annuler',
   'verbe.zoneADeplacer.fermer': 'Laisser la zone en place',
   'verbe.marchand.fermer': 'Quitter l’échoppe',

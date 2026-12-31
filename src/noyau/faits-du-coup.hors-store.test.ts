@@ -13,7 +13,7 @@ import { initialNet } from './etat';
 import { type BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';

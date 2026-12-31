@@ -271,11 +271,8 @@ export interface JetonDInversion extends SujetDuJet {
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;
  *  `descripteur` = assemblage mécanique assumé, qui doit alors nommer son foyer de règle. Tuple
  *  RUNTIME posé ICI (module FEUILLE que `src/data` importe déjà) : les 6 schémas zod d'enjeu le
- *  consomment tel quel (`stakeFormSchema`, `src/data/schemas/grammaire/valeurs/enjeu.ts`) et les déclarations TS
- *  référencent `StakeForm` — un palier de plus ne peut pas atterrir d'un seul côté. */
+ *  consomment tel quel (`stakeFormSchema`, `src/data/schemas/grammaire/valeurs/enjeu.ts`). */
 export const STAKE_FORMS = ['verbatim', 'descripteur'] as const;
-/** Forme déclarée d'un enjeu — union FERMÉE dérivée de `STAKE_FORMS`. */
-export type StakeForm = (typeof STAKE_FORMS)[number];
 
 /** Ids de ce qui est TESTÉ — ce qu'un producteur NOMME pour que la porte en tire la valeur
  *  (`rollLine` → `testValue`) au lieu de la calculer chez lui. Union FAIL-CLOSED : au moins un id,

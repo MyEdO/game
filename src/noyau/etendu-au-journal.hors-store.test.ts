@@ -15,7 +15,7 @@ import {
   tomberLesDes,
 } from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combat/passageDuTour';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';

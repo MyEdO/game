@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert, describe, it, expect } from 'vitest';
@@ -10,7 +12,7 @@ import { parseProject, type ProjectDoc } from '../../../src/noyau/documentDeProj
 import { validateScene } from '../../../src/noyau/validateScene';
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { idDuCorps } from '../../../src/noyau/monde/scene';
-import { books, findCrewRoleById, findVehicleById, races } from '../../../src/data';
+import { books, races } from '../../../src/data';
 import { carriedFlows, racinesDeFlow, walkFlow } from '../../../src/noyau/moteur.testkit';
 import type { Effect, Flow } from '../../../src/data/schemas/defs-scenes/effets';
 import { coupeAuMot } from '../../../src/lib/coupeAuMot.mjs';
@@ -144,9 +146,9 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
         for (const o of eff.ops) if (o.op === 'jauge' && !('facteur' in o && o.facteur)) fautifs.push(`${sceneId} : op jauge « ${o.jauge.id} » sans facteur`);
       }
       if (eff.type === 'setVessel') {
-        if (!findVehicleById(eff.navire.id)) fautifs.push(`${sceneId} : setVessel « ${eff.navire.id} » absent de vehicles.json`);
+        if (!entreeDe('vehicles', eff.navire.id, catalogueDuProcessus())) fautifs.push(`${sceneId} : setVessel « ${eff.navire.id} » absent de vehicles.json`);
         for (const hire of eff.crew ?? []) {
-          if (!findCrewRoleById(hire.role)) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.role} » absent de crew-roles.json`);
+          if (!entreeDe('crewRoles', hire.role, catalogueDuProcessus())) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.role} » absent de crew-roles.json`);
           if (hire.count <= 0) fautifs.push(`${sceneId} : rôle d’équipage « ${hire.role} » embauché à ${hire.count}`);
         }
       }

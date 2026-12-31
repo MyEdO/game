@@ -3,9 +3,10 @@
  * noyau écrivait avant les faits, à l'octet ; un genre muet ou un objet sans changement ne se rédige pas ; une application
  * mêlée se rédige dans son ordre.
  */
-import { DRUNK_CARACS } from '../engine/drunkenness';
+import { entreeDeNarration } from '../engine/journal';
+import { DRUNK_CARACS } from '../engine/passifsDIvresse';
 import { describe, it, expect } from 'vitest';
-import { entreeDeNarration, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
+import { type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree } from './journal';
 import { tonDeLEntree } from './recitDuCoup';
@@ -293,8 +294,8 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 4, reste: 22 } },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } },
       { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
-      { genre: 'privation', ...lui, besoin: 'froid', valeur: 0, heuresAvantMort: 3 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
+      { genre: 'privation', ...lui, besoin: 'froid', valeur: 0, heuresAvantMort: 3 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
       { genre: 'chute', ...lui, valeur: 4 },

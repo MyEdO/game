@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { alternationDe, alternationDeRegex, echapperRegex, espacesExtensibles } from './regex';
+import { alternationDe, echapperRegex } from './regex';
 
 const SYNTAX_CHARACTERS = '^$\\.*+?()[]{}|';
 const IMPRIMABLES = [
@@ -75,44 +75,3 @@ describe('alternationDe', () => {
   });
 });
 
-describe('alternationDeRegex', () => {
-  it('prend une RegExp par sa .source, une chaîne telle quelle, chacune en (?:…), dans l\'ordre de l\'appelant', () => {
-    expect(alternationDeRegex([/a+/, 'b|c', /\d{2}/])).toBe('(?:a+)|(?:b|c)|(?:\\d{2})');
-    expect(alternationDeRegex(['x', 'xyz'])).toBe('(?:x)|(?:xyz)');
-  });
-
-  it('lève sur une RegExp qui porte des drapeaux, quel que soit le drapeau', () => {
-    expect(() => alternationDeRegex([/a/, /b/i])).toThrow(/b\/i/);
-    for (const drapeau of ['d', 'g', 'i', 'm', 's', 'u', 'v', 'y']) {
-      expect(() => alternationDeRegex([new RegExp('a', drapeau)]), drapeau).toThrow();
-    }
-  });
-
-  it('rend (?!) sur une liste vide', () => {
-    expect(alternationDeRegex([])).toBe('(?!)');
-    expect(new RegExp(alternationDeRegex([]), 'v').test('')).toBe(false);
-  });
-});
-
-describe('espacesExtensibles', () => {
-  it('fait de chaque espace une suite de blancs', () => {
-    expect(espacesExtensibles('a b  c')).toBe('a\\s+b\\s+\\s+c');
-    expect(espacesExtensibles('a\tb\nc')).toBe('a\tb\nc');
-    const re = new RegExp(`^${espacesExtensibles(echapperRegex('a.b c'))}$`);
-    expect(re.test('a.b \n\t c')).toBe(true);
-    expect(re.test('a.bc')).toBe(false);
-  });
-
-  it('se compose en parChaine, au pluriel compris', () => {
-    const seul = alternationDe(['mot clef', 'x'], { parChaine: espacesExtensibles });
-    expect(seul).toBe('mot\\s+clef|x');
-    const pluriel = alternationDe(['a.b c', 'dé'], {
-      parChaine: (e) => espacesExtensibles(e.split(' ').map((mot) => `${mot}s?`).join(' ')),
-    });
-    expect(pluriel).toBe('a\\.bs?\\s+cs?|dés?');
-    const re = new RegExp(`^(?:${pluriel})$`, 'v');
-    expect(re.test('a.bs\n cs')).toBe(true);
-    expect(re.test('dés')).toBe(true);
-    expect(re.test('aXb c')).toBe(false);
-  });
-});

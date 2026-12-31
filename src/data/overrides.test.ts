@@ -3,22 +3,26 @@
  * la façade voit les changements sans réimport (identité de référence préservée). `resetData`
  * restaure le seed d'origine.
  */
+import { critiqueDie } from './schemas/catalogue/criticals';
+import { deDeLaTable } from './deDeLaTable.testkit';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { describe, it, expect, afterEach } from 'vitest';
-import { etats, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
-import { OBJECT_DATASET_KEYS, setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { etats } from './index';
+import { OBJECT_DATASET_KEYS, setDataset, resetData, ancetreDuDe, champDEnTete, setEnTete, type DatasetKey } from './overrides';
 import { bibliothequeAuSeed, versionDuDataset } from './versionDataset';
-import { critiqueDie } from './criticals';
+
 
 const fakeEtat = { label: 'TEST', desc: 'x', source: { book: 'X', page: 1 } } as never;
 
 describe('overrides — mutation en place de la façade', () => {
   afterEach(() => resetData());
 
-  it('setDataset mute le MÊME tableau (les consommateurs voient le changement)', () => {
+  it('setDataset mute la façade en place, et le catalogue du processus le lit', () => {
     const original = etats.length;
     expect(original).toBeGreaterThan(1);
     setDataset('etats', [fakeEtat]);
-    expect(datasetArray('etats')).toBe(etats); // identité préservée (binding jamais réassigné)
+    expect(collectionDuCatalogue('etats', catalogueDuProcessus())).toEqual(etats);
     expect(etats.length).toBe(1);
     expect(etats[0].label).toBe('TEST');
   });
@@ -29,12 +33,12 @@ describe('overrides — mutation en place de la façade', () => {
     expect(etats.length).toBe(0);
     resetData();
     expect(etats.length).toBe(n0);
-    expect(datasetArray('etats')).toBe(etats);
+    expect(collectionDuCatalogue('etats', catalogueDuProcessus())).toEqual(etats);
   });
 
   it('resetData ne repose que les datasets écrits depuis le seed : un dataset intact garde ses entrées et sa version (#5416)', () => {
     resetData();
-    const intact = datasetArray('symptoms');
+    const intact = collectionDuCatalogue('symptoms', catalogueDuProcessus());
     const [entreeIntacte] = intact;
     const vIntact = versionDuDataset('symptoms');
     const vObjets = OBJECT_DATASET_KEYS.map(versionDuDataset);
@@ -50,7 +54,7 @@ describe('overrides — mutation en place de la façade', () => {
 
   it('un dataset dont une suite remet les entrées livrées revient au seed ; sous un en-tête écrit, seul `resetData` l’y ramène (#5041)', () => {
     resetData();
-    const livrees = etats.slice(), corps = datasetArray('criticalsCorps').slice();
+    const livrees = etats.slice(), corps = collectionDuCatalogue('criticalsCorps', catalogueDuProcessus()).slice();
     setDataset('etats', [fakeEtat]);
     expect(bibliothequeAuSeed()).toBe(false);
     setDataset('etats', livrees);
@@ -71,8 +75,8 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
     expect(deDeLaTable('criticalsCorps')).toEqual({ n: 1, sides: 100 });
     const v0 = versionDuDataset('criticalsTete');
     setEnTete('criticalsCorps', [{ ancetre: '[criticals-ldb-corps]', champ: 'die', valeur: { n: 2, sides: 10 } }]);
-    expect(critiqueDie('ldb', 'corps')).toEqual({ n: 2, sides: 10 });
-    expect(critiqueDie('ldb', 'tete'), 'les autres documents gardent leur dé').toEqual({ n: 1, sides: 100 });
+    expect(critiqueDie('ldb', 'corps', catalogueDuProcessus())).toEqual({ n: 2, sides: 10 });
+    expect(critiqueDie('ldb', 'tete', catalogueDuProcessus()), 'les autres documents gardent leur dé').toEqual({ n: 1, sides: 100 });
     expect(versionDuDataset('criticalsTete'), 'toutes les clés du fichier sont versionnées').toBeGreaterThan(v0);
   });
 
@@ -82,12 +86,12 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
     setEnTete('weatherConditions', [{ ancetre: '', champ: 'label', valeur: 'Racine écrite' }]);
     expect(cles.map((cle) => champDEnTete(cle, '', 'label'))).toEqual(cles.map(() => 'Racine écrite'));
     cles.forEach((c, i) => expect(versionDuDataset(c), c).toBeGreaterThan(v0[i]));
-    const tableaux = cles.map((cle) => datasetArray(cle));
+    const tableaux = cles.map((cle) => collectionDuCatalogue(cle, catalogueDuProcessus()));
     const avantRangees = cles.map(versionDuDataset);
     cles.forEach((cle, i) => setDataset(cle, [{ ...tableaux[i][0], id: `rangee-de-test-${i}` } as never]));
     cles.forEach((cle, i) => {
       expect(versionDuDataset(cle)).toBeGreaterThan(avantRangees[i]);
-      expect(datasetArray(cle), 'le tableau de la façade est muté en place').toBe(tableaux[i]);
+      expect(collectionDuCatalogue(cle, catalogueDuProcessus()).map((x) => x.id), 'le catalogue du processus lit la rangée posée').toEqual([`rangee-de-test-${i}`]);
     });
   });
 
@@ -131,8 +135,8 @@ describe('overrides — tout lecteur d’un champ d’en-tête le lit à l’app
   afterEach(() => resetData());
 
   const lecteurs: { fichier: string; cle: DatasetKey; ancetre: string; champ: string; valeur: unknown; lire: () => unknown; attendu: unknown }[] = [
-    { fichier: 'weather', cle: 'weather', ancetre: '', champ: 'physicalTestChars', valeur: ['sociabilite'], lire: weatherPhysicalTestChars, attendu: ['sociabilite'] },
-    { fichier: 'structure-criticals', cle: 'structureCriticals', ancetre: '', champ: 'label', valeur: 'Libellé écrit', lire: structureCriticalsLabel, attendu: 'Libellé écrit' },
+    { fichier: 'weather', cle: 'weather', ancetre: '', champ: 'physicalTestChars', valeur: ['sociabilite'], lire: () => catalogueDuProcessus()['weather.json'].physicalTestChars, attendu: ['sociabilite'] },
+    { fichier: 'structure-criticals', cle: 'structureCriticals', ancetre: '', champ: 'label', valeur: 'Libellé écrit', lire: () => catalogueDuProcessus()['structure-criticals.json'].label, attendu: 'Libellé écrit' },
   ];
 
   it.each(lecteurs)('$fichier › $ancetre $champ : la valeur écrite par `setEnTete` est lue, `resetData` rend la graine', ({ cle, ancetre, champ, valeur, lire, attendu }) => {

@@ -12,7 +12,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { seedBattleRng } from './battleRng';
 import { type AttackResult } from '../engine/modeDeCombat';
 import { isOutOfAction } from '../engine/poseDesEtats';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';

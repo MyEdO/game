@@ -27,7 +27,7 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { idDeLaDefense, defensePosee, jouerLaDefense } from './defenseReactive.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { resolveMelee } from '../engine/toucheResolue';
 import { freeAttackWeapon } from '../engine/combat';
 import { type AttackResult } from '../engine/modeDeCombat';

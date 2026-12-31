@@ -6,7 +6,7 @@
  *    (classe #1268) ;
  *  - les CHOIX collectifs (Progression du jour, interpellation pirate)
  *    n'avaient pas de porteur → même fenêtre hôte-seul, et l'hôte tranchait pour autrui ;
- *  - les GATES d'insertion lisaient l'affordance LOCALE (`humanControlled` — « qui a la main devant
+ *  - les GATES d'insertion lisaient l'affordance LOCALE (`pilotedByHuman` — « qui a la main devant
  *    CET écran ») au lieu de la SURFACE (`surfaceOf` — « un siège humain QUELCONQUE tient ce
  *    porteur ») : le conducteur d'un invité repartait sur le chemin synchrone, jet roulé en silence.
  *
@@ -32,7 +32,7 @@ import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { modalOwnerOf } from './modalArbiter';
-import { humanControlled } from './netOwnership';
+import { pilotedByHuman } from './netOwnership';
 import { seatOwns } from './sieges';
 import { surfaceOf } from './surfaceDesJets';
 import { buildScene } from './mapSpec';
@@ -154,7 +154,7 @@ describe('#1262 V2 — la descente FLUVIALE : le barreur garde sa fenêtre, le p
     get().chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(), projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     deuxSieges(gunnar.id, otto.id); // tout le bord est à l'invité
-    expect(humanControlled(get(), gunnar), 'chez l’hôte, il ne pilote pas le batelier de l’invité…').toBe(false);
+    expect(pilotedByHuman(get(), gunnar), 'chez l’hôte, il ne pilote pas le batelier de l’invité…').toBe(false);
     expect(surfaceOf(get, gunnar.id), '…mais un siège humain le tient').toBe(true);
 
     get().partirEnVoyage('r-reik', 'barge-fluviale');
@@ -209,7 +209,7 @@ describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d�
     });
     verserEnBourse(get, set, lead.id, { gold: 500, silver: 0, brass: 0 });
     deuxSieges(lead.id, aide.id); // l'attelage entier est conduit depuis le siège de l'invité
-    expect(humanControlled(get(), lead), 'chez l’hôte, le conducteur de l’invité n’est pas « à la main »').toBe(false);
+    expect(pilotedByHuman(get(), lead), 'chez l’hôte, le conducteur de l’invité n’est pas « à la main »').toBe(false);
 
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
 
@@ -222,10 +222,10 @@ describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d�
   });
 
   /**
-   * TABLE DE VÉRITÉ du gate (#1262 V2 lot 2) — ce que le remplacement `humanControlled` → `surfaceOf`
+   * TABLE DE VÉRITÉ du gate (#1262 V2 lot 2) — ce que le remplacement `pilotedByHuman` → `surfaceOf`
    * change, et ce qu'il NE change pas. Le seul écart de comportement est la COLONNE COOP ; l'écart de
    * cadence, lui, est INATTEIGNABLE par construction sur ce site : `surfaceOf` est faux en cadence
-   * non-manuelle, mais `humanControlled` l'est aussi dès qu'aucun siège humain local ne tient l'acteur —
+   * non-manuelle, mais `pilotedByHuman` l'est aussi dès qu'aucun siège humain local ne tient l'acteur —
    * et quand l'hôte le tient, les deux prédicats sont vrais en solo. La ligne « rapide/auto » ci-dessous
    * fige ce fait : les deux tombent ENSEMBLE, il n'y a pas de journée qui basculerait du différé au
    * synchrone par la seule cadence.
@@ -236,26 +236,26 @@ describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d�
 
     // 1. SOLO (aucun siège invité) : les deux prédicats disent VRAI.
     banc.setState({ net: { ...NET0, mode: 'local', mySeat: 0, ownership: {} } } as never);
-    expect(humanControlled(get(), h)).toBe(true);
+    expect(pilotedByHuman(get(), h)).toBe(true);
     expect(surfaceOf(get, h.id)).toBe(true);
 
     // 2. CADENCE non manuelle : les deux tombent ENSEMBLE (aucun écart à exploiter).
     for (const c of ['rapide', 'auto'] as const) {
       setCadence(c);
       expect(surfaceOf(get, h.id), `cadence ${c} : rien à surfacer`).toBe(false);
-      expect(humanControlled(get(), h) && !cadenceAuto(), `cadence ${c} : le gate d’avant ne surfaçait pas non plus`).toBe(false);
+      expect(pilotedByHuman(get(), h) && !cadenceAuto(), `cadence ${c} : le gate d’avant ne surfaçait pas non plus`).toBe(false);
     }
     resetCadence();
 
     // 3. COOP — le héros est à l'INVITÉ : c'est LÀ que les deux divergent (le bug de la classe).
     banc.setState({ net: { ...NET0, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { [h.id]: 1 } } } as never);
-    expect(humanControlled(get(), h), 'l’ancien gate : « pas ma main » → jet roulé en silence').toBe(false);
+    expect(pilotedByHuman(get(), h), 'l’ancien gate : « pas ma main » → jet roulé en silence').toBe(false);
     expect(surfaceOf(get, h.id), 'le nouveau : un siège humain le tient → sa fenêtre lui revient').toBe(true);
 
     // 4. ACTEUR CONDUIT PAR L'IA (aucun siège) : les deux disent FAUX — le repli inline reste le bon.
     const pnj = { ...h, id: 'tv-ia', aiControlled: true } as Combatant;
     banc.setState({ party: [pnj], net: { ...NET0, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: {} } } as never);
-    expect(humanControlled(get(), pnj)).toBe(false);
+    expect(pilotedByHuman(get(), pnj)).toBe(false);
     expect(surfaceOf(get, pnj.id)).toBe(false);
   });
 });

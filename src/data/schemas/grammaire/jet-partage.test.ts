@@ -21,7 +21,6 @@ import { jetSchema } from './mecanique/valeursDOp';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { sceneEffectZoneSchema } from '../defs-scenes/scene';
 import { coDescendre, enfantsDe } from './descente';
-import { CHAMPS_DE_DECISION, type ChampDeDecision } from '../../../engine/flowCore';
 import { DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, validateDataset } from '../validate';
 import { etats } from '../../index';
 import tavernGames from '../../tavernGames.json';
@@ -54,11 +53,10 @@ describe('jetSchema — une forme, trois porteurs', () => {
   });
 });
 
-describe('decisionDuTestSchema — une décision, deux porteurs', () => {
-  it('la décision porte exactement `CHAMPS_DE_DECISION`', () => {
-    expect(Object.keys(decisionDuTestSchema.shape).sort()).toEqual([...CHAMPS_DE_DECISION].sort());
-  });
+type ChampDeDecision = keyof typeof decisionDuTestSchema.shape;
+const CHAMPS_DE_DECISION = Object.keys(decisionDuTestSchema.shape) as ChampDeDecision[];
 
+describe('decisionDuTestSchema — une décision, deux porteurs', () => {
   it('le Test étendu exige le même sujet que le Test de flux (LDB 12 l.7, l.172-174)', () => {
     const effet = { type: 'extendedTest', label: 'Test étendu', difficulty: 'intermediaire', drCible: 5 };
     expect(parserSousCatalogue(extendedTestSchema, { ...effet, skill: { id: 'crochetage' } }, catalogueDuProcessus()).success).toBe(true);
@@ -103,7 +101,7 @@ const PORTEURS_FIXES = DEFS_DE_DOCUMENT.flatMap((def) => {
 const auChemin = (donnee: unknown, chemin: readonly (string | number)[]): unknown => chemin.reduce<unknown>((v, pas) => Reflect.get(Object(v), pas), donnee);
 
 describe('testFixeSchema — aucun champ de décision', () => {
-  it('un Test fixe minimal refuse chaque champ de `CHAMPS_DE_DECISION` que le Test de flux accepte', () => {
+  it('un Test fixe minimal refuse chaque champ de `decisionDuTestSchema` que le Test de flux accepte', () => {
     expect(parserSousCatalogue(testFixeSchema, TEST_MINIMAL, catalogueDuProcessus()).success).toBe(true);
     for (const cle of CHAMPS_DE_DECISION) {
       const avec = { ...TEST_MINIMAL, [cle]: DECISION_VALIDE[cle] };

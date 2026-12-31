@@ -2,7 +2,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { terrainEnVue } from '../../src/hote/projection';
 import { type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
-import { lumiereDeLaScene, solDuTerrain, terrainDuPourtour } from '../../src/noyau/index';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
@@ -371,11 +370,4 @@ describe('le hors-carte du plateau (#6438)', () => {
     expect(exploree.voile).toBe(vue.sol - inconnue.sol);
   });
 
-  it('montre le hors-carte que le noyau sert : le sol du pourtour, son fondu et la pénombre', () => {
-    const etat = o.partie.etat();
-    const lumiere = lumiereDeLaScene({ ...etat, scene: etat.scene! }, 'tactique');
-    const pourtour = terrainDuPourtour(etat.scene!);
-    expect(terrain.horsCarte).toEqual({ sol: pourtour === null ? null : solDuTerrain(pourtour), fonduCases: lumiere.horsCarte.fonduCases, penombre: lumiere.brume.couleur });
-    expect(lumiere.horsCarte.sol?.matiere ?? null).toBe(pourtour === null ? null : `terrain--${pourtour}`);
-  });
 });

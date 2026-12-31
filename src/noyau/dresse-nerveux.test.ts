@@ -6,7 +6,8 @@ import { stacks } from '../engine/pionsDEtat';
 import { effectiveChar } from '../engine/characteristics';
 import { traitCapability } from '../engine/traits/dispatch';
 import { creatureToCombatant } from './monde/spawn';
-import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
@@ -99,7 +100,7 @@ describe('Dressé (Dompté) — ignore le Trait Bestial (suppression générique
 
 describe('Bestiaire — une monture Dressé (Guerre) réelle est exemptée des bruits, pas de la magie', () => {
   it('destrier (cheval de guerre) : Nerveux + Dressé (Guerre) → bruits inertes, magie → Brisé', () => {
-    const def = findCreatureById('destrier-cheval-de-guerre-lourd');
+    const def = entreeDe('creatures', 'destrier-cheval-de-guerre-lourd', catalogueDuProcessus());
     if (!def) return; // robustesse si l'id du bestiaire évolue
     const traitIds = (def.traits ?? []).map((t) => (typeof t === 'string' ? t : t.id));
     // Ne tester que si le profil porte bien Nerveux + Dressé (Guerre).

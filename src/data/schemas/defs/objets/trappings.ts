@@ -78,7 +78,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'capabilities', 'effects', 'incidentDeTir', 'reserveeA', 'munitions', 'munitionOrdinaire'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'capabilities', 'effects', 'incidentDeTir', 'reserveeA', 'munitions', 'munitionOrdinaire'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -652,10 +652,10 @@ const doc = document(
 );
 
 export const schema = doc.schema;
+/** @internal */
 export const entree = doc.entree;
 /** L’entrée scellée d’une possession dans les portées de son projet. */
 export const entreeEmbarquee = doc.entreeEmbarquee;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

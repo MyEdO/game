@@ -7,7 +7,7 @@ import { resolveAttack } from './combat/resolution';
 import { jouerLaFile, subirLesCritiques, type DesDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
 import { seedBattleRng } from './battleRng';
 import { vehicleCombatant } from '../engine/vehicle';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stacks } from '../engine/pionsDEtat';
 import { faitsDe } from '../engine/faits';
 import { toucheAuJetPose } from '../engine/toucheResolue';
@@ -42,7 +42,7 @@ import { emptyScene } from './monde/sceneNeuve';
  * État NAVAL data-driven (Voie d'eau / En flammes) posé par `applyOps`, ou un coup à l'Équipage.
  */
 // Une coque alliée, tenue par un siège comme en jeu (`spawn.ficheDuCorps`, `combat/ouverture.ts`) : coque E45/B50, gréement « voile ».
-const ship = (): Combatant => ({ ...vehicleCombatant(findVehicleById('cogue')!)!, camp: 'groupe' });
+const ship = (): Combatant => ({ ...vehicleCombatant(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!)!, camp: 'groupe' });
 const sailor = (id: string): Combatant => (blessuresSurLeProfil({
   id, label: fixtureText(id), camp: 'neutre', pos: { x: 5, y: 5 }, porteurDeFiche: FICHE_DE_TEST, characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
@@ -91,7 +91,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 70) au lieu de Trauma huma
   });
 
   it('une localisation que la table de la coque ne porte pas se lit à sa localisation par défaut (MDG 68 l.20)', () => {
-    const barge: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, camp: 'groupe' };
+    const barge: Combatant = { ...vehicleCombatant(entreeDe('vehicles', 'barge-fluviale', catalogueDuProcessus())!)!, camp: 'groupe' };
     const banc = enBataille([barge]);
     expect(ouvrirLesCritiques(banc.getState, banc.setState, { file: [{ id: 'cargaison' }], coqueId: barge.id })).toEqual(expect.arrayContaining([
       expect.objectContaining({ raison: { motif: 'critiqueEcartee', cause: 'inapplicable', localisation: 'cargaison', vers: 'coque' } }),
@@ -122,7 +122,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 70) au lieu de Trauma huma
   });
 
   it('des Voiles détruites laissent le Knarr manœuvrer aux avirons', () => {
-    const navire: Combatant = { ...vehicleCombatant(findVehicleById('knarr')!, undefined, 'maritime')!, camp: 'groupe' };
+    const navire: Combatant = { ...vehicleCombatant(entreeDe('vehicles', 'knarr', catalogueDuProcessus())!, undefined, 'maritime')!, camp: 'groupe' };
     expect(shipManeuverParams(navire, 'maritime')).toMatchObject({
       competence: { id: 'voile' }, baseM: 4, propulsionBloquee: false,
     });
@@ -266,7 +266,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
 
   it('le gréement de la coque choisit sa colonne : à 30, un langskip est touché aux avirons, une cogue à la Coque (MDG 68 l.11-20)', () => {
     const touchee = (vehicule: string) => {
-      const s: Combatant = { ...vehicleCombatant(findVehicleById(vehicule)!)!, id: 'nav', camp: 'groupe' };
+      const s: Combatant = { ...vehicleCombatant(entreeDe('vehicles', vehicule, catalogueDuProcessus())!)!, id: 'nav', camp: 'groupe' };
       const banc = enBataille([s]);
       critiquer(banc, s, { localisation: 30, critique: 1 });
       return critiquesDits(banc)[0].localisation;
@@ -347,7 +347,7 @@ describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne
 
 describe('un Critique d’aéronef (EER 014 l.49-103)', () => {
   beforeEach(() => seedBattleRng(1));
-  const dirigeable = (equipage: string[] = []): Combatant => ({ ...vehicleCombatant(garanti(findVehicleById('dirigeable-moyen'), 'dirigeable-moyen', 'véhicule'), 'dirigeable')!, camp: 'groupe', crewIds: equipage });
+  const dirigeable = (equipage: string[] = []): Combatant => ({ ...vehicleCombatant(garanti(entreeDe('vehicles', 'dirigeable-moyen', catalogueDuProcessus()), 'dirigeable-moyen', 'véhicule'), 'dirigeable')!, camp: 'groupe', crewIds: equipage });
 
   it.each([[undefined, 'ballon'], ['cote', 'ballon'], ['avant', 'coque'], ['arriere', 'moteur']] as const)('au d100 de 50, le côté %s lit %s', (cote, lieu) => {
     const banc = enBataille([dirigeable()]);

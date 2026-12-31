@@ -8,7 +8,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Banc } from './banc.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { runFlow } from './effets/effets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { t as tr } from '../i18n';

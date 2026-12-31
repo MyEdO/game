@@ -5,6 +5,7 @@
  * (`jeterLAttaque`) ; le rejeu « sans cette ligne » est une seule primitive (`rejeuSansLaLigne`). CRB 024 l.50-54 ;
  * LDB 14 l.104, l.114
  */
+import { rollRangedAttacker } from '../engine/toucheResolue.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
@@ -20,7 +21,6 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rollRangedAttacker } from '../engine/toucheResolue';
 import { soutienDe } from '../engine/skills';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';

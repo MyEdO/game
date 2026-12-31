@@ -5,6 +5,8 @@
  * Projectile en Zone d'Effet : LDB 47 l.451 ; Prières : LDB 40 ; Surincantation : LDB 47 l.15 ; pose de la zone :
  * LDB 47 l.15, l.28. Lanceur au siège MJ : réponse Q3 du design jugé (#3059).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
@@ -13,7 +15,6 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
 import { castSpell } from './combat/incantation';
 import { isDispellableCast } from './combat/dissipation';
-import { ruleDef } from '../engine/policy';
 import type { IncantationEnCours } from './pendings/incantation';
 import { spells, findSpellById } from '../data/index';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -27,7 +28,7 @@ import { castInfoIsPrayer } from '../engine/canauxDeMagie';
 import { castingNumberOf, type CritChoice } from '../engine/magic';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
@@ -337,7 +338,7 @@ const crit = (cast: boolean, sl: number) => ({ cast, roll: 44, target: 60, sl, i
 
 describe('Registre des règles optionnelles — l’option VDM s’auto-rend dans le panneau (#733)', () => {
   it('entrée `magie-vdm-incantation` : groupe Magie, drapeau, DÉSACTIVÉE par défaut, réf VDM', () => {
-    const def = ruleDef(RULE);
+    const def = entreeDe('reglesOptionnelles', RULE, catalogueDuProcessus());
     expect(def).toBeTruthy();
     expect(def!.group).toBe('Magie');
     expect(def!.kind).toBe('flag');

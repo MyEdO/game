@@ -1,5 +1,6 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
@@ -7,7 +8,7 @@ import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { planFranchissement, defautDeSuspension } from './fallMove';
 import type { CascadeStep } from './pendings/cascade';
@@ -157,7 +158,7 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
     g().franchirLArete(rue, 'chute');
     avanceEtapeCascade(g, undefined, () => 'suspendreTenter');
     avanceEtapeCascade(g, undefined, () => 'tenter');
-    const annonce = resolveStake(courante().stake!).text;
+    const annonce = resolveStake(courante().stake!, catalogueDuProcessus()).text;
     expect(annonce).toContain(t('eff.chuteDeLaCible', { name: 'A', m: 2 }));
     expect(annonce).toContain(t('eff.chuteDeLaCible', { name: 'B', m: 4 }));
     avanceEtapeCascade(g, (_e, rangee) => rangee ? rangee.target - 10 : undefined);

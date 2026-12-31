@@ -29,7 +29,7 @@ import { SELF_REF } from '../../../engine/flowCore';
 import { opAvecLArgument } from '../../../engine/marcheDuFlux';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
-import { conditionIds } from '../../index';
+import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { versDisque } from './prose';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
@@ -133,7 +133,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('une op `condition`/`removeCondition` qui nomme un État hors du registre est refusée AU CHAMP (#1463 LD.1)', () => {
-    const connu = conditionIds()[0];
+    const connu = collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0];
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: connu }, onlyIfCondition: { id: connu }, unlessCondition: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'removeCondition', id: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'petrifie' } }, catalogueDuProcessus()).success, 'un marqueur narratif est un État connu').toBe(true);
@@ -151,7 +151,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('un `onlyGroups` de `condition` est jugé AU CHAMP : liste d’ids de Groupe connus (#1473)', () => {
-    for (const base of [{ op: 'condition', id: { id: conditionIds()[0] } }]) {
+    for (const base of [{ op: 'condition', id: { id: collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0] } }]) {
       expect(parserSousCatalogue(gameOpSchema, { ...base, onlyGroups: ['demon'] }, catalogueDuProcessus()).success, base.op).toBe(true);
       for (const [onlyGroups, chemin, message] of [
         [['groupe-fantome'], 'onlyGroups.0', '« groupe-fantome » est absent du catalogue des groupes (groups.json).'],

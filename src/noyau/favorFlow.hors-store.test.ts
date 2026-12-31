@@ -10,7 +10,7 @@ import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { fromBrass } from '../engine/money';
 import { verserEnBourse } from './bourse.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { setRule, resetRule } from '../engine/policy';
 import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { interludeEnVue } from './interludeEnVue';

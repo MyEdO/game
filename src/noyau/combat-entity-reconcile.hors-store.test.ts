@@ -15,7 +15,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest, vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { reliefEtToitureDeTest, testScene } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest, testScene } from '../scenes/scene.testkit';
 import { type Scene, type SceneEntity } from './monde/scene';
 
 let banc: Banc;

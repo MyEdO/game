@@ -5,6 +5,7 @@
  * l'acquittement de l'ouverture) et des objectifs SOLDÉS (poussés par l'Effet `clearObjective` au
  * lieu d'être perdus). L'armement passe par la couture UNIQUE de fin de verbe (`relireLesConditionsDEtat`).
  */
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -18,8 +19,8 @@ import { fixtureText } from '../i18n/fixtureText';
 import { snapshotSave } from './persistance/save';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { poserLaCampagne } from './campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
-import { testScene } from '../scenes/test-fixture';
+import { paquetDuJeu } from './campagneLivree';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';

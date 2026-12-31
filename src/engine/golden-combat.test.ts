@@ -1,7 +1,6 @@
 import { findTrappingById } from '../data';
 import { ELAN_NUL } from './elan';
 import { describe, it, expect } from 'vitest';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import { makeRNG } from './dice';
 import { resolveMelee, resolveRanged } from './toucheResolue';
 import type { Characteristics, Combatant, Weapon } from './types';
@@ -27,7 +26,7 @@ const ser = (r: ReturnType<typeof resolveMelee>) =>
   [r.hit, r.attackerRoll, r.defenderRoll ?? null, r.netSL, r.location ?? null, r.damage ?? null, r.woundsLost ?? null, r.critical, r.advantageTo].join('|');
 
 // Combinaisons de qualités d'arme couvrant TOUS les sites migrés.
-const QSETS: string[][] = [[], ['Précise'], ['Perforante'], ['Pointue'], ['Empaleuse'], ['Défensive'], ['À Enroulement'], ['Pistolet'], ['Précise', 'Pointue', 'Perforante'], ['Empaleuse', 'Pointue']];
+const QSETS: string[][] = [[], ['precise'], ['perforante'], ['pointue'], ['empaleuse'], ['defensive'], ['a-enroulement'], ['pistolet'], ['precise', 'pointue', 'perforante'], ['empaleuse', 'pointue']];
 
 describe('Golden master — combat (iso-comportement du registre de qualités)', () => {
   it('mêlée : Parade/Esquive/Subir × qualités × seeds — snapshot stable', () => {
@@ -35,7 +34,7 @@ describe('Golden master — combat (iso-comportement du registre de qualités)',
     for (const q of QSETS) {
       for (const defense of ['parade', 'esquive', 'aucune'] as const) {
         for (let seed = 1; seed <= 25; seed++) {
-          const atk = mk('A', { 'capacite-de-combat': 55, force: 40 }, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: q.map((s) => parseQualityInstance(s)!) });
+          const atk = mk('A', { 'capacite-de-combat': 55, force: 40 }, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: q.map((id) => ({ id })) });
           const def = mk('D', { 'capacite-de-combat': 45, endurance: 35 }, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'defensive' }] }, 2);
           out.push(`${q.join(',')}|${defense}|${seed}=${ser(resolveMelee(atk, def, atk.weapons[0], desDe(makeRNG(seed)), { defense }))}`);
         }
@@ -46,9 +45,9 @@ describe('Golden master — combat (iso-comportement du registre de qualités)',
 
   it('distance : portée × qualités × seeds — snapshot stable', () => {
     const out: string[] = [];
-    for (const q of [[], ['Perforante'], ['Pointue'], ['Empaleuse']]) {
+    for (const q of [[], ['perforante'], ['pointue'], ['empaleuse']]) {
       for (let seed = 1; seed <= 25; seed++) {
-        const atk = mk('A', { 'capacite-de-tir': 55 }, { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 50, qualities: q.map((s) => parseQualityInstance(s)!) });
+        const atk = mk('A', { 'capacite-de-tir': 55 }, { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 50, qualities: q.map((id) => ({ id })) });
         const def = mk('D', { endurance: 35 }, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }, 2);
         out.push(`${q.join(',')}|${seed}=${ser(resolveRanged(findTrappingById, atk, def, atk.weapons[0], desDe(makeRNG(seed)), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false }))}`);
       }

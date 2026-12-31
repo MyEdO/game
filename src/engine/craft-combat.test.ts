@@ -1,6 +1,5 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import { finishMelee } from './combat';
 import { evaluateTest, cibleDuTest } from './tests';
 import type { Combatant, Weapon } from './types';
@@ -15,7 +14,7 @@ const fighter = (cc: number, weapon: Weapon): Combatant =>
     skills: [], talents: [], movement: 4,
   })) as unknown as Combatant;
 
-const sword = (qualities: string[] = []): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: qualities.map((s) => parseQualityInstance(s)!) });
+const sword = (qualities: string[] = []): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: qualities.map((id) => ({ id })) });
 
 describe('Pratique / Peu Fiable en mêlée — Test opposé (LDB 60 l.22/58)', () => {
   // atk raté (DR -1) mais def raté pire (DR -2) → l'attaquant GAGNE l'opposé malgré son échec (DR net 1).

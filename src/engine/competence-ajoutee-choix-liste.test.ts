@@ -4,12 +4,14 @@
  * Aucune donnée réelle ne porte un `grantCareerSkill` à `choix` en liste : l'op d'Artiste est remplacée
  * au seam (`setDataset`) le temps du test, instantané restitué en `afterEach`.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { Combatant } from './types';
 import { competenceEnCarriere } from './talentEffects';
-import { setDataset, datasetArray } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 
-const TALENTS_LIVRES = [...datasetArray('talents')];
+const TALENTS_LIVRES = [...collectionDuCatalogue('talents', catalogueDuProcessus())];
 
 beforeEach(() => {
   setDataset(

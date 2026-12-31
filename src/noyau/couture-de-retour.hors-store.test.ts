@@ -7,7 +7,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
 import { engage } from './creation/engagement.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/victoire';
@@ -15,7 +15,7 @@ import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { d10, d100 } from '../engine/dice';
+import { d100 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
 import { entreeEnRencontre, carryOverState, isPersistentCondition, REPORT_DE_COMBATTANT } from '../engine/persistence';
@@ -174,7 +174,7 @@ describe('coutures du héros en combat (#2312)', () => {
   it('un effet d’horloge posé hors combat (Exposition au froid) entre dans le combat', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const base = effectiveChar(h, 'capacite-de-tir');
-    applyExposureFailure(h, 1, d10(battleRng()), 'froid', banc.getState().gameTime, banc.getState().catalogue, perteSansCritique(banc.getState().catalogue));
+    applyExposureFailure(h, 1, battleRng().int(1, 10), 'froid', banc.getState().gameTime, banc.getState().catalogue, perteSansCritique(banc.getState().catalogue));
     expect(effectiveChar(h, 'capacite-de-tir')).toBeLessThan(base);
     banc.setState({ battle: null, party: [h], pendingCascade: null, pendingRoundStart: null, journal: [] });
     banc.getState().lancerLaScene(testScene());

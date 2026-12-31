@@ -25,7 +25,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 import { careerTalentAdditions, determinationDe } from '../engine/talentEffects';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { runCombatFlow } from './combat/triggeredTest';

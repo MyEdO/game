@@ -7,7 +7,8 @@ import { metalOuGemmeSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buySkillAdvance } from '../engine/advancement';
 import { competencesDeCarriere, createHero, libreDEspece } from '../engine/character';
-import { findSpeciesById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { resolveMelee } from '../engine/toucheResolue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -358,7 +359,7 @@ it('le Savoir (Runes) ne s’apprend que d’un nain, le Savoir (Histoire) de to
   const achat = (species: string, spec: string) => buySkillAdvance(combattantDeTest({ id: A, species, xp: 5000, skills: [{ id: 'savoir', spec, characteristic: 'intelligence', advances: 0 }] }), { id: 'savoir', spec }, true, 0, cat).ok;
   const [nain, humain] = ['nains', 'humains-reiklander'].map((e) => ['runes', 'histoire'].map((spec) => achat(e, spec)));
   expect([nain, humain]).toEqual([[true, true], [false, true]]);
-  const [reiklander, desNains] = ['humains-reiklander', 'nains'].map((e) => libreDEspece(findSpeciesById(e)!, { id: 'savoir', choix: true }, [], cat)('runes'));
+  const [reiklander, desNains] = ['humains-reiklander', 'nains'].map((e) => libreDEspece(entreeDe('species', e, catalogueDuProcessus())!, { id: 'savoir', choix: true }, [], cat)('runes'));
   expect([reiklander, desNains], 'au choix d’espèce').toEqual([false, true]);
   const deCarriere = (species: string) => competencesDeCarriere(levelsForCareer('erudit', cat)[0], combattantDeTest({ id: A, species }), {}, cat).filter((c) => c.ref.id === 'savoir').map((c) => c.libre('runes'));
   expect([deCarriere('humains-reiklander').every((x) => !x), deCarriere('nains').some((x) => x)], 'au choix de carrière').toEqual([true, true]);

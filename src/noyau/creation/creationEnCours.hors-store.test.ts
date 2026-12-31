@@ -27,7 +27,7 @@ import {
 import { creationDuSiege } from './creationEnCours';
 import { fermerLeSiege } from '../sieges';
 import { brouillonComplet, engage } from './engagement.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { GENRE_DU_HEROS } from '../../lib/idDeHerosDuRoster';
 import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { avecLeNom, brouillonAuxJets } from './remplir.testkit';

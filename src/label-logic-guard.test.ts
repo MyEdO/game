@@ -25,12 +25,12 @@ import { COUTURE_DES_LIBELLES } from '../scripts/guards/lib/facesDAffichage.mjs'
 import { listerArbre } from '../scripts/guards/lib/lister.mjs';
 import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
 import { detenteur } from './lib/detenteur.testkit';
-import { skillRefLabel, talentRefLabel, talents, qualities, qualityRefLabel } from './data';
+import { talents } from './data';
 import { catalogueDeTest, type LivreDeTest } from './data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer, entreeDeLEdition } from './data/schemas/catalogue/catalogue';
-import { talentRefLabel as talentRefLabelSous } from './data/schemas/catalogue/libelles';
+import { talentRefLabel as talentRefLabelSous, skillRefLabel, talentRefLabel } from './data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
-import { parseSkillRef, parseTalentRef, parseTraitInstance, parseQuality, parseQualityInstance } from './data/refFormatLivre';
+import { parseSkillRef, parseTalentRef, parseTraitInstance } from './data/refFormatLivre';
 import { formatTrait } from './engine/traits/dispatch';
 import type { TraitInstance } from './engine/statEntry';
 import { traitInstanceSchema, type TraitPose } from './data/schemas/grammaire/reference';
@@ -170,15 +170,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
     }
   });
 
-  it('`qualityIdByLabel` : le site (c) de `data/recherche.ts` est la déclaration du résolveur libellé→id', () => {
-    const texte = readFileSync(join(ROOT, 'src/data/recherche.ts'), 'utf8');
-    const sf = ast({ rel: 'src/data/recherche.ts', text: texte })!;
-    const site = garde().sites.find((s) => s.rule === 'face-donnee-string' && s.rel === 'src/data/recherche.ts' && s.declaration === 'qualityIdByLabel');
-    expect(site?.statut).toBe('couture');
-    expect(declarationQuiPorte(sf, site!.line)).toBe('qualityIdByLabel');
-    expect(collectLabelEntityResolvers(texte).has('qualityIdByLabel')).toBe(true);
-  });
-
   /** Ce que FAIT chaque parseur de saisie qui porte une couture : il relit le texte que l'affichage
    *  compose et rend l'id d'origine — sur toute la donnée quand elle s'énumère. */
   const ALLER_RETOUR: Record<string, () => void> = {
@@ -195,7 +186,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'esquive', value: 48 },
         { id: 'corps-a-corps', spec: 'fleau', value: 50 },
         { id: 'savoir', choix: true as const, value: 30 },
-      ]) expect(parseSkillRef(skillRefLabel(ref), cat)).toEqual(ref);
+      ]) expect(parseSkillRef(skillRefLabel(ref, catalogueDuProcessus()), cat)).toEqual(ref);
     },
     parseTalentRef: () => {
       const cat = catalogueDuProcessus();
@@ -205,7 +196,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'maitrise-du-combat', times: 3 },
         { id: 'savoir-vivre', spec: 'mercenaires' },
         { id: 'destinee', prediction: 'Un pont brisé' },
-      ]) expect(parseTalentRef(talentRefLabel(ref), cat)).toEqual(ref);
+      ]) expect(parseTalentRef(talentRefLabel(ref, catalogueDuProcessus()), cat)).toEqual(ref);
       expect(talents.length).toBeGreaterThan(0);
       const faux = (['4e', '5e'] as const).flatMap((coeur) => {
         const sous = composer(bibliothequeDe(cat), { ...cat.composition, coeur });
@@ -232,24 +223,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] },
         { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] },
       ] as TraitPose[]) expect(parseTraitInstance(formatTrait(trait), cat)).toEqual(trait);
-    },
-    parseQuality: () => {
-      const cat = catalogueDuProcessus();
-      expect(parseQuality('Précise', cat)).toEqual({ id: 'precise' });
-      expect(parseQuality('Perforante', cat)).toEqual({ id: 'perforante' });
-      expect(parseQuality('précise', cat)?.id).toBe('precise');
-      expect(parseQuality('À ENROULEMENT', cat)?.id).toBe('a-enroulement');
-      expect(parseQuality('solide 5', cat)).toEqual({ id: 'solide', indice: 5 });
-      for (const texte of ['Tournoyante', 'Bidon 9', '', 'Précise lame', 'Pré']) expect(parseQuality(texte, cat)).toBeNull();
-      expect(parseQuality('Solide 2', cat)).toEqual({ id: 'solide', indice: 2 });
-    },
-    parseQualityInstance: () => {
-      const refs = qualities.map(({ id, indice }) => (indice ? { id, value: 2 } : { id }));
-      const faux = refs.filter((q) => JSON.stringify(parseQualityInstance(qualityRefLabel(q))) !== JSON.stringify(q))
-        .map((q) => `${q.id} → ${JSON.stringify(parseQualityInstance(qualityRefLabel(q)))}`);
-      expect(refs.length).toBeGreaterThan(0);
-      // #2998
-      expect(faux, faux.join('\n')).toEqual(['immobilisante-fixe → {"id":"immobilisante","value":2}']);
     },
   };
 
@@ -327,19 +300,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
     expect(parseSkillRef(saisie, catalogueDeTest(sansDomaine))).toEqual({ id: 'ecoute', spec: 'Lac bleu', value: 50 });
   });
 
-  it('résout le libellé homonyme sous chacun des catalogues', () => {
-    const atout = { type: 'qualities', polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source } as const;
-    const canonique = { ...atout, id: 'immobilisante', label: 'Immobilisante' };
-    const homonyme = { ...canonique, id: 'immobilisante-fixe' };
-    const ordreA = catalogueDeTest({ 'books.json': livres, 'qualities.json': [canonique, homonyme] });
-    const ordreB = catalogueDeTest({ 'books.json': livres, 'qualities.json': [homonyme, canonique] });
-    const fixeSeule = catalogueDeTest({ 'books.json': livres, 'qualities.json': [homonyme] });
-
-    expect(parseQuality('Immobilisante', ordreA)?.id).toBe('immobilisante');
-    expect(parseQuality('Immobilisante', ordreB)?.id).toBe('immobilisante');
-    expect(parseQuality('Immobilisante', fixeSeule)?.id).toBe('immobilisante-fixe');
-  });
-
   it('résout une même saisie au format livre dans le catalogue passé à chaque appel', () => {
     const catalogue = (suffixe: 'ambre' | 'jade') => catalogueDeTest({
       'books.json': livres,
@@ -361,10 +321,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         indice: { label: 'Indice' }, parLocalisation: true,
       }],
       'groups.json': [{ id: `groupe-${suffixe}`, type: 'groups', label: 'Cercle du témoin' }],
-      'qualities.json': [{
-        id: `qualite-${suffixe}`, type: 'qualities', label: 'Qualité du témoin', source,
-        desc: 'Qualité de fixture.', polarite: 'atout', subType: 'objet', indice: { label: 'Indice' },
-      }],
       'characteristics.json': [{
         id: suffixe === 'ambre' ? 'force' : 'agilite', type: 'characteristics', label: 'Caractéristique du témoin',
         desc: 'Caractéristique de fixture.', nature: 'roll', abr: 'X', source,
@@ -389,8 +345,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         .toEqual({ id: `trait-${suffixe}`, arg: `groupe-${suffixe}` });
       expect(parseTraitInstance('Attaque du témoin +11 (Trait du témoin (Cercle du témoin))', cat))
         .toEqual({ id: 'frappe-parent', value: 11, confere: [{ id: `trait-${suffixe}`, arg: `groupe-${suffixe}` }] });
-      expect(parseQualityInstance('Qualité du témoin 2', cat))
-        .toEqual({ id: `qualite-${suffixe}`, value: 2 });
       expect(parseTraitInstance('Armure (BX +4)', cat))
         .toEqual({ id: 'armure', value: { sum: [{ bonusOf: suffixe === 'ambre' ? 'force' : 'agilite' }, 4] } });
       expect(parseTraitInstance('Armure (Coque) 2', cat)).toEqual({
@@ -405,8 +359,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       parseSkillRef: ['parseSkillRef', 'specIdOf'],
       parseTalentRef: ['parseTalentRef', 'specIdOf'],
       parseTraitInstance: ['argDeTraitSaisi', 'idDeTraitSaisi'],
-      parseQuality: ['idDeQualiteSaisie'],
-      parseQualityInstance: ['idDeQualiteSaisie'],
     };
     const porteurs = [
       { fichier: 'data/refFormatLivre.ts', regle: 'label-entity-resolver-call', entrees: liaisons },
@@ -824,7 +776,6 @@ describe('garde-fou « index keyé par un LIBELLÉ, construit dans le moteur » 
     expect(scanLabelKeyedIndex('fixture.ts', src)).toEqual([]);
   });
 
-
   it('scanLabelKeyedIndex : une CLÉ COMPOSITE bâtie par une chaîne de méthodes sur une paire par libellé est vue', () => {
     const src = [
       "export const IDX = new Map(xs.map((x) => [[x.label, x.kind].join(':'), x.id]));",
@@ -853,19 +804,17 @@ describe('garde-fou « appel à un résolveur d’entité par LIBELLÉ » (#909)
     expect(RESOLVER_NAMES.size, 'aucun résolveur reconnu : le volet est devenu muet').toBeGreaterThan(0);
   });
 
-  it('collectLabelEntityResolvers : reconnaît les TROIS formes d’un résolveur par libellé (#909, #1924)', () => {
+  it('collectLabelEntityResolvers : reconnaît les formes d’un résolveur par libellé (#909, #1924)', () => {
     const src = [
       'export function findMachin(label: string): MachinData | undefined { return undefined; }',
       'export const findBidule = (label: string): BiduleData | undefined => undefined;',
       'export function machinIdByLabel(label: string): string { return label; }',
-      "const trucParLabel = indexParChamp('trucs', trucs, (t) => t.label);",
-      'export const findTruc: (label: string) => TrucData | undefined = trucParLabel;',
       // Contre-épreuves : paramètre `label` mais ni retour `XxxData` ni nom `…By…Label` —
       // et fonction NON exportée (résolveur privé, pas la surface publique du fichier).
       'export function charKeyOf(label: string): string { return label; }',
       'function privateFind(label: string): MachinData | undefined { return undefined; }',
     ].join('\n');
-    expect([...collectLabelEntityResolvers(src)].sort()).toEqual(['findBidule', 'findMachin', 'findTruc', 'machinIdByLabel']);
+    expect([...collectLabelEntityResolvers(src)].sort()).toEqual(['findBidule', 'findMachin', 'machinIdByLabel']);
   });
 
   it('scanLabelResolverCalls : reconnaît les appels directs, renommés ou qualifiés et respecte les portées', () => {

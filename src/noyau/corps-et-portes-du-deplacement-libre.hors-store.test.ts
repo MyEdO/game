@@ -10,7 +10,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { scenario as rueDu48 } from '../scenes/test-scenarios/rue-du-48';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';

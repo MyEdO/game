@@ -1,13 +1,13 @@
 /** La réf d’un id, sa spécialisation, l’avancement et la prose adressée. */
+import { optionsEnum } from './document.testkit';
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { paquetsDuCommun } from '../../../../scripts/guards/lib/paquetsDuCommun.mjs';
 import { z } from 'zod';
 import merchantsJson from '../../merchants.json';
-import talentsJson from '../../talents.json';
-import { document, optionsEnum, type CleExigible } from './document';
+import { document, type CleExigible } from './document';
 import { libelleDeValeur, metaDesChamps, valeursDe, nommerNoeud } from './meta';
-import { descRefSchema } from './valeurs/prose';
+import { descRefSchemaDe } from './valeurs/prose';
 import { enumNomme } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
 import { proseAdressable, versDisque } from './prose';
@@ -18,17 +18,18 @@ import { pick, tirageSurTable } from './formes';
 import { estSpecialisable, refusDeSpec } from '../catalogue/ids';
 import { entreeOuverte } from '../catalogue/marqueurs';
 import { flowTestSchema } from './mecanique/tests';
-import { byId, skills, talents, traits, type SkillData, type TypeResolu } from '../../index';
+import { skills, talents, traits } from '../../index';
 import { avancement, talentDEspece } from './avancement';
 import { SCHEMA_DEFS } from '../_registry.generated';
 import { entreePartielle as creaturePartielle } from '../defs/creatures/creatures';
-import type { IdsParEspace } from '../_ids.generated';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
 import { enfantsDe } from './descente';
-import { noeudObjet, validateDataset } from '../validate';
+import { noeudObjet } from '../validate';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 import { ADRESSE, CATALOGUE, EXPOSITION, FRAGMENT, LIVRE_EXTRAIT, SOURCE_EXTRAITE, SOURCE_SANS_EXTRACTION } from '../../../livresDeFixture.testkit';
+
+const descRefSchema = descRefSchemaDe();
 
 type EntreeASpecs = { id: string; specs?: { id: string }[]; specsSource?: string };
 const UNE_COMPETENCE = skills[0];
@@ -315,54 +316,6 @@ describe('régime d’une réf à spécialisation — un porteur qui DÉSIGNE re
     expect(res.success).toBe(false);
     expect(messages(res)).toMatch(/Au choix.*EMPLACEMENT non désigné de « beni »/);
     expect(messages(res)).not.toMatch(/09 l\.40|LDB/);
-  });
-});
-
-describe('byId — la PORTE de résolution d’une entité par son id STABLE', () => {
-  it('rend l’entrée RÉELLE du dataset, et `undefined` sur un id absent', () => {
-    expect(byId('skill', UNE_COMPETENCE.id)?.id).toBe(UNE_COMPETENCE.id);
-    expect(byId('skill', `${UNE_COMPETENCE.id}-fantome`)).toBeUndefined();
-  });
-
-  it('le type d’entité paramètre le TYPE RENDU, et un type hors registre ne compile pas', () => {
-    expectTypeOf(byId('skill', UNE_COMPETENCE.id)).toEqualTypeOf<SkillData | undefined>();
-    // Le registre de la porte est CLOS au type près : un type de `TYPES` y entre avec le lot qui
-    // migre son concept, et rien d'autre n'est appelable (« talent » ne compile pas aujourd'hui).
-    expectTypeOf<TypeResolu>().toEqualTypeOf<'skill'>();
-  });
-
-  it("la porte zod FRAPPE la marque de type — `Id<'skill'>` en sortie, jamais un `string` nu", () => {
-    expectTypeOf(jugerSousCatalogue(CATALOGUE, () => idDe('skill').parse(UNE_COMPETENCE.id))).toEqualTypeOf<Id<'skill'>>();
-    expectTypeOf(jugerSousCatalogue(CATALOGUE, () => idDe('talent').parse(UN_TALENT_A_SPECS.id))).not.toEqualTypeOf<Id<'skill'>>();
-    expectTypeOf<string>().not.toEqualTypeOf<Id<'skill'>>();
-    const idCompetence = jugerSousCatalogue(CATALOGUE, () => idDe('skill').parse(UNE_COMPETENCE.id));
-    // @ts-expect-error — la marque de type ferme l'affectation croisée entre deux types d'entité.
-    const idTalent: Id<'talent'> = idCompetence;
-    expect(idTalent).toBe(UNE_COMPETENCE.id);
-  });
-
-  it('une réf inventée est refusée AU CHARGEMENT par sa feuille, qui nomme le catalogue — `nue` ne change que le type de sortie (#1473)', () => {
-    const copie = structuredClone(talentsJson);
-    copie[0].source.book = 'livre-invente';
-    expect(validateDataset('talents.json', copie, CATALOGUE)).toContain('« livre-invente » est absent du catalogue des livres (books.json).');
-    expectTypeOf(jugerSousCatalogue(CATALOGUE, () => idDe('book', undefined, { nue: true }).parse(talentsJson[0].source.book))).toEqualTypeOf<string>();
-  });
-
-  it('une réf inventée sous une UNION DE FORMES (`pick` dans un emplacement d’avancement) garde le message de sa feuille (#1473)', () => {
-    const r = parserSousCatalogue(avancement('talent'), { pick: 1, of: [{ id: 'talent-invente' }, { id: 'resistance' }] }, CATALOGUE);
-    expect(r.success ? [] : r.error.issues.map((i) => i.message)).toEqual(['« talent-invente » est absent du catalogue des talents (talents.json).']);
-  });
-
-  it("`ref(type)` sans `extra` sort `{ id: Id<type> }`, ni index ouvert ni `id` perdu", () => {
-    const competence = ref('skill');
-    expectTypeOf<z.output<typeof competence>>().toEqualTypeOf<{ id: Id<'skill'> }>();
-    expectTypeOf(jugerSousCatalogue(CATALOGUE, () => competence.parse({ id: UNE_COMPETENCE.id }))).toEqualTypeOf<{ id: Id<'skill'> }>();
-  });
-
-  it("`ref(type, undefined, sousListe)` sort `{ id: Id<type, sousListe> }`, l'union de sa seule sous-liste", () => {
-    const parSousListe = ref('material', undefined, 'objet');
-    expectTypeOf<z.output<typeof parSousListe>>().toEqualTypeOf<{ id: Id<'material', 'objet'> }>();
-    expectTypeOf<Id<'material', 'objet'>>().toEqualTypeOf<IdsParEspace['materials.json?domain=objet']>();
   });
 });
 

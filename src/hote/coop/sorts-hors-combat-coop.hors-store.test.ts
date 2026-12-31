@@ -15,7 +15,7 @@ import { quiTientLaMain } from '../../noyau/netOwnership';
 import { fenetreDuJeu } from '../../noyau/combatAuto';
 import { fenetreDIncantation, type FenetreDIncantation } from '../../noyau/fenetreDIncantation';
 import { initialNet, type Jeu, type NetState } from '../../noyau/etat';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
 import { etapeDuGenre } from '../../noyau/cargaison.testkit';

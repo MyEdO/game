@@ -12,7 +12,7 @@ import { lacherLaTenue } from '../engine/items/lacher';
 import { loadWeapon, unloadWeapon } from '../engine/items/munitions';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unitesDuTrapping } from '../engine/items/inventaire';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario as duelNaval } from '../scenes/test-scenarios/duel-naval';
 import { donnerUnTourNeuf, ouvrirLeCombat } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';

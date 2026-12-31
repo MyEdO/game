@@ -22,7 +22,7 @@ import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { fromBrass, toBrass, PA_PER_SC } from '../engine/money';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { CharKey, Combatant } from '../engine/types';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import type { RuleValue } from '../engine/policy';

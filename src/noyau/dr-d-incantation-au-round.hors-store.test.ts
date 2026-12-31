@@ -15,7 +15,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import type { BattleState } from './etatDeBataille';

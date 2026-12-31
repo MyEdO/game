@@ -15,7 +15,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { NOM_DU_VERBE_DE_JET } from './flowVerbs';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';

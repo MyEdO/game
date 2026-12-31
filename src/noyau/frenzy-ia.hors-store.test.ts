@@ -15,7 +15,7 @@ import { aiAvailableFreeAttack } from './combat/attaque';
 import { buildAiInput } from './combat/vueIA';
 import { isFrenzied } from '../engine/psychology';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { combatReduit, heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';

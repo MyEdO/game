@@ -21,7 +21,7 @@ import { donnerUnTourNeuf, heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeT
 import { designeGaranti } from './ligneDeJet';
 import { HABITUE } from './taverne/partie';
 import { TAVERN_ROUND_KIND } from './taverne/genres';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { setRule } from '../engine/policy';
 import { campGain } from './combat/advantagePool';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

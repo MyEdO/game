@@ -142,11 +142,11 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
     expect(rules(mapEnLigne)).toEqual(['id-record']);
   });
 
-  it('CONTRE-ÉPREUVE : un registre d’ENTRÉES qui portent leur `id`, résolu par `indexParId`, n’est pas une table figée', () => {
+  it('CONTRE-ÉPREUVE : un registre d’ENTRÉES qui portent leur `id`, résolu par un index calculé, n’est pas une table figée', () => {
     const registre = [
       "const MARQUEURS = [{ id: 'petrifie', label: 'Pétrifié', severity: 95 }];",
-      "const parId = indexParId('etats', MARQUEURS);",
-      'export function connu(id: string) { return parId(id); }',
+      "const parId = new Map(MARQUEURS.map((m) => [m.id, m]));",
+      'export function connu(id: string) { return parId.get(id); }',
     ].join('\n');
     expect(rules(registre)).toEqual([]);
   });

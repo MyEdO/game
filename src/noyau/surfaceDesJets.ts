@@ -49,7 +49,7 @@ function surfaceDesTenus(s: Jeu, tenus: readonly (string | undefined)[], kinds: 
   // joueur qui la roule.
   if (gmSeat != null && tenus.every((id) => seatOwns(s, gmSeat, id) && conduitParLeSiegeDuMonde(s, id))) return 'V';
   // SURFACE, pas affordance locale (#1262) : le héros d'un AUTRE siège garde sa fenêtre — c'est SON
-  // joueur qui la roulera. `pilotedByHuman`/`humanControlled` répondent « qui a la main ICI » et
+  // joueur qui la roulera. `pilotedByHuman` répondent « qui a la main ICI » et
   // volaient donc le jet de l'invité, résolu en silence chez l'hôte.
   return 'M';
 }
@@ -93,7 +93,7 @@ export function surfaceDesEtapes(get: Get<Jeu>, steps: readonly CascadeStep[]): 
  *
  * SOURCE UNIQUE pour le MONO (`surfaceDeLEtape`) comme pour les RANGÉES
  * (`surfaceRow`) et pour les TIRAGES d'étape (`cascade.tirageSansSiege`). Ce qu'elle N'EST PAS : un
- * prédicat d'affordance LOCALE (`pilotedByHuman`, `humanControlled`) — ceux-là disent « qui a la main
+ * prédicat d'affordance LOCALE (`pilotedByHuman`) — ceux-là disent « qui a la main
  * devant CET écran », et bâtir le surfaçage dessus fait rouler en silence, chez l'hôte, le jet du
  * héros d'un invité.
  *

@@ -11,7 +11,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { appliquerLaManoeuvreSurCible } from './effetsDeManoeuvre';
 import { resolveWeaponArea, areaTargets } from './combatArea';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { hasCondition } from '../engine/conditions';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';

@@ -21,7 +21,7 @@ import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { sourceDeLaGraine } from './rollSeam';
 import { etatInitialDuJeu } from './etatInitial';

@@ -11,7 +11,8 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -302,7 +303,7 @@ describe('Effet setVessel (navire de campagne, MDG 59-81)', () => {
     banc.setState({ journal: [] });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'cogue' } }]);
     expect(banc.getState().vessel?.label).toBeUndefined();
-    expect(banc.getState().journal.map((l) => redigerLEntree(l))).toEqual([expect.stringContaining(findVehicleById('cogue')!.label)]);
+    expect(banc.getState().journal.map((l) => redigerLEntree(l))).toEqual([expect.stringContaining(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.label)]);
   });
 });
 

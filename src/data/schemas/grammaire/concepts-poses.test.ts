@@ -3,12 +3,13 @@
  * qu'un def atteint, une double pose lève, un clone d'un nœud posé n'est pas lu, et aucun concept posé
  * n'est perdu par la descente des defs.
  */
+import { posesPerdues } from './concepts.testkit';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { SCHEMA_DEFS } from '../_registry.generated';
 import { SCHEMA_DEFS_SCENES } from '../_registry-scenes.generated';
-import { conceptDe, noeudDuConcept, posesPerdues } from './concepts';
-import { marquerConcept, marquerConceptDeClasse } from './interne/concepts';
+import { conceptDe } from './concepts';
+import { marquerConcept, marquerConceptDeClasse, poseDuConcept } from './interne/concepts';
 import { descendre } from './descente';
 import { ref, refOuSpec } from './ref';
 import { pick } from './formes';
@@ -39,14 +40,14 @@ describe('lecture — un id par entrée de la table', () => {
   });
 
   it('pose de nœud : le nœud se lit sur le concept, et le concept sur le nœud', () => {
-    expect([noeudDuConcept('monnaie'), conceptDe(moneySchema)]).toEqual([moneySchema, 'monnaie']);
+    expect([poseDuConcept('monnaie'), conceptDe(moneySchema)]).toEqual([moneySchema, 'monnaie']);
   });
 
   it('pose de classe : toute instance neuve de la classe porte le concept', () => {
     expect([descRefSchemaDe(), ref('skill'), refOuSpec('skill'), pick('skill')].map(conceptDe)).toEqual([
       'adresse', 'reference', 'reference-a-specialisation', 'tirage-parmi',
     ]);
-    expect(noeudDuConcept('reference')).toEqual({ fabrique: 'objetDeRef', roles: ['ref'], clesDExtra: [] });
+    expect(poseDuConcept('reference')).toEqual({ fabrique: 'objetDeRef', roles: ['ref'], clesDExtra: [] });
   });
 
   it('une classe compte ses clés d’extra : un appelant qui en apporte une autre n’hérite pas du concept', () => {
@@ -68,7 +69,7 @@ describe('écriture — une double pose lève', () => {
   });
   it('un concept déjà posé, sur une autre classe', () => {
     expect(() => marquerConceptDeClasse('reference', { fabrique: 'objetDeRef', roles: ['inconnu'], clesDExtra: [] })).toThrow('Concept « reference » : déjà posé');
-    expect([conceptDe(ref('skill')), noeudDuConcept('reference')]).toEqual(['reference', { fabrique: 'objetDeRef', roles: ['ref'], clesDExtra: [] }]);
+    expect([conceptDe(ref('skill')), poseDuConcept('reference')]).toEqual(['reference', { fabrique: 'objetDeRef', roles: ['ref'], clesDExtra: [] }]);
   });
 });
 

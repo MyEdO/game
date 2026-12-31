@@ -7,7 +7,7 @@ import { rigDuNavire } from '../engine/shipBuild';
 import { applyOps } from '../engine/ops';
 import { fireConditionEffects } from './declenchement';
 import { stacks } from '../engine/pionsDEtat';
-import { findVehicleById } from '../data';
+
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { findTableEntry } from '../engine/tables';
@@ -22,7 +22,7 @@ const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', {});
 
 /** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 68 l.9-18 ; MSRC 29 l.7-17 */
 const localisation = (vehicleId: string, de: number, table = 'navire') => {
-  const id = garanti(tableDeLocalisationDeNavire(entreeDe('tablesDeCoque', table, catalogueDuProcessus()), rigDuNavire(findVehicleById(vehicleId)!)), vehicleId, 'table de Localisation');
+  const id = garanti(tableDeLocalisationDeNavire(entreeDe('tablesDeCoque', table, catalogueDuProcessus()), rigDuNavire(entreeDe('vehicles', vehicleId, catalogueDuProcessus())!)), vehicleId, 'table de Localisation');
   return findTableEntry(garanti(tablesDeLocalisationDeNavire(catalogueDuProcessus()).get(id), id, 'table de Localisation').rows, de).id;
 };
 
@@ -34,7 +34,7 @@ const localisation = (vehicleId: string, de: number, table = 'navire') => {
  */
 describe('Modèle naval — chaîne complète rig → localisation → Critique → État → naufrage', () => {
   it('Cogue (voile, E45/B50) percée à la Coque (Voie d’eau 4) coule en ~12 Rounds', () => {
-    const cogue = findVehicleById('cogue')!; // hull E45/B50, rig 'voile'
+    const cogue = entreeDe('vehicles', 'cogue', catalogueDuProcessus())!; // hull E45/B50, rig 'voile'
     const ship = vehicleCombatant(cogue)!;
 
     // 1) Localisation du coup d'après le GRÉEMENT (`rigDuNavire`) — d100=50 sur un voilier → Coque.

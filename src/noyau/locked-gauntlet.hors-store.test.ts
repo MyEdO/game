@@ -11,7 +11,7 @@ import { seedBattleRng } from './battleRng';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { estEquipee, ficheDuPorteur } from './ficheDuPorteur';
 import { auContact, heroDuDuel, ouvrirLeCombat, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { itemFromTrappingById } from '../engine/items/gabarit';

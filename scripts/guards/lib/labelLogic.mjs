@@ -584,9 +584,6 @@ export function estDansLeCorpus(rel) {
  *  `src/data/refFormatLivre.ts` et la grammaire `src/data/schemas/catalogue/refFormatLivre.ts` ; chacune a son test de légitimité (`label-logic-guard.test.ts`,
  *  « coutures légitimes »), qui juge le SITE par la déclaration qui le porte. */
 export const RATCHET_EXCEPTIONS = {
-  'data/recherche.ts#qualityIdByLabel#face-donnee-string':
-    "(c) `qualityIdByLabel` rend un ID, pas un texte : couture libellé→id d'AUTHORING (invariant 1, « aider " +
-    'à la saisie »), déjà recensée comme résolveur par libellé (#909, `collectLabelEntityResolvers`).',
   'data/recherche.ts#skillIdByLabel#face-donnee-string':
     'Le libellé saisi de Compétence rend un id (#5079).',
   'data/recherche.ts#talentIdByLabel#face-donnee-string':
@@ -605,8 +602,6 @@ export const RATCHET_EXCEPTIONS = {
     'Parseur de SAISIE « format livre » : le nom de Talent saisi retrouve son id (`talentIdByLabel`, #909).',
   'data/refFormatLivre.ts#idDeTraitSaisi#label-entity-resolver-call':
     'Parseur de SAISIE « format livre » : le nom de Trait saisi retrouve son id (`traitIdByLabel`, #909).',
-  'data/refFormatLivre.ts#idDeQualiteSaisie#label-entity-resolver-call':
-    'Parseur de SAISIE « format livre » : le nom de qualité saisi retrouve son id (`qualityIdByLabel`, #3691).',
   'data/refFormatLivre.ts#argDeTraitSaisi#label-entity-resolver-call':
     'Parseur de SAISIE « format livre » : l’argument saisi d’un Trait à registre retrouve son id (`specIdByLabel`, #909).',
   // Résolveurs par LIBELLÉ de la couture de chargement/saisie (#909) — chacun est reconnu par
@@ -615,10 +610,6 @@ export const RATCHET_EXCEPTIONS = {
     '`skillIdByLabel` : résolveur libellé→id de la couture de saisie (statblocs de campagne, #909).',
   'data/recherche.ts#talentIdByLabel#label-logic':
     '`talentIdByLabel` : résolveur libellé→id de la couture de saisie (#909).',
-  'data/recherche.ts#qualiteParSlugDeLabel#label-logic':
-    '`qualiteParSlugDeLabel` : index du slug de libellé, lu par `qualityIdByLabel` SEUL (#909).',
-  'data/recherche.ts#qualityIdByLabel#label-logic':
-    '`qualityIdByLabel` : l’entrée CANONIQUE d’un libellé doublon est celle dont l’id est son slug (#909).',
 };
 
 /** La clé de couture d'un site (`RATCHET_EXCEPTIONS`).
@@ -628,7 +619,7 @@ export function ratchetShortKey(site) {
 }
 
 // ── Résolution d'ENTITÉ depuis un LIBELLÉ, appelée hors de sa seule couture légitime (#909) ────────
-// La comparaison `.label === label` d'un résolveur (`talentIdByLabel`, `qualityIdByLabel`…) vit DANS
+// La comparaison `.label === label` d'un résolveur (`talentIdByLabel`, `skillIdByLabel`…) vit DANS
 // `src/data/recherche.ts`, où `RATCHET_EXCEPTIONS` la tolère, au site. Les scans ci-dessus ne voient
 // QUE cette comparaison textuelle — pas le fait d'INVOQUER un tel résolveur hors de la couture, où
 // le paramètre reçu est déjà, la plupart du temps, un id : y appeler `talentIdByLabel(x)` bascule quand
@@ -637,15 +628,11 @@ export function ratchetShortKey(site) {
 // Reconnaissance du résolveur — critères structurels, jamais une liste de noms :
 //  1. déclaré et exporté dans la couture (`COUTURE_DES_LIBELLES`, seuls fichiers où la légitimité existe, doctrine
 //     AGENTS.md — un résolveur par label ailleurs serait une AUTRE faute, hors périmètre #909) ;
-//  2. il RÉSOUT par libellé, sous l'une des trois formes que porte ce fichier :
+//  2. il RÉSOUT par libellé, sous l'une des deux formes que porte ce fichier :
 //     a. fonction/flèche dont le paramètre s'appelle EXACTEMENT `label` et dont le type de retour est
 //        une entité de catalogue — `XxxData` (`SpellData`, `TalentData`…), convention des
 //        interfaces app-owned ;
-//     b. ALIAS d'un binding construit par `indexParChamp(cle, entrees, (e) => e.label…)` — l'index
-//        vivant rend l'ENTRÉE elle-même, donc l'alias résout l'entité par son libellé exactement comme
-//        (a) : un critère qui ne jugerait que la FORME SYNTAXIQUE (flèche avec corps) serait muet sur
-//        ce résolveur, inchangé pour l'appelant.
-//     c. fonction/flèche à paramètre `label` dont le NOM suit `…By…Label` (`traitIdByLabel`…) : la
+//     b. fonction/flèche à paramètre `label` dont le NOM suit `…By…Label` (`traitIdByLabel`…) : la
 //        conversion libellé→id est la même résolution, elle rend l'id au lieu de l'entrée (#1924).
 // Critère de FORME plutôt qu'une liste de noms : une liste manque tout résolveur de même forme
 // qu'elle ne nomme pas ; la forme retrouve le prochain sans toucher cette lib.
@@ -663,62 +650,18 @@ function isEntityDataType(t) {
   return ts.isTypeReferenceNode(t) && ts.isIdentifier(t.typeName) && /Data$/.test(t.typeName.text);
 }
 
-/** L'initialiseur est-il un INDEX VIVANT keyé par le LIBELLÉ — `indexParChamp(cle, entrees, (e) =>
- *  e.label…)` (`src/data/versionDataset.ts`) ? Cet accesseur rend l'ENTRÉE de catalogue elle-même
- *  (`(k) => T | undefined`) : le binding qui le tient RÉSOUT une entité par son libellé, quelle que
- *  soit la forme sous laquelle un export le publie ensuite. La clef est lue par son CORPS (`d.label`,
- *  `t.label.toLowerCase()`, `norm(t.label)`, `slugId(q.label)`), pas par le nom du binding.
- *  @param {ts.Node} init */
-function isLabelKeyedIndex(init) {
-  const n = unwrap(init);
-  if (!ts.isCallExpression(n) || !ts.isIdentifier(n.expression) || n.expression.text !== 'indexParChamp') return false;
-  const clef = n.arguments[2];
-  if (!clef || !(ts.isArrowFunction(clef) || ts.isFunctionExpression(clef))) return false;
-  let litLeLabel = false;
-  const voir = (x) => {
-    if (ts.isPropertyAccessExpression(x) && ts.isIdentifier(x.name) && x.name.text === 'label') litLeLabel = true;
-    x.forEachChild(voir);
-  };
-  voir(clef.body);
-  return litLeLabel;
-}
-
-/** Les bindings qui TIENNENT une résolution par libellé : index keyé par label, ou ALIAS NU d'un tel
- *  binding — les déclarations étant en ordre, une chaîne d'alias suit (même mécanique d'héritage par
- *  alias que `nomsVivantsDuFichier`, `bindingsVivants.mjs`).
- *  @param {ts.SourceFile} sf @returns {Set<string>} */
-function labelKeyedBindings(sf) {
-  const noms = new Set();
-  const visit = (node) => {
-    if (ts.isVariableStatement(node)) {
-      for (const d of node.declarationList.declarations) {
-        if (!ts.isIdentifier(d.name) || !d.initializer) continue;
-        const init = unwrap(d.initializer);
-        if (isLabelKeyedIndex(init) || (ts.isIdentifier(init) && noms.has(init.text))) noms.add(d.name.text);
-      }
-    }
-    node.forEachChild(visit);
-  };
-  sf.forEachChild(visit);
-  return noms;
-}
-
 /**
  * Résolveurs d'entité par libellé déclarés dans un module de la couture (`COUTURE_DES_LIBELLES`) — fonction nommée exportée
  * (`export function findX(label: string): XData {…}`) ou const fléchée exportée
  * (`export const findX = (label: …): XData | undefined => …`), premier paramètre nommé `label`,
  * retour `XxxData` (cf. en-tête ci-dessus pour la doctrine du critère) — ou retour d'un IDENTIFIANT
  * (`traitIdByLabel(label): string`, nom en `…By…Label`, #1924 : la conversion libellé→id est la même
- * résolution, elle rend l'id au lieu de l'entrée) ; OU export qui ALIASE un
- * binding keyé par le libellé (`export const findX: … = xParLabel;`, où `xParLabel
- * = indexParChamp('x', entrees, (e) => e.label)`) — la résolution est la même, seule la forme
- * syntaxique diffère.
+ * résolution, elle rend l'id au lieu de l'entrée).
  * @param {string} contenu — contenu du module @returns {Set<string>}
  */
 export function collectLabelEntityResolvers(contenu) {
   const sf = ast({ rel: 'index.ts', text: contenu });
   const names = new Set();
-  const parLabel = labelKeyedBindings(sf);
   const hasLabelFirstParam = (params) => params.length >= 1 && ts.isIdentifier(params[0].name) && params[0].name.text === 'label';
   const resout = (nom, type) => isEntityDataType(type) || /By\w*Label$/.test(nom);
   const visit = (node) => {
@@ -734,7 +677,6 @@ export function collectLabelEntityResolvers(contenu) {
           && hasLabelFirstParam(init.parameters) && resout(d.name.text, init.type)) {
           names.add(d.name.text);
         }
-        if (init && ts.isIdentifier(init) && parLabel.has(init.text)) names.add(d.name.text);
       }
     }
     node.forEachChild(visit);

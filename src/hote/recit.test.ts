@@ -4,12 +4,14 @@
  * images pour la scène (`recitEnScene`) ; puis l'issue
  * figée d'un combat joué sans fenêtre (`recitDeLIssue`).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { Combatant, Trauma } from '../engine/types';
-import { datasetArray, setDataset } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Jeu } from '../noyau/index';
 import { recitDeLIssue, type IssueDuCombat } from './combat';
@@ -20,7 +22,7 @@ import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */
 const CRITIQUE = 'critique-de-test';
-const livre = datasetArray('criticalsTete').slice();
+const livre = collectionDuCatalogue('criticalsTete', catalogueDuProcessus()).slice();
 beforeEach(() => setDataset('criticalsTete', [...livre, { ...livre[0], id: CRITIQUE, label: fixtureText('Nez cassé') }]));
 afterEach(() => setDataset('criticalsTete', livre));
 

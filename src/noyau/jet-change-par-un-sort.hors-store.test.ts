@@ -15,7 +15,7 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';

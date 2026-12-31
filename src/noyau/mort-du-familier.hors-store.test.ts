@@ -4,7 +4,8 @@
  * Joué par le balayage des morts (`constaterLesMisesHorsDeCombat`), par le voyage, le naufrage, l'interlude et par les verbes du groupe. ADE3 70 l.49
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { rangeesNommees } from '../data/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -20,7 +21,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { partageLaVie, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
@@ -226,7 +227,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
 
   it('l’animal domestique malade de l’interlude meurt de maladie (LDB 22 l.103)', () => {
     const rangee = 'animal-domestique-malade';
-    const op = rangeesNommees().find((r) => r.rangee.id === rangee)!.rangee.ops!.find((o) => o.op === 'incidentDeBete')!;
+    const op = rangeesNommees(catalogueDuProcessus()).find((r) => r.rangee.id === rangee)!.rangee.ops!.find((o) => o.op === 'incidentDeBete')!;
     const maitre = heros('Maître', 1);
     poser(maitre, sansDestin(familier(maitre.id)));
     jouerLOpDeLaBete(banc.getState, banc.setState, op, [maitre.id], rangee, 'pos-a');

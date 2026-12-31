@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

@@ -6,17 +6,12 @@
  * logique, les personnages et le narratif (#3606). La suite édite le paquet de test du commun
  * (`src/scenes/fixtures/paquet-de-test.json`, #4936), sa scène de l'éditeur en tête.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { cotesDeMarchesDeLaScene } from '../noyau/monde/cotesDeMarches';
+import { NATURE_DES_MOTIFS, type IdDeMotif } from '../data/schemas/motifs/index';
 import { describe, expect, it } from 'vitest';
 import { auPoste, refusDe, type Edition } from './auPoste.testkit';
-import {
-  MOTIFS_DES_OUTILS,
-  NATURE_DES_MOTIFS,
-  UNITES_DU_PLAN_DE_CARTE,
-  cotesDeMarchesDeLaCouche,
-  type AreteDessinee,
-  type IdDeMotif,
-  type Scene,
-} from '../noyau/index';
+import { MOTIFS_DES_OUTILS, UNITES_DU_PLAN_DE_CARTE, type AreteDessinee, type Scene } from '../noyau/index';
 import { paquetDuJeu } from '../noyau/index';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import type { Bouton, Choix, Formulaire, Ligne, Plan } from './elements';
@@ -92,7 +87,7 @@ describe('l’éditeur de carte au poste, les côtés de marches (#4471)', () =>
     const { editer } = auPoste(contenuDeLEditeur);
     const ouverte = editer({ ouvrir: CAMPAGNE });
     expect(ouverte.cotesDeMarches!.length, 'la volée de la scène de l’éditeur').toBeGreaterThan(0);
-    expect(ouverte.cotesDeMarches).toEqual(cotesDeMarchesDeLaCouche(paquetDuJeu(campagneDeLEditeur).scenes[0], ouverte.vue.couche));
+    expect(ouverte.cotesDeMarches).toEqual(cotesDeMarchesDeLaScene(paquetDuJeu(campagneDeLEditeur).scenes[0], catalogueDuProcessus()).filter((c) => c.case.z === ouverte.vue.couche));
   });
 });
 
@@ -518,22 +513,9 @@ describe('l’éditeur de carte au poste, la carte du monde (#3606 M5)', () => {
     const carte = presser(boutonDe(e, 'document/carte'));
     const ids = (x: Edition) => x.vue.zones['editeur.inspecteur'].map((el) => el.id);
     expect([boutonDe(carte, 'document/carte').presse, boutonDe(carte, 'annuler').refus !== null]).toEqual([true, true]);
-    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/params/ajouter', 'valeur/echelle', 'valeur/depart/ajouter', 'valeur/enceinteBatie/ajouter', 'valeur/activeAxes/ajouter']);
+    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/params/ajouter', 'valeur/echelle', 'valeur/depart/ajouter', 'valeur/enceinteBatie/ajouter']);
     const scene = presser(boutonDe(carte, 'document/scene'));
     expect([boutonDe(scene, 'document/scene').presse, ids(scene)]).toEqual([true, ids(e)]);
-  });
-
-  it('le menu Fichier ouvre les réglages sur un projet sans carte du monde', () => {
-    const { editer } = auPoste(contenuDeLEditeur);
-    const { worldMap: _carte, ...projet } = paquetDeTest;
-    const scene = editer({ ouvrir: projet.id, projet: projet });
-    const bouton = scene.vue.zones['editeur.fichier'].find(({ id }) => id === 'document/projet');
-    expect(bouton).toMatchObject({ libelle: 'Réglages du projet', presse: false });
-    const reglages = editer(bouton!.jeu);
-    expect(boutonDe(reglages, 'document/projet').presse).toBe(true);
-    expect(boutonDe(reglages, 'annuler').refus).not.toBeNull();
-    expect(reglages.vue.zones['editeur.carte']).toEqual([]);
-    expect(reglages.vue.zones['editeur.inspecteur'].map(({ id }) => id).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/activeAxes/ajouter']);
   });
 
   /** Le geste du pointeur au point `(u, v)` du cadre du plan de la carte (`UNITES_DU_PLAN_DE_CARTE`). */
@@ -762,18 +744,5 @@ describe('l’éditeur de carte au poste, la carte du monde (#3606 M5)', () => {
       valeursDeLInspecteur(fini, 'valeur/billets/diligence/marchandage/presetId').find((b) => b.presse)?.id,
     ]).toEqual([expect.objectContaining({ valeur: 30 }), 'Lieu A', `valeur/billets/diligence/suite/0/${JSON.stringify('route-a-b')}`, vendeurs[0].id]);
     expect(refusDe(() => editer({ type: 'valeur', args: [{ sorte: 'route', id: 'route-a-c' }, ['modes'], ['pied']] })).categorie, 'le mode qui porte le billet ne se retire pas').toBe('validation');
-  });
-
-  it('sur la carte sans sélection, les axes actifs du projet s’ajoutent parmi ceux du catalogue, et se retirent', () => {
-    const { editer } = auPoste(contenuDeLEditeur);
-    const presser = (b: Bouton) => editer(b.jeu);
-    const carte = presser(boutonDe(editer({ ouvrir: CAMPAGNE }), 'document/carte'));
-    const offerts = valeursDeLInspecteur(carte, 'valeur/activeAxes/ajouter');
-    expect(offerts.map((b) => b.libelle)).toContain('Mêlée');
-    const ajoute = presser(offerts.find((b) => b.libelle === 'Mêlée')!);
-    const retirer = ajoute.vue.zones['editeur.inspecteur'].flatMap((el) => (el.type === 'bouton' && el.id.startsWith('valeur/activeAxes/') && el.id.endsWith('/retirer') ? [el] : []));
-    expect(retirer).toHaveLength(1);
-    const retire = presser(retirer[0]);
-    expect(valeursDeLInspecteur(retire, 'valeur/activeAxes/ajouter').map((b) => b.libelle)).toEqual(offerts.map((b) => b.libelle));
   });
 });

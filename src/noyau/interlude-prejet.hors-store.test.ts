@@ -6,6 +6,8 @@
  * Test combiné.
  * LDB 09 l.30, LDB 12 l.187-206, LDB 23 l.64-70, LDB 23 l.195, ADE II 28 l.9-50
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -16,7 +18,7 @@ import { cleDuTalentAApprendre, learnableTalents } from '../engine/apprentissage
 import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { soutienMod, testValue } from '../engine/skills';
-import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
+import { careers, spells, testSkillLabel } from '../data';
 import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
 import { type CiblesChoisies } from './verdictsDInterlude/cibles';
 import { battlePrepEntries, refusDePrepaDeBataille } from './massBattleFlow';
@@ -44,7 +46,7 @@ const SORTS_DE_FEU = spells.filter((sp) => sp.famille === 'arcane' && sp.subType
 /** Le Vétéran (soldat), sorcier du Feu instruit en Savoir (Magie), forgeron, riche de 1000 PX, qui porte une arme inhabituelle, un artefact,
  *  une Peur et un Péché : chaque Activité du catalogue trouve sa cible. */
 function vétéran(seed = 1601, instruit = false): Combatant {
-  const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', careerTalent: { id: 'guerrier-ne' }, speciesSkillAdvances: speciesSkillDefaults(findSpeciesById('humains-reiklander')!), label: 'Vétéran', seed }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
+  const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', careerTalent: { id: 'guerrier-ne' }, speciesSkillAdvances: speciesSkillDefaults(entreeDe('species', 'humains-reiklander', catalogueDuProcessus())!), label: 'Vétéran', seed }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
   poserLInventaire(h, [...(h.items ?? []), COUTEAU_DE_HARALD, AMULETTE]);
   h.psychTraits = [{ type: 'peur' }];
   h.sinPoints = 1;

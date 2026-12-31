@@ -7,7 +7,7 @@ import { fireTurnEndTriggers } from './combat/turnHooks';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { ficheDuCombattant } from './ficheDuPorteur';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { tickDurations } from '../engine/conditions';

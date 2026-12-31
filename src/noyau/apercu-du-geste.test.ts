@@ -6,11 +6,11 @@
  * `battle.combatants` — Surnombre (`LDB 14 l.108`) en tête. Ces deux vues doivent être LA MÊME
  * (`withAttackerAt`), sans quoi l'aperçu annonce un palier que le jet contredit.
  */
+import { difficultyText } from './difficultyText';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { previewAttack, difficultyOf } from './combat/apercu';
 import { withAttackerAt } from './combat/meteo';
-import { difficultyShownText } from './difficultyText';
 import { apercuDuGeste, apercuDuPreview } from './apercusDuCiblage';
 import { hoverTargeting } from './targeting';
 import { selectedAttackOption } from './combatManeuvers';
@@ -24,7 +24,10 @@ import { engage } from '../engine/engagement';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /** Ce que l'affichage dira de cette Difficulté (`noyau/difficultyText`, celle de la modale). */
-const dit = (p: Parameters<typeof difficultyOf>[0]): string | null => difficultyShownText(difficultyOf(p));
+const dit = (p: Parameters<typeof difficultyOf>[0]): string | null => {
+  const d = difficultyOf(p);
+  return d ? difficultyText(d.difficulty, d.difficultyCombined) : null;
+};
 
 const guerrier = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({

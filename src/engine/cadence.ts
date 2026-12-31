@@ -25,7 +25,7 @@ export function setCadence(mode: Cadence): void {
   current = mode;
 }
 
-/** Revient au mode par défaut. */
+/** Revient au mode par défaut. @internal */
 export function resetCadence(): void {
   current = CADENCE_DEFAULT;
 }

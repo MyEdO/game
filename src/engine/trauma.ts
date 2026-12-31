@@ -178,11 +178,6 @@ export function leverLesSequellesPassageres(c: Combatant, partis: readonly Pick<
 /** La fiche de la plaie chirurgicale d'une amputation. LDB 18 l.237 */
 const FICHE_PLAIE = 'amputation-plaie';
 
-/** Texte de la plaie chirurgicale d'une amputation (LDB 18 l.237, DISPLAY-ONLY). */
-export function amputationWoundDesc(cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return traumaFicheById(FICHE_PLAIE, cat).desc;
-}
-
 /** La PLAIE chirurgicale d'une amputation à `location` (LDB 18 l.237) — SOURCE UNIQUE partagée par l'op `amputer` (ops/blessures.ts)
  *  et `stampCriticalEscalation` (« Pied écrasé »). */
 export function plaieDAmputation(location: HitLocation, cat: Catalogue = catalogueDuProcessus()): SequelleNeuve {
@@ -204,7 +199,6 @@ export function traumaFicheById(id: string, cat: Catalogue = catalogueDuProcessu
   if (!f) throw new Error(`Trauma fiche inconnue : ${id}`);
   return f;
 }
-
 
 /** Ops PASSIVES d'une séquelle (lecteur UNIQUE de `t.ops` — vocab GameOp partagé). */
 function traumaOps(t: Trauma): OpPassive[] {
@@ -499,7 +493,6 @@ export function prosthesisMoveRestore(c: Combatant): number {
   return n;
 }
 
-
 /** La séquelle `t` découle-t-elle d'une AMPUTATION/perte de membre-organe (LDB 18 l.237-283) ? Keyée
  *  par `traumaId` STABLE (`TraumaFiche.amputation` en donnée) — jamais par le `label` d'affichage. */
 export function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
@@ -772,7 +765,6 @@ export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuPro
 export const echelleDesDeplacementsSubis = (c: Combatant, cat: Catalogue): number =>
   Math.min(1, ...pmods(c, 'moveScale', undefined, cat).filter((o) => o.subi).map((o) => o.num / o.den));
 
-
 /** Σ des `attrMod` de l'attribut `attr` parmi `mods`, évalués sur `ref` avant tout jet (#3060). */
 export function sommeAttrMods(mods: readonly PassiveMod[], attr: Extract<OpPassive, { op: 'attrMod' }>['attr'], ref: Combatant | LectureDeCarac | Referent, cat: Catalogue = catalogueDuProcessus()): number {
   return mods.reduce((s, m) => s + (m.op.op === 'attrMod' && m.op.attr === attr ? valeurSansTirage(m.op.mod, ref, cat) : 0), 0);
@@ -860,7 +852,7 @@ export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueD
 /**
  * Un `PassiveMod` du collecteur rendu en composante NOMMÉE — CONVERTISSEUR UNIQUE `PassiveMod` →
  * composante, partagé par TOUS les canaux (`skillMod`/`testMod` → `skills.testValueParts` ;
- * `charMod` → `traumaCharPenaltiesLabeled` → modale d'attaque). #1153.
+ * `charMod` → `volatilsDeCarac` → modale d'attaque). #1153.
  *  - le NOM vient de l'ENTITÉ ATTACHÉE, qui le porte toujours (`Combatant.mutations` stocke l'objet
  *    COMPLET, `ItemInstance` et `Trauma` portent leur `label`…) ; le catalogue n'est interrogé
  *    (`refLabel`) que lorsque l'émetteur n'a fourni QUE son id.
@@ -878,14 +870,6 @@ export function passivePartLine(m: PassiveMod, amount: number, cat: Catalogue = 
   return { label: m.label ?? (src ? libelleDeLaCible(src, cat) : ''), value: amount, famille: 'jet', ref: entree && cibleEnVue(src) };
 }
 
-/** Variante ÉTIQUETÉE de `traumaCharPenalties` : mêmes valeurs, NOMMÉES par leur octroyeur via le
- *  convertisseur UNIQUE `passivePartLine` (une séquelle s'appelle « Fracture », pas « Séquelle » — le
- *  canal `charMod` dit la MÊME chose que le canal `skillMod`, #1153). `ref` accompagne le nom
- *  jusqu'à la modale d'attaque (`volatileCharLines`). Source UNIQUE : `traumaCharPenalties` en dérive. */
-export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): VolatilDeCarac[] {
-  return volatilsDeCarac(passiveMods(c, cat), key, cat);
-}
-
 type VolatilDeCarac = { kind: PassiveKind; label: string; mod: number; ref?: CibleEnVue; src?: CodexTarget };
 
 /** `traumaCharPenaltiesLabeled` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
@@ -898,13 +882,6 @@ export function volatilsDeCarac(mods: readonly PassiveMod[], key: CharKey, cat: 
       const part = passivePartLine(m, mod, cat);
       return { kind, label: part.label || kind, mod, ref: part.ref, src: m.src };
     });
-}
-
-/** Modificateurs de Caractéristique PASSIFS non-`intrinseque` (lus par `effectiveChar`) : traumatismes (LDB 18),
- *  maladies (LDB 20), faim (LDB 18 l.340) et passifs d'un effet actif, toutes sources confondues via le collecteur.
- *  Le gating (Détermination/Insensible/prothèse selon le `kind`) est déjà appliqué par `passiveMods`. */
-export function traumaCharPenalties(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number[] {
-  return traumaCharPenaltiesLabeled(c, key, cat).map((p) => p.mod);
 }
 
 /** Un `skillMod` restreint à un `sense` (Surdité : « Tests de Perception basés sur l'ouïe », LDB 18)

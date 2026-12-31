@@ -256,8 +256,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   price: Money | 'ND' | null;
   source: SourceRef;
   /** Emplacement SECONDAIRE (#563) — même objet réimprimé/à cheval prose⇄ligne-de-stats ailleurs
-   *  (ex. Cimeterre : prose AA 90, ligne de stats AA 91). Accessors `allLocations`/`sourceBooks`
-   *  (`src/data/schemas/sourceRefs.ts`), aucun lecteur n'inline `alsoIn`. */
+   *  (ex. Cimeterre : prose AA 90, ligne de stats AA 91). */
   alsoIn?: SecondaryRef[];
   /** Arme DÉRIVÉE conférée tant que l'objet est ÉQUIPÉ (prothèse-arme, LDB 73 : le Crochet « est
    *  considéré comme une Dague » en mêlée). Lue par recomputeLoadout : ajouter une prothèse-arme =

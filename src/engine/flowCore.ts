@@ -62,15 +62,6 @@ import { type ConditionCtx, evalCondition, type Purse } from './conditionsDuFlux
 
 export { poserEnjeu } from './enjeuDuTest';
 
-/** Fenêtre horaire d'un trigger/Condition (heure-du-jour, `before` EXCLUSIF). Champs absents = borne
- *  ouverte ; objet vide = toujours vrai. Aucune dépendance — type structurel pur. */
-export interface TemporalCondition {
-  afterHour?: number;
-  afterMinute?: number;
-  beforeHour?: number;
-  beforeMinute?: number;
-}
-
 /** EFFECTOP — la feuille PURE (engine) d'un `Flow` : applique des `GameOp` (Blessures/soin/État/charMod/
  *  Corruption/buffs… — vocabulaire PARTAGÉ avec les sorts, `engine/ops`) à une cible. C'est le DÉFAUT de
  *  la feuille générique `Flow<E>` ; la couche `state` élargit `E` à son union `Effect` (transition/
@@ -234,11 +225,6 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** L'interlocuteur du dialogue fait le Test. ADE II 21 l.496 */
   interlocuteur?: z.output<typeof testDeSceneSchema>['interlocuteur'];
 }
-
-/** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */
-export const CHAMPS_DE_DECISION = ['when', 'onlyGroups', 'exceptGroups', 'difficultyBy', 'easierIf'] satisfies readonly (keyof FlowTest)[];
-/** Un champ de `CHAMPS_DE_DECISION`. */
-export type ChampDeDecision = (typeof CHAMPS_DE_DECISION)[number];
 
 /** Le Test que son PORTEUR fixe (`testFixeSchema`, `porteurDeTestFixe`, `grammaire/mecanique/tests.ts`) : les champs `K`
  *  exigés, aucune décision. */

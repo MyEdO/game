@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches } from './cotesDeMarches';
-import { plateauDeLaScene } from './aretes';
+import { cotesDeMarchesDeLaScene, type CoteDeMarches } from './cotesDeMarches';
 import { type Scene } from './scene';
 import { fillTerrainRect } from '../sceneEdit/terrain';
 import { paintHeight, setEdgeWall } from '../sceneEdit/murs';
-import { METRES_PER_LEVEL, STEP_MAX_M } from './relief';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { STEP_MAX_M } from './relief';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 import { emptyScene } from './sceneNeuve';
 
@@ -97,42 +96,9 @@ describe('cotesDeMarchesDeLaScene — les côtés d’une volée (#4471)', () =>
     ]);
   });
 
-  it('sur la même volée, le kit des côtés et la clé des arêtes suivent le catalogue', () => {
-    const s = volee();
-    const pierre = catalogueDeTest({
-      ...livreDe(CAT),
-      'terrains.json': CAT['terrains.json'].map((t) => t.id === PLANCHER.id ? { ...t, kitDEscalier: 'pierre' } : t),
-    });
-    const bois = cotesDeMarchesDeLaScene(s, CAT);
-    const autre = cotesDeMarchesDeLaScene(s, pierre);
-    expect(bois.length).toBeGreaterThan(0);
-    expect(autre).toEqual(bois.map((c) => ({ ...c, famille: 'pierre' })));
-    expect(cotesDeMarchesDeLaScene(s, pierre)).toBe(autre);
-    expect(cotesDeMarchesDeLaScene(s, CAT)).toEqual(bois);
-    const cleBois = plateauDeLaScene(s, {}, [], 'immersion', CAT).cleDesAretes;
-    expect(plateauDeLaScene(s, {}, [], 'immersion', pierre).cleDesAretes).not.toBe(cleBois);
-    expect(plateauDeLaScene(s, {}, [], 'immersion', CAT).cleDesAretes).toBe(cleBois);
-  });
-
   it('les côtés d’une couche, ceux de cette couche seuls', () => {
-    expect(cotesDeMarchesDeLaCouche(volee(), 0, CAT)).toEqual(cotesDeMarchesDeLaScene(volee(), CAT));
-    expect(cotesDeMarchesDeLaCouche(volee(), 1, CAT)).toEqual([]);
+    expect(cotesDeMarchesDeLaScene(volee(), CAT).filter((c) => c.case.z === 0)).toEqual(cotesDeMarchesDeLaScene(volee(), CAT));
+    expect(cotesDeMarchesDeLaScene(volee(), CAT).filter((c) => c.case.z === 1)).toEqual([]);
   });
 });
 
-describe('plateauDeLaScene — les côtés de marches au plateau (#4471)', () => {
-  it('sous le regard du plateau, ceux d’une couche au-dessus du groupe tombent sous tout cran', () => {
-    const base = volee();
-    const etage: Scene = { ...base, layers: [...base.layers, { z: 1, tiles: base.layers[0].tiles, height: base.layers[0].height!.map((h) => h + METRES_PER_LEVEL) }] };
-    const degagees = plateauDeLaScene(etage, {}, [{ x: 0, y: 5, z: 0 }], 'plateau', CAT).aretesDegagees;
-    expect(degagees.filter((a) => a.cle.startsWith('marches|')).map((a) => [a.cle, a.abattueSous])).toEqual(
-      cotesDeMarchesDeLaCouche(etage, 1, CAT).map((c) => [c.cle, [0, 1, 2, 3]]),
-    );
-    expect(cotesDeMarchesDeLaCouche(etage, 1, CAT), 'l’étage, sans mur, porte les côtés est et ouest de sa volée').toHaveLength(8);
-  });
-
-  it('la clé des arêtes change quand un côté de marches change', () => {
-    const cle = (s: Scene) => plateauDeLaScene(s, {}, [], 'immersion', CAT).cleDesAretes;
-    expect(cle(paintHeight(volee(), { x: 3, y: 2 }, 2, 1))).not.toBe(cle(volee()));
-  });
-});

@@ -4,7 +4,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';

@@ -421,7 +421,7 @@ function issueDeLIncantation(s: Jeu & CatalogueDeLaPartie, pc: IncantationEnCour
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.71), sort hostile de qui aucune attaque n'est permise (`refusDAttaquer`, CRB 042 l.61), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.623), Talent suspendu (CRB 070 l.193), verrou de Péché du
- *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 53 l.5), Sort sans NI chiffré (VDM 12 l.207, l.260, l.350 ; VDM 98 l.37), composant
+ *  culte lu en DONNÉE (`sinLocks` de `godsDef`, MDG 53 l.5), Sort sans NI chiffré (VDM 12 l.207, l.260, l.350 ; VDM 98 l.37), composant
  *  que son Domaine exige (`composant.requis`, CRB 072 l.9), sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ, Sort ou
  *  Prière déjà actif (`refusDuSortActif`) ; et la Condition de lancement que le lanceur et le lieu suffisent à juger
  *  (`cibleLue`), sauf d'un Sort qu'il inscrit ; et la Chance que coûte celui qu'un effet lui ouvre sans Test (`sortSansTest`, EDOC 084 l.36). */

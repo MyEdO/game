@@ -29,7 +29,7 @@ import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { createHero } from '../engine/character';
 import { bourseOf } from '../engine/bourse';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';

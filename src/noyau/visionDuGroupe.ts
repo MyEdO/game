@@ -39,8 +39,7 @@ import { spaceCellKey } from './monde/volume/architectureVisibility';
 import { resolveNappes } from './monde/volume/toits';
 import { visibilityOf } from './visibility';
 import { RAYON_DE_L_OEIL_M } from './monde/relief';
-import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
-import { garanti } from '../lib/garanti';
+import { estPoseParSesPonts } from './planDeNavire';
 import { computeStateVisible, duCampDuGroupe, yeuxDe, yeuxDuGroupe, type VisionInput } from './visionState';
 import { sourceDeLaGraine } from './rollSeam';
 import { estDuBord } from './registresDuBord';
@@ -164,18 +163,6 @@ export function entiteConnue(etat: EntreesDeLaConnaissance, e: SceneEntity): boo
   if (enEmbuscade(e) || decorInapercu(etat, e)) return false;
   const v = connaissanceDuGroupe(etat)(spaceCellKey(e.pos.x, e.pos.y, e.z ?? 0));
   return e.kind === 'personnage' ? v === 'visible' : v !== 'unknown';
-}
-
-/** Les coques que `scene` montre par le monde (`coquesDeLaScene`) que le groupe voit : un navire posé par ses ponts,
- *  qui est le plateau, toujours ; une coque terrestre par son combattant en vue (`combattantEnVue`) au combat, sinon
- *  connue (`entiteConnue`), jamais en embuscade. */
-export function coquesEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance, scene: Scene): CoqueDeLaScene[] {
-  const cat = etat.catalogue ?? catalogueDuProcessus();
-  return coquesDeLaScene(scene, cat).filter(({ id }) => {
-    if (estPoseParSesPonts(scene, id, cat)) return true;
-    const c = inBattleId(etat.battle, id);
-    return c ? combattantEnVue(etat, c) : entiteConnue(etat, garanti(scene.entities.find((e) => e.id === id), id, 'entité de coque'));
-  });
 }
 
 /** Le nom du porteur que le groupe voit. */

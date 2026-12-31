@@ -12,14 +12,15 @@ import { verserEnBourse } from './bourse.testkit';
 import { jouerLesClotures } from './effets/suites';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
-import { findEffectTableById } from '../data/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
 
 const ALLIE = 'perdre-un-allie';
 
 /** La conséquence de l'échec de la rangée du livre. */
 function lEchec() {
-  const consequence = garanti(findEffectTableById('rencontres-de-jungle')?.entries.find((r) => r.id === 'predateurs-a-l-affut'), 'predateurs-a-l-affut', 'rangée').consequence;
+  const consequence = garanti(findEffectTableById('rencontres-de-jungle', catalogueDuProcessus())?.entries.find((r) => r.id === 'predateurs-a-l-affut'), 'predateurs-a-l-affut', 'rangée').consequence;
   if (consequence?.kind !== 'test') throw new Error('la rangée ne pose pas de Test');
   return garanti(consequence.echec, 'predateurs-a-l-affut', 'échec');
 }

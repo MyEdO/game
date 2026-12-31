@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { groupeDeScenario, type RoleDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { testScenarios } from '../scenes/test-scenarios';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { lancerLeScenario } from './lancementDeScenario';

@@ -17,7 +17,7 @@ import { suffocationAuRound } from '../engine/suffocation';
 import { tempsSuspendu } from '../engine/suspension';
 import type { Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { attackEnv } from './combat/environnement';

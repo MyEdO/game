@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { castingBaseValue, incantationArcane } from '../engine/canauxDeMagie';
 import { effectiveChar } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

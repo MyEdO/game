@@ -1,3 +1,4 @@
+import { HTML_TAG } from './schemas/source/normalize.testkit';
 import { describe, it, expect } from 'vitest';
 // Inventaire des adresses : la DÉFINITION unique du walk (`scripts/source/adresses.mjs`), que la
 // sonde de matérialisation et l'outil de réparation prennent au même endroit — un second walk local
@@ -9,7 +10,6 @@ import { resoudreProse } from '../../scripts/source/resoudre.mjs';
 import { fragmentBlocs, fragmentCellule, graphieDuFichier, parseChapitre } from './schemas/source/decoupe/chapitre';
 import { type ChapitreParse, type Fragment, type FragmentBlocs } from './schemas/source/decoupe/bloc';
 // Le prédicat de la règle 5, là où il est DÉFINI (partagé avec `no-html-in-prose.test.ts`).
-import { HTML_TAG } from './schemas/source/normalize';
 
 /**
  * EN-TÊTE STRUCTURÉ de la garde (#1475).

@@ -57,7 +57,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDuVivant } from './monde/spawn';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
-import { bandStep, bandRowOfStep, makeBandFactory } from './bandes';
+import { bandStep } from './bandes';
 import { choiceStep } from './rollSeam';
 import { dieStep } from './etapesSansTest';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -84,7 +84,6 @@ import { avecSigne } from '../lib/avecSigne';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -394,38 +393,6 @@ function choixDuMeneur(get: Get, p: PursuitPayload): BuiltCascadeStep | undefine
     defaultChoice: 'personne', stakeRule: { category: 'regles', id: 'poursuite' },
   });
 }
-
-/** Rang de manche d'une étape MONO de poursuite (`pursuit-<manche>-<coureur>`), `null` si l'étape n'en
- *  est pas une (autre kind, bande déjà formée, pas de porteur ni de cible). */
-function monoPursuitRound(step: CascadeStep): string | null {
-  if (step.kind !== PURSUIT_MOVE_KIND || step.participants || typeof step.actorId !== 'string' || step.target == null) return null;
-  // La manche est une DONNÉE de l'étape (`meta.round`), jamais un rang parsé dans son id (#1852).
-  return String(step.meta?.round ?? 0);
-}
-
-/**
- * FABRIQUE de bandification des étapes MONO de manche — SOURCE UNIQUE de la conversion : une manche
- * où chaque coureur porterait SA propre étape redevient UNE bande par manche, sans quoi son applier —
- * qui exige des RANGÉES — l'abandonnerait, et la clôture comparerait une manche SANS aucun DR de
- * groupe. Les étapes hors périmètre traversent INTACTES, à leur place (MÊME référence : l'appelant
- * peut comparer pour savoir si rien n'a bougé).
- *
- * DÉCLARATION au socle (`makeBandFactory`, #1262 V2) : la manche restaurée sort MINTÉE comme la manche
- * vive (`pursuitRoundBand`) — même clé de regroupement, même possession posée par `bandStep`. Avant ce
- * mint, une manche venue d'une save n'en portait AUCUNE : l'arbitre rendait la fenêtre au siège du monde
- * et l'invité ne voyait pas la manche où se tient son Test (classe #1268).
- */
-export const pursuitBands = makeBandFactory<BuiltCascadeStep>({
-  passe: (step) => (monoPursuitRound(step) == null ? step : null),
-  cle: (step) => monoPursuitRound(step)!,
-  rangee: bandRowOfStep,
-  situation: (step) => ({
-    id: `pursuit-${monoPursuitRound(step)}`, kind: PURSUIT_MOVE_KIND, icon: step.icon,
-    label: stepManche(String(monoPursuitRound(step)), step.rollLabel ? dataLabel(step.rollLabel) : t('step.pursuitMouvement')),
-    stake: garanti(step.stake, step.id, 'enjeu de la manche'),
-    meta: { round: Number(monoPursuitRound(step)) },
-  }),
-});
 
 /** Les deux camps de la manche, DR totaux compris (Test, et bonus de vitesse l.105-108 quand la manche se court, l.117). */
 function campsOf(get: Get, p: PursuitPayload, done: MancheClose): { fleeing: PursuitRunner[]; pursuers: PursuitRunner[] } {

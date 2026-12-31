@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { applyCast } from './resolutionDuSort';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';

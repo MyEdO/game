@@ -1,10 +1,6 @@
 /** Le Test opposé : son vainqueur, ses raisons, ses cibles au-delà de 100. */
-import { RNG } from './dice';
-import { DIFFICULTE_PAR_DEFAUT, Difficulty } from './types';
 import { type TestPolicy, getTestPolicy } from './testPolicy';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { enVerdict, type JetDeTest, rollTest, type TestResult, type Verdict } from './tests';
+import { enVerdict, type TestResult, type Verdict } from './tests';
 
 /** Vainqueur d'un Test opposé (LDB 12 l.160 ; CRB 024 l.81-83) : `egalite` = statu quo, aucun vainqueur. */
 export type VainqueurOppose = 'attaquant' | 'defenseur' | 'egalite';
@@ -24,29 +20,6 @@ export interface OpposedResult {
    *  victoire IMPOSÉE par une ressource/règle (Résilience LDB 17 l.68), aucun départage joué. Donnée d'AFFICHAGE en
    *  aval, aucun verdict n'en dépend. */
   decidedBy: 'dr' | 'valeur' | 'egalite' | 'initiateur' | 'force';
-}
-
-/**
- * Test opposé — LDB 12 l.160.
- * Les deux jets sortent de `rollTest`, qui ne pose AUCUNE valeur nue : sans `bases`, le départage à DR
- * égal se fait sur les CIBLES — et avec deux Difficultés DIFFÉRENTES, elles ne sont plus comparables
- * (`LDB 12 l.166` applique les modificateurs aux deux groupes). `bases` porte les nues des DEUX camps
- * (TOUT-OU-RIEN par construction) : c'est le SEUL canal par lequel une nue entre dans un jet roulé ici.
- */
-export function opposedTest(
-  jets: { attacker: JetDeTest; defender: JetDeTest },
-  attackerValue: number,
-  defenderValue: number,
-  rng: RNG,
-  attackerDifficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
-  defenderDifficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
-  /** Valeurs NUES des deux camps (`LDB 09 l.17`), grandeur du départage à DR égal (`LDB 12 l.160`). */
-  bases: { attacker: number; defender: number } | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): OpposedResult {
-  const attacker = { ...rollTest(jets.attacker, attackerValue, attackerDifficulty, rng, 0, undefined, cat), ...(bases ? { base: bases.attacker } : {}) };
-  const defender = { ...rollTest(jets.defender, defenderValue, defenderDifficulty, rng, 0, undefined, cat), ...(bases ? { base: bases.defender } : {}) };
-  return resolveOpposed(attacker, defender, getTestPolicy(cat));
 }
 
 /** Compteur DEV des départages retombés sur les CIBLES faute de nue (#1153) — sonde partagée, patron

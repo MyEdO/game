@@ -1,8 +1,9 @@
+import { talentsOctroyes } from '../talentsPossedes';
 import { describe, it, expect } from 'vitest';
 import { isFrenzyCapable, targetedTrigger, sourceCombattant } from '../psychology';
 import { parsePsychTraits } from '../psych/registry';
 import { castBlockedBy, hasTalent } from '../canauxDeMagie';
-import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../talentEffects';
+import { careerTalentAdditions, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';

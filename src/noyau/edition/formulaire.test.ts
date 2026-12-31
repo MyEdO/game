@@ -8,6 +8,11 @@
  * réunissent ceux de ses feuilles, énumérations et littéraux ; une union se lit aussi à la présence de son discriminant
  * (`optionalEntrySchema`, #3606 M1a).
  */
+import { CONDITION_TOUJOURS, recastSousCatalogue } from '../../data/schemas/catalogue/valeursNeuves';
+import { EFFECT_HANDLERS } from '../effets/effets';
+import { creatureSemee } from '../effets/semis';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue/choix';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
@@ -21,7 +26,7 @@ import { type AccesDuPorteur, type CadreDuPorteur, type DonneeDuPorteur, type Pr
 import { emptyWorldMap, type MapPlace, type WorldMap } from '../worldMap';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from '../../data/schemas/motifs';
 import type { NatureDeMotif } from '../../data/schemas/motifs/types';
-import { newEffect, newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
+import { newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/variantesDEffet';
 import { entree as entreeDePossession } from '../../data/schemas/defs/objets/trappings';
 import {
@@ -59,12 +64,11 @@ import { idsDe, idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { CIBLE_D_APPARTENANCE } from '../../data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
-import { CONDITION_TOUJOURS, recast } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { DIFFICULTY_NAMES } from '../../engine/types';
 import { estNomDAlteration, estNomDAttaquesSubies, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, estNomDeMeteo } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, seaPerils } from '../../data';
+import { seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs/objets';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures/creatures';
 import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
@@ -125,7 +129,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const champs = formulaireDe('zone', z, CADRE_VIDE);
     const competence = champ(champs, z, 'crossTest', 'skill', 'id');
     expect(competence).toMatchObject({ nullable: false });
-    expect(choixDuNoeud(competence.noeud)).toEqual(choixDeLaFeuilleDId({ type: 'skill' }).map((e) => ({ valeur: e.id, libelle: e.label })));
+    expect(choixDuNoeud(competence.noeud)).toEqual(choixDeLaFeuilleDId({ type: 'skill' }, catalogueDuProcessus()).map((e) => ({ valeur: e.id, libelle: e.label })));
     expect(champ(champs, z, 'crossTest', 'skill', 'spec')).toMatchObject({ kind: 'text', nullable: true });
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'characteristic').noeud)?.map((o) => o.valeur)).toContain('force');
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'difficulty').noeud)).toEqual(Object.entries(DIFFICULTY_NAMES).map(([valeur, libelle]) => ({ valeur, libelle })));
@@ -148,7 +152,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
   });
 
   it('une spécialisation nue d’une entrée fermée se choisit au catalogue de son entrée, celle d’une entrée ouverte se saisit (LDB 10 l.1010-1016)', () => {
-    const choix = (type: TypeEntite, id: string) => choixDeLaSpec({ type, id }).map((e) => ({ valeur: e.id, libelle: e.label }));
+    const choix = (type: TypeEntite, id: string) => choixDeLaSpec({ type, id }, catalogueDuProcessus()).map((e) => ({ valeur: e.id, libelle: e.label }));
     expect(choix('talent', 'resistance').length, 'la Menace a un catalogue').toBeGreaterThan(0);
     expect(choixDuNoeud(menaceSchema.optional()), 'la Menace, `specFermeeDe`').toEqual(choix('talent', 'resistance'));
     expect(choixDuNoeud(specDe('skill', 'voile')), 'la Spécialisation de Voile, `specDe`').toEqual(choix('skill', 'voile'));
@@ -231,7 +235,7 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     expect(new Set(variantes.map((v) => v.cle)).size, 'une variante par sorte de Condition').toBe(variantes.length);
     expect(new Set(variantes.map((v) => v.libelle)).size, 'chacune nommée par son schéma, d’un nom propre').toBe(variantes.length);
     expect(['all', 'any', 'not'].map((k) => variantes.find((v) => v.cle === k)?.libelle)).toEqual(['TOUS (ET)', 'AU MOINS UN (OU)', 'NON']);
-    expect(variantes.find((v) => v.cle === 'not')!.valeur, 'NON enveloppe la courante (`recast`)').toEqual({ kind: 'not', of: when });
+    expect(variantes.find((v) => v.cle === 'not')!.valeur, 'NON enveloppe la courante (`recastSousCatalogue`)').toEqual({ kind: 'not', of: when });
     expect(variantes.find((v) => v.courante)?.cle).toBe('all');
     const contenu = champ(champs, d, 'when', 'of');
     expect(valeurNeuveDe(elementDuNoeud(contenu.noeud))).toEqual(CONDITION_TOUJOURS);
@@ -263,7 +267,7 @@ describe('la valeur neuve d’un nœud', () => {
     });
     expect(valeurNeuveDe(schema)).toEqual({ n: 0, borne: 3, t: '', b: false, l: [], e: 'a' });
     expect(valeurNeuveDe(flowTestSchema), 'un Test n’exige aucun champ').toEqual({});
-    expect(valeurNeuveDe(refOuSpec('skill'))).toEqual({ id: choixDeLaFeuilleDId({ type: 'skill' })[0].id });
+    expect(valeurNeuveDe(refOuSpec('skill'))).toEqual({ id: choixDeLaFeuilleDId({ type: 'skill' }, catalogueDuProcessus())[0].id });
   });
 
   it('d’un nombre à borne exclue, un nombre que ses bornes admettent', () => {
@@ -298,7 +302,7 @@ describe('l’écriture bornée par le formulaire', () => {
     const identifiee = z.strictObject({ l: listeCle(z.strictObject({ nom: z.string(), n: z.number().optional() }), 'nom').optional() });
     expect([avecLaValeur(identifiee, { l: [{ nom: 'x' }] }, ['l', 0, 'nom'], 'y', () => undefined, CAT), avecLaValeur(identifiee, { l: [{ nom: 'x' }] }, ['l', 0, 'n'], 2, () => undefined, CAT)])
       .toEqual([{ ok: false, refus: 'nonOffert' }, { ok: true, valeur: { l: [{ nom: 'x', n: 2 }] } }]);
-    const [premiere, seconde] = choixDeLaFeuilleDId({ type: 'skill' });
+    const [premiere, seconde] = choixDeLaFeuilleDId({ type: 'skill' }, catalogueDuProcessus());
     const designee = z.strictObject({ l: listeCle(z.strictObject({ skill: idDe('skill') }), 'skill').optional() });
     expect(avecLaValeur(designee, { l: [{ skill: premiere.id }] }, ['l', 0, 'skill'], seconde.id, () => undefined, CAT), 'la clé qui est une référence se choisit').toEqual({ ok: true, valeur: { l: [{ skill: seconde.id }] } });
   });
@@ -413,15 +417,15 @@ describe('le geste `valeur` de la session', () => {
 
   it('écrit la condition d’un déclencheur : ET enveloppe la courante, une variante NON s’y choisit, une variante interne se choisit au même chemin, la condition se retire', () => {
     const flag: Condition = { kind: 'flag', expr: 'porte' };
-    const pose = surDeclencheur(depart, ['when'], recast(CONDITION_TOUJOURS, 'flag'));
+    const pose = surDeclencheur(depart, ['when'], recastSousCatalogue(CONDITION_TOUJOURS, 'flag', catalogueDuProcessus())!);
     const ecrite = surDeclencheur(pose, ['when', 'expr'], 'porte');
     expect(leWhen(ecrite)).toEqual(flag);
-    const tous = surDeclencheur(ecrite, ['when'], recast(flag, 'all'));
+    const tous = surDeclencheur(ecrite, ['when'], recastSousCatalogue(flag, 'all', catalogueDuProcessus())!);
     expect(leWhen(tous)).toEqual({ kind: 'all', of: [flag] });
-    const avecNon = surDeclencheur(surDeclencheur(tous, ['when', 'of'], [flag, CONDITION_TOUJOURS]), ['when', 'of', 1], recast(CONDITION_TOUJOURS, 'not'));
+    const avecNon = surDeclencheur(surDeclencheur(tous, ['when', 'of'], [flag, CONDITION_TOUJOURS]), ['when', 'of', 1], recastSousCatalogue(CONDITION_TOUJOURS, 'not', catalogueDuProcessus())!);
     expect(leWhen(avecNon)).toEqual({ kind: 'all', of: [flag, { kind: 'not', of: CONDITION_TOUJOURS }] });
-    const possede = surDeclencheur(avecNon, ['when', 'of', 1, 'of'], recast(CONDITION_TOUJOURS, 'has'));
-    const has = recast(CONDITION_TOUJOURS, 'has');
+    const possede = surDeclencheur(avecNon, ['when', 'of', 1, 'of'], recastSousCatalogue(CONDITION_TOUJOURS, 'has', catalogueDuProcessus())!);
+    const has = recastSousCatalogue(CONDITION_TOUJOURS, 'has', catalogueDuProcessus())!;
     const parTrait = variantesAChoisir(varianteCourante(unionDuNoeud(conditionSchema)!, has)!.noeud, has)!.find((v) => v.cle === 'trait')!.valeur;
     const ecritTrait = surDeclencheur(possede, ['when', 'of', 1, 'of'], parTrait);
     expect(leWhen(ecritTrait)).toEqual({ kind: 'all', of: [flag, { kind: 'not', of: parTrait }] });
@@ -456,7 +460,7 @@ describe('le geste `valeur` de la session', () => {
     expect(refusDeLaValeur(avecOps, geste(porteur, ['onCross', 0], [{ op: 'pas-une-op' }]))).toEqual(opInconnue);
 
     const avecMaladie = jouer(avecOps, ['onCross', 0], newOp('contractDisease'));
-    const maladie = choixDeLaFeuilleDId({ type: 'maladie' })[0];
+    const maladie = choixDeLaFeuilleDId({ type: 'maladie' }, catalogueDuProcessus())[0];
     const zoneMaladie = laZone(avecMaladie);
     const champId = champ(formulaireDe('zone', zoneMaladie, CADRE_VIDE), zoneMaladie, 'onCross', 0, 'disease', 'id');
     expect(choixDuNoeud(champId.noeud)).toContainEqual({ valeur: maladie.id, libelle: maladie.label });
@@ -464,7 +468,7 @@ describe('le geste `valeur` de la session', () => {
       { op: 'contractDisease', disease: { id: maladie.id } },
     ]);
 
-    const avecHas = surDeclencheur(depart, ['when'], recast(CONDITION_TOUJOURS, 'has'));
+    const avecHas = surDeclencheur(depart, ['when'], recastSousCatalogue(CONDITION_TOUJOURS, 'has', catalogueDuProcessus())!);
     expect(refusDeLaValeur(avecHas, geste(surTrig, ['when', 'what'], ['trait'])), 'un discriminant se change par le choix de la variante').toBe('nonOffert');
     for (const chemin of [['once'], ['rect', 'z']] as Segment[][]) {
       expect(refusDeLaValeur(avecHas, geste(surTrig, chemin, [1])), `${chemin.join('/')} : un champ qu’un geste dédié écrit, hors du formulaire`).toBe('nonOffert');
@@ -474,7 +478,7 @@ describe('le geste `valeur` de la session', () => {
 });
 
 describe('les choix d’une union réunissent ses références, ses énumérations et ses littéraux (#3606 M1a)', () => {
-  const ids = (type: 'species' | 'planDeBestiaire' | 'career' | 'trait') => choixDeLaFeuilleDId({ type }).map((e) => e.id);
+  const ids = (type: 'species' | 'planDeBestiaire' | 'career' | 'trait') => choixDeLaFeuilleDId({ type }, catalogueDuProcessus()).map((e) => e.id);
 
   it('l’espèce d’une apparence : les espèces puis celles du plan de bestiaire', () => {
     const choix = choixDuNoeud(especeDApparenceSchema)!.map((o) => o.valeur);
@@ -494,7 +498,7 @@ describe('les choix d’une union réunissent ses références, ses énumératio
     expect(valeurNeuveDe(difficulte)).toBe(Object.keys(DIFFICULTY_NAMES)[0]);
     const d = declencheur({ kind: 'has', who: 'target', what: 'trait', ref: { id: 'a-distance' } } as Condition);
     const trait = champ(formulaireDe('declencheur', d, CADRE_VIDE), d, 'when', 'ref', 'id').noeud;
-    expect(choixDuNoeud(trait)).toEqual(choixDeLaFeuilleDId({ type: 'trait' }).map((e) => ({ valeur: e.id, libelle: e.label })));
+    expect(choixDuNoeud(trait)).toEqual(choixDeLaFeuilleDId({ type: 'trait' }, catalogueDuProcessus()).map((e) => ({ valeur: e.id, libelle: e.label })));
     expect(valeurNeuveDe(trait)).toBe(ids('trait')[0]);
   });
 });
@@ -512,15 +516,15 @@ describe('une union se lit à la présence de son discriminant : les options d�
 
   it('la variante Trait se pose sans `note` ; une note posée entière se garde à son choix', () => {
     const variantes = variantesAChoisir(optionalEntrySchema, note)!;
-    expect(variantes.find((v) => v.cle === '')?.valeur).toEqual({ id: choixDeLaFeuilleDId({ type: 'trait' })[0].id });
+    expect(variantes.find((v) => v.cle === '')?.valeur).toEqual({ id: choixDeLaFeuilleDId({ type: 'trait' }, catalogueDuProcessus())[0].id });
     expect(variantes.find((v) => v.cle === 'swap')).toMatchObject({ courante: true, valeur: note });
   });
 });
 
 describe('une union sans discriminant se lit à la forme de ses branches : la référence d’une possession (#3606 M2e2)', () => {
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
-    const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
-    const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession', sourceDeLaGraine) };
+    const effet = EFFECT_HANDLERS.givePossession.make(catalogueDuProcessus());
+    const statbloc = { custom: statblockDeLaCreature(entreeDe('creatures', creatureSemee(catalogueDuProcessus()), catalogueDuProcessus())!, 'possession', sourceDeLaGraine) };
     const parStatbloc = { ...effet, possession: statbloc };
     const d = (e: unknown) => ({ ...declencheur(), flow: { kind: 'effet', effet: e } } as Declencheur);
     const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'possession').noeud;
@@ -662,10 +666,9 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   trace: CARTE_DES_PORTEURS.decor!.traces,
   region: CARTE_DES_PORTEURS.regions!,
   carte: [CARTE_DES_PORTEURS],
-  projet: [{ id: 'projet' }],
   affaires: [{ id: 'aff', titre: 'La route' }],
   indices: [{ id: 'ind', affaireId: 'aff', kind: 'indice', titre: 'La lettre', stades: [{ id: 'lue', prose: 'a' }] }],
-  presetsPnj: [{ id: 'pnj-1', base: { id: creatureSemee() } }],
+  presetsPnj: [{ id: 'pnj-1', base: { id: creatureSemee(catalogueDuProcessus()) } }],
   documents: [{ id: 'doc', titre: 'L’affiche', prose: 'VOYAGEURS' }],
   etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
   objets: [objetDeCampagne({}, CAT)],
@@ -760,7 +763,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     };
     expect(tableTotale(Object.keys(attendues), (c) => saisies.get(c))).toEqual(attendues);
     // La rencontre d'une activité est une référence locale à la scène : même saisie que celle d'un `startCombat`.
-    expect(saisies.get(`${rencontres}/${choixDeLaFeuilleDId({ type: 'sceneDeBataille' })[0].id}/id`)).toBe(saisies.get('declencheur/flow<kind=effet>/effet<type=startCombat>/encounter/id'));
+    expect(saisies.get(`${rencontres}/${choixDeLaFeuilleDId({ type: 'sceneDeBataille' }, catalogueDuProcessus())[0].id}/id`)).toBe(saisies.get('declencheur/flow<kind=effet>/effet<type=startCombat>/encounter/id'));
     expect(choixDuNoeud(idDe('son'))).toEqual(Object.entries(VOCABULAIRES.sons).map(([valeur, libelle]) => ({ valeur, libelle })));
   });
 

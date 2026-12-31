@@ -25,7 +25,7 @@ import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { empoigner, membreDeLaPrise } from '../engine/grapple';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { hasCondition } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { declarationDeFeuilleDId, type FeuilleDId, type TypeEntite } from './ref';
-import { catalogueSpecs, estSpecialisable, idsDe, idsDeLaSousListe } from '../catalogue/ids';
+import { catalogueSpecs, estSpecialisable, idsDe, idsDeLaSousListe, poolDeSpecs } from '../catalogue/ids';
 import { entreeOuverte } from '../catalogue/marqueurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
@@ -19,7 +19,7 @@ import { descendre, ouverts, pasDeDonnee } from './descente';
 import { valeursDe } from './meta';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { tableTotale } from '../../../lib/tableTotale';
-import { groups, SPEC_SOURCES, talents } from '../../index';
+import { groups, talents } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
 
 /** Chaque feuille `idDe('groupe')` atteinte depuis les documents et les payloads d'op, avec son path de schéma. */
@@ -94,7 +94,7 @@ describe('Sans Peur (Ennemi) — sa source est la sous-liste d’appartenance (L
   it('le pool de la source du Talent qui vise un ennemi est exactement `CIBLE_D_APPARTENANCE`, dans l’ordre du registre', () => {
     const sansPeur = talents.find((t) => t.combat?.fearImmune && t.specsSource);
     expect(sansPeur).toBeDefined();
-    expect(SPEC_SOURCES[sansPeur!.specsSource!].pool()).toEqual([...idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus())]);
+    expect(poolDeSpecs({ specsSource: sansPeur!.specsSource }, catalogueDuProcessus())).toEqual([...idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus())]);
   });
 });
 

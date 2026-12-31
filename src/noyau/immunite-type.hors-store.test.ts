@@ -59,14 +59,14 @@ import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFL
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { immunityTypes } from '../engine/traits/dispatch';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evaluateMissile } from '../engine/testDeMagie';
 import { type CastResult } from '../engine/magic';
 import { EMPTY_FLOW, spellOps, type FlowTest } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import { LOCALISATIONS_DE_COUP, type Combatant, type Weapon } from '../engine/types';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';

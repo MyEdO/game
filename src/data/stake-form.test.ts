@@ -24,7 +24,7 @@ import { avecLivresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
 import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
 import { fichierDuChapitre } from './schemas/source/decoupe/chapitre';
 import { STAKES, ACTIVITIES, etats } from './index';
-import { STAKE_FORMS, type StakeForm } from '../engine/types';
+import { STAKE_FORMS } from '../engine/types';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 
 /** Lignes du fichier de CHAPITRE cité par une note (`<sigle> <ch> l.<n>` → le fichier du chapitre `<ch>`), au lecteur
@@ -133,7 +133,7 @@ describe('activities — la FORME de chaque enjeu d’Activité est déclarée e
   const avecEnjeu = ACTIVITIES.filter((a) => a.stake);
 
   it('toute Activité qui porte un enjeu DÉCLARE sa forme', () => {
-    const sans = avecEnjeu.filter((a) => !STAKE_FORMS.includes(a.stakeForm as StakeForm)).map((a) => a.id);
+    const sans = avecEnjeu.filter((a) => !STAKE_FORMS.includes(a.stakeForm as (typeof STAKE_FORMS)[number])).map((a) => a.id);
     expect(sans, 'un assemblage qui ne dit pas ce qu’il est').toEqual([]);
   });
 

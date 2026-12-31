@@ -53,7 +53,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { SpellData } from '../data';

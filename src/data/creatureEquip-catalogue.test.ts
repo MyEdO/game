@@ -1,3 +1,4 @@
+import { tirerLaFourchette } from '../engine/statEntry.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ajusterTraitsDuProfil, weaponFromTrait, renderWeaponsFromTraits } from '../engine/creatureEquip';
@@ -12,9 +13,9 @@ import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { effectiveWeaponRange } from '../engine/weaponDamage';
 import { rangeBandId } from '../engine/modificateursDAttaque';
-import { tirerLaFourchette, traitsDuPorteur, type TraitInstance } from '../engine/statEntry';
+import { traitsDuPorteur, type TraitInstance } from '../engine/statEntry';
 import { porteurDuProfil, spawnEnemy } from '../noyau/monde/spawn';
-import { findCreatureById } from './index';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { attackDRAdjust, dangerousNine, qualityDamageStep, resolveQualities } from '../engine/qualities/dispatch';
 import { resetRule, setRule } from '../engine/policy';
@@ -39,7 +40,7 @@ describe('PA du Trait Armure identifié par id stable', () => {
     tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt({ armour: emptyArmour(), traits }, loc, catalogueDuProcessus()));
 
   it('Moritz (MCLB 13 l.132) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.51-56)', () => {
-    const moritz = findCreatureById('moritz-valgeir')!;
+    const moritz = entreeDe('creatures', 'moritz-valgeir', catalogueDuProcessus())!;
     expect(paDuProfil(traitsDuPorteur(moritz.traits, porteurDuProfil(moritz.id, moritz.char), tirerLaFourchette))).toEqual({ tete: 2, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 });
   });
 });
@@ -169,7 +170,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
 
 describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts et Portée du statbloc (LDB 85 l.9)', () => {
   const armesDe = (id: string): Weapon[] => {
-    const c = findCreatureById(id)!;
+    const c = entreeDe('creatures', id, catalogueDuProcessus())!;
     return renderWeaponsFromTraits(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char), tirerLaFourchette), undefined, catalogueDuProcessus());
   };
 

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ENTREES_DU_BANC, surUnBancHorsTest } from '../../src/noyau/banc.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { groupeDeScenario } from '../../src/scenes/test-scenarios/_heros';
-import { testScene } from '../../src/scenes/test-fixture';
+import { testScene } from '../../src/scenes/scene.testkit';
 import { type SceneEntity } from '../../src/noyau/monde/scene';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../src/noyau/coop';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../../src/noyau/persistance/save';

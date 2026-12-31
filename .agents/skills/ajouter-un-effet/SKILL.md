@@ -28,7 +28,7 @@ Le noyau résout chaque effet au catalogue ; l'hôte 2D dessine et joue ce qu'il
   action durable) : sa marque (`champsDeMarque`, `grammaire/marque.ts` : `marqueCouleur`, `marqueVisuel` de marque ou de lumière, `marqueSon` en boucle), lue sur le combattant par
   `marquesDuCombattant`, nommée par l'hôte (`texteDeLaMarque`).
   Une météo : ses valeurs (nombre, vitesse, sens, taille, teinte, opacité, couches de brume) et son `son` en boucle
-  (`ambiance.json › iso.weather`), que le noyau rend par regard (`meteoDuRegard`, `src/noyau/monde/meteo.ts`).
+  (`ambiance.json › iso.weather`), que le noyau rend (`fxDuLieu`, `chuteDuCiel`, `src/noyau/monde/meteo.ts`).
 - Une musique : une définition `music: true` du registre (`src/data/schemas/sons/defs/`) ; le noyau la choisit
   (`musiqueDeLaPartie`), la scène peut l'imposer (`music.combat`, `music.ambient`).
 - Un JSON édité à la main se réécrit par `serializeDataset` (`src/data/schemas/serialize.ts`) : le test de round-trip

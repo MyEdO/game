@@ -59,6 +59,7 @@ import type { Teleportation } from '../monde/zones';
 import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from '../batimentDeplace';
 import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, sansLeDecor } from '../monde/decorVise';
 import { facesDuDe } from '../../engine/tables';
+import { manqueDAir, prepareBreathHold } from '../../engine/suffocation';
 import { deDeDispersion, rangeeADistance, rangeeDeDispersion, scatter } from '../../engine/scatter';
 import { lancerDe } from '../../engine/dispel';
 import { TIME_COST } from '../../engine/timeCost';
@@ -788,13 +789,17 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
 }
 
 /** `c` et les corps qu'il emmène vont au bout de `chemin`, les zones de `traversees` et leurs effets de déplacement joués ; rien n'en est
- *  dépensé. Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou s'il a éprouvé une barrière ou un seuil (`eprouverLeSeuil`) : il ne s'annule plus. */
+ *  dépensé. Entré de son gré où l'air manque, `c` a retenu son souffle (`prepareBreathHold`, LDB 18 l.344 ; maison : son
+ *  propre déplacement le trouve prêt, une fuite forcée non). Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou
+ *  s'il a éprouvé une barrière ou un seuil (`eprouverLeSeuil`) : il ne s'annule plus. */
 export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[], allure?: 'course'): boolean {
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const from = { ...garanti(c.pos, c.id, 'case du mobile') };
-  if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 44 l.55
+  const { catalogue: cat } = get(), fuiteForcee = isActionLocked(c, cat), respirait = !manqueDAir(c, cat);
+  if (fuiteForcee) lacherLeBouclierDuBinome(get, set, c); // ZI 44 l.55
   const corps = corpsEntraines(battle, c);
-  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
+  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], cat);
+  if (respirait && !fuiteForcee && manqueDAir(c, cat)) prepareBreathHold(c, cat);
   displaceSmaller(get, set, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (LDB 85 l.374)
   apresLaMarche(get, c, chemin);
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);

@@ -14,7 +14,7 @@ import { campOf } from '../engine/relations';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import {
   ACTIVITE,
   REUSSI,

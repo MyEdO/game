@@ -9,7 +9,7 @@ import { endOfRound, pendingPlusExtensions } from '../../engine/conditions';
 import { poserLEtat } from '../../engine/poseDesEtats';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import type { ActiveEffect } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
 import { etapesDesProlongations, TABLES } from './prolongations';
 import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';

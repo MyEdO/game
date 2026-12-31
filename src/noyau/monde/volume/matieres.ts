@@ -97,15 +97,10 @@ export function roofMaterial(id: string, cat: Catalogue = catalogueDuProcessus()
   return catalogEntry((cle) => matieresDuCatalogue('roof', cat).find((m) => m.id === cle), id, 'toiture', COUVERTURE_MANQUANTE);
 }
 
-/** ÉPAISSEUR (m) par défaut d'une planche de rive, quand la def n'en porte pas — MÊME calibrage que les
+/** ÉPAISSEUR MONDE (m) d'une planche de rive — MÊME calibrage que les
  *  saillies de mur (`wallPartRelief`, table des biais mesurés par scène) : au-dessus du décalage de la
  *  carte d'ombre le plus large des scènes-témoins (0,2118 m à l'opéra), marge comprise. */
 export const FASCIA_THICK_M = 0.26;
-
-/** ÉPAISSEUR MONDE (m) de la planche de rive d'une couverture — SOURCE UNIQUE de la profondeur des faces (`./profondeur.ts`). */
-export function roofFasciaThickM(mat: EntreeVivante<RoofMaterialDef>): number {
-  return mat.fasciaThickM ?? FASCIA_THICK_M;
-}
 
 /** Couleur d'une face de TOITURE. Les PANS partagent tous la teinte de référence `N` du matériau, quel que soit leur
  *  cardinal : c'est la lumière qui creuse les versants. `soffite` et `fascia` gardent la leur — ce sont des PARTIES

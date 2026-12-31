@@ -23,7 +23,6 @@ const palierDeCroissanceSchema = nommerChamps(z.strictObject({
   if ((palier.taille === undefined) === (palier.richesse === undefined))
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un palier relève la taille ou la richesse du lieu : posez exactement l’une des deux.' });
 }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, taille: { label: 'taille' }, richesse: { label: 'richesse' }, prerequis: { label: 'prérequis' }, source: { label: 'source' } });
-export type PalierDeCroissance = z.output<typeof palierDeCroissanceSchema>;
 
 /** Les paliers d'une croissance, au moins un. */
 export const paliersDeCroissanceSchema = listeCle(palierDeCroissanceSchema, 'id', { min: { taille: 1, message: 'une croissance déclare au moins un palier.' } });

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { creatureAttacks } from './creatureAttacks';
-import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { TraitList } from './statEntry';
 
 /** #60 — les capacités spéciales du bestiaire de Middenheim sont mécanisées en DONNÉE (un trait
@@ -8,7 +9,7 @@ import type { TraitList } from './statEntry';
  *  naturelle. Garde-fou : la donnée reste branchée (pas de trait descriptif mort). */
 describe('#60 attaques spéciales du bestiaire de Middenheim', () => {
   it('Spectre — Frisson paralysant : attaque de mêlée (CC), 1 Sonné par DR, aucun dégât', () => {
-    const spectre = findCreatureById('spectre-middenheim');
+    const spectre = entreeDe('creatures', 'spectre-middenheim', catalogueDuProcessus());
     expect(spectre).toBeDefined();
     const atk = creatureAttacks(spectre!.traits as TraitList).find((a) => a.def.id === 'frisson-paralysant');
     expect(atk).toBeDefined();
@@ -22,7 +23,7 @@ describe('#60 attaques spéciales du bestiaire de Middenheim', () => {
   });
 
   it('Prédateur sanglant — Hurlement : gratuit (1 Avantage), zone, 3 Assourdi + Test de Calme → 3 Brisé', () => {
-    const pred = findCreatureById('predateur-sanglant');
+    const pred = entreeDe('creatures', 'predateur-sanglant', catalogueDuProcessus());
     expect(pred).toBeDefined();
     const atk = creatureAttacks(pred!.traits as TraitList).find((a) => a.def.id === 'hurlement-de-la-bete-indomptable');
     expect(atk).toBeDefined();

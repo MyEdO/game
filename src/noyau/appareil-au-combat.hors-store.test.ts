@@ -31,7 +31,7 @@ import { projeter } from '../hote/projection';
 import { codexLookupById } from './codex/registry';
 import { jetsEnVue } from './jetsEnVue';
 import { scenario as abattreLeDirigeable } from '../scenes/test-scenarios/28-abattre-le-dirigeable';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { arena } from './mapSpec';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { distanceDeCombat } from './monde/lineOfSight';

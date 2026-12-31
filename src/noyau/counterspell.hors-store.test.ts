@@ -7,7 +7,7 @@ import { resolveRoundBoundary, advanceTurn } from './combat/passageDuTour';
 import { counterspellCandidates, contreSortAttendu } from './combat/contreSort';
 import { createHero } from '../engine/character';
 import { acquerirTalent } from '../engine/careerSlots';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';

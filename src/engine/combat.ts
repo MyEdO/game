@@ -36,7 +36,6 @@ import {
 } from './tests';
 import { resolveOpposed, type OpposedResult, opposedReasons } from './testOppose';
 import { jeterDOffice } from './relanceTenue';
-import { adverseAuGroupe, campOf } from './relations';
 import {
   bonus,
   bonusDeForce,
@@ -68,11 +67,10 @@ import {
   type ModificateursDuTest,
   type Main,
 } from './types';
-import { hitLocationByShape, localisationTouchee } from './localisationDuCoup';
+import { localisationTouchee } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { cannotDefend, type EtatTestCtx } from './porteeDUnTest';
-import { hasCondition } from './conditions';
 import { opsPassivesDe } from './poseDesEtats';
 import { effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
 import { groupMatch, groupesDe } from './groups';
@@ -191,10 +189,6 @@ export function lancerDeLaSecondeMain(
 
 /** Gréement d'un bateau — choisit la colonne de Localisation (MDG 59-70). */
 export type ShipRig = 'avirons' | 'voile' | 'mixte';
-/** Tableau de Localisation humanoïde (LDB 13 l.137-145) — un dé déjà INVERSÉ (1..100). */
-export function hitLocation(reversed: number, cat: Catalogue = catalogueDuProcessus()): HitLocation {
-  return hitLocationByShape(reversed, 'humanoide', cat);
-}
 
 export { locationLabel } from './types';
 
@@ -897,14 +891,4 @@ export function amortirLeCoup(res: AttackResult, retires: number, weapon: Weapon
 /** Deux combattants au cœur 4e : Initiative décroissante, puis Agilité décroissante ; `0` pour une égalité exacte. LDB 13 l.31 */
 export const comparerEn4e = (a: Combatant, b: Combatant, cat: Catalogue): number =>
   (b.initiative ?? caracDeProfil(b, 'initiative', cat)) - (a.initiative ?? caracDeProfil(a, 'initiative', cat)) || caracDeProfil(b, 'agilite', cat) - caracDeProfil(a, 'agilite', cat);
-
-/** Type d'OUVERTURE d'un combat, dérivé du RÉSULTAT de surprise déjà résolu (État Surpris posé par
- *  applySurprise au démarrage) — PAS de l'intention `enc.surprise` (un guetteur peut résister).
- *  'ambush' = un héros est surpris (on nous tombe dessus) ; 'assault' = un ennemi est surpris (on les
- *  prend par surprise) ; 'combat' = personne. L'embuscade prime (alarme dominante). */
-export function combatOpening(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): 'ambush' | 'assault' | 'combat' {
-  if (combatants.some((c) => campOf(c) === 'groupe' && hasCondition(c, COND.surpris, cat))) return 'ambush';
-  if (combatants.some((c) => adverseAuGroupe(campOf(c)) && hasCondition(c, COND.surpris, cat))) return 'assault';
-  return 'combat';
-}
 

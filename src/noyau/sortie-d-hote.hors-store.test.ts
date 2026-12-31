@@ -11,7 +11,8 @@ import { passerLEtapeCourante } from './piloteDeCascade';
 import { runFlow } from './effets/effets';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { voyageStakeRef } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { imposerLesD100 } from './battleRng.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -28,7 +29,7 @@ import { openAttackCascade } from './combat/attaque';
 import { bus, EVT } from './bus';
 import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST, draineEtapes } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { CritChoice, CastResult } from '../engine/magic';
@@ -102,7 +103,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   });
   it('la branche du Test se joue AVANT l’étape suivante, même jouée d’office', () => {
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
-    const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
+    const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: stakeRef('voyage', 'equipage-progression', undefined, catalogueDuProcessus()), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
     startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [jet] });
     get().jetLancer('cascade', idDuTest(get()));
     get().jetValider('cascade');
@@ -175,7 +176,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   };
   it('un Test derrière une note au curseur attend la note', () => hoteHorsDuCurseur(note()));
   it('un Test derrière un jet du meneur non lancé attend ce jet, et sa branche n’est pas perdue', () => hoteHorsDuCurseur(
-    monoStep({ id: 'jet-meneur', kind: KIND_INERTE, actor: get().party[0], label: fixtureText('Jet meneur'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!,
+    monoStep({ id: 'jet-meneur', kind: KIND_INERTE, actor: get().party[0], label: fixtureText('Jet meneur'), difficulty: 'intermediaire', stake: stakeRef('voyage', 'equipage-progression', undefined, catalogueDuProcessus()), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!,
   ));
 
   it('une sortie imbriquée qui dénoue sa séquence ne reprend pas la pile : la sortie externe la reprend après sa suite', () => {
@@ -185,7 +186,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
     startCascade(get, set, { title: fixtureText('Hôte'), purpose: 'affichage', steps: [note()] });
     passerLEtapeCourante(get, set, () => {
       runFlow(get, set, testDeForce);
-      const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
+      const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: stakeRef('voyage', 'equipage-progression', undefined, catalogueDuProcessus()), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
       startCascade(get, set, { title: fixtureText('Interne'), purpose: 'test', steps: [jet] });
       get().jetLancer('cascade', idDuTest(get()));
       get().jetValider('cascade');

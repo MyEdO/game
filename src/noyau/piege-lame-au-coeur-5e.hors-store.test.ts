@@ -8,7 +8,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DESARMER } from './elanDuDuel.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { imposerLesD100 } from './battleRng.testkit';

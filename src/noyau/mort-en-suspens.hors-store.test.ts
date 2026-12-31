@@ -11,7 +11,7 @@ import { isOutOfAction } from '../engine/poseDesEtats';
 import { applyOps } from '../engine/ops';
 import { appliquerLeTestDePrivation } from '../engine/provisions';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { subirLaSeverite } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';

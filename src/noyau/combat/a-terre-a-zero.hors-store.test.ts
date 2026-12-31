@@ -4,7 +4,8 @@ import { bibliothequeDe, composer } from '../../data/schemas/catalogue/catalogue
 import { depense, reserve } from '../../data/catalogueAvec.testkit';
 import { livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { schema as etats, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/combat/etats';
+import { schema as etats } from '../../data/schemas/defs/combat/etats';
+import { champsDeVariante } from '../../data/schemas/grammaire/variantes.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { blesseDeTest } from '../../engine/combattantDeTest.testkit';
 import { raisonVerrouDe } from '../../engine/poseDesEtats';
@@ -23,7 +24,7 @@ const releve = 'relevement-de-test';
 const etat = {
   id: COND.aTerre, type: 'etats', label: 'Au sol', desc: 'État du test.', marqueCouleur: '#ffffff', source, nonCumulable: true,
   variants: [{
-    ...tableTotale(CHAMPS_D_ETAT.filter((k) => !['desc', 'descRef', 'source', 'alsoIn', 'maison'].includes(k)), () => null),
+    ...tableTotale(champsDeVariante(etats).filter((k) => !['desc', 'descRef', 'source', 'alsoIn', 'maison'].includes(k)), () => null),
     when: { coeur: '4e' }, source, nonCumulable: true, lockedReason: raison, resolveHeals: 1,
     lockedUntil: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
   }],

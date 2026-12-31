@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { autoCleave } from './combat/suiteDuCoup';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { isOutOfAction } from '../engine/poseDesEtats';

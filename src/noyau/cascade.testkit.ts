@@ -23,7 +23,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import type { IdDeCombattant } from './designations';
-import { findEffectTableById } from '../data/effectTables';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -131,7 +131,7 @@ export const poseSurDeNonTombe = (valeur: number): PoseDe => (etape) =>
 /** Le dé de la première rangée SANS EFFET (ni op ni conséquence) de la table d'effets `tableId`, lue dans la donnée ;
  *  `undefined` : chaque rangée a le sien. */
 const rangeeSansEffet = (tableId: string): number | undefined =>
-  findEffectTableById(tableId).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence))?.min;
+  findEffectTableById(tableId, catalogueDuProcessus()).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence))?.min;
 
 /** `rangeeSansEffet` d'une table qui en a une ; lève sinon. */
 export function jetSansEffet(tableId: string): number {

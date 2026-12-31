@@ -866,7 +866,7 @@ export interface FocusResult extends Partial<CibleMesuree> {
 }
 
 /** DR qu'un jet de Focalisation ajoute à la Focalisation de `caster`, depuis son verdict et son DR modificateurs propres
- *  compris (`withCastTestDRMods`) : source de `focusDROf`. Malepierre : lecture seule de la réserve, l'écriture vit au site de résolution (`consumeMalepierre`). LDB 46 l.133, LDB 46 l.176,
+ *  compris (`withCastTestDRMods`). Malepierre : lecture seule de la réserve, l'écriture vit au site de résolution (`consumeMalepierre`). LDB 46 l.133, LDB 46 l.176,
  *  MDG 11 l.15 ; TOS 28 l.65 */
 export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
   let dr = jet.success ? jet.sl : 0;
@@ -877,15 +877,6 @@ export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: 
   if (dr > 0 && (domainSeaFocalisationDoubled(auVentDuLieu(caster, spell, env, cat), atSea, cat) || doubleParEffet())) dr *= 2;
   const malepierreConsumed = dr > 0 ? malepierreDR(dr, malepierreReserveOf(caster, cat)) : 0;
   return { dr: dr + malepierreConsumed, malepierreConsumed };
-}
-
-/** Le jet naturel de Focalisation `jet` après ses modificateurs propres (`withCastTestDRMods`), dont l'issue est celle du
- *  Test, et le DR qu'il ajoute (`drDuJetDeFocalisation`). Source de
- *  `roundsDeFocalisationAttendus` (`noyau/progresEtendu.ts`). LDB 46 l.133 ;
- *  CRB 024 l.43-46, l.63 */
-export function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { adj: TestResult; dr: number; malepierreConsumed: number } {
-  const adj = withCastTestDRMods(caster, 'focalisation', jet, { spell, sea: { atSea }, wind: windCtx, env }, cat);
-  return { adj, ...drDuJetDeFocalisation(caster, spell, { success: adj.success, sl: adj.sl }, atSea, env, cat) };
 }
 
 /** Critique et Maladresse d'un jet de Focalisation : LDB 46 l.139, l.143 ; MDG 11 l.9 ; VDM 10 l.149 ;

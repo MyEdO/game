@@ -27,23 +27,10 @@ import type { Jeu } from './etat';
 import { cielAlentour, meteoDuLieu } from './meteoDuLieu';
 import type { IncantationEnCours } from './pendings/incantation';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Get, PatchDeFlux } from './flowTypes';
-import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
-import { gisantSousLeSort } from './apercusDuCiblage';
-import { hoverTargeting } from './targeting';
-import { peutPrendrePourCible } from '../engine/conditions';
-import {
-  apresLeReport,
-  ecrireActeur,
-  fichesDeLaCourse,
-  inBattleId,
-  possessionsDesBetesTouchees,
-  acteursEnJeu,
-} from './monde/combatants';
-import { combatantAtTile, combatantsWithinRadius } from './monde/combatGeometry';
+import type { PatchDeFlux } from './flowTypes';
+import { apresLeReport, ecrireActeur, fichesDeLaCourse, possessionsDesBetesTouchees, acteursEnJeu } from './monde/combatants';
+import { combatantsWithinRadius } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/lineOfSight';
-import { pointDeCase, type Pt } from './monde/path';
-import { champTenu } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
@@ -97,15 +84,11 @@ export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): bool
       || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusM, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
 }
 
-/** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape
- *  de Focalisation (`etapeDeFocalisation`) ; 0 sans Vents. LDB 46 l.182-192 */
-export function windsMagicModOf(vents: Vents, lanceur: Combatant, sort: SpellLike): number {
-  return ventsSubis(vents, lanceur, sort)?.mod ?? 0;
-}
-
 /** Les Vents que subit le Test de `lanceur` pour `sort` : aucun pour une Prière, ni défavorables pour qui les ignore.
- *  LDB 46 l.184 ; ADE II 21 l.449 */
-function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
+ *  LDB 46 l.184 ; ADE II 21 l.449
+ * @internal
+ */
+export function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
   return !vents || castInfoIsPrayer(sort) || (vents.mod < 0 && ignoreLesVentsDefavorables(lanceur)) ? undefined : vents;
 }
 
@@ -114,94 +97,4 @@ function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
 export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
   const subis = ventsSubis(vents, lanceur, sort);
   return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis) : null;
-}
-
-/**
- * Cliquer un combattant — son TOKEN sur la carte OU son PORTRAIT dans la frise/dock — déclenche-t-il
- * une ACTION de combat ? L'inspection n'emprunte jamais ce geste : elle est le geste SECONDAIRE
- * (clic droit, appui long, touche Menu, touche `inspecter`). DÉRIVÉ du MODE de ciblage courant
- * (`targetingModes`) : « le mode courant cible des combattants ET `t` ∈ ses cibles » — un mode-CASE pur
- * (téléportation) ne cible aucun combattant ; un mode à liste (soin/Surincantation/Frappe Mortelle/2ᵉ
- * frappe) consulte ses `candidates` ; un mode à réticule (attaque/cast/bordée) consulte l'affordance
- * (≠ 'none') ; une pose de zone (commit sans affordance) agit sur la case de tout combattant cliqué.
- * Condition UNIQUE du clic d'un combattant, jouée par `jouerLeClicDuCombattant`. L'autorisation COOP
- * (`controlsCombatant`) reste gardée par l'APPELANT.
- */
-export function combatantClickActs(get: Get, combatant: Pick<Combatant, 'id'>): boolean {
-  const battle = get().battle;
-  if (!battle || battle.over) return false;
-  // Tir rapide ARMÉ (pause de début de Round, LDB 10) : cliquer un adversaire DÉCLENCHE l'interruption — même
-  // prédicat partagé carte ⇄ frise, donc les DEUX surfaces l'honorent (sinon la carte serait inerte hors tour).
-  // Le store (`declencherLeTirPreventif`) valide portée/Ligne de Vue/état ; ici on n'ouvre l'affordance que sur un adversaire.
-  const aiming = get().preemptAiming;
-  if (aiming) {
-    const shooter = inBattleId(battle, aiming);
-    const target = inBattleId(battle, combatant.id);
-    return !!shooter && !!target && peutPrendrePourCible(shooter, target, get().catalogue);
-  }
-  if (champTenu(get())) return false;
-  const active = inBattleId(battle, battle.order[battle.turn]);
-  if (!active) return false;
-  const mode = currentTargetingMode(get);
-  if (!mode.commitCombatant) return false; // mode-CASE pur (téléportation) : aucun combattant à cibler
-  const target = inBattleId(battle, combatant.id);
-  if (!target) return false;
-  // La porte ne filtre que le HORS-SUJET (`none`) : une cible que le mode déclare `invalid` PASSE, pour
-  // que son commit prononce le refus (`refuserGeste`) au point du geste — sans quoi le clic serait muet
-  // là où le survol ne montre déjà plus rien. Un refus ne consomme RIEN (contrat de `refusVisible`),
-  // le laisser passer est gratuit. Les `candidates` d'un mode servent au CURSEUR (Tab), jamais à fermer
-  // le clic : un mode sans affordance (pose de zone) retombe sur eux, sinon sur tout combattant cliqué.
-  if (mode.affordance) return hoverTargeting(get, active, target).kind !== 'none';
-  return mode.candidates ? mode.candidates(get, active).some((c) => c.id === combatant.id) : true;
-}
-
-/** Le clic du champ sur le combattant `id` : `cliquerLaCase` sur sa case, le combattant désigné, et `true` ; rien sans
- *  case au combat, `false`. Le verbe se lit dans l'état AU MOMENT du clic (chez l'invité coop, il porte l'enrobage
- *  d'intention, `reseau.ts`). */
-export function cliquerSurLeCombattant(get: Get, id: string, opts?: OptionsDuClic): boolean {
-  const pos = inBattleId(get().battle, id)?.pos;
-  if (!pos) return false;
-  get().cliquerLaCase({ ...pos }, id, opts);
-  return true;
-}
-
-/**
- * LE clic d'un combattant — jeton, portrait de frise, structure frappée, occupant d'une case : s'il passe
- * `combatantClickActs`, le joue (`cliquerSurLeCombattant`) et rend `true` ; sinon rien, `false`. L'autorisation COOP
- * (`controlsCombatant`) reste gardée par l'APPELANT.
- */
-export function jouerLeClicDuCombattant(get: Get, id: string, confirm: boolean): boolean {
-  return combatantClickActs(get, { id }) && cliquerSurLeCombattant(get, id, { confirm });
-}
-
-/** Ce qu'un clic de case désigne en combat : un combattant (son id), une case libre. */
-type IntentionDuClicDeCase = { kind: 'combattant'; id: string } | { kind: 'case'; pt: Pt };
-
-/**
- * Ce que joue un clic sur une CASE de combat : l'occupant d'une tuile de son empreinte, à l'étage `z`, se
- * joue s'il passe `combatantClickActs` ; un occupant qui ne la passe pas ne joue rien (jamais de clic-case
- * sous un combattant) ; une case libre se joue en déplacement. `null` hors combat.
- */
-export function intentionDuClicDeCase(get: Get, tuile: Pt): IntentionDuClicDeCase | null {
-  const battle = get().battle;
-  if (!battle || battle.over) return null;
-  const { x, y } = tuile;
-  const z = tuile.z ?? 0;
-  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z) ?? gisantSousLeSort(get, tuile);
-  if (occupant) return combatantClickActs(get, occupant) ? { kind: 'combattant', id: occupant.id } : null;
-  return { kind: 'case', pt: pointDeCase(x, y, z) };
-}
-
-/**
- * LE clic d'une CASE de combat, source unique du clic-sol (`useStagePointer.performClick`) et du commit du
- * curseur clavier/manette (`commitCursor`) : l'occupant se joue par `jouerLeClicDuCombattant`, une case libre
- * par `cliquerLaCase` sans entité, lu dans l'état AU MOMENT du clic. `false` si la case ne joue
- * rien (`intentionDuClicDeCase` nulle) : le refus éventuel appartient à l'appelant.
- */
-export function jouerLeClicDeCase(get: Get, tuile: Pt, confirm: boolean): boolean {
-  const intention = intentionDuClicDeCase(get, tuile);
-  if (!intention) return false;
-  if (intention.kind === 'combattant') return jouerLeClicDuCombattant(get, intention.id, confirm);
-  get().cliquerLaCase(intention.pt, undefined, { confirm });
-  return true;
 }

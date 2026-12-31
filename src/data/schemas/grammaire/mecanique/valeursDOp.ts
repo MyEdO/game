@@ -44,7 +44,7 @@ export const groupeDeLEffetSchema = ref(ouReserve(idDe('groupe', undefined, { nu
 export const META_DU_GROUPE_DE_L_EFFET = { label: 'Groupe que l’effet désigne', texte: { regime: 'technique' } } as const;
 export const REGIMES_DES_LISTES = new WeakMap<object, RegimeDeListe>();
 
-/** Le régime d'une liste d'ops, `undefined` hors de `passifsDe` et `executeesDe`. */
+/** Le régime d'une liste d'ops, `undefined` hors de `passifsDe` et `executeesDe`. @internal */
 export function regimeDeListe(noeud: unknown): RegimeDeListe | undefined {
   return typeof noeud === 'object' && noeud !== null ? REGIMES_DES_LISTES.get(noeud) : undefined;
 }

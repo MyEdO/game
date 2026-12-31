@@ -173,7 +173,7 @@ export function trousDeLEnjeu(key: CleDEnjeuSaisie, cat: Catalogue): string[] | 
   return lu && [...(lu.texte ?? '').matchAll(TROU_D_ENJEU)].map((m) => m[1]);
 }
 
-/** L'enjeu authoré ou de catalogue parle-t-il ? Critère de `stakeSpeaks` (`src/data/index.ts`) hors enjeu dérivé. #1117 */
+/** L'enjeu authoré ou de catalogue parle-t-il ? Critère d'`enjeuParleSousCatalogue` hors enjeu dérivé. #1117 */
 export function enjeuParle(stake: z.output<typeof authoredStakeSchema> | { readonly key: StakeKey } | undefined): boolean {
   if (!stake) return false;
   return 'authored' in stake ? !!stake.authored.trim() : true;

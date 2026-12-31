@@ -11,7 +11,7 @@ import { draineCascade } from './cascade.testkit';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { buildAiInput } from './combat/vueIA';
 import { chooseEnemyAction } from './monde/ai';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 
 const source = { book: 'livre-de-test', page: 1 };

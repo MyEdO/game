@@ -14,7 +14,7 @@ import { flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyZeroWounds, inDeathCondition } from '../engine/conditions';
 import { limiteDeCritiques, poserLEtat } from '../engine/poseDesEtats';
 import type { Effect } from '../data/schemas/defs-scenes/effets';

@@ -618,7 +618,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     return scene;
   };
   const massesLevees = (scene: Scene, allies: { x: number; y: number; z?: number }[]) =>
-    new Set(buildRoofs(scene, { allies }, CAT).filter((pan) => pan.states.roofOccupied).map((pan) => pan.sectionId));
+    new Set(buildRoofs(scene, { allies }, CAT).filter((pan) => pan.roofOccupied).map((pan) => pan.sectionId));
 
   it('dégage la PIÈCE ENTIÈRE : un allié dans la salle lève TOUTES les travées qui la couvrent', () => {
     const scene = aileDeuxTravees();
@@ -626,7 +626,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     expect(massesLevees(scene, [{ x: 4, y: 2, z: 0 }])).toEqual(new Set(['travee-nord', 'travee-sud']));
     // Et la nappe se lève d'un bloc : jamais un pan levé pendant que son jumeau reste posé.
     const pans = buildRoofs(scene, { allies: [{ x: 4, y: 2, z: 0 }] }, CAT);
-    expect(pans.every((pan) => pan.states.roofOccupied)).toBe(true);
+    expect(pans.every((pan) => pan.roofOccupied)).toBe(true);
   });
 
   it('ne FUITE pas d’un corps à l’autre : être dans l’auberge ne lève pas le toit des écuries d’en face', () => {
@@ -660,14 +660,14 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     // Aucune zone intérieure ne couvre ce bâti : l'espace habité de la masse EST son emprise.
     const scene = sceneWithMasses(mass({ id: 'hangar', footprint: [{ x: 2, y: 2, w: 6, h: 4 }] }));
     const dedans = buildRoofs(scene, { allies: [{ x: 3, y: 3, z: 0 }] }, CAT);
-    expect(dedans.every((pan) => pan.states.roofOccupied)).toBe(true); // la NAPPE, pas le pan piétiné
+    expect(dedans.every((pan) => pan.roofOccupied)).toBe(true); // la NAPPE, pas le pan piétiné
     expect(massesLevees(scene, [{ x: 3, y: 3, z: 1 }])).toEqual(new Set()); // niveau non couvert
   });
 
   it('ALLIÉ DEHORS, ou aucun allié : la toiture reste posée', () => {
     const scene = aileDeuxTravees();
     expect(massesLevees(scene, [{ x: 0, y: 0, z: 0 }])).toEqual(new Set());
-    expect(buildRoofs(scene, undefined, CAT).every((pan) => !pan.states.roofOccupied)).toBe(true);
+    expect(buildRoofs(scene, undefined, CAT).every((pan) => !pan.roofOccupied)).toBe(true);
   });
 
   /** Travées de charpente du relais à étage (`relaisCouvert`), et un POSTE d'observation sous chacune : une case de
@@ -699,7 +699,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     const restees: string[] = [];
     postes.forEach((poste) => {
       const levees = new Set(buildRoofs(carte, { allies: [poste] }, CAT)
-        .filter((pan) => pan.states.roofOccupied)
+        .filter((pan) => pan.roofOccupied)
         .map((pan) => pan.sectionId));
       for (const { masse, cells } of masses) {
         const couvre = cells.has(`${poste.x},${poste.y}`) && poste.z >= masse.z - masse.niveaux + 1 && poste.z <= masse.z;
@@ -726,15 +726,10 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
     const [poste] = [...postes].sort((a, b) => attendues(b).length - attendues(a).length);
     const couvrantes = attendues(poste);
     expect(couvrantes.length).toBeGreaterThan(0);
-    const pans = buildRoofs(carte, { allies: [poste] }, CAT).filter((pan) => pan.states.roofOccupied);
+    const pans = buildRoofs(carte, { allies: [poste] }, CAT).filter((pan) => pan.roofOccupied);
     expect(new Set(pans.map((pan) => pan.sectionId))).toEqual(new Set(couvrantes.map(({ masse }) => masse.id)));
     expect(new Set(pans.flatMap((pan) => pan.cells.map((cell) => `${cell.x},${cell.y}`))))
       .toEqual(new Set(couvrantes.flatMap(({ cells }) => [...cells])));
-  });
-
-  it('visible : une masse de toit est l’ENVELOPPE du bâtiment, TOUJOURS visible (#818)', () => {
-    const scene = sceneWithMasses(mass());
-    expect(buildRoofs(scene, undefined, CAT).every((pan) => pan.states.visible)).toBe(true);
   });
 
   it.each([1, 2])('le débord d’avant-toit est en MÈTRES : %s m par case, le soffite déborde de `eaveOverhangM`', (metresPerTile) => {

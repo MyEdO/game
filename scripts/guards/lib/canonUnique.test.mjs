@@ -88,7 +88,7 @@ test('exports conservent ordre, clauses et doublons, sans espace ni étoile ni e
   assert.deepEqual(liaisons.tableDesExports([{ rel: 'scripts/probe.ts', text }], ['f', 'g']), { 'scripts/probe.ts': ['a', 'f', 'a', 'g', 'z', 'z'] });
 });
 
-const collection = () => canon.lectureBruteDeCollection({ nom: 'COLLECTION', liaisons: [{ module: 'src/data/index.ts', exporte: 'raw' }], json: 'items.json', seam: { module: 'src/data/index.ts', fonctions: ['read'] }, dataset: 'items' });
+const collection = () => canon.lectureBruteDeCollection({ nom: 'COLLECTION', liaisons: [{ module: 'src/data/index.ts', exporte: 'raw' }], json: 'items.json' });
 test('collection : JSON direct et imports nommés type compris', () => {
   assert.equal(scan("import data from '../src/data/items.json';", collection()).length, 1);
   assert.equal(scan("import type { raw as renamed } from '../src/data/index';", collection()).length, 1);
@@ -103,10 +103,8 @@ test('collection : réexport nommé seulement', () => {
   assert.equal(scan("export * as raw from '../src/data/index'; export * from '../src/data/index';", collection()).length, 0);
 });
 
-test('appel déclaré et seam utilisent la portée de chaque occurrence', () => {
+test('appel déclaré : il utilise la portée de chaque occurrence', () => {
   const prefix = "import { read } from '../src/data/index';\n";
-  assert.equal(scan(`${prefix}read('items');`, collection()).length, 1);
-  assert.equal(scan(`${prefix}function f(read) { read('items'); }`, collection()).length, 0);
   return avecAnalyse({ rel: 'scripts/probe.ts', text: prefix + "read('items'); function f(read) { read('items'); }" }, undefined, undefined, (sf, checker) => {
   const contexte = liaisons.contexteImports(sf, checker);
   assert.deepEqual(calls(sf).map((n) => liaisons.estAppelDeclare(n, sf, { 'src/data/index.ts': ['read'] }, contexte)), ['read', null]);

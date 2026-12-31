@@ -13,7 +13,7 @@ import { applyZoneCrossings } from './combatPlacement';
 import type { BattleZone } from './monde/zones';
 import { traverseeGardee } from './monde/zones.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { hasCondition } from '../engine/conditions';
 import { stacks } from '../engine/pionsDEtat';

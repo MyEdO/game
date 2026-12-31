@@ -23,7 +23,7 @@ import { suspendSource } from './suspension';
 import { estLEffet } from './cibleDesignee';
 import { t } from '../i18n';
 
-export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, porteurDIvresse } from './passifsDIvresse';
+export { porteurDIvresse } from './passifsDIvresse';
 
 /** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
 export const EFFET_D_IVRESSE = 'ivresse';

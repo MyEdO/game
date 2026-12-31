@@ -29,7 +29,7 @@ import { sourcesPsyEnVue } from './monde/porteurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';

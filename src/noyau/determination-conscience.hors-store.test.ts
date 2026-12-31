@@ -1,3 +1,4 @@
+import { diseasePassiveOps, symptomSuppressed } from '../engine/passifsDeMaladie';
 import { enJours, auxDes, maladieAuxDes, vivreUnJour } from '../engine/maladie.testkit';
 /**
  * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.164, verbatim :
@@ -27,7 +28,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etatDeBataille';
-import { contractDisease, symptomSuppressed, diseasePassiveOps } from '../engine/disease';
+import { contractDisease } from '../engine/disease';
 import {
   syncDerivedConditions,
   derivedStacks,

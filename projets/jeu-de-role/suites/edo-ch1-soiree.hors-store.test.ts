@@ -2,6 +2,7 @@
  * Chapitre 1 (EDO 06 à EDO 12) sur le paquet RÉEL, joué du portail de La Diligence à la croisée des chemins : la soirée, la
  * partie de cartes, la poursuite, le matin et la route sous la pluie. #685
  */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { stacks } from '../../../src/engine/pionsDEtat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
@@ -10,7 +11,7 @@ import { toBrass } from '../../../src/engine/money';
 import { garanti } from '../../../src/lib/garanti';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { MELEE } from '../../../src/noyau/combatDeTest.testkit';

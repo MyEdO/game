@@ -22,7 +22,7 @@ import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/famillesDOps';
 import { sourceDeRangee, type ActiveEffect, type Combatant } from '../engine/types';
 import type { ItemInstance } from '../engine/types';
-import { resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
@@ -194,7 +194,7 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
 
   it('l’enjeu de chaque tirage suit la table tirée : son texte et sa règle (LDB 22 l.5, CRB 046 l.5, CRB 047 l.5)', () => {
     const { etapes } = intermede([heros('Q', '4e'), heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('Q')]: calme(LDB), [ev('A')]: calme(PERSONNAGE) });
-    const resolus = etapes.filter((e) => e.table).map((e) => ({ table: e.table!.tableId, ...resolveStake(e.stake!) }));
+    const resolus = etapes.filter((e) => e.table).map((e) => ({ table: e.table!.tableId, ...resolveStake(e.stake!, catalogueDuProcessus()) }));
     expect(resolus.map((r) => [r.table, r.rule?.category])).toEqual([[REGIONAUX, 'regles'], [LDB, 'regles'], [PERSONNAGE, 'regles']]);
     expect(new Set(resolus.map((r) => r.rule?.id)).size, 'chaque table renvoie à SA règle').toBe(3);
     expect(new Set(resolus.map((r) => r.text)).size, 'chaque table dit SON enjeu').toBe(3);

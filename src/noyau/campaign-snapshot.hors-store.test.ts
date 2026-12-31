@@ -7,6 +7,7 @@
  * (`campaignNarratif`). Le reload se simule par `resetSceneRegistry()` (#777) : le registre repart de zéro,
  * scene-b n'y est réenregistrée que par le chargement de la save.
  */
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc, documentDAuteur } from './banc.testkit';
@@ -20,7 +21,6 @@ import type { WorldMap } from './worldMap';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
-import { campagneDuJeu } from './campagneLivree';
 import { poserLaCampagne } from './campagne.testkit';
 import { applyEffects } from './effets/effets';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';

@@ -1,3 +1,6 @@
+import { shipSizeOfLength } from './coque';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -6,16 +9,16 @@ import { applyCrewHit } from './shipCritical';
 import { critiqueLu, critiquesDe } from './shipCritical.testkit';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { hullShipSize, shipSizeOfLength } from './shipBuild';
+import { hullShipSize } from './shipBuild';
 import { hasCondition } from './conditions';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-import { findVehicleById, shipConstruction } from '../data';
+import { shipConstruction } from '../data';
 import type { Combatant } from './types';
 import { schema as tablesDeCoqueSchema } from '../data/schemas/defs/mer/tables-de-coque';
 import type * as tablesDeCoqueDef from '../data/schemas/defs/mer/tables-de-coque';
 import tablesDeCoqueJson from '../data/tables-de-coque.json';
 import { datasetDe } from '../data/schemas/datasets';
-import { datasetArray, setDataset } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -175,7 +178,7 @@ describe('la TABLE de hauteur (MDG 70 l.33-37) est en donnée, et elle est TOTAL
 
   it('la Taille se DÉDUIT de la longueur, elle ne s’authore pas sur la coque', () => {
     expect(hullShipSize(MOYENNE)).toBe('moyenne');
-    expect(shipSizeOfLength(findVehicleById('bateau-de-patrouille')!.ship!.longueurM)).toBe('moyenne');
+    expect(shipSizeOfLength(entreeDe('vehicles', 'bateau-de-patrouille', catalogueDuProcessus())!.ship!.longueurM)).toBe('moyenne');
     expect(hullShipSize(coque('chariot-leger')), 'un véhicule sans profil naval n’a pas de Taille de bateau').toBeUndefined();
   });
 });
@@ -223,7 +226,7 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
 
   it('une table de hauteur référencée absente du catalogue vivant est nommée à l’exécution', () => {
     const ops = opsDEchec(10);
-    const tables = [...datasetArray('tablesDeCoque')];
+    const tables = [...collectionDuCatalogue('tablesDeCoque', catalogueDuProcessus())];
     expect(findFallTable('tomberDuGreement', catalogueDuProcessus())).toBeDefined();
     setDataset('tablesDeCoque', tables.map(({ tablesDeChute: _chutes, ...table }) => table));
     try {

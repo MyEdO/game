@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -12,7 +14,7 @@ import { demiDistance, scatter } from '../engine/scatter';
 import { resolveRanged } from '../engine/toucheResolue';
 import { type AttackResult } from '../engine/modeDeCombat';
 import { deMin, desDe } from '../engine/dice.testkit';
-import { findTrappingById, findCreatureById, findSpellById, type SpellData } from '../data';
+import { findTrappingById, findSpellById, type SpellData } from '../data';
 import type { CastResult } from '../engine/magic';
 import { effectiveRange, effectiveWeaponDamage } from '../engine/weaponDamage';
 import { t as tr } from '../i18n';
@@ -184,7 +186,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
   });
 
   it("un Trait de couteau sans objet de fiche se matérialise au sol et ne revient pas en main", () => {
-    const base = findCreatureById('tueur-a-gages')!;
+    const base = entreeDe('creatures', 'tueur-a-gages', catalogueDuProcessus())!;
     const presetCreature = { ...base, trappings: base.trappings.filter((r) => !('id' in r && r.id === 'couteau-de-lancer')) };
     const tueur = spawnEnemy({ presetCreature, presetId: 'tueur-a-gages' }, 'tg', { x: 2, y: 7 }, sourceDeLaGraine);
     poserLaBataille([tueur, cible()]);

@@ -15,6 +15,8 @@
  * Ce test ne dit RIEN de la 2ᵉ langue : il verrouille la locale FR (la seule montée en v1). Une
  * locale ajoutée ne le fait pas mentir — elle ne passe simplement pas par lui.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
 import { t } from '../i18n';
 import { stepDetail, stepPrecision } from './libellesDeJet';
@@ -22,7 +24,7 @@ import { findTrappingById, dataLabel } from '../data';
 import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';
 import { libelleDeDifficulte, locationLabel } from '../engine/types';
-import { refLabel, findCareerById, trappingRefLabel } from '../data';
+import { refLabel } from '../data';
 import type { PlayerText } from '../i18n/playerText';
 import { ammoFamilyLabel } from '../engine/items/munitions';
 import { spellMoney } from '../engine/money';
@@ -73,11 +75,6 @@ const SEQUENCE: Site[] = [
     site: 'pursuitFlow.ts — SequenceRound.title (rattrapés)',
     avant: `Poursuite — rattrapés ! (Distance ${0}/${10})`,
     apres: stepPrecision(t('pursuit.titreRattrapes'), distanceDite({ distance: 0, escapeAt: 10 })),
-  },
-  {
-    site: 'pursuitFlow.ts — repli du libellé de rangée (ligne de journal)',
-    avant: 'Mouvement',
-    apres: t('step.pursuitMouvement'),
   },
   {
     site: 'tavernFlow.ts — SequenceRound.title (choix d’option)',
@@ -227,11 +224,6 @@ const V8C2: Site[] = [
     apres: t('dz.persists', { name: HEROS3, disease: MALADIE, days: 7 }),
   },
   {
-    site: 'disease.ts — restant d’une instance à l’échelle du jour (unité accolée)',
-    avant: `${3} j`,
-    apres: t('dz.remainDays', { n: 3 }),
-  },
-  {
     site: 'disease.ts — libellé d’étape du Test de cycle (symptôme + maladie, clé `step.*` partagée)',
     avant: `${'Fièvre'} (${MALADIE})`,
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
@@ -346,7 +338,7 @@ const V8C4: Site[] = [
   {
     site: 'hote/journal.ts — carrière acquise (CARRIÈRE lue à la donnée)',
     avant: `${HEROS3} change de métier : ${'Chasseur de primes'}, niveau ${2}.`,
-    apres: t('journal.acquis.carriere', { name: HEROS3, career: dataLabel(findCareerById('chasseur-de-primes')!.label), level: 2 }),
+    apres: t('journal.acquis.carriere', { name: HEROS3, career: dataLabel(entreeDe('careers', 'chasseur-de-primes', catalogueDuProcessus())!.label), level: 2 }),
   },
 ];
 
@@ -375,7 +367,7 @@ const V8C5: Site[] = [
   {
     site: 'data/index.ts — Atouts au choix d’une dotation de Haute Qualité (l’id de classe est la logique, le libellé une clé)',
     avant: 'Habit de cour (Haute Qualité au choix)',
-    apres: trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' }),
+    apres: trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' }, catalogueDuProcessus()),
   },
   {
     site: 'traits/dispatch.ts — squelette d’argument d’un Trait (fonction de PRODUCTION)',

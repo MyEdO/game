@@ -72,12 +72,6 @@ export const relanceVautApres = (r: RelanceOfferte | undefined, echec: boolean):
 export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): boolean =>
   effetsAgissants(cible).some((e) => e.relanceContreLui === portee);
 
-/** Relance gratuite disponible pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ? —
- *  null-safe, pour les modales. */
-export function freeRerollOf(c: Combatant | null | undefined, competence: string | undefined, echec: boolean, jet?: JetARelancer): boolean {
-  return !!c && relanceGratuite(c, competence, echec, jet) !== undefined;
-}
-
 /** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; celle d'une table, sans réserve, laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
  *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 104 l.90 */
 export function consommerLaRelance(c: Combatant, e: ActiveEffect): boolean {

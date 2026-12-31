@@ -33,7 +33,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   startMessage: { texte:
     'Parlez à Griet : elle donne un chat doué à Hedda, ouvre un intermède de trois semaines et mène au combat. ' +
     'Pendant l’intermède : Liese accomplit le Rituel « Créer un familier », puis « Améliorer un familier » ; Hedda dresse le chat. ' +
-    `Après l’intermède : fiche de Hedda, onglet « ${t('sheet.tab.magie')} », Rituel « Lien spirituel ». Vos familiers se battent à vos côtés.` },
+    `Après l’intermède : fiche de Hedda, onglet « ${t('ecran.statbloc.sorts')} », Rituel « Lien spirituel ». Vos familiers se battent à vos côtés.` },
   entities: [
     { id: 'griet', kind: 'personnage', creature: { id: 'humain' }, label: 'Griet', pos: { x: 4, y: 3 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-griet' } },
   ],

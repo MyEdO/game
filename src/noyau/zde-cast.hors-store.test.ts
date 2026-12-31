@@ -3,6 +3,7 @@
  * clic-case en mode incantation → toutes les cibles du rayon visées par le
  * même jet, garde-fou de portée, et cible hors de portée refusée avant le routage de zone (LDB 47 l.27).
  */
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,7 +16,6 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { currentTargetingMode } from './targetingModes';
-import { jouerLeClicDeCase } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
@@ -148,7 +148,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
-  // LDB 47 l.27. Le clic passe par la porte du champ (`jouerLeClicDeCase`), celle du clic-sol et du curseur.
+  // LDB 47 l.27.
   it('cible HORS de portée : rien au survol, aucune cascade ouverte au clic, et le refus est DIT', () => {
     const { w, e3 } = setupBattle();
     w.characteristics['force-mentale'] = 20; // portée du sort = FM mètres → 10 cases
@@ -156,7 +156,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const mode = currentTargetingMode(banc.getState);
     expect(mode.id).toBe('incantation');
     expect(mode.affordance!(banc.getState, w, e3), 'invalide = le survol n’affiche rien').toMatchObject({ kind: 'invalid' });
-    expect(jouerLeClicDeCase(banc.getState, e3.pos!, true), 'le clic de la cible se joue').toBe(true);
+    expect(cliquerSurLeCombattant(banc.getState, e3.id, { confirm: true }), 'le clic de la cible se joue').toBe(true);
     expect(incantationEnCours(banc.getState()), 'une zone ne s’ouvre PAS sur une cible hors d’atteinte').toBeNull();
     expect(banc.getState().refus?.raison, 'le refus se dit au point du geste').toBeTruthy();
   });

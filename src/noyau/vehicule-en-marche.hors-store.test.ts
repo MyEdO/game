@@ -28,7 +28,7 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel, MELEE, poser } from './combatDeTest.testkit';
 import { bestDefenseMode, feinteDeLIA, resolveManeuver } from './combatManeuvers';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { fenetreDAttaque, lieuxVisables } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { incantationPosee } from './incantation.testkit';

@@ -34,8 +34,6 @@ const PARAMETRES = {
     { module: 'src/data/_racines-vivantes.generated.ts', exporte: 'RACINES_VIVANTES' },
   ],
   json: 'trappings.json',
-  seam: { module: 'src/data/overrides.ts', fonctions: ['datasetArray', 'entreesDuDataset', 'collectionDuDataset', 'datasetSerializeRoot'] },
-  dataset: 'trappings',
 } as const;
 const domaine = (rel: string) => !estFichierVitest(rel) && !estKitDeTest(rel);
 const GARDE = { ...lectureBruteDeCollection(PARAMETRES), foyer: FOYER, domaine };
@@ -53,14 +51,9 @@ describe('lecture brute des trappings hors de la vue', () => {
     ['vue', 'espace de noms', "import * as D from '../data';", 'D.trappings.length;'],
     ['vue', 'réexportation', "const x = 1;", "export { trappings } from '../data';"],
     ['vue', 'import du JSON', "const x = 1;", "import brut from '../data/trappings.json';"],
-    ['vue', 'appel au seam, littéral du dataset', "import { datasetArray } from '../data/overrides';", "datasetArray('trappings');"],
-    ['vue', 'appel au seam, argument non littéral', "import { datasetArray } from '../data/overrides';", 'datasetArray(cle);'],
     ['vue', 'racines vivantes', "const x = 1;", "import { RACINES_VIVANTES } from '../data/_racines-vivantes.generated';"],
-    ['vue', 'collection du dataset', "import { collectionDuDataset } from '../data/overrides';", "collectionDuDataset('trappings');"],
-    ['vue', 'racine sérialisée, non littéral', "import { datasetSerializeRoot } from '../data/overrides';", 'datasetSerializeRoot(cle);'],
     ['non vue', 'la vue', "import { trappingsInstanciables } from '../data';", 'trappingsInstanciables();'],
     ['non vue', 'la vue sous catalogue', "import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';", 'trappingsInstanciables(cat);'],
-    ['non vue', 'un autre dataset au seam', "import { datasetArray } from '../data/overrides';", "datasetArray('skills');"],
     ['non vue', 'homonyme d’un autre module', "import { trappings } from './metier';", 'trappings.length;'],
     ['non vue', 'membre d’un objet non importé', 'const carriere = { trappings: [] };', 'carriere.trappings.length;'],
     ['non vue', 'texte d’un littéral', 'const t = 1;', "const f = `import { trappings } from '../data';`;"],

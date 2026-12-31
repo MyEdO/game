@@ -6,7 +6,7 @@ import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { difficulteDeLEtat, stacks } from '../../engine/pionsDEtat';
 import { projeterLesEtats } from '../../engine/conditions';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';

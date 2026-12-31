@@ -1,6 +1,7 @@
 /** Le monde mis en page d'une fixture, tel que la projection le rend (`Projection['monde']`), pour les suites des
  *  affichages de la carte. */
-import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE, idDeLieuSchema } from '../noyau';
+import { ECHELLE_DU_LIEU_SANS_NOM } from '../noyau/carteEnVue';
+import { LARGEUR_DU_SYMBOLE, idDeLieuSchema } from '../noyau';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Projection } from './formesDeLaProjection';
 

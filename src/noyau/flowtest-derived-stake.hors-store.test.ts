@@ -24,6 +24,10 @@
  * d'enjeux à `rule`/`entryId` authorés, où il est mesuré ailleurs (`data/stake-rule-ratchet.test.ts`,
  * volet « aucun renvoi MORT »). La mutation qui MORD ici est la dérivation débranchée, pas le renommage.
  */
+import { entreeDuCodex } from '../data/schemas/catalogue/libelles';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -34,22 +38,12 @@ import { simpleTriggeredTestStep, withDerivedStake } from './combat/jetDuTestDec
 import { combatConditionCtx } from './combat/flowEval';
 import { effectSourcesOf } from './triggeredEffects';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
-import { findTrappingById, resolveStake, findById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
-import {
-  ACTIVITIES,
-  rangeesNommees,
-  findEffectTableById,
-  spells,
-  lieuxServices,
-  massBattleHazards,
-  etatsDObjet,
-  trappings,
-} from '../data';
+import { findTrappingById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
+import { ACTIVITIES, spells, lieuxServices, massBattleHazards, etatsDObjet, trappings } from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { avecLePorteurDeLOffre } from './interactionsDExploration';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
@@ -85,7 +79,7 @@ for (const { id, fabrication } of trappings) {
   const aVoir = [regleDuBrassage(catalogueDuProcessus()).deterioration[fabrication.brassage.instabilite].id as string];
   for (const table of aVoir) if (!TABLES_DE_LA_BOISSON.has(table)) {
     TABLES_DE_LA_BOISSON.set(table, id);
-    aVoir.push(...tablesTireesPar(findEffectTableById(table)?.entries));
+    aVoir.push(...tablesTireesPar(findEffectTableById(table, catalogueDuProcessus())?.entries));
   }
 }
 
@@ -122,20 +116,20 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // accidenté (`victimes`, EDOC 044 l.93) s'enjeue à sa rangée par `coupDeRangee` ; le prix d'une séquelle de monte (`siForcee.price`,
   // EDOC 043 l.24), à l'enjeu authoré que `payerLePrixDuJour` (`journeeEnSelle.ts`) passe tel quel à `routeTriggeredTest`.
   'tables.json': () => [
-    ...rangeesNommees().flatMap(({ rangee: { id, victimes, mount } }) => [
+    ...rangeesNommees(catalogueDuProcessus()).flatMap(({ rangee: { id, victimes, mount } }) => [
       ...(victimes ?? []).flatMap((v) => (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'effectTableRows', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : [])),
       ...noeudsTestDe(mount?.siForcee?.price).map((n) => ({ entryId: id, stake: n.test.stake })),
     ]),
-    ...rangeesNommees().filter(({ table }) => !TABLES_DE_LA_BOISSON.has(table.id)).flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
-    ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
+    ...rangeesNommees(catalogueDuProcessus()).filter(({ table }) => !TABLES_DE_LA_BOISSON.has(table.id)).flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+    ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id, catalogueDuProcessus())?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
-    ...collectionDuCatalogue('domains', catalogueDuProcessus()).flatMap((d) => (d.tables?.arcaneMark ? findEffectTableById(d.tables.arcaneMark)?.entries ?? [] : [])).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[])
+    ...collectionDuCatalogue('domains', catalogueDuProcessus()).flatMap((d) => (d.tables?.arcaneMark ? findEffectTableById(d.tables.arcaneMark, catalogueDuProcessus())?.entries ?? [] : [])).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[])
       .map((n) => ({ entryId: r.id!, stake: withDerivedStake(n.test, { kind: 'rangee', id: r.id! }).stake }))),
     // La table que tire un Trait se joue au Trait, source de sa suite (`detournerLeSort.puis`). VDM 96 l.101-112
-    ...collectionDuCatalogue('traits', catalogueDuProcessus()).flatMap((trait) => tablesTireesPar(trait).flatMap((id) => testsSous(findEffectTableById(id)?.entries))
+    ...collectionDuCatalogue('traits', catalogueDuProcessus()).flatMap((trait) => tablesTireesPar(trait).flatMap((id) => testsSous(findEffectTableById(id, catalogueDuProcessus())?.entries))
       .map((test) => ({ entryId: trait.id, stake: withDerivedStake(test, { kind: 'trait', id: trait.id }).stake }))),
     // Une rangée de détérioration se joue à la potion bue, source de ses suites (`runConsumable`). VDM 75 l.78-221
-    ...[...TABLES_DE_LA_BOISSON].flatMap(([table, potion]) => testsSous(findEffectTableById(table)?.entries)
+    ...[...TABLES_DE_LA_BOISSON].flatMap(([table, potion]) => testsSous(findEffectTableById(table, catalogueDuProcessus())?.entries)
       .map((test) => ({ entryId: potion, stake: withDerivedStake(test, { kind: 'objet', id: potion }).stake }))),
   ],
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
@@ -351,7 +345,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
     for (const { fichier, entryId, stake } of [...poses, ...authores]) {
       mesures++;
       if (!stake) { muets.push(`${fichier}:${entryId} — nœud sans enjeu`); continue; }
-      const resolu = resolveStake(stake);
+      const resolu = resolveStake(stake, catalogueDuProcessus());
       if (!resolu.rule) muets.push(`${fichier}:${entryId} — aucun renvoi Codex`);
       // Le renvoi doit descendre à la RANGÉE : un `entryId` que le pool de sa catégorie ne connaît
       // pas replie sur le foyer du `kind` (`blessures-critiques`) — c'est ce repli que cette
@@ -372,8 +366,8 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
       const ft = withDerivedStake(ouvert, { kind, id: n.entryId });
       const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0, drDIncantation: 0 } : {}, LIEU_NU), BRANCHES, EMPTY_FLOW, () => false);
       if (!step?.stake) { muets.push(`${n.fichier}:${n.entryId} — étape sans enjeu`); continue; }
-      const resolu = resolveStake(step.stake);
-      const label = findById(CATEGORY_BY_SOURCE_KIND[kind], n.entryId)?.label;
+      const resolu = resolveStake(step.stake, catalogueDuProcessus());
+      const label = entreeDuCodex(CATEGORY_BY_SOURCE_KIND[kind], n.entryId, catalogueDuProcessus())?.label;
       if (!resolu.text?.trim()) muets.push(`${n.fichier}:${n.entryId} — enjeu résolu vide`);
       else if (label && !resolu.text.includes(label)) muets.push(`${n.fichier}:${n.entryId} — l’enjeu ne nomme pas l’entité (« ${resolu.text} »)`);
       if (!resolu.rule) muets.push(`${n.fichier}:${n.entryId} — aucun renvoi Codex`);
@@ -446,7 +440,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
   ] as const)('nature `%s` : l’enjeu dérivé nomme le libellé de la fiche `%s`', (kind, id, dataset) => {
     const fiche = (dataset as readonly { id: string; label: string }[]).find((e) => e.id === id)!;
     const ft = withDerivedStake({ skill: { id: 'resistance' } }, { kind, id });
-    expect(resolveStake(ft.stake!)).toEqual({ text: `Ce qui se joue : ${fiche.label}.`, rule: { category: CATEGORY_BY_SOURCE_KIND[kind], id } });
+    expect(resolveStake(ft.stake!, catalogueDuProcessus())).toEqual({ text: `Ce qui se joue : ${fiche.label}.`, rule: { category: CATEGORY_BY_SOURCE_KIND[kind], id } });
   });
 });
 
@@ -486,18 +480,18 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
     const eff = src.effects[0];
     expect(eff.source, 'la provenance du sort est perdue en route').toEqual({ kind: 'sort', id: 'morsure-de-l-hiver' });
     const stake = withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake!;
-    const texte = resolveStake(stake).text!;
-    expect(texte).toContain(findById('spells', 'morsure-de-l-hiver')!.label);
+    const texte = resolveStake(stake, catalogueDuProcessus()).text!;
+    expect(texte).toContain(entreeDuCodex('spells', 'morsure-de-l-hiver', catalogueDuProcessus())!.label);
     expect(texte, 'l’enjeu nomme l’ARME : il ment sur ce qui se joue').not.toContain('Épée');
-    expect(resolveStake(stake).rule).toEqual({ category: 'spells', id: 'morsure-de-l-hiver' });
+    expect(resolveStake(stake, catalogueDuProcessus()).rule).toEqual({ category: 'spells', id: 'morsure-de-l-hiver' });
   });
 
   it('effet FONDU par un POISON bu : l’enjeu nomme le poison (même règle, autre nature de source)', () => {
     const c = porteur();
     applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, label: 'Lotus noir', source: { kind: 'objet', id: 'lotus-noir' }, defaultDurationRounds: 4 });
     const eff = effectSourcesOf(c, findTrappingById, c.weapons[0]).find((s) => s.key.startsWith('weapon:'))!.effects[0];
-    const texte = resolveStake(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake!).text!;
-    expect(texte).toContain(findById('trappings', 'lotus-noir')!.label);
+    const texte = resolveStake(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake!, catalogueDuProcessus()).text!;
+    expect(texte).toContain(entreeDuCodex('trappings', 'lotus-noir', catalogueDuProcessus())!.label);
     expect(texte).not.toContain('Épée');
   });
 
@@ -506,8 +500,8 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
     const w = { label: 'Déchireur de sociabilité', trappingId: 'dechireur-de-sociabilite', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], onHitEffects: [testOnHit] } as unknown as Combatant['weapons'][number];
     const eff = effectSourcesOf(c, findTrappingById, w).find((s) => s.key.startsWith('weapon:'))!.effects[0];
     expect(eff.source).toEqual({ kind: 'objet', id: 'dechireur-de-sociabilite' });
-    expect(resolveStake(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake!).text)
-      .toContain(findById('trappings', 'dechireur-de-sociabilite')!.label);
+    expect(resolveStake(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake!, catalogueDuProcessus()).text)
+      .toContain(entreeDuCodex('trappings', 'dechireur-de-sociabilite', catalogueDuProcessus())!.label);
   });
 
   it('effet fondu SANS provenance : l’enjeu est celui du Test simple, jamais celui de l’arme', () => {

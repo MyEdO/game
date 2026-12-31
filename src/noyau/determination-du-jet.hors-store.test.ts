@@ -15,7 +15,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { intentAllowedFor } from './netOwnership';
 import { startCascade } from './cascade';
 import { fenetreDeDetermination } from './determinationDuJet';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { isPsychImmune } from '../engine/psychology';
 import type { Combatant } from '../engine/types';

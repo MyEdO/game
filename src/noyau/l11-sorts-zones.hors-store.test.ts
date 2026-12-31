@@ -13,7 +13,7 @@ import { wardedAgainst, organicProjectile } from './combat/hitModifiers';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { formeDeLaZdE, type CastResult } from '../engine/magic';
 import { type MissileResult } from '../engine/testDeMagie';
 import type { Combatant, Weapon } from '../engine/types';

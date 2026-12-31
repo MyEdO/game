@@ -18,7 +18,7 @@ import { attackPlan, resolveAttack } from './combat/resolution';
 import { previewAttack } from './combat/apercu';
 import { firedWeapon } from './combat/arme';
 import { distanceDeContact } from './monde/footprint';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

@@ -24,7 +24,7 @@ import { chooseEnemyAction } from './monde/ai';
 import type { CastableSpell } from './monde/ai/contrat';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { prayerForActionBy } from '../engine/canauxDeMagie';

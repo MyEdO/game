@@ -17,16 +17,17 @@
  * `grammaire/mecanique/opsRecursives.ts`), lié à l'expansion par `engine/miscast.ts::lierLesOps`. Ses `op` restent
  * vérifiés (famille 2).
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
+import { ICON_DEFS } from './schemas/icons';
+import { ACTIVITIES } from './index';
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isValidFormula } from '../engine/ops/formules';
-import { ICON_DEFS } from './schemas/icons';
 import { OP_DEFS } from './schemas/grammaire/mecanique/opsRecursives';
 import { sinPointsSchema } from './schemas/grammaire/valeurs/formules';
-import { ACTIVITIES } from './index';
-import { ruleDef } from '../engine/policy';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 
 const DIR = __dirname;
@@ -113,6 +114,7 @@ for (const f of files) {
   catch (e) { scan.parseErrors.push({ file: f, path: '', detail: (e as Error).message }); continue; }
   walk(data, f, '', scan);
 }
+
 const fmt = (issues: Issue[]) => issues.map((i) => `  ${i.file}${i.path} → ${i.detail}`).join('\n');
 
 describe('Intégrité des données src/data/*.json', () => {
@@ -264,7 +266,7 @@ describe('terme `{rule}` d’une Formula — l’id résout dans le registre des
 
   it('chaque `{rule}` authoré vise une règle EXISTANTE ; sous une op, elle est NUMÉRIQUE', () => {
     const fautifs = termes
-      .filter(({ id, dansOp }) => (dansOp ? ruleDef(id)?.kind !== 'param' : !ruleDef(id)))
+      .filter(({ id, dansOp }) => (dansOp ? entreeDe('reglesOptionnelles', id, catalogueDuProcessus())?.kind !== 'param' : !entreeDe('reglesOptionnelles', id, catalogueDuProcessus())))
       .map(({ file, id, dansOp }) => `${file} : {rule:'${id}'} — ${dansOp ? "sous une op : règle inconnue ou non numérique (kind='param' attendu)" : 'règle inconnue'} (reglesOptionnelles.json).`);
     expect(fautifs, 'terme `{rule}` qui ne résout pas').toEqual([]);
   });

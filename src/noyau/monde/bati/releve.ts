@@ -25,7 +25,9 @@ const enJson = (releve: BatiDUnMorceau): string => JSON.stringify(releve, (cle, 
   if (Number.isNaN(v)) throw new Error(`Le relevé d'un morceau porte un nombre invalide : ${cle}.`);
   return Number.isFinite(v) ? Math.round(v * FINESSE) / FINESSE : infini(v);
 });
-/** Ce qui se sert de `morceau` : son relevé en JSON, les octets de son dessin de loin et ceux de son dessin de près. */
+/** Ce qui se sert de `morceau` : son relevé en JSON, les octets de son dessin de loin et ceux de son dessin de près.
+ *  Joué par le fil `scripts/web/fil-du-releve.mjs`, qui le reçoit par son adresse.
+ *  @public */
 export function ecrireLeMorceau(morceau: MorceauDeBati) {
   const { releve, ebauche, detail } = preparerLeMorceau(morceau);
   const portes = new Set(releve.batiments.map((b) => b.plan));

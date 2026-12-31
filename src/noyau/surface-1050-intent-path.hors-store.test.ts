@@ -25,7 +25,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { applyOups } from './combat/oups';
 import { fixtureText } from '../i18n/fixtureText';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { drFixe } from '../engine/tests.testkit';
 import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';

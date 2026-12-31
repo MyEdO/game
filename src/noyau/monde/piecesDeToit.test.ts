@@ -7,7 +7,7 @@ import { reculAuNoeud } from '../../geometry/contour';
 import type { Pt } from './path';
 import { nappeKey } from './volume/toits';
 import { pansDesNappes } from './volume/pansDuToit';
-import { toitsLeves } from './volume/volume';
+import { toitsLeves } from './volume/geometrieDuToit';
 import { roofMaterial } from './volume/matieres';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';

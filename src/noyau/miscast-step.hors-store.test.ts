@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -14,7 +15,7 @@ import {
   miscastDie, miscastTableId, miscastRowAt, miscastTableRows, miscastTables, type MiscastSeverity,
 } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { hasBookMarker } from '../data/bookMarker';
+import { stripBookMarker } from '../data/schemas/catalogue/bookMarker';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -96,7 +97,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       expect(def.die).toEqual({ n: 1, sides: 100 });
       expect(def.label).toBe(label);
       // Surface JOUEUR : aucun libellé ne porte de référence de livre (`src/book-ref-guard.test.ts`).
-      expect(hasBookMarker(def.label), `provenance dans « ${def.label} »`).toBe(false);
+      expect(stripBookMarker(def.label, catalogueDuProcessus()), `provenance dans « ${def.label} »`).toBe(def.label);
       const row = def.rows[0];
       expect(def.lines(row.min)[0]).toBe(miscastRowAt(id, row.min, cat).label);
     }

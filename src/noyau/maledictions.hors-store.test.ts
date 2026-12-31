@@ -19,7 +19,7 @@ import { evitePour } from './accueil';
 import { imposerLesD100 } from './battleRng.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';

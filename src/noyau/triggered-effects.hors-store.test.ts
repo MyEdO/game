@@ -22,7 +22,7 @@ import type { BattleState } from './etatDeBataille';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { engage } from '../engine/engagement';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { EMPTY_FLOW, spellEffectOps } from '../engine/flowCore';
 import { evalCondition } from '../engine/conditionsDuFlux';
 import { applyOps } from '../engine/ops';

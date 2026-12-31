@@ -8,6 +8,7 @@
  * document `entite`/`record` a son espace de racine, chaque source de spécialisations ses espaces, chaque
  * référence LOCALE l'objet qui ouvre sa portée.
  */
+import { cleDeLaLecture } from './grammaire/cle-d-espace.testkit';
 import { describe, it, expect } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -32,7 +33,6 @@ import { descendre, noeudsAuChemin } from './grammaire/descente';
 import {
   HORS_DE_LA_GRAPHIE,
   baseDe,
-  cleDeLaLecture,
   cleFiltree,
   cleDesLibelles,
   cleDesSpecs,

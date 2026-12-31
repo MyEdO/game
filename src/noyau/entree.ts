@@ -25,7 +25,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { isIndoor, type Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { toitsLeves } from './monde/volume/volume';
+import { toitsLeves } from './monde/volume/geometrieDuToit';
 import type { GesteRetenu } from './pendings/cloture';
 import { ouvrirLEtape } from './rollSeam';
 import { estJete } from '../engine/tests';

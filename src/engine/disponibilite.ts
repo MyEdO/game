@@ -111,10 +111,6 @@ export function availabilitySearchBonus(opts: { diligent?: boolean; coherentCare
 export const disponibiliteDecalee = (av: Availability, crans: number): Availability =>
   AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, AVAILABILITIES.indexOf(av) + crans))];
 
-/** LDB 59 l.60-62 */
-export const availabilityAfterHalvings = (av: Availability, halvings: number): Availability =>
-  disponibiliteDecalee(av, -Math.max(0, Math.floor(halvings)));
-
 /** LDB 59 l.60 */
 export function priceAfterHalvings(baseBrass: number, halvings: number): number {
   return Math.max(0, Math.floor(baseBrass / 2 ** Math.max(0, Math.floor(halvings))));

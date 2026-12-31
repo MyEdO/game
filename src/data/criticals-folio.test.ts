@@ -1,9 +1,11 @@
+import { critiqueDoc, type CritEntry, type CritTableKey, type JeuDeCritique } from './schemas/catalogue/criticals';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeChapterReader, parseLineCitation } from '../../scripts/guards/lib/folioLineAlign.mjs';
 import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
-import { critiqueDoc, type CritEntry, type CritTableKey, type JeuDeCritique } from './criticals';
+
 
 const DATA_DIR = __dirname;
 
@@ -76,7 +78,7 @@ type Citation = { jeu: JeuDeCritique; cle: string; note: string | undefined; lig
 const citationsDe = (lignesDe: LignesDe): Citation[] =>
   JEUX.flatMap((jeu) =>
     FAMILLES.flatMap((f) => {
-      const d = critiqueDoc(jeu, f);
+      const d = critiqueDoc(jeu, f, catalogueDuProcessus());
       return [
         { jeu, cle: `${jeu}/${f}/${d.id}`, note: d.source?.note, lignes: lignesDeTitre(lignesDe, jeu, f) },
         ...d.entries.map((r) => ({ jeu, cle: `${jeu}/${f}/${r.id}`, note: r.source.note, lignes: lignesDeRangee(lignesDe, jeu, f, r) })),
@@ -102,7 +104,7 @@ const fautives = (cs: readonly Citation[]) =>
 describe('criticals.json — la note cite la LIGNE qui porte l’entrée, dans chaque jeu (#1898)', () => {
   it.each(JEUX)('%s : 4 documents-tables de 20 rangées, tous au livre du jeu', (jeu) => {
     for (const f of FAMILLES) {
-      const d = critiqueDoc(jeu, f);
+      const d = critiqueDoc(jeu, f, catalogueDuProcessus());
       expect(d.source?.book, `${jeu}/${f} : livre`).toBe(OU[jeu].book);
       expect(d.entries.length, `${jeu}/${f} : 20 rangées attendues`).toBe(20);
       for (const r of d.entries) expect(r.source.book, `${jeu}/${f}/${r.id} : livre`).toBe(OU[jeu].book);

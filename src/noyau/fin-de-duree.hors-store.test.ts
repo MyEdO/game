@@ -20,7 +20,7 @@ import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { stacks } from '../engine/pionsDEtat';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';

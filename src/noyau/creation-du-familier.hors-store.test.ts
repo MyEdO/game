@@ -12,7 +12,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
 import { texteRedige } from '../hote/journal.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { setCascadeChoice } from './jetDeLEtape';

@@ -10,7 +10,7 @@ import { doAttack } from './combat/porterLeCoup';
 import { jouerLApresCoup } from './combat/apresLeCoup';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { MAIN_RENDUE } from './effets/marche';
 import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';

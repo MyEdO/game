@@ -1,7 +1,7 @@
 /** Le cavalier dirige l'Action de sa monture : l'attaque, à qui elle va, ce qu'elle coûte, et la Course. AA 67 l.13-15, l.29-38 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -10,7 +10,7 @@ import { setEngaged } from '../engine/engagement';
 import { stacks } from '../engine/pionsDEtat';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { spawnEnemy } from './monde/spawn';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';

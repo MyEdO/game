@@ -42,7 +42,6 @@ export {
   incompatibiliteDe,
   refusDeLaPrise,
   talentAcquisitions,
-  talentMaxById,
   interditALEspece,
   talentMaxReached,
   type PorteurDeTalents,

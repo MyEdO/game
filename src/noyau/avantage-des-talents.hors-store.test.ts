@@ -15,7 +15,7 @@ import { cibleDe, cibleDuJetDeCombat, cibleDuTest, jeterLeDe, type JetDeTest } f
 import { seuilDeReussite } from '../engine/probabilitesDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant, LigneDeSource, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { JEU_DE_TEST, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';

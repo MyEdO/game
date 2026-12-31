@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLesBlessures } from '../engine/characteristics';

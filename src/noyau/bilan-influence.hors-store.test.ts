@@ -1,6 +1,7 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -73,7 +74,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
     const faim = stepOfKind('faim');
     expect(faim).toBeTruthy();
     expect(faim!.participants!.map((r) => r.id)).toEqual(['A']); // UNE fenêtre Faim, une rangée par affamé
-    expect(resolveStake(faim!.stake!).text).toContain('Test de Résistance'); // enjeu verbatim surfacé (`stakes.json`)
+    expect(resolveStake(faim!.stake!, catalogueDuProcessus()).text).toContain('Test de Résistance'); // enjeu verbatim surfacé (`stakes.json`)
     const aNow = banc.getState().party.find((h) => h.id === 'A')!;
     expect(aNow.hunger!.tests).toBe(0); // DIFFÉRÉ, pas roulé en eager
     expect(aNow.hunger!.failures).toBe(0);

@@ -22,7 +22,7 @@ import { castTargetSightBlocked } from './combat/deplacement';
 import { firedAttackBlock } from './combat/environnement';
 import { previewAttack } from './combat/apercu';
 import { availableAttacks } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { buildScene } from './mapSpec';
 import { chooseEnemyAction } from './monde/ai';

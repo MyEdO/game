@@ -115,17 +115,14 @@ export const COUCHES = Object.freeze({
   noyau: {
     importe: ['engine', 'data', 'schemas', ...FEUILLES],
     survit: true,
-    outillage: { 'src/noyau/noeudsDeTest.testkit.ts': ['scripts/guards/lib/lister.mjs'] },
   },
   schemas: {
     dossier: 'src/data/schemas',
     importe: ['engine', ...FEUILLES],
     survit: true,
-    outillage: { 'src/data/schemas/source/corpusForge.testkit.ts': ['scripts/source/prose-source-plugin.mjs'] },
   },
   hote: {
     ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'],
-    outillage: { 'src/hote/partageSurDisque.testkit.ts': ['scripts/test/partage.mjs'] },
   },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   immersion: {
@@ -172,7 +169,6 @@ export const COUCHES = Object.freeze({
     affichages: ['pions', 'godot'],
     outillage: {
       'projets/jeu-de-role/construire.mjs': ['scripts/web/construire-une-page.mjs'],
-      'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'],
     },
   }),
   malepierre: ligneDeProjet('projets/malepierre', {
@@ -212,12 +208,6 @@ export const COUCHES = Object.freeze({
     dossier: 'src',
     importe: '*',
     survit: true,
-    outillage: {
-      'src/bancDesEcritures.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs', 'scripts/source/prose-source-plugin.mjs'],
-      'src/compendiumJoue.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs', 'scripts/source/prose-source-plugin.mjs'],
-      'src/ecrituresJouees.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs'],
-      'src/formulaireJoue.testkit.ts': ['scripts/guards/lib/editabiliteDesChamps.mjs'],
-    },
   },
 });
 

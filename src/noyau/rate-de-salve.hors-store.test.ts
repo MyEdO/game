@@ -12,7 +12,7 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { availableAttacks } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { buildScene } from './mapSpec';

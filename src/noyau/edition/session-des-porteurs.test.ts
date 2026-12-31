@@ -1,4 +1,7 @@
 /** La session d'édition, le geste `valeur` : un champ de la scène, d'une entité, d'un navire, d'une coque. */
+import { emptyStatblock } from '../../data/schemas/catalogue/valeursNeuves';
+import { apparencesAdmissiblesDObjet } from '../../data/schemas/catalogue/apparences';
+import { entreeDe, collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { emplacementsDuGroupe, personnagesDeScene } from '../monde/acteurDeScene';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
 import { describe, expect, it } from 'vitest';
@@ -28,8 +31,7 @@ import { choixDuChamp, formulaireDe, porteurDeLaSel } from '../porteursDuProjet'
 import { champsDeclares, champsDuRecord, choixDuNoeud, elementDuNoeud, recordDuNoeud } from '../codex/editFields';
 import { apparencesDObjetsSchema } from '../../data/schemas/grammaire/valeurs/objets';
 import { couleursSchema, slotSchema } from '../../data/schemas/grammaire/valeurs/apparence';
-import { apparences, apparencesAdmissiblesDObjet, findTrappingById } from '../../data/apparencesObjets';
-import { emptyStatblock } from '../../data/valeursNeuves';
+import { apparences, findTrappingById } from '../../data/apparencesObjets';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDeLaValeur } from './tirages';
@@ -39,7 +41,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { rectangleDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { massFootprintCells } from '../monde/buildings';
 import { navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
-import { creatures, findCreatureById, MERCHANT_ARCHETYPES, siegeEngines, talents, traits, TAVERN_GAMES } from '../../data';
+import { creatures, MERCHANT_ARCHETYPES, talents, traits, TAVERN_GAMES } from '../../data';
 import type { Segment } from './formulaire';
 import { gesteDuFormulaire } from '../../hote/editeur/gestes';
 import { inspecteurDeLaSession } from '../../hote/editeur/scene';
@@ -199,7 +201,7 @@ describe('le retrait d’un champ que son objet exige (#3606)', () => {
     const pose = [{ geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: 'l-ombre-du-fleuve' } }, { geste: 'appui', point: point(1, 1) }, { geste: 'relache', point: point(1, 1) }] satisfies GesteDEdition[];
     const posee = pose.reduce<SessionDEdition>(editer, ouverteSur(emptyScene('retrait', 6, 6)));
     const id = posee.sel?.type === 'entity' ? posee.sel.id : '';
-    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, id, sourceDeLaGraine) });
+    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(entreeDe('creatures', 'l-ombre-du-fleuve', catalogueDuProcessus())!, id, sourceDeLaGraine) });
     expect(sceneEditee(s).entities.find((e) => e.id === id)?.statblock, 'le profil copié').toBeDefined();
     const g = retrait('entite', id, ['statblock', 'label']);
     expect(refusDeLaValeur(s, g)).toBe('requis');
@@ -264,11 +266,11 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const enrole = jouer(pose, { geste: 'membre', patch: { rencontre: null, enrole: true } }, valeur(id, ['appearance'], {}), valeur(id, ['appearance', 'apparencesObjets'], {}));
     const cles = choixDuChamp('entite', ent, ['appearance', 'apparencesObjets'], cadreDeLaSession(enrole))!;
     expect(cles.map((c) => c.valeur)).toEqual(['arme-simple']);
-    const autres = apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }).filter((a) => a.id !== findTrappingById('arme-simple')!.shape!.id);
+    const autres = apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }, findTrappingById, catalogueDuProcessus()).filter((a) => a.id !== findTrappingById('arme-simple')!.shape!.id);
     expect(choixDuChamp('entite', ent, ['appearance', 'apparencesObjets', 'arme-simple'], cadreDeLaSession(enrole))!.map((c) => c.valeur)).toEqual(autres.map((a) => ({ id: a.id })));
     const choisie = jouer(enrole, valeur(id, ['appearance', 'apparencesObjets', 'arme-simple'], { id: autres[0].id }), valeur(id, ['appearance', 'apparencesObjets', 'arme-simple', 'id'], autres[1].id));
     expect(entiteDeLaSelection(sceneEditee(choisie), choisie.sel)?.appearance).toEqual({ apparencesObjets: { 'arme-simple': { id: autres[1].id } } });
-    const etrangere = apparences.find((a) => !apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }).some((b) => b.id === a.id))!;
+    const etrangere = apparences.find((a) => !apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' }, findTrappingById, catalogueDuProcessus()).some((b) => b.id === a.id))!;
     expect(refusDeLaValeur(choisie, valeur(id, ['appearance', 'apparencesObjets', 'arme-simple'], { id: etrangere.id })), 'une apparence que l’objet n’admet pas').toBe('horsSorte');
     expect(refusDeLaValeur(choisie, valeur(id, ['appearance', 'apparencesObjets', 'arme-simple'], valeurNeuveDe(recordDuNoeud(apparencesDObjetsSchema)!.valeur))), 'la valeur neuve hors des choix').toBe('horsSorte');
     expect(refusDeLaValeur(enrole, valeur(id, ['appearance', 'apparencesObjets', 'dague'], { id: autres[0].id })), 'un objet hors de ses armes').toBe('nonOffert');
@@ -378,8 +380,8 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const ombre = poser('l-ombre-du-fleuve', 1);
     const id = idDe(ombre);
     const ent = entiteDeLaSelection(sceneEditee(ombre), ombre.sel)!;
-    const creature = findCreatureById('l-ombre-du-fleuve')!;
-    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label), statblockDeLaCreature(creature, id, sourceDeLaGraine)]);
+    const creature = entreeDe('creatures', 'l-ombre-du-fleuve', catalogueDuProcessus())!;
+    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label, catalogueDuProcessus()), statblockDeLaCreature(creature, id, sourceDeLaGraine)]);
     const copie = jouer(ombre, valeur(id, ['statblock'], statblockDeLaCreature(creature, id, sourceDeLaGraine)), valeur(id, ['statblock', 'char', 'force'], 42), valeur(id, ['statblock', 'talents'], [{ id: 'affable' }]));
     expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.statblock).toEqual({ ...statblockDeLaCreature(creature, id, sourceDeLaGraine), char: { ...statblockDeLaCreature(creature, id, sourceDeLaGraine).char, force: 42 }, talents: [{ id: 'affable' }] });
     const talent = formulaireDe('entite', entiteDeLaSelection(sceneEditee(copie), copie.sel)!, cadre()).find((f) => f.key === 'statblock')!;
@@ -418,7 +420,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const champs = formulaireDe('entite', pnj, cadre(narratif)).map((f) => f.key);
     expect([champs.includes('statblock'), champs.includes('presetId')]).toEqual([false, false]);
     const s = ouverteSur({ ...emptyScene('m1b', 4, 4), entities: [pnj] }, false, narratif);
-    expect([refusDeLaValeur(s, valeur('p', ['statblock'], emptyStatblock()))]).toEqual(['nonOffert']);
+    expect([refusDeLaValeur(s, valeur('p', ['statblock'], emptyStatblock(undefined, catalogueDuProcessus())))]).toEqual(['nonOffert']);
     const habille = jouer(s, valeur('p', ['appearance'], {}));
     expect([refusDeLaValeur(habille, valeur('p', ['appearance', 'tenue'], 'nu')), refusDeLaValeur(habille, valeur('p', ['appearance', 'sex'], 'F'))]).toEqual(['nonOffert', null]);
   });
@@ -429,11 +431,11 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const avecTrait = jouer(griffon, valeur(id, ['combat'], {}), valeur(id, ['combat', 'optionals'], [{ id: 'rapide' }]));
     const ent = entiteDeLaSelection(sceneEditee(avecTrait), avecTrait.sel)!;
     const offerts = choixDuChamp('entite', ent, ['combat', 'optionals', 0, 'id'], cadre())!.map((o) => o.valeur);
-    const facultatifs = findCreatureById('griffon-zoo-imperial')!.optionals.flatMap((o) => ('id' in o && offerts.includes(o.id) ? [o.id] : []));
+    const facultatifs = entreeDe('creatures', 'griffon-zoo-imperial', catalogueDuProcessus())!.optionals.flatMap((o) => ('id' in o && offerts.includes(o.id) ? [o.id] : []));
     const standard = traits.filter((t) => t.standard && !facultatifs.includes(t.id)).map((t) => t.id);
     expect(offerts).toHaveLength(traits.length);
     expect(offerts.slice(0, facultatifs.length + standard.length)).toEqual([...facultatifs, ...standard]);
-    const note = findCreatureById('griffon-zoo-imperial')!.optionals.find((o) => 'note' in o && o.note === 'swap');
+    const note = entreeDe('creatures', 'griffon-zoo-imperial', catalogueDuProcessus())!.optionals.find((o) => 'note' in o && o.note === 'swap');
     const variantes = choixDuChamp('entite', ent, ['combat', 'optionals', 0], cadre())!;
     expect(variantes.map((v) => v.valeur)).toEqual([{ id: 'rapide' }, note]);
     const posee = jouer(avecTrait, valeur(id, ['combat', 'optionals', 0], note));
@@ -638,7 +640,7 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
   const coque = (s: SessionDEdition) => entiteDeLaSelection(sceneEditee(s), s.sel)!;
   const valeur = (chemin: Segment[], v: unknown): Extract<GesteDEdition, { geste: 'valeur' }> => ({ geste: 'valeur', porteur: { sorte: 'entite', id: coque(cogue).id }, chemin, valeur: v });
   const choix = (s: SessionDEdition, chemin: Segment[]) => choixDuChamp('entite', coque(s), chemin, cadreDeLaSession(s))?.map((c) => c.valeur);
-  const engins = siegeEngines().map((e) => e.id);
+  const engins = collectionDuCatalogue('siegeEngines', catalogueDuProcessus()).map((e) => e.id);
 
   it('une coque offre ses postes, et son altitude quand elle vole ou en porte une', () => {
     const offerts = (s: SessionDEdition) => formulaireDe('entite', coque(s), cadreDeLaSession(s)).map((f) => f.key).filter((k) => k === 'postes' || k === 'altitude').sort();

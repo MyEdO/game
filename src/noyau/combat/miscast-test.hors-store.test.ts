@@ -10,7 +10,7 @@ import { hasCondition } from '../../engine/conditions';
 import { applyOps } from '../../engine/ops';
 import { nomDe } from '../../engine/nom';
 
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { jetDe } from '../../engine/journal.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';

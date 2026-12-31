@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { oupsTable } from '../data/schemas/catalogue/oups';
 import { describe, it, expect } from 'vitest';
 import { RANGEES_DE_REGLE, TESTS_DE_REGLE, type RegleChiffree, type RegleATest } from './ruleRefs';
 import { rangeesEnVigueur, testDeRegle, type RangeeEnVigueur } from './reglesChiffrees';
@@ -5,7 +7,7 @@ import { composer, entreeDe, type Catalogue, type EntreeDuDataset } from '../dat
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Difficulty, SensDuJeton } from './types';
 import { findTraitById, findQualityById, findTalentById, findSpellById } from '../data';
-import { oupsTable } from '../data/oups';
+
 
 /**
  * Les valeurs chiffrées LUES en donnée, confrontées au LIVRE (#1173), sous chaque cœur (#1816) : chaque rangée en
@@ -469,6 +471,6 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(opDe(findSpellById('n-ecoutez-point-la-sorciere'), 'castWard')?.mod).toBe(-20);
   });
   it('Oups ! 41-60 : −10 à l’Action du prochain Round (LDB 14 l.26)', () => {
-    expect(oupsTable().find((e) => e.kind === 'actionPenalty')).toMatchObject({ min: 41, max: 60, mod: -10 });
+    expect(oupsTable(catalogueDuProcessus()).find((e) => e.kind === 'actionPenalty')).toMatchObject({ min: 41, max: 60, mod: -10 });
   });
 });

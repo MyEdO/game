@@ -2,6 +2,7 @@
  * L'intrigue qu'un paquet offre à ses lieux (Effet `intriguer`, `prendreLOffre`), menée par le joueur : l'amorce, les actes,
  * leur tactique et leurs dés. HEPG 51 ; HEPG 52 l.11-15 ; MyEdO/game#7489
  */
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
@@ -10,7 +11,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { campagneDuJeu, type BuiltinCampaign } from './campagneLivree';
+import { type BuiltinCampaign } from './campagneLivree';
 import { poserLaCampagne } from './campagne.testkit';
 import { draineCascade, draineEtapes, parLaVoie, poseSansEffet } from './cascade.testkit';
 import { relireLesConditionsDEtat } from './effets/effets';

@@ -46,7 +46,6 @@ import { recevoirLesObjets } from './items/reception';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDeMartyr, faitDePrivation, type Applique } from './faits';
 
-export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
 /** Ids du Test que le RAW nomme pour la Faim comme pour la Soif : `LDB 18 l.336/338/340`. Les DIRE
  *  au lieu de ne transmettre qu'un nombre laisse le monteur de ligne décomposer `resVal` en Niveau

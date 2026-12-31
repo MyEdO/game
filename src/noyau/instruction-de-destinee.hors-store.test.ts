@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { findEffectTableById } from '../data/effectTables';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { fortuneMax } from '../engine/talentEffects';
@@ -9,7 +9,7 @@ import { createHero } from '../engine/character';
 import { aubeApresNuits, dayIndex, joursParSemaine } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { runCascadeImmediate, toutResoudre } from './piloteDeCascade';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
@@ -280,7 +280,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     });
     const allie = combattantDeTest({ id: 'a', camp: 'groupe' });
     const { getState, setState } = ouvrirLeBanc({ desFixes: true, etat: { party: [victime, allie] } });
-    const table = findEffectTableById('tableau-des-destinees-5e');
+    const table = findEffectTableById('tableau-des-destinees-5e', catalogueDuProcessus());
     const rangee = table?.entries.find((r) => r.id === 'destinee-5e-01');
     if (!table || !rangee?.desc) throw new Error('prophétie de la première rangée absente');
     applyEffects(getState, setState, [{

@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { seedBattleRng, battleRng } from './battleRng';
 import { isFrenzied } from '../engine/psychology';
 import { hasCondition } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;

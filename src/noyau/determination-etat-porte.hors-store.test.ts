@@ -16,7 +16,7 @@ import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';

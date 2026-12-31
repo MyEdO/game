@@ -16,7 +16,7 @@ import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilie
 import type { Possession } from '../engine/possession';
 import { aidantsEligibles, assiste, soutienDe, type TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { categoryByKey } from './codex/registry';
 import { adjacentAuMeneur } from './effets/environnement';

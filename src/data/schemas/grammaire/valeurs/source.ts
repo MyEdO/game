@@ -68,7 +68,7 @@ export const secondarySourceRefSchema = nommerChamps(z.strictObject({
   quote: z.string().optional(),
 }).check(folioSelonLeLivre), { ...metaDesChamps(sourceRefSchema, { exigees: true }), quote: { label: 'citation' } });
 /** Vue TS de `secondarySourceRefSchema` — porté par le champ `alsoIn?: SecondaryRef[]` de toute
- *  entrée multi-emplacement. Accesseurs `allLocations`/`sourceBooks` (`src/data/index.ts`). */
+ *  entrée multi-emplacement. */
 export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;
 
 /**

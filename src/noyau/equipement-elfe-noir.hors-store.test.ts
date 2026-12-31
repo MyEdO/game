@@ -18,7 +18,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyTriggeredEffects } from './declenchement';
 
 const CINQ = catalogueDuJeu5e();

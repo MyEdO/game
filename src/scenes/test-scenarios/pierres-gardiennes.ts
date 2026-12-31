@@ -18,7 +18,7 @@ const construireScene = (cat: Catalogue): Scene => ({
     size: [14, 9],
     heroStart: [3, 4],
     startMessage: { texte:
-      `Fiche de Morwen, onglet « ${t('sheet.tab.magie')} » : « Créer une propriété de pierre gardienne », « Graver une pierre d’ogham » ou « Corrompre une pierre gardienne ». ` +
+      `Fiche de Morwen, onglet « ${t('ecran.statbloc.sorts')} » : « Créer une propriété de pierre gardienne », « Graver une pierre d’ogham » ou « Corrompre une pierre gardienne ». ` +
       'Parlez ensuite à Albrecht pour attendre une semaine : la magie de la pierre corrompue croupit. L’idole de Gork, au nord-est, dort encore.' },
     entities: [
       { id: 'pierre', kind: 'prop', decor: { id: 'menhir' }, label: 'Pierre gardienne', pos: { x: 6, y: 4 } },

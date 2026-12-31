@@ -24,7 +24,7 @@ import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testki
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { refusDeLaManoeuvre } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { buildScene, type MapSpec } from './mapSpec';
 import type { SceneEntity } from './monde/scene';

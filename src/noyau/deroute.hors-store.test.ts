@@ -23,7 +23,7 @@ import {
 import { imposerLesD100 } from './battleRng.testkit';
 import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { campOf } from '../engine/relations';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

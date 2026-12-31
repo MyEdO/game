@@ -1,9 +1,14 @@
+import { tableStepIds } from './tableDEtape.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { stripBookMarker } from '../data/schemas/catalogue/bookMarker';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { makeRNG } from '../engine/dice';
 import { startCascade } from './cascade';
-import { rollTableStep, tableStepDef, tableStepIds, tableSpec, type TableStepDef } from './tableDEtape';
+import { rollTableStep, tableStepDef, tableSpec, type TableStepDef } from './tableDEtape';
 import { runCascadeImmediate } from './piloteDeCascade';
 import { stepReady } from './jetDeLEtape';
 import { tableStepNaturalRange, naturalRollForTableRow } from './naturelsDeTable';
@@ -11,13 +16,12 @@ import { stepInteraction } from './interactionDEtape';
 import { spyApplier } from './cascade.testkit';
 import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
-import { stripBookMarker, hasBookMarker } from '../data/bookMarker';
-import { combatStakeRef, resolveStake } from '../data';
+import { combatStakeRef } from '../data';
 import { findTableEntry, deDeLaTableTiree } from '../engine/tables';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { entreeDeNarration } from '../engine/journal';
 import { intentAllowedFor } from './netOwnership';
-import { setDataset, datasetArray } from '../data/overrides';
+import { setDataset } from '../data/overrides';
 import type { CascadeStep, CascadeTableDecl } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -153,20 +157,20 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
     // Couvre TOUTES les tables déclarées (les modules de domaine sont chargés par le noyau).
     const fautifs = tableStepIds()
       .map((id) => [id, tableStepDef(id)!] as const)
-      .filter(([, def]) => def.label !== stripBookMarker(def.label))
-      .map(([id, def]) => `${id} : « ${def.label} » → « ${stripBookMarker(def.label)} »`);
+      .filter(([, def]) => def.label !== stripBookMarker(def.label, catalogueDuProcessus()))
+      .map(([id, def]) => `${id} : « ${def.label} » → « ${stripBookMarker(def.label, catalogueDuProcessus())} »`);
     expect(fautifs, `Référence de livre dans un libellé de table rendu au joueur :\n${fautifs.join('\n')}`).toEqual([]);
   });
 
   it('la projection de la garde reconnaît les sigles NON tokenisables et épargne les sigles-décor', () => {
     // Trou d'un critère par tokens (`split`) : un sigle à ESPACE n'en est jamais un seul.
     for (const l of ['Table — Nains (ADE I)', 'Table — Ogres (ADE II)']) {
-      expect(hasBookMarker(l), `provenance NON détectée : « ${l} »`).toBe(true);
+      expect(stripBookMarker(l, catalogueDuProcessus()), `provenance NON détectée : « ${l} »`).not.toBe(l);
     }
     // Faux positifs d'un critère par tokens : « Lustria »/« Salzenmund » SONT des `abbr` de `books.json`,
     // et aussi des noms du décor — en clair dans un libellé, ce n'est pas une référence de livre.
     for (const l of ['Rencontres de Lustria', 'Ruelles de Salzenmund']) {
-      expect(hasBookMarker(l), `faux positif : « ${l} »`).toBe(false);
+      expect(stripBookMarker(l, catalogueDuProcessus()), `faux positif : « ${l} »`).toBe(l);
     }
   });
 
@@ -174,7 +178,7 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
     // Le registre SUIT la donnée (#1692) : une table retirée de la donnée rend irrésoluble toute
     // cascade persistée qui la tirait — refus nommé sur l'id, jamais un repli sur une autre table,
     // aucune migration de sauvegarde (`.claude/memory/user-arbitrage-saves-reset-pas-migration.md`).
-    const livrees = [...datasetArray('mutationTables')];
+    const livrees = [...collectionDuCatalogue('mutationTables', catalogueDuProcessus())];
     const retiree = livrees[0];
     expect(tableStepDef(retiree.id), 'la table doit exister AVANT le retrait').toBeDefined();
     startCascade(banc.getState, banc.setState, {
@@ -371,7 +375,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
     stake: combatStakeRef('structure-critique'),
   });
 
-  const ruleOf = (st: CascadeStep) => resolveStake(st.stake!).rule;
+  const ruleOf = (st: CascadeStep) => resolveStake(st.stake!, catalogueDuProcessus()).rule;
 
   it('AVANT le dé, l’enjeu reste au `kind` (aucune ligne n’a encore été jouée)', () => {
     const st = structureStep('s0');

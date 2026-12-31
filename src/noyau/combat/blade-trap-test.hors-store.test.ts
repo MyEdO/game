@@ -1,6 +1,5 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { parseQualityInstance } from '../../data/refFormatLivre';
 import { isUnarmed } from '../../engine/items/arme';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { proposerLePiegeALame } from './defense';
@@ -12,7 +11,7 @@ import { resolveOpposed } from '../../engine/testOppose';
 import { jete } from '../../engine/tests.testkit';
 import { skillBaseValue } from '../../engine/skills';
 
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { PendingBladeTrap } from '../pendings/incident';
 import type { Combatant, Weapon } from '../../engine/types';
 import { setCadence } from '../../engine/cadence';
@@ -37,7 +36,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 /** Les issues des faits d'objet de l'issue du Piège-lame. */
 const issues = (outcome: readonly RecapLine[]) =>
   faitsDe(outcome.map((l) => l.entree)).flatMap((f) => (f.genre === 'objet' ? [f.issue] : []));
-const bladedWeapon = (uid: string, qualities: string[] = []): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: qualities.map((s) => parseQualityInstance(s)!), uid });
+const bladedWeapon = (uid: string, qualities: string[] = []): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: qualities.map((id) => ({ id })), uid });
 
 describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, désarme/bris procédural)', () => {
   function setup() {

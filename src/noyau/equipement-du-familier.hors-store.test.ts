@@ -25,7 +25,7 @@ import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { composerLeJeu } from '../hote/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { applyLeafOps } from './effets/ops';

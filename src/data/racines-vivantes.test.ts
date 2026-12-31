@@ -1,25 +1,23 @@
 /**
- * RACINES VIVANTES ET CLÉS DE DATASET (#1463) — trois gardes par IDENTITÉ ou par ÉGALITÉ, jamais par
+ * RACINES VIVANTES ET CLÉS DE DATASET (#1463) — trois gardes par ÉGALITÉ, jamais par
  * une table recopiée :
- *  - chaque clé de `CLES_DE_DATASET` a pour binding de la couche donnée (`datasetArray`,
- *    `datasetObject`) la MÊME instance que `collectionDuDataset`, lue sur `RACINES_VIVANTES` ;
+ *  - ce que `setDataset` écrit à une clé se lit au catalogue du processus, sous la même clé ;
  *  - chaque espace de l'INDEX DES IDS se lit sous le catalogue du processus, par le même calcul (`lectureDeLEspace`),
  *    à la même liste dans le même ordre ;
  *  - chaque suite de `niche.categories` mène à une collection marquée du JSON disque.
  */
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { collectionDuDataset, datasetArray, datasetObject, DATASET_KEYS, OBJECT_DATASET_KEYS, type DatasetKey, type ObjectDatasetKey } from './overrides';
+import { DATASET_KEYS, OBJECT_DATASET_KEYS, setDataset } from './overrides';
 import { CLES_DE_DATASET } from './schemas/_cles-de-dataset.generated';
-import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE } from './schemas/exposition-derivee';
+import { DATASET_FICHIER_DERIVE } from './schemas/exposition-derivee';
 import { IDS_PAR_ESPACE } from './_ids.generated';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { idsDeLEspaceSous } from './schemas/catalogue/ids';
 import { collectionALaCle } from './schemas/grammaire/collection-cle';
-
-const OBJETS: ReadonlySet<string> = new Set(OBJECT_DATASET_KEYS);
 
 describe('CLÉS DE DATASET — le binding de la couche donnée EST la collection de la racine vivante', () => {
   it('le domaine généré égale les clés du seam', () => {
@@ -28,16 +26,15 @@ describe('CLÉS DE DATASET — le binding de la couche donnée EST la collection
     expect([...DATASET_KEYS, ...OBJECT_DATASET_KEYS].sort()).toEqual([...CLES_DE_DATASET].sort());
   });
 
-  it('pour chaque clé, `datasetArray`/`datasetObject` === `collectionDuDataset`, par cas de route', () => {
-    const parCas = { racine: 0, niche: 0, objet: 0 };
-    const fautes = CLES_DE_DATASET.flatMap((cle) => {
-      const suite = DATASET_SUITE_DERIVE[cle];
-      parCas[suite === undefined ? 'objet' : suite === '' ? 'racine' : 'niche']++;
-      const binding = OBJETS.has(cle) ? datasetObject(cle as ObjectDatasetKey) : datasetArray(cle as DatasetKey);
-      return binding === collectionDuDataset(cle) ? [] : [`${cle} (${DATASET_FICHIER_DERIVE[cle]}${suite ? `#${suite}` : ''})`];
+  it('ce que `setDataset` écrit à une clé se lit à la même clé du catalogue du processus', () => {
+    const sourdes = DATASET_KEYS.filter((cle) => {
+      const livre = collectionDuCatalogue(cle, catalogueDuProcessus()).slice();
+      setDataset(cle, [] as never);
+      const vide = collectionDuCatalogue(cle, catalogueDuProcessus()).length === 0;
+      setDataset(cle, livre as never);
+      return !vide || livre.length === 0;
     });
-    expect(fautes).toEqual([]);
-    for (const [cas, n] of Object.entries(parCas)) expect(n, `aucune clé ne passe par la route « ${cas} »`).toBeGreaterThan(0);
+    expect(sourdes).toEqual([]);
   });
 });
 

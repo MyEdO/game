@@ -7,12 +7,13 @@
  * couvre ses flancs des assises de sa pierre et son dessus de son dallage, garde la maçonnerie au-dessus d'un passage
  * et assombrit sans transparence ce qui se dresse hors de la zone jouable.
  */
+import { METRES_PER_LEVEL } from '../../src/noyau/monde/relief';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { cleDeLaCase } from '../../src/hote/figurinesEnVue';
 import { terrainDeLaScene } from '../../src/hote/projection';
 import { type AppareilEnVue, type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
-import { capsSolid, DECK_THICKNESS_M, emptyScene, METRES_PER_LEVEL, type Scene } from '../../src/noyau';
+import { capsSolid, DECK_THICKNESS_M, emptyScene, type Scene } from '../../src/noyau';
 import { canonEdge } from '../../src/noyau/monde/scene';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';

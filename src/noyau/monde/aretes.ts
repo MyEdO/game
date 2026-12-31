@@ -10,8 +10,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isDoorEdgeStructure } from '../../engine/structures';
 import type { EntreeVivante } from '../../data/schemas/datasets';
-import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
-import { apparenceDArete, edgeKey, facadeEdges } from './facades';
+import { apparenceDArete, edgeKey } from './facades';
 import { walkNeighbors, type Pt } from './path';
 import { inMapBounds } from './zones';
 import { hauteurDeLOeil } from './iso';
@@ -19,16 +18,11 @@ import { METRES_PER_LEVEL, EYE_H } from './relief';
 import {
   croiseeOuverte,
   casesDeFace,
-  edgeOf,
   heightAt,
+  tileAt,
   solPraticable,
   porteAuteur,
   porteEnJeu,
-  rectJouable,
-  tileAt,
-  PREFIXE_STRUCTURE_ABATTUE,
-  PREFIXE_TUILE_EFFONDREE,
-  signatureDesFlags,
   estUneEchelle,
   wallEnds,
   wallIsOpen,
@@ -36,23 +30,15 @@ import {
   type WallSeg,
 } from './scene';
 import { escaladeDuPas, metresDEscalade, piedDEscalade, piedDeLArete } from './escalade';
-import { sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent, terrainDeCoque } from './terrain';
 import { memoByRefDeps } from './sceneMemo';
-import { hash32, hash32AuMillieme } from '../../lib/hash';
+import { hash32 } from '../../lib/hash';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
-import { memoParIdentite } from '../../lib/memoParIdentite';
-import { parUnitesDeCode } from '../../lib/ordre.mjs';
 import { spaceCellKey } from './volume/architectureVisibility';
-import type { Rot } from '../../geometry/iso';
-import { cutawayOverhead, frontFacadeCutaway, type ClearedSpace, type FacadePanel } from './volume/architectureVisibility';
 import { cotesDeMarchesDeLaScene } from './cotesDeMarches';
 import { piecesDeToitDeLaScene } from './piecesDeToit';
-import { NEIGHBOURS } from './volume/floors';
 import { clearedSpace } from './volume/abris';
-import { blocDeLaCase, empreinteDesDecors, octetsDuRetrait, retraitDuMonde, toitsLeves, toutesLesNappes, type RetraitDuMonde } from './volume/volume';
-import { meteoDuRegard } from './meteo';
-import type { MeteoDuLieu } from '../meteoDuLieu';
+import { blocDeLaCase } from './volume/volume';
 import { aretesHorsDesNavires, provenanceDesNavires } from '../planDeNavire';
 import { outwardSide } from './volume/ornements';
 import { DIR8_DELTA } from '../../geometry/dir8';
@@ -95,13 +81,6 @@ export interface AreteDessinee {
   escaladee?: true;
   surLaMasse?: { readonly emplacements: readonly Slot[]; readonly aLaHauteurDuModele: boolean };
 }
-
-/** Une arête que le groupe dégage : sa clé (`edgeKey`) et les crans de caméra (`Rot`, `Dims.rot`) sous lesquels elle
- *  tombe : tous si l'une des cases qu'elle sépare est au-dessus de la tête d'un allié (`cutawayOverhead`), sinon ceux
- *  où elle se dresse entre la caméra et l'espace dégagé qu'elle borde (`frontFacadeCutaway`). */
-export interface AreteDegagee { cle: string; abattueSous: Rot[] }
-
-const CRANS: readonly Rot[] = [0, 1, 2, 3];
 
 const apparenceDe = (id: string, cat: Catalogue): Apparence | undefined =>
   entreeDeLaCollection(cat['structureAppearance.json'] ?? [], id, cat);
@@ -346,52 +325,6 @@ export function murDeLApparence(id: string, cat: Catalogue = catalogueDuProcessu
   return svg ? { svg, palette: paletteDeLApparence(apparence, apparence, cat) } : null;
 }
 
-/** Les arêtes dessinées de la couche `z` de `scene`, hors des ponts de ses navires, que leur modèle montre
- *  (`aretesHorsDesNavires`). */
-export function aretesDeLaCouche(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] {
-  return aretesHorsDesNavires(scene, cat).filter((seg) => (seg.z ?? 0) === z).map((seg) => areteDessinee(scene, seg, cat));
-}
-
-/** Ce qui se dresse sur une arête de `scene` (une arête dessinée, un côté de marches) : sa clé et le panneau de son
- *  arête (`FacadePanel`, celui de sa façade authorée pour une arête dessinée). */
-interface SurUneArete { cle: string; panneau: FacadePanel }
-
-/** Les arêtes dessinées `dessinees` et les côtés de marches de `scene` (`cotesDeMarchesDeLaScene`), sur leur arête. */
-function surLesAretes(scene: Scene, dessinees: readonly WallSeg[], cat: Catalogue): SurUneArete[] {
-  const facades = facadeEdges(scene);
-  return [
-    ...dessinees.map((seg) => { const cle = edgeKey(seg); return { cle, panneau: { ...seg, roomZoneIds: facades.get(cle)?.roomZoneIds } }; }),
-    ...cotesDeMarchesDeLaScene(scene, cat).map(({ cle, case: c, cote }) => {
-      const [dx, dy] = NEIGHBOURS[cote];
-      return { cle, panneau: { ...edgeOf(c.x, c.y, c.x + dx, c.y + dy)!, z: c.z } };
-    }),
-  ];
-}
-
-/** Ce qui se dresse sur les arêtes de `scene` (`surLesAretes`) que l'espace dégagé `cleared` (`clearedSpace`, la loi
- *  de `architectureVisibility`) abat : au-dessus de la tête d'un allié, et sur le bord de l'espace où il se tient. */
-function aretesDegagees(scene: Scene, dessinees: readonly WallSeg[], cleared: ClearedSpace, cat: Catalogue): AreteDegagee[] {
-  const { w, h } = scene.dimensions;
-  return surLesAretes(scene, dessinees, cat).flatMap(({ cle, panneau }): AreteDegagee[] => {
-    const abattueSous = casesDeFace(panneau, 'les-deux').some((c) => cutawayOverhead({ ...c, z: panneau.z }, cleared))
-      ? [...CRANS]
-      : CRANS.filter((rot) => frontFacadeCutaway(panneau, cleared, { w, h, rot }));
-    return abattueSous.length ? [{ cle, abattueSous }] : [];
-  });
-}
-
-/** Le regard qu'un hôte porte sur le plateau (#3476) : à la verticale, comme sur un plateau de jeu (`plateau`) ; de
- *  biais, à la suite du groupe (`tactique`) ; aux yeux du meneur (`immersion`). `REGARDS` les range dans l'ordre où
- *  l'hôte les fait défiler. */
-export type Regard = 'plateau' | 'tactique' | 'immersion';
-export const REGARDS: readonly Regard[] = ['tactique', 'plateau', 'immersion'];
-
-/** Le regard que le jeu tient pour le regard `voulu` : l'immersion, qui marche avec le groupe en exploration, cède
- *  à la tactique le temps d'un combat. PUR. */
-export function regardDuJeu(voulu: Regard, enCombat: boolean): Regard {
-  return voulu === 'immersion' && enCombat ? 'tactique' : voulu;
-}
-
 /** Le sol (m) de la case d'un allié (`heightAt`). */
 const piedDe = (scene: Scene, a: Pt): number => heightAt(scene, a.x, a.y, a.z ?? 0);
 
@@ -410,7 +343,7 @@ function couvrantsDeLaCouche(scene: Scene, couche: number, cat: Catalogue): Read
       .map(({ x, y }) => spaceCellKey(x, y, z))))).get(couche)!;
 }
 
-/** La couche la plus haute où se tient un allié de `allies` : celle que le regard `plateau` montre, rien au-dessus.
+/** La couche la plus haute où se tient un allié de `allies`.
  *  Un allié dont un voisin de marche (`walkNeighbors`) est d'une couche plus haute, à un sol qui ne dépasse pas le sien
  *  (le haut d'une échelle de trappe, au niveau du pont du dessus), se tient à la couche de ce voisin. Un allié debout
  *  sur une case qui couvre une couche plus haute (`couvrantsDeLaCouche`, la hune au-dessus de la passerelle) se tient
@@ -419,27 +352,16 @@ const coucheDuGroupe = (scene: Scene, allies: readonly Pt[], cat: Catalogue): nu
   ...walkNeighbors(scene, a, cat).filter((n) => (n.z ?? 0) > (a.z ?? 0) && piedDe(scene, n) <= piedDe(scene, a)).map((n) => n.z ?? 0),
   ...scene.layers.map(({ z }) => z).filter((z) => couvrantsDeLaCouche(scene, z, cat).has(spaceCellKey(a.x, a.y, a.z ?? 0))))));
 
-/** Ce qu'un regard retire du volume du monde : les couches au-dessus de `activeZ`, les cases du `couvercle` (clés
- *  `x,y,z`) ; et, par id de navire, la hauteur (m) de sa coupe. */
-interface RetraitDuRegard {
-  activeZ?: number;
-  couvercle: ReadonlySet<string>;
-  coupes: Record<string, number>;
-}
-
-/** Ce que le regard `regard` retire du volume du monde pour le groupe posé sur `groupe` : au plateau, les couches
- *  au-dessus de la sienne (`activeZ`) et ce qui la couvre (`couvrantsDeLaCouche`) au-dessus de son pied le plus haut ;
- *  en tactique, le couvercle au-dessus de la tête de chaque pion, du groupe et des `autres` pions que l'hôte pose : le
- *  sien (`clearedSpace`, `overheadCellsByAlly`) et les cases des ponts de chaque navire qui a une case de pont à sa
+/** Les cases (clés `x,y,z`, `spaceCellKey`) qu'un regard de biais retire au-dessus du groupe posé sur `groupe` : celles que couvre
+ *  chaque pion, du groupe et des `autres` que l'hôte pose, au-dessus de sa tête, les siennes (`clearedSpace`, `overheadCellsByAlly`) et les cases des ponts de chaque navire qui a une case de pont à sa
  *  verticale, aux couches au-dessus de la sienne, dont le sol dépasse son pied, et, pour un pion hors du groupe, aussi
- *  le pied le plus haut du groupe ; moins les cases où se tient un pion ; en immersion, rien. Un navire dont il ôte des
- *  cases de ses ponts (`provenanceDesNavires`) est coupé au plus bas de leurs sols (`coupes`, en mètres) : son modèle ne
+ *  le pied le plus haut du groupe ; moins les cases où se tient un pion. Un navire dont il ôte des
+ *  cases de ses ponts (`provenanceDesNavires`) est coupé au plus bas de leurs sols : son modèle ne
  *  montre rien de cette hauteur et au-dessus, et le volume rien des cases de ses ponts aux couches au-dessus du groupe
  *  dont le sol y est. Un hôte qui montre le navire par son modèle, coupé à une seule hauteur, montre au-dessus du vide
  *  le pion du groupe qui se tient sur un pont au-dessus d'un autre : la coupe sert le pion abrité. MyEdO/game#6953 */
-function retraitDuRegard(scene: Scene, groupe: readonly Pt[], regard: Regard, cat: Catalogue, autres: readonly Pt[] = []): RetraitDuRegard {
+export function couvercleDuGroupe(scene: Scene, groupe: readonly Pt[], cat: Catalogue = catalogueDuProcessus(), autres: readonly Pt[] = []): ReadonlySet<string> {
   const couche = coucheDuGroupe(scene, groupe, cat);
-  const activeZ = regard === 'plateau' ? couche : undefined;
   const piedDuGroupe = Math.max(-Infinity, ...groupe.map((a) => piedDe(scene, a)));
   const sol = (cle: string): number => { const [x, y, z] = cle.split(',').map(Number); return heightAt(scene, x, y, z); };
   const ponts = [...provenanceDesNavires(scene, cat).cases].map(([cle, navire]) => {
@@ -455,58 +377,12 @@ function retraitDuRegard(scene: Scene, groupe: readonly Pt[], regard: Regard, ca
     return [...[...dessus.get(spaceCellKey(a.x, a.y, a.z ?? 0)) ?? []].filter((cle) => sol(cle) > seuil),
       ...surPion.filter(({ navire }) => couvrants.has(navire)).map(({ cle }) => cle)];
   };
-  const couvercle = regard === 'tactique'
-    ? new Set(pions.flatMap(couvercleDuPion(clearedSpace(scene, pions, cat).overheadCellsByAlly)).filter((cle) => !occupees.has(cle)))
-    : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche, cat)].filter((cle) => sol(cle) > piedDuGroupe)) : new Set<string>();
+  const couvercle = new Set(pions.flatMap(couvercleDuPion(clearedSpace(scene, pions, cat).overheadCellsByAlly)).filter((cle) => !occupees.has(cle)));
   const coupes: Record<string, number> = {};
-  for (const { cle, navire, z, sol: h } of ponts)
-    if ((activeZ !== undefined && z > activeZ) || couvercle.has(cle)) coupes[navire] = Math.min(coupes[navire] ?? Infinity, h);
+  for (const { cle, navire, sol: h } of ponts)
+    if (couvercle.has(cle)) coupes[navire] = Math.min(coupes[navire] ?? Infinity, h);
   const sousLaCoupe = ponts.filter(({ cle, navire, z, sol: h }) => z > couche && h >= (coupes[navire] ?? Infinity) && !occupees.has(cle)).map(({ cle }) => cle);
-  return { ...(activeZ !== undefined ? { activeZ } : {}), couvercle: new Set([...couvercle, ...sousLaCoupe]), coupes };
-}
-
-/** Le masque de ce que le regard `regard` retire du volume du monde de `scene` (`retraitDuMonde`) pour le groupe posé
- *  sur `groupe` et les `autres` pions que l'hôte pose (`retraitDuRegard`). PUR. */
-export function masqueDuRegard(scene: Scene, groupe: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus(), autres: readonly Pt[] = []): RetraitDuMonde {
-  const { activeZ, couvercle } = retraitDuRegard(scene, groupe, regard, cat, autres);
-  return retraitDuMonde(scene, activeZ, couvercle, cat);
-}
-
-/** L'empreinte de ce que `provenanceDesNavires` rend de `scene` : les cases, les arêtes et la flottaison de chaque
- *  navire posé. */
-const empreinteDesNavires = (scene: Scene, cat: Catalogue): string => {
-  const { cases, aretes, flottaison } = provenanceDesNavires(scene, cat);
-  return jsonCanonique([[...cases], [...aretes], [...flottaison]]);
-};
-
-/** L'empreinte de la composition et des documents effectifs, retenue par catalogue. */
-const empreinteDuCatalogue = memoParIdentite((cat: Catalogue): number => hash32(
-  ...Object.entries(cat)
-    .filter(([, document]) => document !== undefined)
-    .sort(([a], [b]) => parUnitesDeCode(a, b))
-    .map(([nom, document]) => hash32(nom, jsonCanonique(document))),
-));
-
-const clesRetenues = memoByRefDeps<Scene, { deLaScene: number; parRegard: Map<Regard, string> }>();
-
-/** La clé du monde de `scene` (`PlateauDeLaScene.cleDuMonde`) sous le regard `regard` : l'empreinte de ce qui ne tient
- *  qu'à la scène (ses décors, `empreinteDesDecors`, ses tuiles effondrées et ses structures abattues, dont les couronnes tombent,
- *  `signatureDesFlags`, ses navires posés,
- *  `empreinteDesNavires`) et de son catalogue (`empreinteDuCatalogue`), poursuivie par celle de la météo du lieu
- *  `meteo` que le regard montre (`meteoDuRegard`). Retenue par scène, catalogue, temps, précipitations et visibilité du lieu
- *  (`memoByRefDeps`), chaque regard au premier appel. */
-function cleDuMonde(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catalogue): string {
-  const { deLaScene, parRegard } = clesRetenues(scene, [cat, meteo.temps, meteo.precipitations, meteo.visibilite], () => ({
-    deLaScene: hash32(
-      empreinteDesDecors(scene),
-      signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE),
-      signatureDesFlags(scene, PREFIXE_STRUCTURE_ABATTUE),
-      empreinteDesNavires(scene, cat),
-      empreinteDuCatalogue(cat),
-    ),
-    parRegard: new Map(),
-  }));
-  return parRegard.get(regard) ?? parRegard.set(regard, hash32(deLaScene, jsonCanonique(meteoDuRegard(scene, meteo, regard, cat))).toString(36)).get(regard)!;
+  return new Set([...couvercle, ...sousLaCoupe]);
 }
 
 /** La hauteur de l'œil de chaque case marchable de `scene` où elle est plus basse que debout (`hauteurDeLOeil`), par
@@ -525,84 +401,6 @@ export const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, n
       }
   return oeils;
 });
-
-/**
- * Le plateau de la scène (`plateauDeLaScene`, `src/noyau/monde/aretes.ts`). Le regard retire pour le groupe posé sur
- * ses cases (chaque héros posé en combat, sinon la case du groupe, `casesDuGroupe`) : en tactique, par la loi de
- * dégagement (`clearedSpace`, `src/noyau/monde/volume/abris.ts`), les nappes de toit qui couvrent l'espace où il se
- * tient, le couvercle au-dessus de sa tête (`overheadCells` : les masses qui le surplombent et l'emprise de sa pièce
- * aux couches au-dessus de la sienne ; et les ponts d'un navire qui le surplombe, `provenanceDesNavires`) et les
- * arêtes qu'il dégage ; au plateau, toutes les nappes de toit, les couches au-dessus de la plus haute où il se tient,
- * arêtes et cases du volume, et les cases d'une couche plus basse dont le sol dépasse celui de cette couche à leur
- * verticale et le pied le plus haut du groupe ; en immersion, rien.
- * Le masque du retrait (`retrait`) nomme les cases que le regard retire. Le volume se calcule sur
- * la scène et son catalogue.
- */
-export interface PlateauDeLaScene {
-  /** ses dimensions : sa largeur, en cases. */
-  w: number;
-  /** ses dimensions : sa hauteur, en cases. */
-  h: number;
-  /**
-   * le rectangle de cases où se joue la scène, `{ x, y, w, h }` (`rectJouable` : toute la grille sans zone jouable) ;
-   * le cadrage de départ vise son centre.
-   */
-  zoneJouable: RectDeCases;
-  /** son échelle en mètres par case (lue de la scène par `sceneMetresPerTile`, LDB 15 l.12). */
-  metresParCase: number;
-  /** la hauteur de l'œil au-dessus du sol, debout (`EYE_H`). */
-  oeilM: number;
-  /**
-   * la hauteur de l'œil de chaque case marchable où elle est plus basse, par la clé `x,y,z` de la case
-   * (`hauteurDeLOeil`, `src/noyau/monde/iso.ts`) : sous le plus bas des plafonds (le plus bas des sols posés plus haut
-   * que le sien sur une couche au-dessus, dans sa colonne) de la case et des cases où un pas la mène (`walkNeighbors`),
-   * de `MARGE_SOUS_PLAFOND_M`, l'œil qui marche vers une case basse s'abaissant dès la case d'avant.
-   */
-  oeilsSousPlafond: Record<string, number>;
-  /** le regard de la partie (`regarder`, `regardDuJeu` : l'immersion cède à la tactique le temps d'un combat). */
-  regard: Regard;
-  /** celui qui le suit dans `REGARDS`. */
-  regardSuivant: Regard;
-  /**
-   * La clé du monde, une empreinte (`hash32`) de ce que `monde` rendrait de neuf, change quand la météo que le regard
-   * montre change (`meteoDuRegard`, `src/noyau/monde/meteo.ts` : un regard ou une météo changés sans météo à montrer,
-   * en intérieur, ne la changent pas), quand un décor naît, sort ou change en jeu (`empreinteDesDecors`,
-   * `src/noyau/monde/volume/volume.ts` : un objet posé au sol, un coffre vidé), quand une tuile s'effondre
-   * (`signatureDesFlags`), quand un navire bouge (`provenanceDesNavires`) et quand le contenu ou la composition du
-   * catalogue de la partie change (`empreinteDuCatalogue`) : le jeu rappelle alors `monde`.
-   */
-  cleDuMonde: string;
-  /**
-   * La clé du retrait, l'empreinte (`hash32AuMillieme`, `src/lib/hash.ts`, en base 36) des octets du masque que le
-   * regard retire pour le groupe (`masqueDuRegard`) : le jeu rappelle `retrait` quand elle change.
-   */
-  cleDuRetrait: string;
-  /**
-   * L'empreinte des arêtes de la scène (`aretesDeLaScene`), de ses côtés de marches (`cotesDeMarchesDeLaScene`,
-   * `src/noyau/monde/cotesDeMarches.ts`) et de ses pièces de toit (`piecesDeToitDeLaScene`, `src/noyau/monde/piecesDeToit.ts`)
-   * change quand l'un d'eux change (une porte ouverte, une structure abattue, une masse de toit) : le jeu rappelle
-   * alors `aretes`.
-   */
-  cleDesAretes: string;
-  /**
-   * les arêtes et les côtés de marches retirés (`{ cle, abattueSous }`, les crans de caméra (`Rot`,
-   * `src/geometry/iso.ts` : 0 au sud-est, puis sud-ouest, nord-ouest, nord-est) sous lesquels chacune tombe : tous pour celles d'une couche retirée et celles dont
-   * une case qu'elles séparent est au couvercle, `cutawayOverhead`, et, pour celles qui bordent l'espace où il se
-   * tient, ceux où elles se dressent entre la caméra et cet espace, `frontFacadeCutaway`,
-   * `src/noyau/monde/volume/architectureVisibility.ts`).
-   */
-  aretesDegagees: AreteDegagee[];
-  /** les nappes retirées (la clé `nappeKey` de chacune). */
-  toitsLeves: string[];
-  /**
-   * Un navire de la scène dont le regard retire des ponts (une couche au-dessus du groupe et une case qui couvre la
-   * sienne au-dessus de son pied au plateau, une case du couvercle en tactique) se coupe à la hauteur du sol le plus
-   * bas de ceux-là (en mètres, par l'id de son entité ; aucun en immersion), et le masque du retrait retire avec eux
-   * les cases des ponts au-dessus de la couche du groupe dont le sol est à cette hauteur ou plus haut
-   * (`retraitDuRegard`), pour qu'aucun décor ni sol de pont ne flotte au-dessus de la coupe.
-   */
-  coupesDesNavires: Record<string, number>;
-}
 
 /**
  * Les arêtes de toutes les couches de `scene` hors des ponts de ses navires, que la marche garde et que le modèle du
@@ -660,40 +458,3 @@ const toutesRetenues = memoByRefDeps<Scene, AreteDessinee[]>();
  *  hôte qui ne montre pas un navire par son modèle dessine (`hotes/pions`). Retenues par scène et catalogue. */
 export const toutesLesAretesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): AreteDessinee[] =>
   toutesRetenues(scene, [cat], () => (scene.walls ?? []).map((seg) => areteDessinee(scene, seg, cat)));
-
-const plateauRetenu = memoByRefDeps<Scene, PlateauDeLaScene>();
-
-/**
- * Le plateau d'une scène tel qu'un hôte le dessine sous le regard `regard` : ses dimensions, sa zone jouable
- * (`rectJouable`), l'empreinte de ses arêtes
- * (`cleDesAretes`, `aretesDeLaScene`), son échelle métrique (`sceneMetresPerTile`), la hauteur de l'œil au-dessus du
- * sol debout (`EYE_H`) et sous le plafond de chaque case qui l'abaisse (`oeilsSousPlafond`), le regard et celui qui le
- * suit dans `REGARDS`, la clé du monde (`cleDuMonde` : météo du lieu `meteo` que le regard montre, décors, tuiles effondrées, structures abattues, navires
- * posés, empreinte du catalogue), celle du masque du retrait (`cleDuRetrait`, `masqueDuRegard`), ce que le regard retire pour le groupe posé sur `allies` : les nappes de toit (`toitsLeves`
- * : en tactique, celles qu'il dégage ; au plateau, toutes), les arêtes (`aretesDegagees` : en tactique, celles qu'il
- * dégage ; au plateau, celles des couches au-dessus de la sienne, sous tout cran) et le haut des navires
- * (`coupesDesNavires`, la hauteur de la coupe de chacun, `retraitDuRegard`). Retenu par scène, catalogue, météo du
- * lieu, cases du groupe et regard (`memoByRefDeps`).
- */
-export function plateauDeLaScene(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): PlateauDeLaScene {
-  return plateauRetenu(scene, [cat, meteo.temps, meteo.precipitations, meteo.visibilite, regard, ...allies.flatMap((a) => [a.x, a.y, a.z])], () => plateauDuRegard(scene, meteo, allies, regard, cat));
-}
-
-function plateauDuRegard(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue): PlateauDeLaScene {
-  const { w, h } = scene.dimensions;
-  const { activeZ, couvercle, coupes } = retraitDuRegard(scene, allies, regard, cat);
-  const dessinees = aretesHorsDesNavires(scene, cat);
-  const aretesRetirees = (): AreteDegagee[] => {
-    if (regard === 'tactique') return aretesDegagees(scene, dessinees, clearedSpace(scene, allies, cat), cat);
-    if (regard === 'immersion') return [];
-    return surLesAretes(scene, dessinees, cat).filter(({ panneau }) => (panneau.z ?? 0) > coucheDuGroupe(scene, allies, cat)).map(({ cle }) => ({ cle, abattueSous: [...CRANS] }));
-  };
-  return {
-    w, h, zoneJouable: rectJouable(scene), metresParCase: sceneMetresPerTile(scene), oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(scene, cat), regard, regardSuivant: REGARDS[(REGARDS.indexOf(regard) + 1) % REGARDS.length],
-    cleDuMonde: cleDuMonde(scene, meteo, regard, cat),
-    cleDuRetrait: hash32AuMillieme(octetsDuRetrait(scene, activeZ, couvercle, cat)).toString(36),
-    cleDesAretes: aretesEtEmpreinte(scene, cat).cle, aretesDegagees: aretesRetirees(),
-    toitsLeves: regard === 'tactique' ? toitsLeves(scene, allies, cat) : regard === 'plateau' ? toutesLesNappes(scene, cat) : [],
-    coupesDesNavires: coupes,
-  };
-}

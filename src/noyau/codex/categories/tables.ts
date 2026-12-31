@@ -141,14 +141,14 @@ function valeurDuGroupeDOptions(o: OuvrageFixe, g: GroupeDOptions, cat: Catalogu
 function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): CodexSection | null {
   if (!bands?.length) return null;
   const rows: CodexRow[] = [];
-  for (const [i, b] of bands.entries()) {
+  for (const b of bands) {
     const head = [
       b.on ? libelleDeValeur(outcomeOnSchema, b.on) : tr('codex.fiche.touteIssue'),
       b.drMin != null || b.drMax != null ? `DR ${fourchette(b.drMin ?? null, b.drMax ?? null)}` : null,
       b.when ? libelleDeValeur(battleCondSchema, b.when) : null,
     ].filter(Boolean).join(' · ');
     rows.push({ t: 'sub', label: head });
-    if (b.note) rows.push({ t: 'text', text: b.note, porteur: { chemin: `issues[${i}].note` } });
+    if (b.note) rows.push({ t: 'text', text: b.note });
     if (b.payoutPct != null) rows.push({ t: 'kv', k: tr('codex.fiche.rendu'), v: `${b.payoutPct} %` });
     // Les ops de la bande se RENDENT (primitive `opRows` — chips codex-liées, phrase humanisée, et un
     // `rollTable` expansé en ses rangées), jamais un compte. Même projection que « Tables d'effets ».
@@ -222,10 +222,10 @@ function fichesDeSurincantation(tableId: string, cat: Catalogue): FicheDeSpec[] 
 type SecretsDuPretire = NonNullable<EntreeDuDataset<'pregens'>['secrets']>;
 type SecretDuPretire = SecretsDuPretire['auChoix'][number] | NonNullable<SecretsDuPretire['grand']>;
 
-/** Le secret `secret` d'un prétiré, à son `chemin` : sa prose, puis ses effets. EDOC 145 l.508 */
-const sectionDuSecret = (title: string, secret: SecretDuPretire, chemin: string, cat: Catalogue): CodexSection => ({
+/** Le secret `secret` d'un prétiré : sa prose, puis ses effets. EDOC 145 l.508 */
+const sectionDuSecret = (title: string, secret: SecretDuPretire, cat: Catalogue): CodexSection => ({
   title, layout: 'list',
-  rows: [...(secret.desc ? [{ t: 'text' as const, text: secret.desc, porteur: { chemin: `${chemin}.desc` } }] : []), ...opRows([...(secret.ops ?? [])], undefined, cat)],
+  rows: [...(secret.desc ? [{ t: 'text' as const, text: secret.desc }] : []), ...opRows([...(secret.ops ?? [])], undefined, cat)],
   ...(secret.maison && { maison: secret.maison }),
 });
 
@@ -458,8 +458,8 @@ export const CATEGORIES_TABLES = {
         sub: join(libelleDe('species', p.species.id, cat), careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
         meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', p.motivation, undefined, cat))),
         sections: () => sections(
-          p.secrets?.grand ? sectionDuSecret(tr('codex.fiche.grandSecret', { secret: p.secrets.grand.label }), p.secrets.grand, 'secrets.grand', cat) : null,
-          ...(p.secrets?.auChoix ?? []).map((x, i) => sectionDuSecret(tr('codex.fiche.secretAuChoix', { secret: x.label }), x, `secrets.auChoix[${i}]`, cat)),
+          p.secrets?.grand ? sectionDuSecret(tr('codex.fiche.grandSecret', { secret: p.secrets.grand.label }), p.secrets.grand, cat) : null,
+          ...(p.secrets?.auChoix ?? []).map((x) => sectionDuSecret(tr('codex.fiche.secretAuChoix', { secret: x.label }), x, cat)),
         ),
       }, cat);
     }),

@@ -10,7 +10,7 @@ import { resolveOpposed } from '../../engine/testOppose';
 import { jete } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
 
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Weapon } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';

@@ -187,13 +187,6 @@ export type RollLineSpec = RollLineBase & RollLineValeur;
  *  Difficulté vient du SITE qui ouvre le jet. Se complète par `withDifficulty`. */
 export type RollLineDecl = Omit<RollLineBase, 'difficulty'> & RollLineValeur;
 
-/** Complète une déclaration par sa Difficulté. Générique : la branche EXACTE de l'union (valeur
- *  fournie / valeur dérivée) est CONSERVÉE, donc l'exclusivité `soutien` ⇒ `valeur` reste vérifiée
- *  par le compilateur après composition. */
-export function withDifficulty<T extends RollLineDecl>(decl: T, difficulty: Difficulty): T & { difficulty: Difficulty } {
-  return { ...decl, difficulty };
-}
-
 /** Ce qu'une étape-jet doit porter pour être lisible : base NUE, lignes NOMMÉES, cible, écrêtage —
  *  et, en mode plafonné, le PALIER de Difficulté que la combinaison des circonstances compose. */
 export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {

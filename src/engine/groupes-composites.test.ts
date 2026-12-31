@@ -1,5 +1,5 @@
 /**
- * Groupes composites et Groupes de Sans Peur (Ennemi) (#1463, #3045) : un composite (`GroupData.inclut`) vise tout
+ * Groupes composites et Groupes de Sans Peur (Ennemi) (#1463, #3045) : un composite (`inclut` de `groupsDef`) vise tout
  * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 21 l.154), la Taille
  * supérieure à Grande de la Taille courante (VDM 82 l.76, VDM 83 l.71) ; Sans Peur
  * prend son Ennemi dans `groups.json` hors des Groupes relatifs (LDB 10 l.1047).

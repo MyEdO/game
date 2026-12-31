@@ -72,10 +72,8 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { tirageDEtablissementSchema, tirageDuGenerateurSchema } from '../../data/schemas/grammaire/generateur';
 import { champsDeLEtatDIntrigue, controleDeLaMethode } from '../../data/schemas/grammaire/intrigue';
 import { sceneFlowSchema } from '../../data/schemas/defs-scenes/effets';
-import { EVT } from '../bus';
 import { graineDuTirage } from '../battleRng';
 import { SORTIES_DEFINITIVES } from '../succession';
-import type { Evenement } from '../partie/appels';
 import {
   abattusSchema,
   accordsSchema,
@@ -770,10 +768,6 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
   return { etat, regles: save.rules, graine: save.tirage, retraits: rienDElague(retraits) ? null : retraits };
 }
 
-/** Si l'événement `e` d'un appel pose un point de reprise, que l'hôte garde à son emplacement automatique : l'arrivée
- *  du groupe dans une autre scène de la partie en cours. */
-export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
-
 /** Pourquoi une save ne s'écrit pas : en combat, pendant une bataille de masse ou pendant une série d'attaques subies (`serieSubie`) — l'état
  *  tactique suspendu n'est pas un point de reprise sûr —, le groupe anéanti hors combat (`partyWiped`, que la save ne
  *  porte pas), ou chez un invité (`NetState.mode`) : la save vit chez l'hôte. */
@@ -786,9 +780,3 @@ export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'massBattle' 
   return etat.net.mode === 'invite' ? 'invite' : null;
 }
 
-/** Si le point de reprise de `etat` se garde : la partie d'une campagne lancée
- *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
- *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'massBattle' | 'serieSubie' | 'partyWiped' | 'net' | 'campaignDoc'>): boolean {
-  return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat) === null;
-}

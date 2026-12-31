@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { rollStep } from './jetMonte';
 import { testeurPrevu } from './jetDeGroupe';
-import { rollLine, withDifficulty, type RollLineSpec } from './ligneDeJet';
+import { rollLine, type RollLineSpec } from './ligneDeJet';
 import { testValue, skillBaseValue, soutienMod, testValueSplit } from '../engine/skills';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { clampTarget, cibleDuTest } from '../engine/tests';
@@ -182,7 +182,7 @@ describe('rollLine — GRILLE D’INVARIANCE : la cible ne bouge pas d’un poin
   it('`withDifficulty` conserve la déclaration (le Soutien reste lié à sa valeur)', () => {
     const picked = testeurPrevu({ membres: [solo, aide1] }, { skill: { id: 'ragot' } })!;
     const decl = { actor: fiche([solo, aide1], picked), test: { skill: { id: 'ragot' } }, valeur: picked.value, soutien: picked.support };
-    const p = rollLine(withDifficulty(decl, 'complexe'));
+    const p = rollLine({ ...(decl), difficulty: 'complexe' });
     expect(p.target).toBe(cibleLegacy(picked.value, 'complexe'));
     expect(p.mods).toContainEqual(soutienMod(picked.support));
   });

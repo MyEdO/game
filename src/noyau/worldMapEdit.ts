@@ -285,13 +285,6 @@ export const couchageAjoute = (lieu: MapPlace, id: string, couchage: CouchageDAu
 /** Le patch du lieu `lieu` où son établissement `id` ne vend plus le couchage `couchage` (`surLesCouchages`). #4277 */
 export const couchageRetire = (lieu: MapPlace, id: string, couchage: CouchageDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesCouchages(lieu, id, { retirer: couchage }, cat);
 
-/** Coche ou décoche `mode` sur la route `id`. */
-export function basculerMode(map: WorldMap, id: string, mode: TravelMode): WorldMap {
-  const r = map.routes.find((x) => x.id === id);
-  if (!r) return map;
-  return majRoute(map, id, { modes: r.modes.includes(mode) ? r.modes.filter((x) => x !== mode) : [...r.modes, mode] });
-}
-
 /** La position `pos` aux bornes de la carte (`dansLesBornes`), décalée vers la droite tant qu'elle chevauche un nœud du
  *  cadre `cadre` de la carte `map` (`noeudsDuCadre`, symboles de ville compris) hors des nœuds d'id `sauf` : de la borne
  *  droite, elle repart de la borne gauche, et s'arrête après un tour de la ligne. MyEdO/game#4277 */

@@ -1,12 +1,11 @@
 /** Un geste du champ (#5142) ou d'une fenêtre (#4887) attend celle que l'arbitre montre (`modaleActive`), et le refus se dit. */
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { etatDeLaBarre } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroDuDuel, ouvrirLeDuel } from './combatDeTest.testkit';
-import { combatantClickActs } from './combatOrParty';
 import type { Jeu } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { idDeLAttaque } from './attaque.testkit';
@@ -34,14 +33,14 @@ const FENETRES = {
 
 describe('le clic du champ et la barre lisent la même main (MyEdO/game#5142)', () => {
   it('témoin : sans fenêtre, la barre est ouverte et le clic attaque', () => {
-    expect([etatDeLaBarre(g()).forme, combatantClickActs(g, E)]).toEqual(['ouverte', true]);
+    expect(etatDeLaBarre(g()).forme).toBe('ouverte');
     attaquer();
     expect(g().pendingCascade).not.toBeNull();
   });
 
   it.each(Object.keys(FENETRES))('sous %s, la barre est tenue, le clic se refuse et ne commet rien', (cle) => {
     banc.setState(FENETRES[cle]);
-    expect([etatDeLaBarre(g()).forme, combatantClickActs(g, E)]).toEqual(['tenue', false]);
+    expect(etatDeLaBarre(g()).forme).toBe('tenue');
     attaquer();
     g().cliquerLaCase({ x: 0, y: 0 });
     expect(g().refus?.raison).toEqual({ motif: 'mainTenue' });

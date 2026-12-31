@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type Cadence, type Partie, type ResultatDeLAppel } from './index';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';

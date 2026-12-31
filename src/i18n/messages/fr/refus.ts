@@ -533,6 +533,7 @@ export const refus = {
   'refus.vehiculeDejaAvance': 'le véhicule a déjà avancé ce Round',
   'refus.horsDeLaRoute': '{qui} est hors de la route du véhicule, qui vire de 90° au plus et suit son cap.',
   'refus.cibleNonVivante': '{attaque} : {qui} n’est pas une créature vivante.',
+  'refus.marcheSeulement': 'ne peut que marcher ({temps})',
   'refus.binomeAuBouclier.tientLeBouclier': 'tient {bouclier} du binôme : le poser au sol d’abord',
   'refus.binomeAuBouclier.couvert': 'couvert par {bouclier} d’un allié : il doit le poser au sol d’abord',
   'refus.bordeeNoArc': 'Aucune pièce de {navire} ne porte sur ce bord ({cote}).',

@@ -1,3 +1,4 @@
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -9,7 +10,7 @@ import { attacherLaMutation } from '../engine/items/usure';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { findMutationById, findTraitById, findSpellById } from '../data';
+import { findTraitById, findSpellById } from '../data';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
@@ -50,7 +51,7 @@ const mutInstance = (id: string, over: Partial<Mutation> = {}): Mutation =>
 
 /** Fiche TIRÉE du catalogue, telle que le chemin de Corruption la passe à `attacherLaMutation`, qui en pose la copie (#2097). */
 const mutFromCatalog = (id: string): Mutation => {
-  const fiche = findMutationById(id);
+  const fiche = entreeDe('mutations', id, catalogueDuProcessus());
   if (!fiche) throw new Error(`mutation « ${id} » absente du catalogue`);
   return { ...fiche, roll: 1 };
 };
@@ -234,13 +235,13 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
     const h = hero('Registre');
     h.mutations = [mutInstance(HAINE_SPORADIQUE)]; // instance nue : aucun `effects` porté
     expect(passerLesJours([h], 0, 1).map((e) => e.sorte === 'fait' && e.fait.cible)).toEqual([h.id]);
-    expect(findMutationById(HAINE_SPORADIQUE)?.effects?.[0].trigger).toBe('onHorloge');
+    expect(entreeDe('mutations', HAINE_SPORADIQUE, catalogueDuProcessus())?.effects?.[0].trigger).toBe('onHorloge');
   });
 
   it('une mutation MAISON (hors catalogue) qui porte des `effects` sur l’instance n’en déclenche aucun', () => {
     const h = hero('Maison');
     attacherLaMutation(h, mutInstance('mutation-maison-sans-fiche', {
-      effects: findMutationById(HAINE_SPORADIQUE)!.effects,
+      effects: entreeDe('mutations', HAINE_SPORADIQUE, catalogueDuProcessus())!.effects,
     }), [], []);
     expect(passerLesJours([h], 0, 1)).toEqual([]);
     expect(haineTraits(get().party[0])).toHaveLength(0);
@@ -268,7 +269,7 @@ describe('le Test d’un effet du réveil s’ouvre à la porte (TOS 28 l.125)',
 
 describe('Grammaire — les deux sites de l’énumération acceptent les déclencheurs d’horloge', () => {
   it('le schéma de donnée valide les `effects` RÉELS de Haine sporadique et de Désespoir', () => {
-    expect(parserSousCatalogue(triggeredEffectSchema, findMutationById(HAINE_SPORADIQUE)!.effects![0], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(triggeredEffectSchema, entreeDe('mutations', HAINE_SPORADIQUE, catalogueDuProcessus())!.effects![0], catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(triggeredEffectSchema, findTraitById('desespoir')!.effects![0], catalogueDuProcessus()).success).toBe(true);
     expect(findTraitById('desespoir')!.effects![0].trigger).toBe('onWake');
   });

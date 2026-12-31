@@ -1,5 +1,6 @@
+import { matieresDe } from './collections';
 import { describe, it, expect, afterEach } from 'vitest';
-import { materials, matieresDe, matieresCouvrantes, findPropMaterialById } from './index';
+import { materials } from './index';
 import { setDataset, resetData } from './overrides';
 import type { MaterialEntry } from './schemas/materials.types';
 import type { EntreeVivante } from './schemas/datasets';
@@ -52,7 +53,7 @@ describe('matières — toute vue du document est VIVANTE (aucun index figé à 
     expect(matieresDe('roof').find((m) => m.id === roof.id)!.N).toBe(PENTE_NEUVE);
     expect(matieresDe('relief').find((m) => m.id === relief.id)!.face).toBe(FACE_NEUVE);
     // … et la porte par id de la façade `src/data`.
-    expect(findPropMaterialById(prop.id)!.couleur).toBe(COULEUR_NEUVE);
+    expect(matieresDe('prop').find((m) => m.id === prop.id)!.couleur).toBe(COULEUR_NEUVE);
   });
 
   it('une matière AJOUTÉE au document est résolvable sans rechargement', () => {
@@ -60,14 +61,14 @@ describe('matières — toute vue du document est VIVANTE (aucun index figé à 
       id: 'matiere-neuve-du-banc', type: 'materials', label: 'Matière neuve du banc',
       domain: 'prop', couleur: COULEUR_NEUVE, roughness: 0.5, metalness: 0,
     };
-    expect(findPropMaterialById(neuve.id)).toBeUndefined();
+    expect(matieresDe('prop').find((m) => m.id === neuve.id)).toBeUndefined();
     setDataset('materials', [...materials.map((e) => structuredClone(e)), neuve]);
-    expect(findPropMaterialById(neuve.id)!.label).toBe(neuve.label);
+    expect(matieresDe('prop').find((m) => m.id === neuve.id)!.label).toBe(neuve.label);
   });
 
   it('le sous-filtre des COUVERTURES suit la donnée — et le validateur de scène avec lui', () => {
     const plan = matieresDe('roof').find((m) => !m.couverture)!;
-    expect(matieresCouvrantes().map((m) => m.id)).not.toContain(plan.id);
+    expect(matieresDe('roof').filter((m) => m.couverture).map((m) => m.id)).not.toContain(plan.id);
     // La scène minimale qui pose UNE masse de toit sur la matière non couvrante : refusée, nommément.
     const scene = (materiau: string): Scene => ({
       ...emptyScene('scene-test'),
@@ -83,7 +84,7 @@ describe('matières — toute vue du document est VIVANTE (aucun index figé à 
 
     // La donnée DÉCLARE `plan` couvrant : le sous-filtre et le validateur le suivent, au coup d'après.
     setDataset('materials', editees((e) => (e.id === plan.id && e.domain === 'roof' ? { ...e, couverture: true, vueDeDessus: undefined } : e)));
-    expect(matieresCouvrantes().map((m) => m.id)).toContain(plan.id);
+    expect(matieresDe('roof').filter((m) => m.couverture).map((m) => m.id)).toContain(plan.id);
     expect(erreursDeCouverture(plan.id)).toEqual([]);
   });
 });

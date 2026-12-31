@@ -12,7 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';

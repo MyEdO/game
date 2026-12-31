@@ -15,7 +15,7 @@ import type { Combatant } from '../engine/types';
 import { distanceEntre } from '../engine/grid';
 import { rangeeDeDispersion } from '../engine/scatter';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ACTION_GATES } from './gestesOfferts';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact } from './monde/footprint';

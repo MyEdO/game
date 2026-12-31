@@ -11,7 +11,7 @@ import { fireTriggers } from './declenchement';
 import { stacks } from '../engine/pionsDEtat';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { applyRecoveryDay } from '../engine/rest';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { draineCascade } from './cascade.testkit';
 import { TIME_COST } from '../engine/timeCost';
 import type { ValeurDeRegle } from '../data/schemas/_ids.generated';

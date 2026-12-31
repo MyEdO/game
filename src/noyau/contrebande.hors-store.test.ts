@@ -20,7 +20,7 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { toBrass, PA_PER_CO } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
-import { carrierById, persistCarriersCargo } from './carriers';
+import { persistCarriersCargo, partyCarriers } from './carriers';
 import { avecLaPosition } from './compagnies';
 import type { MapPlace, WorldMap } from './worldMap';
 import { marcheEnVue } from './marcheEnVue';
@@ -87,7 +87,7 @@ function chercher(...des: number[]): void {
 }
 
 const offreDuMilieu = () => get().landMarket!.offers.find((o) => o.statut !== undefined);
-const cale = (): CargoLot[] => carrierById(get(), CONVOI)!.cargo;
+const cale = (): CargoLot[] => partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === CONVOI)!.cargo;
 const bourse = () => toBrass(partyMoneyTotal(get));
 const refusDit = () => get().refus?.raison;
 const vendre = (uid: string) => get().fenetreChoisir('marcheDeTerre', 'vendre', uid);

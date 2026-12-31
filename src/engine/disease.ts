@@ -72,11 +72,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 
 export {
   activeSymptoms,
-  attenuationEchelons,
-  diseasePassiveOps,
   maladieDeclaree,
-  severiteEffective,
-  symptomSuppressed,
 } from './passifsDeMaladie';
 
 /** Le nom affiché de la maladie `id`. */
@@ -431,10 +427,6 @@ export function diseaseTestModLines(
     ? [{ label: diseaseLabel(diseaseName, cat), famille: 'jet', sens: 'avantage', cause: `maladies/${diseaseName}`, ref: { category: 'maladies', id: diseaseName } }]
     : [];
   return { mods: lignes, modsDR: [], sources };
-}
-/** Somme des modificateurs de valeur de `diseaseTestModLines`. */
-export function activeDiseaseTestMod(c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return diseaseTestModLines(c, diseaseName, cat).mods.reduce((s, m) => s + m.value, 0);
 }
 /** Traits PSYCHOLOGIQUES conférés par les symptômes ACTIFS — op `grantPsychTrait` du MÊME canal `passive`
  *  que les pénalités continues (Rage meurtrière → Haine (toutes les choses vivantes) + Frénésie,

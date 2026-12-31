@@ -1,3 +1,5 @@
+import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -11,13 +13,12 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { resolveCritique, critTableRows } from '../engine/critical';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { critiqueTable, critTableKeyFor } from '../data/criticals';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { findTableEntry } from '../engine/tables';
 import { createHero } from '../engine/character';
 import { setDesFixes, desFixes } from '../engine/fixedDie';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { snapshotSave } from './persistance/save';
 import { instantaneDeLaCoop } from './coop';
 import { hasCondition } from '../engine/conditions';
@@ -92,7 +93,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
       expect(def.die).toEqual({ n: 1, sides: 100 });
     }
     // La projection Localisation → table est celle du moteur (repli Bras compris) : un seul chemin.
-    for (const loc of LOCS) expect(critTableRows('ldb', critTableKeyFor(loc)).map((r) => r.id)).toEqual(critiqueTable('ldb', loc).map((r) => r.id));
+    for (const loc of LOCS) expect(critTableRows('ldb', critTableKeyFor(loc)).map((r) => r.id)).toEqual(critiqueDoc('ldb', critTableKeyFor(loc), catalogueDuProcessus()).entries.map((r) => r.id));
     // La ligne d'affichage est le libellé de l'entrée atteinte par le dé EFFECTIF.
     expect(rollTableStep({ tableId: CRIT_TABLE_IDS.corps, forcedRoll: 46 }, makeRNG(1)).lines[0])
       .toBe(findTableEntry(critTableRows('ldb', 'corps'), 46).label);
@@ -197,7 +198,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     const { H, E } = startFight();
     setDesFixes(true);
     // Ligne CHOISIE dans la donnée : une entrée à État (op `condition`), ni létale ni amputante.
-    const entry = critiqueTable('ldb', 'corps').find((e) => !e.lethal && !e.amputation && (e.ops ?? []).some((o) => o.op === 'condition'))!;
+    const entry = critiqueDoc('ldb', critTableKeyFor('corps'), catalogueDuProcessus()).entries.find((e) => !e.lethal && !e.amputation && (e.ops ?? []).some((o) => o.op === 'condition'))!;
     const cond = (entry.ops ?? []).find((o) => o.op === 'condition') as { op: 'condition'; id: { id: string } };
     applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     const step = banc.getState().pendingCascade!.participants[0];
@@ -292,7 +293,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(new Set(etapes.map((s) => s.id)).size, `id partagé : ${etapes[0].id}`).toBe(2);
     // Et la pose n'agit que sur l'étape SOUS LE CURSEUR : le dé de la seconde ne suit pas celui de la
     // première (avec un id partagé, elles répondaient au même geste).
-    const entry = critiqueTable('ldb', 'corps').find((e) => !e.lethal && !e.amputation)!;
+    const entry = critiqueDoc('ldb', critTableKeyFor('corps'), catalogueDuProcessus()).entries.find((e) => !e.lethal && !e.amputation)!;
     if (entry.min === null) throw new Error('Borne basse manquante dans le tableau du LDB');
     banc.getState().jetImposerLeResultat('cascadeTirage', entry.min, etapes[0].id);
     const apres = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');

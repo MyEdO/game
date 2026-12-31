@@ -6,7 +6,7 @@ import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sourceDeLaGraine } from './rollSeam';

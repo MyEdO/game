@@ -4,6 +4,7 @@
  * EDO 09 l.67, LDB 51 l.178, LDB 10 l.814
  * Arbitrage #2547 (2026-10-09).
  */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { devisDeTrajet } from '../../../src/noyau/devisDeTrajet';
 import {
   idsDeTest,
@@ -20,7 +21,7 @@ import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { diligenceCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDisqueDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { paquetDisqueDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
 import { verserEnBourse } from '../../../src/noyau/bourse.testkit';

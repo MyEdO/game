@@ -15,7 +15,7 @@ import { openScriptedPsych } from './encounterPsychFlow';
 import { rollLine } from './ligneDeJet';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { deFixe } from '../engine/dice.testkit';

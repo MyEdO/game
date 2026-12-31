@@ -14,7 +14,6 @@ import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { faitsDe } from '../engine/faits';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -253,7 +252,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
   it('agir en premier : la Chance dépensée est EXACTEMENT son fait ; une arme Rapide ne dépense rien (LDB 17 l.25 ; LDB 62 l.296-298)', () => {
     for (const rapide of [false, true]) {
       const { H } = endOfRoundBattle(2);
-      if (rapide) H.weapons = [{ label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [parseQualityInstance('Rapide')!] }] as never;
+      if (rapide) H.weapons = [{ label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'rapide' }] }] as never;
       advanceTurn(banc.getState, banc.setState);
       const l0 = banc.getState().battle!.log.length;
       banc.getState().fenetreChoisir('debutDuRound', 'promouvoir', H.id);

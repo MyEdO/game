@@ -20,7 +20,7 @@ import { combatReduit } from './combatDeTest.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { nomDe } from '../engine/nom';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;

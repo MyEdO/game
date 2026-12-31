@@ -22,7 +22,7 @@ import { avecLaPosition } from './compagnies';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { incomingAttackLines } from '../engine/ops/passifs';
 import { composerLeJeu } from '../hote/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { corruptionsDues } from './corruptionDue.testkit';
 import { draineEtapes, jouerLaFrappe, type PoseDe } from './cascade.testkit';

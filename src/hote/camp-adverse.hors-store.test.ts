@@ -31,7 +31,7 @@ import { engage } from '../noyau/creation/engagement.testkit';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { humanizeRefus } from '../noyau/codex/refus';
-import { SPEC_SOURCES } from '../data';
+import { libelleDeSpecSource } from '../data/schemas/catalogue/libelles';
 import { limiteDeCritiques } from '../engine/poseDesEtats';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { chebyshev } from '../engine/grid';
@@ -150,7 +150,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const c1 = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!;
       expect([c1.fate, !!c1.dead], 'le membre mourant n’a pas joué son Destin').toEqual([destinAvant - 1, false]);
       // LDB 19 l.29 : chaque membre, Personnage, passe le Test d'exposition au mutant corrompu.
-      const label = SPEC_SOURCES.exposureLevels.label('mineure');
+      const label = libelleDeSpecSource('exposureLevels', 'mineure', partie.etat().catalogue);
       const tests = [...journalDeCombat.values()].flatMap((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.precision?.libelle === stepPrecision(t('step.expoCorruption'), dataLabel(label)) ? [e.camp.nom] : []));
       for (const id of ['c1', 'c2']) {
         const name = nomDe(effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === id)!);

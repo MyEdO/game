@@ -9,9 +9,8 @@
  * ne fait qu'exposer l'identité assignable, jamais la mécanique de résolution. PUR.
  */
 import type { IconId } from '../data/schemas/icons';
-import type { ActivityDef } from '../engine/equipageDEtape';
 import type { Combatant } from '../engine/types';
-import type { CrewRoleData, StationData } from '../data';
+import type { CrewRoleData } from '../data';
 import { BENCHED } from './shipCrew';
 
 /** Identité assignable commune : ce qu'il faut pour NOMMER une ligne et l'ouvrir au Codex. L'`icon` est
@@ -23,17 +22,6 @@ export interface Poste {
   id: string;
   label: string;
   icon?: IconId;
-}
-
-/** Activité de voyage (`activitiesFor('voyage')`) → Poste. */
-export function activityAsPoste(def: ActivityDef): Poste {
-  return { id: def.id, label: def.label, icon: def.icon };
-}
-
-/** Station à bord (`stations` — `MDG 70 l.29/l.62/l.77/l.97`, `MSRC 29 l.35/l.39/l.51`) →
- *  Poste. */
-export function stationAsPoste(s: StationData): Poste {
-  return { id: s.id, label: s.label };
 }
 
 /** Rôle d'équipage (`crewRoles`, MDG 71-77) → Poste. */

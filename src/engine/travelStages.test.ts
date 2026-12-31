@@ -1,3 +1,4 @@
+import { findTableEntry } from './tables';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { t } from '../i18n';
@@ -15,7 +16,7 @@ import {
   type Weather,
 } from './travelStages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { deDuCiel, degreTire, lignesDuCiel, rangeesDuCiel, severiteDExposition } from './ciel';
+import { deDuCiel, lignesDuCiel, rangeesDuCiel, severiteDExposition } from './ciel';
 import { evalCondition } from './conditionsDuFlux';
 import { type Condition } from './flowCore';
 import {
@@ -120,9 +121,9 @@ describe('Tables et modificateurs sous le catalogue', () => {
   it('le même id de saison authoré hors calendrier livre son dé et ses rangs dans chaque catalogue', () => {
     expect(deDuCiel(saisonId, catA)).toEqual({ n: 1, sides: 6 });
     expect(deDuCiel(saisonId, catB)).toEqual({ n: 1, sides: 8 });
-    expect(degreTire(2, saisonId, 'temps', catA)).toBe('sec');
-    expect(degreTire(2, saisonId, 'temps', catB)).toBe('blizzard');
-    expect(degreTire(3, saisonId, 'temps', catA)).toBe('beau');
+    expect(findTableEntry(rangeesDuCiel(saisonId, 'temps', catA), 2).id).toBe('sec');
+    expect(findTableEntry(rangeesDuCiel(saisonId, 'temps', catB), 2).id).toBe('blizzard');
+    expect(findTableEntry(rangeesDuCiel(saisonId, 'temps', catA), 3).id).toBe('beau');
   });
 
   it('le tirage reste identique quand le catalogue contient les rangs dans un autre ordre', () => {
@@ -133,7 +134,7 @@ describe('Tables et modificateurs sous le catalogue', () => {
       },
     });
     for (let jet = 1; jet <= 6; jet++) {
-      expect(degreTire(jet, saisonId, 'temps', inverse)).toBe(degreTire(jet, saisonId, 'temps', catA));
+      expect(findTableEntry(rangeesDuCiel(saisonId, 'temps', inverse), jet).id).toBe(findTableEntry(rangeesDuCiel(saisonId, 'temps', catA), jet).id);
     }
   });
 

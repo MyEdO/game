@@ -288,7 +288,9 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
 let issueEnCours = false;
 
 /** Reset du drapeau de ré-entrance `issueEnCours` pour le point de reset CANONIQUE des singletons de test
- *  (`src/test-setup.ts`, `isolate:false`). */
+ *  (`src/test-setup.ts`, `isolate:false`).
+ * @internal
+ */
 export function resetIssueDuTest(): void { issueEnCours = false; }
 
 /** L'issue d'un Test joué, à son propre DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au

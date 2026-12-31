@@ -583,7 +583,7 @@ test('murs/resolveur-par-libelle : un test ou un script ne nomme aucun résolveu
     ['src/state/parite-resolveur-alias.test.ts',"import { skillIdByLabel } from '@/data';\nexport const s=skillIdByLabel('x');",1],
     ['src/state/parite-resolveur-renomme.test.ts',"import { traitIdByLabel as t } from '../data';\nexport const s=t('x');",1],
     ['src/state/parite-resolveur-espace.test.ts',"import * as data from '../data'; export const s=data.traitIdByLabel('x');",1],
-    ['src/state/parite-resolveur-relai.testkit.ts',"export { qualityIdByLabel } from '../data';",1],
+    ['src/state/parite-resolveur-relai.testkit.ts',"export { talentIdByLabel } from '../data';",1],
     ['src/data/parite-resolveur.test.ts',"import { specIdByLabel } from './index';\nexport const s=specIdByLabel('x', 'y');",1],
     ['scripts/parite-resolveur.mjs',"import { talentIdByLabel } from '../src/data/index.ts';\nexport const s=talentIdByLabel('x');",1],
     ['scripts/parite-resolveur-espace.mjs',"import * as data from '../src/data/index.ts'; export const s=data.specDeRefByLabel('x');",1],

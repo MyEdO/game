@@ -13,7 +13,8 @@ import { chooseEnemyAction } from '../../noyau/monde/ai';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { isStructure } from '../../engine/structures';
 import { couvertDepuisDifficulte } from '../../engine/cover';
-import { findStructureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { emptyScene } from '../monde/sceneNeuve';
 
@@ -134,7 +135,7 @@ describe('carte-fixture — deux stalles, une arête qui laisse voir, une qui fe
   });
 
   it('le couvert rendu est CELUI que la structure déclare — jamais une valeur écrite ici', () => {
-    const attendu = couvertDepuisDifficulte(findStructureById(CLAYONNAGE)!.couvertPenalty!);
+    const attendu = couvertDepuisDifficulte(entreeDe('structures', CLAYONNAGE, catalogueDuProcessus())!.couvertPenalty!);
     const abrites = HEROS.map((h) => couvertDuTir(sc, lineOfSightCover(sc, h, GOBELIN_VOISIN, []).cover, { pos: h }, { pos: GOBELIN_VOISIN }));
     expect(new Set(abrites).size, 'les deux héros voient la même cible à travers la même arête').toBe(1);
     expect(abrites[0]).toBe(attendu);

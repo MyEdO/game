@@ -1,10 +1,12 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { groupLabel } from '../data/schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
 import { t, accorder, interpolate, compteEnLettres, contracter, deElide, dire, enTete } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/modificateursDAttaque';
 import { cibleLabel } from '../engine/psychology';
-import { groupLabel, groupesLabel, groups, psychologies, psychologyLabel } from '../data';
+import { groups, psychologies, refLabel } from '../data';
 
 describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
   it('résout une clé en texte FR', () => {
@@ -75,7 +77,7 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(BODY_SHAPE_LOC_LABELS.oiseau.brasG).toBe(t('hitloc.oiseau.brasG'));
     // Le libellé d'un type psy CIBLÉ DÉRIVE de psychology.json (donnée app-owned, comme etats.json),
     // pas du catalogue t().
-    expect(cibleLabel('animosite')!.label).toBe(psychologyLabel('animosite'));
+    expect(cibleLabel('animosite')!.label).toBe(refLabel('psychologies', { id: 'animosite' }));
     expect(cibleLabel('haine')!.icon).toBe('drapeau/hostilite'); // icône du registre <Icon>, portée par la donnée
   });
 
@@ -104,13 +106,10 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     void t('op.sansPsychologieAFinir', { name: 'n', psych: psy });
     // @ts-expect-error — un id de Groupe n'est pas un libellé
     void t('ref.armeDuGroupeAuChoix', { groupe });
-    // @ts-expect-error — des ids de Groupe ne sont pas un libellé
-    void t('eff.psychologieSocialeEnvers', { mods: 'm', groupes: groupe });
     // @ts-expect-error — un nom de Talent écrit en dur n'est pas un libellé
-    void t('step.sansPeur', { skill: psychologyLabel(psy), talent: 'Sans Peur' });
-    expect(t('op.sansPsychologieAFinir', { name: 'n', psych: psychologyLabel(psy) })).toContain(psychologyLabel(psy));
-    expect(t('ref.armeDuGroupeAuChoix', { groupe: groupLabel(groupe) })).toContain(groupLabel(groupe));
-    expect(t('eff.psychologieSocialeEnvers', { mods: 'm', groupes: groupesLabel([groupe]) })).toContain(groupLabel(groupe));
+    void t('step.sansPeur', { skill: refLabel('psychologies', { id: psy }), talent: 'Sans Peur' });
+    expect(t('op.sansPsychologieAFinir', { name: 'n', psych: refLabel('psychologies', { id: psy }) })).toContain(refLabel('psychologies', { id: psy }));
+    expect(t('ref.armeDuGroupeAuChoix', { groupe: groupLabel(groupe, catalogueDuProcessus()) })).toContain(groupLabel(groupe, catalogueDuProcessus()));
   });
 });
 

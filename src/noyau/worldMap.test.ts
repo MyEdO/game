@@ -13,7 +13,6 @@ import {
   placeServices,
   marcheDuLieu,
   couchagesDeLAubergeDeScene,
-  produitsDuProfil,
   quaiDuGroupe,
   carteEcrite,
   dansLaRegion,
@@ -23,7 +22,6 @@ import {
   type MapRoute,
 } from './worldMap';
 import { arcsDesRoutes, distancesDepuis } from './routesDuPlan';
-import { findCargoEntryById } from '../engine/cargo';
 import { conditionCtx } from '../engine/flowCore';
 import { validateScene } from './validateScene';
 import { type Scene } from './monde/scene';
@@ -640,10 +638,3 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
   });
 });
 
-describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 81 l.15)', () => {
-  it('le marqueur « commerce » nomme la plaque tournante ; seules les marchandises se listent', () => {
-    const { plaque, marchandises } = produitsDuProfil([PLAQUE, POISSON], CAT);
-    expect(plaque).toBeTruthy();
-    expect(marchandises).toEqual([findCargoEntryById(POISSON, CAT)!.label]);
-  });
-});

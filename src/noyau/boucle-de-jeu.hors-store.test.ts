@@ -9,7 +9,7 @@ import { avanceEtapeCascade, draineCascade, jouerLaMaladresse, TESTE_DE_TEST } f
 import { flowFromEffects, testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { esquiver, etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
@@ -24,7 +24,7 @@ import { MAIN_RENDUE } from './effets/marche';
 import { runFlow } from './effets/effets';
 import { faitsDe } from '../engine/faits';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';

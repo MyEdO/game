@@ -16,7 +16,7 @@ import { applyOps } from '../engine/ops';
 import type { Possession } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { PASSE } from './laissezPasser.testkit';

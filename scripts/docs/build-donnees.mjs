@@ -181,9 +181,8 @@ function rendu() {
   out += `  livre) reste **UNE entrée** : l'ANCRE (\`source\`, scalaire, porte la \`desc\`, règle 5, STRUCTURELLE —\n`
   out += `  jamais un tableau positionnel) + \`alsoIn\` porte les emplacements SECONDAIRES, chacun une paire\n`
   out += `  \`(book, page)\` pleine + un \`quote?\` authoré (auto-attestation verbatim, pour le cas où le \`label\`\n`
-  out += `  n'apparaît pas tel quel au folio déclaré — ex. une TABLE imprime un nom différent). Accessors SOURCE\n`
-  out += `  UNIQUE : \`allLocations(entry)\`/\`sourceBooks(entry)\` (\`src/data/schemas/sourceRefs.ts\`) — aucun futur lecteur\n`
-  out += `  n'inline \`alsoIn\`. **Enforced** par \`src/data/secondary-ref-integrity.test.ts\` : chaque \`alsoIn[i]\`\n`
+  out += `  n'apparaît pas tel quel au folio déclaré — ex. une TABLE imprime un nom différent).\n`
+  out += `  **Enforced** par \`src/data/secondary-ref-integrity.test.ts\` : chaque \`alsoIn[i]\`\n`
   out += `  doit être **auto-attesté** (le \`label\` du porteur OU son \`quote\` retrouvé dans le SPAN du folio\n`
   out += `  déclaré — charge de la preuve sur l'auteur, jamais une réfutation par absence). Champ posé sur\n`
   out += `  \`traits.json\`/\`qualities.json\`/\`trappings.json\`/\`spells.json\`/\`naval-traits.json\`\n`
@@ -209,7 +208,7 @@ function rendu() {
   out += `  de la composition (\`entreeEffective\`, \`src/engine/variantes.ts\`) : la première variante active remplace, champ\n`
   out += `  DÉCLARÉ par champ déclaré au premier niveau, ceux de l'entrée, sans variante active l'entrée est rendue telle\n`
   out += `  quelle ; tout lecteur (moteur, Codex) lit cette entrée effective (\`entreeDe\`, \`collectionDuCatalogue\`). Une\n`
-  out += `  variante ne republie QUE les champs de la liste blanche \`VARIANT_RESOLVED_FIELDS\` de sa def (schéma\n`
+  out += `  variante ne republie QUE les champs que sa def nomme à l'option \`variantes\` (schéma\n`
   out += `  \`strictObject\`, tout autre champ est rejeté au parse) ; deux variantes d'une même entrée ne sont jamais actives\n`
   out += `  ensemble sous un même cœur et un même jeu de règles (\`src/data/variants-integrity.test.ts\`). Les datasets qui\n`
   out += `  admettent des variantes sont ceux dont la def déclare l'option \`variantes\` de \`document()\`.\n`
@@ -373,7 +372,7 @@ function rendu() {
     "  fichier NON registré est une **erreur nommée**, jamais un laissez-passer.",
     "- `validateDocument(schema, value, cat)` — porte par **SCHÉMA**, pour un seam SANS nom de fichier :",
     "  `parseProject` (`src/noyau/documentDeProjet.ts`) sert du JSON committé, du localStorage ET de l'import",
-    "  utilisateur. C'est là que le projet est validé — forme ET sémantiques (FK `activeAxes`, invariants",
+    "  utilisateur. C'est là que le projet est validé — forme ET sémantiques (invariants",
     "  du bloc narratif, FK intra-document `entity.presetId`, forme de `meta`).",
     "",
     "**Portes qui font respecter le contrat :**",

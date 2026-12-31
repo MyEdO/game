@@ -4,7 +4,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listProdFiles, scanFieldReads, type FieldReadHit } from '../scripts/guards/lib/fieldConsumers.mjs';
 import { virtualProgram, VIRTUAL_ROOT } from '../scripts/guards/lib/tsProgram.mjs';
-import { CHAMPS_DE_DECISION } from './engine/flowCore';
+import { decisionDuTestSchema } from './data/schemas/grammaire/mecanique/tests';
 import { detenteur } from './lib/detenteur.testkit';
 
 /**
@@ -39,6 +39,8 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const RESOLUTION = 'src/engine/decisionDuTest.ts';
 const FOYER_DU_TEST = 'src/data/schemas/grammaire/mecanique/tests.ts';
 const CIBLE = { type: 'JetDecidable', home: FOYER_DU_TEST };
+/** Les champs de décision d'un Test, lus de leur schéma. */
+const CHAMPS_DE_DECISION = Object.keys(decisionDuTestSchema.shape);
 const CHAMPS = ['difficulty', ...CHAMPS_DE_DECISION];
 const DECISION = new Set<string>(CHAMPS_DE_DECISION);
 const MARQUEUR = /\/\/ lecture déclarée : \S.{10,}/;
@@ -94,7 +96,7 @@ export type JetFixe = Omit<FlowTest, 'when' | 'difficultyBy' | 'easierIf'>;
       'src/engine/decisionDuTest.ts': `import type { FlowTest } from '../data/schemas/grammaire/mecanique/tests';
 export const resoudre = (ft: FlowTest) => ft.when !== false && ft.difficulty;
 `,
-      'src/ouvreur.ts': `import type { FlowTest, JetFixe } from './data/schemas/grammaire/mecanique/tests';
+      'src/ouvreur.ts': `import type { FlowTest, JetFixe } from './engine/flowCore';
 export const aCru = (ft: FlowTest) => ft.difficulty;
 export const fixe = (j: JetFixe) => j.difficulty;
 // lecture déclarée : l’éditeur montre la valeur authorée

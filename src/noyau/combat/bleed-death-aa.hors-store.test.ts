@@ -8,7 +8,7 @@ import { seedBattleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
 import { stacks } from '../../engine/pionsDEtat';
 import { poserLEtat } from '../../engine/poseDesEtats';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';

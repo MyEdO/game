@@ -20,7 +20,7 @@ import * as travelFlow from './travelFlow';
 import { confierLaSuite } from './effets/suites';
 import * as passageDuTour from './combat/passageDuTour';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { PendingCascade } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import type { GenreDeCascade } from './tablesPosees';

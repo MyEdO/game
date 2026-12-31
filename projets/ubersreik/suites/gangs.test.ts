@@ -1,11 +1,11 @@
 /** Un membre de gang à Ubersreik (MyEdO/game#7651) : du Quartier des Marchands, un voleur rejoint au choix chacun des trois
  *  gangs de la ville ; il vole aussi dans un bourg du duché, où nul Guet ne veille, et non dans une ruine.
  *  DSLF 061 l.9-13 ; DSLF 084 l.13-33 */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade, poseSansEffet, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
 import { estDetention } from '../../../src/noyau/compagnies';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';

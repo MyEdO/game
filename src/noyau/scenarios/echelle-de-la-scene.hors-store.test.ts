@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeDuel } from '../combatDeTest.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { groupeVitrineDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { distanceDeContact } from '../monde/footprint';
@@ -11,7 +11,7 @@ import { buildAiInput } from '../combat/vueIA';
 import { castTargetBlock } from '../combat/incantation';
 import { counterspellCandidates } from '../combat/contreSort';
 import { previewAttack } from '../combat/apercu';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { fenetreDAttaque } from '../fenetreDAttaque';
 import { rangeBandId } from '../../engine/modificateursDAttaque';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';

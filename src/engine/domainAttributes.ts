@@ -12,7 +12,6 @@ import { bypassedAP } from './armourBypass';
 import { canauxDuDomaine } from './items/gabarit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { arcaneDomainOf } from './combatFeatures/dispatch';
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
 import { t } from '../i18n';
 
@@ -24,15 +23,7 @@ type SpellDomainRef = { domain?: { id: string }; ventsDeMagie?: readonly string[
 const enMerDesVents = (spell: SpellDomainRef, cat: Catalogue) =>
   (spell.ventsDeMagie ?? [spell.domain?.id]).map((d) => entreeDe('domains', d, cat)?.seaModifier);
 
-/** Le combattant possède-t-il le Talent « Magie des Arcanes (Domaine) » (exemption des riders) ?
- *  Taxonomie des 4 types de Sorts (mineurs/Arcane/Domaine/Chaos), LDB 46 l.14. */
-export function hasArcaneTalent(c: Combatant, domain: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const arc = arcaneDomainOf(c, cat);
-  return arc != null && arc.toLowerCase() === domain.toLowerCase();
-}
-
 // PA de métal, PA magiques et ignorance générale : moteur UNIQUE engine/armourBypass.
-export { metalAPAt } from './armourBypass';
 
 /** Modulation de la MITIGATION d'un Projectile par l'attribut du Domaine (Cieux/Métal/Ombres) — PARAMÈTRE
  *  lu en DONNÉES (`DomainData.missile`) : `bypass` (matière ignorée) + `bonusFromBypass` (Métal : ajoute

@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -9,7 +11,7 @@ import { parseProject } from './documentDeProjet';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { type Scene } from './monde/scene';
-import { findCreatureById, type CreatureData } from '../data';
+import { type CreatureData } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
@@ -63,7 +65,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignNarratif)(id);
 
 describe('mergeCreatureProfile (#671, PUR)', () => {
-  const base: CreatureData = { ...findCreatureById(BASE_ID)! };
+  const base: CreatureData = { ...entreeDe('creatures', BASE_ID, catalogueDuProcessus())! };
 
   it('surcharge de champ : le label du profil remplace celui de la base', () => {
     expect(mergeCreatureProfile(base, { label: 'Autre' }).label).toBe('Autre');
@@ -139,7 +141,7 @@ describe('resolvePresetCreature + spawn par presetId (chemin d’état réel #67
   });
 
   it('un profil de surcharge issu du bestiaire conserve l’identité de la créature de base au spawn', () => {
-    const profil = findCreatureById('mutant')!;
+    const profil = entreeDe('creatures', 'mutant', catalogueDuProcessus())!;
     const narratif = {
       ...emptyNarratif(),
       presetsPnj: [{ id: 'pnj-test', base: { id: BASE_ID }, profil }],

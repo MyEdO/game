@@ -316,7 +316,7 @@ export const DECLARATIONS_D_OPS = {
     once: { label: 'disparaît, son attaque donnée' },
   }),
   /** `aDistance` : l'invocation se tient à tant de mètres du lanceur ; `envers` : l'état psychologique qu'elle éprouve envers
-   *  lui ; la créature réservée est le Serviteur du dieu offensé (`GodData.serviteur`).
+   *  lui ; la créature réservée est le Serviteur du dieu offensé (`serviteur` de `godsDef`).
    *  `poste` : les invoqués sont des gens de ce poste de l'établissement du héros (`MarqueDeSorte.poste`), un de moins par
    *  homme qui y manque ; un mort en quitte le poste (`noyau/summonFlow.ts`). DSLF 059 l.33 ; DSLF 060 l.49 ;
    *  LDB 40 l.73, l.84, l.91 */

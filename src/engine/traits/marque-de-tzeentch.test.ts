@@ -1,14 +1,16 @@
+import { talentsOctroyes } from '../talentsPossedes';
 import { describe, it, expect } from 'vitest';
 import { targetedTrigger, isPsychImmune, sourceCombattant } from '../psychology';
 import { encounterPsych } from '../encounterPsych';
 import { parsePsychTraits } from '../psych/registry';
 import { hasTalent } from '../canauxDeMagie';
-import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../talentEffects';
+import { careerTalentAdditions, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import { makeRNG, hashSeed } from '../dice';
 import { markMutationsAtSpawn } from './dispatch';
 import { statblockToCombatant } from '../../noyau/monde/spawn';
-import { findCreatureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
@@ -83,7 +85,7 @@ describe('Marque de Tzeentch — câblage (#568)', () => {
   });
 
   it('Statbloc Nurgle (Fr\'hough Mournbreath, LDB 84 l.59) : Animosité (Tzeentch) portée là où elle peut se déclencher — sans Immunité (Psychologie)', () => {
-    const traits = findCreatureById('fr-hough-mournbreath')?.traits ?? [];
+    const traits = entreeDe('creatures', 'fr-hough-mournbreath', catalogueDuProcessus())?.traits ?? [];
     expect(traits.some((t) => t.id === 'immunite-psychologique')).toBe(false);
     expect(traits.some((t) => t.id === 'animosite' && t.arg === 'tzeentch')).toBe(true);
   });

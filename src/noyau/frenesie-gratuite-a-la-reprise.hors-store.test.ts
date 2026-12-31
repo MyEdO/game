@@ -1,7 +1,7 @@
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';

@@ -17,7 +17,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { sleepParty } from './restFlow';
 import { refusDeSauvegarde, snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { SOEUR, poserLaPrierePnj, sansPriere } from './pnjPriant.testkit';
 import { applyOps } from '../engine/ops';

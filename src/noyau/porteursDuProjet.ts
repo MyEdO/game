@@ -195,7 +195,6 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     exclus: exclusDeLaRegion,
   },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['echelle'], ['depart'], ['enceinteBatie'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
-  projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
   narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture'], ['recits']], choix: choixDesRecits },
@@ -293,19 +292,19 @@ function lectureDe(acces: AccesDuPorteur<unknown>): LectureDeLAcces {
 /** Les porteurs d'accès `acces` du projet `projet` où la scène `sceneId` est montrée (`lectureDe`) ; aucun si leur
  *  document est absent du projet. */
 export function porteursDuProjet<D>(acces: AccesDuPorteur<D>, projet: ProjetDEdition, sceneId: string): readonly D[] {
-  const { document, porteurs } = lectureDe(acces as AccesDuPorteur<unknown>);
+  const { document, porteurs } = lectureDe(acces as unknown as AccesDuPorteur<unknown>);
   const doc = document.lire(projet, sceneId);
   return (doc === undefined ? [] : porteurs(doc).map((p) => p.donnee)) as readonly D[];
 }
 
 /** L'identifiant du porteur `porteur` d'accès `acces`, là où la scène `sceneId` est montrée (`lectureDe`). */
 export const idDuPorteur = <D>(acces: AccesDuPorteur<D>, porteur: D, sceneId: string): string =>
-  lectureDe(acces as AccesDuPorteur<unknown>).id(porteur, sceneId)!;
+  lectureDe(acces as unknown as AccesDuPorteur<unknown>).id(porteur, sceneId)!;
 
 /** Le porteur d'accès `acces` et d'identifiant `id` du projet `projet` où la scène `sceneId` est montrée, et son chemin
  *  depuis son document (`lectureDe`) ; `undefined` sans lui. */
 export function porteurDuProjet<D>(acces: AccesDuPorteur<D>, projet: ProjetDEdition, sceneId: string, id: string): { donnee: D; chemin: Segment[] } | undefined {
-  const lecture = lectureDe(acces as AccesDuPorteur<unknown>);
+  const lecture = lectureDe(acces as unknown as AccesDuPorteur<unknown>);
   const doc = lecture.document.lire(projet, sceneId);
   return (doc === undefined ? undefined : lecture.porteurs(doc).find((p) => lecture.id(p.donnee, sceneId) === id)) as { donnee: D; chemin: Segment[] } | undefined;
 }
@@ -313,7 +312,7 @@ export function porteurDuProjet<D>(acces: AccesDuPorteur<D>, projet: ProjetDEdit
 /** Le projet `projet`, où la scène `sceneId` est montrée, dont le porteur d'accès `acces` qui porte l'identifiant de
  *  `avant` devient `apres`, à son chemin dans son document (`porteurDuProjet`, `DOCUMENTS`, `ecrire`). */
 export function projetAvecLePorteur<D>(acces: AccesDuPorteur<D>, projet: ProjetDEdition, sceneId: string, avant: D, apres: D): ProjetDEdition {
-  const { document, id } = lectureDe(acces as AccesDuPorteur<unknown>);
+  const { document, id } = lectureDe(acces as unknown as AccesDuPorteur<unknown>);
   const { chemin } = porteurDuProjet(acces, projet, sceneId, id(avant, sceneId)!)!;
   return document.ecrire(projet, sceneId, avecAuChemin(document.lire(projet, sceneId), chemin, apres));
 }
@@ -459,8 +458,7 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
   }
   const etapes = choixDesEtapes(noeuds, donnee, chemin, cadre.catalogue);
   if (etapes) return etapes;
-  const porteur = sorte === 'projet' ? cadre.projet : donnee;
-  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
+  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, donnee], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);
   return locaux && duPorteur ? duPorteur.filter((c) => locaux.some((l) => memeJsonCanonique(l.valeur, c.valeur))) : locaux ?? duPorteur;
 }

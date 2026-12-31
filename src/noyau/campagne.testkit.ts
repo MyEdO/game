@@ -1,8 +1,11 @@
-import type { CampagneLancee } from './persistance/bibliotheque';
+import type { EtatDeJeu } from './etat';
 import type { Get } from './flowTypes';
 import { lancementDuProjet, poserLeLancement } from './lancementDeScenario';
 import { refusDeLancer } from './compositionDuGroupe';
 import { humanizeRefus } from './codex/refus';
+
+/** La campagne LANCÉE (`setPendingCampaign`). */
+export type CampagneLancee = NonNullable<EtatDeJeu['pendingCampaign']>;
 
 /** POSE la campagne lancée `lancee` (`campagneDuJeu`) par le groupe en place, sur les primitives que joue le pont d'un
  *  hôte (`lancer`) : le refus du groupe (`refusDeLancer`), puis le lancement du projet (`lancementDuProjet`) posé sans

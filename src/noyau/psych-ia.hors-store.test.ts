@@ -5,7 +5,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundStartPsych } from './combat/psychologie';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ciblePsy, refDeCible } from '../engine/psych/ciblage';

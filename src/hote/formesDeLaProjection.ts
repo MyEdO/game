@@ -315,10 +315,10 @@ export function penteDeLaCase(scene: Scene, x: number, y: number, z: number, ter
   return { faces: facesDuDessus(d, terrain).map((f) => f.poly.map((p): [number, number, number] => [p.x, p.y, p.h])), marches: d.marches, bords };
 }
 
-/** Le terrain que le groupe connaît, tel qu'un affichage le dessine : à chaque case, la couche que le regard montre
- *  (`masqueDuRegard`). */
+/** Le terrain que le groupe connaît, tel qu'un affichage le dessine : à chaque case, la couche la plus haute hors de
+ *  `couvercleDuGroupe`. */
 export interface TerrainEnVue {
-  /** Les dimensions de la scène, comme `plateauDeLaScene` les nomme. */
+  /** Les dimensions de la scène. */
   w: number;
   h: number;
   /** Le côté d'une case, en mètres (`sceneMetresPerTile`). */

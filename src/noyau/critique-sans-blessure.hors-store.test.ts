@@ -11,7 +11,7 @@ import { draineCascade, tirerLesLocalisations } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
 import { createHero } from '../engine/character';
 import { woundsFromHit } from '../engine/woundsCalc';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Scene } from './monde/scene';
 import type { Combatant, ShipPoste, Weapon, ArmourPoints } from '../engine/types';
 import type { AttackResult } from '../engine/modeDeCombat';

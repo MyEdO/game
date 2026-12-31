@@ -716,7 +716,7 @@ export interface EtatDeJeu {
    *  (builtin/publié) pour que l'hôte la désigne par id, jamais par `label`. `projet` : l'id du
    *  DOCUMENT lancé (`CampaignDoc.projet`), distinct de `id` pour une entrée de bibliothèque (#2206). */
   pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap'> & {
-    id: string; label: string; activeAxes?: string[]; narratif?: NarratifBlock; projet: { id: string };
+    id: string; label: string; narratif?: NarratifBlock; projet: { id: string };
   }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;

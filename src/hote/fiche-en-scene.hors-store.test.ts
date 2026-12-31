@@ -2,7 +2,8 @@
  * LA FICHE EN SCÈNE (MyEdO/game#7875, `src/hote/ficheEnScene.ts`) : la bande rangée autour de son chef, et l'arme ouverte par ce
  * qu'en dit le livre et le calcul de son Test.
  */
-import { findEffectTableById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 import type { Combatant } from '../engine/types';
 import { describe, expect, it } from 'vitest';
@@ -64,7 +65,7 @@ it('la fiche nomme une Marque arcanique et rend son texte ; celle qui offre un g
   banc.setState((s) => ecrireActeur(s, ['a'], marque));
   const [porteur] = zonesDeLaFiche(banc.getState(), { porteur: 'a' })['fiche.porteur'];
   const puces = porteur.elements.filter((e) => /^(marque|effet)\//.test(e.id));
-  expect(puces.map((e) => [e.id.split('/')[0], 'libelle' in e && e.libelle])).toEqual([['marque', 'Cataractes'], ['marque', findEffectTableById('vdm-marques-arcaniques-lumiere')!.entries[0].label], ['effet', 'J\'entends des gens qui sont morts']]);
+  expect(puces.map((e) => [e.id.split('/')[0], 'libelle' in e && e.libelle])).toEqual([['marque', 'Cataractes'], ['marque', findEffectTableById('vdm-marques-arcaniques-lumiere', catalogueDuProcessus()).entries[0].label], ['effet', 'J\'entends des gens qui sont morts']]);
   const texte = JSON.stringify(zonesDeLaFiche(banc.getState(), { porteur: 'a', objet: puces[0].id }));
   expect(texte).toContain('Un voile blanc couvre vos yeux');
 });

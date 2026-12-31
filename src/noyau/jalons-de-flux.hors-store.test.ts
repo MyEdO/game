@@ -3,6 +3,7 @@
  * place exacte de la ligne qu'il remplace, l'évènement de combat gardant son `kind` ; seul l'hôte le rédige
  * (`texteDuJalon`, `src/hote/recitDuJalon.ts`). Chaque contrat se pose par la couture que le jeu appelle.
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -16,7 +17,7 @@ import { advanceTurn } from './combat/passageDuTour';
 import { checkBattleOver } from './combat/finDeCombat';
 import { finishCombatEnd } from './combat/victoire';
 import { ouvrirLInterlude } from './interlude/ouverture';
-import { buildNightCascade, sleepParty } from './restFlow';
+import { sleepParty } from './restFlow';
 import { initialNet } from './etat';
 import type { CombatEvent } from './combatLog';
 import type { Combatant, Weapon } from '../engine/types';

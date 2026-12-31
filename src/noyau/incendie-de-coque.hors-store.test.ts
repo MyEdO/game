@@ -31,7 +31,7 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { actionGate } from './actionRegistry';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { voyageShip } from './voyageEnMer/coque';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emporterHorsDuBord, prendreStation } from './stationABord';

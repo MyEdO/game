@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/effets/cibles';
+import { CIBLES_PAR_RACINE, genreDeCible } from '../noyau/effets/cibles';
 import type { EffectOp } from '../engine/flowCore';
 
 /**
@@ -17,6 +17,8 @@ const DATA = __dirname;
 
 /** Les tables de Marques des Domaines (`tables.arcaneMark`) : `rollTable` impose le Test de leur rangée (`onTestImpose`). VDM 25 l.29 */
 const TABLES_DE_MARQUES = new Set<unknown>((JSON.parse(readFileSync(join(DATA, 'domains.json'), 'utf8')) as { tables?: { arcaneMark?: string } }[]).map((d) => d.tables?.arcaneMark));
+
+type RacineDeCatalogue = Exclude<keyof typeof CIBLES_PAR_RACINE, 'scene'>;
 
 /** Le champ porteur, et l'entrée quand elle en décide (`selon`) → sa racine. L'ordre compte : le plus spécifique d'abord. */
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string; selon?: (entree: { id?: unknown; nature?: unknown }) => boolean }[] = [

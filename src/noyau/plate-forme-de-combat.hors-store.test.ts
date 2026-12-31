@@ -20,7 +20,7 @@ import { draineCascade } from './cascade.testkit';
 import { codexLookupById } from './codex/registry';
 import { attackEnv, defenseEnv } from './combat/environnement';
 import { previewAttack } from './combat/apercu';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { apaiser, bete, corpsDuBanc, lancerLEngin, tourDe, type Mise } from './enginQuiEperonne.testkit';

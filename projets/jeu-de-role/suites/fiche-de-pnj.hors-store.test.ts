@@ -2,13 +2,14 @@
  * La fiche d'un personnage de la scène dit ce que le livre dit de son profil, d'où qu'il vienne : preset de la campagne,
  * créature du bestiaire, statbloc d'auteur ; sans texte, aucune section. #2206
  */
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { describe, expect, it } from 'vitest';
 import type { Combatant } from '../../../src/engine/types';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { ficheDuPorteur } from '../../../src/noyau';
 import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { diligenceCampaign } from '../campagnes';

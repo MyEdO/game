@@ -3,11 +3,12 @@
  * chaque bête négligée fait un Test de Résistance par jour, et son Échec la laisse Exténuée. LDB 09 l.521 ;
  * AA 66 l.7, l.9, AA 74 l.206 ; LDB 18 l.336 ; LDB 66 l.14
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { sleepParty, buildNightCascade } from './restFlow';
+import { sleepParty } from './restFlow';
 import { openRestNight } from './ouvertureDuRepos';
 import { serviceBrass } from './chambresDuRepos';
 import { runCascadeImmediate } from './piloteDeCascade';

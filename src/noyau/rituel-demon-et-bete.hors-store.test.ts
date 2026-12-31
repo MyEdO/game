@@ -20,7 +20,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import type { Possession } from '../engine/possession';
 import { campOf } from '../engine/relations';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { garanti } from '../lib/garanti';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import {

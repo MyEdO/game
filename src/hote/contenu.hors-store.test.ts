@@ -7,7 +7,6 @@ import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { ouvrirLaPartieDuCommun } from './partieDeScenario';
-import { zonesDesScenarios } from './scenarios';
 import { ErreurDeGeste } from './partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { TestScenario } from '../scenes/test-scenarios/_shared';
@@ -45,10 +44,5 @@ describe('le catalogue d’une partie', () => {
     } finally {
       partie.fermer();
     }
-  });
-
-  it('un scénario remis est listé par `zonesDesScenarios`, dans la section de sa catégorie', () => {
-    const section = zonesDesScenarios(catalogueDeLaPartie([REMIS]))['scenarios.sections'].find((s) => s.id === `section/${REMIS.category}`);
-    expect(section?.elements.map((e) => e.id)).toContain(REMIS.id);
   });
 });

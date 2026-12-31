@@ -13,7 +13,6 @@ import type { z } from 'zod';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import type { optionalEntrySchema } from '../data/schemas/defs/creatures/creatures';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
-import { hashSeed, makeRNG } from './dice';
 import { lirePlage, type ParLocalisation, type Plage } from './classementDeTrait';
 import type { WeaponLoadState } from './weaponLoad';
 import type { FormuleSansTirage } from './ops/formules';
@@ -183,14 +182,6 @@ export interface TraitInstance extends SansFourchette {
   /** Les Dégâts en plus des Talents que l'Indice imprimé compte déjà, posés à la naissance (`posesAuxTalentsInclus`,
    *  `noyau/monde/variantesDuProfil.ts`). LDB 85 l.35 ; MyEdO/game#7793 */
   talentsInclus?: number;
-}
-
-/**
- * Valeur d'une fourchette pour son porteur, tirée entre ses bornes incluses sur une graine stable (le porteur,
- * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.107 ; ZI 41 l.31 ; ZI 19 l.97 ; #1463.
- */
-export function tirerLaFourchette(plage: Plage, graine: string): number {
-  return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);
 }
 
 /** La valeur d'une fourchette du Trait `trait` pour la graine d'une pose : `tirerLaFourchette`, un jet, ou un refus. */

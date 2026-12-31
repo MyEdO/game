@@ -1,3 +1,4 @@
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
@@ -8,7 +9,7 @@ import { activeCharTestDRParts, drDesEffets } from './porteeDUnTest';
 import { passivePartLine } from './conditions';
 import { poserLEtat } from './poseDesEtats';
 import { talentPassiveMods } from './talentEffects';
-import { etats, findMutationById, qualities, refLabel, skills, spells, talents, trappings, traits } from '../data';
+import { etats, qualities, refLabel, skills, spells, talents, trappings, traits } from '../data';
 import type { Combatant, CharKey, SkillInstance } from './types';
 import { refDeRegle } from './reglesChiffrees';
 import { t } from '../i18n';
@@ -49,7 +50,7 @@ interface Cas { id: CasId; nom: string; c: Combatant; sujet: SujetDuJet }
 
 /** Le −20 de la mutation « Visage inversé » (`mutations.json`) — lue en DONNÉE, jamais recopiée. */
 const visageInverse = () => {
-  const m = findMutationById('visage-inverse');
+  const m = entreeDe('mutations', 'visage-inverse', catalogueDuProcessus());
   expect(m, 'mutation `visage-inverse` absente du catalogue').toBeTruthy();
   return { id: m!.id, label: m!.label, desc: m!.desc, kind: m!.kind, roll: 1, passive: m!.passive };
 };
@@ -234,7 +235,7 @@ describe('#1153 — `testValueParts` décompose EXHAUSTIVEMENT `testValue` (socl
    * catalogue plutôt que de recopier un nombre qui pourrait dériver.
    */
   it('les composantes portent le NOM de leur émetteur, pas celui de leur famille', () => {
-    const mutLabel = findMutationById('visage-inverse')!.label;
+    const mutLabel = entreeDe('mutations', 'visage-inverse', catalogueDuProcessus())!.label;
     expect(testValueParts(withMutation(), { skill: { id: 'marchandage' } }).map((p) => p.label)).toEqual([mutLabel]);
     const empoisonne = refLabel('etats', { id: 'empoisonne' });
     expect(testValueParts(withEtat(), { skill: { id: 'marchandage' } }).map((p) => p.label)).toEqual([empoisonne]);

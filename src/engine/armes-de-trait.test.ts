@@ -1,5 +1,7 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, expect, it } from 'vitest';
-import { findCreatureById, findTrappingById, traits } from '../data';
+import { findTrappingById, traits } from '../data';
 import { setDataset } from '../data/overrides';
 import { creatureToCombatant, spawnEnemy, statblockToCombatant } from '../noyau/monde/spawn';
 import { removeActiveEffects } from './conditions';
@@ -140,7 +142,7 @@ describe('état des armes de Trait', () => {
   });
 
   it('expirer une Armure ne réordonne pas les armes de profil et les armes accordées', () => {
-    const c = creatureToCombatant(findCreatureById('ours')!, 'ours', sourceDeLaGraine);
+    const c = creatureToCombatant(entreeDe('creatures', 'ours', catalogueDuProcessus())!, 'ours', sourceDeLaGraine);
     applyOps(c, [{ op: 'grantNaturalWeapon', label: 'Crocs nouveaux', damage: 1 }], contexte());
     const avant = c.weapons.map((arme) => arme.uid);
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'armure', value: 1 }, durationRounds: 1 }], contexte());
@@ -149,7 +151,7 @@ describe('état des armes de Trait', () => {
   });
 
   it('l’Indice de Tentacules et son compte résistent à l’ajout d’un objet (LDB 85 l.405)', () => {
-    const c = creatureToCombatant(findCreatureById('pieuvre-des-tourbieres')!, 'pieuvre', sourceDeLaGraine);
+    const c = creatureToCombatant(entreeDe('creatures', 'pieuvre-des-tourbieres', catalogueDuProcessus())!, 'pieuvre', sourceDeLaGraine);
     const porte = () => c.weapons.filter((w) => w.attackKind === 'tentacules');
     const uid = porte()[0]?.uid;
     const tentacules = { uid, natural: true, damage: { plusBF: false, flat: 9, bfInclus: true } };

@@ -1,9 +1,10 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { combatTestPenalty, combatTestPenaltyParts, conditionGating, testStatePenalty } from './porteeDUnTest';
 import { conditionSeverity } from './pionsDEtat';
 import { isOutOfAction, poserLEtat } from './poseDesEtats';
-import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers } from './modificateursDAttaque';
+import { conditionModLines, baseTestModLines, defenseModifiers } from './modificateursDAttaque';
 import { GRAPPLE_TEST_CTX } from './combat';
 import { montantDe, type Combatant } from './types';
 import { incomingAttackLines } from './ops/passifs';
@@ -293,7 +294,7 @@ describe('pénalités de déplacement en combat (LDB 16 l.35, l.64 ; LDB 14 l.77
   });
   it('Empêtré : −10 au Test de Force d’Empoignade', () => {
     const c = mk(); ajouter(c, COND.empetre);
-    expect(baseTestMods(c, 'force', GRAPPLE_TEST_CTX)).toBe(-10);
-    expect(baseTestMods(c, 'force')).toBe(0);
+    expect(baseTestModLines(c, 'force', GRAPPLE_TEST_CTX, catalogueDuProcessus()).reduce((n, l) => n + l.value, 0)).toBe(-10);
+    expect(baseTestModLines(c, 'force', {}, catalogueDuProcessus()).reduce((n, l) => n + l.value, 0)).toBe(0);
   });
 });

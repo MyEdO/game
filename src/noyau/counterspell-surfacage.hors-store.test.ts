@@ -8,7 +8,7 @@ import { intentAllowedFor, influencesLocally, canFixDie } from './netOwnership';
 import { seedBattleRng } from './battleRng';
 import { setDesFixes } from '../engine/fixedDie';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';

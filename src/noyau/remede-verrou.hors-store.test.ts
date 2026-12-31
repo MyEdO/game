@@ -3,17 +3,19 @@
  * (`isConditionLocked`). Un État verrouillé ne se retire par aucun moyen (`LDB 18 l.15`) : le geste
  * qui le viserait est refusé AVANT de coûter quoi que ce soit, et la raison est dite.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ACTION_GATES, type ActionCtx } from './gestesOfferts';
 import { actionGate } from './actionRegistry';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { carryOverState } from '../engine/persistence';
-import { findConditionById, type ActionDef } from '../data/index';
+import { type ActionDef } from '../data/index';
 import type { ConditionInstance } from '../engine/types';
 
 let banc: Banc;
@@ -81,8 +83,8 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
   it('un remède-GESTE sur un État sans Test ni verrou est OFFERT ; seul le gate de Test le refuse', () => {
     const { H } = setup();
     const etat = 'assourdi';
-    expect(findConditionById(etat)!.recover, 'la fixture a gagné un Test : elle ne mesure plus rien').toBeUndefined();
-    expect(findConditionById(etat)!.lockedUntil, 'la fixture a gagné un verrou').toBeUndefined();
+    expect(entreeDe('etats', etat, catalogueDuProcessus())!.recover, 'la fixture a gagné un Test : elle ne mesure plus rien').toBeUndefined();
+    expect(entreeDe('etats', etat, catalogueDuProcessus())!.lockedUntil, 'la fixture a gagné un verrou').toBeUndefined();
     projeterLesEtats(H, [{ id: etat, value: 1 }] as ConditionInstance[]);
     banc.setState({ battle: { ...banc.getState().battle! } });
     const def = { id: idDeFixture('action', 'remede-fixture'), rule: { id: etat, type: 'etat' } } as ActionDef;

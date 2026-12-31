@@ -29,9 +29,7 @@ import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { CibleMesuree } from '../../engine/tests';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { auContactDeLaSerie } from '../monde/combatants';
-import { campOf } from '../../engine/relations';
 import { porteeDeTir } from '../../engine/items/munitions';
-import { isOutOfAction } from '../../engine/poseDesEtats';
 import { drDesEffets } from '../../engine/porteeDUnTest';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -50,7 +48,6 @@ import type { JeuAvecCatalogue } from './arme';
 import { firedWeapon } from './arme';
 import { distanceDeLAttaque, attackEnv, visibiliteDeLAttaque } from './environnement';
 import { jetNaturelDIncantation } from './incantation';
-import { activeHeroAttacker } from './deplacement';
 
 /** Aperçu d'attaque (R4) : la valeur de toucher (cible du d100) et sa décomposition de modificateurs, SANS
  *  tirer le dé. Rejoue le MÊME `attackEnv` + `attackModifiers` que la résolution → l'aperçu ne ment jamais.
@@ -221,19 +218,3 @@ export function previewCast(
   return { base, mods, difficulty, target, ...(clamped ? { clamped } : {}), ...(sources?.length ? { sources } : {}), ...(modsDR.length ? { modsDR } : {}) };
 }
 
-/** Ennemis SANS Ligne de Vue depuis le héros actif (LDB 13 l.114 — le tir est impossible) :
- *  l'UI les GRISE pour distinguer « hors LdV » de « hors de portée » (pas d'anneau dans les
- *  deux cas). Même vérité que l'attaque réelle (`previewAttack.blocked`, arme à distance
- *  seulement — la mêlée n'est jamais bloquée par la LdV). */
-export function outOfSightTargetIds(get: Get): Set<string> {
-  const battle = get().battle;
-  const ids = new Set<string>();
-  if (!battle) return ids;
-  const active = activeHeroAttacker(get); // navire-coque (sans arme) → aucune cible « hors de vue » à griser
-  if (!active) return ids;
-  for (const c of battle.combatants) {
-    if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (previewAttack(get, active, c).blocked) ids.add(c.id);
-  }
-  return ids;
-}

@@ -28,7 +28,7 @@ import { reculPerturbant, displaceSmaller } from './combatPlacement';
 import { attackEnv } from './combat/environnement';
 import { crochetDePoussee } from './combat/poussee';
 import { resolveMovement } from './combat/deplacement';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { buildScene } from './mapSpec';
 import { attackGeomOfList, combatGeomOfList, corpsQuiPorte } from './mount';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';

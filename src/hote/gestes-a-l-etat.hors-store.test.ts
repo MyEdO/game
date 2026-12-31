@@ -23,7 +23,7 @@ import {
 } from '../noyau/index';
 import { noyauDe } from '../noyau/banc.testkit';
 import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { fenetreADessiner, type ArgumentDuGeste } from './gestes';
 import { proprietaireDeLaFenetre } from './formesDeLaProjection';
 import { t } from '../i18n';

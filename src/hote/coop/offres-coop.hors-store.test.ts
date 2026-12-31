@@ -14,7 +14,7 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { emettreIntentInvite } from '../../noyau/reseau';
 import { activeCombatant } from '../../noyau/combat/arme';
 import { gesteDeLOffre, offreDeId } from '../../noyau/verbesDeLaBarre';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { initialNet, type NetState } from '../../noyau/etat';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';

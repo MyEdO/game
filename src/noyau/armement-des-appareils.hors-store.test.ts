@@ -27,7 +27,7 @@ import { attackEnv } from './combat/environnement';
 import { finalizeBattle } from './combat/victoire';
 import { firedWeapon } from './combat/arme';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { availableAttacks } from './effetsDeManoeuvre';
 import { attackModifiers } from '../engine/modificateursDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';

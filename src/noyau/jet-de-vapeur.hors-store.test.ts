@@ -3,10 +3,10 @@
  * d'elle et entre elle et l'engin, au prix de la pièce. Et le tir indirect, qui paie comme le tir direct. Joué par les gestes du
  * noyau, sur deux engins et leurs pièces de fixture. EW 19 l.5-19, l.66 ; AA 78 l.35-37 ; #7491
  */
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { datasetArray } from '../data/overrides';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as manoeuvresSchema } from '../data/schemas/defs/creatures/maneuvers';
@@ -22,7 +22,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { availableAttacks } from './effetsDeManoeuvre';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { hoverTargeting } from './targeting';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { buildScene } from './mapSpec';
@@ -40,8 +40,8 @@ type Station = NonNullable<SceneEntity['station']>['id'];
 const station = (id: string) => id as Station;
 const manoeuvre = (id: string) => ({ id: id as Manoeuvre['id'] });
 const BANC = station('banc-de-test'), TOIT = station('toit-de-test');
-type Manoeuvre = ReturnType<typeof datasetArray<'maneuvers'>>[number];
-type Engin = ReturnType<typeof datasetArray<'siegeEngines'>>[number];
+type Manoeuvre = ReturnType<typeof collectionDuCatalogue<'maneuvers'>>[number];
+type Engin = ReturnType<typeof collectionDuCatalogue<'siegeEngines'>>[number];
 
 const souffleDe = (id: string, plus: Pick<Manoeuvre, 'stat' | 'range' | 'blast' | 'trajet'>, ops: { ignoreTB: boolean; ignoreAP: boolean }): EntreeVivante<Manoeuvre> => ({
   id, type: 'maneuvers', label: id, kind: 'souffle', activation: 'action', coutEnAvantage: 0, defense: 'esquive', ciblage: 'zone', rendu: { id: 'souffle' }, source: SOURCE, ...plus,
@@ -62,7 +62,7 @@ const pieces = (l: readonly Engin[]) => [
   piece(l, 'cracheur-de-test', 4, { range: 40, manoeuvre: manoeuvre('gerbe-de-test') }),
   piece(l, 'mortier-de-test', 12, { range: 60, indirect: true, qualities: [{ id: 'recharge', value: 4 }, { id: 'a-explosion', value: 5 }] }),
 ];
-poserLeDataset('siegeEngines', (l) => [...l, ...pieces(l)]);
+poserLeDataset('siegeEngines', (l) => [...l, ...pieces(l as readonly Engin[])]);
 poserLeDataset('stations', (l) => [...l, ...[BANC, TOIT].map((id) => ({ id, type: 'stations' as const, label: id, desc: 'Fixture.', source: SOURCE }))]);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, ...charrette } = l.find((v) => v.id === 'charrette')!;

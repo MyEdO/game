@@ -17,7 +17,7 @@ import { createHero } from '../engine/character';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { projeterLesEtats } from '../engine/conditions';
 import { disengageFrom, engage, isEngaged } from '../engine/engagement';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant } from '../engine/types';
 import { reluDans } from './combatDeTest.testkit';

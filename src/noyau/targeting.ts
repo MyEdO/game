@@ -13,7 +13,7 @@ import { distanceDeCombat } from './monde/lineOfSight';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { selectedAttackOption } from './combatManeuvers';
-import { currentTargetingMode, teleporteDe, type TilePreview } from './targetingModes';
+import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { type HoverTargeting } from './apercusDuCiblage';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
@@ -74,9 +74,9 @@ export function preemptShooterIds(get: () => Jeu): string[] {
   });
 }
 
-/** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler au survol selon le mode
+/** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler selon le mode
  *  courant — `candidates` du mode s'il en fournit (soin/surincantation/cleave/dual), sinon ceux dont
- *  l'affordance est 'ok' (le clic aboutira) — triés du PLUS PROCHE au plus loin. Base du ciblage clavier (Tab). */
+ *  l'affordance est 'ok' (le clic aboutira) — triés du PLUS PROCHE au plus loin. */
 export function validTargets(get: () => Jeu): Combatant[] {
   const battle = get().battle;
   if (!battle || battle.over) return [];
@@ -85,22 +85,8 @@ export function validTargets(get: () => Jeu): Combatant[] {
   const mode = currentTargetingMode(get);
   const cands = mode.candidates
     ? mode.candidates(get, active)
-    : battle.combatants.filter((c) => c.id !== active.id && c.pos && !isOutOfAction(c) && hoverTargeting(get, active, c).kind === 'ok');
+    : battle.combatants.filter((c) => c.id !== active.id && c.pos && hoverTargeting(get, active, c).kind === 'ok');
   return [...cands].sort((a, b) => distanceDeCombat(get().scene, active, a) - distanceDeCombat(get().scene, active, b));
-}
-
-/** Aperçu du mode-CASE courant (Pousser/Téléportation/pose de zone) à `pt` — MÊME registre que le clic
- *  (`tileValidAt`/`tilePreview` du mode courant, #198) : réticule + direction/coût au survol souris ET
- *  au déplacement du curseur clavier (`combatCursor.tile`, appelant commun). null hors mode-case ou
- *  tuile invalide (le mode ATTAQUE/CAST/HEAL/BATTERY, sans `tileValidAt`, retombe toujours à null ici —
- *  ces modes gardent l'aperçu de DÉPLACEMENT normal, `resolveMovement`). */
-export function tilePreviewAt(get: () => Jeu, pt: Pt): TilePreview | null {
-  const battle = get().battle;
-  const active = cursorActor(get);
-  if (!battle || battle.over || !active) return null;
-  const mode = currentTargetingMode(get);
-  if (!mode.tileValidAt || !mode.tilePreview || !mode.tileValidAt(get, active, pt)) return null;
-  return mode.tilePreview(get, active, pt);
 }
 
 // ── Le sol d'une scène au déplacement libre, au tour du joueur (MyEdO/game#7456) ──

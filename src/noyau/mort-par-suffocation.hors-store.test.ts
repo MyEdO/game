@@ -6,7 +6,7 @@ import { resolveRoundBoundary } from './combat/passageDuTour';
 import { faitsDuJournal } from './combatLog.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { inDeathCondition } from '../engine/conditions';
 import { suffocationTick } from '../engine/suffocation';
 import { TIME_COST } from '../engine/timeCost';

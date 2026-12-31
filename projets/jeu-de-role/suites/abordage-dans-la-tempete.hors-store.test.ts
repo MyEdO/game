@@ -1,7 +1,7 @@
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { jouerLInitiative, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { modificateursDeVisibiliteDuTir } from '../../../src/noyau/combat/environnement';
 import { meteoDuLieu, tempeteDuLieu } from '../../../src/noyau/meteoDuLieu';

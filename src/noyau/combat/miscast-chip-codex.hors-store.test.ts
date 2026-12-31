@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { jouerPurifierLaChair } from './purifierLaChair.testkit';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { effectRef } from '../../engine/types';
 import { codexLookupById } from '../codex/registry';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';

@@ -25,7 +25,7 @@ import { carryOverState } from '../engine/persistence';
 import { testValueParts } from '../engine/skills';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { actorIn } from './monde/combatants';
 import type { Combatant } from '../engine/types';
 

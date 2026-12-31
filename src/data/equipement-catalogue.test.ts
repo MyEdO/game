@@ -28,12 +28,12 @@ import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemLabel } from '../engine/items/don';
 import { inventaireTire } from '../engine/inventaire.testkit';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
-import { apparencesAdmissiblesDObjet } from './apparencesObjets';
+import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
+import { apparencesAdmissiblesDObjet } from './schemas/catalogue/apparences';
 import { effectiveWeaponRange } from '../engine/weaponDamage';
 import { createHero } from '../engine/character';
 import { rangeBandName } from '../engine/toucheResolue';
-import { findTrappingById, findSiegeEngineById, trappings } from '.';
+import { findTrappingById, trappings } from '.';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -123,7 +123,7 @@ describe('machine de guerre (Qualité `equipe` — ADE II 29 l.124) : jamais en 
   });
 
   it('belier-ade2 : sous-type armes-de-siege et empreinte 2 (#210, ADE II 29 l.130/149)', () => {
-    const t = findSiegeEngineById('belier-ade2')!;
+    const t = entreeDe('siegeEngines', 'belier-ade2', catalogueDuProcessus())!;
     expect(t.subType?.id).toBe('armes-de-siege');
     expect(t.siegeFootprint).toBe(2);
   });
@@ -217,7 +217,7 @@ describe('couches d’armure (LDB 63) — armourLayer / equipConflicts', () => {
   it('la cape du catalogue publie sa racine sans recopier le défaut sur l’instance', () => {
     const cape = itemFromTrappingById('cape', idsDeTest, undefined, undefined, catalogueDuProcessus())!;
     expect(apparencesCandidates(cape, catalogueDuProcessus())).toEqual(['cape']);
-    expect(apparencesAdmissiblesDObjet(cape).map((a) => a.id)).toContain('cape');
+    expect(apparencesAdmissiblesDObjet(cape, findTrappingById, catalogueDuProcessus()).map((a) => a.id)).toContain('cape');
     expect(Object.prototype.hasOwnProperty.call(cape, 'apparence')).toBe(false);
   });
 
@@ -387,7 +387,7 @@ describe('Munitions & rechargement', () => {
   describe('weaponWithAmmo : qualité de la munition majorée (+N) ou à Indice (#4346, #4361)', () => {
     const arme = (id: string) => weaponFromItem(itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogueDuProcessus())!, undefined, undefined, undefined, catalogueDuProcessus());
     const tir = (armeId: string, munitionId: string) => weaponWithAmmo(
-      findSiegeEngineById(armeId) ? armeDePosteDeTest(armeId) : arme(armeId),
+      entreeDe('siegeEngines', armeId, catalogueDuProcessus()) ? armeDePosteDeTest(armeId) : arme(armeId),
       itemFromTrappingById(munitionId, idsDeTest, undefined, undefined, catalogueDuProcessus())!,
       catalogueDuProcessus(),
     );
@@ -564,7 +564,7 @@ describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast',
   it('forme NEUVE : `{ trappingId }` → item complet du catalogue, arme dérivée FONCTIONNELLE', () => {
     const p = { ...hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord' }, 'poste-de-test', catalogueDuProcessus()), crewIds: ['g1'] };
     expect(p.item.trappingId).toBe('canon-moyen');
-    const cat = findSiegeEngineById('canon-moyen')!;
+    const cat = entreeDe('siegeEngines', 'canon-moyen', catalogueDuProcessus())!;
     expect(p.item.damage).toEqual(cat.damage); // base RÉSOLUE (jamais copiée en donnée)
     expect(p.item.qualities.map((q) => q.id)).toEqual(cat.qualities.map((q) => q.id));
     expect(p.side).toBe('tribord');

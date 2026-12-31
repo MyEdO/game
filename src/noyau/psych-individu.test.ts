@@ -3,13 +3,13 @@
  * Une Cible `@id` vise le combattant de cet id et lui seul, de tout `kind`, à chaque lecteur.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
+import { modificateursSociauxPsy } from '../engine/skills';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ciblesDePulsion, psychBranchOps, psychImmuneToFrom, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur } from '../engine/psychology';
 import { sansCiblesPsyInconnues } from '../engine/psych/ciblesAcquises';
 import { psychDRAdjust } from '../engine/modificateursDAttaque';
 import { applyOps } from '../engine/ops';
-import { socialPsychMod } from '../engine/skills';
 import { encounterPsych } from '../engine/encounterPsych';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { ciblePsy, identiteDeCiblage, libelleDeCible } from '../engine/psych/ciblage';
@@ -32,10 +32,10 @@ import type { Combatant, Weapon } from '../engine/types';
 import { SCHEMA_DEFS } from '../data/schemas/_registry.generated';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { elanFixe } from '../engine/elan.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { sourceDeLaGraine } from './rollSeam';
-import { elanFixe } from '../engine/elan.testkit';
 import { emptyScene } from './monde/sceneNeuve';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
@@ -113,7 +113,7 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
 
   it('malus social contenu : l’interlocuteur d’un Test social n’a pas d’id, un individu ne s’y applique pas', () => {
     const tester = mk('t', 'groupe', { psychTraits: [{ type: contenu!.id, cible: ciblePsy.individu('p') }] });
-    expect(socialPsychMod(tester, sourceInterlocuteur([groupe.id]))).toBe(0);
+    expect(modificateursSociauxPsy(tester, sourceInterlocuteur([groupe.id]), catalogueDuProcessus()).mods.reduce((n, l) => n + l.value, 0)).toBe(0);
   });
 });
 

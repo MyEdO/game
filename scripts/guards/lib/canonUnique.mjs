@@ -672,22 +672,18 @@ export function appelReserve({ nom, fonctions }) {
  *  - une LIAISON à l'un des exports `liaisons` (`{ module, exporte }`, module relatif à la racine) :
  *    import nommé (renommé ou non, `import type` compris), `ns.<exporte>` sur un `import * as ns`,
  *    réexportation `export { <exporte> } from` ;
- *  - l'IMPORT d'un fichier dont le nom est `json` ;
- *  - un APPEL à l'une des `fonctions` du `seam` (`estAppelDeclare`) dont le premier argument est le
- *    littéral `dataset`, ou n'est pas un littéral de chaîne.
+ *  - l'IMPORT d'un fichier dont le nom est `json`.
  * HORS DE PORTÉE : l'accès calculé (`ns['<exporte>']`), la
  * déstructuration d'un espace de noms, `import()` dynamique, `export * from`.
- * @param {{ nom: string, liaisons: readonly { module: string, exporte: string }[], json: string,
- *   seam: { module: string, fonctions: readonly string[] }, dataset: string }} p
+ * @param {{ nom: string, liaisons: readonly { module: string, exporte: string }[], json: string }} p
  * @returns {import('./sondeDeVie.mjs').Construction & { indice: (texte: string) => boolean }}
  */
-export function lectureBruteDeCollection({ nom, liaisons, json, seam, dataset }) {
+export function lectureBruteDeCollection({ nom, liaisons, json }) {
   const exportes = new Set(liaisons.map((l) => l.exporte));
   const lie = (module, exporte) => liaisons.some((l) => l.module === module && l.exporte === exporte);
-  const fonctions = { [seam.module]: seam.fonctions };
   return {
     nom,
-    indice: (texte) => [...exportes, json, ...seam.fonctions].some((m) => texte.includes(m)),
+    indice: (texte) => [...exportes, json].some((m) => texte.includes(m)),
     reconnait: (n, sf, contexte) => {
       const sites = contexte.sites();
       if (sites.some((s) => s.noeud === n && s.genre === 'import' && s.spec?.split('/').pop() === json))
@@ -710,14 +706,7 @@ export function lectureBruteDeCollection({ nom, liaisons, json, seam, dataset })
         const exporte = l?.importe.nom;
         return module && lie(module, exporte) ? `\`${exporte}\` réexporté de \`${module}\`` : null;
       }
-      if (!ts.isCallExpression(n)) return null;
-      const appele = estAppelDeclare(n, sf, fonctions, contexte);
-      if (!appele) return null;
-      const arg = n.arguments[0] && sansEnveloppe(n.arguments[0]);
-      const litteral = arg && ts.isStringLiteralLikeNode(arg);
-      if (litteral && arg.text !== dataset) return null;
-      const englobante = englobanteDe(n);
-      return litteral ? `\`${appele}('${dataset}')\` dans \`${englobante}\`` : `\`${appele}\` à argument non littéral dans \`${englobante}\``;
+      return null;
     },
   };
 }

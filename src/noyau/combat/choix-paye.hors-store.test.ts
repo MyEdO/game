@@ -14,7 +14,7 @@ import { applyOps } from '../../engine/ops';
 import { traitsPortes } from '../../engine/talentEffects';
 import type { Combatant } from '../../engine/types';
 import { projeter } from '../../hote/projection';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';

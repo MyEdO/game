@@ -1,3 +1,4 @@
+import { talentMaxById } from './acquisitionTalents';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
@@ -10,7 +11,6 @@ import {
   designateSlot,
   designationsFor,
   freeSlotFor,
-  talentMaxById,
   refusDeLaPrise,
   heldArcaneDomains,
   arcaneDomainCap,

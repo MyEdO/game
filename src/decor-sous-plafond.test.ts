@@ -1,6 +1,8 @@
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
+import { entreeDe } from './data/schemas/catalogue/catalogue';
 import { idsDeTest } from './engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { findPropById, props } from './data';
+import { props } from './data';
 import { setDataset } from './data/overrides';
 import type { PropPrimitive } from './data/schemas/props.types';
 import { heightAt, type Scene, type SceneEntity } from './noyau/monde/scene';
@@ -42,7 +44,7 @@ describe('aucun décor volumique ne traverse une dalle ni un toit (#1343)', () =
     const coins = [pos, { x: pos.x + 1, y: pos.y }, { x: pos.x, y: pos.y + 1 }, { x: pos.x + 1, y: pos.y + 1 }].map((v) => fieldHeightAt(nappe.field, v));
     const [bas, haut] = [Math.min(...coins), Math.max(...coins)];
     const cible = (bas + haut) / 2 - heightAt(scene, pos.x, pos.y, 0);
-    const tonneau = findPropById('tonneau')!;
+    const tonneau = entreeDe('props', 'tonneau', catalogueDuProcessus())!;
     const bloc: PropPrimitive = { kind: 'box', center: { xM: 0, yM: 0, hM: cible - 0.1 }, size: { xM: 0.6, yM: 0.6, hM: 0.2 }, material: 'bois-chene' };
     const fixture = { ...tonneau, id: '__fixture-sous-pan__', volume: { ...tonneau.volume!, primitives: [bloc] } };
     const posee: Scene = { ...scene, entities: [{ id: 'decor-sous-pan', kind: 'prop', decor: { id: fixture.id }, pos } as SceneEntity] };

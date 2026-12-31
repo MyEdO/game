@@ -2,8 +2,9 @@
 /** La parité de l'Atelier des PNJ avec sa v1, onglets Profil, Caractéristiques, Talents et traits : le nom fixé de la
  *  page au combat, l'apparence tirée dans l'encadré, la grille des Caractéristiques et les Blessures calculées, les
  *  Augm. d'une Compétence hors statbloc, les talents de carrière pris d'une puce ou tous. MyEdO/game#5815 */
+import { levelsForCareer } from '../../../src/data/schemas/catalogue/porteurs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { entreeDe, levelsForCareer, libelleDuStatut, refKey } from '../../../src/noyau';
+import { entreeDe, libelleDuStatut, refKey } from '../../../src/noyau';
 import {
   accrocheDuProfil,
   auRangDuTalent,

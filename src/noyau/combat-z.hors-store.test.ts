@@ -5,7 +5,7 @@ import { occupied } from './monde/combatGeometry';
 import { placeCombatant } from './monde/spawn';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import type { BattleState } from './etatDeBataille';

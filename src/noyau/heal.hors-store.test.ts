@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etapeDuSoinDe, lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -12,11 +13,11 @@ import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/victoire';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { jouerUnReglage } from '../hote/reglages';
 import { bourseOf } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
-import { availableHealModes, type HealMode } from '../engine/healing';
+import { type HealMode, actesDeSoin, raisonDeModeDeSoin } from '../engine/healing';
 import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
 import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
@@ -337,7 +338,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas![0].recoveryDays).toBe(26); // aucun bénéfice…
     expect(p.traumas![0].healAccelerated).toBe(true); // …mais le jet est consommé
-    expect(availableHealModes(p)).not.toContain('traumatisme'); // l'acte n'est plus proposé
+    expect(actesDeSoin(catalogueDuProcessus()).filter((m) => raisonDeModeDeSoin(p, m, catalogueDuProcessus()) === null)).not.toContain('traumatisme'); // l'acte n'est plus proposé
   });
 
   it('soin de Blessures : un jet RATÉ consomme le soin de la rencontre (LDB 09 l.233 : « un jet »)', () => {

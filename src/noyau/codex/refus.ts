@@ -39,7 +39,7 @@ type MotifEnClair = { [M in keyof RefusParMotif]:
     : never }[keyof RefusParMotif];
 
 /** Les motifs dont `trousDuRefus` rédige les trous par un `case` : une référence à résoudre, un montant, une raison
- *  emboîtée, un identifiant adressé à l'auteur. */
+ *  emboîtée, un identifiant adressé à l'auteur. @internal */
 export type MotifRedige = Exclude<keyof RefusParMotif, MotifEnClair>;
 
 /** Les motifs `M` laissés sans `case`, tous les motifs en clair et eux seuls. */

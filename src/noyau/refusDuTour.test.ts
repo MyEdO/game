@@ -74,3 +74,18 @@ describe('Rampant : aucune Action de Course (MSRC 52 l.41)', () => {
     expect([refusDeCourse(null, battle, c, CAT), refusDeCharge(null, battle, c, CAT)]).toEqual([{ motif: 'cannotRun' }, null]);
   });
 });
+
+describe('Neige et blizzard : aucun mouvement plus rapide que la marche (EDOC 052 l.39)', () => {
+  it('le temps que subit le porteur ferme la Course et la Charge ; la pluie les laisse', () => {
+    const { c, battle } = porteur(4, []);
+    const verdicts = (temps: NonNullable<NonNullable<typeof c.ciel>['temps']>) => {
+      c.ciel = { temps };
+      return [refusDeCourse(null, battle, c, CAT), refusDeCharge(null, battle, c, CAT)];
+    };
+    for (const id of ['neige', 'blizzard'] as const) {
+      const refus = { motif: 'marcheSeulement', temps: refLabel('weatherConditions', { id }, undefined, CAT) };
+      expect(verdicts(id)).toEqual([refus, refus]);
+    }
+    expect(verdicts('pluie')).toEqual([null, null]);
+  });
+});

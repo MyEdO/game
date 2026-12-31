@@ -4,7 +4,7 @@ import { OP_DEFS } from './data/schemas/grammaire/mecanique/opsRecursives';
 import { descendre } from './data/schemas/grammaire/descente';
 import { valeursDe } from './data/schemas/grammaire/meta';
 import { IDS_PAR_ESPACE } from './data/_ids.generated';
-import { ACTIVITY_RESOLVERS } from './engine/activities';
+import { RESOLVER_OWNER } from './engine/activities';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from './data/schemas/defs/combat/actions';
 
 /** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
@@ -18,7 +18,7 @@ export const VOCABULAIRES_DES_REGISTRES_D_ACTIONS: ReadonlySet<string> = new Set
 
 /** Les résolveurs d’Activité sont des IDs de registre dont l’ordre diffère entre moteur et schéma. */
 export const cleDesResolveurs = (ids: readonly string[]): string => ids.slice().sort().join('|');
-export const REGISTRE_DES_RESOLVEURS = cleDesResolveurs(ACTIVITY_RESOLVERS);
+export const REGISTRE_DES_RESOLVEURS = cleDesResolveurs(Object.keys(RESOLVER_OWNER));
 
 /**
  * Un vocabulaire d'IDS ne se nomme JAMAIS : ses options sont les ids d'un dataset, dont le nom FR est

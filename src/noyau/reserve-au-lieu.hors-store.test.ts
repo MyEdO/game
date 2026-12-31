@@ -5,6 +5,8 @@
  * début du jour, et il dort sous son toit ; le repos et sa qualité se lisent sur l'établissement, dans la carte de l'état
  * sauvée avec la partie ; le verbe refuse un logement qu'il ne saurait servir, et la sauvegarde garde le logement.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { pointsPerdus } from '../engine/trainDeVie';
 import { effetsApresLaSemaine } from '../engine/trainDeVie';
@@ -37,7 +39,7 @@ import { creerPartie } from './partie';
 import type { WorldMap } from './worldMap';
 import { makeRNG } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
-import { findMutationById } from '../data';
+
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { faitsDe } from '../engine/faits';
@@ -528,7 +530,7 @@ describe('le logement de la réserve', () => {
   it('le temps émet pour le membre le début du jour, et le réveil à celui qui a dormi sous un toit seulement', () => {
     const desespere = (id: string) => hero(id, { traits: [{ id: 'desespoir' }] });
     const sporadique = hero('sporadique');
-    attacherLaMutation(sporadique, { ...findMutationById('haine-sporadique')!, roll: 1 }, ciblesAuxDes({ ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7)), []);
+    attacherLaMutation(sporadique, { ...entreeDe('mutations', 'haine-sporadique', catalogueDuProcessus())!, roll: 1 }, ciblesAuxDes({ ...entreeDe('mutations', 'haine-sporadique', catalogueDuProcessus())!, roll: 1 }, makeRNG(7)), []);
     const banc = bancALaReserve([hero('temoin')], [desespere('aLAbri'), hero('temoinAbri'), desespere('auVillage'), hero('temoinVillage'), sporadique]);
     for (const id of ['aLAbri', 'temoinAbri']) banc.getState().installerLeMembre(id, a('relais'));
     for (const id of ['auVillage', 'temoinVillage']) banc.getState().installerLeMembre(id, a('village'));
@@ -543,7 +545,7 @@ describe('le logement de la réserve', () => {
     const aube = aubeApresNuits(0, 1);
     const etats = (apresLAube: number, arretALAube: boolean) => {
       const reveur = hero('reveur');
-      attacherLaMutation(reveur, { ...findMutationById('reves-chaotiques')!, roll: 1 }, [], []);
+      attacherLaMutation(reveur, { ...entreeDe('mutations', 'reves-chaotiques', catalogueDuProcessus())!, roll: 1 }, [], []);
       const banc = bancALaReserve([hero('temoin')], [reveur]);
       banc.getState().installerLeMembre('reveur', a('relais'));
       const arrivee = aube + apresLAube;

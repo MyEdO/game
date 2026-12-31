@@ -2,11 +2,12 @@
  * Composition d'équipe coop (recruterLeHeros/renvoyerLeHeros + emplacements `net.slots`) :
  * point d'entrée unique de l'écran d'équipe — quota par siège, doublons, bourse, possession.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
-import type { PregenDef } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG, rollDice } from '../engine/dice';
@@ -19,10 +20,10 @@ import { withActingSeat } from './netOwnership';
 import { emplacementsDuGroupe, fermerLeSiege } from './sieges';
 import { refusDeComposerLeHeros, refusDeLancer, refusDeRecruter, refusDeRenvoyer } from './compositionDuGroupe';
 import { pretiresOfferts } from './creation/engagement';
-import { careerLabelFor, findSpeciesById } from '../data';
+import { careerLabelFor } from '../data';
 import { poserLaCampagne } from './campagne.testkit';
 import { buildScene } from './mapSpec';
-import type { CampagneLancee } from './persistance/bibliotheque';
+import type { CampagneLancee } from './campagne.testkit';
 import { t } from '../i18n';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth } from './creation/brouillon';
@@ -36,7 +37,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Un prétiré de fixture dont une possession du catalogue est imprimée à 1d10. */
-const AUX_DES: EntreeVivante<PregenDef> = { ...PRETIRE_DE_TEST, trappings: [{ id: 'chiffons', count: { roll: { n: 1, sides: 10 } } }] };
+const AUX_DES: EntreeVivante<EntreeDuDataset<'pregens'>> = { ...PRETIRE_DE_TEST, trappings: [{ id: 'chiffons', count: { roll: { n: 1, sides: 10 } } }] };
 
 const hero = (id: string): Combatant => combattantDeTest({ id, label: `Héros ${id}`, camp: 'groupe' });
 
@@ -68,10 +69,10 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
   });
 
   it('pretiresOfferts : chaque pré-tiré de la donnée, son nom, son espèce, sa carrière, et le refus de son recrutement', () => {
-    const autre: EntreeVivante<PregenDef> = { ...PRETIRE_DE_TEST, id: 'autre-pretire-de-test', label: 'Autre prétiré de test', sex: 'F' };
+    const autre: EntreeVivante<EntreeDuDataset<'pregens'>> = { ...PRETIRE_DE_TEST, id: 'autre-pretire-de-test', label: 'Autre prétiré de test', sex: 'F' };
     poserLesPretires([PRETIRE_DE_TEST, autre]);
     banc.recomposerSurLaBase();
-    const offre = (def: EntreeVivante<PregenDef>, refus: RaisonDuRefus | null) => ({ id: def.id, nom: def.label, espece: findSpeciesById(def.species.id)!.label, carriere: careerLabelFor({ career: 'herboriste', appearance: { sex: def.sex } }), recrutement: { type: 'recruterLeHeros', args: [{ pretire: def.id }] }, refus });
+    const offre = (def: EntreeVivante<EntreeDuDataset<'pregens'>>, refus: RaisonDuRefus | null) => ({ id: def.id, nom: def.label, espece: entreeDe('species', def.species.id, catalogueDuProcessus())!.label, carriere: careerLabelFor({ career: 'herboriste', appearance: { sex: def.sex } }), recrutement: { type: 'recruterLeHeros', args: [{ pretire: def.id }] }, refus });
     expect(pretiresOfferts(banc.getState())).toEqual([offre(PRETIRE_DE_TEST, null), offre(autre, null)]);
     banc.getState().recruterLeHeros({ pretire: PRETIRE_DE_TEST.id });
     draineEtapes(banc.getState, 20);

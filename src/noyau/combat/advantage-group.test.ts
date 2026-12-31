@@ -1,3 +1,5 @@
+import { tirerLaFourchette } from '../../engine/statEntry.testkit';
+import { baseTestModLines } from '../../engine/modificateursDAttaque';
 import type { AttackResult } from '../../engine/modeDeCombat';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -13,12 +15,11 @@ import {
 } from './advantagePool';
 import { fireTurnStartTriggers } from './turnHooks';
 import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
-import { baseTestMods } from '../../engine/modificateursDAttaque';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AdvantagePools } from '../../engine/advantagePool';
 import { creatures } from '../../data';
-import { tirerLaFourchette, traitsDuPorteur } from '../../engine/statEntry';
+import { traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../monde/spawn';
 import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -75,7 +76,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 84 l
       const a = mk('h1', 'groupe');
       const { get } = makeGet([a, mk('e1', 'ennemis')]);
       campGain(get, a, 2, 'contenu');
-      return [a.advantage, baseTestMods(a)];
+      return [a.advantage, baseTestModLines(a, undefined, {}, catalogueDuProcessus()).reduce((n, l) => n + l.value, 0)];
     };
     expect([bonus(true), bonus(false)]).toEqual([[2, 0], [2, 20]]);
   });

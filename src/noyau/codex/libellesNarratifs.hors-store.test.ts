@@ -3,7 +3,7 @@
  * lu par `entreesNarratives` : contrat déclaré, l'id reste la valeur manipulée. Narratif FABRIQUÉ.
  */
 import { describe, it, expect } from 'vitest';
-import { entreesNarratives, libelleNarratif } from './libellesNarratifs';
+import { entreesNarratives } from './libellesNarratifs';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { creatures } from '../../data';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
@@ -29,7 +29,7 @@ describe('LIBELLE_NARRATIF — libellés d’affichage des registres', () => {
   });
 
   it('document : son titre ; une entrée absente ne résout pas', () => {
-    expect(libelleNarratif(narratif(), 'documentId', 'd1')).toBe('Lettre de Kastor');
-    expect(libelleNarratif(narratif(), 'documentId', 'absent')).toBeUndefined();
+    expect(entreesNarratives(narratif(), 'documentId').find((e) => e.id === 'd1')?.label).toBe('Lettre de Kastor');
+    expect(entreesNarratives(narratif(), 'documentId').find((e) => e.id === 'absent')?.label).toBeUndefined();
   });
 });

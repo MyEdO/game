@@ -16,7 +16,7 @@ import { tickDeath } from '../engine/conditions';
 import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import { suffocationTick } from '../engine/suffocation';
 import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { COND } from '../engine/etatsNommes';
 

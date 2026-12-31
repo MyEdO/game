@@ -9,13 +9,15 @@
  *
  * Le chemin est le VRAI : `applyOps` sur un héros de l'état, puis `purgeClockEffects` de l'entretien.
  */
+import { attenuationEchelons, diseasePassiveOps, severiteEffective } from '../engine/passifsDeMaladie';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { contractDisease, severiteEffective, diseasePassiveOps, attenuationEchelons, symptomOnTick } from '../engine/disease';
+import { contractDisease, symptomOnTick } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
-import { findSymptomById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { passiveTestModParts } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
@@ -97,14 +99,14 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     const graveDiff = symptomOnTick({ ...toxine(), gravite: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
     applyOps(h, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY, label: 'Mélange alchimique' });
     const attenueDiff = symptomOnTick({ ...toxine(), gravite: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
-    const parPalier = findSymptomById('toxine')!.onTick!.difficultyBySeverity!;
+    const parPalier = entreeDe('symptoms', 'toxine', catalogueDuProcessus())!.onTick!.difficultyBySeverity!;
     expect(graveDiff, 'le palier Grave n’est pas celui de la donnée').toBe(parPalier.grave);
     expect(attenueDiff, 'le cycle est resté au palier Grave malgré l’atténuation').toBe(parPalier.moderee);
     expect(attenueDiff).not.toBe(graveDiff);
   });
 
   it('des convulsions Modérées reviennent au palier normal pendant une journée (LDB 20 l.151-153)', () => {
-    const catalogue = catalogueDeTest({ 'symptoms.json': [findSymptomById('convulsions')!] });
+    const catalogue = catalogueDeTest({ 'symptoms.json': [entreeDe('symptoms', 'convulsions', catalogueDuProcessus())!] });
     const h = fievreux();
     projeterLesEtats(h, []);
     h.diseases![0].symptoms = [{ symptom: 'convulsions', gravite: 'moderee' }];

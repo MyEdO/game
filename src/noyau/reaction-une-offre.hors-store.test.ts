@@ -18,7 +18,7 @@ import { emitCombatEvent } from './combatEvents';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { setCadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { DECLENCHEURS_D_ATTAQUE_GRATUITE, opsRetenues } from '../engine/flowCore';
 import { applyOps } from '../engine/ops';

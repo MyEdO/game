@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { aiOvercastPlan } from './combat/incantation';
@@ -9,7 +11,7 @@ import { spellActionValue } from './monde/valeurDUneManoeuvre';
 import { type SpellPlacement } from './monde/pesees';
 import { creatureToCombatant } from './monde/spawn';
 import { chebyshev } from '../engine/grid';
-import { findCreatureById, type SpellData, findSpellById } from '../data';
+import { type SpellData, findSpellById } from '../data';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CastResult } from '../engine/magic';
@@ -329,7 +331,7 @@ const jetDuCarreau = (cast: boolean, sl: number): CastResult =>
   ({ cast, sl: drFixe(sl), niRequired: findSpellById('carreau')!.cn!, roll: 50, target: 60, isCritical: false, isFumble: false });
 
 describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-31)', () => {
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(entreeDe('creatures', 'eusapia-balacanon', catalogueDuProcessus())!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Portée (Force Mentale) mètres → FM 53 → 26 cases
 
   it('surplus de 4 DR au-dessus du NI → 2 cibles supplémentaires, les plus proches À PORTÉE', () => {
@@ -374,7 +376,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 describe('aiOvercastPlan — axe Dégâts (VDM 10 l.198, option `magie-vdm-incantation`)', () => {
   afterEach(() => retablirLaPartie('magie-vdm-incantation'));
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(entreeDe('creatures', 'eusapia-balacanon', catalogueDuProcessus())!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Projectile magique
 
   it('option ON, aucune cible neuve à portée → le reliquat ENTIER rejoint l’axe Dégâts (jamais gaspillé)', () => {

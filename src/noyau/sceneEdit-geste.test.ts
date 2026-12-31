@@ -3,14 +3,13 @@
  * une architecture, décaler une sélection, poser une volée — sans écran ni rendu, avec les bornes
  * et refus de l'éditeur. `editEntity` refuse l'identité (`id`, `kind`) par un refus nommé.
  */
+import { planStairFlight, applyStairFlight } from './stairFlight';
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
 import { heightAt, tileAt, type Scene } from './monde/scene';
 import { IdentiteNonPatchable, TypeNonNomme, editEntity } from './sceneEdit/entites';
 import { addArchitectureBody, addFacadeSection, addStoreyAbove } from './sceneEdit/architecture';
 import { appliquerOutil, validerRectangle, type GesteDOutil } from './sceneEdit/outils';
-import { nudgeSel } from './sceneEdit/selection';
-import { placeStairFlight } from './stairFlight';
 import { buildScene, type MapSpec } from './mapSpec';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -126,15 +125,6 @@ describe('architecture — la convention du noyau', () => {
   });
 });
 
-describe('nudgeSel — décaler la sélection', () => {
-  it('décale depuis l’ancrage et plafonne à la carte, comme moveSel', () => {
-    const s = { ...vide(), entryPoints: { porte: { x: 4, y: 2 } } };
-    expect(nudgeSel(s, { type: 'entry', id: 'porte' }, 1, 0, CAT).entryPoints!.porte).toEqual({ x: 5, y: 2 });
-    expect(nudgeSel(s, { type: 'entry', id: 'porte' }, 5, 5, CAT).entryPoints!.porte).toEqual({ x: 5, y: 3 });
-    expect(nudgeSel(s, { type: 'entry', id: 'absente' }, 1, 0, CAT)).toBe(s);
-  });
-});
-
 describe('placeStairFlight — poser une volée tracée', () => {
   /** Foyer coté 1 m (F), trois cases de sol (E), galerie cotée 4 m (G) à la couche 1. */
   const base = (): Scene => buildScene({
@@ -144,8 +134,8 @@ describe('placeStairFlight — poser une volée tracée', () => {
   } as MapSpec, CAT);
 
   it('un plan refusé ne pose rien ; un plan valide pose des cotes', () => {
-    expect(placeStairFlight(base(), [{ x: 3, y: 1 }], 0, 1, CAT)).toBeNull();
-    const posee = placeStairFlight(base(), [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }], 0, 1, CAT)!;
+    expect((() => { const plan = planStairFlight(base(), [{ x: 3, y: 1 }], 0, 1, CAT); return plan.ok ? applyStairFlight(base(), plan.steps, 0) : null; })()).toBeNull();
+    const posee = (() => { const plan = planStairFlight(base(), [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }], 0, 1, CAT); return plan.ok ? applyStairFlight(base(), plan.steps, 0) : null; })()!;
     expect([1, 2, 3].map((x) => heightAt(posee, x, 1, 0))).toEqual([2, 3, 4]);
   });
 });

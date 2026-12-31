@@ -21,7 +21,7 @@ import { campOf } from '../engine/relations';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { expositionsDues } from './corruptionFlow';
 import { incantationEnCours } from './etapeDIncantation';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { invocationsEnScene } from './summonFlow';
 import {
   ACTIVITE,
