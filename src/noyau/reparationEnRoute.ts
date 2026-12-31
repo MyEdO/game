@@ -488,7 +488,7 @@ export function etapeDeLOuvrage(
   const { essai } = lignes[0];
   const commun = {
     id: idDansLaSequence(get, 'reparation-de-critique', carte.meta?.auRound ? 'upkeep' : undefined), kind: 'reparationDeCritique' as const, icon: 'voyage/reparer' as const, label: t('reparation.heures', { critique: nomDuCritique(cle, catalogue) }),
-    difficulty: garanti(essai.test.difficulty, cle, 'Difficulté de la réparation'), ...(essai.dr ? { extendedDrTarget: essai.dr } : {}), ...carte,
+    difficulty: garanti(essai.test.difficulty, cle, 'Difficulté de la réparation'), ...(essai.dr ? { extendedDrTarget: essai.dr, extendedDrDone: coque.reparationsEnCours?.[cle]?.dr ?? 0 } : {}), ...carte,
     stake: essai.dr ? stakeRef('voyage', 'ouvrage-de-critique', { values: { dr: essai.dr } }, catalogue) : stakeRef('voyage', 'ouvrage-simple-de-critique', undefined, catalogue),
     meta: { ...carte.meta, hullId: coque.id, reparation: { voie: 'heures' as const, critique: cle } },
   };

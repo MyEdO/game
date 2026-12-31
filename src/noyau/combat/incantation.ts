@@ -214,6 +214,7 @@ import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { suspensionDe, tempsSuspendu } from '../../engine/suspension';
 import { chancesDuJet } from '../soldeDuJet';
+import { cumulDeDissipation, reserveDeFocalisation } from '../progresEtendu';
 import { detruireLesHordes } from './vortex';
 import { resolveSpell, banRangedActive, refusDuDetourne, refusDuLargage, activeCombatant } from './arme';
 import { ouvertureDEmpoignade, etapeDEmpoignade, sortSansVoirSaCible, castTargetSightBlocked, castSightBlocked } from './deplacement';
@@ -1536,7 +1537,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<Dis
     },
     test: voie,
     ligne: { surLeDR: (jeteur) => lignesDuTestDeMagie(jeteur, 'dissipation', 'toujours', { env: magieDuLieu(s, jeteur) }, cat) },
-    extendedDrTarget: cible.ni,
+    extendedDrTarget: cible.ni, extendedDrDone: cumulDeDissipation({ spellId: cible.spellId, spellCasterId: cible.casterId }, [lanceur]),
     meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort'), ...(gratuite ? { sansAction: true } : {}) },
     ...(gratuite ? {} : { annulable: {} }),
   }, cat);
@@ -1575,7 +1576,7 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
     ligne: { ...(sources.length ? { sources: () => sources } : {}), surLaCible: mods, surLeDR: () => lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     domaine: domaineDuLancement(lanceur, spell, cat), ...duChaos(spell, cat),
-    extendedDrTarget: ni,
+    extendedDrTarget: ni, extendedDrDone: reserveDeFocalisation(spell, lanceur, cat),
     meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
     ...(rituel ? {} : { annulable: {} }),
   }, cat);

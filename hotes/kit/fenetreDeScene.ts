@@ -53,8 +53,8 @@ function validation([question, ...autres]: readonly Question[], gestes: readonly
 /** Le choix que joue Entrée à la question seule `q` que son clic valide : celui déjà pris, sinon le premier ouvert. */
 const mene = ({ valeurs }: Question): Bouton | undefined => valeurs.find((b) => b.presse) ?? valeurs.find((b) => b.refus === null);
 
-/** Ce qu'entraîne la valeur `b` : son détail, sinon ce que dit sa page. */
-const precisionDe = (b: Bouton): string | null => b.detail ?? (b.page?.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : e.type === 'puce' && e.id === 'marque' ? [[e.valeur, e.libelle].filter(Boolean).join(' ')] : [])).join(' · ') || null);
+/** Ce qu'entraîne la valeur `b` : son détail, sans la puce d'une liste à une seule entrée, sinon ce que dit sa page. */
+const precisionDe = (b: Bouton): string | null => b.detail?.replace(/^[-*] (?=[^\n]*$)/, '') ?? (b.page?.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : e.type === 'puce' && e.id === 'marque' ? [[e.valeur, e.libelle].filter(Boolean).join(' ')] : [])).join(' · ') || null);
 
 /** Le geste `b`, le prix que son survol donne à une influence du jet écrit sur lui. */
 const avecSonPrix = (b: Bouton): Bouton => ({ ...b, detail: b.detail ?? (b.apercu?.lignes?.map((l) => `${l.nom} ${l.valeur}`).join(' · ') || null) });

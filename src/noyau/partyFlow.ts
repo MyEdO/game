@@ -1933,7 +1933,7 @@ function volerUnCompagnon(get: Get, set: Set, heros: Combatant, montant: Money):
 function offrirUnSecret(get: Get, set: Set, heros: Pick<Combatant, 'id' | 'label'>, pretire: IdDePretire, pris: readonly string[] = []): void {
   const restants = entreeDe('pregens', pretire, get().catalogue)?.secrets?.auChoix.filter((x) => !pris.includes(x.id)) ?? [];
   if (restants.length) pushStep(set, (i) => choiceStep({
-    id: `${SECRET_DU_PRETIRE}-${heros.id}-${i}`, kind: SECRET_DU_PRETIRE, actorId: heros.id, label: t('step.secretDuPretire', { name: nomDe(heros) }),
+    id: `${SECRET_DU_PRETIRE}-${heros.id}-${i}`, kind: SECRET_DU_PRETIRE, actorId: heros.id, label: t('step.secretDuPretire'),
     options: [...restants.map((x) => ({ key: x.id, label: dataLabel(x.label), ...(x.desc && { detail: x.desc }) })), { key: AUCUN_SECRET, label: t('step.aucunSecret') }],
     defaultChoice: AUCUN_SECRET, meta: { secretDuPretire: pretire, secretsPris: [...pris] },
   }), 'test');
