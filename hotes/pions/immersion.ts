@@ -151,7 +151,10 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
       : cadrages ?? vuesDuPlan(etat.scene!, donnees!.depart, aspect);
     const index = Math.max(0, prises.findIndex((v) => v.nom === nom));
     const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
-    const projection = scene ? { ...etat, scene } : etat;
+    // Seule la planche nominative observe sans héros. Un sujet invisible doit pouvoir y être
+    // examiné. Le combat et la visite de la rencontre conservent les yeux du groupe.
+    const projection = scene ? { ...etat, scene }
+      : bestiaire && visite.profil !== undefined ? { ...etat, party: [] } : etat;
     const actionner = portesDuVisiteur(partie, scene);
     const depart = apercu ? prises[index].case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? prises[index].case;
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
