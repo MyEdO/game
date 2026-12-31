@@ -1,0 +1,448 @@
+{
+ "modifications": {
+  "careerLevels": {
+   "interprete-1": {
+    "skills": [
+     {
+      "id": "subornation"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "langue",
+      "choix": [
+       "bataille",
+       "bretonnien",
+       "classique",
+       "eltharin",
+       "estalien",
+       "ghassalli",
+       "gospodarin",
+       "grumbarth",
+       "guilde",
+       "halfling",
+       "khazalid",
+       "magick",
+       "norse",
+       "queekique",
+       "reikspiel",
+       "tileen",
+       "voleur",
+       "wastelander",
+       "arabien",
+       "nehekhara",
+       "langue-sombre",
+       "belthani",
+       "saurien"
+      ]
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "perception"
+     },
+     {
+      "id": "recherche"
+     },
+     {
+      "id": "signes-secrets",
+      "choix": true
+     }
+    ],
+    "gain": {
+     "id": "langue",
+     "choix": [
+      "bataille",
+      "bretonnien",
+      "classique",
+      "eltharin",
+      "estalien",
+      "ghassalli",
+      "gospodarin",
+      "grumbarth",
+      "guilde",
+      "halfling",
+      "khazalid",
+      "magick",
+      "norse",
+      "queekique",
+      "reikspiel",
+      "tileen",
+      "voleur",
+      "wastelander",
+      "arabien",
+      "nehekhara",
+      "langue-sombre",
+      "belthani",
+      "saurien"
+     ]
+    }
+   },
+   "interprete-2": {
+    "skills": [
+     {
+      "id": "emprise-sur-les-animaux"
+     },
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "calme"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "langue",
+      "choix": [
+       "bataille",
+       "bretonnien",
+       "classique",
+       "eltharin",
+       "estalien",
+       "ghassalli",
+       "gospodarin",
+       "grumbarth",
+       "guilde",
+       "halfling",
+       "khazalid",
+       "magick",
+       "norse",
+       "queekique",
+       "reikspiel",
+       "tileen",
+       "voleur",
+       "wastelander",
+       "arabien",
+       "nehekhara",
+       "langue-sombre",
+       "belthani",
+       "saurien"
+      ]
+     },
+     {
+      "id": "orientation"
+     }
+    ]
+   },
+   "interprete-3": {
+    "skills": [
+     {
+      "id": "art",
+      "choix": true
+     },
+     {
+      "id": "intimidation"
+     },
+     {
+      "id": "langue",
+      "choix": [
+       "bataille",
+       "bretonnien",
+       "classique",
+       "eltharin",
+       "estalien",
+       "ghassalli",
+       "gospodarin",
+       "grumbarth",
+       "guilde",
+       "halfling",
+       "khazalid",
+       "magick",
+       "norse",
+       "queekique",
+       "reikspiel",
+       "tileen",
+       "voleur",
+       "wastelander",
+       "arabien",
+       "nehekhara",
+       "langue-sombre",
+       "belthani",
+       "saurien"
+      ]
+     },
+     {
+      "id": "survie-en-exterieur"
+     }
+    ]
+   },
+   "interprete-4": {
+    "skills": [
+     {
+      "id": "langue",
+      "choix": [
+       "bataille",
+       "bretonnien",
+       "classique",
+       "eltharin",
+       "estalien",
+       "ghassalli",
+       "gospodarin",
+       "grumbarth",
+       "guilde",
+       "halfling",
+       "khazalid",
+       "magick",
+       "norse",
+       "queekique",
+       "reikspiel",
+       "tileen",
+       "voleur",
+       "wastelander",
+       "arabien",
+       "nehekhara",
+       "langue-sombre",
+       "belthani",
+       "saurien"
+      ]
+     },
+     {
+      "id": "savoir",
+      "choix": true
+     }
+    ]
+   }
+  }
+ },
+ "livre": {
+  "creatures.json": [
+   {
+    "id": "skink-lettre",
+    "type": "creatures",
+    "label": "Skink lettré",
+    "titre": null,
+    "folder": "Les bêtes de Lustrie",
+    "source": {
+     "book": "lustria",
+     "page": 136,
+     "note": "Chapitre 56, lignes 23 à 33"
+    },
+    "char": {
+     "M": 6,
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 35,
+     "force": 30,
+     "endurance": 25,
+     "initiative": 40,
+     "agilite": 40,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 25,
+     "sociabilite": 25,
+     "B": 6
+    },
+    "traits": [
+     {
+      "id": "amphibie"
+     },
+     {
+      "id": "arboricole"
+     },
+     {
+      "id": "armure",
+      "value": 2,
+      "matiere": "peau"
+     },
+     {
+      "id": "a-sang-froid"
+     },
+     {
+      "id": "vision-nocturne"
+     },
+     {
+      "id": "taille",
+      "arg": "petite"
+     },
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "lance"
+      }
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 30
+     },
+     {
+      "id": "langue",
+      "spec": "saurien",
+      "value": 45
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel",
+      "value": 35
+     }
+    ],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "appearance": {
+     "species": "skink"
+    },
+    "grantGroups": [
+     "hommes-lezards"
+    ]
+   }
+  ],
+  "trappings.json": [
+   {
+    "id": "coiffe-lustrienne",
+    "type": "trappings",
+    "label": "Coiffe lustrienne",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+     "id": "cuir-souple"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": "Tête",
+    "pa": 1,
+    "damage": null,
+    "qualities": [
+     {
+      "id": "partielle"
+     }
+    ],
+    "descRef": {
+     "book": "lustria",
+     "ch": "67",
+     "parts": [
+      {
+       "kind": "blocs",
+       "sec": "weapons-and-armour",
+       "secOcc": 1,
+       "b0": 2,
+       "b1": 2,
+       "sum": "17758153ee99db70"
+      }
+     ]
+    },
+    "price": {
+     "gold": 2,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "lustria",
+     "page": 163,
+     "note": "Lustria 67 l.127"
+    },
+    "maison": "Le livre dit que chaque pièce vaut le cuir et pèse 1 d’Encombrement de plus, sans prix : celui de la pièce de cuir.",
+    "shape": {
+     "id": "calotte"
+    }
+   },
+   {
+    "id": "cuirasse-lustrienne",
+    "type": "trappings",
+    "label": "Cuirasse lustrienne",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+     "id": "cuir-souple"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": "Bras, Corps",
+    "pa": 1,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+     "book": "lustria",
+     "ch": "67",
+     "parts": [
+      {
+       "kind": "blocs",
+       "sec": "weapons-and-armour",
+       "secOcc": 1,
+       "b0": 2,
+       "b1": 2,
+       "sum": "17758153ee99db70"
+      }
+     ]
+    },
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "lustria",
+     "page": 163,
+     "note": "Lustria 67 l.127"
+    },
+    "maison": "Le livre dit que chaque pièce vaut le cuir et pèse 1 d’Encombrement de plus, sans prix : celui de la pièce de cuir.",
+    "shape": {
+     "id": "veste"
+    }
+   },
+   {
+    "id": "jambieres-lustriennes",
+    "type": "trappings",
+    "label": "Jambières lustriennes",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+     "id": "cuir-souple"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": "Jambes",
+    "pa": 1,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+     "book": "lustria",
+     "ch": "67",
+     "parts": [
+      {
+       "kind": "blocs",
+       "sec": "weapons-and-armour",
+       "secOcc": 1,
+       "b0": 2,
+       "b1": 2,
+       "sum": "17758153ee99db70"
+      }
+     ]
+    },
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "lustria",
+     "page": 163,
+     "note": "Lustria 67 l.127"
+    },
+    "maison": "Le livre dit que chaque pièce vaut le cuir et pèse 1 d’Encombrement de plus, sans prix : celui de la pièce de cuir.",
+    "shape": {
+     "id": "jambieres"
+    }
+   }
+  ]
+ }
+}

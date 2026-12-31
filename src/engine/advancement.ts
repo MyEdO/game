@@ -5,6 +5,7 @@
 import { Combatant, CharKey } from './types';
 import {
   CareerSlot,
+  wildcardSpecs,
   acquerirTalent,
   interditALEspece,
   slotCovers,
@@ -264,9 +265,18 @@ export function isCareerLevelComplete(
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
-  if (competencesDeCompletionValidees(hero, level, opts, cat) < CAREER_SKILLS_ADVANCED) return false;
+  if (competencesDeCompletionValidees(hero, level, opts, cat) < competencesExigees(hero, opts.skillSlots, cat)) return false;
 
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
+}
+
+/** Les Compétences que l'achèvement du Niveau exige de `hero` : `CAREER_SKILLS_ADVANCED`, ou tous les emplacements que son
+ *  espèce lui laisse (`interditALEspece`) s'il en reste moins. LDB 07 l.124 ; Lustria 67 l.113 */
+export function competencesExigees(hero: Pick<Combatant, 'species' | 'traits'>, slots: readonly CareerSlot[], cat: Catalogue = catalogueDuProcessus()): number {
+  const ouverte = ({ optionId: id, ...o }: CareerSlot['options'][number]): boolean => id === undefined || (o.wildcard
+    ? wildcardSpecs({ optionId: id, ...o }, 'skill', cat).some((spec) => !interditALEspece(hero, 'skill', { id, spec }, cat))
+    : !interditALEspece(hero, 'skill', { id, spec: o.spec }, cat));
+  return Math.min(CAREER_SKILLS_ADVANCED, slots.filter((s) => s.options.some(ouverte)).length);
 }
 
 /** LDB 07 l.124 */

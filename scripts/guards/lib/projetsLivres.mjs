@@ -40,10 +40,10 @@ export const cheminsDesProjetsLivres = (racine = RACINE_DEPOT) => cheminsDuCorpu
 export const listerProjetsLivres = (racine = RACINE_DEPOT) =>
   cheminsDesProjetsLivres(racine).map((rel) => rel.slice(PROJETS_LIVRES.dossier.length + 1));
 
-/** Le livre sous lequel la porte juge le paquet de chemin `paquet` : `livre` de la composition voisine du paquet
- *  (`composition.json`), vide sans ce fichier. MyEdO/game#5215
- *  @param {string} paquet @returns {Readonly<Record<string, readonly unknown[]>>} */
-export function lireLeLivre(paquet) {
+/** La composition sous laquelle la porte juge le paquet de chemin `paquet` : le livre et les modifications du fichier voisin
+ *  du paquet (`composition.json`), vide sans ce fichier. MyEdO/game#5215 ; MyEdO/game#8116
+ *  @param {string} paquet @returns {import('../../../src/data/schemas/catalogue/composition').CompositionDuProjet} */
+export function lireLaComposition(paquet) {
   const fichier = path.join(path.dirname(paquet), 'composition.json');
-  return existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')).livre : {};
+  return existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')) : {};
 }

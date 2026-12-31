@@ -9,6 +9,7 @@ import { fr } from '../i18n/messages/fr';
 import { advancementLabel, choixLabel, findTrappingById, qualityInstance, qualityRefLabel, skillRefLabel, trappingRefLabel, type TrappingRef } from './index';
 import { parseSkillRef } from './refFormatLivre';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 
 const catalogue = fr as Record<string, string>;
 const livre = { ...catalogue };
@@ -18,6 +19,8 @@ describe('faces d’affichage : le texte FR de la donnée', () => {
   it('« Au choix » et « A ou B » d’un emplacement de spécialisation', () => {
     expect(choixLabel('skills', 'savoir', true)).toBe('Savoir (Au choix)');
     expect(choixLabel('skills', 'corps-a-corps', ['fleau', 'deux-mains'])).toBe('Corps à corps (Fléau ou Deux-mains)');
+    const libres = entreeDe('skills', 'langue', catalogueDuProcessus())!.specs!.filter((s) => s.pool !== false).map((s) => s.id);
+    expect([choixLabel('skills', 'langue', [...libres, 'saurien']), choixLabel('skills', 'langue', ['saurien', 'reikspiel'])]).toEqual(['Langue (Au choix)', 'Langue (Saurien ou Reikspiel)']);
   });
 
   it('avancement : « A ou B », tirage d’un ou de plusieurs Talents', () => {

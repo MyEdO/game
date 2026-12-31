@@ -2037,6 +2037,224 @@
         "min": 99,
         "max": 100
       }
+    ],
+    "auChoix": [
+      {
+        "tiree": {
+          "id": "chasseur-de-primes"
+        },
+        "offerte": {
+          "id": "defricheur"
+        }
+      },
+      {
+        "tiree": {
+          "id": "colporteur"
+        },
+        "offerte": {
+          "id": "survivaliste"
+        }
+      },
+      {
+        "tiree": {
+          "id": "mendiant"
+        },
+        "offerte": {
+          "id": "ratisseur-de-plages"
+        }
+      },
+      {
+        "tiree": {
+          "id": "saltimbanque"
+        },
+        "offerte": {
+          "id": "chansonnier"
+        }
+      },
+      {
+        "tiree": {
+          "id": "marin"
+        },
+        "offerte": {
+          "id": "marin-cotier"
+        }
+      },
+      {
+        "tiree": {
+          "id": "debardeur"
+        },
+        "offerte": {
+          "id": "artilleur-de-navire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skink",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Skink",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "lustria",
+      "page": 161,
+      "note": "SKINK CAREERS, Lustria 67 l.59-83"
+    },
+    "entries": [
+      {
+        "id": "medecin",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "id": "erudit",
+        "min": 4,
+        "max": 7
+      },
+      {
+        "id": "sorcier",
+        "min": 8,
+        "max": 8
+      },
+      {
+        "id": "artisan",
+        "min": 9,
+        "max": 13
+      },
+      {
+        "id": "marchand",
+        "min": 14,
+        "max": 16
+      },
+      {
+        "id": "bourgeois",
+        "min": 17,
+        "max": 33
+      },
+      {
+        "id": "emissaire",
+        "min": 34,
+        "max": 36
+      },
+      {
+        "id": "noble",
+        "min": 37,
+        "max": 37
+      },
+      {
+        "id": "serviteur",
+        "min": 38,
+        "max": 50
+      },
+      {
+        "id": "herboriste",
+        "min": 51,
+        "max": 53
+      },
+      {
+        "id": "chasseur",
+        "min": 54,
+        "max": 60
+      },
+      {
+        "id": "mineur",
+        "min": 61,
+        "max": 64
+      },
+      {
+        "id": "mystique",
+        "min": 65,
+        "max": 65
+      },
+      {
+        "id": "eclaireur",
+        "min": 66,
+        "max": 69
+      },
+      {
+        "id": "villageois",
+        "min": 70,
+        "max": 85
+      },
+      {
+        "id": "saltimbanque",
+        "min": 86,
+        "max": 88
+      },
+      {
+        "id": "messager",
+        "min": 89,
+        "max": 92
+      },
+      {
+        "id": "batelier",
+        "min": 93,
+        "max": 94
+      },
+      {
+        "id": "nautonier",
+        "min": 95,
+        "max": 95
+      },
+      {
+        "id": "hors-la-loi",
+        "min": 96,
+        "max": 97
+      },
+      {
+        "id": "soldat",
+        "min": 98,
+        "max": 100
+      }
+    ],
+    "auChoix": [
+      {
+        "tiree": {
+          "id": "erudit"
+        },
+        "offerte": {
+          "id": "interprete"
+        }
+      },
+      {
+        "tiree": {
+          "id": "mystique"
+        },
+        "offerte": {
+          "id": "oracle"
+        }
+      }
+    ],
+    "maison": "Le livre donne 92 à deux Carrières, Messager (89-92) et Batelier (92-94) : il reste au Messager (#8116)."
+  },
+  {
+    "id": "skink-cameleon",
+    "type": "carrieres-aleatoires",
+    "kind": "colonne",
+    "label": "Tableau des Classes et Carrières aléatoires — Skink caméléon",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "lustria",
+      "page": 161,
+      "note": "SKINK CAREERS, Lustria 67 l.59-83"
+    },
+    "entries": [
+      {
+        "id": "noble",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "eclaireur",
+        "min": 2,
+        "max": 100
+      }
     ]
   },
   {

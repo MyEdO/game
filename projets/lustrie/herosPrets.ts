@@ -31,4 +31,12 @@ Elle frappe plus fort que tout le monde, et elle ne recule pas.` },
     desc: `Elle a passé dix ans dans un temple du Reikland, à balayer et à prier. Le jour où l’on a demandé qui voulait partir en Lustrie, elle a levé la main la première.
 
 Son dieu l’écoute, parfois. Elle sait parler aux gens, et surtout les écouter.` },
+  { id: 'gorgek', nom: 'Gorgek Tranchemât', sexe: 'M', espece: 'ogres', carriere: 'mangeur-d-hommes',
+    desc: `On l’a payé pour garder un navire jusqu’en Lustrie. Il l’a bien gardé, mais il a aussi mangé les provisions de l’équipage. À l’arrivée, on l’a laissé à terre.
+
+Personne ne frappe plus fort que lui. Il mange pour deux, et il ne sait pas lire.` },
+  { id: 'chilaq', nom: 'Chilaq', sexe: 'M', espece: 'skinks-joueurs', carriere: 'eclaireur-5e',
+    desc: `Un Skink de la jungle. Chez les siens, son travail est de passer devant et de dire s’il y a du danger. Cette fois, on l’envoie voir les gens de Skeggi.
+
+Il court vite, il grimpe partout et il parle aux Hommes-Lézards. Il est petit, et un bon coup suffit à l’abattre.` },
 ];

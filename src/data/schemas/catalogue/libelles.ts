@@ -24,6 +24,7 @@ import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, libelleDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
+import { poolDeSpecs } from './ids';
 import { cibleCodex } from './references';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
@@ -286,10 +287,17 @@ export function skillInstanceLabel(s: { id: string; spec?: string }, cat: Catalo
   return refLabel('skills', { id: s.id, spec: s.spec }, undefined, cat);
 }
 
+/** L'emplacement dont la liste `choix` tient tout le pool de spécialisations de l'entrée (`poolDeSpecs`) se dit « Au choix », comme `choix: true`. */
+const tientToutLePool = (category: string, id: string, choix: readonly string[], cat: Catalogue): boolean => {
+  const def = category === 'skills' || category === 'talents' ? entreeDe(category, id, cat) : undefined;
+  const pool = def ? poolDeSpecs(def, cat) : [];
+  return pool.length > 0 && pool.every((s) => choix.includes(s));
+};
+
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>, cat: Catalogue): PlayerText {
   const base = refLabel(category, { id }, undefined, cat);
   if (choix === 'toutes') return t('ref.auChoix', { base, mot: t('ref.motToutes') });
-  return Array.isArray(choix) && choix.length
+  return Array.isArray(choix) && choix.length && !tientToutLePool(category, id, choix, cat)
     ? t('ref.auChoix', { base, mot: ouListe(choix.map((o) => specLabel(category, id, o, cat))) })
     : t('ref.auChoix', { base, mot: t('ref.motAuChoix') });
 }

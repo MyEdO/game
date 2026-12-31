@@ -194,7 +194,7 @@ export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue
     case 'crb': {
       const e = entreeDe('especesCrb', id, cat);
       return e ? {
-        ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, fate: { fate: e.fate, resilience: 0, extra: 0 },
+        ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, naissance: undefined, fate: { fate: e.fate, resilience: 0, extra: 0 },
         facultatifs: e.optionals ?? [],
       } : undefined;
     }

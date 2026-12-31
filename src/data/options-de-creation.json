@@ -378,5 +378,237 @@
         }
       }
     ]
+  },
+  {
+    "id": "marque-d-un-ancien",
+    "type": "options-de-creation",
+    "label": "Marque d’un Ancien",
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.85-87 ; Lustria 62 l.13-33"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "are-you-marked",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "eb61a17cb6e2ff55"
+        }
+      ]
+    },
+    "gatedByRule": {
+      "id": "creation-skink-jouable"
+    },
+    "maison": "Sous une édition où l’espèce ne reçoit aucun Point supplémentaire, la marque coûte deux Points de Fortune à la place (#8116).",
+    "when": {
+      "kind": "species",
+      "id": "skinks-joueurs"
+    },
+    "rangees": [
+      {
+        "id": "marque-de-chotec",
+        "label": "Chotec",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-de-chotec"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-de-huanchi",
+        "label": "Huanchi",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-de-huanchi"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-d-itzl",
+        "label": "Itzl",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-d-itzl"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-de-quetzl",
+        "label": "Quetzl",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-de-quetzl"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-de-sotek",
+        "label": "Sotek",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-de-sotek"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-de-tepok",
+        "label": "Tepok",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-de-tepok"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-de-tlazcotl",
+        "label": "Tlazcotl",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-de-tlazcotl"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-de-tzunki",
+        "label": "Tzunki",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-de-tzunki"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      },
+      {
+        "id": "marque-des-anciens",
+        "label": "Les Anciens",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "marque-des-anciens"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 0,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": -2
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

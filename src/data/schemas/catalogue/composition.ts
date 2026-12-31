@@ -87,6 +87,10 @@ export interface CompositionAJuger {
   readonly proseVO?: ProseVO;
 }
 
+/** Ce que le fichier de composition d'un projet (`composition.json`) ajoute à la base et ce qu'il en change : ce sous quoi
+ *  tout lecteur juge son paquet. MyEdO/game#5215 ; MyEdO/game#8116 */
+export type CompositionDuProjet = Pick<CompositionAJuger, 'livre' | 'modifications'>;
+
 /** Un refus de composition : une modification sans entrée, une modification qui casse son document ou un lecteur
  *  (`chaine` : le document modifié, puis le lecteur qui casse), une entrée du livre qui reprend un id de la bibliothèque,
  *  ou un document du livre hors d'une liste de racine ou qui casse son document ou un lecteur (`chaine` : le document

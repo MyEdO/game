@@ -7,7 +7,8 @@
  */
 import type { RaisonDuRefus } from '../../engine/journal';
 import {
-  CAREER_SKILLS_ADVANCED,
+  competencesExigees,
+  contexteDeCarriere,
   niveauAcheve,
   seuilsDAchevement,
 } from '../../engine/advancement';
@@ -34,7 +35,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { bandesDe } from '../../data/schemas/catalogue/objets';
 import { charAbr, planDesigne, refLabel } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer, ligneDuHeros, premierNiveau } from '../../data/schemas/catalogue/porteurs';
+import { levelsForCareer, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -69,7 +70,10 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
   switch (passage.type) {
-    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.niveau === niveau) ?? { niveau: niveau }), competences: CAREER_SKILLS_ADVANCED };
+    case 'completion': {
+      const { niveau: entree = { niveau }, skillSlots } = contexteDeCarriere(c, c.career ?? '', niveau, cat);
+      return { type: 'completion', points: seuilsDAchevement(entree), competences: competencesExigees(c, skillSlots, cat) };
+    }
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };

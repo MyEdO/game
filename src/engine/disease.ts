@@ -667,7 +667,7 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
  *  il ne répond pas à la Condition `neToucheQue` de la maladie ou répond à `epargne`, que le porteur sans fiche (équipage collectif) ne remplit
  *  jamais ; `null` s'il tombe. `magique` : la source l'est, ou elle est déjà jugée ; toute autre laisse indemne un porteur
- *  d'`etatsDeSourceMagique` (VDM 83 l.159). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.123 ;
+ *  d'`etatsDeSourceMagique` (VDM 83 l.159) ; `maladiesDesSiensSeules` : qu'aucune maladie sans `neToucheQue` ne prend (Lustria 67 l.95). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.123 ;
  *  Lustria 79 l.101, l.111, l.134 */
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
@@ -678,6 +678,7 @@ export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, 
   if ('characteristics' in c && opsDuPorteur(c as Combatant, 'issueDuTest', cat).some(({ plancher, diseases }) => plancher !== undefined && diseases?.some((id) => id === diseaseName))) return sans('immunise'); // CRB 070 l.475
   if (!('characteristics' in c) && dureJusquALaMort(diseaseName, cat)) return sans('horsDeSaCible'); // #3040
   const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
+  if (!neToucheQue && 'traits' in c && traitCapability((c as Combatant).traits, 'maladiesDesSiensSeules', cat)) return sans('horsDeSaCible');
   if (!neToucheQue && !epargne) return null;
   return (neToucheQue && !repond(c, neToucheQue, cat)) || (epargne && repond(c, epargne, cat)) ? sans('horsDeSaCible') : null;
 }

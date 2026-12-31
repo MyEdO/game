@@ -160,7 +160,7 @@ import {
   montantDeNaissance,
 } from '../../engine/creation';
 import { parseRefKey, refKey, talentMaxLabel } from '../../engine/careerSlots';
-import { ageDesOptions } from '../../engine/optionsDeCreation';
+import { ageDesOptions, type RangeeDOption } from '../../engine/optionsDeCreation';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
 import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
@@ -442,7 +442,7 @@ type DonneeDeValeur =
   | { genre: 'carriere'; id: string; nom: PlayerText; carriere: CarriereEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'variante'; id: string; nom: PlayerText; espece: PlayerText; renvoi: CibleDuCompendium | null }
   | { genre: 'signe'; id: string; nom: PlayerText; renvoi: CibleDuCompendium | null; constellation: PlayerText | null; classique: PlayerText | null; dates: PlayerText | null; apparence: PlayerText | null; attributs: { cle: CharKey; mod: number }[] }
-  | { genre: 'option'; id: string; nom: PlayerText; jet: { n: number; seuil: number } | null; rangees: { nom: PlayerText; age: { min: number | null; max: number | null } | null; choisie: boolean }[]; mutation: PlayerText | null; renvoi: CibleDuCompendium | null }
+  | { genre: 'option'; id: string; nom: PlayerText; jet: { n: number; seuil: number } | null; rangees: { nom: PlayerText; age: { min: number | null; max: number | null } | null; choisie: boolean; desc: string | null }[]; mutation: PlayerText | null; renvoi: CibleDuCompendium | null }
   | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | 'abandonne' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
@@ -729,6 +729,16 @@ function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix,
     nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? { motif: 'rienAREpartir' } : null)), { reste: quota - total, quota, valeur }, desc);
 }
 
+/** L'entrée que donne la rangée `r` d'une option : le Trait ou le Talent de sa première op qui en octroie un. */
+function entreeDeLaRangee(r: RangeeDOption, cat: Catalogue): { renvoi: CibleDuCompendium | null; desc: string | null } {
+  for (const op of r.ops ?? []) {
+    const cible = op.op === 'grantTrait' ? { type: 'traits' as const, id: op.trait.id } : op.op === 'grantTalent' ? { type: 'talents' as const, id: op.talent.id } : null;
+    const entree = cible && entreeDe(cible.type, cible.id, cat);
+    if (entree) return { renvoi: renvoyable(cible.type, cible.id, entree.label, cat).renvoi, desc: entree.desc ?? null };
+  }
+  return { renvoi: null, desc: null };
+}
+
 /** 2bis) Les options de création (`optionsDuBrouillon`) : le jet d'accès de celle qui se tire, sa rangée ou aucune, ce qu'elle
  *  dit, l'utilisation des Talents qu'elle octroie ; puis chaque rangée vécue qui donne des Augmentations, sa Carrière tirée ou
  *  choisie et les Compétences de son premier Niveau. DPG 19 l.95-105 ; HEPG 19 l.13-27 ; HEPG 20 l.5-26 */
@@ -746,11 +756,11 @@ function pageDesOptions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
         ...(seuil !== null && etat?.jet === undefined ? [gesteDe(`acces/${option.id}`, geste('tirerLOption', option.id), { genre: 'acces', option: nom, de: { n: 1, sides: 100 }, seuil })] : []),
         ...(accesOuvert(seuil, etat) ? [choix(`option/${option.id}`, { genre: 'option', nom }, [
           nomme(t('crea.vue.aucuneOption'), geste('option', option.id, null), !rangeeTenue),
-          ...option.rangees.map((r) => nomme(dataLabel(r.label), geste('option', option.id, r.id), rangeeTenue?.rangee === r)),
+          ...option.rangees.map((r) => nomme(dataLabel(r.label), geste('option', option.id, r.id), rangeeTenue?.rangee === r, null, entreeDeLaRangee(r, cat).renvoi)),
         ])] : []),
         valeur(`optionEnVue/${option.id}`, {
           genre: 'option', id: option.id, nom, jet: seuil !== null && etat?.jet !== undefined ? { n: etat.jet, seuil } : null,
-          rangees: option.rangees.map((r) => ({ nom: dataLabel(r.label), age: r.age ? { min: r.age.min, max: r.age.max } : null, choisie: rangeeTenue?.rangee === r })),
+          rangees: option.rangees.map((r) => ({ nom: dataLabel(r.label), age: r.age ? { min: r.age.min, max: r.age.max } : null, choisie: rangeeTenue?.rangee === r, desc: entreeDeLaRangee(r, cat).desc })),
           mutation: mutation && dataLabel(mutation.label), renvoi: renvoyable('optionsDeCreation', option.id, option.label, cat).renvoi,
         }, option.desc ?? null),
       ];

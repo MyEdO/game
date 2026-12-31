@@ -11,7 +11,7 @@ import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { dossierDesProjetsLivres, estManuscrit, lireLeLivre, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
+import { dossierDesProjetsLivres, estManuscrit, lireLaComposition, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs'
 import { violationDuDocument } from '../../scripts/source/porteDuSource.mjs'
 import { servirLaSource } from '../../scripts/source/prose-source-plugin.mjs'
@@ -111,7 +111,7 @@ const FICHIERS_DE_L_ATELIER = SORTIES_DES_ESPACES.atelier
  * son corps à la place du fichier `<fichier>` de l'atelier (`FICHIERS_DE_L_ATELIER`), 200 ; 404 hors de ces fichiers,
  * 405 une autre méthode, 422 et sa raison un corps qui n'est pas du JSON ou pas en forme dépôt (`violationDuDocument`), 409 si
  * l'en-tête `If-Match` n'est pas l'empreinte (`hash32`) du fichier sur le disque : le disque a changé depuis l'export du
- * jeu, relancer la page (`npm run compendium:ouvrir`). `GET donnees/` rend ses projets livrés, `{ fichier, projet, livre }[]`, où
+ * jeu, relancer la page (`npm run compendium:ouvrir`). `GET donnees/` rend ses projets livrés, `{ fichier, projet, composition }[]`, où
  * une suppression cherche qui désigne l'entrée.
  */
 
@@ -135,7 +135,7 @@ async function servirLesDonnees(req, res, depot, fichier, corpus) {
     if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
     const paquets = listerProjetsLivres(depot).map((rel) => {
       const chemin = join(dossierDesProjetsLivres(depot), rel)
-      return { fichier: rel, projet: JSON.parse(readFileSync(chemin, 'utf8')), livre: lireLeLivre(chemin) }
+      return { fichier: rel, projet: JSON.parse(readFileSync(chemin, 'utf8')), composition: lireLaComposition(chemin) }
     })
     return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(paquets))
   }

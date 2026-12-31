@@ -51,6 +51,10 @@ export const XP_STAR_ROLLED = 25; // ADE II 18 l.9 (signe astral tiré et accept
  *  espèces ouvertes de la même race, au choix du joueur. LDB 04 l.91 ; ADE I 15 l.228 */
 export interface RangeeDeRaces { min: number; max: number; ids: string[] }
 
+/** Le Tableau des Races aléatoires des espèces `ouvertes`, moins celles qui ne se tirent pas (`horsDuTirage`). Lustria 67 l.7 */
+export const tableDesEspecesTirables = (ouvertes: readonly EntreeDuDataset<'species'>[], cat: Catalogue) =>
+  tableDesRacesAleatoires(new Set(ouvertes.filter((s) => !s.horsDuTirage).map((s) => s.refChar.id)), cat);
+
 /** Le Tableau des Races aléatoires qui s'applique : la table dont les races égalent celles des espèces
  *  ouvertes (`tableDesRacesAleatoires`), et son dé. LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 export function randomSpeciesTable(
@@ -58,7 +62,7 @@ export function randomSpeciesTable(
   cat: Catalogue = catalogueDuProcessus(),
 ): { die: DeDeTable; entries: RangeeDeRaces[] } {
   const especes = ouvertes ?? collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
-  const table = tableDesRacesAleatoires(new Set(especes.map((s) => s.refChar.id)), cat);
+  const table = tableDesEspecesTirables(especes, cat);
   return {
     die: deDeLaTableTiree(table),
     entries: table.entries.map(({ id, min, max }) => {

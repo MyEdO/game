@@ -90,6 +90,7 @@ import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoy
 import { tirerSurLaFiche } from './tiragesDePersonnage';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refusDuTirageDeFiche, refuseSi } from './verrousDeFiche';
 import {
+  carrierePourLaVie,
   entrainementDeLaMain,
   talentsAQuitter,
   refusDAcquerirLeTalent,
@@ -1592,7 +1593,7 @@ export function entrerEnCarriere(get: Get, set: Set, heroId: string, o: Extract<
   if (!heros || heros.dead) return [];
   const cat = catalogueDu(get());
   const carriere = carriereDeLEdition(o.carrieres, cat);
-  if (!carriere || heros.career === carriere.id) return [entreeSansObjet(heros, { op: 'entrerEnCarriere' })];
+  if (!carriere || heros.career === carriere.id || carrierePourLaVie(heros, carriere.id, cat)) return [entreeSansObjet(heros, { op: 'entrerEnCarriere' })];
   const vise = o.plusHaut ? valeurSansTirage(o.plusHaut.niveau, heros, cat) : 1;
   const cout = vise > 1 ? o.plusHaut?.px ?? 0 : 0;
   const niveau = (heros.xp ?? 0) >= cout ? vise : 1;
@@ -1620,7 +1621,7 @@ export function ouvrirLePassage(get: Get, set: Set, heroId: string, o: Extract<G
   const carriere = o.carrieres ? carriereDeLEdition(o.carrieres, cat) : siennes;
   const niveau = carriere && (o.carrieres ? premierNiveau(carriere.id, cat)?.niveau : Math.max(heros.careerLevel ?? 1, heros.passagesOuverts?.[carriere.id] ?? 0) + 1);
   const vise = carriere && niveau !== undefined ? niveauVise(carriere.id, niveau, undefined, cat) : undefined;
-  if (!carriere || niveau === undefined || !vise || passageOuvert(heros, carriere.id, niveau)) return [entreeSansObjet(heros, { op: 'ouvrirLePassage' })];
+  if (!carriere || niveau === undefined || !vise || carrierePourLaVie(heros, carriere.id, cat) || passageOuvert(heros, carriere.id, niveau)) return [entreeSansObjet(heros, { op: 'ouvrirLePassage' })];
   set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, passagesOuverts: { ...h.passagesOuverts, [carriere.id]: niveau } })));
   return [entreeDeFait(heros, faitDAcquis(heros, { quoi: 'passage', carriere: { id: carriere.id, nom: displayLabelForSex(sexeDuPorteur(heros, cat), vise.label, vise.labelF) }, niveau }, false), source)];
 }

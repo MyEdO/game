@@ -213,7 +213,7 @@ const CARRIERES = {
   'pretre-de-handrich': 'Vous servez Handrich, le dieu du commerce, et vous cherchez partout la bonne affaire.',
   'pretre-de-solkan': 'Vous servez Solkan, le dieu de la vengeance et de l’ordre. Vous ne pardonnez rien au Chaos.',
   'pretre-de-rhya': 'Vous servez Rhya, la Terre mère, auprès de ceux qui vivent de ses fruits.',
-  interprete: 'Vous parlez plusieurs langues, et vous faites se comprendre des gens qui ne se comprennent pas.',
+  interprete: 'Vous parlez plusieurs langues, et vous faites se comprendre des gens qui ne se comprennent pas. Ici, vous pouvez même apprendre la langue des Hommes-Lézards.',
   oracle: 'Vous avez des visions. Quelque chose de très ancien vous les envoie, et vous cherchez pourquoi.',
   survivaliste: 'Vous avez appris, durement, à rester en vie là où la nature tue.',
   defricheur: 'Vous ouvrez des chemins où personne n’est encore passé.',
@@ -241,6 +241,37 @@ const PEUPLES = {
   'humains-sarl-norse': 'Vous venez de Norsca, au nord, d’un peuple qui vit de ses longs navires, du commerce et du pillage.',
   'humains-skaeling-norse': 'Vous venez de Norsca, au nord, de l’un des peuples les plus durs de ses côtes.',
   'nains-norse': 'Vous venez des nains du nord. Ils vivent sous les montagnes de Norsca et connaissent bien leurs voisins humains.',
+  ogres: 'Vous mesurez presque trois mètres et vous avez toujours faim. On vous engage partout pour vous battre, et il faut deux rations pour vous nourrir.',
+  'skinks-joueurs': 'Vous êtes de Lustrie. Les Skinks sont petits, vifs et bons nageurs, et ils servent les cités des Hommes-Lézards. Chacun naît avec un métier, et le garde toute sa vie.',
+  'cameleons-joueurs': 'Vous êtes de Lustrie, et votre peau prend la couleur de ce qui vous entoure. Presque tous les Skinks comme vous sont éclaireurs. Un Skink garde son métier toute sa vie.',
+};
+
+const TRAITS = {
+  amphibie: 'L’eau ne vous ralentit pas : vous nagez aussi vite que vous marchez.',
+  arboricole: 'Vous êtes chez vous dans les arbres : vous y grimpez et vous vous y cachez mieux que personne.',
+  'a-sang-froid': 'Vous avez le sang froid. Il en faut beaucoup pour vous faire perdre votre calme, mais vous réagissez avec un temps de retard.',
+  cameleon: 'Votre peau prend la couleur de ce qui vous entoure. On vous repère à 4 DR de moins, et on vous tire dessus à 2 DR de moins.',
+  skink: 'Vous n’attrapez pas les maladies des sangs chauds. L’acier et la maille pèsent double sur vous, et vous supportez mal l’alcool.',
+  'marque-de-chotec': 'Votre crête est orange ou vermillon : c’est la marque de Chotec, le dieu du soleil. Vous êtes plus rapide que les autres.',
+  'marque-de-huanchi': 'Vos écailles sont noires : c’est la marque de Huanchi. Vous voyez dans le noir, et on ne vous entend pas venir.',
+  'marque-d-itzl': 'Vous avez une grande crête : c’est la marque d’Itzl. Les bêtes vous écoutent, et vous pouvez apprendre à monter un sang-froid.',
+  'marque-de-quetzl': 'Votre peau est épaisse et couverte de pointes d’os : c’est la marque de Quetzl. Vous encaissez mieux que les autres.',
+  'marque-de-sotek': 'Vos écailles sont rouge sang : c’est la marque de Sotek. Vous frappez fort, le poison ne vous fait rien, et vous haïssez les Skavens.',
+  'marque-de-tepok': 'Vos écailles sont violettes : c’est la marque de Tepok. Vous comprenez vite, et la magie a moins de prise sur vous.',
+  'marque-de-tlazcotl': 'Vos écailles sont jaunes : c’est la marque de Tlazcotl. Vous ne craignez ni les morts-vivants ni les sangs chauds.',
+  'marque-de-tzunki': 'Vos écailles sont vert de mer : c’est la marque de Tzunki. Vous avez l’œil vif et la main sûre.',
+  'marque-des-anciens': 'Vos écailles sont blanches : c’est la marque des Anciens. Les autres vous suivent, et la chance aussi.',
+};
+
+const OPTIONS = {
+  'marque-d-un-ancien': 'Quelques Skinks naissent avec la marque d’un Ancien, un dieu de leur peuple. Elle vous donne des dons, mais vous commencez avec deux points de Chance de moins.',
+};
+
+/** L'armure des Hommes-Lézards. Lustria 67 l.127 */
+const OBJETS = {
+  'coiffe-lustrienne': 'Des os, de la corde et des plaques de cuivre battu. Les Hommes-Lézards en portent par-dessus leurs écailles. Elle protège comme le cuir, et pèse un peu plus.',
+  'cuirasse-lustrienne': 'Des os, de la corde et des plaques de cuivre battu. Les Hommes-Lézards en portent par-dessus leurs écailles. Elle protège comme le cuir, et pèse un peu plus.',
+  'jambieres-lustriennes': 'Des os, de la corde et des plaques de cuivre battu. Les Hommes-Lézards en portent par-dessus leurs écailles. Elles protègent comme le cuir, et pèsent un peu plus.',
 };
 
 /** Les gestes de combat, dits au survol de leur bouton. CRB 032 l.21-23 ; CRB 035 ; CRB 036 l.160-161, l.175, l.199, l.237-246 ; CRB 037 l.13, l.33 ; CRB 070 */
@@ -278,5 +309,8 @@ export const TEXTES_COURTS: Modifications = {
   skills: enTexte(COMPETENCES),
   regles: { ...enTexte(REGLES), avantage: { desc: REGLES.avantage, label: 'Élan' } },
   careers: enTexte(CARRIERES),
+  traits: enTexte(TRAITS),
+  optionsDeCreation: enTexte(OPTIONS),
+  trappings: enTexte(OBJETS),
   species: { ...enTexte(PEUPLES), 'humains-tileens': { desc: PEUPLES['humains-tileens'], variant: 'Tiléen' } },
 };

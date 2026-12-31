@@ -10247,7 +10247,513 @@
           "sum": "69a8ea852361ecf8"
         }
       ]
-    }
+    },
+    "passive": [
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "amount": -4,
+        "unite": "dr"
+      },
+      {
+        "op": "incomingAttackMod",
+        "mode": "distance",
+        "amount": -2,
+        "unite": "dr"
+      }
+    ],
+    "maison": "Le malus réduit de moitié quand la créature bouge (Lustria 62 l.11) n’est pas distingué : le Test vaut contre qui se tient caché. Lecture révisable (#8116)."
+  },
+  {
+    "id": "skink",
+    "type": "traits",
+    "label": "Skink",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "other-considerations",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d5494f94add30837"
+        },
+        {
+          "kind": "blocs",
+          "sec": "weapons-and-armour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "17758153ee99db70"
+        },
+        {
+          "kind": "blocs",
+          "sec": "trappings",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "0348c4f93b644936"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.95, l.111, l.127"
+    },
+    "capabilities": {
+      "armuresAuDouble": [
+        "mailles",
+        "plate"
+      ],
+      "maladiesDesSiensSeules": true
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "skills": [
+          {
+            "id": "resistance-a-l-alcool"
+          }
+        ],
+        "amount": -2,
+        "unite": "dr"
+      }
+    ],
+    "maison": "Le malus de Résistance à l’alcool vaut pour toute boisson : le jeu ne connaît pas le mezcal, que le livre en excepte (Lustria 67 l.111). Lecture révisable (#8116)."
+  },
+  {
+    "id": "marque-de-chotec",
+    "type": "traits",
+    "label": "Marque de Chotec",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": 10
+      },
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 10
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "combat-instinctif"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-huanchi",
+    "type": "traits",
+    "label": "Marque de Huanchi",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 10
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "infravision"
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "furtif"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "discret"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-d-itzl",
+    "type": "traits",
+    "label": "Marque d’Itzl",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": 5
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-quetzl",
+    "type": "traits",
+    "label": "Marque de Quetzl",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 5
+      },
+      {
+        "op": "indiceMod",
+        "trait": {
+          "id": "armure"
+        },
+        "amount": 1
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "endurant"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "endurci"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-sotek",
+    "type": "traits",
+    "label": "Marque de Sotek",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "capabilities": {
+      "psychType": "haine",
+      "psychCible": "skaven"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "capacite-de-combat",
+        "mod": 10
+      },
+      {
+        "op": "charMod",
+        "characteristic": "force",
+        "mod": 5
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "immunite",
+          "arg": "poison"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "charge-berserk"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-tepok",
+    "type": "traits",
+    "label": "Marque de Tepok",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "intelligence",
+        "mod": 15
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 1
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sixieme-sens"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-tlazcotl",
+    "type": "traits",
+    "label": "Marque de Tlazcotl",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "force-mentale",
+        "mod": 10
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sans-peur",
+          "spec": "mort-vivant"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sans-peur",
+          "spec": "sangs-chauds"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-tzunki",
+    "type": "traits",
+    "label": "Marque de Tzunki",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "capacite-de-tir",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 5
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "amphibie"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sens-aiguise",
+          "spec": "vue"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-des-anciens",
+    "type": "traits",
+    "label": "Marque des Anciens",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": 15
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "meneur"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "chanceux"
+        }
+      }
+    ]
   },
   {
     "id": "attaquant-immobile",

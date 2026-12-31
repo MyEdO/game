@@ -395,12 +395,13 @@ export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuPr
 
 /** Race du brouillon — `undefined` tant qu'aucune n'est choisie (page blanche, id vide). */
 export const draftSpecies = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): EspeceDuModele | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
-/** Les quotas de Compétences d'espèce du brouillon : ceux de sa procédure (LDB 06 l.168 ; CRB 008 l.59), plafonnés au
+/** Les quotas de Compétences d'espèce du brouillon : ceux de son espèce, sinon de sa procédure (LDB 06 l.168 ; CRB 008 l.59 ; Lustria 67 l.17), plafonnés au
  *  nombre de Compétences de la liste de son espèce, les +5 d'abord. Plafond maison (lacune, règle voisine CRB 008 l.59),
  *  MyEdO/game#5216. */
 export function quotasDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): QuotasDEspece {
-  const { plus5, plus3 } = procedureDe(d).competencesDEspece;
-  const n = draftSpecies(d, cat)?.skills.length ?? plus5 + plus3;
+  const espece = draftSpecies(d, cat);
+  const { plus5, plus3 } = espece?.naissance ?? procedureDe(d).competencesDEspece;
+  const n = espece?.skills.length ?? plus5 + plus3;
   return { plus5: Math.min(plus5, n), plus3: Math.min(plus3, Math.max(0, n - plus5)) };
 }
 /** Porteur d'arme du brouillon : celui de sa race (`porteurDeLEspece`), sans Taille ni Groupe sans race (Moyenne,

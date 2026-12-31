@@ -994,15 +994,44 @@
     },
     "desc": "Après trois mois de mer, vous arrivez enfin à Skeggi, en Lustrie. La plage est pleine de monde. Des marchands vous crient dessus, on vous tire par la manche, on vous pousse.\n\nVous faites dix pas, et vous vous rendez compte que vous n’avez plus votre sac.",
     "when": {
-     "kind": "not",
-     "of": {
-      "kind": "etat",
-      "etat": "porteur-de-la-playa",
-      "value": "engage"
-     }
+     "kind": "all",
+     "of": [
+      {
+       "kind": "not",
+       "of": {
+        "kind": "race",
+        "id": "skink"
+       }
+      },
+      {
+       "kind": "not",
+       "of": {
+        "kind": "etat",
+        "etat": "porteur-de-la-playa",
+        "value": "engage"
+       }
+      }
+     ]
     },
     "refus": {
-     "texte": "Snorri ne porte plus de sacs sur la plage."
+     "texte": "Tout le monde, sauf les Skinks.",
+     "cas": [
+      {
+       "when": {
+        "kind": "race",
+        "id": "skink"
+       },
+       "texte": "Un Skink vient du camp des Skinks."
+      },
+      {
+       "when": {
+        "kind": "etat",
+        "etat": "porteur-de-la-playa",
+        "value": "engage"
+       },
+       "texte": "Snorri ne porte plus de sacs sur la plage."
+      }
+     ]
     },
     "lieu": {
      "id": "playa"
@@ -1075,6 +1104,25 @@
      "texte": "Votre navire coule au large de Skeggi"
     },
     "desc": "Votre navire a coulé cette nuit. Vous vous réveillez sur une plage couverte d’os et de morceaux de bois. Il vous manque une chaussure. Au large, on voit encore le mât qui dépasse de l’eau.\n\nUne femme est assise sur votre coffre.",
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "race",
+      "id": "skink"
+     }
+    },
+    "refus": {
+     "texte": "Tout le monde, sauf les Skinks.",
+     "cas": [
+      {
+       "when": {
+        "kind": "race",
+        "id": "skink"
+       },
+       "texte": "Un Skink vient du camp des Skinks."
+      }
+     ]
+    },
     "lieu": {
      "id": "corpse-reef"
     },
@@ -1244,6 +1292,25 @@
      "texte": "Un collier de fer au cou, et la vente demain"
     },
     "desc": "Vous n’aviez pas de quoi payer la traversée. Le capitaine a dit que ça s’arrangerait à l’arrivée. À l’arrivée, il a pris votre bourse, et comme ça ne suffisait pas, il s’est payé en vous vendant aux gardes de Skeggi.\n\nVous êtes au Keðja Nes, une langue de sable où les prisonniers attendent qu’on les achète. Vous avez un collier de fer au cou. La vente est demain.",
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "race",
+      "id": "skink"
+     }
+    },
+    "refus": {
+     "texte": "Tout le monde, sauf les Skinks.",
+     "cas": [
+      {
+       "when": {
+        "kind": "race",
+        "id": "skink"
+       },
+       "texte": "Un Skink vient du camp des Skinks."
+      }
+     ]
+    },
     "lieu": {
      "id": "kedja-nes"
     },
@@ -1628,6 +1695,25 @@
      "texte": "Un rêve vous a conduit jusqu’ici"
     },
     "desc": "Toutes les nuits, vous faites le même rêve : un escalier qui descend sous terre, de la lumière en bas, et une voix qui compte. Vous avez quitté l’Empire en espérant que ça s’arrête.\n\nVous êtes à Skeggi depuis hier. Cette nuit, la voix était beaucoup plus proche.",
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "race",
+      "id": "skink"
+     }
+    },
+    "refus": {
+     "texte": "Tout le monde, sauf les Skinks.",
+     "cas": [
+      {
+       "when": {
+        "kind": "race",
+        "id": "skink"
+       },
+       "texte": "Un Skink vient du camp des Skinks."
+      }
+     ]
+    },
     "lieu": {
      "id": "quartier-des-etrangers"
     },
@@ -1767,15 +1853,36 @@
     },
     "desc": "Le capitaine vous a pris à bord sans poser de questions. La troisième nuit, vous avez compris pourquoi : trois fugitifs se cachent dans la cale, derrière les tonneaux.\n\nVous arrivez à Skeggi. Le guet est sur le quai, et il attend votre navire.",
     "when": {
-     "kind": "classeDeCarriere",
-     "classes": [
-      "riverains",
-      "cotiers",
-      "roublards"
+     "kind": "all",
+     "of": [
+      {
+       "kind": "not",
+       "of": {
+        "kind": "race",
+        "id": "skink"
+       }
+      },
+      {
+       "kind": "classeDeCarriere",
+       "classes": [
+        "riverains",
+        "cotiers",
+        "roublards"
+       ]
+      }
      ]
     },
     "refus": {
-     "texte": "Réservé aux gens de mer et aux roublards."
+     "texte": "Réservé aux gens de mer et aux roublards.",
+     "cas": [
+      {
+       "when": {
+        "kind": "race",
+        "id": "skink"
+       },
+       "texte": "Un Skink vient du camp des Skinks."
+      }
+     ]
     },
     "lieu": {
      "id": "playa"
@@ -1836,6 +1943,92 @@
           "id": "playa"
          },
          "who": "ulf"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "du-camp-des-skinks",
+    "titre": "Du camp des Skinks",
+    "sousTitre": {
+     "texte": "Les vôtres vous envoient vivre à Skeggi"
+    },
+    "desc": "Au camp, vous êtes presque le seul Skink à parler la langue des sangs chauds. On vous a donc donné un nouveau travail.\n\nLes gens de Skeggi coupent la forêt de plus en plus loin, et personne au camp ne sait ce qu’ils veulent. Vous allez vivre chez eux, et tâcher de le savoir. Les vôtres vous ont mené jusqu’au quartier des Étrangers, puis ils sont repartis. Ici, on n’aime pas les Skinks.",
+    "when": {
+     "kind": "race",
+     "id": "skink"
+    },
+    "refus": {
+     "texte": "Réservé aux Skinks."
+    },
+    "lieu": {
+     "id": "quartier-des-etrangers"
+    },
+    "selonLePersonnage": [
+     {
+      "when": {
+       "kind": "species",
+       "id": "cameleons-joueurs"
+      },
+      "desc": "D’habitude, on vous envoie regarder sans qu’on vous voie. Cette fois, il faudra leur parler."
+     },
+     {
+      "when": {
+       "kind": "classeDeCarriere",
+       "classes": [
+        "ruraux",
+        "itinerants"
+       ]
+      },
+      "desc": "Vous avez bien regardé la piste en venant. Vous sauriez rentrer au camp."
+     },
+     {
+      "when": {
+       "kind": "classeDeCarriere",
+       "classes": [
+        "guerriers"
+       ]
+      },
+      "desc": "On vous laisse votre arme. On vous demande aussi de ne pas vous en servir le premier jour."
+     },
+     {
+      "when": {
+       "kind": "always"
+      },
+      "desc": "C’est la première fois que vous quittez les vôtres."
+     }
+    ],
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "setFlag",
+        "flag": "du_camp_des_skinks"
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "setFlag",
+        "flag": "oxitla_salue"
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "setObjective",
+        "id": "l-interprete-du-quartier",
+        "titre": "Parler à l’interprète",
+        "desc": "Un homme de ce quartier écrit votre langue. C’est par lui qu’il faut commencer.",
+        "vers": {
+         "lieu": {
+          "id": "quartier-des-etrangers"
+         },
+         "who": "interprete"
         }
        }
       }
@@ -4940,6 +5133,14 @@
            {
             "kind": "not",
             "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
+           {
+            "kind": "not",
+            "of": {
              "kind": "career",
              "id": "garde-5e"
             }
@@ -5297,6 +5498,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -6434,6 +6643,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -8509,6 +8726,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -15704,6 +15929,14 @@
            {
             "kind": "not",
             "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
+           {
+            "kind": "not",
+            "of": {
              "kind": "career",
              "id": "duelliste-5e"
             }
@@ -21581,6 +21814,14 @@
            {
             "kind": "not",
             "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
+           {
+            "kind": "not",
+            "of": {
              "kind": "career",
              "id": "eclaireur-5e"
             }
@@ -21629,6 +21870,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -23960,6 +24209,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -28140,6 +28397,14 @@
            {
             "kind": "not",
             "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
+           {
+            "kind": "not",
+            "of": {
              "kind": "career",
              "id": "nautonier-5e"
             }
@@ -28188,6 +28453,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -64014,6 +64287,14 @@
            {
             "kind": "not",
             "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
+           {
+            "kind": "not",
+            "of": {
              "kind": "career",
              "id": "interprete"
             }
@@ -64149,6 +64430,63 @@
          "label": "« J’y réfléchis. »"
         }
        ]
+      },
+      {
+       "id": "skink",
+       "desc": "*Il se lève si vite que ses papiers tombent.*\n\n« Vous venez du camp ? Et vous parlez notre langue ! Onze ans que j’écris à votre peuple. Personne ne m’a jamais répondu. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je dois vivre ici. Par où je commence ? »",
+         "next": {
+          "id": "skink-travail"
+         }
+        }
+       ]
+      },
+      {
+       "id": "skink-travail",
+       "desc": "« Par la tour d’Eriksson. C’est là qu’on trouve du travail. Demandez Sigrun, dites que c’est Baldo qui vous envoie. »\n\n*Il baisse la voix.*\n\n« Et ne vous promenez pas seul la nuit. Beaucoup de gens, ici, ont perdu quelqu’un dans votre forêt. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Merci, Baldo. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "baldo_salue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "l-interprete-du-quartier"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "la-tour",
+             "titre": "Aller à la tour d’Eriksson",
+             "desc": "C’est là que s’affichent les offres de travail. La coutume veut aussi que chaque nouveau venu pose une pierre sur le tas.",
+             "vers": {
+              "lieu": {
+               "id": "tour-d-eriksson"
+              },
+              "who": "sigrun"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
       }
      ],
      "reprises": [
@@ -64159,6 +64497,15 @@
        },
        "noeud": {
         "id": "mission"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "du_camp_des_skinks,!baldo_salue"
+       },
+       "noeud": {
+        "id": "skink"
        }
       }
      ]
@@ -64827,6 +65174,14 @@
            {
             "kind": "not",
             "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
+           {
+            "kind": "not",
+            "of": {
              "kind": "career",
              "id": "oracle"
             }
@@ -65042,6 +65397,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -69134,6 +69497,14 @@
            {
             "kind": "not",
             "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
+           {
+            "kind": "not",
+            "of": {
              "kind": "career",
              "id": "cartographe"
             }
@@ -69663,6 +70034,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -70289,6 +70668,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {
@@ -73189,6 +73576,14 @@
          "when": {
           "kind": "all",
           "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "race",
+             "id": "skink",
+             "who": "all"
+            }
+           },
            {
             "kind": "not",
             "of": {

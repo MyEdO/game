@@ -12,7 +12,7 @@ import { blessuresPosees } from './characteristics';
 import { totalDuDe } from './dice';
 import { ELAN_NUL } from './elan';
 import type { FabriqueDId } from './fabriqueDId';
-import { evalCondition } from './flowCore';
+import { evalCondition, type ConditionCtx } from './flowCore';
 import { groupsFor } from './groups';
 import { attacherLaMutation } from './items/usure';
 import { emptyArmour } from './items/charge';
@@ -47,16 +47,19 @@ export function sujetDesOptions({ speciesId, careerId }: { speciesId: string; ca
   return { ...sujet, wounds: blessuresPosees(sujet, 0, 0, cat) };
 }
 
+/** Ce que lit la Condition d'une option : `sujet` seul, et le groupe qu'il fait à lui seul. */
+const contexteDeLOption = (sujet: Combatant, cat: Catalogue): ConditionCtx => ({ ...conditionLockCtx(sujet, cat), party: [sujet] });
+
 /** Les options offertes à `sujet` sous `cat` : ouvertes par leur règle, leur `when` tenu. */
 export function optionsOffertes(sujet: Combatant, cat: Catalogue): OptionDeCreation[] {
-  const ctx = conditionLockCtx(sujet, cat);
+  const ctx = contexteDeLOption(sujet, cat);
   return collectionDuCatalogue('optionsDeCreation', cat).filter((o) => ouvertParSaRegle(o, cat) && evalCondition(o.when, ctx, cat));
 }
 
 /** Le résultat de d100 que `sujet` ne doit pas dépasser pour prendre `option` ; `null` : elle se choisit. HEPG 19 l.13 */
 export function seuilDAcces(option: OptionDeCreation, sujet: Combatant, cat: Catalogue): number | null {
   if (!option.acces || (option.acces.libreSous && regleActive(option.acces.libreSous.id, cat))) return null;
-  const ctx = conditionLockCtx(sujet, cat);
+  const ctx = contexteDeLOption(sujet, cat);
   return option.acces.chances.find((c) => !c.when || evalCondition(c.when, ctx, cat))?.pct ?? 0;
 }
 

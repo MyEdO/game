@@ -52,7 +52,7 @@ const verifierLesAdaptations = raffinementDeCatalogue((lire) => {
     for (const [i, race] of (v as { id: string; adaptations?: AdaptationDeCarriere[] }[]).entries())
       for (const [j, { lignes }] of (race.adaptations ?? []).entries())
         for (const [k, ligne] of lignes.entries())
-          for (const id of ligne.niveaux)
+          for (const id of ligne.niveaux ?? niveaux.keys())
             for (const champ of ['skills', 'talents', 'trappings'] as const)
               for (const { de } of ligne[champ] ?? [])
                 if (niveaux.has(id) && !niveaux.get(id)![champ].some((ref) => memeJsonCanonique(ref, de)))

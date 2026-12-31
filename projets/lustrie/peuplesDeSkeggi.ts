@@ -25,6 +25,22 @@ const DESTINEE = { id: 'destinee-5e' } as const;
 const REIKSPIEL = { id: 'langue', spec: 'reikspiel' } as const;
 const NORSE = { id: 'langue', spec: 'norse' } as const;
 
+/** Ce que le Skink et le Skink caméléon ont en commun. Lustria 67 l.17-53 */
+const skink = {
+  type: 'especesCrb', source: { book: 'lustria', page: 160, note: 'Chapitre 67, lignes 17 à 53' }, movement: 6, fortune: 2,
+  baseChar: { 'capacite-de-combat': 10, force: 20, endurance: 15, initiative: 30, dexterite: 20, intelligence: 20, 'force-mentale': 15 },
+  langues: [{ id: 'langue', spec: 'saurien' }, REIKSPIEL],
+  skills: [
+    { id: 'athletisme' }, { id: 'escalade' }, { id: 'esquive' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'survie-en-exterieur' }, { id: 'perception' },
+    { id: 'projectiles', choix: ['arc', 'sarbacane', 'lancer'] }, { id: 'discretion', spec: 'rurale' },
+  ],
+  traits: [
+    { id: 'skink' }, { id: 'amphibie' }, { id: 'arboricole' }, { id: 'armure', value: 1, matiere: 'peau' }, { id: 'a-sang-froid' }, { id: 'vision-nocturne' }, { id: 'taille', arg: 'petite' },
+  ],
+  maison: 'Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; ses deux Points supplémentaires sont sa Fortune. Le reikspiel en plus du saurien : le Skink qui part vivre à Skeggi le parle.',
+} as const;
+const TALENTS_DE_SKINK = [{ id: 'tir-precis' }, { id: 'imperturbable' }, { id: 'reflexes-foudroyants' }, { id: 'doigts-de-fee' }, { id: 'perspicace' }] as const;
+
 export const PEUPLES_DE_SKEGGI = [
   {
     ...humain, id: 'humains-bjornling-norse', label: 'Humains (Bjornling Norse)', source: { book: 'mer-des-griffes', page: 56, note: 'Chapitre 07, ligne 224' }, // MDG 34 l.30
@@ -113,5 +129,33 @@ export const PEUPLES_DE_SKEGGI = [
     talents: [
       { id: 'costaud' }, lUnDe({ id: 'impitoyable' }, { id: 'lire-ecrire' }), lUnDe({ id: 'noctambule' }, { id: 'obstine' }), { id: 'resistance-a-la-magie' }, { id: 'vision-nocturne' },
     ],
+  },
+  {
+    type: 'especesCrb', id: 'ogres', label: 'Ogres', source: { book: 'archives-de-l-empire-2', page: 15, note: 'Chapitre 07, ligne 5' }, // ADE II 07 l.5
+    movement: 6, fate: 1, fortune: 3,
+    baseChar: {
+      'capacite-de-combat': 20, 'capacite-de-tir': 10, force: 35, endurance: 35, initiative: 0, agilite: 15, dexterite: 10,
+      intelligence: 10, 'force-mentale': 20, sociabilite: 10,
+    },
+    langues: [{ id: 'langue', spec: 'grumbarth' }, REIKSPIEL],
+    skills: [
+      { id: 'athletisme' }, { id: 'corps-a-corps', spec: 'bagarre' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'divertissement', spec: 'narration' }, { id: 'intimidation' },
+      { id: 'orientation' }, { id: 'pistage' }, { id: 'resistance' }, { id: 'resistance-a-l-alcool' }, { id: 'savoir', spec: 'ogres' }, { id: 'survie-en-exterieur' },
+    ],
+    talents: [
+      { id: 'combat-deloyal' }, { id: 'massif' }, { id: 'resistance', spec: 'corruption' }, { id: 'resistance', spec: 'poisons-ingeres' }, lUnDe({ id: 'tres-resistant' }, { id: 'tres-fort' }),
+      { id: 'vice', spec: 'nourriture' }, { id: 'vision-nocturne' },
+    ],
+    traits: [{ id: 'ogre' }],
+    maison: 'Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; son Point supplémentaire est un Point de Destin, ses trois Points de Résilience sont sa Fortune.',
+  },
+  {
+    ...skink, id: 'skinks-joueurs', label: 'Skinks', fate: 1, baseChar: { ...skink.baseChar, 'capacite-de-tir': 25, agilite: 30, sociabilite: 15 },
+    talents: [{ pick: 2, of: [...TALENTS_DE_SKINK, { id: 'guerrier-ne' }] }],
+  },
+  {
+    ...skink, id: 'cameleons-joueurs', label: 'Skinks caméléons', fate: 0, baseChar: { ...skink.baseChar, 'capacite-de-tir': 35, agilite: 35, sociabilite: 10 },
+    talents: [{ id: 'sens-aiguise', spec: 'vue' }, { pick: 2, of: [...TALENTS_DE_SKINK] }],
+    traits: [...skink.traits, { id: 'cameleon' }, { id: 'furtif' }],
   },
 ];

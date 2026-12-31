@@ -38,7 +38,9 @@ const doc = document(
     refCareer: ref('carrieresAleatoires', undefined, 'colonne').optional(),
     /** ADE3 68 l.5 */
     horsDeLaCreation: z.literal(true).optional(),
-    /** ADE3 68 l.41 ; VDM 83 l.65 */
+    /** Lustria 67 l.7 */
+    horsDuTirage: z.literal(true).optional(),
+    /** ADE3 68 l.41 ; VDM 83 l.65 ; Lustria 67 l.17 */
     naissance: naissanceDEspeceSchema.optional(),
     /** VDM 83 l.138 */
     armesDeNaissance: z.array(refs('weaponGroup', { sousListe: 'weapon', min: 1 })).min(1).optional(),
@@ -88,7 +90,8 @@ const doc = document(
     },
     refCareer: { label: 'Colonne du Tableau des Carrières' },
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offerte à la création ni aux tirages d’espèce : un familier y naît en Personnage' },
-    naissance: { label: 'Naissance', hint: 'Compétences à +5 et à +3 et Talents d’un familier à sa naissance en Personnage' },
+    horsDuTirage: { label: 'Hors du tirage', hint: 'Choisie à la création, jamais tirée au Tableau des Races aléatoires' },
+    naissance: { label: 'Naissance', hint: 'Compétences à +5 et à +3 et Talents d’un familier à sa naissance en Personnage, ou d’une espèce de la création dont le livre fixe les siens' },
     armesDeNaissance: { label: 'Armes de naissance', hint: 'Une entrée par arme qu’un familier peut choisir à sa naissance, à la place de celles de sa fiche : les Groupes où il la prend' },
     interdits: { label: 'Interdits', hint: 'Compétences et Talents que l’espèce n’apprend jamais' },
     activitesDuFamilier: { label: 'Activités du familier', hint: 'Activités entre lesquelles choisit un familier que son créateur a amélioré ; sans elles, l’espèce n’en entreprend aucune' },
@@ -129,7 +132,7 @@ const doc = document(
       return (e, ctx) => {
         const estUneRace = estObjet(e.refChar) && [...races.ids()].includes(String(e.refChar.id));
         if (estUneRace === (e.mutationsDeLaRace !== undefined)) ctx.addIssue({ code: 'custom', path: ['mutationsDeLaRace'], message: 'Une espèce mute selon sa race ; une espèce sans race, et elle seule, nomme celle dont elle suit le tableau.' });
-        if ((e.horsDeLaCreation === true) !== (e.naissance !== undefined)) ctx.addIssue({ code: 'custom', path: ['naissance'], message: 'Une espèce hors de la création, et elle seule, fixe ses quotas de naissance.' });
+        if (e.horsDeLaCreation && e.naissance === undefined) ctx.addIssue({ code: 'custom', path: ['naissance'], message: 'Une espèce hors de la création fixe ses quotas de naissance.' });
         if (e.horsDeLaCreation) return;
         if (e.refCareer === undefined) ctx.addIssue({ code: 'custom', path: ['refCareer'], message: 'Une espèce offerte à la création nomme sa colonne du Tableau des Carrières.' });
         if (!estUneRace) ctx.addIssue({ code: 'custom', path: ['refChar'], message: 'Une espèce offerte à la création nomme sa race.' });

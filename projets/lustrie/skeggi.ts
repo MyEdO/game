@@ -6,6 +6,7 @@ import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { campagneDuPaquet, idDeLieuSchema, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import { CARACTERES_DE_SKEGGI } from './caracteres';
+import composition from './composition.json';
 import { prets } from './herosPrets';
 import { PEUPLES_DE_SKEGGI } from './peuplesDeSkeggi';
 import skeggiProjet from './skeggi-projet.json';
@@ -27,21 +28,12 @@ const PLAN_DU_MARIN = {
   equipement: { 1: [{ id: 'arme-simple' }, { id: 'ration' }, { id: 'ration' }, { id: 'ration' }], 2: [{ id: 'plastron-de-cuir' }] },
 } as const;
 
-/** Le Skink qui commande au temple du fleuve : le profil du livre, et de quoi se faire comprendre en reikspiel. Lustria 54 l.89 ; Lustria 56 l.23-33 ; Lustria 57 l.41 */
-const SKINK_LETTRE = {
-  id: 'skink-lettre', type: 'creatures', label: 'Skink lettré', titre: null, folder: 'Les bêtes de Lustrie', source: { book: 'lustria', page: 136, note: 'Chapitre 56, lignes 23 à 33' },
-  char: { M: 6, 'capacite-de-combat': 20, 'capacite-de-tir': 35, force: 30, endurance: 25, initiative: 40, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 25, sociabilite: 25, B: 6 },
-  traits: [{ id: 'amphibie' }, { id: 'arboricole' }, { id: 'armure', value: 2, matiere: 'peau' }, { id: 'a-sang-froid' }, { id: 'vision-nocturne' }, { id: 'taille', arg: 'petite' }, { id: 'arme', value: 7, shape: { id: 'lance' } }],
-  optionals: [], skills: [{ id: 'corps-a-corps', spec: 'base', value: 30 }, { id: 'langue', spec: 'saurien', value: 45 }, { id: 'langue', spec: 'reikspiel', value: 35 }], talents: [], trappings: [], spells: [],
-  appearance: { species: 'skink' }, grantGroups: ['hommes-lezards'],
-} as const;
-
-/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), le plan de ses marins (`PLAN_DU_MARIN`), son Skink lettré (`SKINK_LETTRE`), et le service du thrall, qui se bat pour son sterk ou endure,
+/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), le plan de ses marins (`PLAN_DU_MARIN`), ce que son paquet nomme (`composition.json` : le Skink lettré, Lustria 54 l.89 ; Lustria 56 l.23-33 ; Lustria 57 l.41), et le service du thrall, qui se bat pour son sterk ou endure,
  *  et gagne de quoi se racheter. Valeur d'adaptation MyEdO/game#7658 */
 const LIVRE_DE_SKEGGI = {
+  ...composition.livre,
   'especesCrb.json': PEUPLES_DE_SKEGGI,
   'plans-de-carriere.json': [PLAN_DU_MARIN],
-  'creatures.json': [SKINK_LETTRE],
   'activities.json': [{
     id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
     source: { book: 'lustria', page: 41 }, maison: 'Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.',
@@ -341,20 +333,15 @@ const TAVERNE_DE_COLONIE: NonNullable<ContenuDUnJeu['composition']['modification
   },
 };
 
-/** L'emplacement de Langue de l'Interprète : celles que le livre de base propose, et le saurien, qu'il apprend en Lustrie. Lustria 82 l.196-198 ; MyEdO/game#8116 */
-const LANGUE_DE_LINTERPRETE = { id: 'langue', choix: ['bataille', 'bretonnien', 'classique', 'eltharin', 'estalien', 'ghassalli', 'gospodarin', 'grumbarth', 'guilde', 'halfling', 'khazalid', 'magick', 'norse', 'queekique', 'reikspiel', 'tileen', 'voleur', 'wastelander', 'arabien', 'nehekhara', 'langue-sombre', 'belthani', 'saurien'] };
-const INTERPRETE: NonNullable<ContenuDUnJeu['composition']['modifications']>['careerLevels'] = {
-  'interprete-1': { skills: [{ id: 'subornation' }, { id: 'charme' }, { id: 'esquive' }, { id: 'ragot' }, { id: 'marchandage' }, LANGUE_DE_LINTERPRETE, { id: 'corps-a-corps', spec: 'base' }, { id: 'perception' }, { id: 'recherche' }, { id: 'signes-secrets', choix: true }], gain: LANGUE_DE_LINTERPRETE },
-  'interprete-2': { skills: [{ id: 'emprise-sur-les-animaux' }, { id: 'resistance-a-l-alcool' }, { id: 'calme' }, { id: 'evaluation' }, LANGUE_DE_LINTERPRETE, { id: 'orientation' }] },
-  'interprete-3': { skills: [{ id: 'art', choix: true }, { id: 'intimidation' }, LANGUE_DE_LINTERPRETE, { id: 'survie-en-exterieur' }] },
-  'interprete-4': { skills: [LANGUE_DE_LINTERPRETE, { id: 'savoir', choix: true }] },
-};
-
 /** Un groupe sans troupe traite aussi : on ne le chasse pas moins qu'un autre. MyEdO/game#8116 */
 const TREVE_SANS_TROUPE: NonNullable<ContenuDUnJeu['composition']['modifications']>['accords'] = { treve: { troupes: undefined } };
 
+/** Ce que son paquet demande de changer (`composition.json`) : l'emplacement de Langue de l'Interprète offre celles que le livre de base propose, et le saurien, qu'il apprend en Lustrie.
+ *  Lustria 82 l.196-198 ; MyEdO/game#8116 */
+const CE_QUE_LE_PAQUET_CHANGE = composition.modifications as unknown as NonNullable<ContenuDUnJeu['composition']['modifications']>;
+
 /** La composition du jeu, sous laquelle sa partie se joue et son paquet se juge. */
-const COMPOSITION = { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true, 'colere-des-cites': true, 'expedition-suivie': 10 }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, careerLevels: INTERPRETE, accords: TREVE_SANS_TROUPE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } } satisfies ContenuDUnJeu<typeof LIVRE_DE_SKEGGI>['composition'];
+const COMPOSITION = { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true, 'colere-des-cites': true, 'expedition-suivie': 10, 'creation-ogre-jouable': true, 'creation-skink-jouable': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { ...CE_QUE_LE_PAQUET_CHANGE, effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, accords: TREVE_SANS_TROUPE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } } satisfies ContenuDUnJeu<typeof LIVRE_DE_SKEGGI>['composition'];
 
 /** Le catalogue de Lustrie : celui du jeu, sous sa composition. */
 export const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -369,7 +356,8 @@ const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.js
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 048 l.9 ;
  *  valeur d'adaptation MyEdO/game#7616), les jeux de taverne d'un seul Test (`jeux-de-taverne-rapides`,
  *  NADJ 54 l.9-11), et le niveau de Carrière reconnu en jeu (`avancement-reconnu-en-jeu`,
- *  MyEdO/game#7827), des compagnons qui ont un caractère (`caractere-des-compagnons`, MyEdO/game#7915) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+ *  MyEdO/game#7827), des compagnons qui ont un caractère (`caractere-des-compagnons`, MyEdO/game#7915), l'Ogre et le Skink à la création (`creation-ogre-jouable`,
+ *  `creation-skink-jouable`, MyEdO/game#8116) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   id: 'lustrie-skeggi',
   formatDuContenu: null,
