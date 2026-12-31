@@ -608359,29 +608359,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -616256,29 +616274,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -616522,29 +616558,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -616761,29 +616815,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -628095,29 +628167,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -628261,29 +628351,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -641158,29 +641266,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -648733,29 +648859,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -652310,29 +652454,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -652691,29 +652853,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -670487,29 +670667,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -670840,29 +671038,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -671173,29 +671389,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -676700,29 +676934,47 @@
             ]
            },
            {
-            "kind": "effet",
-            "effet": {
-             "type": "ops",
-             "on": "groupe",
-             "ops": [
-              {
-               "op": "heal",
-               "amount": 1
-              },
-              {
-               "op": "removeCondition",
-               "id": {
-                "id": "inconscient"
-               }
-              },
-              {
-               "op": "removeCondition",
-               "id": {
-                "id": "a-terre"
-               }
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "ops",
+               "on": "groupe",
+               "ops": [
+                {
+                 "op": "heal",
+                 "amount": 1
+                },
+                {
+                 "op": "removeCondition",
+                 "id": {
+                  "id": "inconscient"
+                 }
+                },
+                {
+                 "op": "removeCondition",
+                 "id": {
+                  "id": "a-terre"
+                 }
+                }
+               ]
               }
-             ]
-            }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "ops",
+               "on": "groupe",
+               "ops": [
+                {
+                 "op": "heal",
+                 "amount": 4
+                }
+               ]
+              }
+             }
+            ]
            },
            {
             "kind": "effet",
@@ -677107,29 +677359,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -677391,29 +677661,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -700621,29 +700909,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -700866,29 +701172,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -701036,29 +701360,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -701165,29 +701507,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -701276,29 +701636,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "sequence",
@@ -705740,29 +706118,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "sequence",
@@ -712579,29 +712975,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "sequence",
@@ -732422,29 +732836,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        }
       ]
      },
@@ -732567,29 +732999,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -732854,29 +733304,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -733133,29 +733601,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -733361,29 +733847,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -733556,29 +734060,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -733773,29 +734295,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -734187,29 +734727,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -734731,29 +735289,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -802314,29 +802890,47 @@
           }
          },
          {
-          "kind": "effet",
-          "effet": {
-           "type": "ops",
-           "on": "groupe",
-           "ops": [
-            {
-             "op": "heal",
-             "amount": 1
-            },
-            {
-             "op": "removeCondition",
-             "id": {
-              "id": "inconscient"
-             }
-            },
-            {
-             "op": "removeCondition",
-             "id": {
-              "id": "a-terre"
-             }
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "heal",
+               "amount": 1
+              },
+              {
+               "op": "removeCondition",
+               "id": {
+                "id": "inconscient"
+               }
+              },
+              {
+               "op": "removeCondition",
+               "id": {
+                "id": "a-terre"
+               }
+              }
+             ]
             }
-           ]
-          }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "heal",
+               "amount": 4
+              }
+             ]
+            }
+           }
+          ]
          }
         ]
        },
@@ -802506,29 +803100,47 @@
           }
          },
          {
-          "kind": "effet",
-          "effet": {
-           "type": "ops",
-           "on": "groupe",
-           "ops": [
-            {
-             "op": "heal",
-             "amount": 1
-            },
-            {
-             "op": "removeCondition",
-             "id": {
-              "id": "inconscient"
-             }
-            },
-            {
-             "op": "removeCondition",
-             "id": {
-              "id": "a-terre"
-             }
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "heal",
+               "amount": 1
+              },
+              {
+               "op": "removeCondition",
+               "id": {
+                "id": "inconscient"
+               }
+              },
+              {
+               "op": "removeCondition",
+               "id": {
+                "id": "a-terre"
+               }
+              }
+             ]
             }
-           ]
-          }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "heal",
+               "amount": 4
+              }
+             ]
+            }
+           }
+          ]
          }
         ]
        },
@@ -802615,29 +803227,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -802697,29 +803327,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -814756,29 +815404,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -814980,29 +815646,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -815189,29 +815873,47 @@
         ]
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -815345,29 +816047,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "sequence",
@@ -929744,29 +930464,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "sequence",
@@ -969938,29 +970676,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -970221,29 +970977,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -1085275,7 +1086049,7 @@
             "kind": "effet",
             "effet": {
              "type": "ops",
-             "on": "heros",
+             "on": "groupe",
              "ops": [
               {
                "op": "heal",
@@ -1086060,8 +1086834,17 @@
      "flow": {
       "kind": "si",
       "condition": {
-       "kind": "flag",
-       "expr": "pdt-palais-en-alerte"
+       "kind": "any",
+       "of": [
+        {
+         "kind": "flag",
+         "expr": "pdt-palais-en-alerte"
+        },
+        {
+         "kind": "flag",
+         "expr": "pdt-reya-rendue"
+        }
+       ]
       },
       "alors": {
        "kind": "sequence",
@@ -1086783,29 +1087566,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -1093872,29 +1094673,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -1103817,29 +1104636,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -1104105,29 +1104942,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -1104393,29 +1105248,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
@@ -1116807,29 +1117680,47 @@
       ]
      },
      "onDefeat": {
-      "kind": "effet",
-      "effet": {
-       "type": "ops",
-       "on": "groupe",
-       "ops": [
-        {
-         "op": "heal",
-         "amount": 1
-        },
-        {
-         "op": "removeCondition",
-         "id": {
-          "id": "inconscient"
-         }
-        },
-        {
-         "op": "removeCondition",
-         "id": {
-          "id": "a-terre"
-         }
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "heal",
+           "amount": 1
+          },
+          {
+           "op": "removeCondition",
+           "id": {
+            "id": "inconscient"
+           }
+          },
+          {
+           "op": "removeCondition",
+           "id": {
+            "id": "a-terre"
+           }
+          }
+         ]
         }
-       ]
-      }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "heal",
+           "amount": 4
+          }
+         ]
+        }
+       }
+      ]
      }
     },
     {
@@ -1116889,29 +1117780,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -1117002,29 +1117911,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -1117120,29 +1118047,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -1122325,29 +1123270,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -1125769,29 +1126732,47 @@
       "kind": "sequence",
       "etapes": [
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "effet",
@@ -1128467,29 +1129448,47 @@
         }
        },
        {
-        "kind": "effet",
-        "effet": {
-         "type": "ops",
-         "on": "groupe",
-         "ops": [
-          {
-           "op": "heal",
-           "amount": 1
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "inconscient"
-           }
-          },
-          {
-           "op": "removeCondition",
-           "id": {
-            "id": "a-terre"
-           }
+        "kind": "sequence",
+        "etapes": [
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 1
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "inconscient"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "a-terre"
+             }
+            }
+           ]
           }
-         ]
-        }
+         },
+         {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "groupe",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 4
+            }
+           ]
+          }
+         }
+        ]
        },
        {
         "kind": "si",
