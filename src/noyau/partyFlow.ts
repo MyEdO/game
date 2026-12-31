@@ -1963,7 +1963,7 @@ export const TABLES = {
       ouvrirLesDesDeLEngage(get, set, heros, [secrets.somme], secrets.volee === secret.id);
       offrirUnSecret(get, set, heros, pretire, [...(step.meta?.secretsPris ?? []), secret.id]);
       const [envers, siennes] = [true, false].map((v) => (secret.ops ?? []).filter((o) => visePersonneChoisie(o) === v));
-      if (envers.length) runCombatFlow({ get, set, target: heros, caster: heros, label: dataLabel(secret.label), opsCtx: { label: dataLabel(secret.label) } }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: envers } });
+      if (envers.length) runCombatFlow({ get, set, target: heros, caster: heros, label: dataLabel(secret.label), opsCtx: { label: dataLabel(secret.label), source: { kind: 'pretire', id: pretire } } }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: envers } });
       if (siennes.length) jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: siennes, label: secret.label } }, secret.label, { heroId: heros.id }));
       return { applique: [{ sorte: 'secret', nom: nomDe(heros), secret: dataLabel(secret.label) }] };
     },

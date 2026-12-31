@@ -689,6 +689,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'embuscade'
   | 'embusquer'
   | 'gemme'
+  | 'pretire'
   | 'procede'
   | 'serrure'
   | 'formation'
