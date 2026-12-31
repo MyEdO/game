@@ -37,7 +37,7 @@ const skink = {
   traits: [
     { id: 'skink' }, { id: 'amphibie' }, { id: 'arboricole' }, { id: 'armure', value: 1, matiere: 'peau' }, { id: 'a-sang-froid' }, { id: 'vision-nocturne' }, { id: 'taille', arg: 'petite' },
   ],
-  maison: 'Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; ses deux Points supplémentaires sont sa Fortune. Le reikspiel en plus du saurien, à une seule Augmentation : un Skink s’y fait comprendre et l’articule mal (Lustria 54, ligne 89). Petite Taille : ses Blessures suivent la table du livre de base 5e.',
+  maison: 'Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; ses deux Points supplémentaires sont sa Fortune. Le reikspiel en plus du saurien, à une seule Augmentation : un Skink s’y fait comprendre et l’articule mal (chapitre 54, ligne 89). Petite Taille : ses Blessures suivent la table du livre de base 5e.',
 } as const;
 const TALENTS_DE_SKINK = [{ id: 'tir-precis' }, { id: 'imperturbable' }, { id: 'reflexes-foudroyants' }, { id: 'doigts-de-fee' }, { id: 'perspicace' }] as const;
 
