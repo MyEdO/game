@@ -190,6 +190,9 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-scores { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .gs-chrome .gs-scores > * { box-sizing: border-box; padding: calc(8 * var(--u)) calc(2 * var(--u)); border: calc(2 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); text-align: center; font: 700 max(16px, calc(25 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
 .gs-scores small { display: block; margin-top: calc(4 * var(--u)); font-size: max(14px, calc(16 * var(--u))); line-height: 1.15; overflow-wrap: anywhere; }
+/* dans un panneau, une case prend au moins son mot le plus long */
+.gs-panneau .gs-scores { grid-template-columns: repeat(var(--par-rang), minmax(min-content, 1fr)); }
+.gs-panneau .gs-scores small { overflow-wrap: break-word; }
 .gs-panneau .gs-scores > * { background: rgba(var(--gs-relief), .063); }
 .gs-chrome .gs-scores > button:hover { background: var(--gs-survol); }
 .gs-chrome .gs-scores > [aria-pressed="true"] { border-color: var(--gs-or); }

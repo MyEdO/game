@@ -99,10 +99,10 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, tu = () =>
       Object.assign(racine.querySelector<HTMLElement>('.gs-pointe')!.style, { left: `${pointe.x}px`, top: `${pointe.y}px` });
     });
   };
-  /** Sans bulle, la semaine 0 garde de quoi la passer. */
+  /** Sans bulle, la semaine 0 garde de quoi la passer, sauf devant ce que le joueur a ouvert pour lire. */
   const seule = () => {
     montree = null;
-    racine.hidden = !semaineZero();
+    racine.hidden = !semaineZero() || [...document.querySelectorAll('.gs-pause, .gs-fiche, .gs-chronique')].some((e) => e.getClientRects().length);
     if (!racine.hidden) poserLeGuide(String(aConfirmer), { gestes: gestesPourPasser() });
   };
   const suivre = () => {

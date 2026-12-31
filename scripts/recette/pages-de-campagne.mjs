@@ -61,8 +61,12 @@ try {
         await capturer('voyageurs')
         await clic('.gs-panneau [data-jeu*="recruterLeHeros"]')
         // Les dés de l'équipement d'un engagé tiennent la main avant le départ (#7589).
-        await clic(`[data-jeu*='"jetLancer","args":["cascade"]']:enabled`)
-        await clic(`[data-jeu*='"fenetreFermer","args":["cascade"]']:enabled`)
+        const des = joueur.locator('.gs-appel[data-jeu*="cascade"]:enabled').filter({ visible: true })
+        await des.first().waitFor()
+        while (await des.count()) {
+          await des.first().click({ timeout: 2_000 }).catch(() => {})
+          await page.waitForTimeout(300)
+        }
         await capturer('groupe')
         await clic('[data-geste=commencer]')
         const scene = '.gs-chrome:not(.gs-ecran) '
@@ -112,7 +116,7 @@ try {
     await fermer('lieux')
     for (const [width, height] of [[320, 568], [568, 320], [844, 390], [390, 820]]) {
       await page.setViewportSize({ width, height })
-      for (const cible of ['[data-tour]', '[data-panneau=lieux][aria-pressed]', '[data-panneau=etablissements][aria-pressed]', '[data-panneau=chronique][aria-pressed]', '[data-panneau=rencontres][aria-pressed]', '[data-zoom="1"]']) {
+      for (const cible of ['[data-tour]', '[data-panneau=lieux][aria-pressed]', '[data-panneau=etablissements][aria-pressed]', '[data-panneau=chronique][aria-pressed]', '[data-panneau=rencontres][aria-pressed]']) {
         const cadre = await page.locator(cible).boundingBox()
         assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width && cadre.y >= 0 && cadre.y + cadre.height <= height,
           `${projet} ${width} × ${height} — ${cible} hors écran`)
@@ -127,6 +131,8 @@ try {
     await capturer('entreprise-mobile')
     await page.locator('[data-lacher]').click()
     await fermer('etablissements')
+    // Le doigt zoome en pinçant : les gestes du zoom ne se montrent qu'au large.
+    await page.setViewportSize({ width: 1280, height: 720 })
     await page.locator('[data-zoom="1"]').click()
     await ouvrir('chronique')
     await jouer(3)

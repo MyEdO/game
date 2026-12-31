@@ -192,6 +192,21 @@ test('une feuille de l’ancien kit se refuse à une page neuve du dépôt, par 
   await assert.rejects(construireUnePlanche({ racine: cheminDuDepot('hotes/pions/galerie'), sortie, entree: '../galerie.ts', feuilles: ['../../ancien/ronds.css'] }), /ancien kit/)
 })
 
+test('une feuille aux accolades mal fermées se refuse, celles d’un commentaire n’y comptent pas', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'accolades-'))
+  try {
+    writeFileSync(join(racine, 'page.ts'), 'export const page = true')
+    writeFileSync(join(racine, 'index.html'), '<p></p>')
+    const page = { racine, sortie: join(racine, 'dist'), entree: 'page.ts', feuilles: ['page.css'] }
+    writeFileSync(join(racine, 'page.css'), 'body { color: red;\n.a { color: blue; }')
+    await assert.rejects(construireUnePlanche(page), /Accolades mal fermées/)
+    writeFileSync(join(racine, 'page.css'), '/* { */ body { color: red; }')
+    await construireUnePlanche(page)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
 test('un module de la page ne peut pas réintroduire de feuille ou de document par Vite', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'habillage-'))
   try {
