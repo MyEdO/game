@@ -257,7 +257,7 @@ describe('ce que l’IA fait des captifs', () => {
       const o = chezLaConfrerie(1);
       fermer(o, () => {
         expect(captifsEnVue(etat(o))!.siens!.recours.sansRancon).toEqual({ vente: true, jours: 3 * 8 });
-        expect(JSON.stringify(note(o))).toContain(JSON.stringify(puce('renvoi', t('ecran.prisonniers.venduDans'), '24 jours')));
+        expect(JSON.stringify(note(o))).toContain(JSON.stringify(puce('renvoi', t('ecran.prisonniers.venduDans'), '3 semaines')));
         tour(o);
         expect([sorts(o), captifs(o).map((c) => c.rancon)]).toEqual([[], captifs(o).map(() => undefined)]);
         expect(captifs(o)).toHaveLength(4);

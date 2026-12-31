@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { ouvrirAuDepartRetenu } from '../../src/hote/departsRetenus.testkit';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -19,6 +19,12 @@ interface PageDUnJeu { demarrer: Demarrer; partie: PartieDeCampagne }
 function retenirLesDeparts(partie: PartieDeCampagne): void {
   const auDepart = ouvrirAuDepartRetenu(partie);
   vi.spyOn(partie, 'ouvrir').mockImplementation(auDepart);
+}
+/** La vie d'une page qui se ferme avec l'essai qui l'ouvre : ses écoutes ne retiennent plus sa partie. */
+function vieDeLEssai(): AbortSignal {
+  const controle = new AbortController();
+  onTestFinished(() => controle.abort());
+  return controle.signal;
 }
 
 /** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
@@ -63,7 +69,7 @@ export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, st
     $(sel)!.click();
     expect($('.joueur-de-campagne :is(.refus, .gs-refus)')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  demarrer(page, stockage, () => 1);
+  demarrer(page, stockage, () => 1, undefined, vieDeLEssai());
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .gs-ligne')).find((e) => e.textContent?.includes(lieu))!.click();
@@ -240,7 +246,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
   const racine = document.createElement('main');
   racine.dataset.theme = 'campagne';
   document.body.replaceChildren(racine);
-  demarrer(racine, stockage, graine);
+  demarrer(racine, stockage, graine, undefined, vieDeLEssai());
   quitterLAccueil(racine);
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   const tous = (sel: string) => [...racine.querySelectorAll<HTMLElement>(sel)];
