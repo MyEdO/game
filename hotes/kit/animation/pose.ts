@@ -46,9 +46,9 @@ export interface Allure {
   vue?: 'face' | 'profil' | 'dos';
   /** Tourné vers la gauche de l'écran, vers la droite sinon. */
   versLaGauche?: boolean;
-  /** De face, de combien il se tourne vers son côté, de 0 à 1. */
+  /** De face, de combien il se tourne vers son côté, de 0 à 1, ou vers l'autre, en négatif. */
   quart?: number;
-  /** De combien son visage se tourne, quand il devance ou suit son corps. */
+  /** De combien son visage se tourne, de -1 à 1, quand il devance son corps ; à l'un ou l'autre bout, c'est celui de trois quarts, s'il en a un. */
   tete?: number;
   /** Sa marche : le `chemin` fait depuis le départ, aux unités de la figurine, l'`ampleur` de ses pas, de 0 à 1, et sa
    *  `vitesse`, en unités de la figurine par milliseconde : vif, il court. */
@@ -165,7 +165,7 @@ function brasPose(b: Bras, i: 0 | 1, ou: Point, epaule: Point, profil: boolean, 
   const levee = deCote && alArc === null ? adoucie(Math.max(0, Math.min(1, (epaule[1] - ou[1]) / l * 2.5))) * adoucie(Math.max(0, Math.min(1, (ou[0] - epaule[0]) / l * 2.5))) : 0;
   /** Qui tire une corde garde le coude derrière sa main, du carquois à la joue : plus haut qu'elle tant qu'elle est basse, jamais devant son visage ; il retombe quand elle l'a lâchée, par le dehors. */
   const tire = (alArc ?? 0) * adoucie(borne((0.95 - (ou[0] - epaule[0]) / l) / 0.5));
-  const pole = profil ? [entre(-1 + 1.7 * levee, -1, tire), entre(0.4 + 0.6 * levee, entre(-0.45, 0.12, adoucie(borne(0.5 + (4 * (epaule[1] - ou[1])) / l))), tire), DEHORS + (alArc === null ? 0 : 1.3 * (1 - alArc))] : [i ? 0.5 : -0.5, 1, -0.3], le = pole[0] * vers[0] + pole[1] * vers[1] + pole[2] * vers[2];
+  const pole = profil ? [entre(-1 + 1.7 * levee, -1, tire), entre(0.4 + 0.6 * levee, entre(-0.45, 0.12, adoucie(borne(0.5 + (4 * (epaule[1] - ou[1])) / l))), tire), DEHORS * (1 + 0.6 * tire * borne((8 * (ou[0] - epaule[0])) / l)) + (alArc === null ? 0 : 1.3 * (1 - alArc))] : [i ? 0.5 : -0.5, 1, -0.3], le = pole[0] * vers[0] + pole[1] * vers[1] + pole[2] * vers[2];
   const coudeVers = pole.map((q, k) => q - le * vers[k]), n = Math.hypot(...coudeVers) || 1, h = Math.sqrt(Math.max(0, l * l - D * D)) / 2;
   const main: Point = [epaule[0] + vers[0] * D, epaule[1] + vers[1] * D];
   const coude: Point = [epaule[0] + (vers[0] * D) / 2 + (coudeVers[0] / n) * h, epaule[1] + (vers[1] * D) / 2 + (coudeVers[1] / n) * h];
@@ -178,7 +178,7 @@ function brasPose(b: Bras, i: 0 | 1, ou: Point, epaule: Point, profil: boolean, 
 export function brasPoses(donne: Corps, allure: Allure): [BrasPose, BrasPose] | null {
   const corps = vuA(donne, allure), { vue = 'face', quart = 0, torse, mains } = allure;
   if (!corps.bras || !mains) return null;
-  const profil = vue === 'profil', deProfil = (i: 0 | 1): Point => { const [x, y] = epauleDeProfil(corps, i, torse), [X, Y] = mains[i].ou; return [x, y - epauleLevee(corps, Math.atan2(X - x, y - Y))]; }, epaule = (i: 0 | 1): Point => (profil ? deProfil(i) : [corps.bras![i].epaule[0] * (1 - 0.3 * quart) + (vue === 'face' ? quart : -quart), corps.bras![i].epaule[1]]);
+  const profil = vue === 'profil', deProfil = (i: 0 | 1): Point => { const [x, y] = epauleDeProfil(corps, i, torse), [X, Y] = mains[i].ou; return [x, y - epauleLevee(corps, Math.atan2(X - x, y - Y))]; }, epaule = (i: 0 | 1): Point => (profil ? deProfil(i) : [corps.bras![i].epaule[0] * (1 - 0.3 * Math.abs(quart)) + (vue === 'face' ? quart : -quart), corps.bras![i].epaule[1]]);
   return [brasPose(corps.bras[0], 0, mains[0].ou, epaule(0), profil, !!corps.epaules), brasPose(corps.bras[1], 1, mains[1].ou, epaule(1), profil, !!corps.epaules, mains[0].tient === 'arme' && corps.arme?.corde ? 1 - (mains[1].relache ?? 0) : null)];
 }
 

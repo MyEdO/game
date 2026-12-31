@@ -10,7 +10,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 ## 1. Où vit quoi
 - `hotes/kit/animation/`, sans rien d'un projet : `dessin.ts` (le SVG lu en pièces), `corps.ts` (os, jambes, robe, visage, mesurés sur le dessin), `tourner.ts` (la face tournée de trois quarts), `pose.ts` (`Allure` : ce que fait un corps à un instant), `acteur.ts` (`peindreActeur`, `mainEnScene`, `surLArme`), `postures.ts` (`POSTURES`, `jouer`, `saisir`, `peindreLeSillage`), `assauts.ts` (`assaut`, `duel`, `RECEPTIONS`, `CHUTE`, `RAGE` : ce que jouent l'un et l'autre quand un coup part), `tirs.ts` (`tir`, `enMainAuTir`, `viser` : arc, arme qui s'épaule, arme de poing, lancer, sort, souffle), `gestes.ts` (`porter`, `enMarche`), `objets.ts` (lanterne, torche, chaîne), `temps.ts` (`suivre`, `trajet`, `clignement`), `scene.ts` (`Scene`, `cadrer`, `jouerLaScene`), `lecteur.ts` (`monterLaScene` : la scène et ses commandes), `essais.ts` (`ESSAIS`).
 - `hotes/kit/animation/enScene.ts` : un corps qui marche (`auPas`), qui joue (`enJeu`), qui met la main sur un objet de la scène (`mainsSur`).
-- `hotes/pions/acteurs.ts` (`acteurDe(apparence)`, `acteurDeTroisQuarts(apparence, dessin)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour chaque pion à deux bras).
+- `hotes/pions/acteurs.ts` (`acteurDe(apparence)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour chaque pion à deux bras).
 - Un geste qui manque naît dans `postures.ts` ou `gestes.ts`, avec son essai dans `ESSAIS` (page `animation/`), jamais dans la scène.
 - **Un geste se règle avant d'entrer dans une scène**, seul, en grand, en boucle : `cinematiques/bancDesGestes.ts`, joué par le chasseur, dont la face du jeu est tournée par le calcul (`figureTournee`). Tout corps qui a les mêmes pièces joue les mêmes gestes.
 
@@ -40,6 +40,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - **À genoux**, le tibia du fond est couché et la pointe du pied touche le sol : un talon replié sur la semelle fait mal à voir. Regarde chaque pied à la loupe.
 - Qui est à genoux ne se retourne pas : un demi-tour le montre debout, de face. Il se lève d'abord, ou reste du côté où il est tombé.
 - **Un poing se ferme tout seul** sur ce que tient la main (`tient`, avec son `angle`) : ses doigts suivent la hampe, son poignet l'avant-bras (`peindreLePoing`). Une main ouverte à plat sur un manche est toujours une faute.
+- **Aucun arrêt franc ni saut entre deux poses** : la tête et le regard partent avant le corps, l'étoffe arrive après ; qui recule ou avance d'un pas en garde rassemble d'abord ses pieds ; le coude de la corde reste au niveau de la flèche ; un corps roulé garde sa ceinture et ses bottes.
 - Personne ne se fige : respiration, `clignement`, regard vers l'action, sursaut au choc. Aucun geste ne se répète en boucle à la vue de tous.
 - Aucune arme, aucun éclat ne reste devant un visage, demi-tours compris : l'arme y passe couchée. Rien ne dépasse derrière une tête qui lui fasse des cornes.
 - Rien ne traverse : l'ordre de peinture suit `y` ; un corps qui tombe ne tombe sur personne et ne cache pas la suite ; ce qui dépasse d'une porte passe devant le mur ; une lumière ne passe pas un mur.
@@ -49,8 +50,8 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - Un défaut du dessin (pièce qui manque, étoffe commune à deux membres, `data-visage` absent) se corrige à la figurine, pas dans le studio.
 
 ## 4. Le trois quarts
-- La figurine du jeu n'est dessinée que de face. **Le studio la tourne de trois quarts tout seul** (`tourner.ts`, au premier `Corps.deCote`) : son buste et sa tête glissent sur un tonneau, sa jambe du fond se sépare, et toute retouche du dessin suit. Il faut deux bras et deux jambes ; un spectre ou une bête gardent leur face. Il lit les pièces par leur nom (`data-piece`, `data-visage`) : une pièce nouvelle sans nom ne tourne pas bien, et se nomme à la figurine.
-- Un héros de film peut recevoir son dessin de trois quarts à la main (`acteurDeTroisQuarts`, modèle : `cinematiques/troupeDuRoi.ts`), au repère du dessin de face, tourné vers la droite.
+- La figurine du jeu n'est dessinée que de face, et **`figureTournee` (`hotes/pions/tourner.ts`) la tourne par le calcul** : jamais une seconde version à la main, qui ne serait plus la même personne. Une retouche se fait donc de face, le trois quarts la suit.
+- `tourner` (`hotes/kit/animation/tourner.ts`) la prépare à jouer, au premier `Corps.deCote` : jambe d'aplomb jouée deux fois, bras, armes et carquois de la face, épaulières et pans de manteau à part. Il faut deux bras et deux jambes ; un spectre ou une bête gardent leur face. Il lit les pièces par leur nom (`data-piece`, `data-visage`) ; ce qu'un vêtement laisse flotter de part et d'autre des jambes se dessine sous `data-etoffe="pan"`.
 - L'arme et son bras sont toujours du côté de qui regarde ; l'autre bras passe derrière le buste. L'ordre de peinture est celui de `deTroisQuarts` (`acteur.ts`), jamais réglé scène par scène.
 - Sourcils de la couleur des cheveux : noirs, ils fâchent tous les visages.
 - `aSaPlace` et `angleDegage` tiennent la main et la hampe hors du visage ; une `arme` retouchée à la main se relit sur la planche.

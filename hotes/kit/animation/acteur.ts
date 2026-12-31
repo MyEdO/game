@@ -2,7 +2,7 @@
  * UN ACTEUR PEINT sur une toile : un corps (`corpsDe`) à une allure (`Allure`), sous la lumière de la scène. L'ordre des
  * pièces suit la vue : de profil, le bras et la jambe du fond passent derrière le corps, à l'ombre. MyEdO/game#7981
  */
-import { adoucie, borne, cloche, melange } from '../peinture';
+import { adoucie, borne, melange } from '../peinture';
 import { estUneJambe, type Corps, type Jambe, type PieceDuCorps, type TraceDuCorps } from './corps';
 import { flecheDe, LONGUEUR_DE_FLECHE } from './objets';
 import {
@@ -131,7 +131,7 @@ export function mainEnScene(donne: Corps, { x, y, echelle }: Place, allure: Allu
   const corps = vuA(donne, allure);
   const { vue = 'face', quart = 0, versLaGauche = false, plie = 0, penche = 0 } = allure, [X, Y] = brasPoses(corps, allure)![i].main, [bx, by] = bassinPose(corps, allure);
   const profil = vue === 'profil', bas = profil && corps.jambes ? 0 : plie * -corps.hanche * 0.4, s = Math.sin(penche), k = Math.cos(penche), dy = Y - corps.hanche;
-  return [x + (bx + X * k - dy * s) * echelle * (versLaGauche ? -1 : 1) * (profil ? 1 : 1 - 0.26 * quart), y + (by + corps.hanche + X * s + dy * k + bas - hauteurDuCorps(corps, allure)) * echelle];
+  return [x + (bx + X * k - dy * s) * echelle * (versLaGauche ? -1 : 1) * (profil ? 1 : 1 - 0.26 * Math.abs(quart)), y + (by + corps.hanche + X * s + dy * k + bas - hauteurDuCorps(corps, allure)) * echelle];
 }
 
 /** La main de `corps` posée au point `[px, py]` de la scène, ou aussi près que son bras le permet, et ce qu'elle y tient,
@@ -140,7 +140,7 @@ export function mainAuPoint(donne: Corps, { x, y, echelle }: Place, allure: Allu
   const corps = vuA(donne, allure);
   const { vue = 'face', quart = 0, versLaGauche = false, plie = 0, penche = 0 } = allure, [bx, by] = bassinPose(corps, allure), sens = versLaGauche ? -1 : 1;
   const profil = vue === 'profil', bas = profil && corps.jambes ? 0 : plie * -corps.hanche * 0.4, s = Math.sin(penche), k = Math.cos(penche);
-  const u = ((px - x) * sens) / echelle / (profil ? 1 : 1 - 0.26 * quart) - bx, v = (py - y) / echelle - by - corps.hanche - bas + hauteurDuCorps(corps, allure);
+  const u = ((px - x) * sens) / echelle / (profil ? 1 : 1 - 0.26 * Math.abs(quart)) - bx, v = (py - y) / echelle - by - corps.hanche - bas + hauteurDuCorps(corps, allure);
   return { ou: [u * k + v * s, corps.hanche - u * s + v * k], angle: angle * sens - penche };
 }
 
@@ -223,7 +223,11 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
       pinceau.trace(t, cheminTourne(t, demi, tour));
     }
   });
-  const laTete = () => { for (const q of la('tete')) auBuste(() => { tourne(ctx, q.pivot, hoche); peindreLaTete(clair, corps, q, visage, corps.epaules ? 0 : 3.74 * (profil ? 1 : tete) * (dos ? -1 : 1), dos, 1.3 * couche - 0.5 * ourlet - m * (0.05 + 0.09 * Math.sin(2 * p - 1.2) + 0.12 * course(corps, allure.marche)), plume); if (coiffe) coiffer(ctx, corps, q, coiffe, glisse * 0.3); }); };
+  /** La tête en bas, ses plumes se couchent derrière son chapeau. */
+  const aLEnvers = adoucie(borne(-1.4 * Math.cos(penche + hoche + roule)));
+  /** Quand sa tête devance le corps qui se retourne, elle est encore de face, ou déjà de trois quarts, quand il ne l'est pas. */
+  const deTete = !donne.deCote || dos || allure.tete === undefined ? corps : Math.abs(allure.tete) < 1 ? donne : donne.deCote, versOu = deTete !== donne && allure.tete === -1 ? -1 : 1;
+  const laTete = () => la('tete').forEach(({ pivot: cou }, i) => { const q = deTete.pieces.filter(({ nom }) => nom === 'tete')[i]; auBuste(() => { tourne(ctx, cou, hoche); ctx.translate(...cou); ctx.scale(versOu, 1); ctx.translate(-q.pivot[0], -q.pivot[1]); peindreLaTete(clair, deTete, q, visage, deTete.epaules ? 0 : 3.74 * (deTete === donne ? tete : 1) * (dos ? -1 : 1), dos, (1.3 * couche - 0.5 * ourlet) * (1 - aLEnvers) - 2.7 * aLEnvers - m * (0.05 + 0.09 * Math.sin(2 * p - 1.2) + 0.12 * course(corps, allure.marche)), deTete === donne ? plume : undefined); if (coiffe) coiffer(ctx, deTete, q, coiffe, glisse * 0.3); }); });
 
   const surLOs = ({ de, vers, tourne: angle, longueur, angle: auRepos }: Os) => {
     ctx.translate(...vers); ctx.rotate(angle); ctx.scale(longueur, 1); ctx.rotate(-auRepos); ctx.translate(-de[0], -de[1]);
@@ -407,8 +411,8 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   const quitteLeSol = jambes && corps.epaules && !allure.marche ? borne(Math.min(...jambesJouees(corps).map((J, i) => J.cheville[1] - jambes[i].ou(J.cheville)[1])) / (-0.2 * corps.hanche)) : 0, enLAir = corps.robe ? quitteLeSol : 0;
   /** De combien il est ramassé sur lui-même pour rouler, de 0 à 1. */
   const enBoule = adoucie(borne((Math.PI - Math.abs(Math.PI - roule)) / 1.25));
-  /** De combien il est couché, de 0 à 1, tant qu'il ne se ramasse pas ; de combien ce qui pend à sa taille suit alors son dos au lieu de pendre d'aplomb, ou enlevé du sol. */
-  const deplie = roule < Math.PI ? 1 - adoucie(borne(roule / 0.45)) : 0, couche = deplie * adoucie(borne((Math.abs(penche) - 0.8) / 0.5)), suitLeDos = Math.max(couche, deplie * enLAir);
+  /** De combien il est couché, de 0 à 1, tant qu'il ne se ramasse pas ; de combien ce qui pend à sa taille suit alors son dos au lieu de pendre d'aplomb, ou enlevé du sol ; qui plonge les reins hauts le laisse pendre. */
+  const deplie = roule < Math.PI ? 1 - adoucie(borne(roule / 0.45)) : 0, couche = deplie * adoucie(borne((Math.abs(penche) - 0.8) / 0.5)), plonge = penche > 0 ? adoucie(borne(((corps.hanche + bassin[1]) / corps.hanche - 0.22) / 0.3)) : 0, suitLeDos = Math.max(couche * (1 - 0.8 * plonge), deplie * enLAir);
   /** Où va le point à `dx` et `dy` de sa taille d'une étoffe qui y pend, à la part `d` de sa longueur : le haut tourne avec le buste, le bas
    *  tombe d'aplomb, raccourci à la part `court` pour ne pas traîner, et rien n'entre dans le sol. */
   const pend = (dx: number, dy: number, d: number, court: number): Point => {
@@ -464,8 +468,8 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
    *  mollet derrière, et dont l'ourlet traîne sur le pas. */
   const plisDuPan = (q: PieceDuCorps, i: Cote): ((p: Point) => Point) => {
     const [bx, by] = bassin, hy = corps.hanche, [x0, y0, l, h] = q.boite, bas = y0 + h, long = Math.min(1, (-1.5 - hy - by) / (bas - hy)), J = jambesJouees(corps)[i], X = [J.genou, J.cheville].map((a) => jambes![i].ou(a)[0] - bx);
-    /** De combien la cuisse la plus reculée part en arrière : son dos se couche dessus. */
-    const recule = Math.max(0, ...jambesJouees(corps).map(({ genou }, k) => { const [x, y] = jambes![k].ou(genou); return Math.atan2(bx - x - 1.5, Math.max(1, y - hy - by)); })) * i;
+    /** De combien la jambe la plus reculée part en arrière, par la cuisse, ou par le mollet qui l'écarte moins : son dos se couche dessus. */
+    const recule = Math.max(0, ...jambesJouees(corps).flatMap(({ genou, cheville }, k) => { const [x, y] = jambes![k].ou(genou), [X_] = jambes![k].ou(cheville); return [Math.atan2(bx - x - 1.5, Math.max(1, y - hy - by)), 0.75 * Math.atan2(bx - X_ - 1.5, -hy)]; })) * i;
     /** Couché, l'étoffe s'étale au sol ; enlevé du sol, elle ne fait que ployer ; assis par terre, il la retient sous lui. */
     const loinDuSol = adoucie(borne(((hy + by) / hy - 0.22) / 0.3)), auSol = 0.72 * couche * (1 - 0.7 * loinDuSol);
     const court = m * course(corps, allure.marche), pousse = [Math.min(0, i ? 0 : Math.min(...X) + 0.1 * l) * 0.6 * (1 - court), Math.max(0, Math.max(X[0], X[1] * 0.5) - 0.08 * l) * 0.62 * (1 - 0.7 * court)];
@@ -477,21 +481,23 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
       const pousse_ = (pousse[0] * (1 - n) + pousse[1] * n) * (1 - suitLeDos), pendu = pend(X + v * (pousse_ + 0.7 * m * Math.sin(2 * p - 2.4 * d + 2.6 * n)), Y - hy - v * 0.12 * Math.abs(pousse_), Math.min(1, d), long);
       if (couche) return [pendu[0], entre(pendu[1], -1.2, auSol * v * (1 - 0.3 * n))];
       if (!enBoule) return pendu;
+      /** Il pend encore d'aplomb quand son corps bascule. */
+      const a = d * (1 - enBoule) * Math.atan2(-Math.sin(roule), Math.cos(roule)), [dx, dy] = [pendu[0] - bx, pendu[1] - hy - by], [px, py] = [bx + dx * Math.cos(a) - dy * Math.sin(a), hy + by + dx * Math.sin(a) + dy * Math.cos(a)];
       /** Ramassé, il couvre ses reins et ses cuisses, jusqu'au genou. */
       const [dessous, dessus] = surSesJambes(jambes!).bords(0.5 * l).map((bord) => bord(0.78 * Math.min(1, d)));
-      return [entre(pendu[0], entre(dessous[0], dessus[0], n), enBoule), entre(pendu[1], entre(dessous[1], dessus[1], n), enBoule)];
+      return [entre(px, entre(dessous[0], dessus[0], n), enBoule), entre(py, entre(dessous[1], dessus[1], n), enBoule)];
     };
   };
   const lePan = (q: PieceDuCorps, i: Cote, pinceau: Pinceau) => { const ou = plisDuPan(q, i); for (const t of q.traces) pinceau.trace(t, cheminPlie(t, ou)); };
   /** Les rondeurs de qui se ramasse sous une étoffe, et leur rayon en hauteurs de hanche : ses reins, son dos, ses épaules, ses genoux. */
   const boulesDuCocon = (): readonly (readonly [Point, number])[] => {
     const H = -corps.hanche, dos = (haut: number, dx = 0): Point => [bassin[0] + haut * H * Math.sin(penche) + dx * Math.cos(penche), corps.hanche + bassin[1] - haut * H * Math.cos(penche) + dx * Math.sin(penche)];
-    return [[dos(0.02), 0.25], [dos(0.34, -0.05 * H), 0.24], [dos(0.6), 0.19], ...jambes!.map((_, i): [Point, number] => [jambes![i].ou(jambesJouees(corps)[i].genou), 0.15])];
+    return [[dos(0.06, 0.06 * H), 0.26], [dos(0.34, -0.1 * H), 0.25], [dos(0.56, 0.08 * H), 0.2], ...jambes!.map((_, i): [Point, number] => [jambes![i].ou(jambesJouees(corps)[i].genou), 0.15])];
   };
   /** Le tour de l'étoffe qui couvre ces rondeurs, réduit à `part`. */
   const bordDuCocon = (part: number): Point[] => {
     const H = -corps.hanche, boules = boulesDuCocon(), [cx, cy] = [0, 1].map((k) => boules.reduce((n, [c]) => n + c[k], 0) / boules.length), N = 40;
-    return Array.from({ length: N }, (_, i): Point => { const a = (i / N) * 2 * Math.PI, [ux, uy] = [Math.cos(a), Math.sin(a)], loin = Math.max(...boules.map(([[X, Y], r]) => (X - cx) * ux + (Y - cy) * uy + r * H)); return [cx + ux * loin * part, cy + uy * loin * part]; });
+    return Array.from({ length: N }, (_, i): Point => { const a = (i / N) * 2 * Math.PI, [ux, uy] = [Math.cos(a), Math.sin(a)], [[X, Y], r] = boules.reduce((m, b) => (tendue(b) > tendue(m) ? b : m)); return [cx + (X + ux * r * H - cx) * part, cy + (Y + uy * r * H - cy) * part]; function tendue([[x, y], rayon]: readonly [Point, number]) { return x * ux + y * uy + rayon * H; } });
   };
   /** Ramassé en boule, son manteau `q` ne fait qu'une étoffe ronde de ses épaules à ses genoux : son dos, ses reins, ses cuisses ; ses plis en font le tour. */
   const leCocon = (q: PieceDuCorps) => {
@@ -501,11 +507,15 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     const lisse = (pts: readonly Point[], ferme: boolean) => { const p = new Path2D(), m = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; p.moveTo(...(ferme ? m(pts[pts.length - 1], pts[0]) : pts[0])); pts.forEach((a, i) => { const b = pts[i + 1] ?? (ferme ? pts[0] : a); p.quadraticCurveTo(...a, ...m(a, b)); }); if (ferme) p.closePath(); return p; };
     clair.aplat(lisse(bordDuCocon(taille), true), etoffe);
     dans(ctx, () => { ctx.clip(lisse(bordDuCocon(taille), true)); ctx.translate(0.12 * H, 0.1 * H); const p = lisse(bordDuCocon(0.86 * taille), true); p.rect(-400, -400, 800, 800); ctx.fillStyle = clair.teinte(ombree); ctx.globalAlpha = 0.55; ctx.fill(p, 'evenodd'); });
-    for (const [part, de, a] of [[0.72, 17, 34], [0.46, 20, 32]] as const) clair.trait(lisse(bordDuCocon(part * taille).slice(de, a), false), ENCRE_DES_FIGURINES, 0.8);
+    for (const [part, de, a] of q.nom === 'pan' ? [] : [[0.72, 17, 34], [0.46, 20, 32]] as const) clair.trait(lisse(bordDuCocon(part * taille).slice(de, a), false), ENCRE_DES_FIGURINES, 0.8);
     clair.trait(lisse(bordDuCocon(taille), true), ENCRE_DES_FIGURINES, 0.8);
-    /** D'un manteau ouvert sort la jambe qu'il ramène contre lui. */
-    if (q.nom === 'pan') for (const t of corps.jambes![1].traces) clair.trace(t, cheminPlie(t, jambes![1].ou));
+    if (q.nom !== 'pan') return;
+    /** Son buste, sa ceinture bouclée, passe sur sa hanche. */
+    dans(ctx, () => { ctx.clip(lisse(bordDuCocon(taille), true)); for (const b of la('buste')) auBuste(() => { for (const t of b.traces) clair.trace(t); }); });
+    clair.trait(lisse(bordDuCocon(taille), true), ENCRE_DES_FIGURINES, 0.8);
   };
+  /** D'un manteau ouvert sort la jambe qu'il ramène contre lui. */
+  const saJambe = () => { for (const t of corps.jambes![1].traces) clair.trace(t, cheminPlie(t, jambes![1].ou)); };
   /** Sous un manteau, la cuisse de la jambe `i` ne dépasse pas dans son dos : seul s'en montre son tibia, du genou au pied. */
   const sousLePan = (i: Cote) => {
     const pan = la('pan')[0];
@@ -542,7 +552,7 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
       const { ou } = jambes![i], sousLEtoffe = corps.robe && !enBoule ? (p: Point): Point => { const [X, Y] = ou(p); return [X, p[1] < J.cheville[1] ? Math.min(-3, Y) : Y]; } : ou;
       for (const t of J.traces) (i ? clair : ombre).trace(t, cheminPlie(t, sousLEtoffe)); }));
     const cocon = enBoule > 0.3 && (la('pan')[0] ?? la('robe')[0]);
-    if (cocon) { if (enBoule < 0.98) { for (const q of la('pan')) lePan(q, 1, clair); tels('buste'); } leCocon(cocon); laTete(); if (!mains?.[1].devant) auBuste(() => { for (const q of la('arme-droite')) duBras(q, 1, clair); }); auBuste(() => leBrasNu(1, clair)); lEpauliereDuBras('epaules', 1, clair); auBuste(() => leGant(1, clair)); return; }
+    if (cocon) { if (enBoule < 0.98) { for (const q of la('pan')) lePan(q, 1, clair); tels('buste'); } leCocon(cocon); for (const q of la('pan')) { lePan(q, 1, clair); saJambe(); } laTete(); if (!mains?.[1].devant) auBuste(() => { for (const q of la('arme-droite')) duBras(q, 1, clair); }); auBuste(() => leBrasNu(1, clair)); lEpauliereDuBras('epaules', 1, clair); auBuste(() => leGant(1, clair)); return; }
     for (const q of la('bassin')) dans(ctx, () => { ctx.translate(...bassin); tourne(ctx, [0, corps.hanche], penche * 0.45); for (const t of q.traces) clair.trace(t); });
     for (const q of la('robe')) laJupe(q, jambes!);
     for (const q of la('pan')) lePan(q, 1, clair);
@@ -602,10 +612,10 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
       const plusBas = ([X, Y]: Point) => cy + (X - cx) * Math.sin(roule) + (Y - cy) * Math.cos(roule), etoffe = sousEtoffe ? Math.max(...bordDuCocon(1).map(plusBas)) : -Infinity;
       const bas = Math.log(Math.exp(etoffe / 0.8) + corpsRond.reduce((n, [[X, Y], r]) => n + Math.exp((plusBas([X, Y]) + r * H) / 0.8), 0)) * 0.8;
       /** Il passe d'abord par-dessus sa tête, qu'il rentre. */
-      ctx.translate(0, -(bas * adoucie(borne((Math.PI - Math.abs(Math.PI - roule)) / 0.4)) + 0.1 * H * cloche(roule / 1.5)) * echelle); tourne(ctx, [sens * cx * echelle, cy * echelle], sens * roule);
+      ctx.translate(0, -(bas * adoucie(borne((Math.PI - Math.abs(Math.PI - roule)) / 0.4))) * echelle); tourne(ctx, [sens * cx * echelle, cy * echelle], sens * roule);
     }
     ctx.translate(0, -haut * echelle);
-    ctx.scale(echelle * sens * (profil ? mince : 1 - 0.26 * quart), echelle);
+    ctx.scale(echelle * sens * (profil ? mince : 1 - 0.26 * Math.abs(quart)), echelle);
     if (seule === undefined && bras) for (const i of [0, 1] as const) { const m = mains?.[i]; if (typeof m?.tient === 'function' && m.tient.lueur) auBuste(() => { ctx.translate(...bras[i].main); ctx.rotate(m.angle ?? 0); (m.tient as Objet).lueur!(ctx); }); }
     if (seule === 1) { auBuste(() => { leBrasNu(1, clair); laMain(1, clair); }); lEpauliereDuBras('epaules', 1, clair); }
     else if (seule === 'arme') { auBuste(() => { for (const q of la('arme-droite')) duBras(q, 1, clair); leBrasNu(1, clair); }); lEpauliereDuBras('epaules', 1, clair); auBuste(() => { lObjet(1, clair); leGant(1, clair); }); }
@@ -680,10 +690,11 @@ function peindreLaTete(pinceau: Pinceau, corps: Corps, q: PieceDuCorps, { colere
   const regardLarge = yeux.length ? Math.max(...yeux.map(([x, , l]) => x + l)) - Math.min(...yeux.map(([x]) => x)) : 0;
   /** L'écart d'un trait au milieu du visage, du côté où il se tourne, en demi-crânes. */
   const ecart = (t: TraceDuCorps) => ((centre(t.boite)[0] - cx) / demi) * Math.sign(glisse);
+  const suitLeCrane = 1 - Math.min(1, leCrane.boite[2] / largeur);
   /** Le visage tourne comme un tambour : ses traits glissent au milieu et s'arrêtent à son bord, yeux et sourcils ensemble ;
-   *  l'oreille du côté où il se tourne passe derrière la joue. */
+   *  l'oreille du côté où il se tourne passe derrière la joue, l'autre suit le crâne. */
   const deTravers = (t: TraceDuCorps, rang: number) => {
-    if (rang < crane && t.large < 0.35) return ecart(t) > 0 ? -glisse * 0.6 : 0;
+    if (rang < crane && t.large < 0.35) return glisse * (ecart(t) > 0 ? -0.6 : suitLeCrane);
     if (t.visage && t.visage !== 'bouche') return glisse * (1 - Math.min(1, regardLarge / largeur));
     return glisse * (1 - Math.min(1, (t.visage && bouche ? bouche[2] : t.boite[2]) / largeur)) * Math.max(0, 1 - ecart(t) ** 2);
   };
@@ -696,14 +707,22 @@ function peindreLaTete(pinceau: Pinceau, corps: Corps, q: PieceDuCorps, { colere
   if (plume !== undefined && plumes.length) for (const t of q.traces) if (t.visage === 'plume') dans(ctx, () => { ctx.translate(cx + plume - pied[0], 0); tourne(ctx, pied, vent); pinceau.trace(t); });
   if (dos) { peindreLaNuque(pinceau, q, yeux[0]); return; }
   for (const [rang, t] of q.traces.entries()) if (derriere(t, rang)) dans(ctx, () => { ctx.translate(cx, 0); ctx.scale(-1, 1); ctx.translate(-cx, 0); pinceau.trace(t); });
+  /** Une barbe pend à la mâchoire : elle descend avec elle. */
+  const chute = premiere && parle ? chuteDeLaMachoire(premiere, bouche!, largeur, ouvre) : 0, aLaMachoire = (t: TraceDuCorps) => chute > 0 && !t.visage && t.boite[1] > bouche![1] + 0.4 * bouche![3] && t.boite[0] < bouche![0] + bouche![2] && t.boite[0] + t.boite[2] > bouche![0];
   for (const [rang, t] of q.traces.entries()) {
     if (derriere(t, rang) || (plume !== undefined && t.visage === 'plume')) continue;
     dans(ctx, () => {
-      ctx.translate(deTravers(t, rang), 0);
+      ctx.translate(deTravers(t, rang), aLaMachoire(t) ? chute : 0);
       if (t.visage === 'plume') { tourne(ctx, pied, vent); pinceau.trace(t); return; }
       if (t.visage === 'oeil' || t.visage === 'pupille') {
         const [X] = centre(t.boite), oeil = yeux.find(([x, , l]) => X >= x && X <= x + l), Y = oeil ? centre(oeil)[1] : centre(t.boite)[1];
-        ctx.translate(0, Y); ctx.scale(1, Math.max(0.08, 1 - clos)); ctx.translate(0, -Y);
+        /** Écarquillé, l'œil s'arrondit, quelle que soit la moue de son dessin. */
+        if (clos < -0.3 && t.visage === 'oeil') {
+          if (!t.fond) return;
+          const [, , l, h] = t.boite, rond = new Path2D(); rond.ellipse(X, Y, l * 0.46, Math.max(h * (0.5 - 0.6 * clos), l * 0.4), 0, 0, 7);
+          pinceau.aplat(rond, t.fond); pinceau.trait(rond, ENCRE_DES_FIGURINES, 0.45); return;
+        }
+        ctx.translate(0, Y); ctx.scale(1, clos < 0 ? 1 : Math.max(0.08, 1 - clos)); ctx.translate(0, -Y);
         if (t.visage === 'pupille') ctx.translate(regard[0] * 0.13 * (oeil?.[2] ?? t.boite[2]), regard[1] * 0.12 * (oeil?.[3] ?? t.boite[3]));
         pinceau.trace(t);
       } else if (t.visage === 'sourcil' && (colere !== undefined || clos < 0)) lesSourcils(pinceau, t, entreLesYeux, colere ?? 0, clos);
@@ -747,17 +766,26 @@ function lesSourcils(pinceau: Pinceau, t: TraceDuCorps, axe: number, colere: num
   for (const s of deux ? [-1, 1] : [centre(t.boite)[0] < axe ? -1 : 1]) dans(ctx, () => {
     const X = deux ? axe + (s * l) / 3.4 : x + l / 2, Y = y + h / 2;
     if (deux) { ctx.beginPath(); ctx.rect(s < 0 ? axe - 40 : axe, y - 40, 40, 80); ctx.clip(); }
-    ctx.translate(X, Y + colere * 0.35 + clos * 1.6); ctx.rotate(s * colere * -0.32); ctx.translate(-X, -Y);
+    ctx.translate(X, Y + colere * 0.35 + clos * (clos < 0 ? 0.5 : 1.6)); ctx.rotate(s * colere * (colere < 0 ? -0.62 : -0.32)); ctx.translate(-X, -Y);
     pinceau.trace(t);
   });
 }
 
+const montreSesDents = ({ fond }: TraceDuCorps): boolean => !!fond && luminance(fond) > 0.7;
+/** De combien descend la mâchoire d'une bouche ouverte de `ouvre`. */
+const chuteDeLaMachoire = ({ fond, boite: [, , pl, ph] }: TraceDuCorps, [, , l]: Boite, largeurDeTete: number, ouvre: number): number => ouvre * (fond && ph > pl * 0.35 ? Math.min(largeurDeTete * 0.2, l * 0.62) : largeurDeTete * 0.14);
 /** Le tracé `t` d'une bouche qui parle ou sourit. Une gueule dessinée ouverte s'étire et se resserre ; une mâchoire et ses
  *  crocs descendent sur le noir de la bouche ; une bouche d'un trait s'ouvre ou se courbe. */
 function laBouche(pinceau: Pinceau, t: TraceDuCorps, enTete: boolean, premiere: TraceDuCorps, boite: Boite, largeurDeTete: number, ouvre: number, sourire: number): void {
   const { ctx } = pinceau, [, y, l, h] = boite, bee = !!premiere.fond && luminance(premiere.fond) < 0.2;
   if (bee) { ctx.translate(0, y); ctx.scale(1, 0.24 + 1.5 * ouvre); ctx.translate(0, -y); pinceau.trace(t); return; }
-  const [px, py, pl, ph] = premiere.boite, cx = px + pl / 2, enChair = !!premiere.fond && ph > pl * 0.35, chute = ouvre * (enChair ? Math.min(largeurDeTete * 0.2, l * 0.62) : largeurDeTete * 0.14);
+  const [px, py, pl, ph] = premiere.boite, cx = px + pl / 2, chute = chuteDeLaMachoire(premiere, boite, largeurDeTete, ouvre);
+  /** Des dents serrées restent à la mâchoire d'en haut : le noir s'ouvre dessous. */
+  if (montreSesDents(premiere) && ouvre > 0.03) {
+    if (t.fond) { const p = new Path2D(), [x0, y0, lt, ht] = t.boite, demi = lt * (0.5 - 0.06 * borne(ouvre)); p.moveTo(x0 + lt / 2 - demi, y0 + ht * 0.4); p.lineTo(x0 + lt / 2 + demi, y0 + ht * 0.4); p.bezierCurveTo(x0 + lt / 2 + demi, y0 + ht + chute * 1.25, x0 + lt / 2 - demi, y0 + ht + chute * 1.25, x0 + lt / 2 - demi, y0 + ht * 0.4); pinceau.aplat(p, FOND_DE_BOUCHE); pinceau.trait(p, ENCRE_DES_FIGURINES, 0.5); }
+    ctx.translate(0, t.boite[1]); ctx.scale(1, 0.62); ctx.translate(0, -t.boite[1]); pinceau.trace(t); return;
+  }
+  const enChair = !!premiere.fond && ph > pl * 0.35;
   if (enChair) {
     if (enTete && chute > 0) { ctx.fillStyle = pinceau.teinte(FOND_DE_BOUCHE); ctx.beginPath(); ctx.ellipse(cx, y + h * 0.3 + chute / 2, l * 0.42, h * 0.3 + chute / 2, 0, 0, 7); ctx.fill(); /** Ses dents d'en haut. */ if (ouvre > 0.3) { ctx.clip(); ctx.fillStyle = pinceau.teinte(DENTS); ctx.fillRect(cx - l * 0.3, y, l * 0.6, h * 0.12 + chute * 0.3); } }
     ctx.translate(0, chute); pinceau.trace(t); return;

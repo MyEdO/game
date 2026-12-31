@@ -73,7 +73,7 @@ export function porter(corps: Corps, allure: Allure, occupations: readonly [Occu
     }
     if (!occupation) {
       /** Au pas, le bras balance ; à la course, il plie et pompe, de la hanche au menton. */
-      const a = (allure.vue === 'profil' ? 0.06 : i ? 0.1 : -0.1) + 0.5 * b, r = course(corps, allure.marche), va = (lent: number, vif: number) => lent + (vif - lent) * r, long = 0.97 - 0.03 * b - (quart === 1 && !i ? 0.12 * Math.max(0, b) : 0);
+      const plie = quart === 1 ? Math.max(0, b) : 0, a = (allure.vue === 'profil' ? 0.06 : i ? 0.1 : -0.1) + 0.5 * b + (i ? 0.2 * plie : 0), r = course(corps, allure.marche), va = (lent: number, vif: number) => lent + (vif - lent) * r, long = 0.97 - 0.03 * b - (i ? 0.16 : 0.12) * plie;
       return { ou: portee(corps, i, va(long * Math.sin(a), 0.3 + 0.46 * b), va(long * Math.cos(a), 0.46 - 0.26 * b), quart), ...(r > 0.5 && quart === 1 ? { doigts: 'serres' as const } : {}) };
     }
     /** À la course, ce qu'il tient monte et retombe avec ses foulées. */

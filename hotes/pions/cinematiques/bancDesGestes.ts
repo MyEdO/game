@@ -3,7 +3,7 @@
  */
 import { figurineDe } from '../../../src/hote/galerieDesPions';
 import { mainAuPoint, mainEnScene, peindreActeur, peindreLaMain, type Place, surLArme } from '../../kit/animation/acteur';
-import { ASSAUTS, CHUTE, EMOIS, GARDE_DE, RAGE, RECEPTIONS, RELEVE, REVIENT, RUGIT_MS, type NomDAssaut } from '../../kit/animation/assauts';
+import { ASSAUTS, CHUTE, EMOIS, RAGE, RECEPTIONS, RELEVE, REVIENT, RUGIT_MS, type NomDAssaut } from '../../kit/animation/assauts';
 import type { Corps } from '../../kit/animation/corps';
 import { RIEN } from '../../kit/animation/enScene';
 import { enMarche, porter } from '../../kit/animation/gestes';
@@ -93,7 +93,7 @@ const charge = enChemin(3500, 12, (corps, ms, de) => {
   return jouer(corps, ms, depuis(t < PART ? avant : apres, de), { echelle: 1, objet: 'arme', ...(t > 700 && t < ARRIVE + 460 ? { visage: CRI } : {}) });
 }, 156);
 /** Il plonge, roule sur lui-même et se relève en garde. */
-const ROULADE: readonly Temps[] = [[0, 0, 'garde'], [280, 0, 'garde'], [590, 0, 'baisse', 'doux', { fond: [0.44], pres: [-0.5, 0, 6], penche: 34, hoche: -10, bassin: [-0.14, 0.32], arme: [160, 0.7, 128], libre: [112, 0.7] }], [860, 4, 'baisse', 'tombe', { fond: [0.34], pres: [-0.5, 0, 46], penche: 98, hoche: 24, bassin: [0.3, 0.26], arme: [132, 0.62, 96], libre: [76, 0.86] }], [930, 4, 'baisse', 'vole', { fond: [0.34, 0, 26], pres: [-0.3, 0.05, 70], penche: 128, hoche: 52, bassin: [0.52, 0.1], arme: [112, 0.5, 134], libre: [48, 0.66] }], [1020, 52, 'boule', 'vole', { tour: 0.11, bassin: [-0.1, 0.4], arme: [104, 0.42, 172] }], [1085, 63, 'boule', 'vole', { tour: 0.27, arme: [104, 0.42, 172] }], [1150, 75, 'boule', 'vole', { tour: 0.47, arme: [104, 0.42, 172] }], [1230, 90, 'boule', 'vole', { tour: 0.75, fond: [0.12], pres: [0.02], arme: [136, 0.6, 94] }], [1295, 99, 'baisse', 'vole', { tour: 0.93, fond: [0.24], pres: [0.04], penche: 78, hoche: 40, bassin: [-0.1, 0.46], arme: [146, 0.7, 34] }], [1375, 107.4, 'baisse', 'vole', { tour: 1, fond: [0.34], pres: [0.04, 0, 6], penche: 58, hoche: 8, bassin: [0, 0.38], arme: [150, 0.76, 40] }], [1450, 111.6, 'baisse', 'jete', { fond: [0.24], pres: [-0.06, 0, 14], penche: 46, bassin: [0.02, 0.3], arme: [150, 0.8, 44] }], [1830, 5 * LAME, 'garde', 'doux'], [2300, 5 * LAME, 'garde']];
+const ROULADE: readonly Temps[] = [[0, 0, 'garde'], [280, 0, 'garde'], [590, 0, 'baisse', 'doux', { fond: [0.44], pres: [-0.5, 0, 6], penche: 34, hoche: -10, bassin: [-0.14, 0.32], arme: [160, 0.7, 128], libre: [112, 0.7] }], [860, 4, 'baisse', 'tombe', { fond: [0.34], pres: [-0.5, 0, 46], penche: 98, hoche: 60, bassin: [0.3, 0.26], arme: [132, 0.62, 96], libre: [54, 0.78] }], [930, 4, 'baisse', 'vole', { fond: [0.34, 0, 26], pres: [-0.3, 0.05, 70], penche: 128, hoche: 114, bassin: [0.5, -0.1], arme: [112, 0.5, 134], libre: [26, 0.66] }], [1060, 52, 'boule', 'vole', { tour: 0.17, bassin: [-0.1, 0.28], arme: [104, 0.42, 172] }], [1125, 63, 'boule', 'vole', { tour: 0.32, arme: [104, 0.42, 172] }], [1190, 75, 'boule', 'vole', { tour: 0.48, arme: [104, 0.42, 172] }], [1270, 90, 'boule', 'vole', { tour: 0.68, hoche: 100, fond: [0.12], pres: [0.02], arme: [136, 0.6, 94] }], [1335, 99, 'baisse', 'vole', { tour: 0.85, fond: [0.24], pres: [0.04], penche: 78, hoche: 66, bassin: [-0.1, 0.46], arme: [146, 0.7, 34] }], [1430, 107.8, 'baisse', 'vole', { tour: 1, fond: [0.34], pres: [0.04, 0, 6], penche: 58, hoche: 16, bassin: [0, 0.38], arme: [150, 0.76, 40] }], [1500, 111.6, 'baisse', 'jete', { fond: [0.24], pres: [-0.06, 0, 14], penche: 46, bassin: [0.02, 0.3], arme: [150, 0.8, 44] }], [1870, 5 * LAME, 'garde', 'doux'], [2300, 5 * LAME, 'garde']];
 const roule = enChemin(2300, 5, (corps, ms, de) => jouer(corps, ms, depuis(ROULADE, de), { echelle: 1, objet: 'arme' }), 140);
 /** Un coup reçu à 900 ms, entre deux gardes, jusqu'à `fin`. */
 const recoit = (pas: readonly Temps[], fin = 2200): Temps[] => [[0, 0, 'garde'], ...depuis(pas, 900), [fin, 0, 'garde']];
@@ -174,25 +174,28 @@ const donne: GesteDuBanc = (ctx, ms, l, h) => {
 const UN_PAS = { fond: [0.42], pres: [-0.6, 0, 34], bassin: [0, 0.2], penche: 12, hoche: 2, arme: [150, 0.92], libre: [150, 0.9] } as const;
 /** Son pas s'arrête devant la bourse. */
 const DEVANT_ELLE = { fond: [0.31] } as const;
-const AU_SOL = { ...DEVANT_ELLE, barre: 1, arme: [92, 1.16], libre: [128, 0.8], penche: 66, hoche: -12, bassin: [0.38, 0.47] } as const;
+/** Sa main libre s'appuie sur le genou levé, et l'y laisse tant qu'il n'est pas debout. */
+const LE_GENOU = { libre: [154, 0.66] } as const;
+const AU_SOL = { ...DEVANT_ELLE, barre: 1, arme: [106, 1.18], libre: [150, 0.42], penche: 52, hoche: -4, bassin: [0.32, 0.5] } as const;
 /** De combien ce pas l'avance. */
 const AVANCE = 25;
 /** Où est la bourse par terre, depuis les pieds de qui la ramasse. */
 const LA_BOURSE = [AVANCE + 26, -7.6] as const;
 const RAMASSE: readonly Temps[] = [
   [0, 0, 'debout', 'doux', LIBRE], [300, 0, 'debout', 'doux', LIBRE], [560, 0, 'debout', 'doux', { ...LIBRE, hoche: 20, penche: 5 }], [1160, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, hoche: 16 }],
-  [1560, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [122, 0.96], penche: 36, hoche: 6, bassin: [0.1, 0.44] }], [1960, AVANCE, 'genou', 'doux', AU_SOL], [2180, AVANCE, 'genou', 'doux', AU_SOL], [2370, AVANCE, 'genou', 'doux', { ...AU_SOL, penche: 58, bassin: [0.22, 0.45] }],
-  [2880, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [116, 0.7], hoche: 22, penche: 12 }], [3120, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [122, 0.72], hoche: 12, penche: 24, bassin: [0.12, 0.42] }], [3480, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, penche: 18, arme: [140, 0.8] }], [3820, 12, 'debout', 'doux', { fond: [0.62], pres: [-0.287, 0, 10], bassin: [0.1, 0.1], penche: 6, arme: [146, 0.86], libre: [160, 0.92] }], [4180, 0, 'debout', 'doux', PEND], [4400, 0, 'debout', 'doux', PEND],
-  [5000, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, arme: [140, 0.8] }], [5480, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [128, 0.84] }], [5960, AVANCE, 'genou', 'doux', AU_SOL], [6180, AVANCE, 'genou', 'doux', AU_SOL], [6660, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [140, 0.86] }], [7060, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE }], [7700, 0, 'debout', 'doux', LIBRE], [7900, 0, 'debout', 'doux', LIBRE],
+  [1560, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [122, 0.96], ...LE_GENOU, penche: 36, hoche: 6, bassin: [0.1, 0.44] }], [1960, AVANCE, 'genou', 'doux', AU_SOL], [2180, AVANCE, 'genou', 'doux', AU_SOL], [2370, AVANCE, 'genou', 'doux', { ...AU_SOL, arme: [112, 1.02], libre: [152, 0.5], penche: 44, bassin: [0.22, 0.47] }],
+  [2720, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [116, 0.7], ...LE_GENOU, hoche: 22, penche: 12 }], [2920, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [122, 0.72], ...LE_GENOU, hoche: 12, penche: 24, bassin: [0.12, 0.42] }], [3220, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, penche: 18, arme: [140, 0.8], libre: [164, 0.7] }], [3540, 12, 'debout', 'doux', { fond: [0.62], pres: [-0.287, 0, 10], bassin: [0.1, 0.1], penche: 6, arme: [146, 0.86], libre: [160, 0.92] }], [3900, 0, 'debout', 'doux', PEND], [4120, 0, 'debout', 'doux', PEND],
+  [4720, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE, arme: [140, 0.8] }], [5200, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [128, 0.84], ...LE_GENOU }], [5680, AVANCE, 'genou', 'doux', AU_SOL], [5900, AVANCE, 'genou', 'doux', AU_SOL], [6380, AVANCE, 'genou', 'doux', { ...DEVANT_ELLE, arme: [140, 0.86], ...LE_GENOU }], [6780, AVANCE, 'debout', 'doux', { ...UN_PAS, ...DEVANT_ELLE }], [7420, 0, 'debout', 'doux', LIBRE], [7620, 0, 'debout', 'doux', LIBRE],
 ];
 /** Il met un genou à terre, prend une bourse, se relève avec, puis la repose. */
 const ramasse: GesteDuBanc = (ctx, ms, l, h) => {
-  const c = chasseur('rien'), { e, sol } = plancher(ctx, l, h, 100), t = ms % 7900, ici = l / 2 - 16 * e, tenue = t >= 2080 && t < 6060, ouverte = (t > 1660 && t < 2080) || (t >= 6060 && t < 6460);
+  const c = chasseur('rien'), { e, sol } = plancher(ctx, l, h, 100), t = ms % 7620, ici = l / 2 - 16 * e, prise = adoucie(fenetre(t, 2060, 2200)) - adoucie(fenetre(t, 5680, 5820)), tenue = prise === 1, ouverte = !tenue && t > 1660 && t < 6180;
   const { x: dx, allure } = enBoucle(c, ms, alEchelle(RAMASSE, e), { echelle: e }), x = ici + dx, [m0, m1] = allure.mains!;
-  const place: Place = { x, y: sol, echelle: e }, lui: Allure = { ...allure, mains: [m0, tenue ? { ...m1, tient: bourse, angle: -(allure.penche ?? 0) } : ouverte ? { ou: m1.ou, doigts: t > 1990 && t < 6140 ? 'saisis' : 'ouverts' } : m1] };
+  const place: Place = { x, y: sol, echelle: e }, lui: Allure = { ...allure, mains: [m0, tenue ? { ...m1, tient: bourse, angle: -(allure.penche ?? 0) } : ouverte ? { ou: m1.ou, doigts: t > 1990 && t < 5860 ? 'saisis' : 'ouverts' } : m1] };
   peindreActeur(ctx, c, place, lui);
   if (tenue) return;
-  ctx.save(); ctx.translate(ici + LA_BOURSE[0] * e, sol + LA_BOURSE[1] * e); ctx.scale(e, e); bourse(ctx); ctx.restore();
+  const [X, Y] = mainEnScene(c, place, lui, 1), [x0, y0] = [ici + LA_BOURSE[0] * e, sol + LA_BOURSE[1] * e];
+  ctx.save(); ctx.translate(x0 + (X - x0) * prise, y0 + (Y - y0) * prise); ctx.scale(e, e); bourse(ctx); ctx.restore();
   if (ouverte) peindreLaMain(ctx, c, place, lui, 1);
 };
 
@@ -208,32 +211,34 @@ const crie: GesteDuBanc = (ctx, ms, l, h) => {
 };
 /** Ce qui l'émeut le prend, puis il s'en remet : son effet, sa marque et sa garde. */
 const COULEURS = { effroi: '#8a70c0', deroute: '#c060c0' } as const;
+/** Il se remet de sa déroute : un pied devant lui, puis debout. */
+const SE_REPREND: readonly Temps[] = [[3200, 0, 'prostre'], [3560, 0, 'genou', 'doux', { penche: 24, hoche: 6, arme: [150, 0.86, 110], libre: [140, 0.7] }], [3880, 0, 'garde', 'doux', { pres: [-0.5, 0, 30], bassin: [0.08, 0.2], penche: 20, arme: [130, 0.86, 80] }]];
 const eprouve = (emoi: keyof typeof EMOIS): GesteDuBanc => (ctx, ms, l, h) => {
   const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 196), t = ms % 4200 - 500, encre = { couleur: COULEURS[emoi], echelle: (emoi === 'effroi' ? 0.5 : 1) * e, graine: 6, sens: 1 }, x = l / 2, pas = EMOIS[emoi], fin = 500 + pas[pas.length - 1][0];
   /** Le cri qui l'effraie vient de qui est devant lui, hors de la vue. */
   const cri = emoi === 'effroi', effet: Dessin = VISUELS[emoi](cri ? l + 14 * e : x, sol, { ...encre, echelle: 1.8 * e, ...(cri ? { sens: -1, vers: [x, sol] } : {}) }), joue = t + (cri ? 480 : 0);
-  const { x: dx, allure } = enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(pas, 500), [Math.max(fin + 1, 3500), 0, GARDE_DE[emoi]], [4200, 0, 'garde']], { echelle: e, objet: 'arme' });
+  const { x: dx, allure } = enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(pas, 500), ...(cri ? [[Math.max(fin + 1, 3500), 0, 'garde']] as const : SE_REPREND), [4200, 0, 'garde']], { echelle: e, objet: 'arme' });
   peindreActeur(ctx, c, { x: x + dx, y: sol, echelle: e }, allure);
   if (joue >= 0 && joue < effet.dureeMs) effet.peindre(ctx, joue);
   const [vient, part] = cri ? [1000, 2200] : [1500, 3100];
   if (t < vient || t > part) return;
   ctx.save(); ctx.globalAlpha = Math.min(fenetre(t, vient, vient + 160), 1 - fenetre(t, part - 200, part));
-  MARQUES[emoi]([x, sol], [cri ? x + dx - 14 * e : x, sol - (cri ? 59 : 60) * e], encre).peindre(ctx, t);
+  MARQUES[emoi]([x, sol], [cri ? x + dx + 2 * e : x, sol - (cri ? 59 : 60) * e], encre).peindre(ctx, t);
   ctx.restore();
 };
 /** Debout, il ramène son arme contre lui, puis la dresse vers le ciel. */
 const CAMPE = { fond: [0.3], pres: [-0.34] } as const;
 const LEVE: readonly Temps[] = [[0, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [600, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [960, 0, 'debout', 'doux', { ...CAMPE, bassin: [-0.04, 0.16], penche: 14, hoche: 4, torse: -0.4, arme: [150, 0.8, 72], libre: [150, 0.7] }], [1230, 0, 'brandit', 'jete', { arme: [-16, 1.32, -8], bassin: [0.08, -0.06], pres: [-0.3, 0, 24], penche: -14 }], [1460, 0, 'brandit', 'doux', { arme: [-6, 1.2, 5], bassin: [0.03, 0.06] }], [1760, 0, 'brandit', 'doux', { arme: [-10, 1.25, 1] }], [2300, 0, 'brandit', 'doux', { arme: [-9, 1.24, 3] }], [2900, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }], [3300, 0, 'debout', 'doux', { ...CAMPE, arme: [128, 0.7, 20] }]];
 /** L'arme baissée le long de lui. */
-const BAISSEE = { fond: [0.2], pres: [-0.2], arme: [150, 0.92, 128], libre: [176, 0.95] } as const;
+const BAISSEE = { fond: [0.3], pres: [-0.3], bassin: [0, 0.1], penche: 6, arme: [150, 0.92, 128], libre: [176, 0.95] } as const;
 /** Il baisse son arme, fait demi-tour et se remet en garde. */
 const seRetourne: GesteDuBanc = (ctx, ms, l, h) => {
   const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 128), t = ms % 5200, tourne = t < 2600, de = ms - (t % 2600);
-  peindreActeur(ctx, c, { x: l / 2, y: sol, echelle: e }, jouer(c, ms, depuis([[0, 0, 'garde'], [500, 0, 'garde'], [1000, 0, 'debout', 'doux', BAISSEE], [1330, 0, 'debout', 'doux', BAISSEE], [1720, 0, 'garde', 'doux', { bassin: [-0.02, 0.13], arme: [106, 0.9, 32] }], [1920, 0, 'garde'], [2600, 0, 'garde']], de), { echelle: e, objet: 'arme', versLaGauche: !tourne, demiTour: de + 1200 }).allure);
+  peindreActeur(ctx, c, { x: l / 2, y: sol, echelle: e }, jouer(c, ms, depuis([[0, 0, 'garde'], [500, 0, 'garde'], [1120, 0, 'debout', 'doux', BAISSEE], [1300, 0, 'debout', 'doux', BAISSEE], [1720, 0, 'garde', 'doux', { bassin: [-0.02, 0.13], arme: [106, 0.9, 32] }], [1920, 0, 'garde'], [2600, 0, 'garde']], de), { echelle: e, objet: 'arme', versLaGauche: !tourne, demiTour: de + 1200 }).allure);
 };
 
 /** Les mains posées sur le genou levé. */
-const SUR_LE_GENOU = { arme: [126, 0.88], libre: [128, 0.8] } as const;
+const SUR_LE_GENOU = { arme: [126, 0.88], libre: [152, 0.72] } as const;
 const A_GENOUX: readonly Temps[] = [[0, 0, 'debout'], [400, 0, 'debout'], [1040, AVANCE, 'debout', 'doux', UN_PAS], [1460, AVANCE, 'genou', 'tombe', { ...SUR_LE_GENOU, bassin: [0.02, 0.5], penche: 17, hoche: 16 }], [1700, AVANCE, 'genou', 'doux', { ...SUR_LE_GENOU, hoche: 36 }], [2420, AVANCE, 'genou', 'doux', { ...SUR_LE_GENOU, hoche: 36 }], [2780, AVANCE, 'genou', 'doux', SUR_LE_GENOU], [3080, AVANCE, 'genou', 'doux', { ...SUR_LE_GENOU, penche: 24, hoche: -4, bassin: [0.12, 0.42] }], [3520, AVANCE, 'debout', 'doux', { ...UN_PAS, penche: 18 }], [4240, 0, 'debout'], [4600, 0, 'debout']];
 /** Il met un genou à terre, baisse la tête et ferme les yeux, puis se relève. */
 const sAgenouille: GesteDuBanc = (ctx, ms, l, h) => {
@@ -248,8 +253,8 @@ export const GESTES_DU_BANC: Readonly<Record<string, Readonly<Record<string, Ges
     "S'agenouiller": sAgenouille,
   },
   Frapper: {
-    "Coup d'épée": joue([[0, 0, 'garde'], [700, 0, 'garde'], [1050, 0, 'elan', 'doux'], [1230, 0, 'fente', 'sec'], [1400, 0, 'suite', 'jete'], [1650, 0, 'suite'], [2150, 0, 'garde'], [2700, 0, 'garde']]),
-    'Grand coup': joue(porte('grandCoup'), 'epee', 150, -8), 'Coup remontant': joue(porte('remontant'), 'epee', 190), 'Coup de pointe': joue(porte('estoc'), 'epee', 162), 'Marteau à deux mains': aDeuxMains, Bondir: joue(porte('bond'), 'epee', 184), Charger: charge,
+    "Coup d'épée": joue([[0, 0, 'garde'], [700, 0, 'garde'], [1050, 0, 'elan', 'doux'], [1230, 0, 'fente', 'sec'], [1400, 0, 'suite', 'jete'], [1650, 0, 'suite'], [2150, 0, 'garde'], [2700, 0, 'garde']], 'epee', 156, 2),
+    'Grand coup': joue(porte('grandCoup'), 'epee', 168, 0), 'Coup remontant': joue(porte('remontant'), 'epee', 190), 'Coup de pointe': joue(porte('estoc'), 'epee', 162), 'Marteau à deux mains': aDeuxMains, Bondir: joue(porte('bond'), 'epee', 184), Charger: charge,
     'Coup de pied': joue(porte('pied')), "Coup d'épaule": joue(porte('epaule'), 'epee', 172),
   },
   'Se défendre': {

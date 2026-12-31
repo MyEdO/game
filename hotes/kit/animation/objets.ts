@@ -35,7 +35,7 @@ export const torche = (ms: number, vif = 1, vent = 0): Objet => Object.assign((c
 export const flecheDe = (long: number): Objet => (ctx) => {
   for (const [largeur, couleur] of [[2.3, TRAIT], [1, '#d8c39a']] as const) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 4 - long); ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.stroke(); }
   plein(ctx, [[0, -long], [-1.4, 4.4 - long], [1.4, 4.4 - long]], '#c3c9d2', 0.8);
-  for (const cote of [-1, 1]) plein(ctx, [[0, -7.5], [2.4 * cote, -5], [2.4 * cote, 0.6], [0, -1.6]], '#d9d0bd', 0.7);
+  for (const cote of [-1, 1]) plein(ctx, [[0, -7.5], [2.4 * cote, -5], [2.4 * cote, 0.6], [0, -1.6]], '#b4452f', 0.7);
 };
 /** Celle d'un arc au repos. */
 export const LONGUEUR_DE_FLECHE = 35.4;

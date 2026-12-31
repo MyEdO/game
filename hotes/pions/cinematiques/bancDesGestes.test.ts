@@ -82,6 +82,21 @@ describe('le chasseur de trois quarts', () => {
     expect((Object.keys(TIREURS) as (keyof typeof TIREURS & NomDeTir)[]).filter((nom) => saute(chasseur(TIREURS[nom]), tir(nom, 800, { x: 0, sens: 1, echelle: 1 }), (ms) => ({ ...enMainAuTir(nom, ms - 800), aDeux: TIREURS[nom as keyof typeof TIREURS] === 'arbalete' ? 1 : 0 })))).toEqual([]);
   });
 
+  it('recule ou avance d’un pas en garde sans mettre un genou à terre', () => {
+    const genou = (ms: number, vers: number) => { const { allure } = jouer(corps, ms, [[0, 0, 'garde'], [400, vers, 'garde']], { echelle: 1, objet: 'arme' }), J = jambesJouees(corps); return Math.max(...jambesDeProfil(corps, allure)!.map((j, i) => j.ou(J[i].genou)[1])); };
+    for (const vers of [-16, -9, 9, 16]) {
+      const bas = Array.from({ length: 41 }, (_, i) => genou(i * 10, vers));
+      expect(Math.max(...bas) - bas[0]).toBeLessThan(-0.15 * corps.hanche);
+    }
+  });
+
+  it('tourne la tête avant son corps, d’un côté à l’autre sans revenir en arrière', () => {
+    const regards = Array.from({ length: 41 }, (_, i) => { const { vue, versLaGauche, quart = 0, tete = vue === 'profil' ? 1 : quart } = jouer(corps, 800 + i * 10, [[0, 0, 'garde']], { echelle: 1, objet: 'arme', demiTour: 1000 }).allure, sens = versLaGauche ? -1 : 1; return { tete: sens * tete, corps: sens * (vue === 'profil' ? 1 : quart) }; });
+    expect([regards[0], regards[40]]).toEqual([{ tete: 1, corps: 1 }, { tete: -1, corps: -1 }]);
+    expect(regards.some(({ tete }, i) => i && tete > regards[i - 1].tete + 1e-9)).toBe(false);
+    expect(regards.findIndex(({ tete }) => tete < 0)).toBeLessThan(regards.findIndex((r) => r.corps < 0));
+  });
+
   it('frappe de l’épaule, qui passe devant son visage, celle du fond cachée par son dos', () => {
     const { allure } = jouer(corps, 0, [...ASSAUTS.epaule.porte], { echelle: 1, objet: 'arme' }), [fond, pres] = brasPoses(corps, allure)!.map(({ epaule }) => epaule), debout = brasPoses(corps, jouer(corps, 0, [[0, 0, 'garde']], { echelle: 1, objet: 'arme' }).allure)!;
     expect(pres[0]).toBeGreaterThan(debout[1].epaule[0] + 8);
