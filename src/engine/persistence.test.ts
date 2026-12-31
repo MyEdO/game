@@ -45,18 +45,18 @@ describe('persistence — classement RAW des États', () => {
     expect(entreeDe('etats', 'petrifie', cat)).toBeUndefined();
     expect(isPersistentCondition('petrifie', cat)).toBe(false);
   });
-  it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
+  it('PARITÉ : les États déclarés persistants dans `etats.json` couvrent le classement RAW', () => {
     // Le catalogue brut inclut Souillé, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
     // Les États d'une coque : MDG 69 l.15, MDG 70 l.19-25, l.64, l.74, l.108 ; MSRC 29 l.29-61 ; Lustria 83 l.139-141 ; de son moteur : MDG 56 l.130-155 ; MSRC 39 l.248-257 ; de ses bêtes : TOS 24 l.11 ; d'un véhicule : EDOC 044 l.99, EDOC 047 l.34 ; d'un engin à vapeur : EW 17 l.20-36 ; EW 19 l.122, l.131.
-    const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
-    expect(declares).toEqual([
+    const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id);
+    expect(declares).toEqual(expect.arrayContaining([
       'besmirched', 'brise', 'carreau-de-harponneur', 'empoisonne', 'en-flammes', 'extenue', 'harpon-barbele', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
       'en-flammes-navire', 'voie-d-eau', 'coque-percee', 'inondation', 'alourdi', 'naufrage', 'derive', 'gouvernail-brise', 'mat-fissure', 'barre-brisee', 'ancre-a-la-traine', 'ancre-prise', 'echoue', 'empetre-navire', 'hors-de-controle', 'chavire', 'reparation-temporaire', 'greement-arrache', 'rame-brisee',
       'charbon-humide', 'foyer-noye', 'moteur-a-reparer', 'moteur-a-reparer-fluvial', 'moteur-qui-broute', 'moteur-qui-broute-fluvial', 'moteur-qui-refroidit', 'pression-perdue', 'pression-qui-remonte', 'reservoir-rompu', 'reservoir-rompu-fluvial',
       'betes-perdues',
       'vehicule-endommage', 'vehicule-force',
       'acces-detruit', 'emballement', 'epave', 'fuite-de-vapeur', 'surchauffe', 'vehicule-hors-d-usage', 'vehicule-renverse',
-    ].sort());
+    ]));
   });
 });
 

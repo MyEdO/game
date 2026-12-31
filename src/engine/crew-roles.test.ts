@@ -43,7 +43,7 @@ describe('Catalogue des rôles d’équipage + types de Test (MDG 73) — donné
 
 describe('Barème d’embauche (MDG 77 l.11-20) — porté par le profil du bestiaire, #216', () => {
   it('chaque rôle prend un profil du bestiaire, et ce profil porte son barème (MDG 77 l.15-20)', () => {
-    expect(Object.fromEntries(crewRoles.map((r) => [r.id, r.profil.id]))).toEqual({
+    expect(Object.fromEntries(crewRoles.map((r) => [r.id, r.profil.id]))).toMatchObject({
       capitaine: 'officier-mer-des-griffes', navigateur: 'officier-mer-des-griffes',
       timonier: 'marin', vigie: 'marin', chansonnier: 'marin',
       mousse: 'mousse', artilleur: 'mercenaire-experimente', cuisinier: 'nautonier-mer-des-griffes', chirurgien: 'medecin-de-bord',

@@ -134,9 +134,9 @@ L'Activité *Entraînement* vous permet de vous entraîner dans une Compétence 
 L'entraînement pour des Compétences de Base et toutes les Caractéristiques coûte PX + 1D10 sous de cuivre, où PX est le coût d'achat en PX de l'Augmentation. Le tutorat pour les Compétences Avancées coûte le double de ce montant. Pour plus d'informations, voir Progrès dans le **Chapitre 3 : Classes et Carrières.**
 
 
-# FAITES-MOI UNE FAVEUR !
+# <span id="page-199-0" data-folio="198"></span>FAITES-MOI UNE FAVEUR !
 
-<span id="page-199-0" data-folio="198"></span>Une Faveur est un fardeau futur que vous acceptez en contrepartie d'une aide immédiate quelconque. Dans le Vieux Monde, briser un serment est considéré comme un affront et entraîne des répercussions sociales conséquentes. Personne ne fait confiance à un parjure, ce qui signifie que votre Niveau est toujours réduit de 1, jusqu'à un minimum de 0, si la rumeur de la perfidie se répand, sans parler des conséquences plus directes et plus sanglantes qui peuvent s'ensuivre. Les gens puissants et dangereux ont tendance à très **très** mal prendre qu'on leur refuse une Faveur qui leur est due (voir **Chapitre 3 : Classes et Carrières** pour plus d'informations sur le Niveau).
+Une Faveur est un fardeau futur que vous acceptez en contrepartie d'une aide immédiate quelconque. Dans le Vieux Monde, briser un serment est considéré comme un affront et entraîne des répercussions sociales conséquentes. Personne ne fait confiance à un parjure, ce qui signifie que votre Niveau est toujours réduit de 1, jusqu'à un minimum de 0, si la rumeur de la perfidie se répand, sans parler des conséquences plus directes et plus sanglantes qui peuvent s'ensuivre. Les gens puissants et dangereux ont tendance à très **très** mal prendre qu'on leur refuse une Faveur qui leur est due (voir **Chapitre 3 : Classes et Carrières** pour plus d'informations sur le Niveau).
 
 Les puissants trouvent souvent qu'il est plus utile d'avoir des individus leur devant des Faveurs que de simplement réclamer de l'argent en échange de leur aide. Qui plus est, cela peut être un investissement : aidez un étudiant aujourd'hui, demandez une Faveur à un brillant avocat des années plus tard. Les Faveurs peuvent être qualifiées « d'atouts », « de services », ou « d'obligations » en fonction des gens, mais au final, c'est du pareil au même.
 

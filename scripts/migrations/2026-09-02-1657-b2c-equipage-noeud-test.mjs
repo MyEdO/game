@@ -41,12 +41,8 @@ const FICHIERS = [
 ].filter(({ chemin }) => fs.existsSync(chemin));
 
 /**
- * CARDINAUX attendus sur l'état AVANT — mesurés sur l'arbre `1e14c9922` (2026-09-02), RECALÉS le
- * 2026-09-04 sur l'arbre courant. Ce script n'est pas qu'un rejeu : `migration-b2c-fidelite.test.ts`
- * s'en sert comme ORACLE, en dé-migrant l'arbre COMMITTÉ pour lui redonner sa pré-image. Ses cardinaux
- * suivent donc l'arbre : la migration B3-2b-a (#1657) y a ajouté 1 coup fluvial (`gouvernail-fluvial`,
- * MSRC 07 l.86) et 6 coups MDG (4 `pont`, 2 `avirons`), et B3-2b-c les 5 rangées du GRÉEMENT
- * (MDG 13 l.711/l.714/l.715/l.717/l.718, « sous peine de tomber »).
+ * CARDINAUX attendus sur l'état AVANT, comptés sur l'arbre du 2026-09-04 : les deux tables de Critiques de coque, avec
+ * les coups qu'y a posés la migration B3-2b (#1657 ; MSRC 07 l.86 ; MDG 13 l.711-718).
  */
 const CARDINAUX = {
   'river-criticals.json': { tables: 5, rangees: 5, crewTest: 4, epreuves: 2, certains: 2, crewTarget: 4, ops: 5, char: 2, skill: 0 },

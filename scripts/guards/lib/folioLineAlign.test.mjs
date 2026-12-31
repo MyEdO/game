@@ -7,12 +7,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  auditAlignment,
-  citedEntries,
-  folioGoverning,
-  folioGoverningWhy,
-  plageALaLigne,
-  parseLineCitation,
+  auditAlignment, citedEntries, folioGoverning, folioGoverningWhy, plageALaLigne, parseLineCitation, recopierLesFolios,
 } from './folioLineAlign.mjs'
 
 test('parseLineCitation reconnaît les formes réelles du dépôt, et refuse le reste', () => {
@@ -187,4 +182,20 @@ test('la citation jugée est la première du livre déclaré, où qu\'elle soit 
   const juger = (cite) => auditAlignment([{ file: 'fixture.json', id: 'r', book: 'livre-de-base', page: 149, cite }], () => 'LDB', lines)
   assert.deepEqual(juger('« La règle » ; AA 07 l.1 ; LDB 12 l.3').violations.map((v) => v.folio), [150])
   assert.deepEqual(juger('AA 07 l.1').ignored.map((i) => i.reason), ['hors-forme'])
+})
+
+test('recopierLesFolios pose la page mesurée sur l\'entrée, sa sous-entrée et son `alsoIn`, et laisse les autres', () => {
+  const chapitre = ['<span data-folio="150"></span>', 'la règle', '<span data-folio="151"></span>', 'sa suite']
+  const lines = (abbr, ch) => (ch === 12 ? chapitre : null)
+  const source = (page, note) => ({ book: 'livre-de-base', page, ...(note ? { note } : {}) })
+  const data = [
+    { id: 'a', source: source(149, 'LDB 12 l.2'), alsoIn: [source(150, 'LDB 12 l.4')], rangs: [{ source: source(150), citation: 'LDB 12 l.4' }] },
+    { id: 'juste', source: source(150, 'LDB 12 l.2') }, { id: 'muette', source: source(9) },
+  ]
+  const juger = () => auditAlignment(citedEntries(data, 'f.json'), () => 'LDB', lines).violations
+  const mesures = juger()
+  assert.equal(mesures.length, 3)
+  assert.equal(recopierLesFolios(data, 'f.json', (e) => mesures.find((v) => v.id === e.id && v.cite === e.cite)?.folio), 3)
+  assert.deepEqual(juger(), [])
+  assert.deepEqual([data[1].source.page, data[2].source.page], [150, 9])
 })

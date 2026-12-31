@@ -292,11 +292,17 @@ test('indexerIssues ÉCARTE les pull requests : la route /issues les sert aussi'
 })
 
 const issueFeinte = (number, reste = {}) => ({ number, state: 'open', closed_at: null, title: 'x', ...reste })
-const servirPages = (pages) => {
+/** Un dépôt feint : la liste rend `pages` l'une après l'autre, un GET de ticket cherche son numéro dans `connus`. */
+const servirPages = (pages, connus = []) => {
   const routes = []
+  let page = 0
   const appel = (args) => {
-    routes.push(args.join(' '))
-    return { ok: true, stdout: JSON.stringify(pages[routes.length - 1] ?? []) }
+    const route = args.join(' ')
+    routes.push(route)
+    const numero = /\/issues\/(\d+)$/.exec(route)?.[1]
+    if (!numero) return { ok: true, stdout: JSON.stringify(pages[page++] ?? []) }
+    const connu = connus.find((e) => String(e.number) === numero)
+    return connu ? { ok: true, stdout: JSON.stringify(connu) } : { ok: false, raison: 'gh: Not Found (HTTP 404)' }
   }
   return { routes, appel }
 }
@@ -308,7 +314,7 @@ test('board ne SPAWNE pas : le seul site de spawn `gh` est celui de la couture (
   assert.equal(/child_process/.test(source), false, 'board.mjs spawne hors de `ticketsGh.mjs`')
 })
 
-test('issuesDeGh lit la LISTE page par page — un seul chemin, jamais un GET par numéro', () => {
+test('issuesDeGh lit la LISTE page par page, puis demande au dépôt chaque numéro qui y manque', () => {
   const { routes, appel } = servirPages([
     Array.from({ length: 100 }, (_, i) => issueFeinte(2000 + i)),
     [{ number: 1727, state: 'closed', closed_at: '2026-09-10T00:00:00Z', title: 'Cliquets' }],
@@ -317,6 +323,7 @@ test('issuesDeGh lit la LISTE page par page — un seul chemin, jamais un GET pa
   assert.deepEqual(routes, [
     `api repos/${DEPOT}/issues?state=all&sort=created&direction=desc&per_page=100&page=1`,
     `api repos/${DEPOT}/issues?state=all&sort=created&direction=desc&per_page=100&page=2`,
+    `api repos/${DEPOT}/issues/4242`,
   ])
   assert.equal(vu.issues.get(1727).state, 'CLOSED')
   assert.equal(vu.issues.get(2000).state, 'OPEN')
@@ -337,28 +344,31 @@ test('issuesDeGh s’arrête dès que TOUS les numéros demandés sont vus — l
   assert.equal(vu.issues.get(1750).state, 'OPEN')
 })
 
-test('issuesDeGh : l’arrêt est la COMPLÉTUDE, jamais un SEUIL — une issue TRANSFÉRÉE a un numéro NEUF', () => {
-  // #1999 vient d'un autre dépôt : date de création ANCIENNE (donc page 3 en tri `created desc`),
-  // numéro NEUF. Un arrêt « la page est passée sous le plus petit numéro demandé » la manquerait.
+test('issuesDeGh : un ticket TRANSFÉRÉ, créé il y a longtemps à numéro NEUF, se lit par son numéro', () => {
   const { routes, appel } = servirPages([
     Array.from({ length: 100 }, (_, i) => issueFeinte(1900 - i)),
     Array.from({ length: 100 }, (_, i) => issueFeinte(1800 - i)),
     [issueFeinte(1999), issueFeinte(1600)],
-  ])
+  ], [issueFeinte(1999)])
   const vu = issuesDeGh([1850, 1999], appel)
-  assert.equal(routes.length, 3, 'un arrêt par SEUIL se serait arrêté à la page 2')
+  assert.equal(routes.at(-1), `api repos/${DEPOT}/issues/1999`)
+  assert.equal(routes.length, 3, 'deux pages de liste, puis le seul numéro manquant')
   assert.deepEqual(vu.anomalies, [])
   assert.equal(vu.issues.get(1999).number, 1999)
 })
 
-test('issuesDeGh : un numéro INTROUVABLE fait lire la liste entière, et le PLAFOND refuse', () => {
-  let pages = 0
-  const appel = () => {
-    pages += 1
-    return { ok: true, stdout: JSON.stringify(Array.from({ length: 100 }, (_, i) => issueFeinte(pages * 1000 + i))) }
-  }
-  assert.throws(() => issuesDeGh([1], appel), /plus de 50 pages/)
-  assert.equal(pages, 50)
+test('issuesDeGh : la liste ne se lit pas plus loin que le compte des numéros manquants, si longue soit-elle', () => {
+  const longue = Array.from({ length: 200 }, (_, p) => Array.from({ length: 100 }, (_, i) => issueFeinte(20_000 - p * 100 - i)))
+  const { routes, appel } = servirPages(longue, [issueFeinte(7)])
+  const vu = issuesDeGh([1, 7, 20_000], appel)
+  assert.equal(routes.filter((r) => /page=\d+$/.test(r)).length, 3, 'deux manquants : trois pages')
+  assert.equal(vu.issues.get(7).number, 7)
+  assert.deepEqual(vu.anomalies.map((a) => a.cle), ['#1'])
+})
+
+test('issuesDeGh JETTE sur le refus du GET d’un numéro, sauf quand le dépôt ne le connaît pas', () => {
+  const appel = (args) => /page=/.test(args[1]) ? { ok: true, stdout: '[]' } : { ok: false, raison: 'HTTP 403 quelque chose' }
+  assert.throws(() => issuesDeGh([1727], appel), { message: `lecture des tickets de ${DEPOT} refusée : HTTP 403 quelque chose` })
 })
 
 test('issuesDeGh JETTE sur un refus REST : jamais une carte partielle', () => {

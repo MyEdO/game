@@ -34,6 +34,7 @@ registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennen
 | re-découper un livre déjà servi | `node scripts/raw/recouper-source.mjs <id> [--dry]` | § 2 |
 | poser les folios d'un livre sans ancre | `node scripts/raw/folio-bootstrap.mjs <clé> --apply` | § 7, étape 5 |
 | retrouver et remonter les ancres de page mal posées | `node scripts/raw/sonde-ancres.mjs <clé> [--apply]` | § 7, étape 5 |
+| recopier la page des entrées dont l'ancre a bougé | `node scripts/data/audit-folios.mjs [--apply]` | § 7, étape 5 |
 | retirer les onglets et folios mêlés au texte | `node scripts/raw/reparer-mobilier.mjs <id> [--apply]` | § 0 |
 | remettre les titres à leur place | `node scripts/raw/sonde-titres.mjs <id>`, puis `node scripts/raw/reparer-titres.mjs <id> [--apply]` | § 2 |
 | rendre les tirets longs perdus | `node scripts/raw/sonde-titres.mjs <clé> --formes T --json <t.json>`, puis `node scripts/raw/reparer-titres.mjs <clé> --sites <t.json> --apply` ; sonde à relancer après chaque passage | § 2 |
@@ -987,6 +988,8 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
    - `node scripts/raw/sonde-ancres.mjs <clé>` confronte chaque ligne à l'ancre qui la précède : une ancre posée après
      l'ouverture de sa page (`ancre-tardive`) remonte par `--apply` ; un encadré qui s'écarte de sa page
      (`hors-page`) se relit au PDF, et peut être voulu.
+   - Une ancre déplacée change la page de ce qu'elle gouverne : `node scripts/data/audit-folios.mjs --apply` recopie dans
+     `src/data` le folio de chaque ligne citée.
    Le banc des têtes de page réelles, étiquetées au PDF, est `scripts/raw/lib/fixtures/tetes-de-page.json`.
 6. `npm run gates && git commit` — tout dans le même commit.
 

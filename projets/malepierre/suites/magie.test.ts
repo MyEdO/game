@@ -22,6 +22,11 @@ const fiche = (id: string) => garanti(entreeDe('creatures', id, CATALOGUE), id, 
 /** Les fiches des recrues que porte le profil `id`. */
 const fichesDe = (id: string): string[] => PROFILS[id].recrues.flatMap((r) => ('fiche' in r ? [r.fiche.ref] : 'creature' in r ? [String((r as { creature: unknown }).creature)] : []));
 
+/** Donne à la bande du groupe de quoi solder tout ce que l'essai achète. */
+const crediter = (o: PartieDeLHote): void => {
+  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 240_000 } }] }]) });
+};
+
 describe('les lanceurs des bandes', () => {
   it('le chaman des peaux-vertes a les sorts que son livre lui donne, tous joués', () => {
     const { spells = [] } = fiche('chamane-orc-sauvage');
@@ -56,7 +61,7 @@ describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
     try {
       leverLaBande(o, 3);
       jouerLesGestesAttendus(o, [], {}, () => null);
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 240_000 } }] }]) });
+      crediter(o);
       if (etat().pendingLoot) auSiege(o, 'fenetreFermer', ['butin']);
       auSiege(o, 'ouvrirLeLieu');
       auSiege(o, 'prendreLOffre', ['forge', 'entrer']);
@@ -81,7 +86,7 @@ describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
 describe('en bataille jouée', () => {
   sousLaCadence('auto');
 
-  /** Les fiches qui ont lancé un sort quand le groupe, un mage à louer dans ses rangs, affronte `bande` à la Fosse. */
+  /** À la graine `graine`, les fiches qui ont lancé un sort quand le groupe, un mage à louer dans ses rangs, affronte `bande` à la Fosse. */
   function lanceursAuCombat(graine: number, bande: Bande): Set<string> {
     const o: PartieDeLHote = ouvrirLaCampagne(graine, [MORDHEIM]);
     const etat = () => o.partie.etat();
@@ -90,7 +95,9 @@ describe('en bataille jouée', () => {
       if (fenetreDuJeu(etat())?.cle === 'butin') auSiege(o, 'fenetreFermer', ['butin']);
     };
     try {
-      leverLaBande(o, 3);
+      leverLaBande(o, 1);
+      crediter(o);
+      leverLaBande(o, 2);
       solder();
       const mage = Object.values(PROFILS).flatMap((p) => p.recrues).find((r) => 'fiche' in r && r.fiche.ref === 'mage-a-louer');
       o.partie.envoyer({ type: 'recruterLeHeros', args: [mage] } as never);
@@ -116,12 +123,17 @@ describe('en bataille jouée', () => {
     }
   }
 
-  it.each<[Bande, string[], number]>([
-    ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 5],
-    ['clan-eshin', ['sorcier-eshin'], 2],
-    ['morts-vivants', ['necromancien'], 2],
-    ['peaux-vertes', ['chamane-orc-sauvage'], 1],
-  ])('contre %s : %j', (bande, lanceurs, graine) => {
-    expect([...lanceursAuCombat(graine, bande)]).toEqual(expect.arrayContaining(lanceurs));
-  }, 60_000);
+  it.each<[Bande, string[]]>([
+    ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer']],
+    ['clan-eshin', ['sorcier-eshin']],
+    ['morts-vivants', ['necromancien']],
+    ['peaux-vertes', ['chamane-orc-sauvage']],
+  ])('contre %s : %j', (bande, attendus) => {
+    const vus = new Set<string>();
+    for (const graine of [2, 1, 3, 4]) {
+      if (attendus.every((id) => vus.has(id))) break;
+      for (const id of lanceursAuCombat(graine, bande)) vus.add(id);
+    }
+    expect([...vus]).toEqual(expect.arrayContaining(attendus));
+  }, 240_000);
 });

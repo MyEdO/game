@@ -1,5 +1,5 @@
 /**
- * INVENTAIRE DE LA DETTE QUE LA DONNÉE RÉVÈLE (#2995) : les cases de référence en forme non cible ou sans slot
+ * INVENTAIRE DE LA DETTE QUE LA DONNÉE RÉVÈLE : les cases de référence en forme non cible ou sans slot
  * (une ligne par case), les formes de valeur historiques ou divergentes, les orphelines, les homonymes, les divergences
  * d'enveloppe hors `source` absente (celle-ci est refusée au parse, `exigeSource`) et les clés déclarées jamais portées,
  * mesurés sur `src/data` et les paquets du commun (`scanDuCorpus` à son corpus par défaut, `paquetsDuCommun`,

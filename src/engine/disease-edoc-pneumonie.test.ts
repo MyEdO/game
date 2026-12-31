@@ -283,11 +283,11 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
 
 describe('MUE vers une maladie dont le porteur est immunisé (LDB 20 l.123)', () => {
   it('le rhume part sans se dire changé en pneumonie', () => {
-    const immunisant = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, 'maladies.json': cat['maladies.json'].map((m) => (m.id === 'pneumonie' ? { ...m, apresGuerison: 'immunite' as const } : m)) });
-    const c = hero({ maladiesSurvecues: ['pneumonie'], diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, immunisant)!] });
+    const immunisant = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX, 'maladies.json': cat['maladies.json'].map((m) => (m.id === pneumonie ? { ...m, apresGuerison: 'immunite' as const } : m)) });
+    const c = hero({ maladiesSurvecues: ['pneumonie-de-test'], diseases: [contractDisease('rhume-de-test', { incubation: 'instant', duration: enJours(40) }, immunisant)!] });
     const log = tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([]), immunisant), ignore, undefined, immunisant);
     expect(c.diseases).toEqual([]);
-    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'rhume-commun', issue: 'guerie', valeur: -1 }]);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'rhume-de-test', issue: 'guerie', valeur: -1 }]);
   });
 });
 

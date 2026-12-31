@@ -1,47 +1,40 @@
 /**
  * Gratuite TERMINALE (#4011) : la porte par fichier (`validateDataset`, save du Compendium et contrat CI)
  * refuse un Flow d'effet déclenché où quelque chose suit une `grantFreeAttack` (`refuserLaGratuiteNonTerminale`,
- * `grammaire/mecanique/fabrique.ts`). Les deux Flows livrés passent.
+ * `grammaire/mecanique/fabrique.ts`). Le corpus livré est jugé par `schema-contract.test.ts`.
  */
 import { describe, it, expect } from 'vitest';
 import { validateDataset } from '../validate';
-import talentsJson from '../../talents.json?raw';
+import { SOURCE_DE_TEST } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-type Talent = { id: string; effects?: { flow: unknown }[] };
-const copie = (): Talent[] => JSON.parse(talentsJson) as Talent[];
 const gratuite = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
 const autreOp = { op: 'sbBonus', amount: 1 };
 const feuille = (ops: unknown[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
 
-/** `talents.json` dont le Flow d'Assaut féroce est remplacé par `flow`. */
-function avecLeFlow(flow: unknown): Talent[] {
-  const doc = copie();
-  const assaut = doc.find((t) => t.id === 'assaut-feroce');
-  if (!assaut?.effects) throw new Error('assaut-feroce sans effects');
-  assaut.effects[0].flow = flow;
-  return doc;
-}
+/** Un `talents.json` d'un seul Talent, dont l'effet `onHit` joue `flow`. */
+const talentAuFlow = (flow: unknown) => [{ id: 'talent-de-test', type: 'talents', label: 'Talent de test', max: null, test: null, source: SOURCE_DE_TEST, rendu: null, effects: [{ trigger: 'onHit', on: 'soi', flow }] }];
+const refusDe = (flow: unknown): string | null => validateDataset('talents.json', talentAuFlow(flow), catalogueDuProcessus());
 
 describe('une attaque gratuite est le dernier geste de son Flow (#4011)', () => {
-  it('les Flows livrés (assaut-feroce onHit, frappe-reactive onCharged) passent', () => {
-    expect(validateDataset('talents.json', copie(), catalogueDuProcessus())).toBeNull();
+  it('feuille [gratuite] : admise', () => {
+    expect(refusDe(feuille([gratuite]))).toBeNull();
   });
 
   it('feuille [gratuite, op] : refusée, à l’op', () => {
-    const dit = validateDataset('talents.json', avecLeFlow(feuille([gratuite, autreOp])), catalogueDuProcessus());
+    const dit = refusDe(feuille([gratuite, autreOp]));
     expect(dit).toContain('attaque gratuite suivie d’une opération');
   });
 
   it('séquence [gratuite, nœud] : refusée, même si la gratuite est au bout d’une branche', () => {
     const branche = { kind: 'si', condition: { kind: 'always' }, alors: feuille([gratuite]) };
     for (const tete of [feuille([gratuite]), branche]) {
-      const dit = validateDataset('talents.json', avecLeFlow({ kind: 'sequence', etapes: [tete, feuille([autreOp])] }), catalogueDuProcessus());
+      const dit = refusDe({ kind: 'sequence', etapes: [tete, feuille([autreOp])] });
       expect(dit).toContain('attaque gratuite suivie d’une étape');
     }
   });
 
   it('séquence [nœud, gratuite] : admise', () => {
-    expect(validateDataset('talents.json', avecLeFlow({ kind: 'sequence', etapes: [feuille([autreOp]), feuille([gratuite])] }), catalogueDuProcessus())).toBeNull();
+    expect(refusDe({ kind: 'sequence', etapes: [feuille([autreOp]), feuille([gratuite])] })).toBeNull();
   });
 });

@@ -518,37 +518,41 @@ export function gh(args) {
   return vu.stdout
 }
 
+/** Un numéro que GitHub ne connaît pas (404) ou plus (410). */
+const NUMERO_ABSENT = /\(HTTP 4(?:04|10)\)/
+
 /**
- * L'état des tickets demandés, lu par la LISTE REST du dépôt : `repos/<dépôt>/issues?state=all`,
- * page par page (`pagesRest` — JAMAIS `--paginate`, refusé aux sessions dès la 2ᵉ page).
- * UN SEUL CHEMIN, quel que soit le nombre de numéros : `--liste` en demande 84 sur cet arbre
- * (mesuré 2026-09-19), soit 84 spawns de `gh` à ~0,43 s par lecture ticket-à-ticket, contre 19 pages
- * à ~0,74 s pour la liste entière (1827 entrées, 14 s). Un embranchement « si peu de numéros alors un
- * GET par numéro » ferait deux lectures à tenir d'accord, pour un gain qui n'existe qu'en dessous de
- * ~30 numéros.
- * Un refus REST est JETÉ, jamais rendu en carte partielle : un ticket manquant vaut « Ouvert » pour
- * `statutDe`, et le board mentirait sans rien dire.
- * L'ORDRE est DEMANDÉ (`sort=created&direction=desc`), jamais supposé : l'arrêt anticipé
- * (`assezLu`) repose sur cet ordre demandé, pas sur une propriété des numéros — la route par défaut
- * trie déjà par création, mais rien ne le garantit, et un numéro n'est pas une date.
- * Et l'arrêt se fait sur la COMPLÉTUDE — tous les numéros demandés ont été VUS —, jamais sur un
- * SEUIL (« la page est passée sous le plus petit numéro demandé ») : une issue TRANSFÉRÉE d'un autre
- * dépôt porte une date de création ancienne et un numéro neuf, et le critère par seuil la manquerait.
- * Un numéro demandé qui n'existe pas fait lire la liste ENTIÈRE, plafond compris : c'est le cas
- * exhaustif d'avant, et il rend son anomalie « introuvable ».
+ * L'état des tickets demandés : la LISTE REST du dépôt (`repos/<dépôt>/issues?state=all`), page par page (`pagesRest`,
+ * jamais `--paginate`, refusé aux sessions dès la 2ᵉ page), puis un GET par numéro qui y manque encore.
+ * La liste s'arrête quand les numéros manquants sont moins nombreux que les pages lues : les lire un à un coûte alors
+ * moins que de poursuivre. Un vieux ticket, un ticket TRANSFÉRÉ (créé il y a longtemps, à numéro neuf) ou un numéro
+ * inexistant ne fait donc plus lire toute la liste, qui a dépassé 5 000 entrées le 2026-12-31. Le critère est le
+ * nombre de MANQUANTS, jamais un seuil sur les numéros déjà passés.
+ * Un refus REST est JETÉ, jamais rendu en carte partielle : un ticket manquant vaut « Ouvert » pour `statutDe`, et le
+ * board mentirait sans rien dire. Seul un numéro ABSENT du dépôt (`NUMERO_ABSENT`) rend son anomalie « introuvable ».
+ * L'ORDRE est DEMANDÉ (`sort=created&direction=desc`), jamais supposé.
  * @param {number[]} numeros
  * @param {(args: string[]) => {ok:boolean, stdout?:string, raison?:string}} [appel]
  */
 export function issuesDeGh(numeros, appel = appelGhRunner({ cwd: process.cwd() })) {
   const demandes = [...new Set(numeros.map(Number).filter(Number.isFinite))]
+  const refuser = (raison) => { throw new Error(`lecture des tickets de ${DEPOT} refusée : ${raison}`) }
+  const manquants = (entrees) => {
+    const vus = new Set(entrees.map((e) => Number(e?.number)))
+    return demandes.filter((n) => !vus.has(n))
+  }
+  let pages = 0
   const vue = pagesRest(`repos/${DEPOT}/issues?state=all&sort=created&direction=desc`, appel, {
-    assezLu: (entrees) => {
-      const vus = new Set(entrees.map((e) => Number(e?.number)))
-      return demandes.every((n) => vus.has(n))
-    },
+    assezLu: (entrees) => manquants(entrees).length < ++pages,
   })
-  if (!vue.ok) throw new Error(`lecture des tickets de ${DEPOT} refusée : ${vue.raison}`)
-  return indexerIssues(vue.entrees, numeros)
+  if (!vue.ok) refuser(vue.raison)
+  const entrees = [...vue.entrees]
+  for (const numero of manquants(vue.entrees)) {
+    const lu = appel(['api', `repos/${DEPOT}/issues/${numero}`])
+    if (lu.ok) entrees.push(JSON.parse(lu.stdout))
+    else if (!NUMERO_ABSENT.test(lu.raison ?? '')) refuser(lu.raison)
+  }
+  return indexerIssues(entrees, numeros)
 }
 
 /** Les GESTES au dépôt de la mesure — ses questions et `fetchOrigin` —, ceux de l'hôte (`gitPorte.mjs`) : injectables (mesure). */
@@ -565,8 +569,8 @@ export const GESTES_DU_BOARD = Object.freeze({ arbrePrincipal, fetchOrigin, bran
  * de poser, ou, sous `sansFetch`, celles qui étaient déjà là.
  *
  * `portee` (liste de tickets, `scripts/ops/suivi.mjs`) ne change RIEN côté git ; côté issues, la
- * lecture porte sur `portee` SEULE, et une portée vide ne lit rien. Son coût suit l'âge du plus
- * vieux ticket de la portée (`issuesDeGh`). Les lignes sont celles de `construireLignes` sous
+ * lecture porte sur `portee` SEULE, et une portée vide ne lit rien. Son coût suit l'âge des
+ * tickets de la portée, dans la limite de leur nombre (`issuesDeGh`). Les lignes sont celles de `construireLignes` sous
  * `portee`. `commandeSansFetch` est la commande que cite le refus « origin non consultable ».
  * `vivants` : les branches de chantier à ticket, dans la portée ou non, qui sont VIVANTES (`estVivante`) ;
  * les autres restent des lignes du board.
