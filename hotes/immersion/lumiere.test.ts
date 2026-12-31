@@ -7,3 +7,7 @@ it("lit l'ombre du soleil en tente, sans tirage au hasard", () => {
   expect(soleil).toContain('shadow/=144.;');
   expect(soleil).not.toContain('= interleavedGradientNoise(');
 });
+
+it('écarte chaque face de sa propre ombre vers la lampe, au soleil et au feu', () => {
+  for (const lampe of ['directional', 'point']) expect(ShaderChunk.shadowmap_vertex).toMatch(new RegExp(`-sign\\(dot\\(shadowWorldNormal,[^;]*${lampe}LightShadows\\[ i \\]\\.shadowNormalBias`));
+});

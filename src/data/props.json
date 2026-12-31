@@ -2833,14 +2833,14 @@
           "center": {
             "xM": 0,
             "yM": 0.15,
-            "hM": 0.11
+            "hM": 0.17
           },
           "size": {
             "xM": 0.8,
             "yM": 1.5,
-            "hM": 0.22
+            "hM": 0.34
           },
-          "material": "terre-battue"
+          "material": "terreau"
         },
         {
           "kind": "box",
@@ -18422,6 +18422,84 @@
     "vegetal": true
   },
   {
+    "id": "buis-en-pot",
+    "type": "props",
+    "label": "Buis taillé en pot",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.21
+          },
+          "axis": "h",
+          "radiusM": 0.27,
+          "longueurM": 0.42,
+          "sides": 16,
+          "material": "terre-cuite"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.85
+          },
+          "axis": "h",
+          "radiusM": 0.028,
+          "longueurM": 0.96,
+          "sides": 16,
+          "material": "ecorce"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.72
+          },
+          "axis": "h",
+          "radiusM": 0.3,
+          "longueurM": 0.56,
+          "sides": 16,
+          "material": "feuillage"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.17
+          },
+          "axis": "h",
+          "radiusM": 0.23,
+          "longueurM": 0.44,
+          "sides": 16,
+          "material": "feuillage"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.54
+          },
+          "axis": "h",
+          "radiusM": 0.165,
+          "longueurM": 0.31,
+          "sides": 16,
+          "material": "feuillage"
+        }
+      ]
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><ellipse cx=\"0\" cy=\"0\" rx=\"12\" ry=\"6\" fill=\"#15131a\" opacity=\".32\"/><path d=\"M-1.2,-10V-48H1.2V-10Z\" fill=\"#3a2a1e\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6,2L-8.6,-11.5H8.6L6,2Q0,4.6 -6,2Z\" fill=\"#8a4f32\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-9.4,-11.2V-14.2H9.4V-11.2Z\" fill=\"#9c5c3b\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M9.7,-24.0L7.8,-19.0L4.5,-15.7L0.0,-14.3L-4.5,-15.6L-8.4,-19.1L-9.3,-24.0L-8.6,-28.5L-4.7,-32.6L-0.0,-33.3L4.6,-32.6L7.7,-28.9Z\" fill=\"#2b3726\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M7.0,-39.0L6.0,-35.4L3.7,-32.6L0.0,-31.9L-3.5,-32.5L-6.1,-35.2L-6.9,-39.0L-6.2,-42.6L-3.7,-45.6L-0.0,-46.1L3.7,-45.2L6.1,-42.5Z\" fill=\"#2f3c29\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M4.9,-51.0L4.2,-48.4L2.5,-46.6L0.0,-46.0L-2.7,-46.5L-4.4,-48.4L-5.1,-51.0L-4.7,-53.5L-2.7,-55.6L-0.0,-55.9L2.5,-55.6L4.2,-53.6Z\" fill=\"#35422b\" stroke=\"#15131a\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6,-27l3,-2.4M1,-29l3.4,-1M-4,-41l2.6,-2M1.6,-52.6l2,-1\" fill=\"none\" stroke=\"#56643f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></svg>",
+    "vegetal": true
+  },
+  {
     "id": "massif-de-fleurs",
     "type": "props",
     "label": "Massif de fleurs",
@@ -18918,6 +18996,52 @@
       ]
     },
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-16,5h.1M-20,1h.1M-12,8h.1M-22,6h.1M-9,3h.1\" fill=\"none\" stroke=\"#d2b866\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M-1,-6L-2,-.6M3.6,-5.6L4.6,0\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-1,-6L-2,-.6M3.6,-5.6L4.6,0\" fill=\"none\" stroke=\"#d2b866\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-2,-.6l-3,.8M-2,-.6l-.6,1.8M4.6,0l-3,.8M4.6,0l-.6,1.8\" fill=\"none\" stroke=\"#d2b866\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M8,-12Q11,-22 16,-21Q15,-17 17,-15Q13,-13 12,-8Z\" fill=\"#5e3626\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-8,-11Q-10,-18 -3,-19Q5,-20 9,-14Q13,-10 9,-6.4Q3,-3.4 -3,-4.4Q-7,-5.6 -8,-11Z\" fill=\"#96593c\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-6,-7.6Q0,-5 6,-6.4Q10.6,-8 10.4,-11.6Q12,-9.6 9,-6.8Q3,-3.8 -3,-4.8Q-5.4,-5.6 -6,-7.6Z\" fill=\"#5e3626\"/><path d=\"M-1,-15Q5,-16 8,-11.6Q3,-8.4 -1.6,-10.6Z\" fill=\"#5e3626\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-7.6,-12Q-9.6,-17 -8.6,-20\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"5.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-7.6,-12Q-9.6,-17 -8.6,-20\" fill=\"none\" stroke=\"#96593c\" stroke-width=\"3.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"-8.8\" cy=\"-21\" r=\"2.9\" fill=\"#96593c\" stroke=\"#15131a\" stroke-width=\".9\"/><path d=\"M-10.6,-23.4q.6,-3 2,-.6q.8,-3 2.2,-.2q1.2,-2 1.4,1Z\" fill=\"#a8321f\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-11.4,-21.6L-15,-20.2L-11.4,-19.4Z\" fill=\"#d2b866\" stroke=\"#15131a\" stroke-width=\"0.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-10.6,-18.6q.4,3 1.8,.4Z\" fill=\"#a8321f\"/><path d=\"M-9.6,-21.6v.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+    "id": "cage-a-poules",
+    "type": "props",
+    "label": "Cage à poules",
+    "solid": true,
+    "cover": "moyenne",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
+    },
+    "maison": "Couverture moyenne retenue pour les brins espacés de la cage, par analogie avec la barrière en bois (LDB 14 l.81)",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.295
+          },
+          "size": {
+            "xM": 1.04,
+            "yM": 0.66,
+            "hM": 0.59
+          },
+          "material": "osier"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.63
+          },
+          "size": {
+            "xM": 0.74,
+            "yM": 0.06,
+            "hM": 0.1
+          },
+          "material": "osier"
+        }
+      ]
+    }
   },
   {
     "id": "meule-de-foin",
@@ -58941,6 +59065,141 @@
             "xM": 0.82,
             "yM": 0.8,
             "hM": 1.25
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.05,
+            "hM": 0.06
+          },
+          "material": "braises",
+          "emet": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "stand-aux-tentures",
+    "type": "props",
+    "label": "Stand sous tentures",
+    "light": {
+      "radiusM": 10,
+      "tone": {
+        "id": "chandelle"
+      }
+    },
+    "maison": "rayon maison : la lanterne du stand brûle une bougie — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -1.16,
+            "hM": 1.22
+          },
+          "size": {
+            "xM": 3.06,
+            "yM": 0.2,
+            "hM": 2.44
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -1.45,
+            "yM": 0,
+            "hM": 1.2
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 2.5,
+            "hM": 2.4
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 1.45,
+            "yM": 0,
+            "hM": 1.2
+          },
+          "size": {
+            "xM": 0.2,
+            "yM": 2.5,
+            "hM": 2.4
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.79,
+            "yM": 1.24,
+            "hM": 1.14
+          },
+          "size": {
+            "xM": 1.18,
+            "yM": 0.24,
+            "hM": 2.28
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 1.1,
+            "yM": 1.22,
+            "hM": 1.14
+          },
+          "size": {
+            "xM": 0.7,
+            "yM": 0.24,
+            "hM": 2.28
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.06,
+            "hM": 2.44
+          },
+          "size": {
+            "xM": 3.2,
+            "yM": 2.72,
+            "hM": 0.3
+          },
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.6,
+            "yM": -0.82,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 1.44,
+            "yM": 0.4,
+            "hM": 1.2
+          },
+          "material": "bois-grise"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.7,
+            "yM": 0.3,
+            "hM": 1.81
           },
           "size": {
             "xM": 0.05,

@@ -24,6 +24,9 @@ describe('metierDuNom', () => {
   it('lit le métier que dit le nom, au masculin comme au féminin, et un logis sinon', () => {
     expect(['Atelier de la vitrière', 'Forgeron Holz', 'Maison du fond de la cour', 'Logis d’un élégant', undefined].map((n) => metierDuNom(n))).toEqual(['vitrier', 'forgeron', 'logis', 'logis', 'logis']);
   });
+  it('lit les maisons publiques, avant le mot que leur nom porte en plus', () => {
+    expect(['Musée d’armes', 'Bains publics', 'Tribunal des tanneurs', 'Chenil du guet', 'Hospice des bateliers', 'Vieux Grenier à Grains'].map((n) => metierDuNom(n))).toEqual(['musee', 'bains', 'tribunal', 'chenil', 'dispensaire', 'grenier']);
+  });
   it('ne nomme que des décors du catalogue', () => {
     const connus = new Set(cat['props.json'].map(({ id }) => id as string));
     expect(Object.values(METIERS).flatMap(({ devant, dedans }) => [...devant, ...dedans ?? []]).filter((id) => !connus.has(id))).toEqual([]);

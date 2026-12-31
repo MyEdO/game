@@ -1,8 +1,10 @@
-/** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : contreforts, colonnes, arcatures, grandes arcades,
+/** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : chaînes d'angle, soubassements, contreforts, colonnes, arcatures, grandes arcades,
  *  frontons, échauguettes et comète de Sigmar (temple de Wallen, Bâtiments du Reikland 09 l.13-15). MyEdO/game#7264 */
 import { corpsDEchauguette } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import { FENTE, patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { hash32, seedStream } from '../../../lib/hash';
 import { poserUnPan } from './guerite';
+import { poserUnePierre } from './moellons';
 import { maconnerieNaine } from './pierreNaine';
 
 const { PI, sin, cos, max, min, round } = Math, DEUX = [-1, 1] as const;
@@ -11,7 +13,12 @@ const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122;
 export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: number }
 /** Un ouvrage, la teinte de sa pierre, celle du toit de la maison et celle de son enduit. */
 export interface OuvrageDePierre extends PlaceAuMur { pierre: number; toit: number; enduit: number }
+/** Les champs des écus, sous leur pièce d'or. */
+const CHAMPS_D_ECU = [0x2f4a72, 0x7a2a26, 0x35543c, 0x2b2a2e, 0x5a3560] as const;
 type Coin = readonly [number, number];
+/** Une assise de pierre de taille : sa hauteur, la moitié de son joint, sa saillie sur le mur, son arête rabattue (m) ; la part de la largeur que
+ *  gardent les pierres courtes d'une chaîne, et la longueur d'une pierre de soubassement (m). */
+const ASSISE = { hauteurM: 0.34, joint: 0.009, saillieM: 0.055, chanfreinM: 0.018, courte: 0.6, pierreM: 0.78 } as const;
 
 export function tailleDePierre(atelier: AtelierDeBati) {
   const { box, cyl, face, rod, sculpture } = atelier;
@@ -94,10 +101,16 @@ export function tailleDePierre(atelier: AtelierDeBati) {
     });
   }
 
+  /** Une pierre de taille de `g` à `d` et de `bas` à `haut`, en saillie sur le nu `z`. */
+  function pierreDeTaille(g: number, d: number, bas: number, haut: number, z: number, teinte: number, de: () => number) {
+    const { joint, saillieM, chanfreinM: c } = ASSISE, coins = (r: number, q: number): PointDeBati[] => [[g + r, bas + r, q], [d - r, bas + r, q], [d - r, haut - r, q], [g + r, haut - r, q]];
+    poserUnePierre(atelier, coins(joint, z), coins(joint + c, z + saillieM), patine(teinte, 0.86 + 0.24 * de()), [de(), de()]);
+  }
+
   /** Un contrefort à deux ressauts, sous son pignon. */
   function contrefort({ x, y, z, w, h, pierre }: OuvrageDePierre) {
     const bas = y - h / 2, d = 1.1 * w, e = 0.6 * d, sombre = patine(pierre, 0.8), ressaut = bas + 0.58 * h, tete = bas + h - 0.75 * w;
-    box(x, bas + 0.25, z + d / 2 + 0.045, w + 0.18, 0.5, d + 0.09, 'fieldstone', sombre);
+    box(x, bas + 0.25, z + d / 2 + 0.045, w + 0.18, 0.5, d + 0.09, 'ashlar', patine(pierre, 0.92));
     box(x, (bas + ressaut) / 2, z + d / 2, w, ressaut - bas, d, 'ashlar', pierre);
     const monte = 0.9 * (d - e);
     face('ashlar', sombre, [[x - w / 2, ressaut, z + d], [x + w / 2, ressaut, z + d], [x + w / 2, ressaut + monte, z + e], [x - w / 2, ressaut + monte, z + e]], w / 3, monte / 3);
@@ -112,6 +125,32 @@ export function tailleDePierre(atelier: AtelierDeBati) {
   return {
     comete, medaillon,
     contrefort,
+    /** Une chaîne d'angle : ses pierres longues et courtes, en besace d'un côté à l'autre du coin où elle touche. */
+    chaine({ x, y, z, w, h, pierre }: OuvrageDePierre) {
+      const s = x < 0 ? -1 : 1, coin = x + s * (w / 2 + (s > 0 ? ASSISE.saillieM : 0)), bas = y - h / 2, n = max(1, round(h / ASSISE.hauteurM)), de = seedStream(hash32('chaine', round(100 * h), round(100 * w)));
+      sculpture(() => {
+        for (let i = 0; i < n; i++) {
+          const fin = x + (s * w) / 2 - s * w * (i % 2 === (s > 0 ? 0 : 1) ? 1 : ASSISE.courte);
+          pierreDeTaille(min(coin, fin), max(coin, fin), bas + (i * h) / n, bas + ((i + 1) * h) / n, z, pierre, de);
+        }
+      });
+    },
+    /** Un soubassement : ses assises à joints rompus, sous un glacis. */
+    soubassement({ x, y, z, w, h, pierre }: OuvrageDePierre) {
+      const g = x - w / 2, d = x + w / 2, bas = y - h / 2, glacis = min(0.09, h / 4), haut = bas + h - glacis, n = max(1, round((haut - bas) / ASSISE.hauteurM)), e = z + ASSISE.saillieM + 0.03, de = seedStream(hash32('soubassement', round(100 * w), round(100 * x)));
+      sculpture(() => {
+        for (let i = 0; i < n; i++) {
+          const nombre = max(1, round(w / ASSISE.pierreM)), joints = Array.from({ length: nombre }, (_, k) => g + (w * (k + (i % 2 ? 0.5 : 0) + (k || i % 2 ? 0.2 * (de() - 0.5) : 0))) / nombre), bords = [...(i % 2 ? [g] : []), ...joints, d];
+          for (let k = 1; k < bords.length; k++) pierreDeTaille(bords[k - 1], bords[k], bas + ((haut - bas) * i) / n, bas + ((haut - bas) * (i + 1)) / n, z, pierre, de);
+        }
+        face('ashlar', patine(pierre, 0.94), [[g, haut, e], [d, haut, e], [d, haut + 0.03, e], [g, haut + 0.03, e]], w / 3, 0.02);
+        face('ashlar', patine(pierre, 1.06), [[g, haut + 0.03, e], [d, haut + 0.03, e], [d, haut + glacis, z], [g, haut + glacis, z]], w / 3, 0.04);
+        for (const [u, sens] of [[g, 1], [d, -1]] as const) {
+          const joue: PointDeBati[] = [[u, haut, z], [u, haut, e], [u, haut + 0.03, e], [u, haut + glacis, z]];
+          face('ashlar', patine(pierre, 0.85), sens > 0 ? joue : joue.reverse());
+        }
+      });
+    },
     /** Un contrefort que son pinacle monte au-dessus de l'égout. */
     pinacle(o: OuvrageDePierre) {
       const { x, y, z, w, h, pierre } = o, corps = 0.66 * h, bas = y - h / 2;
@@ -211,6 +250,31 @@ export function tailleDePierre(atelier: AtelierDeBati) {
       const [bas, haut] = [y - h / 2, y + h / 2 - 0.46], naissance = min(bas + 2.15, haut - 0.45 * h), d = min(0.52 * w, 0.92 * (haut - naissance));
       maconnerieNaine(atelier).pignon(x, z, w, [bas, haut], naissance, o.pierre, graine);
       medaillon({ ...o, y: (naissance + haut) / 2 - 0.02 * h, z: z + 0.47, w: d, h: d });
+    },
+    /** Un fronton de porte : ses deux consoles, sa corniche, ses rampants, et un écu doré dont le champ et la pièce changent avec `graine`. */
+    frontonAuBlason({ x, y, z, w, h, pierre, graine }: OuvrageDePierre & { graine: number }) {
+      const bas = y - h / 2, haut = bas + h, ombre = patine(pierre, 0.8), saillie = 0.36, console = 0.26 * h, dalle = 0.09 * h, pied = bas + console + dalle, faite = haut - 0.16 * h;
+      for (const s of DEUX) {
+        const u = x + s * (w / 2 - 0.2);
+        box(u, bas + 0.72 * console, z + 0.4 * saillie, 0.19, 0.56 * console, 0.8 * saillie, 'ashlar', pierre);
+        box(u, bas + 0.22 * console, z + 0.22 * saillie, 0.15, 0.44 * console, 0.44 * saillie, 'ashlar', ombre);
+      }
+      box(x, pied - dalle / 2, z + saillie / 2, w - 0.02, dalle, saillie, 'ashlar', pierre);
+      relief([[x - w / 2 + 0.06, pied], [x + w / 2 - 0.06, pied], [x, faite - 0.05]], z, z + 0.13, 'ashlar', patine(pierre, 0.94));
+      for (const s of DEUX) rod([x + s * (w / 2 - 0.08), pied + 0.04, z + 0.42 * saillie], [x, faite, z + 0.42 * saillie], 0.09, 0.8 * saillie, pierre, 'ashlar');
+      const c = 0.33 * h, milieu = haut - c - 0.01, au = (k: number) => (u: number, v: number): Coin => [x + k * c * u, milieu + k * c * v];
+      const ecu = (k: number): Coin[] => { const p = au(k); return [p(0, -1), p(0.5, -0.62), p(0.8, -0.05), p(0.82, 0.86), p(0, 0.98), p(-0.82, 0.86), p(-0.8, -0.05), p(-0.5, -0.62)]; };
+      const champ = CHAMPS_D_ECU[graine % CHAMPS_D_ECU.length], p = au(1), nu = z + saillie + 0.06;
+      sculpture(() => {
+        relief(ecu(1), z + 0.1, nu, 'iron', OR, OR_SOMBRE);
+        relief(ecu(0.84), nu, nu + 0.012, 'iron', champ, OR_SOMBRE);
+        const piece = (contour: Coin[]) => relief(contour, nu + 0.012, nu + 0.035, 'iron', OR_CLAIR, OR_SOMBRE);
+        const bande = () => piece([p(-0.6, 0.38), p(0.42, -0.5), p(0.58, -0.22), p(-0.44, 0.68)]);
+        const chevron = () => { piece([p(-0.62, -0.3), p(-0.62, -0.02), p(0, 0.5), p(0, 0.22)].reverse()); piece([p(0.62, -0.3), p(0.62, -0.02), p(0, 0.5), p(0, 0.22)]); };
+        const croix = () => { piece([p(-0.12, -0.66), p(0.12, -0.66), p(0.12, 0.76), p(-0.12, 0.76)]); piece([p(-0.62, 0.16), p(0.62, 0.16), p(0.62, 0.4), p(-0.62, 0.4)]); };
+        const pal = () => { for (const s of DEUX) piece([p(s * 0.36 - 0.13, -0.5), p(s * 0.36 + 0.13, -0.5), p(s * 0.36 + 0.13, 0.72), p(s * 0.36 - 0.13, 0.72)]); };
+        [bande, chevron, croix, pal][Math.floor(graine / CHAMPS_D_ECU.length) % 4]();
+      });
     },
     /** Un fronton sculpté : ses corniches, son tympan à la comète et ses pinacles. */
     fronton({ x, y, z, w, h, pierre }: OuvrageDePierre) {

@@ -79,6 +79,7 @@ def construire(D, P):
             rang.append((w, y(f), z))
         anneaux.append(rang)
     N.enceinte(bordage, anneaux, False, D["PAVOIS"], C.pont, "bois")
+    N.virures(coque, C, "bois")
 
     # bandes verticales du bordé, épousant sa forme
     B = D["BANDES"]
@@ -185,6 +186,17 @@ def construire(D, P):
             xc = signe * (demi(yy) - perce / 2)
             poutre(coque, (xc, yy - lf / 2, zf), (xc, yy + lf / 2, zf), sc, sc, (0, 0, 1), "bois")
             poutre(coque, (xc, yy, zf - hf / 2), (xc, yy, zf + hf / 2), sc, sc, (1, 0, 0), "bois")
+    # couvre-joints des murs du rouf, interrompus au droit de ses ouvertures
+    pas, large, saillie = D["COUVRE_JOINTS"]
+    percees = [(yp(xp), rh) for xp in xh] + [(yp(xp), lf / 2) for xp in xf]
+    for y0, y1, h in ((ya, yj, C.hauteur(GL["bloc"])), (yj, yb, toit)):
+        n = max(1, round((y1 - y0) / pas))
+        for yy in (y0 + (y1 - y0) * (i + 0.5) / n for i in range(n)):
+            if any(abs(yy - yo) < r_ + large for yo, r_ in percees):
+                continue
+            for signe in (1, -1):
+                x_ = signe * (demi(yy) + saillie / 2)
+                poutre(coque, (x_, yy, C.pont(yy)), (x_, yy, h), large, saillie, (1, 0, 0), "bois")
     N.amenager(D, P, C, pieces, coque, interieurs, (GL["proue"],))
 
     # mât au travers du rouf, vergue et voile ferlée, haubans et étai
