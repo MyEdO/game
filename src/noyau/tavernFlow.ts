@@ -284,17 +284,8 @@ declare module './sequenceContract' {
 /** Kind de l'étape-jet d'une manche (bande OU mono) — UNIQUE depuis #1279 S1. */
 export const TAVERN_ROUND_KIND = 'taverneRound';
 
-/**
- * UNE PARTIE EST-ELLE EN COURS ? — lecture de l'UI, qui masque le formulaire de réglage tant que la
- * partie n'est pas dénouée (#370 point 4).
- *
- * Le signal est la SÉQUENCE elle-même, jamais le `kind` d'une étape : les onze jeux du chapitre
- * surfacent onze familles d'étapes (choix d'option, annonce de camp, effacement de marques, lancer de
- * volée, tour de pot, Résistance à l'alcool…), et un prédicat qui n'en connaissait qu'UNE laissait le
- * bouton « Jouer » vivant sur les cinq sixièmes du catalogue (mesuré : 4 jeux sondés sur 6).
- * `state.sequence` est vrai de la première manche au dénouement, quelle que soit l'étape surfacée —
- * c'est le seul signal qui ne se périme pas quand une famille de manche s'ajoute.
- */
+/** Une partie est-elle en cours ? De la première manche au dénouement, sa séquence court, quelle que soit la famille de
+ *  son étape : l'écran masque alors le réglage de la table. #370 */
 export function tavernPartieEnCours(s: { sequence: { definition: string } | null }): boolean {
   return s.sequence?.definition === TAVERN_SEQUENCE;
 }
