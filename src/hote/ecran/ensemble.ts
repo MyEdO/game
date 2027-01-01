@@ -46,6 +46,10 @@ import {
   placeDuHeros,
   humanizeRefus,
   relanceGratuiteDeLaFenetre,
+  chancesEnVue,
+  emporterSous,
+  reglageAChances,
+  VERBE_DE_REGLAGE,
 } from '../../noyau/index';
 import type { FaitDuTour, Catalogue, CombatEvent, EntreeDuJournal, Jeu, LigneDuJournal } from '../../noyau/index';
 import { t } from '../../i18n';
@@ -128,6 +132,19 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 export const visage = (etat: Jeu, id: string): Portrait[] =>
   porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? [{ type: 'portrait', id: 'portrait', combattant: id }] : [];
 
+/** Le choix `e` qui règle un coup ou sa défense : chaque valeur chiffrée dit ses chances de l'emporter quand le jeu les dit, celles de son propre
+ *  jet sinon (`emporterSous`). */
+function valeursAuxChances<E extends Element>(etat: Jeu, e: E): E {
+  if ((e.type !== 'choix' && e.type !== 'liste') || !etat.scene) return e;
+  const reglageDu = (b: Bouton): readonly unknown[] => ('args' in b.jeu && b.jeu.type === VERBE_DE_REGLAGE && reglageAChances(b.jeu.args[1]) ? b.jeu.args : []);
+  if (!e.valeurs.some((b) => b.detail && reglageDu(b).length) || chancesEnVue(etat)?.jet?.emporter == null) return e;
+  return { ...e, valeurs: e.valeurs.map((b) => {
+    const [, reglage, valeur] = b.detail ? reglageDu(b) : [];
+    const chances = reglageAChances(reglage) ? emporterSous(etat, reglage, valeur as string | null) : null;
+    return chances === null ? b : { ...b, detail: t('ecran.enScene.chances', { chances }) };
+  }) };
+}
+
 /** Le choix `e` des héros qui participent au Test, chacun à son visage ; tout autre élément tel quel. */
 function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
   if (e.type !== 'choix' || !e.id.endsWith('#participants')) return e;
@@ -160,7 +177,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
   const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
   const porteurDuGeste = (rangee: string | undefined) => porteurParId(etat, rangee ?? tenue?.pid ?? '') ?? porteurParId(etat, proprietaire ?? '');
-  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat));
+  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat, (rangee) => (etat.scene ? chancesEnVue(etat, rangee) : null))).map((e) => valeursAuxChances(etat, e));
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';
   const aBord = semaine || embarque ? bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null) : [];

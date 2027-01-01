@@ -34,7 +34,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' }, { verbe: 'secarter', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
   ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'reprendreLaSelle', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
-  { verbe: 'fouillerLeLieu', lieu: F, trouves: [O, P] }, { verbe: 'fouillerLeLieu', lieu: F, trouves: [] }, { verbe: 'puiser', objet: O }, { verbe: 'emmener', qui: F }, { verbe: 'delivrer', qui: F }, { verbe: 'attacher', qui: F },
+  { verbe: 'fouillerLeLieu', lieu: F, trouves: [O, P] }, { verbe: 'fouillerLeLieu', lieu: F, trouves: [] }, { verbe: 'repererLePiege', piege: fixtureText('Fosse') }, { verbe: 'declencherLePiege', piege: fixtureText('Fosse') }, { verbe: 'desarmerLePiege', piege: fixtureText('Fosse') }, { verbe: 'puiser', objet: O }, { verbe: 'emmener', qui: F }, { verbe: 'delivrer', qui: F }, { verbe: 'attacher', qui: F },
   { verbe: 'prendreLeNavire', navire: F }, { verbe: 'laisserLeVehicule', vehicule: F }, { verbe: 'reprendreLeVehicule', vehicule: F },
   { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },
   { verbe: 'sortir', objet: O }, { verbe: 'transmettre', objet: O, a: F },

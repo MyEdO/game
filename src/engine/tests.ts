@@ -11,6 +11,7 @@ import {
   type LigneDeModificateur,
   type LigneDeSource,
 } from './types';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { type TestPolicy, getTestPolicy } from './testPolicy';
 import type { Coeur } from './modeleDeProgression';
@@ -730,6 +731,44 @@ export function probabiliteDeReussite(
   return pairesDesCentDes(cible, deuxJets, p, cat)
     .reduce((somme, paires, i) => (auDRRequis(issueModulee(i + 1, cible, { solde, dr, office }, undefined, p, cat), requis) ? somme + paires : somme), 0) / 10000;
 }
+
+/** Une issue qu'un jet peut rendre, et le nombre de paires de dés, sur dix mille, qui la rendent. */
+export interface IssuePesee { readonly jet: TestResult; readonly paires: number }
+
+const memoDesIssues = memoParIdentite((_cat: Catalogue) => new Map<string, readonly IssuePesee[]>());
+
+/** Les issues des cent dés contre `cible` à la valeur nue `base`, chacun modulé (`issueModulee`) et pesé comme
+ *  `probabiliteDeReussite`, comptées une fois par jet. CRB 024 l.50-63 ; VDM 45 l.187 */
+export function issuesPesees(cible: Cible, modulation: ModulationDuJet, base: number | undefined, cat: Catalogue): readonly IssuePesee[] {
+  const policy = getTestPolicy(cat);
+  const memo = memoDesIssues(cat);
+  const cle = JSON.stringify([cible, modulation, base, policy]);
+  const issues = memo.get(cle) ?? pairesDesCentDes(cible, modulation.deuxJets, policy, cat).map((paires, i) => ({ jet: issueModulee(i + 1, cible, modulation, base, policy, cat), paires }));
+  memo.set(cle, issues);
+  return issues;
+}
+
+/** Les issues du jet posé `t` rejeté sur sa cible (`cibleDe`), ce que son porteur y avait mis compris. LDB 12 l.40 */
+export const issuesDuRejet = (t: TestResult, cat: Catalogue): readonly IssuePesee[] =>
+  issuesPesees(cibleDe(t), { solde: t.soldeDAvantage ?? 0, dr: t.drDeSequelle ?? 0, reussite: t.drDeReussite ?? 0, ...(t.deEcarte === undefined ? {} : { deuxJets: true as const }) }, t.base, cat);
+
+/** L'issue du jet posé `jet`, seule à pouvoir tomber. */
+export const issueTombee = (jet: TestResult): readonly IssuePesee[] => [{ jet, paires: 10000 }];
+
+/** Les `issues` d'un même jet, celles qu'un Test opposé ne distingue pas comptées ensemble. LDB 12 l.160 ; CRB 024 l.81-83 */
+export function issuesDistinctes<T extends IssuePesee>(issues: readonly T[]): readonly T[] {
+  const parIssue = new Map<string, T>();
+  for (const issue of issues) {
+    const { jet, paires } = issue;
+    const cle = [jet.sl, jet.success, jet.forcee, jet.echecImpose, jet.sansDe, jet.dOffice].join('|');
+    parIssue.set(cle, { ...issue, paires: paires + (parIssue.get(cle)?.paires ?? 0) });
+  }
+  return [...parIssue.values()];
+}
+
+/** La part (0 à 1) des dés de `a` et de `b` dont `juge` retient la paire. */
+export const partDesPaires = <A extends { readonly paires: number }, B extends { readonly paires: number }>(a: readonly A[], b: readonly B[], juge: (a: A, b: B) => boolean): number =>
+  a.reduce((n, x) => n + x.paires * b.reduce((k, y) => k + (juge(x, y) ? y.paires : 0), 0), 0) / 1e8;
 
 /** Le DR moyen des cent dés contre `cible`, chacun modulé (`issueModulee`) et pesé comme `probabiliteDeReussite` : ce que
  *  vaut un Test opposé, que le DR décide. LDB 12 l.160 ; CRB 024 l.50-63 */

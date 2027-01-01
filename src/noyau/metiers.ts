@@ -38,11 +38,11 @@ export function metierEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
   if (!pnj || !entite || !s.scene) return null;
   const cat = catalogueDu(s), sexe = sexeDuPorteur(pnj, cat), tenu = etablissementTenu(s, id);
   const habit = entite.carrieres ? undefined : entite.appearance?.tenue;
-  if (tenu && recruteAuService(tenu)) return displayLabelForSex(sexe, t('metier.recruteur'), t('metier.recruteuse'));
   const paroles = entite.dialogueId && dialoguesDeLaScene(s.scene).get(entite.dialogueId.id);
   if (racinesDeFlow({ entities: [entite], dialogues: paroles ? [paroles] : [] }).some(({ flow }) => porteLEffet(flow as Flow, 'medicalAid'))) return displayLabelForSex(sexe, t('metier.guerisseur'), t('metier.guerisseuse'));
   const service = tenu && entreeDeLaCollection(cat['lieux-services.json'] ?? [], tenu.kind, cat);
-  return service?.metier ? displayLabelForSex(sexe, service.metier, service.metierF) : (pnj.career !== habit && careerLabelFor(pnj, cat)) || null;
+  if (service?.metier) return displayLabelForSex(sexe, service.metier, service.metierF);
+  return tenu && recruteAuService(tenu) ? displayLabelForSex(sexe, t('metier.recruteur'), t('metier.recruteuse')) : (pnj.career !== habit && careerLabelFor(pnj, cat)) || null;
 }
 
 /** Le personnage `id` de la scène, en vue ou non, est-il quelqu'un à qui l'on parle ? Une voiture et une bête s'approchent. PUR. */

@@ -52,6 +52,7 @@ import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/trave
 import { actionsDe, libelleDAction } from './monde/usable';
 import { creneauxDuHeros } from './partyFlow';
 import { combattantsAPlacer } from './deploiement';
+import { sortesAPoser } from './pieges';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
@@ -166,6 +167,8 @@ export type IdDuClic = string;
 export type IdDeCombattantPromouvable = string;
 /** Un combattant que le siège place encore au déploiement (`combattantsAPlacer`). */
 export type IdDeCombattantAPlacer = string;
+/** Une sorte de piège qu'un combattant à placer peut poser (`piegesAPoser`). */
+export type IdDeSorteDePiege = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
 export type IdDeTireurRapide = string;
 /** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
@@ -603,6 +606,7 @@ export const DESIGNATIONS = {
   },
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
   IdDeCombattantAPlacer: { mot: 'id de combattant à placer', lire: combattantsAPlacer, nom: nomDeCombattant },
+  IdDeSorteDePiege: { mot: 'id de sorte de piège', lire: (s) => ids(sortesAPoser(s)), nom: (s) => parLabel(sortesAPoser(s)) },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
   IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: nomDeLEntree('seaShanties') },
   IdDeFormeConjuree: {

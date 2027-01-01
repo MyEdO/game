@@ -36,6 +36,7 @@ import {
   humanizeRefus,
   offresDuLot,
   chancesDeLaLigne,
+  chancesEnVue,
   poursuiteEnVue,
 } from '../../noyau/index';
 import type {
@@ -248,6 +249,18 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
   return elements.filter((e): e is Element => e !== null);
 }
 
+/** Les chances du Test en attente de la ligne `l`, en pour cent et en phrase : de l'emporter quand il s'oppose à un adversaire connu, de
+ *  réussir sinon, l'adversaire dit inconnu (`chancesEnVue`) ; `null` sans cible, ou le dé tombé. */
+function chancesDites(etat: Jeu & { readonly catalogue?: Catalogue }, l: Extract<LigneDeJet, { genre: 'test' }>, cat: Catalogue): NonNullable<Jet['chances']> | null {
+  const deLaLigne = chancesDeLaLigne(l, cat);
+  if (deLaLigne === null) return null;
+  const { siennes = deLaLigne, emporter = null, oppose = false } = chancesEnVue(etat, l.qui ?? undefined)?.jet ?? {};
+  const inversees = l.sources?.some((x) => x.sens === 'avantage');
+  if (emporter !== null) return { pourcent: emporter, dit: t(inversees ? 'ecran.jet.chances.emporter.avantage' : 'ecran.jet.chances.emporter', { chances: emporter }), oppose: 'connu' };
+  if (oppose) return { pourcent: siennes, dit: t('ecran.jet.chances.inconnues', { chances: siennes }), oppose: 'inconnu' };
+  return { pourcent: siennes, dit: t(inversees ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances: siennes }) };
+}
+
 /** Une ligne de jet d'une fenêtre (`jetsEnVue`) : qui jette, le Test, la table ou le dé, et ce qui est tombé : le dé
  *  et son verdict, ou ce que la table ou le dé lit. */
 function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string, l: LigneDeJet): Jet {
@@ -258,13 +271,13 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
     ? renvoyable(r.genre === 'competence' ? 'skills' : 'characteristics', r.id, l.test, cat) : null;
   const apercu = teste && apercuDuRenvoyable(teste, cat);
   const nomme = apercu ? { apercu } : {};
-  const chances = l.genre === 'test' && etat.scene && l.etat !== 'masque' ? chancesDeLaLigne(l, cat) : null;
+  const chances = l.genre === 'test' && etat.scene && l.etat !== 'masque' ? chancesDites(etat, l, cat) : null;
   switch (l.genre) {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
         ...qui, ...nomme, ...(l.poste ? { poste: l.poste } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: [...(l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources)), ...(l.jet?.ecarte === undefined ? [] : [puce(`${id}/ecarte`, t('ecran.jet.deEcarte'), String(l.jet.ecarte))])],
-        ...(chances === null ? {} : { chances: { pourcent: chances, dit: t(l.sources?.some((x) => x.sens === 'avantage') ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances }) } }),
+        ...(chances ? { chances } : {}),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),

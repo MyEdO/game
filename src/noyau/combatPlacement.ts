@@ -47,6 +47,10 @@ import {
   zonesEnJeu,
   type BattleZone,
 } from './monde/zones';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { entreeDeGeste } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { campOf } from '../engine/relations';
 import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
@@ -440,12 +444,31 @@ export function purgerLesZonesPosees(get: Get, set: SetFn): void {
   bus.emit(EVT.SCENE_DIRTY);
 }
 
+/** `corps` a traversé le piège `z` : `vu`, son camp le connaît ; sinon il l'a déclenché, le piège n'est plus et le couple reste à sa case.
+ *  CRB 027 l.117-125 */
+function traverserUnPiege(get: Get, set: SetFn, z: BattleZone, corps: Combatant, vu: boolean): void {
+  const piege = z.piege!, [place] = z.tiles;
+  journaliser(get, set, [entreeDeGeste({ id: corps.id, nom: nomDe(corps) }, { verbe: vu ? 'repererLePiege' : 'declencherLePiege', piege: dataLabel(z.label) })], 'information', { actorId: corps.id });
+  ecrireLesZones(get, set, vu
+    ? zonesEnJeu(get()).map((x) => (x.id === z.id ? { ...x, piege: { ...piege, connus: [...new Set([...piege.connus, campOf(corps)])] } } : x))
+    : zonesEnJeu(get()).filter((x) => x.id !== z.id));
+  const { battle, scene, catalogue: cat } = get(), de = corps.pos;
+  if (!vu && battle && de && (de.x !== place.x || de.y !== place.y) && placerLeCouple(battle, scene, corps, place, cat))
+    for (const { id } of corpsEntraines(battle, corps)) bus.emit(EVT.ANIM_MOVE, { id, path: [de, place] });
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
 /** Le Test d'une barrière de zone est jugé : `franchi`, le déplacement se poursuit ; sinon le couple revient au dernier point avant
- *  son bord ; ou celui de l'entrée d'une zone, dont l'échec y inscrit l'entrant (`BattleZone.pris`). Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 27 l.122-129 ; LDB 42 l.116 */
+ *  son bord ; ou celui de l'entrée d'une zone, dont l'échec y inscrit l'entrant (`BattleZone.pris`), ou d'un piège (`traverserUnPiege`). Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 27 l.122-129 ; LDB 42 l.116 */
 export function poursuivreLeFranchissement(get: Get, set: SetFn, franchissement: NonNullable<OpsCtx['franchissement']>, franchi: boolean): void {
   const { battle, scene, catalogue: cat } = get();
   if ('zone' in franchissement) {
     const { zone, entrant } = franchissement;
+    const posee = zonesEnJeu(get()).find((z) => z.id === zone), corps = actorIn(get(), entrant);
+    if (posee?.piege) {
+      if (corps) traverserUnPiege(get, set, posee, corps, franchi);
+      return;
+    }
     ecrireLesZones(get, set, zonesEnJeu(get()).map((z) => (z.id !== zone ? z : { ...z, pris: [...(z.pris ?? []).filter((id) => id !== entrant), ...(franchi ? [] : [entrant])] })));
     return;
   }

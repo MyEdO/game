@@ -70,6 +70,15 @@
   "sansLouage": true,
   "sansEvenements": true,
   "entretienDOffice": true,
+  "premiersSoins": [
+   {
+    "op": "removeCondition",
+    "id": {
+     "id": "hemorragique"
+    },
+    "all": true
+   }
+  ],
   "desDuMondeDOffice": true,
   "reperageDOffice": true,
   "depuisLeCamp": true,
@@ -222,7 +231,8 @@
     "annonce": {
      "attaque": "Mettez la bande adverse hors de combat, ou en fuite.",
      "defense": "Mettez la bande adverse hors de combat, ou en fuite."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "jusqu-au-dernier",
@@ -234,7 +244,8 @@
     "annonce": {
      "attaque": "Vos adversaires ne fuient pas et ne se rendent pas : abattez-les tous.",
      "defense": "Vous ne fuyez pas : abattez tous les assaillants."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "defense-du-butin",
@@ -251,7 +262,8 @@
     "annonce": {
      "attaque": "Soyez les plus nombreux au lieu marqué à la fin du sixième Round.",
      "defense": "À la fin du sixième Round, qu’ils ne soient pas plus nombreux que vous au lieu marqué."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "occupation",
@@ -269,7 +281,8 @@
     "annonce": {
      "attaque": "Tenez plus de lieux qu’eux à la fin du sixième Round : à égalité, ils gagnent.",
      "defense": "Tenez autant de lieux qu’eux à la fin du sixième Round : à égalité, vous gagnez."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "percee",
@@ -286,7 +299,8 @@
     "annonce": {
      "attaque": "Amenez des vôtres au bord de l’adversaire, marqué au sol : il en faut {nombre}.",
      "defense": "Empêchez-les d’amener des leurs à votre bord : il leur en faut {nombre}."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "combat-de-rue",
@@ -429,7 +443,8 @@
     "annonce": {
      "attaque": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur.",
      "defense": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "embuscade",
@@ -457,7 +472,8 @@
     "annonce": {
      "attaque": "Ils portent des éclats : tenez-en plus qu’eux à la fin du sixième Round.",
      "defense": "Gardez au moins autant d’éclats qu’eux jusqu’à la fin du sixième Round."
-    }
+    },
+    "piegeurs": "attaque"
    },
    {
     "id": "petit-prince",
@@ -485,7 +501,8 @@
     "annonce": {
      "attaque": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord.",
      "defense": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "sacrifice",
@@ -523,7 +540,8 @@
     "annonce": {
      "attaque": "Délivrez la victime avant la fin du sixième Round, puis ramenez-la à votre bord.",
      "defense": "Gardez la victime à l’autel jusqu’à la fin du sixième Round : elle mourra pour l’Ombre."
-    }
+    },
+    "piegeurs": "defense"
    }
   ],
   "evenementsDeBataille": {
@@ -1778,7 +1796,8 @@
     },
     "lieutenants": {
      "destin": 1
-    }
+    },
+    "chancesAdverses": "toujours"
    }
   },
   {
@@ -1802,6 +1821,9 @@
    "rivaux": {
     "rangs": 7,
     "effectif": 11
+   },
+   "tour": {
+    "chancesAdverses": "dejaVu"
    }
   },
   {
@@ -1827,6 +1849,9 @@
     "rangs": 9,
     "effectif": 14
    },
+   "tour": {
+    "chancesAdverses": "jamais"
+   },
    "richesseDeDepart": {
     "gold": 75,
     "silver": 0,
@@ -1841,7 +1866,8 @@
    "sorcier-eshin",
    "necromancien",
    "chamane-orc-sauvage",
-   "gobelin"
+   "gobelin",
+   "squig"
   ],
   "richesse": {
    "gold": 5,
@@ -1849,6 +1875,7 @@
    "brass": 0
   },
   "scenario": "escarmouche",
+  "ecart": 10,
   "adversaire": {
    "label": "Les forçats",
    "profil": "rodeurs",

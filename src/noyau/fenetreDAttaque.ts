@@ -22,6 +22,7 @@ import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe } from '../geometry/grid';
 import { inBattleId, porteurParId } from './monde/combatants';
+import type { AttaqueDue } from './pendings/attaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { armesDuCoup, attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
 import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
@@ -256,21 +257,34 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
     : { category: 'characteristics', id: test.characteristic, label };
 }
 
-/** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
- *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle qu'elle choisit (`defenseChoisie`) ;
- *  pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
- *  EDOC 047 l.5 ; DPG 28 l.23 ; EW 19 l.116 */
-export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
+/** Qui s'opposera au coup de `arme` que `attaquant` prépare sur `cible`, et sous quel contexte : `sub` la Compétence qu'une feinte
+ *  lui impose, à défaut celle qu'il choisit (`defenseChoisie`) ; `undefined` quand rien ne s'y oppose. AA 85 l.30 ; LDB 13 l.135 */
+export function reactionAttendue(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): { defenseur: Combatant; ctx: NonNullable<Parameters<typeof previewDefense>[1]> } | undefined {
   const cat = catalogueDu(s);
   if (arme.manoeuvre?.acquisAdversesSuspendus) cible = sansSesAcquis(cible, arme.manoeuvre); // AA 85 l.30
   const tir = arme.type === 'distance' ? defenseAuTir(s, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat)) : undefined;
   const defenseur = tir ? tir.meilleure && cible : quiDefend(s, attaquant, cible);
   if (!defenseur) return undefined;
-  if (tir?.meilleure) return previewDefense(cible, { mode: tir.meilleure.mode, parryWeapon: tir.meilleure.parryWeapon, vsWeapon: arme, defenseEnv: tir.lignes, ...(sub && { sub }) }, cat);
+  if (tir?.meilleure) return { defenseur: cible, ctx: { mode: tir.meilleure.mode, parryWeapon: tir.meilleure.parryWeapon, vsWeapon: arme, defenseEnv: tir.lignes, ...(sub && { sub }) } };
   const contre = contexteEnMelee(s, defenseur, attaquant, arme);
-  if (defenseur.id !== cible.id) return { ...previewDefense(defenseur, { ...contre, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
+  if (defenseur.id !== cible.id) return { defenseur, ctx: { ...contre, sub: defenseDuPilote(s, defenseur, cible) } };
   const { mode, sub: station } = sub ? { mode: undefined, sub } : defenseChoisie(cible, cat, contre, s.battle?.combatants);
-  return previewDefense(cible, { ...contre, ...(station ? { sub: station } : mode && mode !== 'substituee' ? { mode } : {}) }, cat);
+  return { defenseur: cible, ctx: { ...contre, ...(station ? { sub: station } : mode && mode !== 'substituee' ? { mode } : {}) } };
+}
+
+/** La Compétence que la feinte déclarée sur l'attaque `pa` impose à la défense de `cible`, `undefined` sans elle. CRB 021 l.262 */
+export function feinteImposee(s: Jeu & Partial<CatalogueDeLaPartie>, pa: Pick<AttaqueDue, 'feinte'>, attaquant: Combatant, cible: Combatant): SubstitutionJetee | undefined {
+  const feinte = pa.feinte && agitEnHeros(s, attaquant) ? feinteDuCoupEnAttente(s) : undefined;
+  return feinte && substitutionJetee(cible, feinte, catalogueDu(s));
+}
+
+/** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
+ *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle qu'elle choisit (`defenseChoisie`) ;
+ *  pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
+ *  EDOC 047 l.5 ; DPG 28 l.23 ; EW 19 l.116 */
+export function defenseAttendueDe(...[s, attaquant, cible, arme, sub]: Parameters<typeof reactionAttendue>): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
+  const r = reactionAttendue(s, attaquant, cible, arme, sub);
+  return r && { ...previewDefense(r.defenseur, r.ctx, catalogueDu(s)), ...(r.defenseur.id === cible.id ? {} : { opposant: r.defenseur.id }) };
 }
 
 /** La fenêtre de l'attaque que joue l'étape courante (`etapeDAttaqueCourante`), `null` hors d'elle. PUR. */
@@ -334,7 +348,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
-  const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
+  const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinteImposee(s, pa, attaquant, cible));
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   // VDM 57 l.125
   const plancher = apercu && pa.grapple

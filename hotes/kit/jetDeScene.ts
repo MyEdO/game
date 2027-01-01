@@ -10,12 +10,12 @@ import { aLaSuite } from './elementsDeScene';
 import { courantDe, de, testeursDe } from './epreuve';
 import { apercuDe, esc, majuscule } from './kit';
 import { enLigne } from './pages';
-import { pucesDeScene, rondDeScene } from './piecesDeScene';
+import { peinture, pucesDeScene, rondDeScene } from './piecesDeScene';
 
 type Zones = Partial<ZonesDeLEcran>;
 
 /** Ce que le kit écrit lui-même au jet. */
-const MOTS = { reussir: 'de réussir', enFace: 'En face', avec: 'Les autres', gagne: 'Réussite', perd: 'Échec' };
+const MOTS = { enFace: 'En face', avec: 'Les autres', gagne: 'Réussite', perd: 'Échec' };
 /** Ce que la fenêtre tait : le genre du Test, l'écart que l'issue dit déjà, la table nommée une seconde fois, un dé nu. */
 export const TUS = /^(sorte|drNet|tirage(\/dit)?|relance|issue\/(table|nom))$/;
 /** Les autres dés d'un tirage, que son dé dit en bulle. */
@@ -29,6 +29,9 @@ const unies = (parts: readonly (string | null | undefined)[], entre = ' · '): s
 const puceDite = (p: Puce): string => unies([p.libelle, p.valeur], ' ');
 const enPuces = (puces: readonly Puce[]): string => pucesDeScene(puces.map((p) => ({ nom: p.libelle, valeur: p.prix ? `${p.prix.de} → ${p.prix.vers}` : p.valeur, apercu: apercuDe(p.apercu), mal: p.ton === 'echec' || p.ton === 'alerte' })));
 
+/** L'icône de qui s'affronte sans que l'on sache qui vaut mieux. */
+const EPEES = 'action/attaquer';
+
 /** Le calcul du jet `j`, une part à la ligne, puis le `compte` du coup. */
 export const calcul = (j: Jet, compte = ''): string => unies([unies([j.libelle, j.cible], ' '), j.detail, ...j.modificateurs.map(puceDite), j.resultat && unies([j.resultat, j.dr]), compte], '\n');
 const sensDe = (ton: Ton): string => (ton === 'reussite' || ton === 'echec' ? ` ${ton}` : '');
@@ -36,7 +39,19 @@ const sensDe = (ton: Ton): string => (ton === 'reussite' || ton === 'echec' ? ` 
 /** Les chances du jet `j` qui attend son dé, ou son issue `mot` une fois tombé, le `compte` du coup en bulle ; `dr` : celui qu'on compare aux autres jets. */
 function chancesOuIssue(j: Jet, mot: { texte: string; ton: Ton } | null, compte: string, dr: string | null): string {
   if (mot) return `<div class="gs-issue${sensDe(mot.ton)}" data-bulle="${esc(calcul(j, compte))}"><b>${esc(mot.texte)}</b>${dr ? `<small>${esc(dr)}</small>` : ''}</div>`;
-  return j.chances ? `<div class="gs-chances" data-bulle="${esc(calcul(j))}"><b>${j.chances.pourcent} %</b><small>${MOTS.reussir}</small></div>` : '';
+  return j.chances ? lesChances(j, j.chances) : '';
+}
+/** Les chances du jet `j`, en grand et dorées ; effacées quand ce ne sont que celles de son propre jet. */
+const lesChances = (j: Jet, { pourcent, dit, oppose }: NonNullable<Jet['chances']>): string =>
+  `<div class="gs-chances${oppose === 'inconnu' ? ' seules' : ''}" data-bulle="${esc(unies([dit, calcul(j)], '\n'))}"><b>${pourcent} %</b></div>`;
+
+/** Le face-à-face d'un Test opposé qui attend son dé : les deux visages, et entre eux les chances de l'emporter ; face à un adversaire
+ *  `inconnu`, des épées entre eux, les seules chances du jet `j` à côté de son visage, et un point d'interrogation sur celui d'en face. */
+function faceAFace(j: Jet, chances: NonNullable<Jet['chances']>, adverse: Jet, moi: string, lui: string, d: DessinsDeLHote): string {
+  const inconnu = chances.oppose === 'inconnu', dites = lesChances(j, chances);
+  const camp = (x: Jet, dit: string, voile: string, pres: string): string =>
+    `<div class="gs-duelliste"><div>${pres}<span class="gs-face">${x.combattant ? rondDeScene(x.combattant, undefined, d) : '<span class="gs-rond"></span>'}${voile}</span></div><h3>${esc(quiJette(x))}</h3>${dit ? `<small>${esc(dit)}</small>` : ''}</div>`;
+  return `<div class="gs-duel">${camp(j, moi, '', inconnu ? dites : '')}${inconnu ? `<i class="gs-epees">${peinture(EPEES, d)}</i>` : dites}${camp(adverse, lui, inconnu ? '<b>?</b>' : '', '')}</div>`;
 }
 
 /** Quelqu'un, à côté de qui tient la fenêtre : son visage, son nom, ce qu'on en `dit`, puis `bout`. */
@@ -74,12 +89,18 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
   const duDe = tables.find((e) => e.id === 'tirage')?.elements ?? [], deNu = de(duDe, 'puce').find((p) => p.id === 'de')?.valeur, autresDes = de(duDe, 'ligne').filter((l) => DU_MEME_TIRAGE.test(l.id)).map((l) => l.texte);
   const libelles = dits.length || !jet ? dits : [jet.libelle];
   const enFace = testeurs.filter((x) => x !== courant).map((x) => contre(x.jet, issue?.ton)), duel = enFace.some((j) => OPPOSE.test(j.id));
+  // Le Test opposé qui attend son dé se lit en face-à-face ; les autres jets restent dessous.
+  const adverse = jet?.chances?.oppose && !issue ? enFace.find((j) => OPPOSE.test(j.id)) ?? enFace[0] : undefined, aPart = enFace.filter((j) => j !== adverse);
+  const armeAdverse = defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', reserves = jet?.reserves?.length && !tombe ? jet.reserves.map(puceDite).join(' · ') : '';
+  const entete = jet?.chances && adverse
+    ? `${faceAFace(jet, jet.chances, adverse, reserves, defend ? armeAdverse : adverse.libelle, d)}<div class="gs-exposition">${paragraphes(dits.filter((x) => x !== unies(coup.map((l) => l.texte))).concat(defend ? [] : coup.filter((l) => l.id !== 'cible').map((l) => l.texte)))}</div>`
+    : `<div class="gs-jet${vise && !defend ? ' au-coup' : ''}">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${reserves ? `<small>${esc(reserves)}</small>` : ''}</div>${
+      jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '', enFace.length && !duel ? jet.dr : null) : deNu ? `<div class="gs-chances"${autresDes.length ? ` data-bulle="${esc(autresDes.join('\n'))}"` : ''}><b>${esc(deNu)}</b></div>` : ''}</div>`;
   const reste = corps.filter((e) => !['entite', 'puce', 'ligne', 'jet', 'choix', 'liste', 'bouton'].includes(e.type));
-  return `<div class="gs-jet${vise && !defend ? ' au-coup' : ''}">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${jet?.reserves?.length && !tombe ? `<small>${esc(jet.reserves.map(puceDite).join(' · '))}</small>` : ''}</div>${
-    jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '', enFace.length && !duel ? jet.dr : null) : deNu ? `<div class="gs-chances"${autresDes.length ? ` data-bulle="${esc(autresDes.join('\n'))}"` : ''}><b>${esc(deNu)}</b></div>` : ''}</div>`
+  return entete
     + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map((e) => laTable(e, [titre, nom, ...libelles])).join('')
     + (presents.length ? `<ul class="gs-autres-jets">${presents.map((e) => auPres(e.id.split('/')[1], e.nom, de(e.elements, 'ligne').filter((l) => !l.id.startsWith('issue/')).map((l) => l.texte).join(' · '), enPuces(de(e.elements, 'puce').filter((p) => p.id === 'blessures')), d)).join('')}</ul>` : '')
-    + autres(duel ? MOTS.enFace : MOTS.avec, enFace, defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', !duel, d)
+    + autres(duel ? MOTS.enFace : MOTS.avec, aPart, armeAdverse, !duel, d)
     + aLaSuite(reste, d);
 }
 

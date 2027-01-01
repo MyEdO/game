@@ -752,7 +752,7 @@ export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: 
   const s = get(), cat = catalogueDu(s);
   const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
   const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(ordre.cible.size, c.size, cat) >= 2
-    : zonesEnJeu(s).some((z) => blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
+    : zonesEnJeu(s).some((z) => !z.piege && blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }
 

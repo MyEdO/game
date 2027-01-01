@@ -122,6 +122,14 @@ describe('la fenêtre où un dé se joue', () => {
     expect([...document.querySelectorAll('.gs-issues > div')].map((e) => [...e.children].map((x) => x.textContent))).toEqual([['Réussite', 'Rien ne se passe.'], ['Échec', 'Il gagne 1 Point de Corruption.']]);
     expect(document.body.textContent).not.toMatch(/≤|Test simple/);
   });
+  it('un Test opposé attend son dé en face-à-face : les chances de l’emporter au centre, ou, l’adversaire inconnu, les siennes près de son visage, des épées et un « ? »', () => {
+    const face = (oppose: 'connu' | 'inconnu') => {
+      auDe({ id: 'defense/jet', chances: { pourcent: 39, dit: '', oppose } }, { 'fenetre.corps': [jet({ id: 'defense/jet', chances: { pourcent: 39, dit: '', oppose } }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: undefined })] });
+      return [dit('.gs-duel > .gs-chances b'), dit('.gs-duelliste .gs-chances.seules b'), !!document.querySelector('.gs-epees'), dit('.gs-face > b'), [...document.querySelectorAll('.gs-duelliste h3')].map((h) => h.textContent)];
+    };
+    expect(face('connu')).toEqual(['39 %', undefined, false, undefined, ['Skritt', 'Ratichon']]);
+    expect(face('inconnu')).toEqual([undefined, '39 %', true, '?', ['Skritt', 'Ratichon']]);
+  });
   it('dans une poursuite, l’écart se lit une fois sous le jet : qui l’on chasse, où l’on en est, ce qui la finit à chaque bout', () => {
     const course = { ...jauge('poursuite/mer', 'Les marins', [10, 30]), course: { role: 'Proie', nom: 'Les marins', issues: ['proie rejointe', 'proie échappée'] as [string, string] } };
     auDe({}, zones({ 'fenetre.corps': [jet(), course], 'fenetre.reglages': [], 'fenetre.gestes': [LANCER] }));

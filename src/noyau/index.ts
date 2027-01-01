@@ -36,7 +36,7 @@ export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, armedIntentPortee, porteesDuTour } from './localIntent';
 export { marcheDe, routeDuTrace } from './conduiteDeCoque';
 export { previewAttack } from './combat/apercu';
-export { activeCombatant } from './combat/arme';
+export { activeCombatant, refusDeSesTirs } from './combat/arme';
 export { casesDeLaPose, touchesDeLaPose, zoneSousLeCurseur } from './combat/incantation';
 export { objetsPrisEnMain } from './combat/pieces';
 export { ordreDuRoundSuivant } from './combat/tour';
@@ -69,7 +69,7 @@ export {
   type Money,
   type Status,
 } from '../engine/money';
-export { mutationsDuPlan } from '../engine/gages';
+export { mutationsDuPlan, rationDe } from '../engine/gages';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -200,6 +200,7 @@ export {
   roll,
 } from '../engine/dice';
 export { chebyshev } from '../engine/grid';
+export { maxBy } from '../engine/pick';
 export { rangeesImposables } from './generateur';
 export {
   COND,
@@ -235,6 +236,7 @@ export {
   type VerdictDuJet,
 } from '../engine/tests';
 export { chancesDuJet } from './soldeDuJet';
+export { chancesEnVue, emporterSous, reglageAChances, type ChancesEnVue } from './chancesEnVue';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
@@ -452,7 +454,7 @@ export { estFormeDeTete } from '../lib/formesDeTete';
 export { corpsQuiPorte, mouvementDuTour } from './mount';
 export { casesDuRect, premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
 export { coteDeLEmpreinte, entiteFootTiles, footprintN, pointsDuCorps, rayonDuCorps } from './monde/footprint';
-export { distanceDeCombat } from './monde/lineOfSight';
+export { distanceDeCombat, lineOfSightCover } from './monde/lineOfSight';
 export {
   bonusDe,
   charModLines,
@@ -888,10 +890,7 @@ export { chancesDeLaLigne, designeGaranti, ligneDeLApercu } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, niDuSortPour, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export {
-  fenetreDuSoin,
-  infirmerieEnVue,
-} from './soin';
+export { fenetreDuSoin, infirmerieEnVue } from './soin';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { difficultyText } from './difficultyText';
 export { expositionEnJeu } from './corruptionFlow';
@@ -1053,11 +1052,12 @@ export {
 } from './lieuFlow';
 export { offresDuLot } from './etalLotFlow';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
-export { arriveLieutenant, chefDeBande, horsDesRangs, lieutenantsDe, peutCommander, porteursDuPot } from './lieutenants';
-export { rangsDeLaBande, refusDEquiperLHomme, tientSaBourse, type RangDuMembre } from './lieutenants';
+export { arriveLieutenant, chefDeBande, destinGarde, horsDesRangs, lieutenantsDe, peutCommander, porteursDuPot } from './lieutenants';
+export { rangsDeLaBande, refusDeLuiDestinerLeButin, refusDEquiperLHomme, tientSaBourse, type RangDuMembre } from './lieutenants';
 export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { casesDuDeploiement, combattantsAPlacer } from './deploiement';
+export { casesDuPiege, piegeursEnVue, type PiegeurEnVue } from './pieges';
 export { planEnVue, type EtapeEnVue } from './planEnVue';
 export { pretAPasserDeNiveau } from './verdictsDInterlude/carriere';
 export { manqueASaBourse, primeEnVue } from './prime';

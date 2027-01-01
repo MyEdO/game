@@ -224,7 +224,7 @@ export interface PersonneEnBataille {
 
 /** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase de chaque camp, à son rôle ; ses objets, par uid, portés ou
  *  au sol, et si le fuyard lâche les siens (`lachesEnFuite`) ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
- *  avec son lieu, et les lieux qui restent à fouiller ; ceux qui restent au fond de l'eau d'un lieu (`fond`) ; sa personne ; le camp au milieu du plateau (`encercle`) ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
+ *  avec son lieu, et les lieux qui restent à fouiller ; ceux qui restent au fond de l'eau d'un lieu (`fond`) ; sa personne ; le camp au milieu du plateau (`encercle`) ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée ; les camps qui ont pu piéger le plateau et ce qu'ont donné leurs poses (`pieges`). MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
   annonce: Partial<Record<CampDeLaRencontre, string>>;
@@ -239,7 +239,11 @@ export interface ScenarioEnBataille {
   aguerris?: string[];
   reserve?: ReserveDeScenario;
   renforce?: CampDeLaRencontre;
+  pieges?: { camps: readonly CampDeLaRencontre[]; poses: readonly PoseDePiege[] };
 }
+
+/** Ce qu'a donné la pose du piège `sorte` par `poseur`, du camp `camp`. CRB 027 l.101-113 */
+export interface PoseDePiege { poseur: string; camp: CampDeLaRencontre; sorte: string; issue: 'pose' | 'rate' | 'maladresse' }
 
 /** Un Tir rapide jeté dont les effets attendent les autres jets de son rang. LDB 11 l.103 */
 export interface TirRetenu { arme: Weapon; res: AttackResult; victimeId: string; passe: LaissezPasser }

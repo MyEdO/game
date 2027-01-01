@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { catalogueDuDestin } from './destin.testkit';
+import { catalogueDuDestin, DESTIN_GARDE } from './destin.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { activeCombatant } from './combat/arme';
 import { maybeRunEnemyTurn } from './combat/passageDuTour';
@@ -71,6 +71,16 @@ describe('« How Did That Miss? » avant les Dégâts : CRB 025 l.25 ; CRB 076 l
     expect(res.woundsLost, 'chemin : un coup qui ne tue pas').toBeLessThan(12);
     expect([h.wounds.current, h.fate]).toEqual([12 - res.woundsLost!, 1]);
     expect(elanDe(vivant(banc, E.id)), 'l’attaquant gagne au titre de la touche').toBeGreaterThan(elan);
+  });
+
+  it('cœur 5e, le seul Destin que le jeu garde au chef n’évite aucun coup, et lui revient quand il le sauve de la mort', () => {
+    const { banc, H, E } = duel('5e');
+    banc.setState({ reglageDuTour: DESTIN_GARDE });
+    const res = frapper(banc, E, H, TOUCHE, MELEE);
+    expect([banc.getState().pendingFateSave, vivant(banc, H.id).wounds.current], 'le coup porte, sans question').toEqual([null, 12 - res.woundsLost!]);
+    vivant(banc, H.id).fate = 0;
+    banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => ({ ...c })) } }));
+    expect(vivant(banc, H.id).fate).toBe(1);
   });
 
   it('cœur 4e : aucune fenêtre avant les Dégâts', () => {

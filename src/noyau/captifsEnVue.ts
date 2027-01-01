@@ -48,7 +48,7 @@ type Partie = Jeu & CatalogueDeLaPartie;
 
 const geste = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null): GesteFermable => ({ geste: { verbe, args } as GesteDuNoyau, refus });
 
-/** Le captif `c` tel qu'on le lit : qui il est, qui sont les siens, sa créature et sa carrière, depuis quand et où on le tient, ce qu'il vaut en sous, et la `prime` d'un mandat du lieu. */
+/** Le captif `c` tel qu'on le lit : qui il est, qui sont les siens, sa créature ou sa fiche, depuis quand et où on le tient, ce qu'il vaut en sous, et la `prime` d'un mandat du lieu. */
 function vu(s: Partie, c: Captif) {
   const cat = catalogueDu(s);
   const heros = c.detenu?.heros;
@@ -56,7 +56,7 @@ function vu(s: Partie, c: Captif) {
   const gardien = c.gardien === undefined ? undefined : compagnieParId(s, c.gardien);
   const faction = factionGardienne(s, c);
   return {
-    id: c.id, nom: c.nom ?? null, nombre: c.nombre, profil, carriere: heros?.career,
+    id: c.id, nom: c.nom ?? null, nombre: c.nombre, profil, heros: heros?.id,
     metier: heros?.career ? metierDe(heros, cat) : profil === undefined ? null : refLabel('creatures', { id: profil }, undefined, cat),
     siens: c.faction === undefined ? heros ? dataLabel(compagnieParId(s, c.detenu!.compagnie)!.label) : null : refLabel('factions', { id: c.faction }, undefined, cat),
     lieu: placeById(s.worldMap!, c.lieu)?.label ?? c.lieu, commandait: c.lot?.chef ? { poste: c.lot.chef.poste, lieu: placeById(s.worldMap!, c.lot.chef.lieu)?.label ?? c.lot.chef.lieu } : null,

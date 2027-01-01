@@ -44,14 +44,13 @@ import { passifsDesPhenomenes } from './magieDuLieu';
 import {
   avecLaCompagnie,
   effectifDeLaCompagnie,
-  estDUnJoueur,
   herosPlaces,
   hommesDeMainDe,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   possessionLaOuEstLeGroupe,
 } from './compagnies';
-import { chefDeBande, horsDesRangs, lieutenantsDe, sansCommandement } from './lieutenants';
+import { chefDeBande, destinGarde, horsDesRangs, lieutenantsDe, sansCommandement } from './lieutenants';
 import { idDuMetier } from '../data/schemas/catalogue/libelles';
 import { maxBy } from '../engine/pick';
 import { acquerirTalent } from '../engine/acquisitionTalents';
@@ -421,8 +420,7 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
 function destinDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const garde = s.reglageDuTour?.lieutenants?.destin;
   if (!garde || (s.party === prev.party && s.compagnies === prev.compagnies && s.battle === prev.battle)) return null;
-  const grades = new Set(s.compagnies.filter(estDUnJoueur).flatMap(({ id }) => [chefDeBande(s, id), ...lieutenantsDe(s, id)].flatMap((h) => h?.id ?? [])));
-  const manque = (h: Combatant): boolean => grades.has(h.id) && !h.dead && (h.fate ?? 0) < garde;
+  const manque = (h: Combatant): boolean => !h.dead && (h.fate ?? 0) < garde && destinGarde(s, h.id) > 0;
   const ids = [...herosPlaces(s), ...s.battle?.combatants ?? []].filter(manque).map((h) => h.id);
   return ids.length ? ecrireActeur(s, ids, (h) => (manque(h) ? { ...h, fate: garde } : h)) : null;
 }

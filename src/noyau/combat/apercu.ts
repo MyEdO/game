@@ -149,6 +149,12 @@ export function difficultyOf(p: AttackPreview): DifficultyShown | undefined {
   return { difficulty: p.difficulty, ...(p.difficultyCombined != null ? { difficultyCombined: p.difficultyCombined } : {}) };
 }
 
+/** La réaction de `defender` sous `ctx` : son arme de parade et son mode, déclarés ou les siens par défaut (`bestDefenseMode`). */
+export function reactionSous(defender: Combatant, ctx: ContexteDeDefense & { mode?: ModeDeDefenseArmee }, cat: Catalogue): { arme: Weapon | undefined; armee: ModeDeDefenseArmee } {
+  const arme = 'parryWeapon' in ctx ? ctx.parryWeapon : defaultParryWeapon(defender, cat);
+  return { arme, armee: ctx.mode ?? bestDefenseMode(defender, cat, { ...ctx, parryWeapon: arme }) };
+}
+
 /** Ligne ADVERSE du panneau de jet pré-rempli (modale d'attaque) : ce que le joueur est en droit
  *  de savoir de la défense à venir — la compétence probable (« Parade » / « Esquive ») et ses
  *  bonus/malus visibles (Avantage, États, Sur la défensive…), SANS la valeur de compétence ni
@@ -167,8 +173,7 @@ export function previewDefense(
   cat: Catalogue = catalogueDuProcessus(),
 ): { label: string; test: ReturnType<typeof defenseTestOf>; mods: ModLine[]; modsDR?: LigneDeDR[]; sources?: readonly LigneDeSource[]; difficulty: Difficulty; difficultyCombined?: number; difficultyParts?: ModLine[] } {
   const { sub } = ctx;
-  const arme = 'parryWeapon' in ctx ? ctx.parryWeapon : defaultParryWeapon(defender, cat);
-  const armee = ctx.mode ?? bestDefenseMode(defender, cat, { ...ctx, parryWeapon: arme });
+  const { arme, armee } = reactionSous(defender, ctx, cat);
   const mode = sub ? 'substituee' : armee;
   const { mods, modsDR, sources, difficulty, difficultyCombined, difficultyParts } = ligneDeDefense(defender, { ...ctx, mode, parryWeapon: arme }, cat);
   return {

@@ -12,7 +12,7 @@ import { NOM_DE_VERBE } from './verbes.generated';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat, seJoueAuTerrain } from './fenetreDeCombat';
 import { fenetreADessiner } from './gestes';
-import { consigneDeLaCarte, projeter } from './projection';
+import { consigneDeLaCarte, consigneDuGesteArme, projeter } from './projection';
 
 it('l’Enchaînement ne montre que sa consigne et le geste qui l’arrête', () => {
   const banc = ouvrirLeBanc();
@@ -36,4 +36,13 @@ it('une issue sans titre ne se dit un échec que si elle en est un', () => {
   const aUnPoste = { ...zones, 'fenetre.corps': zones['fenetre.corps'].map((e) => (e.type === 'jet' ? { ...e, poste: { nom: 'Au bois', enjeux } } : e)) };
   const enjeu = fenetreDuCombat(s, p, fenetre, aUnPoste)['fenetre.corps'].find((e) => e.id === 'enjeu');
   expect(enjeu?.type === 'entite' && enjeu.elements.map((e) => e.type === 'puce' && e.libelle)).toEqual(['', t('ecran.jet.reussite'), t('ecran.jet.echec'), t('ecran.jet.echec')]);
+});
+
+it.each([[false, 'refus.armeARecharger'], [true, 'consigne.sansCible']] as const)('une attaque armée sans cible, arme chargée : %s, dit ce qui la retient', (loaded, cle) => {
+  const banc = ouvrirLeBanc();
+  const arc = { label: 'Arc', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, range: 1, reload: 1, qualities: [], uid: 'arc', loaded };
+  const heros = combattantDeTest({ id: 'A', label: 'Ada', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [arc] });
+  poser(banc, [heros, combattantDeTest({ id: 'B', camp: 'ennemis', pos: { x: 9, y: 0 }, weapons: [MELEE] })], 'A');
+  banc.setState({ localIntent: { actionId: 'attaque' } });
+  expect(consigneDuGesteArme(banc.getState(), { libelle: 'Attaque' }, false)).toBe(t('consigne.phase', { phase: 'Attaque', consigne: t(cle, { qui: 'Ada', arme: 'Arc' } as never) }));
 });

@@ -110,6 +110,23 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it('un des siens qui recouvre une cible lui laisse le clic', () => {
+    const t = ouvrirLaRencontre('manuel');
+    const cibles = () => [...t.racine.querySelectorAll<HTMLElement>('.pion.ciblable')];
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || cibles().length > 0);
+      const [cible] = cibles(), sien = t.racine.querySelector<HTMLElement>('.pion.camp-groupe:not(.ciblable)')!;
+      const cliques: unknown[] = [];
+      cible.addEventListener('click', (ev) => { cliques.push(ev.currentTarget); ev.stopPropagation(); });
+      document.elementsFromPoint = () => [sien, cible];
+      cliquer(sien);
+      expect(cliques).toEqual([cible]);
+    } finally {
+      delete (document as Partial<Document>).elementsFromPoint;
+      t.fermer();
+    }
+  });
+
   it('le survol d’une cible dit les chances du coup, celles de sa fenêtre, sources d’Avantage comprises (MyEdO/game#5215)', () => {
     const t = ouvrirLaRencontre('manuel');
     const visee = () => t.racine.querySelector<HTMLElement>('.pion.ciblable[data-bulle*="% de réussir"]');
@@ -184,6 +201,8 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       cliquer(t.racine.querySelector('.chrome-du-combat [data-id="journal"]')!);
       expect(amenes).toEqual(['journal-entier']);
       expect(t.racine.querySelector('[data-piece="journal-entier"] .defile')!.scrollTop).toBe(500);
+      echap();
+      expect([t.racine.querySelector('[data-piece="journal-entier"]'), t.racine.querySelector('.gs-pause')], 'Échap la referme, sans ouvrir la pause').toEqual([null, null]);
     } finally {
       delete (Element.prototype as Partial<Element>).scrollIntoView;
       t.fermer();

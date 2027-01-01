@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { campOf } from '../../../src/noyau';
+import { compagnieDuCombattant } from '../../../src/noyau/sieges';
+import { chancesEnVue } from '../../../src/noyau/chancesEnVue';
+import { jusquAuBout } from '../../../src/lib/jusquAuBout';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { ordresPossibles } from '../../../src/noyau/tourDeCampagne/ordres';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
+import { ouvrirLeCombat } from '../../../hotes/pions/ecranDeCombat';
+import { dessinsDeLaPage, VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
+import { PROJET } from '../contenu';
+import { partie } from '../partie';
+sousLaCadence();
+poserLEcranDeJsdom();
+beforeEach(() => { vi.useFakeTimers(); });
+afterEach(() => { vi.useRealTimers(); });
+it.each([['connu', 'toujours'], ['inconnu', 'jamais']] as const)('%s', (nom, regle) => {
+  const { partie: campagne, troupe } = partie.guide!.prologue('soeurs-de-sigmar' as never);
+  const j = ouvrirLaPartieJoueur(campagne, { graine: 1, factions: ['soeurs-de-sigmar'] } as never);
+  j.preter(troupe); j.commencer(() => {});
+  const etat = () => j.o.partie.etat();
+  const ordre = ordresPossibles(etat(), etat().compagnieDuGroupe).find((o) => o.verbe === 'sortir');
+  jouerLeJeu(j.o, { type: 'ordonner', args: [etat().compagnieDuGroupe, ordre] } as never, null);
+  jusquAuBout(j.tourSuivant(null));
+  const a = j.affaire(null) as any;
+  const p = a.derivee.partie;
+  const s = () => p.etat();
+  console.log('compagnies', s().battle.combatants.map((c: any) => `${campOf(c)}:${c.label}:${compagnieDuCombattant(s(), c)?.id}`).join(' ; '), 'faits', s().faitsDuTour.length, JSON.stringify(s().reglageDuTour?.chancesAdverses));
+  const ecran = document.createElement('div');
+  document.body.replaceChildren(ecran);
+  for (const c of [...s().battle.combatants, ...s().party]) if (campOf(c) === 'groupe') c.fortune = 3;
+  Object.assign(s().reglageDuTour, { chancesAdverses: regle });
+  ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, enScene: PROJET.composition.regles, partie: a.derivee, recus: a.recus, dessins: dessinsDeLaPage(s), stockage: null, fin: () => {} } as never);
+  const garder = (suite: string) => { writeFileSync(`/tmp/t/jetimg/${nom}${suite}.html`, document.body.innerHTML); };
+  const vus = new Set<string>();
+  jouerAuClic(ecran, () => {
+    if (ecran.hidden) return true;
+    const duel = ecran.querySelector('.gs-duel'), cle = duel ? (ecran.textContent!.includes('Avantage ·') ? '-attaque' : '-duel') : ecran.textContent!.includes('Relancer ·') ? '-apres' : null;
+    if (cle && !vus.has(cle)) {
+      vus.add(cle); garder(cle);
+      const t0 = performance.now(); const c = chancesEnVue(s()); 
+      console.log(nom, cle, JSON.stringify(c), (performance.now() - t0).toFixed(1) + 'ms', ecran.querySelector('.gs-fenetre')?.textContent?.replace(/\s+/g, ' ').slice(0, 400));
+    }
+    return vus.has('-attaque') && vus.has('-apres');
+  });
+  console.log([...vus]);
+  expect(vus.size).toBeGreaterThan(0);
+  p.fermer(); j.o.partie.fermer();
+}, 200000);

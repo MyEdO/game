@@ -292,7 +292,7 @@ export function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant,
     return [];
   }
   if (!cible.dead && sortAttaqueSaCible(spell, get().catalogue)) {
-    const destin = destinAvantLesDegats(cible, s.destin, get().catalogue);
+    const destin = destinAvantLesDegats(get(), cible, s.destin);
     if (destin === 'offert') {
       ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'sort', sort: s }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, s.sl) } });
       return [];

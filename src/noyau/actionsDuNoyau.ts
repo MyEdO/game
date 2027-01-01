@@ -24,6 +24,7 @@ import type {
   IdDAffliction,
   IdDeCombattant,
   IdDeCombattantAPlacer,
+  IdDeSorteDePiege,
   IdDeHeros,
   IdDeMembre,
   IdDePatient,
@@ -383,6 +384,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Place un combattant à son bord pendant la pause du premier Round d'une bataille à scénario ; refusé et dit par `refusDePlacer`
    *  (`noyau/deploiement.ts`). MyEdO/game#7875 */
   poserLeCombattant: (aPlacerId: IdDeCombattantAPlacer, vers: Pt) => void;
+  /** Fait poser par un combattant à placer le piège `sorte`, à la même pause ; refusé et dit par `refusDePieger` (`noyau/pieges.ts`). CRB 027 l.97-180 */
+  poserUnPiege: (aPlacerId: IdDeCombattantAPlacer, sorte: IdDeSorteDePiege, vers: Pt) => void;
   /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
   fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
   /** Loge un membre de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, où le temps lui

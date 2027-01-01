@@ -72,6 +72,7 @@ import {
 } from '../objectifDeBataille';
 import { blocDuCamp, campDesigne, campsPresents } from '../blocs';
 import type { FinDeLObjectif } from '../objectifDeBataille';
+import { leverLesPieges } from '../pieges';
 import { payerLOffrande, remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { garanti } from '../../lib/garanti';
@@ -1054,10 +1055,11 @@ function adversairesDuCombat(s: Jeu): { nom: string; nombre: number }[] {
   return [...comptes].map(([nom, nombre]) => ({ nom, nombre }));
 }
 
-/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les objets du scénario remis au vainqueur, qui y est exposé, puis
+/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les pièges levés, les objets du scénario remis au vainqueur, qui y est exposé, puis
  *  les Tests de fin de rencontre (`openCombatEndCascade`). MyEdO/game#5215 */
 function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: FinDeLObjectif['raison']): void {
   if (raison) set({ battle: { ...get().battle!, raison } });
+  leverLesPieges(get, set);
   remettreAuVainqueur(get, set, issues);
   openCombatEndCascade(get, set, issues);
 }

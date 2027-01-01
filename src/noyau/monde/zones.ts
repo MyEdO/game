@@ -26,11 +26,14 @@ import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureCombatant, structureFaceCells } from '../../engine/structures';
 import { altitudeDe } from '../../engine/trauma';
 import { garanti } from '../../lib/garanti';
+import { campOf, type Camp } from '../../engine/relations';
 import type {
   AireDEffet,
   Combatant,
+  Difficulty,
   EffectSource,
   HitLocation,
+  ItemInstance,
 } from '../../engine/types';
 import { ctxDeLaDuree, type OpsCtx } from '../../engine/ops/contexte';
 import type { FormuleSansTirage } from '../../engine/ops/formules';
@@ -88,6 +91,9 @@ export interface BattleZone {
   altitude?: number;
   /** Le gabarit que ses cases prennent où qu'on la pose, d'une zone posée au combat. LDB 47 l.28 */
   forme?: FormeDeZdE;
+  /** Le piège qu'elle est : sa sorte, qui l'a posé et pour quel camp, ce qu'il faut pour le voir, les camps qui le connaissent et s'en gardent (`piegeConnuDe`), et l'objet qu'il tient.
+   *  CRB 027 l.97-180 */
+  piege?: { sorte: string; poseur: string; camp: Camp; reperage: Difficulty; connus: Camp[]; objet?: ItemInstance };
   /** Ce qu'elle dure, comme un effet actif : permanente si elle est authorée dans la scène. LDB 47 l.15 */
   duration: Duration;
   blocksLoS?: boolean;
@@ -849,18 +855,21 @@ export type PriseDeZone = {
   sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }>;
 };
 
+/** La zone `z` est-elle un piège que connaît le camp `camp` : il s'en garde. CRB 027 l.123 */
+export const piegeConnuDe = (z: Pick<BattleZone, 'piege'>, camp: Camp): boolean => !!z.piege?.connus.includes(camp);
+
 /** Traversée : ce que la zone `z` fait à `mover` dont le `corps` la traverse par son CHEMIN (`zoneTraversee`), ou en franchit le bord
  *  dans le sens `franchit` depuis `depart`, une fois par déplacement ; `null` : elle ne le prend pas. PUR. LDB 48 l.284, l.745 */
 export function priseDeLaTraversee(
   z: BattleZone, mover: Combatant, path: Pt[], resolveCaster: (id: string) => Combatant | undefined, scene: Scene | null = null,
   cat: Catalogue = catalogueDuProcessus(), corps: CorpsDeZone = mover, depart: Pt = path[0],
 ): PriseDeZone | null {
-  if (mover.dead || isOutOfAction(mover, cat) || !z.onCross) return null;
+  if (mover.dead || isOutOfAction(mover, cat) || !z.onCross || piegeConnuDe(z, campOf(mover))) return null;
   const caster = z.casterId ? resolveCaster(z.casterId) : undefined;
   if (survole(z, mover, cat) || !zoneTargets(z, mover, caster, cat)) return null;
   if (z.franchit ? bordFranchi(z, corps, [depart, ...path], z.franchit, scene, cat) === undefined : !zoneTraversee(z, corps, path, scene, cat)) return null;
   const sansEffet = zoneSansEffetSur(z, mover, cat);
-  const franchissement = z.passiveDesPris && z.id ? { franchissement: { entrant: mover.id, zone: z.id } } : {};
+  const franchissement = (z.passiveDesPris || z.piege) && z.id ? { franchissement: { entrant: mover.id, zone: z.id } } : {};
   return { zone: z, cible: mover, ...(caster ? { caster } : {}), ctx: { ...ctxDuPoseur(z, mover, [mover], cat), ...dureeEtSortDeLaZone(z), ...franchissement }, flow: z.onCross, ...(sansEffet ? { sansEffet } : {}) };
 }
 

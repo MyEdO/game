@@ -13,6 +13,7 @@ import { fermetureDeLaValidation } from './validationDeFenetre';
 import { fenetreDeDetermination } from './determinationDuJet';
 import { fenetreDesSoinsDuRound } from './medicFlow';
 import { combattantsAPlacer } from './deploiement';
+import { sortesAPoser } from './pieges';
 import { FLOWS, fermetureDeToutResoudre, fermetureDuReglage } from './rollFlowSpecs';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
@@ -54,6 +55,7 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',
     poserLeCombattant: combattantsAPlacer(s).length ? null : 'nonOffert',
+    poserUnPiege: sortesAPoser(s).length ? null : 'nonOffert',
   }),
 } satisfies Partial<Record<CleDeRegistre, FermeturesPropres>>;
 

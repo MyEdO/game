@@ -1,5 +1,6 @@
 /** L'ouverture d'un combat : ses camps formés, ses corps posés, sa bataille à l'écran, puis la phase d'Initiative. */
 import { infiltrerSansSiege } from '../deploiement';
+import { piegerSansSiege } from '../pieges';
 import type { Get, Set } from '../flowTypes';
 import { estNavire, isVehicle } from '../../engine/coque';
 import { flowALaSuite } from '../../engine/flowALaSuite';
@@ -263,6 +264,7 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   if (opts?.scenario) {
     poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
     infiltrerSansSiege(get, set);
+    piegerSansSiege(get, set);
   }
   get().orienterLesCombattants();
   const entree = surprise ? { surprise } : {};

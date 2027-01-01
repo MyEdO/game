@@ -57,7 +57,7 @@ import {
   shipOfCrew,
   ficheDeLaCoque,
 } from '../../noyau/index';
-import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb } from '../../noyau/index';
+import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb, ChancesEnVue } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
@@ -486,9 +486,18 @@ const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chanc
   forcerLaReussite: ['resilience', 'je-ne-faillirai-pas', (c) => modeleDe(c).reserves.resilience],
 };
 
+/** L'influence `verbe` et les chances qu'elle donne, de l'emporter si le jeu les dit, de réussir le jet sinon (`chancesEnVue`) ; `null` quand ses
+ *  chances ne se comptent pas. CRB 025 l.9-10 */
+function ceQueDonneLInfluence(verbe: RollVerb, c: ChancesEnVue | null): string[] | null {
+  const dites = (x: ChancesEnVue['jet']): number | null => x && (x.emporter ?? x.siennes);
+  const [de, vers, relance] = [dites(c?.jet ?? null), dites(c?.avantage ?? null), dites(c?.relance ?? null)];
+  if (verbe === 'gagnerUnAvantage' && de !== null && vers !== null) return [t('ecran.jet.influence.avantage'), t('ecran.jet.influence.avantage.chances', { de, vers })];
+  return verbe === 'relancer' && relance !== null ? [t('verbe.relancer'), t('ecran.jet.influence.relance.chances', { chances: relance })] : null;
+}
+
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
  *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand la relance est `gratuite`, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
-export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, testeur: Combatant | undefined, cat: Catalogue): E {
+export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, testeur: Combatant | undefined, cat: Catalogue, chances: (rangee: string | undefined) => ChancesEnVue | null): E {
   const verbe = g && e.type === 'bouton' ? verbeDeJetDe(g.verbe) : null;
   if (!g || !verbe) return e;
   if (verbe === 'pactiser') {
@@ -498,5 +507,12 @@ export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre 
   const [reserve, id, champ] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
   if (!champ || !depense || !testeur) return e;
-  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(reserve === 'resilience' ? 'ecran.jet.cout.pointDefinitif' : 'ecran.jet.cout.point', { reserve: t(RESERVES[champ(testeur)].libelle) }) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  const sansPrix = verbe === 'relancer' && gratuite(g.rangee);
+  const nomDeLaReserve = t(RESERVES[champ(testeur)].libelle);
+  const prix = sansPrix ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(reserve === 'resilience' ? 'ecran.jet.cout.pointDefinitif' : 'ecran.jet.cout.point', { reserve: nomDeLaReserve }) }] };
+  const texte = depense.desc ? { texte: depense.desc } : {};
+  const donne = e.type === 'bouton' ? ceQueDonneLInfluence(verbe, chances(g.rangee)) : null;
+  // Son libellé dit alors son prix : son survol ne le répète pas.
+  if (donne) return { ...e, icone: verbe === 'relancer' ? 'interface/refaire' : 'ressource/chance', libelle: [...donne, ...(sansPrix ? [] : [t('ecran.jet.influence.prix', { reserve: nomDeLaReserve })])].join(t('ecran.separateur')), apercu: { nom: depense.label, ...texte } };
+  return { ...e, apercu: { nom: depense.label, ...prix, ...texte } };
 }

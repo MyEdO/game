@@ -1825,11 +1825,11 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
   const jets: DeuxJets = [premier, tirageDeTable(inverse ? { ...etape.table, forcedRoll: reverseRoll(premier.roll) } : etape.table, get)];
   const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
   const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
-  return etapeDeGarde(etape, choisit, options, garde, { etape, jets }, !!impose);
+  return etapeDeGarde(etape, choisit, options, garde, { etape, jets }, !!impose || jets[0].id === jets[1].id);
 }
 
 /** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, ou née tranchée quand la règle
- *  l'impose (`imposee`), la charge pour l'applicateur. */
+ *  l'impose ou que les deux jets ont la même issue (`imposee`), la charge pour l'applicateur. */
 function etapeDeGarde(
   etape: TableSpec | DieStepSpec, choisit: string, options: readonly PlayerText[], garde: 0 | 1, deuxJets: PendingDeuxJets, imposee: boolean,
 ): BuiltCascadeStep | undefined {

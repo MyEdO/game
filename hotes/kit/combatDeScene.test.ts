@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#7801
 import { describe, expect, it } from 'vitest';
-import { bouton, choix, jauge, ligne, puce, type Bouton, type Entite } from '../../src/hote/elements';
+import { bouton, choix, jauge, ligne, puce, type Bouton, type Entite, type Jet } from '../../src/hote/elements';
 import { MOTS_DU_COMBAT, teteDeScene, tourDeScene } from './combatDeScene';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 
@@ -31,10 +31,10 @@ describe('le combat en scène', () => {
   });
 
   it('la chronique : son bouton et ses lignes, qu’il ouvre entières', () => {
-    const z = { 'journal.titre': [{ ...mira('neutre'), id: 'journal', nom: 'Chronique' }], 'journal.lignes': [ligne('a', 'Round 1', 'alerte'), ligne('b', 'Mira touche.')] };
+    const z = { 'journal.titre': [{ ...mira('neutre'), id: 'journal', nom: 'Chronique' }], 'journal.lignes': [ligne('a', 'Round 1', 'alerte'), { ...ligne('b', 'Mira touche.'), detail: 'Dé 12' }] };
     expect(textes(poser(teteDeScene(z, dessins)), '[data-piece="journal"] > p')).toEqual(['Round 1', 'Mira touche.']);
     const ouverte = poser(teteDeScene(z, dessins, { pressee: 'journal' }));
-    expect([textes(ouverte, '[data-piece="journal"] > p'), textes(ouverte, '[data-piece="journal-entier"] :is(h3, p)')]).toEqual([[], ['Round 1', 'Mira touche.']]);
+    expect([textes(ouverte, '[data-piece="journal"] > p'), textes(ouverte, '[data-piece="journal-entier"] :is(h3, p, small)')]).toEqual([[], ['Round 1', 'Mira touche.Dé 12', 'Dé 12']]);
   });
 
   it('la feuille de route : la phrase qui dit comment gagner, chaque compte en jetons, ce qu’il dit au survol (MyEdO/game#5215)', () => {
@@ -108,8 +108,14 @@ describe('le combat en scène', () => {
     expect([fin('reussite').className, fin('neutre').className, fin('neutre').querySelector('.bulle-refus')?.textContent]).toEqual(['', 'pleine', 'Finir quand même ?']);
   });
 
+  it('la cible visée dit ses chances, le seuil du dé sans elles', () => {
+    const jet = { type: 'jet', id: 'jet', ton: 'neutre', qui: null, libelle: 'Épée', cible: '≤ 45', modificateurs: [] } as unknown as Jet;
+    const faits = (x: Jet) => textes(poser(tourDeScene({ 'combat.apercu': [{ ...puce('cible', 'Orc', ''), page: { ...qui('orc', 'echec'), elements: [x] } }] }, dessins)), '#apercu-cible .gs-faits dd');
+    expect([faits({ ...jet, chances: { pourcent: 62 } } as Jet), faits(jet)]).toEqual([['62 %'], ['≤ 45']]);
+  });
+
   it('au tour de l’adversaire, son nom et sa vie, rien à presser ; un refus se dit au-dessus de la console', () => {
     const page = poser(tourDeScene({ 'combat.actif': [qui('orc', 'echec')] }, dessins, { refus: 'Hors de portée' }));
-    expect([page.querySelector('.gs-console.adverse')?.textContent.replace(/\s+/g, ' ').trim(), page.querySelector('button'), page.querySelector('[role="alert"]')?.textContent]).toEqual(['orc9 / 14', null, 'Hors de portée']);
+    expect([page.querySelector('.gs-console.adverse > .gs-actif')?.textContent, page.querySelector('button'), page.querySelector('[role="alert"]')?.textContent]).toEqual(['orc9 / 14', null, 'Hors de portée']);
   });
 });

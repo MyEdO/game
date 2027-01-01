@@ -62,6 +62,7 @@ export function poserLeScenario(get: Get, set: Ecrire, pose: PoseDuScenario, res
     ...(pose.personne ? { personne: pose.personne } : {}),
     ...(pose.encercle ? { encercle: pose.encercle } : {}),
     ...(reserve ? { reserve } : {}),
+    ...(pose.piegeurs ? { pieges: { camps: pose.piegeurs, poses: [] } } : {}),
   } } }));
   for (const { ou, lot } of lots) {
     if ('case' in ou) deposerAuSol(get, set, lot, ou.case);

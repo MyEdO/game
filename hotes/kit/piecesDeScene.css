@@ -140,6 +140,9 @@
 .gs-ligne > [data-primitive="picto"] { align-self: center; margin-right: calc(12 * var(--u)); }
 .gs-ligne > b { grid-column: 2; font-weight: 400; }
 .gs-ligne > small { grid-column: 2 / -1; }
+.gs-chrome .gs-ligne:has(> .gs-touche:not(:first-child)) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.gs-ligne > .gs-touche:not(:first-child) ~ b { grid-column: 3; }
+.gs-ligne > .gs-touche:not(:first-child) ~ small { grid-column: 3 / -1; }
 .gs-ligne[aria-disabled="true"] { color: var(--gs-refuse); }
 button.gs-ligne:not(.tenu, [aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--gs-survol); }
 button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }

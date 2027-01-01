@@ -247,7 +247,7 @@ describe('ce que vaut un quartier (MyEdO/game#5215)', () => {
     const o = campagne();
     for (const lieu of ['porte-sud', 'pont']) tenir(o, lieu, BANDE);
     expect(pastilles(o, 'executions')).toEqual({
-      fiche: [expect.stringMatching(/^La bande .*20.*Perception/), expect.stringMatching(/couronnes? : chaque semaine$/)],
+      fiche: [expect.stringMatching(/^\p{Lu}.*20.*Perception/u), expect.stringMatching(/couronnes? : chaque semaine$/)],
       signes: [{ icone: 'ressource/bourse', mal: false }, { icone: 'interface/etoile', mal: false }],
     });
     const fosse = pastilles(o, 'fosse');

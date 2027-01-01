@@ -361,6 +361,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'fouillerLeLieu': return g.trouves.length
       ? t('journal.geste.fouillerLeLieu', { name, lieu: enPhrase(g.lieu.nom), objets: listeEt(g.trouves.map((o) => o.nom)) })
       : t('journal.geste.fouillerLeLieu.rien', { name, lieu: enPhrase(g.lieu.nom) });
+    case 'repererLePiege': case 'declencherLePiege': case 'desarmerLePiege': return t(`journal.geste.${g.verbe}`, { name, piege: enPhrase(g.piege) });
     case 'puiser': return t('journal.geste.puiser', { name, objet: g.objet.nom });
     case 'emmener': case 'delivrer': case 'attacher': return t(`journal.geste.${g.verbe}`, { name, qui: g.qui.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });

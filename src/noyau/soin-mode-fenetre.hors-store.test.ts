@@ -50,18 +50,19 @@ function enCombat(soigneur: Combatant, patient: Combatant): void {
   });
 }
 
-/** Pour chaque acte : la raison de la fenêtre, puis celle que le réglage `cascade.acte` prononce (`refus`), l'état du soin
+/** Pour chaque acte : la raison de la fenêtre, qui tait l'acte sans rien à traiter ou fait hors du combat seul, puis celle que le réglage `cascade.acte` prononce (`refus`), l'état du soin
  *  restauré entre deux actes. */
 function confronter(): { mode: HealMode; fenetre: RaisonDuRefus | null; reglage: RaisonDuRefus | null }[] {
   const ph0 = garanti(soinTenu(g()), 'soin', 'soin ouvert'), { pendingCascade } = g();
   return actesDeSoinOfferts(g().catalogue).map((mode) => {
     banc.setState({ pendingCascade, refus: null });
-    const fenetre = garanti(fenetreDuSoin(g())?.acte?.options.find((o) => o.valeur === mode), mode, 'acte de la fenêtre').refus ?? null;
+    const offert = garanti(fenetreDuSoin(g())?.acte, mode, 'actes de la fenêtre').options.find((o) => o.valeur === mode);
     reglerLeSoin(banc, 'acte', mode);
     const reglage = g().refus?.raison ?? null;
     if (reglage === null) expect(soinTenu(g())!.mode, `${mode} : le réglage accepté pose l’acte`).toBe(mode);
     else expect(soinTenu(g())!.mode, `${mode} : le réglage refusé laisse l’acte`).toBe(ph0.mode);
-    return { mode, fenetre, reglage };
+    expect(!offert, `${mode} : tu à la fenêtre`).toBe(reglage?.motif === 'rienATraiter' || reglage?.motif === 'soinHorsCombat');
+    return { mode, fenetre: offert ? offert.refus ?? null : reglage, reglage };
   });
 }
 
@@ -162,11 +163,13 @@ describe('Plaie ouverte', () => {
       banc.setState({ mode: 'exploration', battle: null, party: [doc, al] });
       g().ouvrirLeMedecin(al.id);
     }
-    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: null });
-    validerLeSoin(banc);
-    expect(soinTenu(g())?.fourniture).toBeNull();
-    expect(g().party[0].items).toHaveLength(2);
-    reglerLeSoin(banc, 'fourniture', 'b1');
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: contexte === 'combat' ? 'b1' : null });
+    if (contexte !== 'combat') {
+      validerLeSoin(banc);
+      expect(soinTenu(g())?.fourniture).toBeNull();
+      expect(g().party[0].items).toHaveLength(2);
+      reglerLeSoin(banc, 'fourniture', 'b1');
+    }
     lancerLeSoin(banc);
     expect(soinTenu(g())?.roll).toBeNull();
     validerLeSoin(banc);
@@ -184,8 +187,7 @@ describe('Plaie ouverte', () => {
       conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] });
     enCombat(doc, al);
     g().ouvrirLaGuerison(al.id);
-    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: null });
-    reglerLeSoin(banc, 'fourniture', 'b1');
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: 'b1' });
     validerLeSoin(banc);
     const [soigneur, patient] = g().battle!.combatants;
     expect(soigneur.items).toHaveLength(0);
@@ -214,7 +216,7 @@ describe('Plaie ouverte', () => {
     g().ouvrirLaGuerison(al.id);
     expect(soinTenu(g())).toMatchObject({ mode: 'blessures', test: 'guerison' });
     reglerLeSoin(banc, 'acte', 'bandage');
-    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', test: 'dexterite', fourniture: null });
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', test: 'dexterite', fourniture: 'b1' });
     reglerLeSoin(banc, 'acte', 'blessures');
     expect(soinTenu(g())).toMatchObject({ mode: 'blessures', test: 'guerison' });
   });
