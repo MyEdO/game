@@ -225,23 +225,37 @@
             "value": 0
           },
           "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "empetre"
-                  },
-                  "grapple": true,
-                  "escapeStrength": {
-                    "charOf": "force"
+            "kind": "choix",
+            "invite": "Entamer une Empoignade",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empetre"
+                        },
+                        "grapple": true,
+                        "escapeStrength": {
+                          "charOf": "force"
+                        }
+                      }
+                    ]
                   }
                 }
-              ]
-            }
+              },
+              {
+                "id": "non",
+                "label": "Non"
+              }
+            ]
           }
         }
       }
@@ -251,7 +265,7 @@
       "page": 343,
       "note": "LDB 85 l.403"
     },
-    "stake": "Une touche qui fait perdre des Points de Blessure pose l’État Empêtré, une empoignade dont la Force d’évasion est la Force de l’attaquant.",
+    "stake": "Une touche qui fait perdre des Points de Blessure peut, au choix de l’attaquant, poser l’État Empêtré : une empoignade dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "tentacules"
@@ -568,7 +582,7 @@
       "page": 341,
       "note": "LDB 85 l.288"
     },
-    "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
+    "stake": "Test opposé d’Initiative, ou de Langue (Magick) si vous pouvez lancer un Contre-sort — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; de 2 DR ou plus : 1 État Sonné par tranche de 2 DR.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "regard-petrifiant"
@@ -653,7 +667,7 @@
             }
           }
         ],
-        "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
+        "stake": "Test opposé d’Initiative, ou de Langue (Magick) si vous pouvez lancer un Contre-sort — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : vous êtes changé en pierre, et mort ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
       }
     ]
   },
@@ -1322,6 +1336,237 @@
     }
   },
   {
+    "id": "brouillard-d-amethyste",
+    "type": "maneuvers",
+    "label": "Brouillard d’Améthyste",
+    "kind": "souffle",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "magic": true,
+    "ouverte": {
+      "kind": "engaged"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "pourChaque",
+          "who": "engages",
+          "faire": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "difficile",
+              "menace": "magie",
+              "label": "Brouillard d’Améthyste"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": {
+                      "minimum": 0,
+                      "of": {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      }
+                    },
+                    "malgreLImmunite": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 80 l.57"
+    },
+    "stake": "Test de Résistance Difficile (–20) pour quiconque est au corps à corps avec lui : raté, un État Empoisonné par DR négatif, même pour qui est immunisé au poison.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "sablier-de-shyish",
+    "type": "maneuvers",
+    "label": "Sablier de Shyish",
+    "kind": "souffle",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "magic": true,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "sablier-brise"
+            }
+          }
+        },
+        {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "field": "woundsCurrent"
+          },
+          "op": "<=",
+          "value": {
+            "who": "caster",
+            "field": "woundsMax",
+            "facteur": 0.5
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "sablier-brise"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "pourChaque",
+              "who": {
+                "autourDe": "auteur",
+                "radiusM": 30
+              },
+              "faire": {
+                "kind": "si",
+                "condition": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "immunity",
+                    "ref": {
+                      "id": "shyish"
+                    }
+                  }
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "menace": "magie",
+                    "label": "Brouillard d’Améthyste"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "empoisonne"
+                          },
+                          "value": {
+                            "minimum": 0,
+                            "of": {
+                              "times": {
+                                "of": {
+                                  "dr": true
+                                },
+                                "facteur": -1
+                              }
+                            }
+                          },
+                          "malgreLImmunite": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 6,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 80 l.59-61"
+    },
+    "maison": "Le dépit ou le désespoir (VDM 80 l.59) lui vient à la moitié de ses Blessures ou moins. Le Brouillard, une énergie de Shyish (VDM 80 l.59), épargne qui est immunisé à Shyish, l’élémentaire compris (VDM 80 l.53).",
+    "stake": "Le Brouillard d’Améthyste s’étend à 30 mètres, amis et ennemis ; puis l’élémentaire subit 6d10 Blessures, son Bonus d’Endurance déduit. Une seule fois.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
     "id": "frisson-paralysant",
     "type": "maneuvers",
     "label": "Frisson paralysant",
@@ -1331,7 +1576,6 @@
     "stat": "capacite-de-combat",
     "defense": "esquive",
     "ciblage": "melee",
-    "magic": true,
     "effects": [
       {
         "trigger": "onHit",
@@ -1516,7 +1760,7 @@
       "page": 116,
       "note": "MCLB 39 l.22"
     },
-    "stake": "Sur soi : la forme hybride prend — Capacité de Combat, Force, Endurance, Initiative et Agilité +10, Dextérité et Intelligence −10, Sociabilité −20, Mouvement +1, Blessures +4 au total, et les Traits Arme (BF +4), Armure 2, Morsure (BF +3), Peur 2, Pisteur, Vision nocturne — au prix de l’Action du tour.",
+    "stake": "Sur soi : la forme hybride prend — Capacité de Combat, Force, Endurance, Initiative et Agilité +10, Dextérité et Intelligence −10, Sociabilité −20, Mouvement +1, Blessures +4 au total, et les Traits Arme (BF +4), Armure 2, Morsure (BF +3), Peur 2, Pisteur, Vision nocturne — au prix de deux Actions : celle de ce tour et la suivante.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -1557,7 +1801,7 @@
       "page": 116,
       "note": "MCLB 39 l.22"
     },
-    "stake": "Sur soi : la forme hybride prend fin, au prix de l’Action du tour.",
+    "stake": "Sur soi : la forme hybride prend fin, au prix de deux Actions : celle de ce tour et la suivante.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -7594,11 +7838,6 @@
                 },
                 "durationRounds": 3,
                 "retourParPalier": true
-              },
-              {
-                "op": "loseTurn",
-                "what": "action",
-                "cause": "prise"
               }
             ]
           }

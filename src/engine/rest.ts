@@ -47,7 +47,6 @@ import {
   journeeDesMaladies,
   maladieDeclaree,
   poserLeTemps,
-  regagnerLesCaracteristiques,
   dureJusquALaMort,
   rejouerLAttente,
   repondreParLeDestin,
@@ -58,6 +57,7 @@ import {
   type OuvreurDeTemps,
   type TempsDu,
 } from './disease';
+import { regagnerLesCaracteristiques } from './pertesDeCaracteristique';
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
@@ -326,7 +326,7 @@ function testDeLEtatTenace(c: Combatant, etat: string): NonNullable<Extract<Game
 /**
  * En 5e, un `jour` à `blessuresARecuperer` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans
  * elles, seule la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou
- * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.294, l.28 ; LDB 20 l.139). Mute `c` et émet les faits dans
+ * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.294, l.30 ; LDB 20 l.139). Mute `c` et émet les faits dans
  * `a`.
  */
 export function applyRecoveryDay(
@@ -340,7 +340,7 @@ export function applyRecoveryDay(
   a.push(...regagnerLesCaracteristiques(c, (regain) => (regain.parJourDeRepos ?? 0) * jour.journeesDeRepos));
   if (jour.journeesDeRepos > 0) c.activeEffects = c.activeEffects?.filter((e) => !e.passive?.some((op) => op.op === 'etatTenace' && op.jusquAuJourDeRepos)); // DSLF 113 l.45
   a.push(...seDelasser(c, cat, 'parLeRepos'));
-  // LDB 18 l.294 ; LDB 62 l.248 ; LDB 20 l.139 ; LDB 18 l.28 ; CRB 042 l.135
+  // LDB 18 l.294 ; LDB 62 l.248 ; LDB 20 l.139 ; LDB 18 l.30 ; CRB 042 l.135
   if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);
   else {
     rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);

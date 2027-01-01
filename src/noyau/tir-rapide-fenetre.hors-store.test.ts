@@ -1,3 +1,4 @@
+import { tirerEnPremier } from './tirRapide.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -33,7 +34,7 @@ const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id ==
 const tirsDe = (id: string) => toursPerdusPosesSur(g().battle!.log, id);
 const etape = () => { const c = g().pendingCascade; return c?.participants[c.cursor]; };
 
-/** Deux héros surfacés, deux tireurs de l'IA à Bout Portant (LDB 14 l.62 : la défense est permise).
+/** Deux héros surfacés, deux tireurs de l'IA à Bout Portant (LDB 14 l.54 : la défense est permise).
  *  E1 a pris le talent deux fois : il tire d'abord (LDB 11 l.103). */
 function finDeRound(gmSeat?: number) {
   const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant => {
@@ -115,7 +116,8 @@ describe('#997 — Tir rapide du héros (`pa.interrupt`) : le défenseur surfac�
     h1.talents = [{ talentId: 'tir-rapide', times: 1 }];
     h1.weapons = [ARC()];
     advanceTurn(banc.getState, banc.setState);
-    g().declencherLeTirPreventif('h1', 'e1');
+    for (const id of ['e1', 'e2']) de(id).talents = [];
+    tirerEnPremier(g, 'h1', 'e1');
     expect(attaqueEnCours(g())?.interrupt).toBe(true);
     lancerLAttaque(g());
     g().jetValider('cascade');
@@ -124,8 +126,8 @@ describe('#997 — Tir rapide du héros (`pa.interrupt`) : le défenseur surfac�
     jouerLaDefense(g);
     expect(defenseEnCours(g())).toBeNull();
     expect(attaqueEnCours(g())).toBeNull();
-    expect(de('h1').loseNextAction, 'le tir est payé').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
-    expect(g().pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();
+    expect(tirsDe('h1'), 'le tir est payé').toBe(1);
+    expect([g().pendingRoundStart, g().battle!.order[g().battle!.turn]], 'la boucle finie, le Round s’ouvre').toEqual([null, 'h1']);
   });
 });
 
@@ -238,7 +240,7 @@ describe('#1765 — Tir rapide sans siège : la sauvegarde de la cible passe ava
     g().fenetreValider('debutDuRound');
     expect(defenseEnCours(g()), 'aucune fenêtre de défense : le tir est instantané').toBeNull();
     expect(g().battle!.log.filter((l) => l.kind === 'tir' || (l.kind === 'information' && l.actorId)).map((l) => l.actorId),
-      'le tir d’E1 payé, la sauvegarde de H1, le tir porté, puis E2').toEqual(['e1', 'h1', 'e1', 'e2', 'h2', 'e2']);
+      'le tir d’E1 payé, la sauvegarde de H1 et les deux dés de sa Blessure critique, le tir porté, puis E2').toEqual(['e1', 'h1', 'h1', 'h1', 'e1', 'e2', 'h2', 'e2']);
     expect([tirsDe('e1'), tirsDe('e2')], 'chacun UNE fois').toEqual([1, 1]);
     expect(g().pendingCascade, 'aucune étape orpheline').toBeNull();
     expect(g().battle!.order[g().battle!.turn], 'le Round s’ouvre').toBe('h1');

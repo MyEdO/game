@@ -42,10 +42,11 @@ const AJOUTS = {
   }],
   'activities.json': [{
     id: REVENUS, type: 'activities', label: 'Revenus de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    difficulty: 'accessible', resolver: 'income', desc: 'Activité de fixture.',
+    temps: { activites: 1 }, desc: 'Activité de fixture.',
+    flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'revenus', pct: 100 } }, echec: { kind: 'effet', effet: { type: 'revenus', pct: 50 } } },
   }, {
     id: ARTISANAT, type: 'activities', label: 'Artisanat de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',
+    test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',
   }],
   'trappings.json': [{
     id: OUVRAGE, type: 'trappings', label: 'Ouvrage de fixture', accord: 'masculin', categorie: 'trapping', subType: null,
@@ -94,7 +95,7 @@ describe('C10 — l’Événement tiré pour un héros se désigne par sa rangé
     const journal = capterLesEntrees(banc);
     draineCascade(banc.getState);
     expect(journal, 'la rangée du héros, puis le dénouement de groupe').toEqual([
-      entreeDeDonnee({ category: 'effectTableRows', id: VIEIL_AMI }, { nature: 'evenementDuHeros', nom: nomDe(h0) }),
+      entreeDeDonnee({ category: 'effectTableRows', id: VIEIL_AMI }, { nature: 'evenementDuHeros', nom: nomDe(h0), heros: h0.id }),
       expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'bourseIntacte' } }),
     ]);
   });

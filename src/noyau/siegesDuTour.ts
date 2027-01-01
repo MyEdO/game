@@ -59,7 +59,8 @@ import {
   resistanceDeLaPlace,
   type PlaceAssiegee,
 } from './placeAssiegee';
-import { passerALaFaction, prendreDeForce } from './priseDuLieu';
+import { preneurDuLieu } from './pretentions';
+import { passerAuPreneur, prendreDeForce } from './priseDuLieu';
 import { chasserLaGarnison } from './prisonniers';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
@@ -68,6 +69,7 @@ import { refusDAgir } from './sortDesCaptifs';
 import { jetSansPorteur } from './testSansFenetre';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -98,15 +100,12 @@ export function mettreLeSiege(get: Get, set: Set, id: IdDeCompagnie): void {
   if (placeAssiegee(get(), lieu)?.camps.some((camp) => camp.some((c) => c.id === id))) marquerLeSiege(get, set, id, true);
 }
 
-/** La faction qui prend la place pour le camp de `meneur` : la sienne, sinon la première des siens. PUR. */
-const factionDuCamp = (camp: PlaceAssiegee['camps'][number], meneur: PlaceAssiegee['garde']) => meneur.faction ?? camp.find((c) => c.faction !== undefined)?.faction;
-
-/** Le camp qui enferme la place `p`, celle qui y parle, et la faction qui la prendrait ; `undefined` : nul ne l'enferme, ou nulle faction ne la prendrait. PUR. */
+/** Le camp qui enferme la place `p`, celle qui y parle, et au nom de qui elle la prendrait (`preneurDuLieu`), la sienne d'abord ; `undefined` : nul ne l'enferme, ou au nom de personne. PUR. */
 function vainqueurDuSiege(s: EnJeu, p: PlaceAssiegee) {
   const camp = campQuiEnferme(s, p);
   const meneur = camp && meneurDuCamp(s, camp);
-  const faction = meneur && factionDuCamp(camp, meneur);
-  return faction === undefined ? undefined : { camp: camp!, meneur: meneur!, faction };
+  const preneur = meneur && preneurDuLieu([meneur, ...camp], p.lieu);
+  return preneur && { camp, meneur, preneur };
 }
 
 /** La condition `condition` se traite-t-elle entre l'assiégeant `meneur` et la garde de `p` : hors de la libre sortie, l'un et l'autre font des prisonniers
@@ -132,7 +131,7 @@ const consenties = (s: EnJeu, p: PlaceAssiegee, { camp, meneur }: Pick<NonNullab
 function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: ConditionDeReddition): void {
   const s = get();
   const { lieu, garde, defenseurs } = p;
-  const { camp, meneur, faction } = garanti(vainqueurDuSiege(s, p), lieu, 'vainqueur du siège');
+  const { camp, meneur, preneur } = garanti(vainqueurDuSiege(s, p), lieu, 'vainqueur du siège');
   const par = designeLaCompagnie(s, meneur.id);
   dire(get, lieu, condition ? { suite: 'rendue', condition, par } : { suite: 'dispersee', par });
   if (condition === 'pillage') {
@@ -143,7 +142,7 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
     constaterAuLieu(get, set, lieu, 'pille');
   }
   mettreSurPied(get, set, lieu, [garde.id]);
-  (condition ? passerALaFaction : prendreDeForce)(get, set, { lieu }, faction, camp.map((c) => c.id));
+  (condition ? passerAuPreneur : prendreDeForce)(get, set, { lieu }, preneur, camp.map((c) => c.id));
   chasserLaGarnison(get, set, garde.id, lieu, condition === 'prisonniers' || condition === 'pillage');
   const partent = defenseurs.map((c) => c.id);
   set((x: Jeu) => ({ compagnies: x.compagnies.map((c) => (partent.includes(c.id) ? { ...c, vaincue: true as const } : c)) }));
@@ -392,7 +391,7 @@ export const TABLES = {
     /** Le Test qui retient une garnison affamée (`jugerLaFaim`). ADE II 27 l.42 */
     faimDeLaGarnison: (get, set, step) => jugerLaFaim(get, set, garanti(step.meta?.lieu, step.id, 'place affamée'), garanti(step.result, step.id, 'jet du capitaine')),
     /** La sommation d'une place (`jugerLaSommation`). LDB 09 l.273 */
-    sommation: (get, set, step) => jugerLaSommation(get, set, step),
+    sommation: entrepris((get, set, step) => jugerLaSommation(get, set, step)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** Les sièges du tour (`tenirLesSieges`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle s'y confie. MyEdO/game#7708 */

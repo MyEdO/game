@@ -1,6 +1,7 @@
 /** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
  *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
- *  LDB 85 l.134 ; VDM 27 l.228-230 ; VDM 51 l.136, l.209 ; VDM 57 l.197 ; VDM 63 l.65, l.149 ; VDM 69 l.266-274 */
+ *  LDB 85 l.134 ; VDM 27 l.228-230 ; VDM 51 l.136, l.209 ; VDM 57 l.199 ; VDM 63 l.65, l.149 ; VDM 69 l.266-274 */
+import { tirerEnPremier } from './tirRapide.testkit';
 import { chebyshev } from '../engine/grid';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -49,7 +50,7 @@ import { chooseEnemyAction } from './monde/ai';
 import { opValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { discTiles } from './monde/zones';
-import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow';
+import { applySummon, jouerLesAppelsEnAttente, purgeExpiredSummons, type SummonOpts } from './summonFlow';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -118,7 +119,7 @@ const invoquer = (op: Partial<OpDInvocation>, opts: SummonOpts = {}): Combatant[
 };
 const incantation = (sl = 0): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
-describe('le profil que la créature tient du lanceur (VDM 27 l.228 ; VDM 51 l.209 ; VDM 63 l.65)', () => {
+describe('le profil que la créature tient du lanceur (VDM 27 l.230 ; VDM 51 l.209 ; VDM 63 l.65)', () => {
   it('sa Capacité de Combat est la Force Mentale du lanceur, sa Force celle que l’op chiffre, le reste celui du bestiaire', () => {
     const [c] = invoquer({ characteristics: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
     expect([effectiveChar(c, 'capacite-de-combat', CAT), effectiveChar(c, 'force', CAT), effectiveChar(c, 'agilite', CAT)]).toEqual([47, 50, 30]);
@@ -279,7 +280,7 @@ describe('l’invocation hors combat (LDB 46 l.96, l.163)', () => {
   const enScene = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
   const lancerHorsCombat = (): number => {
     const lanceur = structuredClone(lu('lanceur')) as Combatant;
-    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 } } as never);
+    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 }, enSceneDepuis: 0 } as never);
     applyCast(g, banc.setState, PASSE, g().party[0], [], { ...SORT_DE_ZONE, target: { kind: 'self' } } as never, incantation(), false, undefined, {});
     return g().gameTime;
   };
@@ -319,7 +320,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
   const enExploration = (): void => {
     const lanceur = structuredClone(lu('lanceur')) as Combatant;
     const scene = { ...emptyScene('scene-des-invocations', 24, 16), entities: [{ id: 'brute', kind: 'personnage', creature: { id: VER }, pos: { x: 14, y: 5 } }], encounters: [{ id: 'enc', members: [{ entityId: { id: 'brute' } }] }] };
-    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 }, scene } as never);
+    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 }, scene, enSceneDepuis: 0 } as never);
   };
   const lancerEnScene = (sort: SpellData, op: Partial<OpDInvocation> = {}): void => {
     const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1, ...op }] } };
@@ -337,6 +338,54 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
     expect([c.camp, !!c.aiControlled, c.pos?.x, c.pos?.y]).toEqual(['groupe', conduite === 'soi', pos.x, pos.y]);
     expect(c.summon).toEqual({ byId: 'lanceur', label: 'zone-du-banc', spellId: HEURE.id, expiresAtTime: jusqua });
     expect(g().battle!.combatants.filter((x) => x.id === id)).toHaveLength(1);
+  });
+
+  it.each(['en scène', 'au combat'])('%s, chacune joue une fois le déclencheur de son arrivée, et elle seule (VDM 12 l.295 ; LDB 50 l.94)', (ou) => {
+    enExploration();
+    if (ou === 'au combat') g().lancerLeCombat('enc');
+    const arrivee = { op: 'effetsDeclenches', effects: [{ trigger: 'onInvocation', on: 'invocation', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' } }] } } }] };
+    const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, arrivee] } };
+    const lancer = () => { const c = g().battle ? lu('lanceur') : g().party[0]; applyCast(g, banc.setState, PASSE, c, [], { ...HEURE, target: { kind: 'self' }, effects } as never, incantation(), false, undefined, {}); g().avancerLeTemps(1); };
+    const fatigues = () => (g().battle ? invoques() : g().fichesDesPnj.map((f) => f.fiche)).map((c) => stacks(c, COND.extenue));
+    lancer();
+    expect(fatigues()).toEqual([1]);
+    lancer();
+    expect(fatigues()).toEqual([1, 1]);
+  });
+
+  it('appelée hors de toute scène, elle attend la première et s’y pose sans combat ; née d’un Sort en Rounds, elle est perdue (VDM 13 l.9)', () => {
+    enExploration();
+    banc.setState({ enSceneDepuis: null });
+    lancerEnScene(HEURE);
+    lancerEnScene(SORT_DE_ZONE);
+    expect([posees().length, g().party[0].appelsEnAttente?.length]).toEqual([0, 1]);
+    banc.setState({ enSceneDepuis: g().gameTime });
+    jouerLesAppelsEnAttente(g, banc.setState);
+    expect([posees().length, g().battle, g().party[0].appelsEnAttente ?? []]).toEqual([1, null, []]);
+  });
+
+  it('bannie par l’horloge hors de tout combat, elle quitte aussitôt sa scène (ADE3 64 l.23)', () => {
+    enExploration();
+    const bannir = { trigger: 'onHorloge', tousLes: { minutes: 1 }, on: 'invocation', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'banish' }] } } };
+    const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, { op: 'effetsDeclenches', sansEcheance: true, effects: [bannir] }] } };
+    applyCast(g, banc.setState, PASSE, g().party[0], [], { ...HEURE, effects } as never, incantation(), false, undefined, {});
+    draineCascade(g);
+    const debout = () => g().fichesDesPnj.filter(({ fiche }) => fiche.creatureId === CREATURE && !fiche.dead).length;
+    expect(debout()).toBe(1);
+    g().avancerLeTemps(2);
+    expect([debout(), g().pnjsHeberges]).toEqual([0, []]);
+  });
+
+  it('« Domination de Rhya » dite hors de toute scène : passé le coucher du soleil, l’esprit ne vient plus (ADE3 64 l.17-23)', () => {
+    enExploration();
+    banc.setState({ enSceneDepuis: null });
+    applyCast(g, banc.setState, PASSE, g().party[0], [], findSpellById('domination-de-rhya')!, incantation(), false, undefined, {});
+    draineCascade(g);
+    expect(g().party[0].appelsEnAttente).toHaveLength(1);
+    g().avancerLeTemps(24 * 60);
+    banc.setState({ enSceneDepuis: g().gameTime });
+    jouerLesAppelsEnAttente(g, banc.setState);
+    expect([g().fichesDesPnj, g().party[0].appelsEnAttente ?? []]).toEqual([[], []]);
   });
 
   it('celle d’une autre scène n’y vient pas', () => {
@@ -466,7 +515,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
   });
 });
 
-describe('les capacités de la créature (VDM 57 l.197)', () => {
+describe('les capacités de la créature (VDM 57 l.199)', () => {
   it('l’inattaquable l’est par son Trait, par le temps suspendu ou, devant ceux d’un Groupe, par un passif', () => {
     const c = combattantDeTest({ id: 'c', camp: 'ennemis' });
     const par = combattantDeTest({ id: 'par', camp: 'groupe' });
@@ -510,16 +559,18 @@ describe('les capacités de la créature (VDM 57 l.197)', () => {
   });
 });
 
-describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 57 l.197)', () => {
+describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 57 l.199)', () => {
   it('le tir préventif refuse l’inattaquable comme les autres gestes', () => {
     const arc: Weapon = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true };
     Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
     lu('cible').pos = { x: 4, y: 1 };
     banc.setState({ pendingRoundStart: { round: 1 } } as never);
-    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); const ouvert = !!attaqueEnCours(g()); banc.setState({ pendingCascade: null }); return ouvert; };
-    const libre = ouvre();
+    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); return !!attaqueEnCours(g()); };
     lu('cible').traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
-    expect([libre, ouvre()]).toEqual([true, false]);
+    tirerEnPremier(g, 'lanceur', 'cible');
+    const inattaquable = !!attaqueEnCours(g());
+    lu('cible').traits = [];
+    expect([inattaquable, ouvre()]).toEqual([false, true]);
   });
 
   it('l’attaquant est un paramètre : son propre camp n’est pas un adversaire, sauf sous sa pulsion', () => {

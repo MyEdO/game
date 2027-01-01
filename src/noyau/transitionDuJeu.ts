@@ -16,7 +16,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
 import { relireLaFiche, surFichesFigees } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
-import { altitudeDe, passiveMods } from '../engine/trauma';
+import { altitudeDe, passifsAvecLesTraits } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -39,6 +39,7 @@ import { passifsDesPassages } from './monde/passages';
 import { avecLesGensDuBord } from './voyageEnMer/bord';
 import { passifsDuSeulPorteur } from './tenebres';
 import { passifsDeLAlea } from './aleaDeBataille';
+import { passifsDesPhenomenes } from './magieDuLieu';
 import {
   avecLaCompagnie,
   effectifDeLaCompagnie,
@@ -148,7 +149,7 @@ const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'party
 const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies readonly ChampAuxCombattants[];
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`), le lieu où un `tantQue` se juge compris (`faitsDuLieu`). */
-const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'jauges', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'regionsCorrompues', 'enSceneDepuis', 'travelRecap', 'entreprises', 'interlude', 'ravitaillementEchange', 'jauges', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle', 'meteosDuCiel'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** Les champs `cles` de `s` sont-ils ceux de `prev`, le tour de campagne lu à ses trajets (`EtatObserve`) ? */
 const memesEntrees = (prev: EtatObserve, s: EtatObserve, cles: readonly (keyof EtatDeJeu)[]): boolean =>
@@ -230,7 +231,7 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; DPG 34 l.265) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 74 l.56-71),
  * du voyage (`passifsDuVoyage` ; LSS 35 l.55), des jauges de campagne de sa compagnie (`passifsDeLaCampagne` ; EER 007 l.226-240), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
- * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 29 l.202-213), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 29 l.202-213), des phénomènes arcaniques du lieu (`passifsDesPhenomenes` ; VDM 87 l.75), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
@@ -249,7 +250,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
   const cat = catalogueDu(s);
   const poses = objetsPoses(scene, s.objetsAuSol, cat);
   const desAvantages = passifsDesAvantages(s);
-  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), passifsDeLAlea(s), passifsDeLaCampagne(s), desAvantages];
+  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), passifsDeLAlea(s), passifsDesPhenomenes(s), passifsDeLaCampagne(s), desAvantages];
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
     && evalCondition(op.when, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
@@ -262,7 +263,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
     const projetes = [
       ...recus.flatMap((m) => (m.op.op !== 'tantQue' ? [m] : tenu(c, m) ? m.op.passive.map((op) => ({ ...m, op })) : [])),
       ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', when: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
-      ...passiveMods(c, cat).filter((m) => tenu(c, m)),
+      ...passifsAvecLesTraits(c, cat).filter((m) => tenu(c, m)),
     ];
     return projetes.length ? projetes : undefined;
   });
@@ -514,8 +515,7 @@ function memoireDeLaVue(prev: EtatObserve, s: EtatObserve): Partial<EtatDeJeu> {
 
 /** Les deux mémoires de la vue de `s` que cette vue change ; `null` : aucune. */
 function souvenirsDe(s: EtatObserve): Partial<Pick<EtatDeJeu, 'explored' | 'personnesVues'>> | null {
-  const explored = exploreAvec(s, computeStateVisible(s));
-  const personnesVues = memoriserLesPersonnesVues(s);
+  const [explored, personnesVues] = surFichesFigees([...(s.party ?? []), ...(s.battle?.combatants ?? [])], () => [exploreAvec(s, computeStateVisible(s)), memoriserLesPersonnesVues(s)] as const);
   return explored || personnesVues ? { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) } : null;
 }
 

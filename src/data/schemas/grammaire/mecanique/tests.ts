@@ -36,7 +36,6 @@ import {
 } from './valeursDOp';
 import { conditionSurLaVue, conditionSchema, conditionDe } from './conditions';
 import type { Condition, ConditionDans } from './conditions';
-import { porteLaCondition } from './regimes';
 
 /** L'arme d'un Test, par son objet, par une Qualité qu'elle porte, ou par les deux. LDB 10 l.477 ; DPG 21 l.63 ; LRCC 21 l.39 */
 export const armeDuTestSchema = nommerChamps(z.strictObject({ objet: ref('trapping').optional(), qualite: ref('quality').optional() })
@@ -64,20 +63,25 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...champsDeLAttenuation, mode: z.literal('nullify'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('degats'), amount: formuleAuDRSchema, coupNulSansBlessure: z.literal(true).optional(), ...champContre,
+    ...champsDeLAttenuation, mode: z.literal('degats'), amount: formuleAuDRSchema, coupNulSansBlessure: z.literal(true).optional(), surLeBonusDEndurance: z.literal(true).optional(), ...champContre,
     test: testDUnPassifSchema.optional(), renvoi: z.literal(true).optional(),
   }).superRefine((o, ctx) => {
     if (o.amount === 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'un montant nul ne change rien' });
     refuserLesLecturesDuDR(ctx, 'amount', o.amount, !!o.test);
     if (o.test && o.contre?.provenance !== 'coup') ctx.addIssue({ code: 'custom', path: ['contre'], message: 'un Test n’amortit que ce que porte une arme : « provenance: coup »' });
+    if (o.surLeBonusDEndurance && (o.test || o.coupNulSansBlessure)) ctx.addIssue({ code: 'custom', path: ['surLeBonusDEndurance'], message: 'le Bonus d’Endurance ne se joue pas : ni Test, ni coup nul' });
     if (o.renvoi && !o.test) ctx.addIssue({ code: 'custom', path: ['renvoi'], message: 'seul un coup amorti par un Test se renvoie' });
   }), {
-    ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, ...metaDuContre,
+    ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, surLeBonusDEndurance: { label: 'par le Bonus d’Endurance', hint: 'Toute perte que le Bonus d’Endurance réduit, et elle seule' }, ...metaDuContre,
     test: { label: 'au prix d’un Test', hint: 'Absent : d’office' }, renvoi: { label: 'un coup à 0 Dégât est renvoyé' },
   })),
   /** VDM 27 l.242 */
   variante('Le DR seul', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
+  }), { ...metaDeLAttenuation, ...metaDuContre })),
+  /** VDM 31 l.26 */
+  variante('Sans la Blessure minimale', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('sansPlancher'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
   /** LDB 48 l.260 ; CRB 071 l.153 */
   variante('Sauvegarde', nommerChamps(z.strictObject({
@@ -98,7 +102,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
- *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.183 */
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.185 */
 export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,
@@ -312,7 +316,7 @@ const champsDeLOpposition = {
   defenderMustWin: z.boolean().optional(),
   /** La valeur contre laquelle le Test s'oppose, au lieu de celle de la fiche de l'attaquant (`ligneDeLOpposition`). TT 11 l.224 */
   value: z.number().int().positive().optional(),
-  /** Le contexte du Test de l'attaquant. DPG 21 l.53 */
+  /** Le contexte du Test de l'attaquant. DPG 21 l.55 */
   attackerContexte: contexteDeTestSchema.optional(),
 };
 const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attackerContexte: { label: "contexte du Test de l’attaquant" }, attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
@@ -379,7 +383,11 @@ const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecisio
  *  calculer : `testValue` rend 0 et le jet devient un auto-échec SILENCIEUX, sur une cible qui n'est
  *  la valeur de personne. Les deux peuvent coexister — une Compétence jouée sur une autre
  *  Caractéristique que la sienne (Venin : Résistance sur Endurance, `LDB 20`) est une forme RAW. */
-export function nommerCeQueTesteLeJet(v: { stake?: unknown; skill?: unknown; characteristic?: unknown; crewTestType?: unknown }, ctx: z.RefinementCtx): void {
+export function nommerCeQueTesteLeJet(v: { stake?: unknown; skill?: unknown; characteristic?: unknown; crewTestType?: unknown; aComposer?: unknown; ou?: unknown }, ctx: z.RefinementCtx): void {
+  if (v.aComposer !== undefined) {
+    if (v.crewTestType || v.skill || v.characteristic || v.ou) ctx.addIssue({ code: 'custom', path: ['aComposer'], message: 'Test à composer : la composition de l’Activité nomme ses voies ; retirer `skill`, `characteristic`, `ou` et `crewTestType`.' });
+    return;
+  }
   if (v.crewTestType) {
     if (!v.stake) {
       ctx.addIssue({ code: 'custom', path: ['stake'], message: 'Test d’équipage SANS enjeu : le Test nomme ce qu’il met en jeu (`stake`).' });
@@ -422,14 +430,39 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
 }
 
 /** Les modificateurs de situation que portent le Test de flux et le Test de scène. */
-const champsDeSituation = { modificateurs: z.array(modificateurDuTestSchema).min(1).optional() };
-const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" } };
+const champsDeSituation = {
+  modificateurs: z.array(modificateurDuTestSchema).min(1).optional(),
+  /** Le jeteur se défend du danger, il n'entreprend pas : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  subi: z.literal(true).optional(),
+};
+const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" }, subi: { label: "subi", hint: "Le héros se défend d’un danger ; vide : il l’entreprend" } };
 
 /** Un sujet qui nomme sa Compétence OU sa Caractéristique, jamais les deux : la voie que le jeteur prend se désigne
  *  sans perte (`TestDesigne`, `engine/skills.ts`). */
 export function designeUneVoie(v: { skill?: unknown; characteristic?: unknown }, ctx: z.RefinementCtx): void {
   if (v.skill && v.characteristic) ctx.addIssue({ code: 'custom', path: ['characteristic'], message: 'Test « de X ou de Y » : chaque voie nomme sa Compétence OU sa Caractéristique, jamais les deux.' });
 }
+
+/** Une voie d'un Test « de X ou de Y » : ce que toute voie nomme. */
+function nommeSaVoie(v: { skill?: unknown; characteristic?: unknown }, ctx: z.RefinementCtx): void {
+  nommerCeQueTesteLeJet(v, ctx);
+  designeUneVoie(v, ctx);
+}
+
+/** Une voie d'un Test au choix (`testAuChoixSchema`) : un sujet, à sa Difficulté propre ou, sans elle, à celle du Test. */
+export const voieAuChoixSchema = nommerChamps(z.strictObject(jetSchema.shape).superRefine(nommeSaVoie), metaDesChamps(jetSchema, { exigees: true }));
+const voiesAuChoix = { ou: z.array(voieAuChoixSchema).min(1).optional() };
+
+/** Un sujet au choix, à la Difficulté que son porteur fixe. HEPG 51 l.81-99 */
+export const sujetAuChoixSchema = nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, ...voiesAuChoix })
+  .superRefine((v, ctx) => (v.ou ? nommeSaVoie : nommerCeQueTesteLeJet)(v, ctx)), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), ou: { label: 'ou un Test de' } });
+
+/** Un Test au choix : son sujet à sa Difficulté, puis ses autres voies (`ou`), que déplie `voiesDuTestAuChoix` (`engine/voiesDuTest.ts`).
+ *  LDB 12 l.195 ; LDB 23 l.207 ; AA 85 l.48 */
+export const testAuChoixSchema = nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, difficulty: difficultySchema, ...voiesAuChoix }).superRefine(nommeSaVoie), {
+  ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' }, ou: { label: 'ou un Test de' },
+});
+export type TestAuChoix = z.output<typeof testAuChoixSchema>;
 
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
  *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
@@ -438,8 +471,7 @@ export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
   duTrajet: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
-  nommerCeQueTesteLeJet(v, ctx);
-  designeUneVoie(v, ctx);
+  nommeSaVoie(v, ctx);
   if (v.duTrajet && (v.skill === undefined || v.skill.spec !== undefined || v.characteristic !== undefined))
     ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le trajet spécialise.' });
 }), { ...metaDesChamps(jetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
@@ -485,16 +517,22 @@ function jetteParLInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.Ref
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test de l’interlocuteur : \`interlocuteur\` exclut \`${champ}\`.` });
 }
 
-/** Ce que lit chaque Condition d'interlocuteur d'un `modificateurs`, que le Test déclare. */
-const CHAMP_DE_L_INTERLOCUTEUR = { interlocuteur: 'vsGroups', ecartAvecLInterlocuteur: 'vsStatus' } as const;
+/** Les champs du Test que lisent les Conditions d'interlocuteur de `v`, chacun avec la sienne ; la cible du Sort est l'adversaire du Test. */
+function champsDeLInterlocuteur(v: unknown): readonly (readonly [kind: string, champ: 'vsGroups' | 'vsStatus'])[] {
+  if (Array.isArray(v)) return v.flatMap(champsDeLInterlocuteur);
+  if (!v || typeof v !== 'object') return [];
+  const { kind, groupes, echelon } = v as { kind?: unknown; groupes?: unknown; echelon?: unknown };
+  if (kind === 'ecartAvecLInterlocuteur') return [[kind, 'vsStatus']];
+  if (kind === 'interlocuteur') return [...(groupes ? [[kind, 'vsGroups'] as const] : []), ...(echelon ? [[kind, 'vsStatus'] as const] : [])];
+  return Object.values(v).flatMap(champsDeLInterlocuteur);
+}
 
-/** Un modificateur qui se juge sur l'interlocuteur : le Test en déclare les Groupes ou le Statut. LDB 08 l.57-83 */
+/** Un modificateur qui se juge sur l'interlocuteur : le Test en déclare les Groupes ou le Statut. LDB 08 l.57-83 ; VDM 67 l.25 */
 function decritSonInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (!Array.isArray(v.modificateurs)) return;
   for (const [i, m] of v.modificateurs.entries())
-    for (const [kind, champ] of Object.entries(CHAMP_DE_L_INTERLOCUTEUR))
-      if (v[champ] === undefined && porteLaCondition(m, kind as keyof typeof CHAMP_DE_L_INTERLOCUTEUR))
-        ctx.addIssue({ code: 'custom', path: ['modificateurs', i, 'when'], message: `Condition « ${kind} » : le Test ne déclare pas \`${champ}\`, elle serait FAUSSE en silence.` });
+    for (const [kind, champ] of champsDeLInterlocuteur(m))
+      if (v[champ] === undefined) ctx.addIssue({ code: 'custom', path: ['modificateurs', i, 'when'], message: `Condition « ${kind} » : le Test ne déclare pas \`${champ}\`, elle serait FAUSSE en silence.` });
 }
 
 /** Les cases regardées (`regarde`) : celles d'un Test à la vue (`sense: 'vue'`). CRB 024 l.31 */
@@ -548,13 +586,14 @@ export const flowTestAJeteurSchema = testDeDonnee(
     ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(), parLeBord: z.literal(true).optional(),
     value: z.number().int().positive().optional(), parPion: ref('etat').optional(),
     deImpose: nommerChamps(z.strictObject({ when: conditionSchema, de: z.literal(100) }), { when: { label: 'condition' }, de: { label: 'dé' } }).optional(),
+    ...champsDesVoies,
   },
   {
     ...metaDeLAjoutDuTestDeSort, value: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' },
     parPion: { label: 'refait pour chaque pion de l’État' }, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' },
     parLeBord: { label: 'jeté par quelqu’un à bord', hint: 'Le véhicule visé fait jeter l’un de ceux qui sont à son bord ; ses branches jouent sur lui' },
     jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' },
-    deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' },
+    deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' }, ...metaDesVoies,
   }, opposeDeSortSchema,
 );
 
@@ -618,6 +657,14 @@ const metaDeLAjoutDuTestDeScene: MetaDesChamps<typeof ajoutDuTestDeScene> = { ..
  *  ne lit pas `ou` (`resolveFlowTest`). */
 export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajoutDuTestDeScene, metaDeLAjoutDuTestDeScene, opposeSchema);
 
+/** Ce que teste un Test d'Activité que sa composition nomme (`voiesDuTest`) : la Compétence de gain, la Caractéristique du Talent à
+ *  apprendre, les Savoirs avancés du héros, l'arme à maîtriser, le Métier de l'armure à réparer, le Dressage de la bête.
+ *  LDB 08 l.110 ; LDB 23 l.64-70, l.128, l.218-232 ; ACE 93 l.21 ; ADE3 24 l.26-30 */
+const sujetAComposerSchema = enumNomme({
+  gain: 'Compétence de gain', talent: 'Caractéristique du Talent', savoirs: 'Savoirs avancés', arme: 'Arme à maîtriser', reparation: 'Métier de l’armure', dressage: 'Dressage de la bête',
+});
+export type SujetAComposer = z.output<typeof sujetAComposerSchema>;
+
 /** Le Test d'un document de SCÈNE : son enjeu est la phrase que le document écrit (`authoredStakeSchema`,
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur ; ses voies au choix (`champsDesVoies`) ; les
  *  cases qu'il examine à la vue (`regarde`), dont l'éclairage pour chaque testeur pose ses sources ; ou l'interlocuteur du
@@ -625,8 +672,8 @@ export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajou
  *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 21 l.496 */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional() },
-  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestSecret, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
+  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), aComposer: sujetAComposerSchema.optional() },
+  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
   opposeHorsCombatSchema,
 );
 

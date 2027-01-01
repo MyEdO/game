@@ -30,11 +30,11 @@ import type { JoueursDOps } from './application';
 export const OPS_DES_TESTS = {
   castPenalty: (o, { target, ctx, cat, sujets, source, appliquer }) => {
     const { rounds: _rounds, minutes: _minutes, heures: _hours, jours: _days, semaines: _weeks, ...charge } = o;
-    const now = ctx.now ?? 0;
+    const dans = (minutes: number): Duration => ({ scale: 'clock', until: garanti(ctx.now, o.op, 'heure de jeu') + minutes });
     const duree: Duration | undefined = o.rounds != null ? { scale: 'rounds', left: formuleDuCtx(o.rounds, sujets, ctx) }
-      : o.minutes != null ? { scale: 'clock', until: now + formuleDuCtx(o.minutes, sujets, ctx) }
-      : o.heures != null ? { scale: 'clock', until: now + formuleDuCtx(o.heures, sujets, ctx) * 60 }
-      : o.jours != null || o.semaines != null ? { scale: 'clock', until: now + (formuleDuCtx(o.jours ?? 0, sujets, ctx) + formuleDuCtx(o.semaines ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY }
+      : o.minutes != null ? dans(formuleDuCtx(o.minutes, sujets, ctx))
+      : o.heures != null ? dans(formuleDuCtx(o.heures, sujets, ctx) * 60)
+      : o.jours != null || o.semaines != null ? dans((formuleDuCtx(o.jours ?? 0, sujets, ctx) + formuleDuCtx(o.semaines ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY)
       : o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined;
     // LDB 46 l.163 ; VDM 69 l.229
     if (ctx.sourceSpellId || !duree) {
@@ -64,6 +64,7 @@ export const OPS_DES_TESTS = {
   },
   grantReverseToken: (o, { target, ctx, sujets, appliquer }) => {
     if (o.deLaBenediction) throw new Error('grantReverseToken : la Bénédiction de l’établissement choisi se résout à la composition (`flowDeLActivite`).');
+    if (o.competenceDuTest) throw new Error('grantReverseToken : la Compétence testée se cuit dans la branche de son Test (`avecLaTestee`).');
     if (o.aDesigner) throw new Error('grantReverseToken : la cible à désigner se résout à la composition (`flowDeLActivite`).');
     target.activeEffects = target.activeEffects ?? [];
     // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.
@@ -120,7 +121,7 @@ export const OPS_DES_TESTS = {
     if (o.groupesAdverses) throw new Error('op `testMod` : `groupesAdverses` non figé, seul un effet déclenché le lit à l’événement (`figerLEvenement`).');
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, sortie, cat);
-    // VDM 45 l.204
+    // VDM 45 l.208
     if (o.usage === 'prochain') removeActiveEffects(target, (e) => !duMemeLancement(e, ctx) && e.source?.kind === source?.kind && e.source?.id === source?.id && !!e.passive?.some((p) => p.op === 'testMod' && p.usage === 'prochain'), sortie, cat);
     const { jusquALaFinDuProchainTour: _tour, parDR: _parDR, ...portee } = sansDuree(o);
     const amount = formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.parDR);
@@ -163,7 +164,7 @@ export const OPS_DES_TESTS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      ...(o.volet ? { passive: [o] } : { weatherImmune: true }),
+      ...(o.volet || o.tenue ? { passive: [o] } : { weatherImmune: true }),
     });
     appliquer(o, duree);
   },

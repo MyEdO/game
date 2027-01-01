@@ -51,6 +51,10 @@ const cat = catalogueDeTest({
       stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Enjeu de la fixture.', source,
     })),
     {
+      id: 'arme', type: 'maneuvers', rendu: null, label: 'Arme innée', kind: 'arme', activation: 'action', coutEnAvantage: 0,
+      stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Enjeu de la fixture.', source,
+    },
+    {
       id: 'pietinement', type: 'maneuvers', rendu: null, label: 'Piétinement', kind: 'pietinement', activation: 'free', coutEnAvantage: 1,
       stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', ecartDeTailleMin: 1, damage: { plusBF: true, flat: 0 },
       effects: [], stake: 'Enjeu de la fixture.', source,

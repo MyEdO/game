@@ -1,3 +1,4 @@
+import { joue } from '../../engine/effetsDActivite';
 import type { CibleNommee } from '../../data/schemas/grammaire/cibleDesignee';
 import { cleDeLaCible } from '../../engine/cibleDesignee';
 import { surFichesFigees } from '../../engine/fichesFigees';
@@ -35,6 +36,7 @@ import type {
   IdDeCreancier,
   IdDeCompetenceDAtelier,
   IdDePossessionDuCatalogue,
+  IdDArticle,
 } from '../designations';
 import { etablissementDe } from '../../engine/factions';
 import { groupsFor } from '../../engine/groups';
@@ -92,6 +94,8 @@ import { refusDuMetier, concoctionEnCours } from './metier';
 import { refusDeLOuvrageFixe, refusDActivite } from './revenus';
 import { activiteDeLEdition, refusDeLaGeole } from './accueil';
 import { coutDeLActivite } from './offre';
+import { avecLOffreDuTalent, refusDeBrasser } from './brassage';
+import { brasse } from '../../engine/brassage';
 
 /** La Possession `t` se commande-t-elle en artefact : d'un genre au prix et au temps de création donnés, elle peut
  *  recevoir une capacité, ou elle est un artefact entier sans elle. ADE II 21 l.36, l.71, l.79 */
@@ -146,7 +150,7 @@ export function prixDeLaComposition(
   s: EtatDInterlude, heroId: string, def: ActivityDef, c: Pick<CompositionDActivite, 'batiment' | 'contact' | 'possession' | 'montant' | 'apports' | 'ouvrage' | 'atouts' | 'cibles'>,
 ): PrixSansTirage | AllocationDeLaComposition | undefined {
   const cat = catalogueDu(s);
-  if (def.price) return prixDeLActivite(s, heroId, def.price);
+  if (def.price) return prixDeLActivite(s, heroId, { id: def.id, price: def.price });
   if (niveauAFinancer(s, heroId, def, c)) return { debits: Object.fromEntries(Object.entries(apportsDeLaComposition(heroId, c)).filter(([, n]) => n > 0)) };
   if (c.batiment !== undefined) return niveauQuiSuit({}, entreeDe('lieuxServices', c.batiment, cat)?.niveaux)?.price;
   if (c.contact !== undefined) return { montant: { brass: coutDuContact(c.contact, cat) }, payeur: 'heros' };
@@ -216,7 +220,7 @@ function refusDeDevelopperLeBien(s: EtatDInterlude, heroId: string, def: Activit
  *  Atouts et ses Défauts. LDB 23 l.5 */
 export interface CompositionDActivite {
   activite: IdDActivite;
-  cibles: Omit<CiblesChoisies, 'depotId'>;
+  cibles: CiblesChoisies;
   entrainement?: IdDEntrainement;
   ouvrage?: IdDObjetDuCatalogue;
   batiment?: IdDeSorteDEtablissement;
@@ -224,6 +228,12 @@ export interface CompositionDActivite {
   /** Le héros dont l'Activité change le Statut, et dans quel sens. DSLF 040 l.37 */
   vise?: IdDeHeros;
   sens?: SensDuStatut;
+  /** L'article commandé (`commanderLArticle`). LDB 23 l.176-182 */
+  article?: IdDArticle;
+  /** La Faveur à acquitter. LDB 23 l.145-149 */
+  faveur?: string;
+  /** La Carrière et le Niveau où entre le héros, à l'entrée `alternatif` s'il est donné. CRB 048 l.45, l.72 */
+  carriere?: { career: string; level: number; alternatif?: string };
   dieu?: IdDeDieu;
   benediction?: IdDeSort;
   /** La clé du nœud de l'établissement que vise l'Activité (`etablissementsAViser`). */
@@ -321,7 +331,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
 }
 
 /** Refus de pratiquer l'Activité composée `c` : engager l'ouvrage choisi quand elle n'en poursuit aucun (`chantierVise`,
- *  `refusDArtisanat`, `refusDeLOuvrageFixe`, `refusDeGraver`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
+ *  `refusDArtisanat`, `refusDeLOuvrageFixe`, `refusDeGraver`, `refusDeBrasser`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
  *  ouvrir l'Activité sur ses cibles (`refusDOuvertureDActivite`), puis un dé en vol à la porte (le prix d'un tuteur pris,
  *  #5489 ; le tirage des Revenus, Salzenmund 71 l.69) ou le Test d'une Activité prise. Brouillon en cours (`conclue` faux), ce qu'un choix à venir tranche (ouvrage à poursuivre ou à commencer, option, Talent, cible) ne le
  *  ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur offerte à la composition, et des volets. LDB 23 l.5 */
@@ -347,12 +357,17 @@ function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActiv
     .some((uid) => refusDeComposer(s, heroId, { ...c, cibles: { ...c.cibles, chantier: uid } }, false) === null)) return null;
   const enCours = chantier?.ouvrage.objet;
   if (h && !chantier && ouvrageDeRuneDe(def)) return refusDeGraver(s, h, def, c, conclue);
+  if (h && brasse(def)) {
+    const sous = chantier ? s : avecLOffreDuTalent(s, h, c.cibles.parTalent, conclue);
+    return refusDeLActivite(sous, heroId, def, { concoction: enCours?.concoction }) ?? refusDeBrasser(s, h, def, chantier, c, conclue)
+      ?? (conclue ? refusDOuvertureDActivite(sous, heroId, def, c.cibles, conclue) : null);
+  }
   if (fabriqueDuCatalogue(def) && !enCours) return refusDArtisanat(s, heroId, def, c, conclue) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
   if (chantier && enCours?.aConstruire) return refusDeConstruction(s, chantier.proprietaire, def, chantier.ouvrage.uid);
   if (h && enCours && creeUnArtefact(enCours, catalogueDu(s))) return refusDeLaSeance(s, h, def, enCours.id, c, conclue);
-  if (def.resolver === 'invention') return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
-  if (def.resolver === 'entrainement') return refusDeLActivite(s, heroId, def) ?? (c.entrainement === undefined ? aChoisir('entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement));
-  if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('talent');
+  if (joue('planifierLInvention')(def)) return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
+  if (joue('sEntrainer')(def)) return refusDeLActivite(s, heroId, def) ?? (c.entrainement === undefined ? aChoisir('entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement));
+  if (joue('apprendreLeTalent')(def) && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('talent');
   const objet = def.flow && objetASpecialiser(def.flow, catalogueDu(s));
   const aComposer = objetAComposer(def);
   const fixe = ouvrageFixeDe(def);
@@ -407,7 +422,7 @@ export const refusDeLaValeur = (s: EtatDInterlude, heroId: string, c: Compositio
  *  `settleFavorActivity` et du volet. LDB 23 l.145-149 */
 export function refusDAcquitterUneFaveur(s: EtatDInterlude, heroId: string, favorId: string): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
-  const def = h && activiteDeLEdition(h, 'rachatDeFaveur', catalogueDu(s));
+  const def = h && activiteDeLEdition(h, 'acquitterLaFaveur', catalogueDu(s));
   const refus = refusDeLaGeole(s, heroId, def) ?? refusDActivite(s, heroId, def?.id, def && coutDeLActivite(s, heroId, def));
   if (refus) return refus;
   const favor = (s.favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);

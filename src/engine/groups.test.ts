@@ -1,6 +1,16 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
-import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
+import {
+  classesDeCarriere,
+  groupesDe,
+  groupesPercus,
+  groupsFor,
+  groupMatch,
+  hiddenGroupsOf,
+  poserLeLecteurDeFaction,
+  racesDe,
+  selonLOrdreDesGroupes,
+} from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import { poserLEtat, retirerLEtat } from './conditions';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
@@ -409,5 +419,24 @@ describe('un membre porte les Groupes de sa faction, lus au catalogue de la part
       expect(targetedTrigger(chasseur, [sourceCombattant(membre)])).toEqual({ type: 'haine', cible: ciblePsy.groupe(GROUPE_DE_LA_CONFRERIE), sourceId: 'frere', indice: undefined });
       expect(targetedTrigger(chasseur, [sourceCombattant(combattantDeTest({ id: 'passant', camp: 'ennemis' }))])).toBeNull();
     });
+  });
+});
+
+describe('classesDeCarriere — la Classe courante, ou toutes depuis toujours (LDB 23 l.195 ; AA 85 l.5)', () => {
+  const CARRIERES = { soldat: 'guerriers', erudit: 'lettres', colporteur: 'itinerants' };
+  const cat = catalogueDeTest({
+    'classes.json': Object.values(CARRIERES).map((id) => ({ id, type: 'classes' as const, label: id, desc: 'Classe de test.', source, trappings: [] })),
+    'careers.json': Object.entries(CARRIERES).map(([id, classe]) => ({ id, type: 'careers' as const, label: id, desc: 'Carrière de test.', source, class: { id: idDeFixture('classe', classe) } })),
+  });
+  const hero = (career: string, careerHistory?: Record<string, number>) => ({ career, careerLevel: 1, careerHistory });
+
+  it('sans `depuis` : la seule Classe de la Carrière COURANTE, même avec un historique', () => {
+    expect([...classesDeCarriere(hero('erudit', { soldat: 1, erudit: 1 }), undefined, cat)]).toEqual(['lettres']);
+  });
+  it('`toujours` sans careerHistory : la seule Classe COURANTE', () => {
+    expect([...classesDeCarriere(hero('soldat'), 'toujours', cat)]).toEqual(['guerriers']);
+  });
+  it('`toujours` avec careerHistory : toutes les Classes CUMULÉES, sans doublon', () => {
+    expect([...classesDeCarriere(hero('erudit', { soldat: 1, colporteur: 3, erudit: 1 }), 'toujours', cat)].sort()).toEqual(['guerriers', 'itinerants', 'lettres']);
   });
 });

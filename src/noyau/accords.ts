@@ -53,6 +53,7 @@ import { monoStep, openSequence } from './rollSeam';
 import { semaineDesEpees, soldeDuJour } from './soldeDesTroupes';
 import { avecLeTenant, jouerLOpDeLaTenue } from './tenueFlow';
 import { designeLeLieu, placeById } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -383,6 +384,13 @@ function finir(get: Get, set: Ecrire, x: AccordConclu, suite: 'echu' | 'denonce'
   rendreSaFoi(get, set, x);
 }
 
+/** Les accords de la compagnie `id`, qui sort de la partie, sont échus ; ses pourparlers tombent. */
+export function finirLesAccordsDe(get: Get, set: Ecrire, id: IdDeCompagnie): void {
+  const sien = ({ entre }: Pick<AccordConclu, 'entre'>): boolean => entre.some((p) => memePartie(p, deLaCompagnie(id)));
+  for (const x of get().accords.filter(sien)) finir(get, set, x, 'echu', 0);
+  set((s: Jeu) => ({ pourparlers: s.pourparlers.filter((p) => !sien(p)) }));
+}
+
 /** L'accord `x` est-il à son terme. PUR. */
 const estATerme = (s: EnJeu, x: AccordConclu): boolean => {
   const { semaines } = natureDe(s, x);
@@ -606,6 +614,6 @@ export const GENRES_D_ETAPE = ['negociation'] as const;
 export const TABLES = {
   appliers: {
     /** Un accord que propose une compagnie. MyEdO/game#7712 */
-    negociation: (get, set, step) => jugerLaNegociation(get, set, step),
+    negociation: entrepris((get, set, step) => jugerLaNegociation(get, set, step)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

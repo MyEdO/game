@@ -33,7 +33,7 @@ import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
 import { crochetDuSol } from '../objetsAuSol';
-import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
+import { estTue, isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { regle } from '../../data/schemas/catalogue/catalogue';
@@ -173,12 +173,12 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
 export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: PlayerText, icon?: IconId): void {
   // Une chaîne d'attaques (gratuite, volée) rejoint la séquence déjà ouverte : l'id se distingue par le compteur de la
   // séquence d'accueil (#1852).
-  openSequence(get, set, { title, icon, purpose: 'combat', steps: [etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId, pa)] });
+  openSequence(get, set, { title, icon, purpose: 'combat', steps: [{ ...etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId), ...chargeDuCoup(pa, get().catalogue) }] });
 }
 
-/** L'étape d'attaque `id` de `acteurId`, qui joue `coup` ; sans lui, l'offre de frappe suivante. */
-const etapeDAttaque = (id: string, acteurId: string, coup?: AttaqueDue): BuiltCascadeStep =>
-  displayStep({ id, kind: 'jetDAttaque', label: tr('jet.attaque'), actorId: acteurId, annulable: {}, ...(coup ? { meta: chargeDuCoup(coup) } : {}) });
+/** L'étape d'attaque `id` de `acteurId`, sans attaque due : l'offre de frappe suivante. */
+const etapeDAttaque = (id: string, acteurId: string): BuiltCascadeStep =>
+  displayStep({ id, kind: 'jetDAttaque', label: tr('jet.attaque'), actorId: acteurId, annulable: {} });
 
 /** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
  *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.
@@ -350,23 +350,23 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   // est une FENÊTRE qui appartient à ce siège (`pendingCleave` → `modalArbiter`). Les deux chemins du
   // balayage se PARTAGENT tous les porteurs sans trou : ici ceux qu'un siège humain tient, `autoCleave`
   // (gaté `aiDriven`) ceux qu'un automate conduit — un prédicat seat-local laisserait un porteur entre
-  // les deux, donc un enchaînement dû (LDB 14 l.9 / 85 l.362) jamais offert ni résolu.
+  // les deux, donc un enchaînement dû (LDB 14 l.9 / LDB 85 l.362) jamais offert ni résolu.
   const enAction = !isOutOfAction(attacker, get().catalogue);
   const pc = get().pendingCleave;
   if (enAction && !pc && !tenuParUnHumain(get(), attacker.id)) return false;
   const sizeCleave = !!res.cleave; // Taille : enchaîne sur une simple TOUCHE (LDB 85 l.362)
   // Démarrage Frappe Mortelle (option, hors Taille) : la cible doit être TUÉE en un coup (LDB 14 l.9).
-  const fmStart = !pc && !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && isOutOfAction(target, get().catalogue);
+  const fmStart = !pc && !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && estTue(target, get().catalogue, res);
   if (!pc && ((!sizeCleave && !fmStart) || ouvrirLeBalayageDuTour(get, attacker))) return false; // ni balayage en cours, ni déclenché par cette touche
   const fm = pc ? !!pc.fm : fmStart; // mode porté par le pending (Taille vs Frappe Mortelle)
   const count = wasChain ? (pc?.count ?? 0) + 1 : pc?.count ?? 0; // un enchaînement résolu consomme une attaque
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
-  if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
+  if (enAction && estTue(target, get().catalogue, res) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
   const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
   const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
-  const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);
+  const fmStop = wasChain && !(fm ? estTue(target, get().catalogue, res) : res.hit);
   if (enAction && !battle.over && count < bcc && remaining.length && !fmStop) {
     // La chaîne garde la restitution du coup qui l'a ouverte : une gratuite qui la rejoint en cours
     // (Assaut féroce sur la cible primaire) ne la remplace pas.

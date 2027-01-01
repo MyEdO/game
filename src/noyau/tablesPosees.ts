@@ -53,6 +53,7 @@ import type * as registre from './combat/registre';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as problemeDeVehicule from './problemeDeVehicule';
 import type * as ventVariable from './ventVariable';
+import type * as corruptionDesRegions from './corruptionDesRegions';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
@@ -186,6 +187,7 @@ export type GenreDEtape =
   | (typeof problemeDeVehicule.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
   | (typeof jaugesALaPorte.GENRES_D_ETAPE)[number]
+  | (typeof corruptionDesRegions.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof noyade.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
@@ -272,7 +274,6 @@ export type GenreDEtape =
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
-  | (typeof registre.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 
@@ -282,7 +283,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof voyageEnMer.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof chantier.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof effets.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof chantier.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof effets.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number] | (typeof rituelFlow.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof voyageEnMer.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];

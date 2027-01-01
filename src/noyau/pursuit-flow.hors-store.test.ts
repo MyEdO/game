@@ -12,6 +12,9 @@ import { brancherLeCatalogue } from '../engine/policy';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import { EFFECT_HANDLERS, applyEffects } from './effets/effets';
@@ -40,6 +43,8 @@ import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 
 const source = { book: 'livre-de-base', page: 166 } as const;
 const PARCOURS = 'parcours-du-banc';
+/** Les Vapeurs. VDM 75 l.211 */
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const LENTEUR = 'lenteur-du-banc';
 const catalogue = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
@@ -48,6 +53,7 @@ const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_DE_LA_POURSUITE],
   'skills.json': [
     { type: 'skills', id: 'athletisme', label: 'Athlétisme', acces: 'base', characteristic: 'agilite', source },
+    { type: 'skills', id: 'calme', label: 'Calme', acces: 'base', characteristic: 'force-mentale', source },
     { type: 'skills', id: PARCOURS, label: 'Parcours d’agilité', acces: 'base', characteristic: 'agilite', source },
   ],
   'traits.json': [{ type: 'traits', id: LENTEUR, label: 'Lenteur du banc', source, passive: [{ op: 'moveMod', mod: -1 }] }],
@@ -55,7 +61,7 @@ const catalogue = catalogueDeTest({
     type: 'etats', id: 'sonne', label: 'Sonné', marqueCouleur: '#779966', source,
     passive: [{ op: 'testMod', amount: -10 }],
   }],
-  'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }],
+  'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }, { type: 'stakes', id: 'agir-malgre-effet', label: 'Agir malgré l’effet', cascade: 'combat', source }],
 });
 
 const cloture = (role: RoleDansLaPoursuite, issue: IssueDePoursuite) =>
@@ -143,7 +149,7 @@ describe('Poursuite terrestre (#95)', () => {
     const p = pursuitOf(banc.getState())!;
     // Rien n'est authoré sur l'Effet : chaque coureur EST sa fiche — nom, `char.M` et Athlétisme, et
     // deux fiches différentes donnent deux coureurs différents (`creatures.json` : Brute M 4 /
-    // Athlétisme 45, Middenheim 52 l.13 ; Athlète M 5 / Athlétisme 65, Middenheim 52 l.23).
+    // Athlétisme 45, MCLB 52 l.13 ; Athlète M 5 / Athlétisme 65, MCLB 52 l.23).
     expect(fichesDe(p, p.poursuivants).map((f) => [f.id, f.label, f.movement, testValue(f, { skill: { id: 'athletisme' } }, undefined, bestiaire)])).toEqual([
       ['foe-1', 'Brute', 4, 45], ['foe-2', 'Athlète', 5, 65],
     ]);
@@ -164,7 +170,7 @@ describe('Poursuite terrestre (#95)', () => {
       partyRole: 'pursuing', distance: 4, skill, foes: [{ id: 'moritz-valgeir' }],
     });
     const fiche = entreeDe('creatures', 'moritz-valgeir', bestiaire)!;
-    // Middenheim 13 l.126-132 ; LDB 61 l.5, l.21, l.38
+    // MCLB 13 l.126-132 ; LDB 61 l.5, l.21, l.38
     const malusEncombrement = -10;
     expect(fiche.skills.find((s) => s.id === skill)?.value).toBe(valeurImprimee);
     expect(testValue(pursuitOf(banc.getState())!.fiches![0], { skill: { id: skill } }, undefined, bestiaire)).toBe(valeurImprimee + malusEncombrement);
@@ -312,6 +318,26 @@ describe('Poursuite terrestre (#95)', () => {
     expect(pursuitOf(banc.getState())).toBeNull();
     expect(jalonsDe(banc.getState().journal), 'C14 (#7051)').toEqual([cloture('fleeing', 'caught')]);
   });
+
+  /** MUTATION : `entrepris` ôté de `[PURSUIT_MOVE_KIND]` (`pursuitFlow.ts`), `subi` de `rangeeDeCourse` (`coureurs.ts`), ou
+   *  `sansLesGardes` de `closeSequenceRound` (`sequenceCore.ts`) : rouge. */
+  it.each([['pursuing', 1, ['calme'], 4], ['pursuing', 99, ['calme'], 0], ['fleeing', 99, [], 4]] as const)(
+    'sous les Vapeurs, au rôle %s, un Calme au dé %i : gardes %j, le héros court à %i DR (VDM 75 l.211)', (role, calme, gardes, dr) => {
+      const [a] = heroes();
+      banc.setState({ party: [a] });
+      applyOps(a, [VAPEURS], { idNeuf: idsDeTest, auteurId: null });
+      startGroundPursuit(banc.getState, banc.setState, { partyRole: role, distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
+      const adverse = banc.getState().pendingCascade!.participants[0].participants!.find((r) => r.id !== a.id)!.result!.sl;
+      const vues: string[] = [];
+      const ecart = () => banc.getState().journal.flatMap((e) => (e.sorte === 'compte' && e.compte.flux === 'poursuite' && e.compte.quoi === 'manche' ? [e.compte.ecart] : []))[0];
+      for (let i = 0; i < 4 && ecart() === undefined; i++) {
+        const p = banc.getState().pendingCascade!;
+        const garde = p.participants[p.cursor].teste?.skill?.id;
+        if (garde) vues.push(garde);
+        avanceEtapeCascade(banc.getState, (_e, rangee) => (rangee ? 1 : calme));
+      }
+      expect([vues, ecart()]).toEqual([gardes, role === 'pursuing' ? adverse - dr : dr - adverse]);
+    });
 
   it('manche indécise → une nouvelle manche s’ouvre (la poursuite continue)', () => {
     const party = heroes();

@@ -1,5 +1,5 @@
 import { garanti } from '../../lib/garanti';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
 import {
   sceneEditee,
@@ -8,13 +8,11 @@ import {
   PROFILS_DE_TOIT,
   COTES_D_EGOUT,
   toitureEffective,
-  BORNES_D_OUVERTURE,
   buildingsMeta,
   corpsActif,
-  DEFAUTS_D_OUVERTURE,
   FACADE_APPEARANCE_IDS,
-  SORTES_D_OUVERTURE,
-  apparencesDeLOuverture,
+  POSITION_D_ORNEMENT,
+  SORTES_D_ORNEMENT,
 } from '../../noyau/index';
 import type { GesteDEdition, Scene, SessionDEdition } from '../../noyau/index';
 import { pluriel, t } from '../../i18n';
@@ -143,36 +141,32 @@ function reglagesDeLaMasse(corps: Corps, masse: Corps['masses'][number], cat: Ca
   ];
 }
 
-/** Le pas des réglettes de position et de largeur d'une ouverture, en fraction de l'arête, affiché en pourcents. */
-const PAS_D_OUVERTURE = 0.05;
+/** Le pas de la réglette de position d'un ornement, en fraction de l'arête, affiché en pourcents. */
+const PAS_D_ORNEMENT = 0.05;
 
-/** L'inspecteur de la façade `facade` du corps `corps` : son apparence en liste, son étage parmi ceux du corps, chacune
- *  de ses ouvertures (sa sorte ; sa position et sa largeur à la réglette, ou le défaut du rendu ; son apparence en
- *  liste, le défaut du rendu ou l'une de celles que sa sorte nomme, `apparencesDeLOuverture` ; la retirer), en ajouter
- *  une (refusé sans arête), les pièces de son étage qu'elle révèle. */
+/** L'inspecteur de la façade `facade` du corps `corps` : son apparence en liste, son étage parmi ceux du corps, chacun
+ *  de ses ornements (sa sorte ; sa position à la réglette, ou le défaut du rendu ; son décor en liste, le défaut du
+ *  rendu ou l'un du catalogue ; le retirer), en ajouter un (refusé sans arête), les pièces de son étage qu'elle révèle. */
 function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof corpsActif>>, facade: NonNullable<ReturnType<typeof corpsActif>>['facades'][number], cat: Catalogue): (Choix | Ligne | Bouton)[] {
   const sur = (patch: Extract<GesteDEdition, { geste: 'architecture' }>['patch']): GesteDEdition => ({ geste: 'architecture', patch });
   const pieces = piecesDeLaCouche(scene, facade.z);
   const revelees = facade.roomZoneIds ?? [];
   const basculer = (id: string) => (revelees.includes(id) ? revelees.filter((p) => p !== id) : [...revelees, id]);
-  const ouvertures = (facade.features ?? []).flatMap((o) => {
-    const id = `baie/${o.id}`;
-    const jeu = (patch: Extract<GesteDEdition, { geste: 'baie' }>['patch']): GesteDEdition => ({ geste: 'baie', id: o.id, patch });
-    const regler = (cle: 'offset' | 'width', champ: 'position' | 'largeur') => {
-      const v = o[cle] ?? DEFAUTS_D_OUVERTURE[cle];
-      const texte = t(`ecran.editeur.baie.${champ}`, { v: Math.round(v * 100) }) + (o[cle] === undefined ? ` ${t('ecran.editeur.baie.defaut')}` : '');
-      return reglette(`${id}/${champ}`, texte, v, { pas: PAS_D_OUVERTURE, unite: ' %', facteur: 100, ...BORNES_D_OUVERTURE[cle] }, (x) => jeu({ [champ]: x }),
-        { libelle: t('ecran.editeur.baie.auDefaut'), jeu: jeu({ [champ]: null }), presse: o[cle] === undefined });
-    };
+  const ornements = (facade.features ?? []).flatMap((o) => {
+    const id = `ornement/${o.id}`;
+    const jeu = (patch: Extract<GesteDEdition, { geste: 'ornement' }>['patch']): GesteDEdition => ({ geste: 'ornement', id: o.id, patch });
+    const position = o.offset ?? POSITION_D_ORNEMENT.defaut;
+    const parDefaut = o.offset === undefined;
     return [
-      choix(`${id}/sorte`, t('ecran.editeur.baie', { id: o.id }), SORTES_D_OUVERTURE.map(([k, libelle]) => boutonDEdition(`${id}/sorte/${k}`, libelle, jeu({ sorte: k }), o.kind === k)), 'liste'),
-      ...regler('offset', 'position'),
-      ...regler('width', 'largeur'),
-      choix(`${id}/apparence`, t('ecran.editeur.baie.apparence'), [
-        boutonDEdition(`${id}/apparence/defaut`, t('ecran.editeur.baie.auDefaut'), jeu({ apparence: null }), o.appearance === undefined),
-        ...apparencesDeLOuverture(o.kind, cat).map((a) => boutonDEdition(`${id}/apparence/${a.id}`, a.label, jeu({ apparence: a.id }), o.appearance === a.id)),
+      choix(`${id}/sorte`, t('ecran.editeur.ornement', { id: o.id }), SORTES_D_ORNEMENT.map(([k, libelle]) => boutonDEdition(`${id}/sorte/${k}`, libelle, jeu({ sorte: k }), o.kind === k)), 'liste'),
+      ...reglette(`${id}/position`, t('ecran.editeur.ornement.position', { v: Math.round(position * 100) }) + (parDefaut ? ` ${t('ecran.editeur.ornement.defaut')}` : ''), position,
+        { pas: PAS_D_ORNEMENT, unite: ' %', facteur: 100, min: POSITION_D_ORNEMENT.min, max: POSITION_D_ORNEMENT.max }, (x) => jeu({ position: x }),
+        { libelle: t('ecran.editeur.ornement.auDefaut'), jeu: jeu({ position: null }), presse: parDefaut }),
+      choix(`${id}/apparence`, t('ecran.editeur.ornement.apparence'), [
+        boutonDEdition(`${id}/apparence/defaut`, t('ecran.editeur.ornement.auDefaut'), jeu({ apparence: null }), o.appearance === undefined),
+        ...collectionDuCatalogue('props', cat).map((a) => boutonDEdition(`${id}/apparence/${a.id}`, a.label, jeu({ apparence: a.id }), o.appearance === a.id)),
       ], 'liste'),
-      boutonDEdition(`${id}/retirer`, t('ecran.editeur.baie.retirer'), jeu(null)),
+      boutonDEdition(`${id}/retirer`, t('ecran.editeur.ornement.retirer'), jeu(null)),
     ];
   });
   return [
@@ -181,8 +175,8 @@ function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof c
       ...apparencesCrenelables(cat).map((a) => boutonDEdition(`facade/apparence/${a.id}`, a.label, sur({ apparence: a.id }), facade.appearance === a.id)),
     ], 'liste'),
     choix('facade/couche', t('ecran.editeur.entite.couche'), corps.storeys.map((e) => e.z).sort((a, b) => a - b).map((z) => boutonDEdition(`facade/couche/${z}`, t('ecran.editeur.couche', { z }), sur({ z }), facade.z === z))),
-    ...ouvertures,
-    boutonDEdition('baie/ajouter', t('ecran.editeur.baie.ajouter'), { geste: 'baie', id: null, patch: null }, false, facade.edges[0] ? null : t('ecran.editeur.baie.sansArete')),
+    ...ornements,
+    boutonDEdition('ornement/ajouter', t('ecran.editeur.ornement.ajouter'), { geste: 'ornement', id: null, patch: null }, false, facade.edges[0] ? null : t('ecran.editeur.ornement.sansArete')),
     pieces.length
       ? choix('facade/pieces', t('ecran.editeur.pieces'), pieces.map((p) => boutonDEdition(`facade/pieces/${p.id}`, p.label, sur({ pieces: basculer(p.id) }), revelees.includes(p.id))))
       : ligne('facade/pieces', t('ecran.editeur.pieces.aucune')),

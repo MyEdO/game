@@ -12,7 +12,10 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 
 export const MOTS_DU_MONDE = {
   payerEnObjets: (o, cat) => t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet, undefined, cat) }),
-  apporterDuFret: (o, cat) => t('codex.op.cargaisonAuLieu', { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) }),
+  apporterDuFret: (o, cat) => {
+    const lot = { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) };
+    return o.lieu ? t('codex.op.cargaisonAuLieu.nomme', { ...lot, lieu: lieuEcrit({ lieu: o.lieu }) }) : t('codex.op.cargaisonAuLieu', lot);
+  },
   echangerDuRavitaillement: (o) => t(o.n > 0 ? 'codex.op.ravitaillementImporte' : 'codex.op.ravitaillementVendu', { n: Math.abs(o.n), s: plural(o.n, '', 's') }),
   detruireDesStructures: (o, cat) => t(o.substitution === 'unique' ? 'codex.op.destructions.unique' : o.substitution === 'aucune' ? 'codex.op.destructions.aucune' : 'codex.op.destructions', {
     n: o.n, s: plural(o.n, '', 's'), sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),
@@ -25,7 +28,8 @@ export const MOTS_DU_MONDE = {
   lotsIllicites: (o) => t(`codex.op.lotsIllicites.${o.devenir}`),
   jungleQuiAvance: (o) => t('codex.op.jungleQuiAvance', { n: o.deforestations, s: plural(o.deforestations, '', 's') }),
   defricher: () => t('codex.op.defricher'),
-  tirageCommun: (o, cat) => (o.chance === undefined ? '' : t('codex.op.parChance', { chance: o.chance, ops: '' })) + t(o.target === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.target}`, { table: o.table ? t('codex.op.tirageCommun.table', { table: refLabel('effectTables', o.table, undefined, cat) }) : t('codex.op.tirageCommun.evenements') }),
+  tirageCommun: (o, cat) => (o.chance === undefined ? '' : t('codex.op.parChance', { chance: o.chance, ops: '' })) + t(o.target === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.target}`, { table: o.table ? t('codex.op.tirageCommun.table', { table: refLabel('effectTables', o.table, undefined, cat) }) : t('codex.op.tirageCommun.evenements') })
+    + (o.mod ? t('codex.op.tirageCommun.mod', { n: o.mod }) : '') + (o.drAjoute ? t('codex.op.tirageCommun.negatif') : ''),
   delit: (o) => !o.gravite ? t('codex.op.delit.prison') : t(`codex.op.delit${o.contrebande ? '.contrebande' : ''}${o.flagrant ? '.flagrant' : ''}`, { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() }),
   delitSolde: (o) => t(`codex.op.delitSolde.${o.issue}`),
   horsLaLoi: () => t('codex.op.horsLaLoi'),
@@ -54,8 +58,13 @@ export const MOTS_DU_MONDE = {
   emprisonner: (o, cat) => t(`codex.op.emprisonner.${o.geole}`) + (o.terme === undefined ? '' : 'jours' in o.terme
     ? t('codex.op.emprisonner.jours', { jours: humanizeFormula(o.terme.jours, cat), s: plural(o.terme.jours, '', 's'), ops: o.terme.puis.map((op) => humanizeOp(op, cat)).join(' ; ') })
     : t('codex.op.emprisonner.amende', { montant: montantEnSous(o.terme.amende.brass, cat) })),
-  changerDeTenant: (o, cat) => o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) }),
+  changerDeTenant: (o, cat) => {
+    const lieu = lieuEcrit(o.lieu), sorte = o.sorte ? refLabel('lieuxServices', o.sorte, undefined, cat) : '';
+    if (o.tenant === null) return t(o.sorte ? 'codex.op.tenantRetire.etablissement' : 'codex.op.tenantRetire', { lieu, sorte });
+    return t(o.sorte ? 'codex.op.changerDeTenant.sorte' : 'codex.op.changerDeTenant', { lieu, sorte, tenant: tenantEcrit(o.tenant, (id) => id, cat) });
+  },
   presenceDeFaction: (o, cat) => t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) }),
+  peuplerLeLieu: (o, cat) => t('codex.op.hommesAuLieu', { lieu: lieuEcrit({ lieu: o.lieu }), n: o.count, profil: refLabel('creatures', o.profil, undefined, cat) }) + (o.travail ? t('codex.op.hommesAuLieu.travail', { travail: refLabel('massBattleTravaux', o.travail, undefined, cat) }) : ''),
   poserAttitude: (o, cat) => t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) }),
   changerDeFaction: (o, cat) => o.faction === null ? t('codex.op.changerDeFaction.sansFaction', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.changerDeFaction', { compagnie: compagnieEcrite(o.compagnie), faction: factionEcrite(o.faction, cat) }),
   deplacerCompagnie: (o) => o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux', { compagnie: compagnieEcrite(o.compagnie) }) : o.vers === ARG_TEMPLATE ? t('codex.op.deplacerCompagnie.auChoix', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.deplacerCompagnie', { compagnie: compagnieEcrite(o.compagnie), lieu: lieuEcrit(o.vers) }),

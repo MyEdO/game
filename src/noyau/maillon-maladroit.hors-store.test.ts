@@ -68,7 +68,7 @@ describe('le maillon maladroit d’un PNJ qui balaie (#5590)', () => {
     expect(auCurseur(), 'la défense au curseur est celle du maillon').toEqual(['jetDeDefense', h2.id]);
     jouerLaDefense(get);
     const journal = get().battle!.log.map((l) => texteRedige(l.entree));
-    expect(journal.filter((l) => l.startsWith('Loup — Maladresse')), journal.join(' | ')).toHaveLength(1);
+    expect(journal.filter((l) => l.startsWith('Loup — Maladresse !')), journal.join(' | ')).toHaveLength(1);
     draineCascade(get);
     expect([defenseEnCours(get()), get().pendingCascade, get().suspendedCascades], 'la séquence est allée au bout').toEqual([null, null, []]);
   });

@@ -245,7 +245,7 @@ describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LD
     reussite: { kind: 'sequence', etapes: [] },
     echec: {
       kind: 'si', condition: { kind: 'maladresse' },
-      alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'vdm-catastrophes-de-brassage' }, drAjoute: 'negatif' }] } },
+      alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'tirageCommun', table: { id: 'vdm-catastrophes-de-brassage' }, target: 'heros', drAjoute: 'negatif' }] } },
       sinon: { kind: 'effet', effet: { type: 'journal', desc: 'Le procédé n’a pas fonctionné.' } },
     },
   };
@@ -313,7 +313,7 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
     expect(restantes(banc, a.id)).toBe(avant - 1);
   });
 
-  it.each([[true, 'augure-la-tour', ['subornation', 'discretion'], 1], [false, 'augure-la-tour-inverse', ['perception'], -1]] as const)('le symbole tiré deux fois (réussite : %s) ne tient qu’une fois, « %s », et vaut une fois par Compétence %j, à %i DR ; Destin éclairci le lit (VDM 19 l.17-24 ; VDM 45 l.62)', (success, effet, competences, dr) => {
+  it.each([[true, 'augure-la-tour', ['subornation', 'discretion'], 1], [false, 'augure-la-tour-inverse', ['perception'], -1]] as const)('le symbole tiré deux fois (réussite : %s) ne tient qu’une fois, « %s », et vaut une fois par Compétence %j, à %i DR ; Destin éclairci le lit (VDM 19 l.17-24 ; VDM 45 l.64)', (success, effet, competences, dr) => {
     const a = heros4e('A', 11, 'soldat');
     a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
     const banc = intermede([a]);

@@ -128,9 +128,10 @@ export interface ZonesDeLEditeur {
    * son plan (`OUTILS_DE_LA_CARTE`) : `outil/select`, l'appui sur un lieu le sélectionne et son glissé le déplace
    * (`majLieu`, borné, un cran pour le glissé), sur une route la sélectionne ; `outil/lieu`, l'appui sur le fond pose
    * un lieu neuf au point (`ajouterLieu`), sélectionné ; `outil/chemin`, l'appui sur un lieu tire une route que le
-   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée ; à la sélection encore, l'appui sur une pose du décor,
-   * un sommet du contour d'une zone ou d'une région ou un point d'un tracé le sélectionne et son glissé le déplace
-   * (`deplacerPose`, `deplacerSommet`, `deplacerSommetDeRegion`, `deplacerPoint`, un cran pour le glissé), sur un tracé,
+   * relâché sur un autre lieu pose (`lierLieux`), sélectionnée, et sur une route y pose un point qu'il glisse
+   * (`ajouterPassage`, `deplacerPassage`), retiré sur un bout ou un point voisin (`retirerPassage`) ; à la sélection encore, l'appui sur une pose du décor,
+   * un sommet du contour d'une zone ou d'une région ou un point d'un tracé ou d'une route le sélectionne et son glissé le déplace
+   * (`deplacerPose`, `deplacerSommet`, `deplacerSommetDeRegion`, `deplacerPoint`, `deplacerPassage`, un cran pour le glissé), sur un tracé,
    * dans une zone ou dans le contour d'une région la sélectionne ;
    * `outil/motif`, l'appui pose une pose neuve du motif de l'outil (`ajouterPose`), sélectionnée ; `outil/etendue`,
    * chaque appui ajoute un sommet au contour esquissé, l'appui sur son premier sommet le ferme en zone neuve
@@ -426,7 +427,7 @@ export interface ZonesDeLEditeur {
    * d'une zone d'effet encore, le formulaire tiré du schéma de son Test de traversée (`crossTest`), de ses effets à
    * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`), de qui elle concerne (`qui`)
    * et, quand elle barre le passage, du sens où elle le fait (`barriere.deuxSens`), du Test qui la franchit et de ce que
-   * joue sa réussite (`barriere.test`, `barriere.reussite`), d'un déclencheur, celui de sa condition d'entrée (`when`)
+   * joue sa réussite ou son échec (`barriere.test`, `barriere.reussite`, `barriere.echec`), d'un déclencheur, celui de sa condition d'entrée (`when`)
    * et de son flux (`flow`), chaque élément d'id `valeur/<chemin>`, un élément de liste sous le rang de son chemin : un objet
    * présent, sa ligne titre, ses champs, puis « Retirer » si son absence est admise ; absent, « Ajouter », qui pose sa
    * valeur neuve (ses seuls champs requis), ou le choix de l'objet parmi ceux que son contexte pose, absent s'il n'en
@@ -478,11 +479,10 @@ export interface ZonesDeLEditeur {
    *
    * d'un étage : sa couche, les pièces de sa couche qu'il révèle, chacune pressée si elle l'est ;
    *
-   * d'une façade : son apparence en liste (`FACADE_APPEARANCE_IDS`), son étage parmi ceux du corps, chacune de ses
-   * ouvertures (sa sorte en liste, `SORTES_D_OUVERTURE` ; sa position et sa largeur le long de l'arête à la réglette,
-   * au pas de 5 %, entre `BORNES_D_OUVERTURE`, ou le défaut du rendu, `DEFAUTS_D_OUVERTURE` ; son apparence en liste,
-   * le défaut ou l'une du catalogue de sa sorte (`apparencesDeLOuverture`) ; la retirer), en ajouter une, refusé sans
-   * arête, et les pièces de son étage qu'elle révèle ;
+   * d'une façade : son apparence en liste (`FACADE_APPEARANCE_IDS`), son étage parmi ceux du corps, chacun de ses
+   * ornements (sa sorte en liste, `SORTES_D_ORNEMENT` ; sa position le long de l'arête à la réglette, au pas de 5 %,
+   * dans `POSITION_D_ORNEMENT`, ou son défaut ; son décor en liste, celui de sa sorte ou l'un du catalogue ; le
+   * retirer), en ajouter un, refusé sans arête, et les pièces de son étage qu'elle révèle ;
    *
    * d'une partie ou d'une masse de toiture : la poignée qui la redimensionne ; d'une masse, son étage sommet parmi ceux
    * du corps, ses niveaux à la réglette (au moins un), son profil, l'axe de son faîtage (long axe, X ou Y), le côté
@@ -492,8 +492,8 @@ export interface ZonesDeLEditeur {
    * Chaque bouton joue `{ geste: 'architecture', patch }`, `patch` portant `style` (`null` : sans type), `pieces`,
    * `apparence`, `z`, `toiture` (les champs de l'intention de toiture, `null` : suit), `retirerExclusion` (le rang de
    * l'exclusion) ou `masse` (`niveaux`, `profilDuToit`, `pitchDeg`, `material`, `ridge` et `eaveSide`, `null` : le long axe,
-   * à déclarer) ; ou `{ geste: 'baie', id, patch }`, `id` nul pour en ajouter une, `patch` nul pour la retirer, sinon
-   * portant `sorte`, `position`, `largeur` ou `apparence` (`null` : le défaut).
+   * à déclarer) ; ou `{ geste: 'ornement', id, patch }`, `id` nul pour en ajouter un, `patch` nul pour le retirer, sinon
+   * portant `sorte`, `position` ou `apparence` (`null` : le défaut).
    *
    * D'une arête : cloison ou porte ; d'une porte, fermée au départ, refusé sur une porte secrète, et secrète, sa
    * difficulté de Perception et sa face découvrable ; d'une cloison, fenêtre, volets clos, franchissable, la hauteur

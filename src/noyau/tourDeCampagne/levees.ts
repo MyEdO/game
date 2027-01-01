@@ -6,15 +6,25 @@ import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { CompagnieDeDepart } from '../worldMap';
-import { lieuDeLaFaction, relationsDe } from '../../engine/factions';
+import { estAllieDe, lieuDeLaFaction, relationsDe } from '../../engine/factions';
 import { activityById } from '../../engine/activities';
 import { maxBy } from '../../engine/pick';
 import { ciblesDuGrief, griefsDuMonde } from '../griefs';
 import type { GriefDetenu } from '../griefs';
 import { patchDesGriefs } from '../monde/carrier';
 import { dureeEnJours, MINUTES_PER_DAY } from '../../engine/clock';
-import { avecLaCompagnie, designeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout, compagniesAuComplet, leveeAuPlafond } from '../compagnies';
-import { designeLeLieu, lieuxParDistance, regionDe } from '../worldMap';
+import {
+  avecLaCompagnie,
+  changerLaCompagnie,
+  designeLaCompagnie,
+  effectifDeLaCompagnie,
+  enLice,
+  membresDebout,
+  compagniesAuComplet,
+  leveeAuPlafond,
+} from '../compagnies';
+import { lieuxParDistance } from '../mesureDesRoutes';
+import { designeLeLieu, regionDe } from '../worldMap';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
 import { dieStep, idDansLaSequence, sourceDeLaGraine } from '../rollSeam';
 import { garanti } from '../../lib/garanti';
@@ -35,6 +45,8 @@ import { apresLesPertes, nombreDHommes, reunis } from '../../engine/effectifs';
 import { hommesAMobiliser } from '../garde';
 import { ecrireLaFranche, louerDesLeDepart, seLouent } from '../franches';
 import { seBattent } from '../hostilites';
+import { moisPasse } from '../politiques';
+import { dechueDuSiege } from '../pretentions';
 import { ajouterLaPossession } from '../possessionsFlow';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { creerUneCompagnie, rallierAuLieu, departsDe, departDeLaFaction } from './departs';
@@ -235,6 +247,33 @@ export function leverLesReponses(get: Get, set: Set): void {
       genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, site),
       grief: { objet: { id: uid, nom: g.objet.label }, poursuite: { id: poursuite, nom: def.label } },
     });
+  }
+}
+
+/** Les prétendants, à la clôture du tour où un premier du mois passe (`moisPasse`, valeur maison) : pour chaque lieu dont un joueur ne tient plus
+ *  le siège (`dechueDuSiege`), sans prétendant en lice, le premier du réglage (`ReglageDuTour.pretendants`) qui n'est ni des siens ni
+ *  son allié et qui a où lever sa compagnie (`lieuDeLaLevee`) la lève (`poserUneCompagnie`), sans richesse de départ, le lieu pour
+ *  prétention, celui de sa levée pour foyer, et son fait `levee` au journal, tant que le jeu n'est pas au complet (`compagniesAuComplet`). Lustria 86 l.100 ; MyEdO/game#7026 */
+export function leverLesPretendants(get: Get, set: Set): void {
+  const { pretendants } = get().reglageDuTour!;
+  if (!pretendants || !moisPasse(get())) return;
+  for (const { id: lieu } of get().worldMap?.places ?? []) {
+    const s = get();
+    const tenante = dechueDuSiege(s, lieu);
+    if (!tenante || compagniesAuComplet(s) || s.compagnies.some((c) => c.pilotage?.pretention?.lieu === lieu && enLice(s, c))) continue;
+    const relations = relationsDe(s);
+    for (const { faction, profil, label } of pretendants) {
+      const site = faction === tenante.faction || estAllieDe(relations, { faction }, tenante) ? undefined : lieuDeLaLevee(s, faction, profil);
+      if (site === undefined) continue;
+      const id = poserUneCompagnie(get, set, label, profil, faction, site, { sansRichesseDeDepart: true });
+      changerLaCompagnie(set, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, pretention: { lieu, site } } }));
+      const { worldMap } = get();
+      journaliser(get, {
+        genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(worldMap, site),
+        pretention: { lieu: designeLeLieu(worldMap, lieu), tenante: designeLaCompagnie(s, tenante.id) },
+      });
+      break;
+    }
   }
 }
 

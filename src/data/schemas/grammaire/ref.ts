@@ -199,7 +199,7 @@ export const TYPES = {
   son: { espace: 'vocabulaire:sons', catalogue: 'sons' },
   // Catalogue des cargaisons (#1684) : sous-listes `mer`/`terre` par le discriminant `voie` de son def.
   cargo: { espace: 'cargoes.json', catalogue: 'cargaisons' },
-  // Salzenmund 69 l.37-42, 71 l.73-79 ; MyEdO/game#7473
+  // Salzenmund 69 l.37-42, Salzenmund 71 l.73-79 ; MyEdO/game#7473
   natureDeContrebande: { espace: 'contrebande.json#natures', catalogue: 'natures de contrebande' },
   statutDeContrebande: { espace: 'contrebande.json#generateur.entries', catalogue: 'statuts de contrebande' },
   merchant: { espace: 'merchants.json', catalogue: 'archétypes de marchand' },
@@ -211,6 +211,7 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 75 l.40 ; MSRC 07 l.17-38 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  mois: { espace: 'calendarMonths.json', catalogue: 'mois' },
   jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // MDG 55 l.26-28 ; MDG 60 l.7-9 ; #7491

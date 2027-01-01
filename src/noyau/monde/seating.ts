@@ -48,6 +48,7 @@ import { rayonDuCorps } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import type { Pt } from './path';
 import { piedDuDecor } from './poseDuDecor';
+import type { Combatant } from '../../engine/types';
 
 /** Emplacement du MENEUR corporel — le seul héros qui ait un corps en exploration aujourd'hui. */
 export const RANG_MENEUR = 1;
@@ -459,4 +460,29 @@ export function pruneSeatAssignments(scene: Scene, partySize: number, cat: Catal
     (out[slot.propId] ??= {})[slot.slotId] = occupant;
   }
   return out;
+}
+
+/**
+ * Un combat MET DEBOUT ceux qu'il enrôle : chaque corps devenu combattant quitte la place assise
+ * qu'il tenait — le PNJ attablé comme un HÉROS, dont le combattant porte l'id du membre de `party` :
+ * son EMPLACEMENT (rang) se déduit de `party`, puisqu'une place de groupe désigne un rang, pas un id
+ * (les deux formes d'occupant se lèvent donc pour un même combattant, et il n'y a pas deux coutures).
+ * PURE — rend la scène à écrire, que l'appelant fond dans SA propre écriture (l'ouverture de combat
+ * en a déjà une), donc AVANT toute capture de mutation ; la SUPPRESSION des corps hors d'action
+ * passe, elle, par `removeEntities`, qui renormalise à son tour.
+ * Rend la scène d'entrée, même référence, si personne n'était assis.
+ */
+export function releaseSeatsOfCombatants<S extends Scene | null>(
+  scene: S,
+  combatants: readonly Pick<Combatant, 'id'>[],
+  party: readonly Pick<Combatant, 'id'>[],
+): S {
+  if (!scene?.seatAssignments) return scene;
+  let next: Scene = scene;
+  for (const c of combatants) {
+    next = releaseSeat(next, { kind: 'entite', entityId: { id: c.id } });
+    const rang = party.findIndex((h) => h.id === c.id) + 1;
+    if (rang) next = releaseSeat(next, { kind: 'groupe', rang });
+  }
+  return next as S;
 }

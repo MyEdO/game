@@ -26,6 +26,7 @@ import { objetsMagiques } from '../items/inventaire';
 import { entreeDeDonnee } from '../journal';
 import { nomDe } from '../nom';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
+import { MINUTES_PER_DAY } from '../clock';
 import { altitudeDe } from '../trauma';
 import { garanti } from '../../lib/garanti';
 import { renvoiDeLObjet } from '../items/connaissance';
@@ -58,10 +59,20 @@ export const OPS_DE_LA_SCENE = {
     }];
     appliquer(o, duree);
   },
-  phenomene: (o, { target, ctx, sujets, appliquer }) => {
-    const { op, durationRounds: _duree, pose, ...portee } = o;
+  phenomene: (o, { target, ctx, sujets, sortie, appliquer }) => {
+    const { op, durationRounds: _duree, pose: brute, aDemeure, remove, dansJours, voisin, ...portee } = o;
+    const pose = brute && { ...brute, dr: brute.dr === undefined ? undefined : formuleDuCtx(brute.dr, sujets, ctx) };
+    if (aDemeure) {
+      if (!ctx.onPhenomeneADemeure) return;
+      const jours = dansJours === undefined ? undefined : Math.max(0, formuleDuCtx(dansJours, sujets, ctx));
+      const change = { ...(pose ? { pose } : {}), ...(remove ? { remove } : {}), ...(voisin ? { voisin } : {}) };
+      const refus = ctx.onPhenomeneADemeure(change, (jours ?? 0) * MINUTES_PER_DAY, target);
+      if (refus.length) sortie.push(...refus);
+      else appliquer({ op, aDemeure, ...change, ...(jours === undefined ? {} : { dansJours: jours }) });
+      return;
+    }
     const duree = durationFromOp(o, ctx, sujets);
-    const phenomene = pose ? { ...portee, pose: { ...pose, dr: pose.dr === undefined ? undefined : formuleDuCtx(pose.dr, sujets, ctx) } } : portee;
+    const phenomene = pose ? { ...portee, pose } : portee;
     target.activeEffects = (target.activeEffects ?? []).filter((e) => !(pose && e.phenomene?.pose?.id === pose.id && e.phenomene.auLieu === o.auLieu));
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, phenomene });
     appliquer({ op, ...phenomene }, duree);
@@ -148,10 +159,13 @@ export const OPS_DE_LA_SCENE = {
   deplacerLaZone: (o, { target, ctx, sortie }) => {
     sortie.push(...(ctx.onZoneDeplacee?.(target, ctx, o.entendueAM) ?? []));
   },
+  detournerLeSort: (o, { target, ctx, sortie }) => {
+    sortie.push(...(ctx.onSortDetourne?.(o, target, ctx) ?? []));
+  },
   meteoImposee: (o, { target, ctx, sujets, appliquer }) => {
     const minutes = minutesDHorloge({ durationMinutes: o.minutes, durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
     const { minutes: _minutes, heures: _heures, jours: _jours, ...posee } = o;
-    if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, ...(minutes % 60 ? { minutes } : { heures: minutes / 60 }) }, { scale: 'clock', until: (ctx.now ?? 0) + minutes });
+    if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, ...(minutes % 60 ? { minutes } : { heures: minutes / 60 }) }, { scale: 'clock', until: garanti(ctx.now, o.op, 'heure de jeu') + minutes });
   },
   aLAutreEnSelle: (o, { target, ctx, sortie }) => {
     sortie.push(...(ctx.onCavalier?.(o, target, ctx) ?? []));

@@ -148,14 +148,14 @@ export interface TirsDeBordee {
 /** La bordée dont une étape joue le Test d'équipage : sa cible, et le bord qui porte. MDG 73 l.73 */
 export interface BordeeAJouer { targetId: string; side: FireArc }
 
-/** Ce qu'un tir a dépensé : la munition tirée, et les cibles que l'Atout payant du coup touche. ADE I 41 l.80 */
+/** Ce qu'un tir a dépensé : la munition tirée, et les cibles que l'Atout payant du coup touche. ADE I 41 l.82 */
 export interface DepenseDuTir { firedAmmo?: ItemInstance; ciblesPayees?: number }
 
 /** La touche d'un tourbillon et les Engagés qui l'encaissent encore, à la Localisation du premier (`jouerLeTourbillon`).
  *  DPG 21 l.203 */
 export interface ToucheDeTourbillon { cibles: string[]; touche: Pick<AttackResult, 'netSL' | 'location' | 'dmgProxy'> & { attackerDetail: RollBreakdown } }
 
-/** État d'une chaîne de BALAYAGE en cours (Frappe Mortelle/Taille, LDB 14 l.9 / 85 l.299) : cibles
+/** État d'une chaîne de BALAYAGE en cours (Frappe Mortelle/Taille, LDB 14 l.9 / LDB 85 l.362) : cibles
  *  déjà frappées, enchaînements consommés, borne BCC, mode (Taille vs Frappe Mortelle). */
 export interface ChaineDeBalayage { hitIds: string[]; n: number; bcc: number; fm: boolean }
 

@@ -25,7 +25,7 @@ export const op = {
   'op.montureEnFuite.de': 'Monture en fuite',
   'op.tirageDeDivinite': '{dieu} est tiré ; ses dévots : {devots}.',
   'op.occupantEnMain': '{objet} : {bruit} se fait entendre',
-  'op.fretApporte': '{enc} points d’Encombrement de {cargo} apportés au fret du lieu.',
+  'op.fretApporte': '{enc} points d’Encombrement de {cargo} apportés au fret : {lieu}.',
   'op.tirageDeDivinite.sansDevot': '{dieu} est tiré ; aucun dévot.',
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.blessures.de': 'Dégâts de l’effet',
@@ -162,6 +162,7 @@ export const op = {
   'op.nombreNarratif': '{text} : {n}.',
   'op.feuxAllumes': 'Feux allumés',
   'op.porteDeverrouillee': 'Verrou défait',
+  'op.fracas': '{nom} vole en éclats',
   'op.porteRefermee': 'La porte claque',
   'op.feuxEteints': 'Feux éteints',
   'op.corruptionConsumee': 'Influences corruptrices consumées',

@@ -11,8 +11,9 @@ import type { FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { TestDe } from '../engine/ruleRefs';
 import { membreAuTest, peutTenter, refusPersonneNePeutTenter, testValue } from '../engine/skills';
-import { cibleDe, type TestResult } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import { cibleDe, DIFFICULTY_LADDER, type TestResult } from '../engine/tests';
+import type { Combatant, Difficulty } from '../engine/types';
+import { difficulteContre } from '../engine/ops/passifs';
 import { garanti } from '../lib/garanti';
 import { lieuxAPortee } from './camps';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout } from './compagnies';
@@ -59,10 +60,21 @@ function avertie(s: EnJeu, id: IdDeCompagnie, proie: IdDeCompagnie): boolean {
   return regardDe(avant, compagnieParId(avant, proie)!)(compagnieParId(avant, id)!).vue;
 }
 
-/** Le jet du héros `h` au Test nommé `cle`, tiré à l'insu de tous. */
-function jeter(s: EnJeu, h: Combatant, cle: TestDe<typeof REGLE>): TestResult {
+/** La Difficulté `declaree` de suivre la proie `proie` pour `pisteur`, à l'odorat s'il le possède (spécialité), telle que la fixe celui de
+ *  ses membres debout qui s'y prête le mieux. PUR. VDM 43 l.28 */
+function difficulteDeLaPiste(s: EnJeu, proie: IdDeCompagnie, pisteur: Combatant, declaree: Difficulty): Difficulty {
   const cat = catalogueDu(s);
-  const { skill, difficulty } = testDeRegle(REGLE, cle, cat);
+  const { skill } = testDeRegle(REGLE, 'pister', cat);
+  const sense = [...pisteur.skills, ...pisteur.talents].some((x) => x.spec === 'odorat') ? 'odorat' as const : undefined;
+  const parMembre = membresDebout(s, proie).map((c) => difficulteContre(c, { skill, sense }, undefined, declaree, cat));
+  return DIFFICULTY_LADDER.find((d) => parMembre.includes(d)) ?? declaree;
+}
+
+/** Le jet du héros `h` au Test nommé `cle`, derrière la proie `proie` s'il la piste, tiré à l'insu de tous. */
+function jeter(s: EnJeu, h: Combatant, cle: TestDe<typeof REGLE>, proie?: IdDeCompagnie): TestResult {
+  const cat = catalogueDu(s);
+  const { skill, difficulty: declaree } = testDeRegle(REGLE, cle, cat);
+  const difficulty = proie ? difficulteDeLaPiste(s, proie, h, declaree) : declaree;
   return { ...jetEnSecret({ porteur: h.id, teste: { skill } }, cibleDe(effectiveTarget(h, { skill }, difficulty, undefined, cat)), cat), base: testValue(h, { skill }, undefined, cat) };
 }
 
@@ -85,7 +97,7 @@ export function ouvrirLaPiste(get: Get, set: SetFn, id: IdDeCompagnie, proie: Id
   const cat = catalogueDu(s);
   const { skill, difficulty } = testDeRegle(REGLE, 'pister', cat);
   const etape = monoStep({
-    id: `pistage-${id}-${proie}`, kind: 'pistage', label: dataLabel(designeLaCompagnie(s, proie).nom), difficulty, stake: derivedStake({ kind: 'regle', id: REGLE }, cat),
+    id: `pistage-${id}-${proie}`, kind: 'pistage', label: dataLabel(designeLaCompagnie(s, proie).nom), difficulty: (h) => difficulteDeLaPiste(s, proie, h, difficulty), stake: derivedStake({ kind: 'regle', id: REGLE }, cat),
     test: { skill }, groupe: { membres: membresDebout(s, id) }, meta: { pistage: { compagnie: id, proie }, differeLaSuite: true },
   }, cat);
   if (!etape) return false;
@@ -93,8 +105,8 @@ export function ouvrirLaPiste(get: Get, set: SetFn, id: IdDeCompagnie, proie: Id
   return true;
 }
 
-/** Le jet de pistage de la compagnie `id` que mène l'IA, `undefined` si nul n'y sait pister. */
-export function pisterEnSecret(s: EnJeu, id: IdDeCompagnie): TestResult | undefined {
+/** Le jet de pistage de la compagnie `id`, derrière la proie `proie`, que mène l'IA, `undefined` si nul n'y sait pister. */
+export function pisterEnSecret(s: EnJeu, id: IdDeCompagnie, proie: IdDeCompagnie): TestResult | undefined {
   const pisteur = jeteur(s, id, 'pister', 'meilleur');
-  return pisteur && jeter(s, pisteur, 'pister');
+  return pisteur && jeter(s, pisteur, 'pister', proie);
 }

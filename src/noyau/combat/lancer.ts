@@ -38,12 +38,13 @@ import {
   niSansFocalisation,
 } from '../../engine/magic';
 import type { CastResult, MissileResult } from '../../engine/magic';
-import { overcastSourceOf, overcastDurationParts, valeurSurincantee } from '../../engine/overcast';
+import { overcastSourceOf, overcastDurationParts, jetsSurLeTableauPermis, valeurSurincantee } from '../../engine/overcast';
 import { cleDeDe } from '../../engine/faitsDOp';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { caseOuSeTient } from '../visionState';
 import { valeurSansTirage, valeurAuDR, valeurAuxDes } from '../../engine/formule';
-import { certainFlowOps, spellFlowFor, spellOps, lierLesTirages } from '../../engine/flowCore';
+import { certainFlowOps, spellFlowFor, spellOps } from '../../engine/flowCore';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import type { FlowTest } from '../../engine/flowCore';
 import type { Duration } from '../../engine/duration';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -73,6 +74,7 @@ import { relanceLaLocalisation } from '../../engine/critical';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { TIME_COST } from '../../engine/timeCost';
+import { minutesParSemaine } from '../../engine/clock';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -122,6 +124,13 @@ export function toucheDuMemeJet(s: JeuAvecCatalogue, coup: CoupDeTouche, attaqua
 export type SouffleDuSort = NonNullable<SpellData['breathAttack']>;
 export type LigneDeSouffle = NonNullable<SouffleDuSort['types']>[number];
 
+/** Les minutes de l'intermède qui passent jusqu'à la fin de la semaine de l'Activité que `heroId` accomplit, la dernière de ses Activités
+ *  valant la dernière semaine ; 0 hors d'un intermède. VDM 13 l.9 ; valeur maison, #6925 */
+function minutesDeLaSemaineDActivite({ interlude, catalogue }: ReturnType<Get>, heroId: string): number {
+  const h = interlude?.perHero[heroId];
+  return !interlude || !h ? 0 : (h.left <= 0 ? interlude.semaines : Math.min(interlude.semaines, h.activitesPrises?.length ?? 0)) * minutesParSemaine(catalogue);
+}
+
 /** Durée d'un lancement au DR `sl` DU LANCER, SOURCE UNIQUE de ses effets, de sa zone et de son
  *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`, `mult` sur la durée imprimée quand
  *  une option l'a changée (`valeurSurincantee`). LDB 47 l.15 ; #1695 ; LRCC 23 l.459-467. */
@@ -138,7 +147,7 @@ export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: 
   const minutes = base + (imprimee ? enMinutes(imprimee, valeurSurincantee(source, 0, mult, cat, 1), gameTime + base) ?? 0 : 0);
   return spell.duration?.kind === 'rounds'
     ? { defaultDurationRounds: minutes / TIME_COST.combatRound + bonusRounds }
-    : { defaultUntilTime: gameTime + minutes };
+    : { defaultUntilTime: gameTime + minutesDeLaSemaineDActivite(get(), caster.id) + minutes };
 }
 
 /** Ce que dure une zone posée par le Sort `spell` lancé pour `duree` : autant que lui, le Round d'un Sort instantané, ou sans échéance
@@ -185,10 +194,10 @@ export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, g
   return lie && { ...lie, label: tr('eff.valeurLiee.de', { label: spell.label }) };
 }
 
-/** Pousse à la porte le premier dé que le Sort `spell` de `caster` attend (`deDuSortDu`) ; `garanti` : le lancer garanti que
- *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`incantationEnCours`). */
-export function pousserLeDeDuSort(set: SetFn, caster: Combatant, spell: SortJoue, cat: Catalogue, sortGaranti?: CascadeStepMeta['sortGaranti']): void {
-  const du = deDuSortDu(spell, caster, cat, !!sortGaranti);
+/** Pousse à la porte le premier dé que le Sort `spell` de `caster` attend (`deDuSortDu`) ; `sortGaranti` : le lancer garanti que
+ *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`incantationEnCours`), lancée sans jet sous `garanti`. */
+export function pousserLeDeDuSort(set: SetFn, caster: Combatant, spell: SortJoue, cat: Catalogue, sortGaranti?: CascadeStepMeta['sortGaranti'], garanti = !!sortGaranti): void {
+  const du = deDuSortDu(spell, caster, cat, garanti);
   if (!du) return;
   pushDie(set, {
     id: `deDuSort-${caster.id}-${du.cle}`, kind: 'deDuSort', actorId: caster.id, icon: 'magie/puissance', spec: du.spec, label: du.label,
@@ -250,7 +259,7 @@ export interface PasseDuLancer {
 export function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
     idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
-    overcastDurationSteps: p.overcastDurationSteps, overcastDamageSteps: p.overcastDamageSteps, chosenTableRolls: p.chosenTableRolls,
+    overcastDurationSteps: jetsSurLeTableauPermis(overcastSourceOf(spell), p.overcastDurationSteps ?? 0, get().catalogue), overcastDamageSteps: p.overcastDamageSteps, chosenTableRolls: p.chosenTableRolls,
     ...(p.jet === undefined ? {} : { jet: { roll: p.jet.roll, critical: false }, jetDeLAuteur: { ...p.jet, teste: { skill: castInfo(spell).skill } } }),
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id, ...(spell.lancement ? { lancement: spell.lancement } : {}),
@@ -377,7 +386,7 @@ export function effetsDuProjectile(get: Get, set: SetFn, { touche: ch, lieu, inf
 
 /** La nouvelle Localisation d'une touche de Projectile sur `cible` est-elle due à sa naissance (`relanceLaLocalisation`) ?
  *  LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544. */
-export function nouvelleLocalisationDuProjectile(touche: ToucheDeProjectile, cible: Combatant, cat: Catalogue): Pick<ToucheDeProjectile, 'critLocation'> {
+export function nouvelleLocalisationDuProjectile(touche: Pick<ToucheDeProjectile, 'critWound'> & { spell: Pick<SortJoue, 'localisation'> }, cible: Combatant, cat: Catalogue): Pick<ToucheDeProjectile, 'critLocation'> {
   const coup = { coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current };
   return { critLocation: !touche.spell.localisation && relanceLaLocalisation(cible, coup, undefined, cat) ? 'aTirer' : undefined };
 }
@@ -536,8 +545,11 @@ export function ouvrirEntreLesCibles(get: Get, set: SetFn, caster: Combatant, la
 export function conclureLInscription(caster: Combatant, { uid, sort }: NonNullable<PendingMiscastStep['inscription']>, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
   const ecrit = caster.items?.find((i) => i.uid === uid);
   if (!ecrit) return;
+  const parLEsprit = !!ecrit.etat?.esprit; // VDM 77 l.28
+  if (parLEsprit && !reussie) return;
   if (!reussie) return retirerLesUnites(caster, { [uid]: 1 }, a, { entite: { kind: 'sort', id: sort.id } }, cat);
-  delete ecrit.ebauche;
+  if (parLEsprit) ecrit.sortRetenu = sort.id;
+  else delete ecrit.ebauche;
   a.push(entreeDeGeste({ id: caster.id, nom: nomDe(caster) }, { verbe: 'inscrire', sort, objet: objetTenu(ecrit) }));
 }
 

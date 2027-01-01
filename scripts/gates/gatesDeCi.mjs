@@ -21,7 +21,7 @@ export const COMMANDE_VERSION_PYTHON_3D =
  *  `atelier-des-villes:construire` lisent. */
 export const COMMANDE_RECUPERER_MODELES = 'node hotes/godot/asset/recuperer-modeles.mjs'
 
-/** Commande EXACTE du step de `ci.yml` qui installe le navigateur épinglé (#5010) de `malepierre:recette` et de `lustrie:recette` : le Chromium que
+/** Commande EXACTE du step de `ci.yml` qui installe le navigateur épinglé (#5010) de `malepierre:recette` : le Chromium que
  *  le Playwright des devDependencies nomme (`EPINGLE`, scripts/recette/navigateur.mjs). */
 export const COMMANDE_NAVIGATEUR_EPINGLE = 'npx playwright install chromium'
 
@@ -50,7 +50,7 @@ export const CI_SEULEMENT = {
   [COMMANDE_ZONE_DU_PUSH]:
     'pose la zone du push et ses essais écartés dans l’environnement de la tranche — localement, les variables absentes jouent la suite entière',
   [COMMANDE_NAVIGATEUR_EPINGLE]:
-    'installe sur le runner le Chromium épinglé de `malepierre:recette` et de `lustrie:recette` — localement, `lancerLeNavigateurEpingle` refuse ' +
+    'installe sur le runner le Chromium épinglé de `malepierre:recette` — localement, `lancerLeNavigateurEpingle` refuse ' +
     'tout autre navigateur et nomme celui qu’il attend',
 }
 
@@ -120,14 +120,8 @@ export const LANE_LOCALE_DE_JOB = {
     lane: 'types',
     raison:
       '`roguelite:construire` (#4929) a son job pour raccourcir le chemin critique de la CI ' +
-      '(#5037), et `chroniques:construire` (#5584), `jeu-de-role:construire` (#5004), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
+      '(#5037), et `chroniques:construire` (#5584), `jeu-de-role:construire` (#5004), `malepierre:construire` (#5205) et sa recette, `lustrie:construire` (#7006), `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
       '`PLAFOND_LANES` lanes, et `types` les porte',
-  },
-  'lustrie-recette': {
-    lane: 'types',
-    raison:
-      '`lustrie:construire` et `lustrie:recette` (#7006) ont leur job pour raccourcir le chemin critique de la CI ' +
-      '(#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
   },
   corpus: {
     lane: 'types',

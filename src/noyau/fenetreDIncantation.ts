@@ -43,6 +43,7 @@ import {
 import { capaciteDeCibles, candidatesDeLIncantation } from './combat/ciblesDeSurincantation';
 import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';
+import { nouvelleLocalisationDuProjectile } from './combat/lancer';
 import { libelleDuLancement, previewCast } from './combat/apercu';
 import { ancreDeLaZdE, choixDuLancement } from '../engine/spellRange';
 import { aUnNi, domaineDuLancement } from '../engine/grimoire';
@@ -78,7 +79,6 @@ import {
   margeSurLeNi,
   type CritChoice,
   type FormeDeZdE,
-  type SpellLike,
   castOvercastSurplus,
   coutDuPasDeSurincantation,
 } from '../engine/magic';
@@ -86,6 +86,7 @@ import type { TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import {
   cransDOption,
+  jetsSurLeTableauPermis,
   missileOvercastDamageBonus,
   overcastSourceOf,
   SANS_SURINCANTATION,
@@ -321,7 +322,8 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
   if (!aPrixFixe && !capacite && ((e.budget <= 0 && !aOption) || !e.axes.length)) return null;
   const source = overcastSourceOf(sort);
   const tableau = refusDuReglage(s, 'jetsDeTable');
-  const choisis = pc.chosenTableRolls ?? oc.duration;
+  const jetsPermis = jetsSurLeTableauPermis(source, oc.duration, cat);
+  const choisis = pc.chosenTableRolls ?? jetsPermis;
   return {
     budget: e.budget,
     restant: Math.floor(e.drRestants / e.coutDuPas),
@@ -346,9 +348,9 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
     jetsSurLeTableau: !seMontre(s, 'jetsDeTable')
       ? null
       : {
-          choisis, max: oc.duration,
+          choisis, max: jetsPermis,
           refusDeDecliner: tableau ?? (choisis > 0 ? null : { motif: 'aucunJetADecliner' }),
-          refusDeRefaire: tableau ?? (choisis < oc.duration ? null : { motif: 'tousLesJetsFaits' }),
+          refusDeRefaire: tableau ?? (choisis < jetsPermis ? null : { motif: 'tousLesJetsFaits' }),
         },
   };
 }
@@ -399,7 +401,8 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
-  const apercu = castInfo(sort).sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
+  // Un jet que sa garde fait manquer ne se lit plus (`gardesDuTest.manqueePar`). VDM 75 l.211
+  const apercu = castInfo(sort).sansTest || res?.sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
   const auLancement = choixDuLancement(sortARegler(pc, cat)?.effects);
   const formes = formesEnAttente(s);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
@@ -501,14 +504,18 @@ export type IssueDuLancer =
 
 /** Issue de l'incantation ; `null` avant le jet, et pour un Sort qu'un Contre-sort peut encore annuler
  *  (`contreSortAttendu`) ou a annulé (#1004). LDB 46 l.22-32, l.159 */
-function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
+function issueDeLIncantation(s: EtatDIncantation, sort: SpellData): IssueDuLancer | null {
   const pc = incantationCourante(s);
   const res = pc?.result;
   if (!pc || !res) return null;
   if (res.dispelled || (res.cast && contreSortAttendu(s, pc).length > 0)) return null;
   const jet = issueDuJetDIncantation(sort, res);
+  const critique = incantationCritique(res, sort, s.catalogue);
+  const cible = actorIn(s, pc.targetId);
   switch (jet.genre) {
-    case 'lance': return pc.missile && res.issue ? { genre: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { genre: incantationCritique(res, sort, s.catalogue) ? 'lanceCritique' : 'lance' };
+    case 'lance': return pc.missile && res.issue && cible
+      ? { genre: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue, ...nouvelleLocalisationDuProjectile({ spell: sort, critWound: critique && pc.critChoice === 'critique' }, cible, catalogueDu(s)) }) }
+      : { genre: critique ? 'lanceCritique' : 'lance' };
     case 'nonMaitrisee': return jet;
     case 'sousLeNi': return res.isFumble ? { genre: 'maladresse' } : { genre: 'tropFaible', dr: jet.dr, ni: jet.ni };
     case 'echec': return res.isFumble ? { genre: 'maladresse' } : { genre: 'echec' };

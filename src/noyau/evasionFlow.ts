@@ -1,15 +1,16 @@
 /**
  * L'ÉVASION (MyEdO/game#7420) : le Test étendu qui sort un détenu de sa geôle, joué par lui ou par ceux du groupe qui se
  * tiennent là et lui donnent leur Activité, puis ce qu'il en coûte à chacun, par la table des issues
- * (`ActivityDef.evasion.table`, celle d'un prisonnier de guerre, `captif`, ou celle d'une prison notoire, `PlaceService.evasion`). DSLF 095 ; MyEdO/game#7707
+ * (`sEvader.table`, celle d'un prisonnier de guerre, `captif`, ou celle d'une prison notoire, `PlaceService.evasion`). DSLF 095 ; MyEdO/game#7707
  */
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActivityDef } from '../engine/activities';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import type { TestDOption } from '../data/schemas/defs/regles/activities';
-import { activityById, designeDe } from '../engine/activities';
+import { activityById } from '../engine/activities';
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
+import { effetDeLActivite } from '../engine/effetsDActivite';
 import type { VoieDuTest } from '../engine/skills';
 import { isImpressiveFailure } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -19,20 +20,21 @@ import { depenserDesActivites } from './opsDIntermede';
 import { detentionDe } from './compagnies';
 import { jugerLeTour, type GesteDeJustice } from './justiceDuTour';
 import { candidatsDuTest } from './rollSeam';
-import { activiteALaPeriode, ligneDeLaPeriode } from './verdictsDInterlude/periode';
+import { ligneDeLaPeriode } from './verdictsDInterlude/periode';
 import { evadeursPossibles } from './verdictsDInterlude/revenus';
 import { tarifDeLEvasion } from './verdictsDInterlude/accueil';
 import { placeById } from './worldMap';
+
+/** L'Effet qui sort un détenu de sa geôle par l'Activité `def`. DSLF 095 */
+const evasionDe = (def: ActivityDef) => garanti(effetDeLActivite(def, 'sEvader'), def.id, 'évasion de l’Activité');
 
 const detenuDe = (s: Jeu, heroId: string) => garanti(detentionDe(s, heroId), heroId, 'détenu qui s’évade');
 
 /** Ceux qui peuvent jeter l'évasion du détenu `heroId` par l'Activité `def` (`evadeursPossibles`), le plus sûr proposé. PUR. DSLF 095 l.5-15 */
 export function jeteursDeLEvasion(s: Jeu & CatalogueDeLaPartie, heroId: string, def: ActivityDef): NonNullable<ReturnType<typeof candidatsDuTest>> {
   const { surLaCible, surLeDR } = ligneDeLaPeriode(s, heroId, def.id);
-  const voies = garanti(activiteALaPeriode(s, heroId, def).tests, def.id, 'Tests de l’évasion').map((o: TestDOption): VoieDuTest => {
-    const difficulty = garanti(o.difficulty, def.id, 'Difficulté de l’évasion');
-    return { test: designeDe(o), difficulty, surLaCible };
-  });
+  const enPrison = tarifDeLEvasion(s, heroId, def)?.difficulty;
+  const voies = voiesDuTestAuChoix(evasionDe(def).test).map(({ test, difficulty }): VoieDuTest => ({ test, difficulty: enPrison ?? difficulty, surLaCible }));
   return garanti(candidatsDuTest(
     { membres: evadeursPossibles(s, heroId, def), sansAidantPropose: true, etendu: true }, voies, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, s.catalogue,
   ), heroId, 'jeteur de l’évasion');
@@ -66,7 +68,7 @@ export const TABLES = {
       const def = garanti(activityById(String(p.outcome?.meta?.activite), catalogue), heroId, 'Activité d’évasion');
       const { lieu, captif } = detenuDe(get(), heroId);
       const notoire = get().worldMap && placeById(get().worldMap!, lieu.lieu)?.services?.find((sv) => sv.id === lieu.etablissement)?.evasion;
-      const issues = garanti(def.evasion, def.id, 'issues de l’évasion');
+      const issues = evasionDe(def);
       const table = captif ? issues.captif : notoire ?? issues.table;
       const { paliers } = getTestPolicy(catalogue);
       if (get().interlude) for (const id of p.impliques) depenserDesActivites(get, set, id, def);

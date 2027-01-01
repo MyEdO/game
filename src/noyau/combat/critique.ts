@@ -18,7 +18,10 @@ import type {
 import type { AttaqueDue } from '../pendings/attaque';
 import type { SouffleAuPoint, Suite, Cloture } from '../pendings/cloture';
 import type { CascadeTableDecl, CascadeStep, PendingCascade } from '../pendings/cascade';
-import type { SortJoue } from '../pendings/coup';
+import type {
+  SauvegardeSuite,
+  SortJoue,
+} from '../pendings/coup';
 import type { PendingAmorti, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/types';
 import { t as tr } from '../../i18n';
@@ -36,6 +39,7 @@ import {
   toucheATrancher,
   toucheAvecPrise,
   localisationATirer,
+  toucheAuJetPose,
 } from '../../engine/combat';
 import type { CompteDuCoup, AttackResult } from '../../engine/combat';
 import { engagesDe, setContact, setEngaged } from '../../engine/engagement';
@@ -60,7 +64,8 @@ import type { AmortiParTest } from '../../engine/mitigation';
 import { critiqueDoc } from '../../data/schemas/catalogue/criticals';
 import type { JeuDeCritique } from '../../data/schemas/catalogue/criticals';
 import { auDomaineDuLancement } from '../../engine/grimoire';
-import { ECHEC_SANS_JET } from '../../engine/tests';
+import { ECHEC_SANS_JET, issueAgregee, reverseRoll } from '../../engine/tests';
+import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { ouvrirLesCritiques } from '../critiqueDeNavire';
 import { isInanimate } from '../../engine/structures';
 import { actorIn, autresDuLien, inBattleId, porteurParId, possessionEnJeu, rencontreEngagee } from '../monde/combatants';
@@ -68,7 +73,7 @@ import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { rederiverSesArmes } from '../../engine/items/lacher';
 import { weaponWithAmmo, loadedAmmo } from '../../engine/items/munitions';
 import { blessuresDeCritiqueEnMoins, damageArmour, deviatableArmourAt, casserLaPieceBaclee } from '../../engine/items/usure';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
@@ -244,12 +249,12 @@ export function tableDeSeverite(jeu: JeuDeCritique, key: CritTableKey, cat: Cata
 
 /** LDB 18 l.17+53 ; LDB 41 l.170 ; CRB 038 l.45-53 ; AA 45 l.15 */
 export function critSeverityDecl(
-  target: Combatant, location: HitLocation, overkill: number, twice: boolean | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), severite = 0,
+  target: Combatant, location: HitLocation, overkill: number, twice: boolean | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), severite = 0, origine?: OrigineCritique,
 ): CascadeTableDecl {
   const jeu = jeuDeCritique(twice, cat);
   return {
     tableId: tableDeSeverite(jeu, critTableKeyFor(location), cat),
-    mod: severiteDuPorteur(jeu, target, overkill, cat) + severite, clamp: 'minimum',
+    mod: severiteDuPorteur(jeu, target, overkill, cat, origine) + severite, clamp: 'minimum',
     ...(hasActiveFlag(target, 'critiqueFatal') ? { forcedRoll: DE_DU_CRITIQUE_FATAL } : {}),
   };
 }
@@ -265,7 +270,7 @@ function etapeDeSeverite(get: Get, etape: TableSpec, inflige: string, garde: Gar
   return gardeDeDeuxJets(get, etape, choisit, { impose: garde.mode === 'auPlusBas' ? plusBas : undefined, inverse: garde.mode === 'inversible' });
 }
 
-/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.89 */
+/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.87 */
 export function critiqueDesigne(target: Combatant, location: HitLocation, designe: { modeDeTouche: ModeDeTouche } | { entree: string }, cat: Catalogue): CriticalResolved {
   const jeu = 'entree' in designe ? garanti(findCritEntrySuffered(designe.entree, cat), designe.entree, 'Blessure critique nommée').jeu : jeuDeCritique(false, cat);
   return resolveCritique(jeu, target, location, designe, cat);
@@ -559,6 +564,7 @@ export function applyCriticalToTarget(
   const occurrence = critiqueId ?? `${crit.critique.rangee.id}#${target.critEntriesSuffered.length - 1}`;
   const duCritique = estDeFeu(nature.typesDesDegats ?? [], cat) ? {} : { regenerable: occurrence };
   const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), cat, critiqueId);
+  if (crit.amputationsDues) target.amputationsDues = [...(target.amputationsDues ?? []), ...crit.amputationsDues.map((a) => ({ ...a, ...(critiqueId ? { critiqueId } : {}), ...duCritique }))];
   // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
   // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
   // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
@@ -704,7 +710,7 @@ export function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec,
   // distinguaient plus. L'INDEX d'append est le discriminant canonique de la porte (`rollSeam`, forme
   // FABRIQUE : « il distingue deux étapes de MÊME clé dans une séquence »).
   if (spec.severite) {
-    const { location, overkill, attackerId, ctx } = spec.severite;
+    const { location, overkill, origine, attackerId, ctx } = spec.severite;
     const cible = garanti(porteurParId(get(), spec.targetId), spec.targetId, 'cible de la Blessure critique');
     const auteur = porteurParId(get(), attackerId);
     pushStep(set, (index) => etapeDeSeverite(get, {
@@ -712,7 +718,7 @@ export function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec,
       // Le titre d'étape porte la LOCALISATION : c'est elle qui dit sur QUELLE table le dé se pose.
       kind: 'deviation', actorId: spec.targetId, icon: 'journal/critique',
       label: stepPrecision(tr('step.blessureCritique'), locationLabel(location, cible.bodyShape)),
-      table: critSeverityDecl(cible, location, overkill, !!ctx.critTwice, cat, ctx.severite),
+      table: critSeverityDecl(cible, location, overkill, !!ctx.critTwice, cat, ctx.severite, origine),
       critSeverity: spec.severite,
       meta: { differeLaSuite: true },
       ...(options ? { options, defaultChoice: 'devier' } : {}),
@@ -892,7 +898,7 @@ export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant,
 /** Une ligne de l'effet d'un coup, et le combattant dont elle part au journal. */
 export interface LigneDuCoup { entree: EntreeDuJournal; de: string }
 
-/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 29 l.134 */
+/** Les événements d'une touche sans jet propre : l'arme de l'attaquant touche, le touché réagit. ADE II 29 l.161 */
 export function emettreLaToucheSansJet(get: Get, set: SetFn, { attackerId, targetId, weapon, location, jet, issue, blessures }: Extract<EffetDuCoup, { genre: 'toucheSansJet' }>): LigneDuCoup[] {
   const { battle, catalogue: cat } = get();
   const attacker = porteurParId(get(), attackerId);
@@ -991,6 +997,16 @@ export const coupDeLAmorti = (suite: PendingAmorti['suite']): { attackerId: stri
 /** La `suite` d'un Test d'amorti, sa touche devenue `res`. VDM 69 l.50 */
 export const avecLaTouche = (suite: PendingAmorti['suite'], res: AttackResult): PendingAmorti['suite'] =>
   (suite.mode === 'sansJet' ? { ...suite, sansJet: { ...suite.sansJet, res } } : { ...suite, res });
+
+/** Le coup manqué de `suite`, fait touche à `dr` DR par le même jet, à la Localisation du jet et sans Coup Critique. VDM 78 l.89 */
+export function rattraperLeCoup(s: Jeu & Partial<CatalogueDeLaPartie>, suite: Extract<SauvegardeSuite, { mode: 'melee' }>, dr: number): typeof suite {
+  const cat = catalogueDu(s);
+  const [attaquant, cible] = [porteurParId(s, suite.attackerId), porteurParId(s, suite.targetId)];
+  const jet = suite.res.attackerDetail;
+  if (!attaquant || !cible || !jet) return suite;
+  const res = toucheAuJetPose(attaquant, cible, suite.weapon, { ...jet, ...issueAgregee(dr, true) }, dr, { ...provenanceDuCoup(s, attaquant, cible), catalogue: cat }, !!suite.res.retenu, suite.res.dmgProxy, hitLocationByShape(reverseRoll(jet.roll), cible.bodyShape, cat));
+  return { ...suite, res: { ...res, rattrape: true } };
+}
 
 /** Le rayon où se renvoie un tir, en mètres. VDM 69 l.50 */
 const RAYON_DU_RENVOI_M = 2;
@@ -1236,7 +1252,7 @@ export function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu:
   const avant = new Set(porteur.activeEffects);
   log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx), cat));
   attribuerLesEffetsPoses(porteur, avant, ctx);
-  if (porteur.items?.length) recomputeLoadout(porteur, cat);
+  rederiverSesArmes(porteur, cat);
   if (auxDes.length) ouvrirLesDes(get, set, porteur, auxDes, ctx);
   if (crit.testFlow) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, rounds)), ctx);
 }

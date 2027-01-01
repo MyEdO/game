@@ -690,7 +690,7 @@ Une partie du corps gonfle jusqu'à plusieurs fois sa taille normale, virant au 
 
 ---
 
-### Trait Contagieux (Type) (`EDO 82 l.51-52`)
+### Trait Contagieux (Type) (`EDO 82 l.59-61`)
 
 > La créature héberge la maladie indiquée, et elle peut la transmettre au toucher. Dans ce cas, la victime doit tester s'il y a Contraction, mais le **Test est de 2 niveaux plus difficile que la normale**. Si la maladie est contractée, son **incubation est changée en « Instantanée »**.
 
@@ -955,13 +955,13 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 **Symptômes :** spéciaux (progression en trois phases décrites ci-dessous).
 
-**Phase 1 — Colonisation buccale** (`MSRC 55 l.13`) : Le ver s'enfonce dans les tissus mous de la bouche ou de la gorge, sécrétant un liquide anesthésiant. Tant qu'il demeure, pénalité de **−10 à tous les Tests**.
+**Phase 1 — Colonisation buccale** (`MSRC 55 l.21-23`) : Le ver s'enfonce dans les tissus mous de la bouche ou de la gorge, sécrétant un liquide anesthésiant. Tant qu'il demeure, pénalité de **−10 à tous les Tests**.
 - Chaque jour : Test de **Perception Intermédiaire (+0)** pour détecter la présence du ver.
 - **Retrait (Médecin/Personnage qualifié)** : Test de **Guérison Accessible (+20)**. Les non-qualifiés : Test de **Dextérité Intermédiaire (+0)** ; avec miroir si auto-traitement (−10). Échec → État *Hémorragique*.
 
-**Phase 2 — Migration cérébrale** (`MSRC 55 l.14-16`) : Au bout d'une semaine sans extraction, le ver se dirige vers le cerveau. Détection : Test de **Perception Accessible (+20)** (sang s'écoulant de la bouche). Retrait désormais : Test de **Guérison Complexe (−10)** + Talent **Chirurgie** requis.
+**Phase 2 — Migration cérébrale** (`MSRC 55 l.25`) : Au bout d'une semaine sans extraction, le ver se dirige vers le cerveau. Détection : Test de **Perception Accessible (+20)** (sang s'écoulant de la bouche). Retrait désormais : Test de **Guérison Complexe (−10)** + Talent **Chirurgie** requis.
 
-**Phase 3 — Ponte irréversible** (`MSRC 55 l.17-23`) : Après trois jours supplémentaires sans extraction, le retrait tue l'hôte. Chaque jour, Test d'**Endurance Accessible (+20)** ; sur un échec : 1d10 + DR négatifs sur le tableau suivant.
+**Phase 3 — Ponte irréversible** (`MSRC 55 l.27-40`) : Après trois jours supplémentaires sans extraction, le retrait tue l'hôte. Chaque jour, Test d'**Endurance Accessible (+20)** ; sur un échec : 1d10 + DR négatifs sur le tableau suivant.
 
 | Résultat modifié (1d10) | Effet |
 |---|---|

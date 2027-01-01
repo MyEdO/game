@@ -44,8 +44,7 @@ import {
   seuilDePerteBancaire,
   tauxDInteretBancaire,
   activiteDeMecenat,
-  designeDe,
-  DIFFICULTE_PAR_DEFAUT,
+  designeGaranti,
   SIZE_LABEL,
   libelleDeSequelle,
   traumaFicheById,
@@ -119,6 +118,7 @@ import {
   ownsLocal,
   humanizeSommeil,
   libelleDuCiel,
+  DIFFICULTE_PAR_DEFAUT,
 } from '../noyau/index';
 import { libelleDeLaSource, nomDuSujet, libelleDuSujet, texteDuJet, texteDeLOpposition } from './desAuJournal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -238,6 +238,8 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'recolteVide': return t('recolte.rien', { name: e.preneur });
     case 'repasDuTalent': return t(!e.siens.length ? 'journal.repasDuTalent' : e.nourri ? 'journal.repasDuTalent.siens' : 'journal.repasDuTalent.autres', { name: e.porteur, noms: listeEt(e.siens) });
     case 'alliePerdu': return t('journal.alliePerdu', { name: e.nom, allie: e.allie });
+    case 'corruptionDeRegion': return t(e.effet ? 'journal.corruptionDeRegion.effet' : 'journal.corruptionDeRegion', { region: e.region, nature: e.nature, effet: e.effet ?? '' });
+    case 'secret': return t('journal.secret', { name: e.nom, secret: e.secret });
     case 'ravitaillementEchange': return t(e.n > 0 ? 'eff.ravitaillementImporte' : 'eff.ravitaillementVendu', { lieu: e.lieu, n: Math.abs(e.n) });
     case 'etatDuLieu': return t(`eff.etatDuLieu.${e.etat}`, { lieu: e.lieu, n: e.n ?? 0 });
     case 'enfant': return t(e.sexe ? `journal.enfant.${e.sexe}` : 'journal.enfant.concu', { mere: e.mere, pere: e.pere });
@@ -772,6 +774,7 @@ function texteDuTour(f: FaitDuTour): string {
         : dire('tour.journal.dissolutionEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom });
     case 'levee':
       return f.grief ? dire('tour.journal.leveePourUnGrief', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, objet: f.grief.objet.nom })
+        : f.pretention ? dire('tour.journal.leveePourUnLieu', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, place: f.pretention.lieu.nom })
         : dire('tour.journal.levee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'cloture': return dire('tour.journal.cloture', { numero: f.numero });
     case 'objectif-rempli': {
@@ -1124,7 +1127,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'integrite': return t(`integrite.${detail.issue}`, { risque: detail.risque, jet: detail.jet, score: detail.score, total: detail.jet + detail.score, palier: detail.palier });
     case 'degagement': return t(detail.reussi ? 'integrite.degage' : 'integrite.enseveli', { dr: detail.dr, cible: detail.cible });
     case 'occupantEnMain': return t('op.occupantEnMain', { bruit: detail.bruit, objet: libelle() });
-    case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
+    case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle(), lieu: detail.lieu });
     case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
     case 'etablissementDetruit': return t('eff.destructions.detruit', { sorte: libelle(), lieu: detail.lieu });
     case 'ravitaillementEnPlus': return t('eff.ravitaillementEnPlus', { sorte: libelle(), lieu: detail.lieu });
@@ -1219,7 +1222,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': case 'revelation': return 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'lotDeDes': case 'tirages': case 'usageDeSeance': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'pieceTombee': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'alliePerdu': case 'ravitaillementEchange': case 'etatDuLieu': case 'enfant': case 'faveur': case 'sansObjet': case 'refus': case 'sommeilDeRune': case 'consequencePerdue': case 'narration': case 'nouvelles': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'pieceTombee': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'alliePerdu': case 'corruptionDeRegion': case 'secret': case 'ravitaillementEchange': case 'etatDuLieu': case 'enfant': case 'faveur': case 'sansObjet': case 'refus': case 'sommeilDeRune': case 'consequencePerdue': case 'narration': case 'nouvelles': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'testDEquipage': return e.reussi ? 'reussite' : 'echec';
@@ -1622,8 +1625,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       if (f.depot === 'investir') return t(`journal.depot.${issue}.investir`, { name, montant, indice: f.indice, pct: tauxDInteretBancaire('investir', f.indice), seuil: seuilDePerteBancaire('investir', f.indice) });
       if (f.depot === 'planque') return t(`journal.depot.${issue}.planque`, { name, montant, seuil: f.decouverte ?? seuilDePerteBancaire('planque', 0) });
       if (issue === 'perdu') return t('journal.depot.perdu.mecenat', { name, montant });
-      const essai = garanti(activiteDeMecenat(catalogueDu({}))?.tests?.[0], f.depot, 'Test de retrait du Mécénat');
-      return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: designeDe(essai), difficulte: essai.difficulty ?? DIFFICULTE_PAR_DEFAUT }) });
+      const retrait = activiteDeMecenat(catalogueDu({}))?.flow;
+      const essai = garanti(retrait?.kind === 'test' ? retrait.test : undefined, f.depot, 'Test de retrait du Mécénat');
+      // lecture déclarée : la ligne dit la Difficulté que la donnée écrit
+      return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: designeGaranti(essai, f.depot), difficulte: essai.difficulty ?? DIFFICULTE_PAR_DEFAUT }) });
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);

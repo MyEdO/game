@@ -98,7 +98,7 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
 export function refusDeReveillerLaRune(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string, uid: string, rune: string): RaisonDuRefus | null {
   const porteur = inBattleId(s.battle, porteurId);
   if (!s.battle || !porteur || !runesDormantesDe(porteur).some((d) => d.item.uid === uid && d.rune === rune)) return { motif: 'runeEveillee' };
-  const ouverture = !!s.pendingRoundStart && s.battle.round === 1;
+  const ouverture = !!s.pendingRoundStart && !s.preemptAiming && s.battle.round === 1;
   const tour = ouverture ? null : refusDuTourDe(s, porteurId, { motif: 'horsDuTour', qui: nomDe(porteur) });
   if (tour) return tour;
   const fermeture = fermetureDuReveil(porteur, catalogueDu(s));

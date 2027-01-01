@@ -394,9 +394,10 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, mutes, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }
       if (attendSonDestin(get(), c)) continue;
-      // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
-      if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {
-        const perte = testDePerteDeSang(get, c, 'crb');
+      // AA 42 l.5 ; CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
+      const { regime } = regimeDesBlessures(get().catalogue);
+      if (avecAgonie && !entretien.perteDeSangTraitee && regime !== 'ldb') {
+        const perte = testDePerteDeSang(get, c, regime);
         if (perte) {
           const avant = comptePorteursDeSuite(get());
           jouerLaSequence(get, set, { title: t('step.perteDeSang'), icon: perte.icon, purpose: 'upkeep', steps: [perte] });

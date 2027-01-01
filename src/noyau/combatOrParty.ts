@@ -128,7 +128,7 @@ export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike,
 export function combatantClickActs(get: Get, combatant: Pick<Combatant, 'id'>): boolean {
   const battle = get().battle;
   if (!battle || battle.over) return false;
-  // Tir rapide ARMÉ (pause de début de Round, LDB 10) : cliquer un adversaire DÉCLENCHE l'interruption — même
+  // Tir rapide ARMÉ (LDB 11 l.97-103) : cliquer un adversaire le prend pour cible — même
   // prédicat partagé carte ⇄ frise, donc les DEUX surfaces l'honorent (sinon la carte serait inerte hors tour).
   // Le store (`declencherLeTirPreventif`) valide portée/Ligne de Vue/état ; ici on n'ouvre l'affordance que sur un adversaire.
   const aiming = get().preemptAiming;

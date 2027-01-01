@@ -1,6 +1,6 @@
 /**
  * LES ORNEMENTS DU BÂTI d'une scène (#4471) : où se posent les décors que porte son architecture, ceux de ses
- * façades (`FacadeSection.features` d'une sorte de `KINDS_DE_DECOR`, vignette `facadeFeatureViz`), les souches des
+ * façades (`FacadeSection.features`, vignette `VIGNETTES_D_ORNEMENT`), les souches des
  * foyers à conduit (`PropData.conduit`) et ceux de l'identité de ses bâtiments (`buildingFeatures`, un jeu par masse
  * de `effectiveArchitecture`), et le dehors du
  * bâti d'où une arête tire son côté sortant (`dehorsDeScene`, `outwardSide`). Le volume du monde les pose
@@ -13,11 +13,11 @@ import { empreinteDuProp } from '../../../data/schemas/props.types';
 import { heightAt, porteNonSecrete, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { buildingFeatures, massFootBBox, massFootprintCells } from '../buildings';
-import { DEFAUTS_D_OUVERTURE } from '../../sceneEdit/architecture';
+import { POSITION_D_ORNEMENT } from '../../sceneEdit/architecture';
 import { effectiveArchitecture } from '../../sceneEdit/toitures';
 import { interiorCells } from '../../planDefects';
 import { memoByRefDeps } from '../sceneMemo';
-import { edgeKey, facadeFeatureViz } from '../facades';
+import { VIGNETTES_D_ORNEMENT, edgeKey } from '../facades';
 import { WALL_H_M } from '../iso';
 import { DIR8_DELTA, rotateDir8, type Dir4, type Dir8 } from '../../../geometry/dir8';
 import { decorEnVolume } from './propVolumes';
@@ -176,8 +176,8 @@ function buildingDoor(scene: SceneDesToits, f: RectDeCases, z: number): { frontC
   return { frontCell: { x: f.x + Math.floor(f.w / 2), y: y1 + 1 }, facing: 'S' };
 }
 
-/** Les ornements de façade de `scene` : chaque feature d'une section dont la vignette nomme un décor
- *  (`facadeFeatureViz`), une fois, sur une arête de sa section que porte un mur (`scene.walls`). Ancrée le long de
+/** Les ornements de façade de `scene` : chaque feature d'une section, au décor de sa vignette
+ *  (`VIGNETTES_D_ORNEMENT`), une fois, sur une arête de sa section que porte un mur (`scene.walls`). Ancrée le long de
  *  l'arête à son `offset`, tournée vers le dehors (`outwardSide`), posée sur le sol de sa case ou sur la couverture
  *  à l'aplomb de son ancre (`FacadeFeatureViz.base`), sans décalage quand aucune nappe ne la couvre ; un ornement de
  *  faîte s'ancre au sommet du pignon que borde son arête (`sommetDuPignon`), et sans pignon ne se pose pas ;
@@ -194,12 +194,11 @@ function ornementsDeFacade(scene: SceneDesToits, nappes: ReturnType<typeof resol
         const edgeId = edgeKey(edge);
         const id = `${body.id}:${section.id}:${feature.id}`;
         if (emis.has(id) || !sectionEdges.has(edgeId) || !physicalEdges.has(edgeId)) continue;
-        const viz = facadeFeatureViz(section.appearance, feature.kind);
-        if (!viz) continue;
+        const viz = VIGNETTES_D_ORNEMENT[feature.kind];
         const sommet = viz.base === 'faite' ? sommetDuPignon(scene, edge, cat) : null;
         if (viz.base === 'faite' && !sommet) continue;
         emis.add(id);
-        const offset = feature.offset ?? DEFAUTS_D_OUVERTURE.offset;
+        const offset = feature.offset ?? POSITION_D_ORNEMENT.defaut;
         const [a, b] = wallEnds(edge);
         const ancre = sommet ? { x: sommet.x, y: sommet.y } : { x: a.x + (b.x - a.x) * offset, y: a.y + (b.y - a.y) * offset };
         const [nx, ny] = WALL_NB[edge.side];

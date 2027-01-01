@@ -628,9 +628,9 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const until = get().gameTime + minutes;
   const { equipage, officiers } = auditoireDuChant(get, ship);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
-  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
+  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
+    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
     if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
   singer.singingShanty = { shantyId };

@@ -1034,7 +1034,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect([coque().wounds.current, get().party.map((h) => h.wounds.current)]).toEqual([intacte, indemnes]);
   });
 
-  it('EDOC 044 l.87 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
+  it('EDOC 044 l.95 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
     const dites = raterLeKm(80);
     expect(dites.filter((e) => e.sorte === 'donnee')).toMatchObject([probleme('casse'), probleme('accident')]);
     const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
@@ -1049,7 +1049,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
   });
 
-  describe('« Cassé » sans l’Accident de la course (EDOC 044 l.87)', () => {
+  describe('« Cassé » sans l’Accident de la course (EDOC 044 l.93)', () => {
     poserLeDataset('effectTables', (l) => l.map((table) => (table.id !== TABLES_DE_VOYAGE.vehicule ? table : { ...table, entries: table.entries.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) })) as never);
     it.each([[95, true], [1, false]])('qui mène l’attelage, seul, tâche de ne pas tomber de 2 mètres : au dé %i, chute %s', (d100, chute) => {
       raterLeKm(80);

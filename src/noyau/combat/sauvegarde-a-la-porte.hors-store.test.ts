@@ -1,3 +1,4 @@
+import { toursPerdusPosesSur } from '../combatLog.testkit';
 /**
  * LA SAUVEGARDE « 1d10 ≥ Indice » PASSE PAR LA PORTE (#1508 T3b) — jumeau de `chute-a-la-porte.hors-store.test.ts`.
  *
@@ -18,6 +19,7 @@
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
+import { tirerEnPremier } from '../tirRapide.testkit';
 import { D10_AU_MOINS } from '../../engine/traits/dispatch';
 import { elanFixe } from '../../engine/elan.testkit';
 import { tableTotale } from '../../lib/tableTotale';
@@ -806,7 +808,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     }
   });
 
-  it('(viii) TIR RAPIDE d’INTERRUPTION sur un porteur de sauvegarde : la cascade-hôte n’est pas détruite, et le tour n’avance pas', () => {
+  it('(viii) TIR RAPIDE d’INTERRUPTION sur un porteur de sauvegarde : la cascade-hôte n’est pas détruite, puis le Round s’ouvre', () => {
     const arcTireur = { uid: 'a', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [], loaded: true } as unknown as Weapon;
     const tireur = mk('groupe', 'tireur', { pos: { x: 0, y: 0 }, weapons: [arcTireur], talents: [{ talentId: 'tir-rapide', times: 1 }] } as never);
     // Indice 10 : la sauvegarde ne passe qu'à 10 — le dé, POSÉ D'OFFICE (aucun siège ne tient le démon
@@ -816,19 +818,17 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     seedBattleRng(2);
     // Pause de début de Round : le tireur n'est PAS actif (l'interruption est hors de l'ordre, LDB 11 l.97-103).
     banc.setState({ pendingRoundStart: { round: 2, promoted: null } as never });
-    banc.getState().declencherLeTirPreventif(tireur.id, demon.id);
+    tirerEnPremier(banc.getState, tireur.id, demon.id);
     const pa = attaqueEnCours(banc.getState());
     expect(pa?.interrupt, 'le tir d’interruption a bien ouvert sa cascade-hôte').toBe(true);
     banc.setState({ ...attaquePosee({ ...pa!, result: touche() } as never) });
-    const tourAvant = banc.getState().battle!.turn;
+    const perdus = () => toursPerdusPosesSur(banc.getState().battle!.log, tireur.id);
     banc.getState().jetValider('cascade');
     // Le coup a été SUSPENDU par la sauvegarde poussée DANS la cascade-hôte : refermer celle-ci d'office
     // l'aurait emportée avec le coup — le tir n'aurait JAMAIS été appliqué.
     expect(demon.wounds.current, 'le tir d’interruption s’applique, à travers sa sauvegarde').toBeLessThan(30);
-    expect(tireur.loseNextAction, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
-    expect(tireur.loseNextMovement, 'le PRIX du tir est dû quelle que soit l’issue').toEqual({ kind: 'talent', id: 'tir-rapide' });
+    expect(perdus(), 'le PRIX du tir est dû quelle que soit l’issue').toBe(1);
     expect(banc.getState().pendingCascade, 'la cascade se referme par ses propres étapes, une fois épuisées').toBeNull();
-    expect(banc.getState().pendingRoundStart, 'toujours à la pause de début de Round').not.toBeNull();
-    expect(banc.getState().battle!.turn, 'aucun tour avancé').toBe(tourAvant);
+    expect([banc.getState().pendingRoundStart, banc.getState().battle!.turn], 'le Round s’ouvre au premier de l’ordre').toEqual([null, 0]);
   });
 });

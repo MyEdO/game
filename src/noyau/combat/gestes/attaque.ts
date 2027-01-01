@@ -22,7 +22,15 @@ import { portDe } from '../../../engine/actesReconnus';
 import { changerDePiece } from '../pieces';
 import { garanti } from '../../../lib/garanti';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
-import { atteintsDeLAttaque, siegeBlastRadiusTiles } from '../critique';
+import { atteintsDeLAttaque, finalizeHeroDeath, instantaneAvantLeCoup, marquerLeCoup, siegeBlastRadiusTiles } from '../critique';
+import { delierLeHorsDeCombat } from '../coup';
+import { finishPlayerAction } from '../finDeCombat';
+import { servirLeTir } from '../gratuites';
+import { armeDuCoupDeGrace } from '../resolution';
+import { jouerLAgression, jouerLesDelitsDuCoup } from '../../triggeredEffects';
+import { gacherLaVisee } from '../../visee';
+import { markAttacked } from '../../../engine/engagement';
+import type { Applique } from '../../../engine/faits';
 import { objetDuNarratif } from '../../monde/resolveursDuNarratif';
 import { voileDuLieu } from '../../meteoDuLieu';
 import { lancerLaManoeuvre } from '../../targetingModes';
@@ -30,19 +38,27 @@ import { selfManeuversOf } from '../../../engine/creatureAttacks';
 import { routeDuTrace } from '../../conduiteDeCoque';
 import { EVT, bus } from '../../bus';
 import { jouerLaManoeuvre } from '../passive';
-import { canTakeAction, isOutOfAction, peutEntrerEnFrenesie, peutPrendrePourCible, retirerLesPions } from '../../../engine/conditions';
+import {
+  auteursDeSaVulnerabilite,
+  canTakeAction,
+  isOutOfAction,
+  peutEntrerEnFrenesie,
+  peutPrendrePourCible,
+  retirerLesPions,
+  viderLesBlessures,
+} from '../../../engine/conditions';
 import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
 import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
 import { preemptShooterIds } from '../../targeting';
 import { inBattleId } from '../../monde/combatants';
-import { refusDuTirRapide } from '../tirsPreventifs';
+import { refusDuTirRapide, viserAuRang } from '../tirsPreventifs';
 import type { AttaqueDue } from '../../pendings/attaque';
 import { coupEnCours, withArmedStance } from '../defense';
 import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
 import { entrerEnFrenesieSansTest, etapeDeFrenesie, startVisee } from '../etapes';
 import type { ModeDeTouche } from '../../../data/schemas/grammaire/valeurs/combat';
 import type { ShootingStanceKey } from '../../etat';
-import type { EntreeDuJournal } from '../../../engine/journal';
+import { entreeDeGeste, type EntreeDuJournal } from '../../../engine/journal';
 import { touchActors } from '../../combatOrParty';
 import { entiteDAction, evLines, prolonger } from '../../combatLog';
 import type { Pt } from '../../monde/path';
@@ -139,6 +155,29 @@ export function gestesDAttaque(get: Get, set: Set) {
       set({ battle: { ...battle, action: null, preview: null } }); // referme le menu
       jouerLaManoeuvre(get, set, passe, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
     },
+    // LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 ; LDB 17 l.29 ; LDB 43 l.281
+    achever: (cibleId: string) => {
+      const battle = get().battle!;
+      const cat = get().catalogue;
+      const active = activeCombatant(battle)!;
+      const cible = garanti(inBattleId(battle, cibleId), cibleId, 'Inconscient admis');
+      const arme = garanti(armeDuCoupDeGrace(get, active, cible), cibleId, 'arme du coup de grâce admis');
+      const passe = franchirLaPorte(get, set, active, [agressionDe(cible)], { verbe: 'achever', args: [cibleId] });
+      if (!passe) return;
+      const vulnerable = auteursDeSaVulnerabilite(cible, cat);
+      const avantLeCoup = instantaneAvantLeCoup(cible);
+      const lignes: Applique = [];
+      gacherLaVisee(battle, active, 'action', cat);
+      markAttacked(active, cible);
+      marquerLeCoup(cible, active, arme);
+      if (arme.type === 'distance') servirLeTir(get, set, active, arme, lignes);
+      viderLesBlessures(cible, active.id, lignes, cat);
+      finalizeHeroDeath(get, set, cible, avantLeCoup, lignes, active);
+      const suites = [...delierLeHorsDeCombat(get, cible), ...jouerLAgression(get, set, passe, active, cible)];
+      jouerLesDelitsDuCoup(get, set, active.id, vulnerable, (lignes) => suites.push(...lignes));
+      finishPlayerAction(get, set, { auteur: active.id, action: 'achever' },
+        [entreeDeGeste({ id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'achever' }, cible: { id: cible.id, nom: nomDe(cible) } }), ...lignes, ...suites], 'mort');
+    },
     // LDB 10 l.103 ; AA 86 l.17
     faireUnBattement: (foeId?: string) => {
       const battle = get().battle;
@@ -157,7 +196,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
       startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.304
+    // LDB 10 l.306
     tenterDeDesarmer: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
@@ -176,7 +215,8 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = adversairesDuCoup(coupId, active, battle.combatants, get().catalogue);
       ouvrirLeCoup(get, set, coupId, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative ──
+    // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative : la visée armée
+    // prend sa cible, puis la boucle (`tirsPreventifs`) la rappelle pour le jet ──
     declencherLeTirPreventif: (heroId: string, targetId: string) => {
       const battle = get().battle;
       if (!battle || attaqueEnCours(get()) || !preemptShooterIds(get).includes(heroId)) return;
@@ -187,6 +227,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       // DIT au point du geste (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
       const refus = refusDuTirRapide(get, hero, target);
       if (refus) return void refuserGeste(get, set, refus);
+      if (get().preemptAiming === heroId) return viserAuRang(get, set, targetId);
       const tir: AttaqueDue = { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true };
       if (!franchirLaPorte(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, tir)).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
       // Le tir se résout par l'étape d'attaque du tireur, qui n'est pas l'actif : `AttaqueDue.interrupt` l'applique sans

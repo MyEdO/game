@@ -9,7 +9,7 @@ from maille import Maille
 from mathutils import Matrix, Vector, noise
 
 BETES = {"chien": "CHIEN", "chat": "CHAT", "rat": "RAT", "cheval": "CHEVAL", "cheval-de-selle": "CHEVAL_DE_SELLE",
-         "boeuf": "BOEUF", "cochon": "COCHON", "mouton": "MOUTON", "ours": "OURS", "poule": "POULE", "oie": "OIE"}
+         "boeuf": "BOEUF", "vache": "VACHE", "cochon": "COCHON", "mouton": "MOUTON", "ours": "OURS", "poule": "POULE", "oie": "OIE"}
 
 
 def lineaire(hexa):
@@ -124,8 +124,51 @@ def modeler(m, mat, B, robe, fines, a):
     if "meches" in robe: poiler(m, B["demi"], robe["meches"], a)
 
 
+def enclore(m, mat, C, a):
+    """La caisse d'osier d'après `C`, sa part du matériau `mat` : le fond de planches, la paille, ou les brins de ses quatre côtés et de son couvercle."""
+    (l, p), haut, g = C["demi"], C["haut"], C["gros"]
+    brin = lambda q, r, k=1.0: fuselee(m, [q, (q + r) / 2 + Vector([a.uniform(-0.004, 0.004) for _ in "xyz"]), r], [(g * k, g * k)] * 3, 6, mat)
+    if mat == "bois":
+        for k in range(4):
+            f = p * (k - 1.5) / 2
+            geometrie.planche(m, FRONT * f - X * l + HAUT * 0.035, FRONT * f + X * l + HAUT * 0.035, FRONT, HAUT, p / 4 - 0.004, 0.01, 0.003, mat)
+        for x in (-l * 0.8, l * 0.8):
+            geometrie.planche(m, X * x - FRONT * p + HAUT * 0.0125, X * x + FRONT * p + HAUT * 0.0125, X, HAUT, 0.03, 0.0125, 0.003, mat)
+    if mat == "paille":
+        for _ in range(C["paille"]):
+            c, t, d = Vector((a.uniform(-0.85, 0.85) * l, a.uniform(-0.8, 0.8) * p, 0.052 + a.uniform(0, 0.012))), a.uniform(0, math.pi), a.uniform(0.04, 0.09)
+            u = Vector((math.cos(t), math.sin(t), a.uniform(-0.05, 0.05))) * d
+            u *= min(1, (p - 0.02 - abs(c.y)) / max(abs(u.y), 1e-6), (l - 0.02 - abs(c.x)) / max(abs(u.x), 1e-6))
+            fuselee(m, [c - u, c + u], [(0.003, 0.0025)] * 2, 4, mat)
+    if mat == "osier":
+        nl, np = round(2 * l / C["pas"]), round(2 * p / C["pas"])
+        for cote in (-1, 1):
+            for k in range(nl + 1):
+                q = X * (-l + 2 * l * k / nl) + FRONT * (cote * p)
+                brin(q + HAUT * 0.045, q + HAUT * haut, 1.5 if k in (0, nl) else 1)
+            for k in range(1, np):
+                q = X * (cote * l) + FRONT * (-p + 2 * p * k / np)
+                brin(q + HAUT * 0.045, q + HAUT * haut)
+            for z in C["rangs"]:
+                for sens in (-1, 1):
+                    h = HAUT * (z + sens * g)
+                    brin(h + FRONT * (cote * p + sens * g * 1.4) - X * l, h + FRONT * (cote * p + sens * g * 1.4) + X * l)
+                    brin(h + X * (cote * l + sens * g * 1.4) - FRONT * p, h + X * (cote * l + sens * g * 1.4) + FRONT * p)
+        for k in range(nl + 1):
+            q = X * (-l + 2 * l * k / nl) + HAUT * (haut + g)
+            brin(q - FRONT * p, q + FRONT * p)
+        for f in (-0.98, -0.33, 0.33, 0.98):
+            brin(FRONT * (p * f) + HAUT * (haut + 2.6 * g) - X * l, FRONT * (p * f) + HAUT * (haut + 2.6 * g) + X * l, 1.3)
+        for sens in (-1, 1):
+            anse = [X * (0.11 * math.cos(t) + sens * 0.24) + HAUT * (haut + 0.02 + 0.075 * math.sin(t)) for t in (math.pi * j / 8 for j in range(9))]
+            courbee(m, anse, FRONT, (g * 1.3, g * 1.3), 6, mat)
+
+
 def batir(D, G, pieces, a):
     for mat, m in pieces.items():
+        if G.id in D["CAISSE_D_OSIER"] and mat in ("osier", "bois", "paille"):
+            enclore(m, mat, D["CAISSE_D_OSIER"][G.id], a)
+            continue
         if G.id in BETES:
             modeler(m, mat, D[BETES[G.id]], D["ROBES"][G.id].get(mat), D["FINES"], a)
             continue

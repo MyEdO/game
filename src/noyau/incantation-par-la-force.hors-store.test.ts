@@ -1,7 +1,7 @@
 /**
  * Un lanceur incante et contre sur la Caractéristique que son Trait nomme (MDG 85 l.29 ; VDM 80 l.28 ; LDB 46 l.159), plus
  * les 10 de sa Langue (Magick) au 5e (CRB 115 l.280), et
- * son jet porte celle de sa valeur ; la Bête des marais naît au profil de son cœur (LDB 79 l.15 ; CRB 106 l.183). Joués sur le
+ * son jet porte celle de sa valeur ; la Bête des marais naît au profil de son cœur (LDB 79 l.27 ; CRB 106 l.183). Joués sur le
  * catalogue du jeu.
  */
 import { sourceDeLaGraine } from './rollSeam';
@@ -121,7 +121,7 @@ describe('Contre-sort de l’Élémentaire de mer (LDB 46 l.159)', () => {
 });
 
 describe('La Bête des marais, par cœur', () => {
-  const IMPRIME = { '4e': 0, '5e': 10 } as const; // LDB 79 l.15 ; CRB 106 l.183
+  const IMPRIME = { '4e': 0, '5e': 10 } as const; // LDB 79 l.27 ; CRB 106 l.183
 
   it.each(COEURS)('%s : Intelligence imprimée à toute naissance', (coeur) => {
     const cat = CATALOGUES[coeur];

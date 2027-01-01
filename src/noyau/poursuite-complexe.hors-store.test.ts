@@ -10,6 +10,7 @@ import { COND, hasCondition, poserLEtat, resserrerLEtreinte } from '../engine/co
 import { spellOps } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { VerdictDePoursuite } from '../engine/pursuit';
 import type { Possession } from '../engine/possession';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -29,6 +30,9 @@ import type { WorldMap } from './worldMap';
 
 const catalogue = catalogueDuBanc({ 'poursuite-complexe': true });
 const REGLE = garanti(entreeDe('regles', 'poursuite', catalogue)?.courseComplexe, 'poursuite', 'course complexe');
+
+/** Les Vapeurs. VDM 75 l.211 */
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 
 /** Les graines que joue chaque milieu. */
 const GRAINES = Number(process.env.GRAINES ?? 2);
@@ -82,9 +86,9 @@ function round({ dr = () => 0, adverse = () => 0, de, choisir }: { dr?: (e: Casc
   const poser: PoseDe = (e, rangee) => (e.table || e.de ? (typeof de === 'function' ? de(e) : de) : Math.min(100, deAuDR(rangee ?? e, dr(e, rangee?.id ?? String(e.meta?.coureur)))));
   for (let i = 0; i < 80 && etape() && courseEnPointsOf(banc.getState())?.round === debut; i++) {
     const e = etape()!;
-    if (e.kind === 'courseRound') {
+    if (e.kind === 'courseRound' && e.participants) {
       const p = banc.getState().pendingCascade!;
-      const rangees = e.participants!.map((r) => (r.interactive ? r : { ...r, result: { ...r.result!, sl: drFixe(adverse(r.id)), success: verdictFixe(adverse(r.id) >= 0) } }));
+      const rangees = e.participants.map((r) => (r.interactive ? r : { ...r, result: { ...r.result!, sl: drFixe(adverse(r.id)), success: verdictFixe(adverse(r.id) >= 0) } }));
       banc.setState({ pendingCascade: { ...p, participants: p.participants.map((x) => (x.id === e.id ? { ...x, participants: rangees } : x)) } } as never);
     }
     vues.push(e);
@@ -141,6 +145,18 @@ describe('le Round de course (AA 83 l.25-42)', () => {
     ouvrir('fleeing', [heros('a')], { champs: { positions: { a: 5, x: 0 } } });
     round({ dr: () => dr, adverse: () => -3 });
     expect(course().positions).toEqual({ a: 5 + points, x: 0 });
+  });
+
+  /** MUTATION : `entrepris` ôté de `courseRound` ou d'`auTest`, ou `subi` de `carte` (`poursuiteComplexe.ts`) : rouge. */
+  it.each([['pursuing', 1, 2, 2], ['pursuing', -2, 1, 0], ['fleeing', -2, 0, 2]] as const)('sous les Vapeurs, le coureur %s, ses Calmes à %i DR : %i Calmes, il avance de %i devant une charrette (VDM 75 l.211)', (role, calme, calmes, points) => {
+    const h = heros('a');
+    applyOps(h, [VAPEURS], { idNeuf: idsDeTest, auteurId: null });
+    ouvrir(role, [h], { champs: { positions: role === 'fleeing' ? { a: 5, x: 0 } : { x: 9, a: 0 } } });
+    const depart = course().positions.a;
+    ecrire({ obstacles: [pose('charrette', depart + 1)] });
+    const duCalme = (e: CascadeStep) => e.teste?.skill?.id === 'calme';
+    const vues = round({ dr: (e) => (duCalme(e) ? calme : 4), adverse: () => -3 });
+    expect([vues.filter(duCalme).length, course().positions.a - depart]).toEqual([calmes, points]);
   });
 
   it('à −5 DR, à pied, il tombe ; le Round suivant, il se relève au lieu de courir', () => {
@@ -469,7 +485,7 @@ describe('à l’attelage (AA 83 l.25 ; EDOC 044 l.72-105)', () => {
     cocherEndommage();
     const vues = round({ dr: (e) => (e.kind === 'courseRound' ? -7 : 0), adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
     expect(acteur('b').wounds.max - acteur('b').wounds.current, 'une Blessure à chaque occupant').toBe(1);
-    expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 044 l.87)')
+    expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 044 l.91)')
       .toEqual([[['a', { skill: { id: 'athletisme' } }, 'intermediaire']]]);
   });
 

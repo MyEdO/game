@@ -4,7 +4,7 @@ import { pluriel, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../projection';
 import type { Projection } from '../projection';
-import { domainesDeLaPartie } from '../domaines';
+import { domainesDeLaPartie, lignesDesMenaces } from '../domaines';
 import type { DomaineEnVue } from '../domaines';
 import { epreuveDeRoute } from '../fiche';
 import { puce, boutonDeGeste } from '../elements';
@@ -132,6 +132,7 @@ export function domaineSurPlace(etat: Jeu): Entite[] {
   return [{
     type: 'entite', id: `domaine/${ici.id}`, nom: ici.nom, ton: 'neutre',
     elements: [
+      ...lignesDesMenaces(ici.colonie),
       ...faits(ici.faits),
       ...etablissements.map((e): Entite => ({
         type: 'entite', id: `etablissement/${e.id}`, nom: e.nom, ton: 'neutre',

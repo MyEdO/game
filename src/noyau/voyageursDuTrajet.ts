@@ -33,6 +33,7 @@ import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, plac
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { dureeEnEtapes, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import {
   etapeResumee,
   profilDeVoyageDeLaRoute,
@@ -67,7 +68,7 @@ export function trajetDEtape(s: Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne
   if (voyageurs === 'groupe') return s.travelPlan ?? undefined;
   const tr = s.tourDeCampagne?.trajets[voyageurs.compagnie];
   const route = tr && s.worldMap?.routes.find((r) => r.id === tr.route);
-  return tr && route ? { ...tr, routeId: tr.route, km: route.km } : undefined;
+  return tr && route ? { ...tr, routeId: tr.route, km: kmDeLaRoute(s.worldMap, route) } : undefined;
 }
 
 /** La Difficulté du Test de récupération de qui dort dehors, après les issues `results` de l'Étape : celle d'une Activité qui
@@ -133,7 +134,7 @@ export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, he
 /** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
  *  l'arrivée, ou du lieu à explorer où il se tient (`profilDeVoyageIci`), ceux du temps de l'Étape ouverte jusqu'à la
  *  suivante, ceux du terrain hors des routes (`terrainDuSite`, `ouEnChemin`), et ceux du bateau qu'il mène (`passifsDuBateau`) ou qui le passe
- *  (`passifsDuModele`), le groupe et chaque compagnie au tour ; une copie à chaque lecture. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66, l.140-142 */
+ *  (`passifsDuModele`), le groupe et chaque compagnie au tour. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66, l.140-142 */
 export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): Pick<ReadonlyMap<string, PassiveMod[]>, 'get'> {
   const cat = catalogueDu(s);
   const parHeros = new Map<string, PassiveMod[]>();
@@ -152,7 +153,7 @@ export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): 
     ];
     if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, passifs);
   }
-  return { get: (id) => structuredClone(parHeros.get(id)) };
+  return parHeros;
 }
 
 /** Le patch qui passe l'état des Étapes des `voyageurs` par `changer`, sur `travelPlan` ou sur leur `TrajetDuTour`. */

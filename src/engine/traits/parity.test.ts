@@ -47,7 +47,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['vomi-bileux', 'attaque de zone (creatureAttacks.ts + combat/)'],
   ['vomi-de-saumure', 'attaque de zone (creatureAttacks.ts + combat/)'],
   ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combat/)'],
-  ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combat/)'],
+  ['sablier-brise', 'marqueur lu par la condition `ouverte` du Sablier de Shyish (`maneuvers.json`) ; VDM 80 l.59'],
+  ['frisson-paralysant', 'attaque-Action de mêlée, 1 Sonné/DR sans dégât (creatureAttacks.ts + combat/)'],
   ['portail-vivant', 'Action sur soi — Test de Force Mentale puis `summon` de 1d10 (grantsManeuvers, selfManeuversOf) ; restent en desc le Test de Calme du Round blessé et la fermeture du portail pour la rencontre (EER 103 l.143)'],
   ['conduite-de-char', 'manœuvres du conducteur d’un véhicule attelé (grantsManeuvers, `conduiteDeCoque.ts`) ; SWC 05 l.101-111, l.137-141'],
   ['conduite-d-engin', 'manœuvre du conducteur d’un engin à réserve (grantsManeuvers, `conduiteDeCoque.ts`) ; EW 18 l.31-41'],
@@ -59,6 +60,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
   ['morsure-du-crane-pourpre', 'Calme ou 1 point de Corruption, Focalisation et Langue (Magick) accrues au chaman — `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
+  ['siphonnage-de-sort', 'Sort adverse détourné : `effects` AUTHORÉ (onSortAdverse, op `detournerLeSort` des rangées de `vdm-siphonnage-de-sort`) ; VDM 96 l.97-112'],
   ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops/maladies.ts), moissonnée par `applyAttackResult` (combat/toucheDuCoup.ts) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combat/finDeCombat.ts) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 82 l.53)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
@@ -66,7 +68,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 27 l.230)'],
   ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 69 l.266-274)'],
   ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 63 l.151)'],
-  ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 57 l.197)'],
+  ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 57 l.199)'],
   ['charge-inarretable', '`capabilities.avantageDeCharge` lu par `declarerLaCharge` : +3 Avantage au lieu de celui de la Charge (Lustria 76 l.27)'],
   ['frenesie-du-sang', 'Frénésie sur PB infligés — `effects` AUTHORÉ du trait (op `beginPsych`, fireTriggers onHit) (Lustria 77 l.43)'],
   ['effondrement-du-fanatique', 'Une chance sur cinq d’être Inconscient à chaque fin de tour après le premier où il a tournoyé — `effects` AUTHORÉ du trait (onTurnEnd, EER 079 l.315)'],
@@ -164,11 +166,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
   // Traits ZI sans système support (desc verbatim, MJ).
   ['destabilisant', 'aura ZI : une créature Instable à proximité compte ses Avantages −2 en fin de Round — pas de système d’aura inter-créatures modélisé (MJ ; cf. Feu de Tzeentch)'],
-  // Trait VDM sans SEAM de déclenchement — dette OUVERTE #862 (le dispatcher doit observer le TIERS) ;
-  // la desc verbatim est affichée, rien n'est inventé. `raw.manifest.json` ne peut pas porter cette
-  // dette : son intégrité (`validerDette`, scripts/raw/build-implemente.mjs) n'accepte qu'un topic
-  // ou une fiche de `docs/raw/*.md`, or l'entité vit en catalogue.
-  ['siphonnage-de-sort', 'se déclenche quand un ENNEMI résout une incantation : `onCastResolved` est émis sur le LANCEUR (`self: caster`, combat/) et `emitCombatEvent` diffuse à `audience ?? [self]` (combatEvents.ts:32), aucun Trigger n\'observe le cast d\'autrui ; la table `vdm-siphonnage-de-sort` (tables.json) existe et reste à câbler — #862'],
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
   ['cameleon', 'Lustria 151 — `incomingAttackMod` et `incomingTestMod` portent un DR, la donnée du Trait n’en porte aucun (#5966)'],
@@ -317,11 +314,13 @@ const DISPATCH = new Set<string>([
   // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/entretien/journee.ts`),
   // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',
-  // Traits offerts au Rituel « Créer un familier » (VDM 12 l.168, l.170) : `passive` `maxWeaponHands` à 0
+  // Traits offerts au Rituel « Créer un familier » (VDM 12 l.135, l.168, l.170) : `passive` `maxWeaponHands` à 0
   // (`handAmputated`, `engine/trauma.ts`) ; `skillMod` et `castPenalty` sur Langue.
   'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.
   'machoires-distensibles',
+  // Élémentaires incarnés (VDM 80 l.22-26, l.55-63) : `effects`, `grantsManeuvers` et `passive`. `sablier-brise` est dans COUVERT_AILLEURS.
+  'descendre-en-cendres', 'don-du-feu', 'devoreur-de-vie', 'brouillard-d-amethyste', 'sablier-de-shyish', 'silencieux',
   // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
   'obsession',
 ]);

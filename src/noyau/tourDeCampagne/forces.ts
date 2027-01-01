@@ -6,6 +6,7 @@ import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import type { ButDeCampagne } from '../../engine/journal';
 import { cranEntre, memeVille, relationsDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie, enLice, herosPlaces, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
+import { kmDeLaRoute } from '../mesureDesRoutes';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
@@ -53,7 +54,9 @@ import {
   cheminDuNegoce,
   objetsCherches,
   faconDeLIA,
-  lieuxDuGrief,
+  foyerDeLaMission,
+  lieuxDeLaMission,
+  missionFinie,
   conduiteDuQuand,
   BUTS_DU_CAMP,
   rapportDeForces,
@@ -150,7 +153,7 @@ function contratAPrendre(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c: Compag
  *  `sevir`, pour une faction à délits (`factions.delits`), ceux où le Guet veille (`presenceDuGuet`) ; `detrousser`, son lieu, quand elle y a un guet à tenir (`guetATenir`) ;
  *  `patrouiller`, des autres lieux de sa faction (`estUnLieuDeSaFaction`), la cible de sa patrouille en cours, sinon ceux où elle n'est jamais arrivée, sinon celui où elle est arrivée il y a le plus longtemps
  *  (faits `arrivee`), aucun sans le sou (`sansLeSou`), ni, hors d'une patrouille en cours, où elle comblerait un poste (`comblerait`) ;
- *  `replier`, son foyer, le lieu de la levée d'une réponse (`Compagnie.pilotage.grief`), les lieux de
+ *  `replier`, son foyer, le lieu de la levée d'une réponse ou d'un prétendant (`foyerDeLaMission`), les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
  *  (`nourrieAuLieu`).
  *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129,
@@ -198,7 +201,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   },
   replier: (s, c, lieux) => {
     const aRefaire = membresARefaire(s, c.id).length > 0;
-    return lieux.filter((l) => l === c.pilotage?.grief?.site || estUnLieuDeSaFaction(s, c, l)
+    return lieux.filter((l) => l === foyerDeLaMission(c) || estUnLieuDeSaFaction(s, c, l)
       || (aRefaire && nourrieAuLieu(s, c.id, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))));
   },
 };
@@ -268,7 +271,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const visitee = expedition?.visitee === true;
   const aPied = vitesseAPied(s, { compagnie: id });
   const ouvertes = routesOuvertes(s, id, aPied);
-  const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => r.km);
+  const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => kmDeLaRoute(s.worldMap, r));
   const attache = attacheDeLEquipe(s, c!);
   const villes = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
   const portee = campDe(s, c!) === undefined ? undefined : new Set([depart, ...lieuxAPortee(s, c!, conditionCtxDe(s, id)).filter(seParcourt).map((p) => p.id)]);
@@ -290,8 +293,8 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const forces = forcesHostiles(monde, c!);
   const affamable = (l: IdDeLieu) => pourraitAffamer(s, c!, l, forces.gardes.get(l) ?? 0, (forces.compagnies.get(l) ?? 0) + (forces.gardes.get(l) ?? 0));
   const garde = c!.pilotage!.motif;
-  const vises = lieuxDuGrief(monde, c!);
-  const rentre = c!.pilotage!.grief !== undefined && vises === undefined;
+  const vises = lieuxDeLaMission(monde, c!);
+  const rentre = missionFinie(monde, c!);
   const conduites = objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
     const cible = lieuxDeLaCible(s, objectif);
     const d: { but: ButDeCampagne; lieux?: IdDeLieu[] } | undefined = conduite ? { but: conduite.but, ...(conduite.lieu ? { lieux: [conduite.lieu.id] } : {}) }

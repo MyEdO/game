@@ -95,7 +95,7 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
   return lines;
 }
 
-/** Rend l'air à `c`, que `source` étouffait. Mute `c`. AA 83 l.90 ; LDB 18 l.342-344 */
+/** Rend l'air à `c`, que `source` étouffait. Mute `c`. AA 83 l.88 ; LDB 18 l.342-344 */
 export function reprendreSonSouffle(c: Combatant, source: EffectSource): void {
   c.activeEffects = c.activeEffects?.filter((e) => !(e.suffocates && memeSource(effectRef(e), effectRef({ source }))));
   if (hasActiveFlag(c, 'suffocates')) return;

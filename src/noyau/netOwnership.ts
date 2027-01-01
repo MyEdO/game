@@ -651,6 +651,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
   ouvrirLesPreparatifs: null,
   releverLeGroupe: null,
+  prendreLaSuite: null,
   changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],
@@ -823,7 +824,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'poserLePrisme', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'poserLePrisme', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'poserLeRangement', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',
       'reparerParLeMetier', 'reparerLeMecanisme', 'forcerLeMecanisme',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le

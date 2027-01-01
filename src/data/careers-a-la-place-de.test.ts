@@ -1,7 +1,7 @@
 /**
  * #3908 L2 — les carrières qu'un tirage au Tableau des Classes et Carrières aléatoires permet de prendre à la place
  * de la carrière tirée (`careers[].aLaPlaceDe`), bornées à leurs espèces (`especesALaPlaceDe`), à la race de la
- * carrière (`races`) et à sa règle optionnelle (`gatedByRule`) : Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11,
+ * carrière (`races`) et à sa règle optionnelle (`gatedByRule`) : MCLB 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11,
  * VDM 14 l.27 ; ADE I 40 l.9-11 ; LDB 08 l.1710, l.2328, l.2391.
  */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -26,7 +26,7 @@ describe('substitutions du tirage de carrière, par espèce', () => {
     expect(substitutionsDe('flagellant', espece('humains-reiklander'))).toEqual([]);
   });
 
-  it('un Middenheimer qui tire Frère Loup peut prendre Flagellant (Middenheim 54 l.11)', () => {
+  it('un Middenheimer qui tire Frère Loup peut prendre Flagellant (MCLB 54 l.11)', () => {
     expect(substitutionsDe('frere-loup', espece('humains-middenheim'))).toEqual(['flagellant']);
   });
 

@@ -15,6 +15,7 @@ import type { CombatEvent } from './combatLog';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { initialNet } from './etat';
+import { jetsEnVue } from './jetsEnVue';
 import { withActingSeat } from './netOwnership';
 import { etapeDuGenre } from './cargaison.testkit';
 
@@ -177,6 +178,23 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     expect(etape()!.result).toMatchObject({ success: true, sl: 1 });
     banc.getState().jetValider('cascade');
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)?.value).toBe(2); // 1 → 2 (aggravation)
+  });
+
+  it('Filet (ZI 13 l.51) : au DR exigé, le porteur se dépêtre du filet, de tous ses pions et d’eux seuls', () => {
+    const filet = { escapeThreshold: 3, sourceId: 'gobelin' }, fouet = { escapeStrength: 47, sourceId: 'autre' };
+    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 6, pionsLies: [filet, filet, filet, filet, filet, fouet].map((entrave, i) => ({ rang: i + 1, entrave })) }] });
+    setBattle([h], 'h');
+    banc.getState().seRemettre(actif(), ENTRAVE);
+    jeterEtValider(50); // DR +3, le DR exigé
+    expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)?.pionsLies?.map((p) => p.entrave)).toEqual([fouet]);
+    expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)?.value).toBe(1);
+  });
+
+  it('Filet (ZI 13 l.51) : la rangée du jet dit le DR exigé', () => {
+    const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3 } }] }] });
+    setBattle([h], 'h');
+    banc.getState().seRemettre(actif(), ENTRAVE);
+    expect(jetsEnVue(banc.getState()).flatMap((j) => j.lignes).map((l) => ('test' in l ? l.test : null))).toEqual([expect.stringMatching(/\(à 3 DR ou plus\)$/)]);
   });
 
   it('Immobilisante GÉNÉRIQUE (fouet/lasso, LDB 62 l.254-256) : échec = rien (pas d’entangleOnFail en donnée)', () => {

@@ -83,12 +83,14 @@ describe('l’échoppe à rayon (#5219)', () => {
     expect(ajouter(), 'la bourse de a').toEqual({ motif: 'bourseDuPayeurInsuffisante', qui: 'A', cout: { gold: 1, silver: 4, brass: 0 } });
   });
 
-  it('sans payeur, le groupe se cotise dans son ordre', () => {
+  it('sans payeur, le groupe se cotise par tête, chacun à hauteur de sa bourse', () => {
     const banc = ouvrir();
     const avant = bourses(banc);
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'lanterne');
     banc.getState().fenetreChoisir('marchand', 'payer', true);
-    expect(bourses(banc), 'a vidée, b paie le reste').toEqual({ a: 0, b: avant.b - (lanterne() - avant.a), c: avant.c });
+    const tete = lanterne() / 3;
+    expect([Number.isInteger(tete), avant.c < tete], 'prémisse : c ne couvre pas sa part').toEqual([true, true]);
+    expect(bourses(banc), 'a couvre ce que c ne peut pas payer').toEqual({ a: avant.a - tete - (tete - avant.c), b: avant.b - tete, c: 0 });
   });
 
   it('le payeur qui quitte le groupe rend le panier à la cotisation, l’échoppe reste jouable', () => {

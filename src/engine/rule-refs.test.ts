@@ -67,7 +67,10 @@ export function modLineLiterals(path: string, raw: string, sf = ast({ rel: path,
       const names = node.properties.map((p) => ('name' in p && p.name && ts.isIdentifier(p.name) ? p.name.text : null));
       const onlyModLineKeys = node.properties.every((p, i) => ts.isSpreadAssignment(p) || (!!names[i] && MODLINE_KEYS.has(names[i]!)));
       const parametresDeMessage = ts.isCallExpression(node.parent) && ts.isIdentifier(node.parent.expression) && node.parent.expression.text === 't';
-      if (onlyModLineKeys && !parametresDeMessage && names.includes('label') && (names.includes('value') || names.includes('dr'))) {
+      // Une entrée de `FlowTest.drAjoutes` est la donnée d'un Test : sa ligne, `ref` comprise, naît à sa lecture (`triggeredTest.ts`).
+      const porteur = ts.isArrayLiteralExpression(node.parent) ? node.parent.parent : undefined;
+      const drAjoute = !!porteur && ts.isPropertyAssignment(porteur) && ts.isIdentifier(porteur.name) && porteur.name.text === 'drAjoutes';
+      if (onlyModLineKeys && !parametresDeMessage && !drAjoute && names.includes('label') && (names.includes('value') || names.includes('dr'))) {
         const prop = (k: string) => node.properties.find((_, i) => names[i] === k);
         const value = prop('value') ?? prop('dr');
         const stringValued = !!value && ts.isPropertyAssignment(value) && isStringExpr(value.initializer);
@@ -181,6 +184,7 @@ describe('Cliquet — les ModLine SANS règle liée sont ÉNUMÉRÉES et décroi
     expect(modLineLiterals('x.ts', "const f = { label: 'B', value: n, kref: { category: 'c', id: 'i', label: 'L' } };")).toEqual([]);
     expect(modLineLiterals('x.ts', "const a = { id: 'force', label: a.label, value: 3 };")).toEqual([]);
     expect(modLineLiterals('x.ts', "const m = t('sv.cle', { label: w.label, dr: w.dr });")).toEqual([]);
+    expect(modLineLiterals('x.ts', "const f = { drAjoutes: [{ label: l, dr }] };")).toEqual([]);
   });
 });
 

@@ -63,6 +63,7 @@ import type {
   IdDeFaveur,
   IdDActivite,
   IdDApparence,
+  IdDEmplacementDuCorps,
   IdDeTalent,
   IdDeTrait,
   IdDeCarriere,
@@ -148,8 +149,10 @@ export interface VerbesDeLaBarre {
   /** « Asperger d'eau » (MDG 82 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
+  /** Tue sans jet l'Inconscient `cibleId` (`armeDuCoupDeGrace`), pour l'Action. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
+  achever: (cibleId: IdDeCombattant) => void;
   /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
-  prendreLaDefensive: () => void;
+  prendreLaDefensive: (skillId?: IdDeCompetence) => void;
   /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 21 l.236 */
   prendreLActionDePlus: () => void;
   /** Une Action de plus, achetée à la réserve d'Avantage du camp, une fois par Tour (`refusDAcheterUneAction`). AA 84 l.37 */
@@ -173,7 +176,7 @@ export interface VerbesDeLaBarre {
    *  LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
   tenterDeDistraire: (foeId?: IdDeCombattant) => void;
   /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
-   *  LDB 10 l.304 */
+   *  LDB 10 l.306 */
   tenterDeDesarmer: (foeId?: IdDeCombattant) => void;
   /** Joue le coup `coupId`, payé à la réserve d'Avantage du camp, contre `foeId` (`ouvrirLeCoup`) ; absent, l'adversaire se choisit
    *  parmi les éligibles (`adversairesDuCoup`). AA 84 l.33-34 */
@@ -428,6 +431,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   repartirLaCharge: () => void;
   /** Choisit un id du catalogue d’apparences admis par l’objet ; le défaut retire la clé (#2113). */
   poserLApparence: (uid: IdDObjet, apparence: IdDApparence) => void;
+  /** Choisit l'emplacement où une arme se range hors des mains (`emplacementsDeLArme`) ; celui du catalogue retire la clé. #3441 */
+  poserLeRangement: (uid: IdDObjet, emplacement: IdDEmplacementDuCorps) => void;
   /** Achète une Augmentation de Caractéristique (coût in/hors-carrière auto, recalc Blessures). */
   acheterLaCaracteristique: (acheteurId: IdDePorteurDAvancement, char: CharKey) => void;
   /** Achète une Augmentation de Compétence (identité skillId+spec) ; acquiert la Compétence de
@@ -441,7 +446,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
   /** Se défait d'une prise du Talent au prix qu'il déclare (`rachat`). CRB 021 l.171 */
   quitterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
-  /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
+  /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.40). */
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
   acheterLeSort: (acheteurId: IdDePorteurDAvancement, sort: IdDeSortAApprendre) => void;
@@ -471,7 +476,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  visée à ce Niveau, absent pour celle d'origine. #7492 */
   changerDeCarriere: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
-   *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
+   *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, la visée armée d'un Tir rapide), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).
    *  En exploration, sur l'entité de scène désignée, ce qu'il joue est `intentionDuClicDExploration` (interagir, jouer
    *  l'offre, rejoindre, marcher, refuser, annuler) ; la marche se joue en une passe, pas à pas, sauts compris
@@ -529,7 +534,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;
   /** Le groupe entier combat la garde ou les poursuivants de l'Activité `fouille` (`ActivityDef.adversaires`) ; la victoire la
    *  franchit comme son Test réussi. Refusé et dit par `refusDAffronterLaGarde` (`noyau/sites.ts`). Lustria 84 l.44-51,
-   *  85 l.27-51 ; MyEdO/game#7442 */
+   *  Lustria 85 l.27-51 ; MyEdO/game#7442 */
   affronterLaGarde: (fouille: IdDeFouille) => void;
   /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient la compagnie `compagnie`, par défaut celle du
    *  groupe (forgeron du hub de ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`).
@@ -637,6 +642,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLaCarte: () => void;
   /** Fait venir les gens du lieu au groupe dont plus personne ne tient debout (`secoursDu`). MyEdO/game#7967 */
   releverLeGroupe: () => void;
+  /** Un autre héros prend la suite du groupe anéanti, en reprenant ce que sa compagnie tenait (`reprendre`) ou de rien (`refusDePrendreLaSuite`). MyEdO/game#7026 */
+  prendreLaSuite: (heros: RemplacantEngage, reprendre: boolean) => void;
   /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
   ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: import('./travelFlow').ConduiteDuDepart) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,

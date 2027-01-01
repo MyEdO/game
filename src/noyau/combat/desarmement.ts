@@ -79,12 +79,13 @@ export function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, directi
 /** `attaquant` désarme `porteur` de l'arme tenue `arme` : l'événement `onSaisieEnLAir` joue les effets que son Talent
  *  déclare quand il la saisit au vol ; sinon `onDesarmement`, et l'objet lâché vole à 1d10 pieds dans une direction de
  *  la Dispersion, lue entre eux, sauf la distance et la direction que `pose` fixe : les deux fixées, il tombe sans dé.
- *  Rend ce qui s'est écrit. CRB 021 l.195 ; CRB 036 l.259 ; LDB 10 l.304 */
+ *  Rend ce qui s'est écrit. CRB 021 l.195 ; CRB 036 l.259 ; LDB 10 l.306 */
 export function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, issue: 'chute' | LaissezPasser, pose: PoseDuDesarmement = {}): Applique {
   const lignes: EntreeDuJournal[] = [];
   const evenement = { get, set, battle: get().battle, self: attaquant, audience: [attaquant], sink: (e: EntreeDuJournal) => lignes.push(e) };
   const triggerCtx = { victim: porteur, armeVisee: arme };
   const envoles: ItemInstance[] = [];
+  emitCombatEvent('onDesarme', { ...evenement, self: porteur, audience: [porteur], triggerCtx: { victim: attaquant, weapon: arme } }); // VDM 78 l.109
   const tenues = new Set(attaquant.weapons.map((w) => w.uid));
   if (issue !== 'chute') {
     emitCombatEvent('onSaisieEnLAir', { ...evenement, triggerCtx });
@@ -103,7 +104,7 @@ export function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Co
 }
 
 /** `attaquant` saisit au vol l'arme `arme` de `porteur`, ce que sa fenêtre annonçait consenti (`choixAverti`), sauf Test de
- *  Conscience à passer. CRB 021 l.195 ; LDB 10 l.304 ; LDB 41 l.76 */
+ *  Conscience à passer. CRB 021 l.195 ; LDB 10 l.306 ; LDB 41 l.76 */
 export function saisirEnLAir(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon): Applique {
   const { gameTime, catalogue: cat } = get();
   const faits = faitsDeLaSaisie(attaquant, porteur, arme, cat);
@@ -114,7 +115,7 @@ export function saisirEnLAir(get: Get, set: SetFn, attaquant: Combatant, porteur
 
 /** La conséquence du Désarmer que `attaquant` gagne de `marge` sur l'arme `arme` de `porteur` (`choixDuDesarmer`) : l'IA
  *  la saisit si elle le peut, sinon la jette au plus loin dans la direction qui l'éloigne (`directionQuiEloigne`) ; un
- *  humain qui a un choix l'arrête à l'étape `issueDuDesarmer`. LDB 10 l.304 */
+ *  humain qui a un choix l'arrête à l'étape `issueDuDesarmer`. LDB 10 l.306 */
 export function jouerLeDesarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, marge: number): { applique: Applique; insert?: BuiltCascadeStep[] } {
   const choix = choixDuDesarmer(attaquant, porteur, arme, marge, get().catalogue);
   const distances = distancesDuDesarmement();

@@ -57,8 +57,8 @@ export function effetDeContrecoup(o: { blocked?: boolean; dissipation?: boolean;
 }
 
 /** Le Test que nomme une inversion par sa Compétence ou sa Caractéristique. */
-export const sujetInverse = (o: SujetDuJet & { competenceDeGain?: true }, cat: Catalogue): string | undefined =>
-  (o.skill ? refLabel('skills', o.skill, undefined, cat) : o.competenceDeGain ? t('codex.op.jetonDInversion.gain') : o.characteristic ? t('codex.op.jetonDInversion.car', { car: deElide(CHAR_LABELS[o.characteristic]) }) : undefined);
+export const sujetInverse = (o: SujetDuJet & { competenceDeGain?: true; competenceDuTest?: true }, cat: Catalogue): string | undefined =>
+  (o.skill ? refLabel('skills', o.skill, undefined, cat) : o.competenceDeGain ? t('codex.op.jetonDInversion.gain') : o.competenceDuTest ? t('codex.op.jetonDInversion.duTest') : o.characteristic ? t('codex.op.jetonDInversion.car', { car: deElide(CHAR_LABELS[o.characteristic]) }) : undefined);
 
 /** Rendu joueur d'une inversion portée en passif. DPG 34 l.237, l.249, l.337, l.349 */
 export function humanizeInversionPassive(o: PassifDInversion, cat: Catalogue): string {
@@ -196,7 +196,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
     case 'repartition': return t('codex.flow.repartition', { ...repartitionDite(f, etats, cat), effet: f.effects ? humanizeFlow(f.effects, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
     case 'pourChaque': {
       const faire = humanizeFlow(f.faire, etats, cat) || t('codex.flow.rien');
-      return typeof f.who === 'object' && 'near' in f.who ? t('codex.flow.pourChaque.near', { m: f.who.radiusM, faire }) : typeof f.who === 'object' ? t('codex.flow.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.who.auChoix, cat), faire }) : t(f.aPortee ? 'codex.flow.pourChaque.aPortee' : 'codex.flow.pourChaque', { faire });
+      return typeof f.who === 'object' && 'autourDe' in f.who ? t(`codex.flow.pourChaque.autourDe.${f.who.autourDe}`, { m: f.who.radiusM, faire }) : typeof f.who === 'object' && 'near' in f.who ? t('codex.flow.pourChaque.near', { m: f.who.radiusM, faire }) : typeof f.who === 'object' ? t('codex.flow.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.who.auChoix, cat), faire }) : t(f.aPortee ? 'codex.flow.pourChaque.aPortee' : 'codex.flow.pourChaque', { faire });
     }
     case 'quantite': return t('codex.flow.quantite', { invite: f.invite, min: humanizeFormula(f.min, cat), max: humanizeFormula(f.max, cat), puis: humanizeFlow(f.puis, etats, cat) || t('codex.flow.rien') });
     case 'repeter': return t('codex.flow.repeter', { n: humanizeFormula(f.fois, cat), faire: humanizeFlow(f.faire, etats, cat) || t('codex.flow.rien') });

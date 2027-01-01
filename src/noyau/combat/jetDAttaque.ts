@@ -8,6 +8,7 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import {
+  attaqueDuTest,
   REDERIVATIONS,
   jetDAttaque,
   deAuChoixContre,
@@ -89,14 +90,14 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     },
     // Test opposé : « vous l'emportez avec au moins DR +1 » (LDB 17 l.68) — cf. INVARIANT de `resolve`.
     floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
-      - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
+      - sommeDesModificateursDR(frozenDifficulty(p.result?.attackerDetail)?.modsDR),
     teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? jetDeLAttaque(s, p, actor, t).teste : undefined; },
     contexte: (s, p) => { const t = actorIn(s, p.targetId); const actor = porteurParId(s, p.attackerId); return { ...(actor && t ? jetDeLAttaque(s, p, actor, t) : {}), ...(t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' as const } } : {}) }; },
     jetRelance: 'attaque',
     auChoix: (s, p) => {
       const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
       if (!attaquant || !cible || !p.weapon) return false;
-      const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attaquant, cible, p, p.weapon, cat) : 'melee';
+      const portee = porteeDuCoup(s, attaquant, cible, p, p.weapon, cat);
       return deAuChoixContre(cible, portee, cat);
     },
   },
@@ -112,7 +113,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       // Dé PAR DÉFAUT : « vous choisissez le résultat » (LDB 17 l.68) = LE MEILLEUR (`bestForcedRoll`,
       // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
       const aDie = bestForcedRoll(ad.target);
-      const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(ad.modsDR);
+      const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(frozenDifficulty(ad).modsDR);
       const atk2 = forcedTR(jetDeLAttaque(s, p, actor, target), aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
     }
@@ -261,8 +262,8 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
  *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.207 */
 function jetDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): ReturnType<typeof jetDAttaque> & Pick<JetDeTest, 'attaque'> {
   const weapon = armeDuJet(s, p, actor, target);
-  const mode = weapon.type === 'distance' ? 'distance' : 'melee';
-  return { ...jetDAttaque(actor, weapon, mode, catalogueDu(s)), attaque: { mode, contre: target.id, ...(p.location ? { visee: p.location } : {}) } };
+  const cat = catalogueDu(s);
+  return { ...jetDAttaque(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', cat), attaque: attaqueDuTest(porteeDuCoup(s, actor, target, p, weapon, cat), target, p.location) };
 }
 
 /** L'arme du jet d'attaque `p` : celle qu'il a figée, sinon celle qu'il emploiera. */

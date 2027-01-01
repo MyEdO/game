@@ -48,7 +48,7 @@ describe('Jeux de taverne (NADJ 54)', () => {
   });
 
   /** NADJ 57 l.7 ; LDB 12 l.174 */
-  it('mode ÉTENDU (Bras de fer, l.34) : le DR de chaque manche s’AJOUTE AVEC SON SIGNE, le TOTAL est planché (LDB 12 l.174)', () => {
+  it('mode ÉTENDU (Bras de fer, NADJ 57 l.7) : le DR de chaque manche s’AJOUTE AVEC SON SIGNE, le TOTAL est planché (LDB 12 l.174)', () => {
     const bras = findTavernGameById('bras-de-fer', catalogue)!;
     expect(bras.mode).toBe('etendu');
     expect(bras.drCible).toBe(10);

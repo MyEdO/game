@@ -6,7 +6,8 @@
  * transition du jeu accumule (`transitionDuJeu.ts`, `exploreAvec`).
  */
 import type { Scene, SceneDeLaPartie } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { distanceEntre } from '../engine/grid';
 import { Pt } from './monde/path';
 import {
   computeVisible,
@@ -64,6 +65,18 @@ export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCam
  *  mécanique (`sceneLightField`) et le rendu (les lampes du monde volumique) lisent la MÊME liste, donc
  *  le même gate de port et les mêmes rayons. PUR. */
 export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
+  const amplis = (s.battle ? s.battle.combatants : (s.party ?? []).map((p) => ({ ...p, pos: s.partyPos })))
+    .flatMap((c) => (c.pos && !c.dead ? opsDuPorteur(c, 'amplifieLesLumieres', cat).map((o) => ({ ...o, radiusM: (c.activeEffects?.some((e) => e.light) ? o.radiusEnLumiereM : undefined) ?? o.radiusM, pos: c.pos! })) : []));
+  if (!amplis.length) return sourcesPosees(s, cat);
+  const echelle = echelleDe(s.scene), mpt = sceneMetresPerTile(s.scene!);
+  return sourcesPosees(s, cat).map((l) => {
+    const plusM = Math.max(0, ...amplis.filter((a) => distanceEntre(echelle, a.pos, l.pos) * mpt <= a.radiusM).map((a) => a.plusM));
+    return plusM ? { ...l, radiusTiles: l.radiusTiles + rayonEnCases(plusM, mpt) } : l;
+  });
+}
+
+/** Les sources de `sceneLightSources`, avant ce qui les amplifie (`amplifieLesLumieres`). VDM 25 l.22 */
+function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos'>, cat: Catalogue): LightSource[] {
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
   for (const { lumiere, vortex } of zonesEnJeu(s)) {
@@ -89,6 +102,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
     activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
+    passifsProjetes: party.flatMap((p) => p.passifsProjetes ?? []),
     mutations: party.flatMap((p) => p.mutations ?? []),
   }, mpt, cat));
   return sources;
@@ -232,7 +246,7 @@ const yeuxAlentour = (scene: Scene | null, c: Combatant, cat: Catalogue): Combat
   (c.pos ? pointsAlentour(scene, [c], { ...c.pos, altitude: c.altitude }, cat).map(({ altitude, ...pos }) => ({ ...c, pos, altitude })) : []);
 
 /** Les corps en jeu par les yeux desquels `c` regarde : le sien, et ceux que lui prête un effet (op `regardDepuis`), le lanceur, ce
- *  que son sort a invoqué ou ceux qu'il atteint, le sien porté alentour (`yeuxAlentour`) et fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.35 */
+ *  que son sort a invoqué ou ceux qu'il atteint, le sien porté alentour (`yeuxAlentour`) et fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.39 */
 export function yeuxDe(s: Pick<VisionInput, 'battle' | 'scene'>, c: Combatant, cat: Catalogue): Combatant[] {
   const enJeu = (): Combatant[] => (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && x.pos && !isOutOfAction(x, cat));
   const tenus = new Set((c.passifsProjetes ?? []).map(({ op }) => JSON.stringify(op)));
@@ -274,7 +288,7 @@ export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): V
   return yeuxDuGroupe(s, cat).flatMap((c) => regardsDe(scene, s, c, cat));
 }
 
-/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.183 */
+/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.185 */
 const tenebresTenues = (s: VisionInput, c: Combatant, cat: Catalogue): { tenebres?: PartDeZone[] } => {
   const parts = zonesEnJeu(s).flatMap((z) => (z.lumiere === 'tenebres' && tenebresAPercer(c, z.casterId, cat) ? z.tiles : []));
   return parts.length ? { tenebres: parts } : {};

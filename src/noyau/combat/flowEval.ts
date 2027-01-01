@@ -54,7 +54,8 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat), victime: buildActorView(ctx.victime, cat),
     get monde() { return lieu?.monde; },
-    ...(lieu ? { faitsDuLieu: (qui) => { const corps = qui === 'caster' ? ctx.caster : c; return corps && lieu.duCorps(corps, { lanceur: ctx.caster, point: ctx.centreDeZone }); } } : {}),
+    get compagnie() { return lieu?.compagnie; },
+    ...(lieu ? { faitsDuLieu: (qui) => { const corps = qui === 'caster' ? ctx.caster : c; return corps && lieu.duCorps(corps, { lanceur: ctx.caster, point: ctx.centreDeZone, auFeuDuCamp: ctx.auFeuDuCamp }); } } : {}),
   };
 }
 
@@ -63,7 +64,7 @@ export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur:
   deployerLesOptions(options, cible, cat, 0, lieu?.entreesDuMonde(lanceur ?? cible)).filter((o) => !o.when || evalCondition(o.when, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
 
 /** L'option que `cible` prend d'elle-même d'un choix que `lanceur` lui laisse (`choix.par`) : un adversaire, la première qui lui ouvre
- *  un Test ou qu'il paie de sa Détermination ou de son Destin, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 13 l.55 ; EDOC 104 l.39 */
+ *  un Test ou qu'il paie de sa Détermination ou de son Destin, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE II 13 l.52 ; EDOC 104 l.39 */
 export function reponseDeLaCible<E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant): OptionDeChoix<E> {
   const resiste = (o: OptionDeChoix<E>): boolean => deSaReserve(o.cout) || (!!o.flow && flowHasTest(o.flow));
   const derniere = optionDOffice(options);

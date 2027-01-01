@@ -434,7 +434,7 @@ export function pisteEnScene(s: Partie, { piste }: Pick<CompagnieDuPlan, 'piste'
 }
 
 /** Le site où le groupe est entré, ou ses poursuivants où qu'il soit, dans l'allure d'une conversation sans visage ; `null`
- *  sans l'un ni l'autre. Lustria 84 l.44-51, 85 l.27-51 */
+ *  sans l'un ni l'autre. Lustria 84 l.44-51, Lustria 85 l.27-51 */
 function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   const poursuites = poursuitesEnVue(s);
   const site = siteEnVue(s);

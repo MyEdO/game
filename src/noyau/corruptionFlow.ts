@@ -705,7 +705,9 @@ export const TABLES = {
       if (step.chosen !== RENIER) return { applique: applyMutation(get, set, hero, suiteDe(due), undefined, due.mutation) };
       const perte = varierLIndice(hero, 'perteDeResilience', -1, get().catalogue);
       set(touchActors(get()));
-      return { applique: perte.map((fait) => entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') })) };
+      const applique = perte.map((fait) => entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
+      if (get().battle) get().ecrireAuJournal(applique);
+      return { applique };
     },
     /** ÉTAPE 1 : la LIGNE tirée (`result.id`, l'autorité — jamais un re-lookup sur le dé) donne la nature,
      *  qui désigne la table de Corruption → l'étape 2 est INSÉRÉE juste après. */

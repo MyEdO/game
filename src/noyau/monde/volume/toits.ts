@@ -50,7 +50,7 @@ import { buildingRoofMaterial, massFootprintCells } from '../buildings';
 import { aveugles, casesCouvertes, empriseResolue } from './emprises';
 import { trianglesDuPolygone } from './worldTris';
 import { coupeSelonLEcart, dansLeContourOuSonBord, pointDEcartNul } from '../../../geometry/contour';
-import { apparenceDArete, edgeKey, facadeEdges, facadeWallFeatureAppearance } from '../facades';
+import { apparenceDArete, edgeKey, facadeAppearance, facadeEdges } from '../facades';
 import { WALL_H_M } from '../iso';
 import { roomTilesById, isRoomZone, occupiedRoomIds, roomTiles } from '../rooms';
 import { cutawayForSection, spaceCellKey, type ClearedSpace } from './architectureVisibility';
@@ -948,8 +948,8 @@ function dominantAppearance(
 }
 
 /** MATIÈRE d'une fermeture d'architecture (pignon de comble, joint de nappes), lue dans la DONNÉE de la scène, aucun
- *  repli sur un id en dur (#877) : la FAÇADE authorée sur l'une des arêtes `edges`, quand elle route une feature
- *  `gable` ; sinon le premier MUR PHYSIQUE de ces arêtes ; sinon l'apparence DOMINANTE des murs du premier des
+ *  repli sur un id en dur (#877) : la matière de PIGNON que déclare la façade authorée
+ *  sur l'une des arêtes `edges` (`FacadeAppearanceDef.pignon`) ; sinon le premier MUR PHYSIQUE de ces arêtes ; sinon l'apparence DOMINANTE des murs du premier des
  *  `volumes` (cases `x,y,z`) qui en porte. `undefined` = aucun mur ne la porte, elle ne se peint pas. */
 export function closureAppearance(
   scene: Pick<Scene, 'architecture' | 'walls'>,
@@ -958,9 +958,8 @@ export function closureAppearance(
 ): string | undefined {
   const facades = facadeEdges(scene);
   for (const edge of edges) {
-    const facade = facades.get(edgeKey(edge));
-    const routed = facade && facadeWallFeatureAppearance(facade.appearance, 'gable');
-    if (routed) return routed;
+    const pignon = facadeAppearance(facades.get(edgeKey(edge))?.appearance)?.pignon;
+    if (pignon) return pignon;
   }
   for (const edge of edges) {
     const seg = aretesA(scene, edge.x, edge.y, edge.side, edge.z)[0];

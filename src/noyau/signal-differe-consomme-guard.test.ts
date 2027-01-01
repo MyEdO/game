@@ -9,7 +9,7 @@ import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichier
 // PRIMITIVE : l'AST de `scripts/guards/lib/dialecte.mjs`, lu par nom appelé (`formePerdue`), et le point fixe des
 //   relais d'un coup (`relaisDans`).
 // PÉRIMÈTRE : les fichiers de production de `src`.
-// ANGLES MORTS : alias local et appel par objet, mesurés à zéro plus bas ; ce que `jouerFlowEntier` affirme.
+// ANGLES MORTS : alias local et appel par objet (hors les verbes de l'horloge, lus par objet), mesurés à zéro plus bas ; ce que `jouerFlowEntier` affirme.
 // BASELINE : zéro, sans stock.
 
 /** Corpus de tous les scans du fichier, lu et mémoïsé par `sourceCorpus.mjs`. */
@@ -22,6 +22,14 @@ const POINTS_DU_COUP = ['applyAttackResult', 'doAttack', 'applyTalentFreeAttack'
  *  les deux points d'application de COMBAT dont la grappe de dés part à la porte — `noyau/combat`
  *  `applyOups`/`applyBladeTrap`, #1508 T3b-4), plus les points d'application d'un coup. */
 const POINTS_DAPPLICATION = ['applyEffects', 'applyEffectsLoot', 'applyLeafOps', 'runFlow', 'applyOups', 'applyBladeTrap', ...POINTS_DU_COUP];
+/** Les verbes du store qui rendent `SignalDeSuite` : l'horloge, dont ce qu'elle tire peut tenir la main (#4987). Lus par objet. */
+const VERBES_DU_TEMPS = ['avancerLeTemps', 'avancerLHorloge'];
+/** Le point d'application que `n` appelle, parmi `noms` ou les verbes de l'horloge. */
+function pointAppele(n: ts.CallExpression, noms: readonly string[]): string | null {
+  const e = n.expression;
+  if (ts.isIdentifier(e)) return noms.includes(e.text) ? e.text : null;
+  return ts.isPropertyAccessExpression(e) && VERBES_DU_TEMPS.includes(e.name.text) ? e.name.text : null;
+}
 /** Les CONSOMMATEURS nommés — recevoir le retour en argument de l'un d'eux EST le consommer. */
 const CONSOMMATEURS = ['jouerFlowEntier', 'nePeutPasDifferer', 'cloturer'];
 /** Un coup suspendu ne se clôt pas (`cloturer`) et ne se déclare pas indifférable (`nePeutPasDifferer`) :
@@ -172,12 +180,13 @@ function formePerdue(n: ts.CallExpression, sf: ts.SourceFile): string | null {
 function appelsPerdus(): string[] {
   const out: string[] = [];
   const scannes = [...POINTS_DAPPLICATION, ...relaisDuCoup().noms]; // un relais rend le retour du coup : il se consomme comme lui
-  for (const { fichier: { rel }, sourceFile: sf } of analyserCorpus(corpus().filter(({ rel, text }) => !estFichierVitest(rel) && !estKitDeTest(rel) && scannes.some((n) => text.includes(`${n}(`))))) {
+  for (const { fichier: { rel }, sourceFile: sf } of analyserCorpus(corpus().filter(({ rel, text }) => !estFichierVitest(rel) && !estKitDeTest(rel) && [...scannes, ...VERBES_DU_TEMPS].some((n) => text.includes(`${n}(`))))) {
     if (!sf) continue;
     const walk = (n: ts.Node): void => {
-      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && scannes.includes(n.expression.text)) {
-        const forme = formePerdue(n, sf);
-        if (forme) out.push(`${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1} ${n.expression.text}(…) — ${forme}`);
+      const point = ts.isCallExpression(n) ? pointAppele(n, scannes) : null;
+      if (point) {
+        const forme = formePerdue(n as ts.CallExpression, sf);
+        if (forme) out.push(`${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1} ${point}(…) — ${forme}`);
       }
       n.forEachChild(walk);
     };
@@ -217,7 +226,7 @@ describe('#1508 — tout point d’application consomme son retour, ou le passe 
     const sf = ast({ rel: 'x.ts', text: src })!;
     const out: string[] = [];
     const walk = (n: ts.Node): void => {
-      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && POINTS_DAPPLICATION.includes(n.expression.text)) {
+      if (ts.isCallExpression(n) && pointAppele(n, POINTS_DAPPLICATION)) {
         const f = formePerdue(n, sf);
         if (f) out.push(f);
       }
@@ -238,6 +247,8 @@ describe('#1508 — tout point d’application consomme son retour, ou le passe 
     expect(sonde('cloturer(g, s, runFlow(g, s, f), []);'), 'consommateur nommé').toEqual([]);
     expect(sonde('nePeutPasDifferer(applyEffects(g, s, e), "site");'), 'consommateur nommé').toEqual([]);
     expect(sonde('return runFlow(g, s, f);'), 'retour propagé : consommé').toEqual([]);
+    expect(sonde('get().avancerLeTemps(m);'), 'horloge, lue par objet').toHaveLength(1);
+    expect(sonde('if (get().avancerLHorloge(m) === MAIN_RENDUE) suite();'), 'horloge : retour lu').toEqual([]);
     expect(sonde('applyAttackResult(g, s, a, d, w, r);'), 'coup : instruction nue').toHaveLength(1);
     expect(sonde('cloturer(g, s, applyAttackResult(g, s, a, d, w, r), []);'), 'coup : `cloturer` refusé').toHaveLength(1);
     expect(sonde('nePeutPasDifferer(doAttack(g, s, a, d), "site");'), 'coup : `nePeutPasDifferer` refusé').toHaveLength(1);
@@ -355,6 +366,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combat/apresLeCoup.ts jouerLaVolee',
       'src/noyau/combat/apresLeCoup.ts tirerDeLaVolee',
       'src/noyau/combat/bordee.ts lacherLaBordee',
+      'src/noyau/combat/coupAuJet.ts appliquerLeTirRapide',
       'src/noyau/combat/coupAuJet.ts resoudreLeCoup',
       'src/noyau/combat/impacts.ts guiderLImpact',
       'src/noyau/combat/impacts.ts porterLImpact',

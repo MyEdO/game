@@ -10,7 +10,7 @@ import type { TraitInstance, TraitList, TraitsDesignes } from './statEntry';
 import { appliquerProfilDuTrait, type ProfilDArmePorte } from './items/profilEffectif';
 import { armeNaturelleAccordee, unarmedWeapon } from './items/mainsNues';
 import { buildWeapon, isUnarmed } from './items/arme';
-import { cleDInstanceDeTrait, estUneVraieArme, mainsNuesSiDesarme, peutEtreTenu, uidDArme } from './items/armesDuPorteur';
+import { cleDInstanceDeTrait, estUneVraieArme, mainsDesArmes, mainsNuesSiDesarme, peutEtreTenu, uidDArme } from './items/armesDuPorteur';
 import { deciderApparencesDesArmes } from './items/apparence';
 import { gabaritDObjet, type GabaritDObjet } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
@@ -79,11 +79,12 @@ function armeDuTrait(t: TraitInstance, taille: SizeCategory | undefined, dmg: We
     return buildWeapon({ label: t.arg || 'Attaque à distance', type: 'distance', damage: dmg, natural: t.natural, shape: t.shape, matiere: t.matiere, uid });
   }
   if (source === 'weaponsMelee') {
-    if (t.natural) return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, natural: true, attackKind: t.id, uid });
+    const label = t.arg ?? libelleDe('maneuvers', 'arme', cat); // LDB 85 l.33
+    if (t.natural) return buildWeapon({ label, damage: dmg, natural: true, attackKind: t.id, uid });
     const it = catalogItem(t.arg, source, taille, resolveTrapping, cat);
     if (it) return weaponFromItem({ ...it, uid }, undefined, undefined, undefined, cat);
     // ADE II 12 l.7 ; LDB 85 l.33
-    return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, shape: t.shape, matiere: t.matiere, uid });
+    return buildWeapon({ label, damage: dmg, sizeless: true, shape: t.shape, matiere: t.matiere, uid });
   }
   // LDB 85 l.405
   const nat = def?.capabilities?.naturalWeapon;
@@ -155,10 +156,12 @@ export function weaponsFromTraits(traits: TraitList, taille: SizeCategory | unde
 
 /**
  * Armes autonomes des Traits, en attribuant les uid aux instances natives à leur première projection.
- * L'uid d'une arme déjà née reste réservé jusqu'au retrait de son Trait. #2907, #3693
+ * L'uid d'une arme déjà née reste réservé jusqu'au retrait de son Trait. De ses armes de mêlée, tenues avec celles
+ * d'`autres`, les autres armes du porteur, chacune que `mainsDesArmes` met à la main secondaire la porte (`Weapon.hand`) ;
+ * la main principale reste implicite. #2907, #3693 ; LDB 18 l.115
  */
-export function armesDuProfil(traits: TraitList, taille: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
-  return traits.flatMap((trait) => {
+export function armesDuProfil(traits: TraitList, taille: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus(), autres: readonly Weapon[] = []): Weapon[] {
+  const profil = traits.flatMap((trait) => {
     const armes = armesDUnTrait(trait, taille, undefined, cat);
     if (!armes.length) return armes;
     if (armes.some(estUneVraieArme)) trait.etatDArme ??= {};
@@ -166,6 +169,8 @@ export function armesDuProfil(traits: TraitList, taille: SizeCategory | undefine
     trait.uid = uidDArme(uidDuTraitArmant(trait), traits);
     return armesDUnTrait(trait, taille, undefined, cat);
   });
+  for (const { arme, hand } of mainsDesArmes([...autres, ...profil].filter((w) => w.type === 'melee'), {}, cat).tenues) if (hand === 'secondaire' && arme.hand !== hand) arme.hand = hand;
+  return profil;
 }
 
 /** L'arme du Trait Arme de `c` : celle du Trait dont la spécialisation est une arme de corps à corps. LDB 85 l.33 ;
@@ -181,8 +186,8 @@ export function synchroniserArmesDuProfil(c: Combatant, traitsAvant: TraitList =
   const passifs = Array.from(uids, prefixeDAttaquePassive);
   const duProfil = (arme: Weapon): boolean => arme.uid !== undefined
     && (uids.has(arme.uid) || (arme.source?.kind === 'trait' && passifs.some((prefixe) => arme.uid!.startsWith(prefixe))));
-  const profil = armesDuProfil(c.traits ?? [], c.size, cat);
   const precedentes = c.weapons ?? [];
+  const profil = armesDuProfil(c.traits ?? [], c.size, cat, precedentes.filter((arme) => !duProfil(arme)));
   if (!profil.length && !precedentes.some(duProfil)) return;
 
   deciderApparencesDesArmes(resoudreAuCatalogue(cat), profil, c.appearanceOverride, c.creatureId, undefined, cat);
@@ -233,7 +238,7 @@ export function ajusterTraitsDuProfil(
   const armes = new Set<string>();
   const retenus = new Map<TraitInstance, TraitInstance>();
   for (const t of traits) {
-    const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, dotation, armes, cat) : undefined;
+    const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, dotation, armes, traitsImprimes, cat) : undefined;
     if (lie && retires.some((i) => i.uid === uidDeLArmeDuTrait(lie))) continue;
     let reste = lie ?? (restent.has(t) ? t : undefined);
     if (estUnTraitDArmure(t, cat)) {
@@ -262,12 +267,15 @@ export function uidDeLArmeDuTrait(t: TraitInstance): string | undefined {
 export const indiceDuTrait = (t: TraitInstance): number =>
   uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 
-function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, cat: Catalogue): TraitInstance | undefined {
+/** L'arme de la dotation `profil` que le Trait `t` décrit, hors `armes` déjà liées ; sans arme nommée, la première du même genre
+ *  qu'aucun des `traitsImprimes` ne nomme. LDB 85 l.33 ; LRC 008 l.29-33 */
+function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, traitsImprimes: TraitsDesignes, cat: Catalogue): TraitInstance | undefined {
   const w = weaponFromTrait(t, undefined, undefined, cat);
   if (!w || !estUneVraieArme(w)) return undefined;
   const objet = profil.find((i) => !armes.has(i.uid) && (
     (w.trappingId != null && i.trappingId === w.trappingId && peutEtreTenu(i, cat))
     || (t.arg != null && i.trappingId === t.arg && i.derivedWeapon?.type === w.type)
+    || (t.arg == null && i.kind === w.type && peutEtreTenu(i, cat) && !traitsImprimes.some((p) => p.arg === i.trappingId))
   ));
   if (!objet) return undefined;
   armes.add(objet.uid);

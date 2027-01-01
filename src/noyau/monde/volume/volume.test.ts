@@ -879,11 +879,11 @@ describe('deux catalogues sur la même scène : volume, nappes, couronnes, couve
 
   it('l’opacité (`buildOpaque`) : la dalle rendue opaque bloque la vue sous le seul catalogue modifié', () => {
     const s = paintTiles(emptyScene('opacite', 4, 4, CAT), { x: 1, y: 1 }, 'dalle', 1, 0);
-    const bloque = (cat: Catalogue) => buildOpaque(s, cat).g[1 * 4 + 1];
-    expect(bloque(CAT)).toBe(0);
+    const bloque = (cat: Catalogue) => buildOpaque(s, cat).masses[1 * 4 + 1] !== undefined;
+    expect(bloque(CAT)).toBe(false);
     const cat = sousLesTerrains((t) => t.id === 'dalle' ? { ...t, opaque: true } : t);
-    expect(bloque(cat)).toBe(1);
-    expect(bloque(CAT)).toBe(0);
+    expect(bloque(cat)).toBe(true);
+    expect(bloque(CAT)).toBe(false);
   });
 });
 

@@ -83,7 +83,7 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
   it('le repli n’est PAS une entrée de la table : il porte les gestes routés au propriétaire de ce qu’ils touchent', () => {
     const repli = [...GUEST_INTENTS].filter((a) => !ROUTES.has(a)).sort();
     expect(repli, 'population du repli universel : chacun se route au propriétaire du tour actif (`effacerLApercu`, `desarmerLeMode`, les verbes de la barre de l’actif, l’approvisionnement d’une pièce), ou du mobile (`franchirLArete`) ; un geste qui entre au repli ou en sort se nomme ici').toEqual([
-      'acheterUneAction', 'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'approvisionnerLaPiece', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
+      'acheterUneAction', 'achever', 'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'approvisionnerLaPiece', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
       'basculerLeModeDeTouche', 'calmerLaMonture', 'chanterLaChanson', 'decoller', 'desarmerLaPiece', 'desarmerLeMode', 'dirigerLaMonture', 'effacerLApercu', 'encourager', 'entrerEnFrenesie', 'eteindreLaCoque',
       'faireUnBattement', 'franchirLArete', 'gagnerLAvantage', 'lancerLAttaqueDeZone', 'manoeuvrerLeNavire', 'manoeuvrerSurSoi', 'mettreFinALEntrave', 'mettrePiedATerre',
       'monterEnSelle', 'perdreDeLAltitude', 'plonger', 'pousserLEngin', 'prendreDeLAltitude', 'prendreLActionDePlus', 'prendreLaDefensive', 'prendreLaStation', 'prendreLaVisee', 'quitterLeCombat', 'quitterLePoste',

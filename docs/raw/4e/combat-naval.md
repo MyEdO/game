@@ -234,6 +234,18 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 - **Contenance** : capacité de cargaison/équipage ; au-delà → **−M, −1 DR Manœuvre** (et pire à +20/+40/+50 %).
 - **Man** : modificateur de DR des manœuvres.
 
+Profil de départ de chaque Taille de navire, sa longueur en mètres comprise (`MDG 55 l.15-24`) :
+
+| Taille du navire | Coût | Équipage | Voiles M (É) | Avirons M (É) | Longueur | E | B | Contenance |
+|---|---|---|---|---|---|---|---|---|
+| Minuscule | 10 CO | 1 | 3 (1) | 3 (1) | 1-10 | 35 | 10 | 50 |
+| Très Petite | 50 CO | 2 | 4 (2) | 4 (2) | 11-15 | 40 | 20 | 100 |
+| Petite | 200 CO | 5 | 5 (4) | 5 (12) | 16-20 | 40 | 60 | 200 |
+| Moyenne | 500 CO | 20 | 6 (8) | 5 (20) | 21-35 | 40 | 90 | 400 |
+| Grande | 1 000 CO | 30 | 7 (15) | 4 (30) | 36-50 | 50 | 150 | 1 000 |
+| Énorme | 2 500 CO | 50 | 8 (30) | – | 51-80 | 50 | 250 | 2 000 |
+| Monstrueuse | 5 000 CO | 100 | 9 (80) | – | 81+ | 50 | 400 | 4 000 |
+
 ***Le Carroburg*** — bateau de patrouille rapide de la Marine impériale, profil à l'échelle fluviale (`EER 066 l.87-89`) :
 
 | Encombrement du véhicule | Contenance | Force motrice | Mouvement | Endurance | Blessures | Longueur |
@@ -246,8 +258,8 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 - **Code** : `le-carroburg` (`src/data/vehicles.json`). Son profil maritime, que le livre n'imprime pas, est une valeur maison
   écrite à l'entrée.
 
-**Sources RAW.** `MDG 54 l.55-78` · `l.86` (table de profil) · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
-`src/data/vehicles.json` (facette `ship`, `hull.rig`, E/B/Man/Contenance par navire).
+**Sources RAW.** `MDG 54 l.55-78` · `l.86` (table de profil) · `MDG 55 l.15-24` · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
+`src/data/vehicles.json` (facette `ship`, `hull.rig`, E/B/Man/Contenance par navire), `src/data/ship-construction.json` (`standard`).
 
 **État du code.** ✅ BE déduit (`resolveVolley`/collision), Contenance (`placementPenalty`). ⚠️ **BB dynamique
 (dizaines des Blessures courantes)** : vérifier qu'il est relu à l'usage et pas figé. ⬜ Taille du navire dans le
@@ -312,9 +324,9 @@ compensent les pertes). **Sous-effectif** (`MDG 58 l.13-23`), pénalités **cumu
 | 2 | — | **Recharge doublée** | + **Imprécise** |
 | 1 | **Recharge doublée** | + **Imprécise** | + **Dangereuse** |
 
-Si une pièce reçoit un Défaut qu'elle a déjà → **−10 aux Tests de Projectiles** à la place (`MDG 58 l.23`). **Recharger**
-une Arme d'équipe : un servant peut apporter son **Soutien** (LDB 12 l.187-198) au Test (`MDG 58 l.25`). **Incident** sur une
-Arme d'équipe → **tous les servants** sont touchés (`MDG 58 l.27`).
+Si une pièce reçoit un Défaut qu'elle a déjà → **−10 aux Tests de Projectiles** à la place (`MDG 58 l.25`). **Recharger**
+une Arme d'équipe : un servant peut apporter son **Soutien** (LDB 12 l.187-198) au Test (`MDG 58 l.27`). **Incident** sur une
+Arme d'équipe → **tous les servants** sont touchés (`MDG 58 l.29`).
 
 **Sources RAW.** `MDG 58 l.5-29`. **Citation** `l.23` : « les pénalités… sont **cumulatives**… Arme d'équipe
 4 maniée par une seule personne voit son temps de recharge doublé et reçoit *Imprécise* et *Dangereuse*. »

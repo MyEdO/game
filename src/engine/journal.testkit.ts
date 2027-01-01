@@ -86,6 +86,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'effondrementDeStructure': return e.structure;
     case 'chuteDeLaPasserelle': case 'pieceTombee': return e.nom;
     case 'grappin': return 'nom' in e.fait ? e.fait.nom : 'coque' in e.fait ? e.fait.coque : '';
+    case 'corruptionDeRegion': return e.region;
     case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
     case 'enfant': return `${e.mere} ${e.pere}`;
     case 'faveur': return `${e.nom} ${e.owedTo}`;
@@ -97,6 +98,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'recolteVide': return e.preneur;
     case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');
     case 'alliePerdu': return `${e.nom} ${e.allie}`;
+    case 'secret': return `${e.nom} ${e.secret}`;
     case 'sansObjet': case 'differe': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? [e.raison.qui ?? ''].flat().join(', ') : '';
     case 'consequencePerdue': return sourceEnClair(e.source);

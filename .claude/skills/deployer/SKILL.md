@@ -31,6 +31,8 @@ Privée à qui la crée, à jour sans attendre `main` : la page `immersion` cons
 1. `node hotes/pions/immersion/construire.mjs`, puis `node scripts/web/ensacher-une-visite.mjs dist/immersion <sortie>
    <scénario de vues/> "<titre>" <images.json>`. `images.json` lie le sha256 d'une texture à son adresse `/_blob/…`,
    que rend `upload_asset` (25 par appel) : les textures déposées ne pèsent plus sur la version (256 Mio au plus).
-2. « 0 fichiers laissés dehors », sinon déposer d'autres textures : un dessin resté dehors laisse sa maison à l'ébauche.
+2. « 0 fichiers laissés dehors », sinon déposer d'autres textures : un dessin resté dehors laisse sa maison à une vue plus lointaine.
+   La place dite à la fin va aux textures compressées pour la carte graphique : `node scripts/web/textures-compressees.mjs
+   dist/immersion/textures <Mo>`, puis ensacher de nouveau.
 3. Essayer `<sortie>` par un serveur local, puis `publish_files` par appels de 64 Mio, l’ancien lot de sacs retiré (`remove`)
    au premier et envoyer `index.html`, `sac.js` et les `.js` au dernier.

@@ -30,7 +30,8 @@ import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances'
 import { refusDeBatir } from './developpement';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition, type Condition } from '../engine/flowCore';
+import { tenantDe } from '../engine/factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
@@ -46,6 +47,10 @@ import { refusDeDepart } from './travelFlow';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
+import { minutesParSemaine } from '../engine/clock';
+import { premierTour } from './tourDeCampagne/reglage';
+import { commerceDuLieu } from './worldMap';
+import { domainesEnVue } from './domainesEnVue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { MapPlace, PlaceService, WorldMap } from './worldMap';
@@ -65,6 +70,7 @@ const POXES = 'poxes-de-fixture';
 const LUSTRIE = 'lustrie-de-fixture';
 const CHANTIER = 'chantier-de-fixture';
 const CAPITOLE = 'capitole-de-fixture';
+const SALLE = 'salle-de-fixture';
 const PIRATES = 'pirates-de-fixture';
 const ALLIES = 'allies-de-fixture';
 const DU_GROUPE = 'faction-du-groupe-de-fixture';
@@ -98,6 +104,7 @@ const LIVRE = {
   'lieux-services.json': [
     { id: FERME, type: 'lieux-services', label: 'Ferme de fixture', niveaux: [niveau(1)] },
     { id: HALLE, type: 'lieux-services', label: 'Halle de fixture', niveaux: [niveau(-1, RAVITAILLE)] },
+    { id: SALLE, type: 'lieux-services', label: 'Salle de fixture', niveaux: [niveau(undefined, undefined, { ops: [{ op: 'retraitParDetermination', etat: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }] })] },
     { id: FORT, type: 'lieux-services', label: 'Fort de fixture', detruiteALaPlace: true, niveaux: [niveau()] },
     {
       id: CAPITOLE, type: 'lieux-services', label: 'Capitole de fixture',
@@ -275,6 +282,31 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
     const bande = banc.getState().compagnies.find((c) => c.id === 'bande')!;
     expect([annoncee, colonie(banc).services, colonie(banc).presences, bande.position, banc.getState().ruinesAnnoncees, banc.getState().party[0].dead ?? false])
       .toEqual([{ [ICI]: true }, undefined, undefined, null, {}, false]);
+  });
+
+  it('ne laisse au lieu ni habitants, ni fret, ni tenant, ni rien de ce qui pesait sur lui, et n’en touche pas un autre', () => {
+    const banc = monter({ services: etablissements(FERME, 1) });
+    const effectif: MapPlace['effectif'] = { milice: [{ id: 'soldat' as never, count: 12 }] };
+    banc.setState((s) => ({
+      worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => ({ ...p, effectif, scenesSelonSesHabitants: { peuple: p.scene, desert: { id: 'la-friche' } } })) }, tenants: { [ICI]: { compagnie: { id: s.compagnieDuGroupe } } },
+      fretDesLieux: { [ICI]: [], [AILLEURS]: [] }, postesDesLieux: { [ICI]: { chefs: {} }, [AILLEURS]: { chefs: {} } },
+    }));
+    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    banc.setState((s) => avecLaPosition(s, { lieu: AILLEURS }));
+    const avant = tenantDe(banc.getState(), { lieu: ICI });
+    ouvrir(banc);
+    const s = banc.getState();
+    expect([avant, tenantDe(s, { lieu: ICI })]).toEqual([{ compagnie: { id: s.compagnieDuGroupe } }, null]);
+    expect([s.fretDesLieux, s.postesDesLieux].map((e) => Object.keys(e))).toEqual([[AILLEURS], [AILLEURS]]);
+    expect(s.worldMap!.places.map((p) => [p.id, p.effectif, p.scene.id === 'la-friche'])).toEqual(expect.arrayContaining([[ICI, undefined, true], [AILLEURS, effectif, false]]));
+  });
+
+  it('se lit à la Condition `ruineAnnoncee`, au lieu qu’elle nomme, ou à celui du groupe', () => {
+    const banc = monter({ services: etablissements(FERME, 1) });
+    const annoncee = (lieu?: string) => evalCondition({ kind: 'ruineAnnoncee', ...(lieu ? { lieu: { lieu: { id: lieu } } } : {}) } as Condition, conditionCtxDe(banc.getState()));
+    const avant = annoncee(ICI);
+    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    expect([avant, annoncee(), annoncee(ICI), annoncee(AILLEURS)]).toEqual([false, true, true, false]);
   });
 
   it('un détaché de la compagnie chassée rentre, son contrat fini, à la réserve de la compagnie d’où il est détaché, sans logement (MyEdO/game#7018)', () => {
@@ -632,5 +664,115 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
       return lue(save);
     });
     expect([aller.data.favors[0].lieu, aller.data.interlude.inversion, typeof lue(aller), fautes]).toEqual([ICI, 'colon', 'object', ['sceneInvalide', 'sceneInvalide']]);
+  });
+});
+
+describe('une période entre deux aventures tient trois semaines du tour de campagne (LDB 22 l.5 ; LDB 23 l.5 ; MyEdO/game#7026)', () => {
+  /** Le banc d'une colonie, au tour de campagne quand `auTour`. */
+  const debut = (auTour: boolean, o: Parameters<typeof monter>[0] = {}): Banc => {
+    const banc = monter(o);
+    creditBourse(banc.getState, banc.setState, 'colon', fromBrass(48_000));
+    if (auTour) banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 1) }));
+    return banc;
+  };
+  /** Une semaine d'interlude au lieu du groupe, l'Événement posé sur `jet` : ses étapes, et ce qu'elle garde des Revenus au héros. */
+  const semaine = (banc: Banc, jet = 1) => {
+    const kinds = etapes(ouvrir(banc)).map((e) => e.kind);
+    draineCascade(banc.getState, 50, poser(jet));
+    if (banc.getState().interlude!.phase === 'achats') banc.getState().fenetreValider('interlude');
+    const itl = banc.getState().interlude!;
+    const lue = { tire: kinds.includes('evenementDInterlude'), roll: itl.perHero.colon.evenement?.roll, revenus: (itl.modificateurs ?? []).filter((m) => m.op === 'revenusDIntermede').length };
+    banc.getState().fenetreValider('interlude');
+    draineCascade(banc.getState, 50, poser());
+    return lue;
+  };
+
+  it('au tour, l’Événement se tire la première des trois semaines et y vaut jusqu’à la dernière ; hors tour, chaque interlude tire le sien', () => {
+    const suite = (auTour: boolean) => { const banc = debut(auTour); return [60, 1, 1, 1].map((jet) => semaine(banc, jet)); };
+    expect(suite(true)).toEqual([
+      { tire: true, roll: 60, revenus: 1 }, { tire: false, roll: 60, revenus: 1 }, { tire: false, roll: 60, revenus: 1 },
+      { tire: true, roll: 1, revenus: 0 },
+    ]);
+    expect(suite(false).map((x) => x.tire)).toEqual([true, true, true, true]);
+  });
+
+  it('partir et revenir n’ouvre pas une période plus tôt ; trois semaines passées au loin l’ouvrent au retour', () => {
+    const banc = debut(true);
+    const auRetour = (semaines: number) => {
+      banc.setState((s) => ({ gameTime: s.gameTime + semaines * minutesParSemaine(s.catalogue) }));
+      return semaine(banc).tire;
+    };
+    expect([semaine(banc).tire, auRetour(1), auRetour(3)]).toEqual([true, false, true]);
+  });
+
+  it('un héros arrivé en cours de période tire le sien', () => {
+    const banc = debut(true);
+    semaine(banc);
+    banc.setState((s) => ({ party: [...s.party, combattantDeTest({ id: 'renfort', label: 'Renfort', camp: 'groupe' })] }));
+    expect(etapes(ouvrir(banc)).flatMap((e) => (e.kind === 'evenementDInterlude' ? [e.actorId] : []))).toEqual(['renfort']);
+  });
+
+  it('la ruine annoncée ne tombe qu’à la période suivante (Lustria 87 l.15)', () => {
+    const banc = debut(true, { services: etablissements(FERME, 1) });
+    semaine(banc);
+    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    expect([1, 2, 3].map(() => { semaine(banc); return restantes(banc).length; })).toEqual([1, 1, 0]);
+  });
+
+  it.each(['mort', 'à la réserve'] as const)('le héros qui a inversé son jet, %s ensuite, laisse une partie qui se relit', (sort) => {
+    const party = ['colon', 'second'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
+    const banc = debut(true, { party });
+    jouer(banc, { kind: 'effet', effet: { type: 'batir', sorte: { id: sorte(CAPITOLE) } } } as Flow);
+    ouvrir(banc);
+    draineEtapes(banc.getState, 80, poser(60), (e) => (e.kind !== 'inversionDEvenement' ? undefined : e.actorId === 'second' ? 'inverser' : 'garder'));
+    if (banc.getState().interlude!.phase === 'achats') banc.getState().fenetreValider('interlude');
+    const lue = () => typeof lireSave(sauverLeBanc(banc), null, catalogueDu(banc.getState()));
+    banc.getState().fenetreValider('interlude');
+    draineCascade(banc.getState, 80, poser());
+    if (sort === 'mort') banc.setState((s) => ({ party: s.party.map((h) => (h.id === 'second' ? { ...h, dead: true } : h)) }));
+    else banc.getState().mettreEnReserve('second' as never);
+    const pendant = [1, 2].map(() => { ouvrir(banc); const l = lue(); banc.setState({ interlude: null, pendingCascade: null }); return l; });
+    semaine(banc);
+    expect([banc.getState().entreDeuxAventures!.inversion, pendant, lue()]).toEqual(['second', ['object', 'object'], 'object']);
+  });
+
+  it('un héros absent une semaine garde l’Événement qu’il a tiré dans la période', () => {
+    const party = ['colon', 'second'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
+    const banc = debut(true, { party });
+    semaine(banc, 60);
+    banc.getState().mettreEnReserve('second' as never);
+    semaine(banc);
+    banc.getState().engagerLeHeros('second' as never);
+    ouvrir(banc);
+    expect([banc.getState().interlude!.perHero.second?.evenement?.roll, etapes(banc).filter((e) => e.kind === 'evenementDInterlude')]).toEqual([60, []]);
+  });
+
+  it('un séjour vaut une fois par période pour la prochaine aventure (Lustria 86 l.90)', () => {
+    const banc = debut(true, { services: etablissements(SALLE, 1) });
+    const effets = () => { semaine(banc); return banc.getState().party[0].activeEffects?.length; };
+    expect([1, 2, 3, 4].map(effets)).toEqual([1, 1, 1, 1]);
+  });
+
+  it('un lieu rasé, dans sa scène déserte, n’est plus une colonie : ni Événement de colonie, ni commerce, ni page (Lustria 87 l.15)', () => {
+    const banc = debut(true, { services: etablissements(FERME, 1) });
+    const scenesSelonSesHabitants = { peuple: { id: 'le-hameau' }, desert: { id: 'la-friche' } };
+    banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === ICI ? { ...p, scene: { id: 'le-hameau' }, scenesSelonSesHabitants } : p)) } }));
+    const etat = () => [evalCondition({ kind: 'croissance', croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) } }, conditionCtxDe(banc.getState())), commerceDuLieu(colonie(banc), conditionCtxDe(banc.getState())), domainesEnVue(banc.getState()).find((d) => d.id === ICI)?.colonie !== undefined];
+    const avant = etat();
+    banc.setState({ ruinesAnnoncees: { [ICI]: true } });
+    semaine(banc);
+    expect([avant, etat(), colonie(banc).scene]).toEqual([[true, true, true], [false, false, false], { id: 'la-friche' }]);
+  });
+
+  it('la sauvegarde garde la période ; une période ouverte dans l’avenir est refusée', () => {
+    const banc = debut(true);
+    semaine(banc, 60);
+    type Lue = { data: { entreDeuxAventures: { ouverte: number; perHero: Record<string, { evenement?: { roll: number } }> } } };
+    const save = JSON.parse(sauverLeBanc(banc)) as Lue;
+    const lue = () => lireSave(JSON.stringify(save), null, catalogueDu(banc.getState()));
+    const saine = typeof lue();
+    expect([save.data.entreDeuxAventures.perHero.colon.evenement?.roll, saine]).toEqual([60, 'object']);
+    save.data.entreDeuxAventures.ouverte = banc.getState().gameTime + 1;
+    expect(lue()).toBe('sceneInvalide');
   });
 });

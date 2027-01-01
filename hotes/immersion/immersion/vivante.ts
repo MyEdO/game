@@ -8,6 +8,7 @@ import type { espaceDeLaScene } from '../../../src/noyau/index';
 import type { eclairer } from '../lumiere';
 import type { precipitations } from '../precipitations';
 import type { allumerLesFeux } from '../feux';
+import type { suivreLesOccultations } from '../occultation';
 import type { piloterLePanorama } from '../panorama';
 import type { dessinerAutour } from '../autourDeLOeil';
 import type { MobilierAutour } from '../mobilierAutour';
@@ -39,12 +40,15 @@ export interface Immersion extends Lieu, MondeMonte {
   discussions: number;
   aDessiner: boolean;
   temps: number;
+  /** Depuis quand (s de `temps`) les ombres ne disent plus tout ce qui paraît. */
+  ombresVieillies?: number;
   oeilDuVisiteurM: number;
   derniere?: number;
   peindre?: () => void;
   ciel?: ReturnType<typeof eclairer>;
   averses?: ReturnType<typeof precipitations>;
   feux?: ReturnType<typeof allumerLesFeux>;
+  occultations?: ReturnType<typeof suivreLesOccultations>;
   survol?: { pilote: ReturnType<typeof piloterLePanorama>; position: Vector3; rotation: Euler; fov: number; near: number };
   quartiers?: ReturnType<typeof dessinerAutour>;
   mobilier?: MobilierAutour;
@@ -55,6 +59,19 @@ export interface Immersion extends Lieu, MondeMonte {
   navettes?: ReturnType<typeof suivreLesNavettes>;
   bestiaire?: Awaited<ReturnType<typeof poserLeBestiaire>>;
 }
+
+/** Le temps (s) que des ombres vieillies attendent d'être refaites, si l'œil ne les refait pas d'ici là. */
+const OMBRES_AU_PLUS_S = 2;
+/** Les ombres sont à refaire à la prochaine image : ce qui les porte a bougé. */
+export function refaireLesOmbres(im: Immersion) {
+  im.rendu.shadowMap.needsUpdate = true;
+  im.ombresVieillies = undefined;
+  im.ciel?.ombrer();
+  im.feux?.ombrer();
+}
+/** Ce qui paraît ou s'efface au loin vieillit les ombres : elles se refont avec les prochaines, ou un peu plus tard. */
+export function vieillirLesOmbres(im: Immersion) { im.ombresVieillies ??= im.temps; }
+export const ombresTropVieilles = (im: Immersion) => im.ombresVieillies !== undefined && im.temps - im.ombresVieillies >= OMBRES_AU_PLUS_S;
 
 export const visible = (im: Immersion) => !im.demonte && im.racine.isConnected && im.racine.clientWidth > 0 && im.racine.clientHeight > 0;
 export const instantDuCiel = (im: Immersion) => im.reglages.climat?.() ?? im.instantFixe;

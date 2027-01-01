@@ -21,7 +21,7 @@ import { opsAuxFaces } from './opsAuxDes.testkit';
 import type { Combatant } from './types';
 
 const cat = catalogueDuProcessus();
-const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: cat };
+const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 0 };
 const D100 = { n: 1, sides: 100 };
 
 /** Joue `op` sur `c`, chaque dé qu'elle demande tour à tour posé aux `faces` ; rend les dés demandés. */
@@ -121,6 +121,6 @@ describe('les dés d’un tirage d’op', () => {
     const depliees = (des: [string, number][]) => tablesDepliees([op], { catalogue: cat }, new Map(des));
     expect(depliees([]).manque?.cle).toBe('#0.tirage0');
     expect(depliees([['#0.tirage0', aucune.min]]).manque?.cle).toBe('#0.relance0');
-    expect(depliees([['#0.tirage0', aucune.min], ['#0.relance0', 50]])).toEqual({ ops: seconde.ops });
+    expect(depliees([['#0.tirage0', aucune.min], ['#0.relance0', 50]])).toEqual({ ops: seconde.ops, rangees: [seconde] });
   });
 });

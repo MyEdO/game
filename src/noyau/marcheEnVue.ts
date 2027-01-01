@@ -17,6 +17,7 @@ import { carrierFreeEnc, findCargoById, nomDeLaCargaison, type CargoCarrier, typ
 import { nomDe } from '../engine/nom';
 import { marchandeurPrevu } from './negoceDeCargaison';
 import { availabilityPct } from '../engine/landCargo';
+import type { DRDesCampsALAchat } from '../engine/seaVoyage';
 import { natureAuLieu, natureIllicite } from '../engine/contrebande';
 import { placeById } from './worldMap';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -75,8 +76,8 @@ export interface CompteDeLAchat {
   base: Money;
   variations: (VariationDeLAchat & { montant: Money; signe: 1 | -1 })[];
   total: Money;
-  /** les DR que le vendeur ajoute à son Marchandage, d'un lot partagé ou en surplus. MDG 81 l.29-35 */
-  drDuVendeur: number;
+  /** les DR que chaque camp ajoute à son Marchandage, le vendeur d'un lot partagé, l'acheteur d'un Surplus. MDG 81 l.33-35 */
+  drDesCamps?: DRDesCampsALAchat;
   parts: PartDuGroupe[];
 }
 
@@ -112,7 +113,7 @@ function compteDeLAchat(s: Jeu, formule: FormuleDeMarche, cat: Catalogue): Compt
   const achat = formule.brouillon(s);
   const offre = achat && formule.offres(s).find((o) => o.id === achat.offre);
   if (!achat || !offre) return null;
-  const { enc, estimationGold, variations, drDuVendeur = 0 } = devisDeLAchat(s, formule, achat, cat);
+  const { enc, estimationGold, variations, drDesCamps } = devisDeLAchat(s, formule, achat, cat);
   const sous = (gold: number) => Math.round(gold * PA_PER_CO);
   const total = sous(estimationGold), base = sous(enc * offre.basePrice);
   // Le dernier pas rejoint le total du devis, que son seul arrondi juge.
@@ -124,7 +125,7 @@ function compteDeLAchat(s: Jeu, formule: FormuleDeMarche, cat: Catalogue): Compt
     return { ...v, montant: fromBrass(Math.abs(ecart)), signe: ecart < 0 ? -1 as const : 1 as const };
   });
   return {
-    ...achat, enc, base: fromBrass(base), variations: pas, total: fromBrass(total), drDuVendeur,
+    ...achat, enc, base: fromBrass(base), variations: pas, total: fromBrass(total), ...(drDesCamps ? { drDesCamps } : {}),
     parts: partsDuGroupe(s, fromBrass(total)),
   };
 }

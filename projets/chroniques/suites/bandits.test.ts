@@ -3,6 +3,7 @@
  *  bandits ; délaissé, son fief dépérit. Ses coups sur les routes ont leurs complications, jusqu'au chasseur de primes.
  *  Les brigands de l'IA guettent les routes où passe une proie.
  *  DSLF 098 l.5-7 ; DSLF 099 l.3-51 ; DSLF 100 l.5-9 */
+import { prendLesRevenus } from '../../../src/engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
@@ -56,7 +57,7 @@ function reussir(banc: Banc, activite: string): void {
   draineCascade(banc.getState, 50, undefined, () => 'oui');
 }
 
-const revenus = (banc: Banc) => activiteDuVerbe(lui(banc), 'income', banc.getState().catalogue)!.id;
+const revenus = (banc: Banc) => activiteDuVerbe(lui(banc), prendLesRevenus, banc.getState().catalogue)!.id;
 const refusDesRevenus = (banc: Banc) => refusDuChoix(banc.getState(), 'interlude', 'activite', revenus(banc), lui(banc).id)?.motif ?? null;
 /** Il gagne ses Revenus, son jet réussi, et tente un coup sur les routes, la complication tirée au dé `de`, s'il en est un ;
  *  `tribut` tranche celui du Roi des bandits. Rend les Activités qui lui restent. */
@@ -66,7 +67,7 @@ function gagner(banc: Banc, de?: number, tribut: 'oui' | 'non' = 'oui'): number 
   banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
   banc.actions.jetValider('cascade');
   const [reponses, des] = [[de === undefined ? 'non' : 'oui', tribut], [de]];
-  draineCascade(banc.getState, 50, () => des.shift(), () => reponses.shift());
+  draineCascade(banc.getState, 50, (etape) => (etape.kind === 'gainDesRevenus' ? undefined : des.shift()), () => reponses.shift());
   return banc.getState().interlude!.perHero[lui(banc).id].left;
 }
 

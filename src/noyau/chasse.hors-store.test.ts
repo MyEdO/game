@@ -95,6 +95,8 @@ const LIVRE = {
 const CATALOGUE = catalogueAvec(LIVRE as never);
 const PANNEAU = etablissementDeTest('panneau');
 const PRIME = 480;
+/** Les Vapeurs. VDM 75 l.211 */
+const VAPEURS = { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const DATE = '2026-12-22T00:00:00.000Z';
 
 /** La chaîne A-B-C-D-E, un panneau aux lieux `panneaux`. */
@@ -283,6 +285,14 @@ describe('la sommation', () => {
     jouerLeTour(seme.banc);
     expect(seme.issues()).toEqual(['fuite']);
     expect(chasses(seme.banc, seme.limiers)[0].mandat, 'la chasse continue').toEqual({ target: 'r1', lieu: B });
+  });
+
+  it.each([[1, 'pris'], [99, 'fuite']] as const)('sous les Vapeurs, le poursuivant passe un Calme au dé %i, le fuyard aucun : %s (VDM 75 l.211)', (calme, issue) => {
+    const { banc, issues } = traque();
+    for (const id of ['l1', 'r1']) jouer(banc, id, VAPEURS);
+    const jets = poserLesDes({ intimidation: [99], calme: [1, calme], athletisme: [1, 11] });
+    jouerLeTour(banc);
+    expect([jets, issues()]).toEqual([['intimidation', 'calme', 'athletisme', 'calme', 'athletisme'], [issue]]);
   });
 
   it('perdue à charge lourde, il refuse et se battra ; il n’est plus sommé tant que sa compagnie est en lice', () => {
@@ -480,7 +490,7 @@ describe('le recherché caché', () => {
     expect(issues()).toEqual(['sansTrace', 'piste']);
   });
 
-  // RM 48 l.13
+  // RM 48 l.419
   it('« Chemin égaré » : qui suit le lanceur perd sa trace', () => {
     const { banc, larrons, issues } = traqueCachee();
     const r1 = heros(banc, 'r1');
@@ -512,7 +522,7 @@ describe('le recherché caché', () => {
     expect([debusquer(0, 1), debusquer(0, 60), debusquer(1, 60)]).toEqual([[['piste', 'debusque'], false], [['piste'], true], [['piste', 'debusque'], false]]);
   });
 
-  it.each([[undefined, undefined, false], ['chasser/r1', undefined, true], ['chasser/r1', 3, false]] as const)('Seigneur de la chasse, la proie désignée « %s », en un lieu de Taille %s : un Pistage à 90 trouve sa trace : %s (LDB 43 l.206)', (proie, taille, trouve) => {
+  it.each([[undefined, undefined, false], ['chasser/r1', undefined, true], ['chasser/r1', 3, false]] as const)('Seigneur de la chasse, la proie désignée « %s », en un lieu de Taille %s : un Pistage à 90 trouve sa trace : %s (LDB 43 l.204)', (proie, taille, trouve) => {
     const { banc, limiers, issues } = traqueCachee();
     banc.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A && taille ? { ...p, taille } : p)) } }));
     banc.setState((s) => ecrireActeur(s, 'l1', (h) => ({ ...h, skills: [{ id: 'pistage', characteristic: 'initiative' as const, advances: 10 }] })));

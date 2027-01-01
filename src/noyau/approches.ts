@@ -5,7 +5,7 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { testsDeLActivite, voiesCombinees } from '../engine/activities';
+import { testCombine, voiesDeclarees } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, echeancesFranchies } from '../engine/clock';
 import { DE_CENT } from '../engine/dice';
@@ -55,13 +55,17 @@ export function seApproche(s: EnJeu, c: Compagnie, lieu: IdDeLieu): boolean {
     && postesDeLaFaction(s, c.faction, lieu).length === 0 && !tenantEnPersonne(s, lieu, c) && !etat?.complices?.includes(c.id);
 }
 
+/** Un des deux Tests que le même jet confronte. LDB 12 l.202-206 */
+type VoieCombinee = ReturnType<typeof voiesDeclarees>[number];
+
 /** Celui de la compagnie `id` qui approche ainsi un lieu : le membre debout dont la moins bonne des deux lectures est la meilleure, à la voie de l'Activité où il y excelle ;
  *  `undefined` : personne ne peut tenter les deux Tests. PUR. ADE II 28 l.19, l.46 ; LDB 12 l.202-206 */
-function eclaireurDe(s: EnJeu, id: IdDeCompagnie, approche: Approche): { heros: Combatant; voie: readonly [TestDesigne, TestDesigne] } | undefined {
+function eclaireurDe(s: EnJeu, id: IdDeCompagnie, approche: Approche): { heros: Combatant; voie: readonly [VoieCombinee, VoieCombinee] } | undefined {
   const cat = catalogueDu(s);
-  const voies = voiesCombinees(testsDeLActivite(garanti(entreeDe('activities', ACTIVITES[approche], cat), ACTIVITES[approche], 'activité')));
-  const valeur = (heros: Combatant, voie: readonly TestDesigne[]) => Math.min(...voie.map((test) => testValue(heros, test, undefined, cat)));
-  return membresDebout(s, id).flatMap((heros) => voies.filter((voie) => voie.every((test) => peutTenter(heros, test, cat))).map((voie) => ({ heros, voie })))
+  const activite = garanti(entreeDe('activities', ACTIVITES[approche], cat), ACTIVITES[approche], 'activité');
+  const commun = garanti(testCombine(activite), activite.id, 'Test combiné'), voies = voiesDeclarees(activite).map((voie) => [voie, commun] as const);
+  const valeur = (heros: Combatant, voie: readonly VoieCombinee[]) => Math.min(...voie.map(({ test }) => testValue(heros, test, undefined, cat)));
+  return membresDebout(s, id).flatMap((heros) => voies.filter((voie) => voie.every(({ test }) => peutTenter(heros, test, cat))).map((voie) => ({ heros, voie })))
     .reduce<ReturnType<typeof eclaireurDe>>((a, b) => (a && valeur(a.heros, a.voie) >= valeur(b.heros, b.voie) ? a : b), undefined);
 }
 
@@ -81,7 +85,7 @@ const raceDe = (c: Combatant, cat: Catalogue) => entreeDe('species', c.species, 
 export const enSecret = (acteur: Combatant, test: TestDesigne, difficulte: Difficulty, cat: Catalogue): TestSecret =>
   ({ jet: { porteur: acteur.id, teste: test }, cible: cibleDe(effectiveTarget(acteur, test, difficulte, undefined, cat)), base: skillBaseValue(acteur, test, cat) });
 
-/** `heros` sème-t-il ses poursuivants `hommes` : son Test opposé de Discrétion contre la meilleure de leurs Perceptions ; sans personne, oui. ADE II 28 l.21, l.46 */
+/** `heros` sème-t-il ses poursuivants `hommes` : son Test opposé de Discrétion contre la meilleure de leurs Perceptions ; sans personne, oui. ADE II 28 l.19, l.46 */
 export function semeLesHommes(s: EnJeu, heros: Combatant, hommes: readonly Combatant[]): boolean {
   const cat = catalogueDu(s);
   const [discretion, perception]: TestDesigne[] = [{ skill: { id: 'discretion' } }, { skill: { id: 'perception' } }];
@@ -121,8 +125,8 @@ function approcher(get: Get, set: Ecrire, id: IdDeCompagnie, approche: Approche,
   const effectif = placeById(s.worldMap!, lieu)?.effectif;
   const race = raceDe(heros, cat);
   const etranger = approche === 'infiltrer' && !troupesDe(effectif).some((h) => entreeDe('creatures', h.id, cat)?.appearance?.species === race);
-  const difficulte = easeDifficulty('intermediaire', etranger ? -CRANS_D_UNE_AUTRE_RACE : 0);
-  const { reussi, sl } = tirerLeCombineEnSecret([enSecret(heros, premier, difficulte, cat), enSecret(heros, commun, difficulte, cat)], cat);
+  const duHeros = ({ test, difficulty }: VoieCombinee) => enSecret(heros, test, easeDifficulty(difficulty, etranger ? -CRANS_D_UNE_AUTRE_RACE : 0), cat);
+  const { reussi, sl } = tirerLeCombineEnSecret([duHeros(premier), duHeros(commun)], cat);
   if (reussi && approche === 'infiltrer') {
     ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, complices: [...(e?.complices ?? []), id] }));
     return dire({ issue: 'complice' });

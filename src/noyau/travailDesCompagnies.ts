@@ -7,6 +7,8 @@
  * complète lui est due ou qu'aucune ne lui a été payée (`retenueAuTravail`). Aucun entre-deux ne s'y ouvre ni ne s'y clôt.
  * LDB 08 l.107-118 ; CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; Lustria 83 l.100 ; MyEdO/game#7009 ; MyEdO/game#7129
  */
+import { flattenFlow } from '../engine/flowCore';
+import { conditionCtxDe } from './bourseFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { issueDeTest } from '../engine/issueDeTest';
 import type { Get, Set } from './flowTypes';
@@ -30,12 +32,13 @@ import { MAIN_RENDUE } from './effets/marche';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { prendreLeGain } from './gainDesRevenus';
 import type { BuiltCascadeStep } from './stepBrand';
-import { activityById, matchOutcomes } from '../engine/activities';
+import { activityById } from '../engine/activities';
 import { jouerLesSuitesDuGain } from './gainsDEntreprise';
 import { fromBrass } from '../engine/money';
 import { sourceDeGain, sourceDuHeros, type IdDeSource } from './entreprises';
 import { semaineCourante } from '../engine/gages';
 import { garanti } from '../lib/garanti';
+import { entrepris } from './gardesDuTest';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
 
@@ -142,24 +145,32 @@ export function payerLeTravail(get: Get, set: Set): void {
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [REVENUS_DU_TRAVAIL] as const;
 
+/** L'effet Revenus de la branche que l'issue `issue` du Test de `def` ouvre. LDB 08 l.110 */
+function brancheDesRevenus(get: Get, def: NonNullable<ReturnType<typeof activityById>>, issue: ReturnType<typeof issueDeTest>) {
+  const cat = get().catalogue;
+  const enchainement = garanti(def.flow?.kind === 'test' ? def.flow : undefined, def.id, 'Test des Revenus');
+  return garanti(flattenFlow(issue.reussi ? enchainement.reussite : enchainement.echec, { ...conditionCtxDe(get()), issue }, cat).find((e) => e.type === 'revenus'), def.id, 'part des Revenus');
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le gain des Revenus du membre à la part de la bande d'issue de l'Activité (`payoutPct`, `prendreLeGain`), au
+    /** Le gain des Revenus du membre à la part que l'issue de l'Activité lui rend (Effet `revenus`, `prendreLeGain`), au
      *  Statut de la Source de son Entreprise qu'il a prise quand il passe le sien, crédité à sa bourse. LDB 08 l.110-118 ;
      *  CRB 048 l.145-153 ; ADE3 06 l.40 ; ADE3 18 l.31 */
-    [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
+    [REVENUS_DU_TRAVAIL]: entrepris((get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
-      const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
+      const issue = issueDeTest(step.result, { requis: 0 }, cat);
+      const part = brancheDesRevenus(get, def, issue);
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
-      const revenus = revenusAPrendre(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'),
+      const revenus = revenusAPrendre(get(), hero, part.pct,
         source ? { statut: source.statut, sourceId: source.id } : { gain: { carriere: hero.career, reussi: step.result.success } });
       const insert: BuiltCascadeStep[] = [];
       const pris = prendreLeGain(get, set, hero, revenus, 'bourse', (etape) => insert.push(etape));
       return { applique: source ? [...pris, ...jouerLesSuitesDuGain(get, set, hero, source.id)] : pris, insert };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** La paie d'une compagnie au travail après les Tests de sa semaine — verbe de CLÔTURE (#1508). MyEdO/game#7147 */

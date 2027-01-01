@@ -195,6 +195,7 @@ export const combat = {
   'fx.perte.mouvement': 'Mouvement perdu',
   // Le nom d'un porteur hors de la vue du groupe (`noyau/visionDuGroupe.ts`).
   'vision.horsDeVue': 'Quelqu’un',
+  'vision.armeHorsDeVue': 'une arme',
   // La fiche refusée d'un combattant hors de la vue du groupe.
   'vision.ficheHorsDeVue': 'le groupe ne voit pas ce combattant',
   // #1318 V8c₂ — les DEUX lignes de `combat/` que la 7ᵉ forme du garde (`return [ … ]`) a
@@ -210,6 +211,10 @@ export const combat = {
   'cf.priereInterdite': '{spell} échoue automatiquement sur {name}.',
   'cf.partDeSortSeule': '{spell} : la part est lancée, celle de l’autre lanceur l’attend avant la fin du Round.',
   'cf.sortRenonce': '{spell} : le lanceur y renonce, sans effet.',
+  'cf.sortDetourne': '{spell} : {par} arrache le Sort à son lanceur et le lance à sa place.',
+  'cf.sortPerdu': '{spell} : {par} arrache le Sort à son lanceur, et il se perd.',
+  'cf.sortPartage': '{spell} : {par} lance le Sort en même temps que son lanceur.',
+  'cf.sortDetourneSansCible': '{spell} : {par} n’a aucune cible permise, le Sort est perdu.',
   'cf.zoneSansCible': '{spell} : la zone ne touche personne.',
   'cf.immuniteAuxSorts': '{name} est immunisé : {spell} est sans effet.',
   'cf.zonePersiste': '{spell} : impossible de placer la zone.',
@@ -237,8 +242,8 @@ export const combat = {
   'if.marcheRegionInconnue': 'Mauvaise récolte : la région du groupe est inconnue. La hausse des prix des aliments ne peut pas être appliquée.',
   'if.noPurseEvent': 'Aucun événement ne ponctionne les bourses du groupe.',
   'if.eventLine': '{name} — Événement : {label}.',
-  'if.inversion.garder': 'Garder {roll}',
-  'if.inversion.inverser': 'Inverser en {roll}',
+  'if.inversion.garder': 'Garder {roll} : {evenement}',
+  'if.inversion.inverser': 'Inverser en {roll} : {evenement}',
   'if.regionalLine': 'Événement régional ({roll}) : {label}.',
   'if.purseLoss': 'La bourse de {name} perd {pct} % ({money}).',
   'if.activitesDeLaPeriode': '{name} : Activités {n} ({event}).',

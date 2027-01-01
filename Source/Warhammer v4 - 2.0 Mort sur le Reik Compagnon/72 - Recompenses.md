@@ -385,8 +385,11 @@ Sigrid s'est installée à Wittgendorf, et aurait été heureuse d'y finir sa vi
 Commencez avec 1d10 pistoles d'argent en plus par secret choisi.
 
 - Sigrid n'était pas une initiée de Rhya, mais de Slaanesh ! Bien qu'elle ait renoncé à ce chemin avant d'y perdre son âme, il lui arrive encore d'entendre le Prince du plaisir lui murmurer à l'oreille pour troubler ses rêves. Sigrid gagne le Talent Savoir-vivre (Cultistes de Slaanesh).
+
 - Les suspicions de Sigrid envers les nobles de l'Empire se sont transformées en une terrible paranoïa : elle est persuadée qu'ils sont tous aussi corrompus que les Wittgenstein, et qu'ils le cachent simplement mieux. Sigrid gagne le Trait Psychologique Animosité (Noblesse).
+
 - Ce que Sigrid a vécu au Château revient la hanter presque toutes les nuits, et elle est maintenant terrifiée à l'idée de retourner dans un tel endroit. Elle gagne le Trait Psychologique Effrayé (Châteaux). Les châteaux et autres bâtiments fortifiés présentent le Trait Peur (0) à Sigrid.
+
 - La mère de Sigrid était une fermière de la région. Mais son père, lui, n'était autre que Ludwig von Wittgenstein. Leur liaison date d'avant sa transformation, plus de 10 ans auparavant. Au village, les circonstances de sa naissance ont été tenues secrètes, et Sigrid elle-même n'a appris la vérité qu'à l'âge adulte. Ludwig, toujours attentionné, savait que cela n'apporterait que des ennuis à l'enfant.
 
 #### CORRUPTION ET MUTATION

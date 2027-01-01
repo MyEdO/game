@@ -10,10 +10,23 @@
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, EffectSource, ItemInstance, Weapon, QualityInstance, SommeilDeRune, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
+import {
+  effectRef,
+  type Combatant,
+  type EffectSource,
+  type ItemInstance,
+  type Weapon,
+  type QualityInstance,
+  type SommeilDeRune,
+  type ArmourBypass,
+  type ModLine,
+  type LigneDeDR,
+  type LigneDeSource,
+} from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
+import type { TrappingTypeId } from '../../data/schemas/trappings.types';
 import { tuSi, type CibleEnVue } from '../ruleRefs';
 import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
 import { t } from '../../i18n';
@@ -21,7 +34,7 @@ import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualiti
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, entreeDuCoeurDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
-import { groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
+import { genreDArtefactDe, groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { RaisonDuRefus } from '../journal';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -51,6 +64,8 @@ export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: strin
   magieEndormie?: ItemInstance['magieEndormie']
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string;
+  /** L'état de l'objet (`ItemInstance.etat`), lu par `selonLObjet`. */
+  etat?: { id: string };
   /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
   trappingId?: string };
 
@@ -198,7 +213,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 21 l.214
-    const clauses = clausesALObjet(data, w, cat, lues.has(cle) ? 0 : exemplairesDe(q, merged));
+    const clauses = clausesALObjet(data, w, cat, lues.has(cle) ? 0 : exemplairesDe(q, merged), q.arg);
     lues.add(cle);
     const caps = clauses.reduce<QualityCapabilities | undefined>((m, c) => (c.capabilities ? { ...m, ...c.capabilities } : m), data?.capabilities);
     const passive = [...(data?.passive ?? []), ...clauses.flatMap((c) => c.passive ?? [])];
@@ -242,12 +257,17 @@ const exemplairesDe = (q: QualityInstance, qualites: readonly QualityInstance[])
 const qualitesConferees = (q: QualityData | undefined, clauses: readonly ClauseDObjet[]): QualityInstance[] =>
   [...(q?.confere ?? []), ...clauses.flatMap((c) => c.confere ?? [])].map(qualityInstance);
 
-/** Les clauses de `q` que l'objet `w` remplit, à son `exemplaires`-ième exemplaire ; 0, celui d'un exemplaire déjà lu. */
-function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Catalogue, exemplaires: number): ClauseDObjet[] {
+/** La catégorie de catalogue de chaque genre d'instance (`ItemKind`), l'inverse de `kindOf`. */
+const CATEGORIES: Readonly<Record<ItemInstance['kind'], TrappingTypeId>> = { melee: 'melee', distance: 'distance', armor: 'armor', ammo: 'ammunition', misc: 'trapping' };
+
+/** Les clauses de `q`, d'argument `arg`, que l'objet `w` remplit, à son `exemplaires`-ième exemplaire ; 0, celui d'un exemplaire déjà lu. */
+function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Catalogue, exemplaires: number, arg?: string): ClauseDObjet[] {
   if (!q?.selonLObjet) return [];
-  const type = w.kind ?? w.type;
+  const genre = w.kind ?? w.type;
+  const type = genre && CATEGORIES[genre as ItemInstance['kind']];
   const groupe = groupeDeLArme(w, cat);
-  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe)));
+  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe))
+    && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domain === undefined || c.domain.id === arg));
 }
 
 /** Ce qui empêche l'objet `w` de recevoir la Qualité `id`, ou `null` : son Groupe l'exclut, ou une de ses Qualités, ou les
@@ -273,12 +293,15 @@ function refusDeLaRune(w: QualityCarrier, q: QualityData, cat: Catalogue): Raiso
   return q.rune?.majeure && runes.filter((r) => r.majeure).length >= majeuresParObjet ? { motif: 'runesMajeuresAuMaximum', max: majeuresParObjet } : null;
 }
 
+/** La Qualité `q` compte-t-elle parmi les capacités magiques d'un artefact ? ADE II 21 l.214 ; VDM 78 l.13 */
+const estCapacite = (q: QualityData | undefined): boolean => !!q?.capabilities?.objetMagique && !q.malediction;
+
 /** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
  *  ADE II 21 l.214, l.249, l.369 */
 export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
   const propres = w.qualities ?? [];
-  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return qualitesConferees(data, clausesALObjet(data, w, cat, exemplairesDe(q, propres))).map((x) => refKey(x.id, x.arg)); }));
-  return propres.filter((q) => entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique && !conferees.has(refKey(q.id, q.arg)));
+  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return qualitesConferees(data, clausesALObjet(data, w, cat, exemplairesDe(q, propres), q.arg)).map((x) => refKey(x.id, x.arg)); }));
+  return propres.filter((q) => estCapacite(entreeDe('qualities', q.id, cat)) && !conferees.has(refKey(q.id, q.arg)));
 }
 
 /** Ce qui empêche `w` de recevoir encore la Qualité `q`, ou `null` : il la refuse (`qualiteRefusee`), il l'a déjà sans qu'elle
@@ -289,9 +312,19 @@ export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Cat
   const refus = qualiteRefusee(w, q.id, cat);
   if (refus) return refus;
   if (!capacites?.repetable && qualitesDeLObjet(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return { motif: 'qualiteDejaLa', qualite: { id: q.id } };
-  if (!capacites?.objetMagique) return null;
+  if (!estCapacite(entreeDe('qualities', q.id, cat))) return null;
   const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
   return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax ? { motif: 'capacitesAuMaximum', max: capacitesMax } : null;
+}
+
+/** La Qualité `q` va-t-elle à l'objet `it` : de son genre d'artefact, avec un contenu qui y joue, et que rien n'y refuse
+ *  (`qualiteSuperflue`) ? VDM 78 l.11-139 ; ADE II 21 l.25-36 */
+export function vaALObjet(it: ItemInstance, q: QualityInstance, cat: Catalogue): boolean {
+  const fiche = entreeDe('qualities', q.id, cat);
+  const genre = genreDArtefactDe({ categorie: CATEGORIES[it.kind], shield: entreeDe('trappings', it.trappingId, cat)?.shield, artefact: it.artefact }, cat)?.id;
+  if (!fiche || (fiche.artefacts && !fiche.artefacts.some((a) => a === genre))) return false;
+  const joue = !fiche.selonLObjet || !!fiche.effects?.length || !!fiche.passive?.length || !!fiche.confere?.length || clausesALObjet(fiche, it, cat, 1).length > 0;
+  return joue && qualiteSuperflue(it, q, cat) === null;
 }
 
 /** La Qualité `id` de l'objet `w` en source d'un effet. */
@@ -321,11 +354,11 @@ export function qualityArmourBypasses(w: QualityCarrier | undefined, cat: Catalo
     .map((op) => op.bypass!);
 }
 
-/** Les modificateurs que l'objet `w` donne à la cible d'un jet par ses `weaponRollMod` de phase `phase`, une ligne par
- *  Qualité, ses exemplaires sommés, puis celle de l'objet pour ses propres passifs. */
-function lignesDeCibleDeLObjet(w: ObjetALignes, phase: 'attaque' | 'rechargement', coup: CoupPorte, cat: Catalogue): ModLine[] {
+/** Les modificateurs que l'objet `w` donne au jet que retient `joue`, une ligne par Qualité, ses exemplaires sommés, puis celle de
+ *  l'objet pour ses propres passifs. */
+function lignesDeJetDeLObjet(w: ObjetALignes, joue: (op: Extract<GameOp, { op: 'weaponRollMod' }>) => boolean, cat: Catalogue): ModLine[] {
   const ligne = (label: string, ref: ModLine['ref'], ops: readonly GameOp[]): ModLine[] => {
-    const value = ops.reduce((n, op) => (op.op === 'weaponRollMod' && op.phase === phase && joueSurLeCoup(op, coup, cat) ? n + (op.flatMod ?? 0) : n), 0);
+    const value = ops.reduce((n, op) => (op.op === 'weaponRollMod' && joue(op) ? n + modAuJet(op) : n), 0);
     return value ? [{ label, famille: 'jet', value, ref }] : [];
   };
   const qualites = resolveQualities(w, cat);
@@ -340,11 +373,15 @@ function lignesDeCibleDeLObjet(w: ObjetALignes, phase: 'attaque' | 'rechargement
 
 /** Les modificateurs au jet d'attaque que l'arme `w` donne sur le coup `coup`. LDB 62 l.290 ; DPG 34 l.53, l.71 */
 export const lignesDAttaqueDeLObjet = (w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
-  lignesDeCibleDeLObjet(w, 'attaque', coup, cat);
+  lignesDeJetDeLObjet(w, (op) => op.phase === 'attaque' && joueSurLeCoup(op, coup, cat), cat);
+
+/** Les modificateurs au jet de parade que l'arme `w` donne à son porteur (phase `paradeDuDefenseur`), une ligne par Qualité.
+ *  VDM 78 l.23, l.60 */
+export const lignesDeParadeDeLObjet = (w: ObjetALignes, cat: Catalogue): ModLine[] => lignesDeJetDeLObjet(w, (op) => op.phase === 'paradeDuDefenseur', cat);
 
 /** Les modificateurs au Test de recharge que donne l'objet `w`, l'arme ou la munition qu'elle charge. AA 64 l.15 */
 export const lignesDeRechargeDeLObjet = (w: ObjetALignes, cat: Catalogue): ModLine[] =>
-  lignesDeCibleDeLObjet(w, 'rechargement', HORS_DU_COUP, cat);
+  lignesDeJetDeLObjet(w, (op) => op.phase === 'rechargement' && joueSurLeCoup(op, HORS_DU_COUP, cat), cat);
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
 export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -353,12 +390,21 @@ export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number
 }
 
 type RollPhase = Extract<GameOp, { op: 'weaponRollMod' }>['phase'];
-/** Somme des `weaponRollMod` d'une PHASE de jet de combat sur les qualités présentes (DR par défaut). */
-function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalogue, kind: 'drMod' | 'flatMod' = 'drMod'): number {
+/** Le modificateur au jet d'un `weaponRollMod`, son Indice déjà substitué (`opAvecLArgument`). */
+function modAuJet({ flatMod = 0 }: Extract<GameOp, { op: 'weaponRollMod' }>): number {
+  if (typeof flatMod === 'string') throw new Error('`weaponRollMod.flatMod` : Indice non substitué.');
+  return flatMod;
+}
+/** Somme des modificateurs de valeur des `weaponRollMod` d'une PHASE de jet de combat sur les qualités présentes. */
+function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalogue): number {
   let n = 0;
-  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += (kind === 'drMod' ? op.drMod : op.flatMod) ?? 0;
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += modAuJet(op);
   return n;
 }
+
+/** Les lignes de DR des `weaponRollMod` d'une PHASE de jet de combat, hors de tout coup précis. */
+const lignesDeLaPhase = (w: ObjetALignes | undefined, phase: RollPhase, cat: Catalogue): LigneDeDR[] =>
+  (w ? lignesDeDRDeLObjet(w, (op) => op.phase === phase && joueSurLeCoup(op, HORS_DU_COUP, cat), cat) : []);
 
 /** Les sources d'Avantage des passifs qui inversent le jet de `phase` de l'arme `w` sur le coup `coup`, une par Qualité.
  *  ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.61 ; LSS 10 l.55 ; LSS 25 l.37 */
@@ -367,38 +413,42 @@ export function inversionsDeLArme(w: QualityCarrier | undefined, phase: RollPhas
     .map((r) => ({ label: r.def.key, famille: 'jet', ref: r.ref, sens: 'avantage', cause: `qualities/${r.id}` }));
 }
 
-/** Ajustement de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de
+/** Les lignes de DR de la PARADE (Test opposé) : passifs de parade de l'arme du défenseur (Déséquilibrée −1) et de
  *  l'arme de l'attaquant (À Enroulement −1). */
 export function parryDRAdjust(
-  defenderWeapon: QualityCarrier | undefined,
-  attackerWeapon: QualityCarrier | undefined,
+  defenderWeapon: ObjetALignes | undefined,
+  attackerWeapon: ObjetALignes | undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): number {
-  return rollModSum(defenderWeapon, 'paradeDuDefenseur', cat) + rollModSum(attackerWeapon, 'paradeAdverse', cat);
+): LigneDeDR[] {
+  return [...lignesDeLaPhase(defenderWeapon, 'paradeDuDefenseur', cat), ...lignesDeLaPhase(attackerWeapon, 'paradeAdverse', cat)];
 }
 
-/** ±DR au Test d'ATTAQUE avec l'arme. La phase `attack` s'applique que le Test soit réussi ou raté
+/** Les lignes de DR du Test d'ATTAQUE avec l'arme. La phase `attack` s'applique que le Test soit réussi ou raté
  *  (Imprécise -1, LDB 62 l.321) ; la phase `attaqueReussie` n'entre QUE sur un Test réussi (Pointue +1,
  *  LDB 62 l.286) — d'où `success`. Inclut le sous-effectif d'une Arme d'équipe d'Indice ≥ 3 (Imprécise,
  *  Aux Armes p.124). */
-export function attackDRAdjust(w: QualityCarrier | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(w, 'attaque', cat) + (success ? rollModSum(w, 'attaqueReussie', cat) : 0) + (crewedTeamIndice(w, cat) >= 3 ? -1 : 0);
+export function attackDRAdjust(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  return [
+    ...lignesDeLaPhase(w, 'attaque', cat), ...(success ? lignesDeLaPhase(w, 'attaqueReussie', cat) : []),
+    ...(w && crewedTeamIndice(w, cat) >= 3 ? lignesDeLaPhase({ label: w.label, qualities: [{ id: 'imprecise' }] }, 'attaque', cat) : []),
+  ];
 }
 
 /** Le modificateur d'Initiative de combat des `weaponRollMod` de phase `initiative` de l'arme `w`. CRB 086 l.224 */
 export function initiativeAdjust(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(w, 'initiative', cat, 'flatMod');
+  return rollModSum(w, 'initiative', cat);
 }
 
 /** Ce que l'arme `w` ajoute à la Caractéristique d'Initiative en combat. ADE II 21 l.222 */
 export function ajoutALInitiativeEnCombat(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return rollModSum(w, 'caracteristiqueDInitiative', cat, 'flatMod');
+  return rollModSum(w, 'caracteristiqueDInitiative', cat);
 }
 
-/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.329 ; empirée, VDM 33 l.96). */
-export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  const empire = attackerWeapon?.defautsEmpires && resolveQualities(attackerWeapon, cat).some((r) => r.caps?.slowStrike) ? 1 : 0;
-  return rollModSum(attackerWeapon, 'defenseAdverse', cat) + empire;
+/** Les lignes de DR de TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.329 ; empirée, VDM 33 l.96). */
+export function vsDefenseDRAdjust(attackerWeapon: ObjetALignes | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  if (!attackerWeapon) return [];
+  const empirees = attackerWeapon.defautsEmpires ? resolveQualities(attackerWeapon, cat).filter((r) => r.caps?.slowStrike).map(({ id }) => ({ id })) : [];
+  return [attackerWeapon, { label: attackerWeapon.label, qualities: empirees }].flatMap((w) => lignesDeLaPhase(w, 'defenseAdverse', cat));
 }
 
 /** L'arme peut-elle tirer au Combat rapproché (Atout Pistolet) ? */
@@ -441,11 +491,6 @@ export function lignesDuTestALObjet(w: ObjetALignes | undefined, presents: () =>
   return lignesDeDRDeLObjet(w, (op) => op.phase === 'toutTest' && (!op.presence || seulHors(op.presence.hors) === op.presence.seul), cat);
 }
 
-/** Ajustement de DR d'un Test utilisant l'objet : la somme de `lignesDuTestRateALObjet`. */
-export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): number {
-  return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.dr, 0);
-}
-
 /** Indice d'équipage requis d'une Arme d'équipe (la valeur de la qualité `crewedTeam`), 0 si l'arme n'en a
  *  pas. PUR. Quand l'équipage RÉEL est modélisé (poste servi), `crewedFireWeapon` bake les Défauts effectifs
  *  et RETIRE la qualité → ces helpers ne voient plus d'Indice ici (déficit déjà appliqué). À défaut d'équipage
@@ -472,19 +517,16 @@ export function rapideParryMod(
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const rapide = (w: QualityCarrier | undefined): boolean => resolveQualities(w, cat).some((r) => r.caps?.fastStrike);
-  return Math.min(rapide(attackerWeapon) && !rapide(parryWeapon) ? -10 : 0, rollModSum(attackerWeapon, 'paradeAdverse', cat, 'flatMod'));
+  return Math.min(rapide(attackerWeapon) && !rapide(parryWeapon) ? -10 : 0, rollModSum(attackerWeapon, 'paradeAdverse', cat));
 }
 
-/** Les effets portés par `c` qui le font frapper en dernier. CRB 070 l.448 ; CRB 115 l.46 */
-const lenteursPortees = (c: Pick<Combatant, 'activeEffects'>) => (c.activeEffects ?? []).flatMap((e) => e.frappeEnDernier ?? []);
-
-/** Les DR que gagnent ceux qui se défendent contre `attaquant` ralenti. CRB 070 l.448 */
-export const drContreLeRalenti = (attaquant: Pick<Combatant, 'activeEffects'>): number =>
-  lenteursPortees(attaquant).reduce((n, l) => n + l.drAdverse, 0);
+/** Les lignes de DR que gagnent ceux qui se défendent contre `attaquant` ralenti. CRB 070 l.448 */
+export const drContreLeRalenti = (attaquant: Pick<Combatant, 'activeEffects'>): LigneDeDR[] =>
+  (attaquant.activeEffects ?? []).flatMap((e) => (e.frappeEnDernier?.drAdverse ? [{ label: e.label, famille: 'circonstance', dr: e.frappeEnDernier.drAdverse, ref: cibleEnVue(effectRef(e)) }] : []));
 
 /** `c` frappe-t-il en dernier dans le Round : une arme Lente active, ou un effet qui le ralentit. LDB 62 l.329 ; CRB 070 l.448 */
 export function strikesLast(c: { weapons?: QualityCarrier[]; activeEffects?: Combatant['activeEffects'] }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return lenteursPortees(c).length > 0 || (c.weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.slowStrike));
+  return !!c.activeEffects?.some((e) => e.frappeEnDernier) || (c.weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.slowStrike));
 }
 
 /** Rapide (LDB 62 l.296-298) : le porteur peut attaquer hors de l'ordre d'Initiative (pré-emption gratuite). */
@@ -655,15 +697,19 @@ export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = cat
   return resolveQualities(w, cat).some((r) => r.caps?.bonusDOpposition);
 }
 
-/** Le bonus de DR du Test qui oppose une attaque, en mode `mode` : le meilleur seul, de `bonusDOpposition` d'une arme tenue
+/** La ligne de DR du Test qui oppose une attaque, en mode `mode`, vide sans bonus : le meilleur seul, de `bonusDOpposition` d'une arme tenue
  *  qui pare ou du bouclier sanglé, et du bouclier qui compte (`bouclierQuiCompte`) en Parade ou en Esquive. LDB 62 l.238 ; CRB 086 l.218-220 ;
  *  CRB 087 l.34 ; ADE II 21 l.394 */
 export function bonusDOpposition(
   defenseur: PorteurDeBouclier, mode: DefenseMode, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
-): number {
+): LigneDeDR[] {
   const bouclier = mode === 'parade' || mode === 'esquive' ? bouclierQuiCompte(defenseur, bouclierDuBinome, attaque, cat)?.arme : undefined;
   const pareurs = mode === 'parade' ? [...defenseur.weapons, ...(bouclier && bouclier !== bouclierDuBinome ? [bouclier] : [])] : [];
-  return Math.max(0, bouclier ? 1 : 0, ...pareurs.flatMap((w) => resolveQualities(w, cat).map((r) => r.caps?.bonusDOpposition ?? 0)));
+  const bonus: LigneDeDR[] = [
+    ...pareurs.flatMap((w) => resolveQualities(w, cat).map((r) => ({ label: r.def.key, famille: 'jet' as const, dr: r.caps?.bonusDOpposition ?? 0, ref: r.ref }))),
+    ...(bouclier ? resolveQualities(bouclier, cat).map((r) => ({ label: bouclier.label, famille: 'jet' as const, dr: r.caps?.drDuBouclier ?? 0, ref: renvoiDesLignes(bouclier) })) : []),
+  ];
+  return bonus.reduce<LigneDeDR[]>((meilleur, l) => (l.dr > (meilleur[0]?.dr ?? 0) ? [l] : meilleur), []);
 }
 
 /** `w` oppose le Corps à corps à TOUT tir, armes sans opposition comprises (op `parerLesTirs`). HEPG 30 l.51 */

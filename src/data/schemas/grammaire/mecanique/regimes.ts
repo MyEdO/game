@@ -71,7 +71,7 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
  *  des dieux (`formulaSinSchema`). LDB 40 l.46 */
 type RegimeDeFormule = { formule: 'peche' };
 
-/** L'op remet-elle un objet en état ? VDM 33 l.256 ; LSS 41 l.113 */
+/** L'op remet-elle un objet en état ? VDM 33 l.262 ; LSS 41 l.113 */
 const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
@@ -79,7 +79,7 @@ const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 export const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
   opsDesHerosVises: { estNom: (op: string): boolean => estNomDOpDesHerosVises(op) && !estNomDeReparation(op), genre: 'une op du monde' },
-  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 33 l.256 */
+  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 33 l.262 */
   reparations: { estNom: estNomDeReparation, genre: 'une réparation d’objet' },
   /** Jouées par `applyOps` sur l'objet que vise un sort (`SpellData.cibleObjet`). */
   alterations: { estNom: estNomDAlteration, genre: 'une altération de l’objet visé' },
@@ -167,7 +167,7 @@ type RegimeDuTest = typeof VOIES_DU_TEST | typeof JETEUR_DU_TEST;
 export const PAR_ADVERSAIRE_ENGAGE = 'parAdversaireEngage';
 /** Régime d'un Flow où l'auteur choisit une quantité (nœud `quantite`) : celui d'un effet du combat. EW 18 l.9, l.19-21 */
 export const QUANTITES = 'quantites';
-/** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 13 l.55 */
+/** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE II 13 l.52 */
 export const CHOIX_DE_LA_CIBLE = 'choixDeLaCible';
 /** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort, et de la rangée d'une table de rencontre. #6231 ; MyEdO/game#6516 */
 export const REPETITIONS = 'repetitions';
@@ -202,7 +202,7 @@ export const porteUneOpSansMaladie = (noeud: unknown): boolean =>
 
 const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours', 'jusquALAube'] as const;
 /** Les champs par lesquels une op différée donne sa durée à ce que ses ops portent. */
-const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
+const CHAMPS_DE_DUREE_DIFFEREE = ['forRounds', 'forMinutes', 'forHours', 'forDays'] as const;
 
 /** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou offre un
  *  geste sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.
@@ -294,7 +294,7 @@ export function kindsHors(cond: unknown, admis: ReadonlySet<Condition['kind']>, 
 
 /** Les Conditions du lieu où se tient un corps, et de qui il est, que la projection des passifs juge à chaque transition
  *  (`passifsProjetesSuivis`, `src/noyau/transitionDuJeu.ts`). */
-export const KINDS_DU_TANT_QUE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['eclairage', 'terrain', 'pleinAir', 'seul', 'milieu', 'astreVisible', 'effetDurable', 'has', 'compare', 'all', 'any', 'not']);
+export const KINDS_DU_TANT_QUE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['eclairage', 'terrain', 'pleinAir', 'dansLaBrume', 'agglomeration', 'seul', 'milieu', 'astreVisible', 'effetDurable', 'has', 'compare', 'all', 'any', 'not']);
 
 /** Familles de `Condition` que la VUE d'un acteur GARANTIT — elles ne lisent que `buildActorView`. Tout le reste
  *  (drapeaux de scène, horloge, bourse, inventaire de groupe, contexte de résolution d'une touche) en est absent. */

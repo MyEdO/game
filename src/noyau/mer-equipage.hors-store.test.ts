@@ -360,7 +360,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect([dr(0), dr(2)]).toEqual([0, 2]);
   });
 
-  it('poursuite : gain de Distance mute la crise EN PLACE (ni échappé, ni rattrapé)', () => {
+  it('poursuite : le Test de l’équipage appelle celui du navire hostile, la crise reste posée', () => {
     const plan = planWithSea();
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, crisis: { kind: 'poursuite', label: 'Écumeur', distance: 0, escapeAt: 100, foeM: 3, foeTest: { id: 'voile' }, foeSkill: 10 } } } });
     apply('equipage-poursuite', 10, true);
@@ -727,7 +727,7 @@ describe('Tests d’équipage — enjeu d’EFFET, règle en fiche, choix de Pro
 /**
  * #1153 L2bis (sonde du juge B2) — la rangée d'un contributeur de Test d'équipage se lit comme un jet
  * mono : base NUE (`LDB 09 l.17`) et TOUT le reste NOMMÉ. Le modificateur de chanson de marin
- * (`MDG 41 l.73` : « un modificateur de +10 sur les Tests individuels de chaque membre d'équipage
+ * (`MDG 41 l.77` : « un modificateur de +10 sur les Tests individuels de chaque membre d'équipage
  * impliqué dans un Test d'équipage », donnée `sea-shanties.json`) est FONDU par `crewRoleValue` : il
  * doit ressortir en chip portant le NOM de la chanson, sinon la rangée ment de +10.
  */
@@ -771,7 +771,7 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
  * remplir le nombre minimum de membres d'équipage requis. Dans ce cas, les résultats du Test
  * d'équipage subissent –2 DR et ne peuvent jamais être meilleurs qu'un Succès Minime. »
  *
- * Cas LIMITE : AUCUN PJ apte (tous Inconscients — LDB 16 l.115, « Vous ne pouvez absolument rien
+ * Cas LIMITE : AUCUN PJ apte (tous Inconscients — LDB 16 l.113, « Vous ne pouvez absolument rien
  * faire de votre tour »). Le jour ne se saute pas en silence : il se JOUE au plancher, et la
  * non-viabilité du groupe est constatée par l'invariant HORS COMBAT (`checkPartyWiped`), qui présente
  * l'écran de défaite et purge le voyage.

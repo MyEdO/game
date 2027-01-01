@@ -13,6 +13,79 @@
       "n": 1,
       "sides": 100
     },
+    "modificateurs": [
+      {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "rule": {
+                "id": "site-preparation"
+              },
+              "value": true
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true
+            }
+          ]
+        },
+        "mod": {
+          "rule": "site-preparation-bonus"
+        },
+        "label": "Carte d’un chemin qui y mène"
+      },
+      {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "rule": {
+                "id": "site-preparation"
+              },
+              "value": true
+            },
+            {
+              "kind": "skill",
+              "id": "savoir",
+              "spec": "lustrie",
+              "advances": 1
+            }
+          ]
+        },
+        "mod": {
+          "rule": "site-preparation-bonus"
+        },
+        "label": "Guide qui connaît la Lustrie"
+      },
+      {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "rule": {
+                "id": "site-preparation"
+              },
+              "value": true
+            },
+            {
+              "kind": "career",
+              "id": "oracle"
+            }
+          ]
+        },
+        "mod": {
+          "rule": "site-preparation-bonus"
+        },
+        "label": "Vision d’un Oracle"
+      }
+    ],
     "entries": [
       {
         "id": "rien-ne-subsiste",

@@ -8,8 +8,9 @@ import { pluriel, t as tr } from '../../../i18n';
 import { fabriqueDuCatalogue, nomDeLOption, ouvrageFixeDe, texteDeLOption } from '../../../engine/ouvrages';
 import { AVAILABILITIES, DIFFICULTY_NAMES, libelleDeDifficulte } from '../../../engine/types';
 import type { GroupeDOptions, OuvrageFixe } from '../../../data/schemas/grammaire/ouvrage';
-import { type OutcomeBand, testsDeLActivite } from '../../../engine/activities';
+import { type OutcomeBand, testCombine, voiesDeclarees } from '../../../engine/activities';
 import {
+  epreuveDite,
   type CodexCategorySpec,
   type FicheDeSpec,
   type CodexRow,
@@ -37,10 +38,12 @@ import {
 import { battleCondSchema, battleOutcomeScaleSchema, battleOutcomeTargetSchema, outcomeOnSchema } from '../../../data/schemas/grammaire/issuesDActivite';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { opRows } from '../opRows';
+import { humanizeCondition } from '../mots/conditions';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
 import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierGenerateurs } from '../../../data/schemas/defs/regles/generateurs';
 import { file as fichierMethodesDIntrigue } from '../../../data/schemas/defs/regles/methodes-d-intrigue';
+import { valeurSansActeur } from '../../../engine/formule';
 import { avecSigne } from '../../../lib/avecSigne';
 import { availabilitySchema, drunkennessOutcomeSchema, equipeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -64,7 +67,6 @@ import {
   ouListe,
   refLabel as refLabelAuCatalogue,
   skillInstanceLabel,
-  testSkillLabel as testSkillLabelAuCatalogue,
 } from '../../../data/schemas/catalogue/libelles';
 import * as dispersion from '../../../data/schemas/defs/combat/dispersion';
 import { deDeTirageDe, rangeesDe } from '../../../data/schemas/rangees';
@@ -147,7 +149,6 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
     ].filter(Boolean).join(' · ');
     rows.push({ t: 'sub', label: head });
     if (b.note) rows.push({ t: 'text', text: b.note, porteur: { chemin: `issues[${i}].note` } });
-    if (b.payoutPct != null) rows.push({ t: 'kv', k: tr('codex.fiche.rendu'), v: `${b.payoutPct} %` });
     // Les ops de la bande se RENDENT (primitive `opRows` — chips codex-liées, phrase humanisée, et un
     // `rollTable` expansé en ses rangées), jamais un compte. Même projection que « Tables d'effets ».
     if (b.ops?.length) rows.push(...opRows(b.ops, undefined, cat));
@@ -216,6 +217,16 @@ function fichesDeSurincantation(tableId: string, cat: Catalogue): FicheDeSpec[] 
     source: src(table.source, cat),
   }));
 }
+
+type SecretsDuPretire = NonNullable<EntreeDuDataset<'pregens'>['secrets']>;
+type SecretDuPretire = SecretsDuPretire['auChoix'][number] | NonNullable<SecretsDuPretire['grand']>;
+
+/** Le secret `secret` d'un prétiré, à son `chemin` : sa prose, puis ses effets. EDOC 145 l.508 */
+const sectionDuSecret = (title: string, secret: SecretDuPretire, chemin: string, cat: Catalogue): CodexSection => ({
+  title, layout: 'list',
+  rows: [...(secret.desc ? [{ t: 'text' as const, text: secret.desc, porteur: { chemin: `${chemin}.desc` } }] : []), ...opRows([...(secret.ops ?? [])], undefined, cat)],
+  ...(secret.maison && { maison: secret.maison }),
+});
 
 export const CATEGORIES_TABLES = {
   advancementCosts: {
@@ -367,7 +378,13 @@ export const CATEGORIES_TABLES = {
   },
   tablesDeSites: {
     label: 'codex.fiche.tablesDeSites', group: 'tables',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('tablesDeSites', cat).map((t) => ficheDeTableDeRefs(t, t, 'rangeesDeSite', cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('tablesDeSites', cat).map((t) => {
+      const fiche = ficheDeTableDeRefs(t, t, 'rangeesDeSite', cat);
+      return { ...fiche, sections: () => sections(...fiche.sections(), t.modificateurs && {
+        title: tr('codex.fiche.modificateurs'), layout: 'list',
+        rows: t.modificateurs.map((m) => ({ t: 'kv', k: m.label, v: `${avecSigne(valeurSansActeur(m.mod, cat))} (${humanizeCondition(m.when, ETATS_DU_CODEX, false, cat)})` }) as CodexRow),
+      }) };
+    }),
   },
   rangeesDeSite: {
     ordre: 'livre', label: 'codex.fiche.rangeesDeSite', group: 'tables',
@@ -445,6 +462,10 @@ export const CATEGORIES_TABLES = {
       return depuisEnveloppe(p, {
         sub: join(libelleDe('species', p.species.id, cat), careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
         meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', p.motivation, undefined, cat))),
+        sections: () => sections(
+          p.secrets?.grand ? sectionDuSecret(tr('codex.fiche.grandSecret', { secret: p.secrets.grand.label }), p.secrets.grand, 'secrets.grand', cat) : null,
+          ...(p.secrets?.auChoix ?? []).map((x, i) => sectionDuSecret(tr('codex.fiche.secretAuChoix', { secret: x.label }), x, `secrets.auChoix[${i}]`, cat)),
+        ),
       }, cat);
     }),
   },
@@ -469,14 +490,13 @@ export const CATEGORIES_TABLES = {
   activities: {
     label: 'codex.fiche.activites', genre: 'codex.genre.activites', group: 'tables',
     // LDB 23, EDOC 048-054, MDG 15, ADE II 08
-    build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => depuisEnveloppe(a, {
+    build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => [a, testCombine(a)] as const).map(([a, combine]) => depuisEnveloppe(a, {
       sub: a.contexts.map((c) => valeurFR(fichierActivites, 'contexts', c)).join(', '),
       meta: facts(
-        fact(tr('codex.fiche.testsAuChoix'), a.tests?.length
-          ? a.tests.map((o) => [testSkillLabelAuCatalogue(o, cat), o.difficulty && libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat))].filter(Boolean).join(' ')).join(' / ')
-          : null),
+        fact(tr('codex.fiche.testsAuChoix'), voiesDeclarees(a).map((v) => epreuveDite(v.test, v.difficulty, cat)).join(' / ') || null),
+        fact(tr('codex.fiche.testCombine'), combine ? epreuveDite(combine.test, combine.difficulty, cat) : null),
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
-        fact(tr('codex.fiche.activitesRequises'), a.endeavours && a.endeavours > 1 ? String(a.endeavours) : null),
+        fact(tr('codex.fiche.activitesRequises'), typeof a.temps?.activites === 'number' && a.temps.activites > 1 ? String(a.temps.activites) : null),
         fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
         fact(tr('codex.fiche.testSiEtat'), a.testSiEtat ? refLabelAuCatalogue('etats', a.testSiEtat, undefined, cat) : null),
         fact(tr('codex.fiche.recuperationAuCamp'), a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),
@@ -486,7 +506,7 @@ export const CATEGORIES_TABLES = {
         ]),
       ),
       sections: () => sections(
-        chips(tr('codex.fiche.testsAuChoixListe'), testsDeLActivite(a).flatMap((t) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
+        chips(tr('codex.fiche.testsAuChoixListe'), [...voiesDeclarees(a), ...(combine ? [combine] : [])].flatMap(({ test: t }) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
         chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
         passiveSection(a.reussite, tr('codex.fiche.effetDeReussite'), cat),
         spellFlowSection(a.flow, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),

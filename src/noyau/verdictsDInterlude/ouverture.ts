@@ -1,3 +1,5 @@
+import { joue, testAComposer } from '../../engine/effetsDActivite';
+import { EFFETS_D_INTERLUDE } from '../../data/schemas/defs-scenes/effetsDInterlude';
 import { detentionDe } from '../compagnies';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
 import { offertASonEdition as offertSousLeCatalogue } from '../../data/schemas/catalogue/catalogue';
@@ -11,8 +13,8 @@ import { reparationParUnHeros } from '../../engine/repair';
 import type { ContexteDeTest, Combatant } from '../../engine/types';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { fromBrass } from '../../engine/money';
-import { RESOLVER_OWNER, activityById } from '../../engine/activities';
-import type { ActivityDef, ResolverOf } from '../../engine/activities';
+import { activityById } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/activities';
 import { ciblesDeDressage } from '../dressage';
 import { conditionCtxDe, payeursDeLAmende, refusDuMontant } from '../bourseFlow';
 import { nomDe } from '../../engine/nom';
@@ -45,26 +47,12 @@ export function refusDeDressage(s: EtatDInterlude, h: Combatant, def: ActivityDe
   return animal.disciplines.some((d) => d.id === opts.disciplineId) ? null : { motif: 'choixAFaire', choix: 'discipline' };
 }
 
-/** Comment s'ouvre une Activité d'interlude : par le catalogue sur la meilleure de ses compétences déclarées (`voie`), par
- *  le catalogue sur une valeur que le résolveur dérive (`derivee`), par le catalogue sans Test (`sansTest` : une Activité
- *  sans Test ni résolveur), ou jamais par le catalogue (`horsCatalogue` : une issue de bande, ou un verbe qui la joue). */
-type OuvertureDActivite = 'voie' | 'derivee' | 'sansTest' | 'horsCatalogue';
-const OUVERTURE: Record<ResolverOf<'interlude'>, Exclude<OuvertureDActivite, 'sansTest'>> = {
-  income: 'derivee', learnTalent: 'derivee', identify: 'derivee', entrainement: 'derivee',
-  mecenat: 'voie', ritualFocus: 'derivee', masterWeapon: 'derivee', identifyByResearch: 'voie', memorizeDiscount: 'voie',
-  combatTraining: 'voie', punchausen: 'voie', knowledgeResearch: 'derivee', reputation: 'derivee',
-  dissensionScout: 'voie', dissensionEmeute: 'voie', invention: 'voie', dressageAnimal: 'derivee',
-  reparationDArmure: 'derivee',
-  passageDeNiveau: 'horsCatalogue', changementDeCarriere: 'horsCatalogue', commande: 'horsCatalogue', rachatDeFaveur: 'horsCatalogue',
-  evasion: 'voie', amende: 'derivee',
-};
+/** Les Effets que joue un verbe propre, sur sa propre composition : la commande, la Faveur acquittée, la Carrière, le Mécénat
+ *  retiré. LDB 23 l.137-149, l.176-182 ; CRB 048 l.45, l.72 ; ACE 93 l.49 */
+const EFFETS_D_UN_VERBE = ['passerCommande', 'acquitterLaFaveur', 'changerDeCarriere', 'rendreLeMecenat'] as const;
 
-/** L'ouverture de `def` : sans résolveur, sa meilleure compétence, ou sans Test s'il n'en déclare pas ; un résolveur hors
- *  interlude ne s'y ouvre pas. */
-export function ouvertureDe(def: ActivityDef): OuvertureDActivite {
-  if (!def.resolver) return def.tests?.length || def.freeSkill ? 'voie' : 'sansTest';
-  return RESOLVER_OWNER[def.resolver] === 'interlude' ? OUVERTURE[def.resolver as ResolverOf<'interlude'>] : 'horsCatalogue';
-}
+/** L'Activité `def` se joue-t-elle par un verbe propre, hors du choix `pratiquer` ? */
+export const seJoueParUnVerbe = (def: ActivityDef): boolean => EFFETS_D_UN_VERBE.some((genre) => joue(genre)(def));
 
 /** Refus de payer l'amende du détenu `h` : il n'en doit aucune, ou les bourses de ses payeurs (`payeursDeLAmende`) ne la
  *  couvrent pas. DSLF 090 l.9, l.29 */
@@ -79,7 +67,8 @@ const porteUnTest = (flow: FlowDeScene): boolean => !walkFlow(flow, (n) => (n.ki
 const demandeUnChoix = (def: ActivityDef & { flow: FlowDeScene }, cat: Catalogue): boolean =>
   objetASpecialiser(def.flow, cat) !== undefined || objetAComposer(def) !== undefined || commandeDOuvrage(def) !== undefined || sortesABatir(def).length > 0
   || viseUnEtablissement(def) || possessionAuChoix(def) !== undefined || bornesDeLaMise(def) !== undefined || rembourseLaDette(def)
-  || developpementDuPreneur(def) !== undefined || retireUnTraitAuChoix(def);
+  || developpementDuPreneur(def) !== undefined || retireUnTraitAuChoix(def)
+  || testAComposer(def) !== undefined || EFFETS_D_INTERLUDE.some((e) => joue(e.shape.type.value)(def));
 
 /** Le Test que jette l'exécutant à qui se confie le Flow `flow` : le sien, ou celui dont un `si` dispense qui l'a déjà gagné
  *  (un expert connu, un Contact du preneur) ; `undefined` sans Test de tête. MyEdO/game#7489 */

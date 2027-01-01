@@ -32,6 +32,7 @@ import type { AttaqueEnCours } from '../pendings/attaque';
 import { attaqueEnCours, reglerLAttaque } from './attaqueEnCours';
 import { lieuxVisables } from '../fenetreDAttaque';
 import { refuserGeste, refuserGesteDuSiege } from '../refusVisible';
+import { declarerLeTirRapide, viserAuRang } from './tirsPreventifs';
 import { attackWeaponOf, manoeuvreOfferte, paireDeLaDoubleFrappe } from './arme';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { atoutsAChoisir } from '../../engine/atoutsOptionnels';
@@ -77,11 +78,12 @@ import {
 import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
+import { etapeDeGarde, gardesDe } from '../gardesDuTest';
 import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';
 import { optionsPrises } from '../../engine/optionsDuLancement';
 import { abandonSequence, pasVersLAbandon } from '../sequenceCore';
 import { terminerLaCascade, validerLEtape } from './clotureDeLaCascade';
-import { passerDevant, poserLaCourante, poserLaVoie, poserLesParticipants, setCascadeAmount, setCascadeChoice } from '../cascade';
+import { passerDevant, pushStep, poserLaCourante, poserLaVoie, poserLesParticipants, setCascadeAmount, setCascadeChoice } from '../cascade';
 import { chansonsDuChanteur, etapeDeLaChanson } from '../shipCrew';
 import { poserLaChanson } from './chansonDeMarin';
 import { reglerLaDistance, reglerLeVirage } from './manoeuvreDuNavire';
@@ -94,6 +96,7 @@ import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
 import { castAfterCrit } from '../../engine/magic';
 import { contreSortAttendu, pousserLeContreSort } from './contreSort';
+import { adversaireDuSortAcquis, eprouverLeSortAcquis } from './sortDetourne';
 import { ancreDuLanceur, deDuSortDu, pousserLEpreuve, pousserLeDeDuSort } from './lancer';
 import { zoneNonPosee } from '../targetingHolder';
 import { aiDriven } from '../netOwnership';
@@ -101,6 +104,7 @@ import { ancreDeLaZdE } from '../../engine/spellRange';
 import { faitsDuSort, franchirLaPorte } from '../infraction';
 import { castCommitZone, renoncerAuLancement, resoudreLeSortDeZone } from './lancement';
 import { jouerLeLancer } from '../contactDuSort';
+import { jouerLeSortDeLOccupant } from './occupant';
 import type { CloturesDuJet } from '../rollFlowSpecs';
 
 /** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 32 l.5 */
@@ -140,7 +144,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, tranchee.cause.assaillantId);
       } else if (hero && (tranchee === p ? issue === 'accepter' : hero.exitReason !== 'destin' && !(issue === 'survivre' && hero.id === p.heroId))) {
         mourant ??= tranchee;
-        defaite ||= !!hero.mortEnSuspens?.defaite;
+        defaite ||= !!hero.mortEnSuspens?.defaite || !get().pendingCascade; // sous une cascade, sa clôture la constate
         const mort: Applique = [];
         constaterDeces(hero, tranchee.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(tranchee.cause), mort, get().catalogue);
         journaliser(get, set, mort, 'mort', { actorId: hero.id });
@@ -231,8 +235,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         else depenserLaChance(hero, get, set, (depense) => { promouvoir(); depense(); });
         bus.emit(EVT.SCENE_DIRTY);
       },
-      // LDB 11 l.97-103 : le tir part au clic du combattant visé (`declencherLeTirPreventif`).
-      viser: (heroId) => set({ preemptAiming: heroId }),
+      // LDB 11 l.97-103 : à la pause, le tireur se déclare ou se rétracte ; son rang venu, il renonce (`null`).
+      viser: (heroId) => (heroId === null ? viserAuRang(get, set, null) : declarerLeTirRapide(get, set, heroId)),
     },
   };
 }
@@ -426,8 +430,7 @@ function reglagesDeLIncantation(get: Get, set: Set) {
     jetsDeTable: (n) => {
       const pc = incantationEnCours(get());
       if (!pc || !pc.result?.cast) return;
-      const max = pc.overcast?.duration ?? 0;
-      reglerLIncantation(set, { chosenTableRolls: Math.max(0, Math.min(n, max)) });
+      reglerLIncantation(set, surincantationRejugee(get(), { ...pc, chosenTableRolls: Math.max(0, n) }));
     },
     surincantationPortee: surincantation('range'),
     surincantationZone: surincantation('zone'),
@@ -567,8 +570,8 @@ export function validationsDuCombat(get: Get, set: Set) {
 }
 
 /** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
- *  `passerDevant`) : le Contre-sort (LDB 46 l.159), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
- *  aboutit (VDM 33 l.72 ; HEPG 42 l.163). La zone à poser attend ensuite la carte, et le Sort part. */
+ *  `passerDevant`) : les gardes de son Test (VDM 75 l.211), le Contre-sort (LDB 46 l.159), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
+ *  aboutit (VDM 33 l.74 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 96 l.101). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
   const { catalogue: cat } = get();
@@ -576,16 +579,22 @@ function cloreLIncantation(get: Get, set: Set): void {
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
   const joue = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort');
   const aboutit = castAfterCrit(lance, pc.critChoice);
+  const enCours = () => garanti(etapeDIncantationCourante(get()), pc.spellId, 'étape de l’incantation');
+  const gardes = gardesDe(get, enCours());
   const candidats = contreSortAttendu(get(), pc);
   const option = aboutit ? epreuveDue(pc, lanceur, cat) : undefined;
-  const du = candidats.length ? () => pousserLeContreSort(get, set, candidats)
-    : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
-      : aboutit && deDuSortDu(joue, lanceur, cat) ? () => pousserLeDeDuSort(set, lanceur, joue, cat) : null;
+  const adversaire = aboutit ? adversaireDuSortAcquis(get(), pc, lanceur, joue) : undefined;
+  const du = gardes.length ? () => pushStep(set, etapeDeGarde(get, { etape: enCours(), gardes }), 'combat')
+    : candidats.length ? () => pousserLeContreSort(get, set, candidats)
+      : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
+        : aboutit && !pc.occupant && deDuSortDu(joue, lanceur, cat, pc.garanti) ? () => pousserLeDeDuSort(set, lanceur, joue, cat, undefined, pc.garanti)
+          : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
   if (du) {
     reglerLIncantation(set, { counterspellRouted: true });
     if (!passerDevant(get, set, du)) cloreLIncantation(get, set);
     return;
   }
+  if (pc.occupant) return finirLIncantation(get, set, () => jouerLeSortDeLOccupant(get, set, pc));
   // La zone non posée attend son centre, celui de la carte ou de l'IA : sans lui, le Sort se résout sans cible. LDB 47 l.28
   if (zoneNonPosee(pc)) {
     const ia = aiDriven(get(), lanceur);

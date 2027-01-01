@@ -587,7 +587,7 @@
     "traits": [
       {
         "id": "animosite",
-        "arg": "deux au choix"
+        "arg": "un au choix"
       },
       {
         "id": "arme",
@@ -1086,6 +1086,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "hors-la-loi",
       "armurePortee": true
     },
@@ -1169,6 +1170,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -1357,6 +1359,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -6199,6 +6202,7 @@
     },
     "appearance": {
       "species": "troll",
+      "sex": "M",
       "tenue": "nu"
     },
     "grantGroups": [
@@ -7892,7 +7896,8 @@
     },
     "grantGroups": [
       "mort-vivant",
-      "morts-vivants-etheres"
+      "morts-vivants-etheres",
+      "esprit-mineur"
     ],
     "milieux": [
       "cimetiere",
@@ -11350,6 +11355,7 @@
     "spells": [],
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "spadassin",
       "armurePortee": true
     },
@@ -11601,10 +11607,6 @@
       "B": 17
     },
     "traits": [
-      {
-        "id": "animosite",
-        "arg": "khorne"
-      },
       {
         "id": "arme",
         "value": 9,
@@ -12283,10 +12285,6 @@
     },
     "traits": [
       {
-        "id": "animosite",
-        "arg": "khorne"
-      },
-      {
         "id": "arme",
         "value": 16,
         "natural": true,
@@ -12374,10 +12372,6 @@
       "B": 108
     },
     "traits": [
-      {
-        "id": "animosite",
-        "arg": "tzeentch"
-      },
       {
         "id": "arme",
         "value": 15,
@@ -17738,6 +17732,10 @@
     },
     "appearance": {
       "species": "rat-ogre"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -23724,12 +23722,6 @@
       "book": "middenheim",
       "page": 115
     },
-    "alsoIn": [
-      {
-        "book": "vents-de-la-magie",
-        "page": 176
-      }
-    ],
     "appearance": {
       "species": "predateur-sanglant"
     },
@@ -24332,6 +24324,7 @@
     },
     "appearance": {
       "species": "ogre",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "atours-d-isrogdal"
@@ -24875,6 +24868,7 @@
     },
     "appearance": {
       "species": "ogre",
+      "sex": "M",
       "habit": {
         "id": "habit-d-artur"
       }
@@ -25329,6 +25323,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "armure-de-gnawretch"
@@ -25472,6 +25467,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "habit": {
         "id": "habit-de-kanker-flett"
       }
@@ -25480,7 +25476,7 @@
       "skaven",
       "nurgle"
     ],
-    "maison": "Quatre composants pour les « composants pour des sorts » (Middenheim 31 l.141) : un par Sort d'Arcane ou de Domaine connu. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
+    "maison": "Quatre composants pour les « composants pour des sorts » (MCLB 31 l.140) : un par Sort d'Arcane ou de Domaine connu. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
   },
   {
     "id": "maitre-moulder-skree",
@@ -25629,6 +25625,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "habit": {
         "id": "habit-de-skree"
       },
@@ -25784,6 +25781,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -25942,6 +25940,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -26175,6 +26174,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "chevalier",
       "armurePortee": true
     },
@@ -26321,6 +26321,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "medecin"
     },
     "followsCharacterRules": true,
@@ -26478,6 +26479,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "bailli"
     },
     "followsCharacterRules": true,
@@ -26571,6 +26573,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "marchand"
     },
     "followsCharacterRules": true,
@@ -26696,6 +26699,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "apothicaire"
     },
     "followsCharacterRules": true,
@@ -26830,6 +26834,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "charlatan"
     },
     "followsCharacterRules": true,
@@ -26977,6 +26982,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "intendant"
     },
     "followsCharacterRules": true,
@@ -27076,6 +27082,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "artisan"
     },
     "followsCharacterRules": true,
@@ -27226,6 +27233,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -27346,6 +27354,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "sorcier-dissident"
     },
     "followsCharacterRules": true,
@@ -27464,6 +27473,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "pretre"
     },
     "followsCharacterRules": true,
@@ -27702,6 +27712,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "sorcier"
     },
     "followsCharacterRules": true,
@@ -27984,6 +27995,7 @@
     },
     "appearance": {
       "species": "halfling",
+      "sex": "M",
       "habit": {
         "id": "manteau-aux-clefs"
       },
@@ -28144,6 +28156,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "habit": {
         "id": "robe-d-alfric"
       },
@@ -28546,6 +28559,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "ranconneur",
       "armurePortee": true
     },
@@ -28663,6 +28677,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "agitateur"
     },
     "followsCharacterRules": true,
@@ -28829,6 +28844,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "conseiller"
     },
     "followsCharacterRules": true,
@@ -28964,6 +28980,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
@@ -29086,6 +29103,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "flagellant"
     },
     "followsCharacterRules": true,
@@ -29258,6 +29276,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "pretre"
     },
     "followsCharacterRules": true,
@@ -29902,6 +29921,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "armurePortee": true
     },
     "followsCharacterRules": true,
@@ -30105,6 +30125,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "artisan"
     },
     "followsCharacterRules": true,
@@ -30240,6 +30261,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "agitateur"
     },
     "followsCharacterRules": true,
@@ -30564,6 +30586,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "receleur"
     },
     "followsCharacterRules": true,
@@ -30714,6 +30737,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "saltimbanque"
     },
     "followsCharacterRules": true,
@@ -30870,6 +30894,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "colporteur"
     },
     "followsCharacterRules": true,
@@ -31021,6 +31046,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "F",
       "tenue": "marin"
     },
     "followsCharacterRules": true,
@@ -32809,9 +32835,7 @@
       }
     ],
     "appearance": {
-      "species": "humain",
-      "sex": "M",
-      "tenue": "nu"
+      "species": "triton"
     },
     "grantGroups": [
       "magie"
@@ -33143,6 +33167,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "marin",
       "armurePortee": true
     },
@@ -33487,6 +33512,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "habit": {
         "id": "habit-de-long-drong"
       }
@@ -33832,6 +33858,7 @@
     ],
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "habit-de-champion-norse"
@@ -34210,6 +34237,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "armurePortee": true,
       "habit": {
         "id": "armure-de-vrisk"
@@ -34455,6 +34483,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "marin",
       "armurePortee": true
     },
@@ -37417,6 +37446,12 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "descendre-en-cendres"
+      },
+      {
+        "id": "don-du-feu"
       }
     ],
     "optionals": [],
@@ -37430,7 +37465,8 @@
     "talents": [],
     "trappings": [],
     "spells": [
-      "armure-aethyrique"
+      "armure-aethyrique",
+      "blizzard-ardent-d-ygethmor"
     ],
     "descRef": {
       "book": "vents-de-la-magie",
@@ -37535,6 +37571,18 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "devoreur-de-vie"
+      },
+      {
+        "id": "brouillard-d-amethyste"
+      },
+      {
+        "id": "sablier-de-shyish"
+      },
+      {
+        "id": "silencieux"
       }
     ],
     "optionals": [],
@@ -37579,6 +37627,109 @@
       }
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
+  },
+  {
+    "id": "elementaire-incarne-de-la-bete",
+    "type": "creatures",
+    "label": "Élémentaire incarné de la Bête",
+    "titre": "Élémentaire incarné",
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 56,
+      "capacite-de-tir": null,
+      "force": 75,
+      "endurance": 62,
+      "initiative": 45,
+      "agilite": 49,
+      "dexterite": 15,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 104
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "cornes",
+        "value": 10
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "immunite",
+        "arg": "ghur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "terreur",
+        "value": 3
+      },
+      {
+        "id": "hurlement-de-la-bete-indomptable"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-bete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "57de985911734322"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 176
+    },
+    "appearance": {
+      "species": "predateur-sanglant"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 173,
+        "note": "VDM 80 l.5"
+      }
+    },
+    "sansRecolte": "Corps d’essence de Ghur, qui se défait avec l’élémentaire."
   },
   {
     "id": "fabrique-par-magie",
@@ -37719,6 +37870,116 @@
       "maison": "Créature fabriquée par un rituel de son lanceur de sorts : jamais rencontrée au hasard."
     },
     "sansRecolte": "Objet animé par la magie, sans chair ni organe."
+  },
+  {
+    "id": "elementaire-mineur",
+    "type": "creatures",
+    "label": "Élémentaire mineur",
+    "titre": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": null,
+      "force": 25,
+      "endurance": 25,
+      "initiative": 10,
+      "agilite": 30,
+      "dexterite": 10,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 6
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "brutal"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "coriace"
+      },
+      {
+        "id": "cornes",
+        "value": {
+          "sum": [
+            {
+              "bonusOf": "force"
+            },
+            3
+          ]
+        }
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "grand"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "se-cabrer"
+      },
+      {
+        "id": "vol",
+        "value": 20
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 28,
+      "note": "VDM 12 l.86-103"
+    },
+    "appearance": {
+      "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire invoqué par un rituel : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Un esprit de magie : il ne laisse rien.",
+    "grantGroups": [
+      "esprit-mineur"
+    ],
+    "maison": "Profil du Fabriqué ramené à la Taille Petite (LDB 85 l.340) ; cette Taille imposée ne change pas le NI. Valeurs maison révisables. #6925"
   },
   {
     "id": "familier-de-combat",
@@ -76289,7 +76550,8 @@
       "note": "LRC 077 l.48-58 ; LRC 008 l.5"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "sex": "M"
     },
     "grantGroups": [
       "skaven"
@@ -97011,6 +97273,10 @@
     "appearance": {
       "species": "horreur-de-la-couvee"
     },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+    },
     "grantGroups": [
       "skaven",
       "monstres"
@@ -97117,6 +97383,10 @@
     },
     "appearance": {
       "species": "abomination-de-malefosse"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -97474,6 +97744,10 @@
     },
     "appearance": {
       "species": "demon-de-choc"
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
     },
     "grantGroups": [
       "skaven",
@@ -98637,7 +98911,10 @@
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
-    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
+    "sansRecolte": "Corps de matière élémentaire, sans chair ni organe.",
+    "grantGroups": [
+      "esprit-mineur"
+    ]
   },
   {
     "id": "scarabees-geants",
@@ -101840,7 +102117,8 @@
       "species": "demon"
     },
     "grantGroups": [
-      "demon"
+      "demon",
+      "esprit-mineur"
     ],
     "provenanceDesMilieux": {
       "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.23) : jamais rencontré au hasard."
@@ -112067,6 +112345,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "chevalier"
     },
     "followsCharacterRules": true,
@@ -112236,6 +112515,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "robe-de-pretre-de-morr"
       }
@@ -112620,6 +112900,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "habit": {
         "id": "habit-de-bouffon"
       }
@@ -112800,6 +113081,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "cavalier"
     },
     "followsCharacterRules": true,
@@ -114240,6 +114522,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "receleur"
     },
     "followsCharacterRules": true,
@@ -114505,6 +114788,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "peaux-de-pretre-de-taal"
       }
@@ -115073,6 +115357,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "chasseur-de-primes"
     },
     "followsCharacterRules": true,
@@ -115304,6 +115589,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "peaux-de-vitki"
       }
@@ -115574,6 +115860,7 @@
     },
     "appearance": {
       "species": "skaven",
+      "sex": "M",
       "habit": {
         "id": "robe-de-lord-skrolk"
       }
@@ -116040,7 +116327,8 @@
       ]
     },
     "appearance": {
-      "species": "skink"
+      "species": "skink",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116219,7 +116507,8 @@
       ]
     },
     "appearance": {
-      "species": "homme-lezard"
+      "species": "homme-lezard",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117268,6 +117557,7 @@
     },
     "appearance": {
       "species": "goule",
+      "sex": "M",
       "habit": {
         "id": "robe-de-black-jens"
       }
@@ -117650,7 +117940,8 @@
       ]
     },
     "appearance": {
-      "species": "vampire"
+      "species": "vampire",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117965,6 +118256,7 @@
     },
     "appearance": {
       "species": "haut-elfe",
+      "sex": "M",
       "tenue": "maitre-des-epees"
     },
     "followsCharacterRules": true,
@@ -118229,6 +118521,7 @@
     },
     "appearance": {
       "species": "haut-elfe",
+      "sex": "M",
       "couleurs": {
         "cheveux": {
           "id": "cheveux-noirs"
@@ -118454,7 +118747,8 @@
       ]
     },
     "appearance": {
-      "species": "skink"
+      "species": "skink",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -119280,6 +119574,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
@@ -119443,6 +119738,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
@@ -124354,6 +124650,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
@@ -127588,6 +127885,10 @@
     "appearance": {
       "species": "engloutisseur"
     },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre difforme et redouté, comme la Vouivre (ZI 46 l.120)."
+    },
     "grantGroups": [
       "ogre",
       "monstres"
@@ -127851,6 +128152,11 @@
         "note": "LSS 55 l.5"
       }
     },
+    "proies": [
+      "nain",
+      "humain",
+      "skaven"
+    ],
     "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   },
@@ -128061,6 +128367,7 @@
     },
     "appearance": {
       "species": "nain",
+      "sex": "M",
       "tenue": "brise-fer"
     },
     "followsCharacterRules": true,
@@ -129700,6 +130007,7 @@
     },
     "appearance": {
       "species": "gor",
+      "sex": "M",
       "habit": {
         "id": "habit-de-skrakk"
       },
@@ -129868,6 +130176,7 @@
     },
     "appearance": {
       "species": "gor",
+      "sex": "M",
       "habit": {
         "id": "armure-d-ungrakk"
       }
@@ -130021,6 +130330,7 @@
     },
     "appearance": {
       "species": "gor",
+      "sex": "M",
       "habit": {
         "id": "habit-de-chamane-bray"
       }
@@ -130150,6 +130460,7 @@
     },
     "appearance": {
       "species": "ungor",
+      "sex": "M",
       "habit": {
         "id": "habit-de-guzgog"
       }
@@ -132182,6 +132493,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -132354,6 +132666,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "tenue": "garde",
       "armurePortee": true
     },
@@ -133603,6 +133916,7 @@
     },
     "appearance": {
       "species": "humain",
+      "sex": "M",
       "habit": {
         "id": "robe-de-necromancien"
       }
@@ -134991,7 +135305,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 57 l.197"
+      "note": "VDM 57 l.199"
     },
     "maison": "Capacité de Combat et Morsure du livre ; le reste du profil est celui du chien (`chien`). Valeurs maison révisables (#6255).",
     "appearance": {
@@ -135003,7 +135317,7 @@
     "provenanceDesMilieux": {
       "maison": "Chien né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "Une ombre, sans chair ni os (VDM 57 l.197)."
+    "sansRecolte": "Une ombre, sans chair ni os (VDM 57 l.199)."
   },
   {
     "id": "elementaire-de-l-atre",
@@ -135494,7 +135808,8 @@
       "note": "MSRC 37 l.27"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -135606,7 +135921,8 @@
       "note": "MSRC 37 l.49"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -135730,7 +136046,8 @@
       "note": "MSRC 37 l.77"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -135842,7 +136159,8 @@
       "note": "MSRC 37 l.105"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -135971,7 +136289,8 @@
       "note": "MSRC 37 l.127"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136089,7 +136408,8 @@
       "note": "MSRC 37 l.165"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136199,7 +136519,8 @@
       "note": "MSRC 37 l.187"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136353,7 +136674,8 @@
       "note": "MSRC 37 l.217"
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "sex": "M"
     },
     "grantGroups": [
       "nain"
@@ -136472,7 +136794,8 @@
       "note": "MSRC 37 l.255"
     },
     "appearance": {
-      "species": "halfling"
+      "species": "halfling",
+      "sex": "F"
     },
     "grantGroups": [
       "halfling"
@@ -136586,7 +136909,8 @@
       "note": "MSRC 37 l.281"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -136699,7 +137023,8 @@
       "note": "MSRC 37 l.309"
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "sex": "F"
     },
     "grantGroups": [
       "nain"
@@ -136879,7 +137204,8 @@
       "note": "MSRC 17 l.11"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -137151,7 +137477,8 @@
       "note": "MSRC 17 l.53"
     },
     "appearance": {
-      "species": "vampire"
+      "species": "vampire",
+      "sex": "M"
     },
     "grantGroups": [
       "mort-vivant"
@@ -137329,7 +137656,8 @@
       "page": 46
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -137472,7 +137800,8 @@
       "page": 53
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "M"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -137927,7 +138256,8 @@
       "note": "LRC 093 l.77"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "sex": "M"
     },
     "grantGroups": [
       "skaven"

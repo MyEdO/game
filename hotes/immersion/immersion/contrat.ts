@@ -54,7 +54,7 @@ export interface Servis {
 export interface Reglages {
   /** Inspection d'un clip dans la planche du bestiaire. La phase est une fraction de sa durée. */
   instantDuBestiaire?: { role: string; phase: number };
-  courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
+  courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
 /** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
  *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */

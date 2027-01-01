@@ -25,7 +25,7 @@ import { campOf } from '../../engine/relations';
 import { log } from './journal';
 import { EVENEMENT_DE_PORT } from './tirages';
 
-// ── Événements de PORT (ch.15 l.127-129 + l.239-263) ─────────────────────────────────────────────
+// ── Événements de PORT (MDG 79 l.48-50, l.162-183) ─────────────────────────────────────────────
 
 /** Permission de faire RELÂCHE À TERRE en attente de CHOIX joueur (MDG 79 l.164), posée à l'accostage
  *  AVANT le tirage de l'événement de port — `trancherLaRelache` tranche puis enchaîne l'accostage

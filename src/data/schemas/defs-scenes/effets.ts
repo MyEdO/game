@@ -15,6 +15,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { changerDeBlocSchema } from './alliance';
+import { EFFETS_D_INTERLUDE, type EffetDInterlude } from './effetsDInterlude';
 import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
@@ -73,10 +74,11 @@ import {
   specDe,
 } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
+import { specPoseeEnJeu } from '../catalogue/marqueurs';
 import { fautesDesDesImposes } from '../catalogue/effectTables';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import { graviteSchema } from '../grammaire/justice';
-import { LIEUX_DU_PROJET } from '../grammaire/route';
+import { LIEUX_DU_PROJET, sujetDeCarteSchema } from '../grammaire/route';
 import {
   acteurDeSceneSchema,
   customStatblockSchema,
@@ -180,9 +182,10 @@ export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setF
  *  (`narratif.objets`) ou du catalogue ; `custom` = objet HORS-base (nom libre — trinket/quête) sans
  *  stats. L'objet arrive NON équipé. Champs MAGIQUES optionnels (butin/quête) : `qualities` AJOUTÉES
  *  (Atout/Défaut), `identified: false` : l'objet arrive non identifié (ADE II 21 l.43-52), `teinte` = recoloration. */
-export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strictObject({
+export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(affinerAvecCatalogues(z.strictObject({
   type: z.literal('giveTrapping'),
   objet: objetDonneSpecialisableSchema.optional(),
+  sujet: sujetDeCarteSchema.optional(),
   /** Unités du lot donné (`ItemInstance.qty`). */
   count: z.number().int().positive().optional(),
   custom: z.string().optional(),
@@ -206,7 +209,12 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   price: moneyPartialSchema.optional(),
   /** ZI 46 l.123-129 */
   recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
-})), { type: { label: "type"  }, objet: { label: "objet" }, count: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, qualitesSues: { label: "qualités sues", hint: "Celles que le groupe connaît d’un objet non identifié", texte: { regime: "technique"} }, appearance: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
+}), (lire) => {
+  const cat = lire.catalogueLu('trapping');
+  return ({ objet, sujet }, ctx) => {
+    if (sujet && !(objet && specPoseeEnJeu('trapping', objet.id, cat()))) ctx.addIssue({ code: 'custom', path: ['sujet'], message: 'Seul un objet qui décrit un lieu de la carte du monde a un sujet.' });
+  };
+})), { type: { label: "type"  }, objet: { label: "objet" }, sujet: { label: "sujet de la carte", hint: "Ce que décrit une carte ou un journal : une région ou une route de la carte du monde" }, count: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, qualitesSues: { label: "qualités sues", hint: "Celles que le groupe connaît d’un objet non identifié", texte: { regime: "technique"} }, appearance: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
 
 /** La chance, en pour cent, que décide un d100 d'un don (`givePossession`). ADE3 69 l.7-11 */
 const chanceDuDonSchema = z.number().int().min(1).max(99);
@@ -645,7 +653,7 @@ export const engagerAGagesSchema = nommerChamps(z.strictObject({
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
-/** Franchit la garde ou les poursuivants d'un site que tient l'Activité `activite`, vaincus. Lustria 84 l.44-51, 85 l.27-51 ;
+/** Franchit la garde ou les poursuivants d'un site que tient l'Activité `activite`, vaincus. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
  *  MyEdO/game#7442 */
 export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.literal('franchirLaGarde'), activite: ref('activity') }), { type: { label: "type" }, activite: { label: "défense ou poursuite" } });
 
@@ -958,6 +966,7 @@ export type Effect =
   | z.infer<typeof openWorldMapSchema>
   | z.infer<typeof setVesselSchema>
   | z.infer<typeof adjustVesselSchema>
+  | EffetDInterlude
   | z.infer<typeof endDialogueSchema>;
 
 /** `Effect` — l'union des variantes. ANNOTÉE par le type manuscrit : la récursion mutuelle avec
@@ -1044,6 +1053,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openWorldMapSchema,
     setVesselSchema,
     adjustVesselSchema,
+    ...EFFETS_D_INTERLUDE,
     endDialogueSchema,
   ]),
 );

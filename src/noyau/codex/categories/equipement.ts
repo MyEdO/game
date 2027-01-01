@@ -100,7 +100,7 @@ const rangeesDeSupports = (supports: NonNullable<EntreeDuDataset<'artefacts'>['r
 ];
 
 /** Ce que marque la forme de rune `a` : ses supports, ses voisins à leur malus, les pièces où son bienfait s'étend.
- *  DPG 33 l.29-33, 34 l.119 */
+ *  DPG 33 l.29-33, DPG 34 l.119 */
 const supportsDeLaForme = (a: EntreeDuDataset<'artefacts'> | undefined, cat: Catalogue): (CodexSection | null)[] => {
   if (!a?.runique) return [];
   const voisins = chips(tr('codex.fiche.supportsVoisins', { forme: a.label, malus: a.runique.malusDesVoisins ?? 0 }), rangeesDeSupports(a.runique.voisins, cat));

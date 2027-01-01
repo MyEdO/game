@@ -3,46 +3,86 @@ import { deplierLzma } from './lzma.js';
 
 /** Chaque sac, `[nom, octets]`. */
 const SACS = /* SACS */ [];
+/** Le nombre des premiers sacs, ceux que l'ouverture lit, pris d'avance. */
+const OUVERTURE = /* OUVERTURE */ 0;
 /** Par chemin de fichier, `[rang du sac, début, octets, taille]` : celle du fichier que LZMA a comprimé, ou 0 s'il est tel quel. */
 const ENTREES = /* ENTREES */ {};
 /** Par chemin d'image, l'adresse où l'Artifact la sert, si elle y est déposée. */
 const IMAGES = /* IMAGES */ {};
-/** Les sacs entiers gardés en mémoire, quand le serveur refuse les lectures partielles. */
-const SACS_GARDES = 4;
+/** Ce que lit une demande, en octets : une ouverture en fait quelques dizaines, au lieu d'une par fichier. */
+const BLOC_O = 2e6;
+/** Ce qui se garde des sacs lus, en octets, et combien de temps (ms) après la dernière lecture. */
+const GARDE_O = 128e6, GARDE_MS = 30_000;
+/** Les demandes d'avance menées de front. */
+const DE_FRONT = 6;
+/** Les fils qui déplient, au plus. */
+const FILS = 4;
 const TYPES = { json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', glb: 'model/gltf-binary' };
 
 const racine = new URL('.', import.meta.url).href, natif = globalThis.fetch.bind(globalThis);
-const entiers = new Map(), blobs = new Map();
-let partielles = true;
+const gardes = new Map(), blobs = new Map();
+/** Ce que rend une demande : un bloc, ou tout le sac quand le serveur refuse les lectures partielles, ce que dit la première. */
+let pas = BLOC_O, sonde, oubli;
 
-async function lire(adresse, init) {
-  const reponse = await natif(adresse, init);
-  if (!reponse.ok) throw new Error(`Sac inaccessible (${reponse.status}) : ${adresse}`);
-  return reponse;
+async function demander(rang, i) {
+  const [nom, taille] = SACS[rang], partielle = pas < taille;
+  const reponse = await natif(`${racine}sacs/${nom}`, partielle ? { headers: { Range: `bytes=${i * pas}-${Math.min((i + 1) * pas, taille) - 1}` } } : undefined);
+  if (!reponse.ok) throw new Error(`Sac inaccessible (${reponse.status}) : ${nom}`);
+  if (partielle && reponse.status !== 206) pas = Infinity;
+  return new Uint8Array(await reponse.arrayBuffer());
 }
 
-function sacEntier(rang, reponse) {
-  const garde = entiers.get(rang);
-  if (garde) {
-    entiers.delete(rang);
-    entiers.set(rang, garde);
-    return garde;
-  }
-  const octets = Promise.resolve(reponse ?? lire(`${racine}sacs/${SACS[rang][0]}`)).then((r) => r.arrayBuffer());
-  octets.catch(() => entiers.delete(rang));
-  entiers.set(rang, octets);
-  if (entiers.size > SACS_GARDES) entiers.delete(entiers.keys().next().value);
+/** Le bloc `i` du sac `rang`, gardé tant qu'il sert. */
+function bloc(rang, i) {
+  const cle = `${rang}/${i}`, octets = gardes.get(cle) ?? demander(rang, i);
+  gardes.delete(cle);
+  gardes.set(cle, octets);
+  octets.catch(() => gardes.delete(cle));
+  while (gardes.size * Math.min(pas, SACS[rang][1]) > GARDE_O) gardes.delete(gardes.keys().next().value);
+  clearTimeout(oubli);
+  oubli = setTimeout(() => gardes.clear(), GARDE_MS);
   return octets;
 }
 
+/** Le premier bloc demandé : il dit `pas`. */
+const sonder = (rang) => sonde ??= demander(rang, 0).then((octets) => { gardes.set(`${rang}/0`, Promise.resolve(octets)); }).catch((raison) => { sonde = undefined; throw raison; });
+
 async function octetsDe([rang, debut, taille]) {
-  if (partielles && !entiers.has(rang) && taille < SACS[rang][1]) {
-    const reponse = await lire(`${racine}sacs/${SACS[rang][0]}`, { headers: { Range: `bytes=${debut}-${debut + taille - 1}` } });
-    if (reponse.status === 206) return reponse.arrayBuffer();
-    partielles = false;
-    return (await sacEntier(rang, reponse)).slice(debut, debut + taille);
-  }
-  return (await sacEntier(rang)).slice(debut, debut + taille);
+  await sonder(rang);
+  const cote = Math.min(pas, SACS[rang][1]), premier = Math.floor(debut / cote), dernier = Math.floor((debut + taille - 1) / cote), octets = new Uint8Array(taille);
+  const lus = await Promise.all(Array.from({ length: dernier - premier + 1 }, (_, k) => bloc(rang, premier + k)));
+  lus.forEach((lu, k) => {
+    const place = (premier + k) * cote - debut;
+    octets.set(lu.subarray(Math.max(0, -place), taille - place), Math.max(0, place));
+  });
+  return octets;
+}
+
+async function prendreDAvance() {
+  await sonder(0);
+  const aPrendre = SACS.slice(0, OUVERTURE).flatMap(([, taille], rang) => Array.from({ length: Math.ceil(taille / Math.min(pas, taille)) }, (_, i) => [rang, i]));
+  await Promise.all(Array.from({ length: DE_FRONT }, async () => { for (let suivant; (suivant = aPrendre.shift());) await bloc(...suivant); }));
+}
+// Un bloc manqué se redemande quand la page le lit.
+if (OUVERTURE) prendreDAvance().catch(() => {});
+
+/** Les fils qui déplient, chacun ses demandes en attente. */
+const fils = globalThis.Worker ? Array.from({ length: Math.min(FILS, Math.max(1, (navigator.hardwareConcurrency ?? 2) - 1)) }, () => {
+  const fil = new Worker(`${racine}filDesSacs.js`, { type: 'module' }), attentes = [];
+  fil.onmessage = ({ data }) => attentes.shift().rendre(data);
+  fil.onerror = (e) => {
+    e.preventDefault();
+    for (const { refuser } of attentes.splice(0)) refuser(new Error(e.message || 'Un sac n’a pas pu se déplier.'));
+  };
+  return { fil, attentes };
+}) : [];
+function deplier(octets, taille) {
+  if (!fils.length) return deplierLzma(octets, taille);
+  const { fil, attentes } = fils.reduce((a, b) => (b.attentes.length < a.attentes.length ? b : a));
+  return new Promise((rendre, refuser) => {
+    attentes.push({ rendre, refuser });
+    fil.postMessage({ octets, taille }, [octets.buffer]);
+  });
 }
 
 const cheminDe = (adresse) => {
@@ -56,8 +96,8 @@ async function rendre(chemin) {
   const entree = ENTREES[chemin], octets = await octetsDe(entree);
   recus += octets.byteLength;
   globalThis.document?.dispatchEvent(new CustomEvent('sac', { detail: recus }));
-  const type = TYPES[chemin.split('.').pop()] ?? 'application/octet-stream';
-  return new Response(entree[3] ? deplierLzma(new Uint8Array(octets), entree[3]) : octets, { headers: { 'Content-Type': type, 'X-Deplie': 'oui' } });
+  const type = TYPES[chemin.split('.').pop()] ?? 'application/octet-stream', deplie = entree[3] > 0;
+  return new Response(deplie ? await deplier(octets, entree[3]) : octets, { headers: { 'Content-Type': type, ...(deplie && { 'X-Deplie': 'oui' }) } });
 }
 
 globalThis.fetch = async (demande, init) => {
@@ -70,6 +110,30 @@ globalThis.fetch = async (demande, init) => {
   init?.signal?.throwIfAborted();
   return rendre(chemin);
 };
+
+if (globalThis.XMLHttpRequest) {
+  // Un complément lu sur-le-champ (`complement/completer.ts`) : la page attend, sa part de sac aussi.
+  const { open, send } = XMLHttpRequest.prototype, entrees = new WeakMap();
+  XMLHttpRequest.prototype.open = function (methode, adresse, asynchrone = true, ...reste) {
+    const entree = asynchrone ? undefined : ENTREES[cheminDe(adresse)];
+    if (entree) entrees.set(this, entree);
+    else entrees.delete(this);
+    return open.call(this, methode, entree ? `${racine}sacs/${SACS[entree[0]][0]}` : adresse, asynchrone, ...reste);
+  };
+  XMLHttpRequest.prototype.send = function (corps) {
+    const entree = entrees.get(this);
+    if (!entree) return send.call(this, corps);
+    const [, debut, taille, longueur] = entree;
+    this.setRequestHeader('Range', `bytes=${debut}-${debut + taille - 1}`);
+    this.overrideMimeType('text/plain; charset=x-user-defined');
+    send.call(this, corps);
+    if (this.status !== 206 && this.status !== 200) return undefined;
+    const texte = this.status === 206 ? this.responseText : this.responseText.slice(debut, debut + taille);
+    const octets = Uint8Array.from(texte, (c) => c.charCodeAt(0) & 255);
+    Object.defineProperties(this, { status: { value: 200 }, responseText: { value: new TextDecoder().decode(longueur ? deplierLzma(octets, longueur) : octets) } });
+    return undefined;
+  };
+}
 
 const creer = URL.createObjectURL.bind(URL), revoquer = URL.revokeObjectURL.bind(URL);
 URL.createObjectURL = (objet) => {

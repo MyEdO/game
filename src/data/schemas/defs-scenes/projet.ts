@@ -13,7 +13,8 @@
  * jugé contre les `scenes` du MÊME projet, hors de l'index des ids ; et celle des objets de la campagne
  * (`OBJETS_DU_PROJET`) : les références de cette portée absentes du catalogue sont jugées
  * contre `narratif.objets` ; et celle des lieux de la carte (`LIEUX_DU_PROJET`) : le lieu d'un Effet `openPort` est jugé
- * contre les `worldMap.places` du MÊME projet (#5473).
+ * contre les `worldMap.places` du MÊME projet (#5473) ; et celles des régions et des routes de la carte (`REGIONS_DU_PROJET`,
+ * `ROUTES_DU_PROJET`), que désigne le sujet d'une carte trouvée (#6581).
  *
  * L'ENVELOPPE est PLATE (#1467 L1b) : les champs d'identité vivent à la RACINE, sans poche `meta`.
  * L'identité est REQUISE (#1552) : `id` et `label` sont posés REQUIS par
@@ -28,7 +29,7 @@ import { refs } from '../grammaire/ref';
 import { OBJETS_DU_PROJET } from '../grammaire/valeurs/objets';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { SCENES_DU_PROJET } from './communs';
-import { LIEUX_DU_PROJET } from '../grammaire/route';
+import { LIEUX_DU_PROJET, REGIONS_DU_PROJET, ROUTES_DU_PROJET } from '../grammaire/route';
 import { sceneSchema } from './scene';
 import { worldMapSchema } from './worldmap';
 import { narratifSchema, type NarratifBlock } from './narratif';
@@ -103,7 +104,7 @@ export const projetDoc = document(
           if (premiere === undefined) sceneDuPersonnage.set(ent.id, scene.id);
           else if (premiere !== scene.id) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'entities', j], message: `« ${ent.id} » dupliqué : « id » identifie le personnage dans toute la campagne, la scène « ${premiere} » le porte déjà.` });
         }));
-      }), [SCENES_DU_PROJET, OBJETS_DU_PROJET, LIEUX_DU_PROJET]),
+      }), [SCENES_DU_PROJET, OBJETS_DU_PROJET, LIEUX_DU_PROJET, REGIONS_DU_PROJET, ROUTES_DU_PROJET]),
   },
 );
 

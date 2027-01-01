@@ -87,7 +87,7 @@ import { resoudreLesDotations } from '../../engine/items/dotations';
 import { attacherLaMutation, rapprocherDesMutations } from '../../engine/items/usure';
 import { customTrapping } from '../../engine/items/don';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
-import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
+import { argentDuPnj, dotationsDeLaFiche, porterAuParcours } from '../../engine/pnjDeCarriere';
 import {
   doterLePorteur,
   reunirLesBourses,
@@ -409,7 +409,7 @@ function posesGagnees(poses: readonly TraitPose[], extras: SpawnExtras | undefin
 }
 
 /** Le porteur d'un profil IMPRIMÉ (« – » → 0, #2304) : ses Indices formulés se lisent sur ce profil. Rendu
- *  d'exploration d'une entité, invocation. Middenheim 39 l.18 */
+ *  d'exploration d'une entité, invocation. MCLB 39 l.18 */
 export const porteurDuProfil = (id: string, char: Partial<Record<string, number | null>>, cat: Catalogue = catalogueDuProcessus()): PorteurDeTraits => {
   const profil = charsFrom(char, 0);
   return { id, indice: indiceSurLeProfil((k) => profil[k], cat) };
@@ -581,6 +581,12 @@ function aLaValeurFixee(
 const augmentationsGardees = (augmentations: Partial<Record<CharKey, number>>): Pick<Combatant, 'charAdvances'> =>
   (Object.values(augmentations).some((n) => n) ? { charAdvances: { ...augmentations } } : {});
 
+/** Les Traits de l'individu, sans ceux que ses variantes retirent ni la Taille imprimée (les `imprimes` premiers) qu'une Taille facultative remplace. LDB 85 l.340 */
+function traitsGardes<T extends TraitsDesignes[number]>(individu: readonly T[], imprimes: number, { retires, optPoses }: ReturnType<typeof profilDAuteur>): T[] {
+  const tailleChangee = sizeFromTraits(optPoses) !== null;
+  return individu.filter((t, i) => !retires.has(t.id) && !(tailleChangee && i < imprimes && sizeFromTraits([t]) !== null));
+}
+
 export function creatureToCombatant(creature: CreatureData, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.83, MyEdO/game#5883.
   const base = charsFrom(creature.char, 0);
@@ -605,13 +611,13 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const talents = talentsFromBook(talentsPortes, cat);
   const poses = posesALaForceAugmentee(posees, chars.force, forceAjoutee, cat);
   const charsEff = existantes(withTraitChars(chars, [...optPoses, ...gagnes], cat));
-  // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 39 l.18). Variante « swap »
+  // Traits de l'individu, leurs Indices formulés lus sur ce profil (MCLB 39 l.18). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
   // plus haut). Traits FACULTATIFS (LDB 76 l.45) fusionnés AVANT toutes les dérivations (armes, armure,
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
   const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) };
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
-  const traits = individu.filter((t) => !auteur.retires.has(t.id));
+  const traits = traitsGardes(individu, sousLesGabarits.gardes.length, auteur);
   const ajoutes = new Set(individu.slice(sousLesGabarits.gardes.length));
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
@@ -722,9 +728,9 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
   const charsEff = existantes(withTraitChars(ajoute(chars, apportsImprimes), designes, cat));
-  const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }; // Middenheim 39 l.18
+  const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }; // MCLB 39 l.18
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
-  const traits = individu.filter((t) => !auteur.retires.has(t.id));
+  const traits = traitsGardes(individu, sousLesGabarits.gardes.length, auteur);
   const swarm = isSwarm(traits, cat);
   chars = existantes(swarm ? applySwarmBuild(chars) : chars);
   const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
@@ -815,9 +821,10 @@ function equiperDeLInventaire(
   const contexte = contexteDeNaissanceDObjet(c, cat);
   const objetsDeLaFiche = trappings ?? [];
   const armureDecriteParLeTrait = new Set<string>(objetsDeLaFiche.flatMap((r) => 'decritLeTraitArmure' in r ? [r.id] : []));
-  const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r) || (!sansBourse && estDotationDArgent(r)));
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
+  const dues = dotationsDeLaFiche(objetsDeLaFiche, c, flux, cat);
+  const refs = dues.prises.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r) || (!sansBourse && estDotationDArgent(r)));
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   const choisies = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat);
   for (const o of fiche.items) {
@@ -825,6 +832,8 @@ function equiperDeLInventaire(
     const apparence = choisies[o.trappingId ?? '']?.id;
     if (apparence !== undefined) choisirApparenceDObjet(o, apparence, resolveTrapping, cat);
   }
+  const objets = dues.ecartees.filter(estDotationDObjet).map((ref) => ({ ref }));
+  const ecartees = doterLePorteur({ objets, sommes: [], mentions: [] }, () => `${c.id}-ecartee-${n++}`, contexte, resolveTrapping, cat).items;
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, choisies, resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
@@ -861,7 +870,7 @@ function equiperDeLInventaire(
   c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
   reunirLesBourses(c);
   const deLaFiche = new Set(duProfil.map((o) => o.uid));
-  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: fiche.items.filter(retire) }, cat);
+  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: [...fiche.items.filter(retire), ...ecartees] }, cat);
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);

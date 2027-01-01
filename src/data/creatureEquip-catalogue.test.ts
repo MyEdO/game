@@ -6,7 +6,7 @@ import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { formeResolue } from '../engine/items/apparence';
-import type { Combatant, ItemInstance, Weapon } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { armourPhysiqueAt } from '../engine/armourBypass';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
@@ -122,15 +122,15 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     expect(crochet.derivedWeapon?.qualities).toEqual([]);
   });
 
-  it('arme de catalogue à `onHitEffects` (Arc d’empathie sanglante) : la possession (héros ou inventaire de PNJ) et le trait de statbloc la portent', () => {
+  it('arme de catalogue à `onHitEffects` (Jezail à malepierre) : la possession (héros ou inventaire de PNJ) et le trait de statbloc la portent', () => {
     const canaux = [
-      parPossession('arc-d-empathie-sanglante')!,
-      weaponFromTrait(t({ id: 'a-distance', arg: 'arc-d-empathie-sanglante', value: 9 }), undefined, undefined, catalogueDuProcessus())!,
+      parPossession('jezail-a-malepierre')!,
+      weaponFromTrait(t({ id: 'a-distance', arg: 'jezail-a-malepierre', value: 9 }), undefined, undefined, catalogueDuProcessus())!,
     ];
     for (const w of canaux) {
       expect(w.onHitEffects).toHaveLength(1);
-      expect(w.trappingId).toBe('arc-d-empathie-sanglante'); // identité STABLE (weaponIdentity) → source des onHitEffects
-      expect(w.subType).toBe('arc');
+      expect(w.trappingId).toBe('jezail-a-malepierre'); // identité STABLE (weaponIdentity) → source des onHitEffects
+      expect(w.subType).toBe('poudre-noire');
       expect(w.hands).toBe(2);
     }
   });
@@ -198,8 +198,8 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     expect(resolveQualities(canon, catalogueDuProcessus()).map((q) => q.id)).toEqual([
       'a-poudre-noire', 'empaleuse', 'a-explosion', 'perforante', 'dangereuse', 'arme-d-equipe', 'devastatrice',
     ]);
-    expect(attackDRAdjust(canon, true, catalogueDuProcessus())).toBe(0);
-    expect(attackDRAdjust(weaponFromTrait(t({ id: 'a-distance', arg: 'canon-ratling', value: 11 }), undefined, undefined, catalogueDuProcessus())!, true, catalogueDuProcessus())).toBe(-1);
+    expect(sommeDesModificateursDR(attackDRAdjust(canon, true, catalogueDuProcessus()))).toBe(0);
+    expect(sommeDesModificateursDR(attackDRAdjust(weaponFromTrait(t({ id: 'a-distance', arg: 'canon-ratling', value: 11 }), undefined, undefined, catalogueDuProcessus())!, true, catalogueDuProcessus()))).toBe(-1);
 
     const poing = c.weapons.find((w) => w.type === 'melee')!;
     expect(poing).toMatchObject({ label: 'Poing à pistons', sizeless: true, damage: { plusBF: false, flat: 12, bfInclus: true } });

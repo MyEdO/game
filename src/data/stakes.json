@@ -671,6 +671,23 @@
     }
   },
   {
+    "id": "fleuve-barreur-sans-voile",
+    "type": "stakes",
+    "label": "Barrer sans savoir tenir la voile",
+    "cascade": "voyage",
+    "template": "Échec : le bateau va {echec} % moins vite ce jour-là, {spectaculaire} % à {dr} DR ou moins.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 27 l.11"
+    },
+    "rule": {
+      "id": "navigation-sans-voile",
+      "type": "regle"
+    }
+  },
+  {
     "id": "fleuve-louvoyage",
     "type": "stakes",
     "label": "Louvoyage",
@@ -1237,6 +1254,40 @@
       "book": "mer-des-griffes",
       "page": 123,
       "note": "MDG 73 l.27"
+    }
+  },
+  {
+    "id": "equipage-reperage-du-peril",
+    "type": "stakes",
+    "label": "Vigie devant un péril",
+    "cascade": "voyage",
+    "template": "Réussi à {distance} m : le péril est repéré, et la barre peut encore l’éviter. Échoué : il approche ; passé la dernière chance, le navire le heurte.",
+    "form": "descripteur",
+    "rule": {
+      "id": "gestion-des-perils-en-mer",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 111,
+      "note": "MDG 66 l.7-19"
+    }
+  },
+  {
+    "id": "equipage-evitement-du-peril",
+    "type": "stakes",
+    "label": "Éviter le péril",
+    "cascade": "voyage",
+    "template": "À {distance} m du péril. Échoué : le navire le heurte.",
+    "form": "descripteur",
+    "rule": {
+      "id": "gestion-des-perils-en-mer",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 111,
+      "note": "MDG 66 l.7-19"
     }
   },
   {
@@ -3031,7 +3082,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 135,
-      "note": "LDB 10 l.304"
+      "note": "LDB 10 l.306"
     }
   },
   {
@@ -3866,6 +3917,23 @@
     }
   },
   {
+    "id": "choc-manoeuvre",
+    "type": "stakes",
+    "label": "Manœuvre au moment du choc",
+    "cascade": "combat",
+    "template": "Réussi : les DR limitent ou aggravent l’Indice de Collision des deux navires. Raté : le choc reste ce qu’il est.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 111,
+      "note": "MDG 66 l.37-40"
+    }
+  },
+  {
     "id": "tourbillon-manoeuvre",
     "type": "stakes",
     "label": "Manœuvre dans un Tourbillon",
@@ -4586,6 +4654,40 @@
     }
   },
   {
+    "id": "corruption-de-region",
+    "type": "stakes",
+    "label": "Corruption d’une région",
+    "cascade": "flux",
+    "template": "Sous {chance} : Morrslieb corrompt la région, et la magie du Chaos ou la Magie noire y gagne.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 191,
+      "note": "VDM 85 l.29"
+    }
+  },
+  {
+    "id": "effet-de-la-corruption-de-region",
+    "type": "stakes",
+    "label": "Effet de la Corruption d’une région",
+    "cascade": "flux",
+    "template": "Un d100 : ce que la corruption change à la région.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 191,
+      "note": "VDM 85 l.35, l.52"
+    }
+  },
+  {
     "id": "flux-magique",
     "type": "stakes",
     "label": "Flux magique",
@@ -4746,7 +4848,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 57 l.146"
+      "note": "VDM 57 l.148"
     }
   },
   {
@@ -4849,6 +4951,23 @@
       "book": "lords-of-stone-and-steel",
       "page": 74,
       "note": "LSS 48 l.39-48"
+    }
+  },
+  {
+    "id": "interlude-colere-des-cites",
+    "type": "stakes",
+    "label": "Colère des cités",
+    "cascade": "combat",
+    "template": "Vous gardez un objet que les Hommes-Lézards réclament. De 1 à 10, ils condamnent votre colonie.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 213,
+      "note": "Lustria 87 l.15"
     }
   },
   {
@@ -5042,18 +5161,18 @@
     }
   },
   {
-    "id": "embuscade-vigilance",
+    "id": "embuscade-surprise-ignoree",
     "type": "stakes",
-    "label": "Vigilance — éviter la Surprise",
+    "label": "Ignorer la Surprise",
     "cascade": "combat",
     "rule": {
-      "id": "vigilance",
-      "type": "talent"
+      "id": "embuscade-surprise",
+      "type": "regle"
     },
     "source": {
       "book": "livre-de-base",
-      "page": 147,
-      "note": "LDB 11 l.168"
+      "page": 157,
+      "note": "LDB 13 l.67"
     }
   },
   {
@@ -5488,7 +5607,7 @@
     "type": "stakes",
     "label": "Marchandage d’achat de cargaison",
     "cascade": "combat",
-    "template": "Test opposé de Marchandage contre le commerçant, où son camp compte {drDuVendeur} DR de vendeur (lot partiel, cargaison en Surplus). Vous l’emportez : le prix baisse de 10 %, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte : le prix monte selon la même règle, son Négociateur compris.",
+    "template": "Test opposé de Marchandage contre le commerçant, où son camp compte {drDuVendeur} DR pour un lot partiel et le vôtre {drDeLAcheteur} DR pour une cargaison en Surplus. Vous l’emportez : le prix baisse de 10 %, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte : le prix monte selon la même règle, son Négociateur compris.",
     "form": "descripteur",
     "rule": {
       "id": "marchandage",
@@ -5497,7 +5616,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "MDG 81 l.29-35 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
+      "note": "MDG 81 l.29-35"
     }
   },
   {

@@ -1,10 +1,30 @@
 /** Une seule atmosphère pour le décor, le ciel et les reflets, du sol à la vue en plan. */
 import {
-  Color, DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, MathUtils, PCFShadowMap,
-  RepeatWrapping, ShaderChunk, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
+  Color,
+  DepthTexture,
+  DirectionalLight,
+  EquirectangularReflectionMapping,
+  FogExp2,
+  HemisphereLight,
+  LessEqualCompare,
+  LinearFilter,
+  MathUtils,
+  PCFShadowMap,
+  type PerspectiveCamera,
+  RedFormat,
+  RepeatWrapping,
+  type Scene,
+  ShaderChunk,
+  SRGBColorSpace,
+  type Texture,
+  UnsignedIntType,
+  Vector3,
+  type WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
 import { type sceneSun, voilesDuLieu } from '../../src/noyau/index';
 import type { Atmosphere, InstantDuCiel } from './atmosphere';
+import type { Cellules } from './cellules';
 import { miroirDuPanorama, type EauDuPanorama } from './eau';
 import { vouteDuCiel } from './horizon';
 
@@ -17,6 +37,10 @@ const OMBRE_EN_TENTE = `vec2 auTexel=shadowCoord.xy*shadowMapSize,base=floor(auT
  for(int i=0;i<3;i++) for(int j=0;j<3;j++) shadow+=poidsX[i]*poidsY[j]*texture(shadowMap,vec3((base+vec2(pasX[i],pasY[j]))/shadowMapSize,shadowCoord.z));
  shadow/=144.;`;
 ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replace(/vec2 texelSize = [^]*?\* 0\.2;/, () => OMBRE_EN_TENTE);
+/** L'écart qui sort une face de sa propre ombre va vers la lampe, quel que soit le sens de ses sommets : un mur se voit de ses deux côtés. */
+ShaderChunk.shadowmap_vertex = ShaderChunk.shadowmap_vertex
+  .replace('shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias', '-sign(dot(shadowWorldNormal,vec3(directionalShadowMatrix[ i ][0].z,directionalShadowMatrix[ i ][1].z,directionalShadowMatrix[ i ][2].z)))*$&')
+  .replace('shadowWorldNormal * pointLightShadows[ i ].shadowNormalBias', '-sign(dot(shadowWorldNormal,(pointShadowMatrix[ i ]*worldPosition).xyz))*$&');
 
 /** Le plan proche et le plan lointain de l'œil, en mètres (caméra de `makeCity`, `city.js`). */
 export const PRES_DE_L_OEIL = 0.065;
@@ -32,6 +56,9 @@ const VU_DE_LA_RUE = 0.2;
 
 /** La couleur que murs et planchers renvoient à un œil couvert, au lieu de celle du ciel. */
 const REBOND = new Color(0xb9b2a8), REBOND_DU_SOL = new Color(0x7a6f64);
+
+/** La demi-largeur de la tente, lecture lissée comprise, en texels : une face que le soleil rase ne s’y ombre pas elle-même. */
+const DEMI_TENTE = 3;
 
 /** Les demi-côtés du sol que l'ombre couvre, en mètres. */
 const RAYONS_DE_L_OMBRE = [54, 94, 196, 350, 640];
@@ -57,7 +84,7 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
       dernierRayon = rayon;
       Object.assign(cadre, { left: -rayon, right: rayon, bottom: -rayon, top: rayon, near: 1, far: 4 * rayon + 100 });
       cadre.updateProjectionMatrix();
-      soleil.shadow.normalBias = 2 * texel;
+      soleil.shadow.normalBias = DEMI_TENTE * texel;
     }
     ancre.copy(visee);
     cap.copy(direction);
@@ -71,13 +98,22 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
     caler(droite);
     caler(haut);
     soleil.position.copy(cible).addScaledVector(direction, 2 * rayon + 50);
-    rendu.shadowMap.needsUpdate = true;
+    rendu.shadowMap.needsUpdate = soleil.shadow.needsUpdate = true;
   };
+}
+
+/** Les texels d'un côté de l'ombre du soleil, et sur un appareil léger. */
+const OMBRE = { cote: 4096, leger: 2048 };
+/** Ce qui reçoit l'ombre du soleil : sa profondeur, et la couleur que WebGL veut avec elle, d'un seul octet. */
+function cibleDeLOmbre(cote: number): WebGLRenderTarget {
+  const profondeur = new DepthTexture(cote, cote, UnsignedIntType, undefined, undefined, undefined, LinearFilter, LinearFilter);
+  profondeur.compareFunction = LessEqualCompare;
+  return new WebGLRenderTarget(cote, cote, { format: RedFormat, depthTexture: profondeur });
 }
 
 /** `panorama` : l'image du ciel (`sky.png`), chargée. */
 export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosphere, panorama: Texture,
-  origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>) {
+  origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>, { refleter }: Pick<Cellules, 'refleter'>, leger = false) {
   rendu.shadowMap.enabled = true;
   rendu.shadowMap.type = PCFShadowMap;
   rendu.shadowMap.autoUpdate = false;
@@ -91,13 +127,16 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   scene.fog = brume;
   const soleil = new DirectionalLight();
   soleil.castShadow = true;
-  soleil.shadow.mapSize.setScalar(Math.min(4096, rendu.capabilities.maxTextureSize));
+  soleil.shadow.autoUpdate = false;
+  soleil.shadow.needsUpdate = true;
+  soleil.shadow.mapSize.setScalar(Math.min(leger ? OMBRE.leger : OMBRE.cote, rendu.capabilities.maxTextureSize));
+  soleil.shadow.map = cibleDeLOmbre(soleil.shadow.mapSize.x);
   soleil.shadow.bias = -0.00008;
   const TERRE = new Color(0x897165), hemi = new HemisphereLight(0xcadaf4, TERRE);
   const direction = new Vector3(0, 1, -1).normalize();
   const ombre = suivreLOmbre(rendu, soleil, direction);
   const ciel = vouteDuCiel(panorama, atmosphere, brume, direction);
-  const surface = eau && miroirDuPanorama(rendu, eau, atmosphere, brume, direction, origine);
+  const surface = eau && miroirDuPanorama(rendu, eau, atmosphere, brume, direction, origine, refleter);
   scene.add(soleil, soleil.target, hemi, ciel.voute);
   if (surface) scene.add(surface.miroir);
 
@@ -156,6 +195,8 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
 
   return {
     reflets,
+    /** L'ombre du soleil est à refaire. */
+    ombrer() { soleil.shadow.needsUpdate = true; },
     /** `ouverture` : la part du ciel que les maisons d'alentour laissent à l'œil qui est dehors. */
     actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abri: Abri = 'ciel', ouverture = 1) {
       actualiserLeTemps(instant);

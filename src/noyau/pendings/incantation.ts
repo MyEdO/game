@@ -16,6 +16,8 @@ import type { WindsRoll } from '../../engine/windsOfMagic';
 import type { IdDeChoixDeCibles, IdDOptionDuSort } from '../designations';
 import type { SupportDuSort, DesDuSort } from './coup';
 import type { PendingBase } from '../fluxDeJet/contrat';
+import type { NomDeDonnee } from '../../i18n/playerText';
+import type { Suite } from './cloture';
 
 /** L'issue du contact d'un Sort sur une cible : touchée ou non, et le dé du lanceur, dont se tire la Localisation d'un
  *  Projectile. LDB 46 l.108 ; VDM 10 l.99-101 */
@@ -58,7 +60,7 @@ export interface IncantationDue {
   directionDePoussee?: CapDePoussee;
   /** Surincantation : nombre de PAS alloués à chaque axe (chaque pas = +2 DR du surplus). L'effet
    *  d'UN pas est SOURCE-AWARE (`engine/overcast.ts`) — Sort/Miracle : +valeur initiale (×initial,
-   *  LDB 47 l.13-17 / 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE,
+   *  LDB 47 l.13-17 / LDB 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE,
    *  LDB 41 l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
    *  des cibles SUPPLÉMENTAIRES (`extraTargetIds`, capacité = `extraTargetCapacity`). `damage` regagne
    *  des Dégâts au Projectile magique sous un Tableau de Surincantation (`VDM 10 l.198` ; `CRB 070 l.77`) ; `option`
@@ -108,6 +110,15 @@ export interface IncantationDue {
    *  (`cascade.passerDevant`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.159 */
   counterspellRouted?: boolean;
+  /** Les adversaires que ce Sort acquis a déjà fait réagir (`eprouverLeSortAcquis`). VDM 96 l.101 */
+  adversairesEprouves?: string[];
+  /** Lancé sans jet (`lancerLeSortGaranti`, `crochetDuSortDetourne`) : ni Action, ni composant, ni Focalisation, ni contrecoup. LDB 46 l.104 ;
+   *  VDM 96 l.108 */
+  garanti?: true;
+  /** L'occupant d'un objet de `casterId`, qui a réussi ce Sort à la Force Mentale `valeur`. ADE II 21 l.177 */
+  occupant?: { nom: NomDeDonnee; valeur: number };
+  /** Ce qui se joue une fois ce Sort parti ou perdu (`finirLIncantation`). VDM 96 l.112 */
+  apresLeSort?: Suite;
   /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
   epreuvesDesOptions?: Record<string, boolean>;
   desDuSort?: DesDuSort;
@@ -118,8 +129,10 @@ export interface IncantationDue {
 export type IncantationEnCours = IncantationDue & PendingBase;
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
- *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures, le Domaine choisi pour ce qu'il crée et le
- *  `familier` qu'il crée. VDM 12 l.3-35, VDM 13 l.13 ; VDM 73 l.11 */
+ *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures et son `site`, la scène qu'il ne peut quitter (`lieu`,
+ *  absente entre deux aventures), la `sorte` de ce qu'il appelle (`ritual.sortes`), le Domaine choisi pour ce qu'il crée, les `traits` qu'il lui donne, le `familier` qu'il crée, l'`objet` du lanceur qu'il vise, sa
+ *  `creature` (une présente, qu'il prend pour cible, ou la fiche qu'il nomme), le NI imprimé `cn` qu'elle lui donne, les DR des `recherches`
+ *  qui l'ont préparé et le nombre de ses Tests `prealables` réussis, et les bêtes promises à la mort (`victimes`, `ritual.carnage`) ; `averti` : son lanceur sait qu'une créature hostile l'attendra à la scène suivante. VDM 12 l.3-35, VDM 13 l.13 ; VDM 73 l.11 */
 export interface RituelEnCours {
   lanceurId: string;
   sort: string;
@@ -127,19 +140,33 @@ export interface RituelEnCours {
   grimoire?: true;
   niMods: CastingNumberMod[];
   activite?: string;
+  site?: string;
+  lieu?: string;
   domaine?: CreationDuRituel['domain']['id'];
+  sorte?: string;
+  traits?: CreationDuRituel['traits'];
   familier?: FamilierDuRituel;
+  objet?: string;
+  creature?: string;
+  cn?: number;
+  /** L'accès choisi (`ritual.portail`), et le seuil qui reçoit les zones du Rituel. VDM 12 l.211 */
+  portail?: { id: string; seuil: PoseDeZone };
+  recherches?: number;
+  victimes?: string[];
+  averti?: true;
+  prealables?: number;
+  /** L'identité de son lancer (`OpsCtx.lancement`), qui lie ses effets à ce qu'il invoque (`Combatant.summon.lancement`). LSS 55 l.47-49 */
+  lancement?: string;
 }
 
 /** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 12 l.147-173 */
 type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
 
-/** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`), son `receptacle` (l'uid d'un objet du lanceur,
- *  `null` pour une idée) et ses Traits. VDM 12 l.137-173 */
+/** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`) et son `receptacle` (l'uid d'un objet du lanceur,
+ *  `null` pour une idée). VDM 12 l.137-173 */
 export interface FamilierDuRituel {
   creature?: CreationDuRituel['creature']['id'];
   receptacle?: string | null;
-  traits: CreationDuRituel['traits'];
 }
 
 /** La naissance en cours d'une bête en Personnage (`lienDeLaBete.ts`) : la bête, les choix déjà pris, dans l'ordre de ses

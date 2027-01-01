@@ -37,6 +37,7 @@ on:
 #
 # L'ESSAI (`workflow_dispatch`, #5041) : `gh api -X POST repos/MyEdO/game/actions/workflows/ci.yml/dispatches -f ref=<branche>` joue sur la tête d'une branche tous les
 # jobs de file sauf `suite`, que `suite.yml` joue sur la PR, et `branche`, dont un check sauté masquerait le rouge du push.
+# Les gates que `branche` joue au push de la même tête y sont sautées (`gatesDejaJouees`, scripts/gates/classerPush.mjs).
 # Un lot s'y prouve pendant que sa suite tourne, au lieu de se faire éjecter de la file. Sa course a son propre groupe :
 # elle n'annule pas celle du push.
 #
@@ -53,7 +54,7 @@ concurrency:
 # `npm run gates` en DÉRIVE ses lanes (`lanesDeCi`, scripts/gates/toutes.mjs) : un job par lane, sauf
 # ceux que `LANE_LOCALE_DE_JOB` (scripts/gates/gatesDeCi.mjs) rattache à la lane d'un autre, et la
 # table `ECRIT_LU` y verrouille qu'aucun groupe n'écrit ce qu'un autre lit (`conflitsEntreLanes`). Le
-# job matrice `suite` joue la gate `test` en parties disjointes ; le rejeu local la joue entière.
+# job matrice `suite` joue la gate `test` en parties ; le rejeu local la joue entière.
 #
 # AUCUN job vérifiant ne porte de `needs:`, ni d'`if:` de niveau job autre que la condition de sa course :
 # « A job that is skipped will report its status as "Success". It will not prevent a pull request from
@@ -335,6 +336,9 @@ jobs:
       - name: Malepierre — recette
         if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run malepierre:recette
+      - name: Lustrie — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run lustrie:construire
       - name: Atelier des PNJ — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' atelier-pnj:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run atelier-pnj:construire
@@ -354,46 +358,6 @@ jobs:
         with:
           name: malepierre-recette
           path: dist/malepierre-recette
-      - name: Arbre inchangé
-        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: git status --porcelain && test -z "$(git status --porcelain)"
-
-  # `lustrie:construire` puis `lustrie:recette` (#7006) : la page de Lustrie construite sous `dist/lustrie/`, et son lot de
-  # recettes (`projets/lustrie/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page servie
-  # par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. Le banc de la tranche, `lustrie:mesure`
-  # (#7007), se joue au canari (`canari.yml`, #5041).
-  lustrie-recette:
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'push' }}
-    timeout-minutes: 30
-    steps:
-      - id: depot
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true
-        with:
-          fetch-depth: 0
-      - if: ${{ steps.depot.outcome != 'success' }}
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          fetch-depth: 0
-      - id: prologue
-        uses: ./.github/actions/prologue
-      - name: Lustrie — construction
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run lustrie:construire
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npx playwright install chromium
-      - name: Lustrie — recettes
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run lustrie:recette
-      # Les captures d'une recette rouge et le signalement de ses pages (#7804).
-      - if: ${{ failure() && steps.prologue.outcome == 'success' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: lustrie-recette
-          path: dist/lustrie-recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -465,7 +429,7 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # La suite : la seule gate à saturer la machine, en parties DISJOINTES dont l'union est la suite
+  # La suite : la seule gate à saturer la machine, en parties dont l'union est la suite, prises à une file commune
   # (`WFRP_TEST_PARTIE`, scripts/test/run.mjs), une par job de la matrice. K = la longueur de la liste.
   # `fail-fast: false` : un rouge n'annule pas ses sœurs (`matriceDe`, scripts/gates/gatesDeCi.mjs).
   # `suite.yml` joue les mêmes steps sur la tête d'une PR hors brouillon (`JOB_DE_LA_SUITE`, #5041).
@@ -474,12 +438,16 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         partie: [1, 2, 3]
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - id: depot
         uses: actions/checkout@v7
@@ -502,6 +470,8 @@ jobs:
       # (`selectionDeLaZone`, scripts/test/selectionDeZone.mjs) ; une tranche vide rend vert.
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: printf "WFRP_TEST_ZONE=%s\nWFRP_TEST_ECARTES=%s\n" "${{ steps.prologue.outputs.zone }}" "${{ steps.prologue.outputs.ecartes }}" >> "$GITHUB_ENV"
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/file-commune
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm test
       # Pas de step `test:map` : `scripts/map/**/*.test.ts` est dans le `test.include` de
@@ -543,7 +513,7 @@ jobs:
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - name: Rejeu des migrations (idempotence de la donnée)
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' migrations:replay ') && steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run migrations:replay
       # `+1 entrée → aucun rouge` (#1812) : un compte d'entrées gelé dans une migration DÉJÀ JOUÉE
       # ferait payer un recalage à chaque donnée ajoutée. La porte fabrique l'ajout sur un export

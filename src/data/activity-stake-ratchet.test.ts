@@ -2,11 +2,11 @@
  * Une Activité à JET dit son ENJEU (#1117 L3) : garde de la DONNÉE qui alimente les étapes de cascade.
  *
  * Le prédicat de jet est celui du moteur (`activityRolls`), pas un grep : une Activité LANCE si elle
- * déclare des `tests`/`freeSkill`, ou si son résolveur dérive la compétence du héros
- * (Revenus, Artisanat, Apprentissage, Réputation). Symétrie EXIGÉE dans les deux sens :
+ * déclare des `tests`/`freeSkill`, ou un Test dans son `flow`. Symétrie EXIGÉE dans les deux sens :
  *  - une Activité qui LANCE porte son enjeu ;
  *  - une Activité SANS Test n'en porte AUCUN (pas de zone d'enjeu muette au pied du volet).
  */
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { describe, it, expect } from 'vitest';
 import { activityRolls } from '../engine/activities';
 import { ACTIVITIES } from './index';
@@ -77,19 +77,15 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   });
 
   it('FAIL-CLOSED : le prédicat de jet voit les 4 formes, et ne voit pas une Activité sans Test', () => {
-    expect(activityRolls({ tests: [{ skill: { id: 'ragot' } }] })).toBe(true);
-    expect(activityRolls({ tests: [{ characteristic: 'intelligence' }] })).toBe(true);
+    expect(activityRolls({ test: { skill: { id: 'ragot' }, difficulty: 'intermediaire' } })).toBe(true);
+    expect(activityRolls({ test: { characteristic: 'intelligence', difficulty: 'intermediaire' } })).toBe(true);
     expect(activityRolls({ freeSkill: [{ id: 'orientation' }] })).toBe(true);
-    expect(activityRolls({ resolver: 'income', difficulty: 'accessible' })).toBe(true); // compétence dérivée du héros
-    // Une compétence dérivée sans Difficulté déclarée ne lance pas : Raise Reputation (CRB 048 l.188).
-    expect(activityRolls({ resolver: 'reputation' })).toBe(false);
-    // Un résolveur QUELCONQUE ne suffit pas : seuls ceux qui DÉRIVENT la compétence comptent
-    // (`identify` lance par ses `tests` authorés, pas par son résolveur).
-    expect(activityRolls({ resolver: 'identify' })).toBe(false);
-    // Le Rassemblement (ADE II 29 l.13) lance par ses `tests` en donnée : Résistance.
+    expect(activityRolls({ flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } })).toBe(true);
+    // Un Flow sans Test ne lance pas : Raise Reputation (CRB 048 l.188).
+    expect(activityRolls({ flow: { kind: 'effet', effet: { type: 'sEntrainer' } } })).toBe(false);
+    // Le Rassemblement (ADE II 29 l.13) lance par son `test` en donnée : Résistance.
     expect(activityRolls(ACTIVITIES.find((a) => a.id === 'rassemblement')!)).toBe(true);
     expect(activityRolls({})).toBe(false);
-    expect(activityRolls({ tests: [] })).toBe(false);
   });
 });
 

@@ -2,6 +2,7 @@
  * Le bâti d'une scène calculé hors du fil de l'image, ses morceaux partagés entre plusieurs fils (`filDuBati.ts`) et ses
  * lots transférés sans copie. Sans `Worker` (jsdom), sur-le-champ. MyEdO/game#7374
  */
+import { filsDeFront } from './filDeTravail';
 import { atelierDuMorceau, reunirLeBati, type BatiDUnMorceau, type MorceauDeBati } from '../../src/noyau/index';
 
 /** Ce que rend un fil : la part faite d'un morceau, puis son bâti. */
@@ -55,7 +56,7 @@ export async function batiEnFond(morceaux: readonly MorceauDeBati[], avancer: (p
       fil?.terminate();
     }
   }
-  const nombre = typeof Worker === 'undefined' ? 1 : Math.min(FILS_AU_PLUS, Math.max(1, navigator.hardwareConcurrency - 1), aFaire.length);
+  const nombre = typeof Worker === 'undefined' ? 1 : Math.min(filsDeFront(FILS_AU_PLUS), aFaire.length);
   try {
     await Promise.all(Array.from({ length: nombre }, enchainer));
   } finally {

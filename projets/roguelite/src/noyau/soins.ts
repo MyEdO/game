@@ -57,7 +57,7 @@ export const maladies = (c: Combatant): { id: string; label: string; phase: NonN
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptom)),
   }));
 
-/** La Corruption portée face à son seuil (`corruptionThreshold`, LDB 19 l.80), et les mutations subies par libellé. */
+/** La Corruption portée face à son seuil (`corruptionThreshold`, LDB 19 l.70), et les mutations subies par libellé. */
 export const souillure = (c: Combatant): { points: number; seuil: number; mutations: string[] } =>
   ({ points: c.corruption ?? 0, seuil: corruptionThreshold(c), mutations: (c.mutations ?? []).map((m) => m.label) });
 
@@ -142,7 +142,7 @@ const SEUIL_DU_SOIN_DES_BLESSURES = 5;
  *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur tente l'acte de chaque État
  *  qu'un Test de soin retire (`retraitParSoins`), rend des Blessures au patient affaibli, et n'abandonne que si une
  *  Blessure critique de plus pouvait le tuer ; l'opération finie, il tente ceux qui restent.
- *  LDB 09 l.258-259 ; LDB 10 l.182 ; LDB 18 l.34 ; #5485 */
+ *  LDB 09 l.260-261 ; LDB 10 l.182 ; LDB 18 l.34 ; #5485 */
 function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
   const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
   const fermerLaPasse = () => {

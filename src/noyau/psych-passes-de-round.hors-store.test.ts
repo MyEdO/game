@@ -7,7 +7,7 @@ import { openRoundStartPsych } from './combat/psychologie';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { cibleEnVue, ciblesDePulsion, psychBranchOps, sousPeur } from '../engine/psychology';
 import { groupesDe } from '../engine/groups';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -22,7 +22,7 @@ import { applyOps } from '../engine/ops';
 import { actorIn } from './monde/combatants';
 import { sourcesPsyEnVue } from './monde/porteurs';
 import { fireTriggers } from './triggeredEffects';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import type { EntreeDuJournal } from '../engine/journal';
 import { voileDuLieu } from './meteoDuLieu';
@@ -79,7 +79,7 @@ describe('Peur : pèse dès le début du Round de rencontre, Test étendu en fin
     expect(bandes(), 'aucun Test au début du Round').toEqual([]);
     for (const [porteur, source] of [[h, e], [e, h]]) {
       expect(psy(porteur, 'peur')).toEqual([{ type: 'peur', sourceId: source, indice: 2, calmeDR: 0 }]);
-      expect(psychDRAdjust(lu(porteur), lu(source))).toBe(-1);
+      expect(sommeDesModificateursDR(psychDRAdjust(lu(porteur), lu(source)))).toBe(-1);
     }
     fin(1);
     expect(bandes().map((s) => [s.psychologieDeCombat!.kind, s.psychologieDeCombat!.round, s.participants!.map((p) => p.id)])).toEqual([['peur', 1, [h]]]);

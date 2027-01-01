@@ -129,11 +129,6 @@ export interface ShipCriticalResolved {
   pieceVisee?: string;
 }
 
-export function noteDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): string {
-  const { note, label } = entreeDuCritiqueDeNavire(cle, cat).entree;
-  return note ?? label;
-}
-
 /** Les ops que joue le Critique `cle` tant qu'il est au registre, celles de sa rupture comprises. MDG 70 l.74 */
 export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): readonly GameOp[] {
   const { entree: { ops = [], rupture }, deFortune } = entreeDuCritiqueDeNavire(cle, cat);
@@ -151,9 +146,12 @@ export function synchroniserLesEtatsNavals(cible: PorteurDEtats & Pick<Combatant
 /** Ce qu'un navire subit : ses Critiques mémorisés et ses États. */
 type PorteurDAvaries = Pick<Combatant, 'critEntriesSuffered' | 'conditions'>;
 
-/** Les entrées d'`etats.json` que porte `navire`. */
+/** Les entrées d'`etats.json` que porte `navire`, et combien de fois chacune pèse : ses pions, si elle se compte `perStack`. LDB 16 l.11 */
 const etatsAuCatalogue = (navire: PorteurDAvaries | undefined, cat: Catalogue) =>
-  (navire?.conditions ?? []).flatMap(({ id }) => entreeDe('etats', id, cat) ?? []);
+  (navire?.conditions ?? []).flatMap(({ id, value }) => {
+    const entree = entreeDe('etats', id, cat);
+    return entree ? [{ ...entree, fois: entree.perStack ? value : 1 }] : [];
+  });
 
 /** Ce que les Critiques et les États d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
 interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
@@ -170,17 +168,17 @@ export function avarieDeLaPropulsion(
   const frappee = (localisation: string) => porteLaLocalisation(propulsion, localisation);
   const siennes = critiquesEnVigueur(navire?.critEntriesSuffered).filter((cle) => frappee(entreeDuCritiqueDeNavire(cle, cat).localisation));
   const ops = [
-    ...passifsDesCritiques(siennes, cat).map(({ op, entree, deFortune }) => ({ op, nom: entree.label, deFortune })),
-    ...etatsAuCatalogue(navire, cat).flatMap(({ label, localisation, passive }) => (!localisation || frappee(localisation.id) ? passive ?? [] : []).map((op) => ({ op, nom: label, deFortune: false }))),
+    ...passifsDesCritiques(siennes, cat).map(({ op, entree, deFortune }) => ({ op, nom: entree.label, deFortune, fois: 1 })),
+    ...etatsAuCatalogue(navire, cat).flatMap(({ label, localisation, passive, fois }) => (!localisation || frappee(localisation.id) ? passive ?? [] : []).map((op) => ({ op, nom: label, deFortune: false, fois }))),
   ];
   let mMod = 0;
   let facteur = 1;
   let facteurDeVitesse = 1;
   let arret: string | null = null;
-  for (const { op, nom, deFortune } of ops) {
-    if (op.op === 'moveMod') mMod += op.mod;
+  for (const { op, nom, deFortune, fois } of ops) {
+    if (op.op === 'moveMod') mMod += op.mod * fois;
     if (op.op !== 'moveScale') continue;
-    facteur *= op.num / op.den;
+    facteur *= (op.num / op.den) ** fois;
     if (deFortune) facteurDeVitesse *= op.num / op.den;
     if (op.num === 0) arret ??= nom;
   }
@@ -202,9 +200,9 @@ export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): 
  *  de la Compétence qu'il désigne. MDG 65 l.41, MDG 70 l.21 ; SYL 09 l.137 */
 export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill: RefDesignee, cat: Catalogue): LigneDeDR[] {
   const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.skill.id === skill.id);
-  return etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): LigneDeDR[] => {
-    const dr = op.op === 'testMod' && op.unite === 'dr' && navigue ? op.amount
-      : op.op === 'skillDRBonus' && op.skill && refCouvre(op.skill, skill) ? valeurSansActeur(op.bonus, cat) : 0;
+  return etatsAuCatalogue(navire, cat).flatMap(({ id, passive, fois }) => (passive ?? []).flatMap((op): LigneDeDR[] => {
+    const dr = fois * (op.op === 'testMod' && op.unite === 'dr' && navigue ? op.amount
+      : op.op === 'skillDRBonus' && op.skill && refCouvre(op.skill, skill) ? valeurSansActeur(op.bonus, cat) : 0);
     return dr ? [{ label: refLabel('etats', { id }, undefined, cat), famille: 'jet', dr, ref: { category: 'etats', id } }] : [];
   }));
 }
@@ -253,10 +251,10 @@ export function drDuCritiqueAuTestDEquipage(navire: PorteurDAvaries | undefined,
 export const encPerduParRound = (cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus()): number =>
   passifsDesCritiques(cles, cat).reduce((enc, { op }) => (op.op === 'fuiteDeCargaison' ? enc + op.encParRound : enc), 0);
 
-/** Les malus de cible que les États de `navire` mettent aux Tests de Navigation qui le dirigent. MSRC 29 l.43. PUR. */
+/** Les malus de cible que les États de `navire` mettent aux Tests de Navigation qui le dirigent. MSRC 29 l.43, l.61. PUR. */
 export const malusDeBarreDesEtats = (navire: PorteurDEtats | undefined, cat: Catalogue): ModLine[] =>
-  etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): ModLine[] => (op.op === 'testMod' && op.unite !== 'dr'
-    ? [{ label: refLabel('etats', { id }, undefined, cat), value: valeurSansActeur(op.amount, cat), famille: 'circonstance', ref: { category: 'etats', id } }] : [])));
+  etatsAuCatalogue(navire, cat).flatMap(({ id, passive, fois }) => (passive ?? []).flatMap((op): ModLine[] => (op.op === 'testMod' && op.unite !== 'dr'
+    ? [{ label: refLabel('etats', { id }, undefined, cat), value: valeurSansActeur(op.amount, cat) * fois, famille: 'circonstance', ref: { category: 'etats', id } }] : [])));
 
 /** Les lignes de cible du Test de Navigation qui dirige `navire` : ses Améliorations, et ses États. MSRC 39 l.65, l.135 ;
  *  MSRC 29 l.43. PUR. */
@@ -512,7 +510,7 @@ export function appliquerCritiqueDeNavire(
   const cible = crit.crewHit?.crewTarget;
   const piece = cible && 'poste' in cible && cible.poste.horsService ? posteVise(hull, cible.poste, des, cat, crit.pieceVisee) : undefined;
   if (piece) piece.horsService = true;
-  const eclats = (eclates ?? exposed.slice(0, crit.shrapnel)).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, effectId: crit.critique.rangee.id, catalogue: cat, ...crochets }));
+  const eclats = (eclates ?? exposed.slice(0, crit.shrapnel)).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, now, effectId: crit.critique.rangee.id, catalogue: cat, ...crochets }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}), ...(piece ? { piece: objetTenu(piece.item) } : {}) };
   return {
     perdues,

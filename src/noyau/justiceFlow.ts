@@ -46,10 +46,10 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { toucherLaRancon } from './captifs';
 import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
+import { lieuxParDistance } from './mesureDesRoutes';
 import {
   designeLeLieu,
   placeById,
-  lieuxParDistance,
 } from './worldMap';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
@@ -325,7 +325,8 @@ export function reprendreLesDetenus(set: SetFn, dissoute: Pick<Compagnie, 'id' |
 export function payerLAmende(get: Get, set: SetFn, heroId: string): void {
   const detenu = garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende');
   if (detenu.amende === undefined) return;
-  const debits = payFromGroup(get, set, fromBrass(detenu.amende), { motif: 'amende' }, payeursDeLAmende(get(), detenu));
+  const montant = fromBrass(detenu.amende);
+  const debits = payFromGroup(get, set, montant, { motif: 'amende', beneficiaires: { [heroId]: montant } }, payeursDeLAmende(get(), detenu));
   if (!debits) return;
   if (detenu.captif) toucherLaRancon(get, set, { lieu: detenu.lieu.lieu, gardien: detenu.captif.gardien }, detenu.amende);
   get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) }), ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);

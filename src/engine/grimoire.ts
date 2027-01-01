@@ -2,7 +2,7 @@
  * Grimoire : apprentissage et mémorisation des sorts. Le prix de chaque Sort est la donnée du Talent qui l'ouvre
  * (`combat.apprentissage`). LDB 10 l.105-109, l.623, l.679-719 ; LDB 46 l.16-20 ; LDB 47 l.19-21 ; CRB 021 ; ADE3 53 l.13-15
  *
- * Objet grimoire (LDB 46 l.98-100, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
+ * Objet grimoire (LDB 46 l.98-100, LDB 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
  * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
  */
 import { Combatant, type ItemInstance } from './types';
@@ -423,7 +423,7 @@ export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalo
 }
 
 /** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`echec`, séquence vide quand le
- *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 12 l.33-35 */
+ *  livre n'en imprime aucune). VDM 12 l.33-35 */
 export function rituelJouable(spell: SpellData): boolean {
   return spell.ritual !== undefined && spell.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }

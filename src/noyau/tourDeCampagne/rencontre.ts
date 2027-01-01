@@ -40,6 +40,8 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { gardeDuLieu } from '../garde';
 import { constaterAuLieu } from '../humeurDesLieux';
 import { connaitLesPrisonniers } from '../captifs';
+import { seBattent } from '../hostilites';
+import { preneurDuLieu } from '../pretentions';
 import { prendreDeForce } from '../priseDuLieu';
 import { preneurDuCamp, chasserLaGarnison } from '../prisonniers';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -409,14 +411,16 @@ export function refusDeRendreLaRencontre(s: Jeu, rapport: RapportDeRencontre): R
 /** La prise sans combat, valeur maison du tour, plan § 3.12 : chaque lieu, dans l'ordre de `worldMap.places`, dont les
  *  compagnies qui s'y tiennent pour le prendre (`preneusesAuLieu`) sont d'une seule faction, aucun combat en suspens, et
  *  que cette faction peut prendre (`aPrendre`) et qu'aucune garde ne défend (`gardeDuLieu`), passe à elle
- *  (`prendreDeForce`) ; aucun des lieux `croises`, où des bandes hostiles se croisent. MyEdO/game#7014 ; MyEdO/game#7672 */
+ *  (`prendreDeForce`) ; celle à qui on l'a pris (`aPerdu`) le reprend la première, si nul ne l'y combat (`seBattent`) ; aucun des lieux `croises`, où des bandes hostiles se croisent. MyEdO/game#7014 ; MyEdO/game#7672 */
 export function prendreLesLieuxSansCombat(get: Get, set: Set, croises: readonly IdDeLieu[]): void {
   for (const p of (get().worldMap?.places ?? []).filter(({ id }) => !croises.includes(id))) {
     const s = get();
     const presentes = preneusesAuLieu(s, p.id);
-    const factions = new Set(presentes.map((c) => c.faction));
-    const [faction] = factions;
-    if (factions.size === 1 && faction !== undefined && aPrendre(s, faction, p.id) && !gardeDuLieu(s, p.id)) prendreDeForce(get, set, { lieu: p.id }, faction, presentes.map((c) => c.id));
+    const preneur = preneurDuLieu(presentes, p.id);
+    if (!preneur) continue;
+    const privee = 'compagnie' in preneur ? presentes.filter((c) => c.id === preneur.compagnie.id) : undefined;
+    const libre = privee ? presentes.every((c) => privee.includes(c) || !seBattent(s)(privee[0], c, { lieu: p.id })) : new Set(presentes.map((c) => c.faction)).size === 1;
+    if (libre && aPrendre(s, privee ? undefined : presentes[0].faction, p.id) && !gardeDuLieu(s, p.id)) prendreDeForce(get, set, { lieu: p.id }, preneur, (privee ?? presentes).map((c) => c.id));
   }
 }
 
@@ -441,18 +445,18 @@ export const vainqueursEtVaincus = (r: Extract<RencontreDuTour, { camps: unknown
   ({ vainqueurs: gagnants.flatMap((rang) => r.camps[rang]), vaincus: battus.flatMap((rang) => r.camps[rang]) });
 
 /** La prise du lieu `lieu` d'une rencontre par le camp `vainqueur` sur le camp `vaincu` : si son tenant est une faction
- *  du camp vaincu, ou personne, ou si sa garde (`Compagnie.garde`) est vaincue, la faction de la première compagnie du camp
- *  vainqueur devient son tenant (op `changerDeTenant`), fait `prise` au journal ; rien tant qu'une garde le défend encore
+ *  du camp vaincu, ou personne, ou si sa garde (`Compagnie.garde`) est vaincue, le camp
+ *  vainqueur en devient le tenant (`preneurDuLieu`, op `changerDeTenant`), fait `prise` au journal ; rien tant qu'une garde le défend encore
  *  (`gardeDuLieu`). Valeur maison du tour, plan § 3.8. */
 function prendreLeLieu(get: Get, set: Set, vainqueur: readonly IdDeCompagnie[], vaincu: readonly IdDeCompagnie[], lieu: RefDeLieu): void {
   const s = get();
-  const faction = compagnieParId(s, vainqueur[0])?.faction;
+  const preneur = preneurDuLieu(vainqueur.map((id) => garanti(compagnieParId(s, id), id, 'compagnie victorieuse')), lieu.lieu);
   const tenant = tenantDe(s, lieu);
   const tenuParLeVaincu = tenant === null || vaincu.some((id) => {
     const { faction: f, garde } = garanti(compagnieParId(s, id), id, 'compagnie vaincue');
     return garde || (f !== undefined && memeTenant(tenant, { faction: { id: f } }));
   });
-  if (faction !== undefined && tenuParLeVaincu && !gardeDuLieu(s, lieu.lieu)) prendreDeForce(get, set, lieu, faction, vainqueur);
+  if (preneur && tenuParLeVaincu && !gardeDuLieu(s, lieu.lieu)) prendreDeForce(get, set, lieu, preneur, vainqueur);
 }
 
 /** L'après de la rencontre de lieu `r`, que l'emportent les vainqueurs de `camps` (`null` : une impasse) : la prise du lieu (`prendreLeLieu`) ; chaque compagnie du camp

@@ -68,6 +68,9 @@ const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenu
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
 export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
 export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
+/** Les ops d'intermède jouées une fois, au dénouement des Événements (`denouementDuTirage`, `noyau/interlude/evenement.ts`). LDB 22 l.36, l.52, l.87 */
+const OPS_DU_DENOUEMENT = ['perteDeBourse', 'activitesDIntermede', 'failliteBancaire'] as const satisfies readonly (typeof OPS_D_INTERMEDE_DES_HEROS)[number][];
+export const joueeAuDenouement = (op: GameOp['op']): boolean => (OPS_DU_DENOUEMENT as readonly string[]).includes(op);
 /** Les ops d'intermède de PÉRIODE DE L'ENTREPRISE : posées sur l'Entreprise du héros visé (`Entreprise.periode`), comme
  *  toute op de Revenus à `investisseurs` (`noyau/opsDIntermede.ts`). ADE3 09 l.115, l.135 */
 const OPS_DE_PERIODE_DE_L_ENTREPRISE = ['niveauProvisoire', 'interetOffert'] as const satisfies readonly (typeof OPS_D_INTERMEDE_DES_HEROS)[number][];
@@ -92,7 +95,7 @@ export const estOpDePx = (o: GameOp): o is Extract<GameOp, { op: 'px' }> => o.op
  *  `noyau/effets/`), inerte dans `applyOps`. */
 export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: 'payerEnObjets' }> => o.op === 'payerEnObjets';
 
-/** Op du FRET DU LIEU où se tient le groupe : résolue une fois par la feuille de scène qui la porte (`apporterDuFret`,
+/** Op du FRET D'UN LIEU, celui du groupe par défaut : résolue une fois par la feuille de scène qui la porte (`apporterDuFret`,
  *  `noyau/etatsDesLieux.ts`), inerte dans `applyOps`. Lustria 86 l.40 */
 export const estOpDuFretDuLieu = (o: GameOp): o is Extract<GameOp, { op: 'apporterDuFret' }> => o.op === 'apporterDuFret';
 
@@ -123,7 +126,7 @@ export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPo
 export const estOpDeTirageDeDivinite = (o: GameOp): o is Extract<GameOp, { op: 'tirageDeDivinite' }> => o.op === 'tirageDeDivinite';
 /** Les ops de la TENUE : jouées sur la carte, les attitudes et la faction de la compagnie du groupe de l'état
  *  (`noyau/tenueFlow.ts`), inertes dans `applyOps`. MSRC 40 l.180 ; #5473 ; #5474 */
-const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'poserAttitude', 'changerDeFaction'] as const satisfies readonly GameOp['op'][];
+const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'peuplerLeLieu', 'poserAttitude', 'changerDeFaction'] as const satisfies readonly GameOp['op'][];
 export type OpDeLaTenue = Extract<GameOp, { op: (typeof OPS_DE_LA_TENUE)[number] }>;
 export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE as readonly string[]).includes(o.op);
 /** L'op du DÉPLACEMENT : jouée sur la position de la compagnie du groupe (`noyau/lieuFlow.ts`), inerte dans `applyOps`.
@@ -252,10 +255,11 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `donnerUnOrdre` : `onOrdre` (`crochetsDInvocation`), sur l'invocateur ou la cible qu'il désigne ;
  *  - `concevoir` : `onConception` (`crochetDeLaConception`), sur chaque parent ;
  *  - `deplacerLaZone` : `onZoneDeplacee` (`crochetDeZoneDeplacee`), sur les zones du Sort qui l'offre ;
+ *  - `detournerLeSort` : `onSortDetourne` (`crochetDuSortDetourne`), sur l'incantation de la cible ;
  *  - `retirerDuJeu` : `onRetraitDuJeu` (`crochetDuRetraitDuJeu`), sur celui qu'elle retire de la rencontre ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. ADE II 21 l.162 ;
  *  - `avancerLaCoque`, `conduire` : jouées par `runCombatFlow` (`noyau/conduiteDeCoque.ts`). #5698 #7465 #7491 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'bruit', 'feuDuDecor', 'agrandirLeDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu', 'avancerLaCoque', 'conduire', 'subirUnProbleme'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'bruit', 'feuDuDecor', 'agrandirLeDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu', 'detournerLeSort', 'avancerLaCoque', 'conduire', 'subirUnProbleme'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */

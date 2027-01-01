@@ -89,7 +89,7 @@ export function personnesConnues(s: EtatDesPersonnes, cible: Combatant): Personn
 export interface PersonneRencontree { readonly id: string; readonly label: PlayerText; readonly scene: Scene; readonly entite: SceneEntity; readonly fiche: Combatant }
 
 /** Les personnes que le groupe a déjà vues (`personnesVues`), où qu'elles soient, hors les siens : les vivantes, ou les mortes (`morts`),
- *  que retient `parmi`, à `rangeKm` km au plus de `lanceur` sur la carte, et que la victime du Sort `dejaVuesDe` a côtoyées. VDM 57 l.33 ; VDM 45 l.147 ; EDOC 103 l.119 ; ADE I 23 l.48 */
+ *  que retient `parmi`, à `rangeKm` km au plus de `lanceur` sur la carte, et que la victime du Sort `dejaVuesDe` a côtoyées. VDM 57 l.31 ; VDM 45 l.147 ; EDOC 103 l.119 ; ADE I 23 l.48 */
 export function personnesRencontrees(
   s: EtatDesConditions & EtatDesPersonnes & Pick<EtatDeJeu, 'sceneInstances' | 'worldMap'>, { rangeKm, parmi, morts, dejaVuesDe }: Omit<Extract<SourceDOptions, { de: 'personnesConnues' }>, 'de'>, lanceur?: Combatant,
 ): PersonneRencontree[] {

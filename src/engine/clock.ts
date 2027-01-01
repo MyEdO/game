@@ -197,9 +197,10 @@ const minuteOfDay = (minutes: number) => ((minutes % MINUTES_PER_DAY) + MINUTES_
 export type CreneauHoraire = z.output<ReturnType<typeof creneauHoraireSchema>>;
 
 /** La minute `minutes` tombe-t-elle dans le créneau `c` ? PUR. */
-export function dansLeCreneau(minutes: number, c: CreneauHoraire): boolean {
+export function dansLeCreneau(minutes: number, c: CreneauHoraire, cat: Catalogue): boolean {
   const m = minuteOfDay(minutes);
-  return !(c.afterHour !== undefined && m < c.afterHour * 60 + (c.afterMinute ?? 0))
+  return (!c.mois || c.mois.includes(toDate(minutes, cat).mois?.id as (typeof c.mois)[number]))
+    && !(c.afterHour !== undefined && m < c.afterHour * 60 + (c.afterMinute ?? 0))
     && !(c.beforeHour !== undefined && m >= c.beforeHour * 60 + (c.beforeMinute ?? 0));
 }
 
@@ -208,6 +209,19 @@ export function isNight(minutes: number): boolean {
   const m = minuteOfDay(minutes);
   return m >= NIGHT_WINDOW.start || m < NIGHT_WINDOW.end;
 }
+
+/** Les minutes de ]`depuis`, `jusqua`] où s'ouvre une nuit que l'astre `astre` passe plein (`astres.json`, `pleine`), dans l'ordre. EDO 84 l.9 ; VDM 85 l.29 */
+export function nuitsDePleineLune(astre: string, depuis: number, jusqua: number, cat: Catalogue): number[] {
+  const fetes = entreeDe('astres', astre, cat)?.pleine ?? [];
+  const [premiere, derniere] = [toDate(depuis, cat).annee, toDate(jusqua, cat).annee];
+  return Array.from({ length: derniere - premiere + 1 }, (_, i) => premiere + i)
+    .flatMap((annee) => fetes.map((intercalaire) => fromDate({ annee, intercalaire, heure: 0, minute: NIGHT_WINDOW.start }, cat)))
+    .filter((nuit) => nuit > depuis && nuit <= jusqua).sort((a, b) => a - b);
+}
+
+/** L'astre `astre` est-il plein à la minute `minute`, de nuit ? EDO 84 l.9 */
+export const enPleineLune = (astre: string, minute: number, cat: Catalogue): boolean =>
+  isNight(minute) && nuitsDePleineLune(astre, minute - (MINUTES_PER_DAY - NIGHT_WINDOW.start + NIGHT_WINDOW.end), minute, cat).length > 0;
 
 /** Phase d'affichage pour une heure donnée (`findTierEntry`) ; avant le plus bas palier, la phase du
  *  plus HAUT, qui enjambe minuit. */

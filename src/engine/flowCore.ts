@@ -52,6 +52,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDu } from './catalogueDu';
+import { isOutOfAction } from './conditions';
 import type { RaisonDuRefus } from './journal';
 import {
   dansLeCreneau,
@@ -59,8 +60,18 @@ import {
   isNight,
 } from './clock';
 import type { StageOutcome } from './activities';
+import type { Cuvee } from './brassage';
 import type { Status } from './money';
-import { memeLancer, type BodyShape, type CharKey, type Combatant, type ContexteDeTest, type Difficulty, type EffectSource, type HitLocation } from './types';
+import {
+  memeLancer,
+  type BodyShape,
+  type CharKey,
+  type Combatant,
+  type ContexteDeTest,
+  type Difficulty,
+  type EffectSource,
+  type HitLocation,
+} from './types';
 import { relationBetween, type Camp, type CampDeLaRencontre } from './relations';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -71,7 +82,6 @@ import { estNomDAttaqueGratuite, estNomDOpACrochet } from './famillesDOps';
 import { opDemandeUnDe } from './faitsDOp';
 import { drLu, estAuDR, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
-import { t } from '../i18n';
 import type { Formula } from './ops/formules';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
@@ -95,8 +105,8 @@ import {
   memeTenant,
   entrepriseGeree,
   etablissementDe,
+  etablissementDuGroupe,
   tenantDe,
-  tenuParLeGroupe,
   tenantDesigne,
   type CarteTenue,
   type MondeEnLecture,
@@ -118,8 +128,9 @@ import {
   niveauDeLEtablissement,
   niveauPour,
   ravitaillementDuLieu,
+  siegesDuLieu,
   structuresVacantes,
-  estUneAgglomeration,
+  tailleEcrite,
 } from './croissances';
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
@@ -128,7 +139,7 @@ import { cleDuNoeud, idDeLieuSchema, refDeLieuDe, type RefDeLieuEcrite } from '.
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
-import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isSpellActive } from './dispel';
 import { effetAgit } from './suspension';
 import { getTestPolicy } from './testPolicy';
@@ -214,7 +225,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeLObjet' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 59-70). */
@@ -239,6 +250,8 @@ export interface ActorView {
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 104 l.102 */
   objets?: Combatant['items'];
+  /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 37 l.22 */
+  objetsPortes?: Combatant['items'];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.237 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 39 l.150 ; EDOC 104 l.102 */
@@ -247,6 +260,8 @@ export interface ActorView {
   effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation; groupe?: string }[];
   /** Séquelles durables de l'acteur (`Combatant.traumas`), lues par `has what:'sequelle'`. HEPG 45 l.55 */
   sequelles?: string[];
+  /** Maladies que porte l'acteur, incubation comprise, guéries exclues, lues par `has what:'maladie'`. VDM 75 l.431 */
+  maladies?: string[];
   conditions: Record<string, number>;
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
    *  lus par `has what:'psych'` (gate « porteur en Frénésie » du Contrôle de la Frénésie, LDB 10). */
@@ -290,6 +305,10 @@ export interface ActorView {
   possede?: (ref: RefDesignee) => boolean;
   /** Points d'Armure PORTÉE au corps (`sourcesDArmureA`, hors Armure de Trait). LDB 63 l.13 */
   armureDuCorps?: number;
+  /** Points d'Armure PORTÉE à la tête. VDM 78 l.62 */
+  armureDeLaTete?: number;
+  /** Points d'Armure PORTÉE à la Localisation `loc`, ou de la seule pièce `uid`, lus aux champs `armureTouchee` et `armureDeLObjet`. VDM 78 l.44, l.76 */
+  armureA?: (loc: HitLocation, uid?: string) => number;
   /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 33 l.165 */
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
@@ -379,14 +398,18 @@ export interface FaitsDuLieu {
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
+  /** Une vapeur baigne sa case, ou la brume le lieu. VDM 49 l.22 */
+  readonly dansLaBrume: boolean;
   /** Aucun des siens n'est avec lui : debout dans la rencontre en combat, vivant à sa place hors combat. LDB 19 l.155 ; EDOC 084 l.174-176 */
   readonly seul: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 50 l.55 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
-  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui. HEPG 47 l.228 ; Lustria 53 l.136 */
-  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde']) => readonly string[];
+  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui ; `enJeu` : les seuls que le jeu y a posés. HEPG 47 l.228 ; Lustria 53 l.136 */
+  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde'], enJeu?: true) => readonly string[];
+  /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 12 l.284 */
+  readonly saturation: string | undefined;
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
   readonly foeInLoS: boolean;
@@ -416,6 +439,8 @@ export interface ConditionCtx {
   devoirs?: Readonly<Record<string, true>>;
   /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
+  /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 75 l.282 */
+  cuvee?: Pick<Cuvee, 'sansAtelier'>;
   /** La compagnie pour les Conditions qui la déclarent (MyEdO/game#5251), et les lieux que ses rumeurs lui font connaître,
    *  lus par son brouillard (`visiblePlaces`). MyEdO/game#7128 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse; lieuxDits: readonly IdDeLieu[] };
@@ -565,6 +590,9 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
   return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
 }
 
+/** Ce qui pèse sur un lieu, tenu au monde par lieu, lu par la Condition de même nom : son blocus, sa ruine annoncée, la jungle qui lui reste. Lustria 87 l.15, l.75, l.91 */
+const PESE_SUR_LE_LIEU = { blocus: 'blocus', ruineAnnoncee: 'ruinesAnnoncees', jungle: 'jungle' } as const;
+
 /** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) couvre l'endroit `endroit` : l'une de ses
  *  routes ou l'une des régions de sa lignée. Seule relation entre un sujet et la carte, lue pour le trajet en cours
  *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 053 l.37 ; MDG 80 l.27 ;
@@ -608,6 +636,8 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
     return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
   }
+  if (sel.field === 'armureTouchee') return ctx.location && a.armureA?.(ctx.location);
+  if (sel.field === 'armureDeLObjet') return ctx.location && ctx.source?.exemplaire !== undefined ? a.armureA?.(ctx.location, ctx.source.exemplaire) : undefined;
   if (sel.field === 'minutesDepuisCorruption') return a.derniereCorruption === undefined ? undefined : ctx.gameTime - a.derniereCorruption;
   if (sel.field === 'heuresDepuisLaMort') return a.mortA === undefined ? undefined : Math.max(0, ctx.gameTime - a.mortA) / 60;
   return a[sel.field];
@@ -636,7 +666,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'always': return true;
     case 'flag':
       return flagTerms(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
-    case 'time': return dansLeCreneau(ctx.gameTime, cond.window);
+    case 'time': return dansLeCreneau(ctx.gameTime, cond.window, cat);
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet?.id;
@@ -647,7 +677,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const { facture, natureDObjet: nature } = cond;
       const retenus = facture === undefined && nature === undefined ? couvrants
         : couvrants.map((p) => ({ items: p.items?.filter((i) => (facture === undefined || factureDe(i, cat) === facture) && (nature === undefined || deLaNatureVisee(i, nature, cat))) }));
-      return unitesDuTrapping(retenus, id) >= need;
+      return unitesDuTrapping(retenus, id, cat) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -664,18 +694,19 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'tenant': {
       if (!ctx.monde) return false;
-      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnies: ctx.monde.compagnies, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
       const lieu = cond.lieu ? refDeLieuDe(cond.lieu) : ctx.monde.lieuEvalue && { lieu: ctx.monde.lieuEvalue };
-      return designe !== undefined && lieu !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
+      if (!lieu || cond.tenant === null) return lieu !== undefined && tenantDe(ctx.monde, lieu) === null;
+      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnies: ctx.monde.compagnies, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
+      return designe !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
     }
     case 'dirigeant': {
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
       const auLieu: ConditionCtx = { ...ctx, monde: { ...monde, lieuEvalue: lieu.id } };
-      const sieges = collectionDuCatalogue('lieuxServices', monde.cat).filter((s) => s.siege && evalCondition(s.siege.tenueSi, auLieu, cat)).map((s) => s.id);
       const vacants = structuresVacantes(lieu, monde);
-      return etablissementsBatis(lieu, sieges, monde.cat).some((sv) => !vacants.has(sv.id) && tenuParLeGroupe(monde, tenantDe(monde, { lieu: lieu.id, etablissement: sv.id })));
+      return siegesDuLieu(lieu, monde.cat).some(({ etablissement: { id }, tenueSi }) => !vacants.has(id) && evalCondition(tenueSi, auLieu, cat)
+        && etablissementDuGroupe(monde, lieu.id, id));
     }
     case 'presente': return !!ctx.monde && factionsPresentes(ctx.monde, refDeLieuDe(cond.lieu)).includes(cond.faction.id);
     case 'attitude': return !!ctx.monde && attitudeEnvers(ctx.monde, cond.faction.id, cond.relation.faction.id) === cond.relation.attitude;
@@ -699,7 +730,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieux = siens || !lieu ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
-        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
+        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id) && (!cond.duGroupe || etablissementDuGroupe(monde, l.id, s.id))
           && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
           && (!cultes || cultes.has(souche(s.dieu?.id, cat) ?? ''))
           && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
@@ -754,14 +785,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'penitenceAFaire': return matchParty(ctx, 'any', (m) => penitenceAFaire(m, ctx.gameTime, cat));
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
+    case 'brassageSansAtelier': return ctx.cuvee?.sansAtelier === true;
     case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
-    case 'blocus': {
+    case 'blocus': case 'ruineAnnoncee': case 'jungle': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && ctx.monde!.blocus[lieu.id] === true;
-    }
-    case 'jungle': {
-      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
+      return !!lieu && !!ctx.monde![PESE_SUR_LE_LIEU[cond.kind]][lieu.id];
     }
     case 'terreTenue': { // Hors de tout monde, l'Empire. ADE3 17 l.51
       if (!ctx.monde) return true;
@@ -776,7 +804,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'agglomeration': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && estUneAgglomeration(lieu);
+      return !!lieu && (tailleEcrite(lieu) ?? 0) >= (cond.tailleMin ?? 1) && !cond.saufLieux?.includes(lieu.id);
     }
     case 'grief': {
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
@@ -807,7 +835,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
-    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : !!ctx.interlocuteur && (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur!.groups, cat));
+    case 'interlocuteur': return cond.echelon !== undefined ? cond.echelon === ctx.interlocuteur?.statut?.tier : cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : !!ctx.interlocuteur && (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur!.groups, cat));
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
@@ -825,6 +853,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
+    case 'double': return ctx.issue?.double === true;
     case 'incantationCritique': return ctx.incantationCritique === true;
     case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -855,10 +884,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.est.some((t) => t === terrain);
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
+    case 'dansLaBrume': return !!faitLu(ctx, cond.kind, 'dansLaBrume');
     case 'seul': return !!faitLu(ctx, cond.kind, 'seul');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
-    case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
+    case 'phenomene': {
+      const palier = faitLu(ctx, cond.kind, 'saturation');
+      return !!cond.saturation?.some((id) => id === palier) || !!cond.est?.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde, cond.enJeu).includes(id));
+    }
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'parCeSort': {
@@ -920,12 +953,13 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
-      if (cond.what === 'possession') return (a.objets ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed);
+      if (cond.what === 'possession') return ((cond.porte ? a.objetsPortes : a.objets) ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed);
       if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
       if (cond.what === 'skill') return a.possede?.(cond.ref) === true;
       if (cond.what === 'sort') return (a.sorts ?? []).includes(cond.ref.id);
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       if (cond.what === 'sequelle') return (a.sequelles ?? []).includes(cond.ref.id);
+      if (cond.what === 'maladie') return (a.maladies ?? []).includes(cond.ref.id);
       if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id) && (!cond.localisation || e.localisation === cond.localisation) && (!cond.groupe || e.groupe === cond.groupe.id));
       return a.traits.includes(cond.ref.id);
     }
@@ -973,7 +1007,12 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (who) return !!pnj && (sort ? isSpellActive(sort.id, undefined, [pnj], [], cat) : id !== undefined && effetAgit(pnj, id, surLeSort?.id));
       return matchParty(ctx, 'any', (m) => (sort ? isSpellActive(sort.id, undefined, [m], [], cat) : id !== undefined && effetAgit(m, id, surLeSort?.id)));
     }
-    case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1)));
+    case 'talent': {
+      const cadre = cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx;
+      const porte = (m: MembreDuGroupe): boolean => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1));
+      if (cond.count === undefined) return matchParty(cadre, cond.who ?? 'any', porte);
+      return (cadre.party ?? []).filter((m) => m.id !== ctx.caster?.id && !m.dead && !isOutOfAction(m, cat) && porte(m)).length >= cond.count;
+    }
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domain ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domain.id, cat) : (m.spells ?? []).filter((id) => cond.spells?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar.id === cond.id);
@@ -1001,6 +1040,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'regarde': return cond.who ? undefined : 'corps';
+    case 'hasItem': return cond.portee === 'compagnie' && !cond.provenance ? undefined : 'corps'; // VDM 12 l.211
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
     case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
@@ -1059,7 +1099,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
-  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.204 */
   autrePartie?: string;
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
@@ -1168,7 +1208,7 @@ export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestP
  *  (`jouerLeGainDeCorruption`), le délit (`jouerLeDelit`), l'acte accompli (`jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation`),
  *  l'issue d'un Test (`jouerLIssueDuTest`), l'issue décidée (`jouerLIssueChoisie`) et le champ de bataille traversé
  *  (`traverserLeChamp`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onProieTrouvee', 'onGainDeCorruption', 'onCorruptionProvoquee', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onAvantDEntrer', 'onProieTrouvee', 'onGainDeCorruption', 'onCorruptionProvoquee', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */
@@ -1628,28 +1668,6 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
   });
   return out;
 }
-/** La branche `flow` d'un Test que les héros `participants` ont jeté, chaque feuille `on:'participants'` cuite en une
- *  `sequence` d'une feuille `on:'heros'` par participant ; les branches d'un `test` imbriqué cuisent à leur propre
- *  résolution, sur leurs participants. Immuable. LDB 12 l.189, l.200 ; #4834 ; #6561 */
-export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, participants: readonly string[]): ArbreDeFlow<E, T, C, D> {
-  switch (flow.kind) {
-    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
-    case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
-    case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
-    case 'repartition': return flow.effects ? { ...flow, effects: avecLesParticipants(flow.effects, participants) } : flow;
-    case 'pourChaque':
-    case 'repeter': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
-    case 'quantite': return { ...flow, puis: avecLesParticipants(flow.puis, participants) };
-    case 'test': return flow;
-    case 'effet': {
-      const { effet } = flow;
-      return isEffectOp(effet) && effet.on === 'participants'
-        ? { kind: 'sequence', etapes: participants.map((heroId) => ({ ...flow, effet: { ...effet, on: 'heros', heroId } })) }
-        : flow;
-    }
-  }
-}
-
 /** Les chemins des feuilles `on:'participants'` de `flow` qu'aucun Test à jeteur unique ne porte : le nœud `test` le
  *  plus proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque
  *  héros fait (`chacun`, N héros). #4834 ; EDOC 054 l.48 */
@@ -1751,6 +1769,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
+  if (op.op === 'summon' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg as Id<'creature'> } }; // VDM 12 l.260
   if ((op.op === 'effetDurable' || (op.op === 'leverLEffetDurable' && op.effet)) && op.groupe && designeLArgument(op.groupe)) {
     return arg === undefined ? null : { ...op, groupe: { id: arg } };
   }
@@ -1775,6 +1794,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'aura' && op.passive.some((p) => p.op === 'sentinelle' && p.metalOuGemme === ARG_TEMPLATE)) {
     return arg === undefined ? null : { ...op, passive: op.passive.map((p) => (p.op === 'sentinelle' ? opAvecLArgument(p, instance) as typeof p : p)) };
   }
+  if (op.op === 'phenomene' && op.pose?.ventsDeMagie?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, pose: { ...op.pose, ventsDeMagie: remplir(op.pose.ventsDeMagie) } };
   if (op.op === 'freeReroll' && op.skills?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, skills: remplir(op.skills) };
   if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };
   if (op.op === 'aura' && op.objet === ARG_TEMPLATE && arg !== undefined) {
@@ -1782,7 +1802,8 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   }
   if (op.op === 'rollTable' && op.table && op.rangee === ARG_TEMPLATE) return arg === undefined ? op : { ...op, rangee: arg };
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
-  if (op.op === 'effetsDeclenches' && arg !== undefined) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
+  if (op.op === 'poserLEtatDeLObjet' && op.esprit && designeLArgument(op.esprit)) return arg === undefined ? null : { ...op, esprit: { id: arg } } as GameOp;
+  if (op.op === 'effetsDeclenches' && (arg !== undefined || instance.domaine !== undefined)) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };
@@ -1798,6 +1819,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) {
     const { envers, ...octroi } = op;
     return { ...octroi, talent: { id: op.talent.id, spec: envers ? ciblePsy.individu(arg) : arg } };
+  }
+  if (op.op === 'weaponRollMod' && op.flatMod === INDICE_TEMPLATE) {
+    return valeur === undefined ? null : { ...op, flatMod: valeur };
   }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };
@@ -1815,7 +1839,7 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.204 ; VDM 51 l.296 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
   walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'has' && c.what === 'effet' && !!c.groupe && designeLArgument(c.groupe)) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
@@ -1873,91 +1897,6 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDIn
     return f;
   };
   return reecrireLesOps(reecrireFlow(flow, visit), (op) => opAvecLArgument(op, instance));
-}
-
-/** `v` est-il un nœud `quantite`, dont `tire` nomme la valeur choisie ? */
-const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 'kind' in v && v.kind === 'quantite' && isFlowNode(v);
-
-/** Le corps d'un nœud `repeter`, qui tire ses valeurs liées à chaque passage (`passagesDuFlow`) ; `undefined` ailleurs. */
-const corpsRepete = (o: unknown): unknown => (isFlowNode(o) && o.kind === 'repeter' ? o.faire : undefined);
-
-/** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops/formules.ts`) : leurs définitions `{tire, de}` par nom, et les
- *  noms relus `{tire}` sans définition ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
- *  définition en double lève ; celles du corps d'un `repeter` sont à ses passages. PUR. */
-export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[] } {
-  const definitions = new Map<string, Formula>();
-  const lus = new Set<string>();
-  const desPassages = new Set<string>();
-  const enDouble = (nom: string): never => { throw new Error(`#1652 — valeur liée « ${nom} » définie deux fois dans le même Flow.`); };
-  const visiter = (v: unknown, choisies: readonly string[]): void => {
-    if (Array.isArray(v)) { v.forEach((x) => visiter(x, choisies)); return; }
-    if (!v || typeof v !== 'object') return;
-    if (estUneQuantite(v)) {
-      if (choisies.includes(v.tire)) enDouble(v.tire);
-      [v.min, v.max, v.defaut].forEach((x) => visiter(x, choisies));
-      visiter(v.puis, [...choisies, v.tire]);
-      return;
-    }
-    const o = v as Record<string, unknown>;
-    if (typeof o.tire === 'string') {
-      if (o.de === undefined) { if (!choisies.includes(o.tire)) lus.add(o.tire); return; }
-      if (definitions.has(o.tire) || choisies.includes(o.tire)) enDouble(o.tire);
-      definitions.set(o.tire, o.de as Formula);
-      return;
-    }
-    const corps = corpsRepete(o);
-    if (corps !== undefined) {
-      const passage = tiragesDuFlow(corps);
-      passage.nonLies.forEach((n) => lus.add(n));
-      passage.definitions.forEach((_de, n) => desPassages.add(n));
-      return;
-    }
-    Object.values(o).forEach((x) => visiter(x, choisies));
-  };
-  visiter(flow, []);
-  for (const n of desPassages) if (definitions.has(n)) throw new Error(`#1652 — valeur liée « ${n} » définie deux fois dans le même Flow.`);
-  return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)) };
-}
-
-/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
- *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
- *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 79 l.164 */
-export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => Formula): F {
-  const { definitions, nonLies } = tiragesDuFlow(flow);
-  if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);
-  if (!definitions.size) return flow;
-  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom)]));
-  const lier = (v: unknown): unknown => {
-    if (Array.isArray(v)) return v.map(lier);
-    if (!v || typeof v !== 'object') return v;
-    const o = v as Record<string, unknown>;
-    if (typeof o.tire === 'string' && !estUneQuantite(v)) {
-      const valeur = valeurs.get(o.tire);
-      return typeof valeur === 'number' ? valeur * (typeof o.facteur === 'number' ? o.facteur : 1) : valeur ?? v;
-    }
-    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, lier(x)]));
-  };
-  return lier(flow) as F;
-}
-
-/** Les passages d'un nœud `repeter`, au plus : ceux qu'il écrit en nombre comme ceux que sa formule rend. #6231 */
-export const PASSAGES_AU_PLUS = 20;
-
-/** Les `fois` passages du nœud `repeter`, en Flows ordinaires joués l'un après l'autre : chacun tire ses valeurs liées sous
- *  un nom à lui, et l'invite de ses choix dit son rang. PURE. #6231 */
-export function passagesDuFlow<E, T, C, D, N extends FormesDeFlow>({ faire }: { faire: ArbreDeFlow<E, T, C, D, N> }, fois: number): ArbreDeFlow<E, T, C, D, N>[] {
-  const total = Math.min(PASSAGES_AU_PLUS, Math.max(0, Math.trunc(fois)));
-  const { definitions } = tiragesDuFlow(faire);
-  return Array.from({ length: total }, (_, i) => {
-    const renommer = (v: unknown): unknown => {
-      if (Array.isArray(v)) return v.map(renommer);
-      if (!v || typeof v !== 'object') return v;
-      const o = v as Record<string, unknown>;
-      return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === 'tire' && typeof x === 'string' && definitions.has(x) ? `${x}#${i + 1}` : renommer(x)]));
-    };
-    const passage = renommer(faire) as ArbreDeFlow<E, T, C, D, N>;
-    return total === 1 ? passage : reecrireFlow(passage, (n) => (n.kind === 'choix' ? { ...n, invite: t('flow.passage', { invite: (n as unknown as { invite: string }).invite, n: i + 1, total }) } : n));
-  });
 }
 
 /** Tout nœud de donnée (op, échelle, Condition) de l'arbre `noeud` que `retenue` retient, hors des sous-arbres que `ferme` ferme. */

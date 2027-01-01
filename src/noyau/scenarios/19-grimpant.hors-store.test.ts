@@ -1,7 +1,10 @@
+import { nomDe } from '../../engine/nom';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/19-grimpant';
+import { attackPlan } from '../combat/resolution';
+import { placeCombatant } from '../monde/spawn';
 import { runEnemyAI } from '../combat/tourDeLIA';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 
@@ -77,7 +80,23 @@ describe('Grimpant — l’araignée escalade (grimpant)', () => {
 
     toursJusquAuPlateau(spider.id);
     const after = banc.getState().battle!.combatants.find((c) => c.id === spider.id)!;
-    expect(after.pos!.y).toBeLessThanOrEqual(2); // a grimpé sur le plateau
+    expect([after.pos!.y <= 2, after.pos!.h], 'sur le plateau, à 4 m').toEqual([true, 4]);
+  });
+
+  // LDB 15 l.12
+  it('en contrebas, l’araignée est refusée au corps à corps pour sa hauteur, chiffrée ; loin au sol, pour sa distance', () => {
+    const { spider } = startGrimpant();
+    const { scene, battle, catalogue } = banc.getState();
+    const chasseur = battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const refus = (hPos: { x: number; y: number }, vPos: { x: number; y: number }) => {
+      placeCombatant(chasseur, scene!, hPos, catalogue);
+      placeCombatant(spider, scene!, vPos, catalogue);
+      return attackPlan(banc.getState, chasseur, spider, { reach: 1, forceMelee: true });
+    };
+    chasseur.weapons = chasseur.weapons.filter((w) => w.type === 'melee');
+    expect(refus({ x: 1, y: 2 }, { x: 1, y: 3 })).toEqual({ kind: 'bloque', reason: { motif: 'tropBas', qui: nomDe(spider), metres: 4 } });
+    expect(refus({ x: 1, y: 3 }, { x: 1, y: 2 })).toMatchObject({ kind: 'bloque', reason: { motif: 'tropHaut', metres: 4 } });
+    expect(refus({ x: 1, y: 2 }, { x: 1, y: 9 })).toMatchObject({ kind: 'bloque', reason: { motif: 'chargeHorsPortee' } });
   });
 
   it('journalise le franchissement, le geste `franchir` d’escalade : le pathing IA n’est pas un jet silencieux (#504)', () => {

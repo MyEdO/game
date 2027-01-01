@@ -28,7 +28,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { provenanceDuCoup } from '../planDeNavire';
-import { applyZeroWounds, isOutOfAction } from '../../engine/conditions';
+import { applyZeroWounds, estTue, isOutOfAction } from '../../engine/conditions';
 import { toucheAuJet, toucheSauvee } from './hitModifiers';
 import { journaliser } from '../combatLog';
 import { encaisserLAire } from './focalisation';
@@ -117,7 +117,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
   if (tir.depense?.firedAmmo) res.munition = { ...tir.depense.firedAmmo, qty: 1 };
   if (isOutOfAction(cible, cat)) {
-    // LDB 47 l.24
+    // LDB 47 l.28
     const { sansPrise } = toucheAuJet(get(), { attacker: tireur, target: cible, weapon, attaque: 'distance', res, differe: false }).res;
     journaliser(get, set, encaisserLAire(get, set, bordee.passe, tireur, cible, weapon, { ...res, ...(sansPrise ? { sansPrise } : {}) }, tir.depense), 'tir', { actorId: tireur.id, targetId: cible.id });
     checkBattleOver(get, set);
@@ -173,10 +173,10 @@ export function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain:
 
 /** REPREND une chaîne de balayage que le coup portait dans sa suite (`enchainement: 'chaine'`), une fois
  *  l'enchaînement appliqué : recalage sur la case d'une cible tuée (LDB 14 l.9) puis suite de la chaîne. */
-export function resumeCleaveChain(get: Get, set: SetFn, attacker: Combatant, defender: Combatant, chain: ChaineDeBalayage, touche: boolean, restitution?: SuiteDeCoup['restitution']): boolean {
-  const killed = isOutOfAction(defender, get().catalogue);
+export function resumeCleaveChain(get: Get, set: SetFn, attacker: Combatant, defender: Combatant, chain: ChaineDeBalayage, touche: Pick<AttackResult, 'hit' | 'retenu'>, restitution?: SuiteDeCoup['restitution']): boolean {
+  const killed = estTue(defender, get().catalogue, touche);
   if (killed && defender.pos) placerSurLaCaseLiberee(get, set, attacker, defender.pos);
-  if (!(chain.fm ? killed : touche)) { // le maillon suivant naît d'un coup qui tue (LDB 14 l.9), ou qui touche (LDB 85 l.362)
+  if (!(chain.fm ? killed : touche.hit)) { // le maillon suivant naît d'un coup qui tue (LDB 14 l.9), ou qui touche (LDB 85 l.362)
     set({ battle: { ...get().battle! } });
     bus.emit(EVT.SCENE_DIRTY);
     return false;
@@ -195,12 +195,12 @@ export function autoCleave(get: Get, set: SetFn, attacker: Combatant, primaryTar
   if (!aiDriven(get(), attacker)) return false;
   const sizeCleave = !!res.cleave; // Taille/Nuée : enchaîne sur une simple TOUCHE (LDB 85 l.362)
   // Frappe Mortelle (option, hors Taille) : enchaîner seulement après avoir TUÉ en un coup (LDB 14 l.9).
-  const fm = !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && isOutOfAction(primaryTarget, get().catalogue);
+  const fm = !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && estTue(primaryTarget, get().catalogue, res);
   if ((!sizeCleave && !fm) || ouvrirLeBalayageDuTour(get, attacker)) return false;
   const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
   if (bcc < 1) return false;
   // Cible primaire tuée → l'attaquant se déplace sur sa case avant d'enchaîner (l.10).
-  if (isOutOfAction(primaryTarget, get().catalogue) && primaryTarget.pos) placerSurLaCaseLiberee(get, set, attacker, primaryTarget.pos);
+  if (estTue(primaryTarget, get().catalogue, res) && primaryTarget.pos) placerSurLaCaseLiberee(get, set, attacker, primaryTarget.pos);
   return runCleaveChain(get, set, attacker, { hitIds: [primaryTarget.id], n: 0, bcc, fm }, restitution);
 }
 
@@ -286,7 +286,7 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
         portee = maybeHeroCleave(get, set, attacker, target, touche, enchainement.wasChain, restitution);
       }
       break;
-    case 'chaine': suspendu = resumeCleaveChain(get, set, attacker, target, enchainement, touche.hit, restitution); break; // la chaîne reprend où elle s'est arrêtée
+    case 'chaine': suspendu = resumeCleaveChain(get, set, attacker, target, enchainement, touche, restitution); break; // la chaîne reprend où elle s'est arrêtée
     case 'bordee': // l'Action rendue APRÈS le `markActed` de l'application (MDG 72 l.32), puis le coup suivant
       { const b = get().battle; if (b) set({ battle: rendreLAction(b, enchainement.actedAvant) }); }
       suspendu = jouerLesTirsDeBordee(get, set, enchainement);

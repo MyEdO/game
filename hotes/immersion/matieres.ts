@@ -357,8 +357,8 @@ export function salir(m: MeshStandardMaterial): void {
   enrichir(m, 'sale', (s) => {
     s.vertexShader = 'varying vec3 sali;varying float duPied;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
        mat4 pose=modelMatrix;
-       #ifdef USE_INSTANCING
-         pose=modelMatrix*instanceMatrix;
+       #ifdef USE_BATCHING
+         pose=modelMatrix*batchingMatrix;
        #endif
        sali=(pose*vec4(transformed,1.)).xyz;duPied=sali.y-pose[3].y;`);
     s.fragmentShader = 'varying vec3 sali;varying float duPied;\n' + CHAMP + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
@@ -390,8 +390,8 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
         '#include <begin_vertex>',
         `#include <begin_vertex>
        vec4 place=vec4(transformed,1.);
-       #ifdef USE_INSTANCING
-         place=instanceMatrix*place;
+       #ifdef USE_BATCHING
+         place=batchingMatrix*place;
        #endif
        vUsure=usure*vec3(1.,smoothstep(.25,.6,abs(normal.y)),1.);
        site=(modelMatrix*place).xyz+origine;wallAxis=normalize(vec3(normal.z,.00001,-normal.x));`,
@@ -560,7 +560,7 @@ function vitrail(): MeshStandardMaterial {
 
 /** Un filet d'eau qui tombe d'un toit percé tant qu'il pleut : d'un bord à l'autre puis sa hauteur (m) dans les UV. */
 function filetDEau(atmosphere: Atmosphere): MeshStandardMaterial {
-  const eau = new MeshStandardMaterial({ name: 'filet', color: 0xbfd2dc, roughness: 0.15, side: DoubleSide, transparent: true, depthWrite: false });
+  const eau = new MeshStandardMaterial({ name: 'filet', color: 0xbfd2dc, roughness: 0.15, side: DoubleSide, transparent: true, depthWrite: false, forceSinglePass: true });
   eau.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, atmosphere);
     s.vertexShader = 'varying vec2 chute;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n chute=uv;');
@@ -591,7 +591,7 @@ function lattice(): MeshStandardMaterial {
       float rim=max(line.x,line.y);
       float aa=max(.008,.5*fwidth(rim));
       float lead=smoothstep(.467-aa,.467+aa,rim)*(1.-smoothstep(.15,.55,length(fwidth(diag))));
-      float fresnel=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
+      float fresnel=pow(max(0.,1.-abs(dot(normalize(vNormal),normalize(vViewPosition)))),3.);
       diffuseColor.rgb=mix(vec3(.21,.30,.32)*(.76+.33*cell),vec3(.029,.025,.02),lead);
       diffuseColor.a=mix(.13+.055*cell+.34*fresnel,.94,lead);`,
     ).replace(

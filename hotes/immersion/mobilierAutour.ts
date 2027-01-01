@@ -1,15 +1,13 @@
 /** Les meubles des maisons que personne n'a décrites, posés autour de l'œil et retirés derrière lui. MyEdO/game#7949 */
-import { type Group, InstancedBufferAttribute, Matrix4, Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { carreDeLaDistanceAuSegment, dansLeContour, ENJAMBEE_M, type MaisonDOffice, type MeubleDOffice, type SourceDeLumiere } from '../../src/noyau/index';
 import { indexDeBoites } from '../../src/geometry/indexDeBoites';
-import { type Feu, selonSesFlammes } from './feux';
+import { type Feu, selonLeursFlammes } from './feux';
 import type { Flammes, FoyerPose } from './flammes';
-import type { DessinDuDecor } from './portee';
+import type { DecorPose, DecorsReunis, DessinDuDecor } from './decorsReunis';
 
 /** Jusqu'où (m) de l'œil un meuble se dessine, et de combien (m) l'œil avance avant que le tri se refasse. */
 const PORTEE_M = 18, PAS_M = 2;
-/** Les maisons meublées en une image au plus. */
-const MAISONS_PAR_IMAGE = 4;
 /** Le pas (m) de l'index des maisons. */
 const CELLULE_M = 16;
 type Point = { x: number; y: number };
@@ -20,26 +18,21 @@ export interface MeubleCharge { maillages: readonly MaillageDeMeuble[]; foyers: 
 /** Un meuble en place, et ses foyers qu'on y voit brûler. */
 interface MeubleAllume { foyers: readonly FoyerPose[]; feu?: Feu }
 
-/** Pose dans `groupe` les meubles des `maisons`. `origine` est celle du relevé, `altitudeDe` le pied d'une maison, `charger` lit une fois les maillages d'un
+/** Pose parmi `decors` les meubles des `maisons`. `origine` est celle du relevé, `altitudeDe` le pied d'une maison, `charger` lit une fois les maillages d'un
  *  meuble, vieillis chez les pauvres, `bruler` allume les flammes de ceux qui brûlent, et `changer` redemande une image. */
-export function meublerAutour(maisons: readonly MaisonDOffice[], groupe: Group, { origine, altitudeDe, pauvre, charger, bruler, changer }: {
+export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<DecorsReunis, 'decor'>, { origine, altitudeDe, pauvre, charger, bruler, changer }: {
   origine: { x: number; z: number }; altitudeDe: (emprise: string) => number; pauvre: (emprise: string) => boolean;
   charger: (prop: string, vieilli: boolean) => Promise<MeubleCharge>; bruler: (foyers: readonly FoyerPose[]) => Flammes; changer: () => void;
 }) {
   const index = indexDeBoites(maisons.map((m) => [m.boite, m] as const), CELLULE_M), meublees = new Set<MaisonDOffice>();
-  const modeles = new Map<string, MeubleCharge | null>(), flammes = bruler([]);
+  const modeles = new Map<string, (MeubleCharge & { poses: readonly { decor: DecorPose; place: Matrix4 }[] }) | null>(), montres = new Set<string>(), flammes = bruler([]);
   let dernier: Vector3 | undefined, coupe = 0, aRefaire = false, allumes: ReadonlyMap<MeubleDOffice, MeubleAllume> = new Map(), feux: readonly Feu[] = [];
   const modeleDe = (prop: string, vieilli: boolean) => {
     const cle = `${prop}|${vieilli}`;
     if (!modeles.has(cle)) {
       modeles.set(cle, null);
       void charger(prop, vieilli).then((lus) => {
-        for (const { dessins } of lus.maillages) for (const { dessin } of dessins) {
-          dessin.count = 0;
-          dessin.visible = false;
-          groupe.add(dessin);
-        }
-        modeles.set(cle, lus);
+        modeles.set(cle, { ...lus, poses: lus.maillages.map(({ dessins, place }) => ({ decor: decors.decor(dessins, true), place })) });
         aRefaire = true;
         changer();
       });
@@ -58,22 +51,24 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], groupe: Group, 
     if (connu) return connu;
     const poses = foyers.map((f) => ({ ...f, place: f.place.clone().applyMatrix4(pose) })), siens = poses.filter(({ genre }) => genre !== 'vapeur'), solM = pose.elements[13];
     const place = siens.reduce((s, f) => s.addScaledVector(f.place, 1 / siens.length), new Vector3());
-    return { foyers: poses, feu: source && siens.length ? selonSesFlammes({ place, couleur: source.couleur, energie: source.energie, porteeM: source.rayonCases, abrite: true, solM: () => solM }, siens) : undefined };
+    return { foyers: poses, feu: source && siens.length ? selonLeursFlammes(siens)({ place, couleur: source.couleur, energie: source.energie, porteeM: source.rayonCases, abrite: true, solM: () => solM }) : undefined };
   };
   return {
     flammes,
     /** Les feux des meubles montrés. */
     feux: (): readonly Feu[] => feux,
-    /** Montre les meubles à portée de l'œil, `dedansM` comme `suivreLaPortee`, et dit si l'un d'eux a paru ou disparu. */
-    suivre(oeil: Vector3, dedansM = 0): boolean {
-      if (dernier && !aRefaire && dedansM === coupe && oeil.distanceTo(dernier) < PAS_M) return false;
+    /** Montre les meubles à portée de l'œil, `dedansM` comme `suivreLaPortee`. */
+    suivre(oeil: Vector3, dedansM = 0): void {
+      if (dernier && !aRefaire && dedansM === coupe && oeil.distanceTo(dernier) < PAS_M) return;
       [dernier, coupe, aRefaire] = [oeil.clone(), dedansM, false];
-      const portee = Math.max(PORTEE_M, dedansM), poses = new Map<string, { pose: Matrix4; ecart: number }[]>(), brulent = new Map<MeubleDOffice, MeubleAllume>();
-      let neuves = 0;
+      const portee = Math.max(PORTEE_M, dedansM), poses = new Map<string, Matrix4[]>(), brulent = new Map<MeubleDOffice, MeubleAllume>();
+      let meublee = false;
       for (const maison of new Set(autour({ x: oeil.x + origine.x, y: oeil.z + origine.z }, portee))) {
         if (!meublees.has(maison)) {
-          if (++neuves > MAISONS_PAR_IMAGE) { aRefaire = true; continue; }
+          // Une image ne meuble qu'une maison.
+          if (meublee) { aRefaire = true; continue; }
           meublees.add(maison);
+          meublee = true;
         }
         const altitude = altitudeDe(maison.emprise), vieilli = pauvre(maison.emprise);
         for (const m of maison.meubles()) {
@@ -81,33 +76,24 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], groupe: Group, 
           if (ecart >= portee) continue;
           const cle = modeleDe(m.prop, vieilli), liste = poses.get(cle) ?? poses.set(cle, []).get(cle)!;
           const pose = enPlace(m, altitude), modele = modeles.get(cle);
-          liste.push({ pose, ecart });
+          liste.push(pose);
           if (modele?.foyers.length) brulent.set(m, allume(m, modele, pose));
         }
       }
       if (aRefaire) changer();
-      const instance = new Matrix4();
-      let change = false;
-      for (const [cle, maillages] of modeles) for (const { dessins, place } of maillages?.maillages ?? []) for (const { dessin, deM, aM } of dessins) {
-        const vus = (poses.get(cle) ?? []).filter(({ ecart }) => ecart >= deM && ecart < aM);
-        if (!vus.length && !dessin.count) continue;
-        if (vus.length > dessin.instanceMatrix.count) {
-          dessin.dispose();
-          dessin.instanceMatrix = new InstancedBufferAttribute(new Float32Array(32 * vus.length), 16);
-        }
-        vus.forEach(({ pose }, i) => dessin.setMatrixAt(i, instance.multiplyMatrices(pose, place)));
-        dessin.count = vus.length;
-        dessin.visible = vus.length > 0;
-        dessin.instanceMatrix.needsUpdate = true;
-        if (dessin.visible) dessin.computeBoundingSphere();
-        change = true;
+      const place = new Matrix4();
+      for (const [cle, modele] of modeles) {
+        const siennes = poses.get(cle) ?? [];
+        if (!modele || (!siennes.length && !montres.has(cle))) continue;
+        for (const m of modele.poses) m.decor.placer(siennes.flatMap((pose) => place.multiplyMatrices(pose, m.place).toArray()));
+        if (siennes.length) montres.add(cle);
+        else montres.delete(cle);
       }
       if (brulent.size !== allumes.size || [...brulent.keys()].some((m) => !allumes.has(m))) {
         allumes = brulent;
         flammes.tenir([...brulent.values()].flatMap(({ foyers }) => foyers));
         feux = [...brulent.values()].flatMap(({ feu }) => feu ?? []);
       }
-      return change;
     },
     /** Aucun meuble n'arrête-t-il un corps de rayon `rayonM` allant de `de` à `vers` (m du relevé), ses pieds à la cote `y` au-dessus de la rue ? */
     passageLibre(de: Point, vers: Point, y: number, rayonM: number): boolean {

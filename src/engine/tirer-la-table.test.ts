@@ -59,18 +59,18 @@ describe('rollTable — la rangée que donnent les dés tombés', () => {
 
   it('le dé se lit modificateurs compris', () => {
     const o = enLigne({ mod: 1, drAjoute: 'negatif' });
-    expect(rangees(o, [5], { issue: issueDeMarge(-3) })).toEqual({ ops: o.entries[2].ops });
+    expect(rangees(o, [5], { issue: issueDeMarge(-3) })).toEqual({ ops: o.entries[2].ops, rangees: [o.entries[2]] });
   });
 
   it('la référence `table` désigne la rangée dans tables.json', () => {
-    expect(rangees({ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' } }, [3])).toEqual({ ops: [{ op: 'grantTrait', trait: { id: 'demoniaque', value: 7 } }] });
+    expect(rangees({ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' } }, [3])).toMatchObject({ ops: [{ op: 'grantTrait', trait: { id: 'demoniaque', value: 7 } }] });
   });
 
   it('`extraRollsPerStep` : un jet de plus par pas choisi, borné aux pas alloués', () => {
     const o = enLigne({ extraRollsPerStep: 1 });
     const [un, trois, neuf] = o.entries.map((e) => e.ops);
-    expect(rangees(o, [1, 5, 9], { overcastDurationSteps: 2, chosenTableRolls: 5 })).toEqual({ ops: [...un, ...trois, ...neuf] });
-    expect(rangees(o, [4], { overcastDurationSteps: 2, chosenTableRolls: 0 })).toEqual({ ops: trois });
+    expect(rangees(o, [1, 5, 9], { overcastDurationSteps: 2, chosenTableRolls: 5 })).toMatchObject({ ops: [...un, ...trois, ...neuf] });
+    expect(rangees(o, [4], { overcastDurationSteps: 2, chosenTableRolls: 0 })).toMatchObject({ ops: trois });
   });
 });
 
@@ -94,5 +94,11 @@ describe('exposerALaMaladie — fusion d’une exposition', () => {
     const attendu = exposerALaMaladie(c.diseaseExposure, op);
     applyOps(c, [op], { catalogue, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseaseExposure).toEqual(attendu);
+  });
+
+  it('une maladie laissée au choix de l’auteur n’expose à rien', () => {
+    const c = combattantDeTest({});
+    applyOps(c, [{ op: 'exposeDisease', disease: { id: 'au choix' } }], { catalogue, auteurId: null, idNeuf: idsDeTest });
+    expect(c.diseaseExposure).toBeUndefined();
   });
 });

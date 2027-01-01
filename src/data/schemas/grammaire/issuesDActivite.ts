@@ -46,24 +46,9 @@ export const battleCondSchema = enumNomme({
   combatLost: 'Combat perdu',
 });
 
-/** `ActivityResolver` (`src/engine/activities.ts`) — VOCABULAIRE FERMÉ des résolveurs bespoke
- *  d'Activité (dispatch `runActivityResolver`/`seaActivities`/`travelPostes`/`battleActivities`).
- *  Un résolveur de plus = une ligne ici ET sa branche moteur. */
+/** Le vocabulaire fermé des résolveurs d'Activité (`ActivityResolver`), que joue `src/noyau/seaActivities.ts`. MDG 80 */
 export const activityResolverSchema = z.enum([
-  // Interlude — socle (LDB 23, ACE Annexe I)
-  'income', 'learnTalent', 'identify', 'entrainement', 'mecenat',
-  // Interlude — bespoke
-  'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
-  'punchausen', 'knowledgeResearch', 'reputation', 'dissensionScout',
-  'dissensionEmeute', 'invention', 'dressageAnimal', 'reparationDArmure',
-  // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
-  'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
-  // Interlude — Test étendu ouvert à part (DSLF 095)
-  'evasion',
-  // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
-  'amende',
-  // Voyage (EDOC 048-054) · Mer (MDG)
-  'forage', 'seaChart', 'opportunityTrade', 'crewTraining', 'shipMaintenance',
+  'seaChart', 'opportunityTrade', 'crewTraining', 'shipMaintenance',
 ]);
 
 /** Issue du Test qui ouvre une bande (absente = toute issue). */
@@ -79,12 +64,10 @@ export const outcomeBandSchema = nommerChamps(z.strictObject({
   ops: executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp).optional(),
   /** Ce que la bande joue par `runFlow`, porté par le destinataire, après son constat. ADE II 21 l.104-115 */
   consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
-  resolver: activityResolverSchema.optional(),
-  payoutPct: z.number().optional(),
   note: z.string().optional(),
   battle: z.array(battleOutcomeSchema).optional(),
   when: battleCondSchema.optional(),
   chains: refs('sceneDeBataille').optional(),
   /** L'issue de portée Étape que la bande donne, à la place de celle de l'Activité. Lustria 83 l.80 */
   stageOutcome: stageOutcomeSchema.optional(),
-}).refine((b) => b.palier === undefined || (b.drMin === undefined && b.drMax === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, drMin: { label: "DR minimum" }, drMax: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, consequence: { label: "conséquence" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" }, stageOutcome: { label: "issue par étape" } });
+}).refine((b) => b.palier === undefined || (b.drMin === undefined && b.drMax === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, drMin: { label: "DR minimum" }, drMax: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, consequence: { label: "conséquence" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" }, stageOutcome: { label: "issue par étape" } });

@@ -34,7 +34,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { listeEt, t } from '../i18n';
-import { faitsDuJet } from './ecran/fenetreDeJet';
+import { drNetVuDe, faitsDuJet } from './ecran/fenetreDeJet';
 import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
 import { visage } from './ecran/ensemble';
 import { type ZonesDeLEcran } from './ecran/zones';
@@ -80,9 +80,8 @@ const consequences = (etat: Partie, p: Projection): Puce[] =>
  *  opposé quand le jet de la rangée, seul, dirait le contraire, en `defense` le sort du coup. */
 function opposition(j: JetEnVue | undefined, rang: number, reussi: boolean, defense = false): Element[] {
   if (!j?.oppose) return [];
-  const { gagnante, drNet } = j.oppose;
-  const ecart = Math.abs(drNet);
-  const net = ligne('drNet', t('ecran.drNet', { dr: avecSigne(gagnante === null || gagnante === rang ? ecart : -ecart) }));
+  const { gagnante } = j.oppose;
+  const net = drNetVuDe('drNet', j.oppose, rang);
   if (gagnante === null) return [net, ligne('verdict', t('ecran.jet.nul'))];
   const gagne = gagnante === rang;
   return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(`ecran.oppose.${gagne ? 'gagne' : 'perd'}${defense ? '.defense' : ''}`)), gagne ? 'reussite' : 'echec')])];
@@ -223,6 +222,12 @@ function jetFige(etat: Partie, e: Jet): Jet {
   return oppose ? { ...e, qui: e.qui ?? oppose.attackerName, libelle: opposedAttackerLabel(oppose, catalogueDu(etat)) ?? '' } : e;
 }
 
+/** Le DR déjà réuni de chaque cumul d'un Test étendu, nommé quand ils sont plusieurs. LDB 12 l.174 */
+function cumuls(etat: Partie, lignes: readonly LigneDeJet[]): Puce[] {
+  const portees = lignes.flatMap((l) => (l.cumul ? [{ cumul: l.cumul, qui: l.porteur ?? (l.qui === null ? null : nomEnVue(etat, l.qui)) ?? (l.genre === 'test' ? l.test : '') }] : []));
+  return portees.map(({ cumul, qui }, k) => puce(`cumul/${k}`, portees.length > 1 ? t('ecran.jet.cumulDe', { qui }) : t('ecran.jet.cumul'), t('ecran.jet.cumulSur', { ...cumul })));
+}
+
 /** Les jets d'une étape : le premier à gauche, celui qui lui répond ou les autres de la bande à droite ; ce que l'étape
  *  annonce en phrase avant le dé, son issue après lui ; `titre` : celui de la fenêtre. */
 function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: string): Element[] {
@@ -252,8 +257,9 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     jetSous(premier, 'jet', masque(premier)),
     ...autres.map((e, k) => jetSous(marche && e.cible === null && !masque(e) ? { ...e, cible: t('ecran.jet.cibleTue') } : e, duel ? 'defense' : `rangee/${k}`, masque(e))),
     ...(marche ? marchandage(marche, corps, tombe) : []),
+    ...cumuls(etat, lues),
     ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
-    ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
+    ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || (genre === 'reussite' ? t('ecran.jet.reussite') : genre === 'echec' || genre === 'echecCritique' ? t('ecran.jet.echec') : ''), effet)))] : []),
     ...corps.filter((e) => e.type === 'entite' && sous('enjeu')(e)),
     ...consequences(etat, p),
     ...opposition(p.jets[0], duel ? (premier === fige ? 0 : 1) : p.jets[0]?.lignes.findIndex((l) => l.qui === premier.combattant) ?? 0, premier.ton === 'reussite'),

@@ -71,6 +71,7 @@ import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as problemeDeVehicule } from './problemeDeVehicule';
 import { TABLES as machineEnRoute } from './machineEnRoute';
 import { TABLES as ventVariable } from './ventVariable';
+import { TABLES as corruptionDesRegions } from './corruptionDesRegions';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as noyade } from './noyade';
@@ -209,6 +210,7 @@ function assembler() {
     reparationDesStructures.appliers,
     interlude.appliers,
     intrigueFlow.appliers,
+    corruptionDesRegions.appliers,
     jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,
@@ -295,6 +297,7 @@ function assembler() {
     landMarketFlow.clotures,
     lienDeLaBete.clotures,
     medicFlow.clotures,
+    merchantFlow.clotures,
     partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
@@ -323,7 +326,7 @@ function assembler() {
     tempsForts: disjointes('tempsForts', combatFlow.tempsForts),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', voyageEnMer.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu, rituelFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...airVoyageFlow.famillesTirables,

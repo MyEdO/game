@@ -509,6 +509,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   combatLog.ts                CombatEvent/CombatEventKind + CombatTone/toneOf/isImportantEvent/
                               lastEventTone (#161 : cadence des beats, `gameIso/combatNarration` les
                               réutilise pour l'icône/la coloration par camp, hors du périmètre `state`)
+  mesureDesRoutes.ts        la longueur du tracé d'une route à l'échelle de sa carte, et la distance que son trajet en tire (`kmDeLaRoute`)
   worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet + format projet
                             (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
                             numéro de version, toute autre forme REFUSÉE — #2404 ; `activeAxes?: string[]` #409 — axes de forces/faiblesses ACTIFS de
@@ -1041,7 +1042,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   (donner un objet — `trappingId` = id du CATALOGUE → objet à stats ; `custom` = nom libre hors-base → objet
   `misc` ; aucun inventaire de groupe), **ops** (GameOps, dont `px` pour les PX et `money` à `groupe` pour la bourse du groupe), startCombat, **transition**
   (scène+entry), startDialogue, **test** (compétence + difficulté + `reussite`/`enCasDEchec`),
-  endDialogue, **engendrer** (tirer un générateur composé : un personnage réécrit, une affaire en objectif ou un établissement de la carte), **engagerAGages** (une personne
+  endDialogue, ceux qu'une Activité d'interlude joue seule (`defs-scenes/effetsDInterlude.ts`, joués par `noyau/effets/interlude.ts`), **engendrer** (tirer un générateur composé : un personnage réécrit, une affaire en objectif ou un établissement de la carte), **engagerAGages** (une personne
   entre au groupe à gages), **intriguer** (jouer un acte de l’intrigue qu’un objectif mène). Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
   s'énumèrent par UN module (`defs-scenes/sites-de-paquet.ts`), que lisent les références narratives et la
   garde « lu ⇒ produit » (`projets/jeu-de-role/suites/drapeau-lu-produit.test.ts`).

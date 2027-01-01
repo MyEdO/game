@@ -1,3 +1,5 @@
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { joue } from '../engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -82,11 +84,13 @@ const livreDesBetes = (): LivreDeTest => {
     ],
     'merchants.json': [{ id: MAQUIGNON, type: 'merchants', label: 'Maquignon de test', categorie: { subTypes: ['animaux-et-vehicules'] }, resaleRate: 0.5, unitKinds: ['bete'] }],
     'activities.json': [
-      ...(livre['activities.json'] ?? []).filter((a) => a.resolver !== 'dressageAnimal'),
+      ...(livre['activities.json'] ?? []).filter((a) => !joue('dresserLaBete')(a)),
       {
         id: ACTIVITE, type: 'activities', label: 'Dressage de test', icon: 'action/commander', contexts: ['interlude'], source: SOURCE, desc: 'Un dressage.',
-        tests: [{ skill: { id: 'dressage' }, difficulty: 'accessible' }], resolver: 'dressageAnimal',
-        voiesParGroupe: [{ groupe: { id: DOUEES }, discipline: { id: APPRIVOISE }, skill: EMPRISE.skill, talent: { id: OFFICE }, mature: 'complexe' }],
+        temps: { activites: 1 },
+        flow: { kind: 'test', test: { aComposer: 'dressage', difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'dresserLaBete',
+          voiesParGroupe: [{ groupe: { id: DOUEES }, discipline: { id: APPRIVOISE }, skill: EMPRISE.skill, talent: { id: OFFICE }, mature: 'complexe' }],
+        } }, echec: EMPTY_FLOW },
         stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'ton animal apprend.' }], stakeForm: 'descripteur',
       },
     ],
@@ -164,7 +168,7 @@ describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () =>
     });
     expect(modificateurDeDifficulte('accessible', '4e')).toBe(20);
     pratiquer(getState, h.id, ACTIVITE, cibles);
-    expect(activiteOuverte(getState())).toMatchObject({ teste: dressage('molosse'), difficulty: 'accessible', dressage: cibles });
+    expect(activiteOuverte(getState())).toMatchObject({ teste: dressage('molosse'), difficulty: 'accessible', ...cibles });
     actions.jetLancer('cascade', idDeLActivite(getState()));
     actions.jetImposerLeResultat('cascade', 1, idDeLActivite(getState()));
     actions.jetValider('cascade');
@@ -182,7 +186,7 @@ describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () =>
     expect(getState().interlude?.perHero[h.id].left).toBe(restantes - 1);
 
     pratiquer(getState, h.id, ACTIVITE, { ...cibles, disciplineId: RABAT });
-    expect(activiteOuverte(getState())).toMatchObject({ teste: dressage('molosse'), dressage: { disciplineId: RABAT } });
+    expect(activiteOuverte(getState())).toMatchObject({ teste: dressage('molosse'), disciplineId: RABAT });
     actions.jetLancer('cascade', idDeLActivite(getState()));
     actions.jetImposerLeResultat('cascade', 100, idDeLActivite(getState()));
     expect(activiteOuverte(getState())).toMatchObject({ roll: 100, success: false });
@@ -222,7 +226,7 @@ describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () =>
     actions.jetLancer('cascade', idDeLActivite(getState()));
     actions.jetImposerLeResultat('cascade', 1, idDeLActivite(getState()));
     actions.jetValider('cascade');
-    expect(getState().interlude?.perHero[h.id].left).toBe(3);
+    expect(getState().interlude?.perHero[h.id].left).toBe(2);
     expect(getState().possessions.find((p) => p.uid === chien.uid)).not.toHaveProperty('learnedTraits');
   });
 
@@ -236,7 +240,7 @@ describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () =>
     const dompte = { animalUid: chien.uid, disciplineId: APPRIVOISE };
     const dresser = (disciplineId: string, resultat: number) => {
       pratiquer(getState, h.id, ACTIVITE, { animalUid: chien.uid, disciplineId });
-      expect(activiteOuverte(getState())).toMatchObject({ dressage: { disciplineId } });
+      expect(activiteOuverte(getState())).toMatchObject({ disciplineId });
       actions.jetLancer('cascade', idDeLActivite(getState()));
       actions.jetImposerLeResultat('cascade', resultat, idDeLActivite(getState()));
       const graine = battleRng().graine();
@@ -293,7 +297,7 @@ describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
   ] as const)('cœur $coeur, jeune $jeune : Emprise sur les animaux à la Difficulté $difficulty', ({ coeur, jeune, difficulty }) => {
     const { banc, h, bete } = unMaitreEtSaBete({ semaines: 3, coeur, jeune });
     pratiquer(banc.getState, h.id, ACTIVITE, dompter);
-    expect(activiteOuverte(banc.getState())).toMatchObject({ teste: EMPRISE, difficulty, dressage: dompter });
+    expect(activiteOuverte(banc.getState())).toMatchObject({ teste: EMPRISE, difficulty, ...dompter });
     reussir(banc);
     expect(bete().learnedTraits).toEqual([APPRIVOISE]);
     expect(traitCapability([...profilDeLaBete(bete()).traits], 'bestial')).toBe(false);

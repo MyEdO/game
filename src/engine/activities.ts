@@ -20,13 +20,13 @@ import type {
 import type { Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
+import type { activityResolverSchema } from '../data/schemas/grammaire/issuesDActivite';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type Flow, type FlowTest } from './flowCore';
-import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
 import { cleDuTeste, peutTenter, refusNePeutTenter, testeDeLaCle, testValue } from './skills';
 import type { TestDesigne, VoieDuTest } from './skills';
-import { maxBy } from './pick';
+import { voieLaPlusSure, voiesDuTestAuChoix } from './voiesDuTest';
 import type { RefusNonTentable } from './journal';
 import type { Equipe } from './relations';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -38,6 +38,7 @@ import {
   cibleDuTest,
   palierDuJet,
   ECHEC_SANS_JET,
+  cibleDe,
   type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
@@ -93,7 +94,6 @@ import { catalogEntryOf, clesDeLObjet, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/regles/activities';
-import type { TestDOption } from '../data/schemas/defs/regles/activities';
 import { garanti } from '../lib/garanti';
 import { parLibelle } from '../lib/ordre.mjs';
 
@@ -138,74 +138,14 @@ export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
  *  `campMonte`, `campReposant` DSLF 119 l.33, `repasCuit` DSLF 119 l.7-11, `reposAuCamp` DSLF 119 l.39. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
-/**
- * VOCABULAIRE FERMÉ des résolveurs BESPOKE d'Activité. Chaque membre a un PROPRIÉTAIRE déclaré
- * (`RESOLVER_OWNER`) = la famille de flux qui le consomme ; c'est ce propriétaire, pas ce type, qui
- * dit où vit sa branche. Une Activité de plus à résolveur EXISTANT est une pure entrée de
- * `activities.json` ; un résolveur NOUVEAU = une ligne ici + une ligne dans `RESOLVER_OWNER` + sa
- * branche chez le propriétaire + la ligne miroir de `activityResolverSchema`
- * (`src/data/schemas/defs/regles/activities.ts`). Garde de consommation :
- * `src/data/activity-resolver-dispatch.test.ts`.
- */
-export type ActivityResolver =
-  // Interlude — socle (LDB 23, ACE Annexe I)
-  | 'income' | 'learnTalent' | 'identify' | 'entrainement' | 'mecenat'
-  // Interlude — bespoke
-  | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
-  | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'dissensionScout'
-  | 'dissensionEmeute' | 'invention' | 'dressageAnimal' | 'reparationDArmure'
-  // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
-  | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
-  // Interlude — Test étendu ouvert à part (DSLF 095)
-  | 'evasion'
-  // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
-  | 'amende'
-  // Voyage (EDOC 048-054) · Mer (MDG)
-  | 'forage' | 'seaChart' | 'opportunityTrade' | 'crewTraining' | 'shipMaintenance';
-
-/** Familles de flux qui POSSÈDENT des résolveurs — un propriétaire = un dispatch, un seul. Un
- *  contexte d'Activité sans famille ici (`bataille`, `bataille-round`, `auberge`) n'a AUCUN résolveur
- *  à offrir : c'est l'absence, pas une famille vide (`OWNERS_BY_CONTEXT`, `CodexEdit`). */
-export type ResolverOwner = 'interlude' | 'mer' | 'voyage';
-
-/**
- * PROPRIÉTAIRE de chaque résolveur, MESURÉ sur ses consommateurs (#1318 V6) :
- *  - `interlude` → `runActivityResolver`/`openCatalogActivity` (`src/noyau/interlude/catalogue.ts`) et les
- *    volets dédiés d'`InterludeScreen` (`entrainement`, `mecenat` : gate amont / volet, pas de branche
- *    dans le dispatch) ;
- *  - `mer` → `src/noyau/seaActivities.ts` (+ `SeaActivitiesModal`) ; `voyage` → `travelPostes.ts`.
- * La bataille de masse n'est PAS une famille : ses Scènes se résolvent par `sceneKind`
- * (appliers des genres d'étape de `massBattleFlow.TABLES`), le Rassemblement par `rallyHealAmount` (ADE II 29 l.13).
- * Table TOTALE (`satisfies Record<ActivityResolver, …>`) : un résolveur ajouté sans propriétaire
- * ne compile pas.
- */
-export const RESOLVER_OWNER = {
-  income: 'interlude', learnTalent: 'interlude', identify: 'interlude',
-  entrainement: 'interlude', mecenat: 'interlude', ritualFocus: 'interlude', masterWeapon: 'interlude',
-  identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
-  punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
-  dissensionScout: 'interlude', dissensionEmeute: 'interlude',
-  invention: 'interlude', dressageAnimal: 'interlude', reparationDArmure: 'interlude',
-  passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
-  evasion: 'interlude',
-  amende: 'interlude',
-  seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
-  forage: 'voyage',
-} as const satisfies Record<ActivityResolver, ResolverOwner>;
-
-/** Membres d'`ActivityResolver` possédés par une famille donnée (type). */
-export type ResolverOf<O extends ResolverOwner> =
-  { [K in ActivityResolver]: typeof RESOLVER_OWNER[K] extends O ? K : never }[ActivityResolver];
-
-/** Les membres d'`ActivityResolver` à l'EXÉCUTION (listes déroulantes du Codex, gardes) — DÉRIVÉS de
- *  `RESOLVER_OWNER`, jamais une seconde liste à tenir à jour. */
-export const ACTIVITY_RESOLVERS: readonly ActivityResolver[] = Object.keys(RESOLVER_OWNER) as ActivityResolver[];
+/** Le vocabulaire fermé des résolveurs d'Activité (`activityResolverSchema`), ceux des postes de mer que `src/noyau/seaActivities.ts`
+ *  joue ; `src/data/activity-resolver-dispatch.test.ts` exige un consommateur à chacun. MDG 80 */
+export type ActivityResolver = (typeof activityResolverSchema.options)[number];
 
 /** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 93 l.31-65) :
  *  bornes de DR INCLUSIVES ; `on` distingue ±0 (« +0 à +1 » = succès / « −0 à −1 » = échec, comme les
  *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;
- *  `resolver` = logique bespoke nommée (cf. dispatch d'interlude) ; `payoutPct` = rendu monétaire en pour cent :
- *  d'un retrait de dépôt (Mécénat : 120/100/50/0), ou des Revenus de la bande (LDB 08 l.110-118 ; CRB 048 l.153) ; `note` = texte de résultat VERBATIM de la source. */
+ *  `note` = texte de résultat VERBATIM de la source. */
 export type OutcomeBand = NonNullable<ActivityDef['issues']>[number];
 
 /** Condition d'issue de bataille évaluée sur la résolution d'une Scène/Activité (compteurs de combat +
@@ -288,55 +228,43 @@ export function activityAvailableAt(def: ActivityDef, placeId: string | null): b
   return !def.where?.length || (placeId != null && def.where.includes(placeId));
 }
 
-/** Ce que désigne le Test d'une option : sa Compétence, sinon sa Caractéristique. PUR. */
-export function designeDe(test: TestDOption): TestDesigne {
-  return test.skill ? { skill: test.skill } : { characteristic: test.characteristic };
-}
 
-/** Difficulté que `def` déclare pour le Test `test` : celle de l'option qui le couvre (`refCouvre` — une
- *  option sans Spécialisation couvre toutes les siennes), sinon celle de l'Activité. Sert la voie qu'un
+/** Les voies que `def` déclare à son Test, dans l'ordre de la donnée ; aucune sans Test. PUR. */
+export const voiesDeclarees = (def: Pick<ActivityDef, 'test'>) => (def.test ? voiesDuTestAuChoix(def.test) : []);
+
+/** Difficulté que `def` déclare pour le Test `test` : celle de la voie qui le couvre (`refCouvre` — une
+ *  voie sans Spécialisation couvre toutes les siennes), sinon celle de l'Activité. Sert la voie qu'un
  *  résolveur DÉRIVE du héros (Savoir de la recherche, arme de l'entraînement). PUR. */
-export function difficulteDeclaree(def: Pick<ActivityDef, 'tests' | 'difficulty'>, test: TestDesigne): Difficulty | undefined {
-  const option = def.tests?.find((o) => (test.skill ? !!o.skill && refCouvre(o.skill, test.skill) : o.characteristic === test.characteristic));
-  return option ? option.difficulty : def.difficulty;
+function difficulteDeclaree(def: Pick<ActivityDef, 'test' | 'difficulty'>, test: TestDesigne): Difficulty | undefined {
+  return voiesDeclarees(def).find(({ test: v }) => (test.skill ? !!v.skill && refCouvre(v.skill, test.skill) : v.characteristic === test.characteristic))?.difficulty ?? def.difficulty;
 }
 
 /** Les Tests au choix d'une Activité, désignés, dans l'ordre de la donnée. PUR. */
-export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[] {
-  return (def.tests ?? []).map(designeDe);
+export function testsDeLActivite(def: Pick<ActivityDef, 'test'>): TestDesigne[] {
+  return voiesDeclarees(def).map(({ test }) => test);
 }
 
-/** Les voies d'une Activité au Test combiné (`ActivityDef.combined`) : chacun de ses Tests au choix `tests`, avec le dernier, que toutes lisent. PUR. ADE II 28 l.19 ; LDB 12 l.202-206 */
-export function voiesCombinees<T>(tests: readonly T[]): (readonly [T, T])[] {
-  const commun = tests[tests.length - 1];
-  return commun === undefined ? [] : tests.slice(0, -1).map((test) => [test, commun] as const);
-}
+/** Le Test que le jet de l'Activité confronte aussi (`combined`), à sa Difficulté ou à celle du Test ; `undefined` : il n'est pas combiné. PUR.
+ *  ADE II 28 l.19 ; LDB 12 l.202-206 */
+export const testCombine = ({ test, combined }: Pick<ActivityDef, 'test' | 'combined'>) => (test && combined ? voiesDuTestAuChoix({ ...combined, difficulty: combined.difficulty ?? test.difficulty })[0] : undefined);
 
 /**
- * Définition d'une Activité (donnée éditable). Un Test au choix (`tests`, chacun avec sa Difficulté,
+ * Définition d'une Activité (donnée éditable). Un Test au choix (`test`, chaque voie à sa Difficulté,
  * éventuellement ÉTENDU) dont l'issue s'exprime, par ordre de préférence, en vocabulaire EXISTANT :
  *  - `reussite: GameOp[]` pour tout effet mécanique sur les Personnages (heal/removeCondition/giveTrapping…) ;
  *  - `issues: OutcomeBand[]` pour les tables « DR → résultat » (bandes, Maladresse, verbatim) ;
  *  - `stageOutcome` pour les effets de portée Étape (voyage) que `GameOp` n'exprime pas ;
- *  - `resolver` (nom) pour réutiliser une logique existante (`'forage'`, `'masterWeapon'`, `'mecenat'`…).
+ *  - `resolver` (nom) pour réutiliser une logique existante (`'seaChart'`…) ;
+ *  - `flow` pour l'entrée d'offre, que joue son Flow.
  */
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
-/** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
- *  `src/noyau/interlude/catalogue.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
- *  Difficulté du Test (`difficulty`). SOURCE UNIQUE consommée par
- *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
-const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'learnTalent', 'reputation', 'reparationDArmure']);
-
-/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou l'Effet `chasser` qui les enchaîne ; entrée à résolveur : `tests`/`freeSkill`
- *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
- *  Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de
- *  zone d'enjeu muette. PURE. */
-export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty' | 'flow'>): boolean {
-  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && n.effet.type === 'chasser') ? 'stop' : undefined));
-  if (def.tests?.length || def.freeSkill) return true;
-  const r = def.resolver;
-  return !!r && SKILL_DERIVING_RESOLVERS.has(r) && def.difficulty !== undefined;
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, l'Effet `chasser` qui les enchaîne ou `sEvader` qui l'étend ; entrée
+ *  à résolveur : `test`/`freeSkill` déclarés. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
+ *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. */
+export function activityRolls(def: Pick<ActivityDef, 'test' | 'freeSkill' | 'flow'>): boolean {
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader')) ? 'stop' : undefined));
+  return !!def.test || !!def.freeSkill;
 }
 
 /** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 29 l.110`,
@@ -347,23 +275,6 @@ export function activityModLines(mod: number | undefined, modLabel: string | und
   return mod ? [{ label: modLabel ?? 'Modificateur', value: mod, famille: 'jet' as const }] : [];
 }
 
-/** Difficulté EFFECTIVE d'une Activité pour le héros — gate de Classe GÉNÉRIQUE : hors les Classes
- *  couvertes (au sens du `scope` déclaré, `classesDeCarriere`), la Difficulté durcit de
- *  `classGate.outsidePenalty` crans (sens `easeDifficulty` : négatif = plus dur). Sans `classGate`
- *  (ou Classe couverte), la Difficulté déclarée (`base`) reste inchangée. PURE. */
-export function classGatedDifficulty(
-  def: { difficulty?: Difficulty; classGate?: { classes: string[]; outsidePenalty: number; scope?: 'current' | 'ever' } },
-  hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>,
-  cat: Catalogue = catalogueDuProcessus(),
-): Difficulty {
-  const base = def.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const gate = def.classGate;
-  if (!gate) return base;
-  const siennes = classesDeCarriere(hero, gate.scope === 'ever' ? 'toujours' : undefined, cat);
-  if (gate.classes.some((c) => siennes.has(c))) return base;
-  return easeDifficulty(base, -gate.outsidePenalty);
-}
-
 /** L'entrée `d` de `difficultyBy` durcit-elle le Test pour la seule Classe de l'acteur ? */
 function durcitHorsClasse(d: NonNullable<FlowTest['difficultyBy']>[number]): boolean {
   const lues = new Set<string>();
@@ -371,10 +282,9 @@ function durcitHorsClasse(d: NonNullable<FlowTest['difficultyBy']>[number]): boo
   return lues.size === 1 && lues.has('classeDeCarriere') && 'crans' in d && d.crans < 0;
 }
 
-/** La Classe du héros `hero` durcit-elle l'Activité `def`, par son `classGate` ou par un Test de son Flow ? PURE.
+/** La Classe du héros `hero` durcit-elle un Test du Flow de l'Activité `def` ? PURE.
  *  DSLF 060 l.37 */
 export function subitLeMalusDeClasse(def: ActivityDef, hero: Combatant, cat: Catalogue): boolean {
-  if (classGatedDifficulty(def, hero, cat) !== (def.difficulty ?? DIFFICULTE_PAR_DEFAUT)) return true;
   let subi = false;
   if (def.flow) walkFlow(def.flow, (n) => {
     // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se lit avant la décision du Test
@@ -383,11 +293,9 @@ export function subitLeMalusDeClasse(def: ActivityDef, hero: Combatant, cat: Cat
   return subi;
 }
 
-/** L'Activité `def` sans son malus de Classe : ni `classGate`, ni Difficulté d'un Test de son Flow que la Classe durcit
- *  (`durcitHorsClasse`). PURE. DSLF 060 l.37 */
+/** L'Activité `def` sans la Difficulté que la Classe du héros durcit à un Test de son Flow (`durcitHorsClasse`). PURE. DSLF 060 l.37 */
 export function sansMalusDeClasse(def: ActivityDef): ActivityDef {
-  const { classGate: _, ...sans } = def;
-  return !sans.flow ? sans : { ...sans, flow: reecrireFlow(sans.flow, (n) => {
+  return !def.flow ? def : { ...def, flow: reecrireFlow(def.flow, (n) => {
     if (n.kind !== 'test') return n;
     // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se retire avant la décision du Test
     const { difficultyBy = [], ...test } = n.test;
@@ -432,8 +340,6 @@ export interface TravelActivityResult {
   stageOutcome?: StageOutcome;
   /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 053 l.7). */
   extenue: boolean;
-  /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, au fourrage de l'Activité, `fourrageDe`). */
-  resolver?: ActivityResolver;
   /** Cible d'un Test ÉTENDU : `drPerStage` × Étapes, ou une réussite par Étape (`reussiteParEtape`). */
   drTarget?: number;
   /** Ce que le camp réussi donne au-delà de ses DR (`ActivityDef.camp`) : ses DR offerts, et si son Test soigne. LSS 36 l.27 ;
@@ -446,14 +352,13 @@ export interface TravelActivityResult {
 }
 
 /** VOIE d'un Test d'Activité : ce que le Test désigne (Compétence ou Caractéristique), sa Difficulté
- *  PROPRE (`tests[].difficulty`, AA 85 l.44-48), les modificateurs que son sujet seul reçoit (`surLaCible`), et sa valeur
+ *  PROPRE (`voiesDeclarees`, AA 85 l.44-48), les modificateurs que son sujet seul reçoit (`surLaCible`), et sa valeur
  *  quand le Test la pose hors `testValue` (valeur de combat de l'arme visée, ACE 93 l.21 ; Focalisation,
  *  VDM 10 l.129) — même contrat que la `valeur` posée d'une ligne de jet (`rollLine`). */
 export interface VoieDActivite extends Pick<VoieDuTest, 'valeur' | 'surLaCible'> { test: TestDesigne; difficulty?: Difficulty }
 
 /** SPEC influençable d'une Activité tenue par un acteur sur une voie, SANS lancer le dé — PRÉ-JET UNIQUE des
- *  contextes (voyage, mer, site, interlude) : la voie (`travelActivitySpecs`), sa valeur, sa Difficulté effective
- *  (`classGatedDifficulty`), les modificateurs nommés
+ *  contextes (voyage, mer, site, interlude) : la voie (`travelActivitySpecs`), sa valeur, sa Difficulté, les modificateurs nommés
  *  de l'appelant, les mêmes à toute voie ou ceux de chacune, et la CIBLE effective (Difficulté + `skillMod` +
  *  modificateurs, bornée — comme `rollTest`). L'issue s'obtient ensuite par `applyTravelActivityResult`. Une Activité
  *  SANS Test (Récupérer) a `target: null`, sans compétence. PUR. */
@@ -470,7 +375,7 @@ export type TravelActivitySpec = {
     test: TestDesigne;
     /** La voie pose sa valeur hors `testValue` (`VoieDActivite.valeur`). */
     valeurPosee?: true;
-    /** Difficulté effective de la voie (gate de Classe appliqué). */
+    /** Difficulté de la voie. */
     difficulty: Difficulty;
     /** Modificateurs NOMMÉS sur la cible, ceux de l'appelant. */
     mods: ModLine[];
@@ -493,8 +398,8 @@ interface OptionsDActivite {
   mods?: readonly ModLine[] | ((test: TestDesigne) => readonly ModLine[]); contexte?: ContexteDeTest;
 }
 
-/** La spec de l'Activité `def` tenue par `actor` sur chacune des voies qu'il peut tenter, celle de la meilleure CIBLE d'abord
- *  (premier maximum), les autres dans l'ordre de la donnée ; la première voie et son refus nommé quand il n'en tente aucune
+/** La spec de l'Activité `def` tenue par `actor` sur chacune des voies qu'il peut tenter, la plus sûre d'abord
+ *  (`voieLaPlusSure`), les autres dans l'ordre de la donnée ; la première voie et son refus nommé quand il n'en tente aucune
  *  (LDB 09 l.30 ; LDB 16 l.113). Vide : une Activité à compétence LIBRE sans
  *  compétence choisie n'est PAS TENUE, ni Test, ni issue, ni Exténué (EDOC 053 l.7). PUR. LDB 12 l.195 */
 export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: OptionsDActivite = {}, cat: Catalogue = catalogueDuProcessus()): TravelActivitySpec[] {
@@ -502,23 +407,23 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   if (!activiteTenue(def, opts.freeSkill)) return [];
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
-    ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
+    ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : voiesDeclarees(def));
   // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
   if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
   const lire = (voie: VoieDActivite, refus?: RefusNonTentable) => {
     const { test } = voie;
     const value = voie.valeur ?? testValue(actor, test, undefined, cat);
-    const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, test), classGate: def.classGate }, actor, cat);
+    const difficulty = voie.difficulty ?? difficulteDeclaree(def, test) ?? DIFFICULTE_PAR_DEFAUT;
     const mods = [...(typeof opts.mods === 'function' ? opts.mods(test) : opts.mods ?? []), ...(voie.surLaCible ?? [])];
     const brute = cibleDuTest(value, difficulty, skillMod + mods.reduce((s, m) => s + m.value, 0), policy);
-    return { cible: brute.valeur, spec: {
+    return { chance: brute.valeur, spec: {
       activityId: def.id, actorId: actor.id, test, value, ...(voie.valeur === undefined ? {} : { valeurPosee: true as const }), difficulty, mods,
       ...clampTarget(brute, policy, cat), skillMod, drTarget, ...(refus ? { refus } : {}),
     } };
   };
   const lues = voies.filter(({ test }) => peutTenter(actor, { ...test, contexte: opts.contexte }, cat)).map((voie) => lire(voie));
-  const meilleure = maxBy(lues, (l) => l.cible)?.item;
+  const meilleure = voieLaPlusSure(lues, ({ chance, spec }) => ({ acteur: actor, chance, cible: cibleDe(spec), jet: { teste: spec.test, contexte: opts.contexte } }), cat);
   if (!meilleure) return [lire(voies[0], refusNePeutTenter(actor, voies[0].test)).spec];
   return [meilleure, ...lues.filter((l) => l !== meilleure)].map(({ spec }) => spec);
 }
@@ -534,16 +439,16 @@ export function travelActivitySpec(actor: Combatant, def: ActivityDef, { teste, 
 /** Les voies du Test de l'Activité `def` qui vise le gibier `gibier` : les siennes, leur Difficulté décalée des crans qui
  *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier, `facilite` crans plus facile ; `undefined`, celles de la donnée, sans gibier. PUR.
  *  DSLF 121 l.15 ; DSLF 124 l.30-39 */
-export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
+export function voiesDuGibier(def: Pick<ActivityDef, 'test'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
   if (gibier === undefined) return undefined;
   const { difficulty } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty) + facilite;
-  return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
+  return voiesDeclarees(def).map(({ test, difficulty }) => ({ test, difficulty: easeDifficulty(difficulty, crans) }));
 }
 
 /** Les voies du Test de l'Activité `def` pour des voyageurs sous une tente (`difficulteSousUneTente`) ; `undefined`, celles de la donnée. PUR. DSLF 111 l.33 */
-export const voiesSousUneTente = ({ tests = [], difficulteSousUneTente: difficulty }: Pick<ActivityDef, 'tests' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
-  (difficulty && sousTente ? tests.map((o: TestDOption) => ({ test: designeDe(o), difficulty })) : undefined);
+export const voiesSousUneTente = (def: Pick<ActivityDef, 'test' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
+  (def.difficulteSousUneTente && sousTente ? testsDeLActivite(def).map((test) => ({ test, difficulty: def.difficulteSousUneTente })) : undefined);
 
 /** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 053 l.46) ? PUR. */
 function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {
@@ -598,7 +503,7 @@ export function applyTravelActivityResult(
 ): TravelActivityResult {
   const out: TravelActivityResult = {
     activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
-    stageOutcome: def.stageOutcome, resolver: def.resolver, drTarget: spec.drTarget,
+    stageOutcome: def.stageOutcome, drTarget: spec.drTarget,
     ...(def.camp ? { camp: { drOffert: def.camp.drOffert, soigne: !!spec.test?.skill && refCouvre(def.camp.soinPar, spec.test.skill) } } : {}),
   };
   const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
@@ -735,10 +640,13 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 // ── Catalogues des Activités (pour des sélecteurs UI alimentés par la DONNÉE — fini la saisie
 //    du libellé exact). Tout reste cité ; les arbitrages « jeu sans MJ » sont documentés. ──────
 
-/** Les Compétences (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`), dans l'ordre de sa fiche.
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre une voie du Test de l'Activité `def`, dans l'ordre de sa fiche.
  *  LDB 23 l.74 ; CRB 048 l.100 */
-export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance[] {
-  return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+export const metiersAppris = (c: Combatant, def: Pick<ActivityDef, 'test'>): SkillInstance[] => competencesApprises(c, testsDeLActivite(def));
+
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre l'une des `voies`, dans l'ordre de sa fiche. LDB 23 l.74 ; VDM 75 l.238-247 */
+export function competencesApprises(c: Combatant, voies: readonly { skill?: Parameters<typeof refCouvre>[0] }[]): SkillInstance[] {
+  return c.skills.filter((s) => (s.advances ?? 0) > 0 && voies.some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
 type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType' | 'weaponGroup'>;
@@ -946,7 +854,7 @@ export function ouvrageDArtisanat(
 }
 
 export interface CraftOption {
-  /** `id` du trapping (`TrappingData.id`) — réf passée à `engagerLOuvrage`/`orderItem`. */
+  /** `id` du trapping (`TrappingData.id`) — réf passée à `engagerLOuvrage`/`commanderLObjet`. */
   id: string;
   label: string;
   /** CATÉGORIE de catalogue (`TrappingData.categorie` : melee/ranged/armor/trapping…) — groupe le sélecteur. */
@@ -1067,12 +975,12 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation' | 'horsCommerce' | 'qualities'> | undefined {
   const objet = findTrappingEnVente(parseRefKey(cle).id, cat);
   const entree = catalogEntryOf(cle, cat);
-  if (objet && entree) return clesDeLObjet(objet, cat).includes(cle) ? { ...objet, label: entree.label } : undefined;
+  if (objet && entree) return clesDeLObjet(objet, cat).includes(cle) ? { ...objet, label: entree.label, price: objet.price ?? (entree.price && priceToMoney(entree.price)) } : undefined;
   return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability, qualities: [] };
 }
 
 /** Catalogue de « Passer commande » (LDB 23 l.176-182), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
- *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
+ *  `commanderLObjet`), sur les objets en vente et les unités vendues (`articleACommander`). */
 export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
   return [...trappingsEnVente(cat).flatMap((t) => clesDeLObjet(t, cat)), ...uniteAchetableSchema.options.flatMap((kind) => unitIdsOfKind(kind, cat))]
     .flatMap((id) => {

@@ -35,7 +35,7 @@ import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { deplacerLeNavire } from './monde/sceneInstance';
 import { decalage } from './translationDeLaScene';
-import type { CollisionShip } from '../engine/collision';
+import type { ChocDeNavires, CollisionShip } from '../engine/collision';
 import { inBattleId } from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
 import { dansLaZoneJouable, type Scene } from './monde/scene';
@@ -54,12 +54,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { estNavire, metresParPoint, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { riverDriftKm } from '../engine/riverNavigation';
 import { membresExposes } from './registresDuBord';
-import { navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from './shipCrew';
+import { drPlatsDEquipage, navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from './shipCrew';
 import { windAdjustedM, type WindEffectCell } from '../engine/navigationAuVent';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Combatant } from '../engine/types';
+import type { Combatant, LigneDeDR } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
@@ -90,9 +90,11 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
 import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
 import { trajetDroit } from './monde/lineOfSight';
-import { openPartyTest, type GroupeDuTest } from './rollSeam';
+import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, openPartyTest, testeurPrevu, type GroupeDuTest } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
@@ -322,8 +324,12 @@ export const MANOEUVRE_DU_BARREUR = 'manoeuvre-du-barreur';
 /** L'enjeu d'une pointe de vitesse (`stakes.json`), son Test et l'altitude qu'elle coûte. DPG 29 l.58 */
 export const POINTE_DE_VITESSE = 'pointe-de-vitesse';
 
+/** Ce que chaque barre tente au moment d'un choc, puis son Test. MDG 66 l.37-40 */
+const CONSIGNE_DU_CHOC = 'choc-consigne';
+const MANOEUVRE_DU_CHOC = 'choc-manoeuvre';
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR] as const;
+export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR, CONSIGNE_DU_CHOC, MANOEUVRE_DU_CHOC] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -335,6 +341,28 @@ export const TABLES = {
       if (!ship || !step.result) return;
       applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
       journaliser(get, set, rompreAuTestManque(get, set, ship, 'manoeuvre', step.result), 'etat', { actorId: ship.id });
+    },
+    [CONSIGNE_DU_CHOC]: (get, set, step) => {
+      const choc = garanti(step.meta?.choc, step.id, 'choc');
+      const { barre, hull } = barreDuChoc(get, choc);
+      const { catalogue: cat } = get();
+      if (step.chosen !== 'limiter' && step.chosen !== 'aggraver') return { insert: etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: 0 } }) };
+      const etape = monoStep({
+        id: idDansLaSequence(get, `${MANOEUVRE_DU_CHOC}-${hull.id}`, 'combat'), kind: MANOEUVRE_DU_CHOC, icon: 'voyage/navire-a-voile',
+        label: t(step.chosen === 'limiter' ? 'opt.choc.limiter' : 'opt.choc.aggraver'),
+        groupe: aLaBarre(get(), hull), test: { skill: navigationDuNavire(get, hull) }, ligne: { surLaCible: lignesDeLaBarre(hull, cat), surLeDR: () => drDuNavireALaManoeuvre(get, hull) },
+        difficulty: 'intermediaire', stake: stakeRef('combat', MANOEUVRE_DU_CHOC, undefined, cat), meta: { choc: { ...choc, sens: step.chosen } },
+      }, cat);
+      return { insert: etape ? [etape] : etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: 0 } }) };
+    },
+    /** « Le nombre de DR générés » : un Test manqué n'en génère aucun. MDG 66 l.37-40 */
+    [MANOEUVRE_DU_CHOC]: (get, set, step) => {
+      if (!step.result) return;
+      const { sens, ...choc } = garanti(step.meta?.choc, step.id, 'choc');
+      const { barre, hull } = barreDuChoc(get, choc);
+      journaliser(get, set, rompreAuTestManque(get, set, hull, 'manoeuvre', step.result), 'etat', { actorId: hull.id });
+      const dr = step.result.success ? Math.max(0, step.result.sl) : 0;
+      return { insert: etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: sens === 'limiter' ? -dr : dr } }) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
@@ -451,18 +479,56 @@ export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee
   return true;
 }
 
-/** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 66 l.23-43) : collision FRONTALE si la victime
- *  tient un cap opposé à un octant près, frappée en `struck` ; les Dégâts des deux coques passent par
- *  `applyShipCollision`, ses lignes au journal du combat. */
+/** Le navire `hull`, au cap `dir`, percute `victim` de sa proue : collision FRONTALE si la victime tient un cap opposé à un octant
+ *  près, fuyante si elle tient le même, frappée en `struck`. MDG 66 l.23-43 */
 function percuter(get: Get, set: Set, hull: Combatant, victim: Combatant, dir: Dir8, struck: CollisionShip['struck']): void {
-  const etat = get();
-  const opp = rotateDir8(dir, 4);
-  const vf = capEnCombat(etat, victim.id);
+  const opp = rotateDir8(dir, 4), vf = capEnCombat(get(), victim.id);
   const frontal = vf === opp || vf === rotateDir8(opp, 1) || vf === rotateDir8(opp, -1);
-  const voie = voieEnVigueur(hull, etat.travelPlan, etat.catalogue);
-  const retour = applyShipCollision(hull, victim, voie, { ramProue: true, frontal, struck }, get().forgerUnId);
-  journaliser(get, set, retour.lines, 'deplacement', { actorId: hull.id, targetId: victim.id });
+  const steps = etapesDuChoc(get, set, { causeur: hull.id, victime: victim.id, frontal, fuyante: vf === dir, ...(struck ? { struck } : {}), drs: {} });
+  if (steps.length) jouerLaSequence(get, set, { title: steps[0].label!, icon: 'voyage/navire-a-voile', purpose: 'combat', steps });
 }
+
+/** Ce que tente la prochaine barre qui n'a pas manœuvré au `choc` ; sans plus aucune, les deux coques encaissent (`applyShipCollision`). Une
+ *  barre que personne ne sait tenir n'y met rien. MDG 66 l.37-40 ; LDB 09 l.30 */
+function etapesDuChoc(get: Get, set: Set, choc: ChocDeNavires): BuiltCascadeStep[] {
+  const { battle, catalogue: cat, travelPlan } = get();
+  const barre = (['causeur', 'victime'] as const).find((b) => choc.drs[b] === undefined);
+  if (!barre) {
+    const [causeur, victime] = [choc.causeur, choc.victime].map((id) => garanti(inBattleId(battle, id), id, 'navire du choc'));
+    const { lines } = applyShipCollision(causeur, victime, voieEnVigueur(causeur, travelPlan, cat), { ramProue: true, ...choc }, get().forgerUnId);
+    journaliser(get, set, lines, 'deplacement', { actorId: causeur.id, targetId: victime.id });
+    return [];
+  }
+  const hull = garanti(inBattleId(battle, choc[barre]), choc[barre], 'navire du choc');
+  const barreur = testeurPrevu(aLaBarre(get(), hull), { skill: navigationDuNavire(get, hull) }, cat);
+  if (!barreur) return etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: 0 } });
+  return [garanti(choiceStep({
+    id: idDansLaSequence(get, `${CONSIGNE_DU_CHOC}-${hull.id}`, 'combat'), kind: CONSIGNE_DU_CHOC, actorId: barreur.id, icon: 'voyage/navire-a-voile',
+    label: t('step.choc.consigne', { navire: nomDe(hull) }),
+    options: [
+      { key: 'limiter', label: t('opt.choc.limiter'), detail: t('opt.choc.limiter.detail') },
+      { key: 'aggraver', label: t('opt.choc.aggraver'), detail: t('opt.choc.aggraver.detail') },
+      { key: 'laisser', label: t('opt.choc.laisser') },
+    ],
+    defaultChoice: barre === 'causeur' ? 'aggraver' : 'limiter',
+    stake: stakeRef('combat', MANOEUVRE_DU_CHOC, undefined, cat), meta: { choc },
+  }), CONSIGNE_DU_CHOC, 'consigne du choc')];
+}
+
+/** Le DR que le navire `hull` met à tout Test de Manœuvre de son barreur : sa Manœuvre, ses modificateurs, ceux du type de Test. MDG 54 l.51 ;
+ *  MDG 72 l.40-42 ; MDG 74 l.56-71 */
+export function drDuNavireALaManoeuvre(get: Get, hull: Combatant): LigneDeDR[] {
+  const { catalogue: cat, travelPlan } = get();
+  const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat, undefined, ventSurLaCoque(get(), hull));
+  const dr = p.manoeuvre + p.extraDR + drPlatsDEquipage(get, hull, 'manoeuvre');
+  return dr ? [{ label: nomDe(hull), famille: 'jet', dr, ref: { category: 'vehicles', id: garanti(hull.creatureId, hull.id, 'modèle du navire') } }] : [];
+}
+
+/** La barre dont c'est le tour au `choc`, et son navire. */
+const barreDuChoc = (get: Get, choc: ChocDeNavires) => {
+  const barre = choc.drs.causeur === undefined ? 'causeur' : 'victime';
+  return { barre, hull: garanti(inBattleId(get().battle, choc[barre]), choc[barre], 'navire du choc') } as const;
+};
 
 export function creerActionsDeManoeuvre(get: Get, set: Set) {
   return {

@@ -345,8 +345,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
   nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: kindDEntite(kind), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
 
-/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), et ce qui le tient fermé. */
-const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional() }, { ...META_DE_POSE, verrous: { label: "verrous" } });
+/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), ce qui le tient fermé, et
+ *  l'établissement du lieu avec lequel il paraît, bâti, et disparaît, détruit (`auxBatisDuLieu`). MyEdO/game#7026 */
+const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional(), batiAvec: ref(idDEtablissementSchema).optional() }, { ...META_DE_POSE, verrous: { label: "verrous" }, batiAvec: { label: "établissement dont il fait partie", texte: { regime: "technique"} } });
 
 type EntityKindId = z.infer<typeof entityKindSchema>;
 
@@ -448,13 +449,10 @@ export const architectureStoreySchema = nommerChamps(z.strictObject({
   parts: listeCle(architecturePartSchema, 'id'),
   roomZoneIds: refs(PIECES_DE_LA_SCENE),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, parts: { label: "parties" }, roomZoneIds: { label: "pièces" , texte: { regime: "technique"} } });
-/** Nature d'un ornement de façade — les trois `KINDS_DE_DECOR` (`noyau/monde/facades`) portent le libellé
- *  du prop que le catalogue de façades leur pose par défaut (`data/props.json`). */
+/** Nature d'un ornement de façade : chacune nomme son décor par défaut (`VIGNETTES_D_ORNEMENT`,
+ *  `noyau/monde/facades`), dont elle porte le libellé (`data/props.json`). */
 export const facadeFeatureKindSchema = enumNomme({
-  gable: 'Pignon',
-  'stone-entry': 'Entrée de pierre',
   sign: 'Enseigne',
-  'window-band': 'Bande de fenêtres',
   belfry: 'Clocheton',
   faitage: 'Épi de faîtage',
 });
@@ -464,9 +462,8 @@ export const facadeFeatureSchema = nommerChamps(z.strictObject({
   kind: facadeFeatureKindSchema,
   edge: architectureEdgeRefSchema,
   offset: z.number().optional(),
-  width: z.number().optional(),
   appearance: z.string().optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, width: { label: "largeur" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
 /** `FacadeSection` — pan de façade d'un étage. */
 export const facadeSectionSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -901,7 +898,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   for (const champ of ['onCross', 'perRound'] as const) {
     for (const n of lecturesDuDR(zone[champ], champ === 'onCross' && zone.crossTest !== undefined)) ctx.addIssue({ code: 'custom', path: [champ], message: `zone de scène « ${zone.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
   }
-  for (const n of lecturesDuDR(zone.barriere?.reussite, true)) ctx.addIssue({ code: 'custom', path: ['barriere', 'reussite'], message: `zone de scène « ${zone.id} » : le Test de la barrière ne donne pas ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+  for (const branche of ['reussite', 'echec'] as const) for (const n of lecturesDuDR(zone.barriere?.[branche], true)) ctx.addIssue({ code: 'custom', path: ['barriere', branche], message: `zone de scène « ${zone.id} » : le Test de la barrière ne donne pas ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
   if (zone.franchit !== undefined && !zone.onCross) ctx.addIssue({ code: 'custom', path: ['franchit'], message: `zone de scène « ${zone.id} » : « franchit » dit le sens de « onCross », l’écrire.` });
   // Une PIÈCE vit à l'étage `zone.z` (`noyau/monde/rooms.ts`, `roomTiles`) : une case d'un autre étage est refusée.
   if (zone.presentation !== 'interior') return;

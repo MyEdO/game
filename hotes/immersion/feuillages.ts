@@ -166,8 +166,8 @@ export function matiereDesRameaux(masses: MeshStandardMaterial, essence: Essence
   m.onBeforeCompile = (s) => {
     s.uniforms.clock = atmosphere.clock;
     s.vertexShader = VENT + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      #ifdef USE_INSTANCING
-        transformed += souffle((instanceMatrix * vec4(position, 1.)).xyz, .035);
+      #ifdef USE_BATCHING
+        transformed += souffle((batchingMatrix * vec4(position, 1.)).xyz, .035);
       #endif`);
     // Une feuille ne s'assombrit pas de se montrer à l'envers.
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;');

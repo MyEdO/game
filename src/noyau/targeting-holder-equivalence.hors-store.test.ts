@@ -11,6 +11,7 @@ import { placingZoneOf } from './combat/incantation';
 import { horsModalByPending } from './modalArbiter';
 import type { Jeu } from './etat';
 import { chargeDuCoup } from './etapeDAttaque';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const formes = (spellId: string) => [
   { casterId: 'c', spellId, pickingTargets: true },
@@ -24,7 +25,7 @@ const formes = (spellId: string) => [
 const P = (o: object) => ({ id: 'p', kind: 'x', ...o });
 /** L'offre de frappe de `a`, sans coup ; sa frappe posée. */
 const OFFRE = P({ kind: 'jetDAttaque', actorId: 'a' });
-const FRAPPE = { ...OFFRE, meta: chargeDuCoup({ attackerId: 'a', targetId: 'b', location: null, result: null }) };
+const FRAPPE = { ...OFFRE, ...chargeDuCoup({ attackerId: 'a', targetId: 'b', location: null, result: null }, catalogueDuProcessus()) };
 
 /** Axes de la matrice, dans l'ordre d'imbrication (le premier est le plus externe). */
 const AXES = {

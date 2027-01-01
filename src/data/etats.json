@@ -2204,7 +2204,20 @@
     "id": "inconscient",
     "type": "etats",
     "label": "Inconscient",
-    "desc": "Vous êtes KO, inconscient, ou frappé d'incapacité. Vous ne pouvez absolument rien faire de votre tour et n'avez aucune conscience de ce qui vous entoure. Un attaquant qui vous cible gagne le bénéfice de la règle Je ne faillirai pas ! (voir p. 171) sans avoir à dépenser un Point de Résilience ; ou, si le MJ préfère, une attaque en combat rapproché vous tue automatiquement. Toute attaque à distance est également un succès et occasionne les mêmes Dégâts que si le tireur était à bout portant.\n\nL'État Inconscient ne se cumule pas – soit vous êtes Inconscient, soit vous ne l'êtes pas.\n\nRécupérer d'un État Inconscient va bien souvent dépendre des circonstances qui ont causé cette inconscience. Reportez-vous aux Traumatismes à la page 172 pour en savoir plus sur le sujet. Si vous dépensez un Point de Détermination pour vous débarrasser d'un État Inconscient, mais que vous êtes toujours sujet aux causes de cette inconscience, vous gagnez un nouvel État Inconscient à la fin du Round.\n\nLorsque vous vous débarrassez de l'État Inconscient, vous gagnez l'État À Terre et l'État Exténué.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inconscient",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "00d8b78b5929a662"
+        }
+      ]
+    },
     "nonCumulable": true,
     "source": {
       "book": "livre-de-base",
@@ -2337,7 +2350,20 @@
     "id": "sonne",
     "type": "etats",
     "label": "Sonné",
-    "desc": "Vous avez reçu un coup sur la tête, ou êtes désorienté ou confus ; vos oreilles bourdonnent et plus rien n'a vraiment de sens.\n\nVous êtes incapable d'effectuer votre Action au cours de votre tour et vous ne pouvez vous déplacer que de la moitié de votre Mouvement. Vous pouvez vous défendre lors des Tests opposés – mais pas ceux qui utilisent Langue (Magick). Vous subissez également une pénalité de -10 à tous les Tests, et tout adversaire qui tente de vous frapper en Combat au Corps à corps gagne +1 Avantage avant d'effectuer son attaque.\n\nÀ la fin de chaque Round, vous pouvez tenter un Test de Résistance Intermédiaire (+0). Sur un succès, retirez 1 État Sonné, et chaque DR obtenu permet de retirer 1 État Sonné supplémentaire.\n\nUne fois débarrassé de tout État Sonné, gagnez 1 État Exténué si vous n'en possédez pas déjà.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sonne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "9725e0796d5c7eae"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 169,
@@ -3171,6 +3197,117 @@
     "desc": "L'Inondation a atteint l'Endurance du navire : le vaisseau COULE (MDG 59-70).",
     "marqueCouleur": "#2a5a90",
     "persistsAfterCombat": true
+  },
+  {
+    "id": "coque-percee",
+    "type": "etats",
+    "label": "Coque percée",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 30,
+      "note": "MSRC 29 l.57-61"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "y-a-un-trou",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e2fe88aad826f60d"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "coque-percee"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "etat": "coque-percee"
+                    },
+                    "op": ">=",
+                    "value": {
+                      "who": "target",
+                      "characteristic": "endurance",
+                      "facteur": 10
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "etat": "naufrage"
+                    },
+                    "op": "==",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "naufrage"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "marqueCouleur": "#4a8ad0",
+    "perStack": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 99,
+        "den": 100
+      },
+      {
+        "op": "testMod",
+        "amount": -10
+      }
+    ],
+    "maison": "MSRC 29 l.59 compte en minutes, l.61 en Tours : le Round dure 6 secondes, soit dix par minute (#1882). Chaque pion vaut un Round passé sous l’eau, celui de la brèche compris, et chaque brèche de plus en vaut un. #2134"
   },
   {
     "id": "derive",

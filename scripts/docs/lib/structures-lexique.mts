@@ -100,7 +100,7 @@ export const ANGLES_MORTS: readonly string[] = [
   'Le partage d’un SITE tranche entre référence cassée et document embarqué, mais les TELLS de document passent avant le ratio (`label` + `source`, ou `label` + ≥ 2 clés de charge utile) et l’égalité tranche pour le DOCUMENT ; un site à UNE seule valeur est un document, sauf si la clé est `…Id`/`…Ids`/`…Ref`.',
   'L’ORDRE DES PASSES est un angle mort déclaré : l’index est complété par les documents EMBARQUÉS (passe 3) AVANT que la résolution ne soit mesurée (passe 4) — un site comme `<x>-projet.json › members {entityId}` ne résout que grâce à cet ordre.',
   'Une clé dont la valeur est un LITTÉRAL D’ENUM du schéma zod du document n’ouvre jamais de référence (discriminants `kind`/`type`/`class`/`op`…). Depuis #1466 L1a les DEUX racines sont au registre (`SCHEMA_DEFS` + `SCHEMA_DEFS_SCENES`, joints par BASENAME) : les discriminants des scènes sont fermés comme les autres. La fermeture reste bornée à ce que l’introspection atteint — un littéral sous une enveloppe qu’`enfantsDe` ne traverse pas y échappe.',
-  'Une clé de RÉFÉRENCE SCOPÉE (`CLES_REFERENCE_SCOPEE`) n’ouvre jamais de référence vers l’index des ids : sa valeur nomme une identité d’un espace CLOS tenu par un document, dont la porte de ce document garde la résolution. Quatre familles : `entry` (lieu de carte, embuscade de route, effet `transition`), dont la cible est une CLÉ de `scenes[].entryPoints` — le scan n’indexant que des VALEURS porteuses d’identité, toute résolution de `entry` contre l’index serait une HOMONYMIE par construction (mesuré 2026-09-06, #1690 : un `entry: "route"` de paquet classé référence vers `terrains.json`) ; les RÉFÉRENCES NARRATIVES (`REFERENCES_NARRATIVES`, `src/data/schemas/defs-scenes/registres-narratifs.ts` : `documentId`, `indiceId`, `presetId`, `affaireId`, `etat`), dont la cible est une entrée d’un registre du `narratif` du même projet, résolue par `projetSchema` (#679) ; `suite` (billet de route), dont la cible est un `id` de `worldMap.routes[]` du même projet, résolu par `worldMapSchema` (#2534) ; `stade` (effet `revealClue`), dont la cible est un stade de l’indice que nomme son `indiceId`, résolu par `projetSchema` (#686).',
+  'Une clé de RÉFÉRENCE SCOPÉE (`CLES_REFERENCE_SCOPEE`) n’ouvre jamais de référence vers l’index des ids : sa valeur nomme une identité d’un espace CLOS tenu par un document, dont la porte de ce document garde la résolution. Cinq familles : `entry` (lieu de carte, embuscade de route, effet `transition`), dont la cible est une CLÉ de `scenes[].entryPoints` — le scan n’indexant que des VALEURS porteuses d’identité, toute résolution de `entry` contre l’index serait une HOMONYMIE par construction (mesuré 2026-09-06, #1690 : un `entry: "route"` de paquet classé référence vers `terrains.json`) ; les RÉFÉRENCES NARRATIVES (`REFERENCES_NARRATIVES`, `src/data/schemas/defs-scenes/registres-narratifs.ts` : `documentId`, `indiceId`, `presetId`, `affaireId`, `etat`), dont la cible est une entrée d’un registre du `narratif` du même projet, résolue par `projetSchema` (#679) ; `suite` (billet de route), dont la cible est un `id` de `worldMap.routes[]` du même projet, résolu par `worldMapSchema` (#2534) ; `stade` (effet `revealClue`), dont la cible est un stade de l’indice que nomme son `indiceId`, résolu par `projetSchema` (#686) ; `tire` (formule), dont la cible est une valeur liée par le tirage `de` de la même formule.',
   'Les clés de PROSE `label`/`nom`/`desc`/`titre` n’ouvrent jamais de référence ; `texte` sous un champ de dotation est l’exception unique (résolution NARRATIVE #624). Le porteur ADRESSÉ de la prose (`descRef`, #1389) suit la même règle, `descRef>book` compris : `book` désigne un LIVRE, pas un document indexé — une adresse de prose n’ouvre aucune référence.',
   'La strate `Instance` du design v2 (SkillInstance, ItemInstance, saves) est DÉCLARÉE HORS PÉRIMÈTRE, pas absente : elle existe en SNAPSHOTS nommés dans les paquets de campagne, sous `scenes[].entities[].postes[].munitions[]` (des `ItemInstance` recopiées par `src/engine/items/postes.ts`). Ces chemins ne sont pas mesurés ; `saves` a en outre sa propre politique de version (`src/noyau/persistance/save.ts`).',
   'Les ABSENCES d’enveloppe ne se comptent que sur les ENTRÉES DE RACINE (`id` partout, `label` sur les familles `entité`/`table`, `source` ou `maison` sur tout type dont la fabrique exige la provenance — `exigeSource`, `src/data/schemas/grammaire/sans-livre.ts`) : un document EMBARQUÉ n’est jamais sommé de porter un `id`.',
@@ -116,7 +116,7 @@ export const ANGLES_MORTS: readonly string[] = [
   'SPREADS (`...X.shape` d’un schéma, `...X` d’un objet de shapes) : un littéral de def s’apparie et se classe sur ses seules clés PROPRES, une clé venue d’un spread étant composée, jamais re-tapée ; la grammaire, elle, les résout récursivement pour signer ses schémas communs (`jetSchema` = `characteristic,difficulty,skill`), et un spread qu’elle ne sait pas résoudre (`.pick(...)`, fabrique, paramètre) rend son littéral PARTIEL, exclu des communs. Angle mort : un re-tapage RÉPARTI entre spread et clés propres (`{ ...sujetDuJetSchema.shape, difficulty }` qui recompose `jetSchema`) n’est pas vu. Mesuré 2026-11-06 : 54 littéraux de def à spread, 7 littéraux de grammaire partiels ; le compte courant est au § 4 du doc (`angleMortDesSpreads`).',
   '`schemasCommuns` recommande le PREMIER candidat COMPATIBLE (racines avant niches). Plusieurs schémas compatibles peuvent porter la même forme. La recommandation dépend alors de leur ordre, même si le def est identique.',
   'Les portes MOTEUR (`src/engine`, `src/noyau`) et les JSON hors documents (outillage, `public/qc/*`, baselines de gardes) ne sont pas mesurés : ce contrat parle de la DONNÉE authorée et de ses schémas.',
-  'Le concept `test` reconnaît un Test à son SUJET (`coPresence` : `skill` ou `characteristic`, les clés de `sujetDuJetSchema`, ou le type de Test d’équipage `crewTestType` qui les exclut), l’invariant de `flowTestSchema` (#1657 B3-3, #1652), et CÈDE tout objet qui DÉSIGNE une entité (clause `horsDesignation`) : un porteur de `difficulty` sans sujet n’est pas un Test. Angle mort déclaré : la Difficulté d’un Test dont la RÈGLE fixe le sujet au code (`land-cargo › gossip`…) n’est pas classée `test` ; ces paramètres restent comptés en L à `STRUCTURES_LOCALES`, et le lecteur qui en fait un Test (`landMarketFlow.ts`, `travelPostes.ts`) échappe à la mesure, qui ne lit pas le code.',
+  'Le concept `test` reconnaît un Test à son SUJET (`coPresence` : `skill` ou `characteristic`, les clés de `sujetDuJetSchema`, ou ce qui les exclut, le type de Test d’équipage `crewTestType` et le sujet à composer `aComposer`), l’invariant de `flowTestSchema` (#1657 B3-3, #1652), et CÈDE tout objet qui DÉSIGNE une entité (clause `horsDesignation`) : un porteur de `difficulty` sans sujet n’est pas un Test. Angle mort déclaré : la Difficulté d’un Test dont la RÈGLE fixe le sujet au code (`land-cargo › gossip`…) n’est pas classée `test` ; ces paramètres restent comptés en L à `STRUCTURES_LOCALES`, et le lecteur qui en fait un Test (`landMarketFlow.ts`, `travelPostes.ts`) échappe à la mesure, qui ne lit pas le code.',
   'Une ÉTIQUETTE (`clé: z.literal(v)`) nomme une VARIANTE : un littéral n’entre dans un concept POSÉ que si chacune de ses étiquettes est admise par un nœud posé du concept qu’atteignent les schémas du registre (`etiquettesDesPoses` : valeurs admises du nœud posé, ou d’un produit de la classe posée, plus tout type d’entité de `TYPES` pour un produit `refTypee`) — `{id, type: setObjective}` n’est pas une référence typée, `{indiceId, type: discreditClue}` n’est pas un effet narratif posé. Un concept SANS pose n’a pour nœuds que des littéraux : il n’est REdéclaré que s’il est déclaré PLUS D’UNE FOIS, grammaire et modules réunis — son littéral unique est sa DÉFINITION (`formeNarratif`, `src/data/schemas/defs-scenes/narratif.ts`, que la grammaire ne peut importer ; mesuré 2026-11-05, #3012, seul littéral de module d’un concept sans pose), et un concept sans pose qu’un seul module déclare n’est pas vu.',
   'Le lexique FERMÉ est le PLAFOND de détection des redéclarations : un littéral dont le concept n’est pas au lexique n’est compté que s’il a un schéma commun de même FORME à `kind` compatible. Deux defs divergents sur un champ d’un concept absent restent invisibles aux occurrences, et seul le compte GLOBAL des littéraux (`totalLitteraux`) bouge.',
 ];
@@ -692,7 +692,7 @@ export const CONCEPTS: readonly Concept[] = [
   //       (`src/data/schemas/grammaire/mecanique/tests.ts`, #1657 B3-3). Un porteur de `difficulty` sans
   //       `skill` ni `characteristic` sert un Test dont le sujet vit AILLEURS : au code (paramètre
   //       de règle, `critical.ts`, `landMarketFlow.ts`), sous une autre clé
-  //       (`crewTestType`) ou sur le Test parent (`etats › difficultyBy`, `tavernGames › volley.rows`) ;
+  //       (`crewTestType`, `aComposer`) ou sur le Test parent (`etats › difficultyBy`, `tavernGames › volley.rows`) ;
   //   (3) `horsDesignation` : un objet qui DÉSIGNE une entité (clé de `CLES_IDENTITE`, ou clé en
   //       `RX_CLE_REFERENCE`) EST cette entité ou sa référence — jamais le jet.
   // Partition MESURÉE sur les 2 racines (2026-11-05, 329 porteurs de `difficulty`) : plage 15,
@@ -731,9 +731,13 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'characteristic,difficulty,skill+…', statut: 'cible', pose: 'test-etendu', note: 'idem' },
       { sig: 'difficulty,skill+…', statut: 'cible', pose: 'test-de-reperage', note: 'Test qui perce ce qui cache un corps ou un objet, son opposition et son Talent réservé' },
       { sig: 'characteristic,difficulty+…', statut: 'cible', pose: 'test-de-reperage', note: 'idem' },
+      { sig: 'difficulty,skill+…', statut: 'cible', pose: 'test-au-choix', note: 'Test et ses autres voies (`testAuChoixSchema`)' },
+      { sig: 'characteristic,difficulty+…', statut: 'cible', pose: 'test-au-choix', note: 'idem' },
+      { sig: 'skill+…', statut: 'cible', pose: 'sujet-au-choix', note: 'le même, sa Difficulté fixée par son porteur (`sujetAuChoixSchema`)' },
+      { sig: 'characteristic+…', statut: 'cible', pose: 'sujet-au-choix', note: 'idem' },
     ],
     noyau: ['difficulty'],
-    coPresence: ['skill', 'characteristic', 'crewTestType'],
+    coPresence: ['skill', 'characteristic', 'crewTestType', 'aComposer'],
     horsDesignation: true,
   },
   // ---------------------------------------------------------------------------------------------
@@ -889,6 +893,8 @@ export const CONCEPT_DE_LA_POSE: Readonly<Record<IdConceptPose, string>> = {
   test: 'test',
   'test-etendu': 'test',
   'test-de-reperage': 'test',
+  'test-au-choix': 'test',
+  'sujet-au-choix': 'test',
   'test-fixe-d-equipage': 'test',
 };
 for (const [pose, concept] of Object.entries(CONCEPT_DE_LA_POSE))
@@ -946,11 +952,15 @@ export const CLES_PROSE_SANS_REFERENCE = ['label', 'nom', 'desc', 'titre'] as co
  *
  * `stade` (`grammaire/campagne.ts` : `revealClueSchema`) nomme un stade de l'indice que désigne le
  * `indiceId` qui l'accompagne ; `projetSchema` en garde la résolution.
+ *
+ * `tire` (`grammaire/valeurs/formules.ts`) nomme une valeur liée de la MÊME formule ou fiche, définie par son tirage `de` ;
+ * la grammaire des formules en garde la résolution.
  */
 export const CLES_REFERENCE_SCOPEE: Readonly<Record<string, string>> = {
   entry: 'entryPoints',
   suite: 'worldMap.routes',
   stade: 'narratif.indices[].stades',
+  tire: 'formule',
   ...Object.fromEntries(Object.entries(REFERENCES_NARRATIVES).map(([cle, registre]) => [cle, `narratif.${registre}`])),
 };
 

@@ -20,7 +20,7 @@ import { bornerLaVue, VUE_D_ENSEMBLE } from './carte';
 import { brancherLaCarte, choisir } from './ecranDeLaCarte/gestes';
 import { poserLeHud } from './ecranDeLaCarte/hud';
 import type { CarteOuverte, Choix, EcranDeLaCarte } from './ecranDeLaCarte/modele';
-import { fairePasserLesPions, poserLaCarte } from './ecranDeLaCarte/vue';
+import { fairePasserLesPions, poserLaCarte, rapprocherDeLaMarche } from './ecranDeLaCarte/vue';
 
 export type { EcranDeLaCarte } from './ecranDeLaCarte/modele';
 
@@ -34,7 +34,7 @@ export const ICONES_DE_LA_CARTE: EcranDeLaCarte['icones'] = {
 export interface EcranDeLaCarteOuvert { redessiner(o?: { anime?: boolean }): void }
 
 /** Ouvre l'écran de la carte sous `racine`, écran à surface du kit (`.ecran-a-surface`, `ecran.css`), montrant ce que
- *  rend `modele`, relu à chaque redessin, ses écoutes finies avec `vie` ; `compagnie` : celle que l'écran centre à son ouverture, quand son plan la montre, et choisit, sauf `centree` seulement. */
+ *  rend `modele`, relu à chaque redessin, ses écoutes finies avec `vie` ; `compagnie` : celle que l'écran centre à son ouverture et à son départ, quand son plan la montre, et choisit, sauf `centree` seulement. */
 export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte, vie: AbortSignal, compagnie?: string, { centree = false } = {}): EcranDeLaCarteOuvert {
   racine.innerHTML = '<div class="ecran-a-surface ecran-de-la-carte"><div class="surface-de-l-ecran fond-de-carte" tabindex="0" aria-label="Carte du monde : glisser pour la déplacer, molette, + et − pour la rapprocher ou l’éloigner, Échap pour lâcher le choix"></div><div class="hud"></div></div>';
   const m = modele();
@@ -46,11 +46,19 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   brancherLaCarte(s, vie);
   poserLaCarte(s, true);
   poserLeHud(s);
-  if (compagnie && m.monde.compagnies.some((c) => c.id === compagnie)) {
+  const enRoute = () => s.m.monde.compagnies.some((c) => c.id === compagnie && 'marche' in c.ou);
+  const suivre = () => {
+    if (!compagnie || !s.m.monde.compagnies.some((c) => c.id === compagnie)) return;
+    if (enRoute()) rapprocherDeLaMarche(s, compagnie);
     choisir(s, { compagnie }, true);
     if (centree) choisir(s, null);
-  }
-  return { redessiner: ({ anime } = {}) => redessiner(s, anime) };
+  };
+  suivre();
+  return { redessiner: ({ anime } = {}) => {
+    const marchait = enRoute();
+    redessiner(s, anime);
+    if (!marchait && enRoute()) suivre();
+  } };
 }
 
 /** Le choix `x` se montre-t-il encore au modèle `m` ? */

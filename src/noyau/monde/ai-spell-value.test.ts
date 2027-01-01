@@ -181,7 +181,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
   });
   it('« Sur la défensive » baisse le coup attendu', () => {
     const coup = (cible: Combatant) => expectedDamage(arme('adverse', 'ennemis'), cible, MELEE, { kind: 'melee' }, CAT);
-    expect(coup({ ...allie(), defensiveStance: true })).toBeLessThan(coup(allie()));
+    expect(coup({ ...allie(), defensiveStance: 'corps-a-corps' })).toBeLessThan(coup(allie()));
   });
   it('les effets d’un sort se jouent ensemble : toucher plus souvent et frapper plus fort valent plus que leur somme', () => {
     expect(valeur([FORCE, COMBAT], allie())).toBeGreaterThan(valeur([FORCE], allie()) + valeur([COMBAT], allie()));
@@ -294,6 +294,12 @@ it('le tour perdu par le clone nomme la manœuvre et laisse la fiche simulée in
   const clone = cloneSousLesOps(c, [{ op: 'loseTurn', what: 'action' }], source, CAT);
   expect(clone.loseNextAction).toEqual({ ...source, cause: 'perdue' });
   expect(c.loseNextAction).toBeUndefined();
+});
+
+// #5900
+it('le clone porte l’effet d’horloge d’une op, sans l’heure de la partie', () => {
+  const clone = cloneSousLesOps(combattantDeTest({ id: 'simule' }), [{ op: 'charMod', characteristic: 'force', mod: 10, durationHours: 1 }], undefined, CAT);
+  expect(clone.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'clock', until: 60 }]);
 });
 
 it('la valeur du sort et le signe de son armure suivent la règle du catalogue passé au score', () => {

@@ -60,14 +60,14 @@ import { flowRestant } from './effets/declencheurs';
 import { nePeutPasDifferer } from './effets/marche';
 import { compagnieTenante, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
-import { faitsDuLieu } from './faitsDuLieu';
+import { caseDuCorps, faitsDuLieu } from './faitsDuLieu';
 import { predictionDeLaFiche } from './ficheDuPorteur';
 import type { Get, Set } from './flowTypes';
 import { ouvrirDialogue } from './dialogue';
 import { lieuxALaRonde, naturelsALaRonde } from './milieuxDeLaCarte';
 import { distanceDeCombat } from './monde/lineOfSight';
-import { acteursEnJeu, inBattleId } from './monde/combatants';
-import { sceneDuLieu } from './monde/registreDesScenes';
+import { acteursEnJeu, inBattleId, porteursDeSorts } from './monde/combatants';
+import { phenomenesDeLaScene } from './magieDuLieu';
 import { indiceDuNarratif, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { casesDeFace, dialoguesDeLaScene, porteMasquee, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
@@ -122,7 +122,7 @@ const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsAct
   return { sort: spellId, levee: leveesDuSort(spellId, cat), ...(duree?.scale === 'rounds' ? { reste: { rounds: duree.left } } : duree?.scale === 'clock' ? { reste: { jusquA: duree.until } } : {}) };
 });
 
-/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 19 l.22 ; VDM 45 l.62 */
+/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 19 l.22 ; VDM 45 l.64 */
 const presagesDe = (c: Combatant): string[] => effetsAgissants(c).flatMap((e) => (e.effectId && e.source?.kind === 'activite' && e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain') ? [e.effectId] : []));
 
 /** Les Attributs du corps. VDM 33 l.120 */
@@ -234,6 +234,14 @@ export const personnesHorsJeu = (s: EtatLu): Combatant[] => {
   return (s.scene?.entities ?? []).filter((e) => e.kind === 'personnage' && !enJeu.has(e.id)).flatMap((e) => ficheDuPnjDeScene(s, e.id, accueilDuGroupe(s)) ?? []);
 };
 
+/** Ceux sur qui un Sort peut tenir et, hors combat, les personnes de la scène, chacun à la case où il se tient (`caseDuCorps`) ; la coque du trajet, à celle
+ *  du groupe qu'elle porte. */
+export const acteursPlaces = (s: EtatLu): { acteur: Combatant; place: Combatant }[] =>
+  [...porteursDeSorts(s), ...(s.battle ? [] : personnesHorsJeu(s))].flatMap((acteur) => {
+    const pos = !s.battle && acteur.id === s.travelPlan?.vehicle?.id ? s.partyPos : caseDuCorps(s, acteur);
+    return pos ? [{ acteur, place: { ...acteur, pos } }] : [];
+  });
+
 /** Les corps en jeu et ceux de la scène que nul combat ne mène, chacun à sa case. */
 function corpsDeLaScene(s: EtatLu): Combatant[] {
   const acteurs = acteursEnJeu(s).map((c): Combatant => (s.battle || !s.party.some((h) => h.id === c.id) ? c : { ...c, pos: s.partyPos }));
@@ -320,8 +328,8 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
       return (tailleDuLieu(p, ctx) ?? 0) >= TAILLE_D_UNE_VILLE ? [pres(p.id)] : [];
     }).slice(0, 1);
   }
-  const scenes = [...(scene && !alentour.some((p) => p.scene.id === scene.id) ? [{ scene, lieu: undefined }] : []), ...alentour.map((p) => ({ scene: sceneDuLieu(scene, p), lieu: p.id }))];
-  return scenes.flatMap(({ scene: la, lieu }) => (la?.magie?.phenomena ?? [])
+  const scenes = [...(scene && !alentour.some((p) => p.scene.id === scene.id) ? [{ id: scene.id, lieu: undefined }] : []), ...alentour.map((p) => ({ id: p.scene.id, lieu: p.id }))];
+  return scenes.flatMap(({ id: la, lieu }) => phenomenesDeLaScene(s, la)
     .filter(({ id }) => TELLURIQUES.has(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène arcanique').kind)).map(({ id }) => ({ phenomene: id, ...pres(lieu) })));
 }
 
@@ -378,7 +386,7 @@ export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combata
   (opsRetenues(spell.effects, (n) => (n.op === 'reveler' && (n.quoi === 'personne' || n.quoi === 'parole')) || n.op === 'detourneDeLAuteur').next().done ? [] : pnjsEnVue(s));
 
 /** Fait parler `cible`, ou la personne connue `connu`, où qu'elle soit : son dialogue s'ouvre hors d'un combat, sinon elle livre un indice que le groupe
- *  ignore, à défaut rien. LDB 48 l.520 ; VDM 45 l.147 ; VDM 57 l.236 ; ADE I 23 l.48 */
+ *  ignore, à défaut rien. LDB 48 l.520 ; VDM 45 l.147 ; VDM 57 l.238 ; ADE I 23 l.48 */
 function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
   const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));

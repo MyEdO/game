@@ -1,12 +1,12 @@
 """Données de la Guilde des Médecins d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.225 : l'étude de médecins diplômés (`squelette-d-etude`, `planche-anatomique`, `vitrine-de-bocaux`),
+D'après le BIU 13 l.20 : l'étude de médecins diplômés (`squelette-d-etude`, `planche-anatomique`, `vitrine-de-bocaux`),
 leur salle d'opération insonorisée (`capitonnage-mural`), l'autel caché de la doctoresse Grat (`autel-du-seigneur-de-la-peste`). La
 `tenue-de-medecin-de-peste` suit Nuits agitées et dures journées, p. 84 (`rough-nights-hard-days_p084_x858`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.225", "rough-nights-hard-days_p084_x858")
+REFERENCES = ("BIU 13 l.20", "rough-nights-hard-days_p084_x858")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

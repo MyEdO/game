@@ -78,8 +78,8 @@ export const CI_SEULEMENT_DE_GATE = {
     gates: ['personnage-3d:tests', 'atelier-des-villes:construire'],
   },
   [COMMANDE_NAVIGATEUR_EPINGLE]: {
-    raison: 'navigateur épinglé de `malepierre:recette` et de `lustrie:recette`, sautable avec les gates qu’il sert dans son job',
-    gates: ['malepierre:recette', 'lustrie:recette'],
+    raison: 'navigateur épinglé de `malepierre:recette`, sautable avec elle dans son job',
+    gates: ['malepierre:recette'],
   },
 }
 
@@ -223,6 +223,16 @@ export const gatesDeLaTete = (ci, essayes = new Set()) => new Set([
   ...stepsCi(ci).filter(({ job }) => job === JOB_DE_BRANCHE || essayes.has(job)).map(({ commande }) => nomDeGate(commande)).filter((nom) => nom !== null),
   GATE_DE_LA_SUITE,
 ])
+
+/**
+ * Les gates que la course `evenement` ne rejoue pas parce qu'une autre course du même arbre les joue (#5041) : sur un commit
+ * de file à l'arbre de la tête (`tete`), celles de cette tête et de son essai (`essayes`) ; à l'essai (`workflow_dispatch`),
+ * celles de la tête seule, dont le ruleset exige les checks avant l'entrée en file. PURE.
+ * @param {{ evenement: string | undefined, tete: string | null, essayes?: ReadonlySet<string> }} course
+ * @param {{ cwd?: string, fichier?: string }} [ci] @returns {Set<string>}
+ */
+export const gatesDejaJouees = ({ evenement, tete, essayes }, ci) =>
+  evenement === 'workflow_dispatch' ? gatesDeLaTete(ci) : tete === null ? new Set() : gatesDeLaTete(ci, essayes)
 
 /**
  * La tête de la PR, second parent (`Merge pull request #<N>`, méthode MERGE) d'un commit de file (`base` :

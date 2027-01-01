@@ -15,7 +15,7 @@ import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import { porteeDuContact } from '../engine/sortDeContact';
 import type { Combatant } from '../engine/types';
-import { echelleDe } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { aupresDe, compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
@@ -24,14 +24,16 @@ import {
   magieDuLieu,
   lieuxAuPhenomene,
   phenomenesALaRonde,
+  sceneDuLieu,
 } from './magieDuLieu';
-import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
+import { circonstancesDuGroupe, dansLaBrumeDuTemps, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { isFlankOrRear } from './monde/combatGeometry';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, tileSeenByFoe } from './monde/lineOfSight';
 import { estUnEspaceClos, type Pt } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
+import { zoneCovers, zonesEnJeu } from './monde/zones';
 import { shipOfCrew } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
@@ -42,6 +44,11 @@ import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { objetsPerdus } from './objetsAuSol';
 import { personnesRencontrees } from './personneChoisie';
+import { presentsConnus } from './visionDuGroupe';
+import { accueilDuGroupe } from './accueil';
+import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
+import { groupMatch } from '../engine/groups';
+import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { chassesDe } from './mandats';
 import { nomDe } from '../engine/nom';
 import type { EntreesDuMonde } from '../engine/optionsDuChoix';
@@ -49,7 +56,7 @@ import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
 import { surLeTerrain } from './monde/combatants';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances' | 'vessel'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances' | 'vessel' | 'regionsCorrompues' | 'serieSubie'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */
@@ -61,6 +68,21 @@ export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
   return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
 };
 
+/** Les créatures d'un Groupe que `lanceur` a devant lui, en vie, à la distance que la source leur donne, dans sa scène, et celles qu'il ne voit pas
+ *  s'il les `cherche` ; entre deux aventures, celles qu'il a invoquées et qui le suivent. VDM 12 l.211, l.354, l.370 */
+export function creaturesPresentes(s: EtatDuLieu, { groupe, rangeM }: Extract<SourceDOptions, { de: 'creatures' }>, lanceur: Combatant | undefined, cherche = false): Combatant[] {
+  const cat = catalogueDu(s), scene = sceneDuLieu({ ...s, interlude: s.interlude ?? null }), ici = lanceur && caseDuCorps(s, lanceur);
+  if (s.interlude) return presentsConnus(s).filter((c) => c.summon?.byId === lanceur?.id && !c.dead && campOf(c) === 'groupe' && groupMatch(groupe.id, c.groups ?? [], cat));
+  if (!scene || !ici) return [];
+  const portee = rangeM === undefined ? Infinity : valeurSansTirage(rangeM, lanceur, cat);
+  const connus = presentsConnus(s), vus = new Set(connus.map((c) => c.id));
+  const caches = cherche ? scene.entities.flatMap((e) => (e.kind === 'personnage' && !vus.has(e.id) && pnjDeSceneHorsRencontre(s, e.id, accueilDuGroupe(s))) || []) : [];
+  return [...connus, ...caches].filter((c) => {
+    const la = c.id !== lanceur.id && !c.dead && groupMatch(groupe.id, c.groups ?? [], cat) && caseDuCorps(s, c);
+    return la && distanceEntre(echelleDe(scene), ici, la) * sceneMetresPerTile(scene) <= portee;
+  });
+}
+
 /** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 79 l.7 */
 function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
   const combattants = s.battle?.combatants ?? [];
@@ -71,12 +93,13 @@ function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
  *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 21 l.365 ; VDM 75 l.40
- *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
-export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'vessel'> & Omit<EtatDuVent, 'catalogue'> } {
+ *  `visee` : le lanceur et le point du sort en jeu, et le feu du camp, que lit `regarde`. */
+export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly compagnie: ConditionCtx['compagnie']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt; auFeuDuCamp?: true }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'vessel'> & Omit<EtatDuVent, 'catalogue'> } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
     (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
   const lieu: ReturnType<typeof faitsDuLieu> = {
     get monde() { return conditionCtxDe(get()).monde; },
+    get compagnie() { return conditionCtxDe(get()).compagnie; },
     get voyage() { return get(); },
     entreesDuMonde: (lanceur) => (source) => {
       const s = get();
@@ -89,6 +112,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const fiche = entreeDe('vehicles', s.vessel?.vehicleId, catalogueDu(s));
         return s.vessel && fiche?.ship && (fiche.hull?.footprint ?? 1) <= source.empriseMax ? [{ id: s.vessel.uid, label: s.vessel.label ?? fiche.label }] : [];
       }
+      if (source.de === 'creatures') return creaturesPresentes(s, source, lanceur).map((c) => ({ id: c.id, label: nomDe(c) }));
       if (source.de === 'lieuxAuPhenomene') return lieuxAuPhenomene(s, source.phenomenes);
       const place = source.recherches && lanceur ? placeDuHeros(s, lanceur.id) : undefined;
       const proies = place ? chassesDe(s, compagnieDeLaPlace(s, place)) : [];
@@ -111,6 +135,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         return s.scene && pos ? terrainSousLeCorps(s.scene, pos, catalogueDu(s)) : undefined;
       },
       get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
+      get dansLaBrume() {
+        const s = get(), pos = caseDuCorps(s, c);
+        if (pos && zonesEnJeu(s).some((z) => z.vapeur && zoneCovers(z, { ...c, pos }, s.scene, catalogueDu(s)))) return true;
+        return dansLaBrumeDuTemps(s, { ...c, ...(pos ? { pos } : {}) }, porteurDuFlow(s, c.id)?.compagnie);
+      },
       get seul() {
         const s = get(), cat = catalogueDu(s);
         const autres = s.battle ? s.battle.combatants.filter((a) => campOf(a) === campOf(c) && !isOutOfAction(a, cat)) : aupresDe(s, c.id).filter((h) => !h.dead);
@@ -123,10 +152,14 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const route = ou && !('lieu' in ou) ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
         return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
       },
-      phenomenes: (kmALaRonde) => {
+      phenomenes: (kmALaRonde, enJeu) => {
         const s = get(), { phenomena = [], poses = [] } = magieDuLieu({ ...s, interlude: s.interlude ?? null }, c);
         const alentour = kmALaRonde === undefined ? [] : phenomenesALaRonde(s, valeurSansTirage(kmALaRonde, c, catalogueDu(s)));
-        return [...[...phenomena, ...poses].map(({ id }) => id), ...alentour];
+        return [...[...phenomena.filter((o) => !enJeu || o.pose), ...poses].map(({ id }) => id), ...alentour];
+      },
+      get saturation() {
+        const s = get();
+        return magieDuLieu({ ...s, interlude: s.interlude ?? null }, c).saturationLevelId;
       },
       get enEspaceClos() {
         const s = get();
@@ -154,6 +187,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui, decors }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
+        if (vers === 'feu' && visee?.auFeuDuCamp && feuMaxM === Infinity) return true;
         const cat = catalogueDu(s);
         const { scene } = s, de = caseDuCorps(s, c);
         if (!scene || !de) return false;

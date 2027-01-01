@@ -19,6 +19,7 @@ import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { buildStageSteps } from './travelPostes';
 import { startCascade } from './cascade';
+import { applyEffects } from './effets/effets';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 
@@ -85,6 +86,21 @@ describe('une rangée de bande garde ses faits appliqués', () => {
     expect(rangee.faits).toEqual([{ genre: 'etat', cible: 'h-artur', camp: 'groupe', id: 'extenue', valeur: 1 }]);
     const [jet] = jetsEnVue(get());
     expect(jet.lignes[0].consequences).toEqual([{ genre: 'etat', valeur: 1, qui: 'h-artur', ton: 'echec', detail: { id: 'extenue' } }]);
+  });
+});
+
+describe('une rangée de bande que sa garde fait manquer (VDM 75 l.211)', () => {
+  it('garde ses faits sur sa rangée', () => {
+    seedBattleRng(42);
+    get().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
+    applyEffects(get, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'h-artur', ops: [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as never] }], undefined, undefined, { heroId: 'h-artur' });
+    banc.setState({ travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { 'h-artur': { activityId: 'plein-air' } } } } as never);
+    startCascade(get, banc.setState, { title: fixtureText('Étape'), purpose: 'travelDay', steps: buildStageSteps(get, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteEnBande') });
+    imposerLesD100(1, 100);
+    get().jetLancer('cascade');
+    const [postes, garde] = get().pendingCascade!.participants;
+    expect([garde.teste, garde.result?.success]).toEqual([{ skill: { id: 'calme' } }, false]);
+    expect(postes.participants![0].faits).toEqual([{ genre: 'etat', cible: 'h-artur', camp: 'groupe', id: 'extenue', valeur: 1 }]);
   });
 });
 

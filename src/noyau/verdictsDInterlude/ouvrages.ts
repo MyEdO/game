@@ -16,7 +16,7 @@ import type { EtatDeLAtelier } from '../entreprises';
 import { memeVille } from '../../engine/factions';
 import { testValue } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
-import { sertLeMetier } from '../../engine/items/gabarit';
+import { atelierDuHeros, travailAOptions } from '../../engine/brassage';
 import { easeDifficulty } from '../../engine/tests';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import type { ModLine } from '../../engine/combat';
@@ -31,17 +31,19 @@ import type { ActivityDef } from '../../engine/activities';
 import { coteDeLOuvrage, fabriqueDuCatalogue, optionsPrises, ouvrageFixeDe, ouvragesPoursuivis, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import type { GroupeDOptions, OuvrageFixe, ValeurDOption } from '../../data/schemas/grammaire/ouvrage';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { conditionCtxDe, refusDeBourse } from '../bourseFlow';
+import { conditionCtxDe } from '../bourseFlow';
 import { cleDuSortAApprendre } from '../depenseDePx';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
+import type { EffetDInterlude } from '../../data/schemas/defs-scenes/effetsDInterlude';
+import { joue } from '../../engine/effetsDActivite';
 import type { EtatDInterlude } from './etat';
 import type { CiblesChoisies, CiblesDActivite } from './cibles';
 import type { CompositionDActivite } from './composition';
 import { herosDe } from './etat';
 import { savoirDeLaMagie } from './specialisations';
-import { modificateursDeLActivite, coutDeReputation } from './periode';
+import { modificateursDeLActivite } from './periode';
 import { refusDeCible } from './cibles';
 import { refusDeDressage, refusDuTravail } from './ouverture';
 
@@ -81,8 +83,11 @@ export const creeUnArtefact = ({ id, atouts }: ReturnType<typeof objetDuChantier
 
 /** Les options que prend la composition `c` de l'ouvrage `o` de `h` (`optionsPrises`) : l'option imposée d'un groupe à choix
  *  unique est la première que son accès lui ouvre. LSS 42 l.17-41, l.50-73 */
-export const optionsDuChantier = (s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): ReturnType<typeof optionsPrises> =>
-  optionsPrises(o, c.options ?? {}, (v) => refusDAccesDuPreneur(s, v, h) === null);
+export const optionsDuChantier = (s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>, refusDe: RefusDUneOption = (v) => refusDAccesDuPreneur(s, v, h)): ReturnType<typeof optionsPrises> =>
+  optionsPrises(o, c.options ?? {}, (v) => refusDe(v) === null);
+
+/** Le refus de prendre une option d'un ouvrage. LSS 42 l.17-40 ; VDM 75 l.238-255 */
+type RefusDUneOption = (v: ValeurDOption) => RaisonDuRefus | null;
 
 /** Le groupe et l'option que nomme la valeur `cle` des axes d'option (`cleDeLOption`). */
 const optionDeLaCle = (o: OuvrageFixe, cle: string): { groupe: GroupeDOptions; valeur: ValeurDOption } | undefined =>
@@ -93,7 +98,7 @@ export const cleDeLOption = (groupe: Pick<GroupeDOptions, 'id'>, valeur: Pick<Va
 
 /** La composition `c` où s'ajoute l'option `cle` : elle remplace celle d'un groupe à choix unique. LSS 42 l.17-41, l.50-73 */
 export function avecLOption(c: CompositionDActivite, cle: string, cat: Catalogue): CompositionDActivite {
-  const o = garanti(ouvrageFixeDe(garanti(activityById(c.activite, cat), c.activite, 'Activité composée')), c.activite, 'ouvrage à DR fixe');
+  const o = garanti(travailAOptions(garanti(activityById(c.activite, cat), c.activite, 'Activité composée'), cat), c.activite, 'ouvrage à options');
   const { groupe, valeur } = garanti(optionDeLaCle(o, cle), cle, 'option de l’ouvrage');
   const prises = groupe.auPlus === undefined ? [] : c.options?.[groupe.id] ?? [];
   return { ...c, options: { ...c.options, [groupe.id]: [...prises, valeur.id] } };
@@ -110,13 +115,13 @@ export interface OptionOfferte { cle: string; groupe: GroupeDOptions; valeur: Va
 
 /** Les options que `h` peut encore prendre (`aPrendre`) et quitter (`aQuitter`) en commençant l'ouvrage `o` que compose `c`, et les
  *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 21 l.42-58 */
-export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
-  const prises = optionsDuChantier(s, h, o, c);
+export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>, refusDe: RefusDUneOption = (v) => refusDAccesDuPreneur(s, v, h)): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
+  const prises = optionsDuChantier(s, h, o, c, refusDe);
   const offertes = (o.options ?? []).flatMap((groupe) => {
     const tenues = garanti(prises.find((x) => x.groupe === groupe.id), groupe.id, 'groupe d’options').valeurs;
     return groupe.valeurs.map((valeur) => ({
       cle: cleDeLOption(groupe, valeur), groupe, valeur, tenue: tenues.some((v) => v.id === valeur.id), complet: groupe.auPlus !== undefined && tenues.length >= groupe.auPlus,
-      refus: refusDAccesDuPreneur(s, valeur, h),
+      refus: refusDe(valeur),
     }));
   });
   return {
@@ -185,6 +190,11 @@ export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | nul
   return h.talents.some((x) => x.talentId === talent.id) ? null : { motif: 'talentManquant', qui: nomDe(h), talent };
 }
 
+/** Le Test de l'Activité `def` sous la composition `c` se fait-il à l'atelier de l'Entreprise du héros : le plan d'une invention, ou les
+ *  Revenus d'une de ses Sources ? ADE3 11 l.19 */
+export const seFaitALAtelier = (def: Pick<ActivityDef, 'flow'>, { cibles }: Pick<CompositionDActivite, 'cibles'>): boolean =>
+  joue('planifierLInvention')(def) || cibles.sourceId !== undefined;
+
 /** La voie d'un Test `test` de `h`, sous les modificateurs `mods` et celui de l'atelier de son Entreprise (`modDeLAtelier`).
  *  ADE3 11 l.19 */
 export const voieALAtelier = <T extends TestDesigne>(s: EtatDeLAtelier, h: Combatant, test: T, mods: readonly ModLine[] = []): { test: T; surLaCible: ModLine[] } =>
@@ -203,7 +213,7 @@ export function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: s
   const ici = lieuDuHeros(s, h.id);
   const ctx = conditionCtxDe(s);
   const { monde } = ctx;
-  if (!ici || !monde || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
+  if (!ici || !monde || atelierDuHeros(h, metier, cat)) return 'libre';
   if (modificateursDeLActivite(s, h.id, activiteId).some((m) => m.atelierOffert)) return 'libre';
   const seuil = settlementSchema.parse(regle('atelier-a-la-taille', cat));
   const places = s.worldMap?.places ?? [];
@@ -226,38 +236,32 @@ export function difficulteDuSavoir(h: Pick<Combatant, 'items'>, ingredient: stri
 export const activiteDeLAssocie = (h: Combatant, def: ActivityDef, cat: Catalogue): ActivityDef =>
   collectionDuCatalogue('activities', cat).find((d) => fabriqueDuCatalogue(d) && offertSousLeCatalogue(d, cleDeProgression(h), cat)) ?? def;
 
-/** Les composants de la recette d'invention de `def` qui produit la Trapping `resultat`. CRB 048 l.163 */
-export const recetteDe = (def: Pick<ActivityDef, 'recettes'>, resultat: string) =>
-  Object.entries(def.recettes ?? {}).find(([id]) => id === resultat)?.[1];
+/** Les composants de la recette d'invention de `plan` qui produit la Trapping `resultat`. CRB 048 l.163 */
+export const recetteDe = (plan: Pick<Extract<EffetDInterlude, { type: 'planifierLInvention' }>, 'recettes'>, resultat: string) =>
+  Object.entries(plan.recettes).find(([id]) => id === resultat)?.[1];
 
 /** Le prix cumulé des `composants`, en sous de cuivre (`prixDeLaFiche`). CRB 048 l.169-170 */
 export const prixDesComposants = (composants: readonly string[], cat: Catalogue): number =>
   composants.reduce((n, c) => n + toBrass(prixDeLaFiche(garanti(entreeDe('trappings', c, cat), c, 'composant d’invention'), undefined, cat) ?? fromBrass(0)), 0);
 
-export function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesDActivite, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
-  if (fabriqueDuCatalogue(def) && !chantierVise(s, h, def, opts)) return { motif: 'craftNone', qui: nomDe(h) };
-  if (def.armeAuChoix) return refusDeCible(cibles.armes.map((i) => i.uid), opts.itemUid, { motif: 'sansArme', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'arme' }, choisie);
-  switch (def.resolver) {
-    case 'dressageAnimal': return refusDeDressage(s, h, def, opts, choisie);
-    case 'masterWeapon': return refusDeCible(cibles.armes.map((i) => i.uid), opts.itemUid, { motif: 'noWeaponToMaster', qui: nomDe(h) }, { motif: 'weaponNotTarget', qui: nomDe(h) }, choisie);
-    case 'identify':
-      return refusDeCible(cibles.artefacts.map((i) => i.uid), opts.itemUid, { motif: 'noArtefact', qui: nomDe(h) }, { motif: 'artefactNotTarget', qui: nomDe(h) }, choisie)
-        ?? (savoirDeLaMagie(h, catalogueDu(s)) ? null : { motif: 'noSavoirMagie', qui: nomDe(h) });
-    case 'identifyByResearch': return refusDeCible(cibles.artefacts.map((i) => i.uid), opts.itemUid, { motif: 'noArtefact', qui: nomDe(h) }, { motif: 'artefactNotTarget', qui: nomDe(h) }, choisie);
-    case 'reparationDArmure':
-      return refusDeCible(cibles.armures.map((x) => x.cle), opts.itemUid, { motif: 'noArmourToRepair', qui: nomDe(h) }, { motif: 'armourNotTarget', qui: nomDe(h) }, choisie)
-        ?? refusDuTravail(s, h, cibles.armures.find((x) => x.cle === opts.itemUid));
-    case 'memorizeDiscount': return refusDeCible(cibles.sorts.map(cleDuSortAApprendre), opts.spellId, { motif: 'noSpellToMemorize', qui: nomDe(h) }, { motif: 'spellNotTarget', qui: nomDe(h) }, choisie);
-    case 'ritualFocus': {
-      const rituel = cibles.sorts.find((x) => x.spell.id === opts.spellId)?.spell;
-      return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'rituelNoSelection', qui: nomDe(h) }, opts.spellId === undefined ? { motif: 'rituelNoSelection', qui: nomDe(h) } : { motif: 'rituelNonAppris', sort: { id: opts.spellId } }, choisie)
-        ?? (rituel && (choisie || opts.animalUid !== undefined) ? refusDuRituel(s, h, rituel, opts.animalUid) : null);
-    }
-    case 'mecenat': {
-      const dep = (s.bank ?? []).find((d) => d.uid === opts.depotId);
-      return dep?.kind === 'mecenat' && dep.heroId === h.id ? null : { motif: 'mecenatDepotKo', qui: nomDe(h) };
-    }
-    case 'reputation': return refusDeBourse(h, fromBrass(coutDeReputation(s, h, def.id)), (qui, cout) => ({ motif: 'reputationPurseKo', qui, cout }));
-    default: return null;
+/** Refus de la cible que visent les Effets de l'Activité `def`, ou son ouvrage. LDB 23 l.72-74 ; ADE II 21 l.43 ; ACE 93 l.17-65 ;
+ *  ADE3 24 l.26-30 ; VDM 13 l.13 */
+export function refusDeCibleDesEffets(s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesDActivite, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
+  const qui = nomDe(h);
+  if (fabriqueDuCatalogue(def) && !chantierVise(s, h, def, opts)) return { motif: 'craftNone', qui };
+  if (def.armeAuChoix) return refusDeCible(cibles.armes.map((i) => i.uid), opts.itemUid, { motif: 'sansArme', qui }, { motif: 'choixAFaire', choix: 'arme' }, choisie);
+  if (joue('dresserLaBete')(def)) return refusDeDressage(s, h, def, opts, choisie);
+  if (joue('maitriserLArme')(def)) return refusDeCible(cibles.armes.map((i) => i.uid), opts.itemUid, { motif: 'noWeaponToMaster', qui }, { motif: 'weaponNotTarget', qui }, choisie);
+  if (joue('identifierLObjet')(def)) return refusDeCible(cibles.artefacts.map((i) => i.uid), opts.itemUid, { motif: 'noArtefact', qui }, { motif: 'artefactNotTarget', qui }, choisie);
+  if (joue('reparerLArmure')(def)) return refusDeCible(cibles.armures.map((x) => x.cle), opts.itemUid, { motif: 'noArmourToRepair', qui }, { motif: 'armourNotTarget', qui }, choisie)
+    ?? refusDuTravail(s, h, cibles.armures.find((x) => x.cle === opts.itemUid));
+  if (joue('memoriserLeSort')(def)) return refusDeCible(cibles.sorts.map(cleDuSortAApprendre), opts.spellId, { motif: 'noSpellToMemorize', qui }, { motif: 'spellNotTarget', qui }, choisie);
+  if (joue('accomplirLeRituel')(def)) {
+    const rituel = cibles.sorts.find((x) => x.spell.id === opts.spellId)?.spell;
+    return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'rituelNoSelection', qui }, opts.spellId === undefined ? { motif: 'rituelNoSelection', qui } : { motif: 'rituelNonAppris', sort: { id: opts.spellId } }, choisie)
+      ?? (rituel && (choisie || opts.animalUid !== undefined) ? refusDuRituel(s, h, rituel, opts.animalUid, def.id) : null);
   }
+  if (!joue('rendreLeMecenat')(def)) return null;
+  const dep = (s.bank ?? []).find((d) => d.uid === opts.depotId);
+  return dep?.kind === 'mecenat' && dep.heroId === h.id ? null : { motif: 'mecenatDepotKo', qui };
 }

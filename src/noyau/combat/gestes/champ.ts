@@ -47,11 +47,13 @@ import { risquerLaMontee } from '../../critiqueDeNavire';
 import { adversairesEngages } from '../surnombre';
 import { startDisengage } from '../../rompreLeContact';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
+import type { BattleState, Jeu } from '../../etat';
 import { inBattleId } from '../../monde/combatants';
 import { auContactEligible, refusDEmpoignade } from '../../combatManeuvers';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { startGrapple } from '../incantation';
 import { type BattleClickOpts, type OptionsDuClic, currentTargetingMode } from '../../targetingModes';
+import { ciblageALaCarte, incantationEnCours } from '../../etapeDIncantation';
 import { controlsCombatant } from '../../netOwnership';
 import { type Applique, entreeDeFait } from '../../../engine/faits';
 import { campOf } from '../../../engine/relations';
@@ -119,6 +121,12 @@ function dissoudreLIntention(get: Get, set: Set): boolean {
   return true;
 }
 
+/** Qui vise sur la carte : le lanceur dont l'incantation y a rendu la main (`ciblageALaCarte`), même au tour d'un autre, sinon l'actif. VDM 96 l.108 */
+function viseurDeLaCarte(s: Jeu, battle: BattleState): Combatant | undefined {
+  const pc = incantationEnCours(s);
+  return pc && ciblageALaCarte(pc) ? inBattleId(battle, pc.casterId) : activeCombatant(battle);
+}
+
 /** Les gestes de la carte : clic d'une case ou d'un combattant, déplacement, désengagement, posture au sol. */
 export function gestesDuChamp(get: Get, set: Set) {
   return {
@@ -179,7 +187,7 @@ export function gestesDuChamp(get: Get, set: Set) {
     cliquerLaCaseDuCombat: (pt: Pt, opts?: OptionsDuClic) => {
       const { battle, scene } = get();
       if (!battle || !scene || battle.over) return;
-      const active = activeCombatant(battle);
+      const active = viseurDeLaCarte(get(), battle);
       if (!active || !controlsCombatant(get(), active)) return;
       // INTENTION LOCALE armée (spec zone 4) : ce clic EST son commit — elle se dissout et vaut
       // confirmation (la case a été choisie sciemment). L'intention du clic (`intentionDuClic`) se lit AVANT que
@@ -292,15 +300,14 @@ export function gestesDuChamp(get: Get, set: Set) {
     cliquerLeCombattant: (id: string, opts?: BattleClickOpts) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
-      // Tir rapide ARMÉ (pause de début de Round, LDB 11 l.97-103) : cliquer un adversaire — token de carte OU portrait
-      // de frise, tous deux passent ICI — déclenche l'interruption hors du tour (le tireur n'est pas l'actif).
+      // Tir rapide ARMÉ (rang du tireur venu, LDB 11 l.97-103) : cliquer un adversaire — token de carte OU portrait
+      // de frise, tous deux passent ICI — donne sa cible au tireur, qui n'est pas l'actif ; un refus laisse la visée armée.
       const aiming = get().preemptAiming;
       if (aiming) {
-        set({ preemptAiming: null }); // désarme avant d'ouvrir la modale de tir
         get().declencherLeTirPreventif(aiming, id);
         return;
       }
-      const active = activeCombatant(battle);
+      const active = viseurDeLaCarte(get(), battle);
       if (!active || !controlsCombatant(get(), active)) return;
       // INTENTION LOCALE armée (spec zone 4) : ce clic EST son commit — elle se dissout, et vaut
       // confirmation (la cible a déjà été choisie sciemment). L'intention du clic (`intentionDuClic`), seule à autoriser

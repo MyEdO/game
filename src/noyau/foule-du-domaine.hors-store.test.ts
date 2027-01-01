@@ -2,6 +2,8 @@
  * La foule qu'un Domaine compte autour du lanceur, et la table des Imparfaites qu'il tire, jouées par les verbes du jeu.
  * Le Domaine, sa table et ses Sorts sont des fixtures. TT 11 l.17-23, l.59-84, l.124, l.298 ; CRB 070 l.71, l.109 ; LDB 46 l.104 ; #7695
  */
+import { joue } from '../engine/effetsDActivite';
+import type { ActivityDef } from '../engine/activities';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { projeterLesEtats } from '../engine/conditions';
@@ -398,17 +400,17 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
     groups, skills: SAVANT, talents: [{ talentId: 'detection-d-artefact', times: 1 }] as never,
     items: ['os-de-test', 'galet-de-test'].map((id) => ({ ...objet(id, id, false), identified: false })), ...over,
   });
-  /** L'Activité du résolveur `resolver`, son Test au dé `de`. */
-  function sActiver(c: Combatant, resolver: string, cibles: Parameters<typeof pratiquer>[3], de: number) {
+  /** L'Activité que `qui` reconnaît, son Test au dé `de`. */
+  function sActiver(c: Combatant, qui: (a: ActivityDef) => boolean, cibles: Parameters<typeof pratiquer>[3], de: number) {
     poser([], c, false);
     banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
-    pratiquer(g, 'w', g().catalogue['activities.json']!.find((a) => a.resolver === resolver && !a.where)!.id, cibles);
+    pratiquer(g, 'w', g().catalogue['activities.json']!.find((a) => qui(a) && !a.where)!.id, cibles);
     avanceEtapeCascade(g, () => de);
   }
 
-  it.each(['identify', 'identifyByResearch'])('l’étude de l’objet (%s) : l’étranger qui la rate s’expose et tire une fois ; les siens, l’objet sans énergie et la réussite, rien', (resolver) => {
+  it.each(['visible', 'activation'])('l’étude de l’objet (%s) : l’étranger qui la rate s’expose et tire une fois ; les siens, l’objet sans énergie et la réussite, rien', (apprend) => {
     for (const [groups, itemUid, de, du] of [[[], 'os-de-test', 75, [1, true]], [['orcs'], 'os-de-test', 75, [0, false]], [[], 'galet-de-test', 75, [0, false]], [[], 'os-de-test', 5, [0, false]]] as const) {
-      sActiver(curieux([...groups]), resolver, { itemUid }, de);
+      sActiver(curieux([...groups]), (a) => JSON.stringify(a.flow ?? {}).includes(`"apprend":"${apprend}"`), { itemUid }, de);
       expect(risques(), `${groups} ${itemUid} ${de}`).toEqual(du);
     }
   });
@@ -416,7 +418,7 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
   it('l’apprentissage d’un de ses Sorts : de même', () => {
     for (const [groups, de, du] of [[[], 95, [1, true]], [['orcs'], 95, [0, false]], [[], 5, [0, false]]] as const) {
       const c = chaman(DOMAINE_A.id, { groups: [...groups], skills: SAVANT, xp: 1000, characteristics: { 'force-mentale': 10, intelligence: 19 } as never, spells: [SORT_COMMUN.id, GRAND.id, TRAIT.id] } as never);
-      sActiver(c, 'memorizeDiscount', { spellId: SORT_A.id }, de);
+      sActiver(c, joue('memoriserLeSort'), { spellId: SORT_A.id }, de);
       expect(risques(), `${groups} ${de}`).toEqual(du);
     }
   });

@@ -23,7 +23,7 @@ import { engage } from './creation/engagement.testkit';
 import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
-import { passerALaFaction } from './priseDuLieu';
+import { passerAuPreneur } from './priseDuLieu';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import { rapportDeLaRencontre, refusDuReglageDuTour, type RapportDeRencontre } from './tourDeCampagne/rencontre';
 import { type ReglageDuTour } from './tourDeCampagne/etat';
@@ -358,7 +358,7 @@ describe('les PX de la semaine d’une bande de joueur (`ReglageDuTour.survie`, 
       const { groupe, g } = auGroupe(o);
       const avant = [groupe, g].map((id) => vivants(o, id));
       const { get, set } = garanti(jeuBranche(), 'partie', 'partie branchée');
-      passerALaFaction(get, set, { lieu: D } as never, LIGUE, [groupe] as never);
+      passerAuPreneur(get, set, { lieu: D } as never, { faction: { id: LIGUE } }, [groupe] as never);
       expect([groupe, g].map((id, i) => vivants(o, id).map((x, j) => x - avant[i][j]))).toEqual([[100, 100], [0, 0]]);
     });
   });

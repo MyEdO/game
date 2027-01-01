@@ -22,6 +22,7 @@ import { encombrementPorte, totalEncumbrance } from './charge';
 import { recomputeLoadout } from './armesDuPorteur';
 import { armuresSansLeurDoublure } from './port';
 import { recevoirLObjet } from './reception';
+import { enEtatDeServir } from './etat';
 import { matiereDuGroupe } from '../../data/schemas/catalogue/objets';
 
 /** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.152 */
@@ -43,9 +44,9 @@ export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'reco
 /** Unités que compte l'objet `it` : la quantité d'un paquet, sinon une. */
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 
-/** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
-export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string | undefined): number {
-  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+/** Unités en état de servir du trapping `trappingId` dans les inventaires de `porteurs`. */
+export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde' | 'etat'>[] }[], trappingId: string | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && enEtatDeServir(i, cat)).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
 /** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`), `cru`,
@@ -130,7 +131,7 @@ export const objetsDesPoches = (c: Combatant): ItemInstance[] =>
   (c.items ?? []).filter((i) => !i.destroyed && !i.equipped && !i.conjured && !(c.weapons ?? []).some((w) => w.uid === i.uid));
 
 /** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ceux de ses poches (`aLaTire`), ceux de prix qu'un sort garde hors du monde pour les lui rendre (`gardes`), ses objets magiques, sinon ceux qui ont un prix ; sous
- *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 ; DSLF 018 l.51 */
+ *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 ; DSLF 018 l.49 */
 export const objetsAPerdre = (c: Combatant, o: { magiques?: true; gardes?: true; aLaTire?: true; encMax?: number; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
   if (o.aLaTire) return objetsDesPoches(c);
   if (o.gardes) return (c.items ?? []).filter((i) => i.horsDuMonde?.rendu && !i.inside && valeurDeLObjet(i, cat) > 0);

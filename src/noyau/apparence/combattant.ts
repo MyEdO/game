@@ -24,8 +24,9 @@ import { piecesDeLObjet, tenueDeLaCarriere } from '../../data/schemas/catalogue/
 import type { CorpsId } from '../../data/schemas/defs/apparence/garde-robe';
 import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
+import { sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
-import { maniementDeLaForme } from '../animation';
+import { maniementDeLaForme } from '../../engine/items/maniement';
 import type { Maniement } from '../../data/schemas/grammaire/valeurs/enums';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';
@@ -92,10 +93,12 @@ const saTeinte = (o: { teinte?: string; subType?: string }, cat: Catalogue): Pic
   return teinte ? { teinte } : {};
 };
 
-/** Le rangement d'une arme rangée sans trapping : le premier de sa forme (`emplacementsDeRangement`). #5409 */
-function rangementDerive(w: Weapon, cat: Catalogue): Pick<ObjetPorte, 'rangement'> {
+/** Le rangement de l'arme rangée `w` de `c` : celui que son porteur a choisi (`ItemInstance.rangement`), sinon, sans
+ *  trapping, le premier de sa forme (`emplacementsDeRangement`). #5409 #3441 */
+function rangementDe(c: Combatant, w: Weapon, cat: Catalogue): Pick<ObjetPorte, 'rangement'> {
   const forme = w.trappingId === undefined ? formeResolue(w, cat) : undefined;
-  const rangement = forme === undefined ? undefined : emplacementsDeRangement(forme, cat)[0];
+  const choisi = w.uid === undefined ? undefined : c.items?.find((i) => i.uid === w.uid)?.rangement;
+  const rangement = choisi ?? (forme === undefined ? undefined : emplacementsDeRangement(forme, cat)[0]);
   return rangement ? { rangement } : {};
 }
 
@@ -252,7 +255,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const rangee = (w: Weapon): Weapon => { const arme = armeDuMetier(w, tenue, auBouclier, cat); return formesTenues.has(arme.shape?.id) ? w : arme; };
   const objets: ObjetPorte[] = [
     ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
-    ...rangees.filter((w) => estUneVraieArme(w) && !formesTenues.has(w.shape?.id)).map(rangee).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
+    ...rangees.filter((w) => estUneVraieArme(w) && !formesTenues.has(w.shape?.id)).map(rangee).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDe(c, w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
@@ -260,7 +263,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   ];
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);
-  const sex = c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.sex ?? 'M'; // #3253
+  const sex = sexeDuPorteur(c, cat) ?? 'M'; // #3253
   const { build, stature } = apparenceDAuteur(c, cat);
   const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
   const offreUnCimier = portees.some(({ cle }) => cle.champ === 'piece' && dessinDeLaPiece(cle, cat).points?.cimier !== undefined);

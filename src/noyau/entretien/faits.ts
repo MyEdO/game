@@ -123,7 +123,7 @@ export function faitsDeLEntretien(get: Get, set: Set, opts: OptionsDeLEntretien,
   const assurees = compagniesDe((h) => vivresAssuresParmi([h])), abreuvees = compagniesDe((h) => vivresAssuresParmi([h]) || eauAssureeParmi([h]));
   return {
     ...bornes, get, set, opts, etat, party, cat, quotidien, bataille, reserve, idsDeLaReserveDuGroupe, idsAuMonde, servicesDeLaReserve, groupeDort, nuitDuGroupe,
-    compagnieParHeros, compagniesAuMonde, vecu, enBande, aBord, assurees, abreuvees, cale,
+    compagnieParHeros, compagniesAuMonde, vecu, enBande, assurees, abreuvees, cale,
     /** Les bandes des joueurs au monde, celle du groupe d'abord : leurs voyageurs. */
     bandes,
     perdre: crochetsDeBlessure(get, set).onPerteHorsCoup,

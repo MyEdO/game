@@ -5,16 +5,18 @@ D'après BIU 09 l.67 : les hautes maisons bancales qui s'épaulent (`etai-traver
 fortune (`abri-de-fortune`, `couchettes-de-paille`, `rechaud-d-argile`, `seau-sous-la-fuite`, `mur-creve`, `ballots-de-hardes`,
 `natte-rapiecee`), les résistants de Guido Falck (`table-des-resistants`). D'après l'étude du quartier : l'échoppe du savetier sous la
 passerelle (`etabli-de-savetier`, `corde-de-souliers`), l'eau et l'ordure des ruelles (`baquets-de-ruelle`, `tas-d-ordures`,
-`fumier-de-ruelle`, `planches-sur-la-boue`, `tonneau-creve`, `caisse-eventree`), le couchage et le mobilier de rebut (`grabat`, `escabeau-de-rebut`, `table-de-rebut`)."""
+`fumier-de-ruelle`, `planches-sur-la-boue`, `tonneau-creve`, `caisse-eventree`), le couchage et le mobilier de rebut (`grabat`, `escabeau-de-rebut`, `table-de-rebut`). D'après AU1 39 l.26 : l'échoppe sous
+tentures de Jennidder Achtin (`stand-aux-tentures`)."""
 from matieres import MATIERES as COMMUNES, RONDS
 
 MATIERES = {**COMMUNES, "fange": ("cuir", "cuir-use")}
 
-REFERENCES = ("BIU 09 l.67",)
+REFERENCES = ("BIU 09 l.67", "AU1 39 l.26")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
     "abri-de-fortune": ("grise jute ble rouille corde fer terre verre flamme", 16000),
+    "stand-aux-tentures": ("grise canard jute rouille corde sang ecru bois fer vert cire terre verre flamme", 34000),
     "couchettes-de-paille": ("grise ble rouille jute laine", 16000),
     "etai-traversant": ("grise fer brique ble jute", 12000),
     "rechaud-d-argile": ("terre fer braise bois flamme", 12000),

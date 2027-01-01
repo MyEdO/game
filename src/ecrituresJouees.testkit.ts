@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { it, expect } from 'vitest';
 import { campagneDeTest, fichesDuCommun } from './scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './noyau/index';
+import { planDuCadre } from './noyau/carteEnVue';
 import {
   editer,
   idDeLaSceneEditee,
@@ -392,15 +393,23 @@ const selectionne = (s: SessionDEdition): string => porteurChoisi(s)!.id;
 /** La session du projet de test (`ouvrir`), le paquet de la campagne de test. */
 const projetDeTest = (): SessionDEdition => ouvrir(paquetDuJeu(campagneDeTest));
 
-/** Le personnage posé dans la scène d'un lieu où deux établissements s'ajoutent, et sa branche qui dit lequel il tient. */
-const tenancier = (): SessionDEdition => {
+/** La scène du premier lieu de la carte, ouverte après ce que `retouche` fait de lui, choisi à la carte. */
+const chezLePremierLieu = (retouche: (lieu: SessionDEdition) => SessionDEdition): SessionDEdition => {
   const carte = presser(projetDeTest(), 'document/carte');
   const [{ id, scene }] = projetEdite(carte).worldMap!.places;
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${id}`), 'lieu/plan');
-  const avecServices = boutonsDe(lieu, 'lieu/etablissement/ajouter/').slice(0, 2).reduce(presser, lieu);
-  return poserPersonnage(presser(presser(avecServices, 'document/scene'), `scenes/${scene.id}`), FICHES[0][0], A_DIALOGUE.case.x, A_DIALOGUE.case.y);
+  return presser(presser(retouche(lieu), 'document/scene'), `scenes/${scene.id}`);
 };
+
+/** Le personnage posé dans la scène d'un lieu où deux établissements s'ajoutent, et sa branche qui dit lequel il tient. */
+const tenancier = (): SessionDEdition =>
+  poserPersonnage(chezLePremierLieu((lieu) => boutonsDe(lieu, 'lieu/etablissement/ajouter/').slice(0, 2).reduce(presser, lieu)), FICHES[0][0], A_DIALOGUE.case.x, A_DIALOGUE.case.y);
 const BRANCHES_DU_TENANCIER = ['valeur/etablissement'];
+
+/** Le décor posé dans la scène d'un lieu qui se bâtit, et sa branche qui dit le bâtiment dont il fait partie. MyEdO/game#7026 */
+const decorDuBati = (): SessionDEdition =>
+  cliquer(presser(presser(chezLePremierLieu((lieu) => presser(lieu, 'valeur/croissance/ajouter')), 'outil/prop'), `prop/${DECOR}`), A_DIALOGUE.case.x, A_DIALOGUE.case.y);
+const BRANCHES_DU_BATI = ['valeur/batiAvec'];
 
 /** Une scène neuve du projet de test. */
 const sceneNeuve = (): SessionDEdition => presser(projetDeTest(), 'scenes/ajouter');
@@ -557,6 +566,7 @@ export function ecrituresJouees(out: EcritureJouee[] = []): EcritureJouee[] {
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
   jouerLInspecteur(tenancier(), out, BRANCHES_DU_TENANCIER);
+  jouerLInspecteur(decorDuBati(), out, BRANCHES_DU_BATI);
   jouerLInspecteur(coqueChoisie(), out, COQUE.branches);
   jouerLInspecteur(coqueEnVol(), out, BRANCHES_DU_VOL);
   jouerLInspecteur(membreDeLaCoque(), out, BRANCHES_DU_BORD);
@@ -912,6 +922,7 @@ export function ecrituresDeLaCarte(out: EcritureJouee[] = []): EcritureJouee[] {
   for (const id of boutonsDe(s, 'route/sens/').filter((id) => id !== 'route/sens/deux')) s = consigner(s, id, ['from'], out);
   s = presser(presser(s, 'outil/select'), `logique/lieu/${depart.id}`);
   s = jouerLInspecteur(cree(s, presser(s, premierBouton(s, 'logique/route/ajouter/')), 'route', out), out);
+  s = passageDeRoute(s, out);
   const retiree = presser(presser(presser(presser(s, 'outil/select'), 'document/scene'), 'document/carte'), 'carte/retirer');
   const rouverte = presser(retiree, 'document/carte');
   out.push({ avant: documentDu(retiree, 'carte'), apres: documentDu(rouverte, 'carte'), chemin: [], valeur: documentDu(rouverte, 'carte'), saisie: 'bouton' });
@@ -925,6 +936,18 @@ const glisserDe = (s: SessionDEdition, x: number, y: number, x2: number, y2: num
 /** La session `s` où l'outil actif clique chacun des `points` du plan, dans l'ordre. */
 const cliquerChaque = (s: SessionDEdition, points: readonly (readonly [number, number])[]): SessionDEdition =>
   points.reduce((suite, [x, y]) => cliquer(suite, x, y), s);
+
+/** Les écritures des points d'une route de la carte de la session `s` : posé à l'outil chemin au quart d'une route tracée d'un trait,
+ *  glissé à la sélection, puis retiré à l'inspecteur. MyEdO/game#5629 */
+function passageDeRoute(s: SessionDEdition, out: EcritureJouee[]): SessionDEdition {
+  const { worldMap } = projetEdite(s);
+  const { route, trace } = planDuCadre(worldMap!, s.cadreMontre, worldMap!, () => undefined, s.catalogue).routes.find((r) => r.trace.length === 2)!;
+  const [x, y] = [(3 * trace[0].x + trace[1].x) / 4, (3 * trace[0].y + trace[1].y) / 4];
+  const choisie = jouer(s, { geste: 'selectionner', porteur: { sorte: 'route', id: route } });
+  const posee = glisse(choisie, glisserDe(presser(choisie, 'outil/chemin'), x, y, x + 1, y + 6), ['points'], out);
+  const glissee = glisse(posee, glisserDe(presser(posee, 'outil/select'), x + 1, y + 6, x, y + 9), ['points'], out);
+  return consigner(glissee, 'route/points/retirer', ['points'], out);
+}
 
 /** Le glissé, joué de la session `s` en `suite`, du porteur sélectionné de `s` : l'écriture du champ `champ` de sa donnée. */
 function glisse(s: SessionDEdition, suite: SessionDEdition, champ: Segment[], out: EcritureJouee[]): SessionDEdition {

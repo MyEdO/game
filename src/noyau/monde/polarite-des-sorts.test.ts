@@ -150,6 +150,16 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
   });
 });
 
+describe('la garde qu’un sort pose autour de son lanceur vaut pour chacun de ceux qu’elle couvre (LDB 47 l.354, l.408)', () => {
+  it.each([{ op: 'domeWard', trait: { id: 'protection', value: 6 } }, { op: 'arrowWard' }] as Ops)('$op : un allié couvert ajoute à sa valeur', (op) => {
+    const [lanceur, allie, archer] = [combattant('lanceur', 'ennemis', { x: 0, y: 0 }), combattant('allie', 'ennemis', { x: 1, y: 0 }), combattant('heros', 'groupe', { x: 9, y: 0 }, { weapons: [{ ...MELEE, label: 'Arc', type: 'distance', range: 30, organicProjectile: true }] })];
+    const s = sortDansSaZone(sort('garde', { effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [op] } } as Flow }));
+    const valeur = (covered: Combatant[]) => spellActionValue(lanceur, s, { kind: 'area', covered }, { landProb: 1, refEnemy: archer, horizon: 3, catalogue: CAT });
+    expect(valeur([lanceur])).toBeGreaterThan(0);
+    expect(valeur([lanceur, allie])).toBeGreaterThan(valeur([lanceur]));
+  });
+});
+
 describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité et la valeur (VDM 51 l.136 ; EDOC 103 l.64)', () => {
   const peur = surLaCible([{ op: 'beginPsych', psychType: { id: 'peur' }, indice: 1 }]);
   const zone = (plus: object): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', quiLaVoit: peur, ...plus }] } }) as Flow;

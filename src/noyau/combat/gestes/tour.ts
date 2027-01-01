@@ -1,4 +1,5 @@
 /** Les gestes du tour. */
+import { gardeParDefaut } from '../../combatManeuvers';
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { actorIn, inBattleId } from '../../monde/combatants';
@@ -117,14 +118,14 @@ export function gestesDuTour(get: Get, set: Set) {
       tickCombatAuto(get, set);
       maybeRunEnemyTurn(get, set);
     },
-    prendreLaDefensive: () => {
-      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.118)
+    prendreLaDefensive: (skillId?: string) => {
+      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.108-110)
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active) return;
       if (!canTakeAction(active, get().catalogue)) return; // Sonné : pas d'Action (LDB 16 l.125)
-      active.defensiveStance = true;
+      active.defensiveStance = skillId ?? gardeParDefaut(active, battle.combatants, get().catalogue);
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('defensive', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'defensive' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },

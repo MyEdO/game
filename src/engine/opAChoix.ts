@@ -28,7 +28,7 @@ type UsureDArmure = Extract<GameOp, { op: 'damageArmour' }>;
 /** Les ops qui laissent un choix : à leur cible, le Domaine ou le dieu d'un Trait octroyé, la Qualité qu'un objet gagne, le Sort ouvert, l'acquis perdu,
  *  le Trait psychologique qu'elle garde, l'objet qu'elle vend ; à leur auteur (`choixDeLAuteur`), l'objet ou le Sort suspendu, l'objet perdu, le cap des
  *  poussées `auChoix` d'effets déclenchés, celui d'une poussée `auChoixAChaqueFois`, le Trait psychologique accordé envers qui il désigne ou projeté,
- *  l'axe d'une météo, la Localisation où s'use le cuir ; l'objet de ses biens qu'une op touche. EDOC 100 l.20 ; ADE II 21 l.109, l.113, l.247 ; LDB 40 l.80 ; HEPG 42 l.35, l.79, l.137 ; EDOC 103 l.34, EDOC 104 l.25 ; TOS 28 l.107 ; CRB 047 l.29 ; LDB 47 l.236 */
+ *  l'axe d'une météo, la Localisation où s'use le cuir ; l'objet de ses biens qu'une op touche. EDOC 100 l.20 ; ADE II 21 l.109, l.113, l.247 ; LDB 40 l.80 ; HEPG 42 l.35, l.81, l.137 ; EDOC 103 l.34, EDOC 104 l.25 ; TOS 28 l.107 ; CRB 047 l.29 ; LDB 47 l.236 */
 export type OpAChoix =
   | (OctroiDeTrait & { choix: true })
   | (Enchantement & { auChoix: NonNullable<Enchantement['auChoix']> })
@@ -117,7 +117,8 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
   }
   if (o.op === 'poserDesQualites') {
     const { auChoix: _auChoix, ...pose } = o;
-    return { ...pose, qualities: fabricationAtoutQuality(cle, 1, cat) };
+    const [id, valeur] = cle.split('/');
+    return { ...pose, qualities: fabricationAtoutQuality(id, valeur === undefined ? 1 : Number(valeur), cat) };
   }
   if (o.op === 'augmentWeapon') {
     const { auChoix, ...enchant } = o;

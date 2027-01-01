@@ -1,15 +1,12 @@
+import { toBrass } from '../../engine/money';
 import { touchActors } from '../combatOrParty';
-import { porteurParId } from '../monde/combatants';
+import { ecrireActeur, porteurParId } from '../monde/combatants';
 import { entreeDeFait } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
-import { ciblesDeDressage } from '../dressage';
-import { ouvrirLEvasion } from '../evasionFlow';
-import { payerLAmende } from '../justiceFlow';
 import { chantierDe, depenserDesActivites, ecrireLOuvrage, regionOuSeTientLeGroupe } from '../opsDIntermede';
-import { conditionCtxDe } from '../bourseFlow';
+import { conditionCtxDe, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { lieuDuGroupe, tailleDuLieu } from '../worldMap';
 import { noterLeCout } from '../developpement';
-import { ouvrirLeRituel } from '../rituelFlow';
 import { chantierVise, creeUnArtefact } from '../verdictsDInterlude/ouvrages';
 import { cibleDeLaComposition, prixDeLaComposition, ouvrageACommander } from '../verdictsDInterlude/composition';
 import { optionDEntrainement } from '../verdictsDInterlude/apprentissage';
@@ -21,8 +18,22 @@ import { specialisationChoisie } from '../verdictsDInterlude/specialisations';
 import { attendusEnCommun } from '../verdictsDInterlude/ouverture';
 import { activiteALaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
-import { composantsACommander, activityById, activityRolls } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import { composantsACommander, activityById, learnOptionOf } from '../../engine/activities';
+import type { ActivityDef, EntrainementOption, LearnOption } from '../../engine/activities';
+import { depenseAPart, gagneDesRevenus, prendLesRevenus, seJoueParSonFlow } from '../../engine/effetsDActivite';
+import type { PrixSansTirage } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import { runFlow } from '../effets/effets';
+import { MAIN_RENDUE } from '../effets/marche';
+import { lierLaSuite } from '../effets/ops';
+import { cloturer, jouerLesClotures } from '../effets/suites';
+import type { Cloture } from '../pendings/cloture';
+import { refuseSi } from '../verrousDeFiche';
+import { refusDeRevenus } from '../verdictsDInterlude/revenus';
+import { prixDuTuteurALaPeriode } from '../verdictsDInterlude/tuteur';
+import { voiesDuTest } from '../verdictsDInterlude/voiesDuTest';
+import { brasse } from '../../engine/brassage';
+import { ouvrirLeTestDeLOuvrage } from './catalogue';
+import { devoirUneFaveurAuTuteur } from './entrainement';
 import { ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import { campOf } from '../../engine/relations';
 import { franchirLaPorte } from '../infraction';
@@ -34,10 +45,7 @@ import type { Get, Set } from '../flowTypes';
 import { nomDe } from '../../engine/nom';
 import { conclureLaPrise } from '../interactionsDExploration';
 import { entreeDeDonnee } from '../../engine/journal';
-import { verserLesComposants, graver, engagerLOuvrage, ouvrirLaSeance, construireLInvention, commencerLOuvrageFixe } from './ouvrages';
-import { prendreLeTuteur, prendreApresLeTirage } from './entrainement';
-import { reputationSansTest, dressageSansTest } from './reputation';
-import { openCatalogActivity } from './catalogue';
+import { verserLesComposants, graver, engagerLOuvrage, ouvrirLaSeance, construireLInvention, commencerLeBrassage, commencerLOuvrageFixe } from './ouvrages';
 
 /** Ce qu'accomplirait `heros` à pratiquer l'Activité composée `c` : elle, et l'Augmentation qu'elle lui donne. LDB 40 l.25-31 */
 export function faitsDeLaPratique(heros: Combatant, c: CompositionDActivite, cat: Catalogue): FaitAccompli[] {
@@ -46,10 +54,12 @@ export function faitsDeLaPratique(heros: Combatant, c: CompositionDActivite, cat
 }
 
 /** Pratique l'Activité `c` que compose le héros `heroId`, que le choix `pratiquer` a jugée (`refusDeLaComposition`) :
- *  la dépense seule d'une Activité prise en commun qui en attend d'autres (`attendusEnCommun`), engage ou poursuit un ouvrage (`pratiquerLOuvrage`), suit l'Entraînement, accomplit le Rituel (VDM 13 l.13), sinon ouvre l'Activité sur ses cibles.
- *  LDB 23 l.5 */
+ *  la dépense seule d'une Activité prise en commun qui en attend d'autres (`attendusEnCommun`), l'ouvrage engagé ou poursuivi (`pratiquerLOuvrage`), sinon son Flow (`conclureLaPratique`), une fois lié le prix de son tuteur
+ *  ou joué ce que la carrière du héros place avant ses Revenus (`careers.avantLesRevenus`).
+ *  LDB 23 l.5, l.64-70, l.130-134 ; CRB 048 l.214-226 ; Salzenmund 71 l.69 */
 export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
-  const def = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée'));
+  const cat = get().catalogue;
+  const def = garanti(activityById(c.activite, cat), c.activite, 'Activité composée');
   const heros = garanti(porteurParId(get(), heroId), heroId, 'participant de l’interlude');
   const attendus = attendusEnCommun(get(), heroId, def);
   if (attendus.length) {
@@ -57,84 +67,95 @@ export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDAct
     get().ecrireAuJournal(entreeDeDonnee({ category: 'activities', id: def.id }, { nature: 'activiteEnAttente', nom: nomDe(heros), autres: attendus.map((h) => nomDe(h)) }));
     return;
   }
-  if (!franchirLaPorte(get, set, heros, faitsDeLaPratique(heros, c, get().catalogue), { verbe: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, heroId] })) return;
-  if (def.flow) {
-    // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
-    // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.195 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4
-    const cat = get().catalogue;
-    const ici = lieuDuGroupe(get());
-    const taille = ici && tailleDuLieu(ici, conditionCtxDe(get()));
-    const benediction = benedictionDeLaComposition(get(), heroId, def, c);
-    const rejoint = sorteARejoindre(def) === undefined ? undefined : etablissementDeLaComposition(get(), heroId, def, c)?.ref;
-    const ouvrage = ouvrageACommander(def, c, cat);
-    const designee = def.designe && garanti(cibleDeLaComposition(get(), heroId, def, c), def.id, 'cible désignée');
-    const prix = prixDeLaComposition(get(), heroId, def, c);
-    if (ouvrage) get().ecrireAuJournal(verserLesComposants(get, set, heroId, composantsACommander(garanti(entreeDe('trappings', ouvrage.id, cat), ouvrage.id, 'ouvrage commandé')), { entite: { kind: 'activite', id: def.id } }).faits);
-    const finance = niveauAFinancer(get(), heroId, def, c);
-    const competence = finance?.atelier && competenceDeLaComposition(c);
-    const developpe = etablissementADevelopper(get(), heroId, def);
-    const aComposer = objetAComposer(def);
-    const auNoir = objetsAuNoir(aComposer, cat).find((o) => o.id === c.ouvrage);
-    const objet = aComposer && !auNoir && c.ouvrage !== undefined ? garanti(objetCompose(heros, c.ouvrage, c.atouts, cat), c.ouvrage, 'objet composé') : undefined;
-    const clientele = clienteleVisee(heros, def, c, cat);
-    const region = regionOuSeTientLeGroupe(get())?.id;
-    if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
-    conclureLaPrise(get, set, {
-      offre: { ...def, price: prix && !('debits' in prix) ? prix : undefined },
-      ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
-      flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
-        ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
-        ...(c.contact === undefined ? {} : { contact: c.contact }),
-        ...(designee ? { designee } : {}),
-        ...(c.possession === undefined ? {} : { possession: c.possession }),
-        ...(ouvrage ? { ouvrage } : {}),
-        ...(c.montant === undefined ? {} : { montant: c.montant }),
-        ...benediction,
-        ...(taille === undefined ? {} : { taille }),
-        ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }), ...(competence ? { competence } : {}) } } : {}),
-        ...(developpe ? { cible: developpe } : {}),
-        ...(rejoint ? { rejoint } : {}),
-        ...(objet ? { objet } : {}),
-        ...(auNoir ? { auNoir } : {}),
-        ...(c.cibles.itemUid === undefined ? {} : { ecoule: c.cibles.itemUid }),
-        ...(clientele ? { clientele: clientele.difficulty } : {}),
-        ...(c.vise === undefined ? {} : { vise: c.vise }),
-        ...(c.sens === undefined ? {} : { sens: c.sens }),
-        ...(c.cibles.identite === undefined ? {} : { identite: { statut: garanti(entreeDe('careerLevels', c.cibles.identite, cat), c.cibles.identite, 'identité').statut, ...(region === undefined ? {} : { region }) } }),
-        ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
-        periode: periodeDuFlow(get(), heroId, def.id),
-      }),
-      nom: undefined, libelle: def.label, clotures: [],
-      preneur: { heroId, activite: def.id, ...(def.armeAuChoix ? { objet: { uid: garanti(c.cibles.itemUid, def.id, 'arme choisie') } } : {}) },
-    }, 0);
-    depenserDesActivites(get, set, heroId, def);
-  } else if (def.resolver === 'evasion') {
-    ouvrirLEvasion(get, heroId, def);
-  } else if (def.resolver === 'amende') {
-    depenserDesActivites(get, set, heroId, def);
-    payerLAmende(get, set, heroId);
-  } else if (def.ouvrage) {
-    pratiquerLOuvrage(get, set, heros, def, c);
-  } else if (def.resolver === 'entrainement') {
-    prendreLeTuteur(get, set, heroId, def, { entrainement: garanti(c.entrainement, heroId, 'Entraînement composé') });
-  } else if (def.resolver === 'learnTalent') {
-    prendreLeTuteur(get, set, heroId, def, { talent: garanti(c.cibles.talentId, heroId, 'Talent composé') });
-  } else if (def.resolver === 'reputation' && !activityRolls(def)) {
-    reputationSansTest(get, set, heroId, def);
-  } else if (def.resolver === 'dressageAnimal' && ciblesDeDressage(get(), heros, def).some((x) => x.dOffice && x.bete.uid === c.cibles.animalUid && x.voie?.discipline.id === c.cibles.disciplineId)) {
-    dressageSansTest(get, set, heros, def, c.cibles);
-  } else if (def.resolver === 'ritualFocus') {
-    ouvrirLeRituel(get, set, heros, garanti(entreeDe('spells', c.cibles.spellId, get().catalogue), heroId, 'Rituel composé'), { activite: def.id, cibleId: c.cibles.animalUid });
-  } else {
-    const avant = def.resolver === 'income' && !def.tests?.length && c.cibles.sourceId === undefined && heros.career
-      ? entreeDe('careers', heros.career, get().catalogue)?.avantLesRevenus : undefined;
-    if (avant) prendreApresLeTirage(get, set, heroId, def, avant);
-    else openCatalogActivity(get, set, heroId, def, c.cibles);
+  if (!franchirLaPorte(get, set, heros, faitsDeLaPratique(heros, c, cat), { verbe: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, heroId] })) return;
+  if (def.ouvrage) return pratiquerLOuvrage(get, set, heros, def, c);
+  const reprise = { verbe: 'reprendreLaPratique', heroId, composition: structuredClone(c), label: def.label } as const;
+  const tuteur = optionDuTuteur(heros, c, cat);
+  if (tuteur) {
+    const lie = lierLaSuite(get, set, { ...reprise, prix: prixDuTuteurALaPeriode(get(), heroId, def.id, tuteur) });
+    return lie === MAIN_RENDUE ? undefined : jouerLesClotures(get, set, [lie]);
   }
+  const avant = prendLesRevenus(def) && c.cibles.sourceId === undefined && heros.career ? entreeDe('careers', heros.career, cat)?.avantLesRevenus : undefined;
+  if (avant) return cloturer(get, set, runFlow(get, set, avant, def.label, { heroId, activite: def.id }), [reprise]);
+  conclureLaPratique(get, set, heroId, c);
+}
+
+/** Ce qu'enseigne au héros `h` le tuteur de l'Activité que compose `c` : un Talent, ou une option d'Entraînement ; `undefined` sans tuteur. */
+const optionDuTuteur = (h: Combatant, { cibles: { talentId }, entrainement }: CompositionDActivite, cat: Catalogue): LearnOption | EntrainementOption | undefined =>
+  (talentId !== undefined ? learnOptionOf(h, talentId, cat) : entrainement === undefined ? undefined : optionDEntrainement(h, entrainement, cat));
+
+/** Reprend l'Activité que compose `c.composition`, le prix de son tuteur lié : hors de la bourse du héros, il la refuse sans
+ *  l'user ; les Revenus se rejugent sans l'interdit de ville que leur tirage vient de poser, qui ne vaut que pour les
+ *  suivants. LDB 23 l.64-70, l.130-134 ; Salzenmund 71 l.69, l.96 */
+export function reprendreLaPratique(get: Get, set: Set, { heroId, composition, prix }: Extract<Cloture, { verbe: 'reprendreLaPratique' }>): void {
+  const def = garanti(activityById(composition.activite, get().catalogue), composition.activite, 'Activité composée');
+  const paye = prix && resoudreLePrix(get(), prix, heroId);
+  const refuse = refuseSi(get, set, (s) => (paye ? refusDuPrix(s, paye)
+    : gagneDesRevenus(def) ? refusDeRevenus({ ...s, ...ecrireActeur(s, heroId, (h) => ({ ...h, revenusInterditsAux: undefined })) }, heroId, def, composition.cibles) : null));
+  if (!refuse) conclureLaPratique(get, set, heroId, composition, prix && paye && { ...prix, montant: { brass: toBrass(paye.montant) } });
+}
+
+/** Joue le Flow de l'Activité que compose `c`, que son verdict a ouverte : l'entrée d'offre se prend par le cœur de l'offre, au prix
+ *  de la composition ou à celui de son tuteur `tuteur`, qu'un détenu doit en Faveur, portée par le héros qui la pratique ; puis
+ *  elle se décompte de son budget, sauf à se dépenser à part (`depenseAPart`). LDB 23 l.5, l.195 ; DSLF 094 l.9-11 ;
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+export function conclureLaPratique(get: Get, set: Set, heroId: string, c: CompositionDActivite, tuteur?: PrixSansTirage): void {
+  const cat = get().catalogue;
+  const pratiquee = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, cat), c.activite, 'Activité composée'));
+  const entree = garanti(seJoueParSonFlow(pratiquee) ? pratiquee : undefined, pratiquee.id, 'Flow de l’Activité');
+  const heros = garanti(porteurParId(get(), heroId), heroId, 'participant de l’interlude');
+  const ici = lieuDuGroupe(get());
+  const taille = ici && tailleDuLieu(ici, conditionCtxDe(get()));
+  const benediction = benedictionDeLaComposition(get(), heroId, entree, c);
+  const rejoint = sorteARejoindre(entree) === undefined ? undefined : etablissementDeLaComposition(get(), heroId, entree, c)?.ref;
+  const ouvrage = ouvrageACommander(entree, c, cat);
+  const designee = entree.designe && garanti(cibleDeLaComposition(get(), heroId, entree, c), entree.id, 'cible désignée');
+  const prix = tuteur && !devoirUneFaveurAuTuteur(get, heroId, entree) ? tuteur : prixDeLaComposition(get(), heroId, entree, c);
+  if (ouvrage) get().ecrireAuJournal(verserLesComposants(get, set, heroId, composantsACommander(garanti(entreeDe('trappings', ouvrage.id, cat), ouvrage.id, 'ouvrage commandé')), { entite: { kind: 'activite', id: entree.id } }).faits);
+  const finance = niveauAFinancer(get(), heroId, entree, c);
+  const competence = finance?.atelier && competenceDeLaComposition(c);
+  const developpe = etablissementADevelopper(get(), heroId, entree);
+  const aComposer = objetAComposer(entree);
+  const auNoir = objetsAuNoir(aComposer, cat).find((o) => o.id === c.ouvrage);
+  const objet = aComposer && !auNoir && c.ouvrage !== undefined ? garanti(objetCompose(heros, c.ouvrage, c.atouts, cat), c.ouvrage, 'objet composé') : undefined;
+  const clientele = clienteleVisee(heros, entree, c, cat);
+  const region = regionOuSeTientLeGroupe(get())?.id;
+  const voies = voiesDuTest(get(), heros, entree, c.cibles);
+  if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, entree.id, 'coût littéral d’un niveau'));
+  conclureLaPrise(get, set, {
+    offre: { ...entree, price: prix && !('debits' in prix) ? prix : undefined },
+    ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
+    flow: flowDeLActivite(entree, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(entree, c.ouvrage, cat), {
+      ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
+      ...(c.contact === undefined ? {} : { contact: c.contact }),
+      ...(designee ? { designee } : {}),
+      ...(c.possession === undefined ? {} : { possession: c.possession }),
+      ...(ouvrage ? { ouvrage } : {}),
+      ...(c.montant === undefined ? {} : { montant: c.montant }),
+      ...benediction,
+      ...(taille === undefined ? {} : { taille }),
+      ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }), ...(competence ? { competence } : {}) } } : {}),
+      ...(developpe ? { cible: developpe } : {}),
+      ...(rejoint ? { rejoint } : {}),
+      ...(objet ? { objet } : {}),
+      ...(auNoir ? { auNoir } : {}),
+      ...(c.cibles.itemUid === undefined ? {} : { ecoule: c.cibles.itemUid }),
+      ...(clientele ? { clientele: clientele.difficulty } : {}),
+      ...(c.vise === undefined ? {} : { vise: c.vise }),
+      ...(c.sens === undefined ? {} : { sens: c.sens }),
+      ...(c.cibles.identite === undefined ? {} : { identite: { statut: garanti(entreeDe('careerLevels', c.cibles.identite, cat), c.cibles.identite, 'identité').statut, ...(region === undefined ? {} : { region }) } }),
+      ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
+      periode: periodeDuFlow(get(), heroId, entree.id),
+      ...(voies ? { voies } : {}),
+    }),
+    nom: undefined, libelle: entree.label, clotures: [],
+    preneur: { heroId, activite: entree.id, composition: structuredClone(c), ...(entree.armeAuChoix ? { objet: { uid: garanti(c.cibles.itemUid, entree.id, 'arme choisie') } } : {}) },
+  }, 0);
+  if (!depenseAPart(entree)) depenserDesActivites(get, set, heroId, entree, {}, c.cibles);
 }
 
 /** Engage ou poursuit l'ouvrage de `def` que compose `c` (`chantierVise`) : un objet du catalogue ou une rune s'engage avant ses Tests, sans
- *  en jeter ; un travail à DR fixe se commence avec le premier ; un artefact se travaille à deux Tests (`ouvrirLaSeance`), et une
+ *  en jeter ; un travail à DR fixe ou un brassage se commence avec le premier ; un artefact se travaille à deux Tests (`ouvrirLaSeance`), et une
  *  invention planifiée se construit d'abord. LDB 23 l.74, l.100 ; CRB 048 l.169 ; ADE II 21 l.98 ; LSS 42 l.17, l.50 */
 function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): void {
   const source = { entite: { kind: 'activite', id: def.id } } as const;
@@ -142,12 +163,13 @@ function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c
   const fixe = ouvrageFixeDe(def);
   const objet = chantier?.ouvrage.objet;
   const rune = ouvrageDeRuneDe(def);
+  if (!chantier && brasse(def)) return ouvrirLeTestDeLOuvrage(get, set, h.id, def, { ...c.cibles, chantier: commencerLeBrassage(get, set, h, def, c).uid });
   if (!chantier && rune) return graver(get, set, h.id, def, rune, c, source);
   if (!chantier && !fixe) return engagerLOuvrage(get, set, h.id, def, c, source);
   if (chantier && objet && !objet.aConstruire && creeUnArtefact(objet, get().catalogue)) return ouvrirLaSeance(get, set, h, def, chantier.ouvrage, c);
   if (chantier && objet?.aConstruire) construireLInvention(get, set, h.id, def, chantier.ouvrage.uid, source);
   const { uid } = chantier?.ouvrage ?? commencerLOuvrageFixe(get, set, h, def, garanti(fixe, def.id, 'travail à DR fixe'), c);
-  openCatalogActivity(get, set, h.id, def, { ...c.cibles, chantier: uid });
+  ouvrirLeTestDeLOuvrage(get, set, h.id, def, { ...c.cibles, chantier: uid });
 }
 
 /** Le héros `pid` abandonne son ouvrage `uid` : ses matériaux sont perdus. LDB 23 l.100 */

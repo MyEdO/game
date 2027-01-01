@@ -56,6 +56,7 @@ import {
 import {
   isOutOfAction,
 } from '../../engine/conditions';
+import { isMagicallyAsleep } from '../../engine/sommeil';
 import { blessuresARendre, rendreLesBlessures } from '../../engine/reportDesBlessures';
 import type { Applique } from '../../engine/faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -96,7 +97,7 @@ import { revealPurpose } from '../effets/journal';
 import type { SauvegardeSuite } from '../pendings/coup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { critiqueASubir } from './effetsDuCoup';
-import { reveiller, uneAttaqueLeReveille } from './reveil';
+import { reveiller } from './reveil';
 import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
@@ -268,16 +269,16 @@ export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu
  * GRAPPE : un seul dé ouvert à la fois (`seuils[0]`), le suivant n'étant poussé par l'applier que si
  * celui-ci a RATÉ (LDB 85 l.98 / l.278 : chaque Trait offre SA sauvegarde, aucune n'est mintée d'avance).
  */
-export function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvegarde[], suite: SauvegardeSuite): void {
+export function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvegarde[], suite: SauvegardeSuite, rattrape?: true): void {
   pushDie(set, {
     id: `sauvegarde-${porteurId}`,
     kind: 'sauvegarde',
-    label: t('step.sauvegarde'),
+    label: t(rattrape ? 'step.coupRattrape' : 'step.sauvegarde'),
     icon: 'journal/critique',
     spec: { n: 1, sides: seuils[0].faces },
     actorId: porteurId,
     seuil: seuils[0],
-    wardSave: { seuils, suite },
+    wardSave: { seuils, suite, ...(rattrape ? { rattrape } : {}) },
     ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
 }
@@ -589,8 +590,8 @@ export const TABLES = {
       // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ etat, attacker, target, res }) => {
-        if (!res.hit || !uneAttaqueLeReveille(target, catalogueDu(etat)) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
+      toucher: ({ attacker, target, res }) => {
+        if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),
@@ -679,10 +680,10 @@ export const TABLES = {
       id: 'premier-coup-amorti',
       order: 35,
       toucher: (l) => {
-        const { etat, target, res } = l;
+        const { etat, attacker, target, weapon, spell, res } = l;
         if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes) return { res };
         const cat = catalogueDu(etat);
-        const amorti = amortiDuPremierCoup(target, cat);
+        const amorti = amortiDuPremierCoup(target, spell ? sourceDesDegatsDuSort(attacker, spell, cat) : sourceDuCoup(weapon, attacker, cat), cat);
         if (amorti === undefined || martyrGuardOf(etat, target, cat) || modeDeLaTouche(l)?.()) return { res };
         return { res: { ...res, amorti: ignoreLeBE(l, target, cat) ? 0 : amorti }, ecrire: () => consommerLAmorti(target) };
       },

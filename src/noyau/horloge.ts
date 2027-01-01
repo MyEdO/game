@@ -3,7 +3,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, pushReveal } from './effets/journal';
 import { fireScheduledEffects } from './effets/effets';
-import { MAIN_RENDUE } from './effets/marche';
+import { jouerFlowEntier, MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
 import {
   echeancesDuPas,
   type EcheanceDHorloge,
@@ -38,7 +38,7 @@ import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings/cloture';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
+import { compteurDeSequence, libererLesPnjsHeberges, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
@@ -59,8 +59,9 @@ import { refuserGeste } from './refusVisible';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
 import { purgerLesZonesPosees } from './combatPlacement';
-import { purgerLesInvocationsEnScene } from './summonFlow';
+import { doublerLaVieDesInvoques, purgerLesInvocationsEnScene } from './summonFlow';
 import { arreterLesDefautsEchus } from './defautsDeRune';
+import { eprouverLesRegions } from './corruptionDesRegions';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { FaitDeJauge } from '../engine/faits';
 import type { Jeu } from './etat';
@@ -73,9 +74,11 @@ import type { FragmentDeTables } from './tablesPosees';
  *  (avancerLeTemps, repos, voyages terrestre, fluvial et en mer, chantier naval) l'appelle. */
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
-    avancerLHorloge: (minutes) => {
+    avancerLHorloge: (minutes, campeurs) => {
+      const aLEntree = comptePorteursDeSuite(get());
+      doublerLaVieDesInvoques(get, set, minutes);
       daterLesPosesSansHeure(get, set);
-      const echeances = echeancesDuPas(get, minutes);
+      const echeances = echeancesDuPas(get, minutes, campeurs);
       const depuis = get().gameTime;
       arreterLesDefautsEchus(get, set, depuis + minutes);
       tenirLExpositionDesEtapes(get(), depuis + minutes);
@@ -83,11 +86,13 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
       vieillirAuNouvelAn(get, set, depuis);
       purgerLesInvocationsEnScene(get, set);
       vivreLesMaladiesDuPas(get, set, depuis);
+      eprouverLesRegions(get, set, depuis);
       purgerLesZonesPosees(get, set);
       const avant = comptePorteursDeSuite(get());
       fireScheduledEffects(get, set);
       if (echeances.length && comptePorteursDeSuite(get()) > avant) confierLaSuite(set, [{ verbe: 'echeancesDHorloge', restantes: echeances, minutes, retenues: [] }]);
       else jouerLesEcheances(get, set, echeances, minutes, []);
+      return comptePorteursDeSuite(get()) > aLEntree ? MAIN_RENDUE : undefined;
     },
   } satisfies FabriqueDuNoyau;
 }
@@ -102,7 +107,8 @@ function fondreLesJauges(a: EntreeDuJournal, b: EntreeDuJournal): EntreeDuJourna
 
 /** Joue les échéances d'un pas d'horloge de `minutes`, l'une après l'autre, puis sa purge. Avant chacune, son porteur perd ce
  *  qui a échu avant elle ; l'effet qui échoit à sa minute la joue encore. La dernière de sa minute joue les
- *  Influences corruptrices `retenues` de tous leurs porteurs (`jouerLesExpositions`). Une fenêtre ouverte emporte le reste, purge comprise. */
+ *  Influences corruptrices `retenues` de tous leurs porteurs (`jouerLesExpositions`), et les personnes de la scène qu'elles ont atteintes y
+ *  rentrent (`libererLesPnjsHeberges`). Une fenêtre ouverte emporte le reste, purge comprise. */
 function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], minutes: number, dejaRetenues: readonly ExpositionRetenue[]): void {
   let retenues = [...dejaRetenues];
   // Une jauge que l'horloge déplace de minute en minute se dit en une ligne (`fondreLesJauges`).
@@ -170,6 +176,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   montrer();
   ecrire();
   purgeSurAvanceDHorloge(get, set, minutes);
+  libererLesPnjsHeberges(get, set);
   releverLesCadences(get);
 }
 
@@ -227,8 +234,7 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
       }
     }
     if (!reprise?.apresLHorloge) {
-      get().avancerLHorloge(minutes);
-      if (comptePorteursDeSuite(get()) > avant) {
+      if (get().avancerLHorloge(minutes) === MAIN_RENDUE) {
         confierLaSuite(set, [{ ...suite, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
         return;
       }
@@ -243,7 +249,11 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
   }
 }
 
-const avancerAvecEntretien = (...args: Parameters<typeof avanceAvecEntretien>): void => jusquAuBout(avanceAvecEntretien(...args));
+function avancerAvecEntretien(get: Get, ...suite: Parameters<typeof avanceAvecEntretien> extends [Get, ...infer S] ? S : never): SignalDeSuite {
+  const avant = comptePorteursDeSuite(get());
+  jusquAuBout(avanceAvecEntretien(get, ...suite));
+  return comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined;
+}
 
 function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: readonly ContagionSpec[]): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
@@ -341,7 +351,7 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
       const pas = pasDeLAttente(get, sure);
       minutes = sure < minutes && pas.duree === sure ? 0 : minutes - pas.duree;
       echeance = pas.echeance;
-      get().avancerLeTemps(pas.duree);
+      jouerFlowEntier(get().avancerLeTemps(pas.duree));
     }
     // Une bande d'entretien peut tenir la main sans porter de suite elle-même.
     if (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien) {
@@ -366,10 +376,10 @@ export function creerActionsDHorloge(get: Get, set: Set) {
 export const TABLES = {
   clotures: {
     /** L'horloge avance APRÈS le Flow de son site — verbe de CLÔTURE (#1508). */
-    avancerHorloge: (get, _set, c) => get().avancerLeTemps(c.minutes),
+    avancerHorloge: (get, _set, c) => { jouerFlowEntier(get().avancerLeTemps(c.minutes)); },
     echeancesDHorloge: (get, set, c) => jouerLesEcheances(get, set, c.restantes, c.minutes, c.retenues),
     reprendreEntretienDesRounds: (get, set, { reprise }) => { reprendreEntretienDesRounds(get, set, reprise); },
     poursuivreLAttente: (get, set, c) => poursuivreLAttente(get, set, c.minutes, c.echeance),
-    reprendreEntretienDeLHorloge: (get, set, c) => avancerAvecEntretien(get, set, c.restantes ?? 0, c),
+    reprendreEntretienDeLHorloge: (get, set, c) => { jouerFlowEntier(avancerAvecEntretien(get, set, c.restantes ?? 0, c)); },
   },
 } satisfies FragmentDeTables;

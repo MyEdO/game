@@ -17,6 +17,13 @@ function enQuatreCanaux(couleurs: Uint16Array): Uint16Array {
   return quatre;
 }
 
+/** Des couleurs de trois canaux sur seize bits, chacune en quatre octets : dix bits par canal. */
+export function enDixBits(couleurs: Uint16Array): Uint32Array {
+  const serrees = new Uint32Array(couleurs.length / 3), dix = (v: number) => Math.round(v * 1023 / 65535);
+  for (let i = 0; i < serrees.length; i++) serrees[i] = dix(couleurs[3 * i]) | (dix(couleurs[3 * i + 1]) << 10) | (dix(couleurs[3 * i + 2]) << 20) | (3 << 30);
+  return serrees;
+}
+
 /** Un lot de l'atelier a déjà ses couleurs linéaires et ses coordonnées dans son repère de pose. */
 export async function maillageDuLot(lot: LotDeBati, matiere: (nom: string, dedans?: boolean) => Promise<Material>) {
   const g = new BufferGeometry();

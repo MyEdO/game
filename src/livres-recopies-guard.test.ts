@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  analyserLivresRecopies, scanLivresRecopies, identitesDe, identitesReelles, estExclu,
+  analyserLivresRecopies, nommeDesLivres, scanLivresRecopies, identitesDe, identitesReelles, estExclu,
   SCAN_DIRS, SEUIL, SITE_EXEMPTIONS,
 } from '../scripts/guards/lib/livresRecopies.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
@@ -53,7 +53,7 @@ describe('listes de livres recopiées — le code ne nomme aucun livre (#1825)',
     const offenders: string[] = [];
     const perimees = new Set(SITE_EXEMPTIONS);
     const ambigues = [];
-    for (const { fichier: { rel, text }, sourceFile } of analyses(readCorpus(SCAN_DIRS, { tests: true }).filter(({ rel }) => !estExclu(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile } of analyses(readCorpus(SCAN_DIRS, { tests: true }).filter(({ rel, text }) => !estExclu(rel) && nommeDesLivres(text)))) {
       const bilan = analyserLivresRecopies(rel, text, undefined, sourceFile!);
       for (const s of bilan.fautes) {
         offenders.push(`${rel}:${s.line} — ${s.forme} figeant ${s.valeurs.length} livres : ${s.valeurs.join(', ')}`);

@@ -40,7 +40,7 @@ export function etapeDePlanification(get: Get, voyageurs: VoyageursDuTrajet): Bu
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** DSLF 115 l.30-35 */
+    /** DSLF 115 l.32-35 */
     [PLANIFICATION]: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const s = get();

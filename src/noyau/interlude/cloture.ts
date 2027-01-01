@@ -72,17 +72,20 @@ import type { SuiteDuReposDInterlude } from './etat';
 import { acheverLOuvrageFixe, appliquerLeProduitFini } from './ouvrages';
 import { INTERLUDE_PURPOSE } from './budget';
 import { ouvrirLInterlude } from './ouverture';
+import { periodeALaCloture } from './periode';
 import { bankDeposit, bankWithdraw, appliquerLeDeBancaire, appliquerLIndiceBancaire } from './banque';
-import { orderItem } from './commande';
-import { reprendreAvecLeTuteur } from './entrainement';
+import { commanderLObjet } from './commande';
+import { seMeprendre } from './etude';
+import { reprendreLaPratique } from './pratique';
 import { jeterLActiviteConfiee, travaillerSelonSaConscience, faireLeTravailPaye, appliquerLActiviteConfiee } from './activiteConfiee';
-import { reprendreLesRevenus, seMeprendre, appliquerLActivite, appliquerLaSeance } from './resolution';
+import { appliquerLActivite, appliquerLaSeance } from './resolution';
 import { ACTIVITE_KIND } from './activite';
 import { finishRegionalEvent, choixDInverser, finishInterludeDraw, entreesDesPertes, denouementDuTirage } from './evenement';
 import { denouerLaTableDuGroupe, eventStep, denouerLEvenementDuBien, pousserLEvenementSuivant, denouerLEvolutionDuContact } from './tirages';
 import { finishInterludeEvent, appliquerLExpedition } from './suites';
 import type { GENRES_D_ETAPE } from './tables';
 import { tablesDIntermede } from './tables';
+import { entrepris } from '../gardesDuTest';
 
 /** Le Test de gain des devoirs du rang de `h` (`testDeGain`). CRB 048 l.19, l.143 */
 function etapeDesChargesDuPouvoir(s: Jeu & CatalogueDeLaPartie, h: Combatant): BuiltCascadeStep | undefined {
@@ -180,7 +183,7 @@ function aiderLesOuvrages(get: Get, set: Set): void {
     const { lines, flows } = total >= ouvrage.cible ? acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe, 0) : { lines: [cumulerLOuvrage({ proprietaire, ouvrage }, total, false, cat)], flows: [] };
     set(touchActors(get()));
     get().ecrireAuJournal(lines);
-    for (const flow of flows) jouerFlowEntier(runFlow(get, set, flow, def.label, { heroId: proprietaire.id, activite: def.id }));
+    jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: flows }, def.label, { heroId: proprietaire.id, activite: def.id }));
   }
 }
 
@@ -200,7 +203,8 @@ export function cloreLInterlude(get: Get, set: Set): void {
   oublierLInterlude(set);
   // LDB 23 l.147 ; #509
   resetInterruptedFavorProgress(get, set);
-  set({ interlude: null, ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
+  const periode = get().entreDeuxAventures;
+  set({ interlude: null, entreDeuxAventures: periode && periodeALaCloture({ ...itl, ...get().interlude }, periode), ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
   for (const l of lines) get().ecrireAuJournal(l);
   const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes });
   sleepParty(get, set, devis.jours, { fedDaily: regle('argent-a-gaspiller', get().catalogue) ? 'offert' : 'paye', travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
@@ -254,7 +258,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
     deposerALaBanque: (heroId, kind, amountBrass, indice) => bankDeposit(get, set, heroId, kind, amountBrass, indice),
     retirerDeLaBanque: (depotId) => bankWithdraw(get, set, depotId),
-    commanderLObjet: (heroId, articleId) => orderItem(get, set, heroId, articleId),
+    commanderLObjet: (heroId, articleId) => commanderLObjet(get, set, heroId, articleId),
   } satisfies FabriqueDuNoyau;
 }
 
@@ -262,10 +266,9 @@ export function creerActionsDInterlude(get: Get, set: Set) {
 export const TABLES = {
   clotures: {
     terminerLInterlude: (get, set, { suite }) => terminerLInterludeApresLeRepos(get, set, suite),
-    reprendreAvecLeTuteur,
+    reprendreLaPratique,
     garderLesArtisans,
     jeterLActiviteConfiee,
-    reprendreLesRevenus,
   },
   appliers: {
     /** La Particularité que désigne le dé, puis la suivante (`seMeprendre`). ADE II 21 l.51-52 */
@@ -320,7 +323,7 @@ export const TABLES = {
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’Événement');
       return { applique: denouerLEvenementDuBien(get, set, hero, bien, rangee) };
     },
-    /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`pousserLExploitation`).
+    /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`etapeDeLExploitation`).
      *  Salzenmund 65 l.74-90 */
     exploitationDuBien: (get, set, step, acteur) => {
       const { bien, compte, heroId } = step.meta ?? {};
@@ -329,7 +332,7 @@ export const TABLES = {
       if (!hero || !bien) return;
       const applique = compte === undefined ? reglerLExploitation(get, set, bien, hero) : [];
       if (compte !== undefined && total !== undefined) chiffrerLExploitation(get, set, bien, compte, total);
-      pousserLEvenementSuivant(get, set, hero);
+      pousserLEvenementSuivant(get, set);
       return { applique };
     },
     /** La rangée tirée résout l'évolution du Contact (`denouerLEvolutionDuContact`). DSLF 053 l.9 */
@@ -347,7 +350,7 @@ export const TABLES = {
       if (!rolled || !hero || !step.table) return;
       const evenement = { tableId: step.table.tableId, roll: rolled.roll };
       const inverse = inversionOfferte(get(), hero.id, evenement.tableId, evenement.roll);
-      const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse);
+      const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse, get().catalogue);
       return choix ? { insert: [choix] } : { applique: finishInterludeEvent(get, set, hero, evenement) };
     },
     /** Le héros garde son jet ou l'inverse ; inversé, nul autre ne l'inversera cet interlude. Lustria 86 l.100 */
@@ -370,7 +373,7 @@ export const TABLES = {
     bonusDeDressage: (...args) => appliquerLeBonusDeDressage(...args),
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
     interetBancaire: (get, set, step) => ({ applique: appliquerLIndiceBancaire(get, set, step) }),
-    chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),
+    chargesDuPouvoir: entrepris((get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) })),
     expeditionFinancee: (get, set, step, hero) => {
       const applique = appliquerLExpedition(get, set, step, hero);
       return applique && { applique };
@@ -382,15 +385,15 @@ export const TABLES = {
       return { applique: [] };
     },
     /** L'ordre donné ou non, l'employé fait son travail, bâclé sur un échec. AA 74 l.203 */
-    ordreALExecutant: (get, set, step) => {
+    ordreALExecutant: entrepris((get, set, step) => {
       const meta = garanti(step.meta, step.id, 'travail payé');
       faireLeTravailPaye(get, set, meta, step.result?.success ? undefined : meta.malus);
       return { applique: [] };
-    },
-    [ACTIVITE_KIND]: appliquerLActivite,
-    activiteConfiee: appliquerLActiviteConfiee,
-    seanceDArtefact: appliquerLaSeance,
-    produitFini: appliquerLeProduitFini,
+    }),
+    [ACTIVITE_KIND]: entrepris(appliquerLActivite),
+    activiteConfiee: entrepris(appliquerLActiviteConfiee),
+    seanceDArtefact: entrepris(appliquerLaSeance),
+    produitFini: entrepris(appliquerLeProduitFini),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     /** Ce que les bourses vont perdre. */

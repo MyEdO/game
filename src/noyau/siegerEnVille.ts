@@ -42,6 +42,7 @@ import { lignesDuStatut, reactionAuStatutActive } from './effets/feuille';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { deEnSilence, dieStep, idDansLaSequence, monoStep, openChoice, openSequence } from './rollSeam';
+import { entrepris } from './gardesDuTest';
 import { offreDesOptions, optionPrise, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import { jetSansPorteur } from './testSansFenetre';
@@ -493,7 +494,7 @@ export const GENRES_D_ETAPE = ['voix', 'voix-reaction', 'voix-percee', 'voix-a-v
 export const TABLES = {
   appliers: {
     /** Le Test qui pèse sur une voix d'un conseil, ou sur toutes. EERC 100 l.63 ; LDB 09 l.91-93, l.539 */
-    voix: (get, set, step) => gagnerLaVoix(get, set, step),
+    voix: entrepris((get, set, step) => gagnerLaVoix(get, set, step)),
     /** La Réaction au Statut de la voix ou de la salle, puis le Test qui s'y mesure. LDB 08 l.38-46 */
     'voix-reaction': (get, _set, step) => {
       const la = persuasionDe(get, step);

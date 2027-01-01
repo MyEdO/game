@@ -136,6 +136,7 @@ import { suffixeDEtape } from './etapesDuTrajet';
 import { entendreUneRumeur } from './rumeursFlow';
 import { referentDesVoyageurs, rencontreDeLEtape, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
+import { entrepris } from './gardesDuTest';
 
 /** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
  *  l'Étape suivante). Résultats de poste ACCUMULÉS (agrégés par le pas `etapeBilan`) + drapeaux. */
@@ -560,8 +561,9 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
   const fourrages = new Map<string, number>();
   const prises: { chasseur: string; activityId: string; prise: GameOp; sl: number }[] = [];
   for (const r of results) {
-    if (r.resolver !== 'forage' || depuis >= auCamp) continue;
-    const fourrage = fourrageDe(garanti(activityById(r.activityId, s.catalogue), r.activityId, 'Activité de fourrage'));
+    const def = activityById(r.activityId, s.catalogue);
+    if (!def?.fourrage || depuis >= auCamp) continue;
+    const fourrage = fourrageDe(def);
     if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, fourrage, s.catalogue));
     else if (r.success) prises.push({ chasseur: r.actorId, activityId: r.activityId, prise: priseDeChasse(fourrage, r.gibier, s.catalogue), sl: r.sl });
   }
@@ -818,7 +820,7 @@ export const TABLES = {
      *  Chaque rangée porte son propre jet influençable (déjà résolu ici) ; sa CONSÉQUENCE est rendue SUR SA
      *  rangée (`part.outcome`, le portrait porte l'attribution — pas de note agrégée à l'étape). `aggregate:
      *  'none'` (ces Tests ne sont pas reliés) : aucun `step.result` agrégé posé/lu (#351). */
-    etapePosteEnBande: (get, set, step) => {
+    etapePosteEnBande: entrepris((get, set, step) => {
       if (!step.participants) return;
       const voyageurs = voyageursDuMeta(step.meta);
       for (const part of step.participants) {
@@ -832,7 +834,7 @@ export const TABLES = {
       }
       set(touchActors(get()));
       return {};
-    },
+    }),
     /** EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
     etapeEpreuve: (get, set, step) => {
       const temps = garanti(step.meta?.temps, step.id, 'temps de l’Étape') as Weather;

@@ -174,7 +174,13 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     arrive.plateau = arrive.plateau.map((c) => (c.id === dehors.id ? { ...c, pos: [34.84, 24.41, AU_SOL] } : c));
     ouvrir([pasDe(dehors.id), arrive]);
     const unite = Number(pion(dehors.id).dataset.px) / PLACES[dehors.id][0];
-    const auPoint = (i: number) => vi.waitFor(() => expect(Number(pion(dehors.id).dataset.px) / unite).toBeCloseTo(cases[i].x, 6), { timeout: 60_000, interval: 5 });
+    /** Le passage de la marche au point `i`, vu à l'image qui le pose. */
+    const auPoint = (i: number) => new Promise<void>((passe) => {
+      const voir = () => { if (Math.abs(Number(pion(dehors.id).dataset.px) / unite - cases[i].x) < 1e-6) { guet.disconnect(); passe(); } };
+      const guet = new MutationObserver(voir);
+      guet.observe(ecran, { subtree: true, childList: true, attributeFilter: ['data-px'] });
+      voir();
+    });
     await auPoint(1);
     mettreALEchelle();
     const place = auChamp(dehors.id);

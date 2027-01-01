@@ -11,12 +11,14 @@ au cap d'identité. Proportions d'adaptation : les positions en parts de
   bride et ses rênes (Livre d'Ubersreik, illustration de la p. 15).
 - `paire-de-trait` : deux chevaux de trait côte à côte, un bai et un gris, sous leurs colliers, leurs traits tendus jusqu'au palonnier.
 - `boeuf` : un bœuf de labour, le poitrail bas sous son fanon, les hanches saillantes, le mufle large et nu, les cornes en croissant, l'onglon fendu.
+- `vache` (#6519) : le bœuf plus fin, sa robe pie, le pis et ses trayons.
 - `cochon` : un porc brun au ventre bas, les oreilles tombées sur les yeux.
 - `cochon-qui-fouille`, `porc-noir` : le même porc le groin dans la boue, et un verrat noir.
 - `truie-et-porcelets`, `porcelets` : une truie couchée sur le flanc que tettent ses petits, et trois porcelets qui fouillent.
 - `oies-au-pre` : trois oies, l'une au guet, les autres le bec dans l'herbe ;
 - `mouton`, `moutons-au-pre` : une brebis à la toison bouclée ; et trois bêtes de laines différentes, deux qui broutent.
 - `poule`, `oie` : une poule rousse à crête rouge qui picore des yeux la rue, et une oie blanche au manteau gris, le cou haut.
+- `cage-a-poules` : deux poules, une rousse et une noire, dans une caisse d'osier à fond de planches, sur leur paille.
 - `ours` : un ours brun à quatre pattes, le garrot bossu, son poil en mèches, une muselière de cuir, un collier de fer au cou et sa chaîne."""
 
 import math
@@ -31,6 +33,7 @@ MATERIAUX = {
     "cheval-de-selle": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin"), "cuir": ("cuir", "cuir-use"),
                         "tapis": ("vet1", "toile-ecarlate")},
     "boeuf": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin"), "cornes": ("vet1", "os")},
+    "vache": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin"), "cornes": ("vet1", "os")},
     "cochon": {"robe": ("corps", "couenne"), "truffe": ("accent", "ombre")},
     **{id_: {"robe": ("corps", "couenne"), "truffe": ("accent", "ombre")} for id_ in ("cochon-qui-fouille", "porc-noir", "truie-et-porcelets", "porcelets")},
     "paire-de-trait": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin"), "cuir": ("cuir", "cuir-use"), "bois": ("bois", "bois-chene")},
@@ -38,6 +41,7 @@ MATERIAUX = {
     "oies-au-pre": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "terre-cuite"), "truffe": ("accent", "ombre")},
     "moutons-au-pre": {"toison": ("corps", "toison"), "robe": ("vet2", "toison"), "truffe": ("accent", "ombre")},
     "poule": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "corne"), "crete": ("vet2", "toile-ecarlate"), "truffe": ("accent", "ombre")},
+    "cage-a-poules": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "corne"), "crete": ("vet2", "toile-ecarlate"), "truffe": ("accent", "ombre"), "osier": ("vet1", "osier"), "bois": ("bois", "bois-chene"), "paille": ("vegetal", "paille")},
     "oie": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "terre-cuite"), "truffe": ("accent", "ombre")},
     "ours": {"poil": ("corps", "pelage-blanc"), "museau": ("vet1", "peau-morte"), "truffe": ("accent", "ombre"),
              "collier": ("vet2", "fer-noirci"), "cuir": ("cuir", "cuir-use"), "griffe": ("accent", "corne")},
@@ -84,6 +88,12 @@ ROBES = {
         ((-0.5, 0, -0.2), (0.12, 0.5, 0.2), "#cdbfa6", 0.2), ((-0.75, 0, 0.62), (0.06, 0.16, 0.12), "#d8ccb6", 0.25),
         ((-0.39, 0.5, -0.8), (0.12, 0.6, 0.3), "#38241a", 0.4), ((0.55, 0.5, -0.8), (0.14, 0.6, 0.3), "#38241a", 0.4),
         ((-0.92, 0, 0.2), (0.075, 1, 0.13), "#c9b698", 0.35), ((-0.965, 0, 0.13), (0.04, 1, 0.075), "#3c2e2b", 0.3))}},
+    "vache": {"robe": {"maillon": 0.02, "fond": "#e2d8bf", "grain": 0.18, "taches": (
+        ((-0.42, 0.6, 0.12), (0.13, 0.8, 0.46), "#33291f", 0.12), ((-0.26, 0.4, 0.5), (0.17, 0.8, 0.24), "#33291f", 0.12),
+        ((0.13, 0.9, -0.02), (0.14, 0.7, 0.26), "#33291f", 0.12), ((0.2, 0.2, 0.62), (0.1, 0.6, 0.2), "#33291f", 0.12),
+        ((0.57, 0.6, 0.3), (0.19, 1.0, 0.44), "#33291f", 0.12), ((-0.72, 0.5, 0.58), (0.11, 0.8, 0.22), "#33291f", 0.14),
+        ((0.05, 0, -0.34), (0.55, 0.8, 0.2), "#c9bb98", 0.5), ((0.34, 0, -0.36), (0.14, 0.6, 0.18), "#d8a898", 0.3),
+        ((-0.965, 0, 0.13), (0.05, 1, 0.09), "#d8a898", 0.3))}},
     "cochon": {"robe": {"maillon": 0.028, "fond": "#cdbcb0", "grain": 0.3, "taches": (
         ((0.42, 0.2, 0.6), (0.3, 0.9, 0.5), "#3a2a26", 0.18), ((-0.2, 0.95, 0.1), (0.11, 0.5, 0.22), "#3a2a26", 0.18), ((-0.42, 0, 0.62), (0.13, 0.7, 0.3), "#3a2a26", 0.18),
         ((0.05, 0, -0.3), (0.7, 1.0, 0.25), "#94796a", 0.5), ((-0.84, 0, -0.03), (0.08, 0.6, 0.14), "#a98478", 0.4),
@@ -109,6 +119,7 @@ NOIR = {"maillon": 0.028, "fond": "#2b2523", "grain": 0.4, "taches": (
     ((0.1, 0.55, -0.95), (0.8, 0.8, 0.45), "#4e3b2e", 0.4))}
 PORCELET = {**PORC, "maillon": 0.045, "fond": "#dccbc0", "taches": PORC["taches"][1:3]}
 TACHETE = {**PORCELET, "taches": (((0.3, 0.3, 0.4), (0.22, 0.9, 0.5), "#3a2a26", 0.25), *PORCELET["taches"])}
+POULE_NOIRE = {**ROBES["poule"], "plume": {**ROBES["poule"]["plume"], "fond": "#241f1d"}}
 # Par décor qui n'est pas une bête seule : ses bêtes [(forme, robe, lieu (x, front) en m, cap en degrés, taille, couchée sur le flanc)].
 TROUPEAUX = {
     "cochon-qui-fouille": (("COCHON_QUI_FOUILLE", {"robe": PORC}, (0, 0), 0, 1.12, False),),
@@ -119,11 +130,14 @@ TROUPEAUX = {
                   ("COCHON_QUI_FOUILLE", {"robe": PORCELET}, (0.28, 0.3), 250, 0.38, False)),
     "moutons-au-pre": (("MOUTON_QUI_BROUTE", NOIRAUDE, (-0.55, 0.25), 20, 1, False), ("MOUTON", BREBIS, (0.5, -0.35), 200, 1.06, False), ("MOUTON_QUI_BROUTE", BISE, (0.55, 0.5), 105, 0.92, False)),
     "oies-au-pre": (("OIE_QUI_PICORE", ROBES["oie"], (-0.35, 0.3), 25, 1, False), ("OIE", ROBES["oie"], (0.42, -0.3), 205, 1.05, False), ("OIE_QUI_PICORE", ROBES["oie"], (0.3, 0.55), 130, 0.92, False)),
+    "cage-a-poules": (("POULE", ROBES["poule"], (-0.2, 0.05), 38, 1, False), ("POULE", POULE_NOIRE, (0.2, -0.06), 215, 0.94, False)),
     "paire-de-trait": (("CHEVAL_DE_TRAIT", ROBES["cheval"], (-0.52, 0), 90, 1.08, False), ("CHEVAL_DE_TRAIT", ROBES["cheval-de-selle"], (0.52, 0.04), 90, 1.1, False)),
 }
-BUDGET_TRIANGLES = {"moutons-au-pre": 150000, "oies-au-pre": 60000, **{id_: 20000 for id_ in ROBES}, "ours": 60000, "cochon-qui-fouille": 20000, "porc-noir": 20000, "truie-et-porcelets": 60000, "porcelets": 36000, "paire-de-trait": 110000, "cheval": 50000, "cheval-de-selle": 60000, "boeuf": 30000, "mouton": 50000}
+BUDGET_TRIANGLES = {"cage-a-poules": 60000, "moutons-au-pre": 150000, "oies-au-pre": 60000, **{id_: 20000 for id_ in ROBES}, "ours": 60000, "cochon-qui-fouille": 20000, "porc-noir": 20000, "truie-et-porcelets": 60000, "porcelets": 36000, "paire-de-trait": 110000, "cheval": 50000, "cheval-de-selle": 60000, "boeuf": 30000, "vache": 30000, "mouton": 50000}
 ANGLE_LISSE = {"poil": 75, "plume": 75, "corne": 60, "crete": 60, "truffe": 60, "peau": 75, "robe": 75, "crins": 70, "cornes": 75, "toison": 75, "museau": 75, "cuir": 60, "bois": 60, "tapis": 60,
-               "collier": 40, "griffe": 60}
+               "collier": 40, "griffe": 60, "osier": 50, "paille": 35}
+# La caisse d'osier (m) : `demi`, ses demi-côtés et sa hauteur ; `pas` des montants et `gros` de leur brin ; `rangs`, les hauteurs où deux brins les lient.
+CAISSE_D_OSIER = {"cage-a-poules": {"demi": (0.5, 0.31), "haut": 0.56, "pas": 0.062, "gros": 0.0065, "rangs": (0.09, 0.3, 0.52), "paille": 90}}
 RETRAIT = 0.0005
 
 # Bête (`geometrie.bete`) : `demi`, les demi-côtés de sa boîte (long, travers, haut) ; par matériau, ses `pieces`, des
@@ -393,6 +407,13 @@ BOEUF = {
                  ((-0.755, 0.8, 0.84), 0.016, 0.016)), (-0.8, 0.8, 0.95)),
     }},
 }
+# La vache : le bœuf, plus petite, son pis entre les cuisses.
+VACHE = {**BOEUF, "demi": (1.08, 0.345, 0.745), "robe": {"paires": (*BOEUF["robe"]["paires"], "trayon", "trayon-avant"), "pieces": {
+    **BOEUF["robe"]["pieces"],
+    "pis": ((((0.2, 0, -0.2), 0.06, 0.05), ((0.3, 0, -0.27), 0.115, 0.11), ((0.4, 0, -0.26), 0.125, 0.125), ((0.47, 0, -0.18), 0.07, 0.08)), None),
+    **{nom: ((((x, 0.17, -0.36), 0.022, 0.022), ((x, 0.18, -0.46), 0.018, 0.018), ((x, 0.18, -0.5), 0.012, 0.012)), None)
+       for nom, x in (("trayon-avant", 0.31), ("trayon", 0.41))},
+}}}
 def pattes(avant, arriere, y, gros, haut, truffe="onglon"):
     """Les membres du bœuf portés à une autre bête : l'épaule en `avant` et la fesse en `arriere` (parts de `demi`), l'écart `y` à l'axe, l'os `gros` fois celui du bœuf, le genou et le
     jarret relevés ou baissés par `haut` ; puis ses onglons fendus et ses ergots."""

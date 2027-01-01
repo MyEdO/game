@@ -52,7 +52,7 @@ const leve = (marque: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'he
 const tient = (marque?: string) => ({ kind: 'etablissements', sortes: [TOUR], min: 1, duHeros: true, ...(marque ? { marque: { id: marque } } : {}) });
 const possession = (id: string, champs: object) => ({ id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 0, brass: 80 }, availability: 'commune', source, ...champs });
 const activite = (id: string, ouvrage: object, champs: object = {}) => ({
-  id, type: 'activities', label: id, contexts: ['interlude'], source, tests: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }], ouvrage: { cote: 'fixe', ...ouvrage }, ...champs,
+  id, type: 'activities', label: id, contexts: ['interlude'], source, test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, ouvrage: { cote: 'fixe', ...ouvrage }, ...champs,
 });
 const CAT = catalogueAvec({
   'qualities.json': [
@@ -64,8 +64,8 @@ const CAT = catalogueAvec({
   'lieux-services.json': [sorteDeBien(TOUR, ['basse', 'haute', 'gardee']), sorteDeBien(CARRIERE_DE_PIERRE, ['carriers'])],
   'activities.json': [
     {
-      id: RECOMPENSE, type: 'activities', label: RECOMPENSE, contexts: ['interlude'], source, tests: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }],
-      issues: [{ on: 'reussite', ops: [{ op: 'money', montant: { brass: 1 } }], consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 7 } }] } } }],
+      id: RECOMPENSE, type: 'activities', label: RECOMPENSE, contexts: ['interlude'], source, temps: { activites: 1 },
+      flow: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 8 } }] } }, echec: { kind: 'sequence', etapes: [] } },
     },
     activite(FACONNER, {
       dr: 4, materiaux: { brass: 10 }, outillage: true, donne: { objet: { id: STATUETTE }, unites: 2 },
@@ -75,7 +75,7 @@ const CAT = catalogueAvec({
           { id: 'polie', quality: { id: POLIE }, dr: 3 }, { id: 'esquisse', label: 'Esquisse', moitie: true }, { id: 'hative', label: 'Hâtive', dr: -9 },
         ] },
       ],
-    }, { tests: [{ skill: { id: 'metier', spec: 'forgeron' }, difficulty: 'accessible' }] }),
+    }, { test: { skill: { id: 'metier', spec: 'forgeron' }, difficulty: 'accessible' } }),
     activite(BATIR, {
       dr: 6, surPlace: true, acheve: { kind: 'effet', effet: { type: 'batir', sorte: { id: TOUR } } },
       options: [{ id: 'taille', label: 'Taille', valeurs: [
@@ -332,8 +332,8 @@ describe('un travail mené sur place, à plusieurs (LSS 42 l.13-44)', () => {
   });
 });
 
-describe('la conséquence d’une bande d’Activité', () => {
-  it.each([['réussie', 2, 8], ['ratée', -2, 0]])('%s, elle se joue une fois, après ses ops', (_issue, dr, gain) => {
+describe('l’issue d’une Activité', () => {
+  it.each([['réussie', 2, 8], ['ratée', -2, 0]])('%s, elle se joue une fois', (_issue, dr, gain) => {
     const banc = monter([heros(A, su('resistance', undefined, 'endurance'))]);
     const avant = brass(banc);
     seance(banc, RECOMPENSE, dr);

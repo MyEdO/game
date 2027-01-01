@@ -31,7 +31,6 @@ import { testValue } from '../engine/skills';
 import { COND, stacks, tenuSansDefense } from '../engine/conditions';
 import { semble } from '../engine/trauma';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { deployerLesOptions } from '../engine/optionsDuChoix';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -56,7 +55,7 @@ const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId:
 /** Mène `id` en ligne droite jusqu'à la colonne `x`, chaque dé à `de`. */
 
 describe('percer un voile au prix d’un Test', () => {
-  it.each([['invisible', 90, 10, true], ['invisible', 10, 90, false], ['leurre', 90, 10, true]] as const)('Lever le voile : qui se cache (%s), Force Mentale %i contre %i : aperçu %s (VDM 27 l.183)', (forme, sienne, autre, voit) => {
+  it.each([['invisible', 90, 10, true], ['invisible', 10, 90, false], ['leurre', 90, 10, true]] as const)('Lever le voile : qui se cache (%s), Force Mentale %i contre %i : aperçu %s (VDM 27 l.185)', (forme, sienne, autre, voit) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('cache', 'ennemis', 8, { characteristics: { 'force-mentale': autre } as never }), loin()]);
     applyOps(lu(b, 'cache'), [{ op: 'inapercu', forme } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: 'voile', source: { kind: 'sort', id: 'alerte' }, defaultDurationRounds: 5 });
     lancer(b, 'lever-le-voile');
@@ -68,7 +67,7 @@ describe('percer un voile au prix d’un Test', () => {
     expect(vu()).toBe(voit);
   });
 
-  it.each([[90, 10, 'plein'], [10, 90, 'noir']] as const)('Lever le voile : l’obscurité magique, Force Mentale %i contre %i : %s (VDM 27 l.183)', (sienne, autre, vu) => {
+  it.each([[90, 10, 'plein'], [10, 90, 'noir']] as const)('Lever le voile : l’obscurité magique, Force Mentale %i contre %i : %s (VDM 27 l.185)', (sienne, autre, vu) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('sorcier', 'ennemis', 14, { characteristics: { 'force-mentale': autre } as never }), loin()]);
     lancer(b, 'horreurs-noires', { auteur: 'sorcier', sur: [], centre: { x: 9, y: 5 } });
     lancer(b, 'lever-le-voile');
@@ -386,17 +385,16 @@ describe('prévoir, faire pousser, déceler', () => {
     expect([plante.reduce((n, i) => n + (i.qty ?? 1), 0), plante[0].etat?.id, plante[0].enchants?.some((e) => e.addQualities?.includes('magique'))]).toEqual([qty, etat, true]);
   });
 
-  it.each([['elementaire', 'elementaire-petite', false], ['demon', 'demons-mineurs-profil-generique', true], ['ame', 'fantome', false]])('Enchanter une plante « réceptacle » : le Rituel y lie « %s » (%s), que la Détection de démon dit : %s (HEPG 37 l.13 ; LDB 50 l.23)', (choix, esprit, dit) => {
+  it.each([['elementaire-mineur', false], ['demons-mineurs-profil-generique', true], ['fantome', false]])('Enchanter une plante « réceptacle » : le Rituel la vise ; habitée par « %s », la Détection de démon la dit : %s (HEPG 37 l.13 ; LDB 50 l.23)', (esprit, dit) => {
     const b = auChamp(mage({ items: [objet('ration'), objet('dague')] }));
-    const lier = () => lancer(b, 'lier-un-esprit-a-une-pierre-de-pouvoir', { choix: `${choix}/ration` });
     const plante = () => lu(b, 'mage').items!.find((i) => i.trappingId === 'ration')!.etat;
-    const { effects } = entreeDe('spells', 'lier-un-esprit-a-une-pierre-de-pouvoir', b.getState().catalogue)!;
-    const offerts = () => (effects?.kind === 'choix' ? deployerLesOptions(effects.options, lu(b, 'mage'), b.getState().catalogue).map((o) => o.id) : []);
-    expect(offerts()).toEqual(['aucun']);
+    const rituel = entreeDe('spells', 'lier-un-esprit-a-une-pierre-de-pouvoir', b.getState().catalogue)!;
+    const offerts = () => objetsQueViseLeSort(b.getState(), lu(b, 'mage'), lu(b, 'mage'), rituel, undefined).map((o) => o.uid);
+    expect(offerts()).toEqual([]);
     lancer(b, 'enchanter-une-plante', { choix: 'receptacle/ration' });
     expect(plante()).toEqual({ id: 'receptacle' });
-    expect(offerts()).toEqual(['elementaire/ration', 'demon/ration', 'ame/ration', 'aucun']);
-    lier();
+    expect(offerts()).toEqual([lu(b, 'mage').items!.find((i) => i.trappingId === 'ration')!.uid]);
+    applyOps(lu(b, 'mage'), [{ op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: esprit } }], { catalogue: b.getState().catalogue, auteurId: null, idNeuf: b.getState().forgerUnId, label: 'Lier un esprit', objet: offerts()[0] });
     expect(plante()).toEqual({ id: 'habite', esprit });
     lancer(b, 'detection-de-demon');
     expect(reveles(b).slice(-1)).toEqual([{ quoi: 'presences', noms: dit ? ['Vivres, 1 jour'] : [], metres: 40 }]);

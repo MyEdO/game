@@ -3,10 +3,8 @@
  * de la scène porte (`facadeEdges`), et l'apparence de structure (`structureAppearance.json`) de chaque arête de mur
  * qui s'en déduit (`apparenceDArete`), que lisent le rendu web et les arêtes de l'immersion.
  */
-import type { FacadeFeature, Scene, WallSeg } from '../scene';
+import type { FacadeFeature, FacadeSection, Scene, WallSeg } from '../scene';
 import { memoByRef } from '../sceneMemo';
-import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { facade as aubergeRelaisImperiale } from './defs/auberge-relais-imperiale';
 import { facade as forge } from './defs/forge';
 import { facade as chapelle } from './defs/chapelle';
@@ -28,8 +26,9 @@ export interface FacadeFeatureViz {
 export interface FacadeAppearanceDef {
   id: string;
   wallAppearance: string;
-  wallFeatures: Partial<Record<FacadeFeature['kind'], string>>;
-  features: Partial<Record<FacadeFeature['kind'], FacadeFeatureViz>>;
+  /** L'apparence de structure des pignons de comble que bordent ses arêtes (`closureAppearance`), quelle que soit celle
+   *  de leurs murs ; absente, un pignon prend celle de son mur. */
+  pignon?: string;
 }
 
 const DEFINITIONS: readonly FacadeAppearanceDef[] = [aubergeRelaisImperiale, forge, chapelle];
@@ -41,59 +40,23 @@ const BY_ID: ReadonlyMap<string, FacadeAppearanceDef> = new Map(
  *  propre à ce catalogue (id technique de préset), affiché tel quel. */
 export const FACADE_APPEARANCE_IDS: readonly string[] = DEFINITIONS.map((definition) => definition.id);
 
-/**
- * Kinds de feature rendus en DÉCOR ANCRÉ au bâtiment (recette volumique ou
- * billboard), et JAMAIS dans le plan du mur — leur `appearance` authorable
- * (`data/schemas/defs-scenes/scene.ts`) nomme alors un DÉCOR, pas une apparence de mur. Le verrou est
- * par CONSTRUCTION : sans lui, une apparence posée par l'auteur ferait sortir la même feature
- * DEUX fois — sa géométrie de décor et un panneau plaqué sur la façade (#1624).
- */
-export const KINDS_DE_DECOR: ReadonlySet<FacadeFeature['kind']> = new Set(['sign', 'belfry', 'faitage']);
-
-/** Les apparences que l'`appearance` d'une ouverture de sorte `kind` nomme, chacune son id et son libellé : un décor
- *  du catalogue (`props`) pour un kind rendu en décor (`KINDS_DE_DECOR`), une apparence de structure
- *  (`structureAppearances`) sinon. */
-export const apparencesDeLOuverture = (
-  kind: FacadeFeature['kind'], cat: Catalogue = catalogueDuProcessus(),
-): readonly { id: string; label: string }[] =>
-  KINDS_DE_DECOR.has(kind) ? collectionDuCatalogue('props', cat) : cat['structureAppearance.json'] ?? [];
-
 export function facadeAppearance(id?: string): FacadeAppearanceDef | undefined {
   return id ? BY_ID.get(id) : undefined;
 }
 
-/** Les vignettes que toute façade pose à une sorte de feature, sauf celle que son apparence déclare : l'épi au faîte. */
-const VIGNETTES_COMMUNES: Partial<Record<FacadeFeature['kind'], FacadeFeatureViz>> = {
+/** La vignette de chaque sorte d'ornement, sur toute façade : son décor par défaut, sa surface, sa hauteur. */
+export const VIGNETTES_D_ORNEMENT: Readonly<Record<FacadeFeature['kind'], FacadeFeatureViz>> = {
+  sign: { prop: 'enseigne', liftM: 2.2 },
+  belfry: { prop: 'clocheton', base: 'toit', liftM: -0.15 },
   faitage: { prop: 'epi-de-faite', base: 'faite', liftM: 0 },
 };
-
-/** La vignette d'une feature de sorte `kind` sur la façade d'apparence `facadeId` : celle que l'apparence déclare,
- *  sinon la vignette commune de la sorte (`VIGNETTES_COMMUNES`). */
-export function facadeFeatureViz(
-  facadeId: string,
-  kind: FacadeFeature['kind'],
-): FacadeFeatureViz | undefined {
-  return facadeAppearance(facadeId)?.features[kind] ?? VIGNETTES_COMMUNES[kind];
-}
-
-export function facadeWallFeatureAppearance(
-  facadeId: string,
-  kind: FacadeFeature['kind'],
-): string | undefined {
-  return facadeAppearance(facadeId)?.wallFeatures[kind];
-}
 
 /** Clé d'ARÊTE (`x,y,side,z`) — SOURCE UNIQUE de l'indexation des murs et des façades authorées. */
 export const edgeKey = (edge: Pick<WallSeg, 'x' | 'y' | 'side'> & { z?: number }): string =>
   `${edge.x},${edge.y},${edge.side},${edge.z ?? 0}`;
 
-export interface FacadeEdge {
-  bodyId: string;
-  sectionId: string;
-  appearance: string;
-  roomZoneIds?: string[];
-  features: FacadeFeature[];
-}
+/** Le pan de façade qui porte une arête : son apparence, les pièces qu'il révèle. */
+export type FacadeEdge = Pick<FacadeSection, 'appearance' | 'roomZoneIds'>;
 
 /** Panneaux de FAÇADE authorés, indexés par arête. Mémoïsé PAR SCÈNE : `wallGeometry`, les joints de
  *  nappes et les fermetures de comble le lisent tous, une seule dérivation. */
@@ -103,15 +66,7 @@ export const facadeEdges = memoByRef((scene: Pick<Scene, 'architecture'>): Reado
     for (const section of body.facades)
       for (const edge of section.edges) {
         const key = edgeKey({ ...edge, z: edge.z ?? section.z });
-        if (indexed.has(key)) continue;
-        indexed.set(key, {
-          bodyId: body.id,
-          sectionId: section.id,
-          appearance: section.appearance,
-          ...(section.roomZoneIds ? { roomZoneIds: [...section.roomZoneIds] } : {}),
-          features: (section.features ?? []).filter((feature) =>
-            edgeKey({ ...feature.edge, z: feature.edge.z ?? section.z }) === key),
-        });
+        if (!indexed.has(key)) indexed.set(key, section);
       }
   return indexed;
 });

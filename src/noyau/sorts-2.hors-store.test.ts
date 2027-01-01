@@ -397,7 +397,7 @@ describe('Shyish, le Domaine de la Mort', () => {
     c.banc.getState().jouerLeGesteOffert('l', 'spells/ame-emprisonnee', 'c');
     draineCascade(c.banc.getState, 20, undefined, (e) => (e.options?.some((o) => o.key === ou) ? ou : undefined));
   };
-  it('Âme emprisonnée : le réceptacle ouvert loin du corps tue la cible, dont l’âme revient en fantôme (VDM 57 l.31)', () => {
+  it('Âme emprisonnée : le réceptacle ouvert loin du corps tue la cible, dont l’âme revient en fantôme (VDM 57 l.29)', () => {
     const c = lancer(auCombat(E('c', 3), E('d', 20)), 'ame-emprisonnee', { cible: 'c' });
     ouvrirLeReceptacle(c, 'loin');
     expect([c.qui('c').dead, invoque(c)?.creatureId]).toEqual([true, 'fantome']);
@@ -445,7 +445,7 @@ describe('Shyish, le Domaine de la Mort', () => {
 
   it('Étreinte d’Iyrtu : l’Empoignade au plancher de +0 DR, elle seule (VDM 57 l.125)', () => {
     const { qui } = lancer(auCombat(), 'etreinte-d-iyrtu');
-    const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne);
+    const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne ? 'empoignade' : undefined);
     expect([issues(true).length, issues(false).length]).toEqual([1, 0]);
   });
 });

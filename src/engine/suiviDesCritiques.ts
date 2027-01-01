@@ -40,6 +40,7 @@ export function solderLesCritiques(c: Combatant, cat: Catalogue): Applique {
   const restants = c.critiquesEnCours.filter(({ id, enResolution }) => {
     if (enResolution || porteUnPionDuCritique(c, id)
       || c.activeEffects?.some((e) => e.critiqueId === id)
+      || c.amputationsDues?.some((a) => a.critiqueId === id)
       || c.traumas?.some((t) => t.critiqueId === id && !t.onHealGrant)) return true;
     const marque = c.traumas?.find((t) => t.critiqueId === id && t.onHealGrant);
     if (marque?.onHealGrant) {

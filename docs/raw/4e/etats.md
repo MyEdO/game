@@ -703,14 +703,14 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 > 6-9 : « Confusion : en proie à des visions étranges et déformées, vous gagnez un État Sonné pendant l'heure qui suit. » — `EDO 81 l.33`
 
 **LDB 46 (Règles magiques) — Imparfaites (contrecoups mineurs d100)** :
-- **16-20 Cérumen** : **État Assourdi** qui ne peut être retiré que lorsque quelqu'un nettoie les oreilles via un Test de Guérison réussi. Retrait conditionnel (compétence tierce, non par Test propre). `LDB 46 l.38`
-- **26-30 Rupture** : gain de **1d10 États Hémorragique** instantanément (cumul massif inhabituel). `LDB 46 l.41`
-- **36-40 Secousse spirituelle** : gain de l'**État À Terre**. `LDB 46 l.42`
-- **46-50 Tenue indisciplinée** : État **Enchevêtré** (= Empêtré) avec une **Force de 1d10 × 5** pour résister. La valeur de Force est aléatoire et variable à chaque occurrence (non standard : LDB 16 ne fixe pas la Force de la source pour un sort). `LDB 46 l.45-46`
-- **56-60 Drain de l'âme** : **État Exténué** qui dure **1d10 heures** (durée en heures, pas en Rounds). `LDB 46 l.47`
-- **61-65 Distraction** : si Engagé en combat, gain de l'**État Surpris** ; sinon simple déconcentration sans État. (L'État Surpris peut donc être infligé en cours de combat, pas seulement à l'initiative.) `LDB 46 l.48`
-- **66-70 Visions impies** : **État Aveuglé** ; Test de **Calme Intermédiaire (+0)** ou gain d'un deuxième État Aveuglé. `LDB 46 l.49-50`
-- **76-80 L'horreur !** : Test de **Calme Difficile (-20)** ou gain de **1 État Brisé**. `LDB 46 l.51`
+- **16-20 Cérumen** : **État Assourdi** qui ne peut être retiré que lorsque quelqu'un nettoie les oreilles via un Test de Guérison réussi. Retrait conditionnel (compétence tierce, non par Test propre). `LDB 46 l.41`
+- **31-35 Rupture** : gain de **1d10 États Hémorragique** instantanément (cumul massif inhabituel). `LDB 46 l.44`
+- **36-40 Secousse spirituelle** : gain de l'**État À Terre**. `LDB 46 l.45`
+- **46-50 Tenue indisciplinée** : État **Enchevêtré** (= Empêtré) avec une **Force de 1d10 × 5** pour résister. La valeur de Force est aléatoire et variable à chaque occurrence (non standard : LDB 16 ne fixe pas la Force de la source pour un sort). `LDB 46 l.47`
+- **56-60 Drain de l'âme** : **État Exténué** qui dure **1d10 heures** (durée en heures, pas en Rounds). `LDB 46 l.49`
+- **61-65 Distraction** : si Engagé en combat, gain de l'**État Surpris** ; sinon simple déconcentration sans État. (L'État Surpris peut donc être infligé en cours de combat, pas seulement à l'initiative.) `LDB 46 l.50`
+- **66-70 Visions impies** : **État Aveuglé** ; Test de **Calme Intermédiaire (+0)** ou gain d'un deuxième État Aveuglé. `LDB 46 l.51`
+- **76-80 L'horreur !** : Test de **Calme Difficile (-20)** ou gain de **1 État Brisé**. `LDB 46 l.53`
 
 > 16-20 — « Cérumen : vos oreilles se bouchent instantanément à cause d'une cire épaisse. Gagnez 1 État Assourdi, qui ne peut être retiré jusqu'à ce que quelqu'un les nettoie pour vous (en utilisant avec succès la Compétence Guérison). » — `LDB 46 l.41`
 
@@ -718,13 +718,13 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 
 **LDB 46 (Règles magiques) — Contrecoups Majeurs (d100 séparé)** :
 - **06-10 Regard maudit** : **État Aveuglé** ne peut être retiré **d'aucune façon** pendant 1d10 heures. `LDB 46 l.65`
-- **11-15 Choc aethyrique** : 1d10 Blessures ignorant BE et PA ; Test de **Résistance Accessible (+20)** ou gain de **1 État Sonné**. `LDB 46 l.64`
-- **21-25 Rébellion intestinale** : **État Exténué** qui ne peut être retiré **tant que le personnage ne peut pas changer de vêtements et se nettoyer** (retrait conditionnel narratif — aucun Test possible). `LDB 46 l.66`
-- **26-30 Feu de l'âme** : gain de l'**État Enflammé** (= En flammes, terme du LDB 46 pour En flammes). `LDB 46 l.67`
-- **41-45 Poupée de chiffon** : projeté à 1d10 m, 1d10 Blessures ignorant PA, **État À Terre**. `LDB 46 l.71`
+- **11-15 Choc aethyrique** : 1d10 Blessures ignorant BE et PA ; Test de **Résistance Accessible (+20)** ou gain de **1 État Sonné**. `LDB 46 l.66`
+- **21-25 Rébellion intestinale** : **État Exténué** qui ne peut être retiré **tant que le personnage ne peut pas changer de vêtements et se nettoyer** (retrait conditionnel narratif — aucun Test possible). `LDB 46 l.68`
+- **26-30 Feu de l'âme** : gain de l'**État Enflammé** (= En flammes, terme du LDB 46 pour En flammes). `LDB 46 l.69`
+- **41-45 Poupée de chiffon** : projeté à 1d10 m, 1d10 Blessures ignorant PA, **État À Terre**. `LDB 46 l.72`
 - **66-70 Régurgitation** : **État Sonné** qui dure **1d10 Rounds** (durée fixe, pas de Test de Résistance pour retrait anticipé). `LDB 46 l.77`
 - **71-75 Secousse du Chaos** : toutes créatures dans un rayon de 1d100 m : Test d'**Athlétisme Accessible (+20)** ou **État À Terre** (effet de zone). `LDB 46 l.78`
-- **81-85 Terrible affaiblissement** : 1 Point de Corruption + **État À Terre** + **État Exténué** simultanément. `LDB 46 l.81`
+- **81-85 Terrible affaiblissement** : 1 Point de Corruption + **État À Terre** + **État Exténué** simultanément. `LDB 46 l.80`
 - **96-00 Contre-réaction aethyrique** : toutes créatures dans un rayon (Bonus FM) mètres : 1d10 Blessures ignorant BE et PA + **État À Terre** (zone entière). `LDB 46 l.83`
 
 > 06-10 — « Regard maudit : vos yeux prennent une couleur anormale associée à votre Domaine pendant 1d10 heures. Tant que vos yeux gardent cette couleur, vous possédez 1 État Aveuglé qui ne peut être retiré d'aucune façon. » — `LDB 46 l.65`
@@ -748,21 +748,21 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 
 **Sources RAW** :
 - `EDO 81 l.29-34` — délire : durées en heures pour Inconscient, Exténué, Sonné
-- `LDB 46 l.38` — Imparfaites Cérumen : Assourdi non retirable sans Guérison tierce
-- `LDB 46 l.41-42` — Imparfaites Rupture (1d10 Hémorragique) + Secousse spirituelle (À Terre)
-- `LDB 46 l.45-46` — Imparfaites Tenue indisciplinée : Enchevêtré/Empêtré Force 1d10×5
-- `LDB 46 l.47` — Imparfaites Drain de l'âme : Exténué 1d10 heures
-- `LDB 46 l.48` — Imparfaites Distraction : Surpris si Engagé
-- `LDB 46 l.49-50` — Imparfaites Visions impies : Aveuglé + Test Calme
-- `LDB 46 l.51` — Imparfaites L'horreur ! : Test Calme (-20) sinon Brisé
+- `LDB 46 l.41` — Imparfaites Cérumen : Assourdi non retirable sans Guérison tierce
+- `LDB 46 l.44-45` — Imparfaites Rupture (1d10 Hémorragique) + Secousse spirituelle (À Terre)
+- `LDB 46 l.47` — Imparfaites Tenue indisciplinée : Enchevêtré/Empêtré Force 1d10×5
+- `LDB 46 l.49` — Imparfaites Drain de l'âme : Exténué 1d10 heures
+- `LDB 46 l.50` — Imparfaites Distraction : Surpris si Engagé
+- `LDB 46 l.51` — Imparfaites Visions impies : Aveuglé + Test Calme
+- `LDB 46 l.53` — Imparfaites L'horreur ! : Test Calme (-20) sinon Brisé
 - `LDB 46 l.65` — Contrecoup Majeur Regard maudit : Aveuglé inamovible 1d10h
-- `LDB 46 l.64` — Contrecoup Majeur Choc aethyrique : Sonné
-- `LDB 46 l.66` — Contrecoup Majeur Rébellion intestinale : Exténué non retirable sans changement de vêtements
-- `LDB 46 l.67` — Contrecoup Majeur Feu de l'âme : En flammes
-- `LDB 46 l.71` — Contrecoup Majeur Poupée de chiffon : À Terre
+- `LDB 46 l.66` — Contrecoup Majeur Choc aethyrique : Sonné
+- `LDB 46 l.68` — Contrecoup Majeur Rébellion intestinale : Exténué non retirable sans changement de vêtements
+- `LDB 46 l.69` — Contrecoup Majeur Feu de l'âme : En flammes
+- `LDB 46 l.72` — Contrecoup Majeur Poupée de chiffon : À Terre
 - `LDB 46 l.77` — Contrecoup Majeur Régurgitation : Sonné 1d10 Rounds fixe
 - `LDB 46 l.78` — Contrecoup Majeur Secousse du Chaos : À Terre zone
-- `LDB 46 l.81` — Contrecoup Majeur Terrible affaiblissement : À Terre + Exténué
+- `LDB 46 l.80` — Contrecoup Majeur Terrible affaiblissement : À Terre + Exténué
 - `LDB 46 l.83` — Contrecoup Majeur Contre-réaction : À Terre zone (rayon BFM)
 - `LDB 40 l.56, l.63, l.66, l.70` — Colère des dieux : États Sonné (tests Résistance variés)
 - `LDB 40 l.59` — Colère des dieux 16-20 : À Terre non retirable sans Test Prière
@@ -794,7 +794,7 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 
 > « Gagnez 1 État Hémorragique qui ne peut être retiré que par Chirurgie » (97–99 Hémorragie interne, Torse) — `LDB 18 l.152`
 
-> « Gagnez également 1'État Exténué qui va durer 1d10 jours » (76-80 Commotion cérébrale, Tête) — `LDB 18 l.74`
+> « Gagnez également l'État Exténué qui va durer 1d10 jours » (76-80 Commotion cérébrale, Tête) — `LDB 18 l.74`
 
 **Note** : la liste ci-dessus est illustrative (cas à retrait le plus inhabituels), pas exhaustive — les tableaux complets LDB 18 génèrent de nombreux États standards.
 
@@ -881,7 +881,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 - **Atout Assommante** (LDB 62 l.231-233) : sur touche à la Tête, Test opposé Force/Résistance — succès de l'attaquant → gain d'un État Sonné par la cible. Armes concernées : bâton de combat, marteau de guerre, marteau à bec-de-corbin, masse, matraque, bille de plomb (fronde).
 - **Sort Enchevêtrement** (LDB 47) : inflige État Empêtré à la cible. La variante Force Mentale au lieu de Force pour s'en dépêtrer est introduite dans un sort de ZI (Forêt d'épines, voir ci-dessous).
-- **Forêt d'épines** (ZI 52 l.914, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
+- **Forêt d'épines** (ZI 52 l.945, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
 - **Filets** (ZI 13 l.41/51, groupe d'armes à Entraves) : sur touche réussie, cible gagne 1 État Empêtré. Pour se libérer : Test de **Force Intermédiaire (+0)** avec un nombre de DR **égal à l'Indice du filet** (les DR ne sont pas cumulatifs) ; en cas d'échec, gagne 1 État Empêtré supplémentaire. Filets barbelés (ZI 13 l.53) : infligent automatiquement des Dégâts ignorant l'armure à chaque tentative d'évasion (réussie ou non).
 - **Chant de la Sirène** (ZI 41 l.25) : Test de **Force Mentale Complexe (-10)** ou la cible est séduite et compte comme ayant l'État Inconscient sans l'être mécaniquement (elle se rapproche de la source du chant). Si préparé (oreilles bouchées) : test devient Facile (+40). Si victime attaquée : nouveau Test immédiat.
 - **Trait Instable** (LDB 85) : les créatures Instables perdent des PB si elles ne parviennent pas à atteindre des points Avantage minimum — indirectement source d'États (via 0 PB → À Terre/Inconscient).
@@ -889,7 +889,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 **Sources RAW** :
 - `LDB 62 l.231-233` — Atout Assommante → État Sonné
-- `ZI 52 l.914` — Forêt d'épines : Empêtré FM + Hémorragique simultané
+- `ZI 52 l.945` — Forêt d'épines : Empêtré FM + Hémorragique simultané
 - `ZI 41 l.25` — Chant de la Sirène : pseudo-Inconscient narratif
 - `ZI 13 l.41/51/53` — Filets : Empêtré avec DR non cumulatifs (≠ LDB Test de Force opposé)
 - `ADE II 21 l.220, l.228, l.365` — objets magiques : sources d'État En flammes / Surpris / Aveuglé

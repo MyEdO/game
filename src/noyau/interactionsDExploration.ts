@@ -33,7 +33,8 @@ import { cloturer } from './effets/suites';
 import { refusDeLaBranche } from './effets/branches';
 import { runFlow, refusDOuvrirLeFlow } from './effets/effets';
 import { flowRestant } from './effets/declencheurs';
-import { openSkillTest, voiesDuTestDeFlux } from './effets/testDuFlux';
+import { openSkillTest } from './effets/testDuFlux';
+import { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, membresDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { lieuDeLaScene, lieuDuGroupe } from './worldMap';
@@ -179,9 +180,9 @@ function offresDuHeros(s: JeuDExploration, h: Combatant): OffreDeHeros[] {
   const cat = catalogueDu(s);
   const porteurs = [
     ...[...new Set(effectiveTalents(h, cat).map((x) => x.talentId))].map((id) => ({ cle: `talents:${id}`, porteur: { kind: 'talent' as const, id }, offres: entreeDe('talents', id, cat)?.offres })),
-    ...(magieDuLieu(s, h).phenomena ?? []).map(({ id }) => {
+    ...(magieDuLieu(s, h).phenomena ?? []).map(({ id, pose }) => {
       const p = findArcanePhenomenonById(id, cat);
-      return { cle: `phenomena:${id}`, porteur: { kind: 'phenomene' as const, id }, offres: p && ouvertParSaRegle(p, cat) ? p.offres : undefined };
+      return { cle: `phenomena:${id}`, porteur: { kind: 'phenomene' as const, id }, offres: p && (pose || ouvertParSaRegle(p, cat)) ? p.offres : undefined };
     }),
   ];
   return porteurs.flatMap(({ cle, porteur, offres }) => (offres ?? []).map((offre) => ({ id: `${cle}:${offre.id}`, h, offre: { ...offre, flow: avecLePorteurDeLOffre(offre.flow, porteur, cat) } })));
@@ -330,7 +331,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
     : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
   const refus: RaisonDuRefus | null = prise.debits
     ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
-    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
+    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), preneur?.activite === undefined ? { libelle: dataLabel(nom ?? libelle) } : { entite: { kind: 'activite', id: preneur.activite } }) : null;
   if (refus) return void refuserGeste(get, set, refus);
   const ouvreUneFenetre = !acteur && !offre.price && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
   if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {

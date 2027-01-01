@@ -27,7 +27,8 @@ import { createHero } from '../engine/character';
 import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types';
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
+import { isFlowNode, type FlowTest } from '../engine/flowCore';
+import { lierLesTirages, tiragesDuFlow } from '../engine/tiragesDeFlow';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
@@ -89,8 +90,11 @@ export interface Noeud {
   source?: EffectSource;
 }
 
-/** Ce que la composition d'une Activité reçoit du kit : l'objet à composer, l'établissement à rejoindre. */
-const COMPOSITION: ChoixDuFlow = { objet: { id: 'arme-simple', atouts: [], prix: 1 }, rejoint: { lieu: lieuDeTest('lieu-du-kit'), etablissement: etablissementDeTest('etablissement-du-kit') } };
+/** La voie que le kit donne au Test à composer d'une Activité. */
+export const VOIES_DU_KIT: NonNullable<ChoixDuFlow['voies']> = { voies: [{ test: { characteristic: 'intelligence' } }] };
+
+/** Ce que la composition d'une Activité reçoit du kit : l'objet à composer, l'établissement à rejoindre, la voie de son Test. */
+const COMPOSITION: ChoixDuFlow = { objet: { id: 'arme-simple', atouts: [], prix: 1 }, rejoint: { lieu: lieuDeTest('lieu-du-kit'), etablissement: etablissementDeTest('etablissement-du-kit') }, voies: VOIES_DU_KIT };
 
 /** L'entrée telle que son producteur la joue : le Flow d'une Activité passe par sa composition (`flowDeLActivite`). */
 function entreeJouee(fichier: string, entree: unknown): unknown {

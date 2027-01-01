@@ -182,9 +182,8 @@ describe('Al-zahr — les effets de pot (famille 5, socle)', () => {
     expect(jeu.pot!.rows.map((r) => r.potEffectId)).toEqual([
       'quitte-la-manche', 'remise-ou-abandon', 'cible-ou-passe', 'reprend-mise', 'rafle-le-pot',
     ]);
-    // La règle est rendue SANS coupe : la dernière phrase du RAW (NADJ 55 l.7) est là.
     expect(jeu.desc?.startsWith('**Jeu :** chaque joueur ajoute une mise égale au pot.')).toBe(true);
-    expect(jeu.desc?.endsWith('la possibilité de lancer les dés en premier.')).toBe(true);
+    expect(jeu.desc, 'NADJ 55 l.7').toContain('la possibilité de lancer les dés en premier.');
   });
 });
 

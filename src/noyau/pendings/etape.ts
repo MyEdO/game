@@ -1,5 +1,6 @@
 import type { Ciel } from '../../engine/ciel';
 import type { AttaqueDue } from './attaque';
+import type { ChocDeNavires } from '../../engine/collision';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
@@ -86,6 +87,7 @@ export interface CascadeStepMeta {
     | import('../embuscade').ActeDEmbuscade
     | readonly { naturel: number; effectif: number }[]
     | import('../chasse').ActeDeTraque
+    | import('../reparationEnRoute').OuvrageAFinir
     | import('../intrigueFlow').ActeEnJeu
     | import('../interlude/activite').ActiviteEnCours
     | ArriveeDuDecor
@@ -93,6 +95,7 @@ export interface CascadeStepMeta {
     | ActeReconnu
     | boolean
     | ChargeDeChoc
+    | ChocDeNavires
     | import('../recolte').Chasse
     | ChuteVolontaire
     | CibleARenommer
@@ -138,11 +141,14 @@ export interface CascadeStepMeta {
     | GameOp[]
     | GesteRetenu
     | import('../reparationEnRoute').GesteDeReparation
+    | import('../corruptionDesRegions').RegionEprouvee
     | IdentitesDuChoix
     | import('../combatManeuvers').IntimidationEngagee
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
+    | import('../../engine/brassage').Cuvee
+    | import('./dialogue').ObjetEnJeu
     | LigneDeDR[]
     | ManeuverDefenseFreeze
     | ToucheDuJet
@@ -179,6 +185,7 @@ export interface CascadeStepMeta {
     | [import('../../data/schemas/grammaire/reference').TrappingRef]
     | readonly (readonly string[])[]
     | import('./test').TestDeScene
+    | import('./test').TestRetenu
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
     | import('./testEtendu').TestDeChacun
@@ -193,6 +200,8 @@ export interface CascadeStepMeta {
   sortGaranti?: SortGaranti;
   /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
   sansAction?: true;
+  /** La région dont l'étape `corruptionDeRegion` tire la chance de se corrompre. VDM 85 l.29 */
+  regionEprouvee?: import('../corruptionDesRegions').RegionEprouvee;
   /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
   cleDuDe?: string;
   /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.410 */
@@ -203,9 +212,9 @@ export interface CascadeStepMeta {
   acquisDuRecalcul?: number;
   /** Le temps d'une maladie que tire l'étape `temps-de-maladie`. LDB 20 l.10-14 */
   tempsDe?: import('../../engine/disease').TempsDu['sur'];
-  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.56 */
+  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.58 */
   severite?: number;
-  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.89 */
+  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.87 */
   entree?: string;
   /** La Blessure critique ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
@@ -257,6 +266,8 @@ export interface CascadeStepMeta {
   vortex?: EtapeDeVortex;
   /** La zone du tourbillon où est le navire `hullId`. MDG 67 l.55-78 */
   zoneId?: string;
+  /** Le choc de deux navires où une barre manœuvre. MDG 66 l.37-40 */
+  choc?: ChocDeNavires;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.165 */
@@ -297,6 +308,8 @@ export interface CascadeStepMeta {
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
+  /** L'ouvrage que cette étape finit, ses heures passées. #4987 */
+  ouvrageAFinir?: import('../reparationEnRoute').OuvrageAFinir;
   /** La Structure que répare l'étape, par l'id de son arête ; `reussie` : son Test l'est. AA 77 l.39 */
   structureAReparer?: string;
   reussie?: true;
@@ -355,6 +368,11 @@ export interface CascadeStepMeta {
   jetDeDotation?: import('../../engine/adresseDeCreation').AdresseDeCreation;
   /** La dotation du héros engagé dont l'étape jette un dé (`partyFlow.ts`). LDB 06 l.236, l.258 */
   dotationDeLEngage?: [import('../../data/schemas/grammaire/reference').TrappingRef];
+  /** La somme de `dotationDeLEngage` se prend à un compagnon. EDOC 145 l.1296 */
+  dotationVolee?: true;
+  /** Le prétiré dont l'étape offre un secret, et ceux déjà pris. EDOC 145 l.510 */
+  secretDuPretire?: import('../designations').IdDePretire;
+  secretsPris?: string[];
   /** La levée dont l'étape tire le lieu où elle se cache (`tourDeCampagne/levees.ts`). MyEdO/game#7467 */
   leveeCachee?: [Extract<Cloture, { verbe: 'leverDesCompagnies' }>];
   /** Le plan de carrière que l'étape reprend à la chute de son dé, dont `opsDeCle` est la clé (`delegationDuPlan.ts`).
@@ -410,13 +428,19 @@ export interface CascadeStepMeta {
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
   /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
   testDeScene?: import('./test').TestDeScene;
+  /** Le Test réussi que l'étape, une garde, retient (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  retenu?: import('./test').TestRetenu;
+  /** Le Test de l'étape répond à celui d'un autre, ou se défend du danger (`FlowTest.subi`) : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
+  subi?: true;
+  /** Les gardes du Test se sont jetées : elles ne se rejettent pas ; `manquees`, plus personne n'y reste. VDM 75 l.211 */
+  gardes?: 'passees' | 'manquees';
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
   testDeChacun?: import('./testEtendu').TestDeChacun;
   /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 80 l.11-17 */
   porte?: import('./testEtendu').PorteAEnfoncer;
-  /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
+  /** Ce que porte le Test d'une Activité dont une séance avance un ouvrage (`ouvrirLeTestDeLOuvrage`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
   /** Le compte de l'exploitation du bien que l'étape chiffre (`deDeLExploitation`). Salzenmund 65 l.76 */
@@ -498,6 +522,9 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
+  /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 75 l.280-282 */
+  mondeObjet?: import('./dialogue').ObjetEnJeu;
+  mondeCuvee?: import('../../engine/brassage').Cuvee;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
@@ -754,7 +781,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Le Statut de qui jette le Test adverse, et la Compétence de ce Test (`JetDeTest`). DSLF 024 l.27 */
   vsStatus?: Status;
   competenceAdverse?: string;
-  /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.204 */
   autrePartie?: string;
   /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.351 */
   vsGroups?: readonly string[];
