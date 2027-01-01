@@ -4470,7 +4470,7 @@
       "note": "Lustria 67 l.152"
     },
     "shape": {
-      "id": "flechette"
+      "id": "sarbacane"
     },
     "rangement": {
       "id": "dos"
@@ -25688,6 +25688,9 @@
       "book": "vents-de-la-magie",
       "page": 174,
       "note": "VDM 80 l.16, l.18"
+    },
+    "shape": {
+      "id": "epieu"
     }
   },
   {
@@ -26320,6 +26323,9 @@
           "sum": "0d1625b597b74d14"
         }
       ]
+    },
+    "shape": {
+      "id": "lance_maleflamme"
     },
     "reach": null,
     "range": 8,
@@ -34410,7 +34416,7 @@
       "note": "ADE II 21 l.446"
     },
     "shape": {
-      "id": "baton"
+      "id": "baguette"
     },
     "enMainPrincipale": true,
     "passive": [
@@ -34476,7 +34482,7 @@
       "note": "ADE II 21 l.447"
     },
     "shape": {
-      "id": "baton"
+      "id": "baguette"
     },
     "enMainPrincipale": true,
     "passive": [
@@ -34542,7 +34548,7 @@
       "note": "ADE II 21 l.448"
     },
     "shape": {
-      "id": "baton"
+      "id": "baguette"
     },
     "enMainPrincipale": true,
     "passive": [
@@ -34606,7 +34612,7 @@
       "note": "ADE II 21 l.449"
     },
     "shape": {
-      "id": "baton"
+      "id": "baguette"
     },
     "enMainPrincipale": true,
     "consumable": {
@@ -39780,7 +39786,7 @@
     ],
     "maison": "Toucher sa cible est une attaque du bouton, sans Dégâts : sans résistance possible, comme sous la surprise, elle brûle sans opposition. Le livre ne dit pas à quel rythme le bouton corrompt : une Exposition Mineure par jour où il est porté ou tenu, le rythme du Bâton enchanté qui attire Dhar. Valeur maison révisable.",
     "shape": {
-      "id": "poing"
+      "id": "bouton_brulant"
     }
   },
   {
@@ -42185,6 +42191,9 @@
         }
       ]
     },
+    "shape": {
+      "id": "foreuse"
+    },
     "rangement": {
       "id": "dos"
     },
@@ -42462,6 +42471,9 @@
           "sum": "7a91d97070284939"
         }
       ]
+    },
+    "shape": {
+      "id": "fusee_funeste"
     },
     "rangement": {
       "id": "dos"
@@ -49741,7 +49753,7 @@
     "label": "Sable de projection",
     "accord": "masculin",
     "shape": {
-      "id": "bourse"
+      "id": "pochette"
     },
     "rangement": {
       "id": "ceinture_d"
@@ -49952,6 +49964,9 @@
           "sum": "de19155ec1453483"
         }
       ]
+    },
+    "shape": {
+      "id": "briquet"
     }
   },
   {

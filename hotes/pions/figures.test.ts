@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { apparences } from '../../src/data';
+import { portDArmeSchema, priseEnMainSchema } from '../../src/data/schemas/grammaire/figurine';
 import { teteDessineePortee, type CombattantProjete } from '../../src/hote/projection';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
@@ -9,7 +12,7 @@ import { assombrir } from './trace';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
-import { dessinDeLArme, dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
+import { dessinDeLArme, dessinDeLaCoiffure, dessinDeLaTete, dessinDuBouclier, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<Apparence['portee']>;
@@ -83,6 +86,21 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const dessin = dessinDArme({ id });
     expect(figurine(humain([tenue]), 'groupe')).toContain(dessin);
     expect(figurine(humain([]), 'groupe')).not.toContain(dessin);
+  });
+
+  it('ne nomme l’id d’aucune arme ni d’aucun bouclier (#6442)', () => {
+    const source = readFileSync(new URL('./figures.ts', import.meta.url), 'utf8');
+    const gestes: ReadonlySet<string> = new Set([...Object.values(portDArmeSchema.enum), ...Object.values(priseEnMainSchema.enum)]);
+    const ids = [...apparences.filter((a) => a.dessin).map((a) => a.id), ...gardeRobe.filter((l) => l.kind === 'arme' || l.kind === 'bouclier').map((l) => l.id)].filter((id) => !gestes.has(id));
+    expect(ids.length).toBeGreaterThan(100);
+    expect(ids.filter((id) => new RegExp(`['"\`]${id}['"\`]`).test(source))).toEqual([]);
+  });
+
+  it('porte au bras un bouclier tenu seul, sans arme', () => {
+    const bouclier = (point: 'main' | 'secondaire'): Element => ({ cle: { champ: 'apparence', id: 'rond' }, label: 'Bouclier', point });
+    const dessin = dessinDroit(dessinDuBouclier({ id: 'rond' })!.svg);
+    expect(figurine(humain([bouclier('main')]), 'groupe')).toContain(dessin);
+    expect(figurine(humain([bouclier('secondaire')]), 'groupe')).toContain(dessin);
   });
 
   it('dessine l’arme à la facture de la race de son porteur', () => {
