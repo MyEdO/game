@@ -14,7 +14,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { contexteDuSujet, isSocialTest, modificateursSociauxPsy, testValue } from '../../engine/skills';
 import { combineAuPlusHaut } from '../../engine/combatFeatures/dispatch';
 import { secondeLecture } from '../testCombine';
-import type { TestDesigne } from '../../engine/skills';
+import type { SujetContextualise, TestDesigne } from '../../engine/skills';
 import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { contexteDeQuiSOppose, resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -357,6 +357,24 @@ const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTe
   ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, adversaire,
 });
 
+/** Ce que le héros `h` impose au `test` que jette le personnage `pnj` (`incomingTestLines`), et ce que valent à celui-ci ses
+ *  Psychologies à un Test social (`modificateursSociauxPsy`). LDB 21 l.19, l.45 */
+function imposeAuPnj(s: EtatDeJeu & CatalogueDeLaPartie, pnj: Combatant, h: Combatant, test: SujetContextualise): ModificateursDuTest {
+  const psy = isSocialTest(test, s.catalogue) ? modificateursSociauxPsy(pnj, sourceCombattant(h), s.catalogue) : { mods: [], modsDR: [], sources: [] };
+  const subi = incomingTestLines(h, test, s.scene?.environment, s.catalogue);
+  return { mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR], sources: psy.sources };
+}
+
+/** Le vivant du `groupe` face à qui le personnage `pnj` a le moins de chances à son `test`, et ce qu'il lui impose. LDB 21 l.19 ; ADE II 21 l.496 */
+function quiLeGeneLePlus(s: EtatDeJeu & CatalogueDeLaPartie, pnj: Combatant, test: FlowTest, difficulty: Difficulty, groupe: readonly Combatant[]): (ModificateursDuTest & { enFace: Combatant }) | undefined {
+  const subis = groupe.filter((h) => !h.dead).map((h) => ({ ...imposeAuPnj(s, pnj, h, test), enFace: h }));
+  const chances = ({ mods, modsDR, sources, enFace }: (typeof subis)[number]) => chancesDuJet(
+    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test d’un personnage'), ...contexteDuSujet({ ...test, adversaire: enFace }, s.catalogue) },
+    cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, s.catalogue)),
+  );
+  return maxBy(subis, (m) => -chances(m))?.item;
+}
+
 /** Ouvre le Test que fait l'interlocuteur du dialogue (`FlowTest.interlocuteur`), à sa fiche de scène : une rangée de
  *  `ouvrirLaBandeDeChacun`, sous ce que lui impose (`incomingTestLines`) et lui vaut de ses Psychologies à un Test social
  *  (`modificateursSociauxPsy`) le membre du `groupe` face à qui il a le moins de chances, hors de ceux avec qui il refuse
@@ -367,20 +385,36 @@ export function ouvrirLeTestDeLInterlocuteur(get: Get, set: SetFn, node: Extract
   const pnj = ficheDeLInterlocuteur(s);
   if (!pnj) return false;
   const { test } = node;
-  const social = isSocialTest(test, cat);
   const { difficulty } = resoudreFlowTest(test, { cc, catalogue: cat });
   const hais = haisDeLInterlocuteur(s);
-  const subis = groupe.filter((h) => !h.dead && !hais.has(h.id)).map((h) => {
-    const psy = social ? modificateursSociauxPsy(pnj, sourceCombattant(h), cat) : { mods: [], modsDR: [], sources: [] };
-    const subi = incomingTestLines(h, test, s.scene?.environment, cat);
-    return { ...psy, mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR], enFace: h };
-  });
-  const chances = ({ mods, modsDR, sources, enFace }: (typeof subis)[number]) => chancesDuJet(
-    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuSujet({ ...test, adversaire: enFace }, cat) },
-    cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
-  );
-  const pire = maxBy(subis, (m) => -chances(m))?.item;
+  const pire = quiLeGeneLePlus(s, pnj, test, difficulty, groupe.filter((h) => !hais.has(h.id)));
   return ouvrirLaBandeDeChacun(get, set, node, label, cc, [pnj], porteur, { subis: () => pire ?? { mods: [], modsDR: [], sources: [] }, enFace: pire?.enFace, subi: true }, {});
+}
+
+/** Ouvre le Test que fait une créature hors dialogue (`FlowTest.tiers`), dont les dés passent d'abord par la porte
+ *  (`ouvrirLesNaissancesPuis`, puis `jouerLeTestDuTiers`), face au `groupe`. DSLF 041 l.91 */
+export function ouvrirLeTestDuTiers(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, groupe: readonly Combatant[], porteur?: PorteurDuFlow): true {
+  const tiers = garanti(node.test.tiers, label, 'créature qui jette le Test');
+  const id = get().forgerUnId('tiers');
+  ouvrirLesNaissancesPuis(get, set, { individus: [{ id, porteur: { ref: tiers.id } }] }, { verbe: 'faireJeterLeTiers', noeud: node, label, groupe: groupe.map((h) => h.id), tiers: id, ...(porteur !== undefined ? { porteur } : {}) });
+  return true;
+}
+
+/** Met au monde le Test du nœud `node` que fait la créature `ne`, son id et ses faces de naissance, sous ce que lui impose celui
+ *  du `groupe` qui la gêne le plus (`quiLeGeneLePlus`) ; l'applier `testDeChacun` joue la branche du verdict sous le
+ *  `porteur` du Flow, porteuse de la suite (`differeLaSuite`). DSLF 041 l.91 */
+export function jouerLeTestDuTiers(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur: PorteurDuFlow | undefined, ne: { id: string; faces: FacesDeNaissance }): void {
+  const cat = get().catalogue;
+  const tiers = spawnEnemy({ ref: garanti(node.test.tiers, label, 'créature qui jette le Test').id }, ne.id, undefined, sourceAuxFaces(new Map(Object.entries(ne.faces))).des, undefined, cat);
+  const { sujet, difficulty } = resoudreFlowTest(node.test, { cc, sujet: tiers, catalogue: cat });
+  const { mods = [], modsDR = [], sources = [] } = quiLeGeneLePlus(get(), tiers, node.test, difficulty, groupe) ?? {};
+  const etape = monoStep({
+    id: idDansLaSequence(get, 'testDeChacun', 'test'), kind: 'testDeChacun', icon: 'navigation/des', monde: nomDe(tiers),
+    ligne: { test: sujet, valeur: testValue(tiers, sujet, undefined, cat), surLaCible: mods, surLeDR: modsDR, sources },
+    label: dataLabel(node.test.label, testSkillLabel(node.test, cat) ?? label), difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
+    meta: { ...metaDeBranche(node, label, porteur), subi: true },
+  }, cat);
+  if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [etape] });
 }
 
 /**
@@ -414,13 +448,8 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const testeurs = node.test.chacun ? testeursDeChacun(heros, node.test, cc, rival, cat).map(({ actor }) => actor) : undefined;
   if (ouvrirLeDeSocial(get, set, node, label, porteur, { heros: heros.map((h) => h.id), rival: ne }, { rival, testeurs }, des)) return;
   const milieu = get().scene?.environment;
-  const rivalSocial = isSocialTest(sujetDeLOpposition(opp), cat);
-  const subiDe = (h: Combatant) => {
-    const impose = incomingTestLines(h, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, milieu, cat);
-    const { mods, modsDR, sources } = rivalSocial ? modificateursSociauxPsy(rival, sourceCombattant(h), cat) : { mods: [], modsDR: [], sources: [] };
-    return { surLaCible: [...impose.surLaCible, ...mods], surLeDR: [...impose.surLeDR, ...modsDR], sources };
-  };
-  const gene = ({ surLaCible, surLeDR }: ReturnType<typeof subiDe>) => -surLaCible.reduce((n, m) => n + m.value, 0) - 10 * surLeDR.reduce((n, m) => n + m.dr, 0);
+  const subiDe = (h: Combatant) => imposeAuPnj(get(), rival, h, { ...sujetDeLOpposition(opp), contexte: node.test.contexte });
+  const gene = ({ mods, modsDR }: ModificateursDuTest) => -mods.reduce((n, m) => n + m.value, 0) - 10 * modsDR.reduce((n, m) => n + m.dr, 0);
   const hero = garanti(maxBy(heros, (h) => gene(subiDe(h)))?.item, label, 'héros du Test opposé');
   const siennes = ccDuTesteur(cc, hero, cat);
   const decision = resoudreFlowTest(node.test, { cc: siennes, sujet: hero, adversaire: rival, catalogue: cat });
@@ -428,9 +457,9 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const ref = porteur?.source === undefined ? undefined : { category: 'effectTableRows', id: porteur.source } as const;
   const contreLeHeros = subiDe(hero);
   const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
-    ...contreLeHeros.surLaCible];
+    ...contreLeHeros.mods];
   const whenHolds = conditionsTenues(get());
-  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat), adversaire: hero }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, { surLaCible, surLeDR: contreLeHeros.surLeDR, sources: contreLeHeros.sources }));
+  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat), adversaire: hero }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, { surLaCible, surLeDR: contreLeHeros.modsDR, sources: contreLeHeros.sources }));
   const opposed = { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...drAccordesALOpposition(node.test, siennes, cat), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) };
   const impose = incomingTestLines(rival, decision.sujet, milieu, cat);
   const { sociauxPsy } = rapportsDuTestSocial(get(), node.test, cat, sourceCombattant(rival));

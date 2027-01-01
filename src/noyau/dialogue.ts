@@ -125,7 +125,7 @@ export interface TestAnnonce {
 /** Le refus du Test `test` que nul du groupe de `ctx` ne peut tenter, ni par sa Compétence ni par une autre voie ; `null` sinon, et pour
  *  le Test que jette l'interlocuteur ou l'équipage, le Test secret et celui de chacun. LDB 09 l.30 ; CRB 020 l.17 */
 function refusHorsDePortee(test: FlowTest, ctx: ContexteDuTest): RaisonDuRefus | null {
-  if (!test.skill || !ctx.groupe?.length || test.interlocuteur || test.crewTestType || test.secret || test.chacun) return null;
+  if (!test.skill || !ctx.groupe?.length || test.interlocuteur || test.tiers || test.crewTestType || test.secret || test.chacun) return null;
   const voies = voiesDuTestDeFlux(test, ctx.cc.monde?.savoirs() ?? []);
   return ctx.groupe.some((h) => voies.some((v) => peutTenter(h, v, catalogueDu(ctx))) && (!test.combined || peutTenter(h, test.combined, catalogueDu(ctx)))) ? null : refusPersonneNePeutTenter({ skill: test.skill });
 }

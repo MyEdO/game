@@ -13081,6 +13081,56 @@
     "matiere": "metal"
   },
   {
+    "id": "faux-papiers",
+    "type": "trappings",
+    "label": "Faux papiers de cargaison",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Des papiers et leur sceau, sans prix ni Encombrement au livre : ils ne se vendent pas, et ne servent que devant un contrôle.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.89-91"
+    },
+    "matiere": "organique"
+  },
+  {
+    "id": "faux-papiers-grossiers",
+    "type": "trappings",
+    "label": "Faux papiers grossiers",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Des papiers ratés, qu’un garde attentif reconnaît : ils ne se vendent pas, et ne servent que devant un contrôle.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.89-91"
+    },
+    "matiere": "organique"
+  },
+  {
     "id": "eprouvettes",
     "type": "trappings",
     "label": "Éprouvettes",

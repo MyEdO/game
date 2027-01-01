@@ -25,6 +25,14 @@ describe('ce que `combined` exclut', () => {
   });
 });
 
+it.each([
+  ['interlocuteur', { interlocuteur: true }], ['chacun', { chacun: 'tous' }], ['opposed', { opposed: { attacker: 'agilite', adversaire: { id: 'voleur' } } }], ['secret', { secret: true }],
+])('le Test d’une créature (`tiers`) exclut %s (DSLF 041 l.91)', (champ, champs) => {
+  const juge = (plus: object) => messages(parserSousCatalogue(testDeSceneSchema, { skill: { id: 'perception' }, stake: { authored: 'Passer.' }, tiers: { id: 'voleur' }, ...plus }, catalogueDuProcessus()));
+  expect(juge({})).toBe('');
+  expect(juge(champs)).toContain(`Test d’une créature : \`tiers\` exclut \`${champ}\`.`);
+});
+
 it('le Test que son auteur peut jeter (`jeteur`) n’a pas de `combined`', () => {
   const juge = (champs: object) => messages(parserSousCatalogue(flowTestAJeteurSchema, { skill: { id: 'perception' }, jeteur: 'auteur', ...champs }, catalogueDuProcessus()));
   expect(juge({})).not.toContain('combined');

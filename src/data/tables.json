@@ -44301,153 +44301,96 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "Pris avec la contrebande",
-    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 79 l.166, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
+    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 79 l.166, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité. Devant de faux papiers, la Perception du garde les reconnaît, Très difficile (−30) si la copie est réussie, Intermédiaire (+0) si elle est ratée (DSLF 041 l.91). Le garde les garde dans les deux cas, et reconnus, la fouille suit son cours.",
     "source": {
       "book": "salzenmund",
       "page": 136,
-      "note": "Salzenmund 69 l.33-48 ; DSLF 091 l.25, l.65-67, l.75 ; DSLF 096 l.5-26"
+      "note": "Salzenmund 69 l.33-48 ; DSLF 091 l.25, l.65-67, l.75 ; DSLF 096 l.5-26 ; DSLF 041 l.91"
     },
     "borneHauteOuverte": true,
     "entries": [
       {
-        "id": "cargaison-trouvee",
+        "id": "papiers-demandes",
         "min": 1,
         "max": 1,
-        "label": "Transport de contrebande",
+        "label": "Des papiers à montrer",
         "ops": [],
         "consequence": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "lotsIllicites",
-                "nature": {
-                  "id": "subversive"
-                }
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "delit",
-                      "gravite": "odieux",
-                      "contrebande": true
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "si",
-                "condition": {
-                  "kind": "lotsIllicites",
-                  "nature": {
-                    "id": "interdite"
-                  }
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "delit",
-                        "gravite": "grave",
-                        "contrebande": true
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "delit",
-                        "gravite": "modere",
-                        "contrebande": true
-                      }
-                    ]
-                  }
-                }
-              }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "casier",
-                "contrebande": true
-              },
-              "alors": {
-                "kind": "choix",
-                "invite": "Le garde a trouvé la contrebande. Plaider votre cause ? Sinon, vous tentez de le soudoyer.",
-                "options": [
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
                   {
-                    "id": "oui",
-                    "label": "Oui",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "heros",
-                        "ops": [
-                          {
-                            "op": "rangeeDeTable",
-                            "table": {
-                              "id": "plaidoyer-de-contrebande"
-                            },
-                            "value": 2
-                          }
-                        ]
-                      }
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "faux-papiers"
                     }
                   },
                   {
-                    "id": "non",
-                    "label": "Non",
-                    "flow": {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "faux-papiers-grossiers"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "subversive"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Le garde demande les papiers de la cargaison. Lui en montrer de faux ?",
+            "options": [
+              {
+                "id": "faux",
+                "label": "Les faux papiers",
+                "when": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "faux-papiers"
+                  }
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "payerEnObjets",
+                            "objet": {
+                              "id": "faux-papiers"
+                            },
+                            "count": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
                       "kind": "test",
                       "test": {
                         "skill": {
-                          "id": "subornation"
+                          "id": "perception"
                         },
-                        "difficulty": "intermediaire",
-                        "difficultyBy": [
-                          {
-                            "when": {
-                              "kind": "lotsIllicites",
-                              "nature": {
-                                "id": "subversive"
-                              }
-                            },
-                            "difficulty": "tresDifficile"
-                          },
-                          {
-                            "when": {
-                              "kind": "lotsIllicites",
-                              "nature": {
-                                "id": "interdite"
-                              }
-                            },
-                            "difficulty": "difficile"
-                          },
-                          {
-                            "when": {
-                              "kind": "lotsIllicites",
-                              "nature": {
-                                "id": "taxee-de-luxe"
-                              }
-                            },
-                            "difficulty": "complexe"
-                          }
-                        ],
-                        "contexte": "potDeVin"
+                        "difficulty": "tresDifficile",
+                        "contexte": "document",
+                        "tiers": {
+                          "id": "homme-du-guet"
+                        }
                       },
                       "reussite": {
                         "kind": "effet",
@@ -44456,11 +44399,11 @@
                           "on": "heros",
                           "ops": [
                             {
-                              "op": "tirageCommun",
+                              "op": "rangeeDeTable",
                               "table": {
-                                "id": "integrite"
+                                "id": "plaidoyer-de-contrebande"
                               },
-                              "target": "heros"
+                              "value": 3
                             }
                           ]
                         }
@@ -44472,43 +44415,133 @@
                           "on": "heros",
                           "ops": [
                             {
-                              "op": "rangeeDeTable",
-                              "table": {
-                                "id": "plaidoyer-de-contrebande"
-                              },
-                              "value": 2
+                              "op": "lotsIllicites",
+                              "devenir": "enRegle"
                             }
                           ]
                         }
                       }
                     }
-                  }
-                ]
+                  ]
+                }
               },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
+              {
+                "id": "grossiers",
+                "label": "Les faux papiers grossiers",
+                "when": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "faux-papiers-grossiers"
+                  }
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
                     {
-                      "op": "rangeeDeTable",
-                      "table": {
-                        "id": "sanction-du-guet"
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "payerEnObjets",
+                            "objet": {
+                              "id": "faux-papiers-grossiers"
+                            },
+                            "count": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "perception"
+                        },
+                        "difficulty": "intermediaire",
+                        "contexte": "document",
+                        "tiers": {
+                          "id": "homme-du-guet"
+                        }
                       },
-                      "value": 1
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "plaidoyer-de-contrebande"
+                              },
+                              "value": 3
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "lotsIllicites",
+                              "devenir": "enRegle"
+                            }
+                          ]
+                        }
+                      }
                     }
                   ]
                 }
+              },
+              {
+                "id": "non",
+                "label": "N’en montrer aucun",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rangeeDeTable",
+                        "table": {
+                          "id": "plaidoyer-de-contrebande"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
               }
+            ]
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "plaidoyer-de-contrebande"
+                  },
+                  "value": 3
+                }
+              ]
             }
-          ]
+          }
         }
       },
       {
         "id": "plaider-la-contrebande",
         "min": 2,
-        "max": null,
+        "max": 2,
         "label": "Plaider sa cause",
         "ops": [],
         "consequence": {
@@ -44758,6 +44791,202 @@
               ]
             }
           }
+        }
+      },
+      {
+        "id": "cargaison-trouvee",
+        "min": 3,
+        "max": null,
+        "label": "Transport de contrebande",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "lotsIllicites",
+                "nature": {
+                  "id": "subversive"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "delit",
+                      "gravite": "odieux",
+                      "contrebande": true
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "lotsIllicites",
+                  "nature": {
+                    "id": "interdite"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "grave",
+                        "contrebande": true
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "modere",
+                        "contrebande": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "contrebande": true
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Le garde a trouvé la contrebande. Plaider votre cause ? Sinon, vous tentez de le soudoyer.",
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Oui",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "plaidoyer-de-contrebande"
+                            },
+                            "value": 2
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Non",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "subornation"
+                        },
+                        "difficulty": "intermediaire",
+                        "difficultyBy": [
+                          {
+                            "when": {
+                              "kind": "lotsIllicites",
+                              "nature": {
+                                "id": "subversive"
+                              }
+                            },
+                            "difficulty": "tresDifficile"
+                          },
+                          {
+                            "when": {
+                              "kind": "lotsIllicites",
+                              "nature": {
+                                "id": "interdite"
+                              }
+                            },
+                            "difficulty": "difficile"
+                          },
+                          {
+                            "when": {
+                              "kind": "lotsIllicites",
+                              "nature": {
+                                "id": "taxee-de-luxe"
+                              }
+                            },
+                            "difficulty": "complexe"
+                          }
+                        ],
+                        "contexte": "potDeVin"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "tirageCommun",
+                              "table": {
+                                "id": "integrite"
+                              },
+                              "target": "heros"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "plaidoyer-de-contrebande"
+                              },
+                              "value": 2
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "sanction-du-guet"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       }
     ]
