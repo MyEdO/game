@@ -30,7 +30,7 @@ import {
   ligneDeLOpposition,
   drAccordesALOpposition,
   lignesDuJeteur,
-} from '../combat/triggeredTest';
+} from '../combat/jetDuTestDeclenche';
 import { entrepriseDe, entrepriseDuHeros } from '../entreprises';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import { spawnEnemy } from '../monde/spawn';

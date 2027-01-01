@@ -12,6 +12,7 @@ import { type BandeDuMonde, bandeFinie, type coeurDuMonde, hoteFini, siegesAtten
 import type { BataillePartagee } from '../../../src/hote/bataillePartagee';
 import type { Reflet } from '../reflet';
 import type { monterLaGestion } from '../pageDeGestion';
+import { semaineZeroDue } from '../guide';
 import type { gestesDuClic } from '../gestesDuClic';
 import { ecrireLeTexte } from '../../../src/lib/stockage';
 import { garanti } from '../../../src/lib/garanti';
@@ -56,9 +57,12 @@ export interface EtatDeLaLigne {
    *  `close` une fois au monde : elle se relit, elle ne se joue plus. */
   monde: Session | null;
   sienne: { id: string; sorte: SorteDePartie; session: Session; rendue: Omit<PartieRendue, 'id'> | null; close: boolean } | null;
-  /** Ce que l'hôte tient du monde : ses règles, ses bandes de joueurs par faction, celles que leur joueur dit prêtes, la
+  /** La semaine 0 que ce joueur joue chez lui, avant de fonder sa bande. MyEdO/game#5215 */
+  semaineZero: Session | null;
+  /** Ce que l'hôte tient du monde : ses règles et son niveau de difficulté, ses bandes de joueurs par faction, celles que leur joueur dit prêtes, la
    *  cité ouverte, les semaines où il a donné ses ordres et demandé la résolution, les parties trop grosses. */
   coeur: ReturnType<typeof coeurDuMonde>;
+  niveau: string | null;
   bandes: Map<string, BandeDuMonde>;
   pretes: Set<string>;
   tropGrosses: Set<number>;
@@ -120,14 +124,15 @@ export const bandeDuSiege = (ligne: PartieEnLigne, siege: number) => garanti(lig
 
 /** La table telle que ce joueur la voit : sa partie rendue y est donnée, même avant que l'hôte le dise. */
 export const tableVue = (ligne: PartieEnLigne): TableVue => {
-  const { places, coeur: regles, moment } = garanti(ligne.table, 'table', 'table du salon');
+  const { places, coeur: regles, niveau, moment } = garanti(ligne.table, 'table', 'table du salon');
   const { mySeat, roomCode, hoteAbsent, connection, mode } = net(ligne);
   // Un joueur que l'hôte attend encore n'a pas de siège : sa place porte l'opposé de son participant.
   const aRevenir = [...ligne.bandes].flatMap(([faction, { participant }]): EtatDeLaTable['places'] =>
     (ligne.attendusEncore.has(participant) ? [{ siege: -participant, nom: ligne.courante.etat().participantsDeCampagne.find((p) => p.id === participant)!.nom, faction, etat: 'absent' }] : []));
   return {
-    places: [...places, ...aRevenir].map((p) => (p.siege === mySeat && ligne.sienne?.rendue ? { ...p, etat: 'pret' } : p)), coeur: regles, moment, siege: mySeat, code: roomCode ?? '',
+    places: [...places, ...aRevenir].map((p) => (p.siege === mySeat && ligne.sienne?.rendue ? { ...p, etat: 'pret' } : p)), coeur: regles, niveau, moment, siege: mySeat, code: roomCode ?? '',
     chezLui: ligne.monde !== null ? ligne.chez?.sorte !== 'jet' : ligne.sienne !== null && (!ligne.sienne.close || maPlace(ligne)?.etat === 'pret'),
+    niveaux: ligne.campagne.guide?.niveaux ?? [], semaineZero: !!ligne.campagne.guide && !ligne.monde && semaineZeroDue(),
     aConfier: mode === 'hote' ? [...places, ...aRevenir].filter((p) => p.siege !== 0 && p.etat !== 'parti' && !finie(ligne, p.faction) && (p.etat === 'absent' || p.etat === 'attendu' || ligne.tropGrosses.has(p.siege))).map((p) => p.siege) : [],
     lien: mode !== 'invite' ? null : hoteAbsent ? t('coop.invite.attente.hoteAbsent') : connection === 'reconnexion' ? t('coop.invite.attente.reconnexion') : null,
   };

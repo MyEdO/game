@@ -5,9 +5,7 @@ import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/ca
 import { t } from '../i18n';
 import { codexLookupById } from '../noyau/index';
 import { ouvrirLeBanc, partieDuBanc } from '../noyau/banc.testkit';
-import { elementsDesZones } from './ecran.testkit';
-import type { Entite } from './elements';
-import { jouerUnReglage, zonesDesReglages } from './reglages';
+import { jouerUnReglage, reglagesEnScene } from './reglages';
 import { reglesDuStockage } from './reglesMaison';
 import { stockageEnMemoire } from '../lib/stockage.testkit';
 
@@ -22,8 +20,7 @@ const complet = { ...AUX_ARMES_DE_TEST, ...avecOption };
 
 function reglages(catalogue: Catalogue) {
   const partie = partieDuBanc(ouvrirLeBanc({ catalogue }));
-  const lire = (id: string) => elementsDesZones(zonesDesReglages(null, null, partie.etat()))
-    .find((e): e is Entite => e.type === 'entite' && e.elements.some((c) => c.id === `regle/${id}`));
+  const lire = (id: string) => reglagesEnScene(null, null, partie.etat()).familles.flatMap((f) => f.regles).find((r) => r.id === id);
   const jouer = (type: string, ...args: unknown[]) => {
     jouerUnReglage(null, null, { type, args }, partie);
     return partie.etat().catalogue.composition.regles;
@@ -43,17 +40,13 @@ describe.each(['4e', '5e'] as const)('les réglages de Blessures au cœur %s', (
 it('au cœur 5e, le choix enregistré ldb désigne le CRB', () => {
   const { lire, jouer } = reglages(composer(complet, { coeur: '5e', regles: { [BLESSURES]: 'ldb' } }));
   expect(lire(BLESSURES)).toMatchObject({
-    nom: 'Blessures du témoin',
-    elements: expect.arrayContaining([
-      expect.objectContaining({ id: 'ref', texte: 'Référence 5e' }),
-      expect.objectContaining({ id: 'aide', texte: 'Aide 5e' }),
-      expect.objectContaining({ id: `regle/${BLESSURES}`, valeurs: expect.arrayContaining([
-        expect.objectContaining({ libelle: 'Cœur du témoin', presse: true, jeu: { type: 'regle', args: [BLESSURES, 'ldb'] } }),
-      ]) }),
-    ]),
+    nom: 'Blessures du témoin', aide: 'Aide 5e',
+    controle: { valeurs: expect.arrayContaining([
+      expect.objectContaining({ libelle: 'Cœur du témoin', presse: true, jeu: { type: 'regle', args: [BLESSURES, 'ldb'] } }),
+    ]) },
   });
   jouer('regle', BLESSURES, 'aa');
-  expect(lire(BLESSURES)).toMatchObject({ ton: 'alerte' });
+  expect(lire(BLESSURES)).toMatchObject({ changee: true });
   expect(jouer('retablir', BLESSURES)).toEqual({});
 });
 
@@ -67,9 +60,7 @@ it.each([
   const fiche = codexLookupById('reglesOptionnelles', BLESSURES, bibliothequeDe(cat), cat);
   expect(fiche?.meta).toContainEqual(expect.objectContaining({ value: `Référence ${texte}` }));
   expect(fiche?.desc).toBe(`Aide ${texte}`);
-  expect(reglages(cat).lire(BLESSURES)?.elements.slice(0, 3)).toMatchObject([
-    { id: 'ref', texte: `Référence ${texte}` }, { id: 'aide', texte: fiche?.desc }, { id: `regle/${BLESSURES}` },
-  ]);
+  expect(reglages(cat).lire(BLESSURES)?.aide).toBe(fiche?.desc);
 });
 
 it('sans le livre Aux Armes, le Codex cite la variante du cœur, quel que soit le choix enregistré', () => {
@@ -79,16 +70,15 @@ it('sans le livre Aux Armes, le Codex cite la variante du cœur, quel que soit l
 
 it('sans partie, les réglages d’un jeu au cœur 4e acceptent Aux Armes', () => {
   const s = stockageEnMemoire(), jeu = { id: 'essai', composition: { regles: {} } };
-  const zones = zonesDesReglages(s, jeu, null);
-  const ids = elementsDesZones(zones).map((e) => e.id);
-  expect(ids).toContain(`regle/${BLESSURES}`);
+  const ids = reglagesEnScene(s, jeu, null).familles.flatMap((f) => f.regles.map((r) => r.id));
+  expect(ids).toContain(BLESSURES);
   jouerUnReglage(s, jeu, { type: 'regle', args: [BLESSURES, 'aa'] }, null);
   expect(reglesDuStockage(s, jeu)).toEqual({ [BLESSURES]: 'aa' });
 });
 
-it('un combat en cours ferme les règles maison et en dit la raison en avis ; hors combat, aucun avis', () => {
+it('un combat en cours ferme les règles maison et en dit la raison ; hors combat, rien ne les ferme', () => {
   const etat = partieDuBanc(ouvrirLeBanc()).etat();
-  const avis = (battle: unknown) => zonesDesReglages(null, null, { ...etat, battle } as typeof etat)['reglages.avis'].map((l) => [l.id, l.texte]);
-  expect(avis(null)).toEqual([]);
-  expect(avis({})).toEqual([['verrou', expect.stringContaining('Un combat est en cours')]]);
+  const verrou = (battle: unknown) => reglagesEnScene(null, null, { ...etat, battle } as typeof etat).verrou;
+  expect(verrou(null)).toBeNull();
+  expect(verrou({})).toContain('Un combat est en cours');
 });

@@ -12,11 +12,13 @@ export const fiche = {
   'char.intelligence': 'Intelligence',
   'char.force-mentale': 'Force Mentale',
   'char.sociabilite': 'Sociabilité',
+  // Écran d'équipe (PartyScreen) — Phase D.
   'party.slot.adventurer': 'Aventurier {n}',
   'party.slot.you': ' (vous)',
   'party.seat.host': 'Hôte',
   'party.seat.player': 'Joueur {n}',
   'party.hero.edit': 'Modifier',
+  // Sélecteur d'aventurier dédié (HeroSelector) et cartes de candidat (CandidateCard).
   'picker.roster.elague': 'Personnages enregistrés : cette version du jeu ne connaît plus {liste} ; ils ont été retirés de leurs fiches.',
   'picker.roster.retire': 'Personnages enregistrés d’un autre format : ils ont été retirés.',
   'picker.hero.export': 'Exporter',
@@ -36,6 +38,7 @@ export const fiche = {
   'eff.possession.chance': 'Obtenu à {chance} % ou moins',
   'eff.possession.espece': 'Animal trouvé',
   'eff.possession.jeune': 'Jeune à {chance} % ou moins',
+  'eff.combattantAuHasard.de': 'Combattant touché, au hasard',
   'eff.membreAuHasard.de': 'Membre du bord touché, au hasard',
   // ── Exposition hydrique (MSRC 53-56 — Maladies transmises par l'eau). ──
   'eff.maladieDeLEau': 'Maladie transmise par l’eau',

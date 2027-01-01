@@ -11,7 +11,7 @@ import { COMMANDES } from './commandes';
 import { rangDeCompagnons } from './compagnieDeScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { enLettres } from './enLettres';
-import { aLaSuite } from './ficheDeScene';
+import { aLaSuite } from './elementsDeScene';
 import { esc, majuscule } from './kit';
 import { pluriel } from './textes';
 import {
@@ -20,6 +20,7 @@ import {
 
 export interface VueDeLaSemaine {
   semaine: SemaineEnVue;
+  bourse: Parameters<typeof bourseDeScene>[0];
   /** Les membres choisis : un seul, ou tous ceux d'un groupe. */
   choisis: readonly string[];
   commun: CommunDesMembres;
@@ -82,7 +83,7 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
     corps: choisis.map((m) => ligneDeScene({ nom: m.nom, marques: `<em>${m.vie.join('/')}</em>`, attrs: choisir([m.id]) })).join(''),
   }, d);
   const { manque } = premier.mission ?? {};
-  const suite = `${manque ? `<p class="mal">${esc(manque)}</p>` : ''}${aLaSuite(choix.precisions)}`;
+  const suite = `${manque ? `<p class="mal">${esc(manque)}</p>` : ''}${aLaSuite(choix.precisions, d)}`;
   const horsListe = choisis.every((m) => m.mission?.id === premier.mission?.id) && ![...choix.missions, ...choix.familles.flatMap((f) => f.missions)].some((m) => m.tenue);
   return panneauDeScene({
     titre: plusieurs ? hommesDeMain(choisis) : premier.nom, rang: plusieurs ? undefined : premier.rang, cle,
@@ -90,7 +91,7 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
     corps: scoresDeScene(v.commun.scores, 6) + pucesDeScene(choix.maux.map((x) => ({ ...x, mal: true }))) + `<h3>${plusieurs ? MOTS.leur : MOTS.sienne}</h3>`
       + (horsListe ? ligneDeScene({ nom: missionDe(premier), precision: premier.mission?.effet, tenue: true }) + suite : '') + choix.missions.map((m) => ligneDeMission(m, suite)).join('')
       + choix.familles.map((f) => familleDeScene({ groupe: 'semaine', nom: f.nom, combien: f.missions.filter((m) => m.refus === null).length, precision: null, lignes: f.missions.map((m) => ligneDeMission(m, suite)).join(''), ouverte: f.missions.some((m) => m.tenue) })).join('')
-      + aLaSuite(choix.banque)
+      + aLaSuite(choix.banque, d)
       + (depots.length ? `<h3>${MOTS.banque}</h3>${depots.map((m) => ligneDeMission(m)).join('')}` : ''),
     pied: outilsDeScene(outils),
   }, d);
@@ -115,11 +116,11 @@ function panneauDeLaPlace({ candidats }: NominationsEnScene, d: DessinsDeLHote):
 export const pretsAuCombat = (prets: number, membres: number): string => (prets === membres ? '' : `${pluriel(prets, 'prêt', `${prets} sur ${membres}`)} à se battre`);
 
 export function semaineDeScene(v: VueDeLaSemaine, d: DessinsDeLHote): string {
-  const { titre, dates, vivres, argent, cout, meneurs, groupes, prets, alertes, commencee, refus } = v.semaine;
+  const { titre, dates, vivres, meneurs, groupes, prets, alertes, commencee, refus } = v.semaine;
   const hommes = groupes.flat();
   return pageDeScene({
     classe: 'gs-semaine', titre, refus: v.refus,
-    sous: `<p>${[dates, ...(vivres === null ? [] : [vivres ? `vivres pour ${pluriel(vivres, 'jour')}` : MOTS.sansVivres])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout?.prix, dit: cout?.reste }, d)}`,
+    sous: `<p>${[dates, ...(vivres === null ? [] : [vivres ? `vivres pour ${pluriel(vivres, 'jour')}` : MOTS.sansVivres])].map(esc).join(' · ')}</p>${bourseDeScene(v.bourse, d)}`,
     outils: commencee || v.attente ? [] : [{ ...COMMANDES.menu, nom: MOTS.revenir, attrs: 'data-semaine-rester' }],
     corps: `<div class="gs-bande-en-semaine">${rangDeCompagnons(meneurs.map((m) => meneur(m, v.volet !== 'nommer' && v.choisis.length === 1 && v.choisis[0] === m.id, d)).join(''), meneurs.length, 6)}${
       hommes.length ? `<div class="gs-hommes"><h3>${hommesDeMain(hommes)}</h3><div>${groupes.map((g) => groupe(g, v.choisis, groupes.length === 1, d)).join('')}</div></div>` : ''}</div>

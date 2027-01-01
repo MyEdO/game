@@ -14,7 +14,7 @@ import {
   apercuDesPaliers, cadreDeService, carteDArticle, carteDeRecrue, carteDeRoute, carteDeService, enseigneDeRoute, enseigneDeService,
   enseigneDuJournal, gesteDuService, offreFermee, placard, provisionsEnVente, tuileDEquipement,
   type Piece, type ActionDuService, type Mesure, type PageDeService as Page,
-} from '../../../../hotes/pions/compositionDAventure';
+} from '../../../../hotes/ancien/compositionDAventure';
 import { type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {

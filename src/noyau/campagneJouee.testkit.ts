@@ -4,10 +4,12 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { gelerLaConstante } from '../lib/gelerProfond';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
-import { poserLaCampagneLivree } from './campagne.testkit';
-import type { BuiltinCampaign } from './campagneLivree';
+import { poserLaCampagne, poserLaCampagneLivree } from './campagne.testkit';
+import { campagneDuJeu, type BuiltinCampaign } from './campagneLivree';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { finishCombatEnd } from './combat/finDeCombat';
 import { MELEE } from './combatDeTest.testkit';
@@ -16,6 +18,7 @@ import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { reponsesDuNoeud } from './dialogue';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { createHero, idsDeTest } from './moteur.testkit';
+import { emptyScene } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 
 let campagne: BuiltinCampaign;
@@ -31,11 +34,22 @@ export const heros = (label: string, seed: number, careerId: string) => {
 };
 export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('Deux', 2, 'soldat')];
 
+/** La campagne lancée par une scène vide, `entree` restant sa première scène : une partie déjà avancée ne la rejoue pas. */
+const parLeVestibule = memoParIdentite((livree: BuiltinCampaign) => {
+  const vestibule = { ...emptyScene('vestibule', 2, 2), label: 'Vestibule' };
+  const lancee = campagneDuJeu(livree);
+  return { entree: lancee.startSceneId, lancee: gelerLaConstante({ ...lancee, scenes: [vestibule, ...lancee.scenes], startSceneId: vestibule.id }) };
+});
+
 /** La campagne lancée avec `membres`, puis, si l'une est dite, la scène `scene` et les drapeaux `flags` d'une partie déjà avancée. */
 export function lancer(membres = duo(), scene?: string, flags: Record<string, boolean> = {}): void {
   banc = ouvrirLeBanc({ desFixes: false });
   get().fixerLeGroupe(membres);
-  expect(poserLaCampagneLivree(banc.getState, campagne)).toBeNull();
+  if (scene) {
+    const { entree, lancee } = parLeVestibule(campagne);
+    expect(poserLaCampagne(banc.getState, lancee)).toBeNull();
+    get().poserLeDepart(entree);
+  } else expect(poserLaCampagneLivree(banc.getState, campagne)).toBeNull();
   get().fenetreValider('ouverture');
   banc.setState({ flags: { ...get().flags, ...flags } });
   if (scene) get().quitterLaScene(scene);
@@ -68,11 +82,14 @@ export const sous = () => toBrass(partyMoneyTotal(banc.getState));
 export const heureDuJour = () => Math.floor((get().gameTime / 60) % 24);
 
 const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
-/** Un coup décisif sur chacun de `ids`, puis les Rounds passent jusqu'à l'écran de la victoire. */
+/** Un coup décisif sur chacun de `ids` et sur ce qui naît d'eux, puis les Rounds passent jusqu'à l'écran de la victoire. NDS 07 l.28 */
 export function vaincre(...ids: string[]): void {
   naitreDOffice(banc.getState);
   lancerLeRoundDu(banc);
-  for (const id of ids) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); }
+  const coupDecisif = (id: string) => { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); };
+  const presents = new Set(get().battle!.combatants.map((c) => c.id));
+  ids.forEach(coupDecisif);
+  get().battle!.combatants.filter((c) => !presents.has(c.id)).forEach((c) => coupDecisif(c.id));
   for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
   expect(get().battle!.over?.groupe).toBe('victoire');
 }

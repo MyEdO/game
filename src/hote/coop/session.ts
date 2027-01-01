@@ -66,7 +66,7 @@ export class HostSession {
         if (texte !== undefined) transport.send(serializeMessage({ kind: 'intent-refused', texte }));
         return;
       }
-      if (m.kind === 'choix' || m.kind === 'rendue') {
+      if (m.kind === 'choix' || m.kind === 'semaineZero' || m.kind === 'rendue') {
         const texte = this.opts.onTable?.(m, seat) ?? null;
         if (texte !== null) transport.send(serializeMessage({ kind: 'intent-refused', texte }));
         return;

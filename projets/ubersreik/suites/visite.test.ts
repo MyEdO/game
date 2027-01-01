@@ -43,10 +43,14 @@ async function visiter(fichiers: Parameters<typeof page.servir>[0], scenario: st
   document.body.append(racine);
   for (const cote of ['clientWidth', 'clientHeight']) vi.spyOn(Element.prototype, cote as 'clientWidth', 'get').mockReturnValue(600);
   const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse, auPoste }, 'aucune', false, vie.signal, false);
+  // L'horloge n'avance que d'une image à l'autre : ce qu'une image fait ne dépend pas de la machine.
+  vi.spyOn(performance, 'now').mockImplementation(() => instant);
   const passer = (images: number) => { for (let i = 0; i < images; i++) page.image(instant += 100); };
   const { position } = immersion.camera;
   return {
     immersion, position, passer,
+    /** Une image à l'instant courant : ce qui se charge se pose sans que l'horloge de la ville avance. */
+    attendre: () => page.image(instant),
     /** S'y rend par le guide. */
     rejoindre(id: string) {
       for (const geste of ['[data-guide]', `[data-choisir="adresse/${id}"]`, '[data-aller]']) racine.querySelector<HTMLElement>(geste)!.click();
@@ -156,8 +160,8 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
       'ville/releve/habitants.json': JSON.stringify([fiche, garde, voisine]),
     }, 'auberge');
     const corps = () => v.immersion.scene.getObjectsByProperty('name', 'habitant');
-    await vi.waitFor(() => { v.passer(1); expect(corps()).toHaveLength(3); });
-    v.passer(3);
+    await vi.waitFor(() => { v.attendre(); expect(corps()).toHaveLength(3); });
+    v.passer(4);
     const [attentif, detendu, detendue] = corps().sort((a, b) => a.position.x - b.position.x);
     return { v, attentif, detendu, detendue };
   }

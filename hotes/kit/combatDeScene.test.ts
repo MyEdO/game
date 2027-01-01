@@ -2,9 +2,8 @@
 // MyEdO/game#7801
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, jauge, ligne, puce, type Bouton, type Entite } from '../../src/hote/elements';
-import { teteDeScene, tourDeScene } from './combatDeScene';
+import { MOTS_DU_COMBAT, teteDeScene, tourDeScene } from './combatDeScene';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
-import { MOTS_DU_COMBAT } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-portrait="${id}"></i>`,
@@ -38,6 +37,22 @@ describe('le combat en scène', () => {
     expect([textes(ouverte, '[data-piece="journal"] > p'), textes(ouverte, '[data-piece="journal-entier"] :is(h3, p)')]).toEqual([[], ['Round 1', 'Mira touche.']]);
   });
 
+  it('la feuille de route : la phrase qui dit comment gagner, chaque compte en jetons, ce qu’il dit au survol (MyEdO/game#5215)', () => {
+    const z = { 'combat.tour': [
+      { ...ligne('objectif', 'Percée'), detail: 'Amenez deux des vôtres au bord opposé.' },
+      { ...ligne('objectif/arrivee/groupe', 'Au but : 1 des vôtres sur 2.', 'reussite'), icone: 'voyage/a-pied', jetons: [{ ton: 'reussite' as const }, { ton: 'neutre' as const }] },
+      { ...ligne('objectif/rounds', 'Fin au Round 6.', 'alerte'), icone: 'interface/fin-du-tour', reste: 1 },
+      { ...ligne('evenement', 'Brume', 'alerte'), detail: 'On n’y voit plus.' },
+    ] };
+    const feuille = poser(teteDeScene(z, dessins)).querySelector('[data-piece="objectif"]')!;
+    expect(textes(feuille, 'h3, p')).toEqual(['Percée', 'Amenez deux des vôtres au bord opposé.', 'Brume']);
+    const compte = feuille.querySelector<HTMLElement>('.gs-compteurs > li')!;
+    expect([[...compte.querySelectorAll('i')].map((i) => i.className), compte.dataset.bulle]).toEqual([['reussite', 'neutre'], 'Au but : 1 des vôtres sur 2.']);
+    expect(compte.textContent!.trim(), 'aucun texte').toBe('');
+    expect(feuille.querySelector('.gs-compteurs > .alerte > b')?.textContent, 'le dernier Round, en rouge').toBe('1');
+    expect(poser(teteDeScene({ 'combat.tour': [ligne('tour', 'Round 1')] }, dessins)).querySelector('[data-piece="objectif"]')).toBeNull();
+  });
+
   it('la console montre l’attaque, à l’arme de l’actif, et un seul bouton pour les autres gestes, qui les montre, les fermés à la fin, leur raison au survol', () => {
     const page = poser(tourDeScene(tour(), dessins));
     expect([textes(page, '.gs-attaque button'), textes(page, '.gs-gestes-du-tour button'), page.querySelector('[data-piece="liste"]')]).toEqual([['attaque'], ['Gestes'], null]);
@@ -47,7 +62,7 @@ describe('le combat en scène', () => {
     expect(element).toBe('choix');
     const liste = poser(tourDeScene(tour(), dessins, { pressee: id })).querySelector('[data-piece="liste"]')!;
     expect([...liste.querySelectorAll<HTMLElement>('.gs-geste')].map((l) => [l.textContent, l.dataset.bulle])).toEqual([['defensive', undefined], ['ramasser', undefined], ['poser', undefined], ['Sort', undefined], ['fuir', 'Personne au contact']]);
-    expect(liste.querySelector<HTMLElement>('.croix button')?.dataset.id, 'la croix la referme').toBe(id);
+    expect(liste.querySelector<HTMLElement>('footer button')?.dataset.id, 'son pied la referme').toBe(id);
     expect(textes(poser(tourDeScene(tour(), dessins, { pressee: 'offre/sort' })), '[data-piece="liste"] .gs-ligne')).toEqual(['hate', 'bond']);
   });
 

@@ -88,7 +88,7 @@ describe('le premier lancement de Grisefosse', () => {
     const pressee = () => document.querySelector('.pause [data-id^="preference/combat-cadence/"][aria-pressed="true"]')?.textContent;
     presser('.carton [data-a="fermer"]');
     presser('[data-a="reglages"]');
-    presser('.pause [data-id="reglages"]');
+    presser('.pause [data-pause="options"]');
     expect(pressee()).toBe('Manuel');
     presser('.pause [data-id="preference/son-coupe/true"]');
     expect(JSON.parse(localStorage.getItem('wfrp4.prefs')!)).toEqual({ 'son-coupe': true });

@@ -54,15 +54,14 @@ export const DROITS_D_UN_PROJET = dictionnaireFige({
 const LIGNES_DE_PROJET = new WeakSet();
 
 /** Un projet déclare ses données et ses gestes à une famille de pages. Aucun rendu interne de l'hôte
- *  n'est importable, même via un autre chemin, une réexportation ou un import dynamique. Un projet d'affichage `godot`
- *  écrit aussi ses propres maquettes (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`, #5022) sur les modules
- *  de support du commun qu'elles importent : la compagnie, ses éléments et ses fenêtres, la séance, et le format d'un état. MyEdO/game#5236 */
+ *  n'est importable, même via un autre chemin, une réexportation ou un import dynamique. MyEdO/game#5236 */
 const PORTES_D_AFFICHAGE = dictionnaireFige({
-  pions: Object.freeze(['pageDeCampagne', 'choixDeCampagne', 'pageDAtelier', 'pageDAtelierDeVille', 'pageDAventure', 'compositionDAventure']
-    .map((nom) => `hotes/pions/${nom}.ts`)),
-  godot: Object.freeze(['compagnie', 'dome', 'elements', 'maquette', 'systeme']
-    .map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`)),
+  pions: Object.freeze(['pageDeCampagne', 'choixDeCampagne', 'pageDAtelier', 'pageDAtelierDeVille'].map((nom) => `hotes/pions/${nom}.ts`)),
+  ancien: Object.freeze(['pageDAventure', 'compositionDAventure'].map((nom) => `hotes/ancien/${nom}.ts`)),
 });
+
+/** Les projets restés à l'ancien kit d'écrans (`hotes/ancien`) : aucun autre ne l'affiche. MyEdO/game#7875 */
+export const PROJETS_A_L_ANCIEN_KIT = Object.freeze(['projets/roguelite']);
 
 /** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet et ses affichages. */
 export function ligneDeProjet(dossier, declarations = {}) {
@@ -73,6 +72,9 @@ export function ligneDeProjet(dossier, declarations = {}) {
   }
   const { affichages = [], outillage } = declarations;
   const affichagesDeclares = Object.freeze([...affichages]);
+  if (affichagesDeclares.includes('ancien') && !PROJETS_A_L_ANCIEN_KIT.includes(dossier)) {
+    throw new TypeError(`ligneDeProjet(${dossier}) : l’ancien kit (hotes/ancien) ne s’affiche plus dans un autre projet, ses écrans se composent des pièces de hotes/kit/piecesDeScene.ts (docs/ecrans.md)`);
+  }
   const ligne = dictionnaireFige({
     ...DROITS_D_UN_PROJET,
     dossier,
@@ -127,18 +129,19 @@ export const COUCHES = Object.freeze({
     outillage: {
       'hotes/pions/immersion/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/compendium/construire.mjs': ['scripts/web/construire-une-page.mjs'],
-      'hotes/pions/editeur/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/galerie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/decors/construire.mjs': ['scripts/web/construire-une-page.mjs'],
-      'hotes/pions/avant-apres/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'hotes/pions/plateaux/construire.mjs': ['scripts/web/construire-une-page.mjs', 'scripts/source/projetLivre.mjs'],
     },
+  },
+  ancien: {
+    dossier: 'hotes/ancien', importe: ['hote', 'kit', 'pions', ...FEUILLES], survit: true,
+    outillage: { 'hotes/ancien/editeur/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   },
   kit: { dossier: 'hotes/kit', importe: [], types: ['hote'], survit: true, outillage: { 'hotes/kit/construire.mjs': ['scripts/web/construire-une-page.mjs'] } },
   godot: {
     dossier: 'hotes/godot',
     ...DROITS_DES_HOTES,
-    importe: [...DROITS_DES_HOTES.importe, 'kit'],
     outillage: {
       'hotes/godot/asset/charger.mjs': ['scripts/entree-d-hote.mjs'],
       'hotes/godot/asset/evaluer.mjs': ['scripts/test/partition.mjs'],
@@ -150,14 +153,14 @@ export const COUCHES = Object.freeze({
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
   roguelite: ligneDeProjet('projets/roguelite', {
-    affichages: ['pions'],
+    affichages: ['ancien'],
     outillage: {
       'projets/roguelite/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'projets/roguelite/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
     },
   }),
   'jeu-de-role': ligneDeProjet('projets/jeu-de-role', {
-    affichages: ['pions', 'godot'],
+    affichages: ['pions'],
     outillage: {
       'projets/jeu-de-role/construire.mjs': ['scripts/web/construire-une-page.mjs'],
       'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'],

@@ -9,7 +9,7 @@ import { avecLArgument } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeurs/objets';
-import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, estPropose, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
 import type { DiceSpec } from './dice';
@@ -178,10 +178,12 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
 }
 
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
- *  jamais un Rituel. ADE II 21 l.400 */
+ *  jamais un Rituel ; ceux d'un livre écarté (`estPropose`) seulement quand aucun autre ne s'y tire. ADE II 21 l.400 */
 export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domain'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
-  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.famille === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
+  const tous = collectionDuCatalogue('spells', cat).flatMap((s) => (s.famille === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
     && (tire.domain ? s.domain?.id === tire.domain.id : s.famille !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
+  const proposes = tous.filter(({ s }) => estPropose(s, cat));
+  const sorts = proposes.length ? proposes : tous;
   const atteints = sorts.filter(({ cn }) => cn <= ni);
   const retenu = atteints.length ? Math.max(...atteints.map(({ cn }) => cn)) : Math.min(...sorts.map(({ cn }) => cn));
   return sorts.filter(({ cn }) => cn === retenu).map(({ s }) => s);

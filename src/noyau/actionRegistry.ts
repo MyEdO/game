@@ -24,14 +24,6 @@ import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
-import {
-  ACTION_PORTEURS,
-  type ActionPorteur,
-  type GesteAuChoix,
-  type ManoeuvreSurSoi,
-  type SecoursALaCoque,
-  type UsageOffert,
-} from './porteursDAction';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type {
   IdDAffliction,
@@ -75,9 +67,7 @@ import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/
 import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
-import { isVehicle, estNavire, seDeplace } from '../engine/coque';
-import { pionsSansLigne, tireLaCoque } from '../engine/shipCritical';
-import { critiquesReparables } from '../engine/critiquesAuRegistre';
+import { isVehicle, seDeplace } from '../engine/coque';
 import { peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
 import { compatibleAmmo, munitionQuiManque } from '../engine/items/munitions';
@@ -144,6 +134,7 @@ import { parcheminsSus } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
+import { secoursALaCoque } from './combat/secoursALaCoque';
 import { refusDeChangerDeVol } from './combat/vol';
 import { noyesASecourir } from './nage';
 import { armeDuCoupDeGrace } from './combat/resolution';
@@ -223,6 +214,7 @@ import {
   reserveAEvacuer,
 } from '../engine/magic';
 import { t } from '../i18n';
+import { ACTION_PORTEURS, type ActionPorteur, type GesteAuChoix, type ManoeuvreSurSoi, type UsageOffert } from './porteursDAction';
 import { aPorteeDe } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
 import { decorInapercu, nomEnVue } from './visionDuGroupe';
@@ -260,8 +252,10 @@ export interface ActionCtx extends Partial<CatalogueDeLaPartie>, Partial<Pick<Je
   state?: Jeu & Partial<CatalogueDeLaPartie>;
 }
 
+/** L'état du lieu où `ctx` se juge. */
+const lieuDuContexte = (ctx: ActionCtx): Jeu & Partial<CatalogueDeLaPartie> => garanti(ctx.state, ctx.def?.id ?? ctx.active.id, 'état du lieu');
 /** Le voile du lieu (`voileDuLieu`) où `ctx` se juge. */
-const voileDuContexte = (ctx: ActionCtx): VoileDeVue => voileDuLieu(garanti(ctx.state, ctx.def?.id ?? ctx.active.id, 'état du lieu'), ctx.active);
+const voileDuContexte = (ctx: ActionCtx): VoileDeVue => voileDuLieu(lieuDuContexte(ctx), ctx.active);
 
 /** Le Mouvement de l'aéronef que mène l'actif change-t-il son altitude dans ce `sens` (`altitudeDuMouvement`) ? */
 function gateDAltitude(ctx: ActionCtx, sens: 'haut' | 'bas'): ActionGate {
@@ -294,20 +288,6 @@ function etatDeclare(def?: ActionDef): string {
 /** L'instance de l'État que l'entrée traite, si le porteur l'a. */
 const instanceDeLEtat = ({ active, def }: ActionCtx) =>
   active.conditions?.find((c) => c.id === etatDeclare(def));
-
-/** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
- *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun, ni qui ne tient pas la
- *  station que l'État exige (`recover.stations`). EDOC 044 l.103 ; EW 17 l.20 ; MDG 67 l.27, MDG 68 l.24, MDG 70 l.25, l.41 ; MDG 72 l.34 */
-function secoursALaCoque({ active, battle, catalogue }: Pick<ActionCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
-  const cat = catalogueDu({ catalogue });
-  const coque = isVehicle(active) ? active : shipOfCrew(battle.combatants, active.id);
-  if (!coque) return [];
-  const marins = coque === active ? battle.combatants.filter((c) => coque.crewIds?.includes(c.id) && !battle.order.includes(c.id)) : [active];
-  const etats = coque.conditions.flatMap(({ id }) => { const recover = entreeDe('etats', id, cat)?.recover; return recover && pionsSansLigne(coque, id, cat) > 0 ? [{ id, stations: recover.stations }] : []; });
-  const critiques = critiquesReparables(coque, cat).map((id) => ({ id, stations: undefined }));
-  return marins.filter((m) => !(estNavire(coque, cat) && tireLaCoque(m, cat)) && !refusHorsDEtatDAgir(m, cat)).flatMap((marin) =>
-    [...etats, ...critiques].filter(({ stations }) => !stations || stations.some((id) => id === marin.station)).map(({ id }) => ({ marin, coque, affliction: id })));
-}
 
 /** Le porteur est-il libre de tout État qui VERROUILLE son Action et son Mouvement (`restrictsAction`,
  *  `refusVerrouDAction`) ? `LDB 16 l.52`. Ce qui sert la fuite ne le compose pas (course,
@@ -480,7 +460,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDuGesteOffert` de la source que sa case désigne, que lit aussi `jouerLeGesteOffert`. MSRC 10 l.113 */
-  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, gestesAuGreDe(ctx, ctx.active, catalogueDu(ctx)), ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
+  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, gestesAuGreDe(lieuDuContexte(ctx), ctx.active, catalogueDu(ctx)), ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
   /** Le secours que sa case désigne (`secoursALaCoque`) : l'Action du marin, par son tour ou par son engagement du Round
    *  (`crewActed`), l'État sans verrou et la Compétence de son Test, ou celle de l'ouvrage du Critique. LDB 09 l.30 ; MDG 70 l.41 ; MDG 72 l.48 */
   'secours-ouvert': (ctx) => {
@@ -890,7 +870,7 @@ const manoeuvresSurSoiJouables = (ctx: ActionSelectorCtx, activation: ManeuverDe
 
 /** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
 const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
-  gestesAuGreDe(ctx, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
+  gestesAuGreDe(lieuDuContexte(ctx), ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
     .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx), ctx.gameTime).map((cible) => ({ offert, cible })));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des

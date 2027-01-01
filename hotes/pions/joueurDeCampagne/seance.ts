@@ -6,7 +6,7 @@ import type { GroupeEnVisite } from '../groupeEnVille';
 import type { SorteDePartie } from '../../../src/hote/coop/protocol';
 import { type CoupJoue, type PartieDeLHote, journalRelu } from '../../../src/hote/jouerLeJeu';
 import { type AffaireOuverte, type LancementDePartie, type VisiteOuverte, ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
-import { reglesDuStockage } from '../../../src/hote/reglesMaison';
+import { reglagesDuStockage } from '../../../src/hote/reglesMaison';
 import type { IssueDeLaSemaineZero } from '../../../src/hote/guide';
 import type { IssueDeRencontre, RencontreClose } from '../../../src/hote/rencontre';
 import type { SemaineAPreparer } from '../../../src/hote/semaine';
@@ -112,6 +112,8 @@ export interface SemaineZero extends Pick<Campagne, 'campagne' | 'roster' | 'fon
   coeur: ReturnType<PartieDuJoueur['coeur']>;
   enCours: { restes: ReturnType<PartieDuJoueur['preter']>; finir: () => void } | null;
   issue: IssueDeLaSemaineZero | null;
+  /** Rend la main à la table d'une partie en ligne. */
+  aLaTable?: () => void;
   pretes: ReturnType<ReturnType<PartieDuJoueur['preter']>> | undefined;
 }
 
@@ -154,7 +156,7 @@ export interface EtatDeSeance {
   parole: { id: string; nom: string; dit: string } | null;
   /** `domaine` : une page du domaine du groupe (`domaine`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre ;
    *  `visite` : les établissements d'un lieu qui offre plus que son pied n'a de touches. */
-  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'domaine' | 'pistes' | null;
+  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'domaine' | 'pistes' | 'reserve' | null;
   /** La page du domaine ouverte, et ce que le joueur y prépare. */
   domaine: { page: PageDuDomaine; tenue: TenueAuCommerce } | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
@@ -162,6 +164,8 @@ export interface EtatDeSeance {
   /** La troupe que le joueur y a choisie à sa place, et s'il a demandé de renvoyer ce membre. */
   troupe: string | null;
   renvoyer: boolean;
+  /** Ce que le joueur songe à faire de la réserve de sa bande. */
+  gesteDeReserve: string | null;
   /** L'onglet de la fiche en scène, qui tient d'un membre à l'autre, et le geste à choix que le joueur y a déroulé. */
   onglet: OngletDeFiche;
   deroule: string;
@@ -239,7 +243,6 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
   dessins: ReturnType<typeof dessinsDeLaPage>;
   /** Le personnage que la page montre hors de la partie : un chef prêt, un héros du roster, un figurant, un membre de la bande avant sa semaine. */
   horsPartie: NonNullable<Parameters<typeof dessinsDeLaPage>[1]>;
-  barre: HTMLElement;
   route: HTMLElement;
   voile: ReturnType<typeof monterLeVoile>;
   grandeScene: ReturnType<typeof monterLEcranDeScene>;
@@ -249,7 +252,7 @@ export type Seance = Campagne & EtatDeSeance & Page;
 /** La partie joueur que la séance ouvre au `lancement`, neuve aux règles maison réglées pour le jeu à l'écran titre, son roster et ses
  *  batailles en fond compris. MyEdO/game#8053 */
 export const joueurDe = ({ campagne, projet, garde, roster, fond }: Pick<Campagne, 'campagne' | 'projet' | 'garde' | 'roster' | 'fond'>, lancement: LancementDePartie) =>
-  ouvrirLaPartieJoueur(campagne, lancement.reprise ? lancement : { ...lancement, regles: lancement.regles ?? reglesDuStockage(garde, projet) }, roster, fond);
+  ouvrirLaPartieJoueur(campagne, lancement.reprise ? lancement : { ...reglagesDuStockage(garde, projet), ...lancement }, roster, fond);
 
 /** L'état d'une séance à l'ouverture de `lancement`. */
 export const etatDeDepart = (jeu: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance =>
@@ -263,7 +266,7 @@ export function etatDuJoueur({ projet, stockage, fond }: Campagne, joueur: Parti
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
     depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, heritage: null, niveauTenu: null, joueur, o, visite: null, avant: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
-    ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
+    ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, gesteDeReserve: null, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
     semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],

@@ -42,7 +42,7 @@ import type { file as fichierDesActions } from '../../data/schemas/defs/combat/a
 import { isInanimate, ramVsNonDoor } from '../../engine/structures';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { apercoit, demasquer } from '../../engine/perception';
+import { apercoit, demasquer, nEstQueTapi } from '../../engine/perception';
 import { bandeDe, campOf, relationBetween } from '../../engine/relations';
 import { assautDuCamp } from '../blocs';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
@@ -141,7 +141,7 @@ export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Co
   if (adv > 0) campGain(get, attacker, adv, 'contenu');
 }
 
-/** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque (effet
+/** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque, sauf d'un corps caché (effet
  *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 75 l.447 */
 export function surprendreParLInvisible(get: Get, attacker: Combatant, target: Combatant): void {
   const { battle, catalogue: cat, forgerUnId } = get();
@@ -149,8 +149,10 @@ export function surprendreParLInvisible(get: Get, attacker: Combatant, target: C
   demasquer(target, attacker);
   // Un leurre laisse voir le corps : seul l'invisible échappe à `apercoit`.
   if (apercoit(target, attacker, cat)) return;
-  const source = { kind: 'regle', id: 'adversaire-invisible' } as const;
+  const tapi = nEstQueTapi(attacker, cat);
+  const source = { kind: 'regle', id: tapi ? 'se-cacher' : 'adversaire-invisible' } as const;
   battle.log = prolonger(get(), battle.log, applyOps(target, [{ op: 'condition', id: { id: COND.surpris }, value: 1 }], { idNeuf: forgerUnId, caster: attacker, auteurId: null, catalogue: cat, source }).map((e) => ev('etat', e, target.id)));
+  if (tapi) return;
   const memoire = memoireDeLInvisible(attacker.id);
   if (target.activeEffects?.some((e) => e.effectId?.startsWith(memoire))) return;
   target.activeEffects = [...(target.activeEffects ?? []), {

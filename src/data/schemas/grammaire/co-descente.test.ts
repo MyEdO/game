@@ -88,6 +88,14 @@ describe('co-descente — un pas de donnée par segment de schéma', () => {
     expect(visites(z.strictObject({ o: z.strictObject({ p: z.string() }).nullable() }), { o: null })).toEqual(['(racine)', 'o']);
   });
 
+  it('`mene` : un enfant dont aucun nœud ne mène n’est pas visité, ni rien sous lui', () => {
+    const menant = z.strictObject({ n: z.string() });
+    const schema = z.strictObject({ a: menant, b: z.strictObject({ n: z.string() }), c: z.array(menant) });
+    const visites: string[] = [];
+    coDescendre(schema, { a: { n: 'x' }, b: { n: 'y' }, c: [{ n: 'z' }] }, (p) => void visites.push(p.chemin.join('.')), (noeud) => noeud === menant || noeud === schema.shape.c);
+    expect(visites).toEqual(['', 'a', 'c', 'c.0']);
+  });
+
   it('une clé que le schéma ignore n’est pas visitée : la co-descente ne valide pas', () => {
     expect(visites(z.object({ a: z.string() }), { a: 'x', inconnue: { b: 1 } })).toEqual(['(racine)', 'a']);
   });

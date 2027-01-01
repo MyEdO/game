@@ -7,6 +7,7 @@ import { setCadence } from '../engine/cadence';
 import { hasCondition } from '../engine/conditions';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { apercoit } from '../engine/perception';
@@ -15,7 +16,9 @@ import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
+import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
+import { fireTriggers } from './triggeredEffects';
 import { lancerLAttaque } from './combat/lancement';
 import { doAttack } from './combat/porterLeCoup';
 import { runPreemptShots } from './combat/tirsPreventifs';
@@ -25,7 +28,7 @@ import { caseDeLaMontureEmportee, castOutOfSightTargetIds, computeMoveReach } fr
 import { castTargetBlock } from './combat/incantation';
 import { counterspellCandidates } from './combat/contreSort';
 import { jeterLeD100 } from './battleRng.testkit';
-import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
 import { adversairesDe } from './monde/ai/frappe';
 import { decisionNotee } from './monde/ai';
@@ -37,7 +40,6 @@ import { nomEnVue } from './visionDuGroupe';
 import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
-import { draineCascade } from './cascade.testkit';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 
@@ -68,6 +70,25 @@ beforeEach(() => {
   banc.setState({ lightLevel: 1 });
 });
 afterEach(() => setCadence('manuel'));
+
+it('la Potion d’invisibilité, bue en combat, cache son buveur de tous une fois son temps de réaction passé, sauf le Round où il fait du bruit', () => {
+  lu('h1').items = [{ ...itemFromTrappingById('potion-d-invisibilite', idsDeTest)!, uid: 'potion' }];
+  ouvrirLeTourSuivant(banc, 'h2', 'h1');
+  const voient = () => [e1, e2].map((e) => apercoit(lu(e), lu('h1'), s().catalogue));
+  expect(voient()).toEqual([true, true]);
+  expect(s().utiliserLObjet('potion')).not.toBe(false);
+  draineCascade(banc.getState, 50, () => 2);
+  franchirLeRound(banc, ['h1', 'h2', e1, e2]);
+  expect(voient(), 'elle réagit encore').toEqual([true, true]);
+  lancerLeRoundDu(banc);
+  franchirLeRound(banc, ['h1', 'h2', e1, e2]);
+  expect(voient()).toEqual([false, false]);
+  lancerLeRoundDu(banc);
+  fireTriggers(banc.getState, lu('h1'), 'onBruit', { set: banc.setState } as never);
+  expect(voient()).toEqual([true, true]);
+  franchirLeRound(banc, ['h1', 'h2', e1, e2]);
+  expect(voient()).toEqual([false, false]);
+});
 
 describe('viser l’inaperçu', () => {
   it('l’IA au contact ne vise pas l’invisible, seul héros compris', () => {

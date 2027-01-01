@@ -201,7 +201,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 63 l.74-8
     expect(orientation?.participants).toHaveLength(2);
     const ecran = zones(banc.getState());
     expect(ecran['fenetre.corps'].filter((e) => e.type === 'puce' && e.libelle === 'Brouillard')).toEqual([expect.objectContaining(brouillard)]);
-    const jets = ecran['groupe.heros'].flatMap((h) => h.elements.filter((e) => e.type === 'jet'));
+    const jets = ecran['fenetre.corps'].filter((e) => e.type === 'jet');
     expect(jets).toHaveLength(2);
     for (const part of orientation!.participants!) {
       const jet = jets.find((j) => j.combattant === part.id)!;

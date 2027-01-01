@@ -381,6 +381,8 @@ export const ville = {
   'tavern.departageDetail': 'DR {mien} contre {sien} — {departage}',
   'tavern.opposedDetail': 'DR {mien} contre {sien}',
   'tavern.extendedDetail': '{mien} DR {mien:cumulé|cumulés} contre {sien} en {rounds} {rounds:manche|manches}',
+  // Cadre de campagne (#717) — CHROME des deux écrans (boutons, bandes, zones vides) SEULEMENT : le
+  // titre, le pitch et le titre de clôture sont de la DONNÉE de campagne, ils n'entrent jamais ici.
   'chap.chronique': 'Ce que la route retiendra',
   'chap.objectifDe': '{porteur} : {texte}',
   'chap.chroniqueVide': 'Le chapitre se ferme sans qu’aucun objectif n’ait été soldé.',

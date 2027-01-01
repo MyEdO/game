@@ -171,7 +171,7 @@ export interface TemporalCondition {
 export interface EffectOp {
   type: 'ops';
   ops: GameOp[];
-  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'participants' | 'compagnonsTemoins' | 'ciblesDuSort' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
+  on?: 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'combattants' | 'combattantAuHasard' | 'participants' | 'compagnonsTemoins' | 'ciblesDuSort' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
   /** Cible de scène explicite portant sur les membres hors scène. */
   portee?: 'compagnie';
@@ -417,8 +417,13 @@ export interface FaitsDuLieu {
   readonly foeInLoS: boolean;
   readonly hiddenFromFoes: boolean;
   readonly engaged: boolean;
+  /** Un autre de son camp l'est. CRB 027 l.33 */
+  readonly allieEngage: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
+  /** Le nombre d'adversaires qui l'Engagent, et la distance d'un autre de son camp encore debout. MyEdO/game#5215 */
+  readonly engagePar: number;
+  readonly nearestAllyDist: number;
   /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ; `auContact` : un feu du décor à portée de sa main, ou lui à portée de celle du lanceur ;
    *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.353-363 ; VDM 63 l.164 ; LDB 42 l.213 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
@@ -826,6 +831,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const factions = cond.rivales ? factionsRivales(monde) : sienne === undefined ? [] : [sienne];
       return factions.reduce((n, f) => n + monde.membresVivants(f), 0) >= cond.min;
     }
+    case 'coffre': return !!ctx.monde && ctx.monde.auCoffre(cond.objet.id, cond.faction?.id) >= cond.min;
     case 'regle': return regleActive(cond.rule.id, ctx.monde?.cat ?? cat) === cond.value;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
@@ -873,7 +879,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'hiddenFromFoes': return !!faitLu(ctx, cond.kind, 'hiddenFromFoes');
     case 'regarde': return !!faitLu(ctx, cond.kind, 'regarde')?.(cond);
     case 'enEspaceClos': return !!faitLu(ctx, cond.kind, 'enEspaceClos');
-    case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!faitLu(ctx, cond.kind, 'engaged');
+    case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : cond.parAuMoins ? (faitLu(ctx, cond.kind, 'engagePar') ?? 0) >= cond.parAuMoins : !!faitLu(ctx, cond.kind, cond.allie ? 'allieEngage' : 'engaged');
     case 'eclairage': {
       if (cond.objet !== undefined) {
         const eclairages = faitLu(ctx, cond.kind, 'eclairagesDuDecor', cond.who)?.(cond.objet) ?? [];
@@ -938,6 +944,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const eaux = ctx.eaux?.();
       return !!eaux && (!cond.voie || eaux.voie === cond.voie.id) && (!cond.connues || eaux.connues);
     }
+    case 'nearestAlly': return applyCompareOp(faitLu(ctx, cond.kind, 'nearestAllyDist') ?? Infinity, cond.op, cond.value);
     case 'nearestFoe': return applyCompareOp(faitLu(ctx, cond.kind, 'nearestFoeDist') ?? Infinity, cond.op, cond.value);
     case 'capability': {
       const a = ctx[cond.who];
@@ -1938,13 +1945,6 @@ export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTes
   const vise = branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster') || retire;
   return vise ? { ...noeud, test: { ...noeud.test, contexte: 'etat' } } : noeud;
 }
-
-/** Le DR qui bat un Test d'Incantation à `dr` DR. CRB 071 l.527, l.565-571 */
-export const drQuiBatLIncantation = (dr: number): number => dr + 1;
-
-/** Le Test `ft` au DR qui bat l'Incantation de `drDIncantation` DR quand il s'y oppose (`contre`). CRB 071 l.527 */
-export const contreLIncantation = (ft: FlowTest, { drDIncantation: dr }: Pick<DrsDuCtx, 'drDIncantation'> = {}): FlowTest =>
-  (ft.contre && dr !== undefined ? { ...ft, drRequis: drQuiBatLIncantation(dr) } : ft);
 
 /** Visite RÉCURSIVE de tous les nœuds d'un Flow (branches `si`/`test` comprises) — pour la validation
  *  (effets référencés, bornes des conditions horaires) sur l'arbre ENTIER, pas seulement le 1er niveau.

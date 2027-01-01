@@ -29,8 +29,8 @@ import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
 import { evenementDeRoundSchema } from '../grammaire/evenementDeRound';
-import { arriveeSchema, campDeRencontreSchema, tenirLesZonesSchema } from '../grammaire/objectif';
-import { amateurSchema, campSchema, dir8Schema, enumNomme, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
+import { arriveeSchema, campDeRencontreSchema, tenirLesObjetsSchema, tenirLesZonesSchema } from '../grammaire/objectif';
+import { amateurSchema, campOuNeutreSchema, campSchema, dir8Schema, enumNomme, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
 import { charKeySchema } from '../grammaire/valeurs/profil';
 import { cielEcritSchema } from '../grammaire/valeurs/meteo';
 import { deckCoverSchema } from '../grammaire/valeurs/combat';
@@ -727,7 +727,8 @@ export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme
  *  `nombre` combattants tiennent le rectangle de son arrivée gagne, ce nombre borné à la moitié, arrondie au-dessus, de
  *  l'effectif qu'il a engagé (`butsAuSol`) ; le groupe gagne aussi quand aucun adversaire ne reste. `tenirLesZones` : à la
  *  fin du Round `auRound`, gagne le camp qui tient le plus des zones `zones`, chacune au camp qui y a le plus de
- *  combattants debout, `egalite` à égalité ; le groupe gagne aussi quand aucun adversaire ne reste (MyEdO/game#5215).
+ *  combattants debout, `egalite` à égalité ; `tenirLesObjets` : de même, le camp dont les combattants debout portent le plus d'objets
+ *  du scénario ; le groupe gagne aussi quand aucun adversaire ne reste (MyEdO/game#5215).
  *  `woundsThreshold` (#215) : sortie à seuil de dommage partiel — une cible à `atOrBelowPercent` % de
  *  ses Blessures de départ OU MOINS sort du combat : `targetId` désigne un membre de la rencontre
  *  (`MEMBRES_DE_LA_RENCONTRE`, son `entityId` = `Combatant.id` au spawn), et la victoire vient à son seuil OU
@@ -752,6 +753,7 @@ export const victoryConditionSchema = z.discriminatedUnion('type', [
     arrivees: listeCle(arriveeSchema, { nom: 'camp de l’arrivée', de: (a) => a.camp }),
   }), { type: { label: "type"  }, arrivees: { label: "arrivées" } })),
   tenirLesZonesSchema,
+  tenirLesObjetsSchema,
   /** Sortie à seuil de dommage partiel (#215) — `targetId` parmi les membres de la rencontre, absent = chaque adversaire. */
   variante('Sortie à seuil de dommage', nommerChamps(z.strictObject({ type: z.literal('woundsThreshold'), targetId: ref(MEMBRES_DE_LA_RENCONTRE).optional(), atOrBelowPercent: z.number().min(0).max(100) }), { type: { label: "type"  }, targetId: { label: "cible" , texte: { regime: "technique"} }, atOrBelowPercent: { label: "seuil en pourcentage" } })),
   /** Duel judiciaire (`NADJ 21 l.125-127`) — `seuil` ÉDITABLE, défaut 3. */
@@ -765,7 +767,7 @@ export const encounterMemberSchema = nommerChamps(z.strictObject({
   /** La `SceneEntity` enrôlée. */
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
   /** Camp où il se bat ; absent : `ennemis`. MyEdO/game#5210 */
-  camp: campSchema.optional(),
+  camp: campOuNeutreSchema.optional(),
   /** Coque qui représente le navire de campagne dans cette rencontre. */
   navireDeCampagne: z.boolean().optional(),
   /** PNJ du groupe piloté par l'IA (`Combatant.aiControlled`) : un allié qui AGIT SEUL (défenseur de siège,
@@ -859,7 +861,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   /** MSRC 43 l.72-74 */
   deroute: moraleDeRencontreSchema.optional(),
 }).superRefine((r, ctx) => {
-  const tiers = [...(r.members ?? []).map((m) => m.camp), ...(r.camps ?? []).map((c) => c.camp)].some((camp) => camp && camp !== 'groupe' && camp !== 'ennemis');
+  const tiers = [...(r.members ?? []).map((m) => m.camp), ...(r.camps ?? []).map((c) => c.camp)].some((camp) => camp && camp !== 'groupe' && camp !== 'ennemis' && camp !== 'neutre');
   if (r.surprise && !r.embuscade && tiers) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'à plus de deux camps, le camp embusqueur se nomme' });
   if (r.embuscade && r.embuscade === r.surprise) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'un camp ne se surprend pas lui-même' });
 }), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, onDefeat: { label: 'sans la victoire du groupe' }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, embuscade: { label: 'camp embusqueur' }, camps: { label: 'camps' }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, seulMeneur: { label: 'le meneur seul' }, rixe: { label: 'rixe à coups retenus' }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });

@@ -50,8 +50,6 @@ const TANGENCE = 0.02;
 const DENIVELE_M = 0.45;
 /** Les nœuds autour d'un corps, et leur recul en part des deux rayons : la corde entre deux voisins reste hors du disque. */
 const AUTOUR_D_UN_CORPS = 8, RECUL_AUTOUR_D_UN_CORPS = 0.8 / 0.72;
-/** Les arêtes jugées entre deux pauses. */
-const ARETES_PAR_PAUSE = 16;
 /** Les nœuds joints à un but au-delà desquels il n'est pas enclos. */
 const ENCLOS = 64;
 /** Les bouts de chemin et tours de corps qu'un graphe retient à la fois. */
@@ -179,10 +177,18 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
     nes.set(e, n);
     return n;
   };
-  function noeudsDe(i: number, j: number): readonly Noeud[] {
-    const cle = cleDeCellule(i, j), deja = cellules.get(cle);
-    if (deja) return deja;
-    const nees = ebauches(i, j).flatMap((e) => naitre(e) ?? []);
+  /** Les nœuds d'une cellule, une pause après chaque naissance. */
+  function* noeudsDe(i: number, j: number): Generator<void, readonly Noeud[]> {
+    const cle = cleDeCellule(i, j);
+    if (cellules.has(cle)) return cellules.get(cle)!;
+    const nees: Noeud[] = [];
+    for (const e of ebauches(i, j)) {
+      const n = naitre(e);
+      if (n) nees.push(n);
+      yield;
+    }
+    // Une autre recherche a pu achever la cellule entre-temps.
+    if (cellules.has(cle)) return cellules.get(cle)!;
     const milieu = terrain.tenir({ x: (i + 0.5) * CELLULE_M, y: (j + 0.5) * CELLULE_M });
     if (milieu) nees.push({ ...milieu, relais: true, vus: new Map() });
     cellules.set(cle, nees);
@@ -200,8 +206,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
     if (a.voisins) return a.voisins;
     const voisins: Voisin[] = [];
     for (let i = cellule(a.x - ARETE_M); i <= cellule(a.x + ARETE_M); i++) for (let j = cellule(a.y - ARETE_M); j <= cellule(a.y + ARETE_M); j++) {
-      if (!cellules.has(cleDeCellule(i, j))) yield;
-      for (const n of noeudsDe(i, j)) {
+      for (const n of yield* noeudsDe(i, j)) {
         const d = distance(a, n);
         if (n === a || d > ARETE_M || !candidate(a, n, d)) continue;
         voisins.push({ n, d, aContourner: a.marche || n.marche || d < 1e-6 ? true : tangente(n.cotes, { x: (n.x - a.x) / d, y: (n.y - a.y) / d }) });
@@ -254,7 +259,6 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
      *  rend la main par à-coups. */
     function* etendre(racines: readonly Etape[], faites: Map<Noeud, Etape>, buts: readonly Noeud[] = [], caps = buts): Generator<void, Etape | undefined> {
       const file = fileDePriorite<{ n: Noeud; de: Etape; lien?: Lien }>(), reste = (p: Point) => caps.length ? Math.min(...caps.map((c) => distance(p, c))) : 0;
-      let jugees = 0;
       const poser = (n: Noeud, de: Etape, lien?: Lien) => {
         const estime = de.cout + (lien?.passageM ?? distance(de.n, n)) + reste(n);
         if (estime <= budget) file.poser(estime, { n, de, lien });
@@ -274,7 +278,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       for (const racine of racines) yield* ouvrir(racine);
       for (let essai = file.tirer(); essai; essai = file.tirer()) {
         if (faites.has(essai.n)) continue;
-        if (++jugees % ARETES_PAR_PAUSE === 0) yield;
+        yield;
         const { n, de, lien } = essai, passageM = lien?.passageM;
         if (passageM === undefined ? !franchit(de.n, n, !!lien) : !horsDesCorps(n, n)) continue;
         const ici = etape(n, de, passageM);

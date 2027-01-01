@@ -137,6 +137,7 @@ type ActionDuLexique =
   | 'traiter'
   | 'transmettre'
   | 'utiliser'
+  | 'vendre'
   | 'verser'
   | 'voter';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
@@ -457,6 +458,8 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'coller'
   | 'collision'
   | 'combat'
+  | 'combattant'
+  | 'combattants'
   | 'commandant'
   | 'commande'
   | 'commandement'
@@ -571,6 +574,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'defaite'
   | 'defaut'
   | 'defense'
+  | 'defenseDuLieu'
   | 'defenseur'
   | 'defensive'
   | 'definition'

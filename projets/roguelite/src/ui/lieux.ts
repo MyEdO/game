@@ -25,8 +25,8 @@ import {
   epreuveEnPieces,
   gestesDuRecit,
   recitEnLignes,
-} from '../../../../hotes/pions/compositionDAventure';
-import type { Vignette } from '../../../../hotes/pions/compositionDAventure';
+} from '../../../../hotes/ancien/compositionDAventure';
+import type { Vignette } from '../../../../hotes/ancien/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from '../vignettes';
 import { lieuDAventure, lieuSansPartie, type Socle } from './ecran';
 import { busteDuHeros, casesDuSac, herosEnLigne } from './pieces';

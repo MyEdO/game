@@ -57,7 +57,7 @@ describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
   it('le nom se couche au milieu du bord sud du but, à la hauteur de son plancher', () => {
     const pose = (hauteurM: number) => {
       const el = document.createElement('div');
-      const plateau = dessinerLePlateau(terrainDeTest({ w: 3, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 2 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts: [{ cases: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]], camp: null, banniere: null, nom: 'Puits' }], cases: Array.from({ length: 6 }, () => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM, vue: 2 as const })) }));
+      const plateau = dessinerLePlateau(terrainDeTest({ w: 3, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 2 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts: [{ cases: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]], camp: null, banniere: null, nom: 'Puits', objets: [] }], cases: Array.from({ length: 6 }, () => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM, vue: 2 as const })) }));
       el.innerHTML = plateau.svg;
       return { transform: el.querySelector('.nom-du-but')!.getAttribute('transform'), milieu: plateau.projete(0.5, 1.5, hauteurM) };
     };
@@ -73,13 +73,19 @@ describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
       el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 4, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 4, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts, cases: Array.from({ length: 4 }, (_, x) => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: x === 1 ? 1 : 0, vue: 2 as const })) })).svg;
       return el;
     };
-    const el = dessine([{ cases: [[0, 0, 0], [1, 0, 0]], camp: 'groupe', banniere: null, nom: 'Le <puits>' }, { cases: [[3, 0, 0]], camp: null, banniere: null, nom: null }]);
+    const el = dessine([{ cases: [[0, 0, 0], [1, 0, 0]], camp: 'groupe', banniere: null, nom: 'Le <puits>', objets: [] }, { cases: [[3, 0, 0]], camp: null, banniere: null, nom: null, objets: [] }]);
     const marques = [...el.querySelectorAll<SVGElement>('.but')];
     expect(marques.map((m) => [m.dataset.cle, m.dataset.camp]).sort()).toEqual([['0,0', 'groupe'], ['1,0', 'groupe'], ['3,0', '']]);
     const cotes = (cle: string) => marques.find((m) => m.dataset.cle === cle)!.lastElementChild!.getAttribute('d')!.split('M').length - 1;
     expect([cotes('0,0'), cotes('1,0'), cotes('3,0')]).toEqual([3, 3, 4]);
     expect([...el.querySelectorAll('.nom-du-but')].map((n) => n.textContent)).toEqual(['Le <puits>']);
     expect(dessine([]).querySelector('.but, .nom-du-but')).toBeNull();
+  });
+
+  it('l’objet à prendre se montre en pastille, sans son nom, un lieu tenu porte le sien', () => {
+    const but = (icone: string | null): TerrainEnVue['buts'][number] => ({ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Coffre', objets: icone ? [{ icone, pos: [0, 0, 0] }] : [] });
+    const peint = (icone: string | null) => dessinerLePlateau(terrainDeTest({ w: 1, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts: [but(icone)], cases: [{ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const }] })).svg;
+    expect([peint('objet/sac'), peint(null)].map((svg) => [svg.includes('objet-du-but'), svg.includes('>Coffre</text>')])).toEqual([[true, false], [false, true]]);
   });
 });
 

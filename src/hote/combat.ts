@@ -42,7 +42,7 @@ import { lignesDuJournal, type ZonesDeLaSuite } from './ecran/ensemble';
 import { zonesDuTour } from './ecran/tour';
 import { type ZonesDeLEcran } from './ecran/zones';
 import { bouton, choix, type Bouton, type Choix } from './elements';
-import { titre, type ZonesDuRecit } from './recit';
+import { titre, type RecitEnScene, type ZonesDuRecit } from './recit';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { choisirSansJoueur, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
@@ -296,6 +296,12 @@ export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): Zones
     'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [],
     'recit.geste': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.issue.reprendre'), jeu: { finDuCombat: true }, presse: false, focus: true, detail: null, touche: null, refus: null }],
   };
+}
+
+/** La même issue, en scène. PUR. */
+export function recitDeLIssueEnScene(issue: IssueDuCombat, suite: string | null): RecitEnScene {
+  const { 'recit.titre': [{ nom, elements }], 'recit.geste': geste } = recitDeLIssue(issue, suite);
+  return { victoire: issue.issue === 'victoire', titre: nom, suite: elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), gains: [], pertes: [], vaincus: null, butin: [], sansButin: false, geste: geste.filter((g) => g.type === 'bouton') };
 }
 
 /** Le geste qui passe le déroulé d'un combat que l'hôte montre sans que le joueur y joue, à la place de la fin du tour

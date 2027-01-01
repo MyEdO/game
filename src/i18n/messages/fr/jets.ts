@@ -20,6 +20,8 @@ export const jets = {
   // cran de l'échelle (LDB 14 l.89-94 en nomme la combinaison, pas ce résultat) — terme validé par
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
   'difficulty.combinee': 'Combinée ({mod})',
+  // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne
+  // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
   'roll.bonusDeDR': 'Bonus de DR',
   'roll.observateur': 'Observateur',
   // Le Round d'un Test étendu (entrée `etendu`, `texteDeLEtendu`, `hote/journal.ts`). LDB 12 l.174 ; CRB 076 l.111-113
@@ -442,6 +444,7 @@ export const jets = {
   'instructionDestinee.suffocation': 'Suffocation',
   'instructionDestinee.bannissement': 'Bannissement',
   'instructionDestinee.dissolution': 'Dissolution',
+  'instructionDestinee.captivite': 'Mort en captivité',
   // ── #2389 — VERDICTS des dés de monde lus en seuil (`noyau/pendings.SeuilVerdict`).
   'seuil.acheteurTrouve': 'acheteur trouvé',
   'seuil.aucunAcheteur': 'aucun acheteur',
@@ -540,6 +543,10 @@ export const jets = {
   'opt.ramassage.laLaisser': 'La laisser là',
   'opt.ramassage.lesLaisser': 'Les laisser là',
   'opt.ramassage.laisser.detail': 'Personne ne risque rien, et rien n’est gagné.',
+  'opt.defense.defendre': 'Défendre {lieu}',
+  'opt.defense.defendre.detail': 'Votre sortie s’arrête là.',
+  'opt.defense.continuer': 'Rester à {lieu}',
+  'opt.defense.continuer.detail': 'Vous perdez {lieux}.',
   'opt.croisement.allier': 'Proposer l’alliance à {bande}, le temps de la bataille',
   'opt.croisement.entendu': 'Continuer',
   'opt.recherche.seRendre': 'Se rendre',

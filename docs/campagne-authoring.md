@@ -144,7 +144,7 @@ persistance — chaque combat spawn une coque fraîche.
 - Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
   à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
   et prendre le chef-lieu la repeint (#7563). La même couleur teint l'écu des lieux de la faction et le pion de ses
-  compagnies (`teintesDesFactions`, `src/hote/projection.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
+  compagnies (`teintesDesFactions`, `src/hote/pionsDeLaCarte.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
@@ -249,12 +249,14 @@ pour les scènes de TRAVERSÉE ; réserver le modèle navire-unité au jour où 
 
 ## 8. Objectifs de victoire (`EncounterDef.victoryCondition`)
 
-Sept formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
+Huit formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
 `allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (`arrivees` : par camp, un rect et le
 `count` de ses membres debout qui le gagnent, borné à la moitié de son effectif ; sous `avecLObjet`, porteurs d'un objet
-du scénario de la rencontre, `ScenarioDeBataille.objets`) · `tenirLesZones` (`zones` : des
+du scénario de la rencontre, `ScenarioDeBataille.objets` ; sous `avecLaPersonne`, menant sa personne,
+`ScenarioDeBataille.personne`) · `tenirLesZones` (`zones` : des
 `effectZones` nommées de la scène ; à la fin du Round `auRound`, le camp qui en tient le plus gagne, `egalite` à
-égalité) · `woundsThreshold`
+égalité) · `tenirLesObjets` (à la fin du Round `auRound`, le camp dont les combattants debout portent le plus d'objets du scénario
+gagne, `egalite` à égalité) · `woundsThreshold`
 (une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; avec `targetId`, la victoire vient à son seuil
 ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
@@ -264,8 +266,8 @@ compris, joué quand le groupe quitte le terrain battu ou en fuite, son écran d
 
 **Plusieurs camps** (MyEdO/game#5210, MyEdO/game#5275 ; exemple `src/scenes/test-scenarios/trois-camps.ts`) :
 
-- `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut) ou un camp tiers, `camp-3` à `camp-6`. Deux camps se
-  battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
+- `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut), un camp tiers, `camp-3` à `camp-6`, ou `neutre`, que nul
+  n'attaque et qui ne tient aucun camp. Deux camps se battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
 - `EncounterDef.camps` ne nomme que les camps qui ont quelque chose en propre : `label`, `avec` (l'allié à l'ouverture ; deux
   alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale : le quart des pertes, la part de fuite, et
   `aLaBlessure`, l'État que prend chaque homme si le chef rate son Commandement à la première Blessure de l'un d'eux, `EDO 36 l.27`).

@@ -24,12 +24,12 @@ import {
   type IconId,
   type Money,
 } from '../noyau';
+import { pluriel } from '../../../../src/i18n';
 import {
   type Piece, type Achat, type UsageDuPortrait, sequellesDe, busteDuMembre, icone, ligneDuMembre, marquesDuMembre, signeDeVoie, listeDeMembres,
   carteDuMembre, chargeDuMembre, dureeDuSejour, enteteDuMembre, offreDAchat, portraitDuMembre,
   rangDuMembre, sacDuMembre, vieDuMembre, type ApercuDAventure as Apercu,
-} from '../../../../hotes/pions/compositionDAventure';
-import { pluriel } from '../../../../src/i18n';
+} from '../../../../hotes/ancien/compositionDAventure';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 

@@ -45,13 +45,13 @@ export const combat = {
   // Attente d'une Défense qui va s'interposer (#1004, libellé validé 2026-07-31) — la modale d'attaque
   // tait sa résolution `defense:'none'` tant que le défenseur surfacé n'a pas joué.
   'defense.awaiting': 'En attente de la Défense de {cible}.',
+  // Action de la modale d'attaque quand la Défense s'interpose : elle passe la main, n'applique rien (#1765).
   'defense.secondaire': '{arme} (autre main)',
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 86 l.79 ; LDB 10 l.1033 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
   // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
-  'attaque.degats': 'Dégâts +{dmg}',
   'attaque.auHasard': 'Au hasard',
   'attaque.toucheAuHasard': 'Le tir touche au hasard : {victimes}.',
   'attaque.tas.armee': 'Dans le tas — armée',
@@ -209,7 +209,6 @@ export const combat = {
   'cf.libelleDuPiegeALame': 'Piège-lame',
   // En-tête de la ligne du Tableau des Oups ! — `{effet}` est le libellé de la ligne tirée (`oups.json`).
   'cf.titreDeFinDeRound': 'Fin du Round {n}',
-  'cf.cedeALaPsychologie': '{name} cède à la Psychologie.',
   // Cible d'individu sans nom connu (`libelleDeCible`, `engine/psych/ciblage.ts`).
   'cible.personneDeLaScene': 'une personne de la scène',
   'cible.groupeAdverse': 'le Groupe adverse',

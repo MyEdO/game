@@ -15,7 +15,7 @@ import type { FileDeFrappes } from '../pendings/fuite';
 import type { LootGear } from '../pendings/butin';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
-import { entiteDAction, ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
+import { entiteDAction, ev, evLines, journaliser, prolonger } from '../combatLog';
 import type { AuteurDuGeste, CombatEventKind } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
@@ -25,9 +25,8 @@ import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/
 import { rendreLesGensDuBord } from '../gensDuBordEnBataille';
 import type { IssuesDesCamps } from '../../engine/combat';
 import { clearEngagementOf } from '../../engine/engagement';
-import { mouvementImpose, refusDeLaMontureEmportee } from '../refusDuTour';
 import { adversairesEngages } from './surnombre';
-import { expositionDesDecors, distanceAuSol, porteeDuContact } from '../monde/footprint';
+import { expositionDesDecors, distanceAuSol } from '../monde/footprint';
 import { freeAttackSourcesOf, exposeChaqueJour } from '../triggeredEffects';
 import { maitriseLaMalepierre, malepierreItemOf } from '../../engine/magic';
 import { flattenFlow } from '../../engine/flowCore';
@@ -59,7 +58,6 @@ import {
   possessionEnJeu,
   acteursEnJeu,
   betesSuivies,
-  corpsDuCouple,
 } from '../monde/combatants';
 import { ecrireLeCorpsDeLaBete, estVivante } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
@@ -74,7 +72,7 @@ import {
 } from '../objectifDeBataille';
 import { blocDuCamp, campDesigne, campsPresents } from '../blocs';
 import type { FinDeLObjectif } from '../objectifDeBataille';
-import { remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
+import { payerLOffrande, remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
@@ -113,9 +111,8 @@ import { toBrass, fromBrass } from '../../engine/money';
 import { perdreUnHomme } from '../marques';
 import { partyMoneyTotal, condCtx } from '../bourseFlow';
 import { usurerLesStructures, type VictoryCondition } from '../monde/scene';
-import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { mouvementDonne, mountOf, reserveDeCourse, movementRemaining, desengagerLeCouple } from '../mount';
-import { distanceDeCombat } from '../monde/lineOfSight';
+import { sceneMetresPerTile } from '../../geometry/grid';
+import { movementRemaining, desengagerLeCouple } from '../mount';
 import { poserLAltitude } from '../monde/shipPostes';
 import { estNavire } from '../../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../../engine/etatsHorsDeCombat';
@@ -123,17 +120,13 @@ import { refreshAllDefendedPsych, clearPsychOf } from '../../engine/psychology';
 import { meteoDuLieu, cielSubiPar } from '../meteoDuLieu';
 import { magieDuLieu } from '../magieDuLieu';
 import { influenceMalveillanteDuLieu } from '../../engine/magicEnvironment';
-import { reachable, distancesDeMarcheVers, placesAPortee, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
-import { pushAway } from '../monde/projection';
 import type { Pt } from '../monde/path';
-import { casesDansLaPortee } from '../../engine/grid';
 import { bus, EVT } from '../bus';
 import { emitCombatEvent } from '../combatEvents';
 import { peserLesBandes } from '../deroute';
 import { emmenerLesBetesDeCharge } from '../lienDeLaBete';
 import { offrirLaPoursuite, poursuivreLesFuyards } from '../poursuiteDuCombat';
 import { balayerLesGrappins } from '../grappins';
-import { moveEnv } from '../monde/combatGeometry';
 import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
 import { herosALEmplacement } from '../monde/acteurDeScene';
 import { releaseUnavailableSeats } from '../monde/seating';
@@ -170,14 +163,9 @@ import {
   laFuite,
   poserLeBrise,
   casesDeLaFuite,
-  casesDuMouvement,
-  tenantDeLObjetDuSort,
-  milieuDuSort,
-  cheminDuDeplacement,
   disparuDeLaRencontre,
   opDeLaFrappe,
 } from './deplacement';
-import { ouvrirLaDispersion, menerLeCouple } from './crochets';
 import { crediterLAuteur, auteurEnVictime, eprouverLeLien, exploser, finirLesCritiques } from './critique';
 import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
@@ -209,73 +197,6 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   return brise;
-}
-
-/** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
- *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
- *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`) ;
- *  `fuir`, à celle qui l'est le moins du lanceur. Engagé, il ne bouge pas. LDB 15 l.43-49, l.68 ; VDM 51 l.107 ; VDM 69 l.40 ; PDTC 27 l.192 ; MSR 54 l.183 */
-export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
-  const { battle, scene, catalogue: cat } = get();
-  const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
-  if (!battle || !scene || !c.pos || !impose || refusDeLaMontureEmportee(battle, c, cat)) return;
-  const allure = impose.op.geste !== 'errer' ? { runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : {};
-  const cases = casesDuMouvement(scene, { ...battle, ...allure }, c, cat);
-  const metres = movementRemaining(battle, c, echelleDe(scene), cat) * sceneMetresPerTile(scene);
-  set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null } });
-  if (!cases.size || adversairesEngages({ active: c, battle }, cat).length) return;
-  journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: c.id, nom: nomDe(c) }, { verbe: 'subirLeMouvement', source: impose.source })] });
-  if (impose.op.geste === 'errer') {
-    ouvrirLaDispersion(set, { depuis: { ...c.pos }, vers: { ...c.pos }, distance: { n: 0, sides: 1 }, unite: 'm', distancePosee: metres, chute: { genre: 'errance', marcheurId: c.id } }, cat);
-    return;
-  }
-  const couple = corpsDuCouple(battle, c);
-  const lanceur = inBattleId(battle, impose.lanceurId);
-  if (impose.op.geste === 'fuir') {
-    const loin = (pos: Pt) => (lanceur?.pos ? distanceDeCombat(scene, { ...c, pos }, lanceur, cat) : 0);
-    const but = [...cases.keys()].map(tileFromKey).reduce((mieux: Pt, p) => (loin(p) > loin(mieux) ? p : mieux), c.pos);
-    const fuite = but === c.pos ? null : cheminDuDeplacement(scene, battle, c, c.pos, but, cat);
-    if (fuite) acheverLeMouvementImpose(get, set, c, fuite);
-    return;
-  }
-  const cible = impose.op.geste === 'rejoindre' && impose.op.who === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
-    : impose.op.geste === 'rejoindre' && impose.op.who === 'objet' ? tenantDeLObjetDuSort(battle, impose)
-    : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
-      .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
-  const but = impose.op.geste === 'rejoindre' && impose.op.who === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
-  if (!but) return;
-  const geom = mountOf(battle, c) ?? c;
-  const { vers } = distancesDeMarcheVers(scene, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), moveEnv(scene, battle, geom, cat), cat);
-  const reste = (k: string) => vers(k) ?? Infinity;
-  const ici = tileKey(c.pos.x, c.pos.y, c.pos.z ?? 0);
-  const arrivee = [...cases.keys()].reduce((mieux, k) => (reste(k) < reste(mieux) ? k : mieux), ici);
-  const chemin = arrivee === ici ? null : cheminDuDeplacement(scene, battle, c, c.pos, tileFromKey(arrivee), cat);
-  if (chemin) acheverLeMouvementImpose(get, set, c, chemin);
-}
-
-/** `c` erre de `metres` au plus dans la direction de la rangée `direction` de la Dispersion : il s'arrête à l'obstacle, à
- *  l'occupant, au bord d'une chute et où son Mouvement s'épuise (`arretSurLeChemin`). VDM 51 l.107 */
-export function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number, metres: number): void {
-  const { battle, scene, catalogue: cat } = get();
-  if (!battle || !scene || !c.pos || isOutOfAction(c, cat)) return;
-  const geom = mountOf(battle, c) ?? c;
-  const env = moveEnv(scene, battle, geom, cat);
-  const { dx, dy } = rangeeDeDispersion(direction, cat);
-  const cases = casesDansLaPortee(metres, echelleDe(scene));
-  const portee = reachable(scene, c.pos, cases, env, cat);
-  const { chemin, chute } = pushAway(scene, { gx: dx, gy: dy }, c.pos, cases, env, cat);
-  const { x, y } = c.pos;
-  const pas = (chute === undefined ? chemin : chemin.slice(0, -1)).filter((p) => p.x !== x || p.y !== y);
-  const arret = arretSurLeChemin(scene, [{ ...c.pos }, ...pas], portee, cases, env, cat);
-  if (arret && arret.chemin.length > 1) acheverLeMouvementImpose(get, set, c, arret.chemin);
-}
-
-/** Mène `c` au bout de `chemin` (`menerLeCouple`) et juge l'issue du combat que ses traversées ont pu clore. */
-function acheverLeMouvementImpose(get: Get, set: SetFn, c: Combatant, chemin: Pt[]): void {
-  menerLeCouple(get, set, c, chemin, chemin.slice(1));
-  set(touchActors(get()));
-  bus.emit(EVT.SCENE_DIRTY);
-  checkBattleOver(get, set);
 }
 
 /** Émet `onBlessuresRegagnees` quand `c` vient d'en regagner (`blessuresRegagnees`), puis `onZeroWounds` UNE fois par chute des Blessures de `c` à 0 : celle que la bascule a notée avec sa cause
@@ -1202,6 +1123,7 @@ export function finishVictory(get: Get, set: SetFn, issues: IssuesDesCamps): voi
   const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
   const gear = [...dons, ...part.depouilles];
   payerLesVictoires(get, set);
+  payerLOffrande(get, set, issues);
   const issue = immediate.length ? applyEffects(get, set, immediate, undefined, tr('fenetre.victoire')) : undefined;
   // L'écran de victoire est la CLÔTURE de ce verbe (#1508) : un Effet `onVictory` qui ouvre un dé à la
   // porte le ferait s'afficher DEVANT sa conséquence, et ses deltas de PX/bourse se liraient sur l'état
@@ -1275,6 +1197,7 @@ export function finishCombatEnd(get: Get, set: SetFn, issues: IssuesDesCamps): v
   if (!battle || battle.over) return;
   if (issues.groupe === 'victoire') return finishVictory(get, set, issues);
   poserLIssueDuCombat(get, set, issues, reporterLaBataille(get, set));
+  payerLOffrande(get, set, issues);
   const vainqueur = CAMPS_ADVERSES.find((camp) => issues[camp] === 'victoire' && get().battle!.combatants.some((c) => c.camp === camp && bandeTenue(get(), c)));
   const part = vainqueur && partDuVainqueur(get, set, vainqueur, issues);
   if (!part?.receveurs.length) return;

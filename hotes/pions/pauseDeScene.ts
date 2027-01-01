@@ -5,15 +5,17 @@
  */
 import type { Appel } from '../../src/hote/elements';
 import { terrainDeLaScene } from '../../src/hote/projection';
-import type { ReglagesEnScene } from '../../src/hote/reglages';
+import { reglagesEnScene, type ReglagesEnScene } from '../../src/hote/reglages';
+import type { JeuQuiSeRegle } from '../../src/hote/reglesMaison';
 import { ouGarder, type AnySlot, type JeuQuiRelitSesSauvegardes, type SauvegardeEnScene } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
 import { jeuDuClic, jeuDuCurseur, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { VueDuMenuDeScene } from '../kit/menuDeScene';
 import { sectionDesRegles } from '../kit/optionsDeScene';
 import type { GesteDeScene } from '../kit/piecesDeScene';
 import { poserLEcran } from '../kit/pose';
-import { poserLesInsecables } from '../kit/survols';
+import { mettreEnForme } from '../kit/survols';
 import type { GardeDeLaPartie } from './gardeDeLaPartie';
 import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
 import { dessinerLePlateau, placeDuPion } from './plateau';
@@ -21,24 +23,30 @@ import { entreeDuSignalement, SIGNALER } from './signalement';
 import { lieuEnImage } from './solEnImage';
 import { gesteALaTouche, lacherALaSouris, nomDeLaTouche, repondAEntree } from './touches';
 
-type Catalogue = Parameters<typeof terrainDeLaScene>[1];
-
 /** Ce qu'une partie en scène dit à son menu : où elle s'est arrêtée, sa bourse, ses sauvegardes (`null` là où elle ne se garde pas), les règles
- *  que son jeu règle, le catalogue sous lequel leurs lieux se dessinent, et le geste qui la quitte, `null` sans lui. */
-export interface PartieEnPause { sous: string; niveau: (GesteDeScene & { precision: string }) | null; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles']; catalogue: Catalogue; sortie: (GesteDeScene & { precision: string | null }) | null }
+ *  que son jeu règle (`null` : il n'en laisse régler aucune), et le geste qui la quitte, `null` sans lui. */
+export interface PartieEnPause { sous: string; niveau: (GesteDeScene & { precision: string }) | null; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles'] | null; sortie: (GesteDeScene & { precision: string | null }) | null }
 /** Le menu d'une partie en scène, `null` sans partie, où les options s'ouvrent seules ; et ses réglages. */
 export interface MenuEnScene { partie: PartieEnPause | null; reglages(): ReglagesEnScene; raccourcis: readonly GesteDePage[] }
+
+/** Le menu de la partie `etat` du jeu `jeu` sur `stockage`, ce que `partie` en dit, `null` sans elle, puis les `raccourcis` de sa page ;
+ *  `etat` vaut `null` sans partie à lire (l'écran titre, un combat rejoué). */
+export const menuDeLaPage = (stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: Parameters<typeof reglagesEnScene>[2], partie: PartieEnPause | null, raccourcis: readonly GesteDePage[] = []): MenuEnScene =>
+  ({ partie, raccourcis, reglages: () => {
+    const reglages = reglagesEnScene(stockage, jeu, etat, partie?.reglesDuJeu ?? undefined);
+    return partie?.reglesDuJeu === null ? { ...reglages, familles: [], verrou: null, retraits: null } : reglages;
+  } });
 
 export type PageDeLaPause = 'menu' | 'options';
 
 const MOTS = {
-  reprendre: 'Reprendre', garder: 'Garder ce moment', garde: 'C’est gardé', options: 'Options',
-  signaler: 'Votre message part avec l’image et la partie', revenir: 'Revenir à la partie', auTitre: 'Revenir à l’écran titre', renoncer: 'Ne rien changer', remplacer: 'Remplacer', effacer: 'Effacer', charger: 'Reprendre d’ici',
+  reprendre: 'Reprendre', garder: 'Sauvegarder', garde: 'Partie sauvegardée', options: 'Options',
+  signaler: 'Votre message part avec l’image et la partie', revenir: 'Revenir à la partie', auTitre: 'Revenir à l’écran titre', renoncer: 'Ne rien changer', remplacer: 'Remplacer', effacer: 'Effacer', charger: 'Charger cette sauvegarde',
 };
 
 const images = new Map<string, Promise<string | null>>();
 /** L'image du lieu où la sauvegarde `s` fut écrite, peinte une fois ; `null` hors de tout lieu, ou là où le navigateur n'en peint pas. */
-function imageDuLieu({ scene, ou }: SauvegardeEnScene, catalogue: Catalogue): Promise<string | null> {
+function imageDuLieu({ scene, ou }: SauvegardeEnScene, catalogue: GardeDeLaPartie['catalogue']): Promise<string | null> {
   if (!scene) return Promise.resolve(null);
   const cle = `${scene.id}/${ou.x}/${ou.y}`;
   const peinte = images.get(cle) ?? new Promise((rendre) => { setTimeout(rendre); }).then(() => {
@@ -72,7 +80,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     if (!demande || demande === 'remettre') return null;
     const [texte, nom] = demande === 'garder' ? [`Vos trois places sont prises. Remplacer ${nommer(ouGarder(gardees).remplace!)} ?`, MOTS.remplacer]
       : demande === 'effacer' ? [`Effacer ${nommer(tenue)} ? Elle ne reviendra pas.`, MOTS.effacer]
-        : ['Ce que vous avez fait depuis sera perdu, sauf ce que vous avez gardé.', MOTS.charger];
+        : ['Ce que vous avez fait depuis sera perdu, sauf vos sauvegardes.', MOTS.charger];
     return { question: texte, oui: { nom, touche: 'Entrée', attrs: 'data-pause="oui"' }, non: { nom: MOTS.renoncer, touche: 'Échap', attrs: 'data-pause="annuler"' } };
   };
 
@@ -100,7 +108,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
   };
   const rendre = () => {
     const m = menu();
-    if (page === 'menu' && m.partie) return poserLEcran(place, monterLeGabarit('menuDeScene', vueDuMenu(m.partie, m.raccourcis), dessins), { apres: poserLesInsecables });
+    if (page === 'menu' && m.partie) return poserLEcran(place, monterLeGabarit('menuDeScene', vueDuMenu(m.partie, m.raccourcis), dessins), { apres: mettreEnForme });
     const reglages = m.reglages(), [premiere] = reglages.familles;
     const sOuvre = section === null;
     section ??= reglages.verrou === null && premiere ? sectionDesRegles(premiere.nom) : 'son';
@@ -108,14 +116,14 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     poserLEcran(place, monterLeGabarit('optionsDeScene', {
       reglages, theme: reglageDuTheme(), section, regle, cherche, remettre: demande === 'remettre',
       revenir: { nom: m.partie ? MOTS.revenir : MOTS.auTitre, touche: 'Échap', attrs: 'data-pause="fermer"' }, enPartie: !!m.partie,
-    }, dessins), { apres: poserLesInsecables });
+    }, dessins), { apres: mettreEnForme });
     if (sOuvre) amener(section);
   };
 
   /** Peint l'une après l'autre les images des lieux gardés, que la page montre à mesure. */
   const peindre = async () => {
     for (const s of gardees) {
-      const image = await imageDuLieu(s, menu().partie!.catalogue);
+      const image = await imageDuLieu(s, garde().catalogue);
       if (signal.aborted) return;
       if (!image || peintes.get(s.slot) === image) continue;
       peintes.set(s.slot, image);

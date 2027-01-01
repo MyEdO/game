@@ -8,7 +8,14 @@ import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
-import { differeesDeRangeeInertes, estNomDAttaquesSubies, estNomDOpDuNavire, opsJoueesEnPlace, type OpParcourue } from '../../../../engine/famillesDOps';
+import {
+  differeesDeRangeeInertes,
+  estNomDAttaquesSubies,
+  estNomDOpDuNavire,
+  estNomDOpDuWalkerDeCombat,
+  opsJoueesEnPlace,
+  type OpParcourue,
+} from '../../../../engine/famillesDOps';
 import {
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
   DECLENCHEURS_DE_L_ISSUE_D_UN_TEST,
@@ -44,7 +51,7 @@ import { perSLSchema } from '../valeurs/plages';
 import { idDe, marquerOpAtteinte, raffinementDeCatalogue, ref, refs, relireChargeSansReperes } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import type { AuPeche } from './familles';
-import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpAuteur, GameOpDeSceneAuteur } from './typesDesOps';
+import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpDeSceneAuteur } from './typesDesOps';
 import type { OPS_AU_REGIME_DU_NAVIRE, rollTableDe, DeclarationsDOps, construire } from './opsRecursives';
 import type { PayloadDeclare, CleRefusee, CoutDuChoix } from './valeursDOp';
 import type { Regimes, ClasseRestreinte, SortieDesOps, CHOIX_DE_LA_CIBLE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, REPARTITIONS } from './regimes';
@@ -98,7 +105,7 @@ type SchemaAuRegime<O extends string, D, R> =
 export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_DU_NAVIRE
   ? ([K, 'admis'] extends ['rollTable', RegimeDuChamp<R, 'teleportations'>] ? ReturnType<typeof rollTableDe<GameOp>>
     : 'admis' extends RegimeDuChamp<R, 'opsDuNavire'>
-      ? ([K, 'admis'] extends ['rollTable', RegimeDuChamp<R, 'opsDuWalkerDeCombat'>] ? ReturnType<typeof rollTableDe<GameOpAuteur | GameOpDeSceneAuteur>> : (typeof OPS_AU_REGIME_DU_NAVIRE)[K])
+      ? ([K, 'admis'] extends ['rollTable', RegimeDuChamp<R, 'opsDuWalkerDeCombat'>] ? ReturnType<typeof rollTableDe<GameOpDeSceneAuteur>> : (typeof OPS_AU_REGIME_DU_NAVIRE)[K])
       : D)
   : D;
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
@@ -717,6 +724,8 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];
+/** Les cibles d'une feuille de scène qui se battent toujours : les seules sur qui se jouent les ops du walker de combat. */
+const CIBLES_AU_COMBAT: readonly unknown[] = ['combattants', 'combattantAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];
 
 /** La cible d'une feuille d'une famille qui admet les ops de navire ou les attaques subies : une op de navire, jouée en
  *  place par `appliquerAuNavire`, n'y est admise qu'à `on: 'navire'`, et une jauge s'y joue sur son porteur, celle d'une
@@ -745,7 +754,11 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
       for (const chemin of differeesDeRangeeInertes(ops, feuille.on === 'navire'))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: '« delayed » d’une rangée ne se programme que dans une table du navire, sous une feuille « on: navire ».' });
     if (ops.length > 1 && ops.some((o) => o.op === 'aLaVictoireEnRoute')) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« aLaVictoireEnRoute » est seule dans sa feuille : la bande qu’elle attend s’écrit en Effet précédent.' });
-    if (regimes.attaquesSubies !== 'admis' || !ops.some((o) => estNomDAttaquesSubies(o.op))) return;
+    if (regimes.attaquesSubies !== 'admis') return;
+    if (!CIBLES_AU_COMBAT.includes(feuille.on)) opsJoueesEnPlace(ops).forEach(({ o, chemin }) => {
+      if (estNomDOpDuWalkerDeCombat(o.op)) ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur qui se bat : sa feuille vise « on: combattants » ou « on: combattantAuHasard ».` });
+    });
+    if (!ops.some((o) => estNomDAttaquesSubies(o.op))) return;
     if (ops.length > 1) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« attaquesSubies » est seule dans sa feuille : ce qui la suit s’écrit en Effet suivant.' });
     if (!CIBLES_UNIQUES.includes(feuille.on)) ctx.addIssue({ code: 'custom', path: ['on'], message: '« attaquesSubies » vise une cible unique : « on: heros » ou « on: membreAuHasard ».' });
   };

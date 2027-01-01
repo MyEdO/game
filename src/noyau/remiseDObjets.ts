@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import { inventaireDesDotations, recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { inventaireDesDotations, panoplierChaqueArme, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { sePorteAReception } from '../engine/items/port';
 import { recevoirLObjet } from '../engine/items/reception';
@@ -35,9 +35,19 @@ export function recevoirLesObjetsDuCatalogue(
  *  portent (`applyEquip`), son équipement actif recalculé. CRB 018 l.25 */
 export function remettreEtPorter(heros: Combatant, dotations: readonly DotationResolue[], idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const remise = recevoirLesObjetsDuCatalogue(heros, dotations, idNeuf, cat);
-  const porteur = remise.heros;
-  if (!remise.objets.length) return porteur;
-  for (const i of remise.aPorter) applyEquip({ items: porteur.items ?? [], loadouts: porteur.loadouts }, i.uid, true, { id: porteur.id, nom: nomDe(porteur) }, cat);
+  return remise.objets.length ? porterSesObjets(remise.heros, remise.aPorter, cat) : remise.heros;
+}
+
+/** `porteur`, qui les a déjà, se sert d'`objets` : il porte ce qui se porte, et chaque arme a son set. MyEdO/game#5215 */
+export function seServirDe(porteur: Combatant, objets: readonly ItemInstance[], cat: Catalogue): Combatant {
+  const arme = structuredClone(porteur);
+  panoplierChaqueArme(arme, cat);
+  return porterSesObjets(arme, objets.filter((i) => sePorteAReception(i)), cat);
+}
+
+/** `porteur`, qui les a déjà, porte `objets` (`applyEquip`), son équipement actif recalculé. Mute `porteur`. */
+function porterSesObjets(porteur: Combatant, objets: readonly ItemInstance[], cat: Catalogue): Combatant {
+  for (const i of objets) applyEquip({ items: porteur.items ?? [], loadouts: porteur.loadouts }, i.uid, true, { id: porteur.id, nom: nomDe(porteur) }, cat);
   recomputeLoadout(porteur, cat);
   return porteur;
 }

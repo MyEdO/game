@@ -1095,6 +1095,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
     coup: { genre: 'coup', assaillantId: 'e' }, agonie: { genre: 'agonie' }, hemorragie: { genre: 'hemorragie' },
     maladie: { genre: 'maladie', maladieId: 'infection-mineure' }, effet: { genre: 'effet', source: { kind: 'sort', id: 'flechette' } },
     noyade: { genre: 'noyade' }, suffocation: { genre: 'suffocation' }, bannissement: { genre: 'bannissement' }, dissolution: { genre: 'dissolution' },
+    captivite: { genre: 'captivite', source: { kind: 'activite', id: 'evasion' } },
   } as const satisfies { [G in CauseDuDeces['genre']]: Extract<CauseDuDeces, { genre: G }> };
   for (const [genre, cause] of Object.entries(CAUSES) as [CauseDuDeces['genre'], CauseDuDeces][]) {
     it(`${genre} : \`constaterDeces\` émet exactement le fait de mort, sourcé à l’entité de la cause, que le journal dit`, () => {
@@ -1108,9 +1109,9 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
     });
   }
 
-  it('l’entité de la cause : la maladie, la source de l’effet, rien d’autre', () => {
+  it('l’entité de la cause : la maladie, la source de l’effet, ce qui finit la captivité, rien d’autre', () => {
     expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
-      undefined, undefined, undefined, { kind: 'maladie', id: 'infection-mineure' }, { kind: 'sort', id: 'flechette' }, undefined, undefined, undefined, undefined,
+      undefined, undefined, undefined, { kind: 'maladie', id: 'infection-mineure' }, { kind: 'sort', id: 'flechette' }, undefined, undefined, undefined, undefined, { kind: 'activite', id: 'evasion' },
     ]);
   });
 });
@@ -1460,6 +1461,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
     ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
     ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
+    ['combat, un évènement', { flux: 'combat', moment: 'evenement', nom: 'Séisme', texte: 'Le sol se dérobe.' }, 'Séisme : Le sol se dérobe.'],
     ['combat, la réserve du groupe', { flux: 'combat', moment: 'reserve', camp: { camp: 'groupe' }, membres: [lieu('Anna'), lieu('Clara')] }, 'Votre réserve entre dans la bataille : Anna et Clara.'],
     ['combat, la réserve adverse', { flux: 'combat', moment: 'reserve', camp: { camp: 'ennemis' }, membres: [lieu('Anna')] }, 'La réserve adverse entre dans la bataille : Anna.'],
     ['combat gagné, sans perte', { flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }], morts: [], horsDeCombat: [] }, 'Combat gagné contre 2 × Rat.'],

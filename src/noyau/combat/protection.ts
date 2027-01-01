@@ -33,7 +33,8 @@ import { pushCombatStep, drainPendingLog, enfilerAuJournal, entreesDe } from '..
 import { jouerLesClotures } from '../effets/suites';
 import { jetDeLOpposition } from '../cascade';
 import { designeGaranti } from '../ligneDeJet';
-import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './triggeredTest';
+import { runCombatFlow } from './triggeredTest';
+import { rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './jetDuTestDeclenche';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';

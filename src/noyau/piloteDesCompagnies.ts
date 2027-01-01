@@ -115,7 +115,7 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
     return { fiche: { ...r.fiche, ...(nom === null ? {} : { nom }) } };
   }
   const { apparence, ...neuf } = withFaction(newDraft(graine, cat), faction, cat);
-  const vierge: CreatorDraft = { ...neuf, pnj: r.important ? { important: true } : figurant ? { important: false } : {}, apparence: { ...apparence, ...r.apparence } };
+  const vierge: CreatorDraft = { ...neuf, deLaCampagne: true, pnj: r.important ? { important: true } : figurant ? { important: false } : {}, apparence: { ...apparence, ...r.apparence } };
   const carriere = carriereDeLaRecrue(r, cat);
   const doue = leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece, cat), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;

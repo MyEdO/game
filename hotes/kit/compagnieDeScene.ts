@@ -13,7 +13,7 @@ import { designe, joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
 import { pluriel } from './textes';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, pastillesDeScene, piedDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, listeDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -48,9 +48,6 @@ export interface VueDeLaCompagnie {
   dit?: string | null;
 }
 
-/** Les gabarits de la compagnie et du fond d'une fenêtre. */
-export const COMPAGNIE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 /** Ce que le kit écrit lui-même à la page de la compagnie. */
 const MOTS = {
   titre: 'Votre compagnie', route: 'Qui fait quoi sur la route', changer: 'Lui donner un autre rôle', enChemin: 'Sur la route', bataille: 'Au départ d’une bataille', hommes: 'Un par un', garder: 'Garder', chef: 'Votre chef', lieutenant: 'Lieutenant', blesse: 'Blessé', charge: 'Encombrement', tropCharge: 'Trop chargé',
@@ -68,7 +65,7 @@ export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, px = 0 }: Pick
   `${piedDeScene(id, rang, d)}<b>${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? vieDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
 
 const membre = (m: MarcheurEnScene, choisi: boolean, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene(m.charge)}</button>`;
+  `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene({ ...m.charge, cout: null, bulle: m.charge.cout ?? m.charge.bulle })}</button>`;
 
 /** Les compagnons `debout`, qui sont `combien` : sur un rang d'au plus `large`, ou sur deux de même longueur quand la place manque. */
 export const rangDeCompagnons = (debout: string, combien: number, large = 5): string => {
@@ -124,8 +121,8 @@ const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string
 
 /** Ce que `commun` dit de qui est choisi : ses scores, ce qu'il porte, sa `charge`, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
 function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
-  return scoresDeScene(scores, 3)
-    + (porte.length ? `<h3>${mots.porte}</h3>${porte.map((p) => ligneDeScene({ nom: p.nom, apercu: apercuDe(p.apercu) }) + pastillesDeScene(p.mesures, d)).join('')}` : '')
+  return scoresDeScene(scores, scores.length === 4 ? 2 : 3)
+    + listeDeScene({ titre: mots.porte, lignes: porte }, d)
     + charge + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
     + (distingue.length ? `<h3>${mots.distingue}</h3>${pucesDeScene(distingue.map((x) => ({ nom: x.nom, apercu: apercuDe(x.apercu) })))}` : '');
 }

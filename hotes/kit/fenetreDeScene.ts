@@ -6,30 +6,29 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Appel, Bouton, Element, Jeu } from '../../src/hote/elements';
-import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
+import type { RencontreEnScene, SigneDeBande } from '../../src/hote/rencontreEnScene';
 import type { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { bandeAuJet, rangeesDeLaBande } from './bandeAuJet';
-import { designe, dessinerLesElements, joue, type DessinsDeLHote } from './elements';
+import { designe, joue, type DessinsDeLHote } from './elements';
 import {
   auDe,
   courseDe,
   estUneQuestion,
   deLaRangee,
 } from './epreuve';
-import { aLaSuite } from './ficheDeScene';
+import { aLaSuite } from './elementsDeScene';
 import { jetDeScene, paragraphes } from './jetDeScene';
 import { esc } from './kit';
-import { appelDeScene, gravureDeScene, ligneDeScene, outilsDeScene, panneauDeScene, pucesDeScene, troupeDeScene } from './piecesDeScene';
+import { appelDeScene, auSurvol, gravureDeScene, ligneDeScene, outilsDeScene, panneauDeScene, peinture, pucesDeScene, troupeDeScene } from './piecesDeScene';
 
 const VALIDER_LE_JET: typeof NOM_DE_VERBE.jetValider = 'jetValider', LANCER_LE_JET: typeof NOM_DE_VERBE.jetLancer = 'jetLancer';
+/** Le geste qui joue d'office toute la suite d'une séquence : en scène, chaque jet se lance et se lit à son tour. */
+const TOUTE_LA_SUITE = `${LANCER_LE_JET}@cascade*`;
 /** Les valeurs du choix que pose une étape, par leur id. */
 const CHOIX_DE_L_ETAPE = 'jetRegler@cascade#choix/';
 type Zones = Partial<Pick<ZonesDeLEcran, 'groupe.heros' | 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>>;
-/** `passe` : la fenêtre n'a rien à faire lire, l'écran en joue le geste (`passerLaPauseNue`) ; `sansAttendre` : celui d'un dé que rien ne décide l'est de même, et son issue le temps de la lire (`.lue`) ; `enBandeau` : elle laisse la main au terrain, au pied de l'écran. */
-export interface VueDeLaFenetre { zones: Zones; rencontre: RencontreEnScene | null; gravure?: string | null; refus: string | null; passe?: boolean; sansAttendre?: boolean; enBandeau?: boolean }
-
-/** Le gabarit de la fenêtre. */
-export const FENETRE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
+/** `passe` : la fenêtre n'a rien à faire lire, l'écran en joue le geste (`passerLaPauseNue`) ; `sansAttendre` : celui d'un dé que rien ne décide l'est de même, et son issue le temps de la lire (`.lue`) ; `enBandeau` : elle laisse la main au terrain, au pied de l'écran ; `decor` : celui de l'écran où elle s'ouvre (HTML), qui tient lieu de gravure. */
+export interface VueDeLaFenetre { zones: Zones; rencontre: RencontreEnScene | null; gravure?: string | null; refus: string | null; passe?: boolean; sansAttendre?: boolean; enBandeau?: boolean; decor?: string }
 
 /** Ce que le kit écrit lui-même à la fenêtre. */
 const MOTS = { decision: 'À vous de choisir', suite: 'Continuer', vous: 'Votre bande' };
@@ -55,8 +54,8 @@ function validation([question, ...autres]: readonly Question[], gestes: readonly
   return question.valeurs.every((b) => b.id.startsWith(CHOIX_DE_L_ETAPE)) ? { type: VALIDER_LE_JET, args: ['cascade'] } : null;
 }
 
-/** Le choix que joue Entrée à la question seule `q` que son clic valide : celui déjà pris, sinon le premier ouvert. */
-const mene = ({ valeurs }: Question): Bouton | undefined => valeurs.find((b) => b.presse) ?? valeurs.find((b) => b.refus === null);
+/** Le choix que joue Entrée à la question seule `q` que son clic valide : celui déjà pris, sinon celui que le jeu recommande, sinon le premier ouvert. */
+const mene = ({ valeurs }: Question): Bouton | undefined => valeurs.find((b) => b.presse) ?? valeurs.find((b) => b.focus && b.refus === null) ?? valeurs.find((b) => b.refus === null);
 
 /** Ce qu'entraîne la valeur `b` : son détail, sans la puce d'une liste à une seule entrée, sinon ce que dit sa page. */
 const precisionDe = (b: Bouton): string | null => b.detail?.replace(/^[-*] (?=[^\n]*$)/, '') ?? (b.page?.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : e.type === 'puce' && e.id === 'marque' ? [[e.valeur, e.libelle].filter(Boolean).join(' ')] : [])).join(' · ') || null);
@@ -80,32 +79,24 @@ function ligneDuChoix(b: Bouton, k: number, valider: Appel | null, tenue = b.pre
 
 /** Les lettres qu'une puce tient à côté de son nom. */
 const LETTRES_DE_LA_PUCE = 24;
-/** Les valeurs ouvertes `valeurs` d'un réglage du jet, ou ses autres moyens, en puces ; vide si l'une en dit trop pour la sienne. */
+/** Les valeurs ouvertes `valeurs` d'un réglage du jet, en puces ; vide si l'une en dit trop pour la sienne. */
 const enPuces = (valeurs: readonly Bouton[]): string => (valeurs.some((b) => (precisionDe(b) ?? '').length > LETTRES_DE_LA_PUCE) ? ''
   : pucesDeScene(valeurs.filter((b) => b.refus === null || b.presse).map((b) => ({ nom: b.libelle, valeur: precisionDe(b), tenue: b.presse, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` }))));
 
-const camp = (classe: string, nom: string, dits: readonly string[], membres: readonly string[], parRang: number, d: DessinsDeLHote): string =>
-  `<article class="${classe}"><header><h3>${esc(nom)}</h3>${dits.map((x) => `<p>${esc(x)}</p>`).join('')}</header>${troupeDeScene(membres, d, { versLaGauche: classe !== 'siens', parRang })}</article>`;
+const signeDeBande = ({ icone, nom, dit }: SigneDeBande, d: DessinsDeLHote): string => `<span${auSurvol(dit)}>${peinture(icone, d)}${esc(nom)}</span>`;
+const camp = (classe: string, nom: string, signes: readonly SigneDeBande[], membres: readonly string[], parRang: number, d: DessinsDeLHote): string =>
+  `<article class="${classe}"><header><h3>${esc(nom)}</h3><p>${signes.map((x) => signeDeBande(x, d)).join('')}</p></header>${troupeDeScene(membres, d, { versLaGauche: classe !== 'siens', parRang })}</article>`;
 /** Les bandes que l'écran montre au large, et ce que chacune tient alors par rang ; au-delà, serrées. */
 const AU_LARGE = { bandes: 2, parRang: 6, serres: 4 };
 /** Les bandes face à face : celle du groupe, puis chacune de celles qu'elle croise, prêtes à se battre ou `neutre`. */
-const enFace = ({ vous, siens, bandes }: RencontreEnScene, d: DessinsDeLHote): string => {
+const enFace = ({ combien, siens, bandes }: RencontreEnScene, d: DessinsDeLHote): string => {
   const serre = bandes.length > AU_LARGE.bandes, parRang = serre ? AU_LARGE.serres : AU_LARGE.parRang;
-  return `<div class="gs-en-face${serre ? ' serre' : ''}" style="--bandes:${bandes.length}">${camp('siens', MOTS.vous, [vous], siens, parRang, d)}${
-    bandes.map((b) => camp(b.neutre ? 'neutre' : 'hostile', b.nom, [b.combien, b.presence], b.membres, parRang, d)).join('')}</div>`;
+  return `<div class="gs-en-face${serre ? ' serre' : ''}" style="--bandes:${bandes.length}">${camp('siens', MOTS.vous, [combien], siens, parRang, d)}${
+    bandes.map((b) => camp(b.neutre ? 'neutre' : 'hostile', b.nom, b.signes, b.membres, parRang, d)).join('')}</div>`;
 };
 
-/** Ce que la scène dessine à la suite (`aLaSuite`). */
-const A_LA_SUITE = new Set<Element['type']>(['ligne', 'puce', 'jauge', 'bouton', 'choix', 'liste', 'formulaire']);
-const seSuit = (e: Element): boolean => (e.type === 'entite' ? e.elements.every(seSuit) : A_LA_SUITE.has(e.type));
-/** Les pièces `els` que la fenêtre ne place pas : à la suite, puis celles du kit pour ce que la scène n'y dessine pas. */
-const piecesEnScene = (els: readonly Element[], d: DessinsDeLHote): string => {
-  const autres = els.filter((e) => !seSuit(e));
-  return aLaSuite(els.filter(seSuit)) + (autres.length ? `<div class="gs-pieces">${dessinerLesElements(autres, d)}</div>` : '');
-};
-
-export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE_DE_LA_RENCONTRE, refus, passe, sansAttendre, enBandeau }: VueDeLaFenetre, d: DessinsDeLHote): string {
-  const [titres, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
+export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE_DE_LA_RENCONTRE, refus, passe, sansAttendre, enBandeau, decor = '' }: VueDeLaFenetre, d: DessinsDeLHote): string {
+  const [titres, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], (z['fenetre.gestes'] ?? []).filter((e) => e.id !== TOUTE_LA_SUITE)];
   const intitule = titres.map((l) => l.texte).join(' '), question = estUneQuestion(titres);
   const heros = z['groupe.heros'] ?? [];
   // En bande, chacun met sa Chance et choisit son Test à sa ligne, et un seul bouton lance tous les dés.
@@ -128,17 +119,17 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
     + ((lance && enPuces(valeurs)) || valeurs.map((b) => ligneDuChoix(b, rang++, valider, seule ? b === mene(questions[0]) : b.presse)).join(''))).join('');
   const premier = valider ? undefined : boutons.find((b) => b.focus) ?? boutons[0], autres = valider ? [] : boutons.filter((b) => b !== premier && (!lance || b.refus === null));
   const enLignes = !questions.length && !placee && boutons.length > 1;
-  const choix = lignes + (lance ? enPuces(autres) || autres.map((b) => ligneDuChoix(b, rang++, null, false)).join('') : outilsDeScene(autres.map((b) => ({ nom: b.libelle, attrs: joue(b.jeu), designe: designe('bouton', b.id), fermee: b.refus }))));
+  const choix = lignes + (lance ? autres.map((b) => ligneDuChoix(b, rang++, null, false)).join('') : outilsDeScene(autres.map((b) => ({ nom: b.libelle, attrs: joue(b.jeu), designe: designe('bouton', b.id), fermee: b.refus }))));
   const suite = reponse ? appelDeScene({ nom: reponse.libelle, precision: precisionDe(reponse) ?? undefined, touche: 'Entrée', designe: designe('bouton', reponse.id), attrs: joue(jeuDuChoix(reponse, valider)) })
     : premier ? appelDeScene({ nom: lance && appelDe(premier)?.type === VALIDER_LE_JET ? MOTS.suite : premier.libelle, precision: premier.detail ?? undefined, touche: 'Entrée', designe: designe('bouton', premier.id), attrs: joue(premier.jeu), fermee: premier.refus }) : '';
-  const pied = enLignes ? boutons.map((b, k) => ligneDuChoix(b, k, null, k === 0)).join('') : lignes && suite ? `<div class="gs-choix">${choix}</div>${suite}` : choix + suite;
+  const pied = enLignes ? boutons.map((b, k) => ligneDuChoix(b, k, null, b === premier)).join('') : lignes && suite ? `<div class="gs-choix">${choix}</div>${suite}` : choix + suite;
   // Une pause que rien n'occupe : ce qu'elle annonce et le geste qui la passe, ou le dé que rien ne décide.
   const auGeste = (type: string) => sansAttendre && (lance || bande.length > 0) && !questions.length && !auxRangees.length && boutons.length > 0 && boutons.every((b) => appelDe(b)?.type === type && b.refus === null)
     && joues.every((b) => !deLaRangee(b, bande) || b.refus !== null || appelDe(b)?.type === type);
   const duSeulDe = auGeste(LANCER_LE_JET), lue = auGeste(VALIDER_LE_JET);
   const nue = passe || duSeulDe || !enBandeau && corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !auxRangees.length && !reste.length && !demande && !autres.length;
-  return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : ''}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
+  return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${lance || (questions.length ? rang : enLignes ? boutons.length : 0) > 1 ? ' en-deux' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure || decor ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : decor}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
     titre: rencontre?.reponse ?? (question ? jete?.libelle ?? MOTS.decision : intitule), dit: titres.map((l) => l.detail ?? '').join(' ').trim(), sousTitre: rencontre?.lieu, pied,
-    corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene({ ...z, 'fenetre.corps': corps.filter((e) => e !== course) }, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + paragraphes(dits.filter((x) => question || x !== intitule)) + piecesEnScene(reste, d),
+    corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene({ ...z, 'fenetre.corps': corps.filter((e) => e !== course) }, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + paragraphes(dits.filter((x) => question || x !== intitule)) + aLaSuite(reste, d),
   }, d)}</div>`;
 }

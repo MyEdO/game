@@ -959,7 +959,7 @@
     "label": "avecSigne",
     "fichier": "src/lib/avecSigne.ts",
     "concept": "nombre signé tel qu'il se lit, le moins typographique, `+0` devant zéro ; la valeur absolue mise en mots par `ecrire` (une somme, un tirage) ; seule écriture du signe",
-    "perimetre": "toute couche, src/engine, scripts .mjs et paquet du kit des maquettes compris (#2940)",
+    "perimetre": "toute couche, src/engine, scripts .mjs compris (#2940)",
     "verrou": "lectures de canonUnique.mjs (ECRITURE_DU_SIGNE), avecSigne.test.ts"
   },
   {

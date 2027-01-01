@@ -7,8 +7,6 @@ import type { DessinsDeLHote } from './elements';
 import { repliqueDeScene, reponsesDeScene } from './grandeScene';
 import { panneauDeScene } from './piecesDeScene';
 
-export const PAROLE_DE_VILLE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
-
 /** Qui parle, à défaut de nom ce qui se raconte, son métier, sa réplique et ce qu'on peut lui répondre. */
 export interface VueDeLaParole { nom?: string; metier?: string; replique: string; reponses: readonly ReponseEnScene[] }
 export const paroleDeVille = ({ nom, metier, replique, reponses }: VueDeLaParole, d: DessinsDeLHote): string =>

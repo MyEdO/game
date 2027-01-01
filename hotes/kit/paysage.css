@@ -1,6 +1,5 @@
-/* Les paysages (`paysage.ts`) : les couleurs que nomment leurs couches (`src/data/schemas/paysages`), et le décor
-   derrière un écran, rogné à la vue. MyEdO/game#5236, #6504, #7160 */
-:is(.trajet .temps,.decor-d-ecran,.gs-gravure) {
+/* Les paysages (`paysage.ts`) : les couleurs que nomment leurs couches (`src/data/schemas/paysages`). MyEdO/game#5236, #6504 */
+:root {
   --ciel-aube-haut:#253041; --ciel-aube-horizon:#c8a07b; --ciel-aube-bas:#766877;
   --ciel-jour-haut:#334d63; --ciel-jour-horizon:#dec999; --ciel-jour-bas:#a39878;
   --ciel-soir-haut:#261d35; --ciel-soir-horizon:#b47051; --ciel-soir-bas:#744148;
@@ -42,6 +41,3 @@
   --gravure-fer:#565b6e; --gravure-laiton:#b58a3e; --gravure-or:#dfa73c; --gravure-or-clair:#ffe9a6;
   --gravure-flamme:#ffa53f; --gravure-os:#e0d5b8; --gravure-sang:#8f2731; --gravure-sang-ombre:#4b1524; --gravure-verre:#3f7f74;
 }
-.decor-d-ecran { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-.decor-d-ecran > svg { display:block; width:100%; height:100%; }
-@media (max-width: 899px) { .decor-d-ecran { position:fixed; } }

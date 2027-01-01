@@ -56,6 +56,7 @@ import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
 import { jouerLesEvenementsDuRound } from '../effets/declencheurs';
 import { tenuesDuRound } from '../objectifDeBataille';
+import { puiserAuFond } from '../objetsDuScenario';
 import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -391,6 +392,12 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 22,
       run: ({ get, set }) => tirerLeFlux(get, set),
+    },
+    {
+      id: 'puiser-au-fond', // MyEdO/game#5215
+      phase: 'onRoundEnd',
+      order: 23,
+      run: ({ get, set }) => puiserAuFond(get, set),
     },
     {
       id: 'zones-tenues', // MyEdO/game#5210

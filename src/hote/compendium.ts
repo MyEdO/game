@@ -21,7 +21,9 @@ import {
   compendium,
   categoriesDeLaFamille,
   deDeLAtelier,
+  entreeEpinglee,
   entreeMontree,
+  montreeEpinglee,
   entreeOfferte,
   entreesListees,
   facettesOffertes,
@@ -104,6 +106,14 @@ export interface ZonesDuCompendium {
    * `{ geste: 'suivre', categorie, id, instance? }`, son entrée en aperçu
    */
   'compendium.fiche': Entite[];
+  /** la fiche de l'entrée épinglée, comme `compendium.fiche`, quand elle n'est pas la montrée ; sinon rien */
+  'compendium.epinglee': Entite[];
+  /**
+   * « Épingler pour comparer », `{ geste: 'epingler' }`, sur l'entrée montrée qui n'est pas l'épinglée, dont elle prend la
+   * place ; « Détacher », `{ geste: 'detacher' }`, tant qu'une entrée est épinglée ; dans un panneau, « Fermer »,
+   * `{ compendium: null }`, qui rouvre la fiche d'où il s'est ouvert
+   */
+  'compendium.gestes': Bouton[];
   /**
    * l'atelier : « Modifier », « Nouvelle entrée » et « Dupliquer » hors de lui ; ouvert, son formulaire tiré du schéma, l'identifiant
    * de chaque élément d'une liste à clé, `{ type: 'identifier', args: [chemin, id] }`, son identifiant,
@@ -301,6 +311,8 @@ function listeDuCompendium(s: SessionDuCompendium): Choix[] {
  *  (`dessine`). */
 export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branches?: readonly string[] } = {}): ZonesDuCompendium {
   const montree = entreeMontree(s);
+  const epinglee = entreeEpinglee(s);
+  const memeEntree = montreeEpinglee(s);
   const refus = s.refus;
   const parFamille = CODEX_GROUPS.map((f) => categoriesOffertes(s, f));
   const entrees = parFamille.flat().reduce((n, o) => n + o.entrees.length, 0);
@@ -322,6 +334,11 @@ export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branch
     ],
     'compendium.liste': listeDuCompendium(s),
     'compendium.fiche': montree && s.categorie !== null ? ficheDe(s, s.categorie, montree, s.montree?.instance) : [],
+    'compendium.epinglee': epinglee && !memeEntree ? ficheDe(s, s.epinglee!.categorie, epinglee, s.epinglee!.instance) : [],
+    'compendium.gestes': [
+      ...(montree && !memeEntree ? [boutonDuGeste(s, 'epingler', t('ecran.compendium.epingler'), { geste: 'epingler' })] : []),
+      ...(epinglee ? [boutonDuGeste(s, 'detacher', t('ecran.compendium.detacher'), { geste: 'detacher' })] : []),
+    ],
     'compendium.atelier': atelierDuCompendium(s, branches),
     'compendium.etat': refus === null ? [] : [ligne('refus', refusDuCompendiumDit(refus), 'alerte')],
   };
@@ -330,6 +347,12 @@ export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branch
 /** Les zones de la session `s` que tient un hôte sans dépôt où l'atelier écrirait (`PanneauDeLHote`) : celles de sa
  *  consultation (`zonesDuCompendium`), sans atelier. */
 export const zonesDeConsultation = (s: SessionDuCompendium): ZonesDuCompendium => ({ ...zonesDuCompendium(s), 'compendium.atelier': [] });
+
+/** Les zones de la session `s` que l'hôte tient en panneau : sa consultation (`zonesDeConsultation`), et « Fermer ». */
+export function zonesDuPanneauDuCompendium(s: SessionDuCompendium): ZonesDuCompendium {
+  const z = zonesDeConsultation(s);
+  return { ...z, 'compendium.gestes': [...fermetureDuCompendium('fermer'), ...z['compendium.gestes']] };
+}
 
 /** Les verbes des formulaires des zones du Compendium. */
 const VERBES = ['recherche', 'index', 'identifier', 'enTete', 'valeur'] as const;

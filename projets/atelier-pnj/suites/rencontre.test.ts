@@ -6,7 +6,7 @@ import { texteDe } from '../../../src/lib/insecables.testkit';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/combatALEcran';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/editeurDuPlateau.testkit';
+import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/surfaceDEdition.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { argumentsDuVerbe } from '../../../src/hote/geste';

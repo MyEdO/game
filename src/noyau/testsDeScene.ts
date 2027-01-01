@@ -284,7 +284,8 @@ export const TABLES = {
         set(touchActors(get()));
       }
       get().ecrireAuJournal(entreeDeCompte({ flux: 'enfoncement', porte: garanti(step.label, step.id, 'nom de la porte'), degats, reste }));
-      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste }, rangees.map((r) => r.id), step.meta), id: step.id });
+      if (reste && porte.rounds === 1) return;
+      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste, ...(porte.rounds === undefined ? {} : { rounds: porte.rounds - 1 }) }, rangees.map((r) => r.id), step.meta), id: step.id });
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
       if (porte.reussite) jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: porte.reussite.flow, label: porte.reussite.label, porteur: { heroId: porte.reussite.referent, pourSaCompagnie: true } }]);

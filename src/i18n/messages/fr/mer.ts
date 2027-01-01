@@ -3,6 +3,9 @@ import type { TextesDe } from './domaines';
 export const mer = {
   'pont.carnet': 'Carnet d’enquête',
   'pont.carnetNouveau': 'Du nouveau au carnet',
+  // ── #1318 V8c₂ — VOYAGE TERRESTRE (`noyau/travelFlow.ts`, `tf.*`). Les titres d'ÉTAPE de ce flux
+  // vivent déjà en `step.*` (V8a₁) : ici, les lignes de journal, les verdicts de rangée de récap et
+  // les libellés de modificateur. ──
   'plongee.titre': 'Plongée',
   'plongee.limiteALaBarre': 'Sentir la limite à la barre',
   'plongee.limiteALaMachine': 'Sentir la limite à la machine',

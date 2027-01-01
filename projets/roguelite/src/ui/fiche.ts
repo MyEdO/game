@@ -31,7 +31,7 @@ import {
 import {
   achatEnPX, ficheDAventure, progressionDAventure,
   type Piece, type Augmentations, type CaracDAventure, type CompetenceDAventure, type ConditionDuNiveau,
-} from '../../../../hotes/pions/compositionDAventure';
+} from '../../../../hotes/ancien/compositionDAventure';
 import { ecran } from './ecran';
 import {
   achat, apercuDePiece, ditLePrix, busteDuHeros, carriereDe, casesDuSac, encombrementDe, essentielDe, etats, herosEnTete, portraitDeHeros,

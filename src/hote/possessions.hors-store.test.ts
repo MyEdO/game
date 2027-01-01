@@ -149,7 +149,7 @@ it('renomme la bête du propriétaire et la débarque par le dossier du navire q
   expect(getState().possessions.find((x) => x.uid === bete)?.location.kind).toBe('avec-son-proprietaire');
 });
 
-it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titre et signes du profil, pictos des traits, porteurs visés ouverts', () => {
+it('le dossier dit ce que le kit dessine : compteurs nommés, mesures, titre et signes du profil, pictos des traits, porteurs visés ouverts', () => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   const capitaine = getState().party[0];
@@ -220,7 +220,7 @@ it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titr
   expect(attelage('chaise'), 'EDOC 044 l.54').toEqual([['Porteurs', '2', null], ['Por', '2', 'Porteurs : 2']]);
 });
 
-it('le dossier écrit pour le kit ce que la maquette dessine (MyEdO/game#7200)', () => {
+it('le dossier écrit pour le kit ce qu’il montre (MyEdO/game#7200)', () => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   const capitaine = getState().party[0];

@@ -17,7 +17,7 @@ import { tenuParUnHumain } from '../sieges';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { PartDeTable } from '../tablesPosees';
-import { etapeDeLAdversaire, rollFrozenOpposedAttacker } from './triggeredTest';
+import { etapeDeLAdversaire, rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 
 /** Ce que `adversaire` oppose : son Test, sa Difficulté, sa ligne, et ce que la Taille impose au Test opposé de Force. */
 interface Opposition extends Pick<OpposedFreeze, 'selonLaTaille'> {

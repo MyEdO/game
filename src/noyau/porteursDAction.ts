@@ -13,6 +13,7 @@ import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from '
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { ContexteDOffre } from './actionRegistry';
+import type { SecoursALaCoque } from './combat/secoursALaCoque';
 import type { AttackOption } from './combatManeuvers';
 import { offreDeDefense } from './combat/choixDeDefense';
 import type { runesDormantesDe } from './defautsDeRune';
@@ -21,9 +22,6 @@ import { nomDuCritique } from './reparationEnRoute';
 import type { StationAPrendre } from './stationABord';
 import { libelleDeLUsage } from './verdictDeConsommation';
 
-/** Un État récupérable (`EtatData.recover`) du véhicule `coque`, ou l'un de ses Critiques, par sa clé, et le membre d'équipage `marin`
- *  qui le combattrait. */
-export interface SecoursALaCoque { marin: Combatant; coque: Combatant; affliction: string }
 /** Une manœuvre sur soi à offrir, ou celle qui mène un engin sur le tracé `trace` (`tracesAOffrir`). */
 export type ManoeuvreSurSoi = EntreeDuDataset<'maneuvers'> & { trace?: string };
 /** Un geste offert à l'actif, sur la cible qu'il désigne. */

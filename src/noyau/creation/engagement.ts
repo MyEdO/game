@@ -59,7 +59,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleOffertePour, typ
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { remettreEtPorter } from '../remiseDObjets';
+import { recevoirLesObjetsDuCatalogue, remettreEtPorter, seServirDe } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import type { RaisonDuRefus } from '../../engine/journal';
@@ -105,8 +105,9 @@ interface EngagementDuBrouillon {
 
 /** Une fiche de créature de la donnée, portée à un parcours de carrière s'il en a un : les champs de la branche `ref` de
  *  `PorteurDeFiche`, et le nom et le sexe de la personne qu'elle est ; sans sexe, ceux de la créature ; sans nom, tiré aux dés de sa
- *  naissance (`ficheDeLEngage`) ; les tirages de personnage qu'elle porte déjà (`Combatant.tirages`). MyEdO/game#5958 ; MyEdO/game#7489 */
-export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe; tirages?: TirageDuGenerateur[] }
+ *  naissance (`ficheDeLEngage`) ; les tirages de personnage qu'elle porte déjà (`Combatant.tirages`) ; ce qu'elle porte en plus de sa
+ *  dotation (`porte`). MyEdO/game#5958 ; MyEdO/game#7489 ; MyEdO/game#5215 */
+export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe; tirages?: TirageDuGenerateur[]; porte?: readonly DotationResolue['ref'][] }
 
 /** La personne qu'une offre propose d'engager : son profil, sa carrière et le Niveau qu'elle y a atteint. */
 export type PersonneAEngager = z.output<typeof executantSchema>;
@@ -166,7 +167,7 @@ export function nomDeLaRecrue(f: Pick<FicheDeCreature, 'ref' | 'sexe' | 'nom'>, 
 
 /** La personne `id` qu'engage la fiche `f`, aux dés de `des`, sous son nom et son sexe, sans l'argent que tire sa Richesse
  *  de départ (`richesseDeLEngagement`). MyEdO/game#5958 ; MyEdO/game#7489 ; #7589 */
-export function ficheDeLEngage({ nom: donne, sexe, tirages, ...porteur }: FicheDeCreature, id: string, des: SourceDeDes, cat: Catalogue): Combatant {
+export function ficheDeLEngage({ nom: donne, sexe, tirages, porte: _porte, ...porteur }: FicheDeCreature, id: string, des: SourceDeDes, cat: Catalogue): Combatant {
   const nom = donne ?? (sexe && nomDeLaPersonne(porteur.ref, id, des, cat));
   return { ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, ...(sexe && { appearance: { sex: sexe } }) }, cat), ...(nom ? { label: dataLabel(nom) } : {}), ...(tirages ? { tirages } : {}) };
 }
@@ -217,6 +218,8 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefu
   if (!creature) return { motif: 'ficheInconnue', id: f.ref };
   const fautes = refusDesGabarits(f.gabarits ?? [], f.ref, cat);
   if (fautes.length) return { motif: 'gabaritsRefuses', id: f.ref, fautes };
+  const inconnu = f.porte?.find(({ id }) => !entreeDe('trappings', id, cat))?.id;
+  if (inconnu !== undefined) return { motif: 'ficheInconnue', id: inconnu };
   return (f.parcours && refusDuParcours(f.parcours, porteurDuProfil(creature, cat), cat)) ?? null;
 }
 
@@ -242,7 +245,7 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
     return def ? { id: idDuPretire(def.id), espece: def.species.id } : { refus: { motif: 'pretireInconnu', id: String(h.pretire) } };
   }
   if ('fiche' in h) {
-    const refus = refusDeLaFiche(h.fiche, cat);
+    const refus = refusDeLaFiche(h.fiche, cat) ?? (h.fiche.porte ? refusDeDecisionDeGroupe(s) : null);
     return refus === null ? { id: h.id, espece: undefined, creature: h.fiche.ref } : { refus };
   }
   const refus = refusDuBrouillon(h.brouillon, cat);
@@ -273,7 +276,9 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
   if ('pretire' in h) return pretire(idNeuf, h.pretire, cat);
   if ('fiche' in h) {
     const edition = editionDeLEngagement(h, cat);
-    const ne = ficheDeLEngage(h.fiche, h.id, sourceAuxFaces(new Map(Object.entries(h.faces))).des, cat);
+    const nu = ficheDeLEngage(h.fiche, h.id, sourceAuxFaces(new Map(Object.entries(h.faces))).des, cat);
+    const { heros, objets } = recevoirLesObjetsDuCatalogue(nu, (h.fiche.porte ?? []).map((ref) => ({ ref })), idNeuf, cat);
+    const ne = objets.length ? seServirDe(heros, objets, cat) : heros;
     return {
       ...ne, ...(francTireur(ne, cat) && { items: ne.items?.map((i) => ({ ...i, propreAuFranc: true as const })) }), camp: 'groupe',
       ...(edition === '5e' ? { progression: edition } : {}),

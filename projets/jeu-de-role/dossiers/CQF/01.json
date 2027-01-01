@@ -1,0 +1,2463 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "7e9367230cfd64ee954ffd25c02b33b97d7abcc1"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Le groupe doit être convaincu qu'on peut communiquer avec les fantômes du fleuve.",
+      "ref": [
+        "CQF 07 l.19"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Ce qui frappe frappe toujours sous la ligne de flottaison.",
+      "ref": [
+        "CQF 08 l.20"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Qu'importe la méthode, l'échange prend fin à l'aube et ne reprend qu'au crépuscule.",
+      "ref": [
+        "CQF 08 l.34"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Sans cadran, les morts ne répondent que par oui ou par non ; une question ouverte reçoit le silence.",
+      "ref": [
+        "CQF 08 l.30",
+        "CQF 08 l.38"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Les morts ne montent pas à bord sans y être invités : ce serait la piraterie qu'ils ont subie.",
+      "ref": [
+        "CQF 08 l.62"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Les morts-vivants ne se défendent pas contre le groupe et ne lui gardent pas rancune ; ils se tiennent à distance.",
+      "ref": [
+        "CQF 08 l.78"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Qui n'a pas la Vision des morts ne voit pas l'île et n'y entre que porté par quelqu'un qui l'a.",
+      "ref": [
+        "CQF 08 l.169",
+        "CQF 08 l.171",
+        "CQF 08 l.173"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Les Personnages avec Seconde vue perçoivent aussi l'île, avec des Tests plus difficiles de deux niveaux.",
+      "ref": [
+        "CQF 08 l.185"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "La Vision des morts ne sert qu'à partir du crépuscule.",
+      "ref": [
+        "CQF 08 l.171",
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Il fait nuit quand les Personnages visitent l'île.",
+      "ref": [
+        "CQF 09 l.5"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Il doit être clair que c'est le crâne qui protège les pirates et retient les esprits, et qu'il doit être détruit.",
+      "ref": [
+        "CQF 09 l.99"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "La mâchoire n'a pas à être détruite en plus du crâne.",
+      "ref": [
+        "CQF 09 l.99"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Toute façon de détruire le crâne fonctionne.",
+      "ref": [
+        "CQF 09 l.99"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "Le remous et la fuite servent à incommoder le groupe, jamais à lui prendre sa barge.",
+      "ref": [
+        "CQF 08 l.18"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "Les pirates finissent submergés par les morts-vivants.",
+      "ref": [
+        "CQF 09 l.150"
+      ]
+    },
+    {
+      "id": "imp16",
+      "texte": "Laisser au groupe le temps de trouver des idées pour s'échapper, en disant que le temps presse.",
+      "ref": [
+        "CQF 09 l.111"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Le bateau abandonné des patrouilleurs fluviaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 07 l.37",
+        "CQF 07 l.39",
+        "CQF 07 l.41"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Le chaman vagabond et la bête aquatique",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 07 l.45",
+        "CQF 07 l.47"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Les contes du bord de l'eau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 07 l.13",
+        "CQF 07 l.15",
+        "CQF 07 l.17"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "La nuit au mouillage, et les coups sur la coque",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.5",
+        "CQF 08 l.7"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Les coups ignorés : ils insistent, ou une planche cède",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.9",
+        "CQF 08 l.11",
+        "CQF 08 l.13"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Répondre aux coups : frapper, parler, un coup pour oui",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.28",
+        "CQF 08 l.30"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Le cadran de Morr",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.32"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "La permission de monter à bord",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.60",
+        "CQF 08 l.62",
+        "CQF 08 l.64"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Klara et Ombre paraissent, puis les autres",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.66",
+        "CQF 08 l.70",
+        "CQF 08 l.74"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Les corps montent sur le pont et frappent le bois",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.76"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Les morts racontent et demandent de l'aide",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.86",
+        "CQF 08 l.88",
+        "CQF 08 l.90"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Le doigt des morts sur les yeux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.104",
+        "CQF 08 l.106",
+        "CQF 08 l.169"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Le jour d'après : chercher l'endroit",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Les événements du fleuve en chemin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.211",
+        "CQF 08 l.213",
+        "CQF 08 l.214",
+        "CQF 08 l.215"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "L'île paraît au crépuscule",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 08 l.217"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Aborder par les rochers ou par l'escalier du bateau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.5",
+        "CQF 09 l.7"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "À bord du Kaye spectral : la mâchoire",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.11"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Traverser l'île sans réveiller personne",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.15",
+        "CQF 09 l.17",
+        "CQF 09 l.24"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Le campement endormi : cabanes, entrepôts, enclos",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.28",
+        "CQF 09 l.32",
+        "CQF 09 l.46",
+        "CQF 09 l.50"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Les captifs de la prison",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.40",
+        "CQF 09 l.42"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "La chapelle et le crâne sur l'autel",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.60",
+        "CQF 09 l.62",
+        "CQF 09 l.64"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Meinard Links devant le crâne",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.72",
+        "CQF 09 l.74"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "La destruction du crâne et le hurlement",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.99",
+        "CQF 09 l.101",
+        "CQF 09 l.103"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Échapper aux pirates : fuir, se barricader, parlementer, se rendre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.107",
+        "CQF 09 l.109",
+        "CQF 09 l.111",
+        "CQF 09 l.113"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "L'horrible cavalerie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.146",
+        "CQF 09 l.148",
+        "CQF 09 l.150"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Meinard s'enfuit vers le Kaye spectral",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.150",
+        "CQF 09 l.142"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "L'adieu des morts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.154",
+        "CQF 09 l.156",
+        "CQF 09 l.158"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Un nouveau jour sur l'île",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage du livre ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "CQF 09 l.174",
+        "CQF 09 l.176",
+        "CQF 09 l.178"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Choisir un tronçon de fleuve plutôt fréquenté et relativement éloigné des grandes cités.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CQF 07 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Il est préférable que le groupe possède son bateau ; sinon un équipage est à persuader.",
+      "type": "variante-pnj",
+      "ref": [
+        "CQF 07 l.7"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Jouée seule, l'aventure s'ouvre sur l'un des deux événements.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CQF 07 l.11"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Yevgeni peut être rencontré avant, pendant ou au début du scénario.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CQF 07 l.47"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "La gravité de la fuite et la barge échouée plutôt que coulée.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 08 l.18"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Si les coups sont refusés : attaque des pirates et captivité, ou une approche plus subtile (Service impérial du fleuve, prêtre de Morr, disparition d'un proche).",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 08 l.82",
+        "CQF 08 l.84"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "La Vision des morts pourrait donner en plus de voir dans le noir ; le livre le déconseille.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 08 l.171"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Les événements du fleuve sont des idées au choix.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CQF 08 l.211"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Choisir deux dangers de l'île à la première exploration et garder les autres pour la poursuite.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CQF 09 l.24"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "L'argent et les objets de valeur des cabanes sont laissés au meneur.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 09 l.36"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Meinard peut être dans la chapelle quoi qu'il arrive à la mâchoire.",
+      "type": "variante-pnj",
+      "ref": [
+        "CQF 09 l.72"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Yevgeni, ou d'autres vivants persuadés par les morts, peut délivrer un groupe captif.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 09 l.113"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Les morts-vivants arrivent plus tôt si l'action est près du bord de l'île.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CQF 09 l.146"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Certains pirates peuvent se rendre ou s'enfermer.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 09 l.150"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Ce que devient l'île : le groupe s'y installe, la pille, rend les biens volés.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 09 l.174"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Meinard peut s'être échappé, ce qui entraîne de nouveaux problèmes.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CQF 09 l.178"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Le bateau des patrouilleurs, vide, au pont couvert de sang sec ; le blason du journal dit son port d'attache.",
+      "ref": [
+        "CQF 07 l.37"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "La dernière note lisible : on a frappé la nuit, une colporteuse parle d'esprits de noyés, de rituels morrites et de machines.",
+      "ref": [
+        "CQF 07 l.39"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Rumeur du patrouilleur : six ou sept ans de disparitions, des bateaux vidés jusqu'aux meubles, une barge de mariage.",
+      "ref": [
+        "CQF 07 l.21"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Rumeur de l'herboriste : une île où l'on enterrait les morts, engloutie par le brouillard il y a une demi-douzaine d'années.",
+      "ref": [
+        "CQF 07 l.22"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Rumeur du batelier de Marienburg : une île accidentée, de vieilles tombes, une petite chapelle de Morr.",
+      "ref": [
+        "CQF 07 l.23"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Rumeur du jeune pêcheur : ne pas s'amarrer la nuit au virage des saules.",
+      "ref": [
+        "CQF 07 l.24"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Rumeur de la batelière : du bois flotté ou des tortues.",
+      "ref": [
+        "CQF 07 l.26"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Rumeur de la jeune sorcière : des enfants noyés, une bougie pour eux.",
+      "ref": [
+        "CQF 07 l.27"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Rumeur de l'orphelin : des lumières au fond de l'eau.",
+      "ref": [
+        "CQF 07 l.28"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Rumeur de l'ivrogne : ce sont les corps qu'il faut craindre.",
+      "ref": [
+        "CQF 07 l.29"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Rumeur du cuisinier halfling : ils ne montent que si on les invite ; Janni Verdtfang et les naïades.",
+      "ref": [
+        "CQF 07 l.30"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Rumeur de la diseuse de bonne aventure : un coup pour oui, deux pour non, trois pour je ne sais pas ; ou une flamme qui vacille.",
+      "ref": [
+        "CQF 07 l.31"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Rumeur du docktor charlatan : des pas, des empreintes humides ; il faut les inviter pour leur parler.",
+      "ref": [
+        "CQF 07 l.32"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Rumeur du commerçant strigany : invités à bord, ils se conduisent en invités.",
+      "ref": [
+        "CQF 07 l.33"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Avec Seconde vue : du Shyish près de la coque et des points violets dans toute l'eau.",
+      "ref": [
+        "CQF 08 l.22"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Le point de repère du vieux pêcheur : un affleurement rocheux avec un vieil arbre courbé par le vent.",
+      "ref": [
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Un petit navire vide et sanglant, celui des trois captifs.",
+      "ref": [
+        "CQF 08 l.213"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Un jeune homme noyé, un unique coup de couteau au cœur, très propre.",
+      "ref": [
+        "CQF 08 l.214"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Un sillage sans navire et des rires étouffés : le Kaye spectral.",
+      "ref": [
+        "CQF 08 l.215"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Le brouillard de Dhar strié de violet qui s'enroule autour de l'île.",
+      "ref": [
+        "CQF 08 l.217"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Du sang sur les plats-bords du Kaye spectral ; la mâchoire dans son coffre.",
+      "ref": [
+        "CQF 09 l.11"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Le journal de Meinard, recueil détaillé d'atrocités.",
+      "ref": [
+        "CQF 09 l.36"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Un rosier noir dans les hautes herbes du Jardin de Morr.",
+      "ref": [
+        "CQF 09 l.54"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Le crâne semble transpirer ; la condensation est un peu salée.",
+      "ref": [
+        "CQF 09 l.64"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Avec la Vision ou Seconde vue : les ténèbres enroulées autour du crâne.",
+      "ref": [
+        "CQF 09 l.66"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Un culte de pirates voués à Khaine, mené par Meinard Links, est la cause des disparitions.",
+      "ref": [
+        "CQF 06 l.7"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Le crâne enchanté de Klaas le Sanglant cache l'île, et sa mâchoire cache le bateau.",
+      "ref": [
+        "CQF 06 l.7",
+        "CQF 08 l.225",
+        "CQF 08 l.229"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les tueries ont figé le Shyish et le Dhar : les morts ne peuvent partir, et la magie du crâne les empêche d'aborder l'île.",
+      "ref": [
+        "CQF 06 l.7"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Klaas Vissier, pirate pendu il y a trente ans ; un prêtre de Khaine a pris sa tête dans la nuit et l'a consacrée.",
+      "ref": [
+        "CQF 08 l.221",
+        "CQF 08 l.223"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "La mâchoire rend son porteur invisible, du crépuscule à l'aube, si on l'arrose du sang d'une victime ; elle est maudite.",
+      "ref": [
+        "CQF 08 l.231"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Meinard se croit fils de Klaas ; sa mère fut sa première victime, puis le prêtre de Khaine qui l'avait converti.",
+      "ref": [
+        "CQF 09 l.93"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Meinard prétend que le pouvoir du crâne mourrait avec lui.",
+      "ref": [
+        "CQF 09 l.95"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Meinard ignore tout des esprits, et la nouvelle le trouble.",
+      "ref": [
+        "CQF 09 l.74"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Klara a oublié le nom de son fiancé.",
+      "ref": [
+        "CQF 08 l.114"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Ombre ne sait plus qui il était et le cache.",
+      "ref": [
+        "CQF 08 l.108",
+        "CQF 08 l.127"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "L'île était un lieu de sépulture, sa chapelle un temple de Morr.",
+      "ref": [
+        "CQF 09 l.54",
+        "CQF 09 l.60"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Une commission de 5 couronnes d'or, puis la demande d'enquêter d'un intendant du fleuve.",
+      "condition": "Le groupe remorque le bateau à son port",
+      "ref": [
+        "CQF 07 l.41"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Yevgeni devient un ami.",
+      "condition": "Le groupe l'aide à chasser la bête",
+      "ref": [
+        "CQF 07 l.45"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Les coups sont entendus.",
+      "condition": "Un Test de Perception réussi ; un autre une heure plus tard si tous échouent",
+      "ref": [
+        "CQF 08 l.7"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Une planche cède et la barge prend l'eau.",
+      "condition": "Le groupe ignore les coups",
+      "ref": [
+        "CQF 08 l.13"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Les coups cessent.",
+      "condition": "Le lever du soleil, ou l'échec de toute conversation",
+      "ref": [
+        "CQF 08 l.24"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Les morts demandent à monter à bord.",
+      "condition": "Un cadran de Morr sert, ou les questions sont épuisées",
+      "ref": [
+        "CQF 08 l.64"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Klara et Ombre se montrent d'eux-mêmes.",
+      "condition": "Le groupe refuse ou reste au oui et au non",
+      "ref": [
+        "CQF 08 l.64",
+        "CQF 08 l.66"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Les corps grimpent sur le pont.",
+      "condition": "Le groupe a permis aux esprits de monter",
+      "ref": [
+        "CQF 08 l.76"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les morts reculent à distance.",
+      "condition": "Le groupe les attaque",
+      "ref": [
+        "CQF 08 l.78"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Les morts partent au lever du soleil et ne frappent plus.",
+      "condition": "Le groupe s'entête à les rejeter",
+      "ref": [
+        "CQF 08 l.78"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "La Vision des morts.",
+      "condition": "Un Personnage garde les yeux ouverts",
+      "ref": [
+        "CQF 08 l.169"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Les fantômes conseillent une personne plus courageuse.",
+      "condition": "Tous échouent",
+      "ref": [
+        "CQF 08 l.169"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le vieux pêcheur donne son repère.",
+      "condition": "Un Test de Ragot réussi",
+      "ref": [
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Meinard se réveille et va veiller le crâne.",
+      "condition": "La mâchoire est détruite",
+      "ref": [
+        "CQF 09 l.11"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Un pirate insomniaque remarque le groupe.",
+      "condition": "Un Test de Discrétion raté",
+      "ref": [
+        "CQF 09 l.17"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "L'oie cacarde et réveille un pirate.",
+      "condition": "Un Test de Discrétion raté près du nid",
+      "ref": [
+        "CQF 09 l.18"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Un cri dans les ronces fait dresser l'oreille aux pirates.",
+      "condition": "Un Test de Force Mentale raté",
+      "ref": [
+        "CQF 09 l.21"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Un ou deux pirates viennent voir.",
+      "condition": "Le combat contre le bélier dure ou la bête s'enfuit en hurlant",
+      "ref": [
+        "CQF 09 l.22"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Les habitants d'une cabane se réveillent.",
+      "condition": "Un Test de Discrétion raté à l'entrée ou plusieurs fouilles bruyantes",
+      "ref": [
+        "CQF 09 l.34"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Trois pirates viennent.",
+      "condition": "Les captifs ne sont pas calmés",
+      "ref": [
+        "CQF 09 l.42"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "L'État Paniqué.",
+      "condition": "Un Test de Calme raté à la première entrée dans la chapelle",
+      "ref": [
+        "CQF 09 l.68"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Meinard donne l'alerte.",
+      "condition": "Le groupe n'entre pas très discrètement dans la chapelle",
+      "ref": [
+        "CQF 09 l.72"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Meinard attaque au couteau.",
+      "condition": "Il peut prendre un otage ou le crâne est menacé",
+      "ref": [
+        "CQF 09 l.74"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Le crâne hurle une minute et alerte les pirates.",
+      "condition": "On le détruit sans l'envelopper",
+      "ref": [
+        "CQF 09 l.101",
+        "CQF 09 l.103"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Pas de cri, mais le crâne reste entier et peut resservir.",
+      "condition": "On le jette à l'eau hors de l'île",
+      "ref": [
+        "CQF 09 l.101"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Dépouillé et jeté en prison.",
+      "condition": "Le groupe se rend",
+      "ref": [
+        "CQF 09 l.113"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Les fantômes arrivent vers le huitième Round.",
+      "condition": "Le crâne est détruit",
+      "ref": [
+        "CQF 09 l.146"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Les zombies et les squelettes arrivent vers le douzième Round, puis d'autres pendant six Rounds.",
+      "condition": "Le crâne est détruit",
+      "ref": [
+        "CQF 09 l.146"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Meinard et quelques pirates courent au Kaye spectral.",
+      "condition": "La bataille tourne contre eux",
+      "ref": [
+        "CQF 09 l.150"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Les esprits s'en vont.",
+      "condition": "Le crâne détruit et les pirates tués",
+      "ref": [
+        "CQF 09 l.154"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "La Vision des morts disparaît.",
+      "condition": "La mort définitive des esprits",
+      "ref": [
+        "CQF 08 l.183"
+      ]
+    },
+    {
+      "id": "d32",
+      "evenement": "Le culte de Morr vient questionner le groupe et reconsacrer la chapelle.",
+      "condition": "Après l'aventure",
+      "ref": [
+        "CQF 09 l.176"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Yevgeni Dostal",
+      "role": "Batelier kislevite, apprenti chaman du vieux Dafa, bruyant et brave. Il connaît les morts et les appelle « vaiduk ». Il passe sans jet le Test du doigt des morts.",
+      "motivation": "Dafa lui a dit qu'il aurait à faire ici.",
+      "ref": [
+        "CQF 07 l.45",
+        "CQF 07 l.51",
+        "CQF 07 l.53",
+        "CQF 07 l.55",
+        "CQF 07 l.57",
+        "CQF 07 l.59",
+        "CQF 07 l.64",
+        "CQF 08 l.169"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Klara von Holgau",
+      "role": "Fantôme d'une mariée noble, celle qui a rassemblé les autres. Triste et honnête.",
+      "motivation": "Venger les siens, retrouver son fiancé dont elle a oublié le nom.",
+      "ref": [
+        "CQF 08 l.66",
+        "CQF 08 l.70",
+        "CQF 08 l.112",
+        "CQF 08 l.114",
+        "CQF 08 l.116",
+        "CQF 08 l.118"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Ombre",
+      "role": "Fantôme taquin et sinistre, silhouette encapuchonnée aux reflets d'huile.",
+      "motivation": "Se venger, et ne laisser voir à personne qu'il ne sait plus qui il était.",
+      "ref": [
+        "CQF 08 l.66",
+        "CQF 08 l.70",
+        "CQF 08 l.127",
+        "CQF 08 l.129",
+        "CQF 08 l.131"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Les autres fantômes",
+      "role": "Une douzaine d'esprits, strigany, patrouilleurs, gens du fleuve ; une Nuée au combat.",
+      "motivation": "Se venger et partir.",
+      "ref": [
+        "CQF 08 l.74",
+        "CQF 08 l.140",
+        "CQF 08 l.142",
+        "CQF 09 l.146"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Zombies de rivière et squelettes",
+      "role": "Les corps du lit du fleuve, muets, qui comprennent le but de Klara.",
+      "motivation": "La colère.",
+      "ref": [
+        "CQF 08 l.76",
+        "CQF 08 l.151",
+        "CQF 08 l.153",
+        "CQF 08 l.160"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Meinard Links",
+      "role": "Chef des pirates et prêtre de Khaine, prudent, égoïste et bavard.",
+      "motivation": "Khaine, ses couteaux, et lui-même.",
+      "ref": [
+        "CQF 09 l.72",
+        "CQF 09 l.74",
+        "CQF 09 l.76",
+        "CQF 09 l.93",
+        "CQF 09 l.95"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Les pirates",
+      "role": "Vingt à trente meurtriers du culte de Khaine.",
+      "motivation": "Tuer, de sang-froid plutôt qu'au combat.",
+      "ref": [
+        "CQF 09 l.113",
+        "CQF 09 l.117",
+        "CQF 09 l.119"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Le pirate insomniaque",
+      "role": "Un pirate qui se promène au bord de l'île.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "CQF 09 l.17"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Les deux quartiers-maîtres",
+      "role": "Un par entrepôt, qui y dort enfermé.",
+      "motivation": "Garder les biens volés.",
+      "ref": [
+        "CQF 09 l.46"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Les trois captifs",
+      "role": "Deux femmes et un homme, faibles, gardés pour les sacrifices.",
+      "motivation": "Sortir de là.",
+      "ref": [
+        "CQF 09 l.42",
+        "CQF 08 l.213"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "L'intendant du fleuve",
+      "role": "Il paie la remorque et demande une enquête discrète.",
+      "motivation": "Comprendre les disparitions.",
+      "ref": [
+        "CQF 07 l.41"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Le vieux pêcheur",
+      "role": "Il se souvient du repère, un arbre courbé sur un rocher.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Les conteurs du bord de l'eau",
+      "role": "Patrouilleur, herboriste, batelier de Marienburg, jeune pêcheur, batelière, jeune sorcière, orphelin, ivrogne, cuisinier halfling, diseuse de bonne aventure, docktor, commerçant strigany.",
+      "motivation": "Raconter.",
+      "ref": [
+        "CQF 07 l.21",
+        "CQF 07 l.22",
+        "CQF 07 l.23",
+        "CQF 07 l.24",
+        "CQF 07 l.26",
+        "CQF 07 l.27",
+        "CQF 07 l.28",
+        "CQF 07 l.29",
+        "CQF 07 l.30",
+        "CQF 07 l.31",
+        "CQF 07 l.32",
+        "CQF 07 l.33"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Klaas Vissier, dit le Sanglant",
+      "role": "Pirate mort depuis trente ans, hors scène : il n'est plus que son crâne.",
+      "motivation": "Tuer.",
+      "ref": [
+        "CQF 08 l.221",
+        "CQF 08 l.223"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Un prêtre de Morr",
+      "role": "Il enquête sur les morts du coin et cherche la chapelle de ses archives.",
+      "motivation": "Reconsacrer la chapelle.",
+      "ref": [
+        "CQF 08 l.84",
+        "CQF 09 l.176"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Le marchand du fleuve",
+      "role": "Rencontré en chemin, il vend de quoi se préparer.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Les chèvres et le bélier",
+      "role": "Une population sauvage et un enclos ; leurs cris semblent humains.",
+      "motivation": "Le territoire.",
+      "ref": [
+        "CQF 09 l.22",
+        "CQF 09 l.50"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le mouillage : une rive isolée au virage des saules, à une demi-journée du village le plus proche.",
+      "ref": [
+        "CQF 07 l.24",
+        "CQF 08 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le village de pêcheurs et son auberge du bord de l'eau.",
+      "ref": [
+        "CQF 07 l.17",
+        "CQF 08 l.5",
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La barge du groupe : le pont, la cale.",
+      "ref": [
+        "CQF 08 l.7",
+        "CQF 08 l.20"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Le bateau des patrouilleurs à la dérive.",
+      "ref": [
+        "CQF 07 l.37"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Les abords de l'île la nuit : falaises de deux mètres, rochers glissants, ronces, creux moussus.",
+      "ref": [
+        "CQF 09 l.5"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Le Kaye spectral et les rochers en escalier.",
+      "ref": [
+        "CQF 09 l.7",
+        "CQF 09 l.11"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Le campement : une douzaine de cabanes en bois de bateau, potagers, alambics.",
+      "ref": [
+        "CQF 09 l.28",
+        "CQF 09 l.32"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "La cabane de Meinard.",
+      "ref": [
+        "CQF 09 l.36",
+        "CQF 08 l.191"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "La prison, une cabane sans fenêtre fermée d'une barre au dehors.",
+      "ref": [
+        "CQF 09 l.40"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Les deux entrepôts.",
+      "ref": [
+        "CQF 09 l.46"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "L'enclos aux chèvres.",
+      "ref": [
+        "CQF 09 l.50"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Le Jardin de Morr.",
+      "ref": [
+        "CQF 09 l.54"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "La chapelle, dix mètres sur six, deux portes, un autel, quatre bougies noires.",
+      "ref": [
+        "CQF 09 l.60",
+        "CQF 09 l.62"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Les nids d'oies, les ronciers et la ronde des pirates, sur le plan de l'île.",
+      "ref": [
+        "CQF 08 l.201",
+        "CQF 08 l.203",
+        "CQF 08 l.205"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Le bateau vide des patrouilleurs.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 07 l.37"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "La note du journal de bord.",
+      "nature": "document-verbatim",
+      "ref": [
+        "CQF 07 l.39"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "La lutte dans la barque et l'amitié de Yevgeni.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 07 l.45"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Ses « choses à faire ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 07 l.53"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Les douze rumeurs.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 07 l.21",
+        "CQF 07 l.22",
+        "CQF 07 l.23",
+        "CQF 07 l.24",
+        "CQF 07 l.26",
+        "CQF 07 l.27",
+        "CQF 07 l.28",
+        "CQF 07 l.29",
+        "CQF 07 l.30",
+        "CQF 07 l.31",
+        "CQF 07 l.32",
+        "CQF 07 l.33"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "La nuit au mouillage.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.5"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Les coups, réguliers puis erratiques, presque une mélodie.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.7",
+        "CQF 08 l.20"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "La planche qui cède.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.13"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "L'eau violette de Seconde vue.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.22"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Les coups rendus et imités.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.28"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Le cadran de Morr : le froid, le givre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.32"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Les cinq questions et leurs réponses.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 08 l.40",
+        "CQF 08 l.42",
+        "CQF 08 l.44",
+        "CQF 08 l.46",
+        "CQF 08 l.48",
+        "CQF 08 l.50",
+        "CQF 08 l.52",
+        "CQF 08 l.54",
+        "CQF 08 l.56",
+        "CQF 08 l.58"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "L'apparition des deux fantômes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.66",
+        "CQF 08 l.68"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "« Appelez-moi Ombre. »",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 08 l.70",
+        "CQF 08 l.72"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "La douzaine d'esprits autour du bateau.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.74"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Les corps dans l'eau, puis sur le pont.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.76"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Le récit de Klara.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 08 l.90",
+        "CQF 08 l.94",
+        "CQF 08 l.96",
+        "CQF 08 l.100",
+        "CQF 08 l.104"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Les répliques d'Ombre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 08 l.92",
+        "CQF 08 l.98",
+        "CQF 08 l.102",
+        "CQF 08 l.106"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Le mariage de Klara.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 08 l.112",
+        "CQF 08 l.114"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Le doigt éthéré sur l'œil.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.169"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Les trois rencontres du fleuve.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.213",
+        "CQF 08 l.214",
+        "CQF 08 l.215"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "L'île qui paraît.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 08 l.217"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "La légende de Klaas le Sanglant.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 08 l.221",
+        "CQF 08 l.223"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Les abords de l'île, le goût de rouille.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.5"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Le Kaye spectral et le coffre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.7",
+        "CQF 09 l.11"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Le campement endormi.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.28",
+        "CQF 09 l.32"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Les captifs qui supplient.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 09 l.42"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Les chèvres qui se cabrent.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.50"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Le Jardin de Morr et son rosier.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.54"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "La chapelle, l'autel, les bougies.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.60",
+        "CQF 09 l.62"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Le crâne qui transpire.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.64",
+        "CQF 09 l.66"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "La conversation de Meinard.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 09 l.74",
+        "CQF 09 l.93",
+        "CQF 09 l.95"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Le hurlement du crâne.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.101"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "La traque et la barricade.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.107",
+        "CQF 09 l.109"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "L'arrivée des morts.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.146",
+        "CQF 09 l.150"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "L'adieu des corps et de la nuée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.154",
+        "CQF 09 l.156"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "L'adieu de Klara.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 09 l.160",
+        "CQF 09 l.162"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "L'adieu d'Ombre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CQF 09 l.166",
+        "CQF 09 l.168"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "L'île au matin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CQF 09 l.170",
+        "CQF 09 l.174"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Comprendre « chegan ».",
+      "competence": "Langue (kislevite)",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "CQF 07 l.45"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Entendre les coups depuis la cale, éveillé.",
+      "competence": "Perception (Ouïe)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "CQF 08 l.7"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Entendre les coups depuis la cale, endormi.",
+      "competence": "Perception (Ouïe)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "CQF 08 l.7"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Entendre les coups depuis le pont ; endormi, Difficile (-20).",
+      "competence": "Perception (Ouïe)",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "CQF 08 l.7"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Colmater la fuite, toutes les 20 minutes ; la barge coule en 45 minutes, le double si l'on écope.",
+      "competence": "Métier (Constructeur de navires) ou Métier (charpentier)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "CQF 08 l.15",
+        "CQF 08 l.16",
+        "CQF 08 l.17"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Connaître le cadran de Morr.",
+      "competence": "Savoir (Religion) Facile (+40) ou Savoir (Empire)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 08 l.32"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Sentir la tristesse de l'une et la malveillance de l'autre.",
+      "competence": "Intuition",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "CQF 08 l.68"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Voir ce qui flotte dans l'eau.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 08 l.76"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Résister à la Haine des morts-vivants.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 08 l.78"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Garder les yeux ouverts sous le doigt ; un deuxième échec donne l'État Paniqué, un troisième ferme l'expérience.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 08 l.169"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Se défaire de l'État Paniqué, toutes les demi-heures.",
+      "competence": "Calme",
+      "difficulte": "Facile (+20)",
+      "ref": [
+        "CQF 08 l.179"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Trouver le vieux pêcheur.",
+      "competence": "Ragot",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Entendre un porteur invisible de la mâchoire.",
+      "competence": "Perception (Ouïe)",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "CQF 08 l.231"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Prendre pied sur les rochers.",
+      "competence": "Escalade",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "CQF 09 l.5"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Éviter le pirate insomniaque.",
+      "competence": "Discrétion",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 09 l.17"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Passer près du nid.",
+      "competence": "Discrétion",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "CQF 09 l.18"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Ne pas tomber dans le creux : 1d10 + 1 Dégâts.",
+      "competence": "Agilité",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 09 l.19"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Ne pas crier dans les ronces ; les pirates tendent l'oreille en cas d'échec.",
+      "competence": "Force Mentale",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 09 l.21"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Entrer dans une cabane sans réveiller personne.",
+      "competence": "Discrétion",
+      "difficulte": "Difficile (-20) ou Très Difficile (-30)",
+      "ref": [
+        "CQF 09 l.34"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Fouiller une cabane sans bruit.",
+      "competence": "Discrétion",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 09 l.34"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Retenir un cri devant les chèvres.",
+      "competence": "Calme",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "CQF 09 l.50"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "La première entrée dans la chapelle.",
+      "competence": "Calme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "CQF 09 l.68"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Les pirates entendent le cri étouffé.",
+      "competence": "Perception",
+      "difficulte": "Très Facile (+60)",
+      "ref": [
+        "CQF 09 l.103"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Les pirates entendent le cri depuis le navire du groupe ; étouffé, rien.",
+      "competence": "Perception",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "CQF 09 l.103"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Les pirates situent le cri, hors de vue du campement.",
+      "competence": "Perception (Ouïe)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 09 l.140"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Repérer la fuite de Meinard.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "CQF 09 l.150"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Poursuites : Distance de départ 2 dans la chapelle, 4 en périphérie, 8 hors de vue ; pour Meinard, 2 si on le surveillait, 4 sinon.",
+      "competence": "Athlétisme ou Force",
+      "difficulte": "selon la poursuite",
+      "ref": [
+        "CQF 09 l.134",
+        "CQF 09 l.136",
+        "CQF 09 l.138",
+        "CQF 09 l.140",
+        "CQF 09 l.142"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "La bête aquatique qui attaque la barque de Yevgeni, comme une pieuvre des marais.",
+      "ref": [
+        "CQF 07 l.45"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "L'équipage du Kaye spectral, une vingtaine, qui capture le groupe s'il refuse les morts.",
+      "ref": [
+        "CQF 08 l.82"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Le pirate insomniaque.",
+      "ref": [
+        "CQF 09 l.17"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Le bélier territorial.",
+      "ref": [
+        "CQF 09 l.22"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Les habitants d'une cabane réveillés.",
+      "ref": [
+        "CQF 09 l.34"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Trois pirates attirés par les captifs.",
+      "ref": [
+        "CQF 09 l.42"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Meinard Links dans la chapelle.",
+      "ref": [
+        "CQF 09 l.72",
+        "CQF 09 l.74"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Les pirates aux deux portes de la chapelle, ou lancés dans l'île.",
+      "ref": [
+        "CQF 09 l.107",
+        "CQF 09 l.109"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "La bataille des morts : Klara, Ombre et la Nuée, puis les zombies et les squelettes, contre les pirates.",
+      "ref": [
+        "CQF 09 l.146",
+        "CQF 09 l.150"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Meinard et ses derniers hommes au Kaye spectral.",
+      "ref": [
+        "CQF 09 l.150"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "5 couronnes d'or pour la remorque du bateau.",
+      "ref": [
+        "CQF 07 l.41"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "5 PX à chaque Personnage ayant trouvé comment questionner les esprits avant qu'ils ne montent.",
+      "ref": [
+        "CQF 09 l.184"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "5 PX pour avoir permis aux fantômes de monter.",
+      "ref": [
+        "CQF 09 l.185"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "10 PX à chaque Personnage touché et doté de la Vision des morts.",
+      "ref": [
+        "CQF 09 l.186"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "15 PX pour avoir trouvé l'île.",
+      "ref": [
+        "CQF 09 l.187"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "10 PX pour avoir abordé le Kaye spectral.",
+      "ref": [
+        "CQF 09 l.188"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "5 PX pour avoir trouvé le crâne.",
+      "ref": [
+        "CQF 09 l.189"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "10 PX pour avoir détruit le crâne.",
+      "ref": [
+        "CQF 09 l.190"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "15 PX pour avoir tué Meinard Links.",
+      "ref": [
+        "CQF 09 l.191"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Cabane de Meinard : une dague ornée de diamants d'une valeur de 3 CO, des couteaux de boucher, son journal.",
+      "ref": [
+        "CQF 09 l.36"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Les entrepôts : vivres, outils, vêtements, marchandises.",
+      "ref": [
+        "CQF 09 l.46"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "La mâchoire de Klaas.",
+      "ref": [
+        "CQF 08 l.231",
+        "CQF 09 l.11"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le groupe sait comment les morts répondent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 08 l.30"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Les morts ont la permission de monter à bord.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 08 l.62"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Les morts ont été attaqués ou rejetés.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 08 l.78"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Au moins un Personnage a la Vision des morts.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 08 l.169",
+        "CQF 08 l.173"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "L'État Paniqué.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 08 l.179"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Yevgeni connaît le groupe.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "CQF 07 l.47",
+        "CQF 09 l.113"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Le repère du vieux pêcheur est connu.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 08 l.209"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "La mâchoire est détruite : Meinard veille le crâne.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 09 l.11"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Les pirates sont alertés.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 09 l.107"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Le crâne est détruit, étouffé ou jeté à l'eau.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 09 l.101"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Les captifs sont libres.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CQF 09 l.42"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Meinard Links est mort ou en fuite.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CQF 09 l.178"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Ombre reste dans le coin.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CQF 09 l.166"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Le culte de Morr connaît le groupe.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CQF 09 l.176"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Aventure secondaire d'une campagne fluviale ou partie autonome.",
+      "ref": [
+        "CQF 07 l.11"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Première nuit au mouillage ; les coups reprennent chaque nuit à la même heure.",
+      "ref": [
+        "CQF 08 l.24"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Un jour de recherche, puis l'île à la tombée de la nuit.",
+      "ref": [
+        "CQF 08 l.209",
+        "CQF 08 l.217"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Vingt à trente pirates : le groupe ne peut les battre seul.",
+      "ref": [
+        "CQF 09 l.107",
+        "CQF 09 l.117"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Huit Rounds avant les fantômes, douze avant les corps.",
+      "ref": [
+        "CQF 09 l.146"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

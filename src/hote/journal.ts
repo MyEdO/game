@@ -362,6 +362,8 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'fouillerLeLieu': return g.trouves.length
       ? t('journal.geste.fouillerLeLieu', { name, lieu: enPhrase(g.lieu.nom), objets: listeEt(g.trouves.map((o) => o.nom)) })
       : t('journal.geste.fouillerLeLieu.rien', { name, lieu: enPhrase(g.lieu.nom) });
+    case 'puiser': return t('journal.geste.puiser', { name, objet: g.objet.nom });
+    case 'emmener': case 'delivrer': case 'attacher': return t(`journal.geste.${g.verbe}`, { name, qui: g.qui.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
       ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
@@ -423,6 +425,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
         case 'cloture': return avecLesCamps(t(`journal.jalon.combat.cloture.${j.issue}`), j.camps);
         case 'alliance': case 'rupture': return t(`journal.jalon.combat.${j.moment}`, { camps: listeEt([j.camp, ...j.avec].map(nomDuCamp)) });
+        case 'evenement': return t('journal.jalon.combat.evenement', { nom: j.nom, texte: j.texte });
         case 'reserve': return t(`journal.jalon.combat.reserve.${motDuCamp(j.camp)}`, { camp: nomDuCamp(j.camp), noms: listeEt(j.membres.map((m) => m.nom)) });
         case 'bilan': return [
           avecLesCamps(t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map(nomEtNombre)) }), j.camps),
@@ -869,7 +872,8 @@ function texteDuTour(f: FaitDuTour): string {
     case 'prisonniers': {
       const sujet = { lieu: f.lieu.nom, qui: f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes }) };
       if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes' || f.sort === 'vendus')) return dire(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
-      return dire(`tour.journal.prisonniers.${f.sort}`, sujet);
+      if (f.nom !== undefined && (f.sort === 'fideles' || f.sort === 'enroles')) return dire(`tour.journal.prisonniers.${f.sort}.seul`, sujet);
+      return dire(`tour.journal.prisonniers.${f.sort}`, { ...sujet, voie: f.voie === undefined ? '' : refLabel('activities', { id: f.voie }) });
     }
     case 'siege-d-une-place': {
       const { suite } = f, lieu = f.lieu.nom;
@@ -897,7 +901,15 @@ function texteDuTour(f: FaitDuTour): string {
       return dire('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), nbDuPerdant: nb(perdant) });
     }
     case 'croisement': return f.compagnies.length === 1 ? dire('tour.journal.croisement.seule', { lieu: f.lieu.nom, bande: f.compagnies[0].nom }) : dire(f.fouilles ? 'tour.journal.croisement.fouille' : 'tour.journal.croisement', { lieu: f.lieu.nom, bandes: noms(f.compagnies) });
-    case 'fouille': return dire('tour.journal.fouille', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, rangee: f.rangee.nom });
+    case 'defense': return dire('tour.journal.defense', { bande: f.compagnie.nom, lieu: enPhrase(f.lieu.nom) });
+    case 'fouille': return f.main ? dire('tour.journal.fouille.main', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, rangee: f.rangee.nom, des: f.main.des.map((d) => d.face).join(' '), n: f.main.n, objet: f.main.objet.nom })
+      : dire('tour.journal.fouille', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, rangee: f.rangee.nom });
+    case 'coffre': {
+      const quoi = { compagnie: f.compagnie.nom, objet: f.objet.nom, n: Math.abs(f.n) };
+      if (f.pilleur) return dire('tour.journal.coffre.pille', { ...quoi, pilleur: f.pilleur.nom });
+      if (f.argent !== undefined) return dire('tour.journal.coffre.vente', { ...quoi, argent: argentEnMots(fromBrass(f.argent)) });
+      return dire(f.n > 0 ? 'tour.journal.coffre.mise' : 'tour.journal.coffre.usage', quoi);
+    }
     case 'contrat-offert': return dire('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
     case 'bande-partie': return dire('tour.journal.bandePartie', { compagnie: f.compagnie.nom });
     case 'oubli': {

@@ -1,5 +1,5 @@
 /** LA BATAILLE de deux bandes (MyEdO/game#5203) : son entrée, puis sa partie jouée par le combat commun en cadence `auto`
- *  (`jouerLeCombat`, `src/hote/combat.ts`) ; ses PX sont au réglage du tour (`REGLAGE_DU_TOUR`, `contenu.ts`). */
+ *  (`jouerLeCombat`, `src/hote/combat.ts`) ; ses PX sont au réglage du tour (`reglages.json`). */
 import { jouerLeCombat, type IssueDuCombat } from '../../src/hote/combat';
 import type { PartieAuGroupe } from '../../src/hote/partie';
 import type { EcouteDeLaRencontre } from '../../src/hote/rencontre';

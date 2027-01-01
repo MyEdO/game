@@ -2040,15 +2040,15 @@ function avanceDesGages(
   return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
 }
 
-/** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerLesGagesDuHeros`), qui en reçoit sa part, et marque
- *  sa semaine payée ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`) et son caractère se noue à la compagnie (`nouerLeCompagnon`).
+/** Met `heros` à gages, sa semaine payée, puis lui paie l'avance `avance` par la compagnie qui le paie (`payerLesGagesDuHeros`), où il tient
+ *  sa bourse (`tientSaBourse`) ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`) et son caractère se noue à la compagnie (`nouerLeCompagnon`).
  *  LDB 75 l.5 ; AA 74 l.190 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
-  const debits = garanti(payerLesGagesDuHeros(get, set, avance.compagnie, heros.id, avance.montant, avance.recu), heros.id, 'avance payable (`avanceDesGages`)');
   set((etat) => ecrireActeur(etat, heros.id, (h) => {
     const { dangereuse: _payee, promis: _avant, ...contrat } = h.gages ?? {};
     return { ...h, gages: { ...contrat, payeeJusqua: semaineCourante(etat), ...(avance.promis !== undefined && { promis: avance.promis }) } };
   }));
+  const debits = garanti(payerLesGagesDuHeros(get, set, avance.compagnie, heros.id, avance.montant, avance.recu), heros.id, 'avance payable (`avanceDesGages`)');
   get().ecrireAuJournal(faitsDesGagesPayes(get(), debits, heros, avance.montant, avance.recu));
   tirerLaConscienceDuMembre(get, set, heros);
   nouerLeCompagnon(get, set, heros.id, avance.compagnie);

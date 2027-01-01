@@ -6965,7 +6965,51 @@
         "page": 9,
         "quote": "Si le démon subit une Blessure Critique ou l'intégralité de ses Blessures, il se divise en deux Horreurs bleues plus petites"
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onCritSubi",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "reduceToZero"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onZeroWounds",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "horreur-bleue"
+                },
+                "count": 2,
+                "surLaCible": true,
+                "conduite": "soi"
+              },
+              {
+                "op": "banish"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "feu-de-tzeentch",

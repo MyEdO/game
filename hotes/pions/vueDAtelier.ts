@@ -3,7 +3,7 @@
 import * as catalogue from './catalogueDAtelier';
 import * as dialogues from './dialoguesDAtelier';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import type { CreationAMener } from './creationDAtelier';
 import type { VueDuPersonnage } from '../kit/personnageDeScene';
@@ -14,7 +14,7 @@ import type { FigureDAtelier } from './page';
 import { entreeDuSignalement } from './signalement';
 import {
   baseDeCreation, choix, choixDuDieu, entreesDuStatbloc, fautesDeSaisie, identiteDeCreation,
-  profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
+  geste, profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
 } from './saisieDAtelier';
 import { pluriel } from '../../src/i18n';
 
@@ -60,7 +60,7 @@ export function dialogueDAtelier(d: DialogueDAtelier): dialogues.Dialogue {
 function saisieDAtelier(v: OngletDAtelier): string {
   switch (v.onglet) {
     case 'origine': return baseDeCreation(v.modes, v.mode, [
-      v.aReprendre && plaque('Reprendre pas à pas', 'data-a="creer" data-k="reprise"', { titre: 'Rouvre les choix de sa création, étape par étape' }),
+      v.aReprendre && geste('Reprendre pas à pas', 'data-a="creer" data-k="reprise"'),
       profilDeCreation(v.profil), v.variation && variation(...v.variation),
       v.aides && catalogue.aides(...v.aides), v.gabarits && catalogue.gabarits(...v.gabarits),
     ].filter(Boolean).join(''));
@@ -202,7 +202,7 @@ export function reglagesEnScene(f: FicheOuverte, onglets: readonly [OngletDAteli
   return {
     sorte: 'reglages', id: f.id, nom: f.nom, ...sousLeNom(f),
     outils: [{ nom: 'Annuler les changements', attrs: 'data-a="annulerLesChangements"', fermee: f.modifiee ? null : 'Rien n’a changé.' }],
-    appel: { nom: 'Voir la fiche', precision: f.neuve ? 'Elle reste à garder.' : 'Chaque changement est déjà gardé.', attrs: 'data-a="terminer"' },
+    appel: { nom: 'Voir la fiche', precision: f.neuve ? 'Pas encore gardée.' : 'Chaque changement est déjà gardé.', attrs: 'data-a="terminer"' },
     onglets: onglets.map(([k, nom]) => ({ nom, tenue: k === saisie.onglet, attrs: `data-a="onglet" data-k="${k}"` })), cle: `${f.id} ${saisie.onglet}`,
     html: ('fautes' in lue ? fautesDeSaisie(lue.fautes) : '') + saisieDAtelier(saisie),
   };

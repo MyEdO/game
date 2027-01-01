@@ -1,12 +1,23 @@
 import type { TextesDe } from './domaines';
 
 export const systeme = {
+  // Menu principal (UI) — Phase D.
   'houseRules.refus.horsCoeur': 'règle optionnelle « {id} » non offerte sous le cœur {coeur}',
   'houseRules.refus.sansAuxArmes': 'Les règles de Blessures d’Aux Armes sont indisponibles dans cette partie.',
+  'houseRules.refus.livreEcarte': 'Le livre de la règle « {id} » n’est pas proposé dans cette partie.',
+  'houseRules.livres': 'Livres',
+  'houseRules.livre.aide': 'Proposé, ce livre apporte {liste}. Écarté, il ne propose plus rien : ce que la partie a déjà reste, et la campagne garde ses personnages.',
+  'houseRules.livre.species': '{n} {n:espèce|espèces}',
+  'houseRules.livre.careers': '{n} {n:carrière|carrières}',
+  'houseRules.livre.talents': '{n} {n:Talent|Talents}',
+  'houseRules.livre.spells': '{n} {n:sort ou prière|sorts et prières}',
+  'houseRules.livre.trappings': '{n} {n:objet|objets}',
+  'houseRules.livre.creatures': '{n} {n:bête à vendre|bêtes à vendre}',
+  'houseRules.livre.vehicles': '{n} {n:véhicule|véhicules}',
+  'houseRules.livre.siegeEngines': '{n} {n:machine de guerre|machines de guerre}',
   'houseRules.retirees': 'Règles maison enregistrées que cette version du jeu refuse, retirées : {liste}. Les autres restent appliquées.',
+  // Sauvegarde / chargement (SaveLoadModal) — Phase D.
   'saveload.slot.label': 'Emplacement {n}',
-  'saveload.slot.empty': '— vide —',
-  'saveload.slot.le': 'Sauvegardée le {quand}',
   'saveload.slot.auto.nom': 'Emplacement automatique',
   'saveload.slot.halte.nom': 'Dernière halte',
   'saveload.slot.auto.remplacee': 'La sauvegarde automatique sera remplacée. Les sauvegardes manuelles sont conservées.',
@@ -18,9 +29,6 @@ export const systeme = {
   'saveload.moment.hier': 'Hier',
   'saveload.moment.avantHier': 'Avant-hier',
   'saveload.moment.jour': '{jour}, {h} h {min}',
-  'saveload.btn.save': 'Sauvegarder',
-  'saveload.btn.load': 'Charger',
-  'saveload.btn.close': 'Fermer',
   'saveload.error.save': 'Sauvegarde impossible (stockage indisponible ou plein).',
   'saveload.error.import': 'Fichier de sauvegarde illisible.',
   'saveload.error.import.autreFormat': 'Sauvegarde d’un autre format : elle ne peut pas être importée.',
@@ -50,6 +58,7 @@ export const systeme = {
   'hote.refus.aucuneOffre': 'aucune offre : {raison}{pistes}',
   'hote.refus.aucuneVisite': 'aucune visite du tour en cours',
   'hote.refus.visiteEnCours': 'Explorez le site, puis quittez-le.',
+  // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
   'reprise.titre': 'Les comptes du défunt',
   'reprise.invite': '{nom} est-il parent de {sortant} ? Il reprendrait alors {titres}.',
   // ── #1318 V8c₂ — STORE (`store.*`) : les lignes de journal des actions du jeu et du store
@@ -98,7 +107,11 @@ export const systeme = {
   'coop.table.siegeFerme': 'Ce joueur n’est plus à la table.',
   'coop.participant.local': 'Joueur de la partie solo',
   'coop.participant.offre': 'Participant {id} · {nom}',
+  // ── #1318 V8c₅ — RACCOURCIS CLAVIER (`state/clavier/keybindings.ts`, `key.*`) : sections et libellés de
+  // l'écran Options (remap), plus les noms de touches lisibles. Le registre porte des CLÉS
+  // (`labelKey`), résolues à l'AFFICHAGE — le tableau est construit au chargement du module.
   'raccourci.finDeTour': 'Fin du tour',
+  // COÛT d'une alvéole, pour le lecteur d'écran (les crans le disent à l'œil).
   'liste.et': '{debut} et {fin}',
   // Les comptes en lettres (`compteEnLettres`), et leur féminin quand il s'en distingue.
   'nombre.bandeSignee': '{bas} à {haut}',

@@ -12,9 +12,11 @@ import { rameAForcer } from './propulsionDeRiviere';
 import { coqueDeDescente } from './riverVoyageFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { iconeDeLObjet } from './ficheDuPorteur';
 import { t } from '../i18n';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { Compagnie, Jeu } from './etat';
+import type { TailleDeMenace } from './profilsDeCompagnie';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -80,7 +82,10 @@ import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { metierDe, nomDuMetier } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort } from './compagnies';
+import { artefactsDe } from '../engine/items/inventaire';
+import { itemLabel } from '../engine/items/don';
+import { estTenueParUnSiege } from './sieges';
+import { compagnieParId, effectifDeLaCompagnie, estDetention, menaceDe, videeParLaMort } from './compagnies';
 import { rangsDeLaBande, type RangDuMembre } from './lieutenants';
 import { effectifEnVue, estVoilee, montreSesMembres, regardDe } from './vueDesBandes';
 
@@ -226,7 +231,7 @@ export interface MembreDuPlan { id: string; nom: string; carriere: string | null
  *  son emblème et sa couleur au catalogue, absents sans eux ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
  *  symbole de sa ville), ou en marche entre deux. Une compagnie que celle du groupe voit sans qu'elle soit à son joueur (`regardDe`) n'a que son
  *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe`,
- *  avec ce que sont ses membres, un nom chacun, quand un éclaireur en a fait rapport (`composition`) ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
+ *  avec ce que sont ses membres, un nom chacun, quand un éclaireur en a fait rapport (`composition`) ; `menace` : sa taille (`menaceDe`) et qui la mène ; `tresors` : les artefacts d'une bande que mène l'ordinateur (`artefactsDe`) ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
   nom: string;
@@ -236,6 +241,8 @@ export interface CompagnieDuPlan {
   ou: { lieu: string } | { marche: MarcheDuPlan };
   vueLe?: number;
   composition?: string[];
+  menace?: { taille: TailleDeMenace; chef?: string };
+  tresors?: { icone: string; id: string; nom: string }[];
   piste?: OffreDOrdre;
 }
 
@@ -252,8 +259,19 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
   const voilee = duGroupe && s.party.length && estVoilee(s, duGroupe) ? duGroupe : undefined;
   const regard = voilee && regardDe(s, voilee);
   const piste = (c: Compagnie): Pick<CompagnieDuPlan, 'piste'> => {
-    const offre = gesteDePister(s, s.compagnieDuGroupe, c);
+    const offre = menaceDe(s, c) ? undefined : gesteDePister(s, s.compagnieDuGroupe, c);
     return offre ? { piste: offre } : {};
+  };
+  const menace = (c: Compagnie): Pick<CompagnieDuPlan, 'menace'> => {
+    const taille = menaceDe(s, c);
+    if (!taille) return {};
+    const chef = effectifDeLaCompagnie(s, c.id).find((h) => !h.dead)?.id;
+    return { menace: { taille, ...(chef !== undefined && { chef }) } };
+  };
+  const tresors = (c: Compagnie): Pick<CompagnieDuPlan, 'tresors'> => {
+    const portes = !estTenueParUnSiege(s, c.id) && !c.candidats
+      ? effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).flatMap((h) => artefactsDe(h, cat).map((i) => ({ icone: iconeDeLObjet(i, cat), id: i.trappingId!, nom: itemLabel(i, cat) }))) : [];
+    return portes.length ? { tresors: portes } : {};
   };
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
     const entree = entreeDe('factions', c.faction, cat);
@@ -261,7 +279,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
     const vu = regard?.(c);
     if (vu && !vu.vue) {
       const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
-      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => nomDuMetier(id, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
+      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => nomDuMetier(id, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...menace(c), ...tresors(c), ...piste(c) }] : [];
     }
     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
     const montree = !voilee || montreSesMembres(s, voilee, c);
@@ -273,11 +291,11 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
     const poseAuBord = (n: string) => !carte.places.some((x) => x.id === n);
     if (t && de && vers && (de === vers || routes.some((r) => r.route === t.route) || (!poseAuBord(de) && !poseAuBord(vers)))) {
       const part = Math.max(0, Math.min(1, (s.gameTime - t.depart) / Math.max(1, t.arrivee - t.depart)));
-      return [{ id: c.id, nom: c.label, faction, membres, effectif, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } }, ...piste(c) }];
+      return [{ id: c.id, nom: c.label, faction, membres, effectif, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } }, ...tresors(c), ...piste(c) }];
     }
     const position = c.id === s.compagnieDuGroupe ? lieuDuGroupe(s)?.id : c.position?.lieu;
     const lieu = position && auPlan(position);
-    return lieu ? [{ id: c.id, nom: c.label, faction, membres, effectif, ou: { lieu }, ...piste(c) }] : [];
+    return lieu ? [{ id: c.id, nom: c.label, faction, membres, effectif, ou: { lieu }, ...menace(c), ...tresors(c), ...piste(c) }] : [];
   });
 }
 

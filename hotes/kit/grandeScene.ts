@@ -34,6 +34,8 @@ export interface MembreEnScene extends Pick<MarcheurEnScene, 'id' | 'nom' | 'vie
 export interface VueDeLaGrandeScene {
   scene: EnScene;
   equipe: readonly MembreEnScene[];
+  /** La bourse, en haut, quand la semaine se compte. */
+  bourse: Parameters<typeof bourseDeScene>[0] | null;
   /** Les gestes au pied : ceux que le projet y montre, puis ce qui range les autres. */
   pied: readonly (OutilDeScene | GroupeDeScene)[];
   /** Ce qui mène au but : le départ vers son lieu, ce qu'il coûte, ou, sur place, qui aborder. */
@@ -57,16 +59,13 @@ export interface VueDeLaGrandeScene {
   remede?: GesteDeScene | null;
 }
 
-/** Le gabarit de la grande scène. */
-export const GRANDE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 /** Le fil de l'histoire : ce qu'il faut faire, et pourquoi au survol ; l'Ambition à défaut. */
 export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>): string =>
   (but ? `<div class="gs-fil"><div class="gs-but"${but.texte ? ` data-bulle="${esc(but.texte)}"` : ''}>${esc(but.titre)}</div></div>` : ambition ? `<div class="gs-fil"><div class="gs-ambition">${esc(ambition)}</div></div>` : '');
 
 /** Où en est le groupe, au-dessus des gestes rangés : sa bourse, puis son Ambition. */
-export const affairesDuGroupe = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, bourse: Parameters<typeof bourseDeScene>[0] | null, d: DessinsDeLHote): string =>
-  `${bourse ? bourseDeScene(bourse, d) : ''}${but && ambition ? `<div class="gs-ambition">${esc(ambition)}</div>` : ''}`;
+export const affairesDuGroupe = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, bourse: Parameters<typeof bourseDeScene>[0], d: DessinsDeLHote): string =>
+  `${bourseDeScene(bourse, d)}${but && ambition ? `<div class="gs-ambition">${esc(ambition)}</div>` : ''}`;
 
 /** Le premier mot d'un nom, que porte le portrait ; sa bulle le dit entier. */
 const prenom = (nom: string): string => nom.split(' ')[0];
@@ -109,9 +108,20 @@ const finDeChapitre = ({ ambition, but }: EnScene, { titre, faites, suite }: Non
   corps: `${but ? repliqueDeScene(but.texte) : ''}<ul>${faites.map((f) => `<li>${enLigne(f)}</li>`).join('')}</ul>`,
 }, d)}</div>`;
 
+/** Les points d'une face de dé, sur une grille de trois. */
+const POINTS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
+  1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]],
+};
+const de = (face: number): string =>
+  `<svg viewBox="0 0 40 40" role="img" aria-label="${face}"><rect x="2" y="2" width="36" height="36" rx="7"/>${POINTS[face].map(([x, y]) => `<circle cx="${11 + 9 * x}" cy="${11 + 9 * y}" r="3.6"/>`).join('')}</svg>`;
+
+/** La main de dés de la fouille : chaque dé sous qui l'a jeté, les égaux en avant, et ce que vaut leur somme. */
+const laMain = ({ des, gain }: NonNullable<NonNullable<VueDeLaGrandeScene['fouille']>['main']>, d: DessinsDeLHote): string =>
+  `<div class="gs-main"><ul>${des.map(({ face, par, egal }) => `<li${egal ? ' class="egal"' : ''}>${par ? rondDeScene(par, undefined, d) : '<i class="gs-de-plus" data-bulle="Un dé de plus">+1</i>'}${de(face)}</li>`).join('')}</ul>${gainsDeScene([gain], d)}</div>`;
+
 /** Ce que la fouille de la semaine a donné. */
-const laFouille = ({ titre, lieu, apres, dits, gravure, trouvaille, suite }: NonNullable<VueDeLaGrandeScene['fouille']>, d: DessinsDeLHote): string => momentDeScene({
-  gravure, titre, sousTitre: `La fouille · ${lieu}`, suite, dits: [...(apres ? [apres] : []), ...dits], corps: trouvaille ? trouve(trouvaille, d) : '',
+const laFouille = ({ titre, lieu, apres, dits, gravure, main, trouvaille, suite }: NonNullable<VueDeLaGrandeScene['fouille']>, d: DessinsDeLHote): string => momentDeScene({
+  gravure, titre, sousTitre: `La fouille · ${lieu}`, suite, dits: [...(apres ? [apres] : []), ...dits], corps: (main ? laMain(main, d) : '') + (trouvaille ? trouve(trouvaille, d) : ''),
 }, d);
 
 export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
@@ -124,6 +134,7 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${refus && v.remede ? outilsDeScene([v.remede]) : ''}</div>`;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene)}
+    ${libre && v.bourse ? bourseDeScene(v.bourse, d) : ''}
     ${v.fenetre && !parle ? recentes : ''}
     ${parle ? conversation(parle, v.trouvaille, recentes, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
     <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${[scene.etage, scene.quand].flatMap((x) => (x ? [esc(x)] : [])).join(separateur())}</p>${v.choix ? `<div class="gs-de-la-semaine">${v.choix.titre ? `<h3>${esc(v.choix.titre)}</h3>` : ''}<div>${v.choix.cartes.map((a) => carteDeScene(a, d)).join('')}</div></div>` : ''}${v.mener ? appelDeScene({ ...v.mener, precision: v.mener.precisions.join(' · ') }) : ''}${barreDeScene(pied, d)}</div></div>` : ''}

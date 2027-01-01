@@ -1,6 +1,5 @@
 // Construit la galerie des pions (`../galerie.ts`) pour le navigateur, sous `dist/pions/` à la racine du dépôt (ignoré par
-// git), par la construction commune d'une page (`scripts/web/construire-une-page.mjs`) : la page, sa feuille (celle du
-// kit dans une page, `page.css`, puis celle de la galerie). #6435
+// git), par la construction commune d'une page (`scripts/web/construire-une-page.mjs`) : la page, ses feuilles (celles du kit dans une page, `page.css`, `piecesDeScene.css` et `plancheDeScene.css`, puis celle de la galerie). #6435
 // Usage : node hotes/pions/galerie/construire.mjs
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,5 +8,5 @@ import { construireUnePlanche } from '../../../scripts/web/construire-une-page.m
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
-  await construireUnePlanche({ racine: ici, sortie: join(ici, '../../../dist/pions'), entree: '../galerie.ts', feuilles: ['../../kit/page.css', 'galerie.css'] });
+  await construireUnePlanche({ racine: ici, sortie: join(ici, '../../../dist/pions'), entree: '../galerie.ts', feuilles: ['../../kit/page.css', '../../kit/piecesDeScene.css', '../../kit/plancheDeScene.css', 'galerie.css'] });
 }

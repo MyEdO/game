@@ -65,7 +65,7 @@ Annexe du skill `orchestrer-des-agents` (`.agents/skills/orchestrer-des-agents/S
   vol. Retours de playtest : par THÈMES, flux réel cartographié (`fichier:ligne` + réf RAW), cluster
   corrigé en lot, audit de ce que le joueur n'a pas nommé (information parfaite, télégraphe de la menace,
   lisibilité positionnelle, économie d'action, cause→effet).
-- **Juger avant d'exposer au goût** : planche, maquette ou capture passe d'abord un juge-vision ou mon
+- **Juger avant d'exposer au goût** : planche ou capture passe d'abord un juge-vision ou mon
   jugement écrit défaut par défaut ; les défauts nommés se corrigent et se recapturent ; n'exposer que des
   candidats défendus (#1343).
 - **Jamais « complet » sur un trou connu** : la limite de couverture s'écrit dans le livrable ET

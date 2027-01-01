@@ -3005,6 +3005,34 @@
     "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
   },
   {
+    "id": "captivite-semaines",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une captivité (semaines)",
+    "citation": "DSLF 086 l.11",
+    "maison": "DSLF 086 l.11 garde un otage jusqu’à sa rançon, sans dire combien de temps si nul ne la paie : quatre semaines, valeur maison (MyEdO/game#5215).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 4,
+    "min": 1,
+    "max": 52,
+    "step": 1,
+    "hint": "Les semaines au bout desquelles une bande que mène l’ordinateur règle le sort d’un captif que nul n’a racheté. Par défaut : 4."
+  },
+  {
+    "id": "captifs-par-garde",
+    "type": "reglesOptionnelles",
+    "label": "Captifs par garde",
+    "citation": "DSLF 085 l.15",
+    "maison": "DSLF 085 l.15 met deux gardes à un poste de six cellules au plus, sans en faire une règle : cinq captifs par homme debout, ceux de trop s’évadent, valeur maison (MyEdO/game#5215).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 50,
+    "step": 1,
+    "hint": "Les captifs que garde chaque homme debout. Par défaut : 5."
+  },
+  {
     "id": "renseignement",
     "type": "reglesOptionnelles",
     "label": "Le renseignement",

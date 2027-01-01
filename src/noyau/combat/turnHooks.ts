@@ -34,7 +34,7 @@ import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
 import { zonesEnJeu } from '../monde/zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
-import { drQuiBatLIncantation } from '../../engine/flowCore';
+import { drQuiBatLIncantation } from '../../engine/contreLIncantation';
 import {
   apercoit,
   reperagesOuverts,

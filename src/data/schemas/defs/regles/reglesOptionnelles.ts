@@ -72,8 +72,9 @@ const doc = document(
     reprojetteEquipement: z.boolean().optional(),
     coeur: coeurSchema.optional(),
     offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible' }).optional(),
-    /** Joués sur chaque personnage joueur tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
+    /** Joués sur chaque personnage joueur, ou sur tout combattant (`chezTous`), tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
     effects: z.array(triggeredEffectSchema).optional(),
+    chezTous: z.literal(true).optional(),
     action: nommerChamps(z
       .strictObject({
         when: ruleValueSchema,
@@ -107,6 +108,7 @@ const doc = document(
     offreBlessures: { label: 'Disponibilité selon les règles de blessures' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la règle est offerte ; vide = sous les deux' },
     effects: { label: 'Effets déclenchés', hint: 'Sur chaque personnage joueur, tant que la règle est active' },
+    chezTous: { label: 'Sur tout combattant', hint: 'Les effets déclenchés valent aussi pour qui n’est pas un personnage joueur' },
     action: { label: 'Action liée', hint: 'Proposée sous la rangée quand la condition de déclenchement est remplie' },
   },
   {

@@ -22,11 +22,14 @@ import { listeEt, t } from '../i18n';
 import { batisConnus, batisDeLaScene, type BatiEnVue } from './batisEnVue';
 import { aretesConnues } from './aretesConnues';
 import { texteDeLaRevelation } from './journalDesRevelations';
+import { iconeDeLaPersonne } from './objectif';
 import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
+  estLaPersonneDuScenario,
+  objetsDuScenarioPortes,
   casesDuDeploiement,
   combattantsAPlacer,
   activeCombatant,
@@ -35,13 +38,9 @@ import {
   idDeLaStructure,
   isStructure,
   ambientScalar,
-  ARMES_DU_LIEU,
-  boitesAuNiveau,
   candidatsDuDepart,
   campaignStart,
-  ECU,
   CLIC_DU_CHAMP,
-  coupe,
   enTeteDuPorteur,
   etatDeLaJauge,
   jaugesTenues,
@@ -92,6 +91,7 @@ import {
   fermeturesDeLaFenetre,
   combattantEnVue,
   formeInapercue,
+  type FormeInapercue,
   consigneDuCiblage,
   entiteConnue,
   nomEnVue,
@@ -152,12 +152,7 @@ import {
   type RectDeCases,
   type Scene,
   type CarteEnVue,
-  type CompagnieDuPlan,
   type PlanMisEnPage,
-  type Etiquette,
-  type LieuMisEnPage,
-  montreAuNiveau,
-  tenantDeLaMarque,
   type Catalogue,
   marquesDuCombattant,
   sourcesDesSoinsTenus,
@@ -227,144 +222,18 @@ import {
   creationDuSiege,
   fabriqueLocale,
   creatureMontree,
+  pnjDuRegistre,
   type RaisonDuRefus,
   lanceurDeLaCorde,
   presencesRevelees,
   type PresenceRevelee,
-  couperLeTrajet,
-  type EndroitDeLaCarte,
   interlocuteursEnScene,
   estATousLesSieges,
   avanceDuTrait,
+  iconeDeLObjet,
+  type IconId,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
-
-/** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
- *  chaque nom à l'échelle `echelle` autour de son pivot (`boitesAuNiveau`). Le même pour tout hôte
- *  (`hotes/pions/compagnies.ts`, `piedsDesPions`). PUR. */
-export function horsDesNoms(monde: PlanMisEnPage, niveau: number, echelle: number): (b: { x: number; y: number; l: number; h: number }) => boolean {
-  const noms = boitesAuNiveau(monde, niveau, echelle).textes.flatMap((t) => t.boites);
-  return (b) => !noms.some((n) => coupe(n, b));
-}
-
-/** Les jetons de teinte d'une faction sur la carte, du kit (`hotes/kit/jetons.css`) : une teinte par rang, au-delà
- *  elles reviennent ; puis celle d'une compagnie sans faction. */
-const TEINTES = Array.from({ length: 12 }, (_, n) => `carte-teinte-${n}`);
-const SANS_FACTION = 'carte-sans-faction';
-
-/** Ce que la teinte d'une faction lit d'elle : son id, et sa couleur au catalogue (absente sans elle). */
-interface FactionTeintee { readonly id: string; readonly couleur?: string }
-
-/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants que portent ses marques
- *  (`tenantDeLaMarque`) : sa couleur au catalogue (`Faction.couleur`, `#rrggbb`), sinon le jeton `carte-teinte-<n>` de son
- *  rang, triée par id, parmi celles qui n'en ont pas ; sans faction, `carte-sans-faction`. Le même pour tout hôte
- *  (`hotes/pions/carte.ts`, `planDeLaCarte`). MyEdO/game#5858, MyEdO/game#5989, MyEdO/game#5985, MyEdO/game#7563 PUR. */
-export function teintesDesFactions(monde: Pick<PlanMisEnPage, 'compagnies' | 'lieux'>): (faction: FactionTeintee | null) => string {
-  const ids = [...new Set([
-    ...monde.compagnies.flatMap((c) => (c.faction && !c.faction.couleur ? [c.faction.id] : [])),
-    ...monde.lieux.flatMap((l) => {
-      const t = tenantDeLaMarque(l);
-      return t?.genre === 'faction' && !t.couleur ? [t.id] : [];
-    }),
-  ])].sort();
-  return (f) => (f ? f.couleur ?? TEINTES[ids.indexOf(f.id) % TEINTES.length] : SANS_FACTION);
-}
-
-/** La faction du tenant du lieu `l` du plan `monde` : la sienne, celle de la compagnie qui le tient ; `null` : aucune.
- *  PUR. */
-function factionDuTenant(monde: Pick<PlanMisEnPage, 'compagnies'>, l: Pick<LieuMisEnPage, 'tenant'>): FactionTeintee | null {
-  const t = l.tenant;
-  if (t?.genre === 'faction') return t;
-  return t?.genre === 'compagnie' ? monde.compagnies.find((c) => c.id === t.id)?.faction ?? null : null;
-}
-
-/** La teinte de l'écu que porte la marque du lieu `l` du plan `monde` (`tenantDeLaMarque`), celle de la faction de son
- *  tenant (`teintesDesFactions`, `factionDuTenant`) ; `null` : aucun écu. Le même pour tout hôte. MyEdO/game#7024 PUR. */
-export function teinteDeLEcu(monde: Pick<PlanMisEnPage, 'compagnies' | 'lieux'>, l: Pick<LieuMisEnPage, 'tenant' | 'sortie'>): string | null {
-  return tenantDeLaMarque(l) ? teintesDesFactions(monde)(factionDuTenant(monde, l)) : null;
-}
-
-/** Le point du lieu `id` du plan `monde`, en fractions du plan. PUR. */
-export const pointDuLieuDuPlan = (monde: Pick<PlanMisEnPage, 'lieux'>, id: string) => {
-  const l = garanti(monde.lieux.find((x) => x.id === id), id, 'lieu du plan');
-  return { x: l.x, y: l.y };
-};
-
-/** Le point de la compagnie `c` du plan `monde`, en fractions du plan : son lieu, ou le point de sa marche, à la part
- *  faite du tracé de sa route (`couperLeTrajet`). PUR. MyEdO/game#7308 */
-export function pointDeLaCompagnie(monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, c: CompagnieDuPlan): { x: number; y: number } {
-  return 'lieu' in c.ou ? pointDuLieuDuPlan(monde, c.ou.lieu) : couperLeTrajet(monde, c.ou.marche, c.ou.marche.part).reste[0];
-}
-
-/** Les sommets qui restent à la compagnie `c` du plan `monde` devant elle, jusqu'au lieu qu'elle vise, en fractions du
- *  plan ; aucun quand elle se tient à un lieu. PUR. MyEdO/game#7308 */
-export const resteDuTrajet = (monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, c: CompagnieDuPlan): readonly { x: number; y: number }[] =>
-  ('lieu' in c.ou ? [] : couperLeTrajet(monde, c.ou.marche, c.ou.marche.part).reste.slice(1));
-
-/** Le point de l'endroit `ou` du plan `monde`, en fractions du plan : son lieu, ou le milieu du tracé de sa route. PUR.
- *  MyEdO/game#7308 */
-export function pointDeLEndroit(monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, ou: EndroitDeLaCarte): { x: number; y: number } {
-  if ('lieu' in ou) return pointDuLieuDuPlan(monde, ou.lieu);
-  const { route, entre: [de, vers] } = ou;
-  return couperLeTrajet(monde, { route, de, vers }, 0.5).reste[0];
-}
-
-/** La largeur d'un pion de compagnie, en symboles de lieu. */
-export const LARGEUR_DU_PION = 0.62;
-/** Le pion d'une compagnie, un écu (`ECU`), en largeurs de son écu : son effectif seul au corps `effectif.corps`, centré
- *  `effectif.haut` au-dessus de sa pointe ; sous l'emblème de sa faction, le disque de rayon `disque.rayon` centré
- *  `disque.haut` au-dessus d'elle porte l'emblème large de `disque.embleme`, et l'effectif passe au corps
- *  `sousLEmbleme.corps`, centré `sousLEmbleme.haut` au-dessus d'elle. Le même pour tout hôte. MyEdO/game#5985 */
-const PION = {
-  effectif: { corps: 0.62, haut: 0.68 },
-  disque: { rayon: 0.3, haut: 0.78, embleme: 0.46 },
-  sousLEmbleme: { corps: 0.34, haut: 0.32 },
-} as const;
-/** Les proportions des armes de la carte du monde que chaque hôte trace : celles d'un lieu (`ARMES_DU_LIEU`), le
- *  contour d'un écu (`ECU`) et le pion d'une compagnie (`PION`). */
-export const HERALDIQUE_DE_LA_CARTE = { armes: ARMES_DU_LIEU, ecu: ECU, pion: PION } as const;
-
-/** Où se plante le pion de chaque compagnie du plan `monde` au niveau d'indice `niveau`, ses noms à l'échelle `echelle`,
- *  au repère du cadre : la pointe de son écu. Les compagnies d'un même lieu côte à côte, au-dessus du milieu de son
- *  symbole, une compagnie en marche à son point ; sinon dessous, à droite puis à gauche de lui : à la première place où
- *  la rangée ne couvre aucun nom montré (`horsDesNoms`), la première quand toutes en couvrent un. Le même pour tout
- *  hôte (`hotes/pions/compagnies.ts`, `planDeLaCarte`). MyEdO/game#5858, MyEdO/game#5985 PUR. */
-export function piedsDesPions(monde: PlanMisEnPage, niveau: number, echelle: number): ReadonlyMap<string, { x: number; y: number }> {
-  const { w: L, h: H } = monde.cadre;
-  const cote = (monde.symbole * L) / monde.niveaux[niveau];
-  const largeur = cote * LARGEUR_DU_PION;
-  const pas = largeur * 1.1;
-  const haut = largeur * ECU.hauteur;
-  const libre = horsDesNoms(monde, niveau, echelle);
-  const rangees = new Map<string, CompagnieDuPlan[]>();
-  for (const c of monde.compagnies) {
-    const cle = 'lieu' in c.ou ? c.ou.lieu : c.id;
-    rangees.set(cle, [...(rangees.get(cle) ?? []), c]);
-  }
-  return new Map([...rangees.values()].flatMap((rangee) => {
-    const p = pointDeLaCompagnie(monde, rangee[0]);
-    const [x, y] = [p.x * L, p.y * H];
-    const long = largeur + pas * (rangee.length - 1);
-    const places = [
-      [0, 'lieu' in rangee[0].ou ? -cote * 0.15 : 0], [0, cote / 2 + haut], [cote / 2 + long / 2, haut / 2], [-cote / 2 - long / 2, haut / 2],
-    ];
-    const [dx, dy] = places.find(([dx, dy]) => libre({ x: x + dx - long / 2, y: y + dy - haut, l: long, h: haut })) ?? places[0];
-    return rangee.map((c, i) => [c.id, { x: x + dx + (i - (rangee.length - 1) / 2) * pas, y: y + dy }] as const);
-  }));
-}
-
-/** Le nom posé du lieu `l` montré au niveau de zoom d'indice `niveau` (`montreAuNiveau`), `null` sinon. Le même
- *  pour tout hôte (`hotes/pions/carte.ts`, `pointDuLieu`). PUR. */
-export function etiquetteAuNiveau(l: Pick<LieuMisEnPage, 'etiquette' | 'apparition'>, niveau: number): Etiquette | null {
-  return montreAuNiveau(l, niveau) ? l.etiquette : null;
-}
-
-/** Le symbole du lieu `l` du plan `plan` au niveau de zoom d'indice `niveau` et son échelle : entier là où il se montre
- *  (`montreAuNiveau`), à l'échelle d'un lieu sans nom (`PlanMisEnPage.echelleSansNom`) avant ; `null` : le lieu n'a pas
- *  de symbole, il est un point. Le même pour tout hôte (`hotes/pions/carte.ts`, `pointDuLieu`). MyEdO/game#5728 PUR. */
-export function marqueAuNiveau(plan: Pick<PlanMisEnPage, 'echelleSansNom'>, l: Pick<LieuMisEnPage, 'symbole' | 'apparition'>, niveau: number): { symbole: string; echelle: number } | null {
-  return l.symbole ? { symbole: l.symbole, echelle: montreAuNiveau(l, niveau) ? 1 : plan.echelleSansNom } : null;
-}
 
 /** Un combattant projeté ; `camp` se lit du camp du groupe (`campEnVue`). */
 export interface CombattantProjete {
@@ -399,7 +268,7 @@ export interface CombattantProjete {
    *  être tombé. */
   sorti: boolean;
   /** Ce qui le cache à ses adversaires, que le groupe sait (`formeInapercue`) ; `null` : rien. */
-  inapercu: 'invisible' | 'leurre' | null;
+  inapercu: FormeInapercue | null;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
@@ -423,7 +292,13 @@ export interface CombattantProjete {
   cavalier: string | null;
   /** Ligne de grappin, le combattant qui la tient (`lanceurDeLaCorde`) ; `null` : personne. MyEdO/game#7418 */
   lanceur: string | null;
+  /** Ce que le scénario de la bataille met en jeu en lui (`insigneDuScenario`) ; `null` : rien. */
+  insigne: InsigneDuScenario | null;
 }
+
+/** L'enseigne d'un combattant que le scénario met en jeu : l'icône de l'objet qu'il porte et leur nombre, ou celle de la personne, attachée ou non,
+ *  et le camp de qui la mène. MyEdO/game#5215 */
+export interface InsigneDuScenario { icone: string; nombre: number; meneur: CampEnVue | null }
 
 /** Une entité de la scène en exploration : id, genre, nom, case et couche (`SceneEntity.z`, absent : 0). */
 export interface EntiteProjetee {
@@ -575,8 +450,8 @@ export interface TerrainEnVue {
   zoneJouable: RectDeCases;
   /** Les buts au sol de l'objectif de la bataille (`butsAuSol`) : leurs cases, à la couche montrée ou à la plus basse d'une
    *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité), sa bannière
-   *  (`banniereDe`) et le nom d'un lieu. Vide sans but au sol. MyEdO/game#5215 */
-  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null }[];
+   *  (`banniereDe`), son nom, et ce qu'on y prend, l'icône de chaque objet ou de la fouille qui y reste à faire, à sa place, `auFond` de l'eau d'où l'on en sort plusieurs. Vide sans but au sol. MyEdO/game#5215 */
+  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null; objets: { icone: string; pos: [x: number, y: number, z: number]; auFond?: true }[] }[];
   /** Ses nappes au sol, sur une scène à cases : les cases de chaque zone qui dure, à sa teinte, et celles que vise le geste d'un adversaire (`null`). */
   nappes: { cases: [x: number, y: number, z: number][]; couleur: string | null }[];
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
@@ -789,14 +664,14 @@ const CREATURE_MONTREE = 'creature/';
 export const idDeCreatureMontree = (ref: string): string => `${CREATURE_MONTREE}${ref}`;
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
- *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), l'interlocuteur du dialogue (`ficheDeLInterlocuteur`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), l'interlocuteur du dialogue (`ficheDeLInterlocuteur`) ou d'une autre (`pnjDuRegistre`), un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
  *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`) ou une de ses créatures (`idDeCreatureMontree`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   if (id.startsWith(CREATURE_MONTREE)) return creatureMontree(id.slice(CREATURE_MONTREE.length), id, catalogueDu(etat));
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
   const interlocuteur = ficheDeLInterlocuteur(etat);
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? pnjDuRegistre(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
@@ -858,6 +733,17 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & Paramet
   return { ...apparenceDuCombattant(c, cat, !!etat.battle), ...(monture && { monture }), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
+
+/** L'enseigne de `c` au scénario de `battle` ; `null` d'un combattant que rien n'y met en jeu. */
+function insigneDuScenario(etat: EtatPourLaProjection, battle: NonNullable<Jeu['battle']>, c: Combatant, cat: Catalogue): InsigneDuScenario | null {
+  if (estLaPersonneDuScenario(battle, c)) {
+    const { escorte } = battle.scenario!.personne!, guide = escorte ? actorIn(etat, escorte) : undefined;
+    return { icone: iconeDeLaPersonne(battle), nombre: 1, meneur: guide ? campEnVue(etat, guide) : null };
+  }
+  const portes = objetsDuScenarioPortes(battle, c);
+  return portes.length ? { icone: iconeDeLObjet(portes[0], cat), nombre: portes.length, meneur: null } : null;
+}
+
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
@@ -892,6 +778,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     creature: c.creatureId ?? null,
     cavalier: c.riderId ?? null,
     lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
+    insigne: etat.battle ? insigneDuScenario(etat, etat.battle, c, cat) : null,
   };
 }
 
@@ -1127,12 +1014,34 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
   ],
 });
 
+/** L'icône d'un lieu qui reste à fouiller. */
+const A_FOUILLER = 'interface/rechercher' satisfies IconId;
+
+/** Le milieu des cases `cases`, à la plus haute de leurs couches. */
+const milieuDes = (cases: readonly Pt[]): [x: number, y: number, z: number] =>
+  [cases.reduce((n, p) => n + p.x, 0) / cases.length, cases.reduce((n, p) => n + p.y, 0) / cases.length, Math.max(...cases.map((p) => p.z ?? 0))];
+
+/** Les lots d'objets qui restent au fond des cases `cases`, un par case où nul décor ne se dresse, étalés du bord au bord ; en sortir un laisse les autres
+ *  à leur place. */
+function auFondDe(etat: EtatPourLaProjection, cases: readonly Pt[], cat: Catalogue): TerrainEnVue['buts'][number]['objets'] {
+  const lots = etat.battle?.scenario?.fond?.lots ?? [];
+  const libres = cases.filter((p) => !etat.scene!.entities.some((e) => e.kind === 'prop' && e.pos.x === p.x && e.pos.y === p.y && (e.z ?? 0) === (p.z ?? 0)));
+  const places = [0, 1].flatMap((reste) => libres.filter((_, i) => i % 2 === reste));
+  return lots.slice(-places.length).map((lot, i, { length }) => {
+    const { x, y, z = 0 } = places[length - 1 - i];
+    return { icone: iconeDeLObjet(lot[0], cat), pos: [x, y, z], auFond: true };
+  });
+}
+
 /** Les buts au sol de la bataille de `etat` (`butsAuSol`), au bloc qui en a l'avantage (`blocEnTete`), lu de celui du groupe (`blocDuGroupe`). */
-const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue['buts'] => {
-  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => {
-    const camp = arrivee?.camp ?? blocEnTete(debout);
+export const butsEnVue = (etat: EtatPourLaProjection): TerrainEnVue['buts'] => {
+  const cat = catalogueDu(etat);
+  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller, fond, personne }) => {
+    const camp = arrivee?.camp ?? blocEnTete(debout), auSol = objet && etat.objetsAuSol[objet.entityId]?.find((o) => o.uid === objet.key);
+    const icone = auSol ? iconeDeLObjet(auSol, cat) : aFouiller ? A_FOUILLER : null;
     return {
-      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
+      objets: fond ? auFondDe(etat, cases, cat) : icone ? [{ icone, pos: milieuDes(cases) }] : [],
+      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: personne ? null : nom ?? null,
       camp: camp ? (blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis') : null, banniere: camp ? banniereDe(etat, camp) : null,
     };
   });
@@ -1172,7 +1081,7 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);
-  const marques = { buts: butsEnVue(etat, scene, cat), nappes: nappesEnVue(etat).map(({ cases, couleur }) => ({ cases: cases.map((p): [number, number, number] => [p.x, p.y, p.z ?? 0]), couleur })) };
+  const marques = { buts: butsEnVue(etat), nappes: nappesEnVue(etat).map(({ cases, couleur }) => ({ cases: cases.map((p): [number, number, number] => [p.x, p.y, p.z ?? 0]), couleur })) };
   return terrainRetenu(scene, [regard, leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(marques), cat, versionDeLaBibliotheque()], () => terrainConnu(scene, depuisBase64(regard), new Set(leves), depuisBase64(masque), connus, palier, marques, cat));
 }
 

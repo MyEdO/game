@@ -32,9 +32,8 @@
 .gs-saisie > .gs-panneau { flex: 0 1 auto; padding-top: calc(20 * var(--u)); }
 .gs-saisie > .gs-panneau > .gs-corps { margin-top: 0; padding-inline: calc(28 * var(--u)); }
 .gs-chrome .gs-saisie .bloc { background: none; }
-.gs-chrome .gs-saisie :is(.rub, .rubrique) { text-shadow: none; }
-.gs-chrome.gs-personnages .segments > button { padding: 6px 14px 7px; }
-.gs-chrome .gs-saisie :is(.glose, .message, .case-a-cocher, .segments > button, .plaque, .champ > :is(input, textarea)) { font-size: max(16px, calc(19 * var(--u))); line-height: 1.3; }
+.gs-chrome:is(.gs-personnages, .voile-du-dialogue) .segments > button { padding: 6px 14px 7px; }
+.gs-chrome :is(.gs-saisie, .dialogue) :is(.message, .case-a-cocher, .segments > button, .champ > :is(input, textarea)) { font-size: max(16px, calc(19 * var(--u))); line-height: 1.3; }
 .gs-chrome .gs-saisie .etiquette { font-family: "Alegreya Sans", sans-serif; font-weight: 500; letter-spacing: normal; text-transform: none; font-variant: normal; }
 .gs-chrome .gs-saisie .monnaie { min-width: 28px; height: 28px; font-size: 15px; line-height: 28px; border-radius: 14px; }
 /* une chose qui se règle : son nom et ce qui la situe, son réglage, son total, son retrait */

@@ -13,6 +13,7 @@ import { nomDe } from '../engine/nom';
 import { entreeEnRencontre } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
 import type { Dir8 } from '../geometry/dir8';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { effectifDeLaCompagnie, type AdversaireDuCombat, type EtatDesCompagnies } from './compagnies';
 import type { BattleState } from './etat';
@@ -98,13 +99,23 @@ export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBata
   return { montures, compagnons };
 }
 
+/** Les DR en Commandement d'un chef là où il a déjà défendu. Valeur d'adaptation MyEdO/game#5215 */
+export const DR_DU_CHEF_AGUERRI = 1;
+
+/** Ceux des combattants `entres` qui ont déjà défendu le lieu de la bataille (`ScenarioEnBataille.aguerris`) y commandent mieux. Mute les combattants. */
+export function aguerrirLesChefs({ scenario }: BattleState, entres: readonly Combatant[]): void {
+  for (const c of entres) if (scenario?.aguerris?.includes(c.id)) c.activeEffects = [...(c.activeEffects ?? []), {
+    label: t('tour.defense.aguerri'), bonus: 0, duration: { scale: 'permanent' }, finDeRencontre: true, passive: [{ op: 'skillDRBonus', skill: { id: 'commandement' }, bonus: DR_DU_CHEF_AGUERRI }],
+  }];
+}
+
 /** Les renforts qu'un balayage inscrit à la bataille (`prendrePart`), et ce qu'en dit le journal. */
 export interface RenfortsEntres { readonly entrants: readonly string[]; readonly lignes: readonly EntreeDuJournal[] }
 export const SANS_RENFORT: RenfortsEntres = { entrants: [], lignes: [] };
 
 /** Fait entrer la réserve du camp qui l'attend encore (`reserveDuCamp`), par son départ :
  *  formée comme à l'ouverture du combat hors de toute empreinte en bataille, avec les bêtes d'une réserve du groupe,
- *  inscrite à la bataille (`prendrePart`). Mute `battle`, rend les entrants et le journal. Valeur d'adaptation MyEdO/game#5215 */
+ *  inscrite à la bataille (`prendrePart`), ses chefs aguerris (`aguerrirLesChefs`). Mute `battle`, rend les entrants et le journal. Valeur d'adaptation MyEdO/game#5215 */
 export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEntres {
   const s = get();
   const { scene, catalogue: cat } = s;
@@ -123,6 +134,7 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEnt
     chargerLesArmesDuCombattant(resoudre, c, cat);
     if (c.pos) placeCombatant(c, scene, c.pos, cat, battle);
   }
+  aguerrirLesChefs(battle, heros);
   prendrePart(battle, entrants);
   battle.scenario = { ...battle.scenario!, reserve: undefined, renforce: camp };
   for (const c of heros) if (c.pos) s.orienterSelonLeChemin(c.id, [c.pos, reserve.cible]);

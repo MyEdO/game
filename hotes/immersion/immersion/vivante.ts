@@ -2,7 +2,8 @@
 import type { Lieu } from './lieu';
 import type { MondeMonte } from './monde';
 import type { Reglages, Respirer, Ville } from './contrat';
-import type { Euler, Vector2, Vector3, WebGLRenderer } from 'three';
+import type { Euler, Matrix4, Vector2, Vector3, WebGLRenderer } from 'three';
+import type { suivreLaCadence } from '../cadence';
 import type { InstantDuCiel } from '../atmosphere';
 import type { espaceDeLaScene } from '../../../src/noyau/index';
 import type { eclairer } from '../lumiere';
@@ -44,6 +45,9 @@ export interface Immersion extends Lieu, MondeMonte {
   ombresVieillies?: number;
   oeilDuVisiteurM: number;
   derniere?: number;
+  /** La part des pixels peints, et le dernier regard que son relevé a vu. */
+  cadence: ReturnType<typeof suivreLaCadence>;
+  regardVu: Matrix4;
   peindre?: () => void;
   ciel?: ReturnType<typeof eclairer>;
   averses?: ReturnType<typeof precipitations>;

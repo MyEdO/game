@@ -53,7 +53,7 @@ describe('les prisonniers en scène', () => {
       ]);
       expect(voies(chef).map((b) => b.presse)).toEqual([false, false, true, false, false]);
       const troupe = page(s, { choisi: 'captif/rang' });
-      expect(voies(troupe)[2]).toMatchObject({ libelle: 'Les enrôler', exige: expect.stringMatching(/^Commandement contre Calme · \d+ hommes? et un par DR$/), prix: expect.stringMatching(/^\d+ contre \d+$/) });
+      expect(voies(troupe)[2]).toMatchObject({ libelle: 'Les enrôler', exige: expect.stringMatching(/^Commandement contre Calme · \d+ hommes? et un par DR$/), prix: expect.stringMatching(/^\d+ %$/) });
       expect(voies(troupe)[3].jeu).toMatchObject({ type: 'deciderDuCaptif', args: [groupeDe(o), 'rang', 'liberation'] });
     });
   });
@@ -63,12 +63,12 @@ describe('les prisonniers en scène', () => {
     fermer(o, () => {
       const s = o.partie.etat();
       const seule = page({ ...s, ...lenaPrise(s) });
-      expect([seule.feuille.titre, seule.feuille.sous, ...dits(seule)]).toEqual(['lena', expect.stringMatching(/^Aux mains de : ligue$/i), 'Gardé à Lieu 3', 'Pris il y a 5 jours', 'Libre sans rançon dans 27 jours']);
+      expect([seule.feuille.titre, seule.feuille.sous, ...dits(seule)]).toEqual(['lena', expect.stringMatching(/^Aux mains de : ligue$/i), 'Gardé à Lieu 3', 'Pris il y a 5 jours', 'Libre sans rançon dans 4 semaines']);
       expect(voies(seule).map((b) => [b.libelle, b.refus])).toEqual([['Payer la rançon', expect.any(String)], ['Proposer un échange', 'Vous ne gardez aucun des leurs.'], ['Tenter de s’évader', null]]);
       expect(voies(seule)[2]).toMatchObject({ exige: expect.stringMatching(/^Discrétion · .+ · un essai par semaine$/), prix: expect.stringMatching(/^\d+ %$/) });
       const avecLots = page({ ...s, ...lenaPrise(s), postesDesLieux: LOTS(s) }, { service: 'siens' });
       expect(voies(avecLots)[1]).toMatchObject({ refus: null, jeu: { type: 'echangerDesCaptifs', args: [groupeDe(o), 'konrad', 'lena'] } });
-      expect(voies(page({ ...s, ...lenaPrise(s), postesDesLieux: LOTS(s) }))[1]).toMatchObject({ refus: null, prix: 'lena' });
+      expect(voies(page({ ...s, ...lenaPrise(s), postesDesLieux: LOTS(s) }))[1]).toMatchObject({ refus: null, exige: expect.stringContaining('lena') });
     });
   });
 });

@@ -459,7 +459,7 @@ export interface CascadeStepMeta extends BranchesPartielles {
   /** Le Contact d'un héros dont l'étape tire l'évolution (`evolutionDuContact`). DSLF 053 l.9 */
   contact?: import('../../engine/contacts').RefDeContact;
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne/`).
-   *  MyEdO/game#7191 ; ou la bande qui choisit à un croisement (`noyau/croisement.ts`), et celles qui viennent d'y vaincre côte à côte. MyEdO/game#7875 */
+   *  MyEdO/game#7191 ; ou la bande qui choisit à un croisement (`noyau/croisement.ts`) ou devant ses lieux envahis (`tourDeCampagne/defense.ts`), et celles qui viennent d'y vaincre côte à côte. MyEdO/game#7875 */
   compagnies?: string[];
   allies?: string[];
   /** Le Round de bataille dont l'étape jette le Test de Puissance (`ouvrirLeRound`, `tourDeCampagne/bataille.ts`). ADE II 29 l.15 */

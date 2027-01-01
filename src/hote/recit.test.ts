@@ -87,7 +87,7 @@ describe('recitDeLaFenetre : la victoire', () => {
   it('titre, pertes, vaincus, butin et geste : chaque zone contient exactement ce que la fenêtre offre', () => {
     const banc = victoire({ xp: { kurt: 20, berta: 20, lotte: 20 }, gold: { gold: 0, silver: 14, brass: 6 } });
     const r = recitDeLaFenetre(banc.getState())!;
-    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', 'Réparti entre les bourses : 14/6']]]);
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', 'Réparti entre les bourses : 14 pistoles 6 sous']]]);
     expect(textes(r['recit.pertes'])).toEqual([
       ['kurt', [['Mort', 'echec']]],
       ['berta', [['Nez cassé', 'echec'], ['Main/bras amputé', 'echec']]],
