@@ -672,7 +672,7 @@ function rattraper() {
   v.fin(v.releve.issue(v.close));
 }
 
-/** Le temps du dernier coup, la sortie du groupe n'a pas encore fermé son champ de vision. */
+/** Le dernier coup garde à l’écran son auteur visible au pas précédent. */
 function avantLaSortie(p: Pas, avant: Pas | undefined): Pas {
   if (!avant || !p.effets.some((e) => e.quoi === 'coup')) return p;
   const enJeu = (c: Pas['plateau'][number]) => !c.sorti && !c.horsDAction;
