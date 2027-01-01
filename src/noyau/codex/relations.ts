@@ -264,6 +264,7 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
   },
   mutations: { mutationTables: 'Tables de Corruption la tirant' },
   locations: { locations: 'Sous-lieux' },
+  merchants: { lieuxServices: 'Établissements qui l’ouvrent' },
 };
 
 const GENERIC_PLURAL: Record<string, string> = {
