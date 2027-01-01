@@ -47,8 +47,12 @@ import { MINUTES_PER_DAY, aubeApresNuits, dayIndex } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { lieuALaBorne } from './lieuDeLaReserve';
 import { dater, debiterLesCarnets, paieLaNote, persister } from './entretien/carnets';
-import { contagionsDesCouchages } from './restFlow';
+import {
+  contagionsDesCouchages,
+  toitDuCouchage,
+} from './restFlow';
 import { etapesDuCampDe } from './nuitAuCamp';
+import { seLaverAuRepos } from './toiletteDuRepos';
 import { type LigneDEntretien, ecrireLesLignes, lignesDEntretien } from './entretien/lignes';
 import { nuitDuDormeur } from '../engine/rest';
 import { differe } from './entretien/tests';
@@ -100,6 +104,7 @@ const passerLAube = (ent: Entretien, d: number): void => {
     const lieu = borne && prise && !paieLaNote(ent, entree, borne, prise, aube) ? null : borne;
     if (!lieu && !ent.idsAuMonde.has(heros.id)) continue;
     if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, d - 1, ent.cat)) ent.contagion(c);
+    ent.lines.push(...lignesDEntretien(seLaverAuRepos(ent.get(), heros, lieu && prise ? toitDuCouchage(prise.lodging) !== 'campement' : auGite(heros, d)), heros.id));
     ent.lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(ent.get, ent.set, heros, d, ent.opts.onDeferTest, ent.cat), { jour: d - 1 }, ent.cat), heros.id));
     dormeurs.push(heros);
   }
@@ -108,6 +113,7 @@ const passerLAube = (ent: Entretien, d: number): void => {
     else {
       for (const h of ent.party) {
         if (absent(ent, h)) continue;
+        ent.lines.push(...lignesDEntretien(seLaverAuRepos(ent.get(), h, auGite(h, d) || aLInterieur(ent.get())), h.id));
         ent.lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(ent.get, ent.set, h, d, ent.opts.onDeferTest, ent.cat), { jour: d - 1 }, ent.cat), h.id));
         dormeurs.push(h);
       }

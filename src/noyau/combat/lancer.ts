@@ -313,10 +313,10 @@ export function runCastFlow(get: Get, set: SetFn, target: Combatant, caster: Com
 /** L'ÉTAT DE FENÊTRE d'une touche de Projectile (#1508) — ce que l'appelant doit savoir pour décider
  *  s'il joue MAINTENANT ce qui suit la touche (le rebond d'« Attaques en chaîne ») ou s'il le laisse à
  *  la reprise. `appliquee` = la touche est close (y compris « rien à appliquer » : immunité de Domaine,
- *  DR retombé sous le NI, coup ignoré par une sauvegarde) ; les deux `suspendue-*` NOMMENT la fenêtre
- *  qui rendra la main (`suspendue-sauvegarde` : la sauvegarde, ou le Destin avant les Dégâts), et chacune porte la
- *  touche dans SA charge. */
-type IssueDeTouche = 'appliquee' | 'suspendue-sauvegarde' | 'suspendue-deviation' | 'cible-absente';
+ *  DR retombé sous le NI, coup ignoré par une sauvegarde) ; les `suspendue-*` NOMMENT la fenêtre
+ *  qui rendra la main (`suspendue-sauvegarde` : la sauvegarde, ou le Destin avant les Dégâts ; `suspendue-victime` : le dé
+ *  du marin frappé, `victimeDuTir`), et chacune porte la touche dans SA charge. */
+type IssueDeTouche = 'appliquee' | 'suspendue-sauvegarde' | 'suspendue-deviation' | 'suspendue-victime' | 'cible-absente';
 
 /** Ce que rend l'application d'une touche : ses lignes de journal ET son état de fenêtre. */
 export interface ToucheAppliquee {
@@ -324,6 +324,8 @@ export interface ToucheAppliquee {
   lignes: EntreeDuJournal[];
   /** Les Blessures que la cible reçoit de la touche close. */
   blessures: number;
+  /** La touche close, sur celui qu'elle a frappé : le rebond en part. MDG 68 l.20 ; LDB 47 l.338 */
+  touche?: ToucheDeProjectile;
 }
 
 /** La touche d'un Projectile magique dans le vocabulaire partagé des touches (`AttackResult`), décisions de ses fenêtres

@@ -1289,7 +1289,7 @@ export function clore(get: Get, touche: ToucheDeProjectile, lignes: EntreeDuJour
   const result = { ...resultat, critiques };
   if (toucheDeLaReprise) toucheDeLaReprise = { blessuresRecues: blessures, woundsDealt: perdues };
   if (get().battle) bus.emit(EVT.ANIM_ATTACK, { from: touche.de, to: touche.targetId, result, kind: 'spell', projectile: true, spell: touche.spell.id, ...domaineDe(touche.spell), defense: 'aucune' });
-  return { issue: 'appliquee', lignes, blessures };
+  return { issue: 'appliquee', lignes, blessures, touche };
 }
 
 /** Les acteurs en jeu que `pose` couvre, encore au combat, hors de `sauf`. LDB 47 l.28 */

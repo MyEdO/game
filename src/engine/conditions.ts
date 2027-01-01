@@ -197,7 +197,7 @@ import { aaDeathByCriticalCount, REGIMES_DE_CRITIQUE } from './critical';
 export const COND = {
   assourdi: 'assourdi', aTerre: 'a-terre', aveugle: 'aveugle', brise: 'brise',
   empetre: 'empetre', empoisonne: 'empoisonne', enFlammes: 'en-flammes', extenue: 'extenue',
-  hemorragique: 'hemorragique', inconscient: 'inconscient', sonne: 'sonne', surpris: 'surpris',
+  hemorragique: 'hemorragique', inconscient: 'inconscient', sonne: 'sonne', surpris: 'surpris', besmirched: 'besmirched',
 } as const satisfies Record<string, IdsParEspace['etats.json']>;
 
 /** Ce qui porte des États : un combattant, un navire de campagne. */
@@ -616,7 +616,10 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
   if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 49 l.109
   const type = entreeDe('etats', inst.id, cat);
-  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
+  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) {
+    const [commun, ...autres] = new Set(inst.pionsLies.map((p) => p.unlockBy));
+    return commun && !autres.length ? { motif: 'verrouParActe', acte: commun } : { motif: 'etatVerrouille' };
+  }
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c, cat);
   if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return { motif: 'etatVerrouille' };

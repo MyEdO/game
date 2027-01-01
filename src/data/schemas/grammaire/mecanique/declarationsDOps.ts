@@ -1776,6 +1776,8 @@ export const DECLARATIONS_D_OPS = {
     .refine((o) => o.difficulty !== undefined || o.repos !== undefined, { message: 'La guérison de la journée change sa Difficulté ou son repos.' }), { op: { label: "opération" }, difficulty: { label: "Difficulté du Test de récupération" }, repos: { label: "journée de repos" } }),
   /** LDB 18 l.309 */
   aideMedicale: nommerChamps(z.strictObject({ op: z.literal('aideMedicale') }), { op: { label: "opération"  } }),
+  /** Ce que retire de se laver et de se changer (`faireLaToilette`). LDB 46 l.68 ; CRB 042 l.47 ; PDTC 27 l.69 */
+  toilette: nommerChamps(z.strictObject({ op: z.literal('toilette') }), { op: { label: "opération" } }),
   /** LDB 18 l.340 ; TAV 16 l.89 */
   nourrir: nommerChamps(z.strictObject({ op: z.literal('nourrir'), enCas: z.literal(true).optional() }), { op: { label: "opération"  }, enCas: { label: "en-cas" } }),
   /** LDB 85 l.325, l.447 */

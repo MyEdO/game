@@ -290,7 +290,7 @@ export interface CascadeStepMeta {
   critiqueDeStructure?: CritiqueDeStructureDu;
   /** Le coup de la rangée `rangee` que l'étape `debrisDeStructure` inflige à l'un des `candidats`. AA 77 l.28 */
   debris?: DebrisDus;
-  /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 */
+  /** Le tir, ou le Projectile magique, dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
   tirAuHasard?: TirAuHasardDu;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 68 l.23-27 */
   chargeDeChoc?: ChargeDeChoc;

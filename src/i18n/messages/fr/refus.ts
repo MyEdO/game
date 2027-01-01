@@ -711,6 +711,7 @@ export const refus = {
   'refus.verrouDeLEtat': '{raison}',
   'refus.verrouDUnPassif': '{par} : l’État {etat} ne se retire pas ici',
   'refus.verrouParActe': 'l’État ne se lève que par {acte}',
+  'refus.verrouParActe.toilette': 'l’État tient tant que son porteur ne s’est pas lavé et changé : au repos, sous un toit ou au bord de l’eau, ou par un Sort',
   'refus.verrouJusquALaFinDeLaRencontre': 'l’État ne se lève que par {acte} ou la fin de la rencontre',
   'refus.determinationSansFenetre': '{etat} ne se lèvera pas avant la guérison ({source}).',
   'refus.herosInconnu': 'Héros « {id} » introuvable dans le groupe.',

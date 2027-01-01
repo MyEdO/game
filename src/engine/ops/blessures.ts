@@ -30,6 +30,7 @@ import { isStructure } from '../structures';
 import { consommerLAmorti } from './passifs';
 import { blessuresDExposition, releverBlessuresDExposition } from '../passifsDePrivation';
 import { applyHealWounds, soinMagiqueOperant } from '../healing';
+import { faireLaToilette } from '../toilette';
 import {
   LEG,
   type SequelleNeuve,
@@ -176,6 +177,7 @@ export const OPS_DE_BLESSURES = {
     absorber(receiveMedicalAid(target));
     absorber(releaseConditionLocks(target, 'medicalAid', cat)); // LDB 18 l.306-309
   },
+  toilette: (_o, { target, cat, absorber }) => { absorber(faireLaToilette(target, cat)); },
   kill: (o, { target, ctx, cat, auteur, sortie }) => {
     if (isStructure(target)) { target.effondree = true; return; } // AA 77 l.35 ; VDM 57 l.64
     fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat, o.survie);

@@ -57,6 +57,7 @@ import { campOf } from '../relations';
 import { bonusDe } from '../characteristics';
 import { aideOperante, cappedHealAmount, guerisonReservee, plaieAPanser, soinMagiqueOperant } from '../healing';
 import { blessuresDExposition } from '../passifsDePrivation';
+import { aLaver } from '../toilette';
 import { exemplaireSansEffet } from '../items/don';
 import { trappingDuCatalogue } from '../items/naissance';
 import { paUnParUn } from '../armourBypass';
@@ -154,7 +155,7 @@ export type RaisonSansObjet =
   | { op: 'transform' | 'endTransform' }
   /** La journée déjà couverte, ou le Bonus d'Endurance atteint en journées d'en-cas de suite. TAV 16 l.89 */
   | { op: 'nourrir'; cause: 'journeeCouverte' | 'enCasDeSuite' }
-  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'penitenceAchevee' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
+  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'penitenceAchevee' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'toilette' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 10 l.115 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Le porteur n'a pas d'ouvrage en cours, ou le sien a déjà reçu son Sort, ou l'op ne le vise pas. HEPG 45 l.87 */
@@ -477,6 +478,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       return o.enCas && (c.hunger?.enCas ?? 0) >= bonusDe(c, 'endurance', undefined, cat) ? { op: 'nourrir', cause: 'enCasDeSuite' } : null;
     case 'aideMedicale':
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
+    case 'toilette': return aLaver(c, cat) ? null : { op: 'toilette' };
     case 'heal': {
       const rendable = (o.ouvrage || soinMagiqueOperant(c, cat)) && cappedHealAmount(c, 1, cat, limitesDuSoin(o, ctx)) > 0;
       if (o.perdues ? rendable && blessuresDExposition(c, o.perdues) > 0 : rendable || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid')) return null;

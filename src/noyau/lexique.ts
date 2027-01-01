@@ -1678,6 +1678,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'tiree'
   | 'tireur'
   | 'tirs'
+  | 'toilette'
   | 'toit'
   | 'tonneau'
   | 'tordu'

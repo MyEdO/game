@@ -355,7 +355,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'reprendreLaSelle': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'faireSaToilette': case 'seMenager': case 'continuerAPied': case 'reprendreLaSelle': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'prendreLeNavire': case 'laisserLeNavire': return t(`journal.geste.${g.verbe}`, { name, navire: g.navire.nom });
     case 'armerLePoste': return t('journal.geste.armerLePoste', { name, piece: g.piece, navire: g.navire.nom });
@@ -1266,7 +1266,7 @@ function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): str
     if (f.valeur <= 0) return t('cond.derivedLoss', { name, cond, src });
     return t('cond.derivedGain', { name, cond, src, duree: d && !('parRound' in d) ? ` (${texteDeDuree(d)})` : '' });
   }
-  if (f.verrouLeve) return t('cond.lockReleased', { name, cond });
+  if (f.verrouLeve) return t(f.valeur < 0 ? 'cond.lockReleased' : 'cond.lockLifted', { name, cond });
   const src = fragmentDeSource(source);
   if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond, src });
   if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src: fragmentDeSource(source) });

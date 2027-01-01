@@ -692,8 +692,9 @@ export interface ConditionLocks {
 /** Acte de soin qui LÈVE un verrou d'État de Critique (LDB 18). `medicalAid` = une des 3 formes d'Aide
  *  Médicale (Guérison réussie / bandage-cataplasme / sort-prière de soin) ; `surgery` = acte de Chirurgie ;
  *  `magic` = soin magique (qui compte AUSSI comme Aide Médicale, LDB 18 l.309 → lève aussi `medicalAid`) ;
- *  `priere` = Test de Prière, que la donnée de l'effet joue (`removeCondition.verrouCompris`). CRB 065 l.46, l.56 */
-export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic' | 'priere';
+ *  `priere` = Test de Prière, que la donnée de l'effet joue (`removeCondition.verrouCompris`). CRB 065 l.46, l.56 ;
+ *  `toilette` = se laver et se changer, au repos ou par un Sort (`faireLaToilette`). LDB 46 l.68 ; VDM 10 l.238 */
+export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic' | 'priere' | 'toilette';
 
 /** SENTINELLE de portée d'une `CastPenalty` RUNTIME : toute magie (Prière + Langue + Focalisation).
  *  C'est la projection de l'op `castPenalty` SANS référence de Compétence (`src/engine/ops/jets.ts`). */

@@ -282,19 +282,25 @@ export function tirAuHasard(
   return atk && rendre(engages, atk, { genre: 'tirDevieDansLaMelee' });
 }
 
+/** Les marins exposés de la coque `coque` que frappe un coup à distance au d100 `jet`, inversé sur la table de Localisation du navire ; aucun
+ *  quand il se lit ailleurs qu'à l'Équipage. MDG 68 l.7-20 ; MSRC 29 l.7-27 */
+export function marinsFrappes(s: JeuAvecCatalogue, coque: Combatant, jet: number): Combatant[] {
+  const cat = catalogueDu(s);
+  const vehicule = entreeDe('vehicles', coque.creatureId, cat);
+  if (!s.battle || !vehicule || !isVehicle(coque)) return [];
+  const colonne = tablesDeLocalisationDeNavire(cat).get(tableDeLocalisationDeNavire(tableDeLaCoque(coque, cat), rigDuNavire(vehicule, cat)) ?? '');
+  if (!colonne || !entreeDe('localisationsDeCoque', findTableEntry(colonne.rows, reverseRoll(jet)).id, cat)?.frappeEquipage) return [];
+  return occupantsExposes(s.battle.combatants.filter((c) => coque.crewIds?.includes(c.id)), cat);
+}
+
 /**
  * Ce que le tir de `attacker` sur la coque `coque`, au jet FINAL `res`, frappe à l'Équipage : les marins exposés, et la touche du
  * même jet sur chacun ; `null` quand la coque l'encaisse, sa Localisation visée ou lue ailleurs, ou aucun marin n'étant exposé.
  * Une attaque de corps à corps contre le navire porte sur une autre partie. MDG 68 l.7-20, l.47 ; MSRC 29 l.7-27
  */
 export function tirSurLEquipage(s: JeuAvecCatalogue, attacker: Combatant, coque: Combatant, weapon: Weapon, res: AttackResult): TirAuHasard | null {
-  const cat = catalogueDu(s);
-  const { battle } = s;
-  const vehicule = entreeDe('vehicles', coque.creatureId, cat);
-  if (!battle || !vehicule || !isVehicle(coque) || weapon.type !== 'distance' || !res.hit || res.emplacement) return null;
-  const colonne = tablesDeLocalisationDeNavire(cat).get(tableDeLocalisationDeNavire(tableDeLaCoque(coque, cat), rigDuNavire(vehicule, cat)) ?? '');
-  if (!colonne || !entreeDe('localisationsDeCoque', findTableEntry(colonne.rows, reverseRoll(res.attackerRoll)).id, cat)?.frappeEquipage) return null;
-  const eligibles = occupantsExposes(battle.combatants.filter((c) => coque.crewIds?.includes(c.id)), cat);
+  if (weapon.type !== 'distance' || !res.hit || res.emplacement) return null;
+  const eligibles = marinsFrappes(s, coque, res.attackerRoll);
   const touche = (marin: Combatant): AttackResult => {
     const coup = toucheDuMemeJet(s, { mode: 'melee', weapon, res }, attacker, marin);
     return { ...garanti(coup.mode === 'melee' ? coup.res : undefined, marin.id, 'touche du tir sur le marin'), ...(res.munition ? { munition: res.munition } : {}) };

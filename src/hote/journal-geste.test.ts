@@ -33,7 +33,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'voler', suite: 'enLAir' }, { verbe: 'voler', suite: 'pose' }, { verbe: 'tomberDuCiel', metres: 4 },
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' }, { verbe: 'secarter', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
-  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'reprendreLaSelle', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
+  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'faireSaToilette', 'seMenager', 'continuerAPied', 'reprendreLaSelle', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
   { verbe: 'fouillerLeLieu', lieu: F, trouves: [O, P] }, { verbe: 'fouillerLeLieu', lieu: F, trouves: [] },
   { verbe: 'prendreLeNavire', navire: F }, { verbe: 'laisserLeVehicule', vehicule: F }, { verbe: 'reprendreLeVehicule', vehicule: F },
   { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },

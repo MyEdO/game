@@ -3,17 +3,21 @@ import { elanFixe } from '../engine/elan.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { toucheAuJetPose, type JetDePiece } from '../engine/combat';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { evaluateMissile } from '../engine/magic';
+import type { SpellData } from '../data';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { victimeEnVue } from './combat/resolution';
+import { applyCast } from './combat/resolutionDuSort';
 import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 /** Un coup ordinaire sur un navire : le même d100, inversé, dit s'il frappe un marin exposé ou la coque. MDG 68 l.7-20, l.47 ;
  *  MSRC 29 l.7-27 */
@@ -89,4 +93,45 @@ describe('Coup ordinaire à l’Équipage d’un navire (MDG 68 l.20 ; MSRC 29 l
     expect(frappe([mk('m1')], EQUIPAGE, canon, { id: 'coque' })).toBe('nav');
   });
   it('au corps à corps, le navire est touché ailleurs, jamais à l’Équipage (MDG 68 l.47)', () => expect(frappe([mk('m1')], EQUIPAGE, hache)).toBe('nav'));
+});
+
+describe('Projectile magique à l’Équipage d’un navire (MDG 68 l.20)', () => {
+  const dard = (damage = 60, effects?: object): SpellData => ({
+    id: 'dard', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: { kind: 'distance', value: 100, unite: 'm' }, target: { kind: 'count', n: 1 },
+    duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage, ...(effects ? { effects } : {}),
+  } as unknown as SpellData);
+  const EMIS = sortDeTest('dard-emis', {
+    cn: 2, range: { kind: 'distance', value: 100, unite: 'm' }, target: { kind: 'count', n: 1 },
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 60, ignoreTB: false, ignoreAP: false, projectile: true }] } },
+  } as Partial<SpellData>) as SpellData;
+  poserLesSorts(EMIS);
+  const REBOND = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'always' }, maxBounces: 2, hopM: 20 }] } };
+  /** Le Projectile `sort` lancé sur la coque au d100 `roll`, le dé de la victime sur la face `face` ; rend les étapes et les Blessures perdues. */
+  function lancer(marins: Combatant[], roll: number, face = 1, sort = dard()) {
+    const { att, nav } = poser(marins);
+    const avant = [nav, ...marins].map((c) => c.wounds.current);
+    const jeu = banc.getState();
+    const mres = evaluateMissile(att, nav, sort, { cast: true, roll, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, jeu.catalogue);
+    applyCast(banc.getState, banc.setState, PASSE, att, [nav], sort, mres, !!sort.missile, undefined, undefined);
+    const etapes = draineCascade(banc.getState, 50, (e) => (e.kind === 'victimeDuTir' ? face : undefined));
+    return { etapes: etapes.filter((k) => k === 'victimeDuTir'), touches: [nav, ...marins].filter((c, i) => pb(c.id) < avant[i]).map((c) => c.id) };
+  }
+
+  it('frappe le marin exposé, la coque n’a rien', () => expect(lancer([mk('m1')], EQUIPAGE)).toEqual({ etapes: [], touches: ['m1'] }));
+  it('le dé du tir désigne le marin parmi plusieurs exposés', () => {
+    expect(lancer([mk('m1'), mk('m2')], EQUIPAGE, 2)).toEqual({ etapes: ['victimeDuTir'], touches: ['m2'] });
+    expect(lancer([mk('m1'), mk('m2')], EQUIPAGE, 1)).toEqual({ etapes: ['victimeDuTir'], touches: ['m1'] });
+  });
+  it('lu ailleurs, ou sans marin exposé, il touche la coque', () => {
+    expect(lancer([mk('m1')], COQUE).touches).toEqual(['nav']);
+    expect(lancer([], EQUIPAGE).touches).toEqual(['nav']);
+  });
+  it('un Projectile émis par l’effet du Sort lit le jet d’Incantation de même', () => {
+    expect(lancer([mk('m1'), mk('m2')], EQUIPAGE, 2, EMIS)).toEqual({ etapes: ['victimeDuTir'], touches: ['m2'] });
+    expect(lancer([mk('m1')], COQUE, 1, EMIS).touches).toEqual(['nav']);
+  });
+  it('les rebonds partent du marin frappé et ne reviennent pas à lui', () => {
+    const marins = [mk('m1'), mk('m2', { pos: { x: 12, y: 5 } }), mk('m3', { pos: { x: 17, y: 5 } })];
+    expect(lancer(marins, EQUIPAGE, 1, dard(10, REBOND))).toEqual({ etapes: ['victimeDuTir'], touches: ['m1', 'm2', 'm3'] });
+  });
 });

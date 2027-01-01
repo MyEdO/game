@@ -42,6 +42,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessures.'],
   [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessures.'],
   [{ genre: 'etat', ...sur, id: 'hemorragique', valeur: -1, verrouLeve: true }, "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique)."],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: 0, verrouLeve: true }, 'Cobaye : plus rien ne retient l’État Exténué, qui peut se retirer.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 2 }, 'Cobaye gagne 2 Avantages.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 1, total: 1 }, 'Cobaye gagne 1 Avantage.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 3, complete: true }, 'Cobaye porte son Avantage à 3.'],

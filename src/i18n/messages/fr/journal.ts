@@ -330,6 +330,7 @@ export const journal = {
   'journal.geste.fouillerLeLieu.rien': '{name} fouille {lieu} et n’y trouve rien.',
   'journal.geste.seMenager': '{name} prend soin de ne pas se surmener : cette Étape compte comme un repos.',
   'journal.geste.monterLaTente': '{name} monte la tente.',
+  'journal.geste.faireSaToilette': '{name} se lave et se change.',
   'journal.geste.troquer': '{name} troque {contre} contre {objet}.',
   'journal.geste.ranger': '{name} range {objet}.',
   'journal.geste.ranger.dans': '{name} range {objet} dans {dans}.',

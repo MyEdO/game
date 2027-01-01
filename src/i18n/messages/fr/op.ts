@@ -130,6 +130,7 @@ export const op = {
   'op.sansEffetDOrigine': '{name} : rien à lever de « {objet} ».',
   'op.sansMaladieAGuerir': "{name} n'a aucune maladie à purger.",
   'op.sansAideMedicaleAttendue': '{name} n’attend aucune Aide Médicale.',
+  'op.sansSouillure': '{name} n’a aucune souillure à laver.',
   'op.sansSoinAApporter': '{name} n’a aucune Blessure à regagner ni aucune Aide Médicale à recevoir.',
   'op.sansSoinAApporter.exposition': '{name} n’a aucune Blessure perdue par Exposition ({volet}) à regagner.',
   'op.etatReserveALaMagie': '{name} ne subit pas {cond} : seule la magie peut le lui infliger.',
