@@ -145,7 +145,7 @@ export type NomDePosture = keyof typeof POSTURES;
 const A_DEUX_MAINS: Partial<Record<NomDePosture, Prise>> = { elan: [-46, 0.8, -66], elanHaut: [-12, 1.02, -100], pare: [34, 1, 62], genou: [118, 0.7, 24] };
 
 /** Ce que font les doigts de sa main libre : le poing serré quand il se bat, ouverts quand il jette un sort. */
-const DOIGTS: Partial<Record<NomDePosture, Doigts>> = { ...Object.fromEntries((['garde', 'elan', 'elanHaut', 'fente', 'abat', 'suite', 'brandit', 'pare', 'recule', 'plie', 'basse', 'remonte', 'genouHaut', 'coupDePied', 'rugit', 'ramasse', 'bond', 'epaulee', 'vise', 'releve'] as const).map((nom) => [nom, 'serres'])), effraye: 'ouverts', prostre: 'laches', lache: 'laches', puise: 'laches', canalise: 'ouverts', projette: 'ouverts' };
+const DOIGTS: Partial<Record<NomDePosture, Doigts>> = { garde: 'serres', elan: 'serres', elanHaut: 'serres', fente: 'serres', abat: 'serres', suite: 'serres', brandit: 'serres', pare: 'serres', recule: 'serres', plie: 'serres', basse: 'serres', remonte: 'serres', genouHaut: 'serres', coupDePied: 'serres', rugit: 'serres', ramasse: 'serres', bond: 'serres', epaulee: 'serres', vise: 'serres', releve: 'serres', effraye: 'ouverts', prostre: 'laches', lache: 'laches', puise: 'laches', canalise: 'ouverts', projette: 'ouverts' };
 
 /** Ce que dit son visage à une posture : l'effort, l'application, la douleur, la peur, l'accablement. */
 const EFFORT: Mimique = { colere: 0.9, ouvre: 0.3 }, APPLIQUE: Mimique = { colere: 0.6, clos: 0.3 }, DOULEUR: Mimique = { colere: 0.5, clos: 0.75, ouvre: 0.45 };

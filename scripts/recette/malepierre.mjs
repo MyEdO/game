@@ -233,7 +233,7 @@ async function engagerJusqua(page, n) {
   /** Regarde la recrue la moins chère que la bourse paie ; faux : aucune. */
   const regarder = async () => {
     for (const recrue of await parPrix(page)) {
-      await page.locator(`${JOUEUR} [data-regarde="${recrue}"]`).click()
+      await page.locator(`${JOUEUR} .gs-compagnon[data-regarde="${recrue}"]`).click()
       if (await engager.count()) return true
     }
     return false

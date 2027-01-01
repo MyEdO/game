@@ -4,6 +4,7 @@ import {
   aretesDeLaScene,
   cleDInstance,
   couvercleDuGroupe,
+  oeilsSousPlafond,
   paletteDeLApparence,
   type AreteDessinee,
 } from './aretes';
@@ -14,7 +15,7 @@ import { heightAt, setStructureDown, type Scene, type WallSeg } from './scene';
 import { setDoorOpen, setDoorRevealed } from './gestesDePorte';
 import { blocDeLaCase, volumeDepuis, volumeDuMonde } from './volume/volume';
 import { casesMontrees } from './volume/volume.testkit';
-import { METRES_PER_LEVEL } from './relief';
+import { EYE_H, METRES_PER_LEVEL } from './relief';
 import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import { terrainAbsent } from './terrain';
@@ -424,6 +425,11 @@ describe('couvercleDuGroupe — le couvercle ouvre le navire qui surplombe un al
     expect(pose.get('10,3,1')).toBe('barge');
     expect(heightAt(n, 10, 3, 1)).toBe(0.8);
     expect(pose.get('12,3,0')).toBe('barge');
+  });
+
+  it('l’œil se baisse sous le toit de la cabine, et un lieu parcouru librement n’en relève aucun', () => {
+    expect(oeilsSousPlafond(n, CAT)['10,3,1']).toBeLessThan(EYE_H);
+    expect(oeilsSousPlafond({ ...n, deplacement: 'libre' }, CAT)).toEqual({});
   });
 
   it('un allié sous le toit de la cabine retire le toit', () => {

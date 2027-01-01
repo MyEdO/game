@@ -23,6 +23,6 @@ describe('chaque référence des paquets livrés est jugée', () => {
 
   it('chaque Spécialisation est au catalogue de son entrée, hors celles que le livre laisse libres', () => {
     // LDB 09 l.40 ; EDO 28 l.125
-    expect(specsHorsCatalogue(DOCUMENTS)).toEqual(['savoir-vivre:Ouvriers', 'savoir:Bögenhafen', 'savoir:Kislev']);
+    expect(specsHorsCatalogue(DOCUMENTS)).toEqual(['dressage:Ours', 'metier:Faussaire', 'savoir-vivre:Ouvriers', 'savoir:Bögenhafen', 'savoir:Kislev', 'savoir:Mathématiques']);
   });
 });

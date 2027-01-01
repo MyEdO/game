@@ -58,7 +58,7 @@ const PAQUETAGE = [[RATION, 72], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-gu
 /** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
 const REGLES = { 'voyage-etapes': false };
 /** La première graine essayée, les graines essayées au plus, les tours d'une marche au plus et les tours de fouille au plus. */
-const PREMIERE = 8;
+const PREMIERE = 9;
 const GRAINES = 10;
 const TOURS = 16;
 const FOUILLES = 4;

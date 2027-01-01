@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { DIR4_ORDER, type Dir4, type Dir8 } from '../../../geometry/dir8';
-import { CAP_IDENTITE_PROP, capVolumique, type PropData } from '../../../data/schemas/props.types';
+import { CAP_IDENTITE_PROP, capVolumique, polygonesDePrimitive, rotatePropLocal, type PropData } from '../../../data/schemas/props.types';
 import { polyNormal } from './worldTris';
-import { buildPropVolumes, facesDuDecor, type AncrageVolume } from './propVolumes';
+import { buildPropVolumes, facesDuDecor, volumesParPrimitive, type AncrageVolume } from './propVolumes';
 import type { Face } from './types';
 
 /**
@@ -58,6 +58,31 @@ function aire(face: Face): number {
 }
 
 describe('buildPropVolumes — la recette locale devient de la géométrie monde', () => {
+  it('sépare les poses et relit les primitives éditées au parcours suivant', () => {
+    const prop = structuredClone(PROP_TROIS_PRIMITIVES);
+    const volumes = volumesParPrimitive();
+    const ici = ancrageDe({ id: 'ici', ancre: { x: 1, y: 7 }, facing: 'S' });
+    const la = { ...ancrageDe({ id: 'la', ancre: { x: 3, y: -2 }, facing: 'E' }), biaisDeg: 17, echelle: 0.75 };
+    const premier = volumes(prop, ici, MPT_TERRESTRE);
+    expect(premier.map((faces) => faces.length)).toEqual([6, 10, 5]);
+    expect(volumes(prop, la, MPT_TERRESTRE).flat()).toEqual(cuire(prop, la));
+    expect(premier.flat()).toEqual(cuire(prop, ici));
+    prop.volume.primitives[0].center.xM += 1;
+    const edite = volumesParPrimitive()(prop, ici, MPT_TERRESTRE);
+    expect(edite.flat()).toEqual(cuire(prop, ici));
+    expect(edite[0]).not.toEqual(premier[0]);
+  });
+
+  it('tourne chaque sommet comme un point isolé, biais et échelle compris', () => {
+    const ancrage = { ...ancrageDe({ facing: 'O', ancre: { x: -2.125, y: 4.75 }, baseHeightM: 0.391 }), biaisDeg: -13.75, echelle: 1.375 };
+    const locaux = PROP_TROIS_PRIMITIVES.volume.primitives.flatMap(polygonesDePrimitive);
+    const faces = cuire(PROP_TROIS_PRIMITIVES, ancrage);
+    expect(faces.map((f) => f.poly)).toEqual(locaux.map((poly) => poly.map(({ xM, yM, hM }) => {
+      const [x, y] = rotatePropLocal(ancrage.echelle * xM / MPT_TERRESTRE, ancrage.echelle * yM / MPT_TERRESTRE, ancrage);
+      return { x: ancrage.ancre.x + x, y: ancrage.ancre.y + y, h: ancrage.baseHeightM + ancrage.echelle * hM };
+    })));
+  });
+
   it.each<Dir4>(DIR4_ORDER)('compile les trois primitives au cap %s', (facing) => {
     const ancrage = ancrageDe({ id: `meuble-${facing}`, ancre: { x: 4, y: 6 }, facing });
     const faces = cuire(PROP_TROIS_PRIMITIVES, ancrage);

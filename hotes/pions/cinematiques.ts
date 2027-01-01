@@ -12,8 +12,7 @@ import { SAUVETAGE_DU_ROI } from './cinematiques/sauvetageDuRoi';
 /** Les scènes par leur ancre ; la première se joue sans ancre. */
 export const SCENES: Record<string, Scene> = { 'sauvetage-du-roi': SAUVETAGE_DU_ROI, 'guide-de-lustrie': GUIDE_DE_LUSTRIE, gestes: BANC_DES_GESTES };
 
-const racine = document.getElementById('cinematique');
-if (racine) {
+if (import.meta.main) {
   poserLesTextures();
-  monterLaScene(racine, SCENES[location.hash.slice(1)] ?? SAUVETAGE_DU_ROI);
+  monterLaScene(document.getElementById('cinematique')!, SCENES[location.hash.slice(1)] ?? SAUVETAGE_DU_ROI);
 }

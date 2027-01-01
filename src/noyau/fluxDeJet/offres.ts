@@ -61,6 +61,7 @@ import { type SourceDUsage, changeLIssue, issuesOffertes } from '../../engine/is
 import { tableTotale } from '../../lib/tableTotale';
 import { VERBES_DE_JET } from '../flowVerbs';
 import { garanti } from '../../lib/garanti';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { canFixDie } from '../netOwnership';
 
 /** L'annulation du pending, sauf ce que ferme sa déclaration (`annulation`), selon la clôture déclarée
@@ -211,32 +212,34 @@ export const fermeturesDuSlot = <P extends PendingBase, Slot extends PendingBase
     return fenetre || sansJet ? { ...partout(sansJet ?? 'sansJet'), ...(tiers ? { imposerLaRelance: typeof tiers === 'string' ? tiers : null } : {}), ...(fenetre ? { lancer: lancerLaFenetre } : {}), annuler: fermetureDeLAnnulation(spec, s, p), valider } : partout('sansJet');
   }
   const actor = spec.actor(s, slot, p);
-  const rolled = spec.rolled(slot, s);
-  const faits: RollInfluenceView = { rolled, failed: isFailed(spec, slot, s), rerolled: slot.rerolled, relanceTenue: slot.relanceTenue, forcee: slot.forcee };
-  const vue = actorInfluenceView(actor, actor ? { fortune: chanceDisponible(actor, acteursEnJeu(s)) } : undefined, jetARelancer(spec, s, slot, actor, p), cat);
-  const tiers = relanceDuTiers(spec, s, get as Get, p, slot);
-  const duTiers = jetDUnTiers(spec, s, slot, p);
-  const sansSiege = jetSansSiege(spec, s, slot, p);
-  const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (sansSiege ? 'rangeeTemoin' : actor ? f(actor) : 'sansActeur');
-  const voie = voieDInversion(spec, s, get, p, slot);
-  // Le jet figé ferme ce qui le change, et son annulation, quand le flux les offre (`jetFige`).
-  const fige = (f: FermetureDuJet | null): FermetureDuJet | null => (f !== 'nonOffert' && spec.jetFige?.(p) ? 'jetFige' : f);
-  const duPorteur = (f: FermetureDuJet | null): FermetureDuJet | null => (duTiers && f !== 'nonOffert' ? 'rangeeTemoin' : fige(f));
-  return {
-    lancer: fenetre ? lancerLaFenetre : fermetureDuLancer(rolled),
-    gagnerUnAvantage: duPorteur(fermetureDeLAchat(spec, s, p, slot, actor)),
-    jouerSansMalus: duPorteur(fermetureDuSansMalus(spec, s, get as Get, p, slot, actor)),
-    jouerLeModificateur: duPorteur(fermetureDuModificateur(spec, s, p, slot, actor)),
-    relancer: fige(impose(spec, slot, s) ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits))),
-    imposerLaRelance: fige(typeof tiers === 'string' ? tiers : null),
-    ajouterUnDR: fige(verdictImpose(spec, slot, s) ? 'jetImpose' : parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(spec, slot) ? null : 'nonOffert'))),
-    pactiser: fige(impose(spec, slot, s) ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
-    forcerLaReussite: duPorteur(fermetureDuForcage(spec, s, get, p, slot, actor)),
-    // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
-    imposerLeResultat: duPorteur(fermetureDuDeChoisi(spec, slot, actor, p, s) ?? (!reussiteAchetee(slot) && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
-    deciderLIssue: fige(fermetureDesIssues(spec, s, get, p, slot, actor)),
-    annuler: annulationLevee(spec, p) ? fermetureDeLAnnulation(spec, s, p) : fige(fermetureDeLAnnulation(spec, s, p)),
-    inverser: duPorteur(typeof voie === 'string' ? voie : null),
-    valider: fenetre || !spec.multi ? valider : spec.clotures?.valider === 'toujours' || rolled ? null : 'jetNonLance',
-  };
+  return surFichesFigees(actor ? [actor] : [], () => {
+    const rolled = spec.rolled(slot, s);
+    const faits: RollInfluenceView = { rolled, failed: isFailed(spec, slot, s), rerolled: slot.rerolled, relanceTenue: slot.relanceTenue, forcee: slot.forcee };
+    const vue = actorInfluenceView(actor, actor ? { fortune: chanceDisponible(actor, acteursEnJeu(s)) } : undefined, jetARelancer(spec, s, slot, actor, p), cat);
+    const tiers = relanceDuTiers(spec, s, get as Get, p, slot);
+    const duTiers = jetDUnTiers(spec, s, slot, p);
+    const sansSiege = jetSansSiege(spec, s, slot, p);
+    const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (sansSiege ? 'rangeeTemoin' : actor ? f(actor) : 'sansActeur');
+    const voie = voieDInversion(spec, s, get, p, slot);
+    // Le jet figé ferme ce qui le change, et son annulation, quand le flux les offre (`jetFige`).
+    const fige = (f: FermetureDuJet | null): FermetureDuJet | null => (f !== 'nonOffert' && spec.jetFige?.(p) ? 'jetFige' : f);
+    const duPorteur = (f: FermetureDuJet | null): FermetureDuJet | null => (duTiers && f !== 'nonOffert' ? 'rangeeTemoin' : fige(f));
+    return {
+      lancer: fenetre ? lancerLaFenetre : fermetureDuLancer(rolled),
+      gagnerUnAvantage: duPorteur(fermetureDeLAchat(spec, s, p, slot, actor)),
+      jouerSansMalus: duPorteur(fermetureDuSansMalus(spec, s, get as Get, p, slot, actor)),
+      jouerLeModificateur: duPorteur(fermetureDuModificateur(spec, s, p, slot, actor)),
+      relancer: fige(impose(spec, slot, s) ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits))),
+      imposerLaRelance: fige(typeof tiers === 'string' ? tiers : null),
+      ajouterUnDR: fige(verdictImpose(spec, slot, s) ? 'jetImpose' : parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(spec, slot) ? null : 'nonOffert'))),
+      pactiser: fige(impose(spec, slot, s) ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
+      forcerLaReussite: duPorteur(fermetureDuForcage(spec, s, get, p, slot, actor)),
+      // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
+      imposerLeResultat: duPorteur(fermetureDuDeChoisi(spec, slot, actor, p, s) ?? (!reussiteAchetee(slot) && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
+      deciderLIssue: fige(fermetureDesIssues(spec, s, get, p, slot, actor)),
+      annuler: annulationLevee(spec, p) ? fermetureDeLAnnulation(spec, s, p) : fige(fermetureDeLAnnulation(spec, s, p)),
+      inverser: duPorteur(typeof voie === 'string' ? voie : null),
+      valider: fenetre || !spec.multi ? valider : spec.clotures?.valider === 'toujours' || rolled ? null : 'jetNonLance',
+    };
+  });
 };

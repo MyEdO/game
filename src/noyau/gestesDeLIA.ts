@@ -8,7 +8,7 @@ import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { gainDeLaCompetence } from '../engine/skillCombatApps';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { flowPorteUneOp, spellEffectOps } from '../engine/flowCore';
+import { flowPorteUneOp, spellEffectOps, type EffectTrigger } from '../engine/flowCore';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain } from '../engine/combat';
 import { combatValue } from '../engine/modeDeCombat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
@@ -132,8 +132,8 @@ import { intimider, dresser, influencerLesAnimaux, charmer, ordonner } from './i
 export interface GesteRetenu { cle: string; actionId: string; economie: Offre['economie']; cibleId?: string; jouer: (a: ActionsDuNoyau) => void }
 
 /** Les ops que les talents et objets de l'acteur jouent au déclencheur `trigger`. */
-const opsAuDeclencheur = (x: Plateau, trigger: string): GameOp[] =>
-  effectSourcesOf(x.moi, objetDuNarratif(x.s.campaignNarratif, x.cat), undefined, x.cat).flatMap(({ effects }) => effects.filter((e) => e.trigger === trigger).flatMap((e) => spellEffectOps(e.flow)));
+const opsAuDeclencheur = (x: Plateau, trigger: EffectTrigger): GameOp[] =>
+  effectSourcesOf(x.moi, objetDuNarratif(x.s.campaignNarratif, x.cat), undefined, x.cat, trigger).flatMap(({ effects }) => effects.flatMap((e) => spellEffectOps(e.flow)));
 /** `c`, l'élan qu'il peut dépenser en main, celui de la réserve de son camp compris. LDB 14 l.213 ; AA 86 l.17 */
 const deSaReserve = (x: Plateau, c: Combatant): Combatant => { const porteur = structuredClone(c); poserLElan(porteur, spendableAdvantage(x.battle, c)); return porteur; };
 

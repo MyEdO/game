@@ -93,6 +93,9 @@ import {
   MARGE_D_UN_DUO,
   unEnVue,
   cadreDe,
+  figureDe,
+  impactAuPlateau,
+  tues,
 } from './cadreDuCombat';
 import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { garanti } from '../../src/lib/garanti';
@@ -121,7 +124,6 @@ import {
   auDessusDe,
   L_ARME_LEVEE,
   bouscules,
-  impactDe,
   emporteContreLesSiens,
   pionsDu,
   poserALaPlace,
@@ -239,8 +241,6 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
   }
   return plateau;
 }
-
-export const figureDe = (id: string) => figuresDuCalque($('.pions')).get(id) ?? null;
 
 /** La vie d'un texte flottant ; le temps qu'on voie qui prend son tour. */
 export const VIE_DU_FLOTTANT_MS = 1500, PREND_SON_TOUR_MS = 1500;
@@ -398,8 +398,8 @@ function jouerLIncantation(e: Extract<Effet, { quoi: 'incantation' }>, t0: numbe
   flottants(vers, e.flottants, arrivee);
 }
 
-/** Quand le coup de chaque pion, son échec, ou la vue qui s'en va, fait taire sa vignette ; celle qui vient de paraître est celle que la vue vient montrer. */
-export const tues = new WeakMap<HTMLElement, number>(), VIENT_DE_PARAITRE_MS = 250;
+/** La vignette qui vient de paraître est celle que la vue vient montrer. */
+const VIENT_DE_PARAITRE_MS = 250;
 
 /** La vignette que montre chaque pion : une neuve prend sa place. */
 const vignettes = new WeakMap<HTMLElement, object>();
@@ -524,9 +524,6 @@ function accompagner(el: HTMLElement, { x, y, z = 0 }: CaseDEffet, dureeMs: numb
   suivre(false);
   return suivre;
 }
-
-/** Où porte l'effet `e` au plateau ouvert (`impactDe`). */
-export const impactAuPlateau = (e: Effet, tous?: readonly string[]) => impactDe(e, figureDe, plateau!.centre, tous);
 
 /** Un impact, son auteur devant ceux qu'il prend : le dernier pris sort le premier d'une vue trop étroite pour eux tous. */
 const auteurDAbord = (impact: readonly Point[]): Point[] => [...impact.slice(-1), ...impact.slice(0, -1)];

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { MeshStandardMaterial, PerspectiveCamera } from 'three';
-import { expect, it } from 'vitest';
-import { EYE_H } from '../../src/noyau/index';
+import { expect, it, vi } from 'vitest';
+import { EYE_H, type PorteDuBati } from '../../src/noyau/index';
 import { poserLesPortes } from './portes';
 
 const rectangle = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
@@ -27,4 +27,25 @@ it('une porte entre deux maisons mitoyennes s’ouvre des deux côtés, de près
 it('un mur dressé entre le visiteur et la porte la lui cache', async () => {
   const mur = rectangle(-1, 1, 1, 1.2);
   expect(await aideDepuis(0, 2, [mur])).toBeNull();
+});
+
+it('ne pose aucun cadre si un vantail échoue et rend chaque décor si sa pose échoue', async () => {
+  const simple: PorteDuBati = { id: 'simple', emprise: 'nord', cote: 0, x: 4, z: 0, nx: 0, nz: -1, largeur: 1, hauteur: 2 };
+  const ouvrage: PorteDuBati = { ...simple, id: 'ouvrage', x: 12, vantail: [{
+    tranche: 0, portee: 'pres', mat: 'oak', positions: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0), normales: new Int8Array(12),
+    couleurs: new Uint16Array(9), uv: new Float32Array(6), indices: Uint16Array.of(0, 1, 2),
+  }] };
+  const oublier = vi.fn(), placer = vi.fn(), decor = vi.fn(() => ({ placer, oublier }));
+  const portes = await poserLesPortes(document.createElement('div'), new PerspectiveCamera(), [simple, ouvrage], { decor },
+    { origine: { x: 0, z: 0 }, contours: [] }, async (nom) => {
+      if (nom === 'oak') throw new Error('matière indisponible');
+      return new MeshStandardMaterial();
+    }, { flags: {} }, { auContact: () => new Set(), passant: () => false });
+  await expect(portes!.monter([simple, ouvrage])).rejects.toThrow('matière indisponible');
+  expect(decor).not.toHaveBeenCalled();
+  placer.mockImplementationOnce(() => {}).mockImplementationOnce(() => { throw new Error('pose interrompue'); });
+  await expect(portes!.monter([simple])).rejects.toThrow('pose interrompue');
+  expect(decor).toHaveBeenCalledTimes(2);
+  expect(oublier).toHaveBeenCalledTimes(2);
+  portes!.demonter();
 });

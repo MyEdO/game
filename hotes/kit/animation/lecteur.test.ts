@@ -9,15 +9,15 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); document.body.rep
 
 const montee = () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
-  let images: FrameRequestCallback[] = [];
+  let images: FrameRequestCallback[] = [], ms = 0;
   vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
   vi.stubGlobal('ResizeObserver', class { constructor(private readonly f: () => void) {} observe() { this.f(); } disconnect() {} });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
   const racine = document.body.appendChild(document.createElement('main')), scene: Scene = { dureeMs: 4000, fixe: 0, mots: [], peindre: () => {} };
   const jouee = monterLaScene(racine, scene), nom = (ou: string) => racine.querySelector(`[data-${ou}] button`)?.textContent ?? '';
   const touche = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-  /** Laisse se peindre l'image due. */
-  const image = () => { const dues = images; images = []; dues.forEach((f) => f(performance.now())); };
+  /** Laisse se peindre l'image due, seize millisecondes après la précédente. */
+  const image = () => { const dues = images; images = []; ms += 16; dues.forEach((f) => f(ms)); };
   image();
   return { racine, jouee, nom, touche, image };
 };

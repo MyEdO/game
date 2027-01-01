@@ -24,7 +24,7 @@
  */
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { capVolumique, polygonesDePrimitive, rotatePropLocal, type PropData } from '../../../data/schemas/props.types';
+import { capVolumique, polygonesDePrimitive, rotationDuDecor, type PropData, type PropPrimitive } from '../../../data/schemas/props.types';
 import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import type { Face, GP } from './types';
 
@@ -57,19 +57,36 @@ export interface AncrageVolume {
  * de la scène n'en fait pas partie.
  */
 export function buildPropVolumes(prop: PropData, ancrage: AncrageVolume, mpt: number): Face[] {
-  const { ancre, baseHeightM, entId, echelle = 1 } = ancrage;
+  const verser = poseDesFaces(ancrage, mpt, polygonesDePrimitive);
   const out: Face[] = [];
-  for (const primitive of prop.volume.primitives) {
+  for (const primitive of prop.volume.primitives) verser(primitive, out);
+  return out;
+}
+
+/** Un parcours de décors partage leurs polygones locaux et garde les faces de chaque primitive séparées. */
+export function volumesParPrimitive() {
+  const locaux = new Map<PropPrimitive, ReturnType<typeof polygonesDePrimitive>>();
+  const lire = (p: PropPrimitive) => locaux.get(p) ?? locaux.set(p, polygonesDePrimitive(p)).get(p)!;
+  return (prop: PropData, ancrage: AncrageVolume, mpt: number): Face[][] => {
+    const verser = poseDesFaces(ancrage, mpt, lire);
+    return prop.volume.primitives.map((primitive) => verser(primitive, []));
+  };
+}
+
+function poseDesFaces(ancrage: AncrageVolume, mpt: number, lire: typeof polygonesDePrimitive) {
+  const { ancre, baseHeightM, entId, echelle = 1 } = ancrage;
+  const tourner = rotationDuDecor(ancrage);
+  return (primitive: PropPrimitive, out: Face[]) => {
     const material = { domain: 'prop' as const, id: primitive.material };
-    for (const poly of polygonesDePrimitive(primitive)) {
+    for (const poly of lire(primitive)) {
       const monde: GP[] = poly.map((p) => {
-        const [rx, ry] = rotatePropLocal(echelle * p.xM / mpt, echelle * p.yM / mpt, ancrage);
+        const [rx, ry] = tourner(echelle * p.xM / mpt, echelle * p.yM / mpt);
         return { x: ancre.x + rx, y: ancre.y + ry, h: baseHeightM + echelle * p.hM };
       });
       out.push({ poly: monde, material, oriented: true, ...(entId ? { entId } : {}) });
     }
-  }
-  return out;
+    return out;
+  };
 }
 
 /** Les faces MONDE du décor de type `ref` posé par `ancrage`, au cap demandé (défaut : son cap d'identité,
