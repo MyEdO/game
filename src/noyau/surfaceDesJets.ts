@@ -6,7 +6,7 @@ import { rangeeJetee, stepOpposedFreeze } from './jetDeLEtape';
 import { porteursDeLEtape } from './cascade';
 import { type GenreDeCascade } from './tablesPosees';
 import { payeurDeLEtape, payeurHumain } from './relanceImposee';
-import { piloteTientLeMonde } from './netOwnership';
+import { piloteTientLeMonde, fondDOffice } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
@@ -134,8 +134,8 @@ const jetteLesDesDuMonde = (s: Pick<Jeu, 'reglageDuTour' | 'net'>): boolean => !
 export const deDuMondeDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net'>, step: CascadeStep): boolean =>
   !step.actorId && !!(step.table ?? step.de ?? (step.target != null)) && jetteLesDesDuMonde(s);
 
-/** Le Test de l'étape `step` repère-t-il un adversaire inaperçu dans un jeu qui le joue sans fenêtre (`ReglageDuTour.reperageDOffice`) ? MyEdO/game#7875 */
-const reperageDOffice = (s: Pick<Jeu, 'reglageDuTour'>, step: CascadeStep): boolean => step.kind === 'reperage' && !!s.reglageDuTour?.reperageDOffice;
+/** Le Test de l'étape `step` repère-t-il un adversaire inaperçu dans un jeu qui le joue sans fenêtre (`fondDOffice`) ? MyEdO/game#7875 */
+const reperageDOffice = (s: Pick<Jeu, 'net' | 'cadenceHote' | 'reglageDuTour'>, step: CascadeStep): boolean => step.kind === 'reperage' && fondDOffice(s, 'reperageDOffice');
 
 /** La table ou le dé nu de l'étape `step`, tombé ou non, se tire-t-il à l'arrivée de la séquence d'une bataille, son porteur tenu ou non ? Un Test
  *  reste à qui le passe. MyEdO/game#7875 */

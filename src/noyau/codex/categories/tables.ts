@@ -21,7 +21,9 @@ import {
   chips,
   depuisEnveloppe,
   fact,
+  factNomme,
   facts,
+  intitule,
   ficheDeTableDeRefs,
   idRefRow,
   join,
@@ -156,9 +158,9 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
     if (b.ops?.length) rows.push(...opRows(b.ops, undefined, cat));
     rows.push(...spellFlowSection(b.consequence, ETATS_DU_CODEX, tr('codex.fiche.issuesParDegresDeReussite'), cat)?.rows ?? []);
     for (const o of b.battle ?? [])
-      rows.push({ t: 'kv', k: tr('codex.fiche.bataille'), v: `${libelleDeValeur(battleOutcomeTargetSchema, o.target)} ${libelleDeValeur(battleOutcomeScaleSchema, o.echelle)} ${avecSigne(o.amount)}${o.side ? ` (${libelleDeValeur(equipeSchema, o.side)})` : ''}` });
-    if (b.chains?.length) rows.push({ t: 'kv', k: tr('codex.fiche.enchaine'), v: b.chains.join(', ') });
-    if (b.stageOutcome) rows.push({ t: 'kv', k: tr('codex.fiche.issueDEtape'), v: libelleDeValeur(stageOutcomeSchema, b.stageOutcome) });
+      rows.push({ t: 'kv', ...intitule('codex.fiche.bataille'), v: `${libelleDeValeur(battleOutcomeTargetSchema, o.target)} ${libelleDeValeur(battleOutcomeScaleSchema, o.echelle)} ${avecSigne(o.amount)}${o.side ? ` (${libelleDeValeur(equipeSchema, o.side)})` : ''}` });
+    if (b.chains?.length) rows.push({ t: 'kv', ...intitule('codex.fiche.enchaine'), v: b.chains.join(', ') });
+    if (b.stageOutcome) rows.push({ t: 'kv', ...intitule('codex.fiche.issueDEtape'), v: libelleDeValeur(stageOutcomeSchema, b.stageOutcome) });
   }
   return { title: tr('codex.fiche.issuesParDegresDeReussite'), layout: 'list', rows };
 }
@@ -182,9 +184,9 @@ function dispoPctSection(rows: Catalogue[typeof fichierDisponibilite]['dispoPct'
   const rowsOut: CodexRow[] = [];
   for (const r of rows) {
     rowsOut.push({ t: 'sub', label: libelleDeValeur(availabilitySchema, r.availability) } as CodexRow);
-    rowsOut.push({ t: 'kv', k: tr('codex.fiche.village'), v: `${r.pct.village} %` } as CodexRow);
-    rowsOut.push({ t: 'kv', k: tr('codex.fiche.ville'), v: `${r.pct.ville} %` } as CodexRow);
-    rowsOut.push({ t: 'kv', k: tr('codex.fiche.cite'), v: `${r.pct.cite} %` } as CodexRow);
+    rowsOut.push({ t: 'kv', ...intitule('codex.fiche.village'), v: `${r.pct.village} %` } as CodexRow);
+    rowsOut.push({ t: 'kv', ...intitule('codex.fiche.ville'), v: `${r.pct.ville} %` } as CodexRow);
+    rowsOut.push({ t: 'kv', ...intitule('codex.fiche.cite'), v: `${r.pct.cite} %` } as CodexRow);
   }
   return { title: tr('codex.fiche.deDisponibiliteTestD100ParTaille'), layout: 'list', rows: rowsOut };
 }
@@ -210,11 +212,11 @@ function fichesDeSurincantation(tableId: string, cat: Catalogue): FicheDeSpec[] 
   return table.entries.map((r) => ({
     id: r.id, label: r.label, sub: tr('codex.fiche.drDepensesSurUneColonne'),
     meta: facts(
-      fact(tr('codex.fiche.cibleAdditionnelle'), `+${r.targets}`),
-      fact(tr('codex.fiche.degatEnPlus'), `+${r.damage}`),
-      fact(tr('codex.fiche.porteeEtendue'), tr('codex.fiche.portee2', { range: r.range })),
-      fact(tr('codex.fiche.zdeEtendue'), r.zone === 1 ? tr('codex.fiche.zdeListee') : `${r.zone} × ZdE`),
-      fact(tr('codex.fiche.dureeProlongee'), r.duration === 1 ? tr('codex.fiche.dureeListee') : tr('codex.fiche.duree2', { duration: r.duration })),
+      fact('codex.fiche.cibleAdditionnelle', `+${r.targets}`),
+      fact('codex.fiche.degatEnPlus', `+${r.damage}`),
+      fact('codex.fiche.porteeEtendue', tr('codex.fiche.portee2', { range: r.range })),
+      fact('codex.fiche.zdeEtendue', r.zone === 1 ? tr('codex.fiche.zdeListee') : `${r.zone} × ZdE`),
+      fact('codex.fiche.dureeProlongee', r.duration === 1 ? tr('codex.fiche.dureeListee') : tr('codex.fiche.duree2', { duration: r.duration })),
     ),
     source: src(table.source, cat),
   }));
@@ -235,7 +237,7 @@ export const CATEGORIES_TABLES = {
     ordre: 'livre', label: 'codex.fiche.coutDesAugmentations', group: 'tables', cluster: 'codex.fiche.creationDePersonnage', sourceRef: 'LDB 07, CRB 045',
     build: (_bibliotheque, cat) => collectionDuCatalogue('advancementCosts', cat).map((b) => depuisEnveloppe(b, {
       sub: tr('codex.fiche.augmentationsDejaAchetees'),
-      meta: facts(fact(tr('codex.fiche.coutCaracteristique'), b.coutCarac), fact(tr('codex.fiche.coutCompetence'), b.coutCompetence)),
+      meta: facts(fact('codex.fiche.coutCaracteristique', b.coutCarac), fact('codex.fiche.coutCompetence', b.coutCompetence)),
     }, cat)),
   },
   disponibilite: {
@@ -308,8 +310,8 @@ export const CATEGORIES_TABLES = {
       return rangeesDe<typeof dispersion>(tableau).map((e) => ({
         id: e.id, label: tr('codex.fiche.dispersionResultat', { n: fourchette(e.min, e.max, facesDuDe(de)) }), sub: bandeAuDe(de, e.min, e.max),
         meta: facts(
-          fact(tr('codex.fiche.dispersionDepuis'), libelleDeValeur(dispersion.depuisSchema, e.depuis)),
-          fact(tr('codex.fiche.dispersionDecalage'), `(${e.dx}, ${e.dy})`),
+          fact('codex.fiche.dispersionDepuis', libelleDeValeur(dispersion.depuisSchema, e.depuis)),
+          fact('codex.fiche.dispersionDecalage', `(${e.dx}, ${e.dy})`),
         ),
       }));
     },
@@ -344,7 +346,7 @@ export const CATEGORIES_TABLES = {
       const de = deDeTirageDe<typeof ivresse>(tableau);
       return rangeesDe<typeof ivresse>(tableau).map((e) => ({
         id: e.id, label: e.label, sub: bandeAuDe(de, e.min, e.max), desc: e.desc,
-        meta: facts(fact(tr('codex.fiche.type'), libelleDeValeur(drunkennessOutcomeSchema, e.issue))),
+        meta: facts(fact('codex.fiche.type', libelleDeValeur(drunkennessOutcomeSchema, e.issue))),
         sections: () => sections(passiveSection(e.ops, tr('codex.fiche.effet'), cat), ...sectionsDesFlows(ivresse.file, tableau, ['gueuleDeBois'], cat)),
       }));
     },
@@ -353,10 +355,10 @@ export const CATEGORIES_TABLES = {
     ordre: 'livre', label: 'codex.fiche.surchargePaliersDEncombrement', group: 'tables', sourceRef: 'LDB 61, CRB 085',
     build: (_bibliotheque, cat) => collectionDuCatalogue('encumbranceTiers', cat).map((t) => depuisEnveloppe(t, {
       meta: facts(
-        fact(tr('codex.fiche.penaliteDeMouvement'), t.immobile ? tr('codex.fiche.immobilise') : (t.movePenalty ? tr('codex.fiche.plancher2', { malus: t.movePenalty, plancher: t.moveFloor }) : tr('codex.fiche.aucune'))),
-        fact(tr('codex.fiche.penaliteDAgilite'), !t.agilityPenalty ? null
+        fact('codex.fiche.penaliteDeMouvement', t.immobile ? tr('codex.fiche.immobilise') : (t.movePenalty ? tr('codex.fiche.plancher2', { malus: t.movePenalty, plancher: t.moveFloor }) : tr('codex.fiche.aucune'))),
+        fact('codex.fiche.penaliteDAgilite', !t.agilityPenalty ? null
           : t.agilityFloor == null ? String(t.agilityPenalty) : tr('codex.fiche.plancher2', { malus: -t.agilityPenalty, plancher: t.agilityFloor })),
-        fact(tr('codex.fiche.fatigueDeVoyageEtatsExtenue'), t.travelFatigue || null),
+        fact('codex.fiche.fatigueDeVoyageEtatsExtenue', t.travelFatigue || null),
       ),
     }, cat)),
   },
@@ -449,7 +451,7 @@ export const CATEGORIES_TABLES = {
     ordre: 'livre', label: 'codex.fiche.temperatures', genre: 'codex.genre.temperatures', group: 'tables',
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherTemperatures', cat).map((t) => ({
       id: t.id, label: t.label, source: src(t.source, cat),
-      meta: facts(fact(tr('codex.fiche.temperature'), testDeTemperature(t, cat)), fact(tr('codex.fiche.equipementQuiProtege'), equipementDeTemperature(t))),
+      meta: facts(fact('codex.fiche.temperature', testDeTemperature(t, cat)), fact('codex.fiche.equipementQuiProtege', equipementDeTemperature(t))),
       sections: () => sections(spellFlowSection(t.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
     })),
   },
@@ -463,7 +465,7 @@ export const CATEGORIES_TABLES = {
       const actuelle = garanti(carriereActuelle({ carrieres: p.carrieres }), p.id, 'carrière actuelle du pré-tiré');
       return depuisEnveloppe(p, {
         sub: join(libelleDe('species', p.species.id, cat), careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
-        meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', p.motivation, undefined, cat))),
+        meta: facts(fact('codex.fiche.motivation', refLabelAuCatalogue('motivations', p.motivation, undefined, cat))),
         sections: () => sections(
           p.secrets?.grand ? sectionDuSecret(tr('codex.fiche.grandSecret', { secret: p.secrets.grand.label }), p.secrets.grand, cat) : null,
           ...(p.secrets?.auChoix ?? []).map((x) => sectionDuSecret(tr('codex.fiche.secretAuChoix', { secret: x.label }), x, cat)),
@@ -479,7 +481,7 @@ export const CATEGORIES_TABLES = {
       const incidentTire = tableDIncidentDeTir(cat);
       return collectionDuCatalogue('oups', cat).filter((o) => !incidentTire || o.kind !== 'misfire').map((o) => depuisEnveloppe(o, {
         sub: o.kind !== 'misfire' ? bandeAuDe(de, o.min, o.max) : tr('codex.fiche.horsTableArmeAPoudreNoire'),
-        meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', o.kind))),
+        meta: facts(fact('codex.fiche.type', valeurFR(fichierOups, 'kind', o.kind))),
       }, cat));
     },
   },
@@ -495,16 +497,16 @@ export const CATEGORIES_TABLES = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => [a, testCombine(a)] as const).map(([a, combine]) => depuisEnveloppe(a, {
       sub: a.contexts.map((c) => valeurFR(fichierActivites, 'contexts', c)).join(', '),
       meta: facts(
-        fact(tr('codex.fiche.testsAuChoix'), voiesDeclarees(a).map((v) => epreuveDite(v.test, v.difficulty, cat)).join(' / ') || null),
-        fact(tr('codex.fiche.testCombine'), combine ? epreuveDite(combine.test, combine.difficulty, cat) : null),
-        fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
-        fact(tr('codex.fiche.activitesRequises'), typeof a.temps?.activites === 'number' && a.temps.activites > 1 ? String(a.temps.activites) : null),
-        fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
-        fact(tr('codex.fiche.testSiEtat'), a.testSiEtat ? refLabelAuCatalogue('etats', a.testSiEtat, undefined, cat) : null),
-        fact(tr('codex.fiche.recuperationAuCamp'), a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),
+        fact('codex.fiche.testsAuChoix', voiesDeclarees(a).map((v) => epreuveDite(v.test, v.difficulty, cat)).join(' / ') || null),
+        fact('codex.fiche.testCombine', combine ? epreuveDite(combine.test, combine.difficulty, cat) : null),
+        fact('codex.fiche.difficulte', a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
+        fact('codex.fiche.activitesRequises', typeof a.temps?.activites === 'number' && a.temps.activites > 1 ? String(a.temps.activites) : null),
+        fact('codex.fiche.testEtendu', valeurDuTestEtendu(a, cat)),
+        fact('codex.fiche.testSiEtat', a.testSiEtat ? refLabelAuCatalogue('etats', a.testSiEtat, undefined, cat) : null),
+        fact('codex.fiche.recuperationAuCamp', a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),
         ...[ouvrageFixeDe(a) ?? []].flat().flatMap((o) => [
-          fact(tr('codex.fiche.rendement'), o.rendement ? tr('codex.fiche.rendementParDR', { parDR: o.rendement.parDR, max: o.rendement.max }) : null),
-          ...(o.options ?? []).map((g) => fact(g.label, valeurDuGroupeDOptions(o, g, cat))),
+          fact('codex.fiche.rendement', o.rendement ? tr('codex.fiche.rendementParDR', { parDR: o.rendement.parDR, max: o.rendement.max }) : null),
+          ...(o.options ?? []).map((g) => factNomme(g.label, valeurDuGroupeDOptions(o, g, cat))),
         ]),
       ),
       sections: () => sections(
@@ -549,13 +551,13 @@ export const CATEGORIES_TABLES = {
         sections: () => sections({
           title: tr('codex.fiche.ceQuUneSceneNeuveRecoit'), layout: 'list',
           rows: [
-            { t: 'kv', k: tr('codex.fiche.ambiance'), v: semencesDeScene.ambiance },
-            { t: 'kv', k: tr('codex.fiche.metresParCase'), v: `${semencesDeScene.metresPerTile} m` },
+            { t: 'kv', ...intitule('codex.fiche.ambiance'), v: semencesDeScene.ambiance },
+            { t: 'kv', ...intitule('codex.fiche.metresParCase'), v: `${semencesDeScene.metresPerTile} m` },
             // Absent = `auto` : l’éclairage suit l’horloge (même convention que `Scene.ambientLight`).
-            { t: 'kv', k: tr('codex.fiche.eclairage'), v: semencesDeScene.ambientLight ?? tr('codex.fiche.automatiqueSuitLHorloge') },
-            { t: 'kv', k: tr('codex.fiche.solDeDepart'), v: refLabelAuCatalogue('terrains', semencesDeScene.terrain, undefined, cat) },
-            { t: 'kv', k: tr('codex.fiche.matieresDeRelief'), v: Object.entries(semencesDeScene.reliefDefaults).map(([part, mat]) => `${libelleDuChamp(part, { noeud: reliefDefaultsSchema, niveau: 'profondeur' }, cat)} : ${matiereLabel(mat.id, cat)}`).join(' · ') },
-            { t: 'kv', k: tr('codex.fiche.toiture'), v: tr('codex.fiche.combleEtageS', { material: matiereLabel(semencesDeScene.roofDefaults.material.id, cat), pitchDeg: semencesDeScene.roofDefaults.pitchDeg, riseMaxStoreys: semencesDeScene.roofDefaults.riseMaxStoreys }) },
+            { t: 'kv', ...intitule('codex.fiche.eclairage'), v: semencesDeScene.ambientLight ?? tr('codex.fiche.automatiqueSuitLHorloge') },
+            { t: 'kv', ...intitule('codex.fiche.solDeDepart'), v: refLabelAuCatalogue('terrains', semencesDeScene.terrain, undefined, cat) },
+            { t: 'kv', ...intitule('codex.fiche.matieresDeRelief'), v: Object.entries(semencesDeScene.reliefDefaults).map(([part, mat]) => `${libelleDuChamp(part, { noeud: reliefDefaultsSchema, niveau: 'profondeur' }, cat)} : ${matiereLabel(mat.id, cat)}`).join(' · ') },
+            { t: 'kv', ...intitule('codex.fiche.toiture'), v: tr('codex.fiche.combleEtageS', { material: matiereLabel(semencesDeScene.roofDefaults.material.id, cat), pitchDeg: semencesDeScene.roofDefaults.pitchDeg, riseMaxStoreys: semencesDeScene.roofDefaults.riseMaxStoreys }) },
           ],
         }),
       }];
@@ -573,12 +575,12 @@ export const CATEGORIES_TABLES = {
         sections: () => sections({
           title: tr('codex.fiche.ceQueLeCompilateurPoseA'), layout: 'list',
           rows: [
-            { t: 'kv', k: tr('codex.fiche.cheminDeRonde'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.cheminDeRonde, undefined, cat) },
-            { t: 'kv', k: tr('codex.fiche.masseDUnMurPlein'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.masse, undefined, cat) },
-            { t: 'kv', k: tr('codex.fiche.pontDeNavire'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.pont, undefined, cat) },
-            { t: 'kv', k: tr('codex.fiche.large'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.large, undefined, cat) },
-            { t: 'kv', k: tr('codex.fiche.plancherDEmprise'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.plancherDEmprise, undefined, cat) },
-            { t: 'kv', k: tr('codex.fiche.enversDEmprise'), v: refLabelAuCatalogue('materials', defautsDeCompilation.enversDEmprise, undefined, cat) },
+            { t: 'kv', ...intitule('codex.fiche.cheminDeRonde'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.cheminDeRonde, undefined, cat) },
+            { t: 'kv', ...intitule('codex.fiche.masseDUnMurPlein'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.masse, undefined, cat) },
+            { t: 'kv', ...intitule('codex.fiche.pontDeNavire'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.pont, undefined, cat) },
+            { t: 'kv', ...intitule('codex.fiche.large'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.large, undefined, cat) },
+            { t: 'kv', ...intitule('codex.fiche.plancherDEmprise'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.plancherDEmprise, undefined, cat) },
+            { t: 'kv', ...intitule('codex.fiche.enversDEmprise'), v: refLabelAuCatalogue('materials', defautsDeCompilation.enversDEmprise, undefined, cat) },
           ],
         }),
       }];
@@ -639,12 +641,12 @@ export const CATEGORIES_TABLES = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('reglesOptionnelles', cat).map((r) => depuisEnveloppe(r, {
       sub: r.group, desc: r.hint,
       meta: facts(
-        fact(tr('codex.fiche.ref'), r.citation),
-        fact(tr('codex.fiche.controle'), valeurFR(fichierReglesOptionnelles, 'kind', r.kind)),
-        fact(tr('codex.fiche.defaut'), ruleValueLabel(r.default)),
-        fact(tr('codex.fiche.valeurs'), r.kind === 'mode' ? r.options.join(' · ') : null),
-        fact(tr('codex.fiche.bornes'), r.kind === 'param' ? tr('codex.fiche.deA', { min: r.min, max: r.max, v: r.step ? tr('codex.fiche.pasDe', { step: r.step }) : '' }) : null),
-        fact(tr('codex.fiche.actionAttachee'), r.action ? tr('codex.fiche.si', { label: r.action.label, v: ruleValueLabel(r.action.when) }) : null),
+        fact('codex.fiche.ref', r.citation),
+        fact('codex.fiche.controle', valeurFR(fichierReglesOptionnelles, 'kind', r.kind)),
+        fact('codex.fiche.defaut', ruleValueLabel(r.default)),
+        fact('codex.fiche.valeurs', r.kind === 'mode' ? r.options.join(' · ') : null),
+        fact('codex.fiche.bornes', r.kind === 'param' ? tr('codex.fiche.deA', { min: r.min, max: r.max, v: r.step ? tr('codex.fiche.pasDe', { step: r.step }) : '' }) : null),
+        fact('codex.fiche.actionAttachee', r.action ? tr('codex.fiche.si', { label: r.action.label, v: ruleValueLabel(r.action.when) }) : null),
       ),
       sections: () => sections(effectsSection(r.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat)),
     }, cat)),

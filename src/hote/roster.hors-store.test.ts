@@ -160,7 +160,7 @@ describe('importer un fichier malformé (#7426)', () => {
   it.each<[string, object, string]>([
     ['un brouillon sans ses champs', { draft: { procedure: '4e' } }, invalide],
     ['un brouillon en tableau', { draft: [] }, invalide],
-    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }, 'Choisissez 3 Compétences d’espèce à +5 et 3 à +3.'],
+    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }, 'Choisissez 3 Compétences de race à +5 et 3 à +3.'],
     ['un Talent disparu', { draft: { ...brouillonComplet(), careerTalent: { id: 'inconnu' } } }, 'Un Talent de ce personnage n’existe plus : choisissez-en un autre.'],
     ['une réassignation à trou', { draft: { ...brouillonComplet(), assignment: {} } }, invalide],
     ['un ascendant inconnu', { draft: { ...brouillonComplet(), ascendant: 'inconnu' } }, invalide],

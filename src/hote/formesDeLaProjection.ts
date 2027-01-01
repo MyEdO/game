@@ -47,6 +47,7 @@ import {
   estATousLesSieges,
   type FormeInapercue,
 } from '../noyau/index';
+import type { IconId } from '../data/schemas/icons/types';
 
 /** Un combattant projeté ; `camp` se lit du camp du groupe (`campEnVue`). */
 export interface CombattantProjete {
@@ -305,9 +306,10 @@ export interface OffreEnVue {
 }
 
 /** Un candidat d'une offre : son nom (`Offre.candidat`, sinon l'entité du champ qui le porte), l'entité qui le porte
- *  (`Offre.porteurId`), son contexte, le geste qui le joue (`Offre.geste`), son refus, et s'il est armé (`offreArmee`). */
+ *  (`Offre.porteurId`), son dessin (`Offre.icon`), son contexte, le geste qui le joue (`Offre.geste`), son refus, et s'il est armé (`offreArmee`). */
 export interface CandidatEnVue {
   nom: string;
+  icone: IconId;
   porteur?: string;
   ctx: Offre['args'];
   geste: GesteDuNoyau | null;

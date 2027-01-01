@@ -553,7 +553,7 @@
     "id": "arme",
     "type": "traits",
     "label": "Arme",
-    "icon": "creature/morsure",
+    "icon": "creature/griffes",
     "indice": {
       "label": "Indice"
     },
@@ -748,7 +748,8 @@
           "note": "CRB 115 l.312"
         }
       }
-    ]
+    ],
+    "icon": "creature/caudale"
   },
   {
     "id": "belliqueux",
@@ -1546,7 +1547,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "creature/cornes"
   },
   {
     "id": "pointes",
@@ -2654,7 +2656,8 @@
           "note": "CRB 115 l.58"
         }
       }
-    ]
+    ],
+    "icon": "creature/etreinte"
   },
   {
     "id": "fabrique",
@@ -3214,7 +3217,8 @@
           "note": "CRB 115 l.118"
         }
       }
-    ]
+    ],
+    "icon": "creature/hurlement"
   },
   {
     "id": "immunite",
@@ -3967,7 +3971,8 @@
           "note": "CRB 115 l.328"
         }
       }
-    ]
+    ],
+    "icon": "creature/langue"
   },
   {
     "id": "limicole",
@@ -4372,7 +4377,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "creature/morsure"
   },
   {
     "id": "mort-vivant",
@@ -5289,7 +5295,8 @@
           "note": "CRB 115 l.198"
         }
       }
-    ]
+    ],
+    "icon": "creature/regard"
   },
   {
     "id": "regeneration",
@@ -5834,7 +5841,8 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "icon": "creature/souffle"
   },
   {
     "id": "stupide",
@@ -6112,7 +6120,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "creature/tentacules"
   },
   {
     "id": "terreur",
@@ -6880,7 +6889,8 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "icon": "creature/vomi"
   },
   {
     "id": "vomi-de-saumure",

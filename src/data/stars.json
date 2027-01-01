@@ -63,6 +63,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 40
+      },
+      "presentation": {
+        "rang": 1,
+        "nomCourt": "Wymund",
+        "gravure": "signe-anachorete",
+        "propos": "Un visage sévère veille au plus haut du ciel. Ceux qu’il a vus naître endurent ce qui brise les autres."
       }
     },
     {
@@ -110,6 +116,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 40
+      },
+      "presentation": {
+        "rang": 2,
+        "nomCourt": "Grande Croix",
+        "gravure": "signe-croix",
+        "propos": "Deux routes d’étoiles se croisent. On naît sous elles avec le regard clair, et l’on voit venir ce que les autres subissent."
       }
     },
     {
@@ -157,6 +169,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 41
+      },
+      "presentation": {
+        "rang": 3,
+        "nomCourt": "Trait du Peintre",
+        "gravure": "signe-archer",
+        "propos": "L’archer tend son arc depuis toujours et ne lâche jamais sa flèche. Ses enfants ont l’œil sûr et la main qui ne tremble pas."
       }
     },
     {
@@ -204,6 +222,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 41
+      },
+      "presentation": {
+        "rang": 4,
+        "nomCourt": "Gnuthus",
+        "gravure": "signe-buffle",
+        "propos": "Il tire sa charge sans se plaindre, d’un bout du ciel à l’autre. Qui naît sous lui tient parole, même quand elle coûte."
       }
     },
     {
@@ -251,6 +275,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 41
+      },
+      "presentation": {
+        "rang": 5,
+        "nomCourt": "Dragomas",
+        "gravure": "signe-dragon",
+        "propos": "Le dragon se cabre et défie la nuit. Ses enfants avancent quand les autres reculent, parfois un peu trop vite."
       }
     },
     {
@@ -298,6 +328,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 42
+      },
+      "presentation": {
+        "rang": 6,
+        "nomCourt": "Crépuscule",
+        "gravure": "signe-crepuscule",
+        "propos": "Des étoiles rouges et bleues, qu’on ne voit qu’entre chien et loup. Ceux qui naissent alors aiment les secrets, et en gardent."
       }
     },
     {
@@ -345,6 +381,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 42
+      },
+      "presentation": {
+        "rang": 7,
+        "nomCourt": "Grungni",
+        "gravure": "signe-fourreau",
+        "propos": "Un Nain porte à la hanche un fourreau sans arme. Ses enfants passent leur vie à chercher la lame qui lui manque."
       }
     },
     {
@@ -392,6 +434,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 42
+      },
+      "presentation": {
+        "rang": 8,
+        "nomCourt": "Mammit",
+        "gravure": "signe-chouette",
+        "propos": "La chouette ne dort pas : elle écoute. Ses enfants réfléchissent avant de parler, et n’aiment pas être pressés."
       }
     },
     {
@@ -423,6 +471,12 @@
         "book": "archives-de-l-empire-2",
         "page": 43,
         "note": "ADE II 19 l.138"
+      },
+      "presentation": {
+        "rang": 9,
+        "nomCourt": "Mummit",
+        "gravure": "signe-fou",
+        "propos": "Il rit au milieu des étoiles, et nul ne sait de quoi. La chance lui ressemble, et elle suit ses enfants."
       }
     },
     {
@@ -467,6 +521,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 43
+      },
+      "presentation": {
+        "rang": 10,
+        "nomCourt": "Deux Bœufs",
+        "gravure": "signe-boeufs",
+        "propos": "Deux bêtes, un seul joug, un champ sans fin. Ceux qui naissent sous elles font bien ce qu’ils font, et le font pousser."
       }
     },
     {
@@ -510,6 +570,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 43
+      },
+      "presentation": {
+        "rang": 11,
+        "nomCourt": "Danseur",
+        "gravure": "signe-danseur",
+        "propos": "Il tourne, et le ciel tourne avec lui. On naît sous ses pas pour plaire, pour aimer, et pour brûler vite."
       }
     },
     {
@@ -553,6 +619,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 44
+      },
+      "presentation": {
+        "rang": 12,
+        "nomCourt": "Tambour",
+        "gravure": "signe-tambour",
+        "propos": "On dit qu’il bat les nuits de fête. Ses enfants l’entendent toute leur vie, et ne savent pas rentrer tôt."
       }
     },
     {
@@ -600,6 +672,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 44
+      },
+      "presentation": {
+        "rang": 13,
+        "nomCourt": "Flûtiste",
+        "gravure": "signe-flutiste",
+        "propos": "Il joue, on le suit, et la bourse n’est plus là. Ses enfants ont les doigts légers et le sourire facile."
       }
     },
     {
@@ -643,6 +721,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 44
+      },
+      "presentation": {
+        "rang": 14,
+        "nomCourt": "Vobist",
+        "gravure": "signe-vide",
+        "propos": "Là où il se tient, il n’y a pas d’étoile. On naît sous lui sans savoir pourquoi les chiens grognent."
       }
     },
     {
@@ -687,6 +771,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 45
+      },
+      "presentation": {
+        "rang": 15,
+        "nomCourt": "Charrette",
+        "gravure": "signe-charrette",
+        "propos": "Elle a perdu une roue et roule pourtant. Ses enfants ne demandent jamais d’aide, et c’est souvent là leur faute."
       }
     },
     {
@@ -730,6 +820,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 45
+      },
+      "presentation": {
+        "rang": 16,
+        "nomCourt": "Chèvre",
+        "gravure": "signe-chevre",
+        "propos": "Elle bondit où nul ne la suit. Ses enfants cachent un feu sous la cendre, et gare à qui souffle dessus."
       }
     },
     {
@@ -773,6 +869,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 46
+      },
+      "presentation": {
+        "rang": 17,
+        "nomCourt": "Chaudron",
+        "gravure": "signe-chaudron",
+        "propos": "Tout en sort, tout y retourne. On naît près de lui avec des mains qui soignent, et qui savent fermer les yeux des morts."
       }
     },
     {
@@ -816,6 +918,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 46
+      },
+      "presentation": {
+        "rang": 18,
+        "nomCourt": "Cackelfax",
+        "gravure": "signe-coq",
+        "propos": "Deux pièces d’or brillent là où les autres voient un coq. Ses enfants voient les pièces."
       }
     },
     {
@@ -863,6 +971,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 46
+      },
+      "presentation": {
+        "rang": 19,
+        "nomCourt": "Scie à Os",
+        "gravure": "signe-scie",
+        "propos": "La lame froide du ciel d’hiver. Ceux qu’elle a vus naître apprennent vite, et ne détournent pas les yeux."
       }
     },
     {
@@ -893,6 +1007,12 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 47
+      },
+      "presentation": {
+        "rang": 20,
+        "nomCourt": "Étoile du Sorcier",
+        "gravure": "signe-sorcier",
+        "propos": "Une seule étoile, plus claire que la lune. Quand un enfant naît sous elle, le village se tait, et l’on envoie chercher quelqu’un."
       }
     },
     {
@@ -916,6 +1036,12 @@
         "book": "archives-de-l-empire-2",
         "page": 47,
         "note": "ADE II 19 l.330"
+      },
+      "presentation": {
+        "rang": 20,
+        "nomCourt": "Sixième sens",
+        "gravure": "signe-sorcier",
+        "propos": "Une étoile plus claire que la lune. Petit, vous saviez déjà qui allait frapper à la porte, et quelle porte il ne fallait pas ouvrir."
       }
     },
     {
@@ -944,6 +1070,12 @@
         "book": "archives-de-l-empire-2",
         "page": 47,
         "note": "ADE II 19 l.330"
+      },
+      "presentation": {
+        "rang": 20,
+        "nomCourt": "Seconde vue",
+        "gravure": "signe-sorcier",
+        "propos": "Une étoile plus claire que la lune. Là où les autres voient l’air vide, vous voyez passer des couleurs qui n’ont pas de nom."
       }
     },
     {
@@ -972,6 +1104,12 @@
         "book": "archives-de-l-empire-2",
         "page": 47,
         "note": "ADE II 19 l.330"
+      },
+      "presentation": {
+        "rang": 20,
+        "nomCourt": "Magie mineure",
+        "gravure": "signe-sorcier",
+        "propos": "Une étoile plus claire que la lune. Une bougie s’est allumée un soir sans que personne ne la touche, et votre mère vous a fait promettre de vous taire."
       }
     },
     {
@@ -1000,6 +1138,12 @@
         "book": "archives-de-l-empire-2",
         "page": 47,
         "note": "ADE II 19 l.330"
+      },
+      "presentation": {
+        "rang": 20,
+        "nomCourt": "Sorcier né",
+        "gravure": "signe-sorcier",
+        "propos": "Une étoile plus claire que la lune. Ce qui dort en vous n’attend pas qu’on le nomme, et il est des gens qui brûlent pour moins que cela."
       }
     }
   ]

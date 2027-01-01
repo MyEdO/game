@@ -950,6 +950,26 @@ Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 - **Elfes :** un clergé, mais ni Bénédictions ni Miracles. Un prêtre elfe prend la Carrière de Sorcier et un Domaine à l'image de son dieu : les Bêtes pour Kurnous, la Vie pour Isha, la Lumière ou le Feu pour Asuryan. (LDB 37 l.17)
 - **Halflings :** pas de clergé ni de temples. Un ancien du village apaise le dieu au nom de tous. (LDB 38 l.9)
 
+**Qui sert quel dieu.** Chaque peuple choisit, par Béni ou Invocation, parmi les dieux qu'il peut servir. (LDB 37 l.17, LDB 38 l.5)
+
+| Peuple | Dieux qu'il peut servir |
+|---|---|
+| Humains | les cultes de l'Empire |
+| Halflings | Sigmar, Taal et Rhya, les dieux humains qu'ils respectent |
+| Nains | aucun |
+
+(LDB 25 l.3, LDB 36 l.9, LDB 38 l.5)
+
+Les humains servent aussi Solkan et la Vieille Foi. (ADE3 43 l.3, ADE3 53 l.5)
+
+Sur la mer des Griffes, ils servent aussi Stromfels. (MDG 51 l.59)
+
+En Sylvanie, ils servent aussi Bylorak. (SYL 11 l.13)
+
+Les gnomes servent Evawn, Mabyn et Ringil. (NADJ 52 l.11-19)
+
+Les gobelins servent la déesse-araignée. (ZI 07 l.51)
+
 **Les prêtres elfes de Mathlann**, dieu de la mer, ont deux Miracles : *Manteau de Mathlann*, *Poumons d’eau*. (Lustria 35 l.103)
 
 ### Preuves

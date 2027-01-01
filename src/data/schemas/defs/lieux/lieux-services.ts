@@ -11,7 +11,15 @@ import { document } from '../../grammaire/document';
 import { ref, refs } from '../../grammaire/ref';
 import { couchagesDAubergeSchema } from '../../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../../grammaire/offre';
-import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, refuserLesMarquesEtrangeres, siegeSchema } from '../../grammaire/etablissement';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
+import {
+  creancierSchema,
+  evenementDInterludeSchema,
+  marquesSchema,
+  niveauxDEtablissementSchema,
+  refuserLesMarquesEtrangeres,
+  siegeSchema,
+} from '../../grammaire/etablissement';
 import { geoleSchema } from '../../grammaire/justice';
 import { constructionSchema } from '../../grammaire/construction';
 import { conditionCondCtxSchema } from '../../grammaire/campagne';
@@ -48,6 +56,8 @@ const doc = document(
     couchages: couchagesDAubergeSchema.optional(),
     /** Ce que tout établissement de ce type offre au groupe (`placeServices`). */
     offres: offresDEtablissementSchema.optional(),
+    /** Ce que montre l'écran où un joueur le choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+    presentation: presentationDuChoixSchema.optional(),
     /** Les ateliers (`trappings.json`, `outillage`) où travaille un artisan dans la ville d'un établissement de cette sorte
      *  en fonction (`metierDeLOuvrage`). LDB 23 l.74 */
     ateliers: refs('trapping', { min: 1 }).optional(),
@@ -77,9 +87,9 @@ const doc = document(
     /** Le siège du lieu : qui tient un établissement de cette sorte en fonction le dirige, sous `tenueSi` (Condition
      *  `dirigeant`). Lustria 86 l.98, l.100 ; Lustria 87 l.139 */
     siege: siegeSchema.optional(),
-    /** Les créanciers que suggère la sorte, au choix des héros qui empruntent sur le crédit d'un de ses niveaux, chacun un
-     *  nom verbatim de son livre. ADE3 07 l.7 */
-    creanciers: z.array(z.string().min(1)).min(1).optional(),
+    /** Les créanciers que suggère la sorte, au choix des héros qui empruntent sur le crédit d'un de ses niveaux : le nom sous lequel
+     *  la dette le retient, ce qu'il est, et la créature dont il a la figure. ADE3 07 l.7 */
+    creanciers: z.array(creancierSchema).min(1).optional(),
     /** Les Événements de la sorte qui se substituent aux rangées 55-57 et 58-60 des Événements d'Entreprise, au rang de
      *  l'op `evenementDeLaSorte`. ADE3 06 l.48 ; ADE3 09 l.83, l.87 */
     evenements: z.array(rangeeDuMonde).min(1).max(2).optional(),
@@ -107,6 +117,7 @@ const doc = document(
     merchantArchetype: { label: 'Archétype marchand ouvert', hint: 'Marchand ouvert par ce service (catalogue des marchands)' },
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur le choisit : sa gravure, son propos, ses figures' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
     ateliers: { label: 'Ateliers', hint: 'Les ateliers qu’un artisan trouve dans la ville d’un établissement de ce type' },
     rafistoleur: { label: 'Rafistoleur', hint: 'L’artisan qui y rafistole un véhicule, jusqu’à la fin de l’aventure' },
@@ -118,7 +129,7 @@ const doc = document(
     quotaParNiveau: { label: 'Quota par niveau', hint: 'Ce que son membre lui doit chaque mois, en pièces de son Échelon, par niveau de l’établissement' },
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
-    creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
+    creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau' },
     nourritLesSiens: { label: 'Nourrit les siens', hint: 'Les compagnies de qui le tient y ont le gîte et le couvert sans payer' },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
     affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },

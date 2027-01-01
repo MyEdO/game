@@ -2,6 +2,8 @@
  * LA FICHE EN SCÈNE (MyEdO/game#7875, `src/hote/ficheEnScene.ts`) : la bande rangée autour de son chef, et l'arme ouverte par ce
  * qu'en dit le livre et le calcul de son Test.
  */
+import { dataLabel } from '../data/schemas/dataLabel';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
@@ -124,10 +126,11 @@ describe('ce qu’une troupe a en commun', () => {
   it('à un seul, tout ce qu’il montre ; à plusieurs, ce qu’ils ont tous, à la même valeur', () => {
     const banc = groupe(RANGS);
     const [un, autre] = ['e', 'f'].map((id) => enCommun(banc.getState(), [id]));
-    expect([un, un.scores.some((x) => x.nom === t('ecran.jauge.blessures'))]).toEqual([autre, true]);
-    banc.setState((s) => ecrireActeur(s, ['f'], (h) => ({ ...h, wounds: { ...h.wounds, current: h.wounds.current - 1 } })));
+    const calme = dataLabel(entreeDe('skills', 'calme', catalogueDuProcessus())!.label);
+    expect([un, un.scores.some((x) => x.nom === calme)]).toEqual([autre, true]);
+    banc.setState((s) => ecrireActeur(s, ['f'], (h) => ({ ...h, characteristics: { ...h.characteristics, 'force-mentale': h.characteristics['force-mentale'] + 1 } })));
     const deux = enCommun(banc.getState(), ['e', 'f']);
-    expect(deux).toEqual({ ...un, scores: un.scores.filter((x) => x.nom !== t('ecran.jauge.blessures')) });
+    expect(deux).toEqual({ ...un, scores: un.scores.filter((x) => x.nom !== calme) });
   });
 
   it('le groupe compte ceux qui peuvent se battre, et chacun dit le geste qui le renvoie', () => {

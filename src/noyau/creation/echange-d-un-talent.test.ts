@@ -64,10 +64,10 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('la Psychométrie contr
     const tires = speciesTalentRandomDrawn(d, cat).map((x) => x.ref.id);
     expect(tires.length).toBeGreaterThan(1);
     expect(echanges(d, cat).map((r) => r.id)).toEqual(speciesTalentRandomDrawn(d, cat).map((x) => `echange/${x.adresse}`));
-    for (const { sujet, options } of echanges(d, cat)) {
+    for (const [k, { sujet, options }] of echanges(d, cat).entries()) {
       expect(sujet).toEqual({ genre: 'echange' });
       expect(options.map((o) => o.genre === 'nom' && [o.nom, o.choisie, o.refus, o.renvoi?.id])).toEqual([
-        [t('crea.vue.garderLeTalent'), true, null, undefined],
+        [refLabel('talents', speciesTalentRandomDrawn(d, cat)[k].ref, undefined, cat), true, null, tires[k]],
         [t('crea.vue.echangeContre', { nom: refLabel('skills', { id: DON }, undefined, cat), n: 5 }), false, null, DON],
       ]);
     }

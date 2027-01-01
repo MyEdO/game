@@ -2171,6 +2171,15 @@
     "id": "entreprise-coursiers",
     "type": "lieux-services",
     "label": "Service de coursiers",
+    "presentation": {
+      "rang": 7,
+      "nomCourt": "Coursiers",
+      "gravure": "metier-coursiers",
+      "propos": "Une lettre, un sceau, une route. À pied, à cheval ou au fil du Reik, vous portez ce qui ne doit ni se perdre ni se lire.",
+      "figures": [
+        "cheval-de-monte"
+      ]
+    },
     "icon": "fichier/lettre",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -2503,11 +2512,41 @@
       }
     ],
     "creanciers": [
-      "Heilwig Foxe, postmaster general and Imperial spy",
-      "Odina Faerberg, toll collector and traffic regulator for the River Reik",
-      "Lady Griselda, society gossip addict",
-      "Aldwin the Spider, criminal mastermind",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Heilwig Foxe",
+        "qualite": "maître général des postes et espionne de l’Empereur",
+        "figure": {
+          "id": "agent-du-spionwerber"
+        }
+      },
+      {
+        "nom": "Odina Faerberg",
+        "qualite": "péagère qui règle le trafic du Reik",
+        "figure": {
+          "id": "nautonier"
+        }
+      },
+      {
+        "nom": "Dame Griselda",
+        "qualite": "friande des potins de la haute société",
+        "figure": {
+          "id": "notable"
+        }
+      },
+      {
+        "nom": "Aldwin l’Araignée",
+        "qualite": "cerveau du crime",
+        "figure": {
+          "id": "receleur"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -2941,6 +2980,16 @@
     "id": "entreprise-atelier",
     "type": "lieux-services",
     "label": "Atelier d’artisan",
+    "presentation": {
+      "rang": 2,
+      "nomCourt": "Atelier",
+      "gravure": "metier-atelier",
+      "propos": "Un établi, des outils à vous, et votre marque sur chaque pièce. Aujourd’hui des clous pour le quartier, demain la guilde à votre table.",
+      "figures": [
+        "maistre-artisan",
+        "artisan"
+      ]
+    },
     "icon": "objet/marteau",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -3167,11 +3216,41 @@
       }
     ],
     "creanciers": [
-      "Dunstan Färberg, 'generous' patron of the arts",
-      "Guildmaster de Groot, trade matriarch of Ubersreik",
-      "Grimneth the Maverick, outcast of the Karak Kadrin Engineering Guild",
-      "Eike Glitterstep, Wizard of the Gold College",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Dunstan Färberg",
+        "qualite": "mécène des arts, « généreux »",
+        "figure": {
+          "id": "bourgmestre"
+        }
+      },
+      {
+        "nom": "Maîtresse de guilde de Groot",
+        "qualite": "matriarche des métiers d’Ubersreik",
+        "figure": {
+          "id": "maistre-artisan"
+        }
+      },
+      {
+        "nom": "Grimneth le Franc-tireur",
+        "qualite": "banni de la Guilde des Ingénieurs de Karak Kadrin",
+        "figure": {
+          "id": "nain"
+        }
+      },
+      {
+        "nom": "Eike Glitterstep",
+        "qualite": "sorcière du Collège Doré",
+        "figure": {
+          "id": "erudit-de-renom"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -3380,6 +3459,16 @@
     "id": "entreprise-bande",
     "type": "lieux-services",
     "label": "Bande criminelle",
+    "presentation": {
+      "rang": 5,
+      "nomCourt": "Bande",
+      "gravure": "metier-bande",
+      "propos": "Quelques rues, quelques amis, et des gens qui préfèrent payer. On vous avance tout, sans une pièce à verser : votre créancier, lui, n’oublie jamais.",
+      "figures": [
+        "voleur-aguerri",
+        "receleur"
+      ]
+    },
     "icon": "objet/dague",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -3665,11 +3754,41 @@
       }
     ],
     "creanciers": [
-      "Woder Intz, street-born thug turned city-wide kingpin",
-      "Matthias Reinhardt, corrupt magistrate",
-      "The Estalian, anonymous unseen mastermind of an Empire-spanning crime syndicate",
-      "Magister Xemo, cultist of Tzeentch, eroding the rule of law within the Empire",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Woder Intz",
+        "qualite": "voyou des rues devenu le caïd de toute la ville",
+        "figure": {
+          "id": "racketteur"
+        }
+      },
+      {
+        "nom": "Matthias Reinhardt",
+        "qualite": "magistrat corrompu",
+        "figure": {
+          "id": "haut-juge"
+        }
+      },
+      {
+        "nom": "L’Estalien",
+        "qualite": "tête invisible d’un syndicat du crime grand comme l’Empire",
+        "figure": {
+          "id": "maistre-faussaire"
+        }
+      },
+      {
+        "nom": "Magister Xemo",
+        "qualite": "cultiste de Tzeentch, qui ronge les lois de l’Empire",
+        "figure": {
+          "id": "sorcier-du-chaos"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -4086,6 +4205,15 @@
     "id": "entreprise-temple",
     "type": "lieux-services",
     "label": "Temple (Entreprise)",
+    "presentation": {
+      "rang": 6,
+      "nom": "Temple",
+      "gravure": "temple-sigmar",
+      "propos": "Quatre murs, un autel, et votre dieu chez lui. Les fidèles viennent, les dons suivent, et les prières portent plus loin dans l’enceinte.",
+      "figures": [
+        "pretre-de-sigmar"
+      ]
+    },
     "icon": "foi/chapelle",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -4523,11 +4651,41 @@
       }
     ],
     "creanciers": [
-      "Gerde Diefenbach, craftswoman charged with upkeep of religious buildings",
-      "Zachaeus Kantor, Imperial tithe collector",
-      "Rolanda Essen, lector of your cult",
-      "Sir Rufus Adhemar, warrior templar and determined crusader",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Gerde Diefenbach",
+        "qualite": "artisane chargée d’entretenir les édifices religieux",
+        "figure": {
+          "id": "artisan"
+        }
+      },
+      {
+        "nom": "Zachaeus Kantor",
+        "qualite": "percepteur des dîmes impériales",
+        "figure": {
+          "id": "marchand-habitants-des-villes"
+        }
+      },
+      {
+        "nom": "Rolanda Essen",
+        "qualite": "lectrice de votre culte",
+        "figure": {
+          "id": "pretresse-de-verena"
+        }
+      },
+      {
+        "nom": "Messire Rufus Adhemar",
+        "qualite": "templier et croisé résolu",
+        "figure": {
+          "id": "chevalier"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -4697,6 +4855,16 @@
     "id": "entreprise-ordre",
     "type": "lieux-services",
     "label": "Ordre de chevalerie",
+    "presentation": {
+      "rang": 10,
+      "nomCourt": "Chevalerie",
+      "gravure": "moment-prise",
+      "propos": "Un serment, un étendard, des lances au clair. La plus chère des entreprises, et la seule où des chevaliers se lèvent quand vous entrez.",
+      "figures": [
+        "chevalier-commandeur",
+        "chevalier"
+      ]
+    },
     "icon": "objet/bouclier",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -4973,11 +5141,41 @@
       }
     ],
     "creanciers": [
-      "Kirste, Custode del Portale, head of the cult of Morr",
-      "Jarl De Vend, disgraced knight of the Reiksguard",
-      "Baroness Ludgera, a distant cousin of the Emperor Karl-Franz",
-      "Francesco of Miragliano, heavy cavalry mercenary commander",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Kirste, Custode del Portale",
+        "qualite": "à la tête du culte de Morr",
+        "figure": {
+          "id": "garde-noir-de-morr"
+        }
+      },
+      {
+        "nom": "Jarl De Vend",
+        "qualite": "chevalier déchu de la Reiksguard",
+        "figure": {
+          "id": "chevalier-commandeur"
+        }
+      },
+      {
+        "nom": "Baronne Ludgera",
+        "qualite": "cousine éloignée de l’Empereur Karl-Franz",
+        "figure": {
+          "id": "notable"
+        }
+      },
+      {
+        "nom": "Francesco de Miragliano",
+        "qualite": "chef de mercenaires de cavalerie lourde",
+        "figure": {
+          "id": "officier"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -5275,6 +5473,16 @@
     "id": "entreprise-taverne",
     "type": "lieux-services",
     "label": "Taverne (Entreprise)",
+    "presentation": {
+      "rang": 1,
+      "nom": "Taverne",
+      "gravure": "metier-taverne",
+      "propos": "Votre nom sur l’enseigne, une cave, et toute la ville qui passe la porte. On y boit, on y dort, et l’on y entend ce que personne ne devrait savoir.",
+      "figures": [
+        "aubergiste",
+        "domestique-de-taverne"
+      ]
+    },
     "icon": "repos/chope",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -5514,11 +5722,41 @@
       }
     ],
     "creanciers": [
-      "Irmalinda Bek, stern village matriarch",
-      "Randall Wurterkunst, exploitative franchise landlord",
-      "Marcus Fairburne, route master for Castle Rock Coaches",
-      "Roving Hartung, free company captain",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Irmalinda Bek",
+        "qualite": "sévère matriarche de village",
+        "figure": {
+          "id": "ancien"
+        }
+      },
+      {
+        "nom": "Randall Wurterkunst",
+        "qualite": "propriétaire d’auberges, dur avec ses gérants",
+        "figure": {
+          "id": "aubergiste-excellent"
+        }
+      },
+      {
+        "nom": "Marcus Fairburne",
+        "qualite": "maître de route des diligences de Castle Rock",
+        "figure": {
+          "id": "marchand-habitants-des-villes"
+        }
+      },
+      {
+        "nom": "Roving Hartung",
+        "qualite": "capitaine d’une compagnie franche",
+        "figure": {
+          "id": "mercenaire-de-compagnie-franche"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -5799,6 +6037,16 @@
     "id": "entreprise-etal",
     "type": "lieux-services",
     "label": "Étal de marché",
+    "presentation": {
+      "rang": 3,
+      "nomCourt": "Étal",
+      "gravure": "metier-etal",
+      "propos": "Une bâche sur la place, et tout ce qui peut se vendre dessous. Vous marchandez mieux, vous trouvez ce qui est rare, et un jour la place du marché est à vous.",
+      "figures": [
+        "marchand-habitants-des-villes",
+        "maistre-marchand-habitants-des-villes"
+      ]
+    },
     "icon": "marchand/panier",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -6032,11 +6280,41 @@
       }
     ],
     "creanciers": [
-      "Johann Neuberg, exploitative franchise owner",
-      "Sinner Sigritte, crime boss desiring a legitimate front for illegitimate dealings",
-      "Burgomeister Raina Brandtdfurt, mistress of the marketplatz",
-      "Sassa Beutelg, desperate investor",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Johann Neuberg",
+        "qualite": "propriétaire d’étals, dur avec ses gérants",
+        "figure": {
+          "id": "maistre-marchand-habitants-des-villes"
+        }
+      },
+      {
+        "nom": "Sigritte la Pécheresse",
+        "qualite": "patronne du crime en quête d’une façade honnête",
+        "figure": {
+          "id": "chef-de-bande"
+        }
+      },
+      {
+        "nom": "Bourgmestre Raina Brandtdfurt",
+        "qualite": "maîtresse de la Marktplatz",
+        "figure": {
+          "id": "bourgmestre"
+        }
+      },
+      {
+        "nom": "Sassa Beutelg",
+        "qualite": "investisseuse aux abois",
+        "figure": {
+          "id": "citadin"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -6391,6 +6669,16 @@
     "id": "entreprise-domaine",
     "type": "lieux-services",
     "label": "Domaine noble",
+    "presentation": {
+      "rang": 9,
+      "nomCourt": "Domaine",
+      "gravure": "metier-domaine",
+      "propos": "Une ferme, un blason et beaucoup de boue. C’est peu, mais c’est une terre : on vous y donne du « Messire », et l’impôt viendra un jour à votre porte.",
+      "figures": [
+        "garde-de-manoir-noble",
+        "cheval-de-monte"
+      ]
+    },
     "icon": "objet/couronne",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -6667,11 +6955,41 @@
       }
     ],
     "creanciers": [
-      "Alastar the Younger, High Elf of Chrace",
-      "Baroness Amalia, mistress of the Reikland Botanical Gardens",
-      "Governor Kurtz, regent-lord of Penzkirchen",
-      "Duchess Salica, Tilean lady in exile",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Alastar le Jeune",
+        "qualite": "Haut Elfe de Chrace",
+        "figure": {
+          "id": "garde-maritime-de-lothern"
+        }
+      },
+      {
+        "nom": "Baronne Amalia",
+        "qualite": "maîtresse des Jardins botaniques du Reikland",
+        "figure": {
+          "id": "notable"
+        }
+      },
+      {
+        "nom": "Gouverneur Kurtz",
+        "qualite": "seigneur régent de Penzkirchen",
+        "figure": {
+          "id": "bourgmestre"
+        }
+      },
+      {
+        "nom": "Duchesse Salica",
+        "qualite": "dame de Tilée en exil",
+        "figure": {
+          "id": "protagoniste"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -6980,6 +7298,12 @@
     "id": "entreprise-troupe",
     "type": "lieux-services",
     "label": "Troupe de spectacle",
+    "presentation": {
+      "rang": 4,
+      "nomCourt": "Troupe",
+      "gravure": "metier-troupe",
+      "propos": "Une roulotte, un costume, une foule qui fait silence. Vous jouerez sur les places avant d’avoir votre théâtre et votre nom en lettres hautes."
+    },
     "icon": "scenario/opera",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -7245,11 +7569,41 @@
       }
     ],
     "creanciers": [
-      "Dunstan Färberg, 'generous' patron of the arts",
-      "Grulessa, Asrai, wardancer of Loec",
-      "Asphodel Bridgefoot, retired Halfling ringmaster",
-      "Wolfgang Berger, wealthy writer and propagandist",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Dunstan Färberg",
+        "qualite": "mécène des arts, « généreux »",
+        "figure": {
+          "id": "bourgmestre"
+        }
+      },
+      {
+        "nom": "Grulessa",
+        "qualite": "Asrai, danseuse de guerre de Loec",
+        "figure": {
+          "id": "forestier"
+        }
+      },
+      {
+        "nom": "Asphodel Bridgefoot",
+        "qualite": "Halfling, dompteuse de foire à la retraite",
+        "figure": {
+          "id": "halfling"
+        }
+      },
+      {
+        "nom": "Wolfgang Berger",
+        "qualite": "riche écrivain et propagandiste",
+        "figure": {
+          "id": "erudit"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {
@@ -7622,6 +7976,15 @@
     "id": "entreprise-edition",
     "type": "lieux-services",
     "label": "Maison d’édition",
+    "presentation": {
+      "rang": 8,
+      "nomCourt": "Édition",
+      "gravure": "metier-edition",
+      "propos": "Une presse, de l’encre et des lecteurs. Ce que vous imprimez se sait dans toute la ville, et les secrets des livres passent d’abord entre vos mains.",
+      "figures": [
+        "erudit"
+      ]
+    },
     "icon": "fichier/document",
     "source": {
       "book": "archives-de-l-empire-3",
@@ -7961,11 +8324,41 @@
       }
     ],
     "creanciers": [
-      "Filibert Pewte, professor of Imperial History at the University of Altdorf",
-      "Morvaria, exile from the Tower of Hoeth",
-      "Percival Curmoch, tyrannical media mogul",
-      "Quolos, hierophant of the College of Light Magic",
-      "Grafina Griselda von Wallenstein"
+      {
+        "nom": "Filibert Pewte",
+        "qualite": "professeur d’histoire impériale à l’Université d’Altdorf",
+        "figure": {
+          "id": "erudit-de-renom"
+        }
+      },
+      {
+        "nom": "Morvaria",
+        "qualite": "exilée de la Tour de Hoeth",
+        "figure": {
+          "id": "elfe-haut-et-sylvain"
+        }
+      },
+      {
+        "nom": "Percival Curmoch",
+        "qualite": "tyran de la presse",
+        "figure": {
+          "id": "notable"
+        }
+      },
+      {
+        "nom": "Quolos",
+        "qualite": "hiérophante du Collège Lumineux",
+        "figure": {
+          "id": "erudit"
+        }
+      },
+      {
+        "nom": "Grafina Griselda von Wallenstein",
+        "qualite": "magnat",
+        "figure": {
+          "id": "grafina-griselda"
+        }
+      }
     ],
     "evenements": [
       {

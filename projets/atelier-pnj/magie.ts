@@ -30,6 +30,7 @@ import {
   catalogue,
   type Choix,
   entreesDe,
+  especesDeCreation,
   type Figes,
   leve,
   NARRATIF,
@@ -49,7 +50,7 @@ function niveauDuHasard(rng: RNG): number {
 }
 /** Le PNJ que tire « Au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
  *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`niveauDuHasard`),
- *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
+ *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre ; l'espèce tirée est alors l'une de celles qui la prennent. MyEdO/game#5817 ;
  *  MyEdO/game#6622 */
 export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F'; divinite?: string } {
   const rng = makeRNG(graine);
@@ -57,8 +58,10 @@ export function tirageDuHasard(graine: number, figes: Figes): { espece: string; 
   const d = leve(figes.espece ? withSpecies(neuf, figes.espece) : neuf, 'career');
   const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
   const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : d.careerId);
-  const tire = { espece: d.speciesId, carriere, niveau: niveauDuHasard(rng), sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
-  const dieux = divinitesDeLaCarriere(carriere, catalogue());
+  const pieuses = figes.espece || !figes.divinite ? [] : especesDeCreation().filter((s) => divinitesDeLaCarriere(carriere, s.id, catalogue()).includes(figes.divinite!)).map((s) => s.id);
+  const espece = !pieuses.length || pieuses.includes(d.speciesId) ? d.speciesId : pieuses[rng.int(0, pieuses.length - 1)];
+  const tire = { espece, carriere, niveau: niveauDuHasard(rng), sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
+  const dieux = divinitesDeLaCarriere(carriere, espece, catalogue());
   const divinite = figes.divinite && dieux.includes(figes.divinite) ? figes.divinite : dieux.length ? dieux[rng.int(0, dieux.length - 1)] : undefined;
   return { ...tire, ...(divinite ? { divinite } : {}) };
 }
@@ -67,7 +70,7 @@ export function tirageDuHasard(graine: number, figes: Figes): { espece: string; 
  *  `divinite`, sinon celle de son Talent de carrière, chacune si sa carrière l'offre, sinon une tirée sur la graine du
  *  brouillon ; sans divinité offerte, `d` tel quel. MyEdO/game#6622 */
 export function suiviALaDivinite(d: CreatorDraft, divinite: string | undefined): BrouillonSuivi {
-  const dieux = divinitesDeLaCarriere(d.careerId, catalogue());
+  const dieux = divinitesDeLaCarriere(d.careerId, d.speciesId, catalogue());
   if (!dieux.length) return { brouillon: d };
   const dieu = [divinite, diviniteDuTalentDeCarriere(d, catalogue())].find((x) => x !== undefined && dieux.includes(x));
   return brouillonALaDivinite(d, dieu ?? dieux[makeRNG(d.seed).int(0, dieux.length - 1)], catalogue());

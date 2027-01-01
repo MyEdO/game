@@ -4,6 +4,7 @@
  * chaque projet a le sien.
  */
 import { z } from 'zod';
+import { CADENCE_MODES } from '../../../engine/cadence';
 import { caractereDeChefSchema } from '../grammaire/jauge';
 import { conduiteSchema } from '../grammaire/campagne';
 import { reglageDuCoffreSchema } from '../grammaire/coffre';
@@ -22,6 +23,7 @@ import { idDeLieuSchema } from '../grammaire/lieu';
 import { sceneFlowSchema, type Flow } from './effets';
 import type { GameOp } from '../grammaire/mecanique/typesDesOps';
 import { gameOpSchema } from '../grammaire/mecanique/declarationsRecursives';
+import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
 
 const oui = z.literal(true);
 /** L'Effet d'un document de scène, sous le type que joue le noyau. */
@@ -92,7 +94,8 @@ export const scenarioDeBatailleSchema = nommerChamps(z.strictObject({
   personne: personneDeScenarioSchema.optional(),
   reserve: nommerChamps(z.strictObject({ auRound: compte }), { auRound: { label: 'au Round' } }).optional(),
   encercle: oui.optional(),
-}).refine((s) => (s.fin?.genre === 'ramener') === (s.personne !== undefined), 'la personne se ramène, et ramener veut une personne'), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, annonce: { label: 'annonce' }, situations: { label: 'situations' }, defenseurs: { label: 'factions qui y défendent' }, poids: { label: 'poids au tirage' }, fin: { label: 'fin' }, objets: { label: 'objets' }, personne: { label: 'personne' }, reserve: { label: 'réserve du défenseur' }, encercle: { label: 'défenseur au milieu' } });
+  piegeurs: enumNomme({ defense: 'le défenseur', attaque: 'l’attaquant' }).optional(),
+}).refine((s) => (s.fin?.genre === 'ramener') === (s.personne !== undefined), 'la personne se ramène, et ramener veut une personne'), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, annonce: { label: 'annonce' }, situations: { label: 'situations' }, defenseurs: { label: 'factions qui y défendent' }, poids: { label: 'poids au tirage' }, fin: { label: 'fin' }, objets: { label: 'objets' }, personne: { label: 'personne' }, reserve: { label: 'réserve du défenseur' }, encercle: { label: 'défenseur au milieu' }, piegeurs: { label: 'camp qui a pu poser des pièges', hint: 'Le défenseur, seulement au lieu que l’on tient ou garde' } });
 
 /** Ce qui peut survenir pendant une bataille, un évènement au plus : ses chances sur cent, le Round où il survient, et ceux du jeu, chacun à son poids, avec ce
  *  qu'il annonce (`EvenementDeRound.annonce`) et ce qu'il fait (`flow`, `EncounterDef.auRound`). Valeur d'adaptation MyEdO/game#5215 */
@@ -177,8 +180,8 @@ export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
  *  `repit` : pendant les `tours` premiers tours, nulle bande de l'IA ne va où un joueur se tient ou règne, ni ne l'attaque (`enRepit`) ; absent, aucun. MyEdO/game#5215.
  *  `planDOffice` : à la clôture de la semaine, les membres réglés ainsi dépensent leurs PX selon leur plan (`noyau/progressionDOffice.ts`) ; absent, nul ne le fait.
  *  `sansLouage` : la bande d'un joueur ne part à gages avec nulle autre (`noyau/compagnieRejointe.ts`) ; absent, elle le peut. `sansEvenements` : l'intermède ne tire
- *  aucun Événement (`noyau/interlude/`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ; `desDuMondeDOffice` : un dé qui n'est à aucun personnage tombe sans fenêtre (`deDuMondeDOffice`), et en bataille toute table ou tout dé nu (`deNuDOffice`) ; `reperageDOffice` : le Test qui repère un adversaire inaperçu se joue sans fenêtre, dit au journal (`reperageDOffice`) ;
- *  absent, chaque Test d'un héros tenu s'ouvre. `depuisLeCamp` : chaque bande vit à son camp (`Compagnie.camp`), en sort au plus une fois par tour, pour un lieu à
+ *  aucun Événement (`noyau/interlude/`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ; `desDuMondeDOffice` : un dé qui n'est à aucun personnage tombe sans fenêtre (`deDuMondeDOffice`), et en bataille toute table ou tout dé nu (`deNuDOffice`) ; `reperageDOffice` : le Test qui repère un adversaire inaperçu se joue sans fenêtre, dit au journal (`reperageDOffice`) ; `fondSelonLaCadence` : ces jets-là suivent la cadence du joueur, redemandés en Manuel, rendus en « L'essentiel » quand ils se perdent et se rattrapent (`noyau/netOwnership.fondDOffice`) ; `chancesAdverses` : contre qui la fenêtre d'un Test opposé dit les chances de l'emporter, et non de réussir son seul jet (`noyau/chancesEnVue.ts`) ; absent, toujours ;
+ *  absent, chaque Test d'un héros tenu s'ouvre. `premiersSoins` : ce que les membres debout d'une bande font, sitôt la bataille finie, à chacun des leurs encore en vie (`tourDeCampagne/rendu.ts`) ; absent, rien. MyEdO/game#7875. `depuisLeCamp` : chaque bande vit à son camp (`Compagnie.camp`), en sort au plus une fois par tour, pour un lieu à
  *  sa portée, et y rentre à la clôture (`noyau/camps.ts`) ; absent, elle reste où elle marche. MyEdO/game#7875. `secours` : ce que les gens de chaque lieu font pour le groupe dont plus personne ne tient debout, et ce qui
  *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967.
  *  `succession` : la bande d'un joueur seul anéantie, un autre héros prend sa suite dans le même monde (`noyau/suiteDeLaPartie.ts`) ; absent, la partie finit. MyEdO/game#7026.
@@ -219,12 +222,15 @@ export const reglageDuTourSchema = nommerChamps(z.strictObject({
   sansLouage: oui.optional(),
   sansEvenements: oui.optional(),
   entretienDOffice: oui.optional(),
+  premiersSoins: opsExecutees().optional(),
   desDuMondeDOffice: oui.optional(),
   reperageDOffice: oui.optional(),
+  fondSelonLaCadence: oui.optional(),
+  chancesAdverses: enumNomme({ toujours: 'toujours', dejaVu: 'contre qui la bande a déjà vu se battre', jamais: 'jamais' }).optional(),
   depuisLeCamp: oui.optional(),
   succession: oui.optional(),
   secours: nommerChamps(z.strictObject({ lieux: z.array(nommerChamps(z.strictObject({ lieu: idDeLieuSchema, flow: flowDuNoyau }), { lieu: { label: 'lieu', texte: { regime: 'technique' } }, flow: { label: 'effets' } })).readonly(), ailleurs: flowDuNoyau }), { lieux: { label: 'par lieu' }, ailleurs: { label: 'ailleurs' } }).optional(),
-}), { duree: { label: 'durée du tour' }, rencontre: { label: 'rencontre des plateaux', texte: { regime: 'technique' } }, compagniesAuPlus: { label: 'compagnies au plus' }, politiques: { label: 'politiques des factions' }, levees: { label: 'levées des factions' }, reponses: { label: 'réponses aux griefs' }, equipes: { label: 'équipes des repaires' }, deserteurs: { label: 'bande des déserteurs' }, pretendants: { label: 'prétendants à une colonie déchue' }, rencontres: { label: 'jeu des rencontres' }, victoire: { label: 'PX d’une victoire' }, combat: { label: 'PX d’un combat' }, survie: { label: 'PX de survie' }, progression: { label: 'PX multipliés par' }, prise: { label: 'PX d’un lieu pris' }, oubli: { label: 'délai d’oubli' }, fouille: { label: 'fouille après bataille' }, scenarios: { label: 'scénarios de bataille' }, evenementsDeBataille: { label: 'évènements de bataille' }, giteEtCouvert: { label: 'gîte et couvert' }, trajets: { label: 'trajets' }, rendLaMain: { label: 'rend la main à l’arrivée' }, croisement: { label: 'croisement des bandes' }, defense: { label: 'défense des lieux tenus' }, coffre: { label: 'réserve de la bande' }, vue: { label: 'vue des bandes' }, eclaireurs: { label: 'éclaireurs' }, pistage: { label: 'pistage' }, lieutenants: { label: 'lieutenants' }, repit: { label: 'répit du joueur' }, planDOffice: { label: 'progression d’office' }, sansLouage: { label: 'sans louage' }, sansEvenements: { label: 'sans Événements' }, entretienDOffice: { label: 'entretien d’office' }, desDuMondeDOffice: { label: 'dés du monde d’office' }, reperageDOffice: { label: 'repérage d’office' }, depuisLeCamp: { label: 'vie au camp' }, succession: { label: 'suite d’une bande anéantie' }, secours: { label: 'secours' } });
+}), { duree: { label: 'durée du tour' }, rencontre: { label: 'rencontre des plateaux', texte: { regime: 'technique' } }, compagniesAuPlus: { label: 'compagnies au plus' }, politiques: { label: 'politiques des factions' }, levees: { label: 'levées des factions' }, reponses: { label: 'réponses aux griefs' }, equipes: { label: 'équipes des repaires' }, deserteurs: { label: 'bande des déserteurs' }, pretendants: { label: 'prétendants à une colonie déchue' }, rencontres: { label: 'jeu des rencontres' }, victoire: { label: 'PX d’une victoire' }, combat: { label: 'PX d’un combat' }, survie: { label: 'PX de survie' }, progression: { label: 'PX multipliés par' }, prise: { label: 'PX d’un lieu pris' }, oubli: { label: 'délai d’oubli' }, fouille: { label: 'fouille après bataille' }, scenarios: { label: 'scénarios de bataille' }, evenementsDeBataille: { label: 'évènements de bataille' }, giteEtCouvert: { label: 'gîte et couvert' }, trajets: { label: 'trajets' }, rendLaMain: { label: 'rend la main à l’arrivée' }, croisement: { label: 'croisement des bandes' }, defense: { label: 'défense des lieux tenus' }, coffre: { label: 'réserve de la bande' }, vue: { label: 'vue des bandes' }, eclaireurs: { label: 'éclaireurs' }, pistage: { label: 'pistage' }, lieutenants: { label: 'lieutenants' }, repit: { label: 'répit du joueur' }, planDOffice: { label: 'progression d’office' }, sansLouage: { label: 'sans louage' }, sansEvenements: { label: 'sans Événements' }, entretienDOffice: { label: 'entretien d’office' }, premiersSoins: { label: 'premiers soins après une bataille' }, desDuMondeDOffice: { label: 'dés du monde d’office' }, reperageDOffice: { label: 'repérage d’office' }, fondSelonLaCadence: { label: 'jets de fond selon la cadence' }, chancesAdverses: { label: 'chances de l’emporter montrées' }, depuisLeCamp: { label: 'vie au camp' }, succession: { label: 'suite d’une bande anéantie' }, secours: { label: 'secours' } });
 
 /** Ce qu'un niveau de difficulté change : sa gravure, ce qu'il en dit au joueur (`change`, un nom et sa valeur, `auDepart` : seulement pour une bande qui se fonde), et ce qu'il
  *  règle : les bandes que mène l'IA (`rivaux` : combien de rangs de leur liste elles engagent au départ et à combien d'hommes elles s'arrêtent, tous payés de leur bourse, `troupiers` seulement, ceux qui naissent au premier rang, ou leur élite et leurs francs-tireurs avec), les réglages du tour
@@ -238,7 +244,7 @@ export const niveauDeDifficulteSchema = nommerChamps(z.strictObject({
 }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, nom: { label: 'nom', texte: { regime: 'designation' } }, gravure: { label: 'gravure', texte: { regime: 'technique' } }, change: { label: 'ce qu’il change' }, rivaux: { label: 'bandes rivales' }, tour: { label: 'réglages du tour' }, richesseDeDepart: { label: 'richesse de départ' } });
 
 /** Ce que le guide dit devant `cible`, le sélecteur de ce qu'il montre, la première fois qu'il est à l'écran ; un passage entre `**` ressort.
- *  `serie` : la suite de bulles où elle tient son rang ; `quand` : pendant la semaine 0 seulement, ou jamais pendant elle. */
+ *  `serie` : la suite de bulles où elle se compte à son tour de lecture ; `quand` : pendant la semaine 0 seulement, ou jamais pendant elle. */
 export const bulleSchema = nommerChamps(z.strictObject({ id: texte, cible: texte, texte, serie: texte.optional(), quand: z.enum(['semaineZero', 'ensuite']).optional() }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, cible: { label: 'cible', texte: { regime: 'technique' } }, texte: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/hote/jeuDeCampagne.ts' } } }, serie: { label: 'série', texte: { regime: 'technique' } }, quand: { label: 'quand' } });
 
 /** Comment la semaine 0 a fini : passée sans être jouée, le quartier manqué et personne de revenu, manqué, pris avec un mort, avec plusieurs, ou sans perte. */
@@ -252,12 +258,15 @@ const guideSchema = nommerChamps(z.strictObject({
   conseils: z.record(issueDeLaSemaineZeroSchema, nommerChamps(z.strictObject({ niveau: texte, dit: texte }), { niveau: { label: 'niveau conseillé', texte: { regime: 'technique' } }, dit: { label: 'ce qu’il en dit', texte: { regime: 'narration', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/hote/jeuDeCampagne.ts' } } } })),
 }), { qui: { label: 'qui parle' }, bulles: { label: 'bulles' }, conseils: { label: 'conseils' } });
 
-/** La semaine 0 : combien d'hommes on prête au joueur, les premiers de la liste de sa bande derrière son chef, sauf ceux des métiers `jamais` ; leur bourse ; le scénario qu'ils jouent, et la
- *  compagnie qui tient le quartier, son profil et sa faction. */
+/** La cadence des jets que le jeu propose au joueur qui n'en a choisi aucune. MyEdO/game#7875 */
+const cadenceSchema = z.enum(CADENCE_MODES);
+
+/** La semaine 0 : combien d'hommes on prête au joueur, les premiers de la liste de sa bande derrière son chef, sauf ceux des métiers `jamais` ; leur bourse ; le scénario qu'ils jouent ; la
+ *  compagnie qui tient le quartier, son profil et sa faction, et à combien de cases de leur départ elle part, en vue (`ecart`). */
 const semaineZeroSchema = nommerChamps(z.strictObject({
-  pretes: compte, jamais: z.array(texte).readonly(), richesse: moneySchema, scenario: texte,
+  pretes: compte, jamais: z.array(texte).readonly(), richesse: moneySchema, scenario: texte, ecart: compte, cadence: cadenceSchema.optional(),
   adversaire: nommerChamps(z.strictObject({ label: texte, profil: texte, faction: idDe('faction') }), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' } }),
-}), { pretes: { label: 'hommes prêtés' }, jamais: { label: 'métiers jamais prêtés', texte: { regime: 'technique' } }, richesse: { label: 'bourse' }, scenario: { label: 'scénario', texte: { regime: 'technique' } }, adversaire: { label: 'adversaire' } });
+}), { pretes: { label: 'hommes prêtés' }, jamais: { label: 'métiers jamais prêtés', texte: { regime: 'technique' } }, richesse: { label: 'bourse' }, scenario: { label: 'scénario', texte: { regime: 'technique' } }, ecart: { label: 'cases entre les deux camps' }, cadence: { label: 'cadence des jets' }, adversaire: { label: 'adversaire' } });
 
 /** Le déclencheur `declencheur` de la scène `scene` du paquet. */
 const declencheurSchema = nommerChamps(z.strictObject({ scene: texte, declencheur: texte }), { scene: { label: 'scène', texte: { regime: 'technique' } }, declencheur: { label: 'déclencheur', texte: { regime: 'technique' } } });
@@ -284,11 +293,12 @@ export const reglagesDeCampagneSchema = nommerChamps(z.strictObject({
   ouverture: ouvertureSchema,
   semaine: refs('activity'),
   tour: reglageDuTourSchema,
+  cadence: cadenceSchema.optional(),
   niveaux: listeCle(niveauDeDifficulteSchema, 'id').readonly(),
   semaineZero: semaineZeroSchema,
   guide: guideSchema,
   films: filmsSchema.optional(),
-}), { maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, tour: { label: 'tour' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' }, films: { label: 'films' } }).superRefine((r, ctx) => {
+}), { maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, tour: { label: 'tour' }, cadence: { label: 'cadence des jets' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' }, films: { label: 'films' } }).superRefine((r, ctx) => {
   const niveaux = r.niveaux.map((n) => n.id);
   for (const [issue, { niveau }] of Object.entries(r.guide.conseils)) {
     if (!niveaux.includes(niveau)) ctx.addIssue({ code: 'custom', path: ['guide', 'conseils', issue, 'niveau'], message: `« ${niveau} » n’est pas un niveau de la campagne : ${niveaux.join(', ')}` });

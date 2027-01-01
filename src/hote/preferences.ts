@@ -1,9 +1,17 @@
 /**
  * LA PERSISTANCE DES PRÉFÉRENCES d'un hôte (#3041), sur le `Stockage` qu'il fournit : la table et la validation sont
- * celles du noyau (`noyau/preferences.ts`) ; seules les valeurs qui s'écartent de leur défaut s'écrivent. Un stockage
+ * celles du noyau (`noyau/preferences.ts`) ; seules les valeurs que le joueur a réglées s'écrivent. Un stockage
  * absent (`null`) ou qui lève : la valeur reste effective pour la session.
  */
-import { choisirLaPreference, poserLesPreferencesPersistees, preferenceDef, valeurDEntree, type Preference } from '../noyau/index';
+import {
+  choisirLaPreference,
+  poserLesPreferencesPersistees,
+  preferenceChoisie,
+  preferenceDef,
+  valeurDEntree,
+  type Cadence,
+  type Preference,
+} from '../noyau/index';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
 import type { SonDEffet } from '../data/schemas/sons/registre';
 
@@ -15,6 +23,11 @@ export function chargerLesPreferences(stockage: Stockage | null): void {
   if (persiste) poserLesPreferencesPersistees(persiste);
 }
 
+/** Pose la cadence `cadence` d'un jeu (`JeuOuvert.cadence`) au joueur qui n'en a choisi aucune. MyEdO/game#7875 */
+export function poserLaCadenceDuJeu(cadence: Cadence | undefined): void {
+  if (cadence && !preferenceChoisie('combat-cadence')) preferenceDef('combat-cadence')!.set(cadence);
+}
+
 /** Écrit `valeur` dans la préférence `id`, pour toute partie ouverte (`choisirLaPreference`), et dans `stockage`, les autres laissées telles que gardées ; rend son entrée, `undefined` pour un
  *  id inconnu ou une valeur que la forme de l'entrée refuse (`valeurDEntree`) : rien n'est alors écrit. */
 export function reglerUnePreference(stockage: Stockage | null, id: string, valeur: unknown): Preference | undefined {
@@ -22,11 +35,8 @@ export function reglerUnePreference(stockage: Stockage | null, id: string, valeu
   const conforme = def && valeur !== undefined ? valeurDEntree(def.id, valeur) : undefined;
   if (!def || conforme === undefined) return undefined;
   choisirLaPreference(def.id, conforme);
-  const { [def.id]: _avant, ...autres } = lireDictionnaire(stockage, CLE) ?? {};
-  const persistees = conforme === def.default ? autres : { ...autres, [def.id]: conforme };
   try {
-    if (Object.keys(persistees).length) stockage?.setItem(CLE, JSON.stringify(persistees));
-    else stockage?.removeItem(CLE);
+    stockage?.setItem(CLE, JSON.stringify({ ...lireDictionnaire(stockage, CLE), [def.id]: conforme }));
   } catch {
     // quota plein / stockage indisponible : la valeur reste effective pour la session
   }

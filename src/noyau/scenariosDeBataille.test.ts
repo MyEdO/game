@@ -113,6 +113,8 @@ describe('le scénario tiré (MyEdO/game#5215)', () => {
     expect(new Set(annonces)).toEqual(new Set(['un', 'deux', 'trois']));
     expect(tires({ scenarios })).toEqual(annonces);
     expect(tires({ scenarios }, { ...AU_LIEU, camps: [[LB], [LA]] })).toEqual(annonces);
+    const tenues = [...scenarios, scenario('siege', { situations: ['tenu'] })];
+    GRAINES.forEach((graine, i) => expect([annonces[i], 'siege'], 'pris dans le tour, le lieu garde son scénario ou en gagne un de siège').toContain(scenarioDuLieu(monde({ scenarios: tenues, graine, tenant: FB }), LIEU, scene())?.id));
     expect(scenarioDuLieu(monde({ scenarios: [...scenarios, scenario('gardee', { situations: ['gardee'] })], menace: LB }), LIEU, scene())?.id).toBe('gardee');
   });
 
@@ -259,7 +261,7 @@ describe('la scène du scénario (MyEdO/game#5215)', () => {
   const BORDS = { groupe: { x: 0, y: 0, w: 2, h: 12 }, ennemis: { x: 18, y: 0, w: 2, h: 12 } };
   const FLANCS = { haut: { x: 2, y: 0, w: 16, h: 2 }, bas: { x: 2, y: 10, w: 16, h: 2 } };
   const posee = (o: Partial<ScenarioDeBataille>, defenseur: 0 | 1, s = scene(['etal', 'puits'])) =>
-    sceneDuScenario(s, 'rencontre', { scenario: scenario('x', o), camps: ['groupe', 'ennemis'], defenseur, lieux: (s.effectZones ?? []).slice(0, 2), objets: [], reserve: [], aguerris: [] });
+    sceneDuScenario(s, 'rencontre', { scenario: scenario('x', o), camps: ['groupe', 'ennemis'], defenseur, lieux: (s.effectZones ?? []).slice(0, 2), objets: [], reserve: [], aguerris: [], piegeurs: [] });
 
   it('les bords sont ceux du déploiement, deux cases, sur l’axe qui sépare les deux premiers camps, puis à ses flancs', () => {
     const s = scene();
@@ -284,7 +286,7 @@ describe('la scène du scénario (MyEdO/game#5215)', () => {
     const arrivees = (pour: 'attaquant' | 'tous', defenseur: number) => {
       const s = scene();
       const camps = ['groupe', 'ennemis', 'camp-3', 'camp-4'] as const;
-      const vc = sceneDuScenario(s, 'rencontre', { scenario: scenario('x', { fin: { genre: 'bords', pour, count: 2 } }), camps, defenseur, lieux: [], objets: [], reserve: [], aguerris: [] }).encounters[0].victoryCondition;
+      const vc = sceneDuScenario(s, 'rencontre', { scenario: scenario('x', { fin: { genre: 'bords', pour, count: 2 } }), camps, defenseur, lieux: [], objets: [], reserve: [], aguerris: [], piegeurs: [] }).encounters[0].victoryCondition;
       return vc?.type === 'reachZone' && vc.arrivees.map(({ camp, rect }) => [camp, rect]);
     };
     expect(arrivees('attaquant', 2)).toEqual([['groupe', FLANCS.haut], ['ennemis', FLANCS.haut], ['camp-4', FLANCS.haut]]);

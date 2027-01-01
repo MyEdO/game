@@ -83,7 +83,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SupportDetail } from '../engine/skills';
 import { FLOWS } from './rollFlowSpecs';
 import { defenseDeLEtape, parryWeaponOf } from './combat/oppositionDuCoup';
-import { JET_FIGE, jetFigeRevele, ownsLocal } from './netOwnership';
+import { cadenceDeTable, JET_FIGE, jetFigeRevele, ownsLocal } from './netOwnership';
 import { estLeMJ } from './sieges';
 import { tonDuFait } from './recapLine';
 import { type FaitApplique } from '../engine/faits';
@@ -571,14 +571,21 @@ export function consequencesDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step
   return (faitsPublies(s, step, faitsDeLEtape(s, step)).faits ?? []).map((f) => consequenceEnVue(s, f));
 }
 
+/** Le jet `j` de l'étape `st`, chaque ligne dite de ce qui la met en jeu. */
+const avecSonObjet = (j: JetLuEnVue, st: CascadeStep): JetLuEnVue => ({
+  ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
+});
+
+/** Les jets de la séquence ouverte : ceux de l'étape courante, tous à son bilan ; à la fin d'un combat que joue « L'essentiel », les bandes déjà jetées se lisent sous
+ *  la courante, d'un seul écran (`toutResoudre`). MyEdO/game#7875 */
 function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue): JetLuEnVue[] {
   const p = s.pendingCascade;
   if (!p) return [];
-  if (p.cursor >= p.participants.length) return p.participants.filter(({ meta }) => !meta?.defense && !meta?.coup && !meta?.incantation).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
-    ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
-  })));
+  if (p.cursor >= p.participants.length) return p.participants.filter(({ meta }) => !meta?.defense && !meta?.coup && !meta?.incantation).flatMap((st) => lireEtape(s, st, false, cat).map((j) => avecSonObjet(j, st)));
   const cur = p.participants[p.cursor];
-  return cur ? lireEtape(s, cur, true, cat) : [];
+  if (!cur) return [];
+  const autres = p.combatEndBoundary && cur.participants && cadenceDeTable(s) === 'essentiel' ? p.participants.filter((st) => st !== cur && st.participants?.every((r) => r.result || r.refus != null)) : [];
+  return [...(autres.length ? lireEtape(s, cur, true, cat).map((j) => avecSonObjet(j, cur)) : lireEtape(s, cur, true, cat)), ...autres.flatMap((st) => lireEtape(s, st, false, cat).map((j) => avecSonObjet(j, st)))];
 }
 
 /** Un fait appliqué tel que le groupe le voit : son porteur hors de vue n'est pas nommé, le ton suit son camp. */

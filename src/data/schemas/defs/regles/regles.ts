@@ -64,6 +64,7 @@ import {
 } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { gesteDeRegleSchema } from '../../grammaire/gesteDeRegle';
+import { piegesSchema } from '../../grammaire/piege';
 import { campSchema, sensDuJetonSchema, quantiteDuTestSchema } from '../../grammaire/mecanique/valeursDOp';
 
 export const file = 'regles.json';
@@ -314,6 +315,8 @@ const doc = document(
     acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** CRB 027 l.31 ; LDB 13 l.53 */
     geste: gesteDeRegleSchema.optional(),
+    /** CRB 027 l.100-180 */
+    pieges: piegesSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
     /** AA 83 l.3-48, AA 83 l.50-112 */
@@ -420,6 +423,7 @@ const doc = document(
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },
     geste: { label: 'Geste en combat', hint: 'Ce que tout combattant peut faire à son Tour, sous sa condition' },
+    pieges: { label: 'Pièges', hint: 'Ceux qu’un piégeur pose avant la bataille, ce qui les fait voir et ce qu’ils font' },
     acteRuineux: { label: 'Acte ruineux', hint: 'Ce que le joueur peut prendre de plus, et sa Corruption, quand la Motivation est ruineuse' },
     reparation: { label: 'Réparation par un héros (arme)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une arme ; vide : aucun héros ne la répare' },
     travauxSurStructure: { label: 'Réparer une Structure', hint: 'Le Test du Métier de sa matière, au calme et dans le feu du combat, et ce qu’il rend' },

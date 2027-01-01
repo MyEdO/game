@@ -70,8 +70,18 @@
   "sansLouage": true,
   "sansEvenements": true,
   "entretienDOffice": true,
+  "premiersSoins": [
+   {
+    "op": "removeCondition",
+    "id": {
+     "id": "hemorragique"
+    },
+    "all": true
+   }
+  ],
   "desDuMondeDOffice": true,
   "reperageDOffice": true,
+  "fondSelonLaCadence": true,
   "depuisLeCamp": true,
   "fouille": {
    "vainqueur": 1,
@@ -222,7 +232,8 @@
     "annonce": {
      "attaque": "Mettez la bande adverse hors de combat, ou en fuite.",
      "defense": "Mettez la bande adverse hors de combat, ou en fuite."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "jusqu-au-dernier",
@@ -234,7 +245,8 @@
     "annonce": {
      "attaque": "Vos adversaires ne fuient pas et ne se rendent pas : abattez-les tous.",
      "defense": "Vous ne fuyez pas : abattez tous les assaillants."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "defense-du-butin",
@@ -251,7 +263,8 @@
     "annonce": {
      "attaque": "Soyez les plus nombreux au lieu marqué à la fin du sixième Round.",
      "defense": "À la fin du sixième Round, qu’ils ne soient pas plus nombreux que vous au lieu marqué."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "occupation",
@@ -269,7 +282,8 @@
     "annonce": {
      "attaque": "Tenez plus de lieux qu’eux à la fin du sixième Round : à égalité, ils gagnent.",
      "defense": "Tenez autant de lieux qu’eux à la fin du sixième Round : à égalité, vous gagnez."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "percee",
@@ -286,7 +300,8 @@
     "annonce": {
      "attaque": "Amenez des vôtres au bord de l’adversaire, marqué au sol : il en faut {nombre}.",
      "defense": "Empêchez-les d’amener des leurs à votre bord : il leur en faut {nombre}."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "combat-de-rue",
@@ -429,7 +444,8 @@
     "annonce": {
      "attaque": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur.",
      "defense": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "embuscade",
@@ -457,7 +473,8 @@
     "annonce": {
      "attaque": "Ils portent des éclats : tenez-en plus qu’eux à la fin du sixième Round.",
      "defense": "Gardez au moins autant d’éclats qu’eux jusqu’à la fin du sixième Round."
-    }
+    },
+    "piegeurs": "attaque"
    },
    {
     "id": "petit-prince",
@@ -485,7 +502,8 @@
     "annonce": {
      "attaque": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord.",
      "defense": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "sacrifice",
@@ -523,7 +541,8 @@
     "annonce": {
      "attaque": "Délivrez la victime avant la fin du sixième Round, puis ramenez-la à votre bord.",
      "defense": "Gardez la victime à l’autel jusqu’à la fin du sixième Round : elle mourra pour l’Ombre."
-    }
+    },
+    "piegeurs": "defense"
    }
   ],
   "evenementsDeBataille": {
@@ -1748,6 +1767,7 @@
    ]
   }
  },
+ "cadence": "essentiel",
  "niveaux": [
   {
    "id": "decouverte",
@@ -1765,6 +1785,10 @@
     {
      "nom": "Attaques contre vous",
      "valeur": "après la semaine 3"
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "toujours montrées"
     }
    ],
    "rivaux": {
@@ -1778,7 +1802,8 @@
     },
     "lieutenants": {
      "destin": 1
-    }
+    },
+    "chancesAdverses": "toujours"
    }
   },
   {
@@ -1796,12 +1821,22 @@
     },
     {
      "nom": "Attaques contre vous",
-     "valeur": "à tout moment"
+     "valeur": "après la semaine 2"
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "montrées face à qui vous avez déjà vu se battre"
     }
    ],
    "rivaux": {
     "rangs": 7,
     "effectif": 11
+   },
+   "tour": {
+    "repit": {
+     "tours": 2
+    },
+    "chancesAdverses": "dejaVu"
    }
   },
   {
@@ -1821,11 +1856,18 @@
      "nom": "Bourse de départ",
      "valeur": "réduite",
      "auDepart": true
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "inconnues, votre jet seulement"
     }
    ],
    "rivaux": {
     "rangs": 9,
     "effectif": 14
+   },
+   "tour": {
+    "chancesAdverses": "jamais"
    },
    "richesseDeDepart": {
     "gold": 75,
@@ -1841,7 +1883,8 @@
    "sorcier-eshin",
    "necromancien",
    "chamane-orc-sauvage",
-   "gobelin"
+   "gobelin",
+   "squig"
   ],
   "richesse": {
    "gold": 5,
@@ -1849,6 +1892,8 @@
    "brass": 0
   },
   "scenario": "escarmouche",
+  "ecart": 10,
+  "cadence": "manuel",
   "adversaire": {
    "label": "Les forçats",
    "profil": "rodeurs",
@@ -1900,6 +1945,12 @@
     "texte": "Chacun sur une case dorée, puis **engagez le combat**. Vous ne partez jamais au hasard."
    },
    {
+    "id": "poser-un-piege",
+    "quand": "ensuite",
+    "cible": ".gs-puces:has([data-id^=\"pieges/\"])",
+    "texte": "Vous avez eu le temps de vous préparer : **cachez-leur un piège**. Touchez-en un, puis la case où il les attend."
+   },
+   {
     "id": "deplacer",
     "serie": "combat",
     "cible": ".pion.camp-groupe.actif",
@@ -1918,6 +1969,12 @@
     "texte": "**Gestes** ouvre tout le reste de ce qu’il sait faire."
    },
    {
+    "id": "chercher-un-piege",
+    "quand": "ensuite",
+    "cible": ".gs-autres [data-id=\"geste-offert/pieges/chercher\"]:enabled",
+    "texte": "Ils ont pu piéger ce terrain. **Chercher un piège** fouille à 4 mètres autour de lui."
+   },
+   {
     "id": "rapides",
     "quand": "ensuite",
     "cible": ".main .gs-rapides .case-r:nth-child(4)",
@@ -1926,7 +1983,7 @@
    {
     "id": "attaquer",
     "serie": "combat",
-    "cible": ".gs-jet.au-coup .gs-chances",
+    "cible": ".au-coup .gs-chances",
     "texte": "Avant de frapper, lisez **vos chances**, et ce que le coup peut faire. Puis lancez."
    },
    {
@@ -2027,7 +2084,7 @@
    {
     "id": "progresser",
     "quand": "ensuite",
-    "cible": "[data-a-progresser]:not(.gs-voulu)",
+    "cible": "[data-a-progresser]:not(.gs-chose)",
     "texte": "Il a assez vu pour **progresser** : choisissez ce qu’il apprend."
    },
    {
@@ -2039,8 +2096,8 @@
    {
     "id": "case",
     "quand": "ensuite",
-    "cible": ".gs-voulu .gs-une-case, .gs-etape .gs-une-case",
-    "texte": "Ce **trait doré** marque ce qui le rapproche de son rang suivant. Pour l’équipement, il lui suffit de le posséder."
+    "cible": ".gs-chose .gs-une-case",
+    "texte": "Un **+1 doré** marque ce qui le rapproche de son rang suivant. Pour l’équipement, il lui suffit de le posséder."
    },
    {
     "id": "prime",

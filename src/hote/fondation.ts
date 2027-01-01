@@ -100,13 +100,20 @@ function offreDuMetier(etat: EtatDeLaFondation, h: Combatant): Element[] {
   return [puce('places', t('ecran.fondation.places'), `${prises}/${max ?? '∞'}`), ...(px ? [ligne('px', t('ecran.fondation.px', { px }))] : [])];
 }
 
-/** L'arme de l'archétype de `h` (`archetypesDe`), la première que porte son plan : son nom, la valeur de son Test, son dessin ; rien d'un métier à un seul archétype. */
-function armeDeDepart(h: Combatant, cat: Catalogue): Element[] {
-  const plan = entreeDe('plansDeCarriere', h.planDeCarriere, cat);
-  if (!plan || archetypesDe(plan.archetypeDe?.id ?? plan.id, cat).length < 2) return [];
-  const { armes } = garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche de la recrue');
-  const [arme] = (plan.equipement['1'] ?? []).flatMap((o) => armes.filter((a) => h.items?.some((i) => i.uid === a.uid && i.trappingId === o.id)));
-  return arme ? [{ ...puce('arme-de-depart', arme.libelle, String(arme.valeur)), icone: arme.icone }] : [];
+/** Les armes de départ des recrues `hs` d'un même métier, chacune au rang de la sienne : la première que porte le plan de son archétype (`archetypesDe`), sinon celle de sa carrière ; son nom, la
+ *  valeur de son Test, son dessin. De deux archétypes à la même arme, le second porte son propre nom ; rien d'un métier à un seul archétype. */
+function armesDeDepart(hs: readonly Combatant[], cat: Catalogue): Element[][] {
+  const vues = new Set<string>();
+  return hs.map((h) => {
+    const plan = entreeDe('plansDeCarriere', h.planDeCarriere, cat);
+    if (!plan || archetypesDe(plan.archetypeDe?.id ?? plan.id, cat).length < 2) return [];
+    const { armes } = garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche de la recrue');
+    const arme = (plan.equipement['1'] ?? []).flatMap((o) => armes.filter((a) => h.items?.some((i) => i.uid === a.uid && i.trappingId === o.id)))[0] ?? armes[0];
+    if (!arme) return [];
+    const nom = vues.has(arme.libelle) ? dataLabel(plan.label) : arme.libelle;
+    vues.add(nom);
+    return [{ ...puce('arme-de-depart', nom, String(arme.valeur)), icone: arme.icone }];
+  });
 }
 
 /** Les mutations que propose le plan de la recrue `h` (`mutationsDuPlan`), chacune à son prix, celles qu'elle porte pressées, sous le geste qui la donne ou la reprend. */
@@ -121,15 +128,15 @@ function mutationsAuChoix(etat: EtatDeLaFondation, h: Combatant, cat: Catalogue)
   })])] : [];
 }
 
-const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).flatMap(({ id, nom, offertes }) => offertes.map(({ h, offre }) => {
+const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).flatMap(({ id, nom, offertes }) => { const armes = armesDeDepart(offertes.map(({ h }) => h), cat); return offertes.map(({ h, offre }, k) => {
   const { avance, cout } = contratEnMots(h, cat);
   return entite(`recrue/${id}/${h.planDeCarriere ?? ''}`, nom, [
     ligne('metier-offert', id), ...(h.gages ? [ligne('reste', t('ecran.fondation.aServi'))] : []), ...offreDuMetier(etat, h), ligne('prix', cout),
-    portraitDe(offre.id), ...mutationsAuChoix(etat, h, cat), ...armeDeDepart(h, cat), ...ficheDe(h, cat),
+    portraitDe(offre.id), ...mutationsAuChoix(etat, h, cat), ...armes[k], ...ficheDe(h, cat),
     ...(etat.reglageDuTour?.lieutenants && !horsDesRangs(h, cat) ? [puceDuRang(arriveLieutenant(etat, etat.compagnieDuGroupe, h) ? 'lieutenant' : nommable(etat, h, cat) ? 'nommable' : 'homme')] : []),
     { ...bouton(`engager/${offre.id}`, t('ecran.groupe.engager'), offre.engagement, false, humanizeRefus(offre.refus, cat)), prix: avance },
   ]);
-}));
+}); });
 
 /** Les zones de la compagnie qui se fonde dans la partie `etat`, sans autre chef à lui donner que celui que le joueur crée. */
 export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation {

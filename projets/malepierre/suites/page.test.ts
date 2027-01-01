@@ -70,14 +70,14 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     demarrer(racine, stockageEnMemoire(), () => 1);
     expect(['jouer', 'observer'].map((id) => entreeDeLAccueil(racine, id)?.disabled)).toEqual([false, undefined]);
     const p = ouvrirLaPage();
-    const ecus = p.tous('.gs-rang-d-ecus button:enabled');
+    const ecus = p.tous('.gs-offres button:enabled');
     expect(ecus.map((b) => b.dataset.regarde!.slice('faction/'.length)).sort()).toEqual([...IDS_DES_BANDES].sort());
     for (const [i, id] of ecus.map((b) => b.dataset.regarde!.slice('faction/'.length)).entries()) {
       p.regarder(id);
       const f = entreeDe('factions', id, CATALOGUE)!, dite = p.$('.gs-faction')!.textContent!;
       for (const texte of [f.label, `${f.effectifMax} membres`]) expect(dite, id).toContain(texte);
       expect(p.$('.gs-presentation > p')!.textContent, `la présentation de ${id}`).not.toBe('');
-      expect([p.tous('.gs-bande-debout > span').length > 0, p.tous('.gs-rang-d-ecus button').map((b) => b.getAttribute('aria-pressed')).indexOf('true')], id).toEqual([true, i]);
+      expect([p.tous('.gs-bande-debout > span').length > 0, p.tous('.gs-offres button').map((b) => b.classList.contains('vu')).indexOf(true)], id).toEqual([true, i]);
       expect(p.$('.gs-faction > .gs-appel')!.dataset.id).toBe(`choisir/${id}`);
     }
     expect(p.$('[data-geste="commencer"]'), 'rien ne commence sans faction').toBeNull();
@@ -317,7 +317,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const autre = ouvrirLaPage(stockageEnMemoire());
     autre.choisir(MORDHEIM);
     echap();
-    expect(autre.$('.gs-rang-d-ecus')).not.toBeNull();
+    expect(autre.$('.gs-offres')).not.toBeNull();
     echap();
     expect([autre.$('.joueur-de-campagne'), entreeDeLAccueil(autre.racine, 'jouer')?.disabled]).toEqual([null, false]);
   }, 60_000);
@@ -360,7 +360,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect([p.tous('.gs-membre').length, niveauTenu(p)], 'rejouée').toEqual([3, null]);
     await passer();
     p.clic('[data-geste="factions"]');
-    expect(p.$('.gs-rang-d-ecus')).not.toBeNull();
+    expect(p.$('.gs-offres')).not.toBeNull();
   }, 60_000);
 
   it('en plein combat de la semaine 0, passer le guide se confirme : continuer garde le combat, quitter l’abandonne (MyEdO/game#5215)', async () => {
