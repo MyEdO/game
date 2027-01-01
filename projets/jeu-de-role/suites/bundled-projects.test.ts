@@ -6,9 +6,9 @@ import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.m
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet, paquetsJuges } from './projetsLivres.testkit';
 import { violationsDesLivres } from '../../../scripts/source/porteDuSource.mjs';
-import { parseProject, type ProjectDoc } from '../../../src/noyau/worldMap';
+import type { ProjectDoc } from '../../../src/noyau/worldMap';
 import { validateScene } from '../../../src/noyau/validateScene';
-import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
+import { avisDialogueJamaisOuvert } from '../../../src/noyau/validateScene/recit';
 import { idDuCorps } from '../../../src/noyau/monde/scene';
 import { books, findCrewRoleById, findVehicleById, races } from '../../../src/data';
 import { carriedFlows, racinesDeFlow, walkFlow } from '../../../src/noyau/moteur.testkit';
@@ -33,11 +33,9 @@ import { sexeSchema } from '../../../src/data/schemas/grammaire/valeurs/apparenc
 const bundledFiles = listerProjetsLivres();
 
 /** Erreurs de contenu d'un paquet, chacune NOMMANT son fautif (scène / portée / réf) — jamais un compte. */
-function erreursDe(doc: Pick<ProjectDoc, 'scenes' | 'worldMap' | 'narratif'>, cat?: Catalogue): string[] {
-  return validateScene(doc.scenes, doc.worldMap, doc.narratif, cat)
-    .filter((w) => w.level === 'error')
-    .map((w) => `${w.sceneId} [${w.scope}${w.refId ? ` ${w.refId}` : ''}] ${w.message}`);
-}
+const erreursParmi = (avis: ReturnType<typeof validateScene>): string[] =>
+  avis.filter((w) => w.level === 'error').map((w) => `${w.sceneId} [${w.scope}${w.refId ? ` ${w.refId}` : ''}] ${w.message}`);
+const erreursDe = (doc: Pick<ProjectDoc, 'scenes' | 'worldMap' | 'narratif'>): string[] => erreursParmi(validateScene(doc.scenes, doc.worldMap, doc.narratif));
 
 /** TOUS les `Effect` posés par un paquet, chacun avec la scène qui le porte : chaque racine
  *  (`racinesDeFlow`), l'arbre entier (`walkFlow`) et les Flows portés par une feuille (`carriedFlows`). */
@@ -124,9 +122,12 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    * `noyau/validateScene-contenu.test.ts`). Un paquet livré ne part avec AUCUNE de ses erreurs : la garde
    * ne nomme ni scène ni contenu, elle relit le verdict du moteur sur ce que le glob trouve.
    */
-  it.each(bundledFiles.map((f) => [f] as const))('%s : validateScene ne rend AUCUNE erreur', (file) => {
-    const doc = paquetsJuges(lireProjetLivre)(file);
-    expect(erreursDe(doc, catalogueDuPaquet(file))).toEqual([]);
+  it.each(bundledFiles.map((f) => [f] as const))('%s : validateScene ne rend AUCUNE erreur, et chaque dialogue a son ouvreur (#1869)', (file) => {
+    const { scenes, worldMap, narratif } = paquetsJuges(lireProjetLivre)(file);
+    const avis = validateScene(scenes, worldMap, narratif, catalogueDuPaquet(file));
+    expect(erreursParmi(avis)).toEqual([]);
+    const jamaisOuverts = avis.filter((w) => w.refId && w.message === avisDialogueJamaisOuvert(w.refId)).map((w) => `${w.sceneId} › ${w.refId}`);
+    expect(jamaisOuverts, 'donner le dialogue à une entité, l’ouvrir par un effet, ou le supprimer').toEqual([]);
   });
 
   /**
@@ -371,12 +372,12 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 16 l.37-5
     const fichier = 'jeu-de-role/campagnes/diligence/diligence-projet.json';
     const id = 'edo-fhluger-dagh';
     const label = 'Kastor Lieberung';
-    const projet = structuredClone(paquetsJuges(lireProjetLivre)(fichier));
+    const projet: ProjectDoc = structuredClone({ ...paquetsJuges(lireProjetLivre)(fichier), scenes: [] });
     const profil = projet.narratif.presetsPnj.find((pnj) => pnj.id === id)?.profil;
     assert(profil, `Profil de ${id} dans ${fichier}`);
     profil.label = label;
 
-    expect(fautesDeDesignation(parseProject(projet), fichier)).toEqual([
+    expect(fautesDeDesignation(projet, fichier)).toEqual([
       `${fichier}.narratif.presetsPnj[${id}].profil.label : « ${label} »`,
     ]);
   });
