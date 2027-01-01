@@ -48,6 +48,7 @@ import type * as turnHooks from './combat/turnHooks';
 import type * as tourbillon from './combat/tourbillon';
 import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
+import type * as reponseAuCritique from './combat/reponseAuCritique';
 import type * as cibleAcquise from './cibleAcquise';
 import type * as effets from './effets/etapes';
 import type * as registre from './combat/registre';
@@ -184,6 +185,7 @@ export type GenreDEtape =
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof agonie.GENRES_D_ETAPE)[number]
+  | (typeof reponseAuCritique.GENRES_D_ETAPE)[number]
   | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
   | (typeof tourbillon.GENRES_D_ETAPE)[number]
   | (typeof vortex.GENRES_D_ETAPE)[number]

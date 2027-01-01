@@ -54,7 +54,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['Condition relation.is', relationOrCampSchema, {
     soi: 'soi-même', allie: 'allié (même camp)', adversaire: 'adversaire (camp ≠)',
-    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', ennemis: 'des ennemis',
+    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', ennemis: 'des ennemis', blesse: 'blessé par l’autre dans la rencontre',
   }],
   ['Condition armeAdverse.is', armeAdverseSchema, {
     corps: 'contact du corps', metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau',

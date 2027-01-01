@@ -257,7 +257,7 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
   astres: { qualities: 'Qualités qui en dépendent' },
   weaponGroups: { trappings: 'Objets du groupe', siegeEngines: 'Objets du groupe' },
   maneuvers: { traits: 'Traits l’accordant' },
-  domains: { spells: 'Sorts du domaine' },
+  domains: { spells: 'Sorts du domaine', petitsProdiges: 'Petits prodiges du domaine' },
   etats: {
     spells: 'Sorts l’infligeant', traits: 'Traits l’infligeant', qualities: 'Qualités d’arme l’infligeant',
     talents: 'Talents l’infligeant', domains: 'Domaines l’infligeant',
@@ -271,7 +271,7 @@ const GENERIC_PLURAL: Record<string, string> = {
   especes: 'Races', especesCrb: 'Races du livre de base 5e', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
   trappings: 'Équipements', siegeEngines: 'Engins de siège', qualities: 'Qualités', creatures: 'Créatures', traits: 'Traits',
   mutations: 'Mutations', spells: 'Sorts', domains: 'Domaines', gods: 'Cultes', maneuvers: 'Manœuvres',
-  optionsDeCreation: 'Options de création', weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', astres: 'Astres', characteristics: 'Caractéristiques', etats: 'États',
+  optionsDeCreation: 'Options de création', weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', astres: 'Astres', petitsProdiges: 'Petits prodiges', characteristics: 'Caractéristiques', etats: 'États',
 };
 const reverseTitle = (targetCat: string, refCat: string): { titre: string; note?: string } => {
   const titre = TITRES_INVERSES[targetCat]?.[refCat] ?? GENERIC_PLURAL[refCat] ?? refCat;

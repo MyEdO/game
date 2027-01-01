@@ -927,7 +927,7 @@ export { devisDeTrajet } from './travelFlow';
 export { gesteDeDetermination } from './combat/determination';
 export { gesteDIncantation } from './combat/gestes/magie';
 export { offresDesGestesOfferts } from './combat/gestes/offerts';
-export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
+export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeProdige, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,

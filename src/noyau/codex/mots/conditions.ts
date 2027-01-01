@@ -70,7 +70,7 @@ export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText 
  *  libellés d'atelier (« adversaire (camp ≠) »). */
 const REL_PLAYER: Record<Extract<Condition, { kind: 'relation' }>['is'], string> = {
   soi: 'lui-même', allie: 'un allié', adversaire: 'un adversaire',
-  groupe: 'un membre du groupe', neutre: 'un neutre', ennemis: 'un ennemi',
+  groupe: 'un membre du groupe', neutre: 'un neutre', ennemis: 'un ennemi', blesse: 'quelqu’un que l’autre a blessé dans la rencontre',
 };
 
 /** L'objet `id` et l'article indéfini de son `accord`. */

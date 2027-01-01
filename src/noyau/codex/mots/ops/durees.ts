@@ -38,7 +38,7 @@ import { effectTableDie, findEffectTableById } from '../../../../data/schemas/ca
 import { formatDice } from '../../../../engine/dice';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { difficultySchema } from '../../../../data/schemas/grammaire/valeurs/difficulte';
-import { champsRevelesSchema, jetRelanceSchema, reserveVarieeSchema, senseSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
+import { champsRevelesSchema, jetRelanceSchema, mauxTusSchema, reserveVarieeSchema, senseSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { testDeReperageLisible } from './objets';
 import { D10_AU_MOINS, formatWardSave } from '../../../../engine/traits/dispatch';
 import { libelleDuCiel } from '../../../../engine/ciel';
@@ -262,7 +262,10 @@ export const MOTS_DE_LA_DUREE = {
   restriction: (o, cat) => t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') })
     + (o.sauf ? t('codex.op.restriction.sauf', { noms: porteursDe(o.sauf.groupes, o.sauf.traits, cat) + (o.sauf.invisible ? t('codex.op.restriction.sauf.invisible') : '') }) : ''),
   tourImpose: (o, cat) => (o.geste === 'attaquer' ? t(`codex.op.tourImpose.attaquer.${o.acharne ? 'toujours' : o.proiesDAbord ? 'cibles' : o.parmi}`) : o.geste === 'rejoindre' ? t(`codex.op.tourImpose.rejoindre.${o.who}`) : t(o.geste === 'errer' && o.sansSorcier ? 'codex.op.tourImpose.errer.sansMaitre' : `codex.op.tourImpose.${o.geste}`)) + ('durationRounds' in o ? pendant(o, cat) : ''),
-  inattaquable: (o, cat) => t('codex.op.inattaquable', { noms: listeEt(o.groupes.map((id) => refLabel('groups', { id }, undefined, cat))) }),
+  inattaquable: (o, cat) => [o.groupes ? t('codex.op.inattaquable', { noms: listeEt(o.groupes.map((id) => refLabel('groups', { id }, undefined, cat))) }) : t('codex.op.inattaquable.tous'),
+    ...(['sansEsprit', 'saufRiposte', 'siAutreCible'] as const).flatMap((cle) => (o[cle] ? [t(`codex.op.inattaquable.${cle}`)] : []))].join(''),
+  ignorerLesRegles: (o, cat) => t('codex.op.ignorerLesRegles', { noms: listeEt(o.regles.map((id) => refLabel('regles', { id }, undefined, cat))) }),
+  taireLesMaux: (o) => t('codex.op.taireLesMaux', { noms: listeEt(o.maux.map((m) => libelleDeValeur(mauxTusSchema, m))) }),
   detourneDeLAuteur: (o, cat) => {
     const interdit = o.manoeuvre ? t(o.finDeRencontre ? 'codex.op.detourneDeLAuteur.manoeuvre.rencontre' : 'codex.op.detourneDeLAuteur.manoeuvre', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat) }) : t(o.jusquALaChute ? 'codex.op.detourneDeLAuteur.jusquALaChute' : o.connu ? 'codex.op.detourneDeLAuteur.connu' : 'codex.op.detourneDeLAuteur');
     const averti = o.avertit ? t('codex.op.detourneDeLAuteur.avertit', { fait: interdit }) : interdit;

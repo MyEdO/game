@@ -1200,7 +1200,7 @@ const auDRDeLEchec = memoParIdentite((echec: Flow): Flow => reecrireLesOps(echec
   Object.fromEntries(Object.entries(op).map(([k, v]) => [k, (v as PerSL | undefined)?.enCasDEchec ? { ...v, enCasDEchec: false } : formuleDEchec(v)])) as GameOp) as Flow);
 
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
- *  première option admise d'un choix que ses `elan` ou sa Détermination paient, ou que sa Chance paie (`vautSaChance`), et qui n'exige aucun
+ *  première option admise d'un choix que ses `elan` ou sa Détermination paient, ou que sa Chance paie (`vautSaChance`), jamais sa réserve de Focalisation, et qui n'exige aucun
  *  autre prix, la dernière à défaut. #7491 */
 function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 'repartition' }>, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): BrancheOuverte[] {
   // EW 18 l.9
@@ -1213,7 +1213,7 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
       const points = option.cout?.points ?? 0;
       const payeur = n.par ? cible : auteur;
       const reserve = deSaReserve(option.cout) ? reserveDuCout(payeur, option.cout) : elan;
-      return !option.price && typeof points === 'number'
+      return !option.price && option.cout?.en !== 'focalisation' && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };
     return [{ flow: optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).find(payable)?.flow, poids: 1 }];
@@ -1539,7 +1539,7 @@ function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefi
   return flow && reecrireFlow(flow as FlowDeSort, (n) => {
     if (n.kind !== 'choix') return n;
     const admises = optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx), ctx.lieu);
-    const payable = ({ cout }: (typeof admises)[number]): boolean => !deSaReserve(cout) || (typeof cout?.points === 'number' && cout.points <= reserveDuCout(sujets[0], cout));
+    const payable = ({ cout }: (typeof admises)[number]): boolean => cout?.en !== 'focalisation' && !deSaReserve(cout) || (typeof cout?.points === 'number' && cout.points <= reserveDuCout(sujets[0], cout));
     return (n.par && sujets[0] ? reponseDeLaCible(admises.filter(payable), caster, sujets[0]) : meilleureOption(caster, admises, (o) => o.flow, sujets, ctx)).flow ?? EMPTY_FLOW;
   }) as F;
 }

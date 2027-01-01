@@ -15,6 +15,7 @@ import {
 } from '../engine/gesteOffert';
 import { shipOfCrew } from './monde/shipPostes';
 import type { RaisonDuRefus } from '../engine/journal';
+import { gestesDesProdiges } from '../engine/petitsProdiges';
 import { elanAuPlafond, skillAdvantageCap } from '../engine/skillCombatApps';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
@@ -102,7 +103,7 @@ function gestesDesRegles(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffe
 
 /** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, ceux que les effets de la coque qui le porte offrent à
  *  l'équipage, la réparation de chaque Structure à son contact (`gesteDeReparation`), au combat comme hors combat, et, au combat, ceux
- *  des règles (`gestesDesRegles`). MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 ; CRB 027 l.31 */
+ *  des règles (`gestesDesRegles`) et de ses petits prodiges (`gestesDesProdiges`). MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 ; CRB 027 l.31 ; ADE3 79 l.9 */
 export function gestesAuGreDe(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const { battle, scene, partyPos } = s;
   const coque = shipOfCrew(battle?.combatants ?? [], c.id);
@@ -112,7 +113,7 @@ export function gestesAuGreDe(s: EtatDuLieu, c: Combatant, cat: Catalogue): Gest
     ...gestesDesEffets(c, cat),
     ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : []),
     ...structures.filter((x) => x.structureEdge && (x.structureEdge.z ?? 0) === (pos?.z ?? 0) && auContact(scene, { ...c, pos }, x, cat)).flatMap((x) => gesteDeReparation(x, c, !!battle, cat)),
-    ...(battle ? gestesDesRegles(s, c, cat) : []),
+    ...(battle ? [...gestesDesRegles(s, c, cat), ...gestesDesProdiges(c, cat)] : []),
   ];
 }
 
@@ -123,13 +124,13 @@ const aPortee = (scene: Scene, porteur: Combatant, offert: GesteOffertPorte, cat
 };
 
 /** Les petites flammes que voit `porteur` à `rangeM` mètres, dont la lumière porte à `max` mètres au plus : celles du décor, larges de `feuMaxM` mètres au plus (`largeurDeLaFlammeM`), puis ceux qui en
- *  portent, lanternes comprises, lui aussi. VDM 49 l.28 */
-function flammesEnVue(battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, { rangeM, max, feuMaxM = Infinity }: { rangeM: number; max: number; feuMaxM?: number }, cat: Catalogue, groupe: readonly Combatant[]): Combatant[] {
+ *  portent, lanternes comprises, lui aussi, sauf `duDecor`. VDM 49 l.28 ; ADE3 82 l.7 */
+function flammesEnVue(battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, { rangeM, max, feuMaxM = Infinity, duDecor }: { rangeM: number; max: number; feuMaxM?: number; duDecor?: true }, cat: Catalogue, groupe: readonly Combatant[]): Combatant[] {
   if (!scene || !porteur.pos) return [];
   const oeil = pointDeVueDe(porteur, porteur.pos), voit = makeLosMemo(scene, voile).clear, metres = sceneMetresPerTile(scene);
   const enVue = (c: Combatant): boolean => c.id === porteur.id || (!!c.pos && distanceDeCombat(scene, porteur, c, cat) * metres <= rangeM && cibleDegagee(scene, oeil, c, voit));
   const cases = discTiles(porteur.pos, Math.ceil(rangeM / metres), porteur.pos.z, echelleDe(scene));
-  return [...feuxDuDecor(scene, cases, true, cat, max).filter((e) => largeurDeLaFlammeM(e, cat) <= feuMaxM).flatMap((e) => decorVise(scene, e.id, cat) ?? []), ...(battle?.combatants ?? groupe).filter((c) => !c.dead && !c.exitReason && Object.values(flammesNuesDe(c, cat, max, true)).some((l) => l.length > 0))].filter(enVue);
+  return [...feuxDuDecor(scene, cases, true, cat, max).filter((e) => largeurDeLaFlammeM(e, cat) <= feuMaxM).flatMap((e) => decorVise(scene, e.id, cat) ?? []), ...(duDecor ? [] : battle?.combatants ?? groupe).filter((c) => !c.dead && !c.exitReason && Object.values(flammesNuesDe(c, cat, max, true)).some((l) => l.length > 0))].filter(enVue);
 }
 
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
@@ -137,7 +138,7 @@ function flammesEnVue(battle: BattleState | null, scene: Scene | null, voile: Vo
  *  (`undefined`) sinon ; un être en vue, de l'un ou l'autre camp ou de `groupe`, sur qui il ne l'a pas joué dans l'heure (`viseUnEtre`) ; une flamme en vue (`flammesEnVue`) ; ceux seuls que retient `parmi`. LDB 46 l.5-15 ; VDM 63 l.149 ; LDB 49 l.43 ; LDB 42 l.94 */
 export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, gameTime: number, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
   (offert.effet.gesteOffert.viseUnEtre ? (battle && scene ? [...sourcesEnVue(battle, scene, voile, porteur, (c) => !c.dead, cat)].filter(aPortee(scene, porteur, offert, cat)) : battle ? [] : groupe.filter((c) => c.id !== porteur.id && !c.dead))
-    .filter((c) => !dejaInspecte(porteur, c.id))
+    .filter((c) => offert.effet.gesteOffert.prix !== undefined || !dejaInspecte(porteur, c.id))
     : offert.effet.gesteOffert.viseUneFlamme ? flammesEnVue(battle, scene, voile, porteur, offert.effet.gesteOffert.viseUneFlamme, cat, groupe)
     : offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = (battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id)) ?? decorVise(scene, id, cat); return c && !c.dead && !c.exitReason ? [c] : []; })
     : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat).filter(aPortee(scene, porteur, offert, cat)) : [])

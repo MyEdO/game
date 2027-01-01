@@ -103,6 +103,7 @@ export function woundsFromHit(
     const ignorees = [weapon.bypass, ...qualityArmourBypasses(weapon, cat)];
     const sansNonMetal = ignorees.includes('nonMetal');
     for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon, paMagiquesDuCoup));
+    if (weapon.paEnDegats) totalDamage += bypassedAP(target, location, weapon.bypass, rawAP, cat, weapon, paMagiquesDuCoup); // ADE3 84 l.15
   }
   if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
   if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85

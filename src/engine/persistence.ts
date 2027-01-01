@@ -90,7 +90,7 @@ export const REPORT_DE_COMBATTANT = {
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
-  spells: PERSISTE, sortsParDomaine: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, enfants: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
+  spells: PERSISTE, sortsParDomaine: PERSISTE, prodiges: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, enfants: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.96, CRB 070 l.27
   focus: PERSISTE, // LDB 46 l.133 ; VDM 10 l.131-139 ; CRB 070 l.59
@@ -143,6 +143,7 @@ export const REPORT_DE_COMBATTANT = {
   blessuresRegagnees: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
   reduitAZero: rencontre('chute à 0 Blessure, lue par le balayage de la rencontre'),
+  blessePar: rencontre('auteurs de ses Blessures dans la rencontre, lus par la condition `relation`'),
   dernierCoup: rencontre('dernier coup d’arme encaissé, lu par le balayage de la rencontre'),
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576

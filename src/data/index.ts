@@ -165,6 +165,7 @@ import type * as affairesDeVilleDef from './schemas/defs/lieux/affaires-de-ville
 import type * as accordsDef from './schemas/defs/lieux/accords';
 import type * as artefactsDef from './schemas/defs/magie/artefacts';
 import type * as astresDef from './schemas/defs/magie/astres';
+import type * as petitsProdigesDef from './schemas/defs/magie/petits-prodiges';
 import type * as jaugesDef from './schemas/defs/sante/jauges';
 import type * as contactsDef from './schemas/defs/personnages/contacts';
 import type * as motivationsDef from './schemas/defs/personnages/motivations';
@@ -297,6 +298,7 @@ import affairesDeVilleJson from './affaires-de-ville.json';
 import accordsJson from './accords.json';
 import artefactsJson from './artefacts.json';
 import astresJson from './astres.json';
+import petitsProdigesJson from './petits-prodiges.json';
 import jaugesJson from './jauges.json';
 import contactsJson from './contacts.json';
 import motivationsJson from './motivations.json';
@@ -441,6 +443,7 @@ type PoolDEntrees = (id: string) => boolean;
 const STAKE_ENTRY_POOLS = {
   symptoms: (id) => symptoms.some((s) => s.id === id),
   seaShanties: (id) => !!findSeaShantyById(id),
+  petitsProdiges: (id) => petitsProdiges.some((p) => p.id === id),
   maladies: (id) => !!findDiseaseById(id),
   psychologies: (id) => !!findPsychologyById(id),
   maneuvers: (id) => !!findManeuverById(id),
@@ -1195,6 +1198,8 @@ export const accords = datasetDe<typeof accordsDef>(accordsJson);
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */
 export const astres = datasetDe<typeof astresDef>(astresJson);
+/** Les petits prodiges des sorciers (`petits-prodiges.json`, MyEdO/game#5966). */
+export const petitsProdiges = datasetDe<typeof petitsProdigesDef>(petitsProdigesJson);
 /** Les jauges nommées (`jauges.json`). */
 export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
 /** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */

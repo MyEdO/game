@@ -76,9 +76,9 @@ export const FAMILLES_DENGIN = { label: "familles d'engin, dans l'ordre du repli
  *  Détermination, la Résilience et sa perte par le modèle de l'édition ; la Détermination regagnée ne passe pas son maximum. LDB 17 ; CRB 025 l.30 ; CRB 116 l.35 */
 export const reserveVarieeSchema = enumNomme({ fortune: 'Chance', fate: 'Destin', determination: 'Détermination', resilience: 'Résilience', perteDeResilience: 'Résilience' });
 
-const reserveDuChoixSchema = enumNomme({ avantage: 'Avantage', fortune: 'Chance', determination: 'Détermination', fate: 'Destin' });
+const reserveDuChoixSchema = enumNomme({ avantage: 'Avantage', fortune: 'Chance', determination: 'Détermination', fate: 'Destin', focalisation: 'DR de Focalisation' });
 const METAS_DU_COUT = { en: { label: 'en' }, points: { label: 'points' } };
-/** Coût d'un nœud `choix`, que son décideur paie de l'Avantage de son camp, de sa Chance, de sa Détermination ou de son Destin. LDB 14 l.217 ; LDB 17 ; EDOC 103 l.78, EDOC 104 l.39 */
+/** Coût d'un nœud `choix`, que son décideur paie de l'Avantage de son camp, de sa Chance, de sa Détermination, de son Destin ou de sa réserve de Focalisation. LDB 14 l.217 ; LDB 17 ; EDOC 103 l.78, EDOC 104 l.39 ; ADE3 79 l.7 */
 export const coutChiffreSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: z.number() }), METAS_DU_COUT);
 export type CoutChiffre = z.output<typeof coutChiffreSchema>;
 /** Le même en donnée d'auteur, ses points pouvant être l'Indice de l'instance porteuse (`avecLArgument`, `engine/flowCore.ts`). */
@@ -675,6 +675,9 @@ export const modDeMouvementExecuteSchema = nommerChamps(
   z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, parDR: perSLSchema.optional(), max: z.number().int().positive().optional(), sansCumul: z.literal(true).optional() }),
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
+
+/** Les maux que tait l'op `taireLesMaux`, par la catégorie dont leurs effets se réclament. ADE3 86 l.15 */
+export const mauxTusSchema = enumNomme({ symptoms: 'les maladies', traumas: 'les séquelles des Blessures critiques', mutations: 'les Mutations' });
 
 /** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 40 l.23 ; ADE II 13 l.73 ; VDM 27 l.278 ; VDM 33 l.120 ; VDM 57 l.228 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */
 export const champsRevelesSchema = enumNomme({

@@ -65,6 +65,7 @@ import type {
   IdDApparence,
   IdDEmplacementDuCorps,
   IdDeTalent,
+  IdDePetitProdige,
   IdDeTrait,
   IdDeCarriere,
   IdDeCreneau,
@@ -461,6 +462,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
   acheterLeSort: (acheteurId: IdDePorteurDAvancement, sort: IdDeSortAApprendre) => void;
+  /** Apprend, sans PX, un petit prodige d'un Domaine que ses Sorts lui ouvrent. ADE3 79 l.13-15 */
+  apprendreLeProdige: (acheteurId: IdDePorteurDAvancement, prodige: IdDePetitProdige) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
   entrainerLaMainSecondaire: (acheteurId: IdDePorteurDAvancement) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.116 */

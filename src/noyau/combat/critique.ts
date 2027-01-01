@@ -12,6 +12,7 @@ import type {
   DecisionDeCritique,
   DeviationCtx,
   GardeDeSeverite,
+  SeveriteAReposer,
   IllusionDeCritique,
   RevealEntry,
 } from '../pendings/critique';
@@ -25,6 +26,8 @@ import type {
 import type { PendingAmorti, EffetDuCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/types';
 import { t as tr } from '../../i18n';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { reponseAuCritique } from '../../engine/petitsProdiges';
 import { gainDeLaVictoire } from '../../engine/elan';
 import { entreeDeFait, faitsDe } from '../../engine/faits';
 import type { Applique, FaitApplique, FaitDAvantage, FaitDObjet } from '../../engine/faits';
@@ -697,35 +700,55 @@ interface DeviationStepSpec {
   pretire?: PendingDeviation;
 }
 
+/** Les voies de la Déviation Critique. LDB 63 l.30 */
+const voiesDeLaDeviation = () => [{ key: 'devier', label: tr('opt.devier') }, { key: 'subir', label: tr('opt.subir') }];
+
+/** L'étape `etapeId` de la sévérité `severite`, sa Déviation `offerte` ou non, doublée par sa garde. Le titre porte la Localisation, dont la
+ *  table se tire ; avant le dé, l'enjeu est celui du Tableau. */
+export function etapeDuCritique(get: Get, { etapeId, offerte, severite }: SeveriteAReposer, cat: Catalogue): BuiltCascadeStep | undefined {
+  const { location, overkill, origine, attackerId, targetId, ctx } = severite;
+  const cible = garanti(porteurParId(get(), targetId), targetId, 'cible de la Blessure critique');
+  return etapeDeSeverite(get, {
+    id: etapeId, kind: 'deviation', actorId: targetId, icon: 'journal/critique',
+    label: stepPrecision(tr('step.blessureCritique'), locationLabel(location, cible.bodyShape)),
+    table: critSeverityDecl(cible, location, overkill, !!ctx.critTwice, cat, ctx.severite, origine),
+    critSeverity: severite,
+    meta: { differeLaSuite: true },
+    ...(offerte ? { options: voiesDeLaDeviation(), defaultChoice: 'devier' } : {}),
+    stake: combatStakeRef('critique-severite', undefined, cat),
+  }, attackerId || targetId, ctx.critTwice);
+}
+
+/** Le choix qu'ouvre à la cible, tenue par un joueur, le petit prodige dont elle peut répondre à la Blessure critique (`reponseAuCritique`),
+ *  avant son dé. `undefined` sans lui, ou quand sa garde vaut déjà. ADE3 84 l.11 */
+function etapeDeLaReponse(get: Get, charge: SeveriteAReposer, cat: Catalogue): BuiltCascadeStep | undefined {
+  const { targetId, ctx } = charge.severite;
+  const cible = porteurParId(get(), targetId);
+  const prodige = cible && ctx.critTwice?.mode !== 'auPlusBas' && tenuParUnHumain(get(), targetId) ? reponseAuCritique(cible, cat) : undefined;
+  return prodige && choiceStep({
+    id: `${charge.etapeId}-reponse`, kind: 'reponseAuCritique', actorId: targetId, icon: 'journal/critique', label: dataLabel(prodige.label),
+    options: [{ key: 'non', label: tr('opt.subirLeJet') }, { key: 'oui', label: tr('opt.payerLesDR', { n: prodige.reponse }) }], defaultChoice: 'non',
+    severiteAReposer: charge, meta: { differeLaSuite: true },
+  });
+}
+
 /** Pousse l'étape « Blessure critique » — tirage de sévérité et/ou choix Dévier/Subir dans UNE fenêtre, la sévérité
  *  doublée par sa garde (`etapeDeSeverite`). Builder UNIQUE des 3 chemins. Rend l'id de l'étape poussée. */
 export function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec, cat: Catalogue): string {
   let etapeId = '';
-  const options = spec.offerte
-    ? [{ key: 'devier', label: tr('opt.devier') }, { key: 'subir', label: tr('opt.subir') }]
-    : undefined;
   // UNE INSTANCE = UN ID : deux Critiques sur la MÊME cible à la MÊME localisation dans la même
   // séquence (Balayage, deux frappes du Maniement de deux armes) portaient le même id d'étape — les
   // seams keyés par id (`liveMerge` de `commitStep`, la pose du dé `jetImposerLeResultat('cascadeTirage')`) ne les
   // distinguaient plus. L'INDEX d'append est le discriminant canonique de la porte (`rollSeam`, forme
   // FABRIQUE : « il distingue deux étapes de MÊME clé dans une séquence »).
   if (spec.severite) {
-    const { location, overkill, origine, attackerId, ctx } = spec.severite;
-    const cible = garanti(porteurParId(get(), spec.targetId), spec.targetId, 'cible de la Blessure critique');
-    const auteur = porteurParId(get(), attackerId);
-    pushStep(set, (index) => etapeDeSeverite(get, {
-      id: (etapeId = `cons-deviation-${spec.targetId}-${location}-${index}`),
-      // Le titre d'étape porte la LOCALISATION : c'est elle qui dit sur QUELLE table le dé se pose.
-      kind: 'deviation', actorId: spec.targetId, icon: 'journal/critique',
-      label: stepPrecision(tr('step.blessureCritique'), locationLabel(location, cible.bodyShape)),
-      table: critSeverityDecl(cible, location, overkill, !!ctx.critTwice, cat, ctx.severite, origine),
-      critSeverity: spec.severite,
-      meta: { differeLaSuite: true },
-      ...(options ? { options, defaultChoice: 'devier' } : {}),
-      // Avant le dé, l'enjeu est celui du TABLEAU (fiche `blessures-critiques`) ; après, la re-pose
-      // le fait descendre à la Blessure tirée (catégorie déclarée par la table de la Localisation).
-      stake: combatStakeRef('critique-severite', undefined, cat),
-    }, attackerId || spec.targetId, ctx.critTwice), 'combat');
+    const { severite } = spec;
+    const auteur = porteurParId(get(), severite.attackerId);
+    pushStep(set, (index) => {
+      etapeId = `cons-deviation-${spec.targetId}-${severite.location}-${index}`;
+      const charge: SeveriteAReposer = { etapeId, offerte: spec.offerte, severite };
+      return etapeDeLaReponse(get, charge, cat) ?? etapeDuCritique(get, charge, cat);
+    }, 'combat');
     if (auteur) while (consumeActiveFlag(auteur, 'deuxJetsUneFois')); // CRB 066 l.175
     return etapeId;
   }
@@ -733,7 +756,7 @@ export function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec,
   pushChoice(set, (index) => ({
     id: (etapeId = `cons-deviation-${dev.targetId}-${index}`), kind: 'deviation', actorId: dev.targetId, icon: 'feu/explosif',
     label: tr('step.critDevier'),
-    options: options ?? [{ key: 'devier', label: tr('opt.devier') }, { key: 'subir', label: tr('opt.subir') }],
+    options: voiesDeLaDeviation(),
     defaultChoice: 'devier', deviation: dev, reveal: dev.reveal, meta: { differeLaSuite: true },
   }));
   return etapeId;

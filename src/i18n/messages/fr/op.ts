@@ -166,6 +166,7 @@ export const op = {
   'op.porteDeverrouillee': 'Verrou défait',
   'op.fracas': '{nom} vole en éclats',
   'op.porteRefermee': 'La porte claque',
+  'op.feuxAttises': 'Feux attisés',
   'op.feuxEteints': 'Feux éteints',
   'op.corruptionConsumee': 'Influences corruptrices consumées',
   'op.feuxTenus': 'Feux rendus inextinguibles',

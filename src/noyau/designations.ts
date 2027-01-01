@@ -241,6 +241,8 @@ export type IdDeDepot = string;
 export type IdDeSort = string;
 /** Un Domaine de Magie du catalogue (`domains.json`). */
 export type IdDeDomaine = string;
+/** Un petit prodige du catalogue (`petits-prodiges.json`). ADE3 79 l.7 */
+export type IdDePetitProdige = string;
 /** Un sort à apprendre : son id, ou sa clé sous le Domaine où un héros le retiendrait (`cleDuSortAApprendre`). HEPG 35 l.27 */
 export type IdDeSortAApprendre = string;
 /** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 09 l.7-23 */
@@ -448,7 +450,7 @@ const emplacementsDuCorps = (s: JeuDesDesignations) => collectionDuCatalogue('ga
 const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
-const designationDeCollection = (cle: 'pregens' | 'spells' | 'domains' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
+const designationDeCollection = (cle: 'pregens' | 'spells' | 'petitsProdiges' | 'domains' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
   'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'tablesDeSites' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
@@ -703,6 +705,7 @@ export const DESIGNATIONS = {
   },
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
   IdDeDomaine: { mot: 'id de Domaine', ...designationDeCollection('domains') },
+  IdDePetitProdige: { mot: 'id de petit prodige', ...designationDeCollection('petitsProdiges') },
   IdDeSortAApprendre: {
     mot: 'clé de sort à apprendre',
     lire: (s) => sansDoublon([...ids(collectionDuCatalogue('spells', catalogueDu(s))), ...porteursDAvancement(s).flatMap((h) => learnableSpells(h, catalogueDu(s), maitreDuPorteur(s, h.id)).map(cleDuSortAApprendre))]),

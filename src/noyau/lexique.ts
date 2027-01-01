@@ -14,6 +14,7 @@ type ActionDuLexique =
   | 'affronter'
   | 'aider'
   | 'annuler'
+  | 'apprendre'
   | 'approvisionner'
   | 'armer'
   | 'asperger'
@@ -151,7 +152,7 @@ type NomDeVerbe = NomPronominal<ActionDuLexique>
 
 /** Les actions propres à la machinerie (#3605) : une écriture du noyau se nomme dans le lexique des verbes ou par l'une
  *  d'elles, chacune l'action d'un membre de `MachinerieDuNoyau`. Un verbe ne les prend pas. */
-type ActionDeLaMachinerie = ActionDuLexique | 'accorder' | 'ajouter' | 'amorcer' | 'apprendre' | 'charger' | 'declencher'
+type ActionDeLaMachinerie = ActionDuLexique | 'accorder' | 'ajouter' | 'amorcer' | 'charger' | 'declencher'
   | 'denouer' | 'enfoncer' | 'ensemencer' | 'forger' | 'frapper' | 'interagir' | 'offrir' | 'orienter' | 'reposer' | 'reserver' | 'sauter'
   | 'virer';
 
@@ -305,6 +306,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'attenue'
   | 'atterrissage'
   | 'attirer'
+  | 'attiser'
   | 'attitude'
   | 'attribut'
   | 'au'
@@ -425,9 +427,14 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'composant'
   | 'gages'
   | 'gaspillage'
+  | 'maux'
+  | 'menaces'
   | 'noye'
   | 'peage'
+  | 'petit'
+  | 'prodige'
   | 'rame'
+  | 'regles'
   | 'rester'
   | 'sauvetage'
   | 'chaos' | 'chapitre'
@@ -1659,6 +1666,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'tables'
   | 'tache'
   | 'taille'
+  | 'taire'
   | 'talent'
   | 'talents'
   | 'tant'

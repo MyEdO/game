@@ -248,6 +248,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Ceux qui l'ont blessé dans la rencontre (`Combatant.blessePar`). ADE3 81 l.11 */
+  blessePar?: readonly string[];
   /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 104 l.102 */
@@ -955,6 +957,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (!a) return false;
       if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'ennemis') return a.camp === cond.is; // camp ABSOLU
       const other = cond.who === 'caster' ? ctx.target : ctx.caster; // RELATIF à l'autre acteur
+      if (cond.is === 'blesse') return !!other && !!a.blessePar?.includes(other.id);
       return !!other && relationBetween(a, other) === cond.is;
     }
     case 'has': {

@@ -21,7 +21,7 @@ import { detruireLArmeTenue, lacherLaTenue, objetEtContenu, quitterLePort, retir
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue, vaALObjet } from '../qualities/dispatch';
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
-import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
+import { armourPhysiqueAt, armurePorteeDe, paUnParUn } from '../armourBypass';
 import { aRetirer, armeAEnchanter, armesAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
 import { type Applique, type ObjetTenu, faitDArgent, faitDuPret, faitDObjet, faitDePossession, nomDeSource, objetPossede, sourceDuLot } from '../faits';
 import { tableTotale } from '../../lib/tableTotale';
@@ -138,7 +138,7 @@ export const OPS_DES_OBJETS = {
     const n = bouclier?.pa ?? formuleDuCtx(o.amount, sujets, ctx);
     const { localisation: loc } = o;
     if (loc && bouclier?.localisations && !bouclier.localisations.includes(loc)) return;
-    const lieux = o.surLArmure ? LOCALISATIONS_DE_COUP.filter((l) => armourPhysiqueAt(target, l, cat) > 0) : loc ? [loc] : bouclier?.localisations;
+    const lieux = o.surLArmure ? LOCALISATIONS_DE_COUP.filter((l) => (o.armure === undefined ? armourPhysiqueAt(target, l, cat) : armurePorteeDe(target, l, o.armure, cat)) > 0) : loc ? [loc] : bouclier?.localisations;
     if (lieux && !lieux.length) { sortie.push(entreeSansObjet(target, { op: 'ap' })); return; }
     const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     target.activeEffects = target.activeEffects ?? [];
@@ -417,6 +417,7 @@ export const OPS_DES_OBJETS = {
           ...(dmg ? { damageBonus: dmg } : {}),
           ...(severite ? { severiteDesCritiques: severite } : {}),
           ...(o.bypass != null ? { bypass: o.bypass } : {}),
+          ...(o.paEnDegats ? { paEnDegats: true } : {}),
           ...(o.onHitEffects?.length ? { onHitEffects: stampSource(o.onHitEffects, source) } : {}),
           ...(o.removeQualities?.length ? { removeQualities: o.removeQualities } : {}),
           ...(o.removeType != null ? { removeType: o.removeType } : {}),

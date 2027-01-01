@@ -429,6 +429,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Sévérité que ses altérations ajoutent aux Blessures critiques qu'elle inflige (`WeaponEnchant.severiteDesCritiques`,
    *  lue par `severiteDesCritiquesDe`). HEPG 30 l.45 */
   severiteDesCritiques?: number;
+  /** Les PA qu'ignore `bypass` s'ajoutent à ses Dégâts (`WeaponEnchant.paEnDegats`). ADE3 84 l.15 */
+  paEnDegats?: true;
   /** Rangs d'Allonge que ses altérations lui donnent au bénéfice du porteur, et la primauté à Allonge égale (`armePlusLongue`). EDOC 084 l.34, l.56 */
   allongeEnPlus?: number;
   allongeAEgalite?: true;
@@ -558,6 +560,8 @@ export interface WeaponEnchant {
   allongeAEgalite?: true;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
+  /** Les PA qu'il ignore s'ajoutent aux Dégâts. ADE3 84 l.15 */
+  paEnDegats?: true;
   /** Effets DÉCLENCHÉS « à la touche » — forme `TriggeredEffect` (Marteau ardent → En flammes/À Terre). */
   onHitEffects?: import('./flowCore').TriggeredEffect[];
   /** Qualités RETIRÉES par id STABLE (VDM 33 — Arme enchantée « retirer 1 Défaut »). */
@@ -742,7 +746,7 @@ export type EffectSourceKind =
   // Un facteur environnemental d'une bataille de masse. ADE II 29 l.202-213
   | 'aleaDeBataille' | 'chansonDeMarin'
   // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`). MyEdO/game#5215 ; un secret de prétiré (`secrets`). EDOC 145 l.508
-  | 'planDeCarriere' | 'pretire'
+  | 'planDeCarriere' | 'pretire' | 'petitProdige'
   // Une rangée à `id` d'une table d'effets, gardée par son porteur (`rollTable.memoriser`). VDM 10 l.239
   | 'rangee'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
@@ -757,7 +761,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
   activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', voieDeDeplacement: 'voiesDeDeplacement', phenomene: 'arcanePhenomena',
-  rangee: 'effectTableRows', imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere', pretire: 'pregens', chansonDeMarin: 'seaShanties',
+  rangee: 'effectTableRows', imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere', pretire: 'pregens', chansonDeMarin: 'seaShanties', petitProdige: 'petitsProdiges',
 } as const satisfies Record<EffectSourceKind, string>;
 
 /**
@@ -1020,9 +1024,10 @@ export interface ActiveEffect {
   surDissipation?: true;
   /** Le geste que CET effet offre à son porteur tant qu'il dure (op `gesteOffert`, verbe `jouerLeGesteOffert`) ; `rouvre` : la
    *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement ;
+   *  `prix` : les DR que celui d'un petit prodige prend à la réserve de Focalisation (`payerLeProdige`, ADE3 79 l.7) ;
    *  `cumul` : son Test étendu, sa cible tirée et le DR déjà cumulé. MSRC 10 l.113 ; ZI 49 l.109 ; LDB 13 l.106 ; RM 48 l.83 */
   gesteOffert?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
-    & { rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
+    & { prix?: number; rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
   /** CET effet tient son porteur hors du jeu tant qu'il dure (op `retirerDuJeu`), jusqu'à l'incantation suivante du même Sort
    *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 45 l.25 ; VDM 57 l.148-154 */
   retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
@@ -2203,6 +2208,8 @@ export interface Combatant {
   /** Ses sorts connus sans Domaine propre, communs ou à plusieurs Vents, par Domaine sous lequel il les retient, écrits
    *  par `retenirLeSort` ; un sort sans inscription l'est sous tous ceux qu'il pratique. HEPG 35 l.27-29 */
   sortsParDomaine?: Partial<Record<string, string[]>>;
+  /** Les petits prodiges qu'il connaît, `id` de `petits-prodiges.json`. ADE3 79 l.13 */
+  prodiges?: string[];
   /** Points de Péché (LDB 40 l.30-36) — Bienheureux ayant violé les commandements de
    *  son dieu. Octroyés par le MJ/l'auteur (Effet `giveSin`), jamais inventés ; pas de
    *  maximum ; chaque jet de Colère des dieux en retire 1 (l.52). Persisté entre combats. */
@@ -2474,6 +2481,8 @@ export interface Combatant {
   /** L'auteur de la dernière mise hors de combat (`isOutOfAction`) ou chute à 0 Blessure, écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
+  /** Ceux qui lui ont ôté au moins une Blessure dans la rencontre (`basculerHorsDeCombat`). ADE3 81 l.11 */
+  blessePar?: string[];
   /** La cause de sa dernière chute à 0 Blessure, quand le chemin la dit : celle qu'`onZeroWounds` porte (`zeroNotifie`).
    *  EDOC 104 l.52 */
   reduitAZero?: { source?: EffectSource };

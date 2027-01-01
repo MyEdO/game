@@ -8,6 +8,7 @@ import { conditionLockCtx } from '../../engine/actorView';
 import { evalCondition } from '../../engine/flowCore';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { SIZE_ORDER, tailleCourante } from '../../engine/size';
+import { passifsPosesSur } from '../../engine/suspension';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from '../../engine/ops/passifs';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -38,6 +39,7 @@ const tientATerre = (c: Combatant, { rampant }: Passage): boolean => !rampant ||
 /** Les terrains où `c` ne tient pas (`MoveEnv.terrainsFermes`), dans la posture que ses statuts lui laissent
  *  (`conditionGating`) ou `aTerre` : trop grand pour s'y tenir debout, il n'y entre qu'À Terre, si sa Taille l'y admet ; `undefined` quand aucun ne lui est fermé. LSS 38 l.15, l.25 */
 export function terrainsFermesA(c: Combatant, cat: Catalogue, aTerre: boolean = conditionGating(c, cat).rampe): ReadonlySet<string> | undefined {
+  if (passifsPosesSur(c).some((o) => o.op === 'ignorerLesRegles' && o.regles.includes('espace-clos'))) return undefined; // ADE3 87 l.15
   const fermes = tousLesTerrains(cat).filter(({ id }) => {
     const p = passageDuTerrain(id, cat)?.passage;
     return p && !tientDebout(c, p) && !(tientATerre(c, p) && aTerre);

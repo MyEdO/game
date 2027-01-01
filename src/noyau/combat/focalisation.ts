@@ -43,7 +43,7 @@ export function emettreLaTouche(get: Get, set: SetFn, { weapon, res }: CoupPorte
   const auJournal = (de: string) => (entree: EntreeDuJournal): void => { lignes.push({ entree, de }); };
   const attackKind = creatureAttackKind(weapon);
   const issues = issuesDuCoup(attacker, opposantDuCoup(get(), target, res), weapon, res, cat);
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, jet: jetPourToucherDe(res), woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, issue: issues.attaquant, location: res.location, ...(res.emplacement ? { emplacement: res.emplacement.id } : {}), attackKind, attackType: weapon.type } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { ...faitsDeLArmeAdverse(weapon, cat), victim: target, weapon, jet: jetPourToucherDe(res), woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, issue: issues.attaquant, location: res.location, ...(res.emplacement ? { emplacement: res.emplacement.id } : {}), attackKind, attackType: weapon.type } });
   if (res.parryWeapon && (res.hit || (res.advantageTo === 'defenseur' && weapon.type !== 'distance'))) {
     const [gagnant, perdant, arme, employee] = res.hit ? [attacker, target, weapon, res.parryWeapon] : [target, attacker, res.parryWeapon, weapon];
     emitCombatEvent('onTestDArmeGagne', { get, set, battle, self: gagnant, audience: [gagnant], sink: auJournal(perdant.id), triggerCtx: { victim: perdant, weapon: arme, armeVisee: perdant.weapons.find((w) => w.uid === employee.uid) ?? employee } });

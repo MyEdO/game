@@ -38,6 +38,7 @@ export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLe
   const points = cout.points === INDICE_TEMPLATE ? 'X' : cout.points;
   if (cout.en === 'determination') return t('determination.cout', { cout: points });
   if (cout.en === 'fate') return t('destin.cout', { cout: points });
+  if (cout.en === 'focalisation') return t('codex.flow.choix.coutEnFocalisation', { cout: points });
   return cout.en === 'fortune' ? t('chance.cout', { cout: points }) : libelleDElan(sorte, { cout: points }, cat);
 }
 

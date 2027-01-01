@@ -97,6 +97,7 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
  *  seuls les lecteurs de leur vie (pose, guérison, soin) lisent `traumas`. VDM 75 l.379 */
 export function sequellesAgissantes(c: Pick<Combatant, 'activeEffects' | 'pos' | 'traumas'>): readonly Trauma[] {
   const portees = c.traumas ?? [];
+  if (portees.length && sourceSuspended(c, { category: 'traumas', id: '' })) return []; // ADE3 86 l.15
   const tues = portees.length ? disparus(effetsAgissants(c), 'sequels') : [];
   return tues.length ? portees.filter((s) => s.traumaId === undefined || !tues.includes(s.traumaId)) : portees;
 }

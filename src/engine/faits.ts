@@ -309,6 +309,7 @@ export type Acquis =
   | { quoi: 'talent'; talent: RefDesignee; sortsOfferts?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
+  | { quoi: 'prodige'; prodige: RefDesignee }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }

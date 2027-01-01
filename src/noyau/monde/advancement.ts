@@ -30,6 +30,8 @@ import {
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { domainesPratiques, learnableSpells } from '../../engine/grimoire';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { prodigesAApprendre } from '../../engine/petitsProdiges';
 import { competencesDuTalent } from '../../engine/skills';
 import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
@@ -446,6 +448,12 @@ export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: Advanc
     return offres.length ? [{ id: classe.id, label: classe.label, offres }] : [];
   });
 }
+
+/** Les petits prodiges que les Sorts du porteur lui ouvrent, sans PX, par Domaine, et combien il en choisit ; refusés au combat. ADE3 79 l.13-15 */
+export const offresDeProdige = (s: Jeu & EtatDAvancement, hero: Combatant) => prodigesAApprendre(hero, catalogueDu(s)).map(({ domaine, places, offerts }) => ({
+  domaine, places,
+  offres: offerts.map((p): GesteFermable & { id: string; label: PlayerText; cout: number } => ({ id: p.id, label: dataLabel(p.label), cout: 0, geste: { verbe: 'apprendreLeProdige', args: [hero.id, p.id] }, refus: refusDepensePx(s) })),
+}));
 
 /** Les sorts que les Talents du porteur lui ouvrent, chacun sous chaque Domaine où il peut le retenir (`learnableSpells`), et que
  *  son maître connaît s'il les tient de lui, y compris les gratuits ; `id`, sa clé d'achat (`cleDuSortAApprendre`). Le geste

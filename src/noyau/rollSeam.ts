@@ -37,7 +37,7 @@ import type {
 } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { IncantationDue } from './pendings/incantation';
-import type { RevealEntry, PendingDeviation, PendingCritSeverity } from './pendings/critique';
+import type { RevealEntry, PendingDeviation, PendingCritSeverity, SeveriteAReposer } from './pendings/critique';
 import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';
 import type { PendingWardSave, PendingAbsorption, PendingCasseDArme } from './pendings/suiteDuCoup';
 import type { OpposedFreeze } from './pendings/gels';
@@ -1367,6 +1367,8 @@ export interface ChoiceSpec {
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
+  /** CHARGE de l'applier `reponseAuCritique` : la Blessure critique à tirer. ADE3 84 l.11 */
+  severiteAReposer?: SeveriteAReposer;
   /** CHARGE de l'applier `imparfaiteAIgnorer` : l'Imparfaite qui se tire si elle est subie. ADE II 21 l.448 */
   incantationImparfaite?: PendingMiscastStep;
   meta?: CascadeStepMeta;
@@ -1416,6 +1418,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.deviation ? { deviation: spec.deviation } : {}),
     ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
     ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
+    ...(spec.severiteAReposer ? { severiteAReposer: spec.severiteAReposer } : {}),
     ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),

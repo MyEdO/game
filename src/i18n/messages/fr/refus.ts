@@ -416,6 +416,8 @@ export const refus = {
   'refus.effetSansGesteOffert': 'aucun effet n’offre ce geste',
   'refus.gesteHorsCombat': 'Ce geste demande du temps : il ne se joue pas en combat.',
   'refus.gesteOffertJoue': 'Geste déjà joué ce Round',
+  'refus.prodigeDuRoundJoue': 'Un seul petit prodige par Round',
+  'refus.reserveDeFocalisationCourte': 'Il faut {n} DR de Focalisation en réserve, il en reste {stock}',
   'refus.gesteOffertFerme': 'Geste déjà joué, le prochain le {quand}',
   'refus.sansMalusDIvresse': 'aucun malus d’ivresse à ignorer',
   'refus.stateNoRecoverTest': 'cet État ne se retire pas par un Test',

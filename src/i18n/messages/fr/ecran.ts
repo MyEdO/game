@@ -849,6 +849,7 @@ export const ecran = {
   'ecran.progression.apprendre': 'Apprendre',
   'ecran.progression.apprendreLeNiveau': 'Apprendre le niveau {niveau}',
   'ecran.progression.offertes': 'À apprendre',
+  'ecran.progression.prodiges': 'Petits prodiges, {domaine} : {n} à choisir',
   'ecran.progression.sansEffet': 'Sans effet en jeu',
   'ecran.progression.effet': 'Effet en jeu',
   'ecran.progression.effet.aucun': 'Aucun : vous n’achetez que son texte',
