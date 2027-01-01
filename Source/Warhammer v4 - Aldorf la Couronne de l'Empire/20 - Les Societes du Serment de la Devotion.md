@@ -28,7 +28,7 @@ Au début de la guerre, les Crochets étaient dirigés par de nombreux meneurs, 
 
 **Traits :** Arme (Crochet de débardeur +10, Mains nues +7), Armure 1 (Corps)
 
-**Possessions :** arme simple (crochet de débardeur), couvrechef de porteur, gants de cuir, justaucorps de cuir, loyauté des Crochets, pipe et tabac
+**Possessions :** arme simple (crochet de débardeur), couvre-chef de porteur, gants de cuir, justaucorps de cuir, loyauté des Crochets, pipe et tabac
 
 
 <span id="page-39-0" data-folio="37"></span>### **Balthus**

@@ -34,27 +34,63 @@ export const munitionOrdinaireSchema = nommerChamps(z.strictObject({ sans: ref('
 /** `AmmoRangeMod` : fraction de la Portée de l'arme, ou ± mètres. */
 export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ facteur: z.number() }), { facteur: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);
 
-/** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels, et de valeurs. */
+/** Capacités IRRÉDUCTIBLES d'un objet, lues par `engine/capabilities` (`itemCapability` par objet, `hasCapability` agrégé). */
 export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
+  /** Gantelet verrouillé (AA folio 94) : le porteur NE LÂCHE PAS l'arme tenue dans la main gantée la 1re
+   *  fois que les circonstances l'y forceraient (désarmement / Piège-lame) — lu par `applyBladeTrap`
+   *  (GATÉ sur le port). */
   preventForcedDrop: z.boolean().optional(),
+  /** Protège des intempéries (Cape/Manteau, LDB 65 l.44) — annule le malus de Test d'Exposition au
+   *  froid (GATÉ sur le port). */
   weatherProtection: z.boolean().optional(),
   placesDAbri: z.number().int().min(1).optional(),
+  /** Couchage individuel contre le froid au repos, dans le paquetage. LDB 74 l.60 ; CRB 100 l.46 */
   couchage: z.boolean().optional(),
+  /** Ration de voyage (LDB 66 l.20) — consommée par l'entretien de Faim (NON gaté). */
   isRations: z.boolean().optional(),
+  /** Grimoire / livre de Sorts (LDB 47 l.21) — un Sort non mémorisé du Domaine peut y être lu (NON gaté). */
   isGrimoire: z.boolean().optional(),
+  /** Composant d'incantation (LDB 46 l.110-116), lié à un Sort par `ItemInstance.sortLie` (NON gaté). */
   isSpellComponent: z.boolean().optional(),
+  /** Arme TENUE dont l'Allonge porte le contact d'un Sort (`voiesDuContact`, `noyau/contactDuSort.ts`). VDM 10 l.99-103 ;
+   *  CRB 070 l.37 ; CRB 099 l.20 */
   prolongeLeContact: z.boolean().optional(),
+  /** Outils de crochetage (LDB 67 l.66 : « nécessaire pour utiliser la Compétence Crochetage sans
+   *  pénalité ») — consommé par `SkillData.tool` (crochetage → −10 sans outil, LDB 09 l.168). NON gaté
+   *  sur le port : les posséder suffit (on les sort pour s'en servir, comme `isRations`). */
   lockpicks: z.boolean().optional(),
+  /** Soupe de chou fermenté (MDG 75 l.29) : le Test de contraction du scorbut passe à Facile (+40)
+   *  « si le Personnage mange régulièrement de la soupe » — NON gaté (posséder ses rations suffit). */
   scurvyGuard: z.boolean().optional(),
+  /** Le DR que l'objet PORTÉ donne au Test d'Exposition au froid. MDG 76 l.45 */
   drContreLeFroid: z.number().optional(),
+  /** Pièces détachées de navire (MDG 76 l.47-49) : « consommées quand vous entreprenez l'Activité
+   *  Entretien du navire » — NON gaté (stock de cale). */
   shipParts: z.boolean().optional(),
+  /** Arme SOLIDEMENT FIXÉE au porteur (Poing de fer ogre, ADE II 12 l.92-96 : « il ne pourra pas en
+   *  être désarmé ») — immunité PERMANENTE et INCONDITIONNELLE au retrait (op `disarm`, `engine/ops/objets.ts`),
+   *  distincte du Gantelet verrouillé (`preventForcedDrop`, AA folio 94 : protection À USAGE UNIQUE par
+   *  période avec pénalité de -20). Lue par-objet (`itemCapability`), pas gatée sur le port : l'arme est
+   *  fixée à la main qui la tient. */
   disarmImmune: z.boolean().optional(),
+  /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combat/toucheDuCoup.ts`). #4330 */
   detruitAuLancer: z.boolean().optional(),
+  /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 21 l.129 */
   dissoutLObstacle: z.boolean().optional(),
+  /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 70 l.46 ; ADE I 40 l.62 ; #4135 */
   armureDeMonture: z.boolean().optional(),
+  /** Arme à corde séparable (Lance-harpon, ADE II 12 l.75 : « Si la corde est séparée de la flèche, la
+   *  portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante ») — active le mode de tir
+   *  `WeaponContext.harpoonRopeCut` (`effectiveWeapon`, `noyau/combat/arme.ts` `weaponContextOf`), choisi
+   *  par le joueur avant le jet (`AttaqueDue.harpoonRopeCut`). Lue par-objet (`itemCapability`). */
   ropeMode: z.boolean().optional(),
+  /** Contenant d'eau (Outre à eau, LDB 64 l.18 / Seau, LDB 67 l.59) : consommé par l'action de combat « Asperger
+   *  d'eau » (MDG 82 l.19, #497) qui pose `Combatant.wateredThisRound` sur une Créature marine
+   *  adjacente hors de l'eau — NON gaté sur le port (on le sort du sac, comme `isRations`). */
   waterContainer: z.boolean().optional(),
+  /** LDB 62 l.58 ; AA 53 l.23 */
   improvisedWithoutCharge: z.boolean().optional(),
+  /** Ce que l'objet a perdu ne se répare pas (`engine/repair.ts`). TOS 20 l.9 */
   irreparable: z.boolean().optional(),
   accrocheAvec: ref('trapping').optional(),
   /** AA 62 l.11, l.40 */
@@ -83,6 +119,8 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   accrocheAvec: { label: 'Accroche avec', hint: 'L’objet qui, porté avec celui-ci, ouvre l’escalade d’une paroi fermée à qui n’a pas le Talent Grimpeur' },
   dechargeSurMaladresse: { label: 'Se décharge sur une Maladresse', hint: 'Maniée en mêlée, chargée' },
 });
+
+export type ItemCapabilities = z.infer<typeof itemCapabilitiesSchema>;
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
 export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

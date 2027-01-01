@@ -201,7 +201,7 @@ export function autoPolicyOf(s: ArbiterState): AutoPolicy | null {
  *  d'action, menu système), DISTINCT de l'élection d'une fenêtre (`pickActiveModalKey`) : une modale
  *  qui a délégué son geste à la CARTE n'a plus de fenêtre à rendre et tient pourtant la main
  *  (`tientLaMain`). (Le verdict « la carte est-elle inerte ? » y ajoute l'exception des interludes
- *  pilotés par la carte : `state/mapHover.ts`.) */
+ *  pilotés par la carte.) */
 export function modalHolds(s: ArbiterState): boolean {
   return (MODAL_DEFS as readonly ModalDef[]).some((d) => (d.tientLaMain ?? d.when)(s));
 }

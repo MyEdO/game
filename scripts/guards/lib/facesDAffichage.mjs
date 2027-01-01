@@ -25,7 +25,7 @@ export function isExported(node) {
 //     discriminant de `switch`, premier argument de `includes`/`indexOf`/`lastIndexOf`/`has`/`get`/
 //     `set`/`delete`, receveur de `includes`/`startsWith`/`endsWith`/`match`/`search`, argument de
 //     `RegExp#test`, première case d'une paire `[f(), …]` d'un `new Map(…)`/`Object.fromEntries(…)`.
-//     HORS DU VOLET : l'attribut JSX `key=` — identité de RENDU React (réconciliation d'une liste), pas
+//     HORS DU VOLET : l'attribut JSX `key=` — identité de RENDU d'une liste, pas
 //     logique métier : aucun comportement n'en dépend.
 // (c) Une fonction exportée de `src/data/**` qui lit `.label` et rend `string` — DÉCLARÉ, ou INFÉRÉ faute
 //     de type de retour — est refusée : la face d'affichage neuve naît `PlayerText`, donc visible de (b) ;

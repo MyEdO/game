@@ -38,7 +38,6 @@ import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { flowFromEffects } from './monde/flow';
-import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
@@ -178,18 +177,17 @@ function fermerLeTestEtendu(get: Get, set: Set, p: TestEtenduClos, step: Cascade
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: p.round * p.minutesParRound / allure }]);
 }
 
-/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId`, qui gagne ses mètres à une échelle même raté ; la branche que sa chute substitue à la sienne,
- *  `undefined` sans chute. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+/** Ce qu'une réussite ou un échec d'Escalade fait, en combat, du grimpeur `actorId`, qui gagne ses mètres à une échelle même raté ; la branche
+ *  que sa chute substitue à la sienne, `undefined` sans chute. LDB 15 l.55-57 ; CRB 032 l.13-15 */
 function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
   const etat = get();
   const grimpeur = actorIn(etat, actorId);
   if (!issue.reussi) {
     const chute = chuteSurEchecDEscalade(escalade, issue.sl, de, grimpeur, etat.catalogue);
     if (chute && grimpeur) grimpeur.escalade = undefined;
-    if (chute || !escalade.tour?.sansReussite) return chute && flowFromEffects([chute]);
+    if (chute || !escalade.tour?.sansReussite) return chute && flowFromEffects([{ type: 'fall', target: 'heros', heroId: actorId, ...chute }]);
   }
-  if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
-  else if (grimpeur) {
+  if (grimpeur) {
     const tour = garanti(escalade.tour, actorId, 'mètres du Tour d’escalade');
     gravir(get, set, grimpeur, escalade.arrivee, Math.max(0, tour.gain + issue.sl), tour.retour);
   }
@@ -280,7 +278,7 @@ export const TABLES = {
       }
       get().ecrireAuJournal(entreeDeCompte({ flux: 'enfoncement', porte: garanti(step.label, step.id, 'nom de la porte'), degats, reste }));
       if (reste && porte.rounds === 1) return;
-      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste, ...(porte.rounds === undefined ? {} : { rounds: porte.rounds - 1 }) }, rangees.map((r) => r.id), step.meta), id: step.id });
+      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, B: reste, ...(porte.rounds === undefined ? {} : { rounds: porte.rounds - 1 }) }, rangees.map((r) => r.id), step.meta), id: step.id });
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
       if (porte.reussite) jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: porte.reussite.flow, label: porte.reussite.label, porteur: { heroId: porte.reussite.referent, pourSaCompagnie: true } }]);

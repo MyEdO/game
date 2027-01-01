@@ -7,17 +7,16 @@
  * MOTIF MESURÉ : `giveTrappingSchema` (`src/data/schemas/defs-scenes/effets.ts`) est un
  * `z.strictObject` dont les seuls canaux d'objet sont `trappingId` et `custom` ; AUCUN lecteur du
  * dépôt ne lit `.trapping` (`applyOps` case `giveTrapping`, `src/engine/ops.ts` ;
- * `giveTrappingLabel`, `src/engine/items.ts` ; `gearFromEffects`, `src/noyau/combatEffects.ts` ;
- * `createCombatSlice`, `src/noyau/combatSlice.ts`). Les nœuds à `trapping` ne donnent donc
+ * `giveTrappingLabel`, `src/engine/items/` ; `gearFromEffects` et
+ * `createCombatSlice`, `src/noyau/`). Les nœuds à `trapping` ne donnent donc
  * RIEN au runtime : demi-migration `7b4e7bbd4` restée en donnée, bug des 18 dons muets.
  *
- * MOTIF MESURÉ (volet 2) : `withGiveQualities` (`src/engine/items.ts`) fait
+ * MOTIF MESURÉ (volet 2) : `withGiveQualities` (`src/engine/items/`) fait
  * `give.qualities.map((id) => ({ id }))` — l'élément est posé TEL QUEL comme `QualityRef.id` sur
  * l'`ItemInstance`. Un élément en libellé produit un `{ id: 'Magique' }` absent du registre des
  * qualités : aucune mécanique ne s'applique, aucune erreur n'est levée.
  *
- * ENTRÉES (les trois strates de la MÊME donnée — l'artefact SEUL serait réécrit à la prochaine
- * passe d'auteur, `projets/jeu-de-role/campagnes/arene/generate.mjs` régénérant `arene-projet.json`) :
+ * ENTRÉES :
  *   - `src/data/**.json`               (racine de données)
  *   - `src/scenes/**.json`             (racine de scènes)
  *   - `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`)  (projets livrés — dont l'artefact `arene-projet.json`)

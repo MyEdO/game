@@ -2,7 +2,7 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, HitLocation } from '../../engine/types';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { fermerLesGestes } from '../../engine/magic';
 import { reactionsALaPerte } from './testsSubis';
 import { runCombatFlow } from './triggeredTest';
@@ -71,7 +71,7 @@ import {
 } from './deroulementDesCritiques';
 import { type FenetreDuCoup, confierAuCoup, coupRetenu, livrerLesEffets, remplacerLaFenetre, retenirLesEffets, sousLeCoup } from './effetsDuCoup';
 import { MAIN_RENDUE, type SignalDeSuite, jouerFlowEntier } from '../effets/marche';
-import { type AttackResult } from '../../engine/modeDeCombat';
+import { type AttackResult, naitreLaTouche } from '../../engine/modeDeCombat';
 import { critiqueIgnore, sansLesCritiquesIgnores } from '../../engine/toucheResolue';
 import { localisationsAbsentes } from '../../engine/combat';
 import { nomDe } from '../../engine/nom';
@@ -186,10 +186,10 @@ export function applyCoupCritiqueSec(
     return;
   }
   // LDB 14 l.3 ; LDB 85 l.98 ; CRB 025 l.25
-  const res: AttackResult = {
-    hit: true, attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
+  const res = naitreLaTouche({
+    attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
     issue: { genre: 'touche', attaquant: auteur ? nomDe(auteur) : dataLabel(ctx.weaponObj.label), cible: nomDe(victim), forme: victim.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
-  };
+  }, 'gardee');
   const cle = (n: number): string => (get().critiquesSuspendus.some((c) => c.etapeId === `echangePerdu-${victim.id}-${n}`) ? cle(n + 1) : `echangePerdu-${victim.id}-${n}`);
   const echange = cle(0);
   suspendreLeCritique(set, echange, victim.id, avantLeCoup);

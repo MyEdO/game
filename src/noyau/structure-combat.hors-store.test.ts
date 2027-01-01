@@ -36,7 +36,7 @@ import { effectiveWeapon } from '../engine/weaponDamage';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty.testkit';
-import { critiquesDeStructureDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { critiquesDeStructureDe, TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
 import { drFixe, issue } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -118,11 +118,11 @@ const etapesDeCritique = (): number =>
 /** Construit un AttackResult de touche dont les Blessures sont calculées par le VRAI résolveur de Dégâts
  *  (`woundsFromHit`) — on teste ainsi le CHEMIN combat (Siège ×2 / immunités) jusqu'à l'application. */
 function hitRes(weapon: Weapon, target: Combatant, totalDamage: number, over: Partial<AttackResult> = {}): AttackResult {
-  return {
-    hit: true, attackerRoll: 41, netSL: 2, location: 'corps', damage: totalDamage,
+  return coupDeTest(true, {
+    attackerRoll: 41, netSL: 2, location: 'corps', damage: totalDamage,
     woundsLost: woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, undefined),
     critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
-  };
+  });
 }
 
 describe('Structures de siège — enrôlement au combat (AA 77 l.3-35)', () => {

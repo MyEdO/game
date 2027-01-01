@@ -32,7 +32,12 @@ import { humanizeCondition } from '../mots/conditions';
 import { humanizeFormula, humanizePerSL } from '../mots/nombres';
 import { humanizeOp } from '../humanize';
 import { mentionDeLObjetVise } from '../mots/noms';
-import { libelleDAuteur, refLabel as refLabelAuCatalogue, testSkillLabel as testSkillLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
+import {
+  libelleDAuteur,
+  natureDuSort,
+  refLabel as refLabelAuCatalogue,
+  testSkillLabel as testSkillLabelAuCatalogue,
+} from '../../../data/schemas/catalogue/libelles';
 import type { Formula } from '../../../engine/ops/formules';
 import { libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
@@ -53,6 +58,7 @@ import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../
 import { commandementsDe, penitencesDe } from '../../../engine/magic';
 import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
+import { enTexte } from '../../../lib/enTexte';
 
 
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
@@ -81,7 +87,7 @@ const ritualSection = (r: EntreeDuDataset<'spells'>['ritual']): CodexSection | n
  *  (25) », `VDM 12 l.42` : « **PX d'apprentissage :** 200 (100) ») — la rubrique **Type** du Rituel dit
  *  à qui elle s'ouvre, `ritualReduction` (`src/engine/grimoire.ts`) l'applique au lanceur. */
 const withReduced = (value: unknown, reduced: number | undefined): unknown =>
-  value == null || reduced == null ? value : `${value} (${reduced})`;
+  value == null || reduced == null ? value : `${enTexte(value)} (${reduced})`;
 
 /** Ce qu'il faut savoir du Sort `s` pour le lancer : les faits de sa fiche, dans son ordre. MyEdO/game#7945 */
 export const faitsDeLancement = (s: EntreeDuDataset<'spells'>, cat: Catalogue): Record<'ni' | 'portee' | 'cible' | 'duree', CodexFact | null> => ({
@@ -211,7 +217,7 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
     : montantAffiche({ dr: m.dr });
   const v = [
     drText,
-    m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${m.drDie.perRound ? tr('codex.fiche.parRound') : ''}` : undefined,
+    m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${tr('codex.fiche.parRound')}` : undefined,
     humanizeScopeDeMagie(m.scope, cat),
     m.windRestricted ? tr('codex.fiche.ventSDuSite') : undefined,
     m.surReussite ? tr('codex.fiche.siLeTestReussit') : undefined,
@@ -313,8 +319,7 @@ export const CATEGORIES_MAGIE = {
             phenomenonSaturationFact(p.saturation, cat),
             fact(tr('codex.fiche.influenceMalfaisante'), p.influenceMalveillante ? 'oui (WFJDR 236)' : null),
             fact(tr('codex.fiche.incantationCritique'), p.critOnTens ? tr('codex.fiche.deuxFoisPlusProbableDoubleOu') : null),
-            fact(tr('codex.fiche.demonsInvoques'), p.daemonsDoubled ? tr('codex.fiche.nombreDouble') : null),
-            fact(tr('codex.fiche.ventRefracte'), p.singleWind ? tr('codex.fiche.unSeulALaFois') : null),
+            p.doubleLesInvocationsDe ? { label: tr('codex.fiche.invocationsDoublees'), value: refLabelAuCatalogue('traits', p.doubleLesInvocationsDe, undefined, cat), kref: { category: 'traits', id: p.doubleLesInvocationsDe.id, label: refLabelAuCatalogue('traits', p.doubleLesInvocationsDe, undefined, cat) } } : null,
             p.cancelsTraitId ? { label: tr('codex.fiche.annuleLeTrait'), value: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat), kref: { category: 'traits', id: p.cancelsTraitId.id, label: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat) } } : null,
             p.controlFlux ? fact(tr('codex.fiche.controleDuFlux'), tr('codex.fiche.testDeFocalisation', { v: libelleDeDifficulte(p.controlFlux.difficulty, coeurDeLaPartie(cat)) ?? p.controlFlux.difficulty })) : null,
             p.overcastPerSpell ? fact(tr('codex.fiche.surincantationParSort'), formatDice(p.overcastPerSpell.dice)) : null,
@@ -397,7 +402,7 @@ export const CATEGORIES_MAGIE = {
     build: (bibliotheque, cat) => collectionDuCatalogue('spells', cat).map((s) => {
       const lancement = faitsDeLancement(s, cat);
       return depuisEnveloppe(s, {
-      sub: join(s.ecole, s.subType),
+      sub: join(...natureDuSort(s, cat)),
       meta: facts(
         lancement.ni,
         fact(tr('codex.fiche.vents'), s.ventsDeMagie?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),

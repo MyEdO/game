@@ -6,7 +6,7 @@
  *     (CI `schema-contract`, `validerMutation` du Compendium) ; la météo que tire une saison est une
  *     `ref('weatherCondition')`, qu'une condition supprimée laisse morte au parse.
  *  2. CANAL — éditer le `label` d'une condition au Codex se voit à la PORTE (`weatherCondition`) ET
- *     sur un site RÉEL (la `ModLine` « Météo : … » du canal `lignesDuCiel`, EDOC 052 l.35). Sans ce
+ *     sur un site RÉEL (la `ModLine` « Météo : … » du canal `lignesDuCiel`, EDOC 052 l.33). Sans ce
  *     second bout, une carte FR pourrait renaître ailleurs sans qu'aucun test ne la voie.
  */
 import { findTableEntry } from '../engine/tables';
@@ -78,7 +78,7 @@ describe('weather.json — le LIBELLÉ est la donnée, jusqu’au site affiché'
         ),
       );
       expect(degreDuCiel('temps', 'pluie', catalogueDuProcessus()).label).toBe('Bruine de Reikland');
-      // SITE RÉEL : la pénalité -10 aux Tests physiques (EDOC 052 l.35) sous pluie diluvienne, sur une
+      // SITE RÉEL : la pénalité -10 aux Tests physiques (EDOC 052 l.33) sous pluie diluvienne, sur une
       // carac physique (`force`) — la ligne porte le libellé de la DONNÉE, pas une carte FR.
       const mods = lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'force' }, catalogueDuProcessus());
       expect(mods).toHaveLength(1);
@@ -179,7 +179,7 @@ describe('table de Météo VERBATIM (EDOC 052 l.5-14)', () => {
   });
 });
 
-describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMod, EDOC 053 l.15/EDOC 052 l.23)', () => {
+describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMod, EDOC 053 l.15/EDOC 052 l.21)', () => {
   it('Plein Air : -10 par degré de temps éloigné de Beau temps', () => {
     const wm = activityById('plein-air')!.weatherMod!;
     expect(wm.beau).toBe(0);
@@ -212,7 +212,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () 
     expect(weatherLightningNervous('pluie-diluvienne', cat)).toBe(true);
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'force' }, cat).map((l) => l.value)).toEqual([-10]);
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'capacite-de-tir' }, cat).map((l) => l.value)).toEqual([-10]);
-    // La pluie battante en mêlée : LDB 14 l.68, par les Tests physiques d'EDOC 052 l.35.
+    // La pluie battante en mêlée : LDB 14 l.68, par les Tests physiques d'EDOC 052 l.33.
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'capacite-de-combat' }, cat).map((l) => l.value)).toEqual([-10]);
     expect(ligneDAttaqueDuCiel({ temps: 'pluie-diluvienne' }, 'melee', cat), 'le malus de mêlée ne se compte qu’une fois').toBeNull();
     // I / FM / Soc ne sont PAS physiques (liste maison) → aucun malus.
@@ -224,7 +224,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () 
     expect(weatherVisibiliteM('neige', cat)).toBe(45);
     expect(weatherMovementWalkOnly('neige', cat)).toBe(true);
     expect(degreDuCiel('temps', 'neige', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(degreDuCiel('temps', 'neige', cat).stake).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 052 l.39
+    expect(degreDuCiel('temps', 'neige', cat).stake).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 052 l.37
   });
   it('Blizzard : visibilité ~0, tir inutile, marche seule, Résistance Intermédiaire ou Exténué', () => {
     const cat = catalogueDuProcessus();
@@ -232,7 +232,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () 
     expect(weatherRangedUseless('blizzard', cat)).toBe(true);
     expect(weatherMovementWalkOnly('blizzard', cat)).toBe(true);
     expect(degreDuCiel('temps', 'blizzard', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(degreDuCiel('temps', 'blizzard', cat).stake).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 052 l.80
+    expect(degreDuCiel('temps', 'blizzard', cat).stake).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 052 l.78
   });
   it('Temps sec / beau : aucun effet de combat/mouvement', () => {
     const cat = catalogueDuProcessus();

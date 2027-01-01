@@ -3,6 +3,7 @@ import { candidatsDuTest } from './jetDeGroupe';
 import { groupeDUnSeul } from './jetDeGroupe';
 import { travelActivitySpecs, voiesDeclarees } from '../engine/equipageDEtape';
 import { describe, expect, it } from 'vitest';
+import { testDeclare } from '../engine/resolutionDActivite';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { activityById } from '../engine/activities';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -42,7 +43,7 @@ describe('le poste d’une Activité et la porte du groupe retiennent la même v
   ])('%s', (id, h, attendue) => {
     const def = activite(id), cat = catalogueDuProcessus();
     const [poste] = travelActivitySpecs(h, def, {}, cat);
-    const groupe = garanti(candidatsDuTest(groupeDUnSeul(h), voiesDeclarees(def), { difficulty: def.test!.difficulty }, cat), id, 'candidats du Test');
+    const groupe = garanti(candidatsDuTest(groupeDUnSeul(h), voiesDeclarees(def), { difficulty: testDeclare(def)!.difficulty }, cat), id, 'candidats du Test');
     expect('test' in poste && poste.test).toEqual(attendue);
     expect(groupe.voie ?? cleDuTeste(garanti(groupe.propose.teste, id, 'sujet'))).toBe(cleDuTeste(attendue));
   });

@@ -1,12 +1,13 @@
 /**
  * BRACONNER SUR LES TERRES D'UN SEIGNEUR (MyEdO/game#7466) : une chasse d'interlude dont chaque prise est un délit ; la ronde se
  * tire après chaque Test tant que le chasseur en répond, pris il ne chasse plus, rentré sans être vu son délit s'éteint.
- * DSLF 122 l.9-11 ; DSLF 131 l.81-85 ; DSLF 132 l.87
+ * DSLF 122 l.9-11 ; DSLF 131 l.79-83 ; DSLF 132 l.87
  *
  * Activités, gibier, rendement, milieux, tables et carte DÉCLARÉS par la suite : Hameau (prairie), où nul gibier noble ne vit,
  * et ses deux tables à la forme des tables livrées.
  */
 import { describe, expect, it } from 'vitest';
+import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -88,8 +89,8 @@ const CATALOGUE = catalogueAvec({
   'creatures.json': [profil(GARDE, 'perception'), profil(CHIEN, 'athletisme')],
   'tables.json': TABLES,
   'activities.json': [
-    { type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, fourrage: 'chasse',
-      when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' } },
+    { type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, fourrage: 'chasse',
+      when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, resolution: resolution({ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, [], [[EXTENUE]]) },
     interludeDe(CHASSER, {}),
     interludeDe(BRACONNER, { when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS } }, { terresGardees: { crans: 1, delit: 'mineur', delitNoble: 'grave', ronde: { id: RONDE } } }),
   ],

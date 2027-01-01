@@ -23,7 +23,7 @@ const PORTEURS = [
 ] as const;
 
 const document = (on: string, op: object, champs: object = {}) => [{
-  id: ID, type: 'spells', label: 'S', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null,
+  id: ID, type: 'spells', label: 'S', famille: 'arcane', cn: 0, range: null, target: null,
   duration: { kind: 'rounds', value: 2 }, desc: 'Prose de test.', source: { book: 'guide-frenchy', page: 1 },
   effects: { kind: 'effet', effet: { type: 'ops', on, ops: [op] } }, ...champs,
 }];

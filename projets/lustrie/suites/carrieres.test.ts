@@ -40,6 +40,7 @@ import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { RATION, verserALaCompagnie, verserAuGroupe } from './skeggi.testkit';
+import { enTexte } from '../../../src/lib/enTexte';
 
 /** La graine de la partie, et celle des brouillons de ses héros. */
 const GRAINE = 5;
@@ -83,7 +84,7 @@ function brouillon(x: Partie, carriere: string, rang = 0) {
   const id = carriereSousLEdition(carriere as never, cat)!;
   const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === id))!;
   const d = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), id), 'presentation');
-  if ('refus' in d) throw new Error(`${carriere} : ${d.refus}`);
+  if ('refus' in d) throw new Error(`${carriere} : ${enTexte(d.refus)}`);
   return d;
 }
 

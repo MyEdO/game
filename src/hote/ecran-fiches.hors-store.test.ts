@@ -87,7 +87,7 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     retablirLaPartie('argent-a-gaspiller');
   });
 
-  it('sans la règle `argent-a-gaspiller`, la clôture n’annonce aucune perte et la bourse ne paie que les jours de repos (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+  it('sans la règle `argent-a-gaspiller`, la clôture n’annonce aucune perte et la bourse ne paie que les jours de repos (LDB 58 l.36 ; MyEdO/game#7129)', () => {
     const { banc, id } = bancDeLInterlude();
     const heros = () => banc.getState().party.find((h) => h.id === id)!;
     const [avant, coutDuJour, jour] = [toBrass(bourseOf(heros())), coutDUnJour(heros(), banc.getState().catalogue), banc.getState().lastUpkeepDay];

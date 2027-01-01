@@ -70,7 +70,7 @@ describe('les bureaux de Steinhäger (EDO 58 l.199-257)', () => {
   });
 });
 
-describe('chez Teugen (EDO 58 l.265-275, EDO, page 84)', () => {
+describe('chez Teugen (EDO 58 l.263-273, EDO, page 84)', () => {
   const devant = (jour: 2 | 3, heure: number, flags: Record<string, true> = {}) => { enquete(ADEL, jour, heure, { 'edo-ch8-soir-de-reunion': true, 'edo-ch8-message': true, ...flags }); aller(40, 20); };
 
   it('la grille est fermée la nuit ; qui attend minuit voit une fenêtre rose', () => {

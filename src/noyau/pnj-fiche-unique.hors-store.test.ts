@@ -1,7 +1,7 @@
 /**
  * #1882 — UNE dérivation entité → adversaire (`noyau/monde/sceneNpc.ts`), lue par le combat (`ficheDEntite`,
  * `combat/ouverture.ts` › spawn de rencontre) et par les lecteurs hors combat (`sceneNpc` : taverne,
- * marchandage `BargainModal.tsx`, infirmerie `effets/appliquer.ts` › `openMedicalAidEffect`).
+ * marchandage, infirmerie `effets/appliquer.ts` › `openMedicalAidEffect`).
  *  · UN nom : celui que l'entité donne, sur les deux chemins.
  *  · Une réf. de personnage MORTE (scène vivante de l'éditeur, que la porte `parseProject` n'a pas vue)
  *    ne donne AUCUNE fiche : aucun lecteur ne reçoit un mannequin, chacun DIT le refus.

@@ -62,7 +62,7 @@ export const TABLES = {
       const { tableId, mod, clamp } = table;
       set({ travelPlan: { ...plan, meteosPrevues: { ...plan.meteosPrevues, [String(step.meta?.etape)]: { tableId, ...(mod === undefined ? {} : { mod }), ...(clamp === 'plage' ? { clamp } : {}), roll: tiree.roll } } } });
       const lanceur = porteurParId(get(), garanti(step.actorId, step.id, 'lanceur'));
-      return { applique: [{ sorte: 'revelation', revele: { quoi: 'meteo', etape: Number(step.meta?.rang), temps: tiree.id as Weather }, ...(lanceur?.camp === 'groupe' ? { auSiegeDe: lanceur.id } : { auMJ: true as const }) }] };
+      return { applique: [{ sorte: 'revelation', revele: { quoi: 'meteo', etape: garanti(step.meta?.rang, step.id, 'rang de l’étape'), temps: tiree.id as Weather }, ...(lanceur?.camp === 'groupe' ? { auSiegeDe: lanceur.id } : { auMJ: true as const }) }] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

@@ -8,6 +8,7 @@
  * réunissent ceux de ses feuilles, énumérations et littéraux ; une union se lit aussi à la présence de son discriminant
  * (`optionalEntrySchema`, #3606 M1a).
  */
+import { enTexte } from '../../lib/enTexte';
 import { CONDITION_TOUJOURS, recastSousCatalogue } from '../../data/schemas/catalogue/valeursNeuves';
 import { EFFECT_HANDLERS } from '../effets/effets';
 import { creatureSemee } from '../effets/semis';
@@ -536,7 +537,7 @@ describe('une union sans discriminant se lit à la forme de ses branches : la r�
     for (const [actuelle, vers] of [[effet, '1'], [parStatbloc, '0']] as const) {
       const choisie = variantesAChoisir(noeud(actuelle), actuelle.possession)!.find((v) => v.cle === vers)!;
       const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['possession'], choisie.valeur, () => undefined, CAT);
-      if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
+      if (!ecrite.ok) throw new Error(`${vers} : ${enTexte(ecrite.refus)}`);
       expect([varianteCourante(u, ecrite.valeur.possession)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
   });

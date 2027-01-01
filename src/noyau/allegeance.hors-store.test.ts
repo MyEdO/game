@@ -108,7 +108,7 @@ describe('le camp', () => {
   });
 });
 
-it('un allié au contact est un combattant du camp courant (ZI 44 l.55)', () => {
+it('un allié au contact est un combattant du camp courant (ZI 44 l.53)', () => {
   const allies = () => alliesAuContactParmi(s().scene, s().battle!.combatants, lu('h1'), CAT).map((c) => c.id);
   lu(e2).pos = { x: 11, y: 10 };
   lu(e1).pos = { x: 9, y: 10 };

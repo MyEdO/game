@@ -136,7 +136,7 @@ import { distanceDeCombat, aCouvertDuPoint } from '../monde/lineOfSight';
 import { bordQuiSepare, motifDeSeparation } from '../monde/shipPostes';
 import { circonstancesDuGroupe } from '../meteoDuLieu';
 import { sousSaMagie } from '../../engine/magieDesObjets';
-import { ventExige } from '../../engine/magicEnvironment';
+import { desDuLieu, ventExige, type MagicEnvironment } from '../../engine/magicEnvironment';
 import { magieDuLieu } from '../magieDuLieu';
 import type { Pt } from '../monde/path';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
@@ -160,7 +160,7 @@ import { refuserGeste } from '../refusVisible';
 import { idDansLaSequence, openSequence, ouvrirLEtape } from '../rollSeam';
 import { tableStep } from '../etapesATable';
 import { candidatsDuTest } from '../jetDeGroupe';
-import { incantationStep } from '../etapesSansTest';
+import { incantationStep, dieStep } from '../etapesSansTest';
 import { acteursPlaces, libelleDuDecor } from '../revelation';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneNonPosee } from '../targetingHolder';
@@ -186,7 +186,6 @@ import { aUneActionADonner } from './etapes';
 import { zonesDuSort } from './zoneDuSort';
 import { agitApresSaPose, ancreDuLanceur } from './lancer';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
-import { windsModFromRoll } from '../../engine/windsOfMagic';
 import { COND } from '../../engine/etatsNommes';
 
 /** Ouvre le tour d'Empoigné de `actor` face à `foe` : le choix d'ouverture quand briser lui est ouvert (`voieDEmpoignade`,
@@ -323,6 +322,12 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
   if (controlsCombatant(get(), actor)) refuserGeste(get, set, raison);
 }
 
+/** La magie du lieu où `lanceur` lance `p`, aux dés que ce lancement a tirés. VDM 87 l.63, l.69 */
+function magieDuLancement(s: Jeu, { desDuLieu: des }: Pick<IncantationEnCours, 'desDuLieu'>, lanceur: Combatant): MagicEnvironment {
+  const lieu = magieDuLieu(s, lanceur);
+  return des ? { ...lieu, des: { ...lieu.des, ...des } } : lieu;
+}
+
 /** Le contexte du jet naturel d'Incantation `p` de `lanceur` sur `cible` : sa Difficulté, son modificateur et ses lignes
  *  (`castContextMods` et Vents Tourbillonnants), le Soutien du lancement, que son modificateur compte, et ses sources d'Avantage,
  *  la mer, la magie du lieu et ce que `cible` ôte au Test (`MagieDuTest`), et sa résolution en Projectile (`missile`). Une ZdE
@@ -332,7 +337,7 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
  *  l'IA (`buildAiInput`).
  *  LDB 43 l.145 ; LDB 48 l.201, l.686 ; LDB 40 l.40-42 ; LDB 46 l.182-192 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
 export function jetNaturelDIncantation(
-  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel' | 'desDuTest'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
+  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'desDuLieu' | 'rituel' | 'desDuTest'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; missile: boolean; soutien?: SupportDetail; sources: readonly LigneDeSource[] } {
   const sansCible = zoneNonPosee(p);
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible, rituel: p.rituel }, cat);
@@ -342,7 +347,7 @@ export function jetNaturelDIncantation(
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
   const resistance = sansCible ? [] : lignesDeResistance([cible], spell, cat);
   return {
-    difficulty: discreetPrayerDifficulty(castInfo(spell).difficulty ?? DIFFICULTE_PAR_DEFAUT, discreet && !missile), sea: seaMagicContext(s, lanceur), env: { ...magieDuLieu(s, lanceur), foule: ctx.foule.dr, ...(resistance.length ? { resistance } : {}), ...(p.desDuTest ? { desDuTest: p.desDuTest } : {}) }, missile,
+    difficulty: discreetPrayerDifficulty(castInfo(spell).difficulty ?? DIFFICULTE_PAR_DEFAUT, discreet && !missile), sea: seaMagicContext(s, lanceur), env: { ...magieDuLancement(s, p, lanceur), foule: ctx.foule.dr, ...(resistance.length ? { resistance } : {}), ...(p.desDuTest ? { desDuTest: p.desDuTest } : {}) }, missile,
     extraMod: ctx.total + (vents?.value ?? 0) + (soutien?.bonus ?? 0), mods: vents ? [...ctx.mods, vents] : ctx.mods,
     ...(soutien ? { soutien } : {}), sources: [...ctx.foule.sources, ...(soutien?.avantage ?? [])],
   };
@@ -576,7 +581,7 @@ export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: C
 function domaineDeLIA(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData): Pick<IncantationEnCours, 'domaine'> {
   const cat = catalogueDu(s);
   if (!s.battle || !aiDriven(s, lanceur)) return {};
-  const domaine = [domaineDuLancement(lanceur, spell, cat), ...domainesDuLancement(lanceur, spell, cat)].find((d) => d !== undefined && !immuniseAuSort(cible.traits, { famille: spell.famille, domaine: d }, cat));
+  const domaine = [domaineDuLancement(lanceur, spell, cat), ...domainesDuLancement(lanceur, spell, cat)].find((d) => d !== undefined && !immuniseAuSort(cible, { famille: spell.famille, domaine: d }, cat));
   return domaine ? { domaine } : {};
 }
 
@@ -741,20 +746,40 @@ export function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDu
   });
 }
 
-/** OUVRE l'incantation `pc` de `caster` dans la séquence de combat, en combat comme hors combat : l'étape de ses Vents d'abord, quand
- *  il doit les tirer (`etapeDesVents`), que l'incantation suit (`poserLIncantationRetenue`), sinon l'étape qui la joue. Celle qu'aucun
+/** OUVRE l'incantation `pc` de `caster` dans la séquence de combat, en combat comme hors combat : les tirages qu'elle
+ *  doit d'abord (`etapeDuLancement`), que l'incantation suit (`poserLIncantationRetenue`), sinon l'étape qui la joue. Celle qu'aucun
  *  humain ne tient se joue d'office (`cascade.jouerLeJetDOffice`). */
 export function ouvrirLIncantation(get: Get, set: SetFn, caster: Combatant, pc: IncantationDue): void {
   const due = lancementSansJet(get(), pc, caster);
-  const step = etapeDesVents(get, caster, due) ?? etapeDIncantation(get, caster, due);
+  const step = etapeDuLancement(get, caster, due);
   openSequence(get, set, { title: tr(pc.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
 }
 
-/** L'incantation que l'étape `step` retient suit ses Vents tirés, `roll`. ADE II 21 l.179 */
-export function poserLIncantationRetenue(get: Get, set: SetFn, step: CascadeStep, roll: number): void {
+/** La prochaine étape du lancement `pc` de `lanceur` : ses Vents à tirer, puis les dés du lieu, puis l'incantation. ADE II 21 l.179 ; VDM 87 l.63 */
+const etapeDuLancement = (get: Get, lanceur: Combatant, pc: IncantationDue): BuiltCascadeStep =>
+  etapeDesVents(get, lanceur, pc) ?? etapeDuDeDuLieu(get, lanceur, pc) ?? etapeDIncantation(get, lanceur, pc);
+
+/** L'incantation que l'étape `step` retient suit son tirage, porté par `tire`. ADE II 21 l.179 ; VDM 87 l.63 */
+export function poserLIncantationRetenue(get: Get, set: SetFn, step: CascadeStep, tire: Pick<IncantationDue, 'vents' | 'desDuLieu'>): void {
   const pc = garanti(step.meta?.incantationRetenue, step.id, 'incantation retenue');
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-  pushStep(set, etapeDIncantation(get, lanceur, { ...pc, vents: { roll, mod: windsModFromRoll(roll, get().catalogue) } }), 'combat');
+  pushStep(set, etapeDuLancement(get, lanceur, { ...pc, ...tire, ...(tire.desDuLieu ? { desDuLieu: { ...pc.desDuLieu, ...tire.desDuLieu } } : {}) }), 'combat');
+}
+
+/** Le Sort `spell` se lance-t-il sur un Test que le lieu modifie : ni Prière, ni rune, ni Sort sans Test ? */
+const subitLeLieu = (spell: SortNomme): boolean => !castInfoIsPrayer(spell) && !estUneRune(spell) && !castInfo(spell).sansTest;
+
+/** L'étape où l'incantation `pc` de `lanceur` tire le dé d'un phénomène du lieu que le Round n'a pas tiré (`desDuLieu`) : hors
+ *  combat, ou phénomène venu en cours de Round. VDM 87 l.63, l.69 */
+function etapeDuDeDuLieu(get: Get, lanceur: Combatant, pc: IncantationDue): BuiltCascadeStep | undefined {
+  const { catalogue } = get();
+  const spell = effectiveSpellOf(pc, lanceur, catalogue);
+  const du = spell && subitLeLieu(spell) ? desDuLieu(magieDuLancement(get(), pc, lanceur), catalogue)[0] : undefined;
+  return du && dieStep({
+    id: idDansLaSequence(get, `deDuLieu-${lanceur.id}`, 'combat'), kind: 'deDuLieuAuLancement', actorId: lanceur.id, icon: 'magie/puissance',
+    label: dataLabel(du.label), spec: { n: 1, sides: du.faces }, stake: combatStakeRef('de-du-lieu', undefined, catalogue),
+    meta: { incantationRetenue: pc, phenomene: du.id },
+  });
 }
 
 /** L'étape où l'incantation `pc` de `lanceur` tire la force des Vents avant son Test : près d'un objet qui les attire
@@ -762,7 +787,7 @@ export function poserLIncantationRetenue(get: Get, set: SetFn, step: CascadeStep
 function etapeDesVents(get: Get, lanceur: Combatant, pc: IncantationDue): BuiltCascadeStep | undefined {
   const { battle, catalogue } = get();
   const spell = effectiveSpellOf(pc, lanceur, catalogue);
-  if (!spell || battle?.windsOfMagic || castInfoIsPrayer(spell) || estUneRune(spell) || castInfo(spell).sansTest || !exposeAuxVents(get(), lanceur, catalogue)) return undefined;
+  if (!spell || pc.vents || battle?.windsOfMagic || !subitLeLieu(spell) || !exposeAuxVents(get(), lanceur, catalogue)) return undefined;
   return tableStep({
     id: idDansLaSequence(get, `vents-${lanceur.id}`, 'combat'), kind: 'ventsDuLancement', actorId: lanceur.id, icon: 'magie/puissance',
     label: tr('step.ventsDuLancement'), table: { tableId: documentDesVents(catalogue).id },

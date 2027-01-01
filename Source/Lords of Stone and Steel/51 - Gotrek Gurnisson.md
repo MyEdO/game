@@ -6,9 +6,7 @@
 
 #### **Motivation:** Atonement
 
-**Short-term Ambition:** Find the next available enemy of the Dwarfs and confront them **Long-term Ambition:** Die with
-
-honour (leave Felix as a witness)
+**Short-term Ambition:** Find the next available enemy of the Dwarfs and confront them **Long-term Ambition:** Die with honour (leave Felix as a witness)
 
 Gotrek Gurnisson is a Slayer with a self-imposed death quest, seeking to atone for a personal crime. The nature of his shame is a closely guarded secret; no one knows why he shaved his head and took the Slayer Oath, and no one has ever had the courage to ask, not even his Human companion Felix Jaeger. In appearance, Gotrek is a typical Troll Slayer: nasty, brutish, and short, with a crest of orange hair rising from his shaven, tattooed head. His scarred and muscular body is covered in tattoos. His expression is perpetually belligerent, and in temperament, he is a typical Dwarf: proud, loyal to his comrades, and implacably opposed to his enemies. When not actively seeking death, he is a sad character, given to bouts of melancholia interspersed with fits of rage. He has lost his entire family and is bitter and lonely.
 

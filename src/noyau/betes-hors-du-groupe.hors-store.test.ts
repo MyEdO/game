@@ -35,6 +35,7 @@ import { premierTour } from './tourDeCampagne/reglage';
 import { purgeClockEffects } from './entretien/horloge';
 import type { WorldMap } from './worldMap';
 import { fixtureText } from '../i18n/fixtureText';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -66,7 +67,7 @@ const catalogueDe = (coeur: Coeur, regles: LivreDeTest['regles'] = {}) => {
     ...base, coeur,
     ...livreAugmente(base, { ...fixture, 'creatures.json': [...fixture['creatures.json']!, animal, { ...animal, id: VORACE, label: 'Vorace', pitance: { parSemaine: { gold: 2, silver: 0, brass: 0 }, source: SOURCE } } as never] }),
     regles: { ...base.regles, 'maladie-mode': 'full', 'animaux-par-soigneur': 6, ...regles } as never,
-    'maladies.json': [...(base['maladies.json'] ?? []), maladie(LONGUE), maladie(TOUX, { symptoms: [{ symptom: 'touxEternuements' }] }),
+    'maladies.json': [...(base['maladies.json'] ?? []), ...MALADIES_DE_TEST, maladie(LONGUE), maladie(TOUX, { symptoms: [{ symptom: 'touxEternuements' }] }),
       maladie(QUOTIDIENNE, { dailyTest: { symptom: 'fievre', test: {
         kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
         echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantSymptom', disease: { id: QUOTIDIENNE }, symptom: { id: 'fievre' } }] } },
@@ -430,7 +431,7 @@ describe('rien ne se perd de ce qui arrive à la bête (#7726)', () => {
   };
 
   it('Colique : la bête d’une autre compagnie subit les mêmes États que celle du groupe (LDB 20 l.10-14)', () => {
-    const malade = (uid: string, maitre: string) => bete(uid, maitre, { blessures: 6, corps: { diseases: [contractDisease('colique', { incubation: 'instant' }, CATALOGUES['4e'])!] } });
+    const malade = (uid: string, maitre: string) => bete(uid, maitre, { blessures: 6, corps: { diseases: [contractDisease('colique-de-test', { incubation: 'instant' }, CATALOGUES['4e'])!] } });
     const b = monter({
       party: [heros('temoin', SOIGNEUR)], autre: { membres: [heros('maitre', SOIGNEUR)], position: { lieu: DESERT } },
       betes: [malade('ici', 'temoin'), malade('la', 'maitre')],

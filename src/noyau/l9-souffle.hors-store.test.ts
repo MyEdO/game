@@ -29,6 +29,7 @@ import type { Scene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, draineJusquALaCorruption } from './corruptionDue.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
 
 const source = { book: 'livre-de-base', page: 257 };
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
@@ -38,7 +39,7 @@ const rendu = { id: 'souffle' };
 const INFECTION = {
   kind: 'si',
   condition: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
-  alors: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: rien, echec: ops([{ op: 'contractDisease', disease: { id: 'infection-du-sang' } }]) },
+  alors: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: rien, echec: ops([{ op: 'contractDisease', disease: { id: 'septicemie-de-test' } }]) },
 };
 /** ZI 14 l.27, à la forme de sa donnée. */
 const ENDORT = {
@@ -54,7 +55,7 @@ const TYPES = [
   { ...entreeDe('breathTypes', 'maleflamme', catalogueDuProcessus())!, id: 'maleflamme-de-test' },
 ];
 const sort = (id: string, breathType?: string) => ({
-  id, type: 'spells', label: id, ecole: 'Magie du Chaos', subType: null, famille: 'chaos', cn: 0, desc: '', source,
+  id, type: 'spells', label: id, famille: 'chaos', cn: 0, desc: '', source,
   range: { kind: 'special', texte: 'Spécial' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
   effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
@@ -80,6 +81,7 @@ const TRAITS = [
 const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));
 const LIVRE = {
   ...livre,
+  'maladies.json': (livre['maladies.json'] ?? []).concat(MALADIES_DE_TEST),
   'breath-types.json': [...(livre['breath-types.json'] ?? []), ...TYPES] as never,
   'spells.json': [...(livre['spells.json'] ?? []), ...SORTS] as never,
   'maneuvers.json': [...(livre['maneuvers.json'] ?? []).filter((m) => m.id !== 'souffle'), SOUFFLE, VOMI] as never,
@@ -139,7 +141,7 @@ const testsDeForceMentale = (): number => [...entrees, ...get().battle!.log.map(
 /** Les entrées du journal qui disent un Sort retombé sous son NI. */
 const sousLeNi = (): EntreeDuJournal[] => [...entrees, ...get().battle!.log.map((l) => l.entree)]
   .filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'sortSousLeNi');
-const infecte = (id: string) => (relu(id).diseases ?? []).some((d) => d.id === 'infection-du-sang');
+const infecte = (id: string, maladie = 'septicemie-de-test') => (relu(id).diseases ?? []).some((d) => d.id === maladie);
 
 describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.505 ; LDB 51 l.17 ; LDB 46 l.104)', () => {
   beforeEach(() => setCadence('rapide'));
@@ -197,11 +199,11 @@ describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.74-76
     expect([perdues('t1'), (relu('t1').conditions ?? []).some((e) => e.id === 'empoisonne')]).toEqual([6 + 4 + 4 - 9, true]);
   });
 
-  it.each(['flot-de-test', 'flot-de-corruption'])('%s, Blessures reçues au-delà du BE : un Test de Résistance, l’Infection sur son échec seul', (id) => {
+  it.each([['flot-de-test', 'septicemie-de-test'], ['flot-de-corruption', 'infection-du-sang']])('%s, Blessures reçues au-delà du BE : un Test de Résistance, l’Infection sur son échec seul', (id, maladie) => {
     incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), id, relu('t1'), 4);
     const tests = testsDeResistance();
     expect(tests).toHaveLength(1);
-    expect(infecte('t1')).toBe(!tests[0]);
+    expect(infecte('t1', maladie)).toBe(!tests[0]);
   });
 
   it('la cible à 2 Blessures qui en reçoit 11 teste aussi', () => {

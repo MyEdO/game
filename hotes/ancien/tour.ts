@@ -22,6 +22,7 @@ import {
   LOCALISATIONS,
   options,
   reglage,
+  repartirLeReglage,
   sensDuJet,
   silhouette,
   testeurs,
@@ -599,7 +600,7 @@ function heroDuTest(b: Bouton, d: DessinsDeLHote): Testeur {
   const visage = b.page?.elements.find((e) => e.type === 'portrait');
   return {
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu', b.presse) : esc(b.libelle), choisi: b.presse,
-    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(' · ')}"`,
+    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.detail, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(' · ')}"`,
   };
 }
 
@@ -864,7 +865,10 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   const horsPlace = [...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e));
   // Sous un jet, ce qui se règle à côté du dé se replie : la fenêtre reste à son Test.
   const replies = testeurALaPlace ? horsPlace.filter((e) => (z[reglages] ?? []).some((r) => r === e)) : [];
-  const menu = replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '';
+  const auCentre = repartirLeReglage([...pieces.termes, ...pieces.cartes, ...pieces.cartesAuSurvol],
+    LIGNES_DU_REGLAGE.map((l, k) => [...l.flatMap((p) => pieces[p]), ...(k || html('reglages') ? [] : pieces.notes)]));
+  const autres = dessinerLesElements(replies, d) + auCentre.replies.join('');
+  const menu = autres && menuDeGestes(AUTRES_MOYENS, autres);
   // La bande tient tout le large : le menu se pose au bout de sa tête.
   const enTete = !!html('large');
   const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d) + (enTete ? '' : menu);
@@ -884,8 +888,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
       })
       : sous || sort || html('figure') || html('sorte') || html('phrase')
       ? reglage({
-        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.termes, ...pieces.cartes, ...pieces.cartesAuSurvol],
-        lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
+        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: auCentre.cartes, lignes: auCentre.lignes,
         cumul: html('cumul'), phrase: html('phrase'),
       })
       : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre'), ...(seulAuLarge ? { centre: '', toute: html('centre') + html('large') } : {}) }),

@@ -643,6 +643,24 @@ test('défauts de production : LOT_D_ANALYSE questions par lot d\'évaluation, I
     new RegExp(`perimetre : pool IR de scripts/lecteur\\d+\\.mjs > limite ${LIMITE_IR}$`))
 })
 
+test('frontière des relais : un testkit qui juge par Vitest et importe un relais n’évalue pas ses autres imports (MyEdO/game#5686)', (t) => {
+  const textes = new Map(Object.entries({
+    'scripts/source.mjs': "import { readFileSync } from 'node:fs'; export function chapitre(p) { return readFileSync(p, 'utf8') }",
+    'src/formulaire.ts': 'export function formulaire(e: number): number { return e > 3 ? e : formulaire(e + 1) }',
+    'src/session.ts': "import { formulaire } from './formulaire'; export function ouvrir(e: number) { return formulaire(e) }",
+    'src/joue.testkit.ts': "import { expect } from 'vitest'; import { chapitre } from '../scripts/source.mjs'; import { ouvrir } from './session'; "
+      + "const rejouer = (s: number, e: number) => s + e; export function joue(e: number) { expect(rejouer(ouvrir(e), e)).toBe(4) } export function montrer(p: string) { return chapitre(p) }",
+    'src/a.test.ts': "import { joue, montrer } from './joue.testkit'; joue(1); montrer('Source/x.md')",
+    'Source/x.md': 'x',
+  }))
+  const evalues = []
+  const { retenus } = deriverPerimetre({ racine: dossierDe(t), touches: ['Source/x.md'], post: [...textes.keys()], avant: [],
+    lire: (fs) => new Map(fs.map((f) => [f, textes.get(f) ?? null])),
+    evaluerLot: (lot, stade) => evaluerLotDuDepot(lot, (nom, module) => { if (nom === 'retour') evalues.push(module); stade(nom, module) }) })
+  assert.deepEqual([...retenus.keys()], ['src/a.test.ts'], 'le relais que le testkit rend retient son test')
+  assert.deepEqual(evalues, [], 'ni la session ni son formulaire')
+})
+
 test('dérivation : lecteur et dépendance prélus, mémos passés par JSON froids puis chauds, blob changé relu', (t) => {
   const temoin = 'scripts/nouveau.test.mjs'
   const prelu = 'scripts/nouveau.mjs'

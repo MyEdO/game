@@ -6,7 +6,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { applyEffects, refusDOuvrirLeFlow } from './effets/effets';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { seedBattleRng } from './battleRng';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
@@ -16,6 +16,9 @@ import { entreeDeMaladie } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,11 +76,11 @@ describe('Fin de combat — infection post-critique (LDB 20 l.86) & persistance 
   });
 
   it('une maladie déjà contractée survit à la fin du combat (aucun nouveau Test)', () => {
-    const combatant = hero({ id: 'a', diseases: [contractDisease('infection-mineure', { incubation: enJours(2), duration: enJours(5) })!] });
+    const combatant = hero({ id: 'a', diseases: [contractDisease('infection-de-test', { incubation: enJours(2), duration: enJours(5) })!] });
     setBattle([combatant]);
     banc.setState({ party: [hero({ id: 'a' })] });
     resolveCombatEnd();
-    expect(combatant.diseases?.map((d) => d.id)).toEqual(['infection-mineure']);
+    expect(combatant.diseases?.map((d) => d.id)).toEqual(['infection-de-test']);
   });
 });
 
@@ -104,16 +107,16 @@ describe('Fin de combat — règle « Utilisation des Maladies » (maladie-mode,
 
   it("'situational' : GARDE la Blessure Purulente d'un Trait Infecté (Skavens/Nurgle)", () => {
     reglerLaPartie('maladie-mode', 'situational');
-    // Exposition unifiée (op exposeDisease) : Infecté → 'blessure-purulente' dans diseaseExposure.
-    const c = hero({ id: 'a', characteristics: e30, diseaseExposure: [{ disease: 'blessure-purulente' }] });
+    // Exposition unifiée (op exposeDisease) : Infecté → 'purulence-de-test' dans diseaseExposure.
+    const c = hero({ id: 'a', characteristics: e30, diseaseExposure: [{ disease: 'purulence-de-test' }] });
     setBattle([c]); banc.setState({ party: [hero({ id: 'a', characteristics: e30 })] });
     resolveCombatEnd();
-    expect(c.diseases?.some((d) => d.id === 'blessure-purulente')).toBe(true);
+    expect(c.diseases?.some((d) => d.id === 'purulence-de-test')).toBe(true);
   });
 
   it("'off' : pas de Blessure Purulente + exposition purgée", () => {
     reglerLaPartie('maladie-mode', 'off');
-    const c = hero({ id: 'a', characteristics: e30, diseaseExposure: [{ disease: 'blessure-purulente' }] });
+    const c = hero({ id: 'a', characteristics: e30, diseaseExposure: [{ disease: 'purulence-de-test' }] });
     setBattle([c]); banc.setState({ party: [hero({ id: 'a', characteristics: e30 })] });
     resolveCombatEnd();
     expect(c.diseases ?? []).toHaveLength(0);

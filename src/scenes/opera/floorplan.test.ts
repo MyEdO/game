@@ -364,7 +364,7 @@ describe('plan de l’Opéra — mobilier posé sur le plan (#1780)', () => {
   it('LUSTRES : chacun est posé dans une pièce NOMMÉE de son niveau, jamais sur un vide de ce niveau', () => {
     // La recette porte la hauteur (patron `applique-murale`) : le lustre se pose au NIVEAU de la pièce
     // qu'il éclaire. Un volume à double hauteur (l'étage `vide` au-dessus) appartient au niveau inférieur.
-    // Sa hauteur contre la dalle ou le toit est tenue par `scenes/decor-sous-plafond.test.ts`.
+    // Sa hauteur contre la dalle ou le toit est tenue par `src/decor-sous-plafond.test.ts`.
     const lustres = scenarioEntities().filter((e) => e.decor?.id === 'lustre-opera');
     expect(lustres.length, 'le plan porte des lustres').toBeGreaterThan(0);
     const malPoses = lustres

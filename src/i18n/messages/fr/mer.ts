@@ -148,6 +148,7 @@ export const mer = {
   'tp.campSeReposer': 'Se reposer, sans Activité',
   'tp.enRouteEtAuCamp': 'En route et au camp',
   'port.reparationAutonome': 'Réparer nous-mêmes',
+  'port.reparationDeLEquipage': 'Réparer avec l’équipage',
   'port.offreRemisee': '{label} (client suspect, −{pct} %)',
   'port.overloaded': 'Cale SURCHARGÉE ({pct} % de la Contenance) : {label} — {m} M, {dr} DR Manœuvre.',
   'port.titre': 'Port — {lieu}',

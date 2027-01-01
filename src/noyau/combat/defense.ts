@@ -306,7 +306,7 @@ export function maybeOpenDefense(
  * Gardes : jet d'attaquant posé, sans jet de défense au résultat, qui que tienne le défenseur (celle qu'aucun siège ne
  * tient se joue d'office) ; défenseur capable de défendre (`cannotDefend`) et animé ;
  * coup que nul n'oppose (CRB 086 l.246), tir dans le tas (LDB 14 l.104) et pilonnage de zone
- * (AA 78 l.35/37) n'ouvrent aucune fenêtre ;
+ * (AA 78 l.33/35) n'ouvrent aucune fenêtre ;
  * gardes RAW de mode (portée de mêlée Allonge comprise —
  * RAW-3 ; `rangedDefenseModes` : un tir sans mode reste NON OPPOSÉ, LDB 13 l.125).
  *

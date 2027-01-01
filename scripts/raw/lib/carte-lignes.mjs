@@ -6,6 +6,7 @@
 // Le destin d'une ancienne ligne :
 //   { ligne: N }                     inchangée, éditée EN PLACE (hunk à compte égal dont chaque paire
 //                                    de même rang CORRESPOND, appariée 1:1),
+//                                    RÉUNIE à d'autres en une seule ligne (`reunion`),
 //                                    ou APPARIÉE sinon (`appariement`) ;
 //   { supprimee: true }              disparue (suppression pure, ou non appariée d'un hunk dont
 //                                    toutes les nouvelles lignes sont appariées) ;
@@ -79,6 +80,30 @@ export function appariement(retirees, ajoutees) {
   return tot
 }
 
+/**
+ * RÉUNION d'un hunk : chaque nouvelle ligne est une ancienne, ou plusieurs anciennes qui se suivent, mises bout à bout
+ * (un paragraphe coupé recollé, une cellule réunie). Vaut si le hunk entier s'y lit dans l'ordre, sans un mot perdu ni
+ * ajouté ; sinon `null`. PUR.
+ * @param {string[]} retirees @param {string[]} ajoutees
+ * @returns {(number | null)[] | null} indice de la nouvelle ligne de chaque ancienne (null = une ligne vide)
+ */
+export function reunion(retirees, ajoutees) {
+  const destin = retirees.map(() => null)
+  let i = 0
+  for (const [j, ligne] of ajoutees.entries()) {
+    const attendue = norme(ligne)
+    if (!attendue) continue
+    let lue = ''
+    while (i < retirees.length && lue !== attendue) {
+      const morceau = norme(retirees[i])
+      if (morceau) { lue = lue ? `${lue} ${morceau}` : morceau; destin[i] = j }
+      i += 1
+    }
+    if (lue !== attendue) return null
+  }
+  return retirees.slice(i).some((l) => norme(l)) ? null : destin
+}
+
 /** Destins des anciennes lignes d'un hunk qui en retire (`b > 0`), dans l'ordre. Un hunk à compte
  *  égal ne s'apparie 1:1 que si CHAQUE paire de même rang correspond ; sinon il suit l'appariement. */
 function destinsDuHunk(h) {
@@ -87,6 +112,8 @@ function destinsDuHunk(h) {
   const lu = h.retirees.length === h.b && h.ajoutees.length === h.d
   if (lu && h.d === h.b && h.ajoutees.every((l, k) => correspond(l, h.retirees[k]))) return nouvelles.map((ligne) => ({ ligne }))
   const ambigue = { ambigue: true, candidates: nouvelles }
+  const reunies = lu ? reunion(h.retirees, h.ajoutees) : null
+  if (reunies) return reunies.map((j) => (j == null ? { supprimee: true } : { ligne: h.c + j }))
   const paires = lu ? appariement(h.retirees, h.ajoutees) : null
   if (!paires) return Array.from({ length: h.b }, () => ambigue)
   const complet = !paires.includes(null)
@@ -116,6 +143,23 @@ export function carteDeLignes(hunks) {
   }
 }
 
+/**
+ * Les hunks d'un fichier, ceux que git a séparés d'une seule ligne VIDE inchangée soudés quand leur ensemble est une
+ * RÉUNION (`reunion`) : la ligne vide qui séparait deux moitiés recollées devient celle qui suit la phrase. PUR.
+ * @param {Hunk[]} hunks @param {string[]} lignes le texte d'avant, ligne à ligne @returns {Hunk[]}
+ */
+export function souderLesReunions(hunks, lignes) {
+  const out = []
+  for (const h of [...hunks].sort((x, y) => x.a - y.a)) {
+    const p = out.at(-1)
+    const voisins = p && p.b > 0 && h.b > 0 && p.a + p.b + 1 === h.a && !lignes[h.a - 2].trim()
+    const soude = voisins && { ...p, b: h.a + h.b - p.a, d: h.c + h.d - p.c, retirees: [...p.retirees, '', ...h.retirees], ajoutees: [...p.ajoutees, '', ...h.ajoutees] }
+    if (soude && reunion(soude.retirees, soude.ajoutees)) out[out.length - 1] = soude
+    else out.push(h)
+  }
+  return out
+}
+
 /** Le destin en TEXTE, pour un rapport. @param {Destin} d @returns {string} */
 export const destinEnTexte = (d) =>
   'ligne' in d ? `l.${d.ligne}` : d.supprimee ? 'ligne supprimée' : `hunk ambigu, candidates l.${d.candidates.join('/')}`
@@ -138,5 +182,5 @@ export function carteDuFichier(chemin) {
   const texteHead = lireEnLot(depot, head, [posix]).get(posix) ?? null
   if (texteHead === null) return null
   const hunks = hunksDe(ceQuiChange(depot, head, SUIVI).diff([posix]))
-  return { texteHead, carte: carteDeLignes(hunks), hunks }
+  return { texteHead, carte: carteDeLignes(souderLesReunions(hunks, texteHead.split('\n'))), hunks }
 }

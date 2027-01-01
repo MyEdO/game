@@ -47,7 +47,7 @@
  * géométrique ne distingue donc « migré » de « pas migré », et le marqueur ne peut pas être implicite.
  * Il vit sur la RECETTE (et non sur le document : `props.json` est un TABLEAU d'entrées, il n'a pas
  * d'enveloppe de document où le poser) et il est LU PAR LE CONTRAT : `propVolumeRecipeSchema`
- * (`src/data/schemas/defs/props.ts`) le déclare `z.literal('S')` REQUIS et `PropVolumeRecipe`
+ * (`src/data/schemas/defs/scene/props.ts`) le déclare `z.literal('S')` REQUIS et `PropVolumeRecipe`
  * (`src/data/schemas/props.types.ts`) le déclare au compilateur — une recette ne peut plus être écrite sans
  * dire dans quel repère elle l'est.
  *

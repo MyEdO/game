@@ -108,7 +108,7 @@ Grunni est un nain aux yeux gris ardoise, qui est dans un état encore plus mite
 
 Le gobelin à trois jambes qui fait partie de la Zoocopée est une créature peu courante. Que ce soit parce les peaux-vertes exécutent eux-mêmes les leurs, ou parce qu'ils sont plus résistants aux déprédations du Chaos, il est très rare de voir de tels mutants. Capturé par des mercenaires dans les Montagnes Grises, ce gobelin chétif est complètement perdu, et il ne veut qu'une chose : s'éloigner de Grunni à tout prix. Chaque fois que le nain s'approche de lui, il tressaille et ses yeux s'agrandissent de terreur.
 
-Le Docteur Malthusius sait parfaitement qu'abriter un mutant est illégal (ou plutôt était, comme semblent l'indiquer les nouvelles en provenance d'Altdorf ), mais il n'a jamais laissé la légalité venir se mettre entre lui et un gros sac de pièces. Si quelqu'un aborde le sujet dans une conversation, il prétendra qu'il pensait avoir à faire à une espèce peu connue de gobelin à trois pattes au lieu de deux. Il feindra la surprise et l'horreur si quelqu'un soutient que la créature est un véritable mutant.
+Le Docteur Malthusius sait parfaitement qu'abriter un mutant est illégal (ou plutôt était, comme semblent l'indiquer les nouvelles en provenance d'Altdorf), mais il n'a jamais laissé la légalité venir se mettre entre lui et un gros sac de pièces. Si quelqu'un aborde le sujet dans une conversation, il prétendra qu'il pensait avoir à faire à une espèce peu connue de gobelin à trois pattes au lieu de deux. Il feindra la surprise et l'horreur si quelqu'un soutient que la créature est un véritable mutant.
 
 #### GOBELIN MUTANT
 
@@ -116,7 +116,7 @@ Le Docteur Malthusius sait parfaitement qu'abriter un mutant est illégal (ou pl
 |---|----|----|----|----|----|----|-----|-----|----|-----|---|
 | 6 | 25 | 35 | 25 | 25 | 30 | 50 | 35  | 20  | 10 | 20  | 5 |
 
-**Traits** : Animosité (Tout le monde), Arme (Dents et griffes) +5, Effrayé (Elfes, Nains), Infecté, Mutation ( Jambe supplémentaire, Vitesse surnaturelle), Rapide, Taille (Petit), Vision nocturne
+**Traits** : Animosité (Tout le monde), Arme (Dents et griffes) +5, Effrayé (Elfes, Nains), Infecté, Mutation (Jambe supplémentaire, Vitesse surnaturelle), Rapide, Taille (Petit), Vision nocturne
 
 ## <span id="page-68-0" data-folio="68"></span>**Évènements optionnels**
 

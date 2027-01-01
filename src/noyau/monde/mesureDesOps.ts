@@ -429,7 +429,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   damageArmour: (op, m) => Math.min(m.surLaFiche(op), op.matiere || op.objet ? -PART_DUNE_GARDE * PART_DUNE_TOUCHE * m.rounds : 0),
   assiseFerme: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet, 'melee'),
   noBreath: (_op, m) => (manqueDAir(m.sujet, m.cat) ? POIDS_DUN_MAL_DURABLE : 0),
-  jetDeTraitDivise: (op, m) => (hasTrait(m.sujet.traits, op.trait.id, m.cat) ? PART_DUNE_GARDE * manqueDe(m.sujet) : 0),
+  jetDeTraitDivise: (op, m) => (hasTrait(m.sujet, op.trait.id, m.cat) ? PART_DUNE_GARDE * manqueDe(m.sujet) : 0),
   martyr: (_op, m) => (m.auteur.wounds.current > m.sujet.wounds.current ? m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet) : 0),
   reportDesBlessures: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet),
   // Le coup qu'il évite, et le sien sur un adversaire Surpris.

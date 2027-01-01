@@ -25,6 +25,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { PASSE } from './laissezPasser.testkit';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const CAT = catalogueDuProcessus();
 const DEMONIAQUE = { id: 'demoniaque' } as const;
@@ -52,9 +53,9 @@ describe('le coup ignoré se lit à l’Indice changé (LDB 85 l.98)', () => {
       battle: { combatants, order: ['heros', 'demon'], baseOrder: ['heros', 'demon'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
       mode: 'battle', scene: emptyScene('scene-test'), pendingCascade: null, pendingFateSave: null,
     });
-    applyAttackResult(banc.getState, banc.setState, combatants[0], combatants[1], griffes, {
-      hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    }, { suite: { passe: PASSE } });
+    applyAttackResult(banc.getState, banc.setState, combatants[0], combatants[1], griffes, naitreLaTouche({
+      attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    }, 'gardee'), { suite: { passe: PASSE } });
     const jouees = draineEtapes(banc.getState, 200, (e) => (e.kind === 'sauvegarde' ? de : undefined));
     expect(jouees.map((e) => e.kind)).toContain('sauvegarde');
     return cible.wounds.current - banc.getState().battle!.combatants.find((c) => c.id === 'demon')!.wounds.current;

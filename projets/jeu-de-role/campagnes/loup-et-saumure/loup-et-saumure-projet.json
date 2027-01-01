@@ -14,33 +14,7 @@
   "ambitions": [],
   "origines": [],
   "clotures": [],
-  "documents": [
-   {
-    "id": "document-la-passerelle-du-grimm",
-    "titre": "La passerelle du Grimm",
-    "prose": "Le maître de quai croise les bras devant la passerelle. « Pas d’appareillage sans l’ordre du baron Köhler, capitaine. Voyez-le d’abord. »"
-   },
-   {
-    "id": "document-votre-intuition",
-    "titre": "Votre intuition",
-    "prose": "Un éclair de calcul froid passe dans le regard de Dame Kramer, vite maîtrisé. Cette femme cache quelque chose — et ce n’est pas une simple affaire de fret."
-   },
-   {
-    "id": "document-votre-intuition-2",
-    "titre": "Votre intuition",
-    "prose": "Rien ne transparaît — une négociante comme une autre, en apparence."
-   },
-   {
-    "id": "document-kramer-demasquee",
-    "titre": "Kramer démasquée",
-    "prose": "Elle craque. Ce n’est pas une négociante de Kislev, mais une initiée de Stromfels — c’est elle qui minait le Grimm depuis Salzenmund. Prise à découvert, elle n’a plus les mains libres : ses manigances cessent. L’équipage gronde."
-   },
-   {
-    "id": "document-la-nuit-du-chat",
-    "titre": "La nuit du chat",
-    "prose": "« Une insomnie de plus, capitaine. La traversée est éprouvante pour tous. »"
-   }
-  ]
+  "documents": []
  },
  "scenes": [
   {
@@ -412,44 +386,27 @@
       "y": 8
      },
      "decor": {
-      "id": "tonneau"
+      "id": "bitte-d-amarrage"
      },
      "label": "La jetée d’appareillage",
      "usable": {
       "actions": [
        {
-        "id": "fouiller",
-        "flow": {
-         "kind": "si",
-         "condition": {
-          "kind": "flag",
-          "expr": "ls_commission_acceptee"
-         },
-         "alors": {
-          "kind": "sequence",
-          "etapes": [
-           {
-            "kind": "effet",
-            "effet": {
-             "type": "openWorldMap"
-            }
-           }
-          ]
-         },
-         "sinon": {
-          "kind": "sequence",
-          "etapes": [
-           {
-            "kind": "effet",
-            "effet": {
-             "type": "document",
-             "documentId": "document-la-passerelle-du-grimm"
-            }
-           }
-          ]
-         }
+        "id": "larguer-les-amarres",
+        "label": "Larguer les amarres",
+        "when": {
+         "kind": "flag",
+         "expr": "ls_commission_acceptee"
         },
-        "unique": true
+        "refus": {
+         "texte": "Le maître de quai croise les bras devant la passerelle. « Pas d’appareillage sans l’ordre du baron Köhler, capitaine. Voyez-le d’abord. »"
+        },
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "openWorldMap"
+         }
+        }
        }
       ]
      }
@@ -926,15 +883,17 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "document",
-              "documentId": "document-votre-intuition"
+              "type": "journal",
+              "desc": "Intuition : Dame Kramer cache quelque chose."
              }
             },
             {
              "kind": "effet",
              "effet": {
-              "type": "journal",
-              "desc": "Intuition : Dame Kramer cache quelque chose."
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "dlg-kramer-percee"
+              }
              }
             }
            ]
@@ -945,15 +904,14 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "document",
-              "documentId": "document-votre-intuition-2"
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "dlg-kramer-impassible"
+              }
              }
             }
            ]
           }
-         },
-         "next": {
-          "id": "kr1"
          }
         },
         {
@@ -1072,6 +1030,74 @@
          "next": {
           "id": "g1"
          }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dlg-kramer-percee",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "Un éclair de calcul froid passe dans le regard de Dame Kramer, vite maîtrisé. Cette femme cache quelque chose — et ce n’est pas une simple affaire de fret.",
+       "choix": [
+        {
+         "id": "reprendre",
+         "label": "Reprendre la conversation.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "dlg-kramer"
+           },
+           "speakerId": {
+            "id": "kramer"
+           }
+          }
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dlg-kramer-impassible",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "Rien ne transparaît — une négociante comme une autre, en apparence.",
+       "choix": [
+        {
+         "id": "reprendre",
+         "label": "Reprendre la conversation.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "dlg-kramer"
+           },
+           "speakerId": {
+            "id": "kramer"
+           }
+          }
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
         }
        ]
       }
@@ -2242,13 +2268,14 @@
       "y": 7
      },
      "decor": {
-      "id": "tonneau"
+      "id": "bitte-d-amarrage"
      },
      "label": "Reprendre la mer vers Salzenmund",
      "usable": {
       "actions": [
        {
-        "id": "fouiller",
+        "id": "larguer-les-amarres",
+        "label": "Larguer les amarres",
         "flow": {
          "kind": "sequence",
          "etapes": [
@@ -2268,8 +2295,7 @@
            }
           }
          ]
-        },
-        "unique": true
+        }
        }
       ]
      }
@@ -2357,15 +2383,17 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "document",
-              "documentId": "document-kramer-demasquee"
+              "type": "journal",
+              "desc": "Dame Kramer démasquée : initiée de Stromfels, saboteuse. Le sabotage cesse."
              }
             },
             {
              "kind": "effet",
              "effet": {
-              "type": "journal",
-              "desc": "Dame Kramer démasquée : initiée de Stromfels, saboteuse. Le sabotage cesse."
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "dlg-kramer-demasquee"
+              }
              }
             }
            ]
@@ -2376,15 +2404,17 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "document",
-              "documentId": "document-la-nuit-du-chat"
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "dlg-kramer-insomnie"
+              },
+              "speakerId": {
+               "id": "kramer-erengrad"
+              }
              }
             }
            ]
           }
-         },
-         "next": {
-          "id": "nc1"
          }
         },
         {
@@ -2456,6 +2486,58 @@
            }
           ]
          }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dlg-kramer-demasquee",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "Elle craque. Ce n’est pas une négociante de Kislev, mais une initiée de Stromfels — c’est elle qui minait le Grimm depuis Salzenmund. Prise à découvert, elle n’a plus les mains libres : ses manigances cessent. L’équipage gronde.",
+       "choix": [
+        {
+         "id": "fin",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dlg-kramer-insomnie",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Une insomnie de plus, capitaine. La traversée est éprouvante pour tous. »",
+       "choix": [
+        {
+         "id": "reprendre",
+         "label": "Reprendre la conversation.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startDialogue",
+           "dialogue": {
+            "id": "dlg-kramer-nuit-du-chat"
+           },
+           "speakerId": {
+            "id": "kramer-erengrad"
+           }
+          }
+         }
+        },
+        {
+         "id": "fin",
+         "label": "S’éloigner."
         }
        ]
       }

@@ -134,7 +134,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'regarde': return cond.who ? undefined : 'corps';
     case 'hasItem': return cond.portee === 'compagnie' && !cond.provenance ? undefined : 'corps'; // VDM 12 l.211
     case 'compare': return luDuLanceurSeul(cond.subject) && luDuLanceurSeul(cond.value) ? undefined : 'corps';
-    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
+    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': case 'nature': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
 }
@@ -196,7 +196,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
-   *  EDOC 050 l.9 ; ZI 46 l.64 ; LDB 12 l.195 */
+   *  EDOC 050 l.9 ; ZI 46 l.62 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** Le Savoir du lieu : la Compétence nue du Test se spécialise par les régions où l'on se tient. LDB 08 l.140 ; EDOC 050 l.9 */
   duLieu?: z.output<typeof flowTestDeSceneSchema>['duLieu'];
@@ -609,7 +609,7 @@ export function carriedFlows<E>(effect: E): { flow: Flow<E>; chemin: CheminDeFlo
 export type CheminDeFlow = readonly (string | number)[];
 
 /** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option sans source, celle d'une répartition. */
-export const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
+export const conditionsDuNoeud = <E, T, C>(n: ArbreDeFlow<E, T, C>): Condition[] =>
   n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => (o.parmi ? [] : o.when ?? [])) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
 /** Tout nœud de donnée (op, échelle, Condition) de l'arbre `noeud` que `retenue` retient, hors des sous-arbres que `ferme` ferme. */

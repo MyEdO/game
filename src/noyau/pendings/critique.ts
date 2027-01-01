@@ -38,7 +38,7 @@ export interface RevealEntry {
   origine?: OrigineCritique;
 }
 /** Ce qu'un porteur lié (`liesParLaCorruption`) doit à la source `origine` à l'instant `moment` : les Expositions qu'il en a
- *  subies lui-même et les Tests qu'il a joués, les siens comme ceux de ses liés. ADE3 70 l.47 */
+ *  subies lui-même et les Tests qu'il a joués, les siens comme ceux de ses liés. ADE3 70 l.45 */
 export interface ExpositionDUnLie {
   porteurId: string;
   origine: string;

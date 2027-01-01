@@ -1,3 +1,4 @@
+import { issueAnnoncee } from '../../../src/engine/resolutionDActivite';
 /** CE QUE LE LIVRE DE MALEPIERRE AJOUTE (MyEdO/game#5215) : ce que rend chaque trouvaille au plus bas et au plus haut de ses dés, ce qu'une
  *  faction n'achète pas, qui n'a jamais de rang ou commande dès son engagement, ce que mange un troll, et la mutation que l'on choisit. */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -30,7 +31,7 @@ const opsDe = (f: Flow): unknown[] => (f.kind === 'sequence' ? f.etapes.flatMap(
 /** Le membre qui a fait l'Activité `id`, tous ses dés au plus bas (`bas`) ou au plus haut. */
 function rendre(id: string, bas: boolean): Combatant {
   const a = garanti(entreeDe('activities', id, catalogue), id, 'trouvaille'), c = { ...combattantDeTest(), fate: 0 };
-  const ops = (a.reussite ?? opsDe(a.flow!)) as unknown as GameOp[];
+  const ops = (a.flow ? opsDe(a.flow) : issueAnnoncee(a, catalogue).ops) as unknown as GameOp[];
   opsAuxFaces(c, ops, CTX, (d) => (bas ? d.n : d.n * d.sides) + (d.plus ?? 0));
   return c;
 }

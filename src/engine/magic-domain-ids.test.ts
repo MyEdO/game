@@ -42,7 +42,7 @@ const CATALOGUE = catalogueDeTest({
   ],
   'spells.json': [{
     id: 'sort-de-la-bete-temoin', label: 'Sort d’épreuve', domain: { id: 'bete' }, type: 'spells',
-    ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, range: null, target: null, duration: null,
+    famille: 'arcane', range: null, target: null, duration: null,
     cn: 7, source, desc: '',
   }],
 });

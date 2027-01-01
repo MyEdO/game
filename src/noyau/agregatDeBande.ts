@@ -52,10 +52,10 @@ export function aggregateBatchRolls(
  *  qui n'est pas le sien. */
 export function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
   const meta = step.meta;
-  const flatDR = (typeof meta?.aggregateFlatDR === 'number' ? meta.aggregateFlatDR : 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
-  const capTo = typeof meta?.aggregateCapTo === 'number' ? meta.aggregateCapTo : undefined;
-  const opposeSl = typeof meta?.aggregateOpposeSl === 'number' ? meta.aggregateOpposeSl : 0;
-  const ruleId = typeof meta?.aggregateSuccessRule === 'string' ? meta.aggregateSuccessRule : undefined;
+  const flatDR = (meta?.aggregateFlatDR ?? 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
+  const capTo = meta?.aggregateCapTo;
+  const opposeSl = meta?.aggregateOpposeSl ?? 0;
+  const ruleId = meta?.aggregateSuccessRule;
   const regleDeSucces = ruleId ? tablesPosees().reglesDeSucces[ruleId] : undefined;
   if (ruleId && !regleDeSucces) throw new Error(`aggregateBatchStep : règle de succès « ${ruleId} » absente des tables (\`reglesDeSucces\`).`);
   const successOf = regleDeSucces ? (sl: number) => regleDeSucces(sl, cat) : undefined;

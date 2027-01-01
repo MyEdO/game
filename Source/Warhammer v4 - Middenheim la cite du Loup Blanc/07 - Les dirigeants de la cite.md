@@ -75,13 +75,13 @@ Hildegarde Zimperlich est actuellement employée comme chaperon de la princesse.
 Dieter Schmeidehammer est le Champion du Graf. Autrefois, de nombreux nobles employaient des champions de justice pour échapper à l'indignité d'une participation personnelle à un duel judiciaire. Aujourd'hui, ce titre est essentiellement honorifique, mais il ne fait aucun doute que Dieter serait prêt à mourir pour son Graf. Dieter est aussi intelligent qu'il est doué au combat. C'est un homme honnête, franc et étonnamment compatissant. Ses opinions terre-à-terre sont respectées par le Graf. Très populaire à Middenheim, il a un emploi du temps bien rempli. Dieter est très proche de Rallane et d'Allavandrel, et il est fiancé à Kirsten Jung, une des dames de la cour.
 
 
-### **Emmanuelle Schlagen — Dame de la cour**
+### <span id="page-22-0" data-folio="20"></span>**Emmanuelle Schlagen — Dame de la cour**
 
 Emmanuelle Schlagen est une des dames qui fréquentent la cour, et elle fait partie des favoris du Graf. C'est une belle femme, éloquente, élégante et sophistiquée, et elle était autrefois une des comédiennes les plus brillantes du théâtre du Königsgarten. Emmanuelle est une source respectée de conseil sur les questions sociales et culturelles de la cité. Elle est très ambitieuse, et il lui est déjà arrivé de mettre ses intérêts avant ceux de Middenheim. Chacun à la cour sait qu'Emmanuelle est la compagne du Graf, mais, depuis quelque temps, celui-ci se montre distant. Elle a trouvé son âme sœur en la personne d'Ar-Ulric, et leur affection croissante pourrait provoquer un incident diplomatique majeur.
 
 ### **Dames de la cour**
 
-<span id="page-22-0" data-folio="20"></span>Plusieurs autres dames fréquentent la cour, généralement des membres des familles aristocratiques mineures de la cité ou bien des personnalités mondaines. Elles font office d'hôtesses gracieuses et de compagnes agréables à l'œil ; elles sont aussi appréciées pour leurs très nombreux contacts. Il est rare que le Graf demande directement leur avis, mais les autres courtisans se gardent bien de négliger leur sens de la politique ou de s'attirer leurs foudres.
+Plusieurs autres dames fréquentent la cour, généralement des membres des familles aristocratiques mineures de la cité ou bien des personnalités mondaines. Elles font office d'hôtesses gracieuses et de compagnes agréables à l'œil ; elles sont aussi appréciées pour leurs très nombreux contacts. Il est rare que le Graf demande directement leur avis, mais les autres courtisans se gardent bien de négliger leur sens de la politique ou de s'attirer leurs foudres.
 
 ### **Luigi Pavarotti — Médecin de la cour**
 

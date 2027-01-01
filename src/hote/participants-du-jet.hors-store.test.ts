@@ -5,7 +5,8 @@
  * LDB 12 l.195 ; EDOC 050 l.9
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
+import { jetsEnVue } from '../noyau/jetsEnVue';
 import { runFlow } from '../noyau/effets/effets';
 import { testFlow } from '../noyau/monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -45,6 +46,24 @@ describe('réglage des participants à la fenêtre', () => {
   it('une rangée de choix : chaque valeur pose sa liste, pressée quand elle ôte un participant retenu', () => {
     expect(rangee().type).toBe('choix');
     expect(lue()).toEqual([['h1', ['cascade', 'participants', ['h2'], idDuTest(banc.getState())], true, null], ['h2', ['cascade', 'participants', ['h1'], idDuTest(banc.getState())], true, null]]);
+  });
+
+  it('chaque participant dit sa cible seul et le Soutien qu’il donne au jeteur ; un autre jeteur retenu change qui soutient', () => {
+    const apports = () => rangee().valeurs.map((b: Bouton) => b.detail);
+    const [h1] = rangee().valeurs;
+    expect(apports()).toEqual(['≤ 55', '≤ 35 · Soutien +10']);
+    (banc.getState().jetRegler as (...a: unknown[]) => void)(...(h1.jeu as Appel).args);
+    expect(apports()).toEqual(['≤ 55', '≤ 35']);
+  });
+
+  it('la cible annoncée à chacun est celle du jet qu’il ferait, les DR de sa fiche comptés. CRB 024 l.58-63', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    const epuise = { ...heros('h1', 55), conditions: [{ id: 'extenue', value: 1 }] };
+    banc.setState({ battle: null, pendingCascade: null, party: [epuise, heros('h2', 35)] });
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    const [jet] = jetsEnVue(banc.getState()).flatMap((v) => v.lignes);
+    expect([jet.qui, jet.genre === 'test' && jet.cible]).toEqual(['h1', 49]);
+    expect(rangee().valeurs.map((b: Bouton) => b.detail)).toEqual(['≤ 49', '≤ 35 · Soutien, Avantage']);
   });
 
   it('le clic joue la liste de sa valeur ; celle qui rajoute un membre n’est plus pressée', () => {

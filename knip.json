@@ -22,7 +22,6 @@
     "projets/atelier-pnj/page.ts!",
     "projets/atelier-des-villes/page.ts!",
     "projets/jeu-de-role/{contenu,page}.ts!",
-    "projets/jeu-de-role/campagnes/*/generate.mjs!",
     "projets/*/format.ts!",
     "projets/lustrie/{mesure,mesureDeLaConcession,skeggi-page}.ts!",
     "projets/malepierre/{banc-campagne,page}.ts!",
@@ -57,7 +56,7 @@
     "src/**/*.d.json.ts"
   ],
   "ignoreBinaries": ["compare", "convert", "ffmpeg", "lean-ctx"],
-  "ignoreDependencies": ["oxlint"],
+  "ignoreDependencies": ["oxlint", "oxlint-tsgolint"],
   "oxlint": { "config": ["oxlint.config.mjs"] },
   "ignoreExportsUsedInFile": true
 }

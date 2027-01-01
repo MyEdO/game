@@ -95,9 +95,9 @@ Peu de ces bâtiments existent encore aujourd'hui, et même le mieux préservé 
 
 Les érudits supposent que les terres ont jadis été occupées par les monstrueux fimirs (**WFJDR** p. 319), dont on dit qu'ils hantent encore les bourbiers du Schadensumph à l'ouest. Leurs ambitions ne sont pas connues des humains, mais les gens méfiants peuvent facilement supposer qu'ils éprouvent du ressentiment à cause de leurs conditions de vie actuelles et chercheront un jour à reprendre possession de leurs territoires perdus.
 
-### **Les temples de la Griffe Rouge**
+### <span id="page-126-0" data-folio="124"></span>**Les temples de la Griffe Rouge**
 
-<span id="page-126-0" data-folio="124"></span>La Griffe Rouge est une étrange secte d'ulricains, tolérée, mais pas encouragée, par le culte officiel d'Ulric. La secte est ésotérique et mystérieuse, acceptant les nonnes et les moines qui souhaitent se consacrer à une guerre sans fin contre les ennemis du dieu de l'Hiver. Ceux qui ont été intronisés dans l'ordre reçoivent un ensemble de robes décorées de manches rouge vif.
+La Griffe Rouge est une étrange secte d'ulricains, tolérée, mais pas encouragée, par le culte officiel d'Ulric. La secte est ésotérique et mystérieuse, acceptant les nonnes et les moines qui souhaitent se consacrer à une guerre sans fin contre les ennemis du dieu de l'Hiver. Ceux qui ont été intronisés dans l'ordre reçoivent un ensemble de robes décorées de manches rouge vif.
 
 La secte attire les ulricains qui pourraient considérer le culte officiel comme un peu fade, mais les Frères Loups comme trop sauvages et désorganisés. Les fidèles de la Griffe Rouge parcourent les routes de la province, prêts à protéger les villageois et les voyageurs des monstres et des bandits qui rôdent.
 

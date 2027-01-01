@@ -65,7 +65,7 @@ export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | 
   if (target?.kind !== 'area') return undefined;
   const vortex = vortexDuSort(effects);
   if (vortex ? !vortex.auPoint : groupesDuSort(effects)) return 'caster';
-  // Une ligne part du lanceur, Portée « Vous » comprise : sa visée en donne la direction. LRCC 23 l.191, l.381
+  // Une ligne part du lanceur, Portée « Vous » comprise : sa visée en donne la direction. LRCC 23 l.191, l.379
   if (target.span === 'ligne-largeur' || target.span === 'ligne-longueur') return 'point';
   return target.anchor ?? (range?.kind === 'self' ? 'caster' : 'point');
 }

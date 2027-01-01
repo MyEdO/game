@@ -137,7 +137,7 @@ export function creerActionsDuMecanisme(get: Get, set: Set) {
 function jouerLUsure(get: Get, set: Set, step: CascadeStep, devie?: CritiqueSuspendu): { applique: Applique; dejaDites?: true } | undefined {
   const tire = step.table?.result;
   if (!tire) return;
-  const uid = String(step.meta?.itemUid);
+  const uid = garanti(step.meta?.itemUid, step.id, 'objet');
   const porteur = porteurParId(get(), garanti(step.actorId, step.id, 'porteur de la pièce'));
   const it = porteur?.items?.find((i) => i.uid === uid);
   const lieu = hitLocationSchema.parse(step.meta?.localisation);
@@ -173,7 +173,7 @@ export const TABLES = {
     },
     /** L'heure de travail, à l'allure de l'artisan, passe quel que soit le résultat. ADE3 27 l.28 ; CRB 021 l.688 */
     deblocageDuMecanisme: entrepris((get, set, step, hero) => {
-      const uid = String(step.meta?.itemUid);
+      const uid = garanti(step.meta?.itemUid, step.id, 'objet');
       const porte = objetPorte(get(), uid);
       if (hero) cloturer(get, set, MAIN_RENDUE, [{ verbe: 'avancerHorloge', minutes: MINUTES_PAR_TEST / diviseurDeReparation(hero, step.teste?.skill, get().catalogue) }]);
       if (!step.result?.success || !hero || !porte) return;

@@ -224,7 +224,7 @@ const FUITE: EffectSource = { kind: 'regle', id: 'fuite' };
  * Engagés (`adversairesEngages`), sauf d'un fuyard qui part sans riposte (`fuitSansRiposte`), puis, sous `fuiteDuCRB`, la poursuite : chaque adversaire Engagé
  * qui a le Momentum joue son créneau (`creneauDeFuite`), le joueur choisit pour le sien, l'IA frappe, puis le fuyard gagne
  * ses États Brisés et part (`completeFlee`) ; le fuyard tombé, tout s'arrête. Rend
- * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 44 l.55 ; AA 40 l.45
+ * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 44 l.53 ; AA 40 l.45
  */
 export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatant): boolean {
   const cat = get().catalogue;
@@ -587,12 +587,12 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
     ouvrirLaRecuperationDeMunition(get, set, tireur, { objet: { ...structuredClone(firedAmmo), uid: get().forgerUnId('it'), qty: 1 }, pos: { ...coup.cible.pos } });
   }
   if (coup) coup.res.munition = { ...firedAmmo, qty: 1 };
-  if (!chargeurTire || videe) consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0)); // LRCC 21 l.274, l.288
+  if (!chargeurTire || videe) consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0)); // LRCC 21 l.278, l.288
   if (premierTir) jeterLeChargeur(set, tireur, weapon, chargeurTire);
   return { firedAmmo, ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 
-/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 47 l.183 */
+/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 47 l.175 */
 export function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combatant, offre: ActiveEffect): void {
   const lignes: Applique = [];
   removeActiveEffects(attaquant, (e) => e === offre, lignes, get().catalogue);

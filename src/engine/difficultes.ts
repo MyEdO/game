@@ -11,6 +11,7 @@ import type { NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
+import { type MetaDeLEntretien } from './metaDeLEntretien';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
 /**
@@ -299,7 +300,7 @@ export type TestIds = { contexte?: ContexteDeTest } & (
  *  Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {
   label: string;
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
+  meta?: MetaDeLEntretien;
 } & (({ kind: NightStakeId & NightTestKind } & (({
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS du Test : chacun voyage AVEC son étiquette et sa règle, depuis le producteur

@@ -20,7 +20,7 @@ const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jou
 let veille: ReturnType<typeof partie.sauver> | undefined;
 function aLaVeille(): Ouverte {
   if (!veille) {
-    const x = ouvrirAuDepartRetenu(partie)(1);
+    const x = ouvrirAuDepartRetenu(partie)(2);
     try {
       for (let i = 1; i < RYTHME; i++) jouerUnTour(x);
       veille = partie.sauver(x, '2026-01-01T00:00:00.000Z');

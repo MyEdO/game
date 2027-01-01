@@ -10,7 +10,7 @@
  *
  * Importe combat/, qui l'atteint en retour par combatOrParty (`touchActors`…) : un cycle de modules
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
- * targeting.ts, combat/gestes/champ.ts, combatCursor.ts, combatOrParty.ts.
+ * targeting.ts, combat/gestes/champ.ts, combatOrParty.ts.
  */
 import type { PlayerText } from '../i18n/playerText';
 import { traitsPortes } from '../engine/talentsPossedes';

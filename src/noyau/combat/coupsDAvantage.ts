@@ -192,7 +192,7 @@ export const TABLES = {
     // AA 84 l.34
     etatDuCoupTordu: (get, set, step, mover) => {
       const battle = garanti(get().battle, step.id, 'combat du Coup tordu');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Coup tordu');
+      const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'adversaire du Coup tordu');
       const etat = garanti(step.chosen, step.id, 'État du Coup tordu');
       if (!mover || etat === AUCUN_ETAT) return { applique: [] };
       const cle = cleDesCoupsTordus(mover, foe);

@@ -497,7 +497,7 @@ Plan de la page 89
 | Gustav Fondleburger (Bourgeois humain) 20          | Terenz, Mikael, Johann, Erik (Brigands mutants) 30               |
 | H                                                  | U                                                                |
 | Hans Pfliefer (Saltimbanque humain) 67             | Ulthar l'instable (Mendiant humain) 97                           |
-| Heinz Richter ( Juge humain) 66                    | Una Mühlmauer (Bourgeois) 42                                     |
+| Heinz Richter (Juge humain) 66                    | Una Mühlmauer (Bourgeois) 42                                     |
 | Helga Langstrasse (Doktor) 144                     |                                                                  |
 | Héraut de Tzeentch 78                              |                                                                  |
 | Herpin Stiggerwurt (Villageois humain) 21          | V                                                                |

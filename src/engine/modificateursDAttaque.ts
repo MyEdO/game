@@ -424,7 +424,7 @@ export function attackModifiers(
   // AA 55 l.15 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
   if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }, cat));
   const tested = combatSkillPick(attacker, opts.kind, weapon, { cat }); // LDB 62 l.178
-  out.mods.push(...lignesDuCiel(attacker.ciel, { ck: opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', skill: tested.skill }, cat)); // EDOC 052 l.35 ; MDG 63 l.26
+  out.mods.push(...lignesDuCiel(attacker.ciel, { ck: opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', skill: tested.skill }, cat)); // EDOC 052 l.33 ; MDG 63 l.26
   // DR du maniement hors de la Spé du Groupe. CRB 086 l.114 ; CRB 086 l.118
   const groupe = groupeDeLArme(weapon, cat);
   if (tested.consequence?.dr && groupe) out.modsDR.push({ label: libelleDe('weaponGroups', groupe, cat), dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
@@ -562,7 +562,7 @@ export function defenseModifiers(
     if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
   if (mode !== 'substituee' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.769
-  out.mods.push(...lignesDuCiel(defender.ciel, { ck: defenseTestChar(defender, mode, cat), skill: defenseTestSkill(defender, mode, cat) }, cat)); // EDOC 052 l.35 ; MDG 63 l.26
+  out.mods.push(...lignesDuCiel(defender.ciel, { ck: defenseTestChar(defender, mode, cat), skill: defenseTestSkill(defender, mode, cat) }, cat)); // EDOC 052 l.33 ; MDG 63 l.26
   return out;
 }
 
@@ -581,7 +581,7 @@ export function testDArmeOuDeCorpsACorps(b: Pick<RollBreakdown, 'mode'>): boolea
 }
 
 /** Caractéristique RÉELLE d'un mode de défense (Parade = Test de CC, Esquive = Agilité) — pour le canal météo
- *  « Tests physiques » (EDOC 052 l.35). Une Compétence substituée n'en désigne aucune : `null`. */
+ *  « Tests physiques » (EDOC 052 l.33). Une Compétence substituée n'en désigne aucune : `null`. */
 export function defenseTestChar(c: Combatant, mode: 'esquive', cat: Catalogue): CharKey;
 export function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null;
 export function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null {
@@ -636,7 +636,7 @@ export function baseTestModLines(c: Combatant, ck: CharKey | undefined = undefin
 }
 
 /** Les lignes de `baseTestModLines` hors des États, qu'un canal de valeur qui les compte déjà (`RollLineCombat` `test`) ne
- *  porte pas : Avantage, météo, Précipitations. LDB 14 l.213 ; EDOC 052 l.35 ; MDG 63 l.26 */
+ *  porte pas : Avantage, météo, Précipitations. LDB 14 l.213 ; EDOC 052 l.33 ; MDG 63 l.26 */
 export function lignesDuRound(c: Combatant, ck: CharKey | undefined, skill: RefDesignee | undefined, cat: Catalogue): ModLine[] {
   const elan = advantageModLine(c, cat, avantageCompteAuTest(c, { skill: skill?.id }, cat));
   return [...(elan ? [elan] : []), ...lignesDuCiel(c.ciel, { ck, skill }, cat)];

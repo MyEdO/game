@@ -2,6 +2,7 @@
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { enjeuParleSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { sitesDeLaScene } from '../../data/schemas/defs-scenes/sites-de-paquet';
 import { idsDesActeurs } from '../monde/acteurDeScene';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
@@ -99,7 +100,7 @@ function validerLArbre(v: SceneValidee, flow: Flow, refId: string, scope: Portee
     if (node.kind !== 'test') return;
     const { test } = node;
     if (!enjeuParleSousCatalogue(test.stake, v.p.cat))
-      v.signaler('error', scope, refId, `Jet « ${test.label ?? test.skill ?? test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
+      v.signaler('error', scope, refId, `Jet « ${test.label ?? testSkillLabel(test, v.p.cat) ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
     if (test.interlocuteur && scope !== 'dialogue') v.signaler('error', scope, refId, `Test de l’interlocuteur hors d’une réponse de dialogue (« ${refId} ») : personne ne le jette`);
   });
 }

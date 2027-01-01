@@ -187,7 +187,7 @@ export interface FenetreDAttaque {
   sansLaCorde: BasculeNommee | null;
   /** La mêlée touche d'office (`toucheeDOffice`), `null` sinon. EDOC 047 l.5 */
   toucheDOffice: string | null;
-  /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 78 l.15 ; ZI 44 l.55 */
+  /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 78 l.15 ; ZI 44 l.53 */
   sansEquipe: string | null;
   /** L'Immunité de la victime qui annulera le coup (`immuniteAuCoup`), `null` sinon. LDB 85 l.174 ; CRB 115 l.142 */
   sansEffet: string | null;
@@ -288,7 +288,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const { victime, lance } = vue && !vue.eligibles ? vue : { victime: cible, lance: res };
   const auJet = lance && coupAApplique(lance, pa.grapple, victime);
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
-  // AA 78 l.35, l.37
+  // AA 78 l.33, l.35
   const faits = lance && !hasard && !(pa.siege && pa.center) ? faitsAuJet(s, lance, arme, attaquant, victime, pa.grapple, avantageDiffere(pa), frappeEnRetourDue(s, attaquant, victime, { weapon: arme, res: lance, suite: pa })) : [];
   const heros = agitEnHeros(s, attaquant);
   // LDB 10 l.763-769

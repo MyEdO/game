@@ -83,7 +83,7 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
 
   /** Un Test opposé à l'adversaire de la fixture, à la valeur `value`. */
   const contre = (value: number) => ({ opposed: { attacker: 'force', attackerLabel: 'Rival', value, adversaire: { id: 'humain' } } } as Partial<FlowTest>);
-  it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 09 l.125-141)', () => {
+  it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 09 l.123-139)', () => {
     jouer(test('unSuffit', contre(5)), 'groupe');
     expect(portes(), 'le fort l’emporte sur un rival faible').toEqual([[REUSSI], [REUSSI]]);
     banc.setState({ party: [heros('faible-1', { force: 20, agilite: 10 }), heros('faible-2', { force: 20, agilite: 10 })] });

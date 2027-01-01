@@ -105,7 +105,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
   });
 });
 
-// ── Marché TERRESTRE (MSRC 40 l.124-128) : même départage ─────────────────────────────────────
+// ── Marché TERRESTRE (MSRC 40 l.122-126) : même départage ─────────────────────────────────────
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>

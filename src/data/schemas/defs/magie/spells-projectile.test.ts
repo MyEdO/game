@@ -8,7 +8,7 @@ import { idDeFixture } from '../../../idDeFixture.testkit';
 const refuses = (plus: Record<string, unknown>): string[] => {
   const r = parserSousCatalogue(sortSchema, {
     id: idDeFixture('spell', 'projectile'), type: 'spells', label: 'Projectile', desc: 'Un projectile.', source: { book: 'guide-frenchy', page: 1 },
-    ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...plus,
+    famille: 'arcane', cn: 0, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...plus,
   }, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
 };

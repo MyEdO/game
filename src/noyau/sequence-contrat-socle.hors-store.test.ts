@@ -174,7 +174,7 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
   });
 
   const etendu: Flow = { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'force', difficulty: 'tresFacile', label: 'Étendu', drCible: 1, flag: 'cede' } };
-  const porte: Flow = { kind: 'effet', effet: { type: 'forceDoor', label: 'Porte', doorBE: 0, doorB: 1, flag: 'porte-ouverte' } };
+  const porte: Flow = { kind: 'effet', effet: { type: 'forceDoor', label: 'Porte', BE: 0, B: 1, flag: 'porte-ouverte' } };
 
   it('Test étendu mené à son terme : la séquence parquée est reprise', () => {
     parquerSous(etendu);

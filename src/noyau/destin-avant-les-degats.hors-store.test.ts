@@ -14,7 +14,7 @@ import { frapper } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/scene.testkit';
 import { elanDe } from '../engine/elan';
 import { coupAApplique, toucheNonIgnoree } from '../engine/toucheResolue';
-import { type AttackResult } from '../engine/modeDeCombat';
+import { type AttackResult, naitreLaTouche } from '../engine/modeDeCombat';
 import { t } from '../i18n';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
@@ -133,10 +133,10 @@ describe('l’IA tranche « How Did That Miss? » sans siège : #6166', () => {
 });
 
 describe('une touche sans prise n’empoigne pas : LDB 14 l.157 ; LDB 85 l.98 ; CRB 025 l.25', () => {
-  const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => ({
-    hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
+  const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => (naitreLaTouche({
+    attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
     issue: MANQUE_DE_TEST,
-  });
+  }, 'gardee'));
   it.each(['sauvegarde', 'destin'] as const)('l’Empoignade déclarée garde la touche %s ignorée', (sansPrise) => {
     const res = coupAApplique(TOUCHE_SANS_PRISE(sansPrise), true, { bodyShape: undefined, inert: undefined });
     expect([res.sansPrise, toucheNonIgnoree(res)]).toEqual([sansPrise, false]);

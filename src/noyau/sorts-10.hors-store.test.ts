@@ -56,6 +56,8 @@ import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { emptyScene } from './monde/sceneNeuve';
+import { enTexte } from '../lib/enTexte';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -425,7 +427,7 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
   it('Malevent hurlant : les tirs perdent 10 dedans et du dehors, les ennemis ne volent plus, les alliés tirent sans gêne', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'groupe', 6), ennemi({}, 8), pion('dehors', 'ennemis', 27)]);
     lancer(b, 'rafale-hurlante', { sur: [], centre: { x: 5, y: 5 }, rayon: 6 });
-    const passifs = (id: string) => passifsSubis(lu(b, id), cat(b)).flatMap(({ op }) => (op.op === 'tantQue' ? [] : [op.op === 'restriction' ? 'vol' : 'amount' in op ? `${op.op} ${String(op.amount)}` : op.op]));
+    const passifs = (id: string) => passifsSubis(lu(b, id), cat(b)).flatMap(({ op }) => (op.op === 'tantQue' ? [] : [op.op === 'restriction' ? 'vol' : 'amount' in op ? `${op.op} ${enTexte(op.amount)}` : op.op]));
     expect(['mage', 'a', 'e', 'dehors'].map(passifs)).toEqual([['incomingAttackMod -10'], ['incomingAttackMod -10'], ['testMod -10', 'vol'], []]);
   });
   it('Faveur du Rat Cornu donne un Point de Chance et ne se reprend pas avant treize heures', () => {
@@ -474,9 +476,9 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
     const b = ouvrir('4e', [mage({ items: [objet('dague')], loadouts: [{ id: 's', main: 'dague' }], activeLoadoutId: 's' }), ennemi({}, 6), loin()]);
     const frapper = () => {
       const avant = blessuresPerdues(b, 'e');
-      lesDesA(de, de, () => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), lu(b, 'mage').weapons[0], {
-        hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-      }, { suite: { passe: PASSE } }));
+      lesDesA(de, de, () => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), lu(b, 'mage').weapons[0], naitreLaTouche({
+        attackerRoll: 30, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      }, 'gardee'), { suite: { passe: PASSE } }));
       draineCascade(b.getState, 20, () => de);
       return [blessuresPerdues(b, 'e') - avant, /"resistance"[^}]*}},"difficulte":"(\w+)"/.exec(JSON.stringify(b.getState().battle!.log))?.[1]];
     };

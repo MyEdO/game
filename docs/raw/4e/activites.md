@@ -293,7 +293,7 @@ Valeur maison (MyEdO/game#7618) : un Test de Compétence sociale est un Test de 
 
 L'argent non sécurisé (voir *Opérations Bancaires*) disparaît avant la prochaine aventure. Les Revenus sont crédités **après** le gaspillage (LDB 23 l.189 : « vous est seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »).
 
-Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivée par défaut (LDB 21 l.108-110 ; arbitrage du 2026-12-18, verbatim au champ `maison`, MyEdO/game#7129) : sans elle, la clôture de l'interlude paie les intérêts d'Entreprise (ADE3 07 l.19), et chaque jour de son repos la compagnie de chaque héros paie le coût d'un jour de son Statut tenu (LDB 57 l.36), ou le héros passe à l'entretien ordinaire. Le travail au tour de campagne n'est pas un entre-deux : il n'y a ni gaspillage ni clôture.
+Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivée par défaut (LDB 21 l.108-110 ; arbitrage du 2026-12-18, verbatim au champ `maison`, MyEdO/game#7129) : sans elle, la clôture de l'interlude paie les intérêts d'Entreprise (ADE3 07 l.19), et chaque jour de son repos la compagnie de chaque héros paie le coût d'un jour de son Statut tenu (LDB 58 l.36), ou le héros passe à l'entretien ordinaire. Le travail au tour de campagne n'est pas un entre-deux : il n'y a ni gaspillage ni clôture.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesargent-a-gaspiller)
 
@@ -668,7 +668,7 @@ Une relation établie avec un expert = consultable gratuitement (sans Activité)
 
 **Lecture du jeu.** Le Test de Ragot se tire caché : le journal dit « jet caché », sans dé ni issue, et rien ne le relance. Réussi ou raté, il fait connaître un expert nommé, avec un métier et une Relance experte. Celle d'un beau parleur trompe : elle garde le pire de deux dés, sans le dire, et il trompe encore à chaque consultation. L'expert connu se consulte ensuite sans dépenser d'Activité (`LDB 23 l.124`) ; en chercher un autre redemande le Test et l'Activité, et le nouveau prend la place du précédent. « Engager votre expert » le fait entrer au groupe, à gages → [`economie.md`](economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger).
 
-**[au MJ]** Valeurs maison. Le livre donne « carte blanche » au MJ sur le conseil du beau parleur (`LDB 23 l.116`) : c'est la relance trompeuse, et il ouvre comme un vrai les Activités qui exigent un expert. Qui l'on trouve se tire à 1d4 plus la taille du lieu, de 1 pour un hameau à 4 pour une grande ville : jusqu'à 4 un herboriste, 5 ou 6 un apothicaire, au-delà un érudit, tous de troisième Niveau (table `experts`). L'expert ne demande rien pour parler (`LDB 23 l.118`).
+**[au MJ]** Valeurs maison. Le livre donne « carte blanche » au MJ sur le conseil du beau parleur (`LDB 23 l.116`) : c'est la relance trompeuse, et il ouvre comme un vrai les Activités qui exigent un expert. Qui l'on trouve se tire à 1d4 plus la taille du lieu, de 1 pour un hameau à 4 pour une grande ville : jusqu'à 4 un herboriste, 5 ou 6 un apothicaire, au-delà un érudit, tous de troisième Niveau (table `experts`). Vrai ou faux, il se laisse convaincre par un Test de Charme Intermédiaire (+0) ; à l'échec, il parle contre une Faveur Mineure (`LDB 23 l.118`). Une fois connu, il parle sans l'un ni l'autre.
 
 **Omission documentée.** Le Magister des Collèges de Magie (`LDB 23 l.120`) n'est pas dans la table : ses sorts ne se tirent pas. L'Érudit de Verena y est l'Érudit, aucune Carrière ne portant ce métier.
 
@@ -1034,7 +1034,7 @@ Les Activités de voyage durent toute une Étape de voyage et restent **fatigant
 | Activité | Test | Effet |
 |----------|------|-------|
 | **Plein Air** | Survie en extérieur Intermédiaire (+0), −10/degré de météo défavorable | Succès → le groupe n'a pas à tester l'Exposition due à la météo pendant cette Étape |
-| **Approvisionnement** | Survie en extérieur (voir LDB 9 l.556-563) | Se réapprovisionner en nourriture/eau |
+| **Approvisionnement** | Survie en extérieur (voir LDB 09 l.556-563) | Se réapprovisionner en nourriture/eau |
 | **Recueillir des Informations** | Ragot Intermédiaire (+0) | DR questions auxquelles le MJ répond sincèrement selon les habitants |
 | **Rester aux Aguets** | Perception Intermédiaire (+0) | Succès → groupe non surpris pendant cette Étape |
 | **Établir des Cartes** | Test étendu : Métier (Cartographe) **ou** Art (Dessin) — DR requis = 2 × nombre d'Étapes | Carte terminée → Savoir/Orientation lors d'un voyage futur Accessible (+20) au lieu de (+0) |

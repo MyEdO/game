@@ -38,9 +38,10 @@
 import { adresseDe, estErreur, graphieDuFichier } from './decoupe/chapitre.ts';
 import { normText } from './decoupe/unites.ts';
 import { tablesOf, type TableDeSection } from './decoupe/tables-de-section.ts';
-import { type Bloc, type ChapitreParse, type DescRef } from './decoupe/bloc.ts';
+import { type Bloc, type ChapitreParse } from './decoupe/bloc.ts';
 import type { EntreeDeLivre } from './livre-extrait.ts';
 import type { SourceRef } from '../grammaire/valeurs/source.ts';
+import { type DescRef } from './decoupe/bloc';
 
 /** Formes d'un renvoi dans une LANGUE : mesurées sur le corpus, jamais écrites par livre. */
 export interface MotifsDeRenvoi {

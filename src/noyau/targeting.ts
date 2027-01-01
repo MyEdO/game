@@ -1,5 +1,5 @@
 /**
- * Ciblage au SURVOL — source unique du tooltip + réticule + ligne de visée du joueur (IsoStage).
+ * Ciblage au SURVOL — source unique du tooltip + réticule + ligne de visée du joueur.
  * Rejoue les MÊMES prédicats que le clic (via le REGISTRE DE MODES `targetingModes.ts`) pour que
  * l'affordance ne mente jamais : réticule présent = le clic aboutira, réticule interdit = il sera refusé (et pourquoi).
  * Pur (lit l'état). `hoverTargeting`/`validTargets` sont seulement des entrées qui délèguent au mode

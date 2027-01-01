@@ -99,27 +99,29 @@ describe('CampDuJet.nom — l’entrée d’un Test opposé jeté sans fenêtre'
   });
 });
 
-describe('OpposedFreeze.attackerName — la ligne du jet figé d’un Test opposé en fenêtre', () => {
-  /** Les libellés des lignes de jet de la fenêtre ouverte quand `attaquant` oppose sa Force à un héros. */
-  function lignesDeLaFenetre(attaquant: 'cache' | 'vu'): { tests: string[]; nom: string } {
+describe('la ligne du jet figé d’un Test opposé en fenêtre désigne son attaquant', () => {
+  /** La ligne de l'attaquant dans la fenêtre ouverte quand `attaquant` oppose sa Force à un héros, et son identité. */
+  function ligneDeLAttaquant(attaquant: 'cache' | 'vu') {
     const s = siege();
     const etat = s.banc.getState() as unknown as Jeu;
     const heros = etat.battle!.combatants.find((c) => c.camp === 'groupe')!;
     const noeud = { kind: 'test', test: { characteristic: 'force', opposed: { attacker: 'force' }, stake: { key: { dataset: 'combat', kind: 'mutation' } } }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as Extract<Flow, { kind: 'test' }>;
     resolveFlowTest({ get: s.banc.getState, set: s.banc.setState, target: heros, caster: s[attaquant], label: 'Test opposé' }, noeud, EMPTY_FLOW);
-    const tests = jetsEnVue(s.banc.getState() as unknown as Jeu).flatMap((j) => j.lignes).flatMap((l) => (l.genre === 'test' ? [l.test] : []));
-    return { tests, nom: s[attaquant].label };
+    const ligne = jetsEnVue(s.banc.getState() as unknown as Jeu).flatMap((j) => j.lignes).find((l) => l.id === 'adversaire');
+    return { ligne: garanti(ligne, 'adversaire', 'ligne du jet figé'), attaquant: s[attaquant] };
   }
 
-  it('hors de vue : « Quelqu’un »', () => {
-    const { tests, nom } = lignesDeLaFenetre('cache');
-    expect(tests.some((l) => l.startsWith(`${INCONNU} — `)), tests.join('\n')).toBe(true);
-    expect(tests.some((l) => l.includes(nom)), tests.join('\n')).toBe(false);
+  it('hors de vue : ni son identité ni son nom', () => {
+    const { ligne, attaquant } = ligneDeLAttaquant('cache');
+    expect(ligne).toMatchObject({ qui: null, porteurHorsDeVue: true });
+    expect(JSON.stringify(ligne)).not.toContain(attaquant.id);
+    expect(JSON.stringify(ligne)).not.toContain(attaquant.label);
   });
 
-  it('en vue : son nom', () => {
-    const { tests, nom } = lignesDeLaFenetre('vu');
-    expect(tests.some((l) => l.startsWith(`${nom} — `)), tests.join('\n')).toBe(true);
+  it('en vue : son identité', () => {
+    const { ligne, attaquant } = ligneDeLAttaquant('vu');
+    expect(ligne.qui).toBe(attaquant.id);
+    expect(ligne.porteurHorsDeVue).toBeUndefined();
   });
 });
 

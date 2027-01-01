@@ -62,7 +62,7 @@ Le but ultime de tous les champions du Chaos est l'apothéose : accéder au rang
 |---|----|----|-----|-----|----|----|-----|-----|-----|-----|-----|
 | 4 | 70 | 35 | 120 | 150 | 50 | 20 | 30  | 85  | 120 | 50  | 108 |
 
-**Traits :** Arme +15, Armure 4, Cornes +14, Corruption (Majeure), Démoniaque 7+, Infecté, Infravision, Instable, Lanceur de Sorts (Nurgle), Maladie (Vérole urticante), Parasité, Souffle +12 (Corrosif ), Taille (Grande), Terreur 3
+**Traits :** Arme +15, Armure 4, Cornes +14, Corruption (Majeure), Démoniaque 7+, Infecté, Infravision, Instable, Lanceur de Sorts (Nurgle), Maladie (Vérole urticante), Parasité, Souffle +12 (Corrosif), Taille (Grande), Terreur 3
 
 # **Les ignobles hommes-rats**
 

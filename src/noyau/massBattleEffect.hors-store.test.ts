@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { resolution } from '../engine/resolution.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
@@ -29,7 +30,7 @@ const catalogue = catalogueDeTest({
     ] as const).map(([id, sceneKind, chains]) => ({
       id, sceneKind, type: 'activities' as const, label: id, icon: 'action/attaquer' as const, source,
       contexts: ['bataille-round' as const],
-      ...(chains ? { issues: [{ on: 'echec' as const, chains: chains.map((c) => idDeFixtureSousCatalogue('sceneDeBataille', c, undefined, catalogueDeTest({}))) }] } : {}),
+      ...(chains ? { stake: id, stakeForm: 'descripteur' as const, resolution: resolution({ characteristic: 'intelligence', difficulty: 'intermediaire' }, [], [{ type: 'enchainerLesScenes', scenes: chains.map((c) => idDeFixtureSousCatalogue('sceneDeBataille', c, undefined, catalogueDeTest({}))) }]) } : {}),
     })),
   ],
 });

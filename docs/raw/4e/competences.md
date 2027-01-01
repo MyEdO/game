@@ -304,7 +304,7 @@ Queekique, Tiléen, Langage des voleurs, Wastelander.
 **AA (exemples extraits des Carrières) :** Armurier, Barbier, Cartographe, Explosifs, Fabricant de
 flèches, Forgeron, Maçon, Maréchale-ferrant, Mineur, Scribe
 **AA 77 l.39 :** Métier (Charpentier) ou Métier (Maçon) pour réparer des Structures.
-**AA 48 l.49 :** Métier (Cartographe) pour utiliser un théodolite.
+**AA 48 l.47 :** Métier (Cartographe) pour utiliser un théodolite.
 
 ### Musicien (Dex) — Avancée, Groupée
 **LDB :** Clavecin, Cor, Cornemuse, Luth, Violon
@@ -1103,9 +1103,9 @@ Discrétion).
 > « Une porte secrète verrouillée (D -30, DR 4 ; BE 5, B 15) est dissimulée derrière le lambris dans
 > le bureau de Franz. […] Cette porte ne peut être découverte qu'après la réussite d'un Test de
 > **Perception Complexe (-10)**. »
-> — EDO 58 l.241
+> — EDO 58 l.239
 
-**Sources RAW :** LDB 09 l.396-399 · EDO 58 l.241
+**Sources RAW :** LDB 09 l.396-399 · EDO 58 l.239
 
 ---
 

@@ -2,9 +2,7 @@
 
 # <span id="page-114-0" data-folio="115"></span>**INTRIGUES**
 
-*'Words that shape the Winds of Magic are instrumental. But words* 
-
-*that shape the hearts and minds of the mighty are supreme.'*
+*'Words that shape the Winds of Magic are instrumental. But words that shape the hearts and minds of the mighty are supreme.'*
 
 — Dannor of Cothique, High Elf Prince
 

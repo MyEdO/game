@@ -24,7 +24,7 @@ const autour = (scenes: Scene[], i: number) => ({ avant: scenes.slice(0, i), sce
 
 /** Un sort de fixture, que lance l'effet `castSpell` de la scène dupliquée. */
 const SORT: EntreeVivante<SpellData> = {
-  id: 'sort-de-fixture', type: 'spells', label: 'Sort de fixture', ecole: 'Béni', subType: null, cn: null,
+  id: 'sort-de-fixture', type: 'spells', label: 'Sort de fixture', cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }] },
   source: { book: 'livre-de-base', page: 1 }, famille: 'beni',

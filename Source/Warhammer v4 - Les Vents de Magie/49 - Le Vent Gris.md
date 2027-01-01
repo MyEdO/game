@@ -41,7 +41,7 @@ Même si l'enchevêtrement de pièces et de couloirs engendre un labyrinthe imp�
 
 Cependant le bâtiment du collège n'est pas grand. Ce n'est pas nécessaire puisque les umbramanciens passent le plus clair de leur temps hors de celui-ci. Il a suffisamment de place pour accueillir les quelques membres qui y vivent et ceux qui s'arrêtent à Altdorf lors de leurs voyages.
 
-Les umbramanciens sont supposés revenir au collège tous les deux ou trois ans et rendre compte de ce qu'ils ont appris dans l'intervalle. Selon les on-dit, ces comptesrendus sont conservés dans la Salle des Archives. Si les nombreux secrets conservés dans cette bibliothèque devenaient publics, ils pourraient mettre à mal la plupart des familles nobles.
+Les umbramanciens sont supposés revenir au collège tous les deux ou trois ans et rendre compte de ce qu'ils ont appris dans l'intervalle. Selon les on-dit, ces comptes-rendus sont conservés dans la Salle des Archives. Si les nombreux secrets conservés dans cette bibliothèque devenaient publics, ils pourraient mettre à mal la plupart des familles nobles.
 
 L'enceinte du collège abriterait également une autre grande bibliothèque qui contiendrait de nombreux volumes rares sur des savoirs secrets et d'étranges mystères antiques. Les emplacements de ces deux bibliothèques secrètes ne sont connus que d'une poignée de sorciers résidents – et donc cachés à toute autre personne.
 

@@ -20,7 +20,7 @@ it('l’agrégation de voyage fait tirer la Rencontre au dé authoré', () => {
   }));
   banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never, travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } } } as never });
   const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
-  banc.getState().travelPlan!.stage!.results.push({ activityId: 'etablir-cartes', actorId: 'h', roll: 1, sl: 4, success: true, ops: [], extenue: false });
+  banc.getState().travelPlan!.stage!.results.push({ activityId: 'etablir-cartes', actorId: 'h', roll: 1, sl: 4, success: true, ops: [], auNavire: [] });
   const agg = steps.find((step) => step.kind === 'etapeBilan')!;
   const rencontre = TABLES.appliers.etapeBilan(banc.getState, banc.setState, agg)?.insert?.find((step) => step.kind === 'rencontreDeVoyage');
   expect(rencontre?.table?.tableId, 'la catégorie positive tire sa table').toBe('rencontres-positives');
@@ -33,7 +33,7 @@ it('un guet lourdement raté inverse le dé de la Rencontre de l’Étape ; Lust
   const banc = ouvrirLeBanc();
   banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never, travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'rester-aux-aguets' } } } as never });
   const agg = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((step) => step.kind === 'etapeBilan')!;
-  banc.getState().travelPlan!.stage!.results.push({ activityId: 'guet', actorId: 'h', roll: 95, sl: -5, success: false, ops: [], extenue: true, stageOutcome: 'rencontreInversee' });
+  banc.getState().travelPlan!.stage!.results.push({ activityId: 'guet', actorId: 'h', roll: 95, sl: -5, success: false, ops: [], auNavire: [], stageOutcome: 'rencontreInversee' });
   const table = TABLES.appliers.etapeBilan(banc.getState, banc.setState, agg)?.insert?.find((step) => step.kind === 'rencontreDeVoyage')?.table;
   vi.spyOn(battleRng(), 'int').mockReturnValue(28);
   expect(rollTableStep(table!, battleRng())).toMatchObject({ roll: 28, die: 82 });

@@ -89,6 +89,8 @@ import { idDeLIncantation, jeterLIncantation } from '../../../src/noyau/incantat
 import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
 import { fixtureText } from '../../../src/i18n/fixtureText';
 import { issueEnVue, pertesEnVue } from '../../../src/noyau/blocs';
+import { enTexte } from '../../../src/lib/enTexte';
+import { naitreLaTouche } from '../../../src/engine/modeDeCombat';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -598,11 +600,12 @@ describe('la bataille entre deux joueurs', () => {
   it('au contact, un adversaire en vue se reçoit entier, celui d’un autre pan de mur non', () => {
     const { o, jeu } = auCombat('combat-de-rue', [ANNA, CARL]);
     const d = ouvrirAuRepos(o, jeu);
+    const tous = etat(d).battle!.combatants.length;
     for (const siege of [ANNA, CARL]) {
       const vue = chez(d, siege);
       const enVue = vue.battle!.combatants.filter((c) => c.pos);
-      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(6);
-      expect(enVue.length > vue.party.length && enVue.length < 6).toBe(true);
+      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(tous);
+      expect(enVue.length > vue.party.length && enVue.length < tous).toBe(true);
       expect(enVue.map((c) => c.id), 'les siens').toEqual(expect.arrayContaining(vue.party.map((h) => h.id)));
       for (const c of enVue) expect(combattantEnVue(vue, c)).toBe(true);
       const adverses = enVue.filter((c) => siegeDuCombattant(etat(d), c) !== siege).map((c) => c.id);
@@ -655,7 +658,7 @@ describe('la bataille entre deux joueurs', () => {
       expect(c.reserve).toEqual([]);
       expect(['id', 'label', 'position', 'reserve', 'faction', 'participant', 'pilotage', 'candidats']).toEqual(expect.arrayContaining(Object.keys(c)));
     }
-    const graines = (v: unknown, cle = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => graines(x, `${cle}.${k}`)) : /(graine|tirage|rng)[^.]*$/i.test(cle) && v ? [`${cle}=${String(v)}`] : []);
+    const graines = (v: unknown, cle = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => graines(x, `${cle}.${k}`)) : /(graine|tirage|rng)[^.]*$/i.test(cle) && v ? [`${cle}=${enTexte(v)}`] : []);
     expect(graines({ tour: s.tourDeCampagne, suite: s.suiteDesBrouillons }).length, 'prémisse : l’hôte a ses graines').toBeGreaterThan(0);
     expect(graines({ ...recu, campaignDoc: null }), 'hors des scènes du paquet, dont les maisons portent celle de leur dessin').toEqual([]);
   }, 240_000);
@@ -959,7 +962,7 @@ describe('la bataille entre deux joueurs', () => {
     const { banc, carl, cible } = carlALAttaque(presence);
     banc.setState({ ...attaquePosee({
       attackerId: carl, targetId: cible, location: null, tirImmobile: true, weaponUid: 'arc', defenseEnv: { parade: [], esquive: [] },
-      result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
+      result: naitreLaTouche({ attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'),
     } as never) });
     banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.movementUsed > 0).toBe(joueur);
@@ -991,7 +994,7 @@ describe('la bataille entre deux joueurs', () => {
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === carl ? { ...c, psychState: [{ type: 'frenesie' }], talents: [...c.talents, { talentId: 'frenesie', times: 1 }] } : c)) } } as never);
     banc.setState({ ...attaquePosee({
       attackerId: carl, targetId: cible, location: null, weaponUid: 'epee', defenseEnv: { parade: [], esquive: [] },
-      result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
+      result: naitreLaTouche({ attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'),
     } as never) });
     banc.getState().jetValider('cascade');
     expect(de(carl).freeAttacksThisTurn?.arme).toBe(1);

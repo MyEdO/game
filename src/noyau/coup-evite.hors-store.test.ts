@@ -24,6 +24,7 @@ import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -138,7 +139,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
   it.each([[0, null, 1], [1, 'eviter', 0], [1, 'survivre', 1]] as const)('la seconde arme qui tue d’office un Inconscient vaut son Avantage (LDB 10 l.769 ; LDB 16 l.113) : Destin %s, %s', (fate, issue, gagne) => {
     const { banc, H, E } = duel({ 'combat-cible-inconsciente': 'mort-auto' }, fate);
     poserLEtat(H, COND.inconscient, 1, banc.getState().catalogue, { auteur: null });
-    const res = { hit: true, autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;
+    const res = naitreLaTouche({ autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, MELEE, res, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, deferAttackerAdvantage: true, secondeFrappe: true } } as ApplicationDuCoup);
     if (issue) trancher(banc, H, issue);
     expect(elanDe(vivant(banc, E.id))).toBe(gagne);

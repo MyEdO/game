@@ -1,5 +1,5 @@
 /** Les conditions de vente d'un marchand, à son archétype (`defs/commerce/merchants.ts`) et à sa surcharge de scène
- *  (`defs-scenes/scene.ts`). HEPG 09 l.5, l.103-120 */
+ *  (`defs-scenes/scene.ts`). HEPG 09 l.5, l.101-118 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { listeCle } from './collection-cle';
@@ -34,7 +34,7 @@ export const qualitesMinimalesSchema = nommerChamps(z.strictObject({
   saufObjets: { label: 'sauf ces objets' },
 });
 
-/** Prix et Disponibilité d'un objet chez ce marchand, à la place de ceux de sa fiche. HEPG 09 l.103-120 */
+/** Prix et Disponibilité d'un objet chez ce marchand, à la place de ceux de sa fiche. HEPG 09 l.101-118 */
 export const tarifSchema = nommerChamps(z.strictObject({
   objet: ref('trapping', undefined, INSTANCIABLE_PAR_ID),
   price: moneySchema,
@@ -57,7 +57,7 @@ export const raretesSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
   parmi: { label: 'parmi ces objets' },
 })).min(1));
 
-/** Objets que ce marchand ne vend jamais. HEPG 09 l.105 */
+/** Objets que ce marchand ne vend jamais. HEPG 09 l.103 */
 export const exclusSchema = refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID });
 
 /** Les métiers et les institutions qu'une prise intéresse plus que le premier venu. Lustria 85 l.17-21 */

@@ -32,6 +32,8 @@ export const APPEL_DE_LECTURE = new RegExp(`\\bCONTRATS_DE_DERIVATION\\b|\\b(?:$
 const CHEMINS = new Set(['join', 'resolve'])
 /** Les receveurs d'un `join`/`resolve` de chemin : le module `node:path` et ses variantes. */
 const MODULES_DE_CHEMIN = new Set(['path', 'posix', 'win32'])
+/** Les modules qui jouent et jugent un test : aucun de leurs exports ne lit un chemin du dépôt. MyEdO/game#5686 */
+export const MODULES_DE_TEST = new Set(['vitest', 'node:test', 'node:assert', 'node:assert/strict'])
 const ITERATEURS = new Set(['map', 'flatMap', 'forEach', 'filter', 'some', 'every', 'find'])
 /** Ce qui rend une PARTIE de son receveur : la valeur du receveur la couvre. */
 const SOUS_ENSEMBLES = new Set(['filter', 'sort', 'toSorted', 'slice', 'find'])

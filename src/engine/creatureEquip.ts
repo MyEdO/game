@@ -52,7 +52,7 @@ function catalogItem(
     ? (gabaritDObjet(entree.id, resolveTrapping, { taille }, cat) ?? undefined) : undefined;
 }
 
-/** LDB 85 l.9, l.31 ; ZI 44 l.85, l.101, l.103 */
+/** LDB 85 l.9, l.31 ; ZI 44 l.83, l.99, l.101 */
 export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueDuProcessus()): ProfilDArmePorte {
   // LDB 85 l.31
   const passif = t.value == null ? passifDeLArmeNaturelleDuTrait(t, undefined, cat) : undefined;

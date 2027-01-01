@@ -72,7 +72,7 @@ describe('l’Al-kahest (VDM 21 l.127-129)', () => {
     const fioles = neuf('al-kahest', 2);
     const h = combattantDeTest({ id: 'h', label: 'Gerhardt', camp: 'groupe', wounds: blessuresDeBase(12), weapons: [unarmedWeapon()], items: [fioles], characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 } as Combatant['characteristics'] });
     banc.setState({ party: [h], flags: {} });
-    banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 12, doorB: 60, heroIds: [h.id] });
+    banc.getState().enfoncerLaPorte({ label: 'Porte', BE: 12, B: 60, heroIds: [h.id] });
     banc.getState().jetRegler('cascadeEnBande', 'arme', fioles.uid, h.id);
     banc.getState().jetLancer('cascadeEnBande', h.id);
     banc.getState().jetImposerLeResultat('cascadeEnBande', 5, h.id);

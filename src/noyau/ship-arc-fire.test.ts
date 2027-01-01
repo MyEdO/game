@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { firedAttackBlock } from './combat/environnement';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * INTÉGRATION bout-en-bout de la garde d'arc d'un poste : un canonnier (arme montée `mountSide`) servant un
@@ -12,23 +12,23 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  * `firedAttackBlock` ne s'arme que pour le héros (chemin joueur), mais la LOGIQUE (shipOfCrew/mountedWeaponBears)
  * ne regarde pas le kind — l'IA câblera le même prédicat.
  */
-const cannon = { name: 'Canon', type: 'distance' as const, damage: { plusBF: false, flat: 14 }, range: 75, qualities: [], mountSide: 'tribord' as const };
+const cannon = { label: 'Canon', type: 'distance' as const, damage: { plusBF: false, flat: 14 }, range: 75, qualities: [], mountSide: 'tribord' as const };
 
 const gunner = (): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'gunner', name: 'Canonnier', camp: 'groupe',
+  combattantDeTest({
+    id: 'gunner', label: 'Canonnier', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [cannon], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 4, pos: { x: 5, y: 5 },
-  })) as unknown as Combatant;
+  });
 
 const enemyAt = (id: string, x: number, y: number): Combatant =>
-  ({ id, name: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [] }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [] });
 
 /** Coque dont l'équipage inclut le canonnier — son cap détermine l'arc. */
 const hull = (): Combatant =>
-  ({ id: 'hull', name: 'Cogue', camp: 'ennemis', pos: { x: 5, y: 5 }, crewIds: ['gunner'], conditions: [], weapons: [] }) as unknown as Combatant;
+  combattantDeTest({ id: 'hull', label: 'Cogue', camp: 'ennemis', pos: { x: 5, y: 5 }, crewIds: ['gunner'], conditions: [], weapons: [] });
 
 const mkGet = (combatants: Combatant[], heading: string): (() => JeuDuNoyau) =>
   (() => ({

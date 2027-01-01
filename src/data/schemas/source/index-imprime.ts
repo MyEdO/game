@@ -4,7 +4,7 @@
 //
 // Module PUR : le texte arrive lu, le livre par sa `langue` (`src/data/books.json`).
 //
-// FORME : une table markdown à colonnes TRIÉES, lue colonne par colonne. Une cellule d'une seule
+// FORME : une liste à puces, une entrée par puce, ou une table markdown à colonnes TRIÉES, lue colonne par colonne. Une cellule d'une seule
 // capitale est un en-tête de lettre ; une cellule sans numéro final est un terme REPLIÉ, complété
 // par la cellule suivante de la même colonne, d'une ligne à l'autre comme d'une table à l'autre.
 // Une cellule vide ne porte rien. Un terme replié qui ne trouve jamais sa page est une ERREUR.
@@ -21,18 +21,28 @@ export interface MotifsDIndexImprime {
   /** Qualificatifs imprimés SANS parenthèses en fin de terme (`Art Skill`), lus quand aucune
    *  parenthèse finale ne qualifie. */
   qualificatifsNus: string[];
+  /** Intertitres imprimés dans une colonne, sans page. */
+  intertitres: string[];
 }
 
 /**
  * Motifs par LANGUE (`books.json#langue`), jugés sur tout index imprimé de leur langue par les
  * invariants d'`index-imprime.test.ts`. VO — parenthèses finales en minuscule (`Dwarfs (as Characters) 28`,
- * `Armour Repels the Winds (of Magic) 237`), `Skill` nu (`Art Skill 111`), aucune plage de pages.
+ * `Armour Repels the Winds (of Magic) 237`), `Skill` nu (`Art Skill 111`), aucune plage de pages. VF — une parenthèse
+ * finale porte l'article rejeté (`Aile ouest (L')35`), qui reste au terme ; la colonne des PNJ d'AU2 a son intertitre.
  */
 export const MOTIFS_D_INDEX_IMPRIME: Readonly<Partial<Record<string, MotifsDIndexImprime>>> = {
   VO: {
     separateursDePages: [','],
     qualificatif: /^\p{Lu}/u,
     qualificatifsNus: ['Skill'],
+    intertitres: [],
+  },
+  VF: {
+    separateursDePages: [','],
+    qualificatif: /^(?!(?:L[ae]|Les|L'|Une?|Des|À|Aux?)$)\p{Lu}/u,
+    qualificatifsNus: [],
+    intertitres: ['PNJ'],
   },
 };
 
@@ -58,7 +68,10 @@ const echapper = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** En-tête de lettre : une cellule d'UNE capitale. */
 const LETTRE = /^\p{Lu}$/u;
 
-/** Entrées d'un index imprimé, dans l'ordre de lecture (ligne, puis colonne). */
+/** Une entrée d'un index imprimé en liste. */
+const PUCE = /^- (.+)$/;
+
+/** Entrées d'un index imprimé, table ou liste à puces, dans l'ordre de lecture (ligne, puis colonne). */
 export function lireIndexImprime(md: string, langue: string): EntreeDIndexImprime[] {
   const m = motifsDe(langue);
   const sep = m.separateursDePages.map(echapper).join('|');
@@ -68,9 +81,10 @@ export function lireIndexImprime(md: string, langue: string): EntreeDIndexImprim
   const out: EntreeDIndexImprime[] = [];
   md.split(/\r?\n/).forEach((brute, i) => {
     const l = stripSpans(brute);
-    if (!estLigneDeTable(brute) || estSeparateur(l)) return;
-    cellulesDe(l).forEach((cellule, col) => {
-      if (!cellule || LETTRE.test(cellule)) return;
+    const puce = PUCE.exec(l);
+    if (!puce && (!estLigneDeTable(brute) || estSeparateur(l))) return;
+    (puce ? [puce[1].trim()] : cellulesDe(l)).forEach((cellule, col) => {
+      if (!cellule || LETTRE.test(cellule) || m.intertitres.includes(cellule)) return;
       const ouvert = replis.get(col);
       const texte = ouvert ? `${ouvert.texte} ${cellule}` : cellule;
       const ligne = ouvert?.ligne ?? i + 1;

@@ -12,6 +12,7 @@ import { sizeGap, type SizeCategory } from '../size';
 import { type TraitList, type TraitsDesignes } from '../statEntry';
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
+import { traitsAgissants, type PorteurDeTraits, type PorteurDeTraitsDesignes } from '../suspension';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -146,14 +147,14 @@ export function traitArgSkeleton(def: Pick<TraitData, 'indice' | 'specsSource' |
 }
 
 /** La créature possède-t-elle le trait d'`id` donné ? (registre `defs/` UNIQUEMENT). */
-export function hasTrait(traits: TraitList | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (traits ?? []).some((t) => t.id === id && !!TRAITS(cat)[id]);
+export function hasTrait(porteur: PorteurDeTraits | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitsAgissants(porteur).some((t) => t.id === id && !!TRAITS(cat)[id]);
 }
 
 /** La créature porte-t-elle un trait/attaque d'`id` donné (registre OU hors registre : Venin, Lanceur
  *  de Sorts, Cornes, Tentacules…) ? Comparaison d'`id` STRICTE — les `TraitInstance` sont déjà structurés. */
-export function hasTraitKey(traits: TraitsDesignes | undefined, id: string): boolean {
-  return (traits ?? []).some((t) => t.id === id);
+export function hasTraitKey(porteur: PorteurDeTraitsDesignes | undefined, id: string): boolean {
+  return traitsAgissants(porteur).some((t) => t.id === id);
 }
 
 // ── Profil dérivé au spawn (statblocks d'éditeur — LDB 77 « ajoutez les Traits ») ─────────────────
@@ -204,8 +205,8 @@ export function traitCharMods(traits: TraitsDesignes | undefined, cat: Catalogue
 /** La créature a-t-elle la CAPACITÉ booléenne `cap` (drapeau de `TraitData.capabilities`, lu PAR ID) ?
  *  SOURCE UNIQUE des helpers de capacité (bestial/stupide/rage/…). Le seuil/type éventuel (Démoniaque 8+,
  *  Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, lu par les helpers dédiés (wardSaves, etc.). */
-export function traitCapability(traits: TraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!traitALaCapacite(traits, cap, cat);
+export function traitCapability(porteur: PorteurDeTraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !!traitALaCapacite(porteur, cap, cat);
 }
 
 /** L'Avantage qu'une Charge vaut aux Traits du porteur, 0 sans Trait qui en donne. Lustria 76 l.27 */
@@ -214,13 +215,13 @@ export function avantageDeCharge(traits: TraitsDesignes | undefined, cat: Catalo
 }
 
 /** Le Trait de `traits` qui porte la capacité `cap` (`traitCapability`), comme source d'effet ; `undefined` sans lui. */
-export function traitALaCapacite(traits: TraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
-  const list = traits ?? [];
+export function traitALaCapacite(porteur: PorteurDeTraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
+  const list = traitsAgissants(porteur);
   // Suppression GÉNÉRIQUE (Dressé (Dompté) « ignore son Trait Bestial », LDB 85 l.106) : un trait porté
   // peut annuler la capacité d'un AUTRE trait du même porteur — aucun code par-nom de discipline.
   if (list.some((t) => entreeDe('traits', t.id, cat)?.suppressesCapabilities?.includes(cap))) return undefined;
-  const porteur = list.find((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.[cap]);
-  return porteur && { kind: 'trait', id: porteur.id };
+  const trait = list.find((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.[cap]);
+  return trait && { kind: 'trait', id: trait.id };
 }
 
 /** Mutation / Corruption mentale (LDB 85 l.92/245) : une entrée par INSTANCE à attacher au spawn. L'indice
@@ -311,8 +312,8 @@ export function formatWardSave(
 
 /** Les seuils des sauvegardes « 1d10 ≥ Indice → coup ignoré » de `traits` contre un coup, magique ou non.
  *  LDB 85 l.98, l.278 ; CRB 115 l.88 */
-export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus(), coupMagique = false): number[] {
-  return (traits ?? []).filter((t) => {
+export function wardSaves(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus(), coupMagique = false): number[] {
+  return traitsAgissants(porteur).filter((t) => {
     const c = entreeDe('traits', t.id, cat)?.capabilities;
     return c?.wardSave && t.value != null && !(coupMagique && c.wardSaveUnlessKeyword === 'magic');
   }).map((t) => t.value!);
@@ -325,9 +326,9 @@ export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalo
  *  future aura). GÉNÉRIQUE — lue par `aurasDuCombat` (`noyau/monde/auras.ts`), qui projette leurs `passive` sur les
  *  combattants à portée. Aucun trait nommé en dur. Le `traitId` ÉMETTEUR voyage avec l'aura : c'est
  *  lui qui nomme la pénalité chez la cible (chip « −20 Perturbant » et son renvoi Codex). */
-export function traitAuras(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): { traitId: string; aura: NonNullable<TraitData['aura']> }[] {
+export function traitAuras(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): { traitId: string; aura: NonNullable<TraitData['aura']> }[] {
   const out: { traitId: string; aura: NonNullable<TraitData['aura']> }[] = [];
-  for (const t of traits ?? []) {
+  for (const t of traitsAgissants(porteur)) {
     const aura = entreeDe('traits', t.id, cat)?.aura;
     if (aura) out.push({ traitId: t.id, aura });
   }
@@ -336,8 +337,8 @@ export function traitAuras(traits: TraitList | undefined, cat: Catalogue = catal
 
 /** Immunité (Type) : ids des Types (`damage-types.json`) que nomment les Immunités portées, par l'argument de l'instance ou
  *  par la liste du Trait. LDB 85 l.174 ; CRB 040 l.23 */
-export function immunityTypes(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (traits ?? []).flatMap((t) => {
+export function immunityTypes(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return traitsAgissants(porteur).flatMap((t) => {
     const { damageImmunityByArg, damageImmunity = [] } = entreeDe('traits', t.id, cat)?.capabilities ?? {};
     return damageImmunityByArg && t.arg ? [...damageImmunity, t.arg] : damageImmunity;
   });
@@ -345,89 +346,89 @@ export function immunityTypes(traits: TraitList | undefined, cat: Catalogue = ca
 
 /** Les Dégâts de l'État `etatId` (son `typeDeDegats`) sont-ils ignorés par une Immunité portée ? SOURCE
  *  UNIQUE — lue par le déclenchement des effets d'État, l'IA et l'entretien hors combat. LDB 85 l.174 */
-export function degatsDeLEtatIgnores(traits: TraitList | undefined, etatId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function degatsDeLEtatIgnores(porteur: PorteurDeTraits | undefined, etatId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   const type = entreeDe('etats', etatId, cat)?.typeDeDegats?.id;
-  return type != null && immunityTypes(traits, cat).includes(type);
+  return type != null && immunityTypes(porteur, cat).includes(type);
 }
 
 /** Ids des Domaines de Sort dont les effets n'affectent PAS le porteur : capability `spellDomainImmunity`
  *  d'un Trait (Manifestation de Ghur), ou `domaine` du Type d'une Immunité portée (Immunité (Magie
  *  flamboyante), Immunité (*Shyish*)). SOURCE UNIQUE — consommée par l'incantation et les zones
  *  (`immuneToSpellDomain`). VDM 80 l.16, l.53 ; ZI 35 l.27 */
-export function domainesImmunises(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+export function domainesImmunises(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
   return [
-    ...(traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.spellDomainImmunity?.id ?? []),
-    ...immunityTypes(traits, cat).flatMap((id) => entreeDe('damageTypes', id, cat)?.domain?.id ?? []),
+    ...traitsAgissants(porteur).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.spellDomainImmunity?.id ?? []),
+    ...immunityTypes(porteur, cat).flatMap((id) => entreeDe('damageTypes', id, cat)?.domain?.id ?? []),
   ];
 }
 
 /** Le porteur est-il immunisé aux effets d'un Sort du Domaine `spellDomainId` ? Comparaison d'id STRICTE —
  *  `null`/`undefined` (Sort sans Domaine) ne matche jamais. */
-export function immuneToSpellDomain(traits: TraitList | undefined, spellDomainId: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return spellDomainId != null && domainesImmunises(traits, cat).includes(spellDomainId);
+export function immuneToSpellDomain(porteur: PorteurDeTraits | undefined, spellDomainId: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return spellDomainId != null && domainesImmunises(porteur, cat).includes(spellDomainId);
 }
 
 /** Le porteur est-il immunisé au Sort de famille `famille` et de Domaine `spellDomainId` : à ce Domaine, ou à tout Sort
  *  hors Prière (capability `spellImmunity`) ? RM 06 l.119-121 ; VDM 80 l.16 */
-export const immuniseAuSort = (traits: TraitList | undefined, sort: { famille?: string; domaine: string | null | undefined }, cat: Catalogue): boolean =>
-  immuneToSpellDomain(traits, sort.domaine, cat) || (!isPrayerFamily(sort.famille) && traitCapability(traits, 'spellImmunity', cat));
+export const immuniseAuSort = (porteur: PorteurDeTraits | undefined, sort: { famille?: string; domaine: string | null | undefined }, cat: Catalogue): boolean =>
+  immuneToSpellDomain(porteur, sort.domaine, cat) || (!isPrayerFamily(sort.famille) && traitCapability(porteur, 'spellImmunity', cat));
 
 /** Le porteur paie-t-il la manœuvre `maneuverId` de son Action de Mouvement (capability `freeTrample`,
  *  lue PAR ID) ? LDB 85 l.314 */
-export function maneuverPaidByMovement(traits: TraitList | undefined, maneuverId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'freeTrample', cat) && (traits ?? []).some((t) => entreeDe('traits', t.id, cat)?.capabilities?.freeTrample?.id === maneuverId);
+export function maneuverPaidByMovement(porteur: PorteurDeTraits | undefined, maneuverId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'freeTrample', cat) && traitsAgissants(porteur).some((t) => entreeDe('traits', t.id, cat)?.capabilities?.freeTrample?.id === maneuverId);
 }
 
 /** Insensible à la douleur : capacité `painless`. LDB 85 l.195 */
-export function isPainless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'painless', cat);
+export function isPainless(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'painless', cat);
 }
 
 // ── Psychologie / IA ──────────────────────────────────────────────────────────────────────────────
 /** Belliqueux : capacité `psychImmuneIfAhead`, comparée à `foesMaxAdvantage`. LDB 85 l.51 */
 export function bellicosePsychImmune(c: Pick<Combatant, 'traits' | 'advantage'>, foesMaxAdvantage: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(c.traits, 'psychImmuneIfAhead', cat) && elanDe(c) > foesMaxAdvantage;
+  return traitCapability(c, 'psychImmuneIfAhead', cat) && elanDe(c) > foesMaxAdvantage;
 }
 
 /** Les Psychologies auxquelles un Trait du porteur immunise tant qu'il a du Momentum (`psychImmuneAvecElan`). CRB 115 l.19 */
-export function immunitesPsyAvecElan(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.psychImmuneAvecElan ?? []);
+export function immunitesPsyAvecElan(porteur: PorteurDeTraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return traitsAgissants(porteur).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.psychImmuneAvecElan ?? []);
 }
 
 /** La Caractéristique sur laquelle le porteur fait un Test fondé sur `ck` : celle qu'un de ses Traits y substitue
  *  (`substitueLaCaracteristique`), sinon `ck`. CRB 115 l.70 */
-export function caracteristiqueSubstituee(traits: TraitsDesignes | undefined, ck: CharKey, cat: Catalogue = catalogueDuProcessus()): CharKey {
-  return (traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.substitueLaCaracteristique).find((s) => s?.de === ck)?.par ?? ck;
+export function caracteristiqueSubstituee(porteur: PorteurDeTraitsDesignes | undefined, ck: CharKey, cat: Catalogue = catalogueDuProcessus()): CharKey {
+  return traitsAgissants(porteur).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.substitueLaCaracteristique).find((s) => s?.de === ck)?.par ?? ck;
 }
 
 /** Les seules Activités de `h`, sans Carrière, que borne un de ses Traits (`activites`) ; `undefined` : il les a toutes.
  *  LDB 85 l.59, l.142, l.335 ; MyEdO/game#7875 */
 export const activitesDeLaBete = (h: Pick<Combatant, 'career' | 'traits'>, cat: Catalogue): readonly string[] | undefined =>
-  (h.career ? undefined : (h.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.activites).find(Boolean));
+  (h.career ? undefined : traitsAgissants(h).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.activites).find(Boolean));
 
 /** Fabriqué (LDB 85 l.142). */
-export function isMindless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'mindless', cat);
+export function isMindless(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'mindless', cat);
 }
 
 /** À sang-froid : capacité `coldBlooded`. LDB 85 l.13 */
-export function isColdBlooded(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'coldBlooded', cat);
+export function isColdBlooded(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'coldBlooded', cat);
 }
 
 /** Stupide (LDB 85 l.335). */
-export function isStupid(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'stupid', cat);
+export function isStupid(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'stupid', cat);
 }
 
 /** Territorial (LDB 85 l.413) : annule la fuite de Bestial (combat jusqu'à la mort). */
-export function isTerritorial(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'territorial', cat);
+export function isTerritorial(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'territorial', cat);
 }
 
 /** Monture ombrageuse (Nerveux, LDB 14 l.180) : MONTÉE, ne prend pas sa propre Action d'attaque. */
-export function isSkittishMount(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'skittishMount', cat);
+export function isSkittishMount(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'skittishMount', cat);
 }
 
 /** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 67 l.9, AA 70 l.21 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
@@ -438,7 +439,7 @@ export function accepteUnCavalier(
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
-  return traitCapability(monture.traits, 'monture', cat)
+  return traitCapability(monture, 'monture', cat)
     && sizeGap(cavalier.size, monture.size, cat) <= 0
     && (!exigee || actorHasSkill(cavalier, exigee, cat))
     && (!monture.dompteurId || monture.dompteurId === cavalier.id);
@@ -446,66 +447,66 @@ export function accepteUnCavalier(
 
 // ── Mouvement & vision ────────────────────────────────────────────────────────────────────────────
 /** Vol (Indice) : distance de vol en MÈTRES, ou null. */
-export function flyMeters(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const t = (traits ?? []).find((t) => entreeDe('traits', t.id, cat)?.capabilities?.fly);
+export function flyMeters(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const t = traitsAgissants(porteur).find((t) => entreeDe('traits', t.id, cat)?.capabilities?.fly);
   return t ? t.value ?? 0 : null;
 }
 
 /** Bond : le Mouvement doublé de la Charge et de la Course (`runMultiplier`), et du saut (`mouvementDeSaut`,
  *  `engine/movement.ts`). LDB 85 l.63 ; CRB 115 l.37 */
-export function hasLeap(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.leap);
+export function hasLeap(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitsAgissants(porteur).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.leap);
 }
 
 /** Éthéré : le corps passe au travers des murs, des portes et des décors. LDB 85 l.134 ; CRB 115 l.100 */
-export function traverseLesSolides(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'traverseLesSolides', cat);
+export function traverseLesSolides(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'traverseLesSolides', cat);
 }
 
 /** Trait Nuée (LDB 85 l.251-253) : SOURCE UNIQUE de la détection d'amas — pilote le gabarit « swarm » et le
  *  build ×5 PB — lue par le rendu, la classification et le spawn. */
-export function isSwarm(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'swarm', cat);
+export function isSwarm(porteur: PorteurDeTraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'swarm', cat);
 }
 
 /** Foulée (LDB 85 l.146) : Course ×1,5. */
-export function hasStride(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.stride);
+export function hasStride(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitsAgissants(porteur).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.stride);
 }
 
 /** Grimpant (LDB 85 l.160-162) : réussite automatique de tout Test d'Escalade — aucun jet. */
-export function hasAutoClimb(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'autoClimb', cat);
+export function hasAutoClimb(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'autoClimb', cat);
 }
 
 /** Grimpant (LDB 85 l.160-162) : vitesse de Mouvement MAXIMALE (coût normal) sur les surfaces
  *  d'escalade, au lieu de la ½ vitesse du Talent Grimpeur (LDB 15 l.55, joueur). */
-export function hasClimbFullSpeed(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return traitCapability(traits, 'climbFullSpeed', cat);
+export function hasClimbFullSpeed(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(porteur, 'climbFullSpeed', cat);
 }
 
 /** Rampant (MSRC 52 l.41) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
  *  en GameOp → drapeau `capabilities.noRun`, interrogé par `runMultiplier` et `refusSansCourse` (noyau). */
-export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);
+export function hasNoRun(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitsAgissants(porteur).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);
 }
 
 /** Multiplicateur de toute distance de Course dû à Foulée (`hasStride`) : ×1,5. LDB 85 l.146 ; CRB 115 l.284 */
-export function multiplicateurDeFoulee(traits: TraitList | undefined, cat: Catalogue): number {
-  return hasStride(traits, cat) ? 1.5 : 1;
+export function multiplicateurDeFoulee(porteur: PorteurDeTraits | undefined, cat: Catalogue): number {
+  return hasStride(porteur, cat) ? 1.5 : 1;
 }
 
 /** Multiplicateur de Mouvement de COURSE/CHARGE dû aux traits : Rampant ×0 (aucune Course — le budget de
  *  Course tombe à 0, la Marche reste intacte), Bond ×2 (prioritaire), Foulée (`multiplicateurDeFoulee`).
  *  LDB 85 l.63 ; CRB 115 l.37 */
-export function runMultiplier(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  if (hasNoRun(traits, cat)) return 0;
-  if (hasLeap(traits, cat)) return 2;
-  return multiplicateurDeFoulee(traits, cat);
+export function runMultiplier(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  if (hasNoRun(porteur, cat)) return 0;
+  if (hasLeap(porteur, cat)) return 2;
+  return multiplicateurDeFoulee(porteur, cat);
 }
 
 /** Voit dans l'obscurité comme en plein jour (Infravision) : toute case est en pleine lumière pour lui. LDB 85 l.191 ;
  *  CRB 115 l.80-82 */
-export function traitSeesInDark(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.seesInDark);
+export function traitSeesInDark(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitsAgissants(porteur).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.seesInDark);
 }

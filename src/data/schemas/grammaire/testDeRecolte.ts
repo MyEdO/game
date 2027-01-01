@@ -1,34 +1,34 @@
 /** Le Test qui reconnaît les pièces d'une créature vaincue, ce qu'elles deviennent et le geste qui les conserve
- *  (`recolte.json`, MyEdO/game#738). ZI 46 l.64, l.123-133 */
+ *  (`recolte.json`, MyEdO/game#738). ZI 46 l.62, l.121-131 */
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, refOuSpec, refs } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
 import { etatDeRecolteSchema } from './valeurs/recolte';
 
-/** La Compétence du Test ; avec un `trait`, seulement sur une créature qui le porte. ZI 46 l.64 */
+/** La Compétence du Test ; avec un `trait`, seulement sur une créature qui le porte. ZI 46 l.62 */
 export const testDeRecolteSchema = refOuSpec('skill', { trait: nommerNoeud(ref('trait').optional(), { nom: 'Trait exigé' }) });
 
 /** La Compétence qui conserve des pièces et sa Difficulté ; avec un `trait`, seulement celles d'une créature qui le porte,
- *  avec `sauf`, seulement celles d'une créature qui ne le porte pas. ZI 46 l.127-129 */
+ *  avec `sauf`, seulement celles d'une créature qui ne le porte pas. ZI 46 l.125-127 */
 const testDeConservationSchema = refOuSpec('skill', {
   difficulty: nommerNoeud(difficultySchema, { nom: 'Difficulté' }),
   trait: nommerNoeud(ref('trait').optional(), { nom: 'Trait exigé' }),
   sauf: nommerNoeud(ref('trait').optional(), { nom: 'Trait exclu' }),
 });
 
-/** L'état que prend une pièce passé ce nombre de jours. ZI 46 l.127-133 */
+/** L'état que prend une pièce passé ce nombre de jours. ZI 46 l.125-131 */
 const paliersSchema = z.array(nommerChamps(z.strictObject({ jours: z.number().int().nonnegative(), etat: etatDeRecolteSchema }), {
   jours: { label: 'Après (jours)' }, etat: { label: 'État' },
 })).min(1)
   .refine((ps) => ps[0].jours === 0 && ps.every((p, i) => i === 0 || p.jours > ps[i - 1].jours), { message: 'évolution : un premier état à 0 jour, puis des jours croissants.' });
 
-/** Ce que deviennent les pièces avec les jours, conservées ou non. ZI 46 l.127-133 */
+/** Ce que deviennent les pièces avec les jours, conservées ou non. ZI 46 l.125-131 */
 export const evolutionSchema = nommerChamps(z.strictObject({ nonConservees: paliersSchema, conservees: paliersSchema }), {
   nonConservees: { label: 'Non conservées' }, conservees: { label: 'Conservées' },
 });
 
-/** Le geste qui conserve des pièces fraîches : ce qu'il consomme par point d'Encombrement, et son Test. ZI 46 l.127-129 */
+/** Le geste qui conserve des pièces fraîches : ce qu'il consomme par point d'Encombrement, et son Test. ZI 46 l.125-127 */
 export const gesteDeConservationSchema = nommerChamps(z.strictObject({
   materiel: refs('trapping', { min: 1 }),
   tests: z.array(testDeConservationSchema).min(1),

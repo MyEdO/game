@@ -1,6 +1,6 @@
 /**
  * L'immunité à un État nommé (op `conditionWard`), jugée à la porte de pose (`poserLEtat`) et par `opSansObjet` : un
- * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 47 l.137, l.247 ; VDM 75 l.515
+ * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 47 l.135, l.239 ; VDM 75 l.515
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -44,7 +44,7 @@ const TONIQUE = {
 };
 /** Un Projectile magique qui blesse et enflamme. */
 const TRAIT_DE_FEU = {
-  type: 'spells', id: 'trait-de-feu-du-banc', label: 'Trait de feu du banc', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6,
+  type: 'spells', id: 'trait-de-feu-du-banc', label: 'Trait de feu du banc', cn: 6,
   range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source,
   domain: { id: 'feu' }, famille: 'arcane', duration: { kind: 'instant' }, missile: true, damage: 4,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } },
@@ -149,7 +149,7 @@ describe('tout porteur de passifs porte l’immunité, à tout État du catalogu
   });
 });
 
-describe('l’immunité ne vaut que pour l’État à venir (ZI 47 l.247)', () => {
+describe('l’immunité ne vaut que pour l’État à venir (ZI 47 l.239)', () => {
   it('l’État déjà porté reste, et ne grossit plus', () => {
     const c = porteur();
     poserLEtat(c, 'en-flammes', 2, CAT, { auteur: null });
@@ -183,7 +183,7 @@ describe('l’immunité ne vaut que pour l’État à venir (ZI 47 l.247)', () =
   });
 });
 
-describe('une potion immunise pour sa durée (ZI 47 l.137, l.247 ; VDM 75 l.515)', () => {
+describe('une potion immunise pour sa durée (ZI 47 l.135, l.239 ; VDM 75 l.515)', () => {
   it('bue par le geste du jeu : Exténué refusé pendant l’heure, et posé par son propre terme', () => {
     const buveur = combattantDeTest({ id: 'b', camp: 'groupe', wounds: blessuresDeBase(20), items: [porte(TONIQUE.id)] });
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [buveur] } });

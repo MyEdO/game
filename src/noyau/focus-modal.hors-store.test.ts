@@ -26,10 +26,10 @@ const SORT_DE_VOIE = 'sort-de-voie-de-la-fixture';
 const CAT = (() => {
   const base = livreDe(catalogueDuBanc(SANS_DEROUTE));
   return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
-    id: SORT, type: 'spells', label: 'Sort à focaliser', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: NI,
+    id: SORT, type: 'spells', label: 'Sort à focaliser', famille: 'arcane', cn: NI,
     range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
   }, {
-    id: SORT_DE_VOIE, type: 'spells', label: 'Sort de voie', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: 12, missile: true, damage: 12,
+    id: SORT_DE_VOIE, type: 'spells', label: 'Sort de voie', famille: 'arcane', cn: 12, missile: true, damage: 12,
     range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'single' }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
   }] as never });
 })();

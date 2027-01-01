@@ -34,6 +34,7 @@ import { draineEtapes } from './cascade.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Skills = Combatant['skills'];
@@ -226,7 +227,7 @@ describe('la Compétence à la place d’une autre (VDM 83 l.110-126)', () => {
 
   it('Empreint de Shyish : la Focalisation sert d’Intimidation en défense contre qui il effraie (LDB 09 l.287)', () => {
     const c = porteur('empreint-de-shyish', 'mort');
-    const effraye = { ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] } as unknown as Combatant;
+    const effraye = combattantDeTest({ ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] });
     expect(combatSubstitute(c, effraye, 'defense', cat())).toContainEqual({ skillId: 'intimidation', gate: 'peur' });
     expect(substitutionJetee(c, { id: 'intimidation' }, cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
   });

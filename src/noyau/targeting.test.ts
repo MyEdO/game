@@ -1,5 +1,5 @@
 /**
- * hoverTargeting — source unique du tooltip/réticule de visée (IsoStage). Rejoue les MÊMES
+ * hoverTargeting — source unique du tooltip/réticule de visée. Rejoue les MÊMES
  * prédicats que le clic : ok ⇔ le clic aboutirait ; invalid porte la raison (⛔ LdV / portée).
  */
 import { spellAffinity } from '../engine/polariteDesOps';
@@ -16,13 +16,13 @@ import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import type { Scene } from './monde/scene';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
-const SORT = { type: 'spells', famille: 'arcane', ecole: 'Magie de test', target: null, subType: null, cn: 0, duration: null, desc: '', source: SOURCE } as const;
+const SORT = { type: 'spells', famille: 'arcane', target: null, cn: 0, duration: null, desc: '', source: SOURCE } as const;
 const SORTS: SortDeTest[] = [
   { ...SORT, id: 'projectile-du-reticule', label: 'Projectile du témoin', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, missile: true, damage: 4 },
   { ...SORT, id: 'barriere-du-reticule', label: 'Barrière du témoin', range: { kind: 'self' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: 1 }] } } },
@@ -65,7 +65,7 @@ const CAT = catalogueDeTest({
 const sortDeCiblage = (id: string) => entreeDe('spells', id, CAT)!;
 
 const combatant = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'A', label: 'A', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [],
@@ -73,7 +73,7 @@ const combatant = (over: Partial<Combatant>): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 const scene = (mur?: number): Scene => {
   const tiles = new Array(64).fill('herbe');

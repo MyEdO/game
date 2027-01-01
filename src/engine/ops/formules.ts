@@ -106,7 +106,7 @@ export type FormuleDe<J> =
    *  chaque tranche de 5 Blessures subies » (`LDB 85 l.324`) s'écrit
    *  `{minimum:1, of:{parTranche:5, of:{woundsDealt:true}}}`. Récursif. */
   | { parTranche: number; of: FormuleDe<J> }
-  /** CORRUPTION du référent, ses points (`Combatant.corruption`). ISS 09 l.49 ; AU2 05 l.205 */
+  /** CORRUPTION du référent, ses points (`Combatant.corruption`). ISS 09 l.49 ; AU2 05 l.203 */
   | { corruption: true }
   /** Le nombre de mutations (`mutationsComptees`). HEPG 47 l.212 */
   | { mutations: true }
@@ -157,7 +157,7 @@ export type Formula = FormuleDe<TermeDeJet>;
 export type FormuleSansTirage = FormuleDe<never>;
 
 /** Quantité lue une fois le Test joué, sans aucun dé : la durée d'un Sort. Elle lit le DR (`{dr}`), son évaluation
- *  (`valeurAuDR`) ne tire rien. LRCC 23 l.459-467 */
+ *  (`valeurAuDR`) ne tire rien. LRCC 23 l.457-465 */
 export type FormuleAuDR = FormuleDe<TermeDeDR>;
 
 /** Le prix d'un nœud `choix` : sans tirage, hormis la valeur liée qu'il définit, liée au départ du Flow

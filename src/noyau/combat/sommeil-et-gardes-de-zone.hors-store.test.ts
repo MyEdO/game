@@ -19,6 +19,7 @@ import { applyCast } from './resolutionDuSort';
 import { applyAttackResult } from './toucheDuCoup';
 import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 const effet = (on: 'target' | 'caster', ops: GameOp[]) => ({ effects: { kind: 'effet', effet: { type: 'ops', on, ops } } }) as unknown as Partial<SpellData>;
 const DUREE = { duration: { kind: 'rounds', value: { bonusOf: 'force-mentale' } } } as Partial<SpellData>;
@@ -42,9 +43,9 @@ describe('un sommeil porté par son Sort (LDB 47 l.275)', () => {
   };
   const dort = (b: Banc) => hasCondition(lu(b, 'd'), 'inconscient', cat(b));
   const rounds = (b: Banc, n: number) => { for (let i = 0; i < n; i++) finDuRound(b, { de: 99 }); return dort(b); };
-  const toucher = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'd'), armeDeTest('dague'), {
-    hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  const toucher = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'd'), armeDeTest('dague'), naitreLaTouche({
+    attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
 
   it('dure le (Bonus de Force Mentale) du lanceur, et la Surincantation de Durée l’allonge', () => {
     const simple = endormir();

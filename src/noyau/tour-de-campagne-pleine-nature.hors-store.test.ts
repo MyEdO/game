@@ -54,7 +54,7 @@ beforeAll(() => {
     ...biblio,
     'tables.json': [...BIBLIOTHEQUE['tables.json'] as readonly unknown[], ...([
       [BETES, { op: 'embuscadeDeRoute', surpris: true, bande: [{ id: DESTRIER, count: 1 }, { id: DESTRIER, count: 1, gabarits: [{ id: 'bete-territoriale' }] }] }], [RETARD, { op: 'jourDeRetard' }], [BUTIN, assaut, assaut, auVainqueur, auVainqueur],
-      [PORTE, { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 0, doorB: 1, reussite: gain }],
+      [PORTE, { op: 'enfoncerEnRoute', label: 'Porte', BE: 0, B: 1, reussite: gain }],
       [EPREUVE, epreuve], [GUET, assaut, { op: 'aLaVictoireEnRoute', flow: surLeGroupe(epreuve) }],
       [FAIM, { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [assaut, auVainqueur].map(surLeGroupe) } }, { op: 'jourDeRetard' }],
       [ATTAQUE, { op: 'embuscadeDeRoute', surpris: false }],

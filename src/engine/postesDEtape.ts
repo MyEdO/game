@@ -3,7 +3,6 @@
  * quoi, en route comme au camp. EDOC 053 l.5 ; DSLF 116 l.5-13 ; DSLF 118 l.23
  */
 import { testsDeLActivite, type ActivityDef, type TravelActivityResult, travelActivitySpec, activiteTenue, refusCandidatActivite } from './equipageDEtape';
-import type { StageOutcome } from './equipageDEtape';
 import { drDesEffets } from './porteeDUnTest';
 import { seuilModule } from './probabilitesDeTest';
 import { type Combatant, sommeDesModificateursDR } from './types';
@@ -23,6 +22,13 @@ import {
   activityById,
   activitiesFor,
 } from './activities';
+import {
+  issueAnnoncee,
+  pireIssue,
+  testDeclare,
+  testLibre,
+  type StageOutcome,
+} from './resolutionDActivite';
 
 // ── Postes d'une Étape : héros → 1 Activité, ou deux jumelles (`StagePosting.jumeau`) ; un poste a 0..N titulaires ──
 
@@ -65,9 +71,12 @@ export const issueDuBilan = ({ stageOutcome }: { stageOutcome?: StageOutcome }):
 /** Les issues de bilan que nul ne tient à l'Étape sans lui valoir leur pire échec : la route, le camp. DSLF 118 l.23, l.49 ; DSLF 117 l.14 */
 const PIRE_SANS_TENANT: ReadonlySet<StageOutcome | undefined> = new Set<StageOutcome>(['routeTrouvee', 'campMonte']);
 
-/** Ce que vaut à l'Étape l'Activité `def` que nul ne tient : sa pire conséquence (`pireConsequence`) quand s'en passer vaut un échec ; rien
+/** Comment l'issue qu'annonce l'Activité `def` vaut au bilan (`issueDuBilan`). PUR. */
+export const bilanDeLActivite = (def: ActivityDef, cat: Catalogue): ReturnType<typeof issueDuBilan> => issueDuBilan({ stageOutcome: issueAnnoncee(def, cat).etape });
+
+/** Ce que vaut à l'Étape l'Activité `def` que nul ne tient : les suites de son pire échec (`pireIssue`) quand s'en passer vaut un échec ; rien
  *  sinon. PUR. DSLF 118 l.23, l.49 ; DSLF 117 l.14 */
-export const prixDeLAbsence = (def: Pick<ActivityDef, 'issues' | 'stageOutcome'>): Flow | undefined => (PIRE_SANS_TENANT.has(def.stageOutcome) ? pireConsequence(def) : undefined);
+export const prixDeLAbsence = (def: ActivityDef, cat: Catalogue): Flow[] => (PIRE_SANS_TENANT.has(issueAnnoncee(def, cat).etape) ? pireIssue(def, cat).suites : []);
 
 /** Poste tenu par un héros : l'Activité, et ce qui la précise, la compétence choisie (Pratiquer une Compétence) ou le
  *  `gibier` visé, un id d'objet (chasse ; petit gibier sans). Rôle de marche PERSISTANT (`Combatant.travelRole`) comme
@@ -113,7 +122,7 @@ export interface StageAggregation {
 }
 
 /** Agrège les issues des Activités d'une Étape selon `STAGE_OUTCOME_AGG`, tenues par ses `voyageurs` (leurs ids). Hors Test étendu
- *  et issue de bilan, un échec n'apporte pas l'issue (mais a déjà donné l'Exténué via `result.extenue`). PUR. */
+ *  et issue de bilan, un échec n'apporte pas l'issue (mais a déjà donné ses ops). PUR. */
 export function aggregateActivityOutcomes(results: TravelActivityResult[], voyageurs: readonly string[] = []): StageAggregation {
   const gates = new Set<StageOutcome>();
   const aRepartir: StageAggregation['aRepartir'] = {};
@@ -151,11 +160,6 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[], voyag
   return { gates: [...gates], aRepartir, etendus, retenus };
 }
 
-/** La pire conséquence de l'Activité `def` : celle de sa bande d'échec au plus bas DR ; aucune sans. PUR.
- *  DSLF 118 l.23, l.49 */
-export const pireConsequence = (def: Pick<ActivityDef, 'issues'>): Flow | undefined =>
-  maxBy((def.issues ?? []).filter((b) => b.on === 'echec' && b.consequence), (b) => -(b.drMax ?? Infinity))?.item.consequence;
-
 /** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 053 l.31 ; LSS 36 l.21 */
 export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
 
@@ -168,7 +172,7 @@ export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregat
  *  `hero` peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est ouvert (`refusCandidatActivite`), avec sa
  *  valeur ; `null` si aucune n'est tentable. LDB 09 l.30. PUR. */
 export const meilleureActivite = (hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue) =>
-  bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && !issueDuBilan(d) && d.test && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
+  bestSkilledOption(hero, activites.filter((d) => !testLibre(d) && !bilanDeLActivite(d, cat) && testDeclare(d) && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
 
 /** La cible qu'atteint `hero` au Test de l'Activité `def` : le plus haut dé qui la réussit (`seuilModule`), les modificateurs
  *  de DR de ses effets, de ses États et de ses passifs comptés (`drDesEffets`, `drDuPorteur`) ; 0 quand il ne peut pas la
@@ -186,13 +190,13 @@ export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue)
 export const CIBLE_DU_ROLE_EPUISANT = 50;
 
 /** L'échec de l'Activité `def` coûte-t-il à qui la tente : un État, ou les effets d'un palier d'échec. PUR. */
-const echecCouteux = (def: ActivityDef): boolean => !!def.failExtenue || !!def.issues?.some((o) => o.on === 'echec' && !!o.ops?.length);
+const echecCouteux = (def: ActivityDef, cat: Catalogue): boolean => pireIssue(def, cat).ops.length > 0;
 
 /** L'échec de l'Activité `def` coûte-t-il un État que le repos laisse à qui la tente : chaque profil de voyage qui la nomme
  *  porte le passif `etatTenace`. PUR. Lustria 83 l.66 ; LSS 36 l.9 */
 function epuisePourDeBon(def: ActivityDef, cat: Catalogue): boolean {
   const siens = collectionDuCatalogue('profilsDeVoyage', cat).filter((p) => p.activites?.some((id) => id === def.id));
-  return echecCouteux(def) && siens.length > 0 && siens.every((p) => p.passive?.some((op) => op.op === 'etatTenace'));
+  return echecCouteux(def, cat) && siens.length > 0 && siens.every((p) => p.passive?.some((op) => op.op === 'etatTenace'));
 }
 
 /** Rôle de marche INFÉRÉ d'un héros, ses vivres couvrant la route : sa `meilleureActivite`, aucune quand son échec l'épuise
@@ -221,7 +225,7 @@ export const CIBLE_AU_SITE = 20;
 
 /** Une compagnie sur place envoie-t-elle d'office `hero` à l'Activité de site `def`, qu'il réussit à `cible` : sans rien à
  *  y perdre, à la moindre chance ; sinon, à `CIBLE_AU_SITE` au moins. PUR. MyEdO/game#7616 */
-export const seTenteAuSite = (def: ActivityDef, cible: number): boolean => cible >= (echecCouteux(def) ? CIBLE_AU_SITE : 1);
+export const seTenteAuSite = (def: ActivityDef, cible: number, cat: Catalogue): boolean => cible >= (echecCouteux(def, cat) ? CIBLE_AU_SITE : 1);
 
 /** Le fourrage inféré de ceux de `heros` qui partent chercher à manger : du mieux placé au moins bien, sa meilleure
  *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_A_TENTER` au moins,
@@ -250,9 +254,9 @@ function fourrageursInferes(heros: readonly Combatant[], activites: readonly Act
 export function guidesInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], tenues: ReadonlySet<string>, cat: Catalogue, compagnons: readonly Combatant[] = heros): Map<string, string> {
   const guides = new Map<string, string>();
   for (const def of activites) {
-    if (issueDuBilan(def) !== 'meilleur' || tenues.has(def.id)) continue;
+    if (bilanDeLActivite(def, cat) !== 'meilleur' || tenues.has(def.id)) continue;
     const guide = maxBy(heros.filter((h) => !guides.has(h.id) && !refusCandidatActivite(h, def, cat, compagnons)), (h) => cibleAtteinte(h, def, cat))?.item;
-    if (guide && (prixDeLAbsence(def) || cibleAtteinte(guide, def, cat) >= CIBLE_A_TENTER)) guides.set(guide.id, def.id);
+    if (guide && (prixDeLAbsence(def, cat).length > 0 || cibleAtteinte(guide, def, cat) >= CIBLE_A_TENTER)) guides.set(guide.id, def.id);
   }
   return guides;
 }
@@ -312,5 +316,5 @@ export function stageAssignmentFromRoles(party: Combatant[], activites: readonly
 export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather, abimes: readonly NonNullable<ActivityDef['repare']>[] = []): ActivityDef[] {
   const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
   const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
-  return activitiesFor('voyage', cat).filter((def) => (!def.repare || abimes.includes(def.repare)) && profils.some(({ activites }) => (activites ? nommee(activites, def.id) : !issueDuBilan(def))) && !nommee(fermees, def.id) && (!seules || nommee(seules, def.id)));
+  return activitiesFor('voyage', cat).filter((def) => (!def.repare || abimes.includes(def.repare)) && profils.some(({ activites }) => (activites ? nommee(activites, def.id) : !bilanDeLActivite(def, cat))) && !nommee(fermees, def.id) && (!seules || nommee(seules, def.id)));
 }

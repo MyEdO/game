@@ -205,7 +205,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
   });
 }
 
-/** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 40 l.43-49. */
+/** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 40 l.41-47. */
 const MOTIF_DE_LA_TAILLE: Readonly<Record<number, IdDeMotifDe<'symbole'>>> = { 1: 'lieu/hameau', 2: 'lieu/village', 3: 'lieu/ville', 4: 'lieu/grande-ville' };
 
 /** Le symbole du lieu `p` de Taille `taille` : le sien (`MapPlace.motif`), sinon celui de sa Taille ; `undefined` sans

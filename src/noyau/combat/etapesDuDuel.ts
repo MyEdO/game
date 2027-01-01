@@ -1,5 +1,6 @@
 /** Les étapes d’un duel : canalisation, contact, empoignade, parade et munitions. */
 import { traitsPortes } from '../../engine/talentsPossedes';
+import { traitsAgissants } from '../../engine/suspension';
 import { nomDe } from '../../engine/nom';
 import { chainStep } from '../enchainerEtape';
 import { journaliser } from '../combatLog';
@@ -143,7 +144,7 @@ export const APPLIERS_DU_DUEL = {
   // ZI 13 l.51. L'État d'un véhicule (`meta.hullId`) est levé par son équipage ; en voyage, une manche suit l'autre.
   liberation: (get, set, step, hero) => {
     const coqueId = step.meta?.hullId;
-    const porteur = garanti(coqueId === undefined ? hero : coqueParId(get(), String(coqueId)), step.id, 'porteur de la récupération');
+    const porteur = garanti(coqueId === undefined ? hero : coqueParId(get(), coqueId), step.id, 'porteur de la récupération');
     if (step.couture) return mancheDeLEquipage(get, set, porteur, step.meta ?? {});
     const etat = String(step.meta?.etat);
     if (!get().battle && !step.meta?.auRound && presse(etat, get().catalogue)) compterLArret(get, set, porteur, TIME_COST.combatRound);
@@ -215,7 +216,7 @@ export const APPLIERS_DU_DUEL = {
     if (de === undefined || !caster) return;
     const cible = actorIn(get(), garanti(step.meta?.candidats?.[de - 1], step.id, 'cible tirée'));
     if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-    return { applique: lancerLeSortGaranti(get, set, caster, cible, String(step.meta?.sort)) };
+    return { applique: lancerLeSortGaranti(get, set, caster, cible, garanti(step.meta?.sort, step.id, 'Sort de l’étape')) };
   },
   // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur les cibles qu'il gagne (`ciblesGagnees`) :
   // la Peur (`peurInfligee`), de sa cause, de qui ne l'ignore pas (`immuniseALaPeurDe`), ou l'influence
@@ -229,7 +230,7 @@ export const APPLIERS_DU_DUEL = {
     const net = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Intimider').netSL;
     const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’Intimider').id, cat), step.id, 'action d’Intimider');
     const regle = garanti(entreeDe('regles', garanti(action.rule, action.id, 'règle de l’action').id, cat), step.id, 'règle d’Intimider');
-    const visees = (garanti(step.meta?.cibles, step.id, 'cibles d’Intimider') as string[]).flatMap((id) => inBattleId(battle, id) ?? []);
+    const visees = garanti(step.meta?.cibles, step.id, 'cibles d’Intimider').flatMap((id) => inBattleId(battle, id) ?? []);
     const { statuQuo, success } = step.result;
     const cibles = success ? ciblesGagnees(action.id, visees, mover, net, cat) : [];
       const poses = regle.ordre ? jouerLOrdre(get, set, battle, mover, action.id, regle.ordre, cibles, success || !!statuQuo)
@@ -248,7 +249,7 @@ export const APPLIERS_DU_DUEL = {
     if (!estJete(step.result)) return {};
     const battle = garanti(get().battle, step.id, 'combat du Battement');
     const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant du Battement');
-    const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Battement');
+    const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'adversaire du Battement');
     const issue = resolveBattement(get, foe, step.result);
     set(touchActors(get()));
     return { applique: [...issue, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
@@ -297,14 +298,14 @@ export const APPLIERS_DU_DUEL = {
     }
     const battle = garanti(get().battle, step.id, 'combat de la Protection');
     const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');
-    const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');
+    const cible = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'cible de la Protection');
     const intentionId = step.meta?.intentionId;
     const sort = step.meta?.sortRetenu;
     if (sort?.enZone) {
       reglerLIncantation(set, (pc) => ({ gardes: { ...pc.gardes, [cible.id]: success } }));
       return { applique };
     }
-    const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+    const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(intentionId === undefined ? {} : { intentionId }) };
     if (success) reprendreLeClic(get, attaquant.id, () => (sort ? castSpell(get, set, attaquant, cible, sort.spellId, null, sort.supportUid, undefined, sort.libre, true) : get().cliquerLeCombattant(cible.id, opts)));
     return { applique };
   },
@@ -314,8 +315,8 @@ export const APPLIERS_DU_DUEL = {
     const cat = get().catalogue;
     const battle = garanti(get().battle, step.id, 'combat de la manœuvre');
     const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la manœuvre');
-    const a = garanti(attaqueDeCle(traitsPortes(attaquant, cat), String(step.meta?.attaque), cat, attaquant), step.id, 'manœuvre de l’attaquant');
-    jouerLaManoeuvre(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer de la manœuvre'), attaquant, a, hydrateTR(step.result, cat), Number(step.meta?.avantage), typeof step.meta?.cible === 'string' ? inBattleId(battle, step.meta.cible) : undefined);
+    const a = garanti(attaqueDeCle(traitsPortes(attaquant, cat), garanti(step.meta?.attaque, step.id, 'manœuvre'), cat, attaquant), step.id, 'manœuvre de l’attaquant');
+    jouerLaManoeuvre(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer de la manœuvre'), attaquant, a, hydrateTR(step.result, cat), garanti(step.meta?.avantage, step.id, 'Avantage engagé'), typeof step.meta?.cible === 'string' ? inBattleId(battle, step.meta.cible) : undefined);
     return {};
   },
   // LDB 47 l.505 ; LDB 51 l.17 ; LDB 85 l.318
@@ -353,7 +354,7 @@ export const APPLIERS_DU_DUEL = {
   issueDAuContact: (get, set, step) => {
     const battle = garanti(get().battle, step.id, 'combat d’Au contact');
     const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Au contact');
-    const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire d’Au contact');
+    const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'adversaire d’Au contact');
     return { applique: [applyAuContact(get, set, mover, foe, step.chosen === 'contact' ? 'contact' : 'normal')] };
   },
   // La suite que la créature choisit après la touche de sa Langue. LDB 85 l.213 ; CRB 115 l.328
@@ -375,9 +376,10 @@ export const APPLIERS_DU_DUEL = {
   ouvertureDEmpoignade: (get, set, step) => {
     const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
     const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
-    const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+    const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'partenaire d’Empoignade');
     if (step.chosen === 'tester') {
-      const test = etapeDEmpoignade(get, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe, step.meta?.membre as string | undefined);
+      const membre = step.meta?.membre;
+      const test = etapeDEmpoignade(get, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe, typeof membre === 'string' ? membre : undefined);
       return test ? { insert: [test] } : {};
     }
     clearGrapple(actor, foe);
@@ -396,7 +398,7 @@ export const APPLIERS_DU_DUEL = {
     const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
     const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
     const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'partenaire d’Empoignade');
-    const membre = step.meta?.membre as string | undefined;
+    const membre = step.meta?.membre;
     const gratuite = membre ? gratuiteDeLaPrise(get().scene, battle, actor, foe, cat) : undefined;
     if (gratuite) payerLaGratuiteDeLaPrise(get, set, actor, gratuite);
     const applique: Applique = membre ? [] : payerLesActions(get, set, [actor.id, ...participantsDuJet(step)], step.meta?.source);
@@ -406,7 +408,7 @@ export const APPLIERS_DU_DUEL = {
       const paye = [...applique, ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe)];
     if (statuQuo || !success) return { applique: paye };
     const detourne = refusDuDetourne(get, actor, foe); // LDB 09 l.219
-    const duTrait = detourne ? [] : (actor.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.issuesDEmpoignade ?? []);
+    const duTrait = detourne ? [] : traitsAgissants(actor).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.issuesDEmpoignade ?? []);
     const issues: readonly IssueDEmpoignade[] = duTrait.length ? duTrait : ['degats', 'empetrer', 'liberer'];
     const choix = choiceStep({
       id: idDansLaSequence(get, 'issueDEmpoignade'), kind: 'issueDEmpoignade', label: tr('fenetre.empoignade'), actorId: actor.id,
@@ -421,9 +423,9 @@ export const APPLIERS_DU_DUEL = {
   issueDEmpoignade: (get, set, step) => {
     const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
     const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
-    const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+    const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'partenaire d’Empoignade');
     const mode = garanti(step.chosen, step.id, 'issue d’Empoignade') as IssueDEmpoignade; // `key ∈ options` : `setCascadeChoice`
-    const applique = resolveGrappleWin(actor, foe, mode, garanti(step.meta?.issue, step.id, 'issue du Test d’Empoignade'), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue, { ...crochetsDeBlessure(get, set), ...crochetDuSol(get, set) });
+    const applique = resolveGrappleWin(actor, foe, mode, garanti(step.meta?.issue, step.id, 'issue du Test d’Empoignade'), garanti(step.meta?.jetDeForce, step.id, 'jet de l’Empoignade'), get().forgerUnId, get().catalogue, { ...crochetsDeBlessure(get, set), ...crochetDuSol(get, set) });
     applique.push(...purgeExpiredSummons(get, set, battle, battle.round));
     set(touchActors(get()));
     bus.emit(EVT.SCENE_DIRTY);

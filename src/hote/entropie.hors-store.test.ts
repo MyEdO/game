@@ -3,8 +3,8 @@ import { idDEntropie } from './entropie';
 import { emptyWorldMap } from '../noyau/worldMap';
 import { emptyScene } from '../noyau/monde/sceneNeuve';
 
-/** Deux « Nouveau projet » (`Editor.tsx`, `resetScene`), chacun avec son « Ajouter une scène » et sa carte
- *  neuve (`WorldMapEditor.tsx`) : l'id de scène est la clé SEULE de l'autosave (`editorAutosave.ts`, keyPath
+/** Deux « Nouveau projet » (`resetScene`), chacun avec son « Ajouter une scène » et sa carte
+ *  neuve : l'id de scène est la clé SEULE de l'autosave (keyPath
  *  `sceneId`), il ne se répète d'aucun projet à l'autre (#2817). */
 describe('idDEntropie — un id d’hôte unique d’un projet à l’autre (#2817)', () => {
   const projet = () => ({

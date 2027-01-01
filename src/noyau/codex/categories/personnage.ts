@@ -144,12 +144,9 @@ const rangeesDuPhysique = (p: { age: DiceSpec; taille: DiceSpec } & Record<Table
 /** Section « Détails » d'une race — âge, taille, yeux & cheveux (document de la race), noms. */
 export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue): CodexSection {
   const race = documentDeRace(s.refChar.id, cat);
-  const ref = race.id;
-  const details = cat[fichierDetails];
-  /** La rangée du texte d'aide `cle` de la race : sa surcharge, sinon le texte de toutes les races ; aucune sans texte. */
+  /** La rangée du texte d'aide `cle` de la race : le sien, à défaut pour la taille celui de toutes les races ; aucune sans texte. */
   const aide = (cle: 'age' | 'taille' | 'nom'): CodexRow[] => {
-    const surcharge = details?.texts[cle].bySpecies[ref];
-    const text = surcharge ?? details?.texts[cle].all;
+    const text = race.aides?.[cle] ?? (cle === 'taille' ? cat[fichierDetails]?.texts.taille : undefined);
     return text ? [{ t: 'text', text }] : [];
   };
   const rows = rangeesDuPhysique({ age: race.age.dice, taille: race.taille.dice, yeux: race.yeux.entries, cheveux: race.cheveux.entries }, aide);

@@ -279,7 +279,7 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
  *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
 export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;
-  return hasNoRun((monture ?? c).traits, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
+  return hasNoRun(monture ?? c, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
 }
 
 /** Le temps que `c` subit ne laisse que marcher : ni Course, ni Charge à sa distance. EDOC 052 l.39, l.80 */
@@ -289,7 +289,7 @@ function refusSousLeTemps(c: Combatant, cat: Catalogue): RaisonDuRefus | null {
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
- *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.55 ; #4202 */
+ *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.53 ; #4202 */
 export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const bouclier = bouclierDuBinome(scene, battle.combatants, c, cat);
   if (!bouclier || isActionLocked(c, cat)) return null;

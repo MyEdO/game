@@ -36,7 +36,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { appliquerOpDuNavire, coqueReprise } from './navireOps';
 import { tablesTirees } from './progressionDuHeros';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
 import { dieStep } from './etapesSansTest';
 import { participantsDuJet } from './jetDeGroupe';

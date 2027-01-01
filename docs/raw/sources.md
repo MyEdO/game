@@ -130,8 +130,8 @@ le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » 
 | Passage | Ce qu'il fonde |
 |---|---|
 | `EDO 21 l.17-30` | l'arrivée à Altdorf, et ce que la ville fait aux nouveaux venus et à leur Sixième Sens |
-| `EDO 24 l.5-25`, `EDO 26 l.5-121` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
-| `EDO 29 l.5`, `EDO 30 l.5-15`, `EDO 31 l.5-33` | le passage gratuit à bord du Bérébéli, le Reik et le canal de Weissbruck : étapes, durées, dangers |
+| `EDO 24 l.5-25`, `EDO 26 l.5-119` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
+| `EDO 29 l.5`, `EDO 30 l.5-13`, `EDO 31 l.5-33` | le passage gratuit à bord du Bérébéli, le Reik et le canal de Weissbruck : étapes, durées, dangers |
 | `EDO 32 l.5-105` | Weissbruck, et l'attaque du Bérébéli : fumée de la cabine, pots d'huile enflammée, amarre |
 | `EDO 33 l.5-20`, `EDO 34 l.5-13` | ce que la lettre de « Q.F. » laisse déduire, le sort d'Adolphus, et la Bögen à remonter |
 | `EDO 36 l.9-35` | Adolphus Kuftsos et ses hommes de main, que sa blessure et un Commandement raté laissent Brisés |

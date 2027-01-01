@@ -1,4 +1,5 @@
 import { describe, it, beforeEach, afterEach, expect } from 'vitest';
+import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
@@ -128,7 +129,7 @@ interface OffreDAubergeDuBanc {
   skillLabel: string;
   characteristic: CharKey;
   difficulty: Difficulty;
-  failExtenue: boolean;
+  epuise: boolean;
 }
 
 function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalogue {
@@ -145,8 +146,7 @@ function catalogueAuberge(offre: OffreDAubergeDuBanc, avecEnjeu = true): Catalog
     }],
     'activities.json': [{
       id: activite, type: 'activities', label: offre.label, contexts: ['auberge'], icon: 'expedition/rumeurs', source,
-      test: { skill: { id: idDeFixtureSousCatalogue('skill', competence, undefined, refs) }, difficulty: offre.difficulty },
-      failExtenue: offre.failExtenue,
+      resolution: resolution({ skill: { id: idDeFixtureSousCatalogue('skill', competence, undefined, refs) }, difficulty: offre.difficulty }, [], offre.epuise ? [[EXTENUE]] : []),
       ...(avecEnjeu ? { stake: `Enjeu de ${offre.label}`, stakeForm: 'descripteur' as const } : {}),
     }],
   });
@@ -160,11 +160,11 @@ function sousCatalogue(catalogue: Catalogue): Banc['getState'] {
 describe('Recueillir des informations sous le Catalogue du jeu', () => {
   const offreA = {
     label: 'Nouvelles du guet', skillLabel: 'Tisser des liens', characteristic: 'sociabilite',
-    difficulty: 'accessible', failExtenue: true,
+    difficulty: 'accessible', epuise: true,
   } as const;
   const offreB = {
     label: 'Nouvelles du marché', skillLabel: 'Recouper des récits', characteristic: 'intelligence',
-    difficulty: 'complexe', failExtenue: false,
+    difficulty: 'complexe', epuise: false,
   } as const;
   const a = { offre: offreA, cat: catalogueAuberge(offreA), porteurId: 'h-artur', base: 34, target: 54 };
   const b = { offre: offreB, cat: catalogueAuberge(offreB), porteurId: 'h-lise', base: 66, target: 56 };
@@ -193,7 +193,7 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
       set({ pendingCascade: null });
       applierDe(step.kind)!(lire, set, echec, porteur, { steps: [echec], index: 0 });
       expect(get().gameTime).toBe(avant);
-      expect(stacks(get().party.find((c) => c.id === porteur.id)!, 'extenue')).toBe(offre.failExtenue ? 1 : 0);
+      expect(stacks(get().party.find((c) => c.id === porteur.id)!, 'extenue')).toBe(offre.epuise ? 1 : 0);
     }
   });
 

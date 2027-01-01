@@ -55,7 +55,7 @@ const rangs = [
   { min: 1, max: 2, temps: { id: 'sec' } },
   { min: 3, max: 6, temps: { id: 'beau' } },
 ] satisfies { min: number; max: number; temps: { id: Weather } }[];
-const debut = { debut: { mois: 1, jour: 1 }, provenanceDuDebut: { maison: 'Témoin' } };
+const debut = { debut: { mois: 'jahrdrung', jour: 1 }, provenanceDuDebut: { maison: 'Témoin' } };
 const meteoA = {
   id: 'weather',
   type: 'weather',
@@ -93,7 +93,7 @@ const catBAvec = (actives: boolean, nombre: number) => catalogueDeTest({
 
 describe('currentSeason : la saison du calendrier, celle dont le début (`weather.json`) est le plus récent', () => {
   const cat = avecLeCalendrierDeFixture(catalogueDuProcessus());
-  const le = (j: { mois: number; jour: number }) => fromDate({ annee: EPOCH_YEAR + 1, mois: j.mois, jour: j.jour, heure: 12, minute: 0 }, cat);
+  const le = (j: { mois: string; jour: number }) => fromDate({ annee: EPOCH_YEAR + 1, mois: j.mois, jour: j.jour, heure: 12, minute: 0 }, cat);
   const saisons = saisonSchema.options;
   /** La saison qui précède `saison` dans l'ordre des débuts sur l'année. */
   const precedente = (saison: Season): Season => {
@@ -171,7 +171,7 @@ describe('ce qu’un temps ajoute aux Tests de contraction, et ses heures (Lustr
   });
 
   it('un temps à créneau ne pénalise que ses heures, un autre tout le jour', () => {
-    const a = (hour: number, cat: Catalogue) => tempsPenalise('pluie', fromDate({ annee: EPOCH_YEAR, mois: 0, jour: 1, heure: hour, minute: 0 }, cat), cat);
+    const a = (hour: number, cat: Catalogue) => tempsPenalise('pluie', fromDate({ annee: EPOCH_YEAR, mois: 'nachhexen', jour: 1, heure: hour, minute: 0 }, cat), cat);
     const matin = sous({ creneau: { afterHour: 5, beforeHour: 9 } });
     expect([4, 5, 8, 9].map((h) => a(h, matin))).toEqual([false, true, true, false]);
     expect(a(12, sous({}))).toBe(true);

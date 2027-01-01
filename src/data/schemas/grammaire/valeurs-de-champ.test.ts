@@ -55,7 +55,7 @@ const NOMMES = [
   'auChoix|auHasard|versLePlusProche|lanceur|auChoixAChaqueFois|courant',
   // `franchissementDeZoneSchema` : le sens où l'on franchit le bord d'une zone. LDB 49 l.31
   'entree|sortie|bord',
-  // `castingKindSchema` : les familles de sorts d'un sort, d'un Trait et d'une Résistance à la Magie. HEPG 09 l.184 ; DPG 34 l.441-443
+  // `castingKindSchema` : les familles de sorts d'un sort, d'un Trait et d'une Résistance à la Magie. HEPG 09 l.182 ; DPG 34 l.441-443
   'mineure|arcane|invocation|beni|chaos|runique',
   // `lesionEnConvalescenceSchema` : les lésions dont l'op `convalescenceAbregee` raccourcit la convalescence. MSRC 10 l.23
   'fracture|dechirure|luxation',
@@ -138,6 +138,7 @@ const NOMMES = [
   'rentreDansLeRang|seVend|changeDeCamp|donneDesHommes|nObeitPlus',
   // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 027 l.5-7 ; MSR 22 l.21 ; MCLB 30 l.38
   'bas|ordinaire|haut',
+  'bestial|stupid|mindless',
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
   'election|nomination|fonction|rotation',
@@ -271,7 +272,7 @@ const NOMMES = [
   'radius|diameter',
   // `capabilities.piegeALame` d'une qualité (#6968) : ce que fait le choix de piéger une lame (LDB 62 l.278, CRB 086 l.272).
   'opposeDeForce|arrachement', 'ordinaire|majeure', 'or|argent|laiton|cuivre|etain|plomb|fer|acier|gromril|ithilmar|obsinite|malepierre|diamant|rubis|saphir|opale|jade|jais|ambre|obsidienne',
-  // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
+  // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.379).
   'radius|diameter|ligne-largeur|ligne-longueur',
   // `parRoundDes` d'une zone (#5924) : au Round de sa pose, ou au suivant (LRCC 21 l.179 ; LRCC 23 l.347).
   'pose|roundSuivant',
@@ -286,6 +287,7 @@ const NOMMES = [
   'bienfait|mefait',
   'blessures|degats',
   'doigts|main|orteils|pied|dents|parole|nez|yeux|oreilles|cicatrice',
+  'dos|gauche|droite',
   'main|bras',
   'pied',
   'pied|jambe',
@@ -350,7 +352,7 @@ const NOMMES = [
   // `couchageDAubergeSchema` (#4277) : les couchages d'auberge d'un hébergement (LDB 66 l.12-16, l.28).
   'commune|chambre|grande|belle|repas',
   // `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema` (#3691),
-  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 46 l.36-58, l.123-140), en ids nommés.
+  // `harvestSizeSchema`, `conservationSchema`, `etatDeRecolteSchema` (#738) : Disponibilité (LDB 59) et récolte (ZI 46 l.34-56, l.121-138), en ids nommés.
   'commune|limitee|rare|exotique',
   'limitee|rare',
   'commune|limitee|rare|exotique|unique',
@@ -358,14 +360,14 @@ const NOMMES = [
   'inf-moyenne|moyenne|grande|enorme|monstrueuse',
   'frais|conserve|faisande|pourri',
   'frais|conserve|faisande|pourri|perdu',
-  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 46 l.123-129
+  // `giveTrappingSchema.recolte` (#738) : la pièce donnée vient d'une dépouille. ZI 46 l.121-127
   'fraiche|conservee',
   // `settlementSchema` (LDB 59 l.25-34) et `marketModeSchema` (#3606) : la taille d'agglomération d'un
   // marché et le mode de marché d'un marchand de scène.
   'village|ville|cite',
   // `formeDeTeteSchema` (#4413) : les formes de la tête d'un preset et d'une Mutation.
   'visage_inverse|nez_fort|arcades_marquees|joues_creuses|visage_long',
-  // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 40 l.43-49, #4277).
+  // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 40 l.41-47, #4277).
   '1|2|3|4',
   // `capabilities.incidentDeTir` d’une Qualité : les jets qui causent son Incident de Tir (DPG 25 l.64 ; DPG 27 l.58 ; ADE I 41 l.99).
   'doublePair|doubleZero|chaqueTir|auLoin',
@@ -385,7 +387,7 @@ const NOMMES = [
   'pietre|normale|grande',
   'prop|roof|relief|objet|couleur',
   // `specialSchema.effet` (#1921) : l'effet d'un Spécial de jeu de taverne (NADJ 60 l.19).
-  'cran|difficulte',
+  'cran|difficulte|des|unites',
   // `typeDePossessionSchema` (#3012) : le `type` de la référence d'un effet `givePossession`, bête ou véhicule.
   'creature|vehicle',
   // `typeDeDotationDePossessionSchema` (#4143) : le `type` d'une dotation de POSSESSION, bête, véhicule ou engin de siège.
@@ -519,7 +521,6 @@ const NOMMES = [
   // `issueDuTestSchema` : l'issue d'un Test : Commerce d'opportunité (MDG 80 l.11-23), op `issueDeSeance` (HEPG 17 l.21).
   'reussite|echec',
   'reussite|echec|echecCritique|etendu|palier|regle',
-  'reussite|critique|echec|maladresse',
   // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
   'repos|rumeurs|boutique|marche|port',
   // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.191, l.195 ; LDB 10 l.1008
@@ -622,7 +623,7 @@ const NOMMES = [
   'target|nature',
   'tous|hostiles',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|vices|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|groupesDAppartenance|metauxEtGemmes|arts|savoirs|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
-  'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeLaTete|armureTouchee|armureDeLObjet|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|mats|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|echelonDeStatut',
+  'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeLaTete|armureTouchee|armureDeLObjet|armureDeMetal|enCourse|meilleureArme|armesAPoudre|armesADistance|sortsConnus|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|mats|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|echelonDeStatut',
   'yeux|nez|oreilles|bouche',
   'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onMortDUnAffecte|onZeroWounds|onBlessuresRegagnees|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onBruit|onHorloge|onDeplacement|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onInvocation|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onSortAdverse|onDistraction|onAsperge|onRencontre|onFinDuVoyage|onProieTrouvee|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onDesarme|onDepouille|onSaisieEnLAir|onToucheMalgreLaDefense|onSauvegarde|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onCorruptionProvoquee|onAgression|onAgresse|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie|onAvantDEntrer|onDelit',
   // `onAvantDEntrer` (`natureDEntreeSchema`) : la nature du lieu où l'on entre. VDM 61 l.21 ; VDM 67 l.20
@@ -685,7 +686,7 @@ const NOMMES = [
   'portee|duree',
   'porteur|derriere',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 75 l.255 ; LDB 69 l.5-30 ; ADE II 21 l.466 ; ZI 46 l.25
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 75 l.255 ; LDB 69 l.5-30 ; ADE II 21 l.466 ; ZI 46 l.23
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.74
   'outils|atelier',

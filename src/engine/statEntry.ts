@@ -177,7 +177,7 @@ export interface TraitInstance extends SansFourchette {
   align?: ChaosAlign;
   /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 15 l.19 */
   confere?: TraitInstance[];
-  /** ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
+  /** ZI 44 l.83, l.99, l.101 ; Guide de Frenchy, chap. 26, ligne 882 */
   profilDArme?: TraitPose['profilDArme'];
   /** Les Dégâts en plus des Talents que l'Indice imprimé compte déjà, posés à la naissance (`posesAuxTalentsInclus`,
    *  `noyau/monde/variantesDuProfil.ts`). LDB 85 l.35 ; MyEdO/game#7793 */

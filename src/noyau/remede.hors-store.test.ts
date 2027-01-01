@@ -26,6 +26,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -119,7 +120,7 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
     it.each([[0, 1], [2, undefined]] as const)('un coup qui coûte %i Blessures au soigneur laisse %s Round mené (LDB 62 l.333 ; CRB 070 l.65)', (woundsLost, faits) => {
       combat(medecin(porte(TROUSSE, 'k')), empoisonne());
       ouvrir(); validerLeSoin(banc);
-      const coup: AttackResult = { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+      const coup: AttackResult = naitreLaTouche({ attackerRoll: 40, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
       applyAttackResult(g, banc.setState, de('gob'), de('doc'), unarmedWeapon(), coup, { suite: { passe: PASSE } });
       expect(de('doc').traitement?.faits).toBe(faits);
     });

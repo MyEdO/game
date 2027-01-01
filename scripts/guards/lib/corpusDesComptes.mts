@@ -23,9 +23,10 @@
 // (`CIBLES_DECLAREES` de son commit, `poserLesRenvois`) ; un module déplacé dans la plage se lit aux deux bornes (#5083).
 // DÉPLACEMENTS (#5069, #5386) : une mesure ne voit que les fichiers de son image. Le détecteur de l'AUTRE borne importe
 // les modules de `src/` aux chemins de son commit : à chaque module que la plage renomme (`ceQuiChange(…).renommages`)
-// et que l'image n'a pas, un RENVOI vers son fichier (`poserUnRenvoi`), retiré après la mesure. Un chemin que la mesure
-// ÉNUMÈRE (un chapitre de `Source/`) ne reçoit rien : la clé d'un site de la base se traduit vers la tête sur son champ
-// `fichier`, en une passe, avant la comparaison (`versLaTete`). Un fichier déplacé et réécrit au-delà de la similarité
+// et que l'image n'a pas, un RENVOI vers son fichier (`poserUnRenvoi`), retiré après la mesure ; à chaque donnée `.json`
+// de `src/`, sa copie. Un chemin que la mesure ou un générateur ÉNUMÈRE (un chapitre de `Source/`, le `format.ts` d'un
+// projet) ne reçoit rien : la clé d'un site de la base se traduit vers la tête sur son champ `fichier` et le nom de def
+// qu'il porte, en une passe, avant la comparaison (`versLaTete`). Un fichier déplacé et réécrit au-delà de la similarité
 // de `-M` n'est pas un renommage.
 // SCISSIONS (#7921) : un module `x.ts` que la plage remplace par les modules d'un dossier `x/` se lit aux deux bornes
 // (`scissionsDe`) : à son ancien chemin, un RENVOI vers tous ses modules ; au chemin de chacun, un RENVOI vers lui.
@@ -46,7 +47,7 @@
 // de classement que l’image importe et que l’autre détecteur ne porte pas empêche une mesure.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -377,20 +378,25 @@ function poserLesRenvois(dossier: string, configuration: string): void {
 /** Le texte du module RENVOI qui, posé à `chemin`, réexporte chaque module de `vises`. */
 const renvoiVers = (chemin: string, vises: readonly string[]): string => vises.map((vise) => `export * from './${posix.relative(posix.dirname(chemin), vise)}';\n`).join('');
 
-/** Sous `dossier`, à `chemin` absent, le RENVOI vers `vises` (`renvoiVers`) ; rend s'il l'a posé. */
+/** Sous `dossier`, à `chemin` absent, le RENVOI vers `vises` (`renvoiVers`), ou la copie de la donnée qu'il vise ; rend s'il
+ *  l'a posé. */
 function poserUnRenvoi(dossier: string, chemin: string, vises: readonly string[]): boolean {
   const cible = join(dossier, chemin);
   if (existsSync(cible)) return false;
   mkdirSync(dirname(cible), { recursive: true });
-  writeFileSync(cible, renvoiVers(chemin, vises));
+  if (estDonneeDeSrc(chemin)) copyFileSync(join(dossier, vises[0]), cible);
+  else writeFileSync(cible, renvoiVers(chemin, vises));
   return true;
 }
 
-/** Les DÉPLACEMENTS d'une mesure : chemin d'un module de `src/` attendu par le détecteur ↦ les chemins de l'image qui le portent. */
+/** Les DÉPLACEMENTS d'une mesure : chemin d'un module ou d'une donnée de `src/` attendu par le détecteur ↦ les chemins de l'image qui le portent. */
 type Deplacements = readonly (readonly [attendu: string, presents: readonly string[]])[];
 
 /** Un module de `src/` que le détecteur peut importer par son chemin. */
 const estModuleDeSrc = (chemin: string): boolean => chemin.startsWith('src/') && EXTENSIONS_DE_SCRIPT.some((ext) => chemin.endsWith(ext));
+
+/** Une donnée de `src/` que le détecteur peut importer par son chemin (`src/data/books.json`). */
+const estDonneeDeSrc = (chemin: string): boolean => chemin.startsWith('src/') && chemin.endsWith('.json');
 
 /** Sous `dossier`, à chaque chemin des `deplacements` que l'image n'a pas, un RENVOI vers ses modules (`poserUnRenvoi`) :
  *  les chemins posés, à retirer après la mesure. */
@@ -482,11 +488,12 @@ type MesureDUnDetecteur = { readonly detecteur: string } & (
 );
 
 /** Les comptes `comptes` de la base aux chemins de la tête : le champ `fichier` de chaque entrée que la plage renomme
- *  (`renommages`, chemin de la base ↦ chemin de la tête), en UNE passe — un échange ou une chaîne ne se recompose pas. PURE. */
+ *  (`renommages`, chemin de la base ↦ chemin de la tête) et le nom de module `def` qu'elle en porte, en UNE passe — un
+ *  échange ou une chaîne ne se recompose pas. PURE. */
 const versLaTete = (comptes: Comptes, renommages: ReadonlyMap<string, string>): Comptes =>
   new Map([...comptes].map(([nom, entrees]) => [nom, entrees.map((e) => {
     const vers = typeof e.fichier === 'string' ? renommages.get(e.fichier) : undefined;
-    return vers === undefined ? e : { ...e, fichier: vers };
+    return vers === undefined ? e : { ...e, fichier: vers, ...(e.def === undefined ? {} : { def: posix.basename(vers) }) };
   })]));
 
 /** La paire base/tête mesurée EN MÊME TEMPS par `detecteur`, chaque borne dans son image, ou sautée quand elle ne se lie pas ; `renommages` : chemin de la base ↦
@@ -494,11 +501,11 @@ const versLaTete = (comptes: Comptes, renommages: ReadonlyMap<string, string>): 
  *  module déplacé ou scindé (`poserLesDeplacements`) ; les comptes de la base se lisent aux chemins de la tête (`versLaTete`). */
 async function mesurerLaPaire(depot: Depot, shaBase: string, shaTete: string, detecteur: Detecteur, renommages: ReadonlyMap<string, string>,
   scissions: ReadonlyMap<string, readonly string[]>): Promise<MesureDUnDetecteur> {
-  const modules = [...renommages].filter(([b, t]) => estModuleDeSrc(b) && estModuleDeSrc(t));
+  const importables = [...renommages].filter(([b, t]) => [estModuleDeSrc, estDonneeDeSrc].some((nature) => nature(b) && nature(t)));
   const deplacementsDe = (sha: string): Deplacements => {
     if (detecteur.cle === sha) return [];
-    if (sha === shaBase) return [...[...scissions].flatMap(([b, nes]) => nes.map((t) => [t, [b]] as const)), ...modules.map(([b, t]) => [t, [b]] as const)];
-    return [...scissions, ...modules.map(([b, t]) => [b, [t]] as const)];
+    if (sha === shaBase) return [...[...scissions].flatMap(([b, nes]) => nes.map((t) => [t, [b]] as const)), ...importables.map(([b, t]) => [t, [b]] as const)];
+    return [...scissions, ...importables.map(([b, t]) => [b, [t]] as const)];
   };
   const [base, tete] = await Promise.allSettled([shaBase, shaTete].map((sha) => comptesDuCommit(depot, sha, detecteur, deplacementsDe(sha))));
   if (base.status === 'fulfilled' && tete.status === 'fulfilled') return { detecteur: detecteur.nom, base: versLaTete(base.value, renommages), tete: tete.value };

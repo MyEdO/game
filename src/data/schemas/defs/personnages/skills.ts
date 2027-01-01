@@ -1,8 +1,6 @@
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
- * Schéma de `skills.json` — dérivé de l'inventaire COMPLET des clés (script node, n=46/46), de
- * l'interface `SkillData` (`src/data/index.ts`) et de ses consommateurs (`ItemCapabilities`,
- * `SpecsSource`, `engine/skillCombatApps`).
+ * Schéma de `skills.json`.
  */
 import { z } from 'zod';
 import { capaciteDObjetSchema } from '../../grammaire/valeurs/armes';

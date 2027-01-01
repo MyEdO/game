@@ -2,7 +2,7 @@
  * LE TEST DE MARCHANDAGE FACULTATIF ET LA MOITIÉ DU LOT AU CHOIX (#5264) : au port comme à la halle, le marchandeur
  * marchande ou achète au prix plein, marchande, conclut au prix proposé ou refuse la vente ; après un acheteur introuvable,
  * le meneur propose la moitié du lot ou renonce. L'opposition du marchand est figée à l'ouverture, avant le choix ; la
- * cadence Rapide laisse le choix au joueur et joue le Test choisi, l'Auto tranche au défaut (MyEdO/game#7103). MSRC 40 l.124, l.142, l.154 ; MDG 81 l.29, l.55, l.78
+ * cadence Rapide laisse le choix au joueur et joue le Test choisi, l'Auto tranche au défaut (MyEdO/game#7103). MSRC 40 l.122, l.140, l.152 ; MDG 81 l.29, l.55, l.78
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -159,7 +159,7 @@ for (const lieu of LIEUX) {
       expect(auBilan()).toBe(true);
     });
 
-    it('« Refuser le marché » après le dé renonce à la vente : ni la bourse ni le lot ne bougent (MSRC 40 l.154 ; MDG 81 l.78)', () => {
+    it('« Refuser le marché » après le dé renonce à la vente : ni la bourse ni le lot ne bougent (MSRC 40 l.152 ; MDG 81 l.78)', () => {
       jusquALOffre();
       const test = marchander(get);
       const avant = bourse();

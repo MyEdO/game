@@ -8,7 +8,7 @@ import { resolveRecoverTest } from './combat/recover';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/sceneNeuve';
 
 /**
@@ -19,9 +19,9 @@ import { emptyScene } from './monde/sceneNeuve';
  */
 
 const foe = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    armour: {} as never, conditions: [], traits: [], talents: [], skills: [], weapons: [] as Weapon[], ...over })) as unknown as Combatant;
+    armour: {} as never, conditions: [], traits: [], talents: [], skills: [], weapons: [] as Weapon[], ...over });
 
 const FILET = 'filet-de-test';
 const FILET_BARBELE = 'filet-barbele-de-test';

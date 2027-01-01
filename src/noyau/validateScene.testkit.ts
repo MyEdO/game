@@ -46,9 +46,9 @@ export const CAT = catalogueDeTest({
     ] } },
   ],
   'lieux-services.json': [
-    { id: 'auberge', type: 'lieux-services', label: 'Auberge', icon: 'repos/lit', hebergement: true },
+    { id: 'auberge', type: 'lieux-services', profil: 'auberge', label: 'Auberge', icon: 'repos/lit', hebergement: true },
     { id: 'temple', type: 'lieux-services', label: 'Temple', icon: 'foi/chapelle' },
-    { id: 'port', type: 'lieux-services', label: 'Port', icon: 'voyage/ancre' },
+    { id: 'port', type: 'lieux-services', profil: 'port', label: 'Port', icon: 'voyage/ancre' },
   ],
   'vehicles.json': [{
     id: 'diligence', type: 'vehicles', label: 'Diligence de test', icon: 'voyage/diligence', source,

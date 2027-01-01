@@ -28,6 +28,7 @@ import { desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 import { etatInitialDuJeu } from './etatInitial';
 import { emptyScene } from './monde/sceneNeuve';
+import { enTexte } from '../lib/enTexte';
 
 const CAT = catalogueDuBanc();
 
@@ -211,7 +212,7 @@ describe('coutures donnée → état (#2097)', () => {
             continue;
           }
           effets++;
-          fautes.push(...partagesDeLEtat(banc.getState(), sources).map((p) => `${lot.nom} / ${chemin} (${x.type}) : ${p}`));
+          fautes.push(...partagesDeLEtat(banc.getState(), sources).map((p) => `${lot.nom} / ${chemin} (${enTexte(x.type)}) : ${p}`));
         } else if (typeof x.op === 'string') {
           const c = enJeu(structuredClone(heros));
           try {
@@ -221,7 +222,7 @@ describe('coutures donnée → état (#2097)', () => {
             continue;
           }
           ops++;
-          fautes.push(...partagesDe(c, sources).map((p) => `${lot.nom} / ${chemin} (${x.op}) : ${p}`));
+          fautes.push(...partagesDe(c, sources).map((p) => `${lot.nom} / ${chemin} (${enTexte(x.op)}) : ${p}`));
         }
       }
     }

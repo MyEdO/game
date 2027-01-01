@@ -35,7 +35,7 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { type Jeu } from '../../noyau/etat';
 import { type BattleState } from '../../noyau/etatDeBataille';
 import type { Combatant, Weapon } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
@@ -85,9 +85,9 @@ function presentation(etat: Jeu) {
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const rapiere: Weapon = { name: 'Rapière', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ra', qualities: [{ id: 'rapide' }] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
      weapons: [rapiere], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 
 /** Ce que la Défense montre de l'attaque figée : son verdict de révélation, et la ligne de l'attaquant. */
 function attaqueVue(s: Jeu): { revele: boolean; ligne: unknown } {

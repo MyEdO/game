@@ -52,6 +52,7 @@ import { entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entr
 import { activiteDeLEdition } from './verdictsDInterlude/accueil';
 import { sortesABatir } from './verdictsDInterlude/contacts';
 import { developpeLEntreprise, niveauAFinancer } from './verdictsDInterlude/entreprises';
+import { travailDeMer } from '../engine/resolutionDActivite';
 import { seJoueParUnVerbe } from './verdictsDInterlude/ouverture';
 import { joue } from '../engine/effetsDActivite';
 import { fermeALaFaction } from '../engine/flowCore';
@@ -121,6 +122,12 @@ export const choixDuHeros = (s: Jeu, pid: IdDeHeros | undefined) => (pid === und
 export const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const id = choixDuHeros(s, pid)?.activityId;
   return id === undefined ? undefined : activityById(id, cat);
+};
+
+/** Le travail de mer de l'Activité que `pid` a choisie. MDG 80 */
+export const travailChoisi = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
+  const def = activiteChoisie(s, pid, cat);
+  return def && travailDeMer(def)?.type;
 };
 
 /** L'article `id` du stock du marchand, nommé par son catalogue. */

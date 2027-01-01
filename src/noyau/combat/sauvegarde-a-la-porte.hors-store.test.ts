@@ -44,7 +44,7 @@ import { MAIN_RENDUE } from '../effets/marche';
 import { lesDesA } from '../battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
 import { cannotDefend } from '../../engine/porteeDUnTest';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../../engine/tests.testkit';
@@ -54,6 +54,7 @@ import type { DefenseDue } from '../pendings/defense';
 import { attaqueEnCours } from './attaqueEnCours';
 import { attaquePosee } from '../attaque.testkit';
 import { emptyScene } from '../monde/sceneNeuve';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -63,14 +64,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {
@@ -84,10 +85,10 @@ function setBattle(combatants: Combatant[]): void {
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as unknown as Weapon;
 /** La Parade manquée, jouée au jet, du défenseur que la machine tient. LDB 14 l.13 */
 const PARADE_MANQUEE = { defenderRoll: 35, defenderDetail: { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' } } as Partial<AttackResult>;
-const touche = (): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
+const touche = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
   critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'gardee'));
 
 /** Aura de Dôme portée par `gardien`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
@@ -289,7 +290,7 @@ describe('Atout Taille : un coup IGNORÉ n’entame pas l’armure', () => {
 describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', () => {
   /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM. */
   const missileSpell = (): never =>
-    ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+    ({ id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
   it('un Dard sur la protégée ouvre SA sauvegarde avant toute Blessure, et le dé posé décide', () => {
     const gardien = mk('groupe', 'gardien', { pos: { x: 5, y: 5 }, activeEffects: dome(6) });

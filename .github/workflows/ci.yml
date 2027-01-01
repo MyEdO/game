@@ -271,6 +271,8 @@ jobs:
         run: npm run noyau:chargement
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' lint ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run lint
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' lint:types ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run lint:types
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' server:typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm --prefix server ci
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' server:typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}

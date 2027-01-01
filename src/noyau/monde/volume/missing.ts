@@ -1,6 +1,6 @@
 /**
  * REPLI VISIBLE des catalogues de rendu (#877) — même doctrine que `MISSING_ART`
- * (#223, `viewArt.ts`) : un id absent d'un registre ne prend JAMAIS l'identité d'une AUTRE entrée.
+ * (#223) : un id absent d'un registre ne prend JAMAIS l'identité d'une AUTRE entrée.
  * Il résout une entrée d'ERREUR ASSUMÉE, peinte au ton d'alarme (criard quelle que soit la scène),
  * doublée d'un `console.warn` en DEV qui nomme l'id fautif. Le rendu ne déguise plus l'échec, et rien
  * ne lève : une donnée fautive se voit, elle n'emporte pas la scène.
@@ -12,7 +12,7 @@ export const MISSING_TONE = '#ff2fb0';
 export const MISSING_TONE_DARK = '#2a0820';
 
 /** Id porté par toute entrée de repli visible. Hors de TOUT registre : aucune donnée ne le référence,
- *  et une garde de couverture (`structureAppearance-coverage.test.ts`) le distingue d'une entrée réelle. */
+ *  et une garde de couverture le distingue d'une entrée réelle. */
 export const MISSING_ID = 'sans-entree-au-catalogue';
 
 /** Libellé porté par toute entrée de repli visible — même doctrine que `MISSING_ID` : l'échec se NOMME

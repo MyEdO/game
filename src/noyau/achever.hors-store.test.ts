@@ -1,6 +1,6 @@
 /** Tuer un Inconscient : qui, avec quelle arme, à quel prix, et ce qu'en fait l'IA. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.183-185 ; MyEdO/game#2660 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -27,12 +27,12 @@ let banc: Banc;
 const g = () => banc.getState();
 const vif = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const lame = (id: string): Weapon => ({ uid: `lame-${id}`, label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 2 }, qualities: [] }) as unknown as Weapon;
-const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number, reste: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
+const lame = (id: string): Weapon => ({ uid: `lame-${id}`, label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 2 }, qualities: [] });
+const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
   weapons: [lame(id)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0,
   pos: { x, y: 5 }, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST, important: true } : {}), ...reste,
-}) as unknown as Combatant;
+});
 const inconscient = (id: string): void => {
   const c = vif(id);
   poserLesBlessures(c, { ...c.wounds, current: 0 });

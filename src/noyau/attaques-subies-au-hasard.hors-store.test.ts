@@ -1,4 +1,6 @@
 /** Une série d'attaques subies : sur un membre tiré au hasard, au bout d'une victoire. */
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { membreDuBord } from './registresDuBord';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { horsBataille } from './coupHorsBataille.testkit';
@@ -27,7 +29,6 @@ import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { CampaignVessel } from './etat';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
@@ -42,9 +43,9 @@ afterEach(() => {
 });
 
 describe('série d’attaques subies sur un membre de l’équipage tiré au hasard (#4458)', () => {
-  const ratsGeants = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
+  const ratsGeants = jugerSousCatalogue(catalogueAvec({ 'maladies.json': MALADIES_DE_TEST }), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
     op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
-    assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
+    assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-de-test' }] } },
   }));
   /** Une coque sans voile : la Navigation d'un marin y reste au choix de son profil. */
   const SANS_VOILE = 'barque-fluviale';
@@ -228,7 +229,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('rats géants : la touche qui blesse expose le membre, l’équipage revenu ouvre sa bande de Contraction (MDG 79 l.65 ; LDB 20 l.25)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1, ratsGeants);
-    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
+    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-de-test', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
     const bande = bandeDeLEquipage(banc);
     expect(bande?.meta).toEqual(membre().diseaseExposure![0]);
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);

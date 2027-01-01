@@ -17,11 +17,15 @@
 // réfutations est une régression (aucun stock, #1225), et ce qu'elle ne résout pas non plus est listé
 // nommément (`--muets`) : aucune entrée n'échappe en silence.
 //
-// Usage : node scripts/data/audit-folios.mjs [--json] [--out <fichier>] [--muets]
-import { writeFileSync } from 'node:fs';
+// `--apply` : après une ancre de page déplacée au `Source/`, chaque page réfutée prend le folio de la ligne qu'elle cite
+// (`auditDataDir`), à défaut celui de sa prose quand il est unique ; le reste se tranche au livre.
+//
+// Usage : node scripts/data/audit-folios.mjs [--json] [--out <fichier>] [--muets] [--apply]
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFolios } from '../guards/lib/folioIntegrity.mjs';
+import { auditDataDir, recopierLesFolios } from '../guards/lib/folioLineAlign.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DATA_DIR = join(ROOT, 'src', 'data');
@@ -29,6 +33,27 @@ const DATA_DIR = join(ROOT, 'src', 'data');
 const jsonOut = process.argv.includes('--json');
 const outArgIdx = process.argv.indexOf('--out');
 const outPath = outArgIdx >= 0 ? process.argv[outArgIdx + 1] : null;
+
+/** Pose dans chaque dataset la page (`folio`) mesurée à ses entrées `refutees`, reconnues par `memeEntree` ; rend le nombre de pages posées. */
+function poserLesPages(refutees, memeEntree) {
+  let poses = 0;
+  for (const [file, v] of Map.groupBy(refutees, (r) => r.file)) {
+    const chemin = join(DATA_DIR, file), data = JSON.parse(readFileSync(chemin, 'utf8'));
+    poses += recopierLesFolios(data, file, (e) => v.find((x) => x.id === e.id && x.page === e.page && memeEntree(x, e))?.folio);
+    writeFileSync(chemin, JSON.stringify(data, null, 2));
+  }
+  return poses;
+}
+
+if (process.argv.includes('--apply')) {
+  const parLigne = poserLesPages(auditDataDir(DATA_DIR).violations.filter((v) => typeof v.folio === 'number'), (v, e) => v.cite === e.cite);
+  const uniques = auditFolios(DATA_DIR).violations.filter((v) => v.voie !== 'hors-livre' && v.ranges.length === 1 && v.ranges[0].lo === v.ranges[0].hi);
+  const parProse = poserLesPages(uniques.map((v) => {
+    const [file, id] = v.key.split(/:(.*)/s);
+    return { file, id, page: v.page, folio: v.ranges[0].lo };
+  }), () => true);
+  console.log(`Pages posées : ${parLigne} par la ligne citée, ${parProse} par la prose.\n`);
+}
 
 const { violations, titleViolations, unresolved, stats, total, multi } = auditFolios(DATA_DIR);
 

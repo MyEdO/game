@@ -2,8 +2,7 @@ import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `props.json` — accessoires de scène : couche sémantique (solidité/opacité/couvert/lumière),
  * recette VOLUMIQUE locale, REQUISE (#3198, d'où les cases du décor se dérivent) et places assises. Les sous-schémas sont des exports
- * NOMMÉS de ce module (arbitrage vague mobilier), miroir de l'interface `PropData`
- * (`src/data/schemas/props.types.ts`) ; l'ENTRÉE elle-même est rendue par `document()`.
+ * NOMMÉS de ce module (arbitrage vague mobilier) ; l'ENTRÉE elle-même est rendue par `document()`.
  */
 import { z } from 'zod';
 import { cell2Schema } from '../../grammaire/valeurs/plan';

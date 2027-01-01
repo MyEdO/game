@@ -2,7 +2,7 @@
  * Migration #1897 — `gods.json › [].blessings`, `› miracles` et `› chaosSpells` passent de `{ id }` à
  * l'id NU.
  *
- * POURQUOI : les trois champs adoptent `refs('spell')` (`src/data/schemas/defs/gods.ts`), la graphie de
+ * POURQUOI : les trois champs adoptent `refs('spell')` (`src/data/schemas/defs/magie/gods.ts`), la graphie de
  * « liste de références » de la grammaire (`src/data/schemas/grammaire/ref.ts › refs`), comme
  * `creatures.json › spells` (`2026-09-23-1897-sorts-de-creature-ids-nus.mjs`). L'id y est refiné AU
  * PARSE contre `spells.json`. Les ids eux-mêmes ne bougent pas : seule l'ENVELOPPE `{ id }` tombe.

@@ -9,7 +9,7 @@
  *
  * La marque `ND` du livre (LDB 62 l.31) n'est pas un palier : jamais touchée.
  * Lecteurs : `availabilitySchema`, `dispoPctAvailabilitySchema`, `harvestRaritySchema`, `harvestDangerSchema`
- * (`src/data/schemas/grammaire/valeurs.ts`), dont les libellés d'affichage sont les anciennes valeurs.
+ * (`src/data/schemas/grammaire/`), dont les libellés d'affichage sont les anciennes valeurs.
  *
  * PORTE SUR LE RÉSULTAT, par document : aucune valeur de ces champs hors des ids. Au rejeu, no-op
  * byte-identique. Une valeur hors des tables ci-dessous ou un document non canonique est un ARRÊT

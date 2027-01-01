@@ -43,7 +43,7 @@ function foeAt(id: string, x: number, y: number): Combatant {
 
 /** `SpellData` réduit aux champs lus par l'évaluateur (effects/missile/damage/opposed). */
 function spellData(over: Partial<SpellData> = {}): SpellData {
-  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
+  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
 }
 type OpsDeSort = Extract<NonNullable<SpellData['effects']>, { kind: 'effet' }>['effet']['ops'];
 const doOps = (ops: OpsDeSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
@@ -146,7 +146,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
   });
 
-  // LRCC 23 l.191, l.381 : la ligne part du lanceur, la visée en donne la direction.
+  // LRCC 23 l.191, l.379 : la ligne part du lanceur, la visée en donne la direction.
   describe('ZdE en ligne : la visée garde la direction qui couvre le plus', () => {
     const ligne = castable({ id: 'ligne', shape: { area: { kind: 'ligne', largeur: 1, longueur: 4 } }, range: 4, data: spellData({ id: idDeFixture('spell', 'ligne'), effects: doOps([{ op: 'wounds', amount: 8 }]) }) });
 

@@ -66,7 +66,7 @@ const mkEnemy = (id: string, x: number, y: number, E = 30, wounds = 40): Combata
  *  porteur (≠ coque) pour que `shipOfCrew(chef)` rate et que l'arc retombe sur l'orientation du chef. */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 7 }): Combatant =>
   combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', camp: 'ennemis', pos, conditions: [], weapons: [],
-    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 78 l.41-59) : 0 Blessure, immune
+    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 78 l.39-57) : 0 Blessure, immune
 
 const mkPoste = (engineId: string, crewIds: string[], side?: FireArc): ShipPoste =>
   ({ ...hydratePoste({ engin: { id: engineId }, side }, idsDeTest('it')), crewIds });
@@ -111,7 +111,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
   it.each([
     { id: 'baliste', spec: 'arbalete', equipe: 'arme-d-equipe', effectif: 2, degats: 12, recharge: 3 },
     { id: 'baliste-ade2', spec: 'machine-de-guerre', equipe: 'equipe', effectif: 4, degats: 14, recharge: 2 },
-  ])('$id : le chef tire avec le profil et les munitions de son poste (AA 78 l.45 ; ADE II 29 l.129)', ({ id, spec, equipe, effectif, degats, recharge }) => {
+  ])('$id : le chef tire avec le profil et les munitions de son poste (AA 78 l.43 ; ADE II 29 l.129)', ({ id, spec, equipe, effectif, degats, recharge }) => {
     seedBattleRng(1);
     const artilleurs = Array.from({ length: effectif }, (_, i) => {
       const c = mkGunner(`servant-${i}`, i === 0 ? 'groupe' : 'neutre', { x: 5 + i, y: 5 }, 80);

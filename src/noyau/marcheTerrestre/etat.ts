@@ -20,8 +20,8 @@ import type { Get, Set } from '../flowTypes';
 import { type EntreeDuJournal } from '../../engine/journal';
 import { LAND_BUY_BARGAIN_KIND, LAND_SELL_BARGAIN_KIND } from './genres';
 
-/** Une offre d'achat générée à l'étape (MSRC 40 l.35-41) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
- *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, MSRC 40 l.91-102). `wine` : cargaison à
+/** Une offre d'achat générée à l'étape (MSRC 40 l.33-39) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
+ *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, MSRC 40 l.89-100). `wine` : cargaison à
  *  qualité incertaine. `id` désigne l'offre dans toute la halle : sa cargaison, précédée de son statut sous le manteau ;
  *  `statut` et `nature` : ceux d'une offre de contrebande. Salzenmund 71 l.71-81 */
 export interface LandOffer {
@@ -44,7 +44,7 @@ export interface LandOffer {
 
 /** État MARCHÉ TERRESTRE ouvert (généré une fois à l'arrivée — les d100 de disponibilité ne se re-tirent pas
  *  par rendu, comme l'écran Port). La rumeur commerciale n'est PAS ici : elle vit sur le board persistant
- *  `store.rumeurs` (MSRC 40 l.176 : elle vise un AUTRE Lieu), relue au carnet (`carnetEnVue`). */
+ *  `store.rumeurs` (MSRC 40 l.174 : elle vise un AUTRE Lieu), relue au carnet (`carnetEnVue`). */
 export interface LandMarketState {
   /** La compagnie qui s'y tient ; absente : celle du groupe. MyEdO/game#7625 */
   compagnie?: IdDeCompagnie;
@@ -75,13 +75,13 @@ export const statutDeContrebande = (id: string, cat: Catalogue) =>
   garanti(cat['contrebande.json'].generateur.entries.find((e) => e.id === id), id, 'statut de contrebande');
 
 /** Prix d'un lot en CO, arrondi au sou : `basePrice` en CO par point d'Enc, majoré pour un lot `partiel`
- *  (MSRC 40 l.128), puis `pct`, l'effet du Marchandage (MSRC 40 l.124). */
+ *  (MSRC 40 l.126), puis `pct`, l'effet du Marchandage (MSRC 40 l.122). */
 export function prixDuLotDeCargaison(enc: number, basePrice: number, partiel: boolean, pct: number, cat: Catalogue = catalogueDuProcessus()): number {
   return Math.max(0, Math.round(enc * basePrice * (1 + (partiel ? partialSurchargePct(cat) : 0) / 100) * (1 + pct / 100) * PA_PER_CO)) / PA_PER_CO;
 }
 
 /** L'enjeu du Marchandage à la halle, au genre `kind` : celui du commerce, ou celui de la contrebande, `illicite`, à ses
- *  `termes`. MSRC 40 l.124, l.154 ; Salzenmund 71 l.59, l.81 */
+ *  `termes`. MSRC 40 l.122, l.152 ; Salzenmund 71 l.59, l.81 */
 export function enjeuDuMarchandage(kind: typeof LAND_BUY_BARGAIN_KIND | typeof LAND_SELL_BARGAIN_KIND, illicite: 'contrebande-achat-marchandage' | 'contrebande-vente-marchandage', termes: TermesDuNegoce | undefined, cat: Catalogue) {
   if (!termes) return combatStakeRef(kind, undefined, cat);
   const { gagne, perdu } = termes;
@@ -91,7 +91,7 @@ export function enjeuDuMarchandage(kind: typeof LAND_BUY_BARGAIN_KIND | typeof L
   } }, cat);
 }
 
-/** Le marchand de rencontre, nommé `label`, sa valeur de Marchandage au lot, et son jet. MSRC 40 l.126 */
+/** Le marchand de rencontre, nommé `label`, sa valeur de Marchandage au lot, et son jet. MSRC 40 l.124 */
 export function opposantDeRencontre(label: PlayerText, tirer: TirerAuLot, cat: Catalogue): { label: PlayerText; jet: TestResult } {
   const valeur = rollMerchantSkill((spec) => tirer({ id: 'competence', label: t('cargo.de.competence'), spec, auMJ: true }), cat);
   return { label, jet: jetDeLOpposant({ label, valeur }, tirer, cat) };

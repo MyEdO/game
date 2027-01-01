@@ -18,7 +18,7 @@ import { baseTestModLines } from './modificateursDAttaque';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from './types';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 const source = { book: 'livre-meteo-de-test', page: 1 };
 type EffetsDuVent = NonNullable<LivreDeTest['weather.json']>['vents'][number]['effet'];
@@ -231,11 +231,11 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
 });
 
 describe('`baseTestModLines` — les Précipitations lisent la Compétence que l’appelant déclare (MDG 63 l.26, #1936)', () => {
-  const surLePont = (): Combatant => (blessuresSurLeProfil({
+  const surLePont = (): Combatant => combattantDeTest({
     id: 'x', label: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
-    conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
+    conditions: [], activeEffects: [], liveTraits: [], weapons: [], 
     wounds: blessuresDeBase(10), advantage: elanFixe(0), ciel: { precipitations: 'tres-abondantes' },
-  })) as unknown as Combatant;
+  });
   const meteo = (lines: ReturnType<typeof baseTestModLines>) => lignesDe(lines, refDuDegre('precipitations', 'tres-abondantes')).map((l) => l.value);
 
   it('un Test d’Athlétisme porte le −30 de sa Compétence, pas le −10 du Test de Caractéristique', () => {

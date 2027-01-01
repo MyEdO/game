@@ -4,8 +4,8 @@
 // `scripts/migrations/`, et le rejeu joué sur l'EXPORT de sa tête. Le dépôt jetable est le seul git
 // que ces tests écrivent.
 //
-// Ce que ces tests verrouillent, et que `git diff` ne peut PAS rendre hors dépôt (mesuré, sonde
-// `scratchpad/t1b-sonde-6.mjs`) : `git diff --exit-code -- <a> <b> …` hors dépôt bascule en
+// Ce que ces tests verrouillent, et que `git diff` ne peut PAS rendre hors dépôt (mesuré par
+// sonde) : `git diff --exit-code -- <a> <b> …` hors dépôt bascule en
 // `--no-index`, compare les DEUX PREMIERS chemins et prend le reste en pathspec — aucun de ceux-là
 // n'existant, il rend **exit 0**, soit le vert le plus fort qui soit sur un arbre pourtant réécrit.
 import { test } from 'node:test'

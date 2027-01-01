@@ -30,6 +30,7 @@ import { MAIN_RENDUE } from './effets/marche';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,10 +52,10 @@ const mutationDePA = (pa: ArmourPoints): Mutation => ({
 const paTotalDe = (c: Combatant): number => Object.values(c.armour).reduce((s, v) => s + v, 0);
 const relire = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
-const critHit = (woundsLost = 2): AttackResult => ({
-  hit: true, attackerRoll: 44, netSL: 4, location: 'corps', critLocation: 'corps', damage: 6, woundsLost,
+const critHit = (woundsLost = 2): AttackResult => (naitreLaTouche({
+  attackerRoll: 44, netSL: 4, location: 'corps', damage: 6, woundsLost,
   critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'corps'));
 
 function startFight(seed: number, opts: { pa?: ArmourPoints; gmSeat?: number } = {}) {
   banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [] });

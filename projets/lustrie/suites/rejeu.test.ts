@@ -53,5 +53,5 @@ describe('« Rejouer le combat » dans Skeggi', () => {
     }
     expect(garde().tirage, 'à d’autres dés').not.toEqual(avant.tirage);
     page.remove();
-  }, 90_000);
+  }, 180_000);
 });

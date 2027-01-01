@@ -122,7 +122,7 @@ export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/saisons';
-export { dailyWaterLitres, type WindDirection } from '../engine/navigationAuVent';
+export { type WindDirection } from '../engine/navigationAuVent';
 export { AXES_DU_CIEL, degresDeLAxe, libelleDuCiel, type CielDeMer } from '../engine/ciel';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
@@ -331,7 +331,7 @@ export { activitesDeLaBete } from '../engine/traits/dispatch';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-export { formatDice, formatEffetSigne } from '../engine/dice';
+export { formatDice, formatEffetSigne, type DiceSpec } from '../engine/dice';
 export {
   facesDuDe,
   findTierEntry,
@@ -343,6 +343,7 @@ export {
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr,
   displayLabelForSex,
+  natureDuSort,
   refLabel as refLabelSousCatalogue,
   sexeDuPorteur,
 } from '../data/schemas/catalogue/libelles';

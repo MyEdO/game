@@ -26,6 +26,7 @@ import {
   direLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/poseDesEtats';
 import { estDistrait } from '../../engine/effetsActifs';
@@ -35,6 +36,8 @@ import {
 } from '../../engine/advantagePool';
 import { advantageTransferWeight, shieldAdvantageLevel, sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
 import type { EncounterDef } from '../monde/scene';
+import { STEP_MAX_M } from '../monde/relief';
+import { surnombreSubi } from './surnombre';
 import { nomDe } from '../../engine/nom';
 import { entreeDeCompte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
 import { tableTotale } from '../../lib/tableTotale';
@@ -416,11 +419,21 @@ function campRestitue(get: Get, c: Combatant, n: number): void {
   mirrorPools(pools, battle.combatants);
 }
 
+/** L'avantage tactique du camp `bloc` : ses combattants en surplomb d'un adversaire, plus les adversaires en Surnombre contre
+ *  lui. Nul sous la règle maison éteinte. AA 84 l.43 ; LDB 14 l.67, l.108 ; MyEdO/game#2871 */
+function avantageTactique(pools: AdvantagePools, enJeu: readonly Combatant[], bloc: CampDeLaRencontre, cat: Catalogue): number {
+  if (!regleActive('avantage-tactique-a-egalite', cat)) return 0;
+  const adverses = enJeu.filter((c) => reserveOuVerse(pools, c) !== bloc);
+  const surplombe = (c: Combatant): boolean => adverses.some((a) => (c.pos?.h ?? 0) - (a.pos?.h ?? 0) > STEP_MAX_M);
+  return enJeu.filter((c) => !adverses.includes(c) && surplombe(c)).length + adverses.filter((a) => surnombreSubi(enJeu, a, cat)).length;
+}
+
 /** Le transfert de domination de fin de Round, en mode groupe (`dominationTransfer`), pondéré par
  *  `advantageTransferWeight` ; mute les réserves, re-projette et rend son entrée de journal. AA 84 l.43 ; AA 86 l.43 */
-export function roundEndAdvantageTransfer(battle: Pick<BattleState, 'advantagePools' | 'camps' | 'combatants'>): EntreeDuJournal[] {
+export function roundEndAdvantageTransfer(battle: Pick<BattleState, 'advantagePools' | 'camps' | 'combatants'>, cat: Catalogue): EntreeDuJournal[] {
   const pools = poolsOf(battle);
-  const issue = dominationTransfer(pools, battle.combatants, (c) => !isOutOfAction(c), (c) => advantageTransferWeight(c));
+  const enJeu = battle.combatants.filter((c) => !isOutOfAction(c, cat));
+  const issue = dominationTransfer(pools, battle.combatants, (c) => enJeu.includes(c), (c) => advantageTransferWeight(c), (bloc) => avantageTactique(pools, enJeu, bloc, cat));
   mirrorPools(pools, battle.combatants);
   return issue ? [entreeDeCompte({
     flux: 'combat', quoi: 'domination', camp: campDesigne(battle, issue.dominant), faible: campDesigne(battle, issue.faible), pris: issue.pris,

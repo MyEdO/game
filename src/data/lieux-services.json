@@ -105,7 +105,8 @@
         "note": "ADE3 15 l.9 ; ADE3 15 l.21"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au troisième niveau d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
-    }
+    },
+    "profil": "auberge"
   },
   {
     "id": "port",
@@ -147,7 +148,8 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "profil": "port"
   },
   {
     "id": "marche",
@@ -174,7 +176,8 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "profil": "marche"
   },
   {
     "id": "temple",
@@ -684,7 +687,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 125,
-        "note": "EDO 75 l.159"
+        "note": "EDO 75 l.157"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au quatrième niveau d’un atelier) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
@@ -1106,7 +1109,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 289,
-      "note": "LDB 57 l.36"
+      "note": "LDB 58 l.36"
     },
     "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer.",
     "construction": {
@@ -1127,7 +1130,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 132,
-        "note": "EDO 75 l.355"
+        "note": "EDO 75 l.351"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -1156,7 +1159,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 134,
-        "note": "EDO 75 l.405"
+        "note": "EDO 75 l.399"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -1204,7 +1207,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 133,
-        "note": "EDO 75 l.366 ; MCLB 24 l.97"
+        "note": "EDO 75 l.360 ; MCLB 24 l.97"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -1605,7 +1608,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 289,
-      "note": "LDB 57 l.36"
+      "note": "LDB 58 l.36"
     },
     "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
@@ -1618,7 +1621,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 289,
-      "note": "LDB 57 l.36"
+      "note": "LDB 58 l.36"
     },
     "maison": "MyEdO/game#7616 : le gîte d’une tribu, d’une harde ou d’une bande hors des lieux habités, qui loge et nourrit les siens de ce qu’elle chasse et pille alentour."
   },
@@ -11406,7 +11409,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 75,
-      "note": "MSRC 40 l.211"
+      "note": "MSRC 40 l.209"
     },
     "construction": {
       "price": {
@@ -11426,7 +11429,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 40 l.211"
+        "note": "MSRC 40 l.209"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11772,7 +11775,7 @@
     "source": {
       "book": "mort-sur-le-reik",
       "page": 33,
-      "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.198"
+      "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.194"
     },
     "construction": {
       "price": {
@@ -11789,7 +11792,7 @@
       "source": {
         "book": "mort-sur-le-reik",
         "page": 33,
-        "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.198"
+        "note": "MSR 22 l.11 ; MSR 22 l.55 ; EDO 75 l.194"
       },
       "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
     }
@@ -11865,7 +11868,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 137,
-      "note": "EDO 75 l.466 ; ACE 24 l.3"
+      "note": "EDO 75 l.458 ; ACE 24 l.3"
     },
     "construction": {
       "price": {
@@ -11882,7 +11885,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre",
         "page": 137,
-        "note": "EDO 75 l.466 ; ACE 24 l.3"
+        "note": "EDO 75 l.458 ; ACE 24 l.3"
       },
       "maison": "Le livre n’en donne ni le prix ni l’effet à un siège : valeurs d’adaptation."
     }

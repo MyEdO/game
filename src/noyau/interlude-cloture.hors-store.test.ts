@@ -4,7 +4,7 @@
  * invité ne clôt pas, et les pertes d'argent des Événements frappent la bourse que l'Événement désigne. Sous la règle
  * `argent-a-gaspiller`, les bourses sont dépensées et le repos de clôture est nourri ; sans elle, la clôture ne dépense rien
  * d'autre que les intérêts d'Entreprise et chaque jour de son repos se paie au coût d'un jour du Statut tenu.
- * LDB 23 l.15-17, l.33, l.189 ; LDB 22 l.5, l.36, l.115 ; LDB 57 l.36 ; MyEdO/game#7129
+ * LDB 23 l.15-17, l.33, l.189 ; LDB 22 l.5, l.36, l.115 ; LDB 58 l.36 ; MyEdO/game#7129
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -122,7 +122,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     expect([banc.getState().interlude, bourses(banc)]).toEqual([null, [avant[0] + 120, avant[1], avant[2]]]);
   });
 
-  it('LDB 23 l.17 ; LDB 57 l.36 : sous la règle `argent-a-gaspiller`, le repos de clôture est nourri ; sans elle, chaque jour se paie de la bourse au coût d’un jour du Statut, sans toucher au sac', () => {
+  it('LDB 23 l.17 ; LDB 58 l.36 : sous la règle `argent-a-gaspiller`, le repos de clôture est nourri ; sans elle, chaque jour se paie de la bourse au coût d’un jour du Statut, sans toucher au sac', () => {
     const VIVRES = 'vivres-du-banc';
     const vivres = { id: VIVRES, type: 'trappings' as const, label: 'Vivres du banc', accord: 'masculinPluriel' as const, categorie: 'trapping' as const, subType: null,
       availability: 'commune' as const, qualities: [], price: null, capabilities: { isRations: true }, source: { book: 'livre-de-base', page: 1 } };

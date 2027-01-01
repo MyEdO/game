@@ -489,6 +489,7 @@ export function texteDuCompte(c: CompteDeFlux): string {
         case 'lancer': return 'depasse' in c
           ? t('journal.compte.jeuDeTaverne.lancer.depasse', { who: c.lanceur.nom, depasse: c.depasse })
           : t('journal.compte.jeuDeTaverne.lancer', { who: c.lanceur.nom, gain: c.gain });
+        case 'ecartage': return t('journal.compte.jeuDeTaverne.ecartage', { who: c.lanceur.nom, depense: c.depense, lancer: c.lancer, reste: c.lancer - c.depense });
         case 'prises': {
           const { joueur, adversaire } = c.prises;
           const critiques = [joueur, adversaire].filter((c2) => c2.critique).map((c2) => c2.cote.nom);

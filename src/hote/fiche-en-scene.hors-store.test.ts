@@ -21,6 +21,10 @@ import { bandeEnScene, groupeEnScene } from './enScene';
 import { zonesDeLaFiche } from './fiche';
 import { termeDuCodex } from './ficheDePnj';
 import { enCommun, ficheEnScene, ficheSansPartie } from './ficheEnScene';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 import { COND } from '../engine/etatsNommes';
 
 const RANGS = { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'];
@@ -51,9 +55,9 @@ describe('la bande autour de celui qu’on lit', () => {
 it('la fiche d’un héros dit ses séquelles, hors des seules marques, et ses maladies (MyEdO/game#7967)', () => {
   const banc = groupe(REGLAGE);
   const perte = { uid: 's1', label: 'Œil perdu', location: 'tete' }, marque = { uid: 's2', label: 'Cicatrice', location: 'tete', cosmetic: true };
-  banc.setState((s) => ecrireActeur(s, ['a'], (h) => ({ ...h, traumas: [perte, marque], diseases: [{ id: 'blessure-purulente', phase: 'active', symptoms: [] }, { id: 'galopante', phase: 'incubation', symptoms: [] }] }) as never));
+  banc.setState((s) => ecrireActeur(s, ['a'], (h) => ({ ...h, traumas: [perte, marque], diseases: [{ id: 'purulence-de-test', phase: 'active', symptoms: [] }, { id: 'galopante', phase: 'incubation', symptoms: [] }] }) as never));
   const [porteur] = zonesDeLaFiche(banc.getState(), { porteur: 'a' })['fiche.porteur'];
-  expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/blessure-purulente']);
+  expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/purulence-de-test']);
 });
 
 it('la fiche nomme une Marque arcanique et rend son texte ; celle qui offre un geste ne s’y dit qu’une fois (VDM 10 l.239)', () => {

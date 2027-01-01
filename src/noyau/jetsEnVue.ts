@@ -57,7 +57,7 @@ import { seuilDeReussite, seuilModule } from '../engine/probabilitesDeTest';
 import type { TestJete } from './bus';
 import { castInfo, type SpellLike } from '../engine/canauxDeMagie';
 import { castTestOf, incantationCritique } from '../engine/testDeMagie';
-import { formatDice, totalDuDe } from '../engine/dice';
+import { totalDuDe } from '../engine/dice';
 import {
   formatWardSave,
   signeDuSeuil,
@@ -114,6 +114,7 @@ import type {
   CumulEnVue,
 } from './detailsDeJet';
 import type { CascadeRollStep } from './pendings/etape';
+import { type MesureDUnDe } from './detailsDeJet';
 
 type JetLuEnVue = Omit<JetEnVue, 'lignes'> & { lignes: LigneLue[] };
 
@@ -135,22 +136,10 @@ export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode)
 const referencesDIncantation = (sort: SpellLike | undefined, spellId: string): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } =>
   ({ reference: sort ? referenceDeCompetence(castInfo(sort).skill) : null, sort: { genre: 'sort', id: spellId } });
 
-/** Le libellé de ligne d'une rangée de Test d'équipage : le rôle tenu, étoilé s'il est essentiel. */
-export function libelleDeRole(part: { roleId: string; essential?: boolean }, cat: Catalogue = catalogueDuProcessus()): string {
-  const role = entreeDe('crewRoles', part.roleId, cat);
-  return role ? `${role.label}${part.essential ? ' ★' : ''}` : '';
-}
-
 /** Le libellé de ligne d'une rangée-participant : la Compétence qu'elle déclare (aucune : `undefined`, la
  *  rangée garde le sien). */
 export const libelleDeRangee = (part: { skill?: RefDesignee }, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
   part.skill ? refLabel('skills', part.skill, undefined, cat) : undefined;
-
-/** Le libellé de ligne du jet FIGÉ d'un Test opposé d'étape : l'adversaire, et ce qu'il teste. */
-export function libelleDuJetFige(opp: NonNullable<Parameters<typeof opposedAttackerLabel>[0]> & { attackerName: string }, cat: Catalogue = catalogueDuProcessus()): string {
-  const teste = opposedAttackerLabel(opp, cat);
-  return teste ? `${opp.attackerName} — ${teste}` : opp.attackerName;
-}
 
 /** Le libellé de ligne de l'attaque FIGÉE d'une Défense : l'arme d'une attaque gratuite de créature (#1858), sinon
  *  l'Attaque. */
@@ -167,11 +156,8 @@ export function lectureDeLAttaqueFigee(pd: Pick<DefenseDue, 'atk' | 'atkCompo'>,
 export const libelleDuSeuil = (seuil: SeuilDeSauvegarde, cat: Catalogue = catalogueDuProcessus()): string =>
   `${formatWardSave(seuil, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
 
-/** Ce qui se tire d'un dé nu, et ses dés (« Hauteur de chute (2d10) »). */
-export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de ? formatDice(s.de.spec) : ''})`.trim();
-
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
-export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }, total: number, cat: Catalogue = catalogueDuProcessus()): string {
+export function lectureDuTotal(de: MesureDUnDe, total: number, cat: Catalogue = catalogueDuProcessus()): string {
   if (de.seuil) return `${total} ${signeDuSeuil(de.seuil, total)} ${libelleDuSeuil(de.seuil, cat)}`;
   return de.unite ? accorder(`${total} ${de.unite}`) : String(total);
 }
@@ -332,7 +318,7 @@ function rangees<P extends { id: string; result?: unknown; refus?: unknown }>(pa
 /** Les dés d'un lot, ceux du MJ tus à qui ne tient pas son siège. */
 const vueDuLot = (s: Jeu, lot: LotDeDes): JetLuEnVue => vue('lotDeDes', lot.participants.map((r) => {
   const total = totalDuDe(r.spec, r.value);
-  return { genre: 'de', id: r.id, qui: null, de: r.label, jet: r.auMJ && s.net.gmSeat != null && !estLeMJ(s) ? null : { naturel: r.value, total, lecture: String(total) } };
+  return { genre: 'de', id: r.id, qui: null, de: r.label, jet: r.auMJ && s.net.gmSeat != null && !estLeMJ(s) ? null : { naturel: r.value, total } };
 }));
 
 /** Les faits d'une étape : ceux qu'elle a appliqués (`step.faits`), sinon, tant qu'elle attend sa validation, ceux que
@@ -389,9 +375,9 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant, cat: Ca
   const faits = part.faits ?? (step.committed ? undefined : faitsPrevusDeLaRangee(s, step, part));
   // L'activité qui motive le test est celle de cette rangée, y compris en activité supplémentaire.
   const visible = porteurEnVue(s, part.id);
-  const activite = visible && typeof part.meta?.activityId === 'string' ? posteDeLActivite(part.meta.activityId, cat, typeof part.meta.gibier === 'string' ? part.meta.gibier : undefined) : undefined;
-  const role = visible && part.roleId ? libelleDeRole({ roleId: part.roleId, essential: part.essential }, cat) : '';
-  const poste = activite ?? (role ? { nom: role } : undefined);
+  const activite = visible && part.meta?.activityId !== undefined ? posteDeLActivite(part.meta.activityId, cat, part.meta.gibier) : undefined;
+  const role = visible && part.roleId ? entreeDe('crewRoles', part.roleId, cat) : undefined;
+  const poste = activite ?? (role ? { nom: role.label, ...(part.essential ? { essentiel: true as const } : {}) } : undefined);
   return [{ ...(poste ? { poste } : {}), ...(part.porteurDuMonde ? { porteur: part.porteurDuMonde } : {}),
     ...ligne(part.id, libelle ?? '', r, part, { reference: referenceDuSujet(part.teste), mods: part.mods, modsDR: surLeDR(s, part.id, part, r, cat), sources: cibleMesuree(part).sources, support: part.support, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
     ...(part.second ? [ligne(part.id, part.second.label, secondReadOf(part.second, r) ?? null, part.second, { reference: referenceDuSujet(part.second.teste), forcee: part.forcee }, cat)] : [])];
@@ -405,10 +391,8 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const fige = stepOpposedFreeze(step);
   if (!opp || !fige) return vue(flux, [reponse, ...seconde], null, undefined, estEtendue(step) ? 'etendu' : undefined);
   const revele = jetFigeRevele(s, JET_FIGE.cascade(step));
-  const auteur = opp.attackerId && !porteurEnVue(s, opp.attackerId)
-    ? { ...opp, attackerName: nomEnVue(s, opp.attackerId) ?? '' }
-    : opp;
-  const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? opp.masque : 'roll', reference: referenceDuSujet(opp.test), modsDR: opp.modsDR }, cat);
+  const adversaire: LigneLue = { ...(opp.attackerId ? {} : { porteur: opp.attackerName }),
+    ...ligne(opp.attackerId, opposedAttackerLabel(opp, cat) ?? '', opp.aT, undefined, { id: 'adversaire', masque: revele ? opp.masque : 'roll', reference: referenceDuSujet(opp.test), modsDR: opp.modsDR }, cat) };
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });
@@ -430,7 +414,7 @@ function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee: boolean | und
 function etapeAnnoncee(s: Jeu, step: CascadeStep, cat: Catalogue): CascadeStep {
   const vents = step.mods?.find((m) => m.ref?.category === 'ventsTourbillonnants');
   const lanceur = porteurParId(s, step.actorId ?? '');
-  const sort = entreeDe('spells', String(step.meta?.sort), cat);
+  const sort = entreeDe('spells', step.meta?.sort, cat);
   if (!vents || step.result || step.target == null || (lanceur && sort && ventsAnnonces(s.battle?.windsOfMagic, lanceur, sort, false))) return step;
   const cible = avecModificateur(cibleDe({ ...step, target: step.target }), -vents.value);
   return { ...step, mods: step.mods!.filter((m) => m !== vents), ...cibleMesuree(clampTarget(cible, getTestPolicy(cat), cat)) };
@@ -558,7 +542,8 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.lot) return [vueDuLot(s, step.lot)];
   if (step.de) {
     const r = step.de.auMJ && !estLeMJ(s) ? null : step.de.result;
-    return [vue('cascadeTirage', [{ genre: 'de', qui: step.actorId ?? null, de: libelleDuDe(step), jet: r ? { naturel: r.roll, total: r.total, lecture: lectureDuTotal(step.de, r.total, cat) } : null,
+    return [vue('cascadeTirage', [{ genre: 'de', qui: step.actorId ?? null, de: step.label ?? '', des: step.de.spec, ...(step.de.unite ? { unite: step.de.unite } : {}), ...(step.de.seuil ? { seuil: step.de.seuil } : {}),
+      jet: r ? { naturel: r.roll, total: r.total } : null,
       ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
   return [];

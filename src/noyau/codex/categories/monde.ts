@@ -125,8 +125,18 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
     ...(n.apporte?.entretien ? [tr('codex.fiche.entretienDuNiveau')] : []),
   ].join(' · ');
 }
-/** Des hommes d'armes et leur qualité. MSRC 40 l.269-274 */
+/** Des hommes d'armes et leur qualité. MSRC 40 l.267-272 */
 const troupeEnClair = (t: z.output<typeof troupeSchema>): string => `${t.effectif} (${libelleDeValeur(troupeSchema.shape.qualite, t.qualite)})`;
+
+/** Ce que le Spécial `sp` d'un jeu de taverne change pour qui possède son Talent. NADJ 55 l.9 ; NADJ 60 l.19 ; NADJ 62 l.9 */
+function effetDuSpecial(sp: NonNullable<EntreeDuDataset<'tavernGames'>['specials']>[number], cat: Catalogue): string {
+  switch (sp.effet) {
+    case 'cran': return tr('codex.fiche.cranPlusFacile', { steps: sp.steps, v: sp.steps > 1 ? 's' : '' });
+    case 'difficulte': return libelleDeDifficulte(sp.difficulty, coeurDeLaPartie(cat));
+    case 'des': return tr('codex.fiche.desDePlusParNiveau', { n: sp.parNiveau, s: sp.parNiveau > 1 ? 's' : '' });
+    case 'unites': return tr('codex.fiche.ecartDesUnites', { n: sp.ecart });
+  }
+}
 
 const propLabel = (id: string, cat: Catalogue): string => libelleDe('props', id, cat);
 /** Rangées d'une `TraitList` par id, libellé joueur (`traitLisible`, l'individu nommé par `nomDIndividu`). */
@@ -662,8 +672,7 @@ export const CATEGORIES_MONDE = {
         fact(tr('codex.fiche.competence'), g.skill ? refLabelAuCatalogue('skills', g.skill, undefined, cat) : tr('codex.fiche.pariAucuneCompetence')),
         fact(tr('codex.fiche.caracteristique'), g.characteristic ? CHAR_LABELS[g.characteristic] : null),
         fact(tr('codex.fiche.difficulte'), g.difficulty ? libelleDeDifficulte(g.difficulty, coeurDeLaPartie(cat)) : null),
-        fact(tr('codex.fiche.speciaux'), g.specials?.length ? g.specials.map((sp) => `${refLabelAuCatalogue('talents', { id: sp.hasTalent }, undefined, cat)} : ${
-          sp.effet === 'cran' ? tr('codex.fiche.cranPlusFacile', { steps: sp.steps, v: sp.steps > 1 ? 's' : '' }) : libelleDeDifficulte(sp.difficulty, coeurDeLaPartie(cat))}`).join(' ; ') : null),
+        fact(tr('codex.fiche.speciaux'), g.specials?.length ? g.specials.map((sp) => `${refLabelAuCatalogue('talents', { id: sp.hasTalent }, undefined, cat)} : ${effetDuSpecial(sp, cat)}`).join(' ; ') : null),
         fact(tr('codex.fiche.mode'), g.pot ? tr('codex.fiche.miseEtPotD', { die: formatDice(deDeLaTableTiree(g.pot)) })
           : g.volley ? tr('codex.fiche.voleeDeLancers', { throws: g.volley.throws })
             : g.mode === 'etendu' ? tr('codex.fiche.etenduDr', { v: g.drCible ?? '?' }) : tr('codex.fiche.opposeSimple')),

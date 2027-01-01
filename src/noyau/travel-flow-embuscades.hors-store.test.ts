@@ -465,7 +465,6 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de la fuite', abbr: 'TEST', langue: 'VF', folder: null }],
       ...livreAugmente(fond, LIVRE_DE_LA_BETE),
-      'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
         saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: meteo } }], { n: 1, sides: 100 }),
@@ -563,7 +562,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       expect(expositions(), 'Beau temps : aucun Test d’Exposition').toEqual([]);
     });
 
-    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, hors de l’abri, à la Difficulté nue de la Pluie ; EDOC 052 l.43', () => {
+    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, hors de l’abri, à la Difficulté nue de la Pluie ; EDOC 052 l.41', () => {
       reglerLaPartie('voyage-attraper-froid', true);
       jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], orders);
       expect(expositions()).toEqual([['a', 'intermediaire']]);
@@ -594,7 +593,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     expect(expositions()).toEqual([]);
   });
 
-  describe('le chercheur rate son Test d’Exposition sous la Pluie, en saison froide : le rhume suit l’option « Attraper froid » ; EDOC 052 l.45', () => {
+  describe('le chercheur rate son Test d’Exposition sous la Pluie, en saison froide : le rhume suit l’option « Attraper froid » ; EDOC 052 l.43', () => {
     beforeEach(() => { setCadence('manuel'); setDesFixes(true); });
     afterEach(() => resetDesFixes());
     /** Le dé du Test d'Exposition tombe à 100 ; tout autre dé suit le jet. */

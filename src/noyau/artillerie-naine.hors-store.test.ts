@@ -222,7 +222,7 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
   });
 });
 
-describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.35, l.37)', () => {
+describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.33, l.35)', () => {
   const TIR = refDeRegle('tir-indirect'), SOUTIEN = refDeRegle('soutien');
   /** Les lignes du tir de `engin` sur la cible, derrière un mur si `mur`, `guetteurs` alliés la voyant, à `augmentation` en Projectiles. */
   function tir(engin: string, { mur = false, guetteurs = 0, augmentation = 5 } = {}) {

@@ -24,6 +24,7 @@ import { bus, EVT } from './bus';
 import { PASSE } from './laissezPasser.testkit';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { COND } from '../engine/etatsNommes';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 describe('Talents du Momentum', () => {
   let banc: Banc;
@@ -44,11 +45,11 @@ describe('Talents du Momentum', () => {
   /** Un jet du coup, réussi ou raté, sans double. */
   const jet = (success: boolean, roll: number): RollBreakdown => ({ roll, success: verdictFixe(success), sl: drFixe(success ? 1 : -1) }) as RollBreakdown;
   /** E frappe H en mêlée et gagne l'Opposé de Corps à corps contre la Parade de H, réussie ou ratée : 1 Blessure. */
-  const coupPare = (paradeReussie: boolean): AttackResult => ({
-    hit: true, attackerRoll: 21, defenderRoll: paradeReussie ? 34 : 87, netSL: 1, location: 'corps', damage: 9, woundsLost: 1,
+  const coupPare = (paradeReussie: boolean): AttackResult => (naitreLaTouche({
+    attackerRoll: 21, defenderRoll: paradeReussie ? 34 : 87, netSL: 1, location: 'corps', damage: 9, woundsLost: 1,
     critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     attackerDetail: jet(true, 21), defenderDetail: jet(paradeReussie, paradeReussie ? 34 : 87), parryWeapon: MELEE,
-  });
+  }, 'gardee'));
 
   describe('Slayer (CRB 021 l.600)', () => {
     it.each<[SizeCategory, number]>([['grande', 1], ['moyenne', 0]])('chargé par une créature de Taille %s, le porteur moyen a le Momentum : %s', (taille, attendu) => {

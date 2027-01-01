@@ -21,7 +21,6 @@ import {
   couchagesDuType,
   placeServices,
   sceneAubergeOffer,
-  SERVICE_CITE,
   noeudsDuCadre,
   cadreDe,
   type MapPlace,
@@ -142,7 +141,7 @@ export function ciblerPoi(map: WorldMap, lieu: string, id: string, cible: CibleD
 
 /** Les types d'établissement qu'un lieu déclare (`MapPlace.services`) : chaque entrée du catalogue `lieux-services.json`
  *  hors du port et du marché, que le lieu porte en profil (`MapPlace.port`, `MapPlace.market`). #4277 */
-export const typesDEtablissement = (cat: Catalogue = catalogueDuProcessus()) => (cat['lieux-services.json'] ?? []).filter((sv) => sv.id !== SERVICE_CITE.port && sv.id !== SERVICE_CITE.marche);
+export const typesDEtablissement = (cat: Catalogue = catalogueDuProcessus()) => (cat['lieux-services.json'] ?? []).filter((sv) => sv.profil !== 'port' && sv.profil !== 'marche');
 
 /** L'établissement neuf de la sorte `kind` au lieu `lieu`, sous un identifiant dérivé de la sorte qu'aucun service du lieu
  *  ne porte, déclaré ou automatique (`uniqueSlugId`, `placeServices`) : celui de l'éditeur, et celui que bâtit l'Effet

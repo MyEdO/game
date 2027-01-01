@@ -51,7 +51,7 @@ function ouvrirLattaque(aa: boolean, usee = false) {
   return { banc, H, E, arme, armeDuCoup };
 }
 
-describe('Atouts optionnels (AA 48 l.59-67, AA 57 l.34)', () => {
+describe('Atouts optionnels (AA 48 l.57-65, AA 57 l.34)', () => {
   it('profil LDB (LDB 62 l.24) : Taille et Empaleuse restent simultanés, sans réglage', () => {
     const { banc, armeDuCoup } = ouvrirLattaque(false);
     expect(profil(armeDuCoup())).toEqual(['defensive', 'taille', 'empaleuse']);

@@ -1,6 +1,6 @@
 /** La Frappe Mortelle ne s'ouvre que sur un tué. LDB 14 l.9 ; LDB 18 l.30, l.46 ; LDB 17 l.29 ; MyEdO/game#2919 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { projeterLesEtats } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import type { Combatant } from '../engine/types';
@@ -29,11 +29,11 @@ const TOUCHE = { hit: true, cleave: false } as AttackResult;
 const RETENU = { hit: true, cleave: false, retenu: true } as AttackResult;
 const PRISE = { x: 11, y: 10 }, DEPART = { x: 10, y: 10 };
 
-const combattant = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, reste: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
+const combattant = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
   weapons: [{ uid: `lame-${id}`, label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, pos, ...reste,
-}) as unknown as Combatant;
+});
 
 type Chute = 'mort' | 'inconscient';
 /** `frappeur` vient de coucher `victime`, dont la voisine reste à portée de la case qu'elle libère. */

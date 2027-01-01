@@ -56,7 +56,7 @@ export const combat = {
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
-  // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
+  // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage.
   'attaque.auHasard': 'Au hasard',
   'attaque.toucheAuHasard': 'Le tir touche au hasard : {victimes}.',
   'attaque.tas.armee': 'Dans le tas — armée',

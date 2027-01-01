@@ -507,7 +507,7 @@ export function bandeEnScene(s: Partie): MembreDeLaBande[] {
 /** Un membre du groupe : ce qu'il est, son caractère s'il en a un, le geste qui le renvoie, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
 export interface MarcheurEnScene extends MembreDeLaBande { qui: string | null; caractere: string | null; renvoi: { jeu: JeuDeLHote; refus: string | null }; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
 
-/** La bourse du groupe et, quand le tour paie ses repas, ce que lui coûte la semaine, repas et gages (`coutDeLaSemaine`). LDB 57 l.36 */
+/** La bourse du groupe et, quand le tour paie ses repas, ce que lui coûte la semaine, repas et gages (`coutDeLaSemaine`). LDB 58 l.36 */
 function bourseEnScene(s: Partie): string {
   const semaine = coutDeLaSemaine(s);
   return [argentEnMots(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), ...(semaine ? [t('ecran.enScene.parSemaine', { prix: argentEnMots(semaine) })] : [])].join(' · ');
@@ -523,7 +523,7 @@ export function gagesEnMots(prix: Money | null, argent: Money): { texte: string;
 
 /** L'argent du groupe, et sa `fin` de semaine : ce que lui coûtent les gages de ses gens et leurs repas (`fraisDeLaSemaine`), ce qui lui `manque` pour les payer, puis ce que rapportent ses quartiers, une fois la paie faite (`rapporterLeLieu`), et ce qu'il en restera ; `fin` nulle : rien n'y entre ni n'en sort. */
 export interface BourseDeLaBande { argent: Money; fin: { comptes: Apercu; manque: Money | null } | null }
-/** La bourse de la bande du groupe. PUR. LDB 57 l.36 ; LDB 75 l.5 */
+/** La bourse de la bande du groupe. PUR. LDB 58 l.36 ; LDB 75 l.5 */
 export function bourseDeLaBande(s: Partie): BourseDeLaBande {
   const argent = bourseDeLaCompagnie(s, s.compagnieDuGroupe), frais = fraisDeLaSemaine(s) ?? { repas: fromBrass(0), gages: gagesDuGroupe(s) };
   const rapport = rentreesDesLieux({ ...s, catalogue: catalogueDu(s) });

@@ -16,7 +16,7 @@ import { findSpellById } from '../data';
 import { hasCondition } from '../engine/conditions';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
@@ -32,11 +32,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * (MDG 68 l.20 ; LDB 85 l.360-361 ; LDB 14 l.181 ; #1595 c.6228605059 (b), C12).
  */
 const CARAC = { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 51, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 };
-const perso = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp: 'neutre', characteristics: { ...CARAC }, pos: { x: 5, y: 5 },
+const perso = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp: 'neutre', characteristics: { ...CARAC }, pos: { x: 5, y: 5 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
-})) as unknown as Combatant;
+});
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2 ; 43 sans double, 44 en double (Coup Critique, LDB 13). */
 const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });

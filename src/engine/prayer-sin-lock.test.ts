@@ -19,9 +19,9 @@ const CAT = catalogueDeTest({
 const pretre = (spec: string, sinPoints: number, talentId: 'beni' | 'invocation' = 'invocation') =>
   combattantDeTest({ id: 'p', camp: 'groupe', sinPoints, talents: [{ talentId, spec, times: 1 }] });
 
-const miracle: SpellLike = { label: 'Miracle de test', ecole: 'Miracle', cn: null, famille: 'invocation' };
-const benediction: SpellLike = { label: 'Bénédiction de test', ecole: 'Bénédiction', cn: null, famille: 'beni' };
-const arcane: SpellLike = { label: 'Sort de test', ecole: 'Sort', cn: 0, famille: 'arcane' };
+const miracle: SpellLike = { label: 'Miracle de test', cn: null, famille: 'invocation' };
+const benediction: SpellLike = { label: 'Bénédiction de test', cn: null, famille: 'beni' };
+const arcane: SpellLike = { label: 'Sort de test', cn: 0, famille: 'arcane' };
 
 describe('prayerSinLock — le verrou de Péché du culte', () => {
   it('priestCult lit la spécialisation du Talent de Prière', () => {

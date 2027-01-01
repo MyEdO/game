@@ -1,4 +1,4 @@
-*Pages PDF 45-53*
+*Pages PDF 45-52*
 
 ## <span id="page-44-0" data-folio="42"></span>**Le rôle des mercenaires**
 
@@ -275,5 +275,3 @@ Dans l'Empire, les spécialistes de siège sont surtout des nains en raison de l
 #### **Les Assiégeants de Braganza**
 
 Pendant sa campagne de conquête, Borgio l'Assiégeant voulait un nouveau modèle de régiment. Il exigea des tireurs pouvant abattre les défenseurs sur les murs des remparts tout en résistant aux tirs de projectiles dans leur direction. Il voulait que les mêmes hommes soient capables de tenir les remparts d'un château pour le défendre contre une attaque, de fournir un tir de couverture aux sapeurs et aux mineurs, d'occuper les tours de siège et d'être des combattants endurants face à une sortie ennemie. Les arbalétriers de Braganza, équipés d'armures lourdes et de pavois, se sont révélés à la hauteur de la tâche, même si leur grande expertise se voit à leurs prix élevés.
-
-<span id="page-52-0" data-folio="50"></span>50

@@ -573,7 +573,7 @@ Classement : un par ligne, après `→`. `VÉRIFIÉ` = sonde `git grep`/`jq` sur
 
 #### Armures (l.229-256)
 - `DPG 04 l.229-256` **[armure·neuf]** Gromril Breastplate 1280 CO, 3 PA → variante: LRCC 71 (3 PA ; prix, Durable 4, Raffiné 1)
-- `DPG 04 l.229-256` **[armure·republie]** Gromril Open Helm 256 CO, 3 PA, -10 % Perception → variante: Middenheim 02 l.1285 « Heaume de Gromril » (100 CO ; Raffiné, Incassable)
+- `DPG 04 l.229-256` **[armure·republie]** Gromril Open Helm 256 CO, 3 PA, -10 % Perception → variante: MCLB 20 l.70 « Heaume de Gromril » (100 CO ; Raffiné, Incassable)
 - `DPG 04 l.229-256` **[armure·neuf]** Gromril Bracers 1024 CO, Plate Leggings 1280 CO (-10 Discrétion), Helm 384 CO (-20 % Perception), 3 PA → variante: LRCC 71 (prix, atouts)
 - `DPG 04 l.229-256` **[armure·neuf]** Mail Skirt 1 CO, Enc 2, Limitée, 2 PA, Flexible/Partielle → variante:trappings.json#chausses-de-mailles (2 CO, Enc 3, sans Partielle)
 - `DPG 04 l.229-256` **[armure·neuf]** Miner's Helm 2 CO, 1, 2 PA, Partielle, -10 % Perception, porte-bougie → variante:trappings.json#heaume-ouvert (mêmes chiffres, nom et éclairage propres)
@@ -1173,7 +1173,7 @@ Récit : clans Morbidus, Pestilens, Septik (l.2332-2352) ; complot, fioles, usag
 ### Runes citées par LSS (renvoi DPG chap. 5, non recensé)
 Présentes en titre dans le DPG (sonde V), absentes du catalogue (aucune donnée de rune dans `src/data`) :
 - `LSS 01 l.236-885` Alaric le Fou, Skalf Blackhammer, Royauté, Pierre, Résistance, Puissance, Chance, Fournaise, Dépit, Fer, Fendage, Taille, Protection (Shielding), Châtiment, Sauvegarde (Warding), Fureur, Vérité — renvoi DPG, non compté
-- `LSS 01 l.250-885` Rune de Frappe (+10/+20) — `present:` VF non saisie (`La Mer de Griffe 06 l.253`, +10 CC ; LSS l'écrit sur CàC 2 mains)
+- `LSS 01 l.250-885` Rune de Frappe (+10/+20) — `present:` VF non saisie (`MDG 29 l.126`, +10 CC ; LSS l'écrit sur CàC 2 mains)
 Titres **non trouvés** dans le DPG (sonde sur les intitulés, V) :
 - `LSS 01 l.238` Tueuse de géants (inverser l'attaque et le Critique contre un Géant) — `donnee-vo`
 - `LSS 01 l.248` Préservation (retire le Défaut *Points faibles*) — `donnee-vo`

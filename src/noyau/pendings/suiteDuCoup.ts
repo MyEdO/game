@@ -114,7 +114,7 @@ export interface QueueDuCoup {
   elanAvantLaTouche?: true;
   /** Ceux de l'échange qui l'ont évité par le Destin : leur Maladresse ne se joue pas. LDB 17 l.32 */
   evitePar?: readonly string[];
-  /** La case que vise un pilonnage, à la place de sa cible. AA 78 l.35 */
+  /** La case que vise un pilonnage, à la place de sa cible. AA 78 l.33 */
   centre?: Pt;
   /** Le choix d'annuler la Maladresse du temps `depuis` est fait (`maladresseAAnnuler`). DPG 34 l.383 */
   maladresseDecidee?: true;

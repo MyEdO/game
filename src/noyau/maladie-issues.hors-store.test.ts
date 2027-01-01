@@ -1,7 +1,7 @@
 /**
  * L'issue d'une maladie portée, un fait (#4574, #6952) : sur le chemin réel de l'horloge (`avancerLeTemps`), et pour un
  * Test, par l'étape que la porte ouvre et le d100 posé par le geste « Dés fixés », chaque issue est EXACTEMENT le fait
- * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.170, l.194 ; EDOC 052 l.75
+ * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.170, l.194 ; EDOC 052 l.73
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -178,7 +178,7 @@ describe('la Localisation d’une maladie se tire à la porte, sur la table de l
   });
 });
 
-describe('mue : la maladie se transforme, puis l’autre se contracte (EDOC 052 l.75)', () => {
+describe('mue : la maladie se transforme, puis l’autre se contracte (EDOC 052 l.73)', () => {
   it('première mue : `muee`, puis `contractee` de la suite', () => {
     const banc = bancDuMalade([{ id: 'mue-du-banc', jours: 10 }]);
     const journal = capterLesEntrees(banc);

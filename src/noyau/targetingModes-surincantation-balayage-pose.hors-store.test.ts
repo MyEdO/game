@@ -25,7 +25,7 @@ const CAT = catalogueDeTest({
   'etats.json': ETATS_DU_COMBAT,
   'skills.json': [{ id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source: { book: 'livre-de-base', page: 1 } }],
   'spells.json': [{ id: 'projectile-du-balayage', type: 'spells', label: 'Projectile du témoin', famille: 'arcane',
-    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
+    cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: { book: 'livre-de-base', page: 1 } }],
 });
 

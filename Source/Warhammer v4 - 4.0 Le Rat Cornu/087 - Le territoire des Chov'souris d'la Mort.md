@@ -4,7 +4,7 @@
 
 Les Chov'souris d'la Mort sont une tribu de gobelins de la nuit qui ont connu quelques difficultés ces derniers temps. Ils sont les esclaves des Orcs aux Défenses Rouges, dont le territoire s'étend sur les pentes sud-ouest des Montagnes du Milieu. Malheureusement, ces vassaux sont peu appréciés : lorsqu'ils ont commencé à souffrir des déprédations des skavens à Karak Skygg, leurs maîtres orcs n'ont pas daigné leur venir en aide. La rancune et la pugnacité des Chov'souris d'la Mort restantes n'ont fait qu'augmenter, ce qui paraît inimaginable étant donné que ces créatures sont déjà suffisamment horribles.
 
-Le premier indice qui devrait inquiéter les Personnages est un grand poteau au bord d'un chemin de montagne. Il est surmonté des têtes desséchées de trois humains et deux nains. Une planche y est attachée, gravée de runes grossières (on peut lire : « *si vous faites demi-tour maintenant, peut-être que nous ne vous mangerons pas* » en khazalid approximatif ).
+Le premier indice qui devrait inquiéter les Personnages est un grand poteau au bord d'un chemin de montagne. Il est surmonté des têtes desséchées de trois humains et deux nains. Une planche y est attachée, gravée de runes grossières (on peut lire : « *si vous faites demi-tour maintenant, peut-être que nous ne vous mangerons pas* » en khazalid approximatif).
 
 Si les Personnages poursuivent leur chemin, une petite silhouette apparaît au sommet d'un rocher à environ 120 mètres plus haut dans le col. De toute évidence, il s'agit d'un gobelin de la nuit. Bien qu'il soit petit et éloigné, sa voix stridente porte clairement dans l'air de la montagne.
 

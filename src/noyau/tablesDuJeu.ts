@@ -61,6 +61,7 @@ import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
 import { TABLES as tourbillon } from './combat/tourbillon';
+import { TABLES as tiragesDuLancement } from './combat/tiragesDuLancement';
 import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as cibleAcquise } from './cibleAcquise';
@@ -276,6 +277,7 @@ function assembler() {
     turnHooks.appliers,
     usureDArmure.appliers,
     ventVariable.appliers,
+    tiragesDuLancement.appliers,
     vortex.appliers,
   );
   const clotures = disjointes('clotures',

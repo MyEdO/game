@@ -167,7 +167,7 @@ export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
  *  modificateur du dé `vainqueur` pour le vainqueur (Lustria 84 l.11), une trouvaille valant à la bande les PX `trouvaille` ; absent, il se fouille en tout temps. MyEdO/game#5274. `scenarios` : les scénarios de bataille du
  *  jeu, tirés à chaque rencontre `jouees` (`scenarioDeLaRencontre`) et ignorés aux rencontres `resumees`, qui se jugent
  *  sans plateau ; absent, chaque rencontre garde l'objectif de sa scène. MyEdO/game#5215. `evenementsDeBataille` : ce qui y survient (`evenementDeLaRencontre`) ; absent, rien. `giteEtCouvert` : chaque compagnie paie de sa
- *  bourse, chaque jour que ses sacs ne tiennent pas (`joursSurLesSacs`), ceux de ses membres que rien ne loge (`CouvertDuJour`, `Combatant.gitePaye`) ; absent, ils mangent leur sac et campent. LDB 57 l.36.
+ *  bourse, chaque jour que ses sacs ne tiennent pas (`joursSurLesSacs`), ceux de ses membres que rien ne loge (`CouvertDuJour`, `Combatant.gitePaye`) ; absent, ils mangent leur sac et campent. LDB 58 l.36.
  *  `trajets` : `locaux`, la carte tient dans la région de ses mercenaires, aucun ne quitte sa compagnie en route (`sedentairesParmi`). AA 74 l.197.
  *  `rendLaMain` : le tour s'arrête où le groupe arrive, avant sa fin, et lui rend la main (`TourDeCampagne.mainRendue`). MyEdO/game#7827.
  *  `croisement` : à la clôture, les bandes hostiles d'un même lieu choisissent de se battre ou non, celles de l'IA au tempérament du

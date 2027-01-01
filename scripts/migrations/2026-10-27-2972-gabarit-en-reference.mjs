@@ -1,6 +1,6 @@
 /**
  * Migration #2972 — le gabarit d'une race (`raceAppearance.json › gabarit`) devient une RÉFÉRENCE
- * `{ id }` vers `gabarits.json` (`ref('gabarit')`, `src/data/schemas/defs/raceAppearance.ts`) : un
+ * `{ id }` vers `gabarits.json` (`ref('gabarit')`, `src/data/schemas/defs/apparence/raceAppearance.ts`) : un
  * champ référence s'écrit `ref(type)`, jamais en id nu (`.claude/rules/donnees.md`).
  *
  * GESTE : toute entrée dont `gabarit` est une chaîne reçoit `gabarit: { id: <la chaîne> }`, à la même

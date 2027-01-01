@@ -7,7 +7,7 @@
  * (`src/data/schemas/grammaire/document.ts`). Le TEXTE ne change pas — seule la clé.
  *
  * PORTEURS, un par un (le périmètre est DÉCLARÉ, jamais un renommage aveugle de toute clé `text`) :
- *   - `travelTableEntry` (schéma PARTAGÉ, `grammaire/mecanique.ts`) : `incidents-monture.json`,
+ *   - `travelTableEntry` (schéma PARTAGÉ, `src/data/schemas/grammaire/`) : `incidents-monture.json`,
  *     `problemes-vehicule.json` ;
  *   - `mass-battle.json › hazards` ; `land-cargo.json › rumeurs` ;
  *   - dans les 4 projets de scène : les NŒUDS de dialogue (`dialogues[].nodes[]`) et les effets

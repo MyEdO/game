@@ -10,11 +10,11 @@ import type { Combatant } from './types';
 import { ELAN_NUL } from './elan';
 import type { Applique } from './faits';
 import { donneeDe, faitDEtat } from './journal.testkit';
-import { blessuresDeBase, blessuresSurLeProfil, blesseDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, blesseDeTest, FICHE_DE_TEST, combattantDeTest } from './combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    name: 'C',
+  combattantDeTest({
+    label: 'C',
     camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, // BE=3
     wounds: blessuresDeBase(12, 10),
@@ -22,7 +22,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
     skills: [],
     advantage: ELAN_NUL,
     ...over,
-  })) as unknown as Combatant;
+  });
 
 describe('Modèle de mort (LDB 18-Traumatisme)', () => {
   it("héros à 0 PB n'est PAS hors de combat (À Terre, agit encore)", () => {

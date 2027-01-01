@@ -87,7 +87,7 @@ import { isUnarmed } from '../../engine/items/arme';
  *  (`effetDeDeuxJets`), au choix entre le jet et ses chiffres inversés (`inversionsDeLArme`), imposée au plus bas
  *  (capacité `critiqueAuPlusBas` de l'arme, ou d'une pièce que `cible` porte à `lieu`), un seul jet sans aucune ou quand
  *  un choix et le plus bas s'annulent (valeur maison, #6968). Point de fusion unique. LDB 41 l.170 ; AA 86 l.57 ;
- *  CRB 086 l.304 ; CRB 024 l.54 ; ADE II 21 l.246, l.362 ; DPG 34 l.103 ; LSS 05 l.61 */
+ *  CRB 086 l.304 ; CRB 024 l.54 ; ADE II 21 l.246, l.362 ; DPG 34 l.103 ; LSS 05 l.59 */
 export function gardeDuCritique(
   c: Combatant | undefined | null, arme: Weapon | undefined, cible: Combatant, lieu: HitLocation, cat: Catalogue,
 ): GardeDeSeverite | undefined {
@@ -229,7 +229,7 @@ export function armeDeLaGratuite(attacker: Combatant, maneuverId: string, weapon
 /** Arme effectivement tirée : mêlée au contact, distance sinon (Atout Pistolet pour tirer en Combat
  *  rapproché — LDB Armes LDB 62 l.282), AUGMENTÉE de la munition pour un héros (Dégâts + Atouts combinés).
  *  Centralisé pour que résolution / Chance / application voient la MÊME arme (munition, Empaleuse, reload), à la bande de
- *  son tir (`armeALaBandeDuTir`), sous le voile de sa vue `voile`, sauf `versUneCase`. AA 49 l.15, l.19 ; MDG 58 l.35 ; AA 78 l.35, l.37 */
+ *  son tir (`armeALaBandeDuTir`), sous le voile de sa vue `voile`, sauf `versUneCase`. AA 49 l.15, l.19 ; MDG 58 l.35 ; AA 78 l.33, l.35 */
 export function firedWeapon(
   resolveTrapping: TrappingResolver, scene: Scene | null, attacker: Combatant, target: Combatant,
   weaponUid: string | undefined = undefined,
@@ -265,7 +265,7 @@ export function firedWeapon(
 }
 
 /** `attacker` tire `w` sans équipe : servants aptes de la pièce qu'il sert (`servingCrewPresent`), sinon lui et ses
- *  alliés au contact (`effectifAuContactParmi`). Faux pour une arme sans `perteSansEquipe`. AA 78 l.15 ; ZI 44 l.55 ;
+ *  alliés au contact (`effectifAuContactParmi`). Faux pour une arme sans `perteSansEquipe`. AA 78 l.15 ; ZI 44 l.53 ;
  *  #4202 */
 export function tireSansEquipe(scene: Scene | null, attacker: Combatant, w: Weapon, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!w.perteSansEquipe) return false;
@@ -293,7 +293,7 @@ export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatan
     // la capacité de l'arme (`ItemCapabilities.ropeMode`) — jamais un id d'arme en dur.
     harpoonRopeCut: !!opts?.harpoonRopeCut && !!objetSource && itemCapability(objetSource, 'ropeMode'),
     maniement: maniementRetenu(attacker, w, w.hands, cat), // AA 53 l.11 ; AA 59 l.7
-    sansEquipe: !!opts?.sansEquipe, // AA 78 l.15 ; ZI 44 l.55
+    sansEquipe: !!opts?.sansEquipe, // AA 78 l.15 ; ZI 44 l.53
     cible: target, // EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33
     ...ceQueLePorteurChange(attacker, w, target, cat),
   };

@@ -20,7 +20,7 @@ import type { Get, Set } from './flowTypes';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, ModLine } from '../engine/types';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, CascadeSecondRead, PendingCascade, SeuilVerdict } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { RevealEntry, PendingDeviation } from './pendings/critique';
 import type { PendingBladeTrap, PendingMiscastStep, PendingDeuxJets } from './pendings/incident';
 import type { CandidatDuTest, JetDuGroupe } from './pendings/test';

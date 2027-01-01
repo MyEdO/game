@@ -8,7 +8,7 @@ import { pluriel, t as tr } from '../../../i18n';
 import { fabriqueDuCatalogue, nomDeLOption, ouvrageFixeDe, texteDeLOption } from '../../../engine/ouvrages';
 import { AVAILABILITIES, DIFFICULTY_NAMES, libelleDeDifficulte } from '../../../engine/types';
 import type { GroupeDOptions, OuvrageFixe } from '../../../data/schemas/grammaire/ouvrage';
-import { type OutcomeBand, testCombine } from '../../../engine/activities';
+import { testCombine } from '../../../engine/activities';
 import { voiesDeclarees } from '../../../engine/equipageDEtape';
 import {
   type CodexCategorySpec,
@@ -29,14 +29,14 @@ import {
   possessionsRequisesDe,
   regleChips,
   reverseSections,
-  sections,
+  sectionARubriques,
+ sections,
   src,
   testDeTemperature,
   trappingChips,
   valeurFR,
   epreuveDite,
 } from '../fiche';
-import { battleCondSchema, battleOutcomeScaleSchema, battleOutcomeTargetSchema, outcomeOnSchema } from '../../../data/schemas/grammaire/issuesDActivite';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { opRows } from '../opRows';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
@@ -44,8 +44,7 @@ import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierGenerateurs } from '../../../data/schemas/defs/regles/generateurs';
 import { file as fichierMethodesDIntrigue } from '../../../data/schemas/defs/regles/methodes-d-intrigue';
 import { avecSigne } from '../../../lib/avecSigne';
-import { availabilitySchema, drunkennessOutcomeSchema, equipeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
-import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
+import { availabilitySchema, drunkennessOutcomeSchema, issueDuTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import type { RuleValue } from '../../../engine/policy';
 import { file as fichierDisponibilite } from '../../../data/schemas/defs/objets/disponibilite';
 import * as surincantation from '../../../data/schemas/defs/magie/surincantation';
@@ -95,10 +94,11 @@ import { type TableauDeCouleur, deDuTableauDeCouleur, documentDuTableau } from '
 import { sizeCategorySchema } from '../../../data/schemas/grammaire/valeurs/profil';
 import { humanizeCondition } from '../mots/conditions';
 import { valeurSansActeur } from '../../../engine/formule';
+import { testLibre } from '../../../engine/resolutionDActivite';
 
 
 /** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
- *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 052 l.43 */
+ *  manque, les crans par pièce manquante ; `null` sans équipement. EDOC 052 l.41 */
 const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): string | null => {
   const e = t.equipement;
   if (!e) return null;
@@ -137,30 +137,14 @@ function valeurDuGroupeDOptions(o: OuvrageFixe, g: GroupeDOptions, cat: Catalogu
   return g.auPlus === undefined ? options : tr('codex.fiche.optionsAuPlus', { options, max: g.auPlus });
 }
 
-/** Section « Issues par Degrés de Réussite » d'une Activité (bandes `OutcomeBand[]`) : une sous-tête par
- *  bande (issue + fourchette de DR + gate de bataille) puis note verbatim, résolveur, rendu, effets et
- *  issues de bataille. Vide si l'Activité n'a pas de table d'issues. */
-function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): CodexSection | null {
-  if (!bands?.length) return null;
-  const rows: CodexRow[] = [];
-  for (const b of bands) {
-    const head = [
-      b.on ? libelleDeValeur(outcomeOnSchema, b.on) : tr('codex.fiche.touteIssue'),
-      b.drMin != null || b.drMax != null ? `DR ${fourchette(b.drMin ?? null, b.drMax ?? null)}` : null,
-      b.when ? libelleDeValeur(battleCondSchema, b.when) : null,
-    ].filter(Boolean).join(' · ');
-    rows.push({ t: 'sub', label: head });
-    if (b.note) rows.push({ t: 'text', text: b.note });
-    // Les ops de la bande se RENDENT (primitive `opRows` — chips codex-liées, phrase humanisée, et un
-    // `rollTable` expansé en ses rangées), jamais un compte. Même projection que « Tables d'effets ».
-    if (b.ops?.length) rows.push(...opRows(b.ops, undefined, cat));
-    rows.push(...spellFlowSection(b.consequence, ETATS_DU_CODEX, tr('codex.fiche.issuesParDegresDeReussite'), cat)?.rows ?? []);
-    for (const o of b.battle ?? [])
-      rows.push({ t: 'kv', k: tr('codex.fiche.bataille'), v: `${libelleDeValeur(battleOutcomeTargetSchema, o.target)} ${libelleDeValeur(battleOutcomeScaleSchema, o.echelle)} ${avecSigne(o.amount)}${o.side ? ` (${libelleDeValeur(equipeSchema, o.side)})` : ''}` });
-    if (b.chains?.length) rows.push({ t: 'kv', k: tr('codex.fiche.enchaine'), v: b.chains.join(', ') });
-    if (b.stageOutcome) rows.push({ t: 'kv', k: tr('codex.fiche.issueDEtape'), v: libelleDeValeur(stageOutcomeSchema, b.stageOutcome) });
-  }
-  return { title: tr('codex.fiche.issuesParDegresDeReussite'), layout: 'list', rows };
+/** Ce que donne une Activité que joue une boucle : une rubrique par issue de son Test, une seule sans Test ; rien à ce qui n'en a pas. */
+function sectionDeLaResolution(resolution: EntreeDuDataset<'activities'>['resolution'], cat: Catalogue): CodexSection | null {
+  if (!resolution) return null;
+  const titre = tr('codex.fiche.issuesParDegresDeReussite');
+  if (resolution.kind !== 'test') return spellFlowSection(resolution, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat);
+  return sectionARubriques(titre, issueDuTestSchema.options.map((issue) => ({
+    label: libelleDeValeur(issueDuTestSchema, issue), de: [spellFlowSection(resolution[issue], ETATS_DU_CODEX, titre, cat)],
+  })));
 }
 
 // ── LOT 1 #422 : famille RÈGLES LDB — Coût des Augmentations (07), Disponibilité & Troc (59), Accidents
@@ -492,12 +476,12 @@ export const CATEGORIES_TABLES = {
   activities: {
     label: 'codex.fiche.activites', genre: 'codex.genre.activites', group: 'tables',
     // LDB 23, EDOC 048-054, MDG 15, ADE II 08
-    build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => [a, testCombine(a)] as const).map(([a, combine]) => depuisEnveloppe(a, {
+    build: (_bibliotheque, cat) => collectionDuCatalogue('activities', cat).map((a) => [a, testCombine(a), testLibre(a)] as const).map(([a, combine, libre]) => depuisEnveloppe(a, {
       sub: a.contexts.map((c) => valeurFR(fichierActivites, 'contexts', c)).join(', '),
       meta: facts(
         fact(tr('codex.fiche.testsAuChoix'), voiesDeclarees(a).map((v) => epreuveDite(v.test, v.difficulty, cat)).join(' / ') || null),
         fact(tr('codex.fiche.testCombine'), combine ? epreuveDite(combine.test, combine.difficulty, cat) : null),
-        fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
+        fact(tr('codex.fiche.difficulte'), libre ? libelleDeDifficulte(libre.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.activitesRequises'), typeof a.temps?.activites === 'number' && a.temps.activites > 1 ? String(a.temps.activites) : null),
         fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
         fact(tr('codex.fiche.testSiEtat'), a.testSiEtat ? refLabelAuCatalogue('etats', a.testSiEtat, undefined, cat) : null),
@@ -509,11 +493,10 @@ export const CATEGORIES_TABLES = {
       ),
       sections: () => sections(
         chips(tr('codex.fiche.testsAuChoixListe'), [...voiesDeclarees(a), ...(combine ? [combine] : [])].flatMap(({ test: t }) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
-        chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
-        passiveSection(a.reussite, tr('codex.fiche.effetDeReussite'), cat),
+        chips(tr('codex.fiche.competenceLibre'), (libre?.libre ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
         spellFlowSection(a.flow, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),
         ...sectionsDesFlows(fichierActivites, a, ['ouvrage'], cat),
-        outcomeBandsSection(a.issues, cat),
+        sectionDeLaResolution(a.resolution, cat),
         regleChips(a.rule, cat),
       ),
     }, cat)),

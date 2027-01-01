@@ -251,7 +251,7 @@ export function patchDeLaRemise(
  *  deux porteurs d'un même propriétaire ; d'une Bourse versée dans celle du receveur, le receveur ne gagne que son
  *  contenu ; `argent`, l'écart de la bourse de chaque héros touché sur tout le transfert ; et les faits du tour de ses
  *  griefs déplacés ou éteints (`faitsDesGriefs`) ; et les lots de `mouvements`, l'armure que son propriétaire quitte
- *  faite pour lui (`quitterSonPorteur`), chacun de la provenance de qui le tenait le premier (`ItemInstance.provenance`). LDB 58 l.9 ; ADE3 22 l.11 ; MyEdO/game#6501 */
+ *  faite pour lui (`quitterSonPorteur`), chacun de la provenance de qui le tenait le premier (`ItemInstance.provenance`). LDB 57 l.9 ; ADE3 22 l.11 ; MyEdO/game#6501 */
 export function patchDuTransfert(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>,
   transferts: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
@@ -320,7 +320,7 @@ export function patchDesGriefs(
 }
 
 /** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresSousLesRegles`) lorsqu'une règle d'équipement
- *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.55 ;
+ *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.53 ;
  *  #4208 */
 export function patchDeLEquipement(
   s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>,

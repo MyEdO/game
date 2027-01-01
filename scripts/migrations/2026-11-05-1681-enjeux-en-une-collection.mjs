@@ -10,8 +10,8 @@
  * Les valeurs de `cascade` sont celles de `StakeKey.dataset` (`src/data/index.ts`), que portent déjà les
  * sauvegardes et les fixtures : la clé persistée ne change pas.
  * `form` devient la seule graphie de la nature du texte. La nuit la laissait absente pour `verbatim`
- * (défaut déclaré par `defs/night-stakes.ts`) ; le voyage la portait au niveau du document (gabarits de
- * descripteur à trous, `defs/voyage-stakes.ts`). Elle s'écrit sur chaque entrée qui porte un `template`.
+ * (défaut déclaré par son schéma) ; le voyage la portait au niveau du document (gabarits de
+ * descripteur à trous). Elle s'écrit sur chaque entrée qui porte un `template`.
  * Collision d'id : `exposure` est l'id d'une entrée de nuit ET de voyage ; celle du voyage devient
  * `voyage-exposure` (aucune référence à cet id hors de son fichier).
  * ORDRE DES CLÉS ÉCRIT : `id, type, label, cascade, cle`, puis le reste de l'entrée dans son ordre,

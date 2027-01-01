@@ -15,7 +15,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 /** Un Sort de fixture qui téléporte de 4 m (2 cases à 2 m) sa cible, ou son lanceur. */
 const sortQuiTeleporte = (id: string, on: 'target' | 'caster', target: Sort['target']): Sort => ({
-  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  id, type: 'spells', label: id, famille: 'arcane', cn: 4,
   range: on === 'target' ? { kind: 'distance', value: 20, unite: 'm' } : { kind: 'self' },
   target, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE,

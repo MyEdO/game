@@ -30,7 +30,7 @@ describe('species.json — espèce hors de la création', () => {
     expect(fautes({ refChar: { id: 'humain' }, refCareer: { id: 'humain' }, baseChar: bases(20) })).toEqual([]);
   });
 
-  it('une espèce sans race nomme celle dont elle suit les mutations, une espèce à race jamais (ADE3 70 l.47)', () => {
+  it('une espèce sans race nomme celle dont elle suit les mutations, une espèce à race jamais (ADE3 70 l.45)', () => {
     expect(fautes({ ...ANIMALE, naissance: NAISSANCE, horsDeLaCreation: true, mutationsDeLaRace: undefined })).toEqual(['0.mutationsDeLaRace']);
     expect(fautes({ refChar: { id: 'humain' }, refCareer: { id: 'humain' }, baseChar: bases(20), mutationsDeLaRace: { id: 'nain' } })).toEqual(['0.mutationsDeLaRace']);
   });

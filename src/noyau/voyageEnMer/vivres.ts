@@ -115,8 +115,8 @@ export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string,
     stake: stakeRef('voyage', 'mer-scorbut', { entryId: 'scorbut', values: { disease } }, catalogue),
     difficulty: 'intermediaire',
     porteurs: appeles.map(({ porteur, contraction }) => {
-      const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
-      return { ...contraction('scorbut'), ...(soup ? { difficulty: 'facile' as Difficulty } : {}), meta: { soup } };
+      const soupe = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
+      return { ...contraction('scorbut'), ...(soupe ? { difficulty: 'facile' as Difficulty } : {}) };
     }),
   });
   return bande ? [bande] : [];

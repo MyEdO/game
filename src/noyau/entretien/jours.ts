@@ -104,7 +104,7 @@ export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJo
   for (const { h, compagnie } of engages) {
     if (absent(ent, h)) continue;
     const couvert = (compagnie === ent.etat.compagnieDuGroupe ? ent.opts.fedDaily : undefined) ?? ent.couvertDuTour;
-    // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
+    // LDB 23 l.17 ; LDB 58 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
     if (couvert === 'offert' || nourriParSonTravail(ent, h.id, minuit) || (couvert === 'paye' && servi(h))) {
       ent.lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
     }

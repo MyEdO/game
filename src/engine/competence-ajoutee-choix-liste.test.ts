@@ -5,9 +5,9 @@
  * au seam (`setDataset`) le temps du test, instantané restitué en `afterEach`.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import type { Combatant } from './types';
 import { competenceEnCarriere } from './talentEffects';
 import { datasetArray, setDataset } from '../data/overrides';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const TALENTS_LIVRES = [...datasetArray('talents')];
 
@@ -23,7 +23,7 @@ afterEach(() => {
   setDataset('talents', TALENTS_LIVRES);
 });
 
-const heros = { id: 'h', camp: 'groupe', skills: [], talents: [{ talentId: 'artiste', times: 1 }] } as unknown as Combatant;
+const heros = combattantDeTest({ id: 'h', camp: 'groupe', skills: [], talents: [{ talentId: 'artiste', times: 1 }] });
 
 describe('ajout de Compétence à `choix` en liste — dépliage sur la liste', () => {
   it('admet chaque spécialisation de la liste', () => {

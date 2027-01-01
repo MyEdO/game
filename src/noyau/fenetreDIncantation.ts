@@ -41,7 +41,7 @@ import {
   surincantationRejugee,
 } from './combat/incantation';
 import { capaciteDeCibles, candidatesDeLIncantation } from './combat/ciblesDeSurincantation';
-import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
+import { castOvercastAxes, drDeSurincantation, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';
 import { libelleDuLancement, previewCast } from './combat/apercu';
 import { ancreDeLaZdE, choixDuLancement } from '../engine/spellRange';
@@ -142,7 +142,7 @@ export interface FenetreDIncantation {
   ni: number | null;
   surSoi: boolean;
   /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, une ligne
-   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.379 */
   zone: { forme: { kind: 'disque'; cote: number } | Exclude<FormeDeZdE, { kind: 'disque' }>; aPoser: boolean } | null;
   jete: boolean;
   /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 21 l.457, l.463 */
@@ -234,7 +234,7 @@ function etatDeLaSurincantation(s: EtatDIncantation, cat: Catalogue, pc: Incanta
   const sort = pc && effectiveSpellOf(pc, lanceur ?? undefined, cat);
   if (!pc?.result || !sort || !lanceur) return null;
   const budget = castOvercastBudget(sort, pc.result, pc.critChoice, lanceur, cat);
-  const surplus = castOvercastSurplus(sort, pc.result, pc.critChoice, lanceur, cat);
+  const surplus = castOvercastSurplus(sort, pc.result, pc.critChoice, lanceur, cat) + (pc.tempete?.dr ?? 0);
   const coutDuPas = coutDuPasDeSurincantation(lanceur, sort, cat);
   const oc = pc.overcast ?? SANS_SURINCANTATION;
   const groupes = optionsDeSurincantationEnAttente(s);
@@ -272,7 +272,7 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   const e = etatDeLaSurincantation(s, cat);
   if (!e) return { motif: 'jetFerme', fermeture: 'jetNonLance' };
   if (!influencesLocally(s, e.lanceur.id)) return { motif: 'jetFerme', fermeture: 'rangeeTemoin' };
-  if (e.pc.zone?.center) return { motif: 'axeFerme' };
+  if (e.pc.zone?.center || e.pc.tempete?.dr !== undefined) return { motif: 'axeFerme' };
   const prises = optionsPrises(e.groupes, cles);
   const aLaMarge = e.groupes.flatMap(({ marge, options }) => (marge === undefined ? [] : options.filter((o) => prises.includes(o)).map(() => marge)));
   if (prises.length !== cles.length || aLaMarge.length > 1 || prises.some((o) => nombreDePrises(cles, o.cle) > prisesAuPlus(o, e.lanceur, cat))) return { motif: 'choixHorsBornes' };
@@ -341,7 +341,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
           candidats: candidatesDeLIncantation(s, { ...pc, overcast: oc }, lanceur, sort).map((c) => c.id),
         }
       : null,
-    surmenage: surmenageEncouru(lanceur, domaine, cat) ? chanceDeSurmenage(lanceur, domaine, e.surplus - e.drRestants, cat) : null,
+    surmenage: surmenageEncouru(lanceur, domaine, cat) ? chanceDeSurmenage(lanceur, domaine, drDeSurincantation(lanceur, pc, sort, cat), cat) : null,
     bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat) ?? 0,
     jetsSurLeTableau: !seMontre(s, 'jetsDeTable')
       ? null

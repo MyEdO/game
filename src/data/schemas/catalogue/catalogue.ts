@@ -217,7 +217,7 @@ export function regleActive(id: RegleOptionnelleId, cat: Catalogue): RuleValue |
 }
 
 /** Entrée OUVERTE sous `cat` (carrière, espèce, objet, Activité, température, jauge, option de création, palier de Saturation, phénomène arcanique) : sans `gatedByRule`, ou sa règle optionnelle active.
- *  ADE I 40 l.9 ; NADJ 48 l.5 ; ADE II 08 l.9 ; EDOC 052 l.43 ; VDM 85 l.16 ; #4208 ; #7422 */
+ *  ADE I 40 l.9 ; NADJ 48 l.5 ; ADE II 08 l.9 ; EDOC 052 l.41 ; VDM 85 l.16 ; #4208 ; #7422 */
 export const ouvertParSaRegle = (
   entree: Pick<EntreeDuDataset<'careers'> | EntreeDuDataset<'species'> | EntreeDuDataset<'trappings'> | EntreeDuDataset<'activities'> | EntreeDuDataset<'weatherTemperatures'> | EntreeDuDataset<'jauges'> | EntreeDuDataset<'optionsDeCreation'>, 'gatedByRule'>,
   cat: Catalogue,

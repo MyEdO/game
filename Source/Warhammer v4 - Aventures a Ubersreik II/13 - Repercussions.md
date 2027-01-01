@@ -8,11 +8,9 @@ Toute cette histoire prendra fin d'une manière ou d'une autre, mais selon la fa
 
 Si les Personnages sont responsables de l'humiliation publique d'un ou des deux jumeaux, ils recevront une petite visite de la famille von Bruner. Plus précisément, c'est Moritz qui vient les voir. Il leur explique qu'ils ont sali la réputation des von Bruner, mais admet gracieusement que tout cela n'était pas entièrement de leur faute. Par conséquent, il est ici pour leur donner une chance de tout réparer. Il leur propose également d'empocher le double de ce que Gutele les a déjà payés.
 
-Le plan est assez simple. Les Personnages doivent retourner à Sigmartempel pour trouver et pendre le « véritable » Freux-pêcheur. Ce que Moritz sous-entend devrait être assez clair, mais il s'abstient d'en dire plus. Si les Personnages ont déjà rencontré les Corbillats, alors l'un d'eux fera parfaitement
+Le plan est assez simple. Les Personnages doivent retourner à Sigmartempel pour trouver et pendre le « véritable » Freux-pêcheur. Ce que Moritz sous-entend devrait être assez clair, mais il s'abstient d'en dire plus. Si les Personnages ont déjà rencontré les Corbillats, alors l'un d'eux fera parfaitement l'affaire. En réalité, n'importe qui le pourrait : les gens du coin adorent les exécutions publiques. Bien que ce stratagème puisse paraître moralement répréhensible, si les Personnages semblent ne serait-ce qu'hésiter à y prendre part, Moritz sera furieux et leur fera comprendre de manière assez explicite qu'au bout du compte, *quelqu'un* finira pendu.
 
-<span id="page-30-0" data-folio="30"></span>l'affaire. En réalité, n'importe qui le pourrait : les gens du coin adorent les exécutions publiques. Bien que ce stratagème puisse paraître moralement répréhensible, si les Personnages semblent ne serait-ce qu'hésiter à y prendre part, Moritz sera furieux et leur fera comprendre de manière assez explicite qu'au bout du compte, *quelqu'un* finira pendu.
-
-### **Le dernier mot**
+### <span id="page-30-0" data-folio="30"></span>**Le dernier mot**
 
 Certains des problèmes auxquels les Personnages ont été confrontés au cours de cette aventure peuvent avoir des répercussions dans d'autres aventures. La corruption évidente du conseil municipal peut, aux yeux de certains, être la preuve même qu'Ubersreik a désespérément besoin d'un nouveau seigneur. Peut-être que les von Bruner seront alors inquiets de ce qu'il pourrait advenir de leur enfant rebelle si le trône d'Ubersreik cessait d'être vacant, et qu'ils feront tout pour maintenir le *statu quo*.
 

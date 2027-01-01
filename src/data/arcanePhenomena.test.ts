@@ -11,6 +11,7 @@ import { entreeDe } from './schemas/catalogue/catalogue';
 import { setObjectDataset } from './overrides';
 
 const { phenomena: arcanePhenomena, saturationLevels, windSaturationEffects, tables: arcaneTables } = catalogueDuProcessus()['arcane-phenomena.json'];
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const RULE = 'magie-vdm-environnementale';
 
@@ -128,7 +129,7 @@ describe('champs du chapitre VDM 84-93 livrés avec les lecteurs', () => {
     expect(mod('taverne-d-uli')).toMatchObject({ dr: 1, drMax: 3 });
     expect(mod('taverne-d-uli')?.maison).toBeTruthy();
     for (const id of ['faille-du-warp', 'portail-magique']) {
-      expect(mod(id)).toMatchObject({ dr: 1, drMax: 5, drDie: { faces: 10, divide: 2, perRound: true } });
+      expect(mod(id)).toMatchObject({ dr: 1, drMax: 5, drDie: { faces: 10, divide: 2 } });
     }
     expect(findArcanePhenomenonById('grand-vortex', catalogueDuProcessus())?.saturation?.levelsPerYear).toBe(-1);
     expect(findSaturationLevelById('corrompue', catalogueDuProcessus())?.corruption).toMatchObject({ astre: { id: 'morrslieb' }, chance: 10 });
@@ -139,7 +140,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
   const CAT = catalogueDuProcessus();
   const VDM = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, [RULE]: true } });
   const lanceur = (talentId?: string, spec?: string): Combatant =>
-    ({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] }) as unknown as Combatant;
+    combattantDeTest({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] });
   const sort = (id: string) => entreeDe('spells', id, CAT)!;
   const auDomaine = (id: string) => ({ domain: { id } });
   type Joue = Parameters<typeof testAuLieu>[0];

@@ -86,6 +86,7 @@ export {
   humeurDeLaTenue,
   dessinDeLaPiece,
   silhouetteDeLaRace,
+  armeRangeeAu,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
@@ -332,6 +333,7 @@ export {
   porteurDuProjet,
   porteursDuProjet,
   idDuPorteur,
+  nomDuPorteur,
 } from './porteursDuProjet';
 export { type DonneeDuPorteur, type SorteDeDocument, type SorteDePorteur } from './sceneEditLecture';
 export { PHRASE_REFUS, estChampDAdresse, etatDeLAdresse, type SourceDeLEdition } from './edition/adresseDeProse';
@@ -499,7 +501,7 @@ export { chuteDuCiel, fxDuLieu, voilesDuLieu, type ChuteDuCiel, type FxDuLieu } 
 export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';
 export { sceneSun } from './monde/soleil';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, libelleDeLaLigne, libelleDuSoin, lectureDuTotal, referenceDuSujet } from './jetsEnVue';
-export { type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './detailsDeJet';
+export { type ConsequenceEnVue, type JetEnVue, type LigneDeJet, type PosteDeLigne } from './detailsDeJet';
 export { chancesDeLaLigne, ligneDeLApercu, designeGaranti } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';

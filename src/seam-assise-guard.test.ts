@@ -141,7 +141,7 @@ describe('INVARIANT #2 — un seul seam d’assise pour toute mutation d’entit
 
   it('l’analyseur voit les ONZE formes mesurées du défaut, et laisse passer ce qui ne pose rien', () => {
     // H1..H5 : formes qui ont PASSÉ une version antérieure de cette garde (analyseur de FORME).
-    // E1..E6 : évasions mesurées CONTRE cette version-là (sonde `probe-garde.mjs`, round 3).
+    // E1..E6 : évasions mesurées CONTRE cette version-là (round 3).
     const ATTRAPE: readonly (readonly [string, string])[] = [
       ['H1 retrait déguisé en ajout', 'const vire = (s, id) => ({ ...s, entities: [...s.entities.filter((e) => e.id !== id)] });'],
       ['H2 chaînage multi-ligne', 'const t = (scene) => ({ ...scene, entities: scene.entities\n  .map((e) => ({ ...e })) });'],

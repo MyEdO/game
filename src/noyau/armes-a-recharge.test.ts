@@ -4,10 +4,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ACTION_CANDIDATES } from './actionRegistry';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Weapon } from '../engine/types';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const arme = (uid: string, type: Weapon['type'], reload?: number) => ({ uid, type, reload }) as unknown as Weapon;
-const ARBALETRIER = { id: 'x', weapons: [arme('arbalete', 'distance', 1), arme('arc', 'distance', 0), arme('fronde', 'distance'), arme('epee', 'melee', 2)] } as unknown as Combatant;
+const ARBALETRIER = combattantDeTest({ id: 'x', weapons: [arme('arbalete', 'distance', 1), arme('arc', 'distance', 0), arme('fronde', 'distance'), arme('epee', 'melee', 2)] });
 
 describe('armes-a-recharge — armes à distance à Recharge', () => {
   it('exactement les armes à distance dont la Recharge est positive', () => {

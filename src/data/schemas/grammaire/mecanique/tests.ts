@@ -1,5 +1,10 @@
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { nommerChamps, metaDesChamps, nommerNoeud, variante } from '../meta';
+import {
+  nommerChamps,
+  nommerNoeud,
+  metaDesChamps,
+  variante,
+} from '../meta';
 import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -496,6 +501,12 @@ function exigeUneCompetenceNue(v: { skill?: unknown; characteristic?: unknown; d
     ctx.addIssue({ code: 'custom', path: ['duLieu'], message: '`duLieu` : le sujet est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le lieu spécialise.' });
 }
 
+/** Le Test au choix que le même jet confronte aussi à `combine`, à toute voie. ADE II 28 l.19 ; LDB 12 l.202-206 */
+export const testCombinableSchema = nommerNoeud(nommerChamps(testAuChoixSchema.safeExtend({ combine: voieAuChoixSchema.optional() }), {
+  ...metaDesChamps(testAuChoixSchema, { exigees: true }),
+  combine: { label: 'Test combiné', hint: 'Le second Test que le même jet confronte ; réussi seulement si les deux cibles sont atteintes' },
+}), { label: 'Au choix de ses voies' });
+
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
  *  du Test, ou (`duLieu`) une Compétence nue que le Test déplie en une voie par Savoir des régions où l'on se tient
  *  (`MondeEnLecture.savoirs`). LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
@@ -509,7 +520,7 @@ export const voieDuTestSchema = nommerChamps(z.strictObject({
 
 /** Le Savoir du lieu (`duLieu`), et les voies au choix, des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 050 l.9 ;
- *  ZI 46 l.64 ; LDB 12 l.195 */
+ *  ZI 46 l.62 ; LDB 12 l.195 */
 const champsDesVoies = { duLieu: duLieuSchema.optional(), ou: z.array(voieDuTestSchema).min(1).optional() };
 const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { duLieu: { label: LIBELLE_DU_LIEU }, ou: { label: 'ou un Test de' } };
 

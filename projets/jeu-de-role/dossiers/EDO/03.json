@@ -59,7 +59,7 @@
       "id": "imp8",
       "texte": "L'épisode de la filature et de la mort des cultistes n'a pas vocation à être compris par les joueurs.",
       "ref": [
-        "EDO 26 l.75"
+        "EDO 26 l.73"
       ]
     },
     {
@@ -365,9 +365,9 @@
       ],
       "ref": [
         "EDO 26 l.61",
+        "EDO 26 l.61",
         "EDO 26 l.63",
-        "EDO 26 l.65",
-        "EDO 26 l.67"
+        "EDO 26 l.65"
       ]
     },
     {
@@ -381,39 +381,39 @@
         "coupe"
       ],
       "ref": [
-        "EDO 26 l.69"
+        "EDO 26 l.67"
       ]
     },
     {
       "id": "b21",
       "titre": "Des projectiles dans la nuit : la filature sur le chemin du bateau",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Aucun passage ne dit la scène obligatoire ou facultative (EDO 26 l.73-79).",
+      "preuveDuStatut": "Aucun passage ne dit la scène obligatoire ou facultative (EDO 26 l.71-77).",
       "mediasCandidats": [
         "scene-jouee",
         "interlude",
         "resume"
       ],
       "ref": [
-        "EDO 26 l.73",
-        "EDO 26 l.79"
+        "EDO 26 l.71",
+        "EDO 26 l.77"
       ]
     },
     {
       "id": "b22",
       "titre": "La mort des deux cultistes (embuscade, passerelle ou pont du Bérébéli) et leur fouille",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Trois issues selon la conduite des Personnages (EDO 26 l.81-85), sans statut.",
+      "preuveDuStatut": "Trois issues selon la conduite des Personnages (EDO 26 l.79-83), sans statut.",
       "mediasCandidats": [
         "scene-jouee",
         "interlude",
         "resume"
       ],
       "ref": [
+        "EDO 26 l.79",
         "EDO 26 l.81",
         "EDO 26 l.83",
-        "EDO 26 l.85",
-        "EDO 26 l.87"
+        "EDO 26 l.85"
       ]
     },
     {
@@ -586,7 +586,7 @@
       "texte": "Max provoque jusqu'à une réaction physique ou jusqu'à ce que le MJ estime que la scène a assez duré.",
       "type": "rythme-deblocage",
       "ref": [
-        "EDO 26 l.63"
+        "EDO 26 l.61"
       ]
     },
     {
@@ -610,8 +610,8 @@
       "texte": "Autre Adolphus : quatre motivations de remplacement, à développer librement.",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 26 l.89",
-        "EDO 26 l.91"
+        "EDO 26 l.87",
+        "EDO 26 l.89"
       ]
     },
     {
@@ -619,8 +619,8 @@
       "texte": "Variante « Collecte de renseignements » : Adolphus observe, suit et protège le sosie pour identifier les membres de la Main Pourpre.",
       "type": "variante-pnj",
       "ref": [
-        "EDO 26 l.95",
-        "EDO 26 l.101"
+        "EDO 26 l.93",
+        "EDO 26 l.99"
       ]
     },
     {
@@ -628,8 +628,8 @@
       "texte": "Variante « Une piste sanglante » : Adolphus sème les cultistes morts, la secte croit à la défection du magister et engage des assassins.",
       "type": "variante-pnj",
       "ref": [
-        "EDO 26 l.105",
-        "EDO 26 l.107"
+        "EDO 26 l.103",
+        "EDO 26 l.105"
       ]
     },
     {
@@ -637,7 +637,7 @@
       "texte": "Variante « Âmes innocentes » : Adolphus, champion de la justice, protège les Personnages en secret et peut proposer une alliance.",
       "type": "variante-pnj",
       "ref": [
-        "EDO 26 l.111"
+        "EDO 26 l.109"
       ]
     },
     {
@@ -645,10 +645,10 @@
       "texte": "Variante « La filière Ubersreik » : Adolphus travaille pour Dame Emmanuelle Nacht, envoie des gros bras et passe à l'action après Ombres sur Bögenhafen ; scénarios d'Ubersreik jouables avant Mort sur le Reik.",
       "type": "variante-pnj",
       "ref": [
+        "EDO 26 l.113",
         "EDO 26 l.115",
         "EDO 26 l.117",
-        "EDO 26 l.119",
-        "EDO 26 l.121"
+        "EDO 26 l.119"
       ]
     },
     {
@@ -711,28 +711,28 @@
       "id": "ind6",
       "texte": "Des bruits de pas signalent une filature (Talent Sixième Sens, puis Test de Perception Facile (+40)).",
       "ref": [
-        "EDO 26 l.73"
+        "EDO 26 l.71"
       ]
     },
     {
       "id": "ind7",
       "texte": "On peut se faire une idée de la direction des carreaux, sans piste à suivre.",
       "ref": [
-        "EDO 26 l.81"
+        "EDO 26 l.79"
       ]
     },
     {
       "id": "ind8",
       "texte": "Les blessures des cultistes sont identifiables comme des carreaux d'arbalète (Perception Intermédiaire (+0) ou Projectiles Accessible (+20)) ; les carreaux ont été récupérés.",
       "ref": [
-        "EDO 26 l.83"
+        "EDO 26 l.81"
       ]
     },
     {
       "id": "ind9",
       "texte": "Une fouille approfondie révèle sur les deux morts un petit tatouage de main pourpre au sein droit ; fouille simple : deux dagues et 3/19.",
       "ref": [
-        "EDO 26 l.87"
+        "EDO 26 l.85"
       ]
     },
     {
@@ -808,22 +808,22 @@
       "id": "sec7",
       "texte": "Les deux poursuivants sont des cultistes, eux-mêmes suivis par Adolphus, qui a décidé de les tuer.",
       "ref": [
-        "EDO 26 l.73",
-        "EDO 26 l.75"
+        "EDO 26 l.71",
+        "EDO 26 l.73"
       ]
     },
     {
       "id": "sec8",
       "texte": "Adolphus veut effrayer le faux Lieberung pour pousser le groupe vers Bögenhafen, où son piège est en place.",
       "ref": [
-        "EDO 26 l.77"
+        "EDO 26 l.75"
       ]
     },
     {
       "id": "sec9",
       "texte": "Les cultistes semés gagnent le Bérébéli car ils ont identifié Josef comme « ami du magister ».",
       "ref": [
-        "EDO 26 l.83"
+        "EDO 26 l.81"
       ]
     }
   ],
@@ -963,7 +963,7 @@
       "evenement": "Les nobles quittent l'auberge en s'esclaffant.",
       "condition": "Après l'affrontement, ou si le combat est évité.",
       "ref": [
-        "EDO 26 l.65"
+        "EDO 26 l.63"
       ]
     },
     {
@@ -971,7 +971,7 @@
       "evenement": "Deux cultistes, suivis d'Adolphus, filent le groupe.",
       "condition": "Après avoir quitté l'auberge, sur le chemin du bateau.",
       "ref": [
-        "EDO 26 l.73"
+        "EDO 26 l.71"
       ]
     },
     {
@@ -979,7 +979,7 @@
       "evenement": "Les deux poursuivants sont abattus par des carreaux d'arbalète.",
       "condition": "Si les Personnages se cachent et attendent.",
       "ref": [
-        "EDO 26 l.81"
+        "EDO 26 l.79"
       ]
     },
     {
@@ -987,7 +987,7 @@
       "evenement": "Les cadavres des cultistes attendent en travers de la passerelle du Bérébéli.",
       "condition": "Si les Personnages sèment les cultistes dans les ruelles (réussi sauf échec critique sur un jet crucial).",
       "ref": [
-        "EDO 26 l.83"
+        "EDO 26 l.81"
       ]
     },
     {
@@ -995,7 +995,7 @@
       "evenement": "Les cultistes sont abattus au moment où les Personnages mettent le pied sur le pont.",
       "condition": "Si les aventuriers ignorent leurs poursuivants ou échouent à les remarquer.",
       "ref": [
-        "EDO 26 l.85"
+        "EDO 26 l.83"
       ]
     },
     {
@@ -1066,9 +1066,9 @@
         "EDO 23 l.13",
         "EDO 23 l.15",
         "EDO 24 l.13",
+        "EDO 26 l.73",
         "EDO 26 l.75",
-        "EDO 26 l.77",
-        "EDO 26 l.91"
+        "EDO 26 l.89"
       ]
     },
     {
@@ -1080,8 +1080,8 @@
         "EDO 23 l.5",
         "EDO 23 l.7",
         "EDO 23 l.9",
-        "EDO 26 l.83",
-        "EDO 26 l.87"
+        "EDO 26 l.81",
+        "EDO 26 l.85"
       ]
     },
     {
@@ -1093,7 +1093,7 @@
         "EDO 26 l.45",
         "EDO 26 l.47",
         "EDO 26 l.61",
-        "EDO 26 l.63",
+        "EDO 26 l.61",
         "EDO 28 l.34"
       ]
     },
@@ -1130,7 +1130,7 @@
         "EDO 26 l.57",
         "EDO 26 l.59",
         "EDO 26 l.61",
-        "EDO 26 l.65",
+        "EDO 26 l.63",
         "EDO 28 l.77",
         "EDO 28 l.79",
         "EDO 28 l.85"
@@ -1234,7 +1234,7 @@
       "role": "Employeuse d'Adolphus dans cette variante ; hors scène dans ce chapitre.",
       "motivation": "De bonnes raisons de haïr la Main Pourpre ; elle veut que le Magister impedimentae lui soit amené.",
       "ref": [
-        "EDO 26 l.115"
+        "EDO 26 l.113"
       ]
     },
     {
@@ -1359,18 +1359,18 @@
       "id": "lieu12",
       "texte": "La rive, à l'extérieur de l'auberge, où le groupe peut suivre Max et l'affronter jusqu'à la mort ; s'il est tué dans l'auberge, son corps est jeté dans le fleuve.",
       "ref": [
-        "EDO 26 l.67",
-        "EDO 26 l.69"
+        "EDO 26 l.65",
+        "EDO 26 l.67"
       ]
     },
     {
       "id": "lieu13",
       "texte": "Le trajet de nuit et les ruelles entre l'auberge et le bateau : filature, embuscade, tirs d'arbalète.",
       "ref": [
-        "EDO 26 l.73",
+        "EDO 26 l.71",
+        "EDO 26 l.77",
         "EDO 26 l.79",
-        "EDO 26 l.81",
-        "EDO 26 l.83"
+        "EDO 26 l.81"
       ]
     },
     {
@@ -1378,8 +1378,8 @@
       "texte": "Le Bérébéli, chaland à voile à quai, avec sa passerelle et son pont : corps des cultistes, nuit à bord, départ à l'aube vers le canal de Weissbruck.",
       "ref": [
         "EDO 26 l.11",
+        "EDO 26 l.81",
         "EDO 26 l.83",
-        "EDO 26 l.85",
         "EDO 28 l.28"
       ]
     }
@@ -1732,7 +1732,7 @@
       "texte": "Provocation de Max : « Pourquoi les bouseux comme vous ne prennent-ils pas la peine de se laver avant de venir chez les gens civilisés ? »",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 26 l.63"
+        "EDO 26 l.61"
       ]
     },
     {
@@ -1740,8 +1740,8 @@
       "texte": "Commentaires de Max face à plusieurs adversaires, dans l'auberge (l'idiot du village) ou sur la rive (leur courage en surnombre).",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 26 l.63",
-        "EDO 26 l.69"
+        "EDO 26 l.61",
+        "EDO 26 l.67"
       ]
     },
     {
@@ -1749,8 +1749,8 @@
       "texte": "Issue de l'affrontement : départ des nobles, héros fêtés ou plaints, sortie de Max ou corps jeté au fleuve.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 26 l.65",
-        "EDO 26 l.67"
+        "EDO 26 l.63",
+        "EDO 26 l.65"
       ]
     },
     {
@@ -1758,7 +1758,7 @@
       "texte": "Paroles de sympathie ou d'acclamation des clients après le combat.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 26 l.67"
+        "EDO 26 l.65"
       ]
     },
     {
@@ -1784,7 +1784,7 @@
       "texte": "Filature dans la nuit : bruits de pas derrière le groupe (Sixième Sens d'abord, sinon Perception).",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 26 l.73"
+        "EDO 26 l.71"
       ]
     },
     {
@@ -1792,8 +1792,8 @@
       "texte": "Les deux poursuivants abattus, l'un dans le dos, l'autre en travers de la gorge ; tireur invisible et introuvable.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 26 l.81",
-        "EDO 26 l.85"
+        "EDO 26 l.79",
+        "EDO 26 l.83"
       ]
     },
     {
@@ -1801,7 +1801,7 @@
       "texte": "Les deux corps en travers de la passerelle du Bérébéli, blessures de carreaux sans carreaux.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 26 l.83"
+        "EDO 26 l.81"
       ]
     },
     {
@@ -1809,7 +1809,7 @@
       "texte": "Fouille des cadavres : deux dagues, argent, petit tatouage de main pourpre après une fouille déplaisante.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 26 l.87"
+        "EDO 26 l.85"
       ]
     },
     {
@@ -1924,7 +1924,7 @@
       "competence": "Perception",
       "difficulte": "Facile (+40)",
       "ref": [
-        "EDO 26 l.73"
+        "EDO 26 l.71"
       ]
     },
     {
@@ -1933,7 +1933,7 @@
       "competence": "non précisée (« un jet de dés crucial »)",
       "difficulte": "non précisée (seul un échec critique fait échouer)",
       "ref": [
-        "EDO 26 l.83"
+        "EDO 26 l.81"
       ]
     },
     {
@@ -1942,7 +1942,7 @@
       "competence": "Perception ou Projectiles",
       "difficulte": "Perception Intermédiaire (+0) ou Projectiles Accessible (+20)",
       "ref": [
-        "EDO 26 l.83"
+        "EDO 26 l.81"
       ]
     }
   ],
@@ -1979,7 +1979,7 @@
       "texte": "Max Ernst, spadassin (1, profil fourni) : provoque les Personnages, attaque pour assommer ou désarmer en combat loyal, se bat sérieusement contre plusieurs, et tue s'il est en sous-nombre ; sans aide des nobles ni des gardes.",
       "ref": [
         "EDO 26 l.61",
-        "EDO 26 l.63",
+        "EDO 26 l.61",
         "EDO 28 l.36"
       ]
     },
@@ -1990,7 +1990,7 @@
         "EDO 26 l.53",
         "EDO 26 l.57",
         "EDO 26 l.61",
-        "EDO 26 l.65",
+        "EDO 26 l.63",
         "EDO 28 l.53",
         "EDO 28 l.79"
       ]
@@ -2008,17 +2008,17 @@
       "id": "renc7",
       "texte": "Variante de vengeance : suivre Max Ernst dehors ; il se bat jusqu'à la mort sur la rive.",
       "ref": [
-        "EDO 26 l.69"
+        "EDO 26 l.67"
       ]
     },
     {
       "id": "renc8",
       "texte": "Filature nocturne : 2 cultistes suivent le groupe, eux-mêmes suivis par Adolphus, qui les abat à l'arbalète ; aucun moyen de l'attraper. Leur fouille donne les tatouages de la secte.",
       "ref": [
-        "EDO 26 l.73",
-        "EDO 26 l.81",
-        "EDO 26 l.85",
-        "EDO 26 l.87"
+        "EDO 26 l.71",
+        "EDO 26 l.79",
+        "EDO 26 l.83",
+        "EDO 26 l.85"
       ]
     },
     {
@@ -2091,15 +2091,15 @@
       "id": "rec9",
       "texte": "Vainqueurs de Max : traités en héros dans l'auberge, plus un verre à payer de la soirée. Tuer Max dehors ne vaut aucune admiration.",
       "ref": [
-        "EDO 26 l.67",
-        "EDO 26 l.69"
+        "EDO 26 l.65",
+        "EDO 26 l.67"
       ]
     },
     {
       "id": "rec10",
       "texte": "Fouille des deux cultistes abattus : deux dagues et 3/19.",
       "ref": [
-        "EDO 26 l.87"
+        "EDO 26 l.85"
       ]
     },
     {
@@ -2121,8 +2121,8 @@
       "id": "rec13",
       "texte": "Variantes d'Adolphus : alliance possible avec lui (« Âmes innocentes ») ou avec Dame Emmanuelle Nacht (« La filière Ubersreik »).",
       "ref": [
-        "EDO 26 l.111",
-        "EDO 26 l.121"
+        "EDO 26 l.109",
+        "EDO 26 l.119"
       ]
     }
   ],
@@ -2274,8 +2274,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 26 l.65",
-        "EDO 26 l.67"
+        "EDO 26 l.63",
+        "EDO 26 l.65"
       ]
     },
     {
@@ -2294,9 +2294,9 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 26 l.77",
-        "EDO 26 l.81",
-        "EDO 26 l.83"
+        "EDO 26 l.75",
+        "EDO 26 l.79",
+        "EDO 26 l.81"
       ]
     },
     {
@@ -2325,7 +2325,7 @@
       "portee": "chapitre",
       "ref": [
         "EDO 21 l.26",
-        "EDO 26 l.73"
+        "EDO 26 l.71"
       ]
     },
     {
@@ -2334,12 +2334,12 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 26 l.91",
-        "EDO 26 l.97",
-        "EDO 26 l.105",
-        "EDO 26 l.111",
-        "EDO 26 l.117",
-        "EDO 26 l.119"
+        "EDO 26 l.89",
+        "EDO 26 l.95",
+        "EDO 26 l.103",
+        "EDO 26 l.109",
+        "EDO 26 l.115",
+        "EDO 26 l.117"
       ]
     },
     {
@@ -2350,7 +2350,7 @@
       "ref": [
         "EDO 23 l.15",
         "EDO 24 l.11",
-        "EDO 26 l.77"
+        "EDO 26 l.75"
       ]
     },
     {
@@ -2359,7 +2359,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 26 l.87"
+        "EDO 26 l.85"
       ]
     }
   ],
@@ -2403,7 +2403,7 @@
       "id": "dur6",
       "texte": "Dangerosité du combat d'auberge : Max n'a pas envie de tuer mais le fera s'il est en sous-nombre ; il attaque d'abord pour assommer ou désarmer.",
       "ref": [
-        "EDO 26 l.63"
+        "EDO 26 l.61"
       ]
     }
   ],

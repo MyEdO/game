@@ -111,7 +111,7 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
-/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 44 l.55 ; VDM 57 l.117 */
+/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 44 l.53 ; VDM 57 l.117 */
 export function refusDeFuir({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RaisonDuRefus | null {
   const mouvement = refusDuMouvement(battle, active, echelleDe(scene), cat);
   return refusDeFuirSousEffet(battle, active, cat) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeLaMontureEmportee(battle, active, cat);

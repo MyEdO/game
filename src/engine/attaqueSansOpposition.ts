@@ -29,7 +29,7 @@ export const attaqueDuTest = (portee: PorteeDuCoup, cible: Pick<Combatant, 'id'>
 /** La touche de `attacker` active-t-elle la Frappe mortelle : son Trait, ou l'écart de Taille, celle de la monture en charge.
  *  LDB 85 l.362/253 ; LDB 14 l.181 ; EDOC 108 l.53 */
 export const porteUneFrappeMortelle = (attacker: Combatant, defender: Combatant, dmgProxy: AttackOptions['dmgProxy'], cat: Catalogue): boolean =>
-  traitCapability(attacker.traits, 'frappeMortelle', cat) || frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat);
+  traitCapability(attacker, 'frappeMortelle', cat) || frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat);
 
 /** Attaque de mêlée sans défense, à partir d'un jet d'attaque déjà obtenu. LDB 16 l.135 ; LDB 16 l.113 ;
  *  LDB 15 l.63 */

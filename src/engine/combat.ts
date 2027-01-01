@@ -142,6 +142,7 @@ import {
   testDeDefenseArmee,
   type ToucheDuCoup,
   testeSubstitue,
+  naitreLaTouche,
 } from './modeDeCombat';
 import {
   type AttackComposition,
@@ -427,7 +428,7 @@ export function finishMelee(
   withhold = false, // LDB 18 l.30 ; AA 45 l.37, l.39
   sub: SubstitutionJetee | undefined = undefined, // la Compétence substituée, et qui la jette
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par la résolution d'origine (#1153 L4) ; absente = composée ici
-  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.55
+  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.53
   cat: Catalogue = catalogueDuProcessus(),
   compoDefense: AttackComposition | undefined = undefined, // la même, du jet du défenseur
 ): AttackResult {
@@ -554,7 +555,7 @@ export function combineOpposed(
     };
   }
   const critical = atk.isDouble && atkLine.success;
-  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.55
+  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.53
   const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
   const protectrice = defenseMode === 'parade' && !bouclierNul ? protectriceQuiCompte(parryWeapon, opts.bouclierDuBinome, weapon.type, cat) : undefined;
   const bouclier = defenseMode === 'substituee' || bouclierNul ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, weapon.type, cat);
@@ -799,11 +800,11 @@ export function applyHit(
     ...(immunite ? { immunite } : {}),
   };
   if (incomingDamageNullified(defender, sourceDuCoup(weapon, attacker, cat), cat)) {
-    return jugerLaLocalisation({
-      hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
+    return jugerLaLocalisation(naitreLaTouche({
+      attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
       issue: touche,
-    }, attacker, defender, cat);
+    }, 'gardee'), attacker, defender, cat);
   }
   // Charge montée (LDB 14 l.181) : DÉGÂTS calculés avec la Force (Bonus) et la Taille de la MONTURE.
   let sb = dmgProxy?.sb ?? bonusDeForce(attacker, cat);
@@ -831,7 +832,7 @@ export function applyHit(
   const paExterne: PaExterne[] = [...(paDOpposition ? [paDOpposition] : []), ...(sureShot ? [{ montant: -sureShot }] : [])];
   // Coque bloquée (MDG 68) : petites armes (l.605) / case « – » du tableau des Tailles (l.614) →
   // AUCUNE Blessure ni Critique de navire ; sinon plancher 0 pour une coque (un coup faible ricoche).
-  // LDB 62 l.76 ; AA 78 l.58 ; #4202.
+  // LDB 62 l.76 ; AA 78 l.56 ; #4202.
   const sansDegats = 'aucun' in weapon.damage;
   const sansPrise: SansPrise | undefined = hullBlocked ? 'coque-bloquee'
     : immunite ? 'immunite'
@@ -851,14 +852,12 @@ export function applyHit(
   // LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544.
   const coupCritique = causeDuCoupCritique({ critical: isCritical, attackerRoll: atkBd.roll, sansPrise, ...(auPalier ? { critiqueAuPalier: true } : {}) });
   const relance = relanceLaLocalisation(defender, { coupCritique, prise: !sansPrise, current: defender.wounds.current }, undefined, cat);
-  return jugerLaLocalisation({
-    hit: true,
+  return jugerLaLocalisation(naitreLaTouche({
     attackerRoll: atkBd.roll,
     ...detailDuJet(atkBd),
     netSL: dr,
     location: loc,
     ...(emplacement ? { emplacement } : {}),
-    ...(relance ? { critLocation: derivation.fige ?? (weapon.critiqueChoisi && loc ? loc : 'aTirer') } : {}),
     damage: sansDegats ? 0 : damage,
     woundsLost,
     ...(paExterne.length ? { paExterne } : {}),
@@ -872,7 +871,7 @@ export function applyHit(
     advantageTo: 'attaquant',
     defenderDefeated: defeated,
     issue: touche,
-  }, attacker, defender, cat);
+  }, relance ? derivation.fige ?? (weapon.critiqueChoisi && loc ? loc : 'aTirer') : 'gardee'), attacker, defender, cat);
 }
 
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.
