@@ -59,8 +59,8 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await marc.clic('[data-jeu*="4e"]');
     await marc.clic('[data-jeu*="decouverte"]');
     await marc.choisir(MORDHEIM);
-    const fermes = anna.tous('.gs-rang-d-ecus button:disabled');
-    expect([fermes.map((b) => b.textContent), anna.tous('.gs-rang-d-ecus button:enabled').length]).toEqual([[expect.stringContaining('Marc')], 7]);
+    const fermes = anna.tous('.gs-offres button[aria-disabled="true"]');
+    expect([fermes.map((b) => b.textContent), anna.tous('.gs-offres button:not([aria-disabled="true"])').length]).toEqual([[expect.stringContaining('Marc')], 7]);
     expect([...anna.page().querySelectorAll<HTMLButtonElement>('.gs-regles button')].map((b) => [b.textContent, b.getAttribute('aria-pressed') === 'true', b.disabled || b.getAttribute('aria-disabled') === 'true'])).toEqual([
       ['4e', true, true], ['5e', false, true], ['Découverte', true, true], ['Aventure', false, true], ['Cité maudite', false, true],
     ]);
@@ -79,7 +79,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect([marc.sieges().slice(0, 2).map((s) => s[0]), marc.ferme(t('ecran.table.fonder'))]).toEqual([['Marc', 'Carl'], false]);
     await carl.clic('[data-geste="quitter"]');
     entreeDeLAccueil(carl.page(), 'jouer')!.click();
-    expect([carl.tous('.gs-rang-d-ecus button:enabled').length, carl.$('.gs-table')], 'Carl joue seul comme avant').toEqual([8, null]);
+    expect([carl.tous('.gs-offres button:enabled').length, carl.$('.gs-table')], 'Carl joue seul comme avant').toEqual([8, null]);
   }, 120_000);
 
   it('la semaine 0 se joue seul, avant de fonder : la table le dit, l’hôte fonde sans attendre, et la bande reçue attend au retour, au niveau de l’hôte', async () => {
@@ -197,8 +197,8 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect(elle.dit()).toContain(t('coop.table.siegeQuitte', { nom: 'Marc' }));
     const carl = joueur(autreSoir, 'Carl', 2);
     await carl.rejoindre();
-    expect(carl.$('.gs-rang-d-ecus'), 'Carl choisit').not.toBeNull();
-    await carl.clic(`.gs-rang-d-ecus [data-regarde="faction/${ESHIN}"]`);
+    expect(carl.$('.gs-offres'), 'Carl choisit').not.toBeNull();
+    await carl.clic(`.gs-offres [data-regarde="faction/${ESHIN}"]`);
     await carl.clic(`.gs-faction [data-id="choisir/${ESHIN}"]:not([aria-disabled="true"])`);
     expect(carl.dit()).toContain(t('ecran.table.factionSansJoueur', { factions: nomDe(MORDHEIM) }));
     await carl.choisir(MORDHEIM);
@@ -216,7 +216,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     };
     const avant = await auTitre();
     entreeDeLAccueil(j.page(), 'jouer')!.click();
-    await j.clic(`.gs-rang-d-ecus [data-regarde="faction/${MORDHEIM}"]`);
+    await j.clic(`.gs-offres [data-regarde="faction/${MORDHEIM}"]`);
     await j.clic(`.gs-faction [data-id="choisir/${MORDHEIM}"]:not([aria-disabled="true"])`);
     await j.clic('[data-geste="jouer-au-niveau"]');
     await j.fonder();

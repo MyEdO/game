@@ -2084,7 +2084,7 @@
    {
     "id": "progresser",
     "quand": "ensuite",
-    "cible": "[data-a-progresser]:not(.gs-voulu)",
+    "cible": "[data-a-progresser]:not(.gs-chose)",
     "texte": "Il a assez vu pour **progresser** : choisissez ce qu’il apprend."
    },
    {
@@ -2096,8 +2096,8 @@
    {
     "id": "case",
     "quand": "ensuite",
-    "cible": ".gs-voulu .gs-une-case, .gs-etape .gs-une-case",
-    "texte": "Ce **trait doré** marque ce qui le rapproche de son rang suivant. Pour l’équipement, il lui suffit de le posséder."
+    "cible": ".gs-chose .gs-une-case",
+    "texte": "Un **+1 doré** marque ce qui le rapproche de son rang suivant. Pour l’équipement, il lui suffit de le posséder."
    },
    {
     "id": "prime",

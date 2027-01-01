@@ -42,7 +42,7 @@ const importees = (feuille) => [...readFileSync(feuille, 'utf8').matchAll(/@impo
 /** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
 const page = 'page.css';
 const pions = '../pions/pions.css';
-const enScene = ['piecesDeScene.css', 'grandeScene.css', 'pauseDeScene.css', 'accueilDeScene.css'];
+const enScene = ['piecesDeScene.css', 'grandeScene.css', 'pauseDeScene.css', 'accueilDeScene.css', 'vitrineDeScene.css'];
 const plateau = [page, 'ecran.css', pions, 'tour.css'];
 const monde = ['paysage.css', ...enScene, 'compendiumDeScene.css', 'devantLaScene.css', 'routeDeScene.css', 'carteDuMondeDeScene.css', 'comptoirDeScene.css'];
 const partie = [...monde, 'citeDeScene.css', 'guide.css', 'guideDeVille.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/ecranDeLaCarte.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];

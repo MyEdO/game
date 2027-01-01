@@ -115,7 +115,7 @@ it('une Entreprise fondée à crédit au comptoir expose sa dette, ses investiss
   choisir('activite', 'fonder-une-entreprise');
   choisir('batiment', 'entreprise-coursiers');
   regler('apport', 240);
-  const creancier = choisir('creancier');
+  const [creancier] = choisir('creancier').split(', ');
   pratiquer();
   const entreprise = domainesDeLaPartie(get())[0].etablissements.find((e) => e.entreprise)!;
   expect(entreprise.sorte).toBe('Service de coursiers');

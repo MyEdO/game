@@ -128,6 +128,14 @@ const creditDuNiveauSchema = nommerChamps(z.strictObject({
   interet: z.number().int().min(1),
 }), { minimum: { label: 'apport minimal' }, interet: { label: 'intérêt' } });
 
+/** Un créancier que suggère une sorte d'établissement : son nom, ce qu'il est, et la créature dont il a la figure. ADE3 07 l.7 */
+export const creancierSchema = nommerChamps(z.strictObject({
+  nom: z.string().min(1),
+  qualite: z.string().min(1),
+  figure: ref('creature'),
+}), { nom: { label: 'nom', texte: { regime: 'designation' } }, qualite: { label: 'qualité', texte: { regime: 'designation' } }, figure: { label: 'figure' } });
+export type Creancier = z.output<typeof creancierSchema>;
+
 /** Les gens que l'établissement emploie en tout à un poste (`MarqueDeSorte.poste`) quand il atteint le niveau : `nombre`, ou autant
  *  pour chacun de ses investisseurs (`parInvestisseur`). ADE3 06 l.42 ; ADE3 11 l.21 */
 const employesDuNiveauSchema = nommerChamps(z.strictObject({ id: z.string().min(1), count: z.number().int().min(1), parInvestisseur: z.literal(true).optional() }),

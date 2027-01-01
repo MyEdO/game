@@ -63,6 +63,7 @@ import {
   talentMaxReached,
   acquerirTalent,
   incompatibiliteDe,
+  horsDuCulte,
   interditALEspece,
   refusDeLaPrise,
   type PorteurDeTalents,
@@ -649,14 +650,14 @@ export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalo
   return refusDuTalentVise(probeHero(d, false, undefined, cat), d.careerTalent, cat);
 }
 
-/** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker
- *  (`choices`, sinon `null`), la désignation portée par CET emplacement (`selected` : la sienne pour un
+/** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker,
+ *  ni interdites à l'espèce ni hors de son culte (`choices`, sinon `null`), la désignation portée par CET emplacement (`selected` : la sienne pour un
  *  emplacement fixe, le Talent de carrière qu'il couvre pour un joker) et son Maxi. */
 export function careerTalentOptions(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { ref: RefASpecialisation; choices: RefDesignee[] | null; selected: RefDesignee | null; maxed: boolean }[] {
   const probe = probeHero(d, false, undefined, cat);
   return (draftLevel(d, undefined, cat)?.talents ?? []).flatMap((ref) => {
     if (!('id' in ref)) return [];
-    const choices = ref.choix == null ? null : poolDuJoker('talent', ref, cat).map((spec) => ({ id: ref.id, spec }));
+    const choices = ref.choix == null ? null : poolDuJoker('talent', ref, cat).map((spec) => ({ id: ref.id, spec })).filter((r) => !interditALEspece(probe, 'talent', r, cat) && !horsDuCulte(probe, r, cat));
     const t = d.careerTalent;
     const selected = !choices ? designer('talent', ref, undefined, undefined, undefined, cat) : t && choices.some((c) => refKey(c.id, c.spec) === refKey(t.id, t.spec)) ? t : null;
     return [{ ref, choices, selected, maxed: !!selected && refusDeLaPrise(probe, selected, cat) !== null }];

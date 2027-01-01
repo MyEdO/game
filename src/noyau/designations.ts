@@ -517,7 +517,7 @@ const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }
   });
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
-const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
+const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => (sorte.creanciers ?? []).map((c) => c.nom)));
 /** Les Compétences que peuvent servir les ateliers qu'ouvrent les niveaux des sortes d'établissement du catalogue.
  *  ADE3 11 l.19 */
 const lesCompetencesDAtelier = (s: JeuDesDesignations): string[] => {

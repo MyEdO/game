@@ -45,7 +45,8 @@ export { activiteDeMecenat } from './verdictsDInterlude/offre';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 export { distanceEnMots } from './codex/mots/conditions';
 export { fragmentDeRecuperation, humanizeSansObjet } from './codex/mots/sansObjet';
-export { dessinDuSort } from './dessinDuSort';
+export { dessinDuSort, dessinDuSortALaCouleur } from './dessinDuSort';
+export { presentationDeLEntree, presenteeDeLaRef, revenusDeLEntreprise, sortPresente, type EntreePresentee, type SortPresente } from './presentation';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { gardeDite, humanizeFlowSentence } from './codex/mots/flux';
 export { jusquAuxPenitences } from './codex/mots/portees';
@@ -531,6 +532,7 @@ export {
   type FicheDuPorteur,
   type PossessionDeLaFiche,
   type Renvoyable,
+  iconeDuRenvoi,
 } from './ficheDuPorteur';
 export { agressionDe, avertissementDInfraction } from './infraction';
 export { atteintsDuCoup } from './combat/critique';
@@ -815,6 +817,7 @@ export {
   PARTS_DU_GAIN,
   type GesteDuBrouillon,
   type RubriqueDeCreation,
+  type ChoseEnVue,
 } from './creation/pagesDeLaCreation';
 export type { Gain } from './creation/procedure';
 export {

@@ -127,9 +127,9 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
 /** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, ses faits en ligne (ses chiffres, ses
- *  qualités) ou en table, chacun son nom et sa valeur (`lignes`), en `perte` ce qui coûte, en `somme` le total, le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
+ *  qualités) ou en table, chacun son dessin, son nom et sa valeur (`lignes`), en `perte` ce qui coûte, en `somme` le total, le premier paragraphe de son texte au livre (Markdown) et sa source au pied, son dessin (`icone`) (`apercuDuTerme`,
  *  `src/hote/ficheDePnj.ts`). */
-export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string; ton?: 'perte' | 'somme' }[]; texte?: string; pied?: string }
+export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string; icone?: string; ton?: 'perte' | 'somme' }[]; texte?: string; pied?: string; icone?: string }
 
 /** Le lieu de la ville où se joue un geste de l'interlude (`Activité`, dépôt, commande), par son id : son nom, son dessin au
  *  registre des icônes, son `rang` parmi les lieux, du haut au bas de la carte, ce qu'on y fait (`quoi` ; absent : le nom de ce qui
@@ -253,7 +253,7 @@ export interface Entite {
 
 /** L'écu d'une faction : son `champ` (`#rrggbb`), et son `embleme`, l'id d'un dessin de la garde-robe, au carré `place` de
  *  l'écu de 100 sur 116 ; chacun absent si elle n'en a pas. MyEdO/game#5215 */
-export interface Blason { champ?: string; embleme?: string; place?: { x: number; y: number; cote: number } }
+export interface Blason { champ?: string; embleme?: string; place?: { x: number; y: number; cote: number }; icone?: string }
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -337,6 +337,8 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: Apercu;
+  /** l'écran de ce qu'il engage, quand c'est un choix important (`presentationDuChoix`). MyEdO/game#6587 */
+  presentation?: Entite;
   /** la rubrique et la valeur que son libellé dit ensemble, que le kit dessine à part (un fait de la fiche du
    *  Compendium dont la valeur se suit). */
   couple?: { rubrique: string; valeur: string };
@@ -362,7 +364,7 @@ export interface Bouton {
   prix?: string;
   /** les classes de place d'un départ payant, un départ chacune, son `prix` par tête, de la moins chère à la plus chère. */
   classes?: Bouton[];
-  /** la charge du porteur qu'il choisit, sa place libre en texte. */
+  /** la charge du porteur qu'il choisit, sa place libre en texte ; la part d'un coût que verse le montant qu'il choisit. */
   jauge?: Jauge;
 }
 
@@ -384,6 +386,8 @@ export interface Choix {
   refus: string | null;
   /** ses valeurs. */
   valeurs: Bouton[];
+  /** ses valeurs montent, de la moindre à la plus haute : l'hôte passe de l'une à la suivante. */
+  echelle?: true;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
   /** ce qu'il règle, ouvert (`Bouton.page`). */

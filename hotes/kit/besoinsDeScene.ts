@@ -9,7 +9,7 @@ import { joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
 import { semainesDeScene, ventesDeScene } from './planDeScene';
 import {
-  appelDeScene, chevronsDuRangDeScene, membreDeScene, modesDeScene, pageDeScene, panneauDeScene, peinture, prixDeScene, visagesDeScene, vouluDeScene, type OutilDeScene,
+  appelDeScene, chevronsDuRangDeScene, chosesDeScene, membreDeScene, modesDeScene, pageDeScene, panneauDeScene, prixDeScene, rondDeScene, visagesDeScene, type ChoseDeScene, type OutilDeScene,
 } from './piecesDeScene';
 
 export interface VueDesBesoins {
@@ -30,12 +30,12 @@ export const modesDeLaBande = (auxBesoins: boolean): string =>
   modesDeScene([{ nom: MOTS.bande, attrs: ouvre(''), tenue: !auxBesoins }, { nom: MOTS.besoins, attrs: ouvre(TOUS_LES_BESOINS), tenue: auxBesoins }]);
 
 export function besoinsDeScene({ nom, besoins: { prets, lieux, choisi }, outils, refus }: VueDesBesoins, d: DessinsDeLHote): string {
-  const rayon = (titre: string, tuiles: string[]): string => (tuiles.length ? `<section class="voulus"><h3>${esc(titre)}</h3>${tuiles.join('')}</section>` : '');
-  const attendent = rayon(MOTS.prets, prets.map((p) => vouluDeScene({
-    tete: chevronsDuRangDeScene(p.niveau, 'prendre'), nom: p.nom, sous: semainesDeScene(p.semaines, d), fin: visagesDeScene([p.id], d), attrs: `data-a-progresser="${esc(p.id)}"`, tenue: false,
+  const rayon = (titre: string, choses: ChoseDeScene[]): string => (choses.length ? `<section class="voulus"><h3>${esc(titre)}</h3>${chosesDeScene(choses, d, { choisir: true })}</section>` : '');
+  const attendent = rayon(MOTS.prets, prets.map((p) => ({
+    image: rondDeScene(p.id, undefined, d), nom: p.nom, prix: chevronsDuRangDeScene(p.niveau, 'prendre'), sous: semainesDeScene(p.semaines, d), attrs: `data-a-progresser="${esc(p.id)}"`,
   })));
-  const veulent = lieux.map((l) => rayon(l.nom, l.besoins.map((b) => vouluDeScene({
-    tete: peinture(b.icone, d), nom: b.nom, sous: visagesDeScene(b.qui, d), fin: b.ou ? prixDeScene(b.ou, d) : '', attrs: ouvre(b.cle), tenue: b.cle === choisi?.cle, coche: b.coche,
+  const veulent = lieux.map((l) => rayon(l.nom, l.besoins.map((b) => ({
+    dessin: b.icone, nom: b.nom, prix: b.ou ? prixDeScene(b.ou, d) : '', sous: visagesDeScene(b.qui, d), attrs: ouvre(b.cle), vu: b.cle === choisi?.cle, coche: b.coche,
   }))));
   const aller = choisi?.aller;
   return pageDeScene({

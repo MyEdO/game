@@ -91,7 +91,7 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
 
     const avances = () => bete().skills.reduce((n, sk) => n + sk.advances, 0);
     const avant = avances();
-    clic(`${FICHE} .gs-entrees .bon[data-jeu*="competence/"]`);
+    clic(`${FICHE} .gs-choses .bon[data-jeu*="competence/"]`);
 
     clic(`${CHOSE} [data-id="augmenter"]`);
     expect(avances(), 'une Augmentation').toBe(avant + 1);

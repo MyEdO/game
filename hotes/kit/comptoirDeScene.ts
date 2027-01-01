@@ -17,7 +17,7 @@ import { joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc, picto } from './kit';
 import { prose } from './pages';
 import {
-  appelDeScene, bourseDeScene, carteDeScene, chargeDeScene, chiffreDeScene, cocheDeScene, familleDeScene, ligneDeScene, membreDeScene, listeDeScene, modesDeScene, ongletsDeScene, pageDeScene, panneauDeScene, prixDeScene, pucesDeScene, peinture, tuileDeScene, visagesDeScene, vouluDeScene,
+  appelDeScene, bourseDeScene, carteDeScene, chargeDeScene, chiffreDeScene, chosesDeScene, cocheDeScene, familleDeScene, ligneDeScene, membreDeScene, listeDeScene, modesDeScene, ongletsDeScene, pageDeScene, panneauDeScene, prixDeScene, pucesDeScene, tuileDeScene, visagesDeScene,
   type GesteDeScene,
 } from './piecesDeScene';
 
@@ -34,10 +34,12 @@ const regarde = (r: Partial<RegardAuComptoir>): string => `data-regard="${esc(JS
 const attributs = ({ jeu, regard }: Pick<GesteAuComptoir, 'jeu' | 'regard'>): string => (regard ? regarde(regard) : jeu ? joue(jeu) : '');
 const geste = ({ nom, touche, refus, precision, ...g }: GesteAuComptoir): GesteDeScene & { precision?: string } => ({ nom, touche, fermee: refus, attrs: attributs(g), ...(precision ? { precision } : {}) });
 
-function tuile(x: TuileAuComptoir, d: DessinsDeLHote): string {
-  const attrs = `${x.jeu ? joue(x.jeu) : regarde({ choisi: x.id })} data-id="chose/${esc(x.id)}"${apercuDe(x.apercu)}`, prix = prixDeScene(x, d);
-  return x.voulue ? vouluDeScene({ tete: peinture(x.voulue.icone, d), nom: x.nom, sous: visagesDeScene(x.voulue.qui, d), fin: prix, attrs, tenue: x.tenue, coche: x.voulue.coche })
-    : tuileDeScene({ nom: x.nom, precision: x.precision, prix, mention: x.mention, tenue: x.tenue, pale: x.pale, attrs });
+/** Les choses d'un rayon : celles qui se dessinent à leur image, les autres en tuiles. */
+function auRayon(tuiles: readonly TuileAuComptoir[], d: DessinsDeLHote): string {
+  const attrs = (x: TuileAuComptoir) => `${x.jeu ? joue(x.jeu) : regarde({ choisi: x.id })} data-id="chose/${esc(x.id)}"${apercuDe(x.apercu)}`;
+  return chosesDeScene(tuiles.flatMap((x) => (x.icone === undefined ? [] : [{
+    dessin: x.icone, nom: x.nom, mot: x.qui ? undefined : x.precision ?? undefined, prix: prixDeScene(x, d), sous: x.qui ? visagesDeScene(x.qui, d) : esc(x.mention ?? ''), attrs: attrs(x), vu: x.tenue, pale: x.pale, coche: x.coche,
+  }])), d, { choisir: true }) + tuiles.filter((x) => x.icone === undefined).map((x) => tuileDeScene({ nom: x.nom, precision: x.precision, prix: prixDeScene(x, d), mention: x.mention, tenue: x.tenue, pale: x.pale, attrs: attrs(x) })).join('');
 }
 
 /** Un membre devant la chose choisie : il se presse pour la lui prendre, ou se coche. */
@@ -78,7 +80,7 @@ export function comptoirDeScene({ comptoir: c, sortie, refus }: VueDuComptoirDeS
     classe: 'gs-comptoir', titre: c.titre, refus, outils: [{ nom: sortie, touche: 'Échap', attrs: joue(c.sortie) }],
     sous: `${c.lieu ? `<p class="gs-lieu-dit">${esc(c.lieu)}</p>` : ''}${modesDeScene(valeurs(c.modes))}${bourseDeScene({ argent: c.bourse, reserve: c.reserve }, d)}`,
     corps: `<div class="gs-etal">${c.onglets.length ? ongletsDeScene(valeurs(c.onglets)) : ''}<div class="gs-rayons${c.rayons.cote ? ' cote' : ''}" data-cle="${esc(`${c.modes.find((m) => m.tenue)?.nom}/${cle}`)}">${
-      c.vide ? `<p>${esc(c.vide)}</p>` : `<div class="gs-travees">${c.rayons.liste.map((r) => `<section${r.nom === null ? ' class="voulus"' : ''}>${r.nom === null ? '' : `<h3>${esc(r.nom)}</h3>`}${r.tuiles.map((x) => tuile(x, d)).join('')}</section>`).join('')}</div>`}</div>${
+      c.vide ? `<p>${esc(c.vide)}</p>` : `<div class="gs-travees">${c.rayons.liste.map((r) => `<section${r.nom === null ? ' class="voulus"' : ''}>${r.nom === null ? '' : `<h3>${esc(r.nom)}</h3>`}${auRayon(r.tuiles, d)}</section>`).join('')}</div>`}</div>${
       c.gestes.length ? `<nav class="gs-cartes">${c.gestes.map((g) => carteDeScene(geste(g), d)).join('')}</nav>` : ''}</div>
     <div class="gs-vis-a-vis">${choisi || lignes ? panneauDeScene({ titre: choisi?.nom, sousTitre: choisi?.faits, corps, cle: choisi?.cle }, d) : ''}${
       c.suite ? `<div class="gs-conclure">${c.annonce ? `<p>${esc(c.annonce)}</p>` : ''}${appelDeScene({ ...geste(c.suite), dessine: prixDeScene(c.suite, d) })}</div>` : ''}</div>`,

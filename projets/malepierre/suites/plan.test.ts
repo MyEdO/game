@@ -67,7 +67,7 @@ describe('le plan d’un membre', () => {
     expect(ficheEnScene(etat(o), { porteur: homme.id }, 'progression')?.plan?.progression?.etapes[0], 'la même à sa fiche').toEqual(etapes[0]);
   }, 60_000);
 
-  it('Achats : son rang d’abord, puis le suivant, chaque objet au quartier qui le vend, le camp avant les autres', () => {
+  it('ce qu’il achètera : son rang d’abord, puis le suivant, chaque objet au quartier qui le vend, le camp avant les autres', () => {
     const o = bandeDe('bande-de-mordheim'), [, homme] = membres(o), camp = campEnVue(o.partie.etat())?.camp;
     const rangs = achatsEnVue(etat(o), homme.id);
     expect(rangs.map((r) => r.niveau)).toEqual([...rangs.map((r) => r.niveau)].sort((a, b) => a - b));
@@ -80,7 +80,7 @@ describe('le plan d’un membre', () => {
       expect(ventes.filter((v) => v.camp).every((v) => camp === undefined || v.lieu === camp), id).toBe(true);
     }
     const vue = achatsEnScene(etat(o), homme.id)!;
-    const coches = progressionEnScene(etat(o), homme.id)!.objets.map((a) => a.cle);
+    const coches = vue.rangs.flatMap((r) => r.achats.filter((a) => a.coche).map((a) => a.cle));
     expect(vue.rangs.flatMap((r) => r.achats.map((a) => [a.cle, a.plusTard]))).toEqual(rangs.flatMap((r) => r.objets.map((x) => [`achat/${x.id}`, r.niveau > (homme.careerLevel ?? 1) && !coches.includes(`achat/${x.id}`)])));
     const autre = vue.rangs.flatMap((r) => r.achats)[1].cle;
     expect(achatsEnScene(etat(o), homme.id, autre)!.choisi!.cle).toBe(autre);
@@ -89,10 +89,9 @@ describe('le plan d’un membre', () => {
 });
 
 describe('l’équipement qui coche une case', () => {
-  it('ce qui, du rang suivant, l’avance se marque à Achats, se retrouve à Progression, et l’acquérir coche la case : une étape de moins avant son rang', () => {
+  it('ce qui, du rang suivant, l’avance se marque, et l’acquérir coche la case : une étape de moins avant son rang', () => {
     const o = bandeDe('bande-de-mordheim', 9000), [id, objet] = auCamp(o, (a) => a.coche), lui = () => membres(o).find((h) => h.id === id)!;
     const vu = () => achatsEnScene(etat(o), id)!.rangs.flatMap((r) => r.achats.filter((a) => a.coche)), prog = () => progressionEnScene(etat(o), id)!;
-    expect(prog().objets).toEqual(vu());
     enBourse(o, 500);
     const { career, careerLevel } = lui(), cases = () => casesDuNiveau(lui(), career!, careerLevel ?? 1), avant = [cases(), prog().etapes.length], { geste } = achatsEnScene(etat(o), id, objet)!.choisi!;
     if (geste) for (const { type, args } of (geste.jeu as { suite: { type: string; args: unknown[] }[] }).suite) o.partie.envoyer({ type, args } as never);
@@ -102,7 +101,7 @@ describe('l’équipement qui coche une case', () => {
 });
 
 describe('la prime', () => {
-  it('ce qui manque à un homme à gages se verse d’un geste, à Achats comme aux besoins : il a l’objet, la bande a payé', () => {
+  it('ce qui manque à un homme à gages se verse d’un geste, à sa Progression comme aux besoins : il a l’objet, la bande a payé', () => {
     const o = bandeDe('bande-de-mordheim');
     const [id, vise] = auCamp(o, (_, h) => tientSaBourse(etat(o), h)), homme = () => membres(o).find((h) => h.id === id)!, sesSous = (gold: number, siens: number) => retoucher(o, (h) => ({ items: h.items?.map((i) => (i.money ? { ...i, money: { gold: h.id === id ? siens : gold, silver: 0, brass: 0 } } : i)) }));
     sesSous(0, 0);
@@ -165,11 +164,11 @@ describe('l’échoppe recommande', () => {
     const { o, vue } = auComptoir(), qui = quiVeut(o);
     const [onglet] = vue().onglets, tuiles = vue().rayons.liste.flatMap((r) => r.tuiles);
     expect(onglet).toMatchObject({ regard: { onglet: RECOMMANDE }, tenue: true, combien: tuiles.length });
-    for (const x of tuiles) expect(x.voulue!.qui.every((id) => [...qui].some(([objet, eux]) => x.id.startsWith(objet) && eux.includes(id))), x.nom).toBe(true);
-    const partagee = tuiles.find((x) => x.voulue!.qui.length > 1)!;
+    for (const x of tuiles) expect(x.qui!.every((id) => [...qui].some(([objet, eux]) => x.id.startsWith(objet) && eux.includes(id))), x.nom).toBe(true);
+    const partagee = tuiles.find((x) => x.qui!.length > 1)!;
     const page = vue({ choisi: partagee.id }), coches = page.choisi!.membres!.liste.filter((m) => m.coche).map((m) => m.id);
     expect(coches.length).toBeGreaterThan(1);
-    expect(coches.every((id) => partagee.voulue!.qui.includes(id))).toBe(true);
+    expect(coches.every((id) => partagee.qui!.includes(id))).toBe(true);
     expect([page.suite!.nom, page.suite!.refus]).toEqual([`Acheter ${coches.length}`, null]);
     const objets = (id: string) => (membres(o).find((h) => h.id === id)!.items ?? []).filter((i) => i.trappingId === partagee.id).length;
     const avant = coches.map(objets), or = toBrass(totalDesBourses(membres(o)));
@@ -179,7 +178,7 @@ describe('l’échoppe recommande', () => {
   }, 60_000);
 
   it('décocher ôte un homme du prix ; plus personne de coché, rien ne s’achète', () => {
-    const { vue } = auComptoir(), partagee = vue().rayons.liste.flatMap((r) => r.tuiles).find((x) => x.voulue!.qui.length > 1)!;
+    const { vue } = auComptoir(), partagee = vue().rayons.liste.flatMap((r) => r.tuiles).find((x) => x.qui!.length > 1)!;
     const liste = (r: Partial<RegardAuComptoir>) => vue({ choisi: partagee.id, ...r }).choisi!.membres!.liste;
     let regard: Partial<RegardAuComptoir> = {};
     const plein = toBrass(vue({ choisi: partagee.id }).suite!.prix!), n = liste({}).filter((m) => m.coche).length;

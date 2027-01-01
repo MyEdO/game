@@ -3,7 +3,7 @@
  * (`planEnVue`), et ce que l'argent lui achètera, rang par rang, avec le quartier qui le vend (`achatsEnVue`). Lecteurs PURS.
  */
 import {
-  achatsEnVue, besoinsDeLaBande, bourseDeLaCompagnie, catalogueDu, compagnieParId, echoppesDuLieu, essaiDUnMembre, humanizeRefus, iconeDeLObjet, manqueASaBourse, membreParId, niveauxDeLaCarriere, nomDuMembre, objetDuCatalogue, planDe, planEnVue, pretAPasserDeNiveau, primeEnVue,
+  achatsEnVue, besoinsDeLaBande, bourseDeLaCompagnie, catalogueDu, compagnieParId, echoppesDuLieu, essaiDUnMembre, humanizeRefus, iconeDeLObjet, iconeDuRenvoi, manqueASaBourse, membreParId, niveauxDeLaCarriere, nomDuMembre, objetDuCatalogue, planDe, planEnVue, pretAPasserDeNiveau, primeEnVue,
   refusDeLaBoutique, refusDEquiperLHomme, tientSaBourse, toBrass, fromBrass, argentEnMots, bourseOf, type AchatsDuRang, type Catalogue, type Combatant, type Jeu, type Money, type EtapeEnVue, type VenteEnVue, refKey,
 } from '../noyau/index';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -24,7 +24,7 @@ type Partie = Jeu & { readonly catalogue?: Catalogue };
 /** Un rang de carrière : son niveau et le nom qu'il donne. */
 export interface RangDeCarriere { niveau: number; nom: string }
 /** Une étape : la chose qu'elle ouvre à la fiche, son nom, ses PX, ce que dit le bouton qui la prend ; `loin` : les PX qu'il a ne vont pas jusque-là. */
-export interface EtapeEnScene { cle: string; nom: string; px: number; appel: string; loin: boolean }
+export interface EtapeEnScene { cle: string; icone?: string; nom: string; px: number; appel: string; loin: boolean }
 export interface ProgressionEnScene {
   xp: number;
   rang: RangDeCarriere;
@@ -37,8 +37,6 @@ export interface ProgressionEnScene {
   passage: (EtapeEnScene & RangDeCarriere & { semaines: number }) | null;
   /** Ce que son plan garde pour après ce rang. */
   ensuite: EtapeEnScene[];
-  /** Ce qui, acheté, lui coche une case de son rang. CRB 018 l.25 */
-  objets: AchatEnScene[];
 }
 
 /** Où une chose se vend : le quartier à son signe (sa tente au camp, l'écu de qui le tient contre elle), son prix. */
@@ -67,6 +65,17 @@ function choseDeLEtape({ sorts }: Pick<AchatsDuHeros, 'sorts'>, e: EtapeEnVue): 
   }
 }
 
+/** Le dessin de l'étape `e`, celui de l'entrée qu'elle donne. */
+function iconeDeLEtape(e: EtapeEnVue, cat: Catalogue): string | undefined {
+  switch (e.genre) {
+    case 'carac': return iconeDuRenvoi({ categorie: 'characteristics', id: e.id }, cat);
+    case 'competence': return iconeDuRenvoi({ categorie: 'skills', id: e.ref.id }, cat);
+    case 'talent': return iconeDuRenvoi({ categorie: 'talents', id: e.ref.id }, cat);
+    case 'sort': return iconeDuRenvoi({ categorie: 'spells', id: e.id }, cat);
+    case 'niveau': return undefined;
+  }
+}
+
 /** Le nom du rang `niveau` de `c`. */
 const nomDuRang = (c: Combatant, niveau: number, cat: Catalogue): string => garanti(niveauxDeLaCarriere(c, c.career ?? '', cat).find((n) => n.level === niveau && !n.alternatif), `${c.career}/${niveau}`, 'rang de sa carrière').label;
 
@@ -80,7 +89,7 @@ export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | 
   if (!achats || !plan) return null;
   const { vue, suivant, conditions } = achats;
   let reste = vue.xp;
-  const lue = (e: (typeof plan.etapes)[number]): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), nom: dataLabel(e.label), px: e.cout, appel: appelDe(t(e.genre === 'carac' || e.genre === 'competence' ? 'ecran.progression.augmenter' : 'ecran.progression.apprendre'), e.cout), loin: reste < 0 }; };
+  const lue = (e: (typeof plan.etapes)[number]): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), icone: iconeDeLEtape(e, catalogueDu(s)), nom: dataLabel(e.label), px: e.cout, appel: appelDe(t(e.genre === 'carac' || e.genre === 'competence' ? 'ecran.progression.augmenter' : 'ecran.progression.apprendre'), e.cout), loin: reste < 0 }; };
   const rang = plan.etapes.findIndex((e) => e.genre === 'niveau'), avant = rang < 0 ? plan.etapes : plan.etapes.slice(0, rang);
   const etapes = avant.map(lue);
   const faites = conditions.reduce((n, c) => n + Math.min(c.n, c.sur), 0);
@@ -88,7 +97,6 @@ export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | 
   return {
     xp: vue.xp, rang: { niveau: vue.careerLevel, nom: vue.levelLabel }, faites, toutes: faites + etapes.length, etapes, passage,
     ensuite: rang < 0 ? [] : plan.etapes.slice(rang + 1).map(lue),
-    objets: achatsEnScene(s, id)?.rangs.flatMap((r) => r.achats.filter((a) => a.coche)) ?? [],
   };
 }
 

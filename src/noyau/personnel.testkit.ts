@@ -8,6 +8,7 @@ import { applyEffects } from './effets/effets';
 import { avecLaPosition } from './compagnies';
 import { developper } from './developpement';
 import { niveauxEffectifs } from './entreprises';
+import { creancierNeuf } from './entreprises.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -26,7 +27,7 @@ const niveau = (plus: object) => ({ price: { montant: { brass: 100 }, payeur: 'h
 
 export const LIVRE = {
   'lieux-services.json': [{
-    id: FORGE, type: 'lieux-services', label: 'Forge de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'],
+    id: FORGE, type: 'lieux-services', label: 'Forge de fixture', icon: 'objet/dague', source, creanciers: [creancierNeuf('Prêteur de fixture')],
     niveaux: [
       niveau({}),
       niveau({ personnel: [{ id: 'arpetes', count: 1, parInvestisseur: true }, { id: 'veilleurs', count: 2 }], apporte: { assistance: { poste: 'arpetes', tests: [RAGOT] } } }),
@@ -38,7 +39,7 @@ export const LIVRE = {
       { id: 'veilleurs', label: 'Veilleurs', poste: {} },
     ],
   }, {
-    id: CLAN, type: 'lieux-services', label: 'Clan de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'],
+    id: CLAN, type: 'lieux-services', label: 'Clan de fixture', icon: 'objet/dague', source, creanciers: [creancierNeuf('Prêteur de fixture')],
     niveaux: [niveau({ personnel: [{ id: 'novices', count: 6 }], apporte: { assistance: { poste: 'novices', aidants: 1, tests: [RAGOT] } } }), niveau({ personnel: [{ id: 'freres', count: 6 }, { id: 'novices', count: 6 }] })],
     marques: [{ id: 'novices', label: 'Novices', poste: {} }, { id: 'freres', label: 'Frères', poste: { promu: 'novices' } }],
   }] as never, // ids de fixture hors de l'index des ids (`catalogueAvec`)

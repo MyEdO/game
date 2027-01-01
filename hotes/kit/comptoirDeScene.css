@@ -16,7 +16,7 @@
 .gs-rayons { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; padding-right: calc(4 * var(--u)); pointer-events: auto; }
 .gs-travees { --par-rang: 3; display: grid; gap: calc(12 * var(--u)); }
 .gs-travees > section { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(7 * var(--u)) calc(12 * var(--u)); }
-.gs-travees > .voulus { --par-rang: 2; margin-bottom: calc(10 * var(--u)); }
+.gs-travees > section > .gs-choses { grid-column: 1 / -1; margin-bottom: calc(10 * var(--u)); }
 .gs-travees h3 { grid-column: 1 / -1; }
 .gs-rayons.cote > .gs-travees { --par-rang: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
 .gs-rayons h3 { margin: 0 0 calc(5 * var(--u)) calc(6 * var(--u)); font-size: max(15px, calc(20 * var(--u))); text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
@@ -56,7 +56,11 @@
 .gs-besoins > header > .gs-modes { grid-area: 1 / 2; }
 .gs-besoins > header > .gs-outils { grid-area: 1 / 3; }
 .gs-ecran.gs-besoins > header > .gs-refus { grid-area: 2 / 1 / 3 / 4; }
-.gs-besoins > header > h1 { line-height: 1.05; }
+.gs-besoins > header > h1 { max-width: none; line-height: 1.05; }
+.gs-besoins .gs-travees { display: flex; flex-wrap: wrap; align-items: start; gap: calc(18 * var(--u)) calc(40 * var(--u)); }
+.gs-besoins .gs-travees > section { display: block; }
+.gs-besoins .gs-choses { display: flex; flex-wrap: wrap; margin: 0; }
+.gs-besoins .gs-chose { width: var(--place); }
 .gs-sa-bourse { font: 700 max(16px, calc(24 * var(--u)))/1 "Alegreya Sans", sans-serif; }
 .gs-sa-bourse.manque { color: var(--gs-perte); }
 @media (max-width: 899px) and (orientation: portrait) {
@@ -68,7 +72,6 @@
   .gs-comptoir > header > .gs-lieu-dit { grid-area: 2 / 1; min-height: calc(60 * var(--u)); }
   .gs-comptoir > header > .gs-modes { grid-area: 3 / 1 / 4 / 3; }
   .gs-travees { --par-rang: 2; }
-  .gs-travees > .voulus { --par-rang: 1; }
   .gs-besoins > header { grid-template: auto auto / minmax(0, 1fr) auto; }
   .gs-besoins > header > .gs-outils { grid-area: 1 / 2; }
   .gs-besoins > header > .gs-modes { grid-area: 1 / 1; justify-self: start; }

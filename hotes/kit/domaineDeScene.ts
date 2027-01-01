@@ -33,7 +33,7 @@ function debout(f: FigureDuDomaine, parTroupe: boolean, d: DessinsDeLHote): stri
   const balise = f.tenu === null ? 'div' : 'button type="button"', fin = f.tenu === null ? 'div' : 'button';
   const pieds = f.figures.map((id) => piedDeScene(id, undefined, d)).join('');
   return parTroupe ? `<${balise} class="gs-troupe" style="--hommes:${Math.max(1, f.figures.length)}"${presser(f)}><span class="gs-foule">${pieds}</span><b>${esc(f.nom)}</b><small>${esc(f.sous)}</small>${mesure(f.mesure)}</${fin}>`
-    : `<${balise} class="gs-compagnon${pieds ? '' : ' gs-libre'}"${presser(f)}>${pieds || '<span class="gs-pied"></span>'}<b>${esc(f.nom)}</b><span>${esc(f.sous)}</span>${mesure(f.mesure)}</${fin}>`;
+    : `<${balise} class="gs-compagnon${pieds ? '' : ' gs-libre'}"${presser(f)}>${pieds || '<span class="gs-pied"></span>'}<b style="--lettres:${f.nom.length}">${esc(f.nom)}</b><span>${esc(f.sous)}</span>${mesure(f.mesure)}</${fin}>`;
 }
 
 const compte = (c: CompteDuDomaine): string => `<div>${c.valeur ? `<em>${esc(c.valeur)}</em>` : ''}<b>${esc(c.nom)}</b>${c.sous ? `<small>${esc(c.sous)}</small>` : ''}${mesure(c.mesure)}</div>`;
