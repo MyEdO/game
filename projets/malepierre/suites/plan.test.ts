@@ -55,12 +55,13 @@ const quiVeut = (o: PartieDeLHote) => new Map(besoinsDeLaBande(etat(o), etat(o).
 const enScene = (o: PartieDeLHote, objet: string | null = null) => besoinsEnScene(etat(o), membres(o).map((h) => ({ id: h.id, nom: h.label, rang: null })) as never, objet)!;
 
 describe('le plan d’un membre', () => {
-  it('Progression : ses étapes dans l’ordre du plan, celles que ses PX n’atteignent pas au loin, puis le rang suivant et sa semaine au camp', () => {
+  it('Progression : ses étapes dans l’ordre du plan, celles que ses PX ne paient pas au loin, puis le rang suivant, tout ce qui le précède compté, et sa semaine au camp', () => {
     const o = bandeDe('bande-de-mordheim', 100), [, homme] = membres(o);
     const { xp, etapes, faites, toutes, passage } = progressionEnScene(etat(o), homme.id)!;
     const plan = planEnVue(etat(o), homme.id)!.etapes.filter((e) => e.genre !== 'niveau');
     expect([xp, etapes.map((e) => e.px), toutes - faites]).toEqual([100, plan.map((e) => e.cout), etapes.length]);
-    expect(etapes.map((e) => e.loin), 'chacune de son rang selon ses seuls PX').toEqual(etapes.map((e) => e.px > 100));
+    expect(etapes.map((e) => e.loin)).toEqual(etapes.map((e) => e.px > xp));
+    expect(etapes.reduce((n, e) => n + e.px, passage!.px), 'le rang, après ses étapes').toBeGreaterThan(100);
     expect(etapes.some((e) => !e.loin) && etapes.some((e) => e.loin)).toBe(true);
     expect(passage).toMatchObject({ niveau: (homme.careerLevel ?? 1) + 1, semaines: 1, loin: true });
     expect(ficheEnScene(etat(o), { porteur: homme.id }, 'progression')?.plan?.progression?.etapes[0], 'la même à sa fiche').toEqual(etapes[0]);
