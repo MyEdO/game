@@ -54,7 +54,7 @@ import { nomDe } from '../../../engine/nom';
 import { groupAdvantage } from '../../../engine/advantagePool';
 import { spendableAdvantage } from '../advantagePool';
 import { adversairesDuCoup, ouvrirLeCoup } from '../coupsDAvantage';
-import type { IdDuCoupDAvantage } from '../../designations';
+import type { IdDuCoupDAvantage, IdDAttaque, IdDObjet, IdDeCombattant, IdDeCompetence, IdDeManoeuvre } from '../../designations';
 import { t } from '../../../i18n';
 import type { BattleActionMode } from '../../../data/schemas/defs/combat/actions';
 import { barreDuGeste } from './porte';
@@ -72,6 +72,72 @@ import { faitsDuLieu } from '../../faitsDuLieu';
 import { EMPTY_FLOW } from '../../../engine/flowCore';
 import { refermer } from '../../stateFields';
 import { jouerLAgression, jouerLesDelitsDuCoup } from '../../declenchement';
+import type { HorsDesignation } from '../../actionsDuNoyau';
+import type { GestesDe } from '../../classesDesActions';
+
+/** Les verbes de la barre que `gestesDAttaque` joue. */
+export interface VerbesDeLaBarreDAttaque {
+  /** Arme le mode `mode` du combat (`battle.action`) : le clic-cible le commet. */
+  armerLeMode: (mode: BattleActionMode) => void;
+  /** Arme une ATTAQUE (id d'`AttackOption` : 'arme'/'morsure'/'tentacule'/'pietinement'…) pour le clic-ennemi
+   *  — source UNIQUE de l'attaque armée. Toggle → 'arme'.
+   *  Le clic-ennemi résout l'attaque armée via l'approche-puis-frappe (cliquerLeCombattant). */
+  armerLAttaque: (attaqueId: IdDAttaque) => void;
+  /** Résout sur-le-champ l'attaque IMMÉDIATE `attaqueId` (`attaqueImmediate`, `AttackOption.id`). LDB 85 l.170 */
+  lancerLAttaqueDeZone: (attaqueId: IdDAttaque) => void;
+  /** Action « Viser » (sans jet) : +20 (Accessible) au prochain tir tant que c'est la dernière action. */
+  prendreLaVisee: () => void;
+  /** Met fin à l'entrave que tient l'arme `weaponUid` de l'actif : ses pions quittent chaque combattant, sans Action.
+   *  LDB 62 l.256 ; CRB 086 l.238 */
+  mettreFinALEntrave: (weaponUid: IdDObjet) => void;
+  /** Perturbante (LDB 62 l.270-272) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */
+  basculerLeModeDeTouche: (mode: ModeDeTouche) => void;
+  /** Bascule une POSTURE DE TIR pré-armée du combattant actif (`battle.stances`, spec HUD §1a G5) :
+   *  le choix se pose hors modale, le prochain `AttaqueDue` le reçoit déjà armé. */
+  basculerLaPosture: (stance: ShootingStanceKey) => void;
+  /** Tue sans jet l'Inconscient `cibleId` (`armeDuCoupDeGrace`), pour l'Action. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
+  achever: (cibleId: IdDeCombattant) => void;
+  /** Action « cumuler l'Avantage » (LDB 09 l.303-306) : Test de la Compétence `skillId` (Intuition/
+   *  Savoir/Survie/Prière) via la modale de Test standard ; sur réussite +1 Avantage plafonné. Coûte l'Action. */
+  gagnerLAvantage: (skillId: IdDeCompetence) => void;
+  /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
+   *  LDB 10 l.103 ; AA 86 l.17 */
+  faireUnBattement: (foeId?: IdDeCombattant) => void;
+  /** Distraire `foeId` (`startDistraire`) ; absent, l'adversaire se choisit parmi les éligibles (`distraireFoes`).
+   *  LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
+  tenterDeDistraire: (foeId?: IdDeCombattant) => void;
+  /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
+   *  LDB 10 l.306 */
+  tenterDeDesarmer: (foeId?: IdDeCombattant) => void;
+  /** Joue le coup `coupId`, payé à la réserve d'Avantage du camp, contre `foeId` (`ouvrirLeCoup`) ; absent, l'adversaire se choisit
+   *  parmi les éligibles (`adversairesDuCoup`). AA 84 l.33-34 */
+  tenterUnCoup: (coupId: IdDuCoupDAvantage, foeId?: IdDeCombattant) => void;
+  /** Entrée en Frénésie d'un héros (LDB 21 l.31) : ouvrir la modale, lancer le Test de FM, Chance/Résilience, appliquer. */
+  entrerEnFrenesie: () => void;
+  /** Capacité SUR SOI octroyée par un trait (Métamorphose humain↔hybride de l'Enfant d'Ulric) : résout la
+   *  manœuvre `ciblage:'soi'` sur l'acteur et consomme l'Action (la 2ᵉ vient du `loseTurn` de ses effets). Celle qui mène un
+   *  engin montre d'abord la route de `trace` (`battle.preview`), un pas par point ; le même tracé rejoué l'engage. EW 18 l.31-35 */
+  manoeuvrerSurSoi: (maneuverId: IdDeManoeuvre, trace?: HorsDesignation<string>) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  armerLeMode: { classe: 'invité', qui: 'main' },
+  armerLAttaque: { classe: 'invité', qui: 'main' },
+  lancerLAttaqueDeZone: { classe: 'invité', qui: 'main' },
+  prendreLaVisee: { classe: 'invité', qui: 'main' },
+  mettreFinALEntrave: { classe: 'invité', qui: 'main' },
+  basculerLeModeDeTouche: { classe: 'invité', qui: 'main' },
+  basculerLaPosture: { classe: 'invité', qui: 'main' },
+  achever: { classe: 'invité', qui: 'main' },
+  gagnerLAvantage: { classe: 'invité', qui: 'main' },
+  faireUnBattement: { classe: 'invité', qui: 'main' },
+  tenterDeDistraire: { classe: 'invité', qui: 'main' },
+  tenterDeDesarmer: { classe: 'invité', qui: 'main' },
+  tenterUnCoup: { classe: 'invité', qui: 'main' },
+  entrerEnFrenesie: { classe: 'invité', qui: 'main' },
+  manoeuvrerSurSoi: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDAttaque>;
 
 /** Les gestes d'attaque : ce qui s'arme, se vise et se frappe. */
 export function gestesDAttaque(get: Get, set: Set) {

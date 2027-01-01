@@ -64,7 +64,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, planDuTransfertDemande, vueDuMarche } from './carriers';
-import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison } from './designations';
+import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
 import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
@@ -108,6 +108,7 @@ import {
   issueDAchatALaHalle,
   marchandageDAchatALaHalle,
 } from './marcheTerrestre/achat';
+import type { GestesDe } from './classesDesActions';
 
 /** Le lieu de commerce terrestre où se tient la compagnie `compagnie`, celle du groupe par défaut (`lieuDuGroupe`), son profil à la
  *  Taille et à la Richesse en jeu du lieu (`marcheDuLieu`). */
@@ -335,6 +336,29 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
 export function sortiesDuMarcheTerrestre(get: Get, set: Set) {
   return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
+
+/** Les actions que `creerActionsDuMarcheTerrestre` joue. */
+export interface ActionsDuMarcheTerrestre {
+  /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
+   *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
+  ouvrirLeMarche: (compagnie?: IdDeCompagnie) => void;
+  /** Cherche une cargaison de contrebande à la halle ouverte (Test de Ragot, Salzenmund 71 l.13), une fois par lieu et par
+   *  jour ; le refus est dit (`refusDeChercherLaContrebande`, `landMarketFlow.ts`). */
+  chercherLaContrebande: () => void;
+  /** Transfère `enc` du lot `lotId` vers le porteur CO-LOCALISÉ `toId` (bête/véhicule/navire, #327). */
+  deplacerLaCargaison: (lotId: IdDeCargaison, toId: IdDePorteurDeCargaison, enc: number) => void;
+  /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 40 l.93) ; chaque refus est dit
+   *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
+  evaluerLeVin: (offreId: IdDOffreDeCargaison) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLeMarche: { classe: 'monde', sujets: [] },
+  chercherLaContrebande: { classe: 'monde', sujets: [] },
+  deplacerLaCargaison: { classe: 'monde', sujets: [1] },
+  evaluerLeVin: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuMarcheTerrestre>;
 
 export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
   return {

@@ -67,7 +67,8 @@ import { accordAvecLeChef, gestesEnversLeChef, porteParoleAuLieu, type PorteParo
 import { cleDeLaRumeur } from './rumeurs';
 import { etablissementDuLieu } from './justiceFlow';
 import { afficheEnVue, type AfficheEnVue } from './recrutement';
-import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
+import { siteDuLieuEnVue } from './sites';
+import { poursuitesEnVue, siteEnVue } from './siteEnVue';
 import { libelleDuChoix } from './libelles';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

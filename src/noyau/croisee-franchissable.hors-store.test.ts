@@ -8,7 +8,7 @@ import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { aretesUtilisables } from './aretes';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { verbesDInvite } from './intentionsDeSiege';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { flowFromEffects } from './monde/flow';
 import { finalizeBattle } from './combat/victoire';
@@ -315,7 +315,7 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
 
 describe('réseau', () => {
   it('`franchirLArete` est un intent d’invité (possession de l’actif)', () => {
-    expect(GUEST_INTENTS.has('franchirLArete')).toBe(true);
+    expect(verbesDInvite().has('franchirLArete')).toBe(true);
     expect(typeof banc.getState().franchirLArete).toBe('function');
   });
 });

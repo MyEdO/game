@@ -1,7 +1,7 @@
 /**
  * ASSISE EN COOP — le geste est le clic de la case (`cliquerLaCase`, décision de groupe, hôte/MJ) ; `interagirAvecLEntite`
  * est sa machinerie (`MachinerieDuNoyau`, #3370) :
- * aucun intent `sit`/`seat` n'est créé. Ce que ces tests tiennent : le clic voyage (`GUEST_INTENTS`, combat compris,
+ * aucun intent `sit`/`seat` n'est créé. Ce que ces tests tiennent : le clic voyage (`verbesDInvite`, combat compris,
  * #3371) et sa route de possession le refuse à tout siège autre que celui du monde, l'unicité de l'occupant sur la
  * dernière place, et la parité hôte → invité par le snapshot.
  */
@@ -13,8 +13,8 @@ import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 import { type Scene } from './monde/scene';
 import { assignSeat, seatPoseOf } from './monde/seating';
-import { intentAllowedFor, ROUTES } from './netOwnership';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { intentAllowedFor, routeDe } from './netOwnership';
+import { verbesDInvite } from './intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -59,16 +59,16 @@ function derniereePlaceLibre(): void {
 describe('route coop de l’assise — aucun intent dédié, la route du clic tranche', () => {
   it('aucune route ni intent « sit »/« seat » n’existe : le geste reste `cliquerLaCase`', () => {
     for (const nom of ['sit', 'seat', 'sitAt', 'seatAt', 'standPartyFromSeat']) {
-      expect(ROUTES.has(nom), `route « ${nom} »`).toBe(false);
-      expect(GUEST_INTENTS.has(nom), `intent invité « ${nom} »`).toBe(false);
+      expect(routeDe(nom), `route « ${nom} »`).toBeUndefined();
+      expect(verbesDInvite().has(nom), `intent invité « ${nom} »`).toBe(false);
     }
-    expect(ROUTES.has('cliquerLaCase')).toBe(true);
-    expect(ROUTES.has('interagirAvecLEntite'), 'la machinerie n’a pas de route').toBe(false);
+    expect(routeDe('cliquerLaCase')).toBeDefined();
+    expect(routeDe('interagirAvecLEntite'), 'la machinerie n’a pas de route').toBeUndefined();
   });
 
   it('le clic de la case voyage, sa machinerie jamais', () => {
-    expect(GUEST_INTENTS.has('cliquerLaCase')).toBe(true);
-    expect(GUEST_INTENTS.has('interagirAvecLEntite')).toBe(false);
+    expect(verbesDInvite().has('cliquerLaCase')).toBe(true);
+    expect(verbesDInvite().has('interagirAvecLEntite')).toBe(false);
   });
 
   it('la route refuse hors combat tout siège autre que celui du monde', () => {

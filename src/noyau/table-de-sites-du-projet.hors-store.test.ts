@@ -26,7 +26,7 @@ import type { IdDeCompagnie } from './designations';
 import { dansSaPortee, griefsDuMonde } from './griefs';
 import { engage } from './creation/engagement.testkit';
 import { COMPTOIR, OBJETS, RANGEES, RUINES, TABLE_DES_RUINES, carteAuSite } from './sites.testkit';
-import { poursuitesEnVue, siteEnVue } from './sites';
+import { poursuitesEnVue, siteEnVue } from './siteEnVue';
 import { CONQUERANTS, REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 
 poserLeBancDeLExpedition();

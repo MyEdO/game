@@ -61,6 +61,7 @@ import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { recapDe } from './recapLine';
 import { encLibreNominale, type CarrierStateSlice } from './carriers';
 import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
@@ -264,6 +265,17 @@ export function seaActivitiesCatalog(escale: string | undefined, cat: Catalogue)
   const catalogue = activitiesFor('mer', cat);
   return escale === undefined ? catalogue : catalogue.filter((def) => def.resolver === 'shipMaintenance');
 }
+
+/** Les actions que `creerActionsDesActivitesEnMer` joue. */
+export interface ActionsDesActivitesEnMer {
+  /** MDG 80 l.39-43 */
+  ouvrirEntretienDuNavire: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirEntretienDuNavire: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDesActivitesEnMer>;
 
 export function creerActionsDesActivitesEnMer(get: Get, set: Set) {
   return {

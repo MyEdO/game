@@ -25,6 +25,7 @@ import { refusDeLaBoutique } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { jouerPourLIA } from './piloteDeCascade';
+import type { GestesDe } from './classesDesActions';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -47,6 +48,17 @@ export function primeEnVue(s: Etat, heroId: string, objet: string, ventes?: read
   if (!toBrass(montant) && !vente.surCommande) return null;
   return { montant, vente, refus: refusDeSuivreLePlan(s, heroId) ?? refusDeLaBoutique(s, vente.echoppe, id) ?? refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, id, heroId)) };
 }
+
+/** Les actions que `creerActionsDeLaPrime` joue. */
+export interface ActionsDeLaPrime {
+  /** Verse du pot de la bande au membre qui tient sa bourse ce qui lui manque pour un objet, qu'il prend aussitôt (`noyau/prime.ts`). MyEdO/game#7875 */
+  verserUnePrime: (herosPlaceId: IdDeHerosPlace, objet: IdDObjetDuCatalogue) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  verserUnePrime: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDeLaPrime>;
 
 export function creerActionsDeLaPrime(get: Get, set: SetFn) {
   return {

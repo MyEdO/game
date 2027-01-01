@@ -124,6 +124,8 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import type { ChaineDuCamp } from './nuitAuCamp';
 import { etapesDuCampDuGroupe, SKILL_RESISTANCE, pourvoirAuCamp, reglesDuCamp, trouverLeLieuDuCamp } from './nuitAuCamp';
 import { refermer } from './stateFields';
+import type { IdDHebergementDuLieu } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 /** Le repos qu'offre l'endroit où se tient le groupe : à un lieu de la carte, l'établissement d'hébergement
  *  `hebergementId` (`hebergementsDuLieu`), son offre de repos (places, qualité, couchages d'auberge) et son nom d'auteur (le
@@ -493,6 +495,19 @@ export function ouvrirLeReposDuLieu(get: Get, set: Set, hebergementId?: string):
   if (refus) return void refuserGeste(get, set, refus);
   ouvrirLeRepos(get, set, garanti(reposDuLieu(get, hebergementId), hebergementId, 'repos du lieu'));
 }
+
+/** Les actions que `creerActionsDuRepos` joue. */
+export interface ActionsDuRepos {
+  /** REPOS (noyau/restFlow) : modale de nuit — réglages PAR HÉROS (couchage + pitance, `fenetreChoisir('repos', …)`,
+   *  orthogonaux : on peut manger à l'auberge et dormir dehors), puis bilan globalisé ; le lieu de la nuit est celui où
+   *  se tient le groupe (`reposDuLieu`) : à un lieu de la carte, son établissement d'hébergement `hebergementId`. */
+  ouvrirLeRepos: (hebergementId?: IdDHebergementDuLieu) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLeRepos: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuRepos>;
 
 export function creerActionsDuRepos(get: Get, set: Set) {
   return {

@@ -41,6 +41,46 @@ import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
 import { EMPTY_FLOW } from '../../../engine/flowCore';
 import { ouvrirLeDesamorcage } from '../../pieceCoincee';
+import type { IdDeCombattant, IdDePoste } from '../../designations';
+import type { GestesDe } from '../../classesDesActions';
+
+/** Les verbes de la barre que `gestesDEquipage` joue. */
+export interface VerbesDeLaBarreDEquipage {
+  /** « Servir cette pièce » (MDG 54-58) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
+   *  sinon) ; omis, le 1ᵉʳ servable. Action gratuite (LDB 13 l.106, #3595). KIND-AGNOSTIQUE. */
+  servirLePoste: (posteUid?: IdDePoste) => void;
+  /** « Quitter la pièce » (release) : libère le poste servi pour un autre — coûte l'Action. */
+  quitterLePoste: () => void;
+  /** « Pousser » un engin de siège CREWÉ à roues (ADE II 29 l.149, #156) : ouvre le mode de
+   *  ciblage-CASE 'poussee' (le clic-sol suivant commet la translation de formation, `targetingModes.ts`).
+   *  Chef d'un poste d'engin MOBILE, Action dispo, Équipe ≥ moitié requise (sinon no-op, comme un tir
+   *  sous-effectif refusé). Mouvement SIMPLE, aucun jet ; plafonné à `rule('engin-de-siege-vitesse-de-poussee')`. */
+  pousserLEngin: () => void;
+  /** « Diriger l'équipe » (Commandant d'équipe, AA) : Test de Commandement (+0) pour aider une équipe d'Arme
+   *  d'équipe à portée de voix — sur réussite, elle tire au score de Projectiles du commandant. Coûte l'Action. */
+  aiderLEquipe: () => void;
+  /** Manœuvre navale (MDG 59-70) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */
+  manoeuvrerLeNavire: (crewId: IdDeCombattant) => void;
+  /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
+  eteindreLaCoque: () => void;
+  /** Un servant du Tour (`pieceADesamorcer`) tente de désamorcer le coup coincé dans la pièce `posteUid`, à défaut la première : son Test, puis
+   *  éjecter le coup ou arrêter sa minuterie. DPG 30 l.167 */
+  desarmerLaPiece: (posteUid?: IdDePoste) => void;
+  /** Chanson de marin (Talent, MDG 39 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
+  chanterLaChanson: (shipId: IdDeCombattant) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  servirLePoste: { classe: 'invité', qui: 'main' },
+  quitterLePoste: { classe: 'invité', qui: 'main' },
+  pousserLEngin: { classe: 'invité', qui: 'main' },
+  aiderLEquipe: { classe: 'invité', qui: 'main' },
+  manoeuvrerLeNavire: { classe: 'invité', qui: 'main' },
+  eteindreLaCoque: { classe: 'invité', qui: 'main' },
+  desarmerLaPiece: { classe: 'invité', qui: 'main' },
+  chanterLaChanson: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDEquipage>;
 
 /** Les gestes de l'équipage : le navire, ses postes et ses pièces. */
 export function gestesDEquipage(get: Get, set: Set) {

@@ -68,6 +68,7 @@ import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldM
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
 import { postesRecrutables } from './carriers';
+import type { GestesDe } from './classesDesActions';
 
 /** Ce que lit la garde d'un lieu. */
 type EtatDesGardes = EtatDesCompagniesEtPlaces & Pick<Jeu, 'worldMap' | 'tenants' | 'gameTime' | 'postesDesLieux'> & Partial<CatalogueDeLaPartie>;
@@ -609,6 +610,18 @@ export function redeployerLesGuets(get: Get, set: Set, delits: (lieu: IdDeLieu) 
     ecrireLEffectif(get, set, presse.lieu, (e) => avecLesHommes(e, homme, 1));
   }
 }
+
+/** Les actions que `creerActionsDeLaGarde` joue. */
+export interface ActionsDeLaGarde {
+  /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
+   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
+  affecterDesHommes: (compagnie: IdDeCompagnie, affectation: Affectation) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  affecterDesHommes: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDeLaGarde>;
 
 /** Les verbes des hommes d'un lieu. */
 export function creerActionsDeLaGarde(get: Get, set: Set) {

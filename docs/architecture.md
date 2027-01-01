@@ -831,9 +831,11 @@ projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #49
                             `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
                             une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
                             L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : dette, épique #665.
-src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
-                            local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
-src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,
+src/noyau/classesDesActions.ts  Les types de la déclaration d'une action manuscrite du noyau : sa classe coop (invité,
+                            monde, hôte, local), le siège qui la joue, ce qu'elle touche. Chaque module d'actions déclare les
+                            siennes à `gestes`, avec leur signature (`Actions…`) et leur corps ; `tablesDuJeu.ts` les réunit
+                            (`tablesPosees().gestes`), une action sans déclaration ne compile pas.
+src/noyau/intentionsDeSiege.ts  Allowlist coop : `verbesDInvite` que `reseau.ts` enrobe chez l'invité,
                             `refusDuSiege`, le refus du siège local par la route du verbe, que l'écran
                             (`hote/ecran/`) pose sur chaque geste du noyau, `refusDeLIntention` que
                             `Partie.envoyer` lit avant tout effet ou envoi (ce refus, pour un verbe `monde`, et

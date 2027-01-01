@@ -27,6 +27,7 @@ import { chefDuPoste, ecrireLEffectif, ecrireLesManquants, hommesDuLieuEntier, n
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { refuserGeste } from './refusVisible';
 import { chefsDuLieu, constater, factionDuPoste, leChef, poserLEstime } from './viesDesChefs';
+import type { GestesDe } from './classesDesActions';
 
 /** Le poste que tient le héros `heros`, et son lieu ; `undefined` : aucun. PUR. */
 export function posteDuHeros(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, heros: string): { lieu: IdDeLieu; poste: PosteDuLieu } | undefined {
@@ -75,6 +76,22 @@ export function monterEnGrade(get: Get, set: Set, lieu: IdDeLieu, de: PosteDuLie
   nommerLeChef(get, set, lieu, de, { id, vacantDepuis: s.gameTime });
   constater(get, set, { lieu, poste: vers }, 'promu');
 }
+
+/** Les actions que `creerActionsDesChefsDePoste` joue. */
+export interface ActionsDesChefsDePoste {
+  /** Le héros `herosPlaceId` de la compagnie `compagnie` prend la place du chef mort du poste `poste`, au lieu où elle se tient ; il quitte
+   *  celui qu'il commandait, et sa compagnie sans faction entre au service du poste (noyau/chefsDePoste). Refus DIT
+   *  (`refusDePrendreLePoste`). MyEdO/game#7672 */
+  prendreLePoste: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, poste: PosteDuLieu) => void;
+  /** Le héros `herosPlaceId` de la compagnie `compagnie` rend le poste qu'il commande, vacant. MyEdO/game#7672 */
+  quitterLeCommandement: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  prendreLePoste: { classe: 'invité', qui: 'compagnieArg0' },
+  quitterLeCommandement: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDesChefsDePoste>;
 
 /** Les verbes des chefs de poste. */
 export function creerActionsDesChefsDePoste(get: Get, set: Set) {

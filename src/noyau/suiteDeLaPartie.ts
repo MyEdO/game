@@ -30,6 +30,7 @@ import { retirerLaCompagnie, traceDesPartis } from './tourDeCampagne/compagnies'
 import { avecLeTour } from './tourDeCampagne/journal';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { leguerLaPossession, patchDeLaMiseEnReserve, recruterLeHeros, refusDeRecruter } from './compositionDuGroupe';
+import type { GestesDe } from './classesDesActions';
 
 /** La compagnie du groupe tient-elle de quoi être reprise : un lieu, un établissement ou un accord. PUR. */
 const tientDeQuoiReprendre = (s: Jeu): boolean => {
@@ -120,6 +121,17 @@ function prendreLaSuite(get: Get, set: Ecrire, heros: RemplacantEngage, reprendr
   const { party: [heritier] } = get();
   if (legs.length) set((s: Jeu) => ({ possessions: [...s.possessions, ...legs.flatMap(({ possession, de }) => leguerLaPossession(possession, de, heritier.id, catalogue) ?? [])] }));
 }
+
+/** Les actions que `creerActionsDeLaSuite` joue. */
+export interface ActionsDeLaSuite {
+  /** Un autre héros prend la suite du groupe anéanti, en reprenant ce que sa compagnie tenait (`reprendre`) ou de rien (`refusDePrendreLaSuite`). MyEdO/game#7026 */
+  prendreLaSuite: (heros: RemplacantEngage, reprendre: boolean) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  prendreLaSuite: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDeLaSuite>;
 
 export function creerActionsDeLaSuite(get: Get, set: Ecrire) {
   return {

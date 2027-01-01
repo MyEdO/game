@@ -1,6 +1,6 @@
 /**
  * #1016 — chemin COMPLET du geste d'un invité pendant une fenêtre HORS registre de modales
- * (`modalArbiter.HORS_MODAL`) : allowlist (`GUEST_INTENTS`) → possession (`intentAllowedFor`) →
+ * (`modalArbiter.HORS_MODAL`) : allowlist (`verbesDInvite`) → possession (`intentAllowedFor`) →
  * action jouée AU NOM du siège (`withActingSeat`) → EFFET dans l'état.
  *
  * Défaut mesuré : ces fenêtres (balayage, 2ᵉ frappe, pilonnage indirect) n'ont pas d'entrée

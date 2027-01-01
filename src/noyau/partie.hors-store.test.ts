@@ -4,6 +4,7 @@
  * (graine, dés fixés). Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
 import { previewAttack } from './combat/apercu';
+import { tablesDuJeu } from './tablesDuJeu';
 import { beforeEach, describe, it, expect, onTestFinished, vi } from 'vitest';
 import {
   creerPartie,
@@ -19,7 +20,6 @@ import {
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { BRUNA, etatAttable, rangsAssis, horsJournal } from './taverneAttablee.testkit';
 import { testScene } from '../scenes/scene.testkit';
-import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
 import { entreeDeNarration } from '../engine/journal';
 import { bus, EVT } from './bus';
@@ -236,14 +236,15 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
     }
   });
 
-  /** Les verbes de classe `hôte`, lus à la table. */
-  const VERBES_D_HOTE = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).flatMap(([verbe, classe]) => (classe === 'hôte' ? [verbe as keyof typeof CLASSE_DES_ACTIONS_DU_NOYAU] : []));
+  /** Les verbes de classe `hôte`, tels que leurs modules les déclarent. */
+  const { gestes } = tablesDuJeu();
+  const VERBES_D_HOTE = (Object.keys(gestes) as (keyof typeof gestes)[]).filter((verbe) => gestes[verbe].classe === 'hôte');
   /** L'intention d'un verbe envoyée sans argument : la garde passe avant toute lecture des arguments. */
   const sansArgument = (verbe: string): Intention => ({ type: verbe, args: [] }) as unknown as Intention;
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse à l’écran sans rien jouer, écrire ni envoyer', () => {
     expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287, MyEdO/game#5221) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
-      .toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
+      .toEqual(['affecterLeHerosAuSiege', 'affecterLeParticipantAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
     const partie = creerPartie(chezLInvite(etatAttable()), ENTREES);
     try {
       const envoi = vi.fn();

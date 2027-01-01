@@ -63,6 +63,7 @@ import { garanti } from '../lib/garanti';
 import { memoByDeps } from '../lib/memoParIdentite';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
+import type { GestesDe } from './classesDesActions';
 
 /** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
 function empreinteDAchat(s: Jeu, heroId: string): string {
@@ -253,6 +254,18 @@ const achetePourLui = (s: Jeu, membreId: string): boolean => {
 
 /** Le membre `membreId`, sans PX à dépenser, achète les objets de son plan, sauf s'il tient sa bourse (`deleguer`). La première étape de PX d'un plan se paie toujours. */
 export const acheterLesObjetsDuPlan = (get: Get, set: Set, membreId: IdDeMembre): void => { if (!achetePourLui(get(), membreId)) deleguer(get, set, membreId, 'objets'); };
+
+/** Les actions que `creerActionsDuPlan` joue. */
+export interface ActionsDuPlan {
+  /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
+   *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
+  suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  suivreLePlanDuHeros: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDuPlan>;
 
 /** Le verbe de la délégation (`deleguer`), sans les objets de qui tient sa bourse. `leverLeDeDuPlan` : le dé d'un plan que suit le canal d'un projet (`MachinerieDuNoyau`). */
 export function creerActionsDuPlan(get: Get, set: Set) {

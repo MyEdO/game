@@ -51,6 +51,7 @@ import { avancerLeTrajet } from './travelFlow';
 import { coqueDuVehicule, type VehiculePossede } from './attelage';
 import { vivantsABord } from './triggeredEffects';
 import { possessionLaOuEstLeGroupe } from './compagnies';
+import type { GestesDe } from './classesDesActions';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['limiteALaBarre', 'limiteALaMachine', 'choixDeRemonter', 'plongeeEnMer'] as const;
@@ -277,6 +278,17 @@ function plongerEnMer(get: Get, set: SetFn): void {
   const step = etapeDePlongee(get, 'coque' in plongeur ? plongeur.coque : mettreALEau(get, set, plongeur.embarque));
   if (step) ouvrirLEtape(get, set, step, t('plongee.titre'));
 }
+
+/** Les actions que `creerActionsDeLaPlongee` joue. */
+export interface ActionsDeLaPlongee {
+  /** La plongée du navire de campagne en mer, par pas de dix minutes (`plongee.plongerEnMer`). DPG 30 l.107-119 */
+  plongerEnMer: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  plongerEnMer: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDeLaPlongee>;
 
 export const creerActionsDeLaPlongee = (get: Get, set: SetFn) => ({ plongerEnMer: () => plongerEnMer(get, set) });
 

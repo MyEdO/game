@@ -63,6 +63,7 @@ import {
   type VilleEnJeu,
 } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
+import type { GestesDe } from './classesDesActions';
 
 /** La règle qui pèse sur une voix, enjeu de son Test. EERC 100 l.63 */
 export const REGLE_DES_VOIX = { kind: 'regle', id: 'peser-sur-un-conseil' } as const satisfies EffectSource;
@@ -287,6 +288,32 @@ function etapeOpposee(get: Get, { lieu, g, heros }: Pick<Approche, 'lieu' | 'g' 
   const contre = oppose ? { test: oppose.test, aT: { ...jetSansPorteur(get, oppose.test, oppose.valeur, DIFFICULTE_PAR_DEFAUT), base: oppose.valeur } } : undefined;
   return etapeDeLaVoix(s, lieu, g, heros, p, contre, reaction);
 }
+
+/** Les actions que `creerActionsDuConseil` joue. */
+export interface ActionsDuConseil {
+  /** Le héros `herosPlaceId` de la compagnie `compagnie` tente de gagner la voix `voix` (un siège, ou le seigneur) à l'issue `issue` de la
+   *  délibération `deliberation` du lieu où elle se tient, par un Test de Charme ou d'Intimidation (noyau/siegerEnVille). Refus DIT
+   *  (`refusDePeser`). EERC 100 l.63 ; MyEdO/game#7769 */
+  peserSurUneVoix: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, voix: IdDeVoix, issue: IdDIssue, facon: FaconDePeser) => void;
+  parlerAuConseil: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, issue: IdDIssue) => void;
+  /** Le héros vote l'issue `issue` de la délibération `deliberation`, de son siège, ou en seigneur du lieu. Refus DIT (`refusDeVoter`). EERC 102 l.17 ;
+   *  MyEdO/game#7769 */
+  voterAuConseil: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, issue: IdDIssue) => void;
+  /** Le héros se présente au siège `placeVisee` : l'élection s'ouvre. Refus DIT (`refusDeBriguer`). MSR 22 l.21 ; MyEdO/game#7769 */
+  briguerUnSiege: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, placeVisee: IdDeSiege) => void;
+  /** Le héros qui siège, ou le seigneur du lieu, propose au conseil l'affaire `affaire` du catalogue, et y défend l'issue `issue`. Refus DIT (`refusDeProposer`). EDO 74 l.9 ;
+   *  MyEdO/game#7769 */
+  proposerUneAffaire: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, affaire: IdDAffaireDeVille, issue: IdDIssue) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  peserSurUneVoix: { classe: 'invité', qui: 'herosArg1' },
+  parlerAuConseil: { classe: 'invité', qui: 'herosArg1' },
+  voterAuConseil: { classe: 'invité', qui: 'herosArg1' },
+  briguerUnSiege: { classe: 'invité', qui: 'herosArg1' },
+  proposerUneAffaire: { classe: 'invité', qui: 'herosArg1' },
+} as const satisfies GestesDe<ActionsDuConseil>;
 
 /** Les verbes d'un héros au conseil d'une ville. */
 export function creerActionsDuConseil(get: Get, set: Set) {

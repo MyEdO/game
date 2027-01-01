@@ -1,7 +1,7 @@
 /**
  * LA VALIDATION D'UNE FENÊTRE (#3369) : `fenetreValider(fenetre)` joue le corps que la table des validations donne à la
  * fenêtre, dans ce que son registre ouvre (`validation`, `FERMETURES_DE_LA_VALIDATION`), et refuse le reste en le
- * disant ; en coop, elle suit le siège que le registre déclare (`netOwnership.ROUTES`). Une fenêtre à quorum
+ * disant ; en coop, elle suit le siège que le registre déclare (`netOwnership.routeDe`). Une fenêtre à quorum
  * (validation ou sortie) marque prêt le siège qui l'appelle, et ne se joue qu'au quorum (`jouerOuMarquer`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';

@@ -44,7 +44,7 @@ import {
 } from './attelage';
 import { marcherALaMachine, prendreLesStations } from './machineEnRoute';
 import { laisserLesVehiculesCasses } from './possessionsFlow';
-import { poursuitesEnVue } from './sites';
+import { poursuitesEnVue } from './siteEnVue';
 import { adversairesDeLaBande, dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { garanti } from '../lib/garanti';

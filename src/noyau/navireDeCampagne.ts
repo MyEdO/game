@@ -21,6 +21,8 @@ import { refusAQuai } from './portFlow';
 import { lacherLesTraitsDuNavire, perdreLeNavireDeCampagne, refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
 import { quaiDuGroupe } from './worldMap';
+import type { IdDePossession } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -103,6 +105,20 @@ export function quitterLeNavire(get: Get, set: Set, devenir: 'perdu' | 'a-quai',
   rendreAuRegistre(get, set);
   return [entreeDeGeste(null, { verbe: 'laisserLeNavire', navire: designe })];
 }
+
+/** Les actions que `creerActionsDuNavireDeCampagne` joue. */
+export interface ActionsDuNavireDeCampagne {
+  /** Le groupe prend la mer sur le navire possédé ; le sien reste à quai, au registre des possessions. MyEdO/game#7899 */
+  armerLeNavire: (possessionUid: IdDePossession) => void;
+  /** Laisse le navire de campagne à quai, au registre des possessions. MyEdO/game#7899 */
+  desarmerLeNavire: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  armerLeNavire: { classe: 'monde', sujets: [] },
+  desarmerLeNavire: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuNavireDeCampagne>;
 
 export function creerActionsDuNavireDeCampagne(get: Get, set: Set) {
   return {

@@ -21,6 +21,8 @@ import { touchActors } from './combatOrParty';
 import { membreParId } from './compagnies';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
+import type { IdDObjet, IdDeSort } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 /** Ouvre le Test étendu par lequel le porteur du support vierge `uid` y écrit le Sort `spellId`. VDM 74 l.23-26 */
 function ecrireLeParchemin(get: Get, set: Set, uid: string, spellId: string): void {
@@ -60,6 +62,18 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;
+
+/** Les actions que `creerActionsDeLEcriture` joue. */
+export interface ActionsDeLEcriture {
+  /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
+   *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 74 l.19-27 */
+  ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ecrireLeParchemin: { classe: 'invité', qui: 'porteurDeLObjet' },
+} as const satisfies GestesDe<ActionsDeLEcriture>;
 
 export const creerActionsDeLEcriture = (get: Get, set: Set) => ({
   ecrireLeParchemin: (uid, spellId) => ecrireLeParchemin(get, set, uid, spellId),

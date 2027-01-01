@@ -55,6 +55,7 @@ import { semaineDesEpees, soldeDuJour } from './soldeDesTroupes';
 import { avecLeTenant, jouerLOpDeLaTenue } from './tenueFlow';
 import { designeLeLieu, placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -557,6 +558,20 @@ function donnerDesHommes(get: Get, set: Ecrire, x: AccordConclu, c: Compagnie): 
   const depuis = c.position?.lieu ?? s.tourDeCampagne?.trajets[c.id]?.vers.lieu;
   if (depuis !== undefined) rejoindreUnLieu(get, set, factionDe(s, x.entre[1]), depuis, manquantsEntre(hommes, reste), x.fief?.id);
 }
+
+/** Les actions que `creerActionsDesAccords` joue. */
+export interface ActionsDesAccords {
+  /** La compagnie `compagnie` fait le geste `geste` envers le chef `chef`, un poste du lieu où elle se tient ou une compagnie qui s'y tient (noyau/chefs). Refus DIT
+   *  (`refusDeTraiter`). AA 19 l.11 ; MyEdO/game#7711 */
+  proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => void;
+  traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: GesteEnversUneFaction) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  proposerUnAccord: { classe: 'invité', qui: 'compagnieArg0' },
+  traiterAvecUneFaction: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDesAccords>;
 
 /** Les verbes de la diplomatie. */
 export function creerActionsDesAccords(get: Get, set: Ecrire) {

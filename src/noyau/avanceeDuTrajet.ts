@@ -77,6 +77,11 @@ import { dansLaScene } from './meteoDuTrajet';
 import { PERIL_DIFFERE } from './genresDuTrajet';
 import { COND } from '../engine/etatsNommes';
 import { refermer } from './stateFields';
+import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeModeDeVoyage, IdDeRoute } from './designations';
+import type { OptionsDeDepart } from './devisDeTrajet';
+import type { VoyageCadence } from './voyageCadence';
+import type { GestesDe } from './classesDesActions';
 
 /** Clôt la chaîne de Conduite du jour une fois tombés les dés d'un Problème de véhicule : ses étapes suivent celle qui les
  *  portait. EDOC 044 l.85-105 */
@@ -145,6 +150,32 @@ function suivreLesOrdres(get: Get, set: Set): void {
   set(refermer('pendingCascade'));
   reprendreLePilote(get, set, { ...p, piloteImmediat: p.piloteImmediat });
 }
+
+/** Les actions que `creerActionsDuVoyage` joue. */
+export interface ActionsDuVoyage {
+  // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
+  //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
+  ouvrirLaCarte: () => void;
+  /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
+   *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
+  changerDeCadre: (cadre: IdDeRegion | null) => void;
+  /** Démarre un voyage depuis le lieu courant le long d'une route (mode + classe + allure). */
+  partirEnVoyage: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, opts?: OptionsDeDepart) => void;
+  /** Reprend un voyage interrompu par une péripétie. */
+  reprendreLeVoyage: () => void;
+  /** Pose la CADENCE des ordres de la traversée en cours (couche `voyageCadence`), en valeur absolue :
+   *  jour-par-jour ou commandée. */
+  fixerLaCadence: (cadence: VoyageCadence) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLaCarte: { classe: 'monde', sujets: [] },
+  changerDeCadre: { classe: 'monde', sujets: [] },
+  partirEnVoyage: { classe: 'monde', sujets: [] },
+  reprendreLeVoyage: { classe: 'monde', sujets: [] },
+  fixerLaCadence: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuVoyage>;
 
 export function creerActionsDuVoyage(get: Get, set: Set) {
   return {

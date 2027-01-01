@@ -9,7 +9,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeGeste } from '../engine/journal';
 import { locationLabel, type Combatant } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { IdDePlaieDeLOperation } from './designations';
+import type { IdDePlaieDeLOperation, IdDePatient } from './designations';
 import { garanti } from '../lib/garanti';
 import { valeurLiee } from '../engine/formule';
 import { applyOps } from '../engine/ops';
@@ -57,7 +57,7 @@ import type { ChoixNomme } from './reglages';
 import { libelleDuParametre } from './libelles';
 import { bus, EVT } from './bus';
 import { entiteDAction, prolonger } from './combatLog';
-import { bandesDesJoueurs, tenantPresent, tenuParUnHumain } from './sieges';
+import { bandesDesJoueurs, tenantPresent, tenuParUnHumain, seatOwns, worldSeat } from './sieges';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat';
@@ -114,6 +114,7 @@ import { COND } from '../engine/etatsNommes';
 import { entrepris } from './gardesDuTest';
 import { refermer } from './stateFields';
 import { extendedTestStep } from '../engine/testEtendu';
+import type { GestesDe } from './classesDesActions';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
@@ -381,6 +382,25 @@ const appliquerLEtapeDuSoin: CascadeApplier = (get, set, step) => {
   if (!step.teste && soin.fourniture !== null && !porteurDeLObjet(get(), soin.fourniture)) return void refuserGesteDuSiege(get, set, { motif: 'objetSansPorteur' });
   jouerLeSoin(get, set, { ...soin, ...(estJete(step.result) ? jetPose(step.result) : { roll: null, ...ISSUE_AVANT_LE_JET }) });
 };
+
+/** Les actions que `creerActionsDuMedecin` joue. */
+export interface ActionsDuMedecin {
+  /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
+   *  acte (`fenetreChoisir('infirmerie', 'acte', …)`), que `fenetreValider('infirmerie')` ouvre en étape ; le PNJ payant
+   *  s'ouvre par l'effet `medicalAid`. */
+  ouvrirLeMedecin: (patientId?: IdDePatient) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLeMedecin: {
+    classe: 'invité', qui: (s, siege, [patient]) => {
+      const round = roundOuvertAuxSoins(s.pendingCascade);
+      return siege === worldSeat(s) || (!!round && round.patientId === patient && seatOwns(s, siege, round.porteurId));
+    },
+    sujets: [0],
+  },
+} as const satisfies GestesDe<ActionsDuMedecin>;
 
 export function creerActionsDuMedecin(get: Get, set: Set) {
   return {

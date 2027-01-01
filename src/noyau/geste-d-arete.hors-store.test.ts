@@ -12,7 +12,7 @@ import { engage, disengageFrom } from '../engine/engagement';
 import { mountUp } from './mount';
 import { computeMoveReach, resolveMovement } from './combat/deplacement';
 import { intentAllowedFor } from './netOwnership';
-import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
+import { appliquerLIntentionDUnSiege, verbesDInvite } from './intentionsDeSiege';
 import { planFranchissement } from './fallMove';
 import { draineCascade } from './cascade.testkit';
 import { gesteDArete } from './gesteDArete';
@@ -186,7 +186,7 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
     const c = CAS[2];
     const { H } = combat(c.scene(), ailleurs);
     banc.setState({ net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
-    expect(GUEST_INTENTS.has('franchirLArete')).toBe(true);
+    expect(verbesDInvite().has('franchirLArete')).toBe(true);
     expect(intentAllowedFor(g(), 1, 'franchirLArete', [c.vers, c.geste])).toBe(true);
     const recus: RaisonDuRefus[] = [];
     const recevoirLeRefus = (raison: RaisonDuRefus): void => { recus.push(raison); };

@@ -75,6 +75,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ontDeQuoiAccrocher } from '../engine/capabilities';
+import type { GestesDe } from './classesDesActions';
 
 /** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face, par le geste
  *  déplaçant que l'arête offre. */
@@ -424,6 +425,28 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     applyZoneCrossings(get, set, mover, from, [plan.to]);
   },
 };
+
+/** Les actions que `creerActionsDeFranchissement` joue. */
+export interface ActionsDeFranchissement {
+  /** FRANCHIT l'arête de la case du mobile vers `vers` (case cardinale d'en face) par le `geste` que le joueur choisit
+   *  parmi ceux qu'elle offre (`capacitesDuPas`, `aretes.ts`) : du haut d'une escalade, l'escalade ou la chute.
+   *  Porteur = le mobile de `gesteDArete`, dont la case se lit dans l'état (exploration : le meneur, le groupe suit ;
+   *  combat : l'actif que ce siège mène, héros ou ennemi mené par le siège MJ) ; tout refus est NOMMÉ (`refuserGeste`),
+   *  dont un geste que l'arête n'offre pas depuis cette case.
+   *  - `escalade` (`WallSeg.climb`, LDB 15 l.53-57) : `ladder` monte d'office (pas de Test) au coût du Mouvement à
+   *    ½ vitesse ; `surface` déclenche un Test d'Escalade influençable (cascade RollShell) du mobile, dont l'échec
+   *    fait chuter, et consomme l'Action en combat (LDB 13 l.86-88).
+   *  - `chute` (LDB 15 l.82) : vers une case plus basse, croisée franchissable comprise, ouvre le choix pré-jet
+   *    (Sauter / Tenter le Test `chute`).
+   *  - `enjamber` (#700 ; LDB 15 l.55, allège `WallSeg.allege`) : enjamber une croisée de plain-pied ; exploration =
+   *    le pas du groupe ; combat = Mouvement seul (1 case + l'allège à ½ vitesse), aucun Test, aucune Action. */
+  franchirLArete: (vers: Pt, geste: GesteDeplacant) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  franchirLArete: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<ActionsDeFranchissement>;
 
 export function creerActionsDeFranchissement(get: Get, set: Set) {
   return {

@@ -10,10 +10,10 @@ import { initialNet } from './etat';
 import { type BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaDefense, idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
-import { intentAllowedFor, ROUTES } from './netOwnership';
+import { intentAllowedFor, routeDe } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { NOM_DU_VERBE_DE_JET } from './flowVerbs';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { verbesDInvite } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -84,8 +84,8 @@ function playToDefenseWindow() {
 describe('#1013 — les verbes de jet sont routés', () => {
   it('chaque verbe a sa route et son intent invité (sinon les gardes ne mesurent rien)', () => {
     for (const i of Object.values(NOM_DU_VERBE_DE_JET)) {
-      expect(ROUTES.has(i), `${i} routé`).toBe(true);
-      expect(GUEST_INTENTS.has(i), `${i} exposé comme intent invité`).toBe(true);
+      expect(routeDe(i), `${i} routé`).toBeDefined();
+      expect(verbesDInvite().has(i), `${i} exposé comme intent invité`).toBe(true);
     }
   });
 });

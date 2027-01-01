@@ -1,5 +1,5 @@
 /**
- * #1017 — le chemin COMPLET d'un intent invité, joué chez l'HÔTE : allowlist (`GUEST_INTENTS`) →
+ * #1017 — le chemin COMPLET d'un intent invité, joué chez l'HÔTE : allowlist (`verbesDInvite`) →
  * possession (`intentAllowedFor`) → appel de l'action → EFFET (l'étape du jet est ouverte).
  *
  * La garde INTERNE de l'action lit le siège AGISSANT : `faireUnBattement` (comme les ~30 autres gestes de

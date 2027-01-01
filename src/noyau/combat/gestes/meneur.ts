@@ -28,7 +28,7 @@ import { echelleDe } from '../../../geometry/grid';
 import { bonusDe } from '../../../engine/characteristics';
 import { refuserGeste } from '../../refusVisible';
 import { t } from '../../../i18n';
-import type { IdDIntimidation } from '../../designations';
+import type { IdDIntimidation, IdDeCombattant, IdDeCondition } from '../../designations';
 import { startIntimider } from '../../influenceAuCombat';
 import { alliesDuRang } from '../../battement';
 import { jouerFlowEntier } from '../../effets/marche';
@@ -38,6 +38,31 @@ import { bouclierUtilisable } from '../../../engine/items/lots';
 import type { EntreeDuJournal } from '../../../engine/journal';
 import { emitCombatEvent } from '../../combatEvents';
 import { refusDeTransmettreLElan } from '../../refusDuTour';
+import type { GestesDe } from '../../classesDesActions';
+
+/** Les verbes de la barre que `gestesDuMeneur` joue. */
+export interface VerbesDeLaBarreDuMeneur {
+  /** « Transmettre le Momentum » à l'allié `allieId` (`alliesAPorteeDeVoix`). CRB 037 l.29 */
+  transmettreLeMomentum: (allieId: IdDeCombattant) => void;
+  /** Retire l'État `etat` (`rule` de l'entrée) à l'allié `allieId` à portée de voix, plus un par DR après le premier. CRB 037 l.27 */
+  encourager: (allieId: IdDeCombattant, etat: IdDeCondition) => void;
+  /** Joue l'action d'intimidation `intimidationId` contre l'adversaire en vue `foeId` ; omis, ouvre le choix des cibles
+   *  qu'elle offre. LDB 09 l.204 ; CRB 037 l.31-37 */
+  tenterDIntimider: (intimidationId: IdDIntimidation, foeId?: IdDeCombattant) => void;
+  /** L'actif perd le Momentum pour le donner à ses alliés du rang (`alliesDuRang`). CRB 021 l.228 */
+  transmettreLeMomentumAuRang: () => void;
+  /** Prête les PA du bouclier de l'actif à l'allié adjacent `allieId`, qui n'en tient pas (`alliesSansBouclier`). CRB 021 l.592 */
+  transmettreLaProtection: (allieId: IdDeCombattant) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  transmettreLeMomentum: { classe: 'invité', qui: 'main' },
+  encourager: { classe: 'invité', qui: 'main' },
+  tenterDIntimider: { classe: 'invité', qui: 'main' },
+  transmettreLeMomentumAuRang: { classe: 'invité', qui: 'main' },
+  transmettreLaProtection: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDuMeneur>;
 
 /** Les gestes portés sur le moral et l'entraide : Momentum, encouragement, intimidation, protection. */
 export function gestesDuMeneur(get: Get, set: Set) {
