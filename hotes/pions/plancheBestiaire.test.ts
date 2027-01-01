@@ -192,6 +192,42 @@ it('garde le groupe de la rencontre jouable en l’absence de profil', async () 
   expect((await projection()).party.length).toBeGreaterThan(0);
 });
 
+it('résout le rigide et sa prise dans le listage sans imposer de geste au porteur', async () => {
+  const source = { os: 'droite', position: [1, 0, 0], rotation: [0, 0, 0] };
+  const porteur = { taille: 'moyenne', echelleDArt: 1 };
+  const outil = 'base--rigide--outil';
+  const glb = { sha256: 'abc' };
+  const manifestes = {
+    base: { base: 'base', porteur, glb, prises: { main: source } },
+    [outil]: { base: 'base', categorie: 'rigide', liaison: { mode: 'rigide' }, glb },
+    'autre--rigide--outil': { base: 'autre', categorie: 'rigide', liaison: { mode: 'rigide' }, glb },
+    'base--rigide--tissu': { base: 'base', categorie: 'rigide', liaison: { mode: 'surface' }, glb },
+  };
+  page.servir({
+    'vues/villes.json': '{}', 'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]',
+    'modeles/listage.json': JSON.stringify({ manifestes }),
+  });
+  const arret = new Error('Montage reçu');
+  const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValue(arret);
+  const ouvrir = (suffixe: string) => monterLaPlanche(document.createElement('div'), new URLSearchParams('scenario=bestiaire&profil=chien&tenu=' + suffixe));
+  try {
+    for (const suffixe of ['', '../outil', outil + '&tenu=' + outil, outil + '&profil=chat', outil + '&comparer=chat', outil + '&nuee=1']) {
+      await expect(ouvrir(suffixe)).rejects.toThrow(/un seul/);
+    }
+    await expect(ouvrir('base--rigide--absent')).rejects.toThrow('absent du listage');
+    await expect(ouvrir('base--rigide--tissu')).rejects.toThrow('absent du listage');
+    await expect(ouvrir('autre--rigide--outil')).rejects.toThrow('Prise main absente');
+    expect(monter).not.toHaveBeenCalled();
+    await expect(ouvrir(outil)).rejects.toBe(arret);
+    const tenu = { fichier: 'modeles/' + outil + '.glb?v=abc', source, profil: 'chien' };
+    expect(monter.mock.calls[0][3].instantDuBestiaire).toEqual({ tenu });
+    await expect(ouvrir(outil + '&geste=melee&phase=0.25')).rejects.toBe(arret);
+    expect(monter.mock.calls[1][3].instantDuBestiaire).toEqual({ tenu, role: 'melee', phase: 0.25 });
+  } finally {
+    monter.mockRestore();
+  }
+});
+
 it('transmet au même montage les corps du bestiaire et les moyennes des textures compressées', async () => {
   const porteur = { espece: 'chien', taille: 'petite', echelleDArt: 1 };
   const manifestes = { chien: { base: 'chien', porteur, glb: { sha256: 'abc' } } };

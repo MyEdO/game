@@ -49,8 +49,11 @@ type Manifeste = {
 } & ({
   base: string;
   porteur: BaseServie['porteur'];
+  prises?: BaseServie['prises'];
+  prisesOccupees?: BaseServie['prisesOccupees'];
   surfaces?: ModeleServi['surfaces'];
 } | {
+  base?: string;
   categorie: string;
   cle: { kit?: string; prop?: string; definition?: string };
   liaison?: { mode: string };
@@ -60,7 +63,7 @@ type Manifeste = {
 
 /** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. Le site les range une fois pour
  *  toutes ses pages, au dossier que dit leur `<meta name="communs">` (`scripts/web/communs.mjs`) ; une page seule les porte. */
-async function servis(signal?: AbortSignal): Promise<Servis> {
+async function servis(signal?: AbortSignal, demande?: string) {
   const communs = document.querySelector<HTMLMetaElement>('meta[name="communs"]')?.content ?? '';
   const [provenance, listage] = await Promise.all([
     lire<Record<string, { moyenne?: string }>>(`${communs}textures/provenance.json`, signal),
@@ -69,18 +72,26 @@ async function servis(signal?: AbortSignal): Promise<Servis> {
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
   const vehicules = new Map<string, ModeleServi>();
   const corps = new Map<string, BaseServie>();
+  let tenu: { fichier: string; source: NonNullable<BaseServie['prises']>['main'] } | undefined;
   for (const [modele, m] of Object.entries(listage.manifestes)) {
     const servi = { modele, fichier: `${communs}modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces ?? [], clips: m.clips };
     if ('porteur' in m) {
-      corps.set(m.base, { ...servi, porteur: m.porteur });
+      corps.set(m.base, { ...servi, porteur: m.porteur, prises: m.prises, prisesOccupees: m.prisesOccupees });
       continue;
+    }
+    if (modele === demande && m.categorie === 'rigide' && m.liaison?.mode === 'rigide' && m.base) {
+      const base = listage.manifestes[m.base];
+      if (!base || !('porteur' in base) || base.base !== m.base || !base.prises?.main?.os) throw new Error('Prise main absente de la base du rigide.');
+      tenu = { fichier: servi.fichier, source: base.prises.main };
     }
     if (m.categorie === 'arete' && m.cle.kit) kits.set(m.cle.kit, servi);
     if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
     if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
   }
   const compressees = new Map(Object.entries(provenance).flatMap(([fichier, { moyenne }]) => (moyenne ? [[fichier.replace(/\.ktx2$/, ''), moyenne] as const] : [])));
-  return { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), compressees, kits, decors, vehicules, corps };
+  if (demande !== undefined && !tenu) throw new Error('Objet rigide absent du listage : ' + demande);
+  const ressources: Servis = { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), compressees, kits, decors, vehicules, corps };
+  return { ressources, tenu };
 }
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */
@@ -95,6 +106,7 @@ export interface Visite {
   regles?: Record<string, unknown>;
   comparer?: string;
   nuee?: boolean;
+  tenu?: string;
   instantDuBestiaire?: Reglages['instantDuBestiaire'];
   vue: string;
   ville?: string;
@@ -146,8 +158,8 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const { scenario: id, vue: nom } = visite;
   const apercu = trace !== undefined;
   const autonome = !!visite.ville && visite.releve === false;
-  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
-    autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
+  const [cadrages, { ressources, tenu }, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
+    autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal, visite.tenu), import('../immersion/immersion'),
     visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
     visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
@@ -188,7 +200,9 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const depart = apercu ? prises[index].case : reprise ?? ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? prises[index].case;
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
-      instantDuBestiaire: bestiaire && visite.profil !== undefined ? visite.instantDuBestiaire : undefined,
+      instantDuBestiaire: bestiaire && visite.profil !== undefined
+        ? tenu ? { ...visite.instantDuBestiaire, tenu: { ...tenu, profil: visite.profil } } : visite.instantDuBestiaire
+        : undefined,
       climat: ciel?.climat, courbe, controle, apercu, ...selonLAppareil(), depart,
       actionnerLaPorte(porte, pied) {
         const joue = actionner(porte, pied);
@@ -226,7 +240,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
 /** Monte dans `racine` la ville d'un combat au déplacement libre (`TerrainEnVue.libre`), que `plonger` fait voir de haut, sur le
  *  relevé de la ville servie sous l'id de sa scène. MyEdO/game#7456 */
 export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullable<TerrainEnVue['libre']>, depart: Reglages['depart'], avancer: (part: number) => void): Promise<ImmersionMontee> {
-  const [ressources, villes, { monterLImmersion }] = await Promise.all([servis(), lire<VillesServies>('vues/villes.json'), import('../immersion/immersion')]);
+  const [{ ressources }, villes, { monterLImmersion }] = await Promise.all([servis(), lire<VillesServies>('vues/villes.json'), import('../immersion/immersion')]);
   const ville = villes[etat.scene!.id];
   if (ville?.releve) ressources.releve = dossierDuReleve(ville.base);
   return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, ...selonLAppareil(), depart }, undefined, avancer);
@@ -276,6 +290,15 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   const id = parametres.get('scenario');
   const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
   const nuee = parametres.has('nuee');
+  const tenu = parametres.get('tenu') ?? undefined;
+  if (tenu !== undefined) {
+    if (!profil || parametres.getAll('profil').length !== 1 || parametres.has('comparer') || nuee) {
+      throw new Error('Un objet tenu demande un seul profil du bestiaire, sans comparaison ni nuée.');
+    }
+    if (parametres.getAll('tenu').length !== 1 || !/^[a-z0-9_-]+--rigide--[a-z0-9_-]+$/.test(tenu)) {
+      throw new Error('Le paramètre tenu demande un seul identifiant complet de rigide.');
+    }
+  }
   if (nuee) {
     if (parametres.getAll('nuee').length !== 1 || parametres.get('nuee') !== '1') throw new Error('Le paramètre nuee=1 doit apparaître une seule fois.');
     if (!profil || parametres.getAll('profil').length !== 1 || parametres.has('comparer')) throw new Error('La nuée demande un seul profil du bestiaire, sans comparaison.');
@@ -301,7 +324,7 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   if (edition !== null && !coeur) throw new Error('Cœur de règles inconnu : ' + edition);
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
     ? { role: parametres.get('geste')!, phase: parametres.has('phase') ? Number(parametres.get('phase')) : undefined } : undefined;
-  const visite = { scenario: id, profil, comparer, nuee, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const visite = { scenario: id, profil, comparer, nuee, tenu, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';

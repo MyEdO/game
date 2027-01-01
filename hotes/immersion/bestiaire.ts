@@ -21,6 +21,7 @@ import {
 } from '../../src/noyau/index';
 import { CHAMP_DE_L_OEIL, type BaseServie, type Reglages, type Servis } from './immersion/contrat';
 import { PRES_DE_L_OEIL } from './lumiere';
+import { monterObjetTenu } from './objetTenu';
 import { poseDeLaVue, type VueDeLOeil } from './oeil';
 
 type VueDuBestiaire = VueDeLOeil & { comparaison?: Map<string, Vector3> };
@@ -87,9 +88,10 @@ export async function poserLeBestiaire(
   if (!etat.battle || !bases.size) return;
   const { scene, catalogue } = etat, mpc = sceneMetresPerTile(scene);
   const chargeur = new GLTFLoader();
-  const chargements = new Map<string, ReturnType<GLTFLoader['loadAsync']>>();
+  const tenu = instant?.tenu;
   const poses = etat.battle.combatants.flatMap((c) => {
     if (!c.pos || (c.outOfRencontre && !c.dead) || !combattantEnVue(etat, c)) return [];
+    if (tenu && c.creatureId !== tenu.profil) return [];
     const forme = formeDuCombattant(c, catalogue);
     if (!forme?.corps) return [];
     const { id, palette } = forme.corps;
@@ -100,8 +102,7 @@ export async function poserLeBestiaire(
       ? bases.get(modeleDuProfil(id, profil, tetes)) : undefined;
     const base = anatomie ?? (profil ? bases.get(modeleDuProfil(id, profil)) : undefined) ?? bases.get(id);
     if (!base) return [];
-    const { fichier, porteur } = base;
-    if (!chargements.has(fichier)) chargements.set(fichier, chargeur.loadAsync(fichier));
+    const { porteur } = base;
     const points = pointsDuCorps(scene, c, c.pos, catalogue);
     const x = (points[0].x + points[points.length - 1].x) * mpc / 2;
     const z = (points[0].y + points[points.length - 1].y) * mpc / 2;
@@ -111,12 +112,15 @@ export async function poserLeBestiaire(
     const echelle = forme.echelle / porteur.echelleDArt * rayon / rayonDuCorps({ size: porteur.taille }, mpc, catalogue);
     return [{ id: c.id, profil: c.creatureId, role: c.dead ? 'mort' as const : 'repos' as const, base, palette, x, z, hauteur, echelle, nuee: c.swarm && rayon }];
   });
+  if (tenu && (poses.length !== 1 || poses[0].nuee)) throw new Error('Un objet tenu demande un seul porteur hors nuée.');
   if (!poses.length) return;
-  const sources = new Map(await Promise.all([...chargements].map(async ([fichier, lire]) => [fichier, await lire] as const)));
+  const fichiers = new Set(poses.map((p) => p.base.fichier));
+  if (tenu) fichiers.add(tenu.fichier);
+  const sources = new Map(await Promise.all([...fichiers].map(async (fichier) => [fichier, await chargeur.loadAsync(fichier)] as const)));
   const groupe = new Group();
   const mouvements = poses.flatMap(({ id, role, base, palette, x, z, hauteur, echelle, nuee }) => {
     const source = sources.get(base.fichier)!;
-    const nom = instant ? Object.entries(base.clips ?? {}).find(([r]) => r === instant.role)?.[1] : base.clips?.[role];
+    const nom = instant?.role !== undefined ? Object.entries(base.clips ?? {}).find(([r]) => r === instant.role)?.[1] : base.clips?.[role];
     const clip = nom ? AnimationClip.findByName(source.animations, nom) : null;
     if (!clip) throw new Error(`Corps « ${base.modele} » : animation « ${instant?.role ?? role} » absente.`);
     const exemplaire = clone(source.scene);
@@ -127,6 +131,11 @@ export async function poserLeBestiaire(
         ? o.material.map((m: Material) => teinter(m, base, palette))
         : teinter(o.material, base, palette);
     });
+    if (tenu) {
+      if (!base.prises?.main?.os) throw new Error('Prise main absente du porteur : ' + base.modele);
+      if (base.prisesOccupees?.[clip.name]?.includes('main')) throw new Error('Prise main occupée pendant le geste : ' + clip.name);
+      monterObjetTenu(exemplaire, sources.get(tenu.fichier)!.scene, tenu.source, base.prises.main);
+    }
     const pose = new Group();
     pose.name = id;
     pose.position.set(x, hauteur(x, z), z);
@@ -137,7 +146,7 @@ export async function poserLeBestiaire(
       const mort = (instant?.role ?? role) === 'mort';
       action.paused = instant?.phase !== undefined;
       if (action.paused || mort) action.setLoop(LoopOnce, 1).clampWhenFinished = true;
-      const depart = mort ? Number(!instant) : phase;
+      const depart = mort ? Number(instant?.role === undefined) : phase;
       action.time = (instant?.phase ?? depart) * clip.duration;
       mouvement.update(0);
       return mouvement;

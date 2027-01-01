@@ -18,6 +18,7 @@ import type { EvenementEnVue } from '../evenements';
 import type { Habitant, Parole, Presence, PresenceAuPoste } from '../habitants';
 import type { InstantDuCiel } from '../atmosphere';
 import type { respiration } from '../respiration';
+import type { Attache } from '../objetTenu';
 
 /** Les courbes de l'écran qu'on peut juger : `aucune` garde celle de `grade` (`lens`), les autres la remplacent par la
  *  leur ; sous la lumière de contrôle, `aucune` n'en pose aucune. */
@@ -34,6 +35,8 @@ export interface ModeleServi {
 }
 export interface BaseServie extends ModeleServi {
   porteur: { taille: NonNullable<Combatant['size']>; echelleDArt: number };
+  prises?: { main: Attache };
+  prisesOccupees?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** Ce que la page sert à côté d'elle : les textures sous `textures`, leurs fichiers et la couleur moyenne des `compressees`, les kits d'arête sous `modeles`,
@@ -54,7 +57,7 @@ export interface Servis {
  *  `depart`, la case ou l'arrivée d'où la ville se dessine, et `actionnerLaPorte`, ce que joue le visiteur debout en `pied` sur une porte : le refus à lui dire, `null` jouée. */
 export interface Reglages {
   /** La planche joue le geste ou, si la phase est fournie, le fige à cette fraction de sa durée. */
-  instantDuBestiaire?: { role: string; phase?: number };
+  instantDuBestiaire?: { role?: string; phase?: number; tenu?: { profil: string; fichier: string; source: Attache } };
   courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee'] | (PlaceDuVisiteur & Pick<VueDeLOeil, 'oeilM' | 'champDeg'>); apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
 /** Une place dans la ville, en mètres du relevé, et la hauteur de son sol au-dessus de la rue. */

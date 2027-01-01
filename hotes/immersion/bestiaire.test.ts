@@ -1,4 +1,4 @@
-import { AnimationClip, BoxGeometry, Group, Mesh, MeshStandardMaterial, NumberKeyframeTrack, PerspectiveCamera, Vector3 } from 'three';
+import { AnimationClip, Bone, BoxGeometry, Group, Mesh, MeshStandardMaterial, NumberKeyframeTrack, PerspectiveCamera, Vector3 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { expect, it, vi } from 'vitest';
 import { poserLeBestiaire } from './bestiaire';
@@ -29,6 +29,60 @@ const base: BaseServie = {
   modele: 'longues-pattes', fichier: 'modele.glb', porteur: { taille: 'petite', echelleDArt: 0.8 },
   clips: { repos: 'souffle' }, surfaces: [{ nom: 'plastron', palette: 'corps' }],
 };
+
+const tenu = {
+  profil: 'grand-profil', fichier: 'outil.glb',
+  source: { os: 'origine', position: [1, 0, 0], rotation: [0, 0, Math.PI / 2] },
+} as const;
+const prises = { main: { os: 'paume', position: [0, 2, 0], rotation: [0, Math.PI / 2, 0] } } as const;
+
+it('transporte le rigide entier entre les prises et le laisse suivre le poignet du seul profil inspecté', async () => {
+  const origine = new Bone(), paume = new Bone(), piece = new Group();
+  origine.name = tenu.source.os;
+  paume.name = prises.main.os;
+  piece.name = 'outil';
+  piece.position.set(1, 1, 0);
+  piece.rotation.z = Math.PI / 2;
+  const bois = new MeshStandardMaterial({ name: 'plastron' });
+  const detruire = vi.spyOn(bois, 'dispose');
+  piece.add(new Mesh(new BoxGeometry(), bois), new Mesh(new BoxGeometry(), bois));
+  origine.add(new Bone(), piece);
+  const scene = new Group().add(paume), objet = new Group().add(origine);
+  const animations = [new AnimationClip('souffle', 1, [new NumberKeyframeTrack('paume.position[y]', [0, 1], [0, 1])])];
+  const charger = vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (fichier) =>
+    ({ scene: fichier === tenu.fichier ? objet : scene, animations }) as GLTF);
+  const ensemble = new Group();
+  const vie = await poserLeBestiaire(etat, new Map([['bete', { ...base, prises }]]), ensemble, () => 0, { tenu });
+  expect(charger).toHaveBeenCalledTimes(2);
+  expect(ensemble.children[0].children.map((o) => o.name)).toEqual(['b']);
+  const monte = ensemble.getObjectByName('outil')!;
+  expect(monte.parent!.name).toBe('paume');
+  expect(monte.parent!.children).toHaveLength(1);
+  expect(monte.position.distanceTo(new Vector3(0, 2, -1))).toBeLessThan(1e-6);
+  expect(new Vector3(0, 0, 1).applyQuaternion(monte.quaternion).x).toBeCloseTo(1);
+  expect(monte.children).toHaveLength(2);
+  expect(monte.children.every((m) => m.castShadow && m.receiveShadow)).toBe(true);
+  expect((monte.children[0] as Mesh).material).toBe(bois);
+  expect(piece.parent).toBe(origine);
+  expect(paume.children).toHaveLength(0);
+  const avant = monte.getWorldPosition(new Vector3());
+  vie!.avancer(0.5);
+  expect(monte.getWorldPosition(new Vector3()).y - avant.y).toBeCloseTo(2.25);
+  vie!.demonter();
+  expect(detruire).toHaveBeenCalledOnce();
+});
+
+it('refuse la nuée, la main occupée ou absente et l’os de prise introuvable', async () => {
+  servirLeCorps();
+  const poser = (corps: BaseServie, swarm = false) => {
+    const combatants = [{ ...etat.battle!.combatants[1], swarm }];
+    return poserLeBestiaire({ ...etat, battle: { ...etat.battle!, combatants } }, new Map([['bete', corps]]), new Group(), () => 0, { tenu });
+  };
+  await expect(poser(base, true)).rejects.toThrow('hors nuée');
+  await expect(poser(base)).rejects.toThrow('Prise main absente');
+  await expect(poser({ ...base, prises, prisesOccupees: { souffle: ['main'] } })).rejects.toThrow('Prise main occupée');
+  await expect(poser({ ...base, prises })).rejects.toThrow('Os de prise absent');
+});
 
 function servirLeCorps() {
   const matiere = new MeshStandardMaterial({ name: 'plastron' });
