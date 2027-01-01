@@ -187,7 +187,12 @@ export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration, geste
 export { apercuDuPreview, apercuSurLaCible, couvertDeLApercu } from './apercusDuCiblage';
 export { consigneDuCiblage } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
-export { coteDuSol, deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
+export {
+  coteDuSol,
+  deposerLeBati,
+  espaceDeLaScene,
+  preparerLeSocle,
+} from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type Assise, type HoraireDeVille } from './monde/horairesDeVille';
 export {

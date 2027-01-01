@@ -4,7 +4,7 @@ import type { Emprise } from '../scene';
 import { LIVRE_DE_SCENE, TABLE_DU_BANC } from '../sceneCatalogue.testkit';
 import { emptyScene } from '../sceneNeuve';
 import { EYE_H } from '../relief';
-import { contoursDesDecors, decorsDuBati, passagesDuCorps, preparerLesDecorsDuBati } from './passagesDuCorps';
+import { contoursDesDecors, decorsDuBati, obstaclesDesDecors, passagesDuCorps, preparerLesDecorsDuBati, releverLesObstacles } from './passagesDuCorps';
 
 const cat = catalogueDeTest(LIVRE_DE_SCENE);
 const maison = (id: string, x: number): Emprise => ({
@@ -49,6 +49,21 @@ it('termine les contours en ordre même après annulation au premier décor', ()
   const complet = decorsDuBati(lieu, meubles);
   expect(complet).toEqual(decorsDuBati(salle(), meubles));
   expect([...preparerLesDecorsDuBati(lieu, meubles)]).toEqual([]);
+});
+
+it('convertit aussi par étapes les contours déjà projetés, dans l’ordre des décors du relevé', () => {
+  const lieu = { ...salle(), metresPerTile: 2, origineDuReleve: { x: 100, z: -30 },
+    entities: Array.from({ length: 17 }, (_, i) => ({ ...salle().entities[i % 3], id: String(i) })) };
+  const meubles = mobilier(), contours = decorsDuBati(lieu, meubles).auSol;
+  const attendus = contours.map((c, i) => ({
+    decor: String(i), bas: 0, haut: 0.8, contour: c.map(({ x, y }) => ({ x: 100 + x * 2, y: -30 + y * 2 })),
+  }));
+  expect(attendus).toHaveLength(17);
+  const lecture = releverLesObstacles(lieu, meubles, EYE_H);
+  expect(lecture.next().done).toBe(false);
+  expect(lecture.next().done).toBe(false);
+  expect(lecture.next()).toEqual({ done: true, value: attendus });
+  expect(obstaclesDesDecors(lieu, meubles, EYE_H)).toEqual(attendus);
 });
 
 it('ouvre les deux parements du seuil commun au rez-de-chaussée et conserve le conduit de la voisine', () => {

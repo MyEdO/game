@@ -8,6 +8,7 @@ import {
   couronnesDuMonde,
   espaceDeLaScene,
   lotsDuTerrain,
+  preparerLeSocle,
   sourceDuBati,
   toitsDuMonde,
   volumeDuMonde,
@@ -87,6 +88,8 @@ export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flo
   const barques = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis, lire));
   if (barques) ensemble.add(barques.flotte);
   const cellules = tracerLesCellules(), bassins = creuserLesBassins(rendu, cellules, ensemble, matiere);
+  await respirer();
+  for (const traites of preparerLeSocle(scene3d, cat)) if (traites % 32 === 0) await respirer();
   await respirer();
   const pre = ville || milieu.contours.length ? await poserLeTerrain(lieu, { sceneDuVolume, poserLeSol }, servis.fichiers, espaceDeLaScene(scene3d, cat).bornes, ensemble, (sol) => ranger(rendu, cellules, sol, respirer), ville ? signal : undefined) : undefined;
   avancer(1 / 5);
