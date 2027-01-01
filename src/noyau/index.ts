@@ -447,7 +447,7 @@ export {
   typesDeNavire,
 } from './planDeNavire';
 export { libelleDeValeur } from '../data/schemas/grammaire/meta';
-export { especeDApparenceSchema, formeDeTeteSchema, formesDeTeteSchema, tenueFermeeSchema, type FormesDeTete } from '../data/schemas/grammaire/valeurs/objets';
+export { formeDeTeteSchema, formesDeTeteSchema, type FormesDeTete } from '../data/schemas/grammaire/valeurs/objets';
 export { type Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { corpsQuiPorte, mouvementDuTour } from './mount';

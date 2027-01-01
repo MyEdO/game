@@ -370,8 +370,8 @@ describe('conserver les apparences — sauvegarde', () => {
 describe('un nouveau Statut, peu à peu (GMB 33 l.31-33)', () => {
   const PEU_A_PEU: JeuDeRegles = { ...REGLE, 'statut-peu-a-peu': true };
   /** Le héros au Statut `de`, entré dans une Carrière au Statut `vers` sous les règles `regles`. */
-  function entre(de: [StatusTier, number], vers: [StatusTier, number], regles: JeuDeRegles) {
-    const cat = composerLeJeu({ regles, coeur: '4e' }), h = heros('a', ...de), { career, careerLevel } = carriereAuStatut(...vers);
+  function entre(de: [StatusTier, number], vers: [StatusTier, number], regles: JeuDeRegles, coeur: Coeur = '4e') {
+    const cat = composerLeJeu({ regles, coeur }), h = heros('a', ...de), { career, careerLevel } = carriereAuStatut(...vers);
     poserLaCarriere(h, career, careerLevel, cat);
     return { h, cat, statut: () => actorStatus(h, cat) };
   }
@@ -408,7 +408,7 @@ describe('un nouveau Statut, peu à peu (GMB 33 l.31-33)', () => {
     expect(pointsPerdus(h)).toBe(0);
   });
 
-  it.each([['règle éteinte', REGLE], ['« Conserver les apparences » éteinte', { 'statut-peu-a-peu': true }]] as const)('%s : le Statut de la Carrière vaut dès le changement', (_, regles) => {
-    expect(entre(['argent', 4], ['or', 1], regles).statut()).toEqual({ tier: 'or', standing: 1 });
+  it.each([['règle éteinte', REGLE, '4e'], ['« Conserver les apparences » éteinte', { 'statut-peu-a-peu': true }, '4e'], ['règle absente du cœur 5e', REGLE, '5e']] as const)('%s : le Statut de la Carrière vaut dès le changement', (_, regles, coeur) => {
+    expect(entre(['argent', 4], ['or', 1], regles, coeur).statut()).toEqual({ tier: 'or', standing: 1 });
   });
 });
