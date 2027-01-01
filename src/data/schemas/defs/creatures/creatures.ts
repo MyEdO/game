@@ -17,6 +17,7 @@ import {
   embaucheSchema,
   lireLaCapaciteDuTrait,
   optionalSwapSchema,
+  listeDeDotations,
   possessionDeCreatureSchema,
   specialisationDeDressageSchema,
   talentDeProfilSchema,
@@ -135,7 +136,7 @@ const champs = {
     optionals: listeSansCle(z.array(optionalEntrySchema)),
     skills: listeSansCle(z.array(competenceChiffreeAEmplacementSchema)),
     talents: listeSansCle(z.array(talentDeProfilSchema)),
-    trappings: listeSansCle(z.array(possessionDeCreatureSchema)),
+    trappings: listeSansCle(listeDeDotations(possessionDeCreatureSchema)),
     spells: refs('spell'),
     /** Emplacements SECONDAIRES (#563) — le MÊME statbloc réimprimé par un autre livre (Bête des
      *  marais : LDB 79 l.21, republiée verbatim par VDM 81 folio 179). L'ANCRE `source` reste seule

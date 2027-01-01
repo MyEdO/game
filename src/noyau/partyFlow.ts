@@ -48,7 +48,7 @@ import { loadoutCreate, loadoutDelete, loadoutSetSlot, casesDeMain } from '../en
 import { essaiPour, quitterSonPorteur, tableDEssayage } from '../engine/items/charge';
 import { estUnGanteletVerrouille } from '../engine/items/retenue';
 import { isWearable, armuresSansLeurDoublure, manqueDeDoublure } from '../engine/items/port';
-import { canStow } from '../engine/items/rangement';
+import { canStow } from '../engine/items/contenants';
 import { itemLabel } from '../engine/items/don';
 import { detruireLObjetVise } from '../engine/items/usure';
 import { isOffHandEligible, setADeuxMains, mainsDuPorteur } from '../engine/items/maniement';
@@ -1911,7 +1911,7 @@ function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef
     totalDuDe(de, restantes.splice(0, estDotationDArgent(ref) ? de.n : 1).reduce((a, f) => a + f, 0)));
   if (objets.length) set((etat) => ecrireActeur(etat, heros.id, (h) => {
     const porteur = structuredClone(h);
-    porteur.items = armuresSousLesRegles([...(porteur.items ?? []), ...inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(porteur, cat), undefined, cat)], cat);
+    porteur.items = armuresSousLesRegles([...(porteur.items ?? []), ...inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(porteur, cat), undefined, cat, porteur)], cat);
     recomputeLoadout(porteur, cat);
     return porteur;
   }));
