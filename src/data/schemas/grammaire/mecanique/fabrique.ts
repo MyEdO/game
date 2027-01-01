@@ -568,6 +568,18 @@ export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
   });
 }
 
+/** Un Flow dont la racine porte un Test à elle, `test`, et dont chaque branche est l'arbre `branche` (`arbreDeFlow`) : une
+ *  seule union à son `kind`, où une racine inachevée garde sa variante. */
+export function racineDeFlow<E, T extends z.ZodType, C, D, B extends z.ZodType>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: T, branche: B) {
+  type Racine = z.output<ReturnType<typeof noeudDeTest<T, B>>> | Exclude<z.output<B>, { kind: 'test' }>;
+  const racine = branchesDeFlow(feuille, condition, cout, test, branche, { noeuds: [] }) as unknown as z.ZodType<Racine>;
+  // Une branche prouve le placement de ses propres cibles : reste l'effet posé à la racine même.
+  return racine.superRefine((v, ctx) => {
+    const r = v as ArbreDeFlow<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>;
+    if (r.kind === 'effet' && participantsHorsDeLeurTest(r).length) ctx.addIssue({ code: 'custom', path: ['effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
+  });
+}
+
 /** Le ciblage `on` rend-il au plus une cible ? */
 const viseAuPlusUn = (on: z.output<typeof effectTargetingSchema>): boolean =>
   (typeof on === 'string' ? on === 'soi' || on === 'victime' || on === 'cavalier' || on === 'sonVehicule' : 'pick' in on && on.max === 1);

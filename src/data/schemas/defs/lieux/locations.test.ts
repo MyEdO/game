@@ -29,19 +29,9 @@ describe('la Taille d’un lieu du Codex', () => {
 
 describe('la provenance d’un lieu du Codex', () => {
   const { source: _livre, ...sansSource } = LIEU;
-  const MAISON = 'nom, position et nature relevés sur une carte';
 
-  it('est le livre ou la raison maison du lieu relevé sur une carte. MyEdO/game#5702', () => {
-    expect(fautes(LIEU)).toEqual([]);
-    expect(fautes({ ...sansSource, maison: MAISON })).toEqual([]);
-  });
-
-  it('est refusée absente ou double', () => {
-    expect(fautes(sansSource)).toEqual([
-      { path: ['source'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison de l’entrée.' },
-    ]);
-    expect(fautes({ ...LIEU, maison: MAISON })).toEqual([
-      { path: ['maison'], message: 'provenance double : choisis la référence au livre ou la raison maison.' },
-    ]);
+  it('est le livre, la raison maison disant l’écart à ce livre. MyEdO/game#5620', () => {
+    expect(fautes({ ...LIEU, maison: 'position relevée sur une carte' })).toEqual([]);
+    expect(fautes(sansSource).map((f) => f.path)).toEqual([['source']]);
   });
 });

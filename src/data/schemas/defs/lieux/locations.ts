@@ -39,9 +39,7 @@ const doc = document(
     codex: { keys: ['locations'] },
     edit: { dataset: 'locations' },
   },
-  // Un lieu porte une seule provenance : la référence au livre, ou la raison maison du lieu relevé sur une carte. MyEdO/game#5702
   {
-    provenanceExclusive: true,
     affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['taille', 'provenanceDeLaTaille', 'de la taille']])),
   },
 );

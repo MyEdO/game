@@ -10,11 +10,11 @@ import { enumNomme, equipeSchema } from './valeurs/enums';
 import { difficultySchema } from './valeurs/difficulte';
 import { moneyPartialSchema } from './valeurs/monnaie';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
-import { arbreDeFlow } from './mecanique/fabrique';
+import { arbreDeFlow, racineDeFlow } from './mecanique/fabrique';
 import { conditionDe } from './mecanique/conditions';
 import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { coutChiffreSchema, stageOutcomeSchema } from './mecanique/valeursDOp';
-import { flowTestDuMondeSchema, noeudDeTest, testCombinableSchema, testFixeSchema } from './mecanique/tests';
+import { flowTestDuMondeSchema, testCombinableSchema, testFixeSchema } from './mecanique/tests';
 import { ref, refOuSpec, refs } from './ref';
 import type { EffectOp, Flow } from '../../../engine/flowCore';
 import { horsDeSaBoucle } from '../../../engine/resolutionDActivite';
@@ -96,13 +96,10 @@ export const feuilleDeBoucleSchema = z.discriminatedUnion('type', [
 ]);
 export type FeuilleDeBoucle = z.output<typeof feuilleDeBoucleSchema>;
 
+const feuilleDUneBrancheSchema = z.discriminatedUnion('type', [variante('Effets mécaniques', mecaniqueDe(REGIMES_DU_MONDE).effectOp), ...feuilleDeBoucleSchema.options]);
+const conditionDUneBrancheSchema = conditionDe({ 'condition.deDuTest': 'admis', 'condition.faitDeBataille': 'admis' });
 /** Le Flow d'une branche : l'arbre du monde, plus les feuilles de la boucle et les Conditions qui lisent son jet et sa Scène. */
-const brancheSchema = arbreDeFlow(
-  z.union([mecaniqueDe(REGIMES_DU_MONDE).effectOp, feuilleDeBoucleSchema]),
-  conditionDe({ 'condition.deDuTest': 'admis', 'condition.faitDeBataille': 'admis' }),
-  coutChiffreSchema,
-  flowTestDuMondeSchema,
-);
+const brancheSchema = arbreDeFlow(feuilleDUneBrancheSchema, conditionDUneBrancheSchema, coutChiffreSchema, flowTestDuMondeSchema);
 /** Une branche telle que la lisent le moteur et ses hôtes. */
 export type FlowDeBoucle = Flow<EffectOp | FeuilleDeBoucle>;
 
@@ -115,11 +112,8 @@ const testDActiviteSchema = z.union([
   }), { label: 'À compétence libre' }),
 ]);
 
-/** La résolution d'une Activité : son Test et ses deux branches, ou ce qu'elle donne sans Test. */
-export const resolutionSchema = z.union([
-  nommerNoeud(noeudDeTest(testDActiviteSchema, brancheSchema, {}), { label: 'Un Test' }),
-  nommerNoeud(brancheSchema.refine((f): f is Exclude<typeof f, { kind: 'test' }> => f.kind !== 'test', { abort: true, error: 'le Test à la racine d’une résolution est celui de l’Activité : ses voies au choix, ou sa compétence libre.' }), { label: 'Sans Test' }),
-]).superRefine((v, ctx) => {
+/** La résolution d'une Activité : le Flow de sa boucle, dont le Test à la racine est le sien (`testDActiviteSchema`). */
+export const resolutionSchema = racineDeFlow(feuilleDUneBrancheSchema, conditionDUneBrancheSchema, coutChiffreSchema, testDActiviteSchema, brancheSchema).superRefine((v, ctx) => {
   for (const chemin of horsDeSaBoucle(v)) ctx.addIssue({ code: 'custom', path: [...chemin], message: 'cette feuille ou cette Condition se lit au jet de l’Activité : elle ne se place ni sous un choix, ni sous un second Test, ni sous une Condition qui lit autre chose que ce jet.' });
 });
 export type ResolutionDActivite = z.output<typeof resolutionSchema>;

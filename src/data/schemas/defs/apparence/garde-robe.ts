@@ -57,7 +57,7 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { nommerChamps } from '../../grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../../grammaire/ref';
 import { couleursSchema, porteurSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
@@ -281,7 +281,7 @@ const doc = document(
     carquois: z.literal(true).optional(),
     cacheDuCorps: cacheDuCorpsSchema.optional(),
     facultative: z.literal(true).optional(),
-    manches: z.union([slotSchema, ref('material', undefined, 'couleur')]).optional(),
+    manches: z.union([slotSchema, nommerNoeud(ref('material', undefined, 'couleur'), { label: 'Couleur du nuancier' })]).optional(),
     coupeDesManches: coupeDesManchesSchema.optional(),
     mains: slotSchema.optional(),
     points: pointsSchema.optional(),
